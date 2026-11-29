@@ -131,7 +131,7 @@ async function fetchJobMarkdown(
 
 const STATIC_PAGES: Record<string, string> = {
   '/': [
-    '# Aptus (Hodivo) — Indian Government Job Eligibility Matcher & Exam Typing Portal',
+    '# Hodivo — Indian Government Job Eligibility Matcher & Exam Typing Portal',
     '',
     'Hodivo (`https://hodivo.app`) helps applicants find Indian government job notifications (SSC, PSU, state PSC, banking, railways, defence) they are eligible for using deterministic rule matching, and provides a dedicated **Government Exam Typing Practice & Simulation Portal** (`/typing`).',
     '',
@@ -147,7 +147,7 @@ const STATIC_PAGES: Record<string, string> = {
     '',
   ].join('\n'),
   '/how-it-works': [
-    '# How Aptus (Hodivo) Works',
+    '# How Hodivo Works',
     '',
     '1. Official Indian government recruitment notifications are parsed once into structured eligibility fields (age limits, education, category relaxation).',
     '2. Your profile (education, category, date of birth) is matched deterministically against those rules.',

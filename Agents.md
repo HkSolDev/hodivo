@@ -1,4 +1,4 @@
-# aptus — project rules for AI coding assistants
+# Hodivo (hodivo.app) — project rules for AI coding assistants
 
 ## Multi-agent coordination
 
@@ -12,7 +12,7 @@ Report mismatches to the main coordinator; Hemant approves semantic revisions.
 
 Follow the project-wide, always-on rules in
 `.cursor/rules/aptus-coding-safety.mdc` for scope, security, privacy, quality,
-and the required checklist. Keep this file's Aptus-specific architecture and
+and the required checklist. Keep this file's Hodivo-specific architecture and
 learning guidance in force as well.
 
 ## What this is
@@ -38,7 +38,7 @@ eligible for. Real first user: the developer's brother.
 - Matching: plain SQL / rule-based filtering. No vector DB, no embeddings,
   no LangChain/LangGraph until a real multi-step flow demands it — do not add
   these speculatively.
-- Hosting: existing Oracle Cloud Always Free VM, Docker Compose
+- Hosting: Vercel (`hodivo.app` frontend) + Coolify/Docker on `akash9568` (`aptus-api`, `hodivo-sync-worker`, `hodivo-slave-db`) + Neon PostgreSQL
 
 ## Hard rules for extraction schema
 
