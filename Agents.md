@@ -94,6 +94,16 @@ Postgres: notifications → web form (edu/category/DOB) → SQL filter → match
 - This is not an "agent" product — no MCP, no LangChain/LangGraph, no
   autonomous tool loop. It's a script pipeline + a plain matching query.
 
+## Job import & official-source lookup rule
+
+- When preparing or importing researched jobs via `scripts/import-researched-jobs.mjs`,
+  verify that every post has `officialPostedDate` (`official_posted_date`),
+  `locations` (city/state or `"All India"`), `employment_type`, `pay`,
+  `applicationLastDate`, and official links (never third-party aggregators).
+- If any of these fields are missing or `null` in pasted user input, search the
+  official recruitment notice or official board website on the internet to fill
+  them accurately; if still unverified, leave `null` and never guess.
+
 ## How to work with this developer
 
 - He is a 2.5-year fullstack/backend dev (Solana/Rust background) learning

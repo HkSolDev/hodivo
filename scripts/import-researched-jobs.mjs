@@ -3,14 +3,26 @@
  * Reusable one-shot importer for researched job JSON files.
  *
  * Usage:
- *   node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <path-to-jobs.json>
+ *   node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <path-to-jobs.json|-> [--dry-run] [--allow-empty]
  *
  * `--import tsx` lets this script load the shared sync queue, so slave-db is
  * updated automatically (needs SYNC_REDIS_URL or JOBS_REDIS_URL in .env).
  *
  * Accepts either:
  *   - A JSON array of { source, posts, enrichment, researchDetails }
+ *   - Concatenated top-level JSON arrays/objects (or `-` for stdin)
  *   - A JSON object with currentlyOpenVerifiedRecruitments / applicationsNotYetOpen arrays
+ *
+ * AI & Operator Job-Import Checklist (Google Search Console + Hodivo UI):
+ *   Every imported post should carry verified values for:
+ *     - officialPostedDate / reviewedDetails.official_posted_date (YYYY-MM-DD)
+ *     - reviewedDetails.locations (verified city/state or "All India")
+ *     - reviewedDetails.employment_type (e.g. "Permanent", "Contract", "Apprenticeship")
+ *     - reviewedDetails.pay (minimum_amount, maximum_amount, currency, period)
+ *     - applicationLastDate, educationRequired, and official links (never third-party aggregators)
+ *   If any of these fields are missing or null in pasted JSON, the AI preparing
+ *   or importing the batch MUST look them up from the official notice/website
+ *   on the internet before importing—never guess or invent defaults.
  */
 
 import fs from 'fs';
@@ -410,6 +422,7 @@ function buildReviewedDetails(bundle, post, postIndex) {
       existingRd.recruiting_body ?? post.organization ?? src.name,
     post_group: existingRd.post_group ?? post.postGroup ?? null,
     pay_level: existingRd.pay_level ?? post.payLevel ?? null,
+    pay: existingRd.pay ?? rd.pay ?? null,
     min_age: existingRd.min_age ?? post.minAge ?? null,
     max_age: existingRd.max_age ?? post.maxAge ?? null,
     vacancies: existingRd.vacancies ?? post.vacancies ?? null,
@@ -675,6 +688,27 @@ async function main() {
         continue;
       }
       const details = buildReviewedDetails(bundle, p, i);
+      const missingGscFields = [];
+      if (!details.official_posted_date) {
+        missingGscFields.push('officialPostedDate');
+      }
+      if (!Array.isArray(details.locations) || details.locations.length === 0) {
+        missingGscFields.push('locations');
+      }
+      if (!details.employment_type) {
+        missingGscFields.push('employment_type');
+      }
+      if (!details.pay) {
+        missingGscFields.push('pay');
+      }
+      if (!details.application_last_date) {
+        missingGscFields.push('applicationLastDate');
+      }
+      if (missingGscFields.length > 0) {
+        console.warn(
+          `  [gsc/completeness] "${p.postName}" missing ${missingGscFields.join(', ')} — verify from official sources online if available.`,
+        );
+      }
 
       const existing = source?.id
         ? await prisma.post.findFirst({
