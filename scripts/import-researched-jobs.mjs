@@ -25,25 +25,110 @@ const { PrismaClient } = require(
 const { enqueueSyncEvents, sourceSyncEvent } =
   await import('../src/lib/sync-queue.js');
 
-const inputPath = process.argv[2];
+const cliArgs = process.argv.slice(2);
+const dryRun = cliArgs.includes('--dry-run');
+const allowEmpty = cliArgs.includes('--allow-empty');
+const positionalArgs = cliArgs.filter((arg) => !arg.startsWith('--'));
+const inputPath = positionalArgs[0];
+
 if (!inputPath) {
   console.error(
-    'Usage: node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <jobs.json>',
+    'Usage: node --import tsx --no-network-family-autoselection [--env-file=.env] scripts/import-researched-jobs.mjs <jobs.json|-> [--dry-run] [--allow-empty]',
   );
   process.exit(1);
 }
 
-const raw = JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf8'));
-const bundles = Array.isArray(raw)
-  ? raw
-  : [
-      ...(Array.isArray(raw.currentlyOpenVerifiedRecruitments)
-        ? raw.currentlyOpenVerifiedRecruitments
-        : []),
-      ...(Array.isArray(raw.applicationsNotYetOpen)
-        ? raw.applicationsNotYetOpen
-        : []),
-    ];
+/**
+ * Parses one or more concatenated top-level JSON values (e.g. pasted `[...] [...]`
+ * multi-batch outputs) into a flat list of job bundles.
+ */
+function parseSequentialJsonValues(text) {
+  const values = [];
+  let i = 0;
+  const n = text.length;
+
+  while (i < n) {
+    while (i < n && /\s/.test(text[i])) i++;
+    if (i >= n) break;
+
+    const opener = text[i];
+    if (opener !== '[' && opener !== '{') {
+      throw new SyntaxError(
+        `Unexpected token '${opener}' at offset ${i}; expected '[' or '{'.`,
+      );
+    }
+
+    const start = i;
+    const stack = [opener];
+    let inString = false;
+    let escaped = false;
+    i++;
+
+    while (i < n && stack.length > 0) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+      } else if (ch === '"') {
+        inString = true;
+      } else if (ch === '{' || ch === '[') {
+        stack.push(ch);
+      } else if (ch === '}' || ch === ']') {
+        const expected = ch === '}' ? '{' : '[';
+        if (stack[stack.length - 1] !== expected) {
+          throw new SyntaxError(`Mismatched '${ch}' at offset ${i}.`);
+        }
+        stack.pop();
+      }
+      i++;
+    }
+
+    if (stack.length > 0) {
+      throw new SyntaxError(
+        `Unterminated JSON value starting at offset ${start}.`,
+      );
+    }
+
+    values.push(JSON.parse(text.slice(start, i)));
+  }
+
+  return values;
+}
+
+function collectBundles(parsedValues) {
+  const result = [];
+  for (const raw of parsedValues) {
+    if (Array.isArray(raw)) {
+      result.push(...raw);
+    } else if (raw && typeof raw === 'object') {
+      if (
+        Array.isArray(raw.currentlyOpenVerifiedRecruitments) ||
+        Array.isArray(raw.applicationsNotYetOpen)
+      ) {
+        if (Array.isArray(raw.currentlyOpenVerifiedRecruitments)) {
+          result.push(...raw.currentlyOpenVerifiedRecruitments);
+        }
+        if (Array.isArray(raw.applicationsNotYetOpen)) {
+          result.push(...raw.applicationsNotYetOpen);
+        }
+      } else if (raw.source || Array.isArray(raw.posts)) {
+        result.push(raw);
+      }
+    }
+  }
+  return result;
+}
+
+const rawText =
+  inputPath === '-'
+    ? fs.readFileSync(0, 'utf8')
+    : fs.readFileSync(path.resolve(inputPath), 'utf8');
+const bundles = collectBundles(parseSequentialJsonValues(rawText));
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -407,9 +492,101 @@ function buildReviewedDetails(bundle, post, postIndex) {
   };
 }
 
+function isStubPost(post) {
+  const edu =
+    typeof post?.educationRequired === 'string'
+      ? post.educationRequired.trim()
+      : '';
+  return (
+    post?.vacancies == null &&
+    post?.applicationLastDate == null &&
+    !edu &&
+    post?.minAge == null &&
+    post?.maxAge == null
+  );
+}
+
+function normalizedHost(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
+  try {
+    return new URL(rawUrl.trim()).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
+function normalizePostTitle(title) {
+  return String(title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+async function warnPotentialDuplicates(
+  source,
+  sourceUrls,
+  postName,
+  advertisementNumber,
+) {
+  const hosts = [...new Set(sourceUrls.map(normalizedHost).filter(Boolean))];
+  const adNo =
+    typeof advertisementNumber === 'string' && advertisementNumber.trim()
+      ? advertisementNumber.trim().toLowerCase()
+      : null;
+  if (!source?.id && hosts.length === 0) return;
+
+  const hostFilters = hosts.flatMap((host) => [
+    { url: { contains: host, mode: 'insensitive' } },
+    { officialSiteUrl: { contains: host, mode: 'insensitive' } },
+  ]);
+  const candidates = await prisma.post.findMany({
+    where: {
+      source: {
+        OR: [...(source?.id ? [{ id: source.id }] : []), ...hostFilters],
+      },
+    },
+    select: {
+      id: true,
+      postName: true,
+      reviewedDetails: true,
+      source: { select: { id: true, name: true, url: true } },
+    },
+  });
+
+  const normalizedIncoming = normalizePostTitle(postName);
+  for (const cand of candidates) {
+    if (
+      source?.id &&
+      cand.source.id === source.id &&
+      cand.postName === postName
+    ) {
+      continue;
+    }
+    const candAdNo =
+      typeof cand.reviewedDetails?.advertisement_number === 'string'
+        ? cand.reviewedDetails.advertisement_number.trim().toLowerCase()
+        : null;
+    const sameAd = adNo && candAdNo && adNo === candAdNo;
+    const candTitle = normalizePostTitle(cand.postName);
+    const similarTitle =
+      normalizedIncoming &&
+      candTitle &&
+      (candTitle === normalizedIncoming ||
+        (normalizedIncoming.length >= 12 &&
+          candTitle.length >= 12 &&
+          (candTitle.includes(normalizedIncoming) ||
+            normalizedIncoming.includes(candTitle))));
+    if (sameAd || similarTitle) {
+      console.warn(
+        `  [WARN duplicate-candidate] "${postName}" matches existing post ${cand.id} ("${cand.postName}"${sameAd ? `, ad=${cand.reviewedDetails.advertisement_number}` : ''}, source=${cand.source.url})`,
+      );
+    }
+  }
+}
+
 async function main() {
   console.log(
-    '[policy] Official-only mode active: third-party/competitor links and prefixes are stripped automatically.',
+    `[policy] Official-only mode active${dryRun ? ' (DRY RUN)' : ''}: third-party/competitor links and prefixes are stripped automatically.`,
   );
   const touchedIds = [];
   const touchedSourceIds = new Set();
@@ -444,16 +621,22 @@ async function main() {
     });
 
     if (!source) {
-      source = await prisma.source.create({
-        data: {
-          name: sourceName,
-          url: sourceUrl,
-          notificationPdfUrl,
-          officialSiteUrl,
-          applyUrl,
-        },
-      });
-      console.log(`CREATED SOURCE: ${source.id} (${source.name})`);
+      if (dryRun) {
+        console.log(
+          `[DRY-RUN] WOULD CREATE SOURCE: ${sourceName} (${sourceUrl})`,
+        );
+      } else {
+        source = await prisma.source.create({
+          data: {
+            name: sourceName,
+            url: sourceUrl,
+            notificationPdfUrl,
+            officialSiteUrl,
+            applyUrl,
+          },
+        });
+        console.log(`CREATED SOURCE: ${source.id} (${source.name})`);
+      }
     } else {
       const srcPatch = {};
       if (isBlockedAggregatorUrl(source.url) && sourceUrl) {
@@ -468,24 +651,36 @@ async function main() {
       if (applyUrl && !source.applyUrl) {
         srcPatch.applyUrl = applyUrl;
       }
-      if (Object.keys(srcPatch).length > 0) {
+      if (Object.keys(srcPatch).length > 0 && !dryRun) {
         await prisma.source.update({
           where: { id: source.id },
           data: srcPatch,
         });
       }
-      console.log(`REUSED SOURCE:  ${source.id} (${source.name})`);
+      console.log(
+        `${dryRun ? '[DRY-RUN] WOULD REUSE' : 'REUSED'} SOURCE:  ${source.id} (${source.name})`,
+      );
     }
 
-    touchedSourceIds.add(source.id);
+    if (source?.id) {
+      touchedSourceIds.add(source.id);
+    }
     const posts = Array.isArray(bundle.posts) ? bundle.posts : [];
     for (let i = 0; i < posts.length; i++) {
       const p = posts[i];
+      if (!allowEmpty && isStubPost(p)) {
+        console.warn(
+          `  [SKIP empty-stub] "${p?.postName || '(unnamed)'}" has all null vacancies/deadline/education/age (pass --allow-empty to force).`,
+        );
+        continue;
+      }
       const details = buildReviewedDetails(bundle, p, i);
 
-      const existing = await prisma.post.findFirst({
-        where: { sourceId: source.id, postName: p.postName },
-      });
+      const existing = source?.id
+        ? await prisma.post.findFirst({
+            where: { sourceId: source.id, postName: p.postName },
+          })
+        : null;
 
       if (existing) {
         const postPatch = {
@@ -534,51 +729,73 @@ async function main() {
         if (!existing.categoryRelaxationRules && p.categoryRelaxationRules) {
           postPatch.categoryRelaxationRules = p.categoryRelaxationRules;
         }
-        await prisma.post.update({
-          where: { id: existing.id },
-          data: postPatch,
-        });
-        console.log(`  UPDATED POST: ${existing.id} (${existing.postName})`);
-        touchedIds.push(existing.id);
+        if (dryRun) {
+          console.log(
+            `  [DRY-RUN] WOULD UPDATE POST: ${existing.id} (${existing.postName})`,
+          );
+        } else {
+          await prisma.post.update({
+            where: { id: existing.id },
+            data: postPatch,
+          });
+          console.log(`  UPDATED POST: ${existing.id} (${existing.postName})`);
+          touchedIds.push(existing.id);
+        }
       } else {
-        const created = await prisma.post.create({
-          data: {
-            sourceId: source.id,
-            postName: p.postName,
-            organization: p.organization ?? null,
-            postGroup: p.postGroup ?? null,
-            payLevel: p.payLevel ?? null,
-            minAge: p.minAge ?? null,
-            maxAge: p.maxAge ?? null,
-            vacancies: p.vacancies ?? null,
-            applicationLastDate: dateOrNull(p.applicationLastDate),
-            officialPostedDate: dateOrNull(
-              p.officialPostedDate ??
-                bundle.researchDetails?.officialPostedDate ??
-                bundle.researchDetails?.officialPublicationDate ??
-                src.officialJobPublicationDate ??
-                src.officialPublicationDate,
-            ),
-            ageAsOnDate: dateOrNull(p.ageAsOnDate),
-            educationRequired: p.educationRequired ?? null,
-            minEducationLevel: p.minEducationLevel ?? null,
-            minMarksPercent: p.minMarksPercent ?? null,
-            categoryRelaxationApplies:
-              typeof p.categoryRelaxationApplies === 'boolean'
-                ? p.categoryRelaxationApplies
-                : null,
-            categoryRelaxationRules: p.categoryRelaxationRules ?? null,
-            eligibilityRules: p.eligibilityRules ?? null,
-            reviewedDetails: details,
-            reviewedAt: new Date(),
-            reviewNote:
-              p.reviewNote || 'Imported via import-researched-jobs.mjs',
-          },
-        });
-        console.log(`  CREATED POST: ${created.id} (${created.postName})`);
-        touchedIds.push(created.id);
+        await warnPotentialDuplicates(
+          source,
+          [sourceUrl, officialSiteUrl, applyUrl],
+          p.postName,
+          details.advertisement_number,
+        );
+        if (dryRun) {
+          console.log(`  [DRY-RUN] WOULD CREATE POST: (${p.postName})`);
+        } else {
+          const created = await prisma.post.create({
+            data: {
+              sourceId: source.id,
+              postName: p.postName,
+              organization: p.organization ?? null,
+              postGroup: p.postGroup ?? null,
+              payLevel: p.payLevel ?? null,
+              minAge: p.minAge ?? null,
+              maxAge: p.maxAge ?? null,
+              vacancies: p.vacancies ?? null,
+              applicationLastDate: dateOrNull(p.applicationLastDate),
+              officialPostedDate: dateOrNull(
+                p.officialPostedDate ??
+                  bundle.researchDetails?.officialPostedDate ??
+                  bundle.researchDetails?.officialPublicationDate ??
+                  src.officialJobPublicationDate ??
+                  src.officialPublicationDate,
+              ),
+              ageAsOnDate: dateOrNull(p.ageAsOnDate),
+              educationRequired: p.educationRequired ?? null,
+              minEducationLevel: p.minEducationLevel ?? null,
+              minMarksPercent: p.minMarksPercent ?? null,
+              categoryRelaxationApplies:
+                typeof p.categoryRelaxationApplies === 'boolean'
+                  ? p.categoryRelaxationApplies
+                  : null,
+              categoryRelaxationRules: p.categoryRelaxationRules ?? null,
+              eligibilityRules: p.eligibilityRules ?? null,
+              reviewedDetails: details,
+              reviewedAt: new Date(),
+              reviewNote:
+                p.reviewNote || 'Imported via import-researched-jobs.mjs',
+            },
+          });
+          console.log(`  CREATED POST: ${created.id} (${created.postName})`);
+          touchedIds.push(created.id);
+        }
       }
     }
+  }
+
+  if (dryRun) {
+    console.log('[DRY-RUN] Skipped Neon writes and slave-db sync queueing.');
+    await prisma.$disconnect();
+    return;
   }
 
   const synced = await enqueueSyncEvents(
