@@ -69,6 +69,7 @@ const jobWithReviewedDetails: JobDetailData = {
     vacancies: 25,
     employment_type: 'Direct Recruitment (Regular)',
     locations: ['New Delhi', 'Delhi NCR'],
+    official_posted_date: '2026-11-10',
     application_start_date: '2026-11-15',
     application_last_date: '2026-12-15',
     fee_payment_last_date: '2026-12-16',
@@ -201,6 +202,8 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
 
   // Important dates and additional requirements
   assert.match(markup, /Important dates and additional details/);
+  assert.match(markup, /Official notification date/);
+  assert.match(markup, /10 Nov 2026/);
   assert.match(markup, /Applications open/);
   assert.match(markup, /15 Nov 2026/);
   assert.match(markup, /Tier 1 CBT: February 2027/);

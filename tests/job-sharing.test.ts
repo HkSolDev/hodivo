@@ -333,9 +333,9 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
   );
 });
 
-test('jobPostingJsonLd emits datePosted without timezone shift, omits educationRequirements, and drops null-date or expired jobs', () => {
+test('jobPostingJsonLd emits complete JobPosting with state/city mapping, supports remote rules, and drops missing date/location or expired jobs', () => {
   const activeNow = new Date('2026-11-26T10:00:00.000Z');
-  const datedJob = {
+  const completeCityJob = {
     id: 'cmwuoizpt000c4naq7iijfspn',
     postName: 'Multi-Tasking Staff (MTS)',
     organization: 'Government of NCT of Delhi / Departments & Bodies',
@@ -344,25 +344,200 @@ test('jobPostingJsonLd emits datePosted without timezone shift, omits educationR
     applicationLastDate: '2026-12-11T00:00:00.000Z',
     educationRequired:
       'Matriculation (10th) or equivalent from a recognized Board',
+    reviewedDetails: {
+      locations: [
+        'New Delhi',
+        'Bengaluru',
+        'Bhopal, Madhya Pradesh',
+        'Neyveli (TN)',
+      ],
+      employment_type: 'Permanent',
+      pay: {
+        minimum_amount: 18000,
+        maximum_amount: 56900,
+        currency: 'INR',
+        period: 'monthly',
+      },
+    },
   };
 
-  const jsonLd = jobPostingJsonLd(datedJob, 'https://hodivo.app', activeNow);
+  const jsonLd = jobPostingJsonLd(
+    completeCityJob,
+    'https://hodivo.app',
+    activeNow,
+  );
   assert.ok(jsonLd);
   assert.equal(jsonLd['@type'], 'JobPosting');
   assert.equal(jsonLd.datePosted, '2026-11-06');
   assert.equal(jsonLd.validThrough, '2026-12-11');
+  assert.equal(jsonLd.employmentType, 'FULL_TIME');
+  assert.deepEqual(jsonLd.baseSalary, {
+    '@type': 'MonetaryAmount',
+    currency: 'INR',
+    value: {
+      '@type': 'QuantitativeValue',
+      minValue: 18000,
+      maxValue: 56900,
+      unitText: 'MONTH',
+    },
+  });
   assert.equal(jsonLd.totalJobOpenings, 1075);
   assert.match(
     String(jsonLd.description),
     /Matriculation \(10th\) or equivalent/,
   );
   assert.equal('educationRequirements' in jsonLd, false);
-  assert.equal('jobLocation' in jsonLd, false);
+  assert.deepEqual(jsonLd.jobLocation, [
+    {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'New Delhi',
+        addressRegion: 'Delhi',
+        addressCountry: 'IN',
+      },
+    },
+    {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Bengaluru',
+        addressRegion: 'Karnataka',
+        addressCountry: 'IN',
+      },
+    },
+    {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Bhopal',
+        addressRegion: 'Madhya Pradesh',
+        addressCountry: 'IN',
+      },
+    },
+    {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Neyveli',
+        addressRegion: 'Tamil Nadu',
+        addressCountry: 'IN',
+      },
+    },
+  ]);
 
-  // Legacy job with unknown officialPostedDate omits incomplete JobPosting markup.
+  // State-only posting uses addressRegion (not addressLocality) with addressCountry: IN.
+  const stateJob = jobPostingJsonLd(
+    {
+      ...completeCityJob,
+      reviewedDetails: { locations: ['Uttar Pradesh'] },
+    },
+    'https://hodivo.app',
+    activeNow,
+  );
+  assert.ok(stateJob);
+  assert.deepEqual(stateJob.jobLocation, [
+    {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressRegion: 'Uttar Pradesh',
+        addressCountry: 'IN',
+      },
+    },
+  ]);
+
+  // All-India posting emits country-only PostalAddress without inventing city/region.
+  const allIndiaJob = jobPostingJsonLd(
+    {
+      ...completeCityJob,
+      reviewedDetails: { locations: ['All India (Zonal Railways)'] },
+    },
+    'https://hodivo.app',
+    activeNow,
+  );
+  assert.ok(allIndiaJob);
+  assert.deepEqual(allIndiaJob.jobLocation, [
+    {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: 'IN',
+      },
+    },
+  ]);
+
+  // Confirmed fully remote job emits TELECOMMUTE + applicantLocationRequirements without bogus "Remote" PostalAddress.
+  const remoteJob = jobPostingJsonLd(
+    {
+      ...completeCityJob,
+      reviewedDetails: {
+        locations: [],
+        other_requirements: ['Fully remote within India'],
+      },
+    },
+    'https://hodivo.app',
+    activeNow,
+  );
+  assert.ok(remoteJob);
+  assert.equal(remoteJob.jobLocationType, 'TELECOMMUTE');
+  assert.deepEqual(remoteJob.applicantLocationRequirements, {
+    '@type': 'Country',
+    name: 'India',
+  });
+  assert.equal('jobLocation' in remoteJob, false);
+
+  // Missing officialPostedDate omits incomplete JobPosting markup.
   assert.equal(
     jobPostingJsonLd(
-      { ...datedJob, officialPostedDate: null },
+      { ...completeCityJob, officialPostedDate: null },
+      'https://hodivo.app',
+      activeNow,
+    ),
+    null,
+  );
+
+  // Missing organization falls back to source.name, and omits JobPosting when neither exists.
+  const sourceOrgJob = jobPostingJsonLd(
+    {
+      ...completeCityJob,
+      organization: null,
+      source: { name: 'Union Public Service Commission' },
+    },
+    'https://hodivo.app',
+    activeNow,
+  );
+  assert.ok(sourceOrgJob);
+  assert.deepEqual(sourceOrgJob.hiringOrganization, {
+    '@type': 'Organization',
+    name: 'Union Public Service Commission',
+  });
+  assert.equal(
+    jobPostingJsonLd(
+      { ...completeCityJob, organization: null },
+      'https://hodivo.app',
+      activeNow,
+    ),
+    null,
+  );
+
+  // Missing location (empty or omitted) omits incomplete JobPosting markup.
+  assert.equal(
+    jobPostingJsonLd(
+      { ...completeCityJob, reviewedDetails: { locations: [] } },
+      'https://hodivo.app',
+      activeNow,
+    ),
+    null,
+  );
+  assert.equal(
+    jobPostingJsonLd(
+      {
+        id: completeCityJob.id,
+        postName: completeCityJob.postName,
+        officialPostedDate: completeCityJob.officialPostedDate,
+        applicationLastDate: completeCityJob.applicationLastDate,
+      },
       'https://hodivo.app',
       activeNow,
     ),
@@ -372,7 +547,7 @@ test('jobPostingJsonLd emits datePosted without timezone shift, omits educationR
   // Expired job (deadline before today in IST) omits open JobPosting markup.
   assert.equal(
     jobPostingJsonLd(
-      { ...datedJob, applicationLastDate: '2026-11-25' },
+      { ...completeCityJob, applicationLastDate: '2026-11-25' },
       'https://hodivo.app',
       activeNow,
     ),

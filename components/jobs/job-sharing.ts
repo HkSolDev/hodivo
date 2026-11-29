@@ -174,9 +174,331 @@ function isoCalendarDate(
     : raw;
 }
 
+const INDIAN_STATE_ALIASES: Record<string, string> = {
+  'andhra pradesh': 'Andhra Pradesh',
+  ap: 'Andhra Pradesh',
+  'arunachal pradesh': 'Arunachal Pradesh',
+  ar: 'Arunachal Pradesh',
+  assam: 'Assam',
+  as: 'Assam',
+  bihar: 'Bihar',
+  br: 'Bihar',
+  chhattisgarh: 'Chhattisgarh',
+  cg: 'Chhattisgarh',
+  goa: 'Goa',
+  ga: 'Goa',
+  gujarat: 'Gujarat',
+  gj: 'Gujarat',
+  haryana: 'Haryana',
+  hr: 'Haryana',
+  'himachal pradesh': 'Himachal Pradesh',
+  hp: 'Himachal Pradesh',
+  jharkhand: 'Jharkhand',
+  jh: 'Jharkhand',
+  karnataka: 'Karnataka',
+  ka: 'Karnataka',
+  kerala: 'Kerala',
+  kl: 'Kerala',
+  'madhya pradesh': 'Madhya Pradesh',
+  mp: 'Madhya Pradesh',
+  maharashtra: 'Maharashtra',
+  mh: 'Maharashtra',
+  manipur: 'Manipur',
+  mn: 'Manipur',
+  meghalaya: 'Meghalaya',
+  ml: 'Meghalaya',
+  mizoram: 'Mizoram',
+  mz: 'Mizoram',
+  nagaland: 'Nagaland',
+  nl: 'Nagaland',
+  odisha: 'Odisha',
+  orissa: 'Odisha',
+  od: 'Odisha',
+  or: 'Odisha',
+  punjab: 'Punjab',
+  pb: 'Punjab',
+  rajasthan: 'Rajasthan',
+  rj: 'Rajasthan',
+  sikkim: 'Sikkim',
+  sk: 'Sikkim',
+  'tamil nadu': 'Tamil Nadu',
+  tn: 'Tamil Nadu',
+  telangana: 'Telangana',
+  tg: 'Telangana',
+  ts: 'Telangana',
+  tripura: 'Tripura',
+  tr: 'Tripura',
+  'uttar pradesh': 'Uttar Pradesh',
+  up: 'Uttar Pradesh',
+  uttarakhand: 'Uttarakhand',
+  uk: 'Uttarakhand',
+  ua: 'Uttarakhand',
+  'west bengal': 'West Bengal',
+  wb: 'West Bengal',
+  'andaman and nicobar islands': 'Andaman and Nicobar Islands',
+  'andaman & nicobar islands': 'Andaman and Nicobar Islands',
+  an: 'Andaman and Nicobar Islands',
+  chandigarh: 'Chandigarh',
+  ch: 'Chandigarh',
+  'dadra and nagar haveli and daman and diu':
+    'Dadra and Nagar Haveli and Daman and Diu',
+  'daman and diu': 'Dadra and Nagar Haveli and Daman and Diu',
+  'dadra and nagar haveli': 'Dadra and Nagar Haveli and Daman and Diu',
+  dd: 'Dadra and Nagar Haveli and Daman and Diu',
+  dn: 'Dadra and Nagar Haveli and Daman and Diu',
+  delhi: 'Delhi',
+  'nct of delhi': 'Delhi',
+  'government of nct of delhi': 'Delhi',
+  dl: 'Delhi',
+  'jammu and kashmir': 'Jammu and Kashmir',
+  'jammu & kashmir': 'Jammu and Kashmir',
+  jk: 'Jammu and Kashmir',
+  'j&k': 'Jammu and Kashmir',
+  ladakh: 'Ladakh',
+  la: 'Ladakh',
+  lakshadweep: 'Lakshadweep',
+  ld: 'Lakshadweep',
+  puducherry: 'Puducherry',
+  pondicherry: 'Puducherry',
+  py: 'Puducherry',
+};
+
+const REMOTE_LOCATION_RE =
+  /^(?:remote|work from home|wfh|telecommute)\b|\b(?:fully remote|work from home|telecommute)\b/i;
+const NATIONWIDE_INDIA_RE =
+  /^(?:all[- ]?india|pan[- ]?india)\b|\bacross india\b|\banywhere in india\b/i;
+
+const MAJOR_INDIAN_CITY_REGIONS: Record<
+  string,
+  { locality: string; region: string }
+> = {
+  'new delhi': { locality: 'New Delhi', region: 'Delhi' },
+  bengaluru: { locality: 'Bengaluru', region: 'Karnataka' },
+  bangalore: { locality: 'Bengaluru', region: 'Karnataka' },
+  mumbai: { locality: 'Mumbai', region: 'Maharashtra' },
+  pune: { locality: 'Pune', region: 'Maharashtra' },
+  nagpur: { locality: 'Nagpur', region: 'Maharashtra' },
+  chennai: { locality: 'Chennai', region: 'Tamil Nadu' },
+  kolkata: { locality: 'Kolkata', region: 'West Bengal' },
+  hyderabad: { locality: 'Hyderabad', region: 'Telangana' },
+  ahmedabad: { locality: 'Ahmedabad', region: 'Gujarat' },
+  surat: { locality: 'Surat', region: 'Gujarat' },
+  jaipur: { locality: 'Jaipur', region: 'Rajasthan' },
+  lucknow: { locality: 'Lucknow', region: 'Uttar Pradesh' },
+  kanpur: { locality: 'Kanpur', region: 'Uttar Pradesh' },
+  varanasi: { locality: 'Varanasi', region: 'Uttar Pradesh' },
+  noida: { locality: 'Noida', region: 'Uttar Pradesh' },
+  patna: { locality: 'Patna', region: 'Bihar' },
+  bhopal: { locality: 'Bhopal', region: 'Madhya Pradesh' },
+  indore: { locality: 'Indore', region: 'Madhya Pradesh' },
+  kochi: { locality: 'Kochi', region: 'Kerala' },
+  thiruvananthapuram: { locality: 'Thiruvananthapuram', region: 'Kerala' },
+  bhubaneswar: { locality: 'Bhubaneswar', region: 'Odisha' },
+  guwahati: { locality: 'Guwahati', region: 'Assam' },
+  ranchi: { locality: 'Ranchi', region: 'Jharkhand' },
+  raipur: { locality: 'Raipur', region: 'Chhattisgarh' },
+  dehradun: { locality: 'Dehradun', region: 'Uttarakhand' },
+  shimla: { locality: 'Shimla', region: 'Himachal Pradesh' },
+  srinagar: { locality: 'Srinagar', region: 'Jammu and Kashmir' },
+  jammu: { locality: 'Jammu', region: 'Jammu and Kashmir' },
+  mohali: { locality: 'Mohali', region: 'Punjab' },
+};
+
+function normalizeIndianRegion(value: string): string | null {
+  const cleaned = value.trim().toLowerCase().replace(/\s+/g, ' ');
+  return INDIAN_STATE_ALIASES[cleaned] ?? null;
+}
+
+type PostalAddressJsonLd = {
+  '@type': 'PostalAddress';
+  addressLocality?: string;
+  addressRegion?: string;
+  addressCountry: 'IN';
+};
+
+function parseJobPostalAddress(
+  rawLocation: string,
+): PostalAddressJsonLd | null {
+  const trimmed = rawLocation.trim();
+  if (!trimmed || REMOTE_LOCATION_RE.test(trimmed)) {
+    return null;
+  }
+  if (NATIONWIDE_INDIA_RE.test(trimmed)) {
+    return {
+      '@type': 'PostalAddress',
+      addressCountry: 'IN',
+    };
+  }
+
+  const stateOnly = normalizeIndianRegion(trimmed);
+  if (stateOnly) {
+    return {
+      '@type': 'PostalAddress',
+      addressRegion: stateOnly,
+      addressCountry: 'IN',
+    };
+  }
+
+  const parenMatch = /^(.+?)\s*\(([^()]+)\)$/.exec(trimmed);
+  if (parenMatch) {
+    const cityPart = parenMatch[1]!.trim();
+    const regionPart = parenMatch[2]!.trim();
+    const normalizedRegion = normalizeIndianRegion(regionPart);
+    if (normalizedRegion) {
+      return {
+        '@type': 'PostalAddress',
+        ...(cityPart ? { addressLocality: cityPart } : {}),
+        addressRegion: normalizedRegion,
+        addressCountry: 'IN',
+      };
+    }
+  }
+
+  const commaParts = trimmed
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (commaParts.length >= 2) {
+    const lastPart = commaParts[commaParts.length - 1]!;
+    const region = normalizeIndianRegion(lastPart) ?? lastPart;
+    const locality = commaParts.slice(0, -1).join(', ');
+    return {
+      '@type': 'PostalAddress',
+      ...(locality ? { addressLocality: locality } : {}),
+      addressRegion: region,
+      addressCountry: 'IN',
+    };
+  }
+
+  const knownCity = MAJOR_INDIAN_CITY_REGIONS[trimmed.toLowerCase()];
+  if (knownCity) {
+    return {
+      '@type': 'PostalAddress',
+      addressLocality: knownCity.locality,
+      addressRegion: knownCity.region,
+      addressCountry: 'IN',
+    };
+  }
+
+  return {
+    '@type': 'PostalAddress',
+    addressLocality: trimmed,
+    addressCountry: 'IN',
+  };
+}
+
+function mapEmploymentType(rawType: string | null | undefined): string | null {
+  if (!rawType || !rawType.trim()) return null;
+  const lower = rawType.trim().toLowerCase();
+  if (/\b(?:intern|internship|apprentice|apprenticeship)\b/.test(lower)) {
+    return 'INTERN';
+  }
+  if (/\bpart[- ]?time\b/.test(lower)) {
+    return 'PART_TIME';
+  }
+  if (/\b(?:contract|contractual|deputation)\b/.test(lower)) {
+    return 'CONTRACTOR';
+  }
+  if (/\b(?:temporary|casual|honorarium|adhoc|ad-hoc)\b/.test(lower)) {
+    return 'TEMPORARY';
+  }
+  if (/\bvolunteer\b/.test(lower)) {
+    return 'VOLUNTEER';
+  }
+  if (
+    /\b(?:permanent|regular|direct recruitment|full[- ]?time|commissioned|short service commission)\b/.test(
+      lower,
+    )
+  ) {
+    return 'FULL_TIME';
+  }
+  return null;
+}
+
+function mapPayPeriodToUnitText(
+  period: string | null | undefined,
+): 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' {
+  const lower = (period ?? '').trim().toLowerCase();
+  if (lower.includes('hour')) return 'HOUR';
+  if (lower.includes('day') || lower.includes('daily')) return 'DAY';
+  if (lower.includes('week')) return 'WEEK';
+  if (lower.includes('year') || lower.includes('annual')) return 'YEAR';
+  return 'MONTH';
+}
+
+function buildBaseSalaryJsonLd(
+  pay: JobDetailData['reviewedDetails'] extends infer R
+    ? R extends { pay?: infer P }
+      ? P
+      : unknown
+    : unknown,
+): Record<string, unknown> | null {
+  if (!pay || typeof pay !== 'object') return null;
+  const record = pay as Record<string, unknown>;
+  const rawMin = record.minimum_amount ?? record.min;
+  const rawMax = record.maximum_amount ?? record.max;
+  const minValue =
+    typeof rawMin === 'number' && Number.isFinite(rawMin) && rawMin > 0
+      ? rawMin
+      : null;
+  const maxValue =
+    typeof rawMax === 'number' && Number.isFinite(rawMax) && rawMax > 0
+      ? rawMax
+      : null;
+  if (minValue === null && maxValue === null) return null;
+
+  const currency =
+    typeof record.currency === 'string' && record.currency.trim()
+      ? record.currency.trim().toUpperCase()
+      : 'INR';
+  const quantitativeValue: Record<string, unknown> = {
+    '@type': 'QuantitativeValue',
+    unitText: mapPayPeriodToUnitText(
+      typeof record.period === 'string' ? record.period : null,
+    ),
+  };
+  if (minValue !== null && maxValue !== null) {
+    if (minValue === maxValue) {
+      quantitativeValue.value = minValue;
+    } else {
+      quantitativeValue.minValue = Math.min(minValue, maxValue);
+      quantitativeValue.maxValue = Math.max(minValue, maxValue);
+    }
+  } else {
+    quantitativeValue.value = minValue ?? maxValue;
+  }
+
+  return {
+    '@type': 'MonetaryAmount',
+    currency,
+    value: quantitativeValue,
+  };
+}
+
+function isExplicitlyRemoteJob(
+  reviewed: JobDetailData['reviewedDetails'],
+  rawLocations: string[],
+): boolean {
+  if (rawLocations.some((loc) => REMOTE_LOCATION_RE.test(loc.trim()))) {
+    return true;
+  }
+  const remoteFields = [
+    reviewed?.employment_type,
+    ...(Array.isArray(reviewed?.other_requirements)
+      ? reviewed.other_requirements
+      : []),
+  ];
+  return remoteFields.some(
+    (entry) =>
+      typeof entry === 'string' &&
+      /\b(?:fully remote|work from home|telecommute)\b/i.test(entry),
+  );
+}
+
 /**
  * Builds schema.org/JobPosting JSON-LD from verified job fields for search engines and AI Overviews.
- * Returns null when the official publication date is unknown or the vacancy deadline has passed.
+ * Returns null when the official publication date is unknown, the vacancy deadline has passed,
+ * or verified work location / remote applicability is missing.
  */
 export function jobPostingJsonLd(
   job: JobDetailData,
@@ -197,19 +519,40 @@ export function jobPostingJsonLd(
     return null;
   }
 
-  const rawOrganization = reviewed?.recruiting_body ?? job.organization;
+  const locations =
+    reviewed?.locations?.map((loc) => loc.trim()).filter(Boolean) ?? [];
+  const isRemote = isExplicitlyRemoteJob(reviewed, locations);
+  const seenAddresses = new Set<string>();
+  const physicalAddresses: PostalAddressJsonLd[] = [];
+  for (const loc of locations) {
+    const address = parseJobPostalAddress(loc);
+    if (!address) continue;
+    const key = JSON.stringify(address);
+    if (seenAddresses.has(key)) continue;
+    seenAddresses.add(key);
+    physicalAddresses.push(address);
+  }
+
+  if (physicalAddresses.length === 0 && !isRemote) {
+    return null;
+  }
+
+  const rawOrganization =
+    reviewed?.recruiting_body ?? job.organization ?? job.source?.name;
   const postName =
     stripBrandSuffix(job.postName) || 'Government Job Notification';
   const organization = rawOrganization
     ? stripBrandSuffix(rawOrganization)
     : undefined;
+  if (!organization) {
+    return null;
+  }
   const vacancies = reviewed?.vacancies ?? job.vacancies;
   const rawEducation = job.educationRequired ?? reviewed?.education_required;
   const educationPoints = splitQualificationPoints(rawEducation);
   const educationText = educationPoints.length
     ? educationPoints.join('; ')
     : rawEducation?.trim();
-  const locations = reviewed?.locations?.filter(Boolean) ?? [];
   const base = parseTrustedOriginUrl(origin ?? DEFAULT_PRODUCTION_ORIGIN);
   const url = jobShareUrl(job.id, base.origin);
 
@@ -230,32 +573,44 @@ export function jobPostingJsonLd(
     description:
       descriptionParts.join(' · ') ||
       `${postName} government recruitment notification on Hodivo.`,
+    hiringOrganization: {
+      '@type': 'Organization',
+      name: organization,
+    },
     datePosted,
     url,
     mainEntityOfPage: url,
   };
 
-  if (organization) {
-    jsonLd.hiringOrganization = {
-      '@type': 'Organization',
-      name: organization,
-    };
-  }
   if (validThrough) {
     jsonLd.validThrough = validThrough;
+  }
+  const employmentType = mapEmploymentType(reviewed?.employment_type);
+  if (employmentType) {
+    jsonLd.employmentType = employmentType;
+  }
+  const baseSalary = buildBaseSalaryJsonLd(reviewed?.pay);
+  if (baseSalary) {
+    jsonLd.baseSalary = baseSalary;
   }
   if (vacancies != null && vacancies > 0) {
     jsonLd.totalJobOpenings = vacancies;
   }
-  if (locations.length) {
-    jsonLd.jobLocation = locations.map((loc) => ({
+  if (physicalAddresses.length) {
+    jsonLd.jobLocation = physicalAddresses.map((address) => ({
       '@type': 'Place',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: loc,
-        addressCountry: 'IN',
-      },
+      address,
     }));
+  }
+  if (isRemote) {
+    jsonLd.jobLocationType = 'TELECOMMUTE';
+    const remoteRegions = physicalAddresses
+      .map((address) => address.addressRegion)
+      .filter((region): region is string => Boolean(region));
+    jsonLd.applicantLocationRequirements =
+      remoteRegions.length > 0
+        ? remoteRegions.map((name) => ({ '@type': 'State', name }))
+        : { '@type': 'Country', name: 'India' };
   }
 
   return jsonLd;
