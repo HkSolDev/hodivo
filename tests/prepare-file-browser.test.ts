@@ -187,7 +187,7 @@ test(
       assert.equal(download.suggestedFilename(), 'synthetic_prepared_50kb.jpg');
       assert.equal(await download.failure(), null);
       const previousUrl = await jpgLink.getAttribute('href');
-      await page.getByText('More requirements for JPG').click();
+      await expect(page.getByLabel('Width (px)')).toBeVisible();
       assert.equal(processingRequested(), false);
       await page.getByLabel('Width (px)').fill('350');
       await page.getByLabel('Height (px)').fill('450');

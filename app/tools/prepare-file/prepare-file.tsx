@@ -37,6 +37,7 @@ export function PrepareFile() {
   const [reqMinimum, setReqMinimum] = useState('');
   const [selectedExam, setSelectedExam] = useState<ExamId | 'custom'>('custom');
   const [activeTemplate, setActiveTemplate] = useState<string | null>(null);
+  const [requirementsOpen, setRequirementsOpen] = useState(true);
   const [intakeError, setIntakeError] = useState('');
   const maximumKB = Number(limit);
   const { output, error, busy, validLimit, invalidate } = useFilePreparation(
@@ -119,8 +120,10 @@ export function PrepareFile() {
     setSelectedExam(examId);
     if (examId === 'custom') {
       setActiveTemplate(null);
+      setRequirementsOpen(true);
       return;
     }
+    setRequirementsOpen(false);
     const group = EXAM_GROUPS.find((item) => item.id === examId);
     const firstCompatible = group?.templates.find(
       (tpl) => !(tpl.format === 'jpg' && pdfOnly),
@@ -358,12 +361,18 @@ export function PrepareFile() {
               )}
             </div>
 
-            <details className={styles.requirements}>
+            <details
+              className={`${styles.requirements}${selectedExam === 'custom' ? ` ${styles.requirementsCustom}` : ''}`}
+              open={requirementsOpen}
+              onToggle={(event) =>
+                setRequirementsOpen(event.currentTarget.open)
+              }
+            >
               <summary>
-                More requirements{' '}
+                Custom size &amp; dimensions{' '}
                 <small>
                   {format === 'jpg'
-                    ? 'Dimensions & minimum KB (Optional)'
+                    ? 'Exact px & minimum KB'
                     : 'Minimum KB (Optional)'}
                 </small>
               </summary>

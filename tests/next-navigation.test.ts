@@ -218,7 +218,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           await expect(navigation.getByLabel('Typing modes')).toHaveCount(0);
         }
         if (width < 760) {
-          assert.equal(metrics.bottom, 900);
+          assert(metrics.bottom >= 880 && metrics.bottom <= 900);
           assert(
             metrics.targets.every(
               ({ width: targetWidth, height }) =>

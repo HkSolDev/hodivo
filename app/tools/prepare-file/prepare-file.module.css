@@ -223,6 +223,10 @@
   background: var(--page);
 }
 
+.requirementsCustom {
+  border-color: var(--control-line);
+}
+
 .requirements summary {
   padding: var(--space-3);
   min-height: var(--target);

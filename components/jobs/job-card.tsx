@@ -71,17 +71,16 @@ export function JobCard({
       data-job-card
     >
       <div className={styles.primary}>
+        <p className={styles.organization} data-job-org>
+          {organization}
+        </p>
         <h3 className={styles.title} data-job-title>
           <Link href={`/jobs/${encodeURIComponent(job.id)}`}>
             {job.postName}
           </Link>
         </h3>
-        <div className={styles.meta}>
-          <p className={`muted ${styles.organization}`} data-job-org>
-            <span className={styles.metaLabel}>Organization: </span>
-            {organization}
-          </p>
-          {hasAppointmentType && (
+        {hasAppointmentType && (
+          <div className={styles.meta}>
             <p
               className={`muted ${styles.appointmentType}`}
               data-job-appointment
@@ -89,8 +88,8 @@ export function JobCard({
               <span className={styles.metaLabel}>Appointment: </span>
               {appointmentType}
             </p>
-          )}
-        </div>
+          </div>
+        )}
         <div className={styles.primaryStatusRow}>
           <p className={styles.deadline} data-job-deadline>
             {closesToday ? (
