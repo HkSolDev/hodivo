@@ -500,6 +500,9 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
     ) ?? [];
 
   // Additional requirements & dates
+  const officialPostedDate = formatDate(
+    job.officialPostedDate ?? reviewed?.official_posted_date,
+  );
   const appStartDate = formatDate(reviewed?.application_start_date);
   const examDates =
     reviewed?.exam_dates?.filter(
@@ -514,6 +517,7 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
       (r): r is string => typeof r === 'string' && Boolean(r.trim()),
     ) ?? [];
   const hasAdditional =
+    Boolean(officialPostedDate) ||
     Boolean(appStartDate) ||
     examDates.length > 0 ||
     languageRequirements.length > 0 ||
@@ -1089,6 +1093,11 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
             <section id="important-dates" className={styles.card}>
               <h2>Important dates and additional details</h2>
               <dl className={styles.factList}>
+                {officialPostedDate ? (
+                  <Fact label="Official notification date">
+                    {officialPostedDate}
+                  </Fact>
+                ) : null}
                 {appStartDate ? (
                   <Fact label="Applications open">{appStartDate}</Fact>
                 ) : null}

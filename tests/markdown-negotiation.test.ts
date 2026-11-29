@@ -64,7 +64,7 @@ test('md route handler returns text/markdown with Vary: Accept and Content-Signa
   );
   assert.ok(Number(res.headers.get('x-markdown-tokens')) > 0);
   const body = await res.text();
-  assert.match(body, /^# Aptus/m);
+  assert.match(body, /^# Hodivo/m);
 
   const typingRes = await mdGet(
     new Request('http://localhost:8080/md/typing'),

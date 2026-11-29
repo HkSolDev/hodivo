@@ -1,9 +1,9 @@
 ---
-description: Aptus-wide scope, security, privacy, and quality rules for AI coding agents
+description: Hodivo-wide (hodivo.app) scope, security, privacy, and quality rules for AI coding agents
 alwaysApply: true
 ---
 
-# Aptus AI Coding Rules
+# Hodivo AI Coding Rules
 
 ## Scope
 - Make the smallest change that satisfies the requested task.
@@ -34,7 +34,7 @@ alwaysApply: true
 - Explain every new dependency and its maintenance/security rationale.
 - Return a compact plan, diff summary, test results, and remaining risks.
 
-## Aptus change checklist
+## Hodivo change checklist
 
 ### Scope
 - [ ] The change is small and matches the approved task.

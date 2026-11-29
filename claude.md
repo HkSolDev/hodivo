@@ -1,10 +1,10 @@
-# aptus — project rules for AI coding assistants
+# Hodivo (hodivo.app) — project rules for AI coding assistants
 
 ## Security and change checklist
 
 Follow the project-wide rules in `.cursor/rules/aptus-coding-safety.mdc` for
 scope, security, privacy, quality, and the required change checklist. The
-Aptus-specific architecture and learning guidance below remains in force.
+Hodivo-specific architecture and learning guidance below remains in force.
 
 ## What this is
 
@@ -63,8 +63,7 @@ infra speculatively because a company "might" use it. See
   it — do not add these speculatively. Vector search is the wrong tool for
   eligibility matching regardless of scale: eligibility is exact
   numeric/categorical comparison, not semantic similarity.
-- Hosting: existing Oracle Cloud Always Free VM, Docker Compose (app +
-  Postgres + the Python AI service as a third container)
+- Hosting: Vercel (`hodivo.app` frontend) + Coolify/Docker on `akash9568` (`aptus-api`, `hodivo-sync-worker`, `hodivo-slave-db`) + Neon PostgreSQL
 
 ## Hard rules for extraction schema
 
