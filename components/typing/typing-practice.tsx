@@ -930,13 +930,13 @@ export function TypingPractice() {
               <PillSwitch
                 checked={highlightErrors}
                 onChange={setHighlightErrors}
-                label="Highlight"
-                shortLabel="Color"
-                ariaLabel="Live error highlight"
+                label="Word highlight"
+                shortLabel="Highlight"
+                ariaLabel="Word highlight"
                 title={
                   highlightErrors
-                    ? 'Live error highlight is On — click to practice without green/red hints'
-                    : 'Live error highlight is Off — results still appear when finished'
+                    ? 'Word highlight is On — turn off to practice without green/red hints'
+                    : 'Word highlight is Off — turn on to see live green/red word feedback'
                 }
               />
               <span className={styles.headerMetaDivider} aria-hidden="true" />

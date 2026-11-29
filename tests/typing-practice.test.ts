@@ -359,7 +359,7 @@ test('server-rendered practice page, footer link and no-JS message stay literal 
   assert.match(pageHtml, /Enable JavaScript to use this page/);
   assert.match(pageHtml, /<label class="typingLabel">Type the passage here/);
   assert.match(pageHtml, /aria-label="Passage to type"/);
-  assert.match(pageHtml, /role="switch"[^>]*aria-label="Live error highlight"/);
+  assert.match(pageHtml, /role="switch"[^>]*aria-label="Word highlight"/);
   // Catalogue requests start after hydration; SSR never invents a passage.
   assert.match(pageHtml, /disabled/);
   assert.doesNotMatch(pageHtml, /Custom text|Practice this passage/);

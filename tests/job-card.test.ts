@@ -41,8 +41,8 @@ test('unknown core facts are explicit without inventing optional facts or open s
       },
     }),
   );
-  assert.match(html, /Organization: <\/span>Not specified/);
-  assert.doesNotMatch(html, /Appointment:/);
+  assert.match(html, /data-job-org[^>]*>Not specified<\/p>/);
+  assert.doesNotMatch(html, /Organization:|Appointment:/);
   assert.match(html, /Deadline not specified/);
   assert.doesNotMatch(html, /Apply by|Qualification|vacancies|Open/);
   assert.match(html, /View details/);
