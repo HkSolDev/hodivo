@@ -1,8 +1,8 @@
 # Aptus: architecture, decisions, and current progress
 
-<!-- aptus-checkpoint-2026-11-17 -->
+<!-- aptus-checkpoint-2026-11-30 -->
 
-**Current checkpoint — 17 November 2026:** [Typing & AI agent readiness deployment](TYPING_DEPLOYMENT_2026-11-17.md). Frontend and API deployed at merged `main` commit `e8098ad793980e1c94dad77bd1a7e4de3e660b9f` (PR #52), building on PR #51 (`5b9a9da`): `/typing` zero-scroll `100dvh` redesign (`2m` default), `/typing/exam` dual-pane terminal & unified SSC evaluator, AI agent readiness (`/robots.txt`, `/sitemap.xml`, `Accept: text/markdown`, `/.well-known/api-catalog`), and mobile home/detail polish (`10` jobs/page, zebra rows, compact pill actions). Earlier [24 October 2026](PRODUCTION_REVIEW_CHECKPOINT_2026-10-24.md) and 2 October 2026 snapshots below are historical.
+**Current checkpoint — 30 November 2026 (`feat/seo-levels`):** SEO & `/jobs` archive roadmap **Levels 0–3**, Home/Hub state & 3-pill sort filtering, Next.js 16 `ThemeInitScript`, Apple-hierarchy footer (`YouTube @Hodivo`, `X @HodivoApp`, `Instagram @hodivo.app`), and updated `/how-it-works` completed and verified (ready for Level 3 commit; **Level 4** readable slugs + redirects next). See [SEO_ARCHITECTURE.md](SEO_ARCHITECTURE.md) for active URL/metadata/GSC invariants and [CODING_STANDARD.md](CODING_STANDARD.md) for DRY/CSS/Next.js guardrails. Earlier [17 November 2026](TYPING_DEPLOYMENT_2026-11-17.md), [24 October 2026](PRODUCTION_REVIEW_CHECKPOINT_2026-10-24.md), and 2 October 2026 snapshots below are historical.
 
 Snapshot: 2 October 2026. Implementation reviewed at commit `d66efff`.
 

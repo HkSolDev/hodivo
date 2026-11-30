@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { ThemeInitScript } from '@/components/layout/theme-toggle';
 import { WorkspaceProvider } from '@/components/providers/workspace-provider';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
@@ -51,15 +52,8 @@ export default function RootLayout({
   );
   return (
     <html lang="en-IN" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(function(){try{var t=localStorage.getItem("aptus-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();',
-          }}
-        />
-      </head>
       <body>
+        <ThemeInitScript />
         <SkipLink />
         <WorkspaceProvider>
           {review ? (

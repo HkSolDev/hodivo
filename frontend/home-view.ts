@@ -46,6 +46,7 @@ export function homeSearchParams(
   const params = new URLSearchParams({ sort: filters.sort });
   if (filters.q) params.set('q', filters.q);
   if (filters.qualification) params.set('qualification', filters.qualification);
+  if (filters.state) params.set('state', filters.state);
   if (page > 1) params.set('page', String(page));
   params.set('layout', view.layout);
   params.set('recLayout', view.recLayout);

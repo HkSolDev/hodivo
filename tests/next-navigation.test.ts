@@ -600,16 +600,16 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       await expect(page).toHaveURL(/qualification=DIPLOMA/);
       await page
         .getByRole('group', { name: 'Sort all jobs' })
-        .getByRole('button', { name: 'Closing last', exact: true })
+        .getByRole('button', { name: 'Closing soon', exact: true })
         .click();
-      await expect(page).toHaveURL(/sort=furthest/);
+      await expect(page).toHaveURL(/sort=soonest/);
       await page.getByRole('link', { name: 'Next page' }).click();
       await expect(page).toHaveURL(/page=2/);
       await expect(page.locator('[data-job-card]')).toHaveCount(1);
       const params = new URL(page.url()).searchParams;
       assert.equal(params.get('q'), 'Technical');
       assert.equal(params.get('qualification'), 'DIPLOMA');
-      assert.equal(params.get('sort'), 'furthest');
+      assert.equal(params.get('sort'), 'soonest');
       assert.equal(params.get('layout'), 'cards');
       await page.getByRole('link', { name: 'View details' }).click();
       await expect(page.locator('.job-detail h1')).toBeVisible();
@@ -623,7 +623,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       await expect(
         page
           .getByRole('group', { name: 'Sort all jobs' })
-          .getByRole('button', { name: 'Closing last', exact: true }),
+          .getByRole('button', { name: 'Closing soon', exact: true }),
       ).toHaveAttribute('aria-pressed', 'true');
       await page.getByRole('searchbox').fill('no-such-job');
       await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -656,9 +656,9 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(noJs.locator('[data-job-card]')).toHaveCount(6);
         await noJs
           .getByRole('group', { name: 'Sort all jobs' })
-          .getByRole('button', { name: 'Closing last', exact: true })
+          .getByRole('button', { name: 'Closing soon', exact: true })
           .click();
-        await expect(noJs).toHaveURL(/sort=furthest/);
+        await expect(noJs).toHaveURL(/sort=soonest/);
         await expect(noJs.getByRole('searchbox')).toHaveValue('Technical');
         await noJs
           .getByRole('form', { name: 'All jobs layout', exact: true })

@@ -13,3 +13,13 @@ export function activeApplicationWhere(
     ],
   };
 }
+
+export function closedApplicationWhere(
+  now = new Date(),
+): Prisma.PostWhereInput {
+  // Exact inverse of activeApplicationWhere: deadlines strictly before today's IST date.
+  const today = indiaDateKey(now);
+  return {
+    applicationLastDate: { lt: new Date(`${today}T00:00:00Z`) },
+  };
+}

@@ -9,6 +9,7 @@ import {
   jobShareUrl,
   trustedPublicOrigin,
 } from '../components/jobs/job-sharing';
+import { JOB_HUBS, hubPath, jobMatchesHub } from '../components/jobs/job-hubs';
 
 const SITEMAP_PAGE_SIZE = 100;
 const SITEMAP_MAX_PAGES = 100;
@@ -68,6 +69,8 @@ export function buildSitemapEntries(
 
   const staticEntries: MetadataRoute.Sitemap = [
     { url: new URL('/', baseOrigin).href },
+    { url: new URL('/jobs', baseOrigin).href },
+    { url: new URL('/jobs/closed', baseOrigin).href },
     { url: new URL('/how-it-works', baseOrigin).href },
     { url: new URL('/typing', baseOrigin).href },
     { url: new URL('/typing/exam', baseOrigin).href },
@@ -75,16 +78,30 @@ export function buildSitemapEntries(
   ];
 
   const seenUrls = new Set<string>(staticEntries.map((entry) => entry.url));
+  const eligibleJobs: PublicJobItem[] = [];
   const jobUrls: string[] = [];
 
   for (const job of jobs) {
     if (!isSitemapEligibleJob(job, now)) {
       continue;
     }
-    const url = jobShareUrl(job.id.trim(), baseOrigin);
+    eligibleJobs.push(job);
+    const url = jobShareUrl(job.id.trim(), baseOrigin, job.slug);
     if (!seenUrls.has(url)) {
       seenUrls.add(url);
       jobUrls.push(url);
+    }
+  }
+
+  const hubUrls: string[] = [];
+  if (eligibleJobs.length > 0) {
+    for (const hub of JOB_HUBS) {
+      if (!eligibleJobs.some((job) => jobMatchesHub(job, hub))) continue;
+      const url = new URL(hubPath(hub.slug), baseOrigin).href;
+      if (!seenUrls.has(url)) {
+        seenUrls.add(url);
+        hubUrls.push(url);
+      }
     }
   }
 
@@ -92,6 +109,7 @@ export function buildSitemapEntries(
 
   return [
     ...staticEntries,
+    ...hubUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
   ];
 }

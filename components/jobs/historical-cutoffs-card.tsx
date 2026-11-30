@@ -36,7 +36,7 @@ export function HistoricalCutoffsCard({
   if (!items.length) return null;
 
   return (
-    <JobDetailSection id="historical-cutoffs" title="Historical cutoffs">
+    <JobDetailSection id="historical-cutoffs" title="Previous cutoffs">
       <div className={styles.list}>
         {items.map((item, idx) => {
           const entries =

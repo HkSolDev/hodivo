@@ -27,7 +27,9 @@ import {
 } from './home-layout-controls';
 import styles from './job-search-controls.module.css';
 import {
+  INDIAN_STATES,
   JOB_QUALIFICATIONS,
+  PUBLIC_SORT_OPTIONS,
   type JobFilters,
 } from '@/frontend/public-job-filters';
 
@@ -35,15 +37,7 @@ const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 const SEARCH_INPUT_ID = 'job-search-q';
-const SORT_OPTIONS: ReadonlyArray<{
-  value: JobFilters['sort'];
-  label: string;
-}> = [
-  { value: 'newest', label: 'Latest' },
-  { value: 'popular', label: 'Trending' },
-  { value: 'soonest', label: 'Closing soon' },
-  { value: 'furthest', label: 'Closing last' },
-];
+const SORT_OPTIONS = PUBLIC_SORT_OPTIONS;
 
 function scrollActivePill(rail: HTMLElement | null) {
   if (!rail || rail.scrollWidth <= rail.clientWidth) return;
@@ -109,6 +103,7 @@ export function JobSearchRegion({
     filters.q,
     filters.qualification,
     filters.sort,
+    filters.state,
     view.layout,
     view.recLayout,
     view.recSort,
@@ -169,6 +164,7 @@ export function JobSearchRegion({
         q: draft,
         qualification: nextQualification,
         sort: filters.sort,
+        ...(filters.state ? { state: filters.state } : {}),
       },
       1,
       syncedView,
@@ -188,6 +184,7 @@ export function JobSearchRegion({
         q: draft,
         qualification: filters.qualification,
         sort: filters.sort,
+        ...(filters.state ? { state: filters.state } : {}),
       },
       1,
       syncedView,
@@ -214,6 +211,9 @@ export function JobSearchRegion({
           {feedback.notice}
         </p>
         <input type="hidden" name="sort" value={filters.sort} />
+        {filters.state && (
+          <input type="hidden" name="state" value={filters.state} />
+        )}
         <HomeViewFields view={syncedView} />
         <div className={styles.query}>
           <label className={styles.searchLabel} htmlFor={SEARCH_INPUT_ID}>
@@ -343,12 +343,17 @@ export function JobSortControl({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [sortValue, setSortValue] = useState(filters.sort);
+  const [stateValue, setStateValue] = useState(filters.state ?? '');
   const sortRailRef = useRef<HTMLDivElement>(null);
   const syncedView = useSyncedHomeView(view);
 
   useEffect(() => {
     setSortValue(filters.sort);
   }, [filters.sort]);
+
+  useEffect(() => {
+    setStateValue(filters.state ?? '');
+  }, [filters.state]);
 
   useEffect(() => {
     scrollActivePill(sortRailRef.current);
@@ -399,6 +404,33 @@ export function JobSortControl({
             );
           })}
         </div>
+        <StateSelectField
+          id="home-state-filter"
+          name="state"
+          value={stateValue}
+          disabled={isPending}
+          options={[
+            { value: '', label: 'All states' },
+            ...INDIAN_STATES.map((stateName) => ({
+              value: stateName,
+              label: stateName,
+            })),
+          ]}
+          onChange={(nextState) => {
+            setStateValue(nextState);
+            startTransition(() => {
+              const params = homeSearchParams(
+                {
+                  ...filters,
+                  ...(nextState ? { state: nextState } : { state: '' }),
+                },
+                1,
+                syncedView,
+              );
+              router.push(`/?${params}#jobs`, { scroll: false });
+            });
+          }}
+        />
         {isPending && (
           <span className={styles.updating} role="status">
             <span className={styles.spinner} aria-hidden="true" />
@@ -407,5 +439,105 @@ export function JobSortControl({
         )}
       </div>
     </Form>
+  );
+}
+
+function StateSelectField({
+  id,
+  name,
+  value,
+  disabled,
+  options,
+  onChange,
+}: {
+  id: string;
+  name?: string;
+  value: string;
+  disabled?: boolean;
+  options: ReadonlyArray<{ value: string; label: string }>;
+  onChange: (value: string) => void;
+}) {
+  const currentLabel =
+    options.find((opt) => opt.value === value)?.label ?? 'All states';
+  return (
+    <div className={styles.stateGroup}>
+      <label className={styles.pillLabel} htmlFor={id}>
+        State
+      </label>
+      <span
+        className={styles.stateWrap}
+        data-active={value ? 'true' : undefined}
+      >
+        <span className={styles.stateFace} aria-hidden="true">
+          <span className={styles.stateLabelText}>{currentLabel}</span>
+          <svg className={styles.stateChevron} viewBox="0 0 12 12">
+            <path
+              d="M3 4.5 6 7.5 9 4.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+        <select
+          id={id}
+          name={name}
+          aria-label="Filter jobs by state"
+          className={styles.stateSelectOverlay}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          {options.map((opt) => (
+            <option key={opt.value || 'all'} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </span>
+    </div>
+  );
+}
+
+export interface StateNavOption {
+  value: string;
+  label: string;
+  href: string;
+}
+
+export function StateSelectNav({
+  id = 'hub-state-filter',
+  value,
+  options,
+}: {
+  id?: string;
+  value: string;
+  options: readonly StateNavOption[];
+}) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [selected, setSelected] = useState(value);
+
+  useEffect(() => {
+    setSelected(value);
+  }, [value]);
+
+  return (
+    <StateSelectField
+      id={id}
+      value={selected}
+      disabled={isPending}
+      options={options}
+      onChange={(nextValue) => {
+        const target = options.find((opt) => opt.value === nextValue);
+        if (!target || nextValue === value) return;
+        setSelected(nextValue);
+        startTransition(() => {
+          router.push(target.href);
+        });
+      }}
+    />
   );
 }

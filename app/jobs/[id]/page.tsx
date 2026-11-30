@@ -1,17 +1,56 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import {
   DEFAULT_PRODUCTION_ORIGIN,
   isSafeJobId,
+  jobDetailJsonLd,
   jobMetadata,
-  jobPostingJsonLd,
+  jobPath,
   trustedPublicOrigin,
 } from '../../../components/jobs/job-sharing';
+import { fetchPublicJobs } from '../../../components/jobs/catalogue-grid';
+import type { PublicJobItem } from '../../../components/jobs/job-card';
+import {
+  findJobHub,
+  hubBreadcrumbJsonLd,
+  hubMetadata,
+  isHubRefined,
+  parseHubRefineParams,
+} from '../../../components/jobs/job-hubs';
+import {
+  JobsArchiveView,
+  parseArchivePageParam,
+} from '../../../components/jobs/jobs-archive-view';
 import {
   JobDetailContent,
   type JobDetailData,
 } from '../../../components/jobs/job-detail-content';
+
+function pickSimilarOpenJobs(
+  current: JobDetailData,
+  candidates: PublicJobItem[],
+): PublicJobItem[] {
+  const org = (
+    current.reviewedDetails?.recruiting_body ??
+    current.organization ??
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const edu = (current.educationRequired ?? '').trim().toLowerCase();
+  return candidates
+    .filter((item) => item.id !== current.id)
+    .sort((a, b) => {
+      const aOrg = org && (a.organization ?? '').toLowerCase().includes(org);
+      const bOrg = org && (b.organization ?? '').toLowerCase().includes(org);
+      if (aOrg !== bOrg) return aOrg ? -1 : 1;
+      const aEdu = edu && (a.educationRequired ?? '').toLowerCase() === edu;
+      const bEdu = edu && (b.educationRequired ?? '').toLowerCase() === edu;
+      return aEdu === bEdu ? 0 : aEdu ? -1 : 1;
+    })
+    .slice(0, 6);
+}
 
 type JobDetailFetchResult =
   | { status: 'ok'; job: JobDetailData }
@@ -55,8 +94,32 @@ const fetchJobDetail = cache(async function fetchJobDetail(
 
 export async function generateMetadata(props: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const params = await props.params;
+  const hub = findJobHub(params.id);
+  if (hub) {
+    const rawParams = (await props.searchParams) ?? {};
+    const page = parseArchivePageParam(rawParams);
+    const refine = parseHubRefineParams(hub, rawParams);
+    const listing =
+      page !== null
+        ? await fetchPublicJobs(page, {
+            ...hub.filters,
+            qualification: refine.qualification,
+            sort: refine.sort,
+            status: 'open',
+          })
+        : null;
+    return hubMetadata(
+      hub,
+      page,
+      listing?.pagination.totalItems ?? 0,
+      process.env.SITE_URL,
+      new Date(),
+      isHubRefined(hub, refine),
+    );
+  }
   const result = await fetchJobDetail(params.id);
   if (result.status === 'not_found') {
     return {
@@ -93,8 +156,27 @@ export async function generateMetadata(props: {
 
 export default async function JobDetailPage(props: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await props.params;
+  const hub = findJobHub(params.id);
+  if (hub) {
+    const rawParams = (await props.searchParams) ?? {};
+    const page = parseArchivePageParam(rawParams);
+    const refine = parseHubRefineParams(hub, rawParams);
+    const breadcrumb = hubBreadcrumbJsonLd(hub, process.env.SITE_URL);
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c'),
+          }}
+        />
+        <JobsArchiveView status="open" hub={hub} page={page} refine={refine} />
+      </>
+    );
+  }
   const result = await fetchJobDetail(params.id);
 
   if (result.status === 'not_found') {
@@ -105,26 +187,42 @@ export default async function JobDetailPage(props: {
     throw new Error('Job details temporarily unavailable');
   }
 
+  if (result.job.slug && params.id !== result.job.slug) {
+    permanentRedirect(jobPath(result.job.id, result.job.slug));
+  }
+
   const origin =
     trustedPublicOrigin(process.env.SITE_URL, {
       allowLocalhost: false,
       fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
     }) ?? DEFAULT_PRODUCTION_ORIGIN;
-  const jsonLd = !result.job.designReview
-    ? jobPostingJsonLd(result.job, origin)
+  const schemas = !result.job.designReview
+    ? jobDetailJsonLd(result.job, origin)
+    : [];
+  const listing = !result.job.designReview
+    ? await fetchPublicJobs(1, {
+        q: '',
+        qualification: '',
+        sort: 'newest',
+        status: 'open',
+      })
     : null;
+  const similarJobs = listing?.data
+    ? pickSimilarOpenJobs(result.job, listing.data)
+    : [];
 
   return (
     <>
-      {jsonLd ? (
+      {schemas.map((schema, index) => (
         <script
+          key={index}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
           }}
         />
-      ) : null}
-      <JobDetailContent job={result.job} />
+      ))}
+      <JobDetailContent job={result.job} similarJobs={similarJobs} />
     </>
   );
 }

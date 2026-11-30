@@ -33,8 +33,22 @@ export async function fetchPublicJobs(
   page: number,
   filters: JobFilters,
 ): Promise<JobsApiResponse | null> {
-  const result = await fetchPublicJobsCached<JobsApiResponse>(page, filters);
-  if (!result?.data.length || result.designReview) return result;
+  // Send single-state selections through `q` when no keyword is typed so
+  // upstream backends without `?state=` still return state-filtered jobs.
+  const upstreamFilters: JobFilters =
+    filters.state && !filters.q
+      ? { ...filters, q: filters.state, state: '' }
+      : filters;
+  const result = await fetchPublicJobsCached<JobsApiResponse>(
+    page,
+    upstreamFilters,
+  );
+  if (
+    !Array.isArray(result?.data) ||
+    !result.data.length ||
+    result.designReview
+  )
+    return result;
 
   const params = new URLSearchParams();
   for (const { id } of result.data) params.append('id', id);
@@ -75,7 +89,9 @@ export function CatalogueGrid({
   view: HomeView;
   result: JobsApiResponse | null;
 }) {
-  const hasFilters = Boolean(filters.q || filters.qualification);
+  const hasFilters = Boolean(
+    filters.q || filters.qualification || filters.state,
+  );
   const firstPage = `/?${homeSearchParams(filters, 1, view)}#jobs`;
 
   return (
@@ -86,7 +102,13 @@ export function CatalogueGrid({
     >
       <div className={`results-heading ${styles.header}`}>
         <div>
-          <h2 id="jobs-title">{hasFilters ? 'Search results' : 'All jobs'}</h2>
+          <h2 id="jobs-title">
+            {filters.state && !filters.q && !filters.qualification
+              ? `${filters.state} jobs`
+              : hasFilters
+                ? 'Search results'
+                : 'All jobs'}
+          </h2>
           {result && (
             <p className={`muted ${styles.count}`}>
               {result.pagination.totalItems}{' '}
@@ -128,7 +150,7 @@ export function CatalogueGrid({
               <Link href={firstPage}>Return to the first page.</Link>
             ) : hasFilters ? (
               <Link
-                href={`/?${homeSearchParams({ ...filters, q: '', qualification: '' }, 1, view)}`}
+                href={`/?${homeSearchParams({ ...filters, q: '', qualification: '', state: '' }, 1, view)}`}
               >
                 Clear search and filter
               </Link>
@@ -184,15 +206,6 @@ export function CatalogueGrid({
           )}
         </>
       )}
-      <details className="home-browsing-help">
-        <summary>About search and deadlines</summary>
-        <p>
-          Search checks job titles, organization names and qualification text.
-          Jobs with past application deadlines are hidden using India time. Jobs
-          without a deadline remain listed. Check the recruitment notice for
-          current dates.
-        </p>
-      </details>
     </section>
   );
 }

@@ -71,7 +71,9 @@ export default async function HomePage(props: {
   const review = localReview && result?.designReview === true;
   if (!review) delete view.reviewProfile;
   const ready = view.reviewProfile === 'ready';
-  const searching = Boolean(filters.q || filters.qualification);
+  const searching = Boolean(
+    filters.q || filters.qualification || filters.state,
+  );
 
   const content = (
     <div className="home-page">

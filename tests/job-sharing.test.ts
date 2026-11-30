@@ -259,10 +259,16 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
     entries.map((entry) => entry.url),
     [
       'https://hodivo.app/',
+      'https://hodivo.app/jobs',
+      'https://hodivo.app/jobs/closed',
       'https://hodivo.app/how-it-works',
       'https://hodivo.app/typing',
       'https://hodivo.app/typing/exam',
       'https://hodivo.app/tools/prepare-file',
+      'https://hodivo.app/jobs/latest',
+      'https://hodivo.app/jobs/closing-soon',
+      'https://hodivo.app/jobs/graduate',
+      'https://hodivo.app/jobs/btech',
       'https://hodivo.app/jobs/live-today-ist',
     ],
   );
@@ -294,6 +300,8 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
     previewEntries.map((entry) => entry.url),
     [
       'https://hodivo.app/',
+      'https://hodivo.app/jobs',
+      'https://hodivo.app/jobs/closed',
       'https://hodivo.app/how-it-works',
       'https://hodivo.app/typing',
       'https://hodivo.app/typing/exam',

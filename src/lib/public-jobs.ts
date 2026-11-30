@@ -2,11 +2,15 @@ import { publicJobPresentation } from './public-job-presentation.js';
 import { prismaRead } from '../db.js';
 import type { Prisma } from '../../generated/prisma/index.js';
 import type { JobFilters } from '../../frontend/public-job-filters.js';
-import { activeApplicationWhere } from './application-deadline.js';
+import {
+  activeApplicationWhere,
+  closedApplicationWhere,
+} from './application-deadline.js';
 
 // Shared by the JSON API and HTML catalogue; never select user/profile data.
 export const publicFields = {
   id: true,
+  slug: true,
   postName: true,
   organization: true,
   postGroup: true,
@@ -42,7 +46,15 @@ export function listPublicJobs(
   now = new Date(),
   visitorCounts?: ReadonlyMap<string, number>,
 ) {
-  const conditions: Prisma.PostWhereInput[] = [activeApplicationWhere(now)];
+  const status = filters?.status ?? 'open';
+  const conditions: Prisma.PostWhereInput[] =
+    status === 'all'
+      ? []
+      : [
+          status === 'closed'
+            ? closedApplicationWhere(now)
+            : activeApplicationWhere(now),
+        ];
   if (filters?.q) {
     const keyword = filters.q.replace(/[\\%_]/g, '\\$&');
     conditions.push({
@@ -50,6 +62,27 @@ export function listPublicJobs(
         { postName: { contains: keyword, mode: 'insensitive' } },
         { educationRequired: { contains: keyword, mode: 'insensitive' } },
         { organization: { contains: keyword, mode: 'insensitive' } },
+        {
+          reviewedDetails: {
+            path: ['locations'],
+            array_contains: [filters.q],
+          },
+        },
+      ],
+    });
+  }
+  if (filters?.state) {
+    const stateKeyword = filters.state.replace(/[\\%_]/g, '\\$&');
+    conditions.push({
+      OR: [
+        { postName: { contains: stateKeyword, mode: 'insensitive' } },
+        { organization: { contains: stateKeyword, mode: 'insensitive' } },
+        {
+          reviewedDetails: {
+            path: ['locations'],
+            array_contains: [filters.state],
+          },
+        },
       ],
     });
   }
@@ -163,18 +196,18 @@ export function listPublicJobs(
 }
 
 export async function getPublicJob(
-  id: string,
+  idOrSlug: string,
   database: typeof prismaRead = prismaRead,
 ) {
-  const job = await database.post.findUnique({
-    where: { id },
-    select: {
-      ...publicFields,
-      reviewedDetails: true,
-      eligibilityRules: true,
-      categoryRelaxationApplies: true,
-      categoryRelaxationRules: true,
-    },
-  });
+  const select = {
+    ...publicFields,
+    reviewedDetails: true,
+    eligibilityRules: true,
+    categoryRelaxationApplies: true,
+    categoryRelaxationRules: true,
+  } satisfies Prisma.PostSelect;
+  const job =
+    (await database.post.findUnique({ where: { id: idOrSlug }, select })) ??
+    (await database.post.findUnique({ where: { slug: idOrSlug }, select }));
   return job ? publicJobPresentation(job) : null;
 }

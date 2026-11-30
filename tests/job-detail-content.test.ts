@@ -142,9 +142,9 @@ test('renders complete job details with linked requirements and application acti
 
   assert.match(markup, /Technical Assistant — Physics and Electronics/);
   assert.match(markup, /Example Public Research Institute/);
-  assert.match(markup, /Qualification routes/);
+  assert.match(markup, /Education &amp; qualification/);
   assert.match(markup, /Diploma in Electronics/);
-  assert.match(markup, /Age requirements and relaxations/);
+  assert.match(markup, /Age limit &amp; relaxations/);
   assert.match(markup, /Applicant requirements/);
   assert.match(markup, /Vacancies and pay/);
   assert.match(markup, /Application portal/);
@@ -173,7 +173,7 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
   assert.match(markup, /New Delhi, Delhi NCR/);
 
   // Experience
-  assert.match(markup, /Experience requirements/);
+  assert.match(markup, /Work experience/);
   assert.match(markup, /2 years/);
   assert.match(
     markup,
@@ -200,8 +200,8 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
   assert.match(markup, /Class 10 Certificate for date of birth proof/);
   assert.match(markup, /Relevant experience certificate from employer/);
 
-  // Important dates and additional requirements
-  assert.match(markup, /Important dates and additional details/);
+  // Important dates and other notes
+  assert.match(markup, /Important dates/);
   assert.match(markup, /Official notification date/);
   assert.match(markup, /10 Nov 2026/);
   assert.match(markup, /Applications open/);
@@ -319,7 +319,7 @@ test('does not render unsafe recruitment links or empty-field placeholders', () 
   assert.doesNotMatch(markup, /Selection process/);
   assert.doesNotMatch(markup, /How to apply/);
   assert.doesNotMatch(markup, /Required documents/);
-  assert.doesNotMatch(markup, /Experience requirements/);
+  assert.doesNotMatch(markup, /Work experience/);
   assert.doesNotMatch(markup, /Application fees/);
 });
 
@@ -562,7 +562,7 @@ test('renders JobDetailSection disclosure toggle with responsive button markup',
   const markup = renderToStaticMarkup(
     createElement(JobDetailContent, { job: completeJob }),
   );
-  assert.match(markup, /Qualification routes/);
+  assert.match(markup, /Education &amp; qualification/);
   assert.match(markup, /Hide<span class="toggleSuffix"> details<\/span>/);
   assert.match(markup, /class="toggleButton"/);
 });
