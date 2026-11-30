@@ -61,6 +61,27 @@ export function listPublicJobs(
         { postName: { contains: keyword, mode: 'insensitive' } },
         { educationRequired: { contains: keyword, mode: 'insensitive' } },
         { organization: { contains: keyword, mode: 'insensitive' } },
+        {
+          reviewedDetails: {
+            path: ['locations'],
+            array_contains: [filters.q],
+          },
+        },
+      ],
+    });
+  }
+  if (filters?.state) {
+    const stateKeyword = filters.state.replace(/[\\%_]/g, '\\$&');
+    conditions.push({
+      OR: [
+        { postName: { contains: stateKeyword, mode: 'insensitive' } },
+        { organization: { contains: stateKeyword, mode: 'insensitive' } },
+        {
+          reviewedDetails: {
+            path: ['locations'],
+            array_contains: [filters.state],
+          },
+        },
       ],
     });
   }

@@ -1,10 +1,73 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {
+  INDIAN_STATES,
+  JOB_QUALIFICATIONS,
+  PUBLIC_SORT_OPTIONS,
+} from '@/frontend/public-job-filters';
 import { fetchPublicJobs } from './catalogue-grid';
 import { HomeLayoutList } from './home-layout-controls';
 import { JobCard } from './job-card';
+import { StateSelectNav, type StateNavOption } from './job-search-controls';
+import {
+  FEATURED_DIRECTORY_HUB_SLUGS,
+  findEducationHub,
+  findJobHub,
+  hubHeading,
+  hubHref,
+  hubPath,
+  stateHubSlug,
+  type HubRefineParams,
+  type JobHub,
+} from './job-hubs';
 import { publicPageMetadata } from './job-sharing';
 import styles from './catalogue-grid.module.css';
+import searchStyles from './job-search-controls.module.css';
+import layoutStyles from './home-layout-controls.module.css';
+
+function qualificationPillHref(
+  qualification: (typeof JOB_QUALIFICATIONS)[number]['value'] | '',
+  hub?: JobHub,
+  refine?: HubRefineParams,
+): string {
+  if (hub && refine && hub.group !== 'education') {
+    return hubHref(hub, { ...refine, qualification });
+  }
+  if (!qualification) return '/jobs';
+  const target = findEducationHub(qualification);
+  if (!target) return '/jobs';
+  if (hub && refine) {
+    return hubHref(target, { ...refine, qualification });
+  }
+  return hubPath(target.slug);
+}
+
+function buildStateNavOptions(
+  hub?: JobHub,
+  refine?: HubRefineParams,
+): StateNavOption[] {
+  const allHref =
+    hub && refine
+      ? hub.group === 'state'
+        ? '/jobs'
+        : hubHref(hub, { ...refine, state: '' })
+      : '/jobs';
+  const items: StateNavOption[] = [
+    { value: '', label: 'All states', href: allHref },
+  ];
+  for (const state of INDIAN_STATES) {
+    const href =
+      hub && refine
+        ? hub.group === 'state'
+          ? hubHref({ ...hub, slug: stateHubSlug(state) }, refine)
+          : hubHref(hub, { ...refine, state })
+        : hubPath(stateHubSlug(state));
+    items.push({ value: state, label: state, href });
+  }
+  return items;
+}
+
+const HUB_SORT_OPTIONS = PUBLIC_SORT_OPTIONS;
 
 const ARCHIVE_VIEW = {
   layout: 'rows',
@@ -67,27 +130,78 @@ export function jobsArchiveMetadata(
 export async function JobsArchiveView({
   status,
   page,
+  hub,
+  refine,
 }: {
   status: ArchiveStatus;
   page: number | null;
+  hub?: JobHub;
+  refine?: HubRefineParams;
 }) {
+  const baseHref = hub ? hubPath(hub.slug) : archivePath(status);
   if (page === null) {
     return (
       <div className="notice notice-error">
         <h1>Check your page number</h1>
         <p>Use a valid page number to browse the jobs directory.</p>
-        <Link href={archivePath(status)}>Back to directory</Link>
+        <Link href={baseHref}>Back to directory</Link>
       </div>
     );
   }
 
-  const result = await fetchPublicJobs(page, {
-    q: '',
-    qualification: '',
-    sort: 'newest',
-    status,
-  });
-  const isClosed = status === 'closed';
+  const activeRefine: HubRefineParams | undefined = hub
+    ? (refine ?? {
+        qualification: hub.filters.qualification,
+        sort: hub.filters.sort,
+        state: hub.filters.state ?? '',
+        layout: 'rows',
+      })
+    : undefined;
+  const effectiveFilters =
+    hub && activeRefine
+      ? {
+          ...hub.filters,
+          qualification: activeRefine.qualification,
+          sort: activeRefine.sort,
+          ...(activeRefine.state ? { state: activeRefine.state } : {}),
+          status: 'open' as const,
+        }
+      : {
+          q: '',
+          qualification: '' as const,
+          sort: 'newest' as const,
+          status,
+        };
+  const result = await fetchPublicJobs(page, effectiveFilters);
+  const isClosed = !hub && status === 'closed';
+  const viewMode =
+    hub && activeRefine
+      ? ({ ...ARCHIVE_VIEW, layout: activeRefine.layout } as const)
+      : ARCHIVE_VIEW;
+  const heading = hub
+    ? hubHeading(hub)
+    : isClosed
+      ? 'Closed Government Jobs Archive'
+      : 'Open Government Jobs';
+  const featuredHubs =
+    !hub && !isClosed
+      ? FEATURED_DIRECTORY_HUB_SLUGS.map((slug) => findJobHub(slug)).filter(
+          (item): item is JobHub => Boolean(item),
+        )
+      : [];
+  const stateNavOptions = !isClosed
+    ? buildStateNavOptions(hub, activeRefine)
+    : [];
+  const activeQualification =
+    hub && activeRefine
+      ? activeRefine.qualification
+      : !hub && !isClosed
+        ? ''
+        : undefined;
+  const pageHref = (targetPage: number) =>
+    hub && activeRefine
+      ? hubHref(hub, activeRefine, targetPage)
+      : archivePath(status, targetPage);
 
   return (
     <div className="home-page">
@@ -95,52 +209,130 @@ export async function JobsArchiveView({
         <nav className="small muted" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           {' › '}
-          {isClosed ? (
+          {hub || isClosed ? (
             <>
               <Link href="/jobs">Jobs</Link>
               {' › '}
-              <span aria-current="page">Closed archive</span>
+              <span aria-current="page">
+                {hub ? hub.label : 'Closed archive'}
+              </span>
             </>
           ) : (
             <span aria-current="page">Jobs</span>
           )}
         </nav>
 
-        <div className={`results-heading ${styles.header}`}>
-          <div>
-            <h1 id="jobs-dir-title">
-              {isClosed
-                ? 'Closed Government Jobs Archive'
-                : 'Open Government Jobs'}
-            </h1>
-            <p className={`muted ${styles.count}`}>
-              {result
-                ? `${result.pagination.totalItems} ${isClosed ? 'closed jobs' : 'open jobs'}`
+        <div className={styles.hubHeader}>
+          <h1 id="jobs-dir-title" className={styles.hubTitle}>
+            {heading}
+          </h1>
+          <p className={styles.hubCount}>
+            {result
+              ? `${result.pagination.totalItems} ${isClosed ? 'closed jobs' : 'open jobs'}`
+              : hub
+                ? hub.description
                 : isClosed
                   ? 'Past notifications whose application deadline has passed.'
                   : 'Live government job notifications currently accepting applications.'}
-            </p>
-          </div>
-          <nav className="home-result-controls" aria-label="Job status">
-            <Link href="/" className="button button-secondary">
-              Search &amp; filter jobs
-            </Link>
-            <Link
-              href="/jobs"
-              className={!isClosed ? 'button' : 'button button-secondary'}
-              aria-current={!isClosed ? 'page' : undefined}
+          </p>
+          {hub && activeRefine && (
+            <div
+              className={`${layoutStyles.switch} ${styles.hubSwitch}`}
+              aria-label="Jobs layout"
             >
-              Open jobs
-            </Link>
-            <Link
-              href="/jobs/closed"
-              className={isClosed ? 'button' : 'button button-secondary'}
-              aria-current={isClosed ? 'page' : undefined}
-            >
-              Closed archive
-            </Link>
-          </nav>
+              <Link
+                href={hubHref(hub, { ...activeRefine, layout: 'rows' })}
+                aria-pressed={activeRefine.layout === 'rows'}
+              >
+                List
+              </Link>
+              <Link
+                href={hubHref(hub, { ...activeRefine, layout: 'cards' })}
+                aria-pressed={activeRefine.layout === 'cards'}
+              >
+                Cards
+              </Link>
+            </div>
+          )}
         </div>
+
+        {(hub || !isClosed) && activeQualification !== undefined && (
+          <div className={styles.hubToolbar}>
+            <div className={searchStyles.pillGroup}>
+              <span className={searchStyles.pillLabel}>Qualification</span>
+              <div
+                className={searchStyles.pillRail}
+                aria-label={
+                  hub
+                    ? `Filter ${hub.label} jobs by qualification`
+                    : 'Filter jobs by qualification'
+                }
+              >
+                <Link
+                  href={qualificationPillHref('', hub, activeRefine)}
+                  className={searchStyles.pill}
+                  aria-pressed={activeQualification === ''}
+                >
+                  All
+                </Link>
+                {JOB_QUALIFICATIONS.map((q) => (
+                  <Link
+                    key={q.value}
+                    href={qualificationPillHref(q.value, hub, activeRefine)}
+                    className={searchStyles.pill}
+                    aria-pressed={activeQualification === q.value}
+                  >
+                    {q.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {hub && activeRefine ? (
+              <div className={searchStyles.sortBar} aria-label="Sort and state">
+                <span className={searchStyles.pillLabel}>Sort</span>
+                {HUB_SORT_OPTIONS.map((opt) => (
+                  <Link
+                    key={opt.value}
+                    href={hubHref(hub, { ...activeRefine, sort: opt.value })}
+                    className={searchStyles.pill}
+                    aria-pressed={activeRefine.sort === opt.value}
+                  >
+                    {opt.label}
+                  </Link>
+                ))}
+                <StateSelectNav
+                  value={activeRefine.state}
+                  options={stateNavOptions}
+                />
+              </div>
+            ) : (
+              featuredHubs.length > 0 && (
+                <div className={searchStyles.sortBar}>
+                  <div
+                    className={searchStyles.pillRail}
+                    aria-label="Browse by category"
+                  >
+                    {featuredHubs.map((item) => (
+                      <Link
+                        key={item.slug}
+                        href={hubPath(item.slug)}
+                        className={searchStyles.pill}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                  <StateSelectNav
+                    id="dir-state-filter"
+                    value=""
+                    options={stateNavOptions}
+                  />
+                </div>
+              )
+            )}
+          </div>
+        )}
 
         {!result ? (
           <div className="notice notice-error">
@@ -149,20 +341,22 @@ export async function JobsArchiveView({
         ) : result.data.length === 0 ? (
           <div className="panel">
             <h3>
-              {isClosed
-                ? 'No closed job notifications are archived yet.'
-                : 'No open job notifications are listed right now.'}
+              {hub
+                ? `No open ${hub.label} job notifications are listed right now.`
+                : isClosed
+                  ? 'No closed job notifications are archived yet.'
+                  : 'No open job notifications are listed right now.'}
             </h3>
             <p className="muted">
-              <Link href={isClosed ? '/jobs' : '/jobs/closed'}>
-                {isClosed ? 'View open jobs' : 'View closed archive'}
+              <Link href={hub || isClosed ? '/jobs' : '/jobs/closed'}>
+                {hub || isClosed ? 'View all open jobs' : 'View closed archive'}
               </Link>
             </p>
           </div>
         ) : (
           <>
             <HomeLayoutList
-              view={ARCHIVE_VIEW}
+              view={viewMode}
               className={`${styles.grid} home-job-list`}
             >
               {result.data.map((job) => (
@@ -175,7 +369,7 @@ export async function JobsArchiveView({
                 {result.pagination.page > 1 && (
                   <Link
                     className="button button-secondary"
-                    href={archivePath(status, result.pagination.page - 1)}
+                    href={pageHref(result.pagination.page - 1)}
                     rel="prev"
                   >
                     ← Previous page
@@ -188,7 +382,7 @@ export async function JobsArchiveView({
                 {result.pagination.page < result.pagination.totalPages && (
                   <Link
                     className="button button-secondary"
-                    href={archivePath(status, result.pagination.page + 1)}
+                    href={pageHref(result.pagination.page + 1)}
                     rel="next"
                   >
                     Next page →

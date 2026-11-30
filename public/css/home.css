@@ -1,6 +1,6 @@
 .home-page {
   padding-top: 40px;
-  padding-bottom: var(--space-8);
+  padding-bottom: 0;
 }
 .home-page .home-intro {
   padding: 0;
@@ -235,14 +235,6 @@
   background: var(--soft);
   font-size: 14px;
 }
-.home-browsing-help {
-  margin-top: var(--space-5);
-  color: var(--muted);
-  font-size: 13px;
-}
-.home-browsing-help p {
-  max-width: 65ch;
-}
 .home-review-tools {
   margin-top: var(--space-3);
   border: 1px dashed var(--control-line);
@@ -330,7 +322,7 @@
 @media (max-width: 759px) {
   .home-page {
     padding-top: 16px;
-    padding-bottom: var(--space-6);
+    padding-bottom: 0;
   }
   .home-page .home-intro {
     margin-bottom: 12px;

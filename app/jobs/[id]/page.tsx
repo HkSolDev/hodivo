@@ -11,6 +11,17 @@ import {
 import { fetchPublicJobs } from '../../../components/jobs/catalogue-grid';
 import type { PublicJobItem } from '../../../components/jobs/job-card';
 import {
+  findJobHub,
+  hubBreadcrumbJsonLd,
+  hubMetadata,
+  isHubRefined,
+  parseHubRefineParams,
+} from '../../../components/jobs/job-hubs';
+import {
+  JobsArchiveView,
+  parseArchivePageParam,
+} from '../../../components/jobs/jobs-archive-view';
+import {
   JobDetailContent,
   type JobDetailData,
 } from '../../../components/jobs/job-detail-content';
@@ -82,8 +93,32 @@ const fetchJobDetail = cache(async function fetchJobDetail(
 
 export async function generateMetadata(props: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const params = await props.params;
+  const hub = findJobHub(params.id);
+  if (hub) {
+    const rawParams = (await props.searchParams) ?? {};
+    const page = parseArchivePageParam(rawParams);
+    const refine = parseHubRefineParams(hub, rawParams);
+    const listing =
+      page !== null
+        ? await fetchPublicJobs(page, {
+            ...hub.filters,
+            qualification: refine.qualification,
+            sort: refine.sort,
+            status: 'open',
+          })
+        : null;
+    return hubMetadata(
+      hub,
+      page,
+      listing?.pagination.totalItems ?? 0,
+      process.env.SITE_URL,
+      new Date(),
+      isHubRefined(hub, refine),
+    );
+  }
   const result = await fetchJobDetail(params.id);
   if (result.status === 'not_found') {
     return {
@@ -120,8 +155,27 @@ export async function generateMetadata(props: {
 
 export default async function JobDetailPage(props: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await props.params;
+  const hub = findJobHub(params.id);
+  if (hub) {
+    const rawParams = (await props.searchParams) ?? {};
+    const page = parseArchivePageParam(rawParams);
+    const refine = parseHubRefineParams(hub, rawParams);
+    const breadcrumb = hubBreadcrumbJsonLd(hub, process.env.SITE_URL);
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c'),
+          }}
+        />
+        <JobsArchiveView status="open" hub={hub} page={page} refine={refine} />
+      </>
+    );
+  }
   const result = await fetchJobDetail(params.id);
 
   if (result.status === 'not_found') {

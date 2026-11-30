@@ -1,49 +1,125 @@
-# Hodivo SEO Architecture & Guardrails
+# Hodivo SEO Architecture, UX Invariants & Guardrails
 
-This document records **why** Hodivo (`https://hodivo.app`) structures its URLs, metadata, JSON-LD, sitemaps, and internal links the way it does, so future changes never accidentally drop search rankings or trigger Google Search Console (GSC) penalties.
+Updated: 30 November 2026 (`feat/seo-levels`)
+
+This document records **what** Hodivo (`https://hodivo.app`) implements for search visibility and UX, **why** each architectural decision was chosen, and the **hard guardrails** future engineers and AI assistants must preserve so changes never trigger Google Search Console (GSC) penalties, Soft-404s, crawl waste, or layout regressions.
 
 ---
 
-## 1. Core Principles
+## Roadmap Status (`feat/seo-levels`)
+
+| Level | Scope                                                                                      | Status       |
+| :---- | :----------------------------------------------------------------------------------------- | :----------- |
+| **0** | SEO guardrails doc + DRY rules in `CODING_STANDARD.md`                                     | Done (`cdee867`) |
+| **1** | Permanent `/jobs` & `/jobs/closed` archive + footer links + `sitemap.xml` archive URLs     | Done (`cdee867`) |
+| **2** | Expired `200 OK` + `Article` & `BreadcrumbList` JSON-LD + `SimilarJobsShelf` + prep tools  | Done (`7ec16ff`) |
+| **3** | Clean hubs (`/jobs/<hub>`), anti-Soft-404, State/Sort/UI polish, Apple Footer, `/how-it-works` | Ready to commit |
+| **4** | Readable keyword slugs (`/jobs/<slug>-<year>-<id>`), permanent `301`/`308` redirects, lifecycle fields | Next |
+
+---
+
+## 1. Core SEO & Search Console Principles
 
 1. **Permanent Job URLs (`200 OK` forever):**
-   - Never delete or `404` expired `/jobs/[id]` pages. `getPublicJob()` in `src/lib/public-jobs.ts` intentionally fetches jobs regardless of `applicationLastDate`.
-   - Deleting expired jobs destroys backlinks and search authority.
+   - Never delete or return `404` for expired `/jobs/[id]` pages. `getPublicJob()` in `src/lib/public-jobs.ts` intentionally fetches jobs regardless of `applicationLastDate`.
+   - Deleting expired notices destroys accumulated backlinks, seasonal exam authority, and historical search traffic.
 2. **Strict `JobPosting` Expiration (IST Calendar Boundary):**
-   - `jobPostingJsonLd()` in `components/jobs/job-sharing.ts` emits `schema.org/JobPosting` **only** when `officialPostedDate` is known and `applicationLastDate >= indiaDateKey(now)`.
-   - Once `applicationLastDate` passes (midnight IST), `JobPosting` MUST be omitted to avoid Google Search Console expired-job violations; expired pages should show a clear closed notice and `Article` + `BreadcrumbList` JSON-LD instead.
-3. **Parameterized URLs vs. Clean Indexable Hubs:**
-   - Query-string filter/sort URLs on `/` (e.g. `/?sort=soonest&layout=rows...`, `/?q=...`, `/?qualification=...`) intentionally emit `robots: { index: false, follow: true }` and canonicalize to `https://hodivo.app/` (`homeCatalogMetadata` in `components/jobs/job-sharing.ts`).
-   - **Rule:** Never rely on `?sort=...` or `?qualification=...` to rank in Google. Any landing page meant to rank (e.g. _Latest_, _Closing Soon_, _10th Pass_, _Rajasthan_) MUST have a clean, parameter-free canonical path under `/jobs/...`.
-4. **Anti-Soft-404 Rule:**
-   - Unknown or typoed `/jobs/<invalid>` routes must return a real `404` (`notFound()`).
-   - Never publish/index a hub page with `0` jobs as an empty shell without either active jobs, closed-archive fallback content, or `noindex` until inventory exists.
-5. **No Orphan Pages (Crawl-Graph Rule):**
-   - Every `/jobs/[id]` page (open or closed) must be reachable via internal `<a href>` links (from `/`, `/jobs`, or hub pages) and should link outward to:
-     - Relevant hub/category pages (qualification, state)
-     - 3–4 similar **open** jobs
-     - Hodivo preparation tools (`/tools/prepare-file`, `/typing`, `/typing/exam`)
+   - `jobPostingJsonLd()` in `components/jobs/job-sharing.ts` emits `schema.org/JobPosting` **only** when `officialPostedDate` is verified and `applicationLastDate >= indiaDateKey(now)` (`Asia/Kolkata` midnight).
+   - Once `applicationLastDate` passes, `jobDetailJsonLd()` strips `JobPosting` (preventing GSC expired-job warnings) and emits `Article` + `BreadcrumbList` JSON-LD instead, while `JobDetailContent` displays a clear closed notice, `SimilarJobsShelf` (`pickSimilarOpenJobs`), and preparation tool links.
+3. **Parameterized Queries vs. Clean Indexable Hubs:**
+   - Query-string combinations on `/` (`/?q=...`, `/?state=...`, `/?qualification=...`, `/?sort=...`, `/?layout=...`, `/?page=1`) emit `robots: { index: false, follow: true }` and canonicalize to `https://hodivo.app/` (`homeCatalogMetadata` in `components/jobs/job-sharing.ts`).
+   - Only clean paginated root routes (`/?page=2`, `/?page=3`, … without filter/sort overrides) self-canonicalize cleanly for deep crawl traversal.
+   - **Rule:** Never try to rank query-string filter URLs in Google. Every rankable category, state, or urgency view lives at a parameter-free path (`/jobs`, `/jobs/closed`, `/jobs/<hub>`) registered in `JOB_HUBS` (`components/jobs/job-hubs.ts`).
+4. **Anti-Soft-404 Rule (`noindex` when empty or refined + Populated-Only Sitemap):**
+   - Unknown `/jobs/<invalid>` slugs must return HTTP `404` (`notFound()`).
+   - Valid hubs in `JOB_HUBS` return `200 OK`, dynamically compute the current IST year (never hardcode years), and set `robots: { index: false, follow: true }` inside `hubMetadata()` whenever **either**:
+     - the hub has `0` matching jobs, **or**
+     - query refinements are applied (`?qualification=`, `?sort=`, `?state=` checked via `isHubRefined`), canonicalizing back to the clean unrefined hub path.
+   - `buildSitemapEntries()` in `app/sitemap.ts` includes only hubs where at least one live job matches `jobMatchesHub(job, hub)`. Empty hubs never appear in `sitemap.xml`.
+5. **No Orphan Pages & Intentional Crawl Equity:**
+   - Every `/jobs/[id]` page is reachable through `/`, `/jobs`, `/jobs/closed`, and `/jobs/<hub>`, and links outward to hub pages, up to 6 similar open jobs, and prep tools (`/tools/prepare-file`, `/typing`, `/typing/exam`).
+   - Global navigation links in [`Footer`](components/layout/footer.tsx) distribute link equity only to indexable routes—never to `noindex` private/auth routes (`/saved`, `/profile`, `/results`, `/sign-in`).
 
 ---
 
-## 2. File Ownership Map
+## 2. Architecture & Design Decisions ("Why We Built It This Way")
 
-| Concern                                                     | Source of Truth                                                    |
-| :---------------------------------------------------------- | :----------------------------------------------------------------- |
-| Canonical URLs, `JobPosting` JSON-LD, `homeCatalogMetadata` | `components/jobs/job-sharing.ts`                                   |
-| `robots.txt` & disallowed private paths                     | `app/robots.ts`                                                    |
-| Dynamic `sitemap.xml`                                       | `app/sitemap.ts`                                                   |
-| Open/closed job filtering (`activeApplicationWhere`)        | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`        |
-| Job detail page & metadata                                  | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx` |
+### A. State Filtering & Production Backend Compatibility
+
+- **Single source of truth:** `INDIAN_STATES` (33 Indian states/UTs) and `normalizeIndianState()` live once in `frontend/public-job-filters.ts` and are reused by `STATE_HUBS` (`components/jobs/job-hubs.ts`), `StateSelectField` / `StateSelectNav` (`components/jobs/job-search-controls.tsx`), and `JobsArchiveView` (`components/jobs/jobs-archive-view.tsx`).
+- **Two clean URL behaviors depending on context:**
+  - **Home (`/`):** `StateSelectField` submits `/?state=<State>#jobs` (handled as `noindex, follow` with canonical `/`).
+  - **Hubs & `/jobs`:** `StateSelectNav` navigates to the canonical state hub `/jobs/<state-slug>` (`stateHubSlug`) when on `/jobs` or switching states on a state hub; on non-state hubs (like `/jobs/graduate`) it applies `?state=<State>` (canonicalized to the unrefined hub + `noindex, follow`).
+- **CRITICAL Deployment Invariant (`BACKEND_INTERNAL_URL=https://hodivo.app`):**
+  - While local `.env` points `BACKEND_INTERNAL_URL` to production (`https://hodivo.app`), production `/api/jobs` may lag behind local `src/lib/public-jobs.ts`.
+  - Therefore:
+    1. `src/lib/public-jobs.ts` implements full `filters.state` matching across `postName`, `organization`, and `reviewedDetails.locations` (using Prisma JSON `array_contains`) **and** includes `reviewedDetails.locations` inside `filters.q`.
+    2. `STATE_HUBS` define `filters: { q: state, ... }` and `fetchPublicJobs()` in `components/jobs/catalogue-grid.tsx` forwards a solo `filters.state` (when `filters.q` is empty) via `q: filters.state` as well as `state`.
+  - **Do not simplify `fetchPublicJobs` back to `?state=` only** without confirming production `hodivo.app` API deployment supports `filters.state` and `reviewedDetails.locations`.
+
+### B. 3-Pill Sort Policy (`Latest`, `Trending`, `Closing soon`)
+
+- **UI change & reason:** Removed `"Closing last"` (`furthest`) from visible sort pills (`PUBLIC_SORT_OPTIONS` in `frontend/public-job-filters.ts`). Job aspirants look for newest notices, popular drives, or urgent closing deadlines—not deadlines furthest in the future.
+- **Backward-compatibility guardrail:** Keep `'furthest'` accepted internally by `readJobFilters()`, `src/lib/public-jobs.ts`, `src/routes/jobs.ts`, and `components/jobs/home-recommendations.tsx` so deep links and API consumers do not break cleanly if `?sort=furthest` arrives.
+
+### C. Hub & Home Toolbar Consistency (`Apple Hierarchy`)
+
+- **Hub Header & Toolbar (`components/jobs/jobs-archive-view.tsx`, `catalogue-grid.module.css`):**
+  - Order follows Apple visual hierarchy: **Breadcrumb** → **Title (`<h1>`) + count** (paired top-right with `[ List | Cards ]` switch) → unified `.hubToolbar` card (`Qualification` `pillRail`, `Sort` pills, `State` dropdown).
+  - Qualification filter uses Home’s exact `searchStyles.pillRail` across **all** hubs (including `/jobs/graduate`, `/jobs/diploma`, etc.) instead of plain `"Also check:"` text links; switching degrees on a degree hub navigates directly to that degree’s canonical hub via `qualificationPillHref()` rather than stacking query params.
+- **Scroll clarity & noise removal:**
+  - `.catalogue` sets `scroll-margin-top: calc(var(--site-header-height, 76px) + var(--space-5))` so hash jumps (`#jobs`) clear the sticky header cleanly.
+  - Removed redundant `<details className="home-browsing-help">About search and deadlines</details>` under pagination; deadline verification rules are covered cleanly in the footer notice and `/how-it-works`.
+
+### D. Footer Directory & Social Links (`components/layout/footer.tsx`)
+
+- **Structure (Apple 3-Tier Pattern):**
+  1. Top footnote strip (verify source notice disclaimer).
+  2. Data-driven 4-column directory (`FOOTER_COLUMNS` in `footer.tsx` → 2×2 grid on `< 760px` mobile):
+     - **Explore jobs:** `/jobs`, `/jobs/closed`, `/jobs/graduate`, `/jobs/12th-pass`, `/jobs/10th-pass`
+     - **Exam tools:** `/typing`, `/typing/exam`, `/typing/leaderboard`, `/typing/progress`, `/tools/prepare-file` (`prefetch={false}`)
+     - **Guide:** `/how-it-works` (`"How Hodivo works"`), `/`, `/jobs/diploma`, `/jobs/postgraduate`
+     - **Connect:** YouTube (`https://www.youtube.com/@Hodivo`), X (`https://x.com/HodivoApp`), Instagram (`https://www.instagram.com/hodivo.app/`) with `target="_blank" rel="me noopener noreferrer"` and inline monochrome SVG icons (`SocialIcon`).
+  3. Bottom wordmark bar (`Hodivo` + brand dot + tagline).
+- **Do-Not-Break SEO & DOM Rules in Footer:**
+  - **No `<h2>`/`<h3>` inside Footer:** Column titles use `<p id={...}>` + `aria-labelledby` inside `<nav aria-label="Footer navigation">` so global footer columns never pollute the document heading outline (`<h1> → <h2> → <h3>`) of job detail or hub pages.
+  - **Preserve `"How Hodivo works"` and `"Typing practice"` link labels:** Tested by `tests/next-navigation.test.ts` and `tests/typing-practice.test.ts` and critical for crawler discovery.
+  - **Keep `.site-footer` class on `<footer>`:** `public/css/layout.css` hides `body:has(#typing-title) .site-footer` and `body:has(#typing-exam-title) .site-footer` for zero-scroll typing views.
+  - **No `noindex` links in Footer:** Keep `/saved` and `/profile` out of the global footer so crawler equity flows only to indexable pages.
+
+### E. `/how-it-works` (`app/how-it-works/page.tsx`)
+
+- Updated from legacy prototype copy (`03 / BEFORE YOU APPLY`) to a 2×2 card overview matching the real current product (filter notifications → profile matching → typing & file-prep tools → official PDF verification).
+- Preserves `publicPageMetadata` (`HOW_IT_WORKS_SEO_TITLE`, `HOW_IT_WORKS_SEO_DESCRIPTION`) and canonical `https://hodivo.app/how-it-works`.
 
 ---
 
-## 3. Pre-PR SEO Checklist
+## 3. File Ownership Map
 
-Before merging any PR that touches routes, metadata, sitemaps, or job pages:
+| Concern                                                              | Source of Truth                                                      |
+| :------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata` | `components/jobs/job-sharing.ts`                                     |
+| Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined` | `components/jobs/job-hubs.ts`                                |
+| Archive/Hub view (`JobsArchiveView`) & shared state/degree links     | `components/jobs/jobs-archive-view.tsx`                              |
+| `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`             | `frontend/public-job-filters.ts`, `frontend/home-view.ts`            |
+| `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion` | `components/jobs/job-search-controls.tsx`                      |
+| `robots.txt` & disallowed private paths                              | `app/robots.ts`                                                      |
+| Dynamic populated-only `sitemap.xml` (`buildSitemapEntries`)         | `app/sitemap.ts`                                                     |
+| Open/closed deadline bounds & PostgreSQL queries                     | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`          |
+| Job detail + Hub dispatch (`[id]/page.tsx`) & closed detail UX       | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx`   |
+| Global SEO directory footer & official social links (`rel="me"`)     | `components/layout/footer.tsx`, `components/layout/footer.module.css` |
+| Live product explainer (`/how-it-works`)                             | `app/how-it-works/page.tsx`, `app/how-it-works/how-it-works.module.css` |
 
-- [ ] Expired `/jobs/[id]` pages still return `200 OK` and omit `JobPosting` JSON-LD.
+---
+
+## 4. Pre-PR SEO & Regression Checklist
+
+Before committing or merging any PR that touches routes, metadata, sitemaps, filters, footer, or job pages:
+
+- [ ] Expired `/jobs/[id]` pages still return `200 OK`, strip `JobPosting` JSON-LD, and emit `Article` + `BreadcrumbList`.
 - [ ] Every public page sets `alternates.canonical` using `trustedPublicOrigin(..., { allowLocalhost: false, fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN })`.
-- [ ] Parameterized search/filter URLs on `/` remain `noindex, follow` (do not leak duplicate query URLs into the index).
-- [ ] New indexable hub routes are added to `app/sitemap.ts` and have real `404` handling for invalid slugs.
+- [ ] Parameterized search/filter/state URLs on `/` (`/?q=...`, `/?state=...`, `/?sort=...`) remain `noindex, follow` with canonical `/`.
+- [ ] Hubs with `0` jobs or query refinements (`isHubRefined`) remain `noindex, follow`; `buildSitemapEntries` excludes empty hubs.
+- [ ] Unknown `/jobs/<invalid>` routes return real `404` (`notFound()`).
+- [ ] Footer links avoid `noindex` routes (`/profile`, `/saved`), preserve `"How Hodivo works"` & `"Typing practice"`, keep `.site-footer` hook, and do not introduce `<h2>`/`<h3>` headings.
 - [ ] Private routes (`/profile`, `/saved`, `/results`, `/sign-in`, `/auth/`, `/admin/`, `/api/`) remain disallowed in `app/robots.ts`.

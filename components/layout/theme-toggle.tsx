@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useServerInsertedHTML } from 'next/navigation';
 
 type Theme = 'light' | 'dark';
 
@@ -18,6 +19,22 @@ function storedTheme(): Theme | null {
 function currentTheme(): Theme {
   const explicit = document.documentElement.getAttribute('data-theme');
   return explicit === 'dark' ? 'dark' : 'light';
+}
+
+export function ThemeInitScript() {
+  const inserted = useRef(false);
+  useServerInsertedHTML(() => {
+    if (inserted.current) return null;
+    inserted.current = true;
+    return (
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){try{var t=localStorage.getItem("${storageKey}");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`,
+        }}
+      />
+    );
+  });
+  return null;
 }
 
 export function ThemeToggle() {

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  PUBLIC_SORT_OPTIONS,
   jobSearchParams,
   readJobFilters,
 } from '../frontend/public-job-filters';
@@ -15,6 +16,14 @@ import {
   isJobApplicationClosed,
   jobDetailJsonLd,
 } from '../components/jobs/job-sharing';
+import {
+  findJobHub,
+  hubHeading,
+  hubHref,
+  hubMetadata,
+  isHubRefined,
+  parseHubRefineParams,
+} from '../components/jobs/job-hubs';
 import { JobDetailContent } from '../components/jobs/job-detail-content';
 
 test('readJobFilters validates optional status and preserves default shape', () => {
@@ -167,4 +176,111 @@ test('JobDetailContent renders closed notice, breadcrumb, tools links, and simil
   assert.ok(
     markup.indexOf('id="similar-jobs"') < markup.indexOf('id="prepare-tools"'),
   );
+});
+
+test('Level 3 hubs enforce anti-Soft-404 noindex when empty and dynamic IST year', () => {
+  const gradHub = findJobHub('graduate');
+  assert.ok(gradHub);
+  assert.equal(
+    hubHeading(gradHub, new Date('2026-12-31T18:29:00Z')),
+    'Graduate Govt Jobs 2026',
+  );
+  assert.equal(
+    hubHeading(gradHub, new Date('2026-12-31T18:31:00Z')),
+    'Graduate Govt Jobs 2027',
+  );
+
+  const liveMeta = hubMetadata(
+    gradHub,
+    1,
+    12,
+    'https://hodivo.app',
+    new Date('2026-11-30T00:00:00Z'),
+  );
+  assert.equal(
+    liveMeta.alternates?.canonical,
+    'https://hodivo.app/jobs/graduate',
+  );
+  assert.equal(liveMeta.robots, undefined);
+
+  const emptyMeta = hubMetadata(
+    gradHub,
+    1,
+    0,
+    'https://hodivo.app',
+    new Date('2026-11-30T00:00:00Z'),
+  );
+  assert.deepEqual(emptyMeta.robots, { index: false, follow: true });
+  assert.equal(findJobHub('jammu')?.slug, 'jammu-and-kashmir');
+  assert.equal(findJobHub('mba')?.slug, 'mba');
+});
+
+test('buildSitemapEntries includes only populated hubs and omits empty hubs', () => {
+  const entries = buildSitemapEntries(
+    [
+      {
+        id: 'guj-police-1',
+        postName: 'Gujarat Police Constable 2026',
+        organization: 'Gujarat Police Recruitment Board',
+        vacancies: 1000,
+        applicationLastDate: '2026-12-20',
+        educationRequired: '12th pass (HSC)',
+        source: { name: 'GPRB' },
+      },
+    ],
+    {
+      origin: 'https://hodivo.app',
+      now: new Date('2026-11-30T00:00:00Z'),
+    },
+  );
+  const urls = entries.map((entry) => entry.url);
+  assert.ok(urls.includes('https://hodivo.app/jobs/latest'));
+  assert.ok(urls.includes('https://hodivo.app/jobs/closing-soon'));
+  assert.ok(urls.includes('https://hodivo.app/jobs/12th-pass'));
+  assert.ok(urls.includes('https://hodivo.app/jobs/police'));
+  assert.ok(urls.includes('https://hodivo.app/jobs/gujarat'));
+  assert.ok(!urls.includes('https://hodivo.app/jobs/mizoram'));
+  assert.ok(!urls.includes('https://hodivo.app/jobs/phd'));
+});
+
+test('State filter and 3-pill sort work cleanly across Home and hubs', () => {
+  assert.deepEqual(
+    PUBLIC_SORT_OPTIONS.map((opt) => opt.value),
+    ['newest', 'popular', 'soonest'],
+  );
+
+  assert.deepEqual(readJobFilters(new URLSearchParams('state=bihar')), {
+    q: '',
+    qualification: '',
+    sort: 'newest',
+    state: 'Bihar',
+  });
+  assert.deepEqual(readJobFilters(new URLSearchParams('state=')), {
+    q: '',
+    qualification: '',
+    sort: 'newest',
+  });
+  assert.equal(readJobFilters(new URLSearchParams('state=unknown')), null);
+  assert.equal(
+    jobSearchParams({
+      q: '',
+      qualification: 'DIPLOMA',
+      sort: 'soonest',
+      state: 'Jammu and Kashmir',
+    }).toString(),
+    'sort=soonest&qualification=DIPLOMA&state=Jammu+and+Kashmir',
+  );
+
+  const jkHub = findJobHub('jammu');
+  const diplomaHub = findJobHub('diploma');
+  assert.ok(jkHub && diplomaHub);
+
+  const jkRefine = parseHubRefineParams(jkHub, { state: 'Bihar' });
+  assert.equal(jkRefine.state, 'Jammu and Kashmir');
+  assert.equal(isHubRefined(jkHub, jkRefine), false);
+
+  const dipRefine = parseHubRefineParams(diplomaHub, { state: 'bihar' });
+  assert.equal(dipRefine.state, 'Bihar');
+  assert.equal(isHubRefined(diplomaHub, dipRefine), true);
+  assert.equal(hubHref(diplomaHub, dipRefine), '/jobs/diploma?state=Bihar');
 });

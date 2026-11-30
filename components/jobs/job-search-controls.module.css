@@ -230,6 +230,101 @@
   max-width: 100%;
 }
 
+.stateGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.stateWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 999px;
+}
+
+.stateFace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: min(220px, 65vw);
+  padding: 6px 12px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.stateLabelText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stateWrap:hover .stateFace {
+  background: var(--soft);
+  border-color: var(--control-line);
+}
+
+.stateWrap:has(.stateSelectOverlay:focus-visible) .stateFace {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.stateWrap[data-active='true'] .stateFace {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.stateWrap[data-active='true']:hover .stateFace {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.stateChevron {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  color: currentColor;
+  opacity: 0.72;
+}
+
+.stateWrap[data-active='true'] .stateChevron {
+  opacity: 0.95;
+}
+
+.stateSelectOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
 .pill,
 .search .pill {
   display: inline-flex;
@@ -245,6 +340,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -353,5 +449,11 @@
     min-height: var(--target);
     padding: 8px 16px;
     font-size: 0.875rem;
+  }
+
+  .stateFace {
+    min-height: var(--target);
+    padding: 8px 14px 8px 16px;
+    max-width: min(240px, 70vw);
   }
 }
