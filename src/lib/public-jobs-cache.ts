@@ -5,15 +5,28 @@ import { getPublicJob, listPublicJobs } from './public-jobs.js';
 import { JOB_VISITORS_KEY, readJobVisitors } from './job-visitors.js';
 import { indiaDateKey } from '../../frontend/india-date.js';
 
-export function createPublicJobsCache(url: string) {
-  const redis = createClient({
-    url,
-    disableOfflineQueue: true,
-    commandsQueueMaxLength: 256,
-    socket: { connectTimeout: 500 },
-  });
-  redis.on('error', () => {});
-  void redis.connect().catch(() => {});
+export type PublicJobsRedisClient = Pick<
+  ReturnType<typeof createClient>,
+  'isReady' | 'isOpen' | 'get' | 'set' | 'hGetAll' | 'hmGet' | 'destroy'
+>;
+
+export function createPublicJobsCache(
+  url: string,
+  redisOverride?: PublicJobsRedisClient,
+) {
+  const redis =
+    redisOverride ??
+    (() => {
+      const client = createClient({
+        url,
+        disableOfflineQueue: true,
+        commandsQueueMaxLength: 256,
+        socket: { connectTimeout: 500 },
+      });
+      client.on('error', () => {});
+      void client.connect().catch(() => {});
+      return client;
+    })();
 
   async function withDeadline<T>(command: Promise<T>): Promise<T | undefined> {
     let cancelTimer = () => {};
@@ -40,14 +53,16 @@ export function createPublicJobsCache(url: string) {
     // Committed Post and Source row versions retire keys even during Redis outages.
     async function version() {
       const [row] = await database.$queryRaw<
-        { post: string; source: string }[]
+        { id: string; post: string; source: string }[]
       >`
-        SELECT p.xmin::text AS post, s.xmin::text AS source
+        SELECT p.id AS id, p.xmin::text AS post, s.xmin::text AS source
         FROM "Post" p JOIN "Source" s ON s.id = p."sourceId"
-        WHERE p.id = ${id}
+        WHERE p.id = ${id} OR p.slug = ${id}
+        ORDER BY (p.id = ${id}) DESC
+        LIMIT 1
       `;
       return row
-        ? `hodivo:jobs:detail:v2:${id}:${row.post}:${row.source}`
+        ? `hodivo:jobs:detail:v2:${row.id}:${row.post}:${row.source}`
         : null;
     }
 
@@ -95,7 +110,9 @@ export function createPublicJobsCache(url: string) {
       (pageSize !== 10 && pageSize !== 30) ||
       (filters?.sort !== 'newest' && !snapshot) ||
       filters?.q ||
-      filters?.qualification
+      filters?.qualification ||
+      filters?.state ||
+      (filters?.status && filters.status !== 'open')
     )
       return load();
 
