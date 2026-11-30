@@ -13,8 +13,8 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 | **0** | SEO guardrails doc + DRY rules in `CODING_STANDARD.md`                                     | Done (`cdee867`) |
 | **1** | Permanent `/jobs` & `/jobs/closed` archive + footer links + `sitemap.xml` archive URLs     | Done (`cdee867`) |
 | **2** | Expired `200 OK` + `Article` & `BreadcrumbList` JSON-LD + `SimilarJobsShelf` + prep tools  | Done (`7ec16ff`) |
-| **3** | Clean hubs (`/jobs/<hub>`), anti-Soft-404, State/Sort/UI polish, Apple Footer, `/how-it-works` | Ready to commit |
-| **4** | Readable keyword slugs (`/jobs/<slug>-<year>-<id>`), permanent `301`/`308` redirects, lifecycle fields | Next |
+| **3** | Clean hubs (`/jobs/<hub>`), anti-Soft-404, State/Sort/UI polish, Apple Footer, `/how-it-works` | Done (`3816596`) |
+| **4** | Readable keyword slugs (`/jobs/<clean-title>-<year>-<shortId>`), permanent `308` redirects, backfill script | Implemented (ready to commit) |
 
 ---
 

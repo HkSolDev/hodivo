@@ -128,6 +128,7 @@ export interface ReviewedDetails {
 
 export interface JobDetailData {
   id: string;
+  slug?: string | null;
   postName: string;
   organization?: string | null;
   postGroup?: string | null;

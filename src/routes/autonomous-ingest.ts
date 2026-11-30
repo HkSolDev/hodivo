@@ -9,6 +9,7 @@ import {
 } from '../../scripts/store-extraction-candidate.js';
 import { validatePost } from '../../scripts/validate-post.js';
 import { prisma } from '../db.js';
+import { buildJobSlug } from '../lib/job-slug.js';
 import { notifyJobsRevalidated } from '../lib/notify-jobs-revalidation.js';
 import { enqueueSyncEvents, sourceSyncEvent } from '../lib/sync-queue.js';
 
@@ -655,9 +656,20 @@ export async function ingestAutonomousNotice(
       const priorPost = existingByTitle.get(createData.postName.toLowerCase());
 
       if (!priorPost) {
+        const publishedAt = new Date();
         const created = await db.post.create({
-          data: { ...createData, publishedAt: new Date() },
-          select: { id: true },
+          data: { ...createData, publishedAt },
+          select: {
+            id: true,
+            postName: true,
+            officialPostedDate: true,
+            applicationLastDate: true,
+          },
+        });
+        const slug = buildJobSlug({ ...created, publishedAt });
+        await db.post.update({
+          where: { id: created.id },
+          data: { slug },
         });
         savedPostIds.push(created.id);
         detailIds.add(created.id);

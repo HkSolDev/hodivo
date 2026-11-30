@@ -102,8 +102,20 @@ export function trustedPublicOrigin(
   }
 }
 
-export function jobShareUrl(id: string, origin: string): string {
-  return new URL(`/jobs/${encodeURIComponent(id)}`, origin).href;
+export function jobPath(id: string, slug?: string | null): string {
+  const target =
+    typeof slug === 'string' && slug.trim() && isSafeJobId(slug.trim())
+      ? slug.trim()
+      : id;
+  return `/jobs/${encodeURIComponent(target)}`;
+}
+
+export function jobShareUrl(
+  id: string,
+  origin: string,
+  slug?: string | null,
+): string {
+  return new URL(jobPath(id, slug), origin).href;
 }
 
 export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
@@ -135,7 +147,7 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
     .join(' · ');
   if (!origin) return { title, description };
   const base = parseTrustedOriginUrl(origin);
-  const url = jobShareUrl(job.id, base.origin);
+  const url = jobShareUrl(job.id, base.origin, job.slug);
   const image = {
     url: new URL('/share-image', base).href,
     width: 1200,

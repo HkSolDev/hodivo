@@ -6,10 +6,12 @@ import {
   summarizeQualification,
 } from '@/lib/jobs/format-qualification';
 import styles from './job-card.module.css';
+import { jobPath } from './job-sharing';
 import { SaveJobButton } from './save-job-button';
 
 export interface PublicJobItem {
   id: string;
+  slug?: string | null;
   postName: string;
   organization?: string | null;
   appointmentType?: string | null;
@@ -67,7 +69,7 @@ export function JobCard({
   const hasAppointmentType =
     Boolean(appointmentType) && !/^not specified$/i.test(appointmentType!);
 
-  const detailHref = `/jobs/${encodeURIComponent(job.id)}`;
+  const detailHref = jobPath(job.id, job.slug);
   const body = (
     <>
       <div className={styles.primary}>

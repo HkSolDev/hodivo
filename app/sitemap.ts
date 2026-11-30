@@ -86,7 +86,7 @@ export function buildSitemapEntries(
       continue;
     }
     eligibleJobs.push(job);
-    const url = jobShareUrl(job.id.trim(), baseOrigin);
+    const url = jobShareUrl(job.id.trim(), baseOrigin, job.slug);
     if (!seenUrls.has(url)) {
       seenUrls.add(url);
       jobUrls.push(url);

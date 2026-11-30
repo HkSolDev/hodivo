@@ -198,6 +198,9 @@ model Post {
   // (calendar date only). Null when unverified; never inferred from fetchedAt
   // or publishedAt.
   officialPostedDate        DateTime? @db.Date
+  // Readable canonical URL slug locked with recruitment year (e.g.
+  // "appsc-group-ii-services-2026-usvdaqll"). Nullable for safe rollout.
+  slug                      String?   @unique
   savedBy                   SavedJob[]
 
   @@unique([extractionCandidateId, candidatePostIndex])

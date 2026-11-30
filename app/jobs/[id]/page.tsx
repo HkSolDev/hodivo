@@ -1,11 +1,12 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import {
   DEFAULT_PRODUCTION_ORIGIN,
   isSafeJobId,
   jobDetailJsonLd,
   jobMetadata,
+  jobPath,
   trustedPublicOrigin,
 } from '../../../components/jobs/job-sharing';
 import { fetchPublicJobs } from '../../../components/jobs/catalogue-grid';
@@ -184,6 +185,10 @@ export default async function JobDetailPage(props: {
 
   if (result.status === 'unavailable') {
     throw new Error('Job details temporarily unavailable');
+  }
+
+  if (result.job.slug && params.id !== result.job.slug) {
+    permanentRedirect(jobPath(result.job.id, result.job.slug));
   }
 
   const origin =

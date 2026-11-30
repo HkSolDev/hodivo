@@ -15,7 +15,11 @@ import { buildSitemapEntries } from '../app/sitemap';
 import {
   isJobApplicationClosed,
   jobDetailJsonLd,
+  jobMetadata,
+  jobPath,
+  jobShareUrl,
 } from '../components/jobs/job-sharing';
+import { buildJobSlug } from '../src/lib/job-slug';
 import {
   findJobHub,
   hubHeading,
@@ -283,4 +287,64 @@ test('State filter and 3-pill sort work cleanly across Home and hubs', () => {
   assert.equal(dipRefine.state, 'Bihar');
   assert.equal(isHubRefined(diplomaHub, dipRefine), true);
   assert.equal(hubHref(diplomaHub, dipRefine), '/jobs/diploma?state=Bihar');
+});
+
+test('Level 4 readable slugs avoid collisions, strip parenthetical noise, and wire canonicals/sitemap', () => {
+  const s1 = buildJobSlug({
+    id: 'cmwsjv6b00001ems0luufoh42',
+    postName: 'Special Tiger Guard',
+    officialPostedDate: '2026-10-01',
+  });
+  const s2 = buildJobSlug({
+    id: 'cmwod2og00002ems099887766',
+    postName: 'Special Tiger Guard',
+    officialPostedDate: '2026-10-01',
+  });
+  assert.equal(s1, 'special-tiger-guard-2026-luufoh42');
+  assert.equal(s2, 'special-tiger-guard-2026-99887766');
+  assert.notEqual(s1, s2);
+
+  const longSlug = buildJobSlug({
+    id: 'cmwsjresy000eems0usvdaqll',
+    postName:
+      'APPSC Group-II Services (471 Executive + 249 Non-Executive across 30 Post Codes)',
+    applicationLastDate: '2026-12-11',
+  });
+  assert.equal(longSlug, 'appsc-group-ii-services-2026-usvdaqll');
+
+  assert.equal(jobPath('cmwsjresy000eems0usvdaqll', longSlug), `/jobs/${longSlug}`);
+  assert.equal(jobPath('cmwsjresy000eems0usvdaqll', null), '/jobs/cmwsjresy000eems0usvdaqll');
+  assert.equal(
+    jobShareUrl('cmwsjresy000eems0usvdaqll', 'https://hodivo.app', longSlug),
+    `https://hodivo.app/jobs/${longSlug}`,
+  );
+
+  const meta = jobMetadata(
+    {
+      id: 'cmwsjresy000eems0usvdaqll',
+      slug: longSlug,
+      postName: 'APPSC Group-II Services',
+      source: { name: 'APPSC' },
+    },
+    'https://hodivo.app',
+  );
+  assert.equal(meta.alternates?.canonical, `https://hodivo.app/jobs/${longSlug}`);
+
+  const entries = buildSitemapEntries(
+    [
+      {
+        id: 'cmwsjresy000eems0usvdaqll',
+        slug: longSlug,
+        postName: 'APPSC Group-II Services',
+        organization: 'APPSC',
+        vacancies: 720,
+        applicationLastDate: '2026-12-11',
+        educationRequired: 'Graduation',
+        source: { name: 'APPSC' },
+      },
+    ],
+    'https://hodivo.app',
+    new Date('2026-11-30T10:00:00Z'),
+  );
+  assert.ok(entries.some((e) => e.url === `https://hodivo.app/jobs/${longSlug}`));
 });

@@ -10,6 +10,7 @@ import {
 // Shared by the JSON API and HTML catalogue; never select user/profile data.
 export const publicFields = {
   id: true,
+  slug: true,
   postName: true,
   organization: true,
   postGroup: true,
@@ -195,18 +196,18 @@ export function listPublicJobs(
 }
 
 export async function getPublicJob(
-  id: string,
+  idOrSlug: string,
   database: typeof prismaRead = prismaRead,
 ) {
-  const job = await database.post.findUnique({
-    where: { id },
-    select: {
-      ...publicFields,
-      reviewedDetails: true,
-      eligibilityRules: true,
-      categoryRelaxationApplies: true,
-      categoryRelaxationRules: true,
-    },
-  });
+  const select = {
+    ...publicFields,
+    reviewedDetails: true,
+    eligibilityRules: true,
+    categoryRelaxationApplies: true,
+    categoryRelaxationRules: true,
+  } satisfies Prisma.PostSelect;
+  const job =
+    (await database.post.findUnique({ where: { id: idOrSlug }, select })) ??
+    (await database.post.findUnique({ where: { slug: idOrSlug }, select }));
   return job ? publicJobPresentation(job) : null;
 }
