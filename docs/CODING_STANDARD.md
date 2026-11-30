@@ -62,6 +62,12 @@ constraints, concurrency invariants, or a necessary workaround. Do not narrate
 every line, leave commented-out code, or describe implementation as verified
 when it has not been tested. Keep explanations for the reviewer in documentation.
 
+## Frontend DRY, Component Reuse & Apple-HIG Consistency
+
+- **Always reuse existing components, helpers, and CSS first.** Before writing any new card, list, button, tab, pagination, or fetch/filter logic, inspect `components/` and `frontend/` and reuse what already exists (`CatalogueGrid`, `HomeLayoutList`, `JobCard`, `.button`, `.sort-options`, `publicPageMetadata`, etc.).
+- **Parameterize instead of duplicating.** When a new route needs a slight variation (such as `/jobs` vs `/jobs/closed` or a different `basePath`/`title`), parameterize the shared component rather than creating parallel markup or styles.
+- **Minimal diff & consistent Apple-HIG feel.** Keep changes as small as possible so less JavaScript ships, bundles stay fast, and typography, spacing, and controls stay uniform across every page.
+
 ## Honest checks and handoff
 
 A behavioural test checks an observable outcome: after logout, the old cookie

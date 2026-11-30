@@ -2,7 +2,10 @@ import { publicJobPresentation } from './public-job-presentation.js';
 import { prismaRead } from '../db.js';
 import type { Prisma } from '../../generated/prisma/index.js';
 import type { JobFilters } from '../../frontend/public-job-filters.js';
-import { activeApplicationWhere } from './application-deadline.js';
+import {
+  activeApplicationWhere,
+  closedApplicationWhere,
+} from './application-deadline.js';
 
 // Shared by the JSON API and HTML catalogue; never select user/profile data.
 export const publicFields = {
@@ -42,7 +45,15 @@ export function listPublicJobs(
   now = new Date(),
   visitorCounts?: ReadonlyMap<string, number>,
 ) {
-  const conditions: Prisma.PostWhereInput[] = [activeApplicationWhere(now)];
+  const status = filters?.status ?? 'open';
+  const conditions: Prisma.PostWhereInput[] =
+    status === 'all'
+      ? []
+      : [
+          status === 'closed'
+            ? closedApplicationWhere(now)
+            : activeApplicationWhere(now),
+        ];
   if (filters?.q) {
     const keyword = filters.q.replace(/[\\%_]/g, '\\$&');
     conditions.push({

@@ -259,6 +259,8 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
     entries.map((entry) => entry.url),
     [
       'https://hodivo.app/',
+      'https://hodivo.app/jobs',
+      'https://hodivo.app/jobs/closed',
       'https://hodivo.app/how-it-works',
       'https://hodivo.app/typing',
       'https://hodivo.app/typing/exam',
@@ -294,6 +296,8 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
     previewEntries.map((entry) => entry.url),
     [
       'https://hodivo.app/',
+      'https://hodivo.app/jobs',
+      'https://hodivo.app/jobs/closed',
       'https://hodivo.app/how-it-works',
       'https://hodivo.app/typing',
       'https://hodivo.app/typing/exam',
