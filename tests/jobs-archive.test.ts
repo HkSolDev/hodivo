@@ -312,8 +312,14 @@ test('Level 4 readable slugs avoid collisions, strip parenthetical noise, and wi
   });
   assert.equal(longSlug, 'appsc-group-ii-services-2026-usvdaqll');
 
-  assert.equal(jobPath('cmwsjresy000eems0usvdaqll', longSlug), `/jobs/${longSlug}`);
-  assert.equal(jobPath('cmwsjresy000eems0usvdaqll', null), '/jobs/cmwsjresy000eems0usvdaqll');
+  assert.equal(
+    jobPath('cmwsjresy000eems0usvdaqll', longSlug),
+    `/jobs/${longSlug}`,
+  );
+  assert.equal(
+    jobPath('cmwsjresy000eems0usvdaqll', null),
+    '/jobs/cmwsjresy000eems0usvdaqll',
+  );
   assert.equal(
     jobShareUrl('cmwsjresy000eems0usvdaqll', 'https://hodivo.app', longSlug),
     `https://hodivo.app/jobs/${longSlug}`,
@@ -328,7 +334,10 @@ test('Level 4 readable slugs avoid collisions, strip parenthetical noise, and wi
     },
     'https://hodivo.app',
   );
-  assert.equal(meta.alternates?.canonical, `https://hodivo.app/jobs/${longSlug}`);
+  assert.equal(
+    meta.alternates?.canonical,
+    `https://hodivo.app/jobs/${longSlug}`,
+  );
 
   const entries = buildSitemapEntries(
     [
@@ -346,5 +355,7 @@ test('Level 4 readable slugs avoid collisions, strip parenthetical noise, and wi
     'https://hodivo.app',
     new Date('2026-11-30T10:00:00Z'),
   );
-  assert.ok(entries.some((e) => e.url === `https://hodivo.app/jobs/${longSlug}`));
+  assert.ok(
+    entries.some((e) => e.url === `https://hodivo.app/jobs/${longSlug}`),
+  );
 });

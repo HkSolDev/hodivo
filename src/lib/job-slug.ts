@@ -56,8 +56,7 @@ export function buildJobSlug(
     String(fallbackYear);
   const suffix = shortIdSuffix(input.id);
 
-  const hasYearSuffix =
-    titleSlug === year || titleSlug.endsWith(`-${year}`);
+  const hasYearSuffix = titleSlug === year || titleSlug.endsWith(`-${year}`);
   return hasYearSuffix
     ? `${titleSlug}-${suffix}`
     : `${titleSlug}-${year}-${suffix}`;

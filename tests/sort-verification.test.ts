@@ -231,6 +231,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       env: {
         ...process.env,
         BACKEND_INTERNAL_URL: `http://127.0.0.1:${address.port}`,
+        APTUS_JOBS_CACHE_SECONDS: '0',
       },
       stdio: 'pipe',
     },

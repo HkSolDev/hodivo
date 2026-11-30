@@ -142,6 +142,12 @@ await test('organization crosses ingestion and public API without source fallbac
               educationRequired: { contains: 'Research', mode: 'insensitive' },
             },
             { organization: { contains: 'Research', mode: 'insensitive' } },
+            {
+              reviewedDetails: {
+                path: ['locations'],
+                array_contains: ['Research'],
+              },
+            },
           ],
         },
       ],

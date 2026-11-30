@@ -8,12 +8,12 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 
 ## Roadmap Status (`feat/seo-levels`)
 
-| Level | Scope                                                                                      | Status       |
-| :---- | :----------------------------------------------------------------------------------------- | :----------- |
-| **0** | SEO guardrails doc + DRY rules in `CODING_STANDARD.md`                                     | Done (`cdee867`) |
-| **1** | Permanent `/jobs` & `/jobs/closed` archive + footer links + `sitemap.xml` archive URLs     | Done (`cdee867`) |
-| **2** | Expired `200 OK` + `Article` & `BreadcrumbList` JSON-LD + `SimilarJobsShelf` + prep tools  | Done (`7ec16ff`) |
-| **3** | Clean hubs (`/jobs/<hub>`), anti-Soft-404, State/Sort/UI polish, Apple Footer, `/how-it-works` | Done (`3816596`) |
+| Level | Scope                                                                                                       | Status                        |
+| :---- | :---------------------------------------------------------------------------------------------------------- | :---------------------------- |
+| **0** | SEO guardrails doc + DRY rules in `CODING_STANDARD.md`                                                      | Done (`cdee867`)              |
+| **1** | Permanent `/jobs` & `/jobs/closed` archive + footer links + `sitemap.xml` archive URLs                      | Done (`cdee867`)              |
+| **2** | Expired `200 OK` + `Article` & `BreadcrumbList` JSON-LD + `SimilarJobsShelf` + prep tools                   | Done (`7ec16ff`)              |
+| **3** | Clean hubs (`/jobs/<hub>`), anti-Soft-404, State/Sort/UI polish, Apple Footer, `/how-it-works`              | Done (`3816596`)              |
 | **4** | Readable keyword slugs (`/jobs/<clean-title>-<year>-<shortId>`), permanent `308` redirects, backfill script | Implemented (ready to commit) |
 
 ---
@@ -96,19 +96,19 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 
 ## 3. File Ownership Map
 
-| Concern                                                              | Source of Truth                                                      |
-| :------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata` | `components/jobs/job-sharing.ts`                                     |
-| Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined` | `components/jobs/job-hubs.ts`                                |
-| Archive/Hub view (`JobsArchiveView`) & shared state/degree links     | `components/jobs/jobs-archive-view.tsx`                              |
-| `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`             | `frontend/public-job-filters.ts`, `frontend/home-view.ts`            |
-| `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion` | `components/jobs/job-search-controls.tsx`                      |
-| `robots.txt` & disallowed private paths                              | `app/robots.ts`                                                      |
-| Dynamic populated-only `sitemap.xml` (`buildSitemapEntries`)         | `app/sitemap.ts`                                                     |
-| Open/closed deadline bounds & PostgreSQL queries                     | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`          |
-| Job detail + Hub dispatch (`[id]/page.tsx`) & closed detail UX       | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx`   |
-| Global SEO directory footer & official social links (`rel="me"`)     | `components/layout/footer.tsx`, `components/layout/footer.module.css` |
-| Live product explainer (`/how-it-works`)                             | `app/how-it-works/page.tsx`, `app/how-it-works/how-it-works.module.css` |
+| Concern                                                                      | Source of Truth                                                         |
+| :--------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
+| Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata`        | `components/jobs/job-sharing.ts`                                        |
+| Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined` | `components/jobs/job-hubs.ts`                                           |
+| Archive/Hub view (`JobsArchiveView`) & shared state/degree links             | `components/jobs/jobs-archive-view.tsx`                                 |
+| `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`                     | `frontend/public-job-filters.ts`, `frontend/home-view.ts`               |
+| `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion`    | `components/jobs/job-search-controls.tsx`                               |
+| `robots.txt` & disallowed private paths                                      | `app/robots.ts`                                                         |
+| Dynamic populated-only `sitemap.xml` (`buildSitemapEntries`)                 | `app/sitemap.ts`                                                        |
+| Open/closed deadline bounds & PostgreSQL queries                             | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`             |
+| Job detail + Hub dispatch (`[id]/page.tsx`) & closed detail UX               | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx`      |
+| Global SEO directory footer & official social links (`rel="me"`)             | `components/layout/footer.tsx`, `components/layout/footer.module.css`   |
+| Live product explainer (`/how-it-works`)                                     | `app/how-it-works/page.tsx`, `app/how-it-works/how-it-works.module.css` |
 
 ---
 

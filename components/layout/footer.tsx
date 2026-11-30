@@ -139,11 +139,7 @@ function FooterLinkItem({ item }: { item: FooterItem }) {
   }
 
   return (
-    <Link
-      href={item.href}
-      className={styles.link}
-      prefetch={item.prefetch}
-    >
+    <Link href={item.href} className={styles.link} prefetch={item.prefetch}>
       {content}
     </Link>
   );

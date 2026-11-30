@@ -43,7 +43,12 @@ export async function fetchPublicJobs(
     page,
     upstreamFilters,
   );
-  if (!result?.data.length || result.designReview) return result;
+  if (
+    !Array.isArray(result?.data) ||
+    !result.data.length ||
+    result.designReview
+  )
+    return result;
 
   const params = new URLSearchParams();
   for (const { id } of result.data) params.append('id', id);

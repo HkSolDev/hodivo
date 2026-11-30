@@ -68,6 +68,7 @@ await test('anonymous public job detail contract', async (t) => {
         where: { id: 'fixture-job' },
         select: {
           id: true,
+          slug: true,
           postName: true,
           organization: true,
           postGroup: true,

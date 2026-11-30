@@ -33,7 +33,9 @@ const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     title: 'Compare rules with your profile',
     summary:
       'Save your education, category, and date of birth once to highlight roles where your profile lines up cleanly and bookmark deadlines to track.',
-    actions: [{ href: '/profile', label: 'Check eligibility with your profile →' }],
+    actions: [
+      { href: '/profile', label: 'Check eligibility with your profile →' },
+    ],
   },
   {
     number: '03',
