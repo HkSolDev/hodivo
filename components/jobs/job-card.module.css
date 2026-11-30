@@ -115,6 +115,7 @@
 .facts {
   min-width: 0;
   display: grid;
+  align-content: start;
   gap: var(--space-2);
   font-size: 14px;
 }
@@ -477,4 +478,75 @@
     text-decoration: none;
     min-height: var(--target);
   }
+}
+
+.compact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.compact:hover {
+  border-color: var(--control-line);
+  box-shadow: var(--shadow-sm);
+}
+
+.compact:nth-child(even) {
+  background: var(--surface);
+}
+
+.compact .organization {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 2px;
+}
+
+.compact .title {
+  font-size: 1rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.compact .primaryStatusRow {
+  margin-top: var(--space-2);
+  gap: 6px 8px;
+}
+
+.compact .deadline {
+  font-size: 0.875rem;
+}
+
+.compact .facts {
+  flex: 0 0 auto;
+  align-content: start;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+}
+
+.compact .qualification > p + p {
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.compact .extra {
+  font-size: 0.8125rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

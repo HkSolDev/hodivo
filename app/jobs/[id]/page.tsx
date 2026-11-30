@@ -4,14 +4,41 @@ import { notFound } from 'next/navigation';
 import {
   DEFAULT_PRODUCTION_ORIGIN,
   isSafeJobId,
+  jobDetailJsonLd,
   jobMetadata,
-  jobPostingJsonLd,
   trustedPublicOrigin,
 } from '../../../components/jobs/job-sharing';
+import { fetchPublicJobs } from '../../../components/jobs/catalogue-grid';
+import type { PublicJobItem } from '../../../components/jobs/job-card';
 import {
   JobDetailContent,
   type JobDetailData,
 } from '../../../components/jobs/job-detail-content';
+
+function pickSimilarOpenJobs(
+  current: JobDetailData,
+  candidates: PublicJobItem[],
+): PublicJobItem[] {
+  const org = (
+    current.reviewedDetails?.recruiting_body ??
+    current.organization ??
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const edu = (current.educationRequired ?? '').trim().toLowerCase();
+  return candidates
+    .filter((item) => item.id !== current.id)
+    .sort((a, b) => {
+      const aOrg = org && (a.organization ?? '').toLowerCase().includes(org);
+      const bOrg = org && (b.organization ?? '').toLowerCase().includes(org);
+      if (aOrg !== bOrg) return aOrg ? -1 : 1;
+      const aEdu = edu && (a.educationRequired ?? '').toLowerCase() === edu;
+      const bEdu = edu && (b.educationRequired ?? '').toLowerCase() === edu;
+      return aEdu === bEdu ? 0 : aEdu ? -1 : 1;
+    })
+    .slice(0, 6);
+}
 
 type JobDetailFetchResult =
   | { status: 'ok'; job: JobDetailData }
@@ -110,21 +137,33 @@ export default async function JobDetailPage(props: {
       allowLocalhost: false,
       fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
     }) ?? DEFAULT_PRODUCTION_ORIGIN;
-  const jsonLd = !result.job.designReview
-    ? jobPostingJsonLd(result.job, origin)
+  const schemas = !result.job.designReview
+    ? jobDetailJsonLd(result.job, origin)
+    : [];
+  const listing = !result.job.designReview
+    ? await fetchPublicJobs(1, {
+        q: '',
+        qualification: '',
+        sort: 'newest',
+        status: 'open',
+      })
     : null;
+  const similarJobs = listing?.data
+    ? pickSimilarOpenJobs(result.job, listing.data)
+    : [];
 
   return (
     <>
-      {jsonLd ? (
+      {schemas.map((schema, index) => (
         <script
+          key={index}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
           }}
         />
-      ) : null}
-      <JobDetailContent job={result.job} />
+      ))}
+      <JobDetailContent job={result.job} similarJobs={similarJobs} />
     </>
   );
 }

@@ -1,10 +1,17 @@
 import React, { type ReactNode } from 'react';
+import Link from 'next/link';
 import {
   splitLeadAndBody,
   splitQualificationPoints,
 } from '@/lib/jobs/format-qualification';
-import { JobDetailSection, JobPreviewSaveButton } from './job-detail-section';
+import {
+  JobDetailSection,
+  JobPreviewSaveButton,
+  SimilarJobsShelf,
+} from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
+import { JobCard, type PublicJobItem } from './job-card';
+import { isJobApplicationClosed } from './job-sharing';
 import styles from './job-detail-content.module.css';
 import { JobShareActions } from './job-share-actions';
 import { JobSectionNav, type JobNavSection } from './job-section-nav';
@@ -361,7 +368,13 @@ function ExternalLink({
   ) : null;
 }
 
-export function JobDetailContent({ job }: { job: JobDetailData }) {
+export function JobDetailContent({
+  job,
+  similarJobs = [],
+}: {
+  job: JobDetailData;
+  similarJobs?: PublicJobItem[];
+}) {
   const source = job.source;
   const reviewed = job.reviewedDetails;
   const rules = job.eligibilityRules;
@@ -371,6 +384,7 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
   const deadlineRaw =
     job.applicationLastDate ?? reviewed?.application_last_date;
   const deadline = formatDate(deadlineRaw);
+  const isClosed = !previewOnly && isJobApplicationClosed(job);
 
   const applyUrl = safeUrl(reviewed?.apply_url) ?? safeUrl(source?.applyUrl);
   const noticeUrl = recruitmentNotice(source, reviewed);
@@ -535,26 +549,26 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
 
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
-    ...(historicalCutoffs.length
-      ? [{ id: 'historical-cutoffs', label: 'Cutoffs' }]
-      : []),
     { id: 'age', label: 'Age' },
-    ...(hasApplicantRequirements
-      ? [{ id: 'applicant-requirements', label: 'Applicant' }]
-      : []),
     ...(hasVacanciesPay
       ? [{ id: 'vacancies-pay', label: 'Vacancies & pay' }]
+      : []),
+    ...(hasApplicantRequirements
+      ? [{ id: 'applicant-requirements', label: 'Applicant' }]
       : []),
     ...(experienceRules.length
       ? [{ id: 'experience', label: 'Experience' }]
       : []),
     ...(hasFees ? [{ id: 'fees', label: 'Fees' }] : []),
+    ...(hasAdditional
+      ? [{ id: 'important-dates', label: 'Dates & details' }]
+      : []),
     ...(selectionProcess.length
       ? [{ id: 'selection', label: 'Selection' }]
       : []),
     ...(officialSyllabus.length ? [{ id: 'syllabus', label: 'Syllabus' }] : []),
-    ...(youtubeResources.length
-      ? [{ id: 'videos', label: 'Free videos' }]
+    ...(historicalCutoffs.length
+      ? [{ id: 'historical-cutoffs', label: 'Cutoffs' }]
       : []),
     ...(applicationSteps.length
       ? [{ id: 'how-to-apply', label: 'How to apply' }]
@@ -562,14 +576,29 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
     ...(documentsRequired.length
       ? [{ id: 'documents', label: 'Documents' }]
       : []),
-    ...(hasAdditional
-      ? [{ id: 'important-dates', label: 'Dates & details' }]
-      : []),
     { id: 'links', label: 'Links' },
+    ...(similarJobs.length
+      ? [{ id: 'similar-jobs', label: 'Similar jobs' }]
+      : []),
+    ...(youtubeResources.length
+      ? [{ id: 'videos', label: 'Free videos' }]
+      : []),
+    { id: 'prepare-tools', label: 'Form tools' },
   ];
 
   return (
     <article className={`${styles.page} job-detail`}>
+      <nav
+        className={`small muted ${styles.breadcrumb}`}
+        aria-label="Breadcrumb"
+      >
+        <Link href="/">Home</Link>
+        {' › '}
+        <Link href="/jobs">Jobs</Link>
+        {' › '}
+        <span aria-current="page">{job.postName}</span>
+      </nav>
+
       <nav className={styles.topActions} aria-label="Job actions">
         {!job.designReview ? (
           <JobShareActions id={job.id} title={job.postName} />
@@ -606,7 +635,11 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
           </p>
         ) : null}
         {deadline ? (
-          <p className={styles.deadline}>Application deadline: {deadline}</p>
+          <p className={styles.deadline}>
+            {isClosed
+              ? `Applications closed · Deadline was ${deadline}`
+              : `Application deadline: ${deadline}`}
+          </p>
         ) : (
           <p className={styles.unavailable}>
             Deadline unavailable. Check the recruitment notice before applying.{' '}
@@ -623,7 +656,11 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
         <div className={styles.sidebar}>
           <aside className={styles.applyPanel} aria-label="Application links">
             {deadline ? (
-              <p className={styles.applyDeadline}>Apply by {deadline}</p>
+              <p className={styles.applyDeadline}>
+                {isClosed
+                  ? `Applications closed on ${deadline}`
+                  : `Apply by ${deadline}`}
+              </p>
             ) : (
               <p className={styles.unavailable}>
                 Deadline unavailable. Check the recruitment notice before
@@ -636,7 +673,20 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
               </p>
             )}
 
-            {applyUrl ? (
+            {isClosed ? (
+              <>
+                <Link href={similarJobs.length ? '#similar-jobs' : '/jobs'}>
+                  {similarJobs.length
+                    ? 'View similar open jobs'
+                    : 'Browse open jobs'}
+                </Link>
+                <RecruitmentNoticeLink
+                  source={source}
+                  reviewedDetails={reviewed}
+                  previewOnly={previewOnly}
+                />
+              </>
+            ) : applyUrl ? (
               <>
                 <ExternalLink
                   href={applyUrl}
@@ -683,7 +733,10 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
 
         <div className={styles.sections}>
           <JobSectionNav sections={navSections} variant="strip" />
-          <JobDetailSection id="qualification" title="Qualification routes">
+          <JobDetailSection
+            id="qualification"
+            title="Education & qualification"
+          >
             {(() => {
               const qualificationPoints =
                 splitQualificationPoints(educationRequired);
@@ -818,8 +871,7 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
             </p>
           </JobDetailSection>
 
-          <HistoricalCutoffsCard items={historicalCutoffs} />
-          <JobDetailSection id="age" title="Age requirements and relaxations">
+          <JobDetailSection id="age" title="Age limit & relaxations">
             {baseAge ? (
               <p className={styles.intro}>
                 Base age: <strong>{baseAge}</strong>
@@ -894,25 +946,6 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
             </p>
           </JobDetailSection>
 
-          {hasApplicantRequirements ? (
-            <section id="applicant-requirements" className={styles.card}>
-              <h2>Applicant requirements</h2>
-              <dl className={styles.factList}>
-                {rules?.gender_requirement ? (
-                  <Fact label="Gender">{rules.gender_requirement}</Fact>
-                ) : null}
-                {rules?.category_requirement?.length ? (
-                  <Fact label="Categories">
-                    {rules.category_requirement.join(', ')}
-                  </Fact>
-                ) : null}
-                {nationality ? (
-                  <Fact label="Nationality">{nationality}</Fact>
-                ) : null}
-              </dl>
-            </section>
-          ) : null}
-
           {hasVacanciesPay ? (
             <section id="vacancies-pay" className={styles.card}>
               <h2>Vacancies and pay</h2>
@@ -962,9 +995,28 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
             </section>
           ) : null}
 
+          {hasApplicantRequirements ? (
+            <section id="applicant-requirements" className={styles.card}>
+              <h2>Applicant requirements</h2>
+              <dl className={styles.factList}>
+                {rules?.gender_requirement ? (
+                  <Fact label="Gender">{rules.gender_requirement}</Fact>
+                ) : null}
+                {rules?.category_requirement?.length ? (
+                  <Fact label="Categories">
+                    {rules.category_requirement.join(', ')}
+                  </Fact>
+                ) : null}
+                {nationality ? (
+                  <Fact label="Nationality">{nationality}</Fact>
+                ) : null}
+              </dl>
+            </section>
+          ) : null}
+
           {experienceRules.length ? (
             <section id="experience" className={styles.card}>
-              <h2>Experience requirements</h2>
+              <h2>Work experience</h2>
               <dl className={styles.factList}>
                 {experienceRules.map((rule, idx) => (
                   <Fact
@@ -1019,6 +1071,40 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
             </section>
           ) : null}
 
+          {hasAdditional ? (
+            <section id="important-dates" className={styles.card}>
+              <h2>Important dates</h2>
+              <dl className={styles.factList}>
+                {officialPostedDate ? (
+                  <Fact label="Official notification date">
+                    {officialPostedDate}
+                  </Fact>
+                ) : null}
+                {appStartDate ? (
+                  <Fact label="Applications open">{appStartDate}</Fact>
+                ) : null}
+                {examDates.length ? (
+                  <Fact label="Exam dates">{examDates.join('; ')}</Fact>
+                ) : null}
+                {languageRequirements.length ? (
+                  <Fact label="Languages">
+                    {languageRequirements.join(', ')}
+                  </Fact>
+                ) : null}
+              </dl>
+              {otherRequirements.length ? (
+                <div className={styles.otherRequirements}>
+                  <h3>Other requirements</h3>
+                  <ul className={styles.bulletList}>
+                    {otherRequirements.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
           {selectionProcess.length ? (
             <section id="selection" className={styles.card}>
               <h2>Selection process</h2>
@@ -1060,12 +1146,7 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
             </section>
           ) : null}
 
-          {youtubeResources.length ? (
-            <section id="videos" className={styles.card}>
-              <h2>Free preparation videos (YouTube)</h2>
-              <YoutubePrepPlayer videos={youtubeResources} />
-            </section>
-          ) : null}
+          <HistoricalCutoffsCard items={historicalCutoffs} />
 
           {applicationSteps.length ? (
             <section id="how-to-apply" className={styles.card}>
@@ -1089,42 +1170,8 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
             </section>
           ) : null}
 
-          {hasAdditional ? (
-            <section id="important-dates" className={styles.card}>
-              <h2>Important dates and additional details</h2>
-              <dl className={styles.factList}>
-                {officialPostedDate ? (
-                  <Fact label="Official notification date">
-                    {officialPostedDate}
-                  </Fact>
-                ) : null}
-                {appStartDate ? (
-                  <Fact label="Applications open">{appStartDate}</Fact>
-                ) : null}
-                {examDates.length ? (
-                  <Fact label="Exam dates">{examDates.join('; ')}</Fact>
-                ) : null}
-                {languageRequirements.length ? (
-                  <Fact label="Languages">
-                    {languageRequirements.join(', ')}
-                  </Fact>
-                ) : null}
-              </dl>
-              {otherRequirements.length ? (
-                <div className={styles.otherRequirements}>
-                  <h3>Other requirements</h3>
-                  <ul className={styles.bulletList}>
-                    {otherRequirements.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </section>
-          ) : null}
-
           <section id="links" className={styles.card}>
-            <h2>Recruitment links</h2>
+            <h2>Official links</h2>
             {hasLinks ? (
               <div className={styles.links}>
                 <ExternalLink href={notificationPdf} previewOnly={previewOnly}>
@@ -1147,6 +1194,47 @@ export function JobDetailContent({ job }: { job: JobDetailData }) {
                 verification date.
               </p>
             ) : null}
+          </section>
+
+          {similarJobs.length ? (
+            <SimilarJobsShelf
+              id="similar-jobs"
+              title="Similar open jobs"
+              viewAllHref="/jobs"
+              classNames={{
+                section: styles.similarSection,
+                header: styles.similarHeader,
+                actions: styles.similarActions,
+                stepButton: styles.stepButton,
+                rail: styles.similarRail,
+              }}
+            >
+              {similarJobs.map((item) => (
+                <JobCard key={item.id} job={item} compact />
+              ))}
+            </SimilarJobsShelf>
+          ) : null}
+
+          {youtubeResources.length ? (
+            <section id="videos" className={styles.card}>
+              <h2>Free preparation videos (YouTube)</h2>
+              <YoutubePrepPlayer videos={youtubeResources} />
+            </section>
+          ) : null}
+
+          <section id="prepare-tools" className={styles.card}>
+            <h2>Form &amp; typing tools</h2>
+            <p className="small muted">
+              Resize photos or PDFs to portal limits and practice typing skills
+              — files stay on your device.
+            </p>
+            <div className={styles.links}>
+              <Link href="/tools/prepare-file" prefetch={false}>
+                Resize photo, signature &amp; PDF
+              </Link>
+              <Link href="/typing">Typing practice</Link>
+              <Link href="/typing/exam">Typing exam simulation</Link>
+            </div>
           </section>
         </div>
       </div>

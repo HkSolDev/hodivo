@@ -8,6 +8,26 @@
   margin: var(--space-4) 0 var(--space-6);
 }
 
+.breadcrumb {
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.breadcrumb a {
+  flex-shrink: 0;
+  padding-inline: var(--space-1);
+}
+
+.breadcrumb > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .topActions {
   display: flex;
   flex-wrap: wrap;
@@ -65,6 +85,8 @@
 
 .grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 1.75rem;
   align-items: start;
 }
@@ -73,11 +95,14 @@
   --job-section-tab-height: 2.25rem;
   --job-section-scroll-margin: calc(var(--site-header-height) + var(--space-5));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--space-5);
 }
 
 .sidebar {
   display: grid;
+  min-width: 0;
   gap: var(--space-4);
 }
 
@@ -90,10 +115,86 @@
 }
 
 .card {
+  min-width: 0;
   scroll-margin-top: var(--job-section-scroll-margin);
   transition:
     border-color var(--transition-fast),
     box-shadow var(--transition-fast);
+}
+
+.similarSection {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  scroll-margin-top: var(--job-section-scroll-margin);
+}
+
+.similarHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.similarHeader h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.similarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.stepButton:hover {
+  background: var(--soft);
+}
+
+.similarRail {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(256px, 280px);
+  align-items: stretch;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: var(--space-1) var(--space-1) var(--space-3);
+}
+
+.similarSection .similarRail > :global([data-job-card]) {
+  scroll-snap-align: start;
+  background: var(--surface);
+}
+
+@media (max-width: 640px) {
+  .similarRail {
+    grid-auto-columns: minmax(248px, 76%);
+  }
 }
 
 .card[data-jump-highlight='true'] {

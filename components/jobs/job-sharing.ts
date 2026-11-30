@@ -495,6 +495,16 @@ function isExplicitlyRemoteJob(
   );
 }
 
+export function isJobApplicationClosed(
+  job: Pick<JobDetailData, 'applicationLastDate' | 'reviewedDetails'>,
+  now = new Date(),
+): boolean {
+  const deadline =
+    job.reviewedDetails?.application_last_date ?? job.applicationLastDate;
+  const validThrough = isoCalendarDate(deadline);
+  return Boolean(validThrough && validThrough < indiaDateKey(now));
+}
+
 /**
  * Builds schema.org/JobPosting JSON-LD from verified job fields for search engines and AI Overviews.
  * Returns null when the official publication date is unknown, the vacancy deadline has passed,
@@ -509,15 +519,12 @@ export function jobPostingJsonLd(
   const datePosted = isoCalendarDate(
     job.officialPostedDate ?? reviewed?.official_posted_date,
   );
-  if (!datePosted) {
+  if (!datePosted || isJobApplicationClosed(job, now)) {
     return null;
   }
 
   const deadline = reviewed?.application_last_date ?? job.applicationLastDate;
   const validThrough = isoCalendarDate(deadline);
-  if (validThrough && validThrough < indiaDateKey(now)) {
-    return null;
-  }
 
   const locations =
     reviewed?.locations?.map((loc) => loc.trim()).filter(Boolean) ?? [];
@@ -614,6 +621,63 @@ export function jobPostingJsonLd(
   }
 
   return jsonLd;
+}
+
+/**
+ * Builds page JSON-LD for /jobs/[id]: active jobs get JobPosting, expired jobs swap
+ * to Article, and all jobs include BreadcrumbList for shallow Googlebot hierarchy.
+ */
+export function jobDetailJsonLd(
+  job: JobDetailData,
+  origin?: string,
+  now = new Date(),
+): Array<Record<string, unknown>> {
+  const base = parseTrustedOriginUrl(origin ?? DEFAULT_PRODUCTION_ORIGIN);
+  const url = jobShareUrl(job.id, base.origin);
+  const postName =
+    stripBrandSuffix(job.postName) || 'Government Job Notification';
+  const organization = stripBrandSuffix(
+    job.reviewedDetails?.recruiting_body ?? job.organization ?? '',
+  );
+
+  const breadcrumb: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: new URL('/', base.origin).href,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Jobs',
+        item: new URL('/jobs', base.origin).href,
+      },
+      { '@type': 'ListItem', position: 3, name: postName, item: url },
+    ],
+  };
+
+  const posting = jobPostingJsonLd(job, origin, now);
+  if (posting) return [posting, breadcrumb];
+
+  if (!isJobApplicationClosed(job, now)) return [breadcrumb];
+
+  const datePublished = isoCalendarDate(
+    job.officialPostedDate ?? job.reviewedDetails?.official_posted_date,
+  );
+  const article: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: organization ? `${postName} — ${organization}` : postName,
+    mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: 'Hodivo', url: base.origin },
+    publisher: { '@type': 'Organization', name: 'Hodivo', url: base.origin },
+  };
+  if (datePublished) article.datePublished = datePublished;
+  return [article, breadcrumb];
 }
 
 export function publicPageMetadata(options: {

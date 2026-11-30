@@ -1,5 +1,5 @@
+import React, { type ReactNode } from 'react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { indiaDateKey } from '@/frontend/india-date';
 import {
   shortenQualificationPoint,
@@ -38,11 +38,13 @@ function formatDate(raw: string | null): string | null {
 export function JobCard({
   job,
   recommended = false,
+  compact = false,
   matchSummary,
   actions,
 }: {
   job: PublicJobItem;
   recommended?: boolean;
+  compact?: boolean;
   matchSummary?: ReactNode;
   actions?: ReactNode;
 }) {
@@ -65,21 +67,21 @@ export function JobCard({
   const hasAppointmentType =
     Boolean(appointmentType) && !/^not specified$/i.test(appointmentType!);
 
-  return (
-    <article
-      className={`${styles.card}${recommended ? ` ${styles.recommended}` : ''}`}
-      data-job-card
-    >
+  const detailHref = `/jobs/${encodeURIComponent(job.id)}`;
+  const body = (
+    <>
       <div className={styles.primary}>
         <p className={styles.organization} data-job-org>
           {organization}
         </p>
         <h3 className={styles.title} data-job-title>
-          <Link href={`/jobs/${encodeURIComponent(job.id)}`}>
-            {job.postName}
-          </Link>
+          {compact ? (
+            job.postName
+          ) : (
+            <Link href={detailHref}>{job.postName}</Link>
+          )}
         </h3>
-        {hasAppointmentType && (
+        {!compact && hasAppointmentType && (
           <div className={styles.meta}>
             <p
               className={`muted ${styles.appointmentType}`}
@@ -118,8 +120,12 @@ export function JobCard({
         {hasQualification && (
           <div className={styles.qualification}>
             <p className="small muted">Qualification</p>
-            {qualPoints.length === 1 ? (
-              <p>{qualPoints[0]}</p>
+            {compact || qualPoints.length === 1 ? (
+              <p>
+                {compact
+                  ? shortenQualificationPoint(qualPoints[0])
+                  : qualPoints[0]}
+              </p>
             ) : (
               <>
                 {qualChips.length > 0 && (
@@ -152,24 +158,44 @@ export function JobCard({
             {`Pay: ${job.payLevel}`}
           </p>
         )}
-        {Number.isSafeInteger(visitors) && visitors > 0 && (
+        {!compact && Number.isSafeInteger(visitors) && visitors > 0 && (
           <p className="small muted" data-job-visitors>
             {visitors.toLocaleString('en-IN')}{' '}
             {visitors === 1 ? 'visitor' : 'visitors'} in the last 7 days
           </p>
         )}
       </div>
-      <div className={styles.actions}>
-        <Link
-          className={styles.open}
-          href={`/jobs/${encodeURIComponent(job.id)}`}
-        >
-          View details
-        </Link>
-        <div className={styles.secondaryActions}>
-          {actions ?? <SaveJobButton id={job.id} />}
+      {!compact && (
+        <div className={styles.actions}>
+          <Link className={styles.open} href={detailHref}>
+            View details
+          </Link>
+          <div className={styles.secondaryActions}>
+            {actions ?? <SaveJobButton id={job.id} />}
+          </div>
         </div>
-      </div>
+      )}
+    </>
+  );
+
+  if (compact) {
+    return (
+      <Link
+        href={detailHref}
+        className={`${styles.card} ${styles.compact}`}
+        data-job-card
+      >
+        {body}
+      </Link>
+    );
+  }
+
+  return (
+    <article
+      className={`${styles.card}${recommended ? ` ${styles.recommended}` : ''}`}
+      data-job-card
+    >
+      {body}
     </article>
   );
 }

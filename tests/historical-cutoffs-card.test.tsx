@@ -24,7 +24,7 @@ function baseJob(overrides: Partial<JobDetailData> = {}): JobDetailData {
   };
 }
 
-test('JobDetailContent renders Historical cutoffs after Qualification routes and before Age', () => {
+test('JobDetailContent renders Previous cutoffs after Age limit & relaxations', () => {
   const html = renderToStaticMarkup(
     React.createElement(JobDetailContent, {
       job: baseJob({
@@ -53,16 +53,16 @@ test('JobDetailContent renders Historical cutoffs after Qualification routes and
     }),
   );
 
-  const qualIdx = html.indexOf('Qualification routes');
-  const cutoffIdx = html.indexOf('Historical cutoffs');
-  const ageIdx = html.indexOf('Age requirements and relaxations');
+  const qualIdx = html.indexOf('Education &amp; qualification');
+  const ageIdx = html.indexOf('Age limit &amp; relaxations');
+  const cutoffIdx = html.indexOf('Previous cutoffs');
 
-  assert.ok(qualIdx >= 0, 'Qualification routes should render');
+  assert.ok(qualIdx >= 0, 'Education & qualification should render');
+  assert.ok(ageIdx > qualIdx, 'Age limit should render after qualification');
   assert.ok(
-    cutoffIdx > qualIdx,
-    'Historical cutoffs should render after Qualification routes',
+    cutoffIdx > ageIdx,
+    'Previous cutoffs should render after Age limit',
   );
-  assert.ok(ageIdx > cutoffIdx, 'Historical cutoffs should render before Age');
   assert.ok(html.includes('2024'));
   assert.ok(html.includes('Official'));
   assert.ok(html.includes('Reference'));
@@ -72,7 +72,7 @@ test('JobDetailContent renders Historical cutoffs after Qualification routes and
   assert.ok(!html.includes('javascript:alert(1)'));
 });
 
-test('JobDetailContent omits Historical cutoffs when empty or missing', () => {
+test('JobDetailContent omits Previous cutoffs when empty or missing', () => {
   const html = renderToStaticMarkup(
     React.createElement(JobDetailContent, {
       job: baseJob({
@@ -83,5 +83,5 @@ test('JobDetailContent omits Historical cutoffs when empty or missing', () => {
     }),
   );
 
-  assert.ok(!html.includes('Historical cutoffs'));
+  assert.ok(!html.includes('Previous cutoffs'));
 });
