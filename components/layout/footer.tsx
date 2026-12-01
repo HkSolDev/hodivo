@@ -147,7 +147,11 @@ function FooterLinkItem({ item }: { item: FooterItem }) {
 
 export function Footer() {
   return (
-    <footer className={`site-footer ${styles.footer}`}>
+    <footer
+      id="site-footer"
+      tabIndex={-1}
+      className={`site-footer ${styles.footer}`}
+    >
       <div className="page-width">
         <p className={styles.notice}>
           Check the recruitment notice before applying. Always verify age

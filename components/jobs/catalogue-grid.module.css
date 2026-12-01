@@ -181,3 +181,84 @@
     margin-bottom: var(--space-3);
   }
 }
+
+.archiveLoadMore {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.backToTop {
+  position: fixed;
+  z-index: 34;
+  inset-inline-end: max(var(--space-4), env(safe-area-inset-right, 0px));
+  bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.backToTop:hover {
+  background: var(--soft);
+}
+
+.backToTop:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 759px) {
+  .backToTop {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.continuousStatus {
+  min-height: 1px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.continuousStatus button,
+.continuousStatus [role='status']:not(:empty) {
+  margin-top: var(--space-3);
+}
+
+.skipJobs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.browsePages {
+  margin-top: var(--space-4);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.browsePages summary {
+  cursor: pointer;
+}
+
+.browsePages nav {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}

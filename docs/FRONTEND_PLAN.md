@@ -1,6 +1,28 @@
 # Aptus frontend plan
 
-Updated: 3 October 2026
+Updated: 1 December 2026
+
+## Default public frontend
+
+The Next.js homepage opens on **All jobs**, with **List** layout and **Latest**
+sorting by default. Visitors can search, filter by state or qualification, change
+the sort, and switch to **Cards** without signing in.
+
+- The homepage renders the first 10 jobs on the server and automatically
+  fetches the next batch as visitors reach the end of the loaded results.
+  **Browse by page** provides ordinary links to neighboring pages.
+- The open directory at `/jobs` appends one batch automatically, then offers
+  **Load more**. The closed archive and category hubs retain page navigation.
+- **Site links ↓**, below the homepage job count, pauses automatic loading and
+  jumps to the footer. **Back to top** appears after scrolling about one viewport.
+- Direct paginated URLs render jobs and adjacent page links without JavaScript.
+  Unfiltered paginated URLs have their own canonicals. The footer and its
+  navigation links are included in the initial HTML.
+
+See the [infinite scroll handoff](agent-progress/jobs-infinite-scroll.md) for
+local verification and the Search Console checks to run after rollout.
+
+## Original frontend plan and migration notes
 
 ## Direction
 

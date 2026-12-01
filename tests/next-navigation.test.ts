@@ -18,6 +18,15 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
     payLevel: 'Level 6',
     source: { name: 'Example source' },
   };
+  const archiveJobs = Array.from({ length: 29 }, (_, index) => ({
+    ...job,
+    id: `archive-id-${index}`,
+    slug: `archive-job-${index}`,
+    postName: `Archive example ${index}`,
+  }));
+  let archiveFixture = false;
+  let failThirdPage = false;
+  const archiveRequests: number[] = [];
   const api = createServer((request, response) => {
     if (request.url === '/api/auth/get-session') {
       response.setHeader('Content-Type', 'application/json');
@@ -37,6 +46,47 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       return;
     }
     const params = new URL(request.url ?? '/', 'http://localhost').searchParams;
+    const path = request.url?.split('?')[0];
+    if (
+      archiveFixture &&
+      path === '/api/jobs' &&
+      params.get('sort') === 'newest' &&
+      !params.has('q')
+    ) {
+      const page = Number(params.get('page') ?? '1');
+      archiveRequests.push(page);
+      response.setHeader('Content-Type', 'application/json');
+      if (page === 3 && failThirdPage) {
+        failThirdPage = false;
+        response.writeHead(503).end('{}');
+        return;
+      }
+      const data = archiveJobs.slice((page - 1) * 10, page * 10);
+      if (page === 2) data[0] = archiveJobs[9];
+      response.end(
+        JSON.stringify({
+          data,
+          pagination: {
+            page,
+            pageSize: 10,
+            totalItems: archiveJobs.length,
+            totalPages: 3,
+          },
+        }),
+      );
+      return;
+    }
+    if (path?.startsWith('/api/jobs/archive-')) {
+      const key = path.split('/').at(-1);
+      const detail = archiveJobs.find(
+        ({ id, slug }) => id === key || slug === key,
+      );
+      response.writeHead(detail ? 200 : 404, {
+        'Content-Type': 'application/json',
+      });
+      response.end(JSON.stringify(detail ?? {}));
+      return;
+    }
     const matching =
       params.get('q') === 'Technical'
         ? Array.from({ length: 7 }, (_, index) => ({
@@ -78,6 +128,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
     {
       env: {
         ...process.env,
+        APTUS_JOBS_CACHE_SECONDS: '0',
         BACKEND_INTERNAL_URL: `http://127.0.0.1:${address.port}`,
       },
       stdio: 'ignore',
@@ -107,6 +158,188 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),
   });
   t.after(() => browser.close());
+  await t.test(
+    'open archive appends once, retries, and retains crawl and footer access',
+    async (archiveTest) => {
+      archiveFixture = true;
+      archiveTest.after(() => {
+        archiveFixture = false;
+      });
+      const plain = await browser.newPage({ javaScriptEnabled: false });
+      try {
+        const direct = await plain.goto(`${origin}/jobs?page=2`);
+        assert.equal(direct?.status(), 200);
+        const html = await direct!.text();
+        assert.match(
+          html,
+          /rel="canonical" href="https:\/\/hodivo\.app\/jobs\?page=2"/,
+        );
+        await expect(plain.locator('[data-job-card]')).toHaveCount(10);
+        await expect(
+          plain.getByRole('link', { name: /Next page/ }),
+        ).toHaveAttribute('href', '/jobs?page=3');
+        await expect(
+          plain.getByRole('button', { name: 'Load more' }),
+        ).toHaveCount(0);
+        await plain.getByRole('link', { name: /Next page/ }).click();
+        await expect(plain).toHaveURL(`${origin}/jobs?page=3`);
+        await expect(plain.locator('[data-job-card]')).toHaveCount(9);
+        await expect(plain.locator('link[rel="canonical"]')).toHaveAttribute(
+          'href',
+          'https://hodivo.app/jobs?page=3',
+        );
+        await plain.getByRole('link', { name: /Previous page/ }).click();
+        await expect(plain).toHaveURL(`${origin}/jobs?page=2`);
+        const detail = await plain
+          .getByRole('link', { name: 'Archive example 11' })
+          .getAttribute('href');
+        assert.equal(detail, '/jobs/archive-job-11');
+        const canonicalJob = await plain.goto(`${origin}${detail}`);
+        assert.equal(canonicalJob?.status(), 200);
+        await expect(plain.locator('link[rel="canonical"]')).toHaveAttribute(
+          'href',
+          'https://hodivo.app/jobs/archive-job-11',
+        );
+      } finally {
+        await plain.close();
+      }
+      const oldId = await fetch(`${origin}/jobs/archive-id-0`, {
+        redirect: 'manual',
+      });
+      assert.equal(oldId.status, 308);
+      assert.equal(oldId.headers.get('location'), '/jobs/archive-job-0');
+      const missing = await fetch(`${origin}/jobs/archive-missing`);
+      assert.equal(missing.status, 404);
+      assert.match(
+        await missing.text(),
+        /<meta name="robots" content="noindex/,
+      );
+
+      archiveRequests.length = 0;
+      failThirdPage = true;
+      const mobile = await browser.newPage({
+        viewport: { width: 390, height: 844 },
+      });
+      try {
+        await mobile.goto(`${origin}/jobs`);
+        await mobile
+          .getByRole('link', { name: /Next page/ })
+          .scrollIntoViewIfNeeded();
+        await expect(mobile.locator('[data-job-card]')).toHaveCount(19);
+        const load = mobile.getByRole('button', { name: 'Load more' });
+        await load.scrollIntoViewIfNeeded();
+        await expect(load).toBeEnabled();
+        assert.equal(archiveRequests.filter((page) => page === 2).length, 1);
+        assert.equal(archiveRequests.filter((page) => page === 3).length, 0);
+        await load.focus();
+        await mobile.keyboard.press('Enter');
+        const retry = mobile.getByRole('button', {
+          name: 'Retry loading more jobs',
+        });
+        await expect(retry).toBeFocused();
+        await expect(mobile.locator('[data-job-card]')).toHaveCount(19);
+        await mobile.keyboard.press('Enter');
+        await expect(mobile.locator('[data-job-card]')).toHaveCount(28);
+        assert.equal(archiveRequests.filter((page) => page === 3).length, 2);
+        await expect(mobile).toHaveURL(`${origin}/jobs`);
+        const done = mobile.getByRole('button', { name: 'No more jobs' });
+        await expect(done).toBeFocused();
+        await expect(done).toBeDisabled();
+        for (let step = 0; step < 30; step++) {
+          await mobile.keyboard.press('Tab');
+          if (await mobile.locator('footer :focus').count()) break;
+        }
+        await expect(mobile.locator('footer :focus')).toBeVisible();
+        const footerLink = mobile
+          .locator('footer')
+          .getByRole('link', { name: 'How Hodivo works' });
+        await footerLink.scrollIntoViewIfNeeded();
+        const bounds = await footerLink.boundingBox();
+        const navigation = await mobile
+          .locator('.primary-navigation')
+          .boundingBox();
+        assert(
+          bounds && navigation && bounds.y + bounds.height <= navigation.y,
+        );
+        const backToTop = mobile.getByRole('button', { name: 'Back to top' });
+        await expect(backToTop).toBeVisible();
+        await mobile.evaluate(() =>
+          window.scrollBy({ top: -150, behavior: 'instant' }),
+        );
+        await expect(backToTop).toBeVisible();
+        const arrowBounds = await backToTop.boundingBox();
+        assert(
+          arrowBounds && arrowBounds.y + arrowBounds.height < navigation.y,
+        );
+        await mobile.emulateMedia({ reducedMotion: 'reduce' });
+        await backToTop.focus();
+        await mobile.keyboard.press('Enter');
+        await expect(
+          mobile.getByRole('heading', { name: 'Open Government Jobs' }),
+        ).toBeFocused();
+        await expect.poll(() => mobile.evaluate(() => window.scrollY)).toBe(0);
+        await expect(backToTop).toHaveCount(0);
+        for (const path of ['/jobs/closed', '/jobs/latest']) {
+          await mobile.goto(`${origin}${path}`);
+          await mobile
+            .getByRole('link', { name: /Next page/ })
+            .scrollIntoViewIfNeeded();
+          await expect(mobile.locator('[data-job-card]')).toHaveCount(10);
+          await expect(
+            mobile.getByRole('button', { name: 'Load more' }),
+          ).toHaveCount(0);
+        }
+      } finally {
+        await mobile.close();
+      }
+      const home = await browser.newPage({
+        viewport: { width: 390, height: 844 },
+      });
+      try {
+        await home.goto(origin);
+        await expect(home.locator('[data-job-card]')).toHaveCount(10);
+        await expect(home.getByText('Page 1 of 3')).toHaveCount(0);
+        await home.locator('[data-job-card]').last().scrollIntoViewIfNeeded();
+        await expect(home.locator('[data-job-card]')).toHaveCount(19);
+        await home.locator('[data-job-card]').last().scrollIntoViewIfNeeded();
+        await expect(home.locator('[data-job-card]')).toHaveCount(28);
+        await home.locator('[data-job-card]').last().scrollIntoViewIfNeeded();
+        await expect(home).toHaveURL(/page=3/);
+        await expect(
+          home.getByRole('button', { name: 'Load more' }),
+        ).toHaveCount(0);
+        await home.goto(origin);
+        const siteLinks = home.getByRole('link', { name: 'Site links' });
+        await expect(
+          siteLinks.locator('..').getByRole('heading', { name: 'All jobs' }),
+        ).toBeVisible();
+        await siteLinks.focus();
+        await home.keyboard.press('Enter');
+        await expect(home.locator('#site-footer')).toBeFocused();
+        await expect(
+          home.getByRole('button', { name: 'Load more' }),
+        ).toBeVisible();
+        await expect(home.locator('[data-job-card]')).toHaveCount(10);
+      } finally {
+        await home.close();
+      }
+
+      const noScriptHome = await browser.newPage({ javaScriptEnabled: false });
+      try {
+        await noScriptHome.goto(`${origin}/?page=2`);
+        await expect(
+          noScriptHome.locator('link[rel="canonical"]'),
+        ).toHaveAttribute('href', 'https://hodivo.app/?page=2');
+        await expect(noScriptHome.locator('[data-job-card]')).toHaveCount(10);
+        await noScriptHome.getByText('Browse by page', { exact: true }).click();
+        await noScriptHome.getByRole('link', { name: /Next page/ }).click();
+        await expect(noScriptHome).toHaveURL(/page=3/);
+        await expect(noScriptHome.locator('[data-job-card]')).toHaveCount(9);
+      } finally {
+        await noScriptHome.close();
+      }
+    },
+  );
   const page = await browser.newPage();
   await page.route('**/api/auth/**', (route) =>
     route.fulfill({ json: { user: null, enabled: false } }),
@@ -603,6 +836,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         .getByRole('button', { name: 'Closing soon', exact: true })
         .click();
       await expect(page).toHaveURL(/sort=soonest/);
+      await page.getByText('Browse by page', { exact: true }).click();
       await page.getByRole('link', { name: 'Next page' }).click();
       await expect(page).toHaveURL(/page=2/);
       await expect(page.locator('[data-job-card]')).toHaveCount(1);
