@@ -431,6 +431,7 @@ test('search shows immediate pending feedback without hiding current results', a
         await expect(
           page.getByRole('button', { name: 'Searching…' }),
         ).toBeVisible();
+        await page.getByText('Browse by page').click();
         await page.getByRole('link', { name: /Next page/ }).click();
         await expect(page).toHaveURL(/page=2/);
         assert.equal(new URL(page.url()).searchParams.get('q'), null);
@@ -547,6 +548,7 @@ test('search shows immediate pending feedback without hiding current results', a
 
       showNextPage = true;
       await page.goto(`${origin}/?q=technical`);
+      await page.getByText('Browse by page').click();
       await page.getByRole('link', { name: /Next page/ }).click();
       await expect(page).toHaveURL(/page=2/);
       assert.equal(new URL(page.url()).searchParams.get('q'), 'technical');
