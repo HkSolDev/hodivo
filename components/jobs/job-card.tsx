@@ -39,12 +39,14 @@ function formatDate(raw: string | null): string | null {
 
 export function JobCard({
   job,
+  batchStart,
   recommended = false,
   compact = false,
   matchSummary,
   actions,
 }: {
   job: PublicJobItem;
+  batchStart?: number;
   recommended?: boolean;
   compact?: boolean;
   matchSummary?: ReactNode;
@@ -196,6 +198,7 @@ export function JobCard({
     <article
       className={`${styles.card}${recommended ? ` ${styles.recommended}` : ''}`}
       data-job-card
+      data-job-batch={batchStart}
     >
       {body}
     </article>
