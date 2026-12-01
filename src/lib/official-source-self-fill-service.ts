@@ -91,7 +91,7 @@ export async function runSelfFillAttemptForListing(input: {
     orderBy: { updatedAt: 'desc' },
   });
 
-  if (existingLatest?.decision === 'applied') {
+  if (existingLatest?.decision === 'accepted') {
     return {
       status: 'already_applied',
       postId: target.postId,
@@ -121,20 +121,13 @@ export async function runSelfFillAttemptForListing(input: {
     const claimed = await prisma.automatedNoticeRecord.updateMany({
       where: {
         id: existingLatest.id,
-        OR: [
-          {
-            decision: 'retry',
-            OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }],
-          },
-          {
-            // Recover expired claim leases left by an interrupted runner.
-            decision: 'claiming',
-            nextRetryAt: { lte: now },
-          },
-        ],
+        decision: 'retryable',
+        OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }],
       },
       data: {
-        decision: 'claiming',
+        decision: 'retryable',
+        publicationStatus: 'retryable',
+        reasonCodes: ['claiming'] as Prisma.InputJsonValue,
         nextRetryAt: leaseUntil,
       },
     });
@@ -239,8 +232,8 @@ export async function runSelfFillAttemptForListing(input: {
       bundleId,
       evidenceFingerprint,
       extractionVersion: EXTRACTION_VERSION,
-      decision: 'retry',
-      publicationStatus: 'pending',
+      decision: 'retryable',
+      publicationStatus: 'retryable',
       persistenceAllowed: false,
       reasonCodes: [reason] as Prisma.InputJsonValue,
       retryCount,
@@ -347,7 +340,7 @@ export async function runSelfFillAttemptForListing(input: {
       bundleId,
       evidenceFingerprint,
       extractionVersion: EXTRACTION_VERSION,
-      decision: 'applied',
+      decision: 'accepted',
       publicationStatus: 'published',
       persistenceAllowed: true,
       reasonCodes: ['verified_self_fill_applied'] as Prisma.InputJsonValue,
@@ -437,7 +430,9 @@ export async function runSelfFillAttemptForListing(input: {
       await prisma.automatedNoticeRecord.update({
         where: { id: txResult.recordId },
         data: {
-          decision: 'sync_pending',
+          decision: 'retryable',
+          publicationStatus: 'retryable',
+          reasonCodes: ['sync_pending'] as Prisma.InputJsonValue,
           nextRetryAt,
         },
       });
@@ -485,7 +480,7 @@ export async function runDueSelfFillRetries(input: {
   const dueRecords = await input.prisma.automatedNoticeRecord.findMany({
     where: {
       bundleId: { startsWith: 'self-fill:' },
-      decision: { in: ['retry', 'claiming', 'sync_pending'] },
+      decision: 'retryable',
       OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }],
     },
     orderBy: { nextRetryAt: 'asc' },
@@ -504,7 +499,10 @@ export async function runDueSelfFillRetries(input: {
     } | null;
     if (!identity?.postId || !identity.sourceId || !identity.issuer) continue;
 
-    if (record.decision === 'sync_pending') {
+    const reasonCodes = Array.isArray(record.reasonCodes)
+      ? record.reasonCodes
+      : [];
+    if (reasonCodes.includes('sync_pending')) {
       const enqueue =
         input.hooks?.enqueueSync ??
         ((sourceId: string) => enqueueSyncEvents([sourceSyncEvent(sourceId)]));
@@ -521,7 +519,14 @@ export async function runDueSelfFillRetries(input: {
       if (syncOk && revalOk) {
         await input.prisma.automatedNoticeRecord.update({
           where: { id: record.id },
-          data: { decision: 'applied', nextRetryAt: null },
+          data: {
+            decision: 'accepted',
+            publicationStatus: 'published',
+            reasonCodes: [
+              'verified_self_fill_applied',
+            ] as Prisma.InputJsonValue,
+            nextRetryAt: null,
+          },
         });
         results.push({
           status: 'sync_retried',
