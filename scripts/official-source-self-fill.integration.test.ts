@@ -281,8 +281,15 @@ test('2. Step 3C race & stale checks: concurrent claim allows only one runner; s
     }),
   ]);
 
-  const statuses = [r1.status, r2.status].sort();
-  assert.deepEqual(statuses, ['applied', 'claim_conflict']);
+  assert.equal([r1.wrotePost, r2.wrotePost].filter(Boolean).length, 1);
+  const statuses = [r1.status, r2.status];
+  assert.ok(statuses.includes('applied'));
+  const nonWriterStatus = statuses.find((s) => s !== 'applied');
+  assert.ok(
+    nonWriterStatus === 'claim_conflict' ||
+      nonWriterStatus === 'already_applied',
+    `expected claim_conflict or already_applied, got ${nonWriterStatus}`,
+  );
 
   // Stale-write guard: a listing already updated to a newer date (2026-12-31) cannot be overwritten by 2026-10-21.
   const postStale = await prisma.post.create({
