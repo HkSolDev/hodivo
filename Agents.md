@@ -119,6 +119,19 @@ Postgres: notifications → web form (edu/category/DOB) → SQL filter → match
 - Keep responses concise; he is time-constrained (active job search alongside
   this build).
 
+## Test-first development (TDD) workflow
+
+For bug fixes and behavior changes, work test-first:
+
+1. **Write failing regression tests first** (asserting the public contract)
+   before editing the implementation.
+2. **Run the tests on the current code** and record the expected vs. actual
+   outcome for each failure (red).
+3. **Make the smallest implementation change** that satisfies those
+   expectations while keeping existing tests intact.
+4. **Re-run the full relevant test suite and focused ESLint**, report the
+   before-and-after results concisely, and pause at the agreed step boundary.
+
 ## Learning continuity
 
 - For missed recruitments, failed worker runs, or job publication, follow
