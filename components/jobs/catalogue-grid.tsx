@@ -68,9 +68,7 @@ export async function fetchPublicJobs(
       ...result,
       data: result.data.map((job) => ({
         ...job,
-        recentVisitorCount: Object.hasOwn(counts, job.id)
-          ? counts[job.id]
-          : null,
+        visitorCount: Object.hasOwn(counts, job.id) ? counts[job.id] : null,
       })),
     };
   } catch {

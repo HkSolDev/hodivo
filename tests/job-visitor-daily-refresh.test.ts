@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { refreshDailyJobVisitors } from '../src/lib/job-visitor-daily-refresh.js';
+import {
+  backfillDailyJobVisitors,
+  refreshDailyJobVisitors,
+} from '../src/lib/job-visitor-daily-refresh.js';
 
 test('refreshes IST days and preserves the final day of a closed job', async () => {
   const saved = new Map<string, number>();
@@ -61,4 +64,66 @@ test('refreshes IST days and preserves the final day of a closed job', async () 
     ['hodivo:jobs:visitors:daily:v1:open:2026-11-30', 20],
     ['hodivo:jobs:visitors:daily:v1:open:2026-12-01', 15],
   ]);
+});
+
+test('backfill imports completed days once per date and skips traffic outside publication and deadline', async () => {
+  const saved = new Map<string, number>();
+  const daysQueried: string[] = [];
+  const request: typeof fetch = async (input) => {
+    const query = new URL(String(input)).searchParams;
+    const since = query.get('since') ?? '';
+    daysQueried.push(since);
+    return Response.json({
+      data: [{ requestPath: '/jobs/job-a', visitors: 20 }],
+    });
+  };
+  const redis = {
+    hGetAll: () => Promise.resolve({}),
+    eval: async (
+      _script: string,
+      options?: { arguments?: readonly string[] },
+    ) => {
+      const [date, , count] = options?.arguments ?? [];
+      saved.set(date, Number(count));
+      return 1;
+    },
+  };
+  const config = { token: 'fixture', projectId: 'fixture', teamId: 'fixture' };
+  const findJobs = () =>
+    Promise.resolve([
+      {
+        id: 'job-a',
+        slug: null,
+        publishedAt: new Date('2026-11-19T10:00:00Z'),
+        applicationLastDate: new Date('2026-11-19T00:00:00Z'),
+      },
+    ]);
+  const now = new Date('2026-12-01T04:00:00Z');
+  await backfillDailyJobVisitors(
+    redis,
+    config,
+    findJobs,
+    '2026-11-18',
+    '2026-11-20',
+    now,
+    request,
+  );
+  assert.deepEqual(daysQueried, [
+    '2026-11-17T18:30:00.000Z',
+    '2026-11-18T18:30:00.000Z',
+    '2026-11-19T18:30:00.000Z',
+  ]);
+  assert.deepEqual([...saved], [['2026-11-19', 20]]);
+  await assert.rejects(
+    backfillDailyJobVisitors(
+      redis,
+      config,
+      findJobs,
+      '2026-11-20',
+      '2026-12-01',
+      now,
+      request,
+    ),
+    /completed IST dates/,
+  );
 });

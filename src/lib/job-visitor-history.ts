@@ -28,14 +28,14 @@ export function saveDailyJobVisitors(
 }
 
 export async function readDailyJobVisitors(
-  redis: VisitorHistoryRedis,
+  redis: Pick<VisitorHistoryRedis, 'hGetAll'>,
   jobId: string,
 ) {
   const days = await redis.hGetAll(`hodivo:jobs:visitors:daily:v1:${jobId}`);
   return Object.fromEntries(
-    Object.entries(days).map(([date, entry]) => [
-      date,
-      Number(entry.split(':')[1]),
-    ]),
+    Object.entries(days).flatMap(([date, entry]) => {
+      const count = Number(entry.split(':')[1]);
+      return Number.isSafeInteger(count) && count >= 0 ? [[date, count]] : [];
+    }),
   );
 }

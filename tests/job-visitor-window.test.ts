@@ -76,7 +76,6 @@ test('refreshes a rolling 24-hour snapshot under job IDs and clears absent count
       { token: 'fixture', projectId: 'fixture', teamId: 'fixture' },
       request,
       async () => [{ id: 'job-123', slug: 'railway-technician' }],
-      'last24Hours',
     );
   }
 
@@ -88,4 +87,36 @@ test('refreshes a rolling 24-hour snapshot under job IDs and clears absent count
   hasTraffic = false;
   await refresh();
   assert.deepEqual(snapshots.get('hodivo:jobs:visitors:24h:v1'), {});
+});
+
+test('recovers omitted job paths when the aggregate has an Others bucket', async () => {
+  const config = { token: 'fixture', projectId: 'fixture', teamId: 'fixture' };
+  const counts = await fetchJobVisitorCounts(
+    config,
+    new Date('2026-11-30T18:30:00Z'),
+    new Date('2026-12-01T04:00:00Z'),
+    async (input) => {
+      const filter = new URL(String(input)).searchParams.get('filter');
+      if (filter === "startswith(requestPath,'/jobs/')") {
+        return Response.json({
+          data: [
+            { requestPath: '/jobs/job-a', visitors: 3 },
+            { requestPath: 'Others', visitors: 1 },
+          ],
+        });
+      }
+      assert.equal(filter, "requestPath eq '/jobs/job-b'");
+      return Response.json({
+        data: [{ requestPath: '/jobs/job-b', visitors: 1 }],
+      });
+    },
+    () => Promise.resolve(['job-a', 'job-b']),
+  );
+  assert.deepEqual(
+    [...counts],
+    [
+      ['job-a', 3],
+      ['job-b', 1],
+    ],
+  );
 });

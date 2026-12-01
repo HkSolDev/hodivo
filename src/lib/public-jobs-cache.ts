@@ -2,12 +2,14 @@ import { clearTimeout, setTimeout } from 'node:timers';
 import { createClient } from 'redis';
 import { prismaRead } from '../db.js';
 import { getPublicJob, listPublicJobs } from './public-jobs.js';
-import { JOB_VISITORS_KEY, readJobVisitors } from './job-visitors.js';
+import { JOB_TRENDING_KEY, readJobVisitors } from './job-visitors.js';
+import { readDailyJobVisitors } from './job-visitor-history.js';
+import { totalJobVisitors } from './job-visitor-summary.js';
 import { indiaDateKey } from '../../frontend/india-date.js';
 
 export type PublicJobsRedisClient = Pick<
   ReturnType<typeof createClient>,
-  'isReady' | 'isOpen' | 'get' | 'set' | 'hGetAll' | 'hmGet' | 'destroy'
+  'isReady' | 'isOpen' | 'get' | 'set' | 'hGetAll' | 'destroy'
 >;
 
 export function createPublicJobsCache(
@@ -99,9 +101,9 @@ export function createPublicJobsCache(
     const popular = filters?.sort === 'popular';
     const fields =
       popular && redis.isReady
-        ? await withDeadline(redis.hGetAll(JOB_VISITORS_KEY))
+        ? await withDeadline(redis.hGetAll(JOB_TRENDING_KEY))
         : undefined;
-    const snapshot = fields && readJobVisitors(fields, now.getTime());
+    const snapshot = fields && readJobVisitors(fields, now.getTime(), true);
     const load = () =>
       listPublicJobs(page, pageSize, filters, database, now, snapshot?.counts);
     if (
@@ -127,7 +129,7 @@ export function createPublicJobsCache(
     if (!revision) return load();
     const date = indiaDateKey(now);
     const key = snapshot
-      ? `hodivo:jobs:popular:v2:${date}:${pageSize}:${revision}:${snapshot.revision}`
+      ? `hodivo:jobs:popular:v3:${date}:${pageSize}:${revision}:${snapshot.revision}`
       : `hodivo:jobs:listing:v2:${date}:${pageSize}:${revision}`;
     const stored = await withDeadline(redis.get(key));
     if (stored) {
@@ -162,18 +164,13 @@ export function createPublicJobsCache(
 
   async function readVisitorCounts(ids: string[]) {
     if (!redis.isReady) return {};
-    const fields = ['_refreshedAt', '_revision', ...ids];
-    const values = await withDeadline(redis.hmGet(JOB_VISITORS_KEY, fields));
-    if (!values) return {};
-    const snapshot = readJobVisitors(
-      Object.fromEntries(
-        fields.flatMap((key, i) =>
-          values[i] === null ? [] : [[key, values[i]]],
-        ),
-      ),
-      Date.now(),
+    const totals = await Promise.all(
+      ids.map(async (id) => {
+        const days = await withDeadline(readDailyJobVisitors(redis, id));
+        return [id, days ? totalJobVisitors(days) : 0] as const;
+      }),
     );
-    return Object.fromEntries(snapshot?.counts ?? []);
+    return Object.fromEntries(totals.filter(([, count]) => count > 0));
   }
 
   return {

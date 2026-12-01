@@ -1,8 +1,8 @@
 import type { createClient } from 'redis';
 import { isSafeJobId } from '../../frontend/job-id.js';
 
-export const JOB_VISITORS_KEY = 'hodivo:jobs:visitors:v1';
 export const JOB_VISITORS_24H_KEY = 'hodivo:jobs:visitors:24h:v1';
+export const JOB_TRENDING_KEY = 'hodivo:jobs:trending:v1';
 const DAY_MS = 86_400_000;
 const MAX_AGE_MS = 3_600_000;
 
@@ -37,12 +37,49 @@ return changed
 type VisitorRedis = Pick<ReturnType<typeof createClient>, 'eval'>;
 
 type AnalyticsConfig = { token: string; teamId: string; projectId: string };
+type KnownJobPaths = (until: Date) => Promise<readonly string[]>;
+const DEFAULT_FILTER = "startswith(requestPath,'/jobs/')";
+const PATH_LIMIT = 100;
 
 export async function fetchJobVisitorCounts(
   config: AnalyticsConfig,
   since: Date,
   until: Date,
   request = fetch,
+  knownPaths?: KnownJobPaths,
+) {
+  const { counts, incomplete } = await fetchVisitorRows(
+    config,
+    since,
+    until,
+    request,
+    DEFAULT_FILTER,
+  );
+  if (!incomplete) return counts;
+  if (!knownPaths) throw new Error('Invalid or incomplete Analytics response');
+
+  const missing = [...new Set(await knownPaths(until))].filter(
+    (path) => isSafeJobId(path) && !counts.has(path),
+  );
+  for (let offset = 0; offset < missing.length; offset += 20) {
+    const filter = missing
+      .slice(offset, offset + 20)
+      .map((path) => `requestPath eq '/jobs/${path.replaceAll("'", "''")}'`)
+      .join(' or ');
+    const batch = await fetchVisitorRows(config, since, until, request, filter);
+    if (batch.incomplete)
+      throw new Error('Invalid or incomplete Analytics response');
+    for (const [path, count] of batch.counts) counts.set(path, count);
+  }
+  return counts;
+}
+
+async function fetchVisitorRows(
+  config: AnalyticsConfig,
+  since: Date,
+  until: Date,
+  request: typeof fetch,
+  filter: string,
 ) {
   const query = new URLSearchParams({
     teamId: config.teamId,
@@ -50,8 +87,8 @@ export async function fetchJobVisitorCounts(
     by: 'requestPath',
     since: since.toISOString(),
     until: until.toISOString(),
-    filter: "startswith(requestPath,'/jobs/')",
-    limit: '100',
+    filter,
+    limit: String(PATH_LIMIT),
   });
   const response = await request(
     `https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${query}`,
@@ -75,15 +112,19 @@ export async function fetchJobVisitorCounts(
 
   const counts = new Map<string, number>();
   const rows: unknown[] = result.data;
+  let incomplete = rows.length >= PATH_LIMIT;
   for (const row of rows) {
     if (
       !row ||
       typeof row !== 'object' ||
       !('requestPath' in row) ||
-      typeof row.requestPath !== 'string' ||
-      /^others$/i.test(row.requestPath)
+      typeof row.requestPath !== 'string'
     ) {
       throw new Error('Invalid or incomplete Analytics response');
+    }
+    if (/^others$/i.test(row.requestPath)) {
+      incomplete = true;
+      continue;
     }
     const id = /^\/jobs\/([^/]+)$/.exec(row.requestPath)?.[1];
     if (!id || id !== id.trim() || !isSafeJobId(id)) continue;
@@ -100,7 +141,7 @@ export async function fetchJobVisitorCounts(
     counts.set(id, row.visitors);
   }
 
-  return counts;
+  return { counts, incomplete };
 }
 
 type FindVisitorJobs = (
@@ -131,25 +172,33 @@ export async function refreshJobVisitors(
   config: AnalyticsConfig,
   request = fetch,
   findJobs?: FindVisitorJobs,
-  window: 'last7Days' | 'last24Hours' = 'last7Days',
+  knownPaths?: KnownJobPaths,
 ) {
   const startedAt = Date.now();
-  const isRecentWindow = window === 'last24Hours';
   const counts = await fetchJobVisitorCounts(
     config,
-    new Date(startedAt - (isRecentWindow ? DAY_MS : 7 * DAY_MS)),
+    new Date(startedAt - DAY_MS),
     new Date(startedAt),
     request,
+    knownPaths,
   );
   const byJob = findJobs
     ? await resolveJobVisitorCounts(counts, findJobs)
     : counts;
-  const snapshot = Object.fromEntries(
-    Array.from(byJob, ([id, visitors]) => [id, String(visitors)]),
-  );
+  return saveJobVisitorSnapshot(redis, JOB_VISITORS_24H_KEY, byJob, startedAt);
+}
 
+export function saveJobVisitorSnapshot(
+  redis: VisitorRedis,
+  key: string,
+  counts: ReadonlyMap<string, number>,
+  startedAt: number,
+) {
+  const snapshot = Object.fromEntries(
+    Array.from(counts, ([id, visitors]) => [id, String(visitors)]),
+  );
   return redis.eval(applySnapshot, {
-    keys: [isRecentWindow ? JOB_VISITORS_24H_KEY : JOB_VISITORS_KEY],
+    keys: [key],
     arguments: [
       String(startedAt),
       JSON.stringify(snapshot),
@@ -159,7 +208,11 @@ export async function refreshJobVisitors(
   });
 }
 
-export function readJobVisitors(fields: Record<string, string>, now: number) {
+export function readJobVisitors(
+  fields: Record<string, string>,
+  now: number,
+  allowFraction = false,
+) {
   const { _startedAt, _refreshedAt, _revision, ...scores } = fields;
   const refreshedAt = Number(_refreshedAt);
   if (
@@ -172,7 +225,11 @@ export function readJobVisitors(fields: Record<string, string>, now: number) {
   const counts = new Map<string, number>();
   for (const [id, value] of Object.entries(scores)) {
     const count = Number(value);
-    if (Number.isSafeInteger(count) && count > 0) counts.set(id, count);
+    if (
+      count > 0 &&
+      (allowFraction ? Number.isFinite(count) : Number.isSafeInteger(count))
+    )
+      counts.set(id, count);
   }
   return { revision: _revision, counts };
 }

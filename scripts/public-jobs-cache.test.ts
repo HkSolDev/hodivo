@@ -23,7 +23,6 @@ function createMemoryRedis() {
       return 'OK';
     }) as PublicJobsRedisClient['set'],
     hGetAll: (async () => ({})) as PublicJobsRedisClient['hGetAll'],
-    hmGet: (async () => []) as PublicJobsRedisClient['hmGet'],
     destroy: () => {},
   };
   return { client, store, gets, sets };
