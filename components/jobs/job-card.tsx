@@ -16,7 +16,8 @@ export interface PublicJobItem {
   organization?: string | null;
   appointmentType?: string | null;
   vacancies: number | null;
-  recentVisitorCount?: number | null;
+  visitorCount?: number | null;
+  popularityRank?: number;
   applicationLastDate: string | null;
   educationRequired: string | null;
   payLevel?: string | null;
@@ -52,7 +53,7 @@ export function JobCard({
   matchSummary?: ReactNode;
   actions?: ReactNode;
 }) {
-  const visitors = job.recentVisitorCount ?? 0;
+  const visitors = job.visitorCount ?? 0;
   const applyBy = formatDate(job.applicationLastDate);
   const closesToday =
     applyBy !== null &&
@@ -162,10 +163,13 @@ export function JobCard({
             {`Pay: ${job.payLevel}`}
           </p>
         )}
+        {job.popularityRank !== undefined && (
+          <p className="small muted">#{job.popularityRank} in Trending</p>
+        )}
         {!compact && Number.isSafeInteger(visitors) && visitors > 0 && (
           <p className="small muted" data-job-visitors>
             {visitors.toLocaleString('en-IN')}{' '}
-            {visitors === 1 ? 'visitor' : 'visitors'} in the last 7 days
+            {visitors === 1 ? 'visitor' : 'visitors'}
           </p>
         )}
       </div>

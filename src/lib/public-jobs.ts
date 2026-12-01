@@ -44,9 +44,10 @@ export function listPublicJobs(
   filters?: JobFilters,
   database: typeof prismaRead = prismaRead,
   now = new Date(),
-  visitorCounts?: ReadonlyMap<string, number>,
+  trendingScores?: ReadonlyMap<string, number>,
 ) {
-  const status = filters?.status ?? 'open';
+  const popular = filters?.sort === 'popular';
+  const status = popular ? 'open' : (filters?.status ?? 'open');
   const conditions: Prisma.PostWhereInput[] =
     status === 'all'
       ? []
@@ -99,6 +100,8 @@ export function listPublicJobs(
       ],
     });
   }
+  if (popular)
+    conditions.push({ id: { in: [...(trendingScores?.keys() ?? [])] } });
   const where: Prisma.PostWhereInput = { AND: conditions };
   // Sorting applies to the entire matching set before pagination.
   // Unknown values (missing deadline / unknown first publication) sort last.
@@ -122,7 +125,7 @@ export function listPublicJobs(
       const skip = (page - 1) * pageSize;
       const select = { ...publicFields, reviewedDetails: true } as const;
       const posts = await (async () => {
-        if (filters?.sort !== 'popular' || !visitorCounts?.size) {
+        if (!popular || !trendingScores?.size) {
           return db.post.findMany({
             skip,
             take: pageSize,
@@ -132,14 +135,14 @@ export function listPublicJobs(
           });
         }
         const candidates = await db.post.findMany({
-          where: { AND: [where, { id: { in: [...visitorCounts.keys()] } }] },
+          where,
           orderBy,
           select: { id: true },
         });
         // Stable sort keeps publication time and ID as tie-breakers.
         candidates.sort(
           (a, b) =>
-            (visitorCounts.get(b.id) ?? 0) - (visitorCounts.get(a.id) ?? 0),
+            (trendingScores.get(b.id) ?? 0) - (trendingScores.get(a.id) ?? 0),
         );
         const rankedIds = candidates
           .slice(skip, skip + pageSize)
@@ -148,27 +151,12 @@ export function listPublicJobs(
           ? await db.post.findMany({ where: { id: { in: rankedIds } }, select })
           : [];
         const byId = new Map(ranked.map((job) => [job.id, job]));
-        const ordered = rankedIds.flatMap((id) => {
+        return rankedIds.flatMap((id) => {
           const job = byId.get(id);
           return job ? [job] : [];
         });
-        const remaining = pageSize - ordered.length;
-        if (remaining > 0) {
-          ordered.push(
-            ...(await db.post.findMany({
-              where: {
-                AND: [where, { id: { notIn: candidates.map(({ id }) => id) } }],
-              },
-              orderBy,
-              skip: Math.max(0, skip - candidates.length),
-              take: remaining,
-              select,
-            })),
-          );
-        }
-        return ordered;
       })();
-      const data = posts.map((post) => {
+      const data = posts.map((post, index) => {
         const reviewed = post.reviewedDetails as Record<string, unknown> | null;
         const appointmentType =
           typeof reviewed?.employment_type === 'string' &&
@@ -179,6 +167,7 @@ export function listPublicJobs(
         return {
           ...item,
           appointmentType,
+          ...(popular ? { popularityRank: skip + index + 1 } : {}),
         };
       });
       return {

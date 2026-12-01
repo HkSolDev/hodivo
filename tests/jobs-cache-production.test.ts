@@ -923,13 +923,21 @@ test(
     const queries: string[] = [];
     database.$on('query', ({ query }) => queries.push(query));
     const { buildApp } = await import('../src/app.js');
-    const { refreshJobVisitors, JOB_VISITORS_KEY } =
-      await import('../src/lib/job-visitors.js');
+    const {
+      refreshJobVisitors,
+      JOB_VISITORS_24H_KEY,
+      JOB_TRENDING_KEY,
+      saveJobVisitorSnapshot,
+    } = await import('../src/lib/job-visitors.js');
+    const { saveDailyJobVisitors } =
+      await import('../src/lib/job-visitor-history.js');
+    const { refreshJobTrending } =
+      await import('../src/lib/job-trending-refresh.js');
     const redis = await createClient({ url: redisUrl.href }).connect();
     t.after(() => redis.destroy());
     t.after(() => prisma.$disconnect());
     assert.equal(await prisma.post.count(), 0);
-    assert.equal(await redis.exists(JOB_VISITORS_KEY), 0);
+    assert.equal(await redis.exists(JOB_VISITORS_24H_KEY), 0);
 
     const source = await prisma.source.create({
       data: {
@@ -979,19 +987,60 @@ test(
         assert.equal(
           Date.parse(url.searchParams.get('until')!) -
             Date.parse(url.searchParams.get('since')!),
-          7 * 86_400_000,
+          86_400_000,
         );
         return Response.json({ data });
       };
     assert.equal(await refreshJobVisitors(redis, config, fixture()), 11);
-    const first = await redis.hGetAll(JOB_VISITORS_KEY);
+    const first = await redis.hGetAll(JOB_VISITORS_24H_KEY);
     assert.equal(await refreshJobVisitors(redis, config, fixture()), 0);
     assert.equal(
-      await redis.hGet(JOB_VISITORS_KEY, '_revision'),
+      await redis.hGet(JOB_VISITORS_24H_KEY, '_revision'),
       first._revision,
     );
-    assert.ok((await redis.pTTL(JOB_VISITORS_KEY)) > 3_590_000);
+    assert.ok((await redis.pTTL(JOB_VISITORS_24H_KEY)) > 3_590_000);
 
+    async function publishTraffic(
+      data: typeof rows,
+      olderTraffic: ReadonlyArray<readonly [string, number]> = [],
+    ) {
+      const now = new Date();
+      const recent = new Map(
+        data.map(({ requestPath, visitors }) => [
+          requestPath.slice(6),
+          visitors,
+        ]),
+      );
+      const previousDay = indiaDateKey(
+        new Date(now.getTime() - 14 * 86_400_000),
+      );
+      for (const [id, visitors] of olderTraffic) {
+        await saveDailyJobVisitors(
+          redis,
+          id,
+          previousDay,
+          visitors,
+          now.getTime(),
+        );
+      }
+      for (const [id, visitors] of recent) {
+        await saveDailyJobVisitors(redis, id, today, visitors, now.getTime());
+      }
+      await saveJobVisitorSnapshot(
+        redis,
+        JOB_VISITORS_24H_KEY,
+        recent,
+        now.getTime(),
+      );
+      const openJobs = await prisma.post.findMany({ select: { id: true } });
+      await refreshJobTrending(
+        redis,
+        openJobs.map(({ id }) => id),
+        now,
+      );
+    }
+
+    await publishTraffic(rows);
     const api = buildApp(
       undefined,
       {
@@ -1016,6 +1065,7 @@ test(
       const { data } = response.json<{ data: FixtureJob[] }>();
       return {
         ids: data.map(({ id }) => id),
+        data: data as Array<FixtureJob & { popularityRank?: number }>,
         elapsed: performance.now() - started,
       };
     };
@@ -1028,10 +1078,12 @@ test(
       'popular-01',
       'popular-02',
     ]);
-    assert.deepEqual((await read('sort=popular&pageSize=10&page=2')).ids, [
-      'popular-04',
-      'popular-03',
-    ]);
+    assert.deepEqual((await read('sort=popular&pageSize=10&page=2')).ids, []);
+    assert.equal(cold.data[0].popularityRank, 1);
+    assert.equal(
+      (await read('sort=popular&pageSize=1&page=2')).data[0].popularityRank,
+      2,
+    );
     assert.deepEqual(
       (
         await read(
@@ -1040,7 +1092,7 @@ test(
       ).ids,
       ['popular-01'],
     );
-    const [popularKey] = await redis.keys('hodivo:jobs:popular:v2:*');
+    const [popularKey] = await redis.keys('hodivo:jobs:popular:v3:*');
     assert.ok(popularKey);
     const ttl = await redis.pTTL(popularKey);
     await setTimeout(25);
@@ -1058,7 +1110,12 @@ test(
     );
 
     const html = await (await fetch(frontend.origin + '/?sort=popular')).text();
-    assert.match(html, /<option value="popular" selected="">Popular<\/option>/);
+    assert.ok(
+      /<button(?=[^>]*name="sort")(?=[^>]*value="popular")(?=[^>]*aria-pressed="true")[^>]*>Trending<\/button>/.test(
+        html,
+      ),
+      'Trending sort control is selected',
+    );
     assert.ok(
       html.indexOf('Technical Fixture 0') < html.indexOf('Technical Fixture 1'),
     );
@@ -1093,8 +1150,9 @@ test(
     changed[0].visitors = 7;
     changed[1].visitors = 8;
     assert.equal(await refreshJobVisitors(redis, config, fixture(changed)), 2);
+    await publishTraffic(changed);
     assert.notEqual(
-      await redis.hGet(JOB_VISITORS_KEY, '_revision'),
+      await redis.hGet(JOB_VISITORS_24H_KEY, '_revision'),
       first._revision,
     );
     assert.deepEqual(
@@ -1119,7 +1177,7 @@ test(
             const card = page.locator('[data-job-card]').filter({
               has: page.getByRole('heading', { name: 'Technical Fixture 0' }),
             });
-            const label = card.getByText('7 visitors in the last 7 days', {
+            const label = card.getByText('7 visitors', {
               exact: true,
             });
             await expect(label).toBeVisible();
@@ -1150,7 +1208,7 @@ test(
       /Updated Technical Fixture 1/,
     );
 
-    const stored = await redis.hGetAll(JOB_VISITORS_KEY);
+    const stored = await redis.hGetAll(JOB_VISITORS_24H_KEY);
     for (const request of [
       async () => new Response(null, { status: 429 }),
       async () => {
@@ -1160,7 +1218,7 @@ test(
       fixture([{ ...rows[0], visitors: -1 }]),
     ]) {
       await assert.rejects(refreshJobVisitors(redis, config, request));
-      assert.deepEqual(await redis.hGetAll(JOB_VISITORS_KEY), stored);
+      assert.deepEqual(await redis.hGetAll(JOB_VISITORS_24H_KEY), stored);
     }
 
     const { promise, resolve } = Promise.withResolvers<Response>();
@@ -1171,42 +1229,66 @@ test(
     assert.equal(await refreshJobVisitors(redis, config, fixture(changed)), 2);
     resolve(Response.json({ data: rows }));
     assert.equal(await older, null);
-    assert.equal(await redis.hGet(JOB_VISITORS_KEY, 'popular-01'), '2');
-    assert.equal(await redis.hGet(JOB_VISITORS_KEY, 'popular-02'), null);
+    assert.equal(await redis.hGet(JOB_VISITORS_24H_KEY, 'popular-01'), '2');
+    assert.equal(await redis.hGet(JOB_VISITORS_24H_KEY, 'popular-02'), null);
 
-    changed.push({
-      requestPath: '/jobs/popular-11',
-      visitors: 100,
-      pageviews: 100,
-    });
-    assert.equal(await refreshJobVisitors(redis, config, fixture(changed)), 1);
+    await publishTraffic(
+      [
+        { requestPath: '/jobs/popular-00', visitors: 1, pageviews: 1 },
+        { requestPath: '/jobs/popular-11', visitors: 30, pageviews: 30 },
+      ],
+      [
+        ['popular-00', 79],
+        ['popular-11', 5],
+      ],
+    );
     assert.equal((await read('sort=popular&pageSize=10')).ids[0], 'popular-11');
+    const counts = await api.inject(
+      '/api/jobs/visitors/counts?id=popular-00&id=popular-11',
+    );
+    assert.deepEqual(counts.json().counts, {
+      'popular-00': 80,
+      'popular-11': 35,
+    });
+    await assertVisitors(newestWithFixture, 80);
+
     const midnight = Date.parse(`${today}T18:30:00Z`);
-    // Keep the snapshot usable so the date check exercises Popular, not fallback.
-    await redis.hSet(JOB_VISITORS_KEY, '_refreshedAt', String(midnight - 1000));
+    // Keep the score snapshot usable while the listing crosses midnight.
+    await redis.hSet(JOB_TRENDING_KEY, '_refreshedAt', String(midnight - 1000));
     t.mock.timers.enable({ apis: ['Date'], now: midnight });
     try {
       const rollover = await read('sort=popular&pageSize=10');
-      assert.equal(rollover.ids[0], 'popular-00');
       assert.ok(!rollover.ids.includes('popular-11'));
+      assert.ok(
+        !(await read('sort=popular&status=all')).ids.includes('popular-11'),
+      );
     } finally {
       t.mock.timers.reset();
     }
+    const yesterday = indiaDateKey(new Date(instant.getTime() - 86_400_000));
+    await prisma.post.update({
+      where: { id: 'popular-11' },
+      data: { applicationLastDate: new Date(`${yesterday}T00:00:00Z`) },
+    });
+    const archive = await (
+      await fetch(frontend.origin + '/jobs/closed')
+    ).text();
+    assert.match(archive, /data-job-visitors[^>]*>35<!-- -->/);
+    assert.doesNotMatch(archive, /in Trending/);
+
     await redis.hSet(
-      JOB_VISITORS_KEY,
+      JOB_TRENDING_KEY,
       '_refreshedAt',
       String(Date.now() - 3_600_000),
     );
-    assert.deepEqual((await read('sort=popular&pageSize=10')).ids, newest.ids);
-    await assertVisitors(newestWithFixture, 0);
-    await assertVisitors(popularWithFixture, 0);
-    await redis.hSet(JOB_VISITORS_KEY, '_refreshedAt', String(Date.now()));
+    assert.deepEqual((await read('sort=popular&pageSize=10')).ids, []);
+    await assertVisitors(newestWithFixture, 80);
     await redis.sendCommand(['CLIENT', 'PAUSE', '500', 'ALL']);
     await assertVisitors(newestWithFixture, 0);
     await redis.ping();
-    await assertVisitors(newestWithFixture, 7);
-    await redis.del(JOB_VISITORS_KEY);
-    await assertVisitors(newestWithFixture, 0);
-    assert.deepEqual((await read('sort=popular&pageSize=10')).ids, newest.ids);
+    await assertVisitors(newestWithFixture, 80);
+    await redis.del(JOB_TRENDING_KEY);
+    await assertVisitors(newestWithFixture, 80);
+    assert.deepEqual((await read('sort=popular&pageSize=10')).ids, []);
   },
 );
