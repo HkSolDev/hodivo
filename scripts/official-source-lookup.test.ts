@@ -299,7 +299,8 @@ test('6. issuer HTML notice -> linked official application portal -> verified de
 
 test('6b. third-party site linking to an unverified portal cannot establish trust', async () => {
   const thirdPartyUrl = 'https://www.sarkariresult.com/dsssb-je-06-2026';
-  const unverifiedPortalUrl = 'https://apply-portal.nic-cloud.in/dsssb/advt-06-2026';
+  const unverifiedPortalUrl =
+    'https://apply-portal.nic-cloud.in/dsssb/advt-06-2026';
   let portalFetched = false;
 
   const report = await runBoundedOfficialLookup({
@@ -382,7 +383,7 @@ test('7a. rejected first page fetch does not stop lookup when a later lead succe
 });
 
 test('7b. stalled search or model call stops within total time budget and returns retryable unresolved', async () => {
-  const neverResolves = <T,>() => new Promise<T>(() => {});
+  const neverResolves = <T>() => new Promise<T>(() => {});
 
   const startedAt = Date.now();
   const searchTimeoutReport = await runBoundedOfficialLookup({
@@ -484,7 +485,11 @@ test('8. preserves advt identity, paragraph deadline outside table, and target r
         contentType: 'text/html',
         body: html,
       }),
-      proposeFromOfficialSection: async ({ sourceUrl, pageOrSection, text }) => {
+      proposeFromOfficialSection: async ({
+        sourceUrl,
+        pageOrSection,
+        text,
+      }) => {
         observedModelText = text;
         if (
           !text.includes('06/2026') ||
@@ -523,7 +528,8 @@ test('8. preserves advt identity, paragraph deadline outside table, and target r
 test('9. issuer-linked portal redirecting to an unverified host B returns unresolved', async () => {
   const issuerUrl = 'https://dsssb.delhi.gov.in/notices/advt-06-2026';
   const portalA = 'https://apply-portal.nic-cloud.in/dsssb/advt-06-2026';
-  const unverifiedHostB = 'https://unverified-host-b.example/dsssb/advt-06-2026';
+  const unverifiedHostB =
+    'https://unverified-host-b.example/dsssb/advt-06-2026';
 
   const pages: Record<string, FetchedPage> = {
     [issuerUrl]: {
@@ -572,7 +578,8 @@ test('9. issuer-linked portal redirecting to an unverified host B returns unreso
           appliesToAllPostsInNotice: true,
           sourceUrl,
           pageOrSection,
-          excerpt: 'Closing date for all posts under Advt. No. 06/2026: 2026-12-20',
+          excerpt:
+            'Closing date for all posts under Advt. No. 06/2026: 2026-12-20',
         };
       },
     },
@@ -636,7 +643,8 @@ test('10a. search finds portal before issuer notice (already fetched) -> issuer 
           appliesToAllPostsInNotice: true,
           sourceUrl,
           pageOrSection,
-          excerpt: 'Closing date for all posts under Advt. No. 06/2026: 2026-12-20',
+          excerpt:
+            'Closing date for all posts under Advt. No. 06/2026: 2026-12-20',
         };
       },
     },
@@ -708,7 +716,8 @@ test('10b. search queues portal before issuer confirms it -> queued entry upgrad
           appliesToAllPostsInNotice: true,
           sourceUrl,
           pageOrSection,
-          excerpt: 'Closing date for all posts under Advt. No. 06/2026: 2026-12-20',
+          excerpt:
+            'Closing date for all posts under Advt. No. 06/2026: 2026-12-20',
         };
       },
     },

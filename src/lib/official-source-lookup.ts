@@ -166,7 +166,8 @@ export function extractLinksWithTextFromHtml(
 ): HtmlLink[] {
   const seen = new Set<string>();
   const links: HtmlLink[] = [];
-  const anchorRe = /<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  const anchorRe =
+    /<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   let match: RegExpExecArray | null;
   while ((match = anchorRe.exec(html)) !== null) {
     try {
@@ -231,7 +232,10 @@ export function extractRelevantHtmlSections(
   const codeNeedle = context?.postCode?.trim().toLowerCase() ?? '';
 
   // Extract non-table paragraphs / list items so deadlines outside tables are preserved.
-  const withoutTables = withoutScripts.replace(/<table[\s\S]*?<\/table>/gi, ' ');
+  const withoutTables = withoutScripts.replace(
+    /<table[\s\S]*?<\/table>/gi,
+    ' ',
+  );
   const paragraphs: string[] = [];
   const blockRe = /<(?:p|li|div)[^>]*>([\s\S]*?)<\/(?:p|li|div)>/gi;
   let blockMatch: RegExpExecArray | null;
@@ -375,8 +379,7 @@ interface QueuedUrl {
 }
 
 type TimedCallResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; timedOut: boolean };
+  { ok: true; value: T } | { ok: false; timedOut: boolean };
 
 async function withRemainingTimeout<T>(
   fn: (remainingMs: number, signal: AbortSignal) => Promise<T>,
@@ -385,7 +388,8 @@ async function withRemainingTimeout<T>(
 ): Promise<TimedCallResult<T>> {
   const remaining = deadlineMs - Date.now();
   if (remaining <= 0) return { ok: false, timedOut: true };
-  const timeoutMs = capMs !== undefined ? Math.min(remaining, capMs) : remaining;
+  const timeoutMs =
+    capMs !== undefined ? Math.min(remaining, capMs) : remaining;
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -514,10 +518,10 @@ export async function runBoundedOfficialLookup(
         hostMatchesTrusted(lead.url, input.trustedOfficialHosts) ||
         Boolean(
           lead.title &&
-            hostMatchesTrusted(
-              `https://${lead.title.trim()}`,
-              input.trustedOfficialHosts,
-            ),
+          hostMatchesTrusted(
+            `https://${lead.title.trim()}`,
+            input.trustedOfficialHosts,
+          ),
         );
       if (isTrustedLead) {
         trustedLeads.push(lead);

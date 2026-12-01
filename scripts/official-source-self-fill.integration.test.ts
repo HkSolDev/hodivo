@@ -8,13 +8,14 @@ import {
 } from '../src/lib/official-source-self-fill-service.js';
 import { runDeadlineSelfFillRetryEntryPoint } from './run-deadline-self-fill-retries.js';
 
-const LOCAL_DB_URL = process.env.LOCAL_TEST_DATABASE_URL;
+const LOCAL_DB_URL =
+  process.env.LOCAL_TEST_DATABASE_URL ?? process.env.TEST_DATABASE_URL;
 if (
   !LOCAL_DB_URL ||
   (!LOCAL_DB_URL.includes('127.0.0.1') && !LOCAL_DB_URL.includes('localhost'))
 ) {
   throw new Error(
-    'LOCAL_TEST_DATABASE_URL must point to a local PostgreSQL instance (localhost/127.0.0.1). Refusing to run against remote DB.',
+    'LOCAL_TEST_DATABASE_URL or TEST_DATABASE_URL must point to a local PostgreSQL instance (localhost/127.0.0.1). Refusing to run against remote DB.',
   );
 }
 

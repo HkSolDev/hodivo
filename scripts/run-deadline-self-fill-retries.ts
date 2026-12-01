@@ -47,12 +47,17 @@ if (isDirectExecution) {
   ]);
   dotenv.config();
   try {
-    const limit = Number(process.env.SELF_FILL_RETRY_LIMIT ?? DEFAULT_RETRY_BATCH_LIMIT);
+    const limit = Number(
+      process.env.SELF_FILL_RETRY_LIMIT ?? DEFAULT_RETRY_BATCH_LIMIT,
+    );
     const results = await runDeadlineSelfFillRetryEntryPoint({
       prisma,
-      limit: Number.isFinite(limit) && limit > 0 ? limit : DEFAULT_RETRY_BATCH_LIMIT,
+      limit:
+        Number.isFinite(limit) && limit > 0 ? limit : DEFAULT_RETRY_BATCH_LIMIT,
     });
-    console.log(JSON.stringify({ processed: results.length, results }, null, 2));
+    console.log(
+      JSON.stringify({ processed: results.length, results }, null, 2),
+    );
   } finally {
     await prisma.$disconnect();
   }

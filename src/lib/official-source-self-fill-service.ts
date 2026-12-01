@@ -290,10 +290,19 @@ export async function runSelfFillAttemptForListing(input: {
   const proposed = report.decision.proposedUpdates;
   const txResult = await prisma.$transaction(async (tx) => {
     const freshPost = await tx.post.findUnique({
-      where: { id: report.decision.outcome === 'update' ? report.decision.postId : target.postId },
+      where: {
+        id:
+          report.decision.outcome === 'update'
+            ? report.decision.postId
+            : target.postId,
+      },
     });
     if (!freshPost) {
-      return { status: 'stale_skipped' as const, wrotePost: false, reason: 'post_not_found' };
+      return {
+        status: 'stale_skipped' as const,
+        wrotePost: false,
+        reason: 'post_not_found',
+      };
     }
 
     const updateData: Prisma.PostUpdateInput = {};
@@ -355,7 +364,8 @@ export async function runSelfFillAttemptForListing(input: {
       } as Prisma.InputJsonValue,
       auditLineage: {
         appliedAt: now.toISOString(),
-        currentDocumentDate: proposed.currentDocumentDate ?? existingDocumentDate,
+        currentDocumentDate:
+          proposed.currentDocumentDate ?? existingDocumentDate,
         officialUrlChecked: report.officialUrlChecked,
         officialProvenance: report.officialProvenance,
         proposedUpdates: proposed,
@@ -395,14 +405,21 @@ export async function runSelfFillAttemptForListing(input: {
         });
 
     return {
-      status: alreadyMatchesAll ? ('already_applied' as const) : ('applied' as const),
+      status: alreadyMatchesAll
+        ? ('already_applied' as const)
+        : ('applied' as const),
       wrotePost: !alreadyMatchesAll,
       recordId: saved.id,
       sourceId: freshPost.sourceId,
     };
   });
 
-  if (txResult.wrotePost && txResult.sourceId && 'recordId' in txResult && txResult.recordId) {
+  if (
+    txResult.wrotePost &&
+    txResult.sourceId &&
+    'recordId' in txResult &&
+    txResult.recordId
+  ) {
     const enqueue =
       hooks?.enqueueSync ??
       ((sourceId: string) => enqueueSyncEvents([sourceSyncEvent(sourceId)]));
@@ -499,7 +516,8 @@ export async function runDueSelfFillRetries(input: {
         revalidate(identity.postId),
       ]);
       const syncOk = syncRes.status === 'fulfilled' && syncRes.value === true;
-      const revalOk = revalRes.status === 'fulfilled' && revalRes.value === true;
+      const revalOk =
+        revalRes.status === 'fulfilled' && revalRes.value === true;
       if (syncOk && revalOk) {
         await input.prisma.automatedNoticeRecord.update({
           where: { id: record.id },

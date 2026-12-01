@@ -56,7 +56,9 @@ test('1. self-fills missing postCode 809/26 for Junior Engineer (Electrical) and
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT }],
+      sections: [
+        { pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -125,7 +127,9 @@ test('2. rejects excerpt from a different post (Civil row used for Electrical li
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT }],
+      sections: [
+        { pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -191,7 +195,9 @@ test('3. applies newer verified correction (18 Dec -> 15 Dec) and keeps conflict
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Page 1, Corrigendum', text: correctionText }],
+      sections: [
+        { pageOrSection: 'Page 1, Corrigendum', text: correctionText },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -249,7 +255,9 @@ test('3. applies newer verified correction (18 Dec -> 15 Dec) and keeps conflict
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Page 1, Corrigendum', text: correctionText }],
+      sections: [
+        { pageOrSection: 'Page 1, Corrigendum', text: correctionText },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -381,7 +389,6 @@ test('5. unofficial source (example.org without trusted provenance) returns unre
   assert.equal('proposedUpdates' in result, false);
 });
 
-
 test('6. verified CDN source linked from official issuer page is accepted', () => {
   const cdnPdfUrl =
     'https://cdnbbsr.s3waas.gov.in/s34ffd/uploads/2026/11/20261117947374675.pdf';
@@ -482,7 +489,9 @@ test('7. quote spanning Electrical (809/26) and Civil (812/26) rejects 812/26 fo
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT }],
+      sections: [
+        { pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -498,7 +507,6 @@ test('7. quote spanning Electrical (809/26) and Civil (812/26) rejects 812/26 fo
   assert.equal(result.outcome, 'unresolved');
   assert.equal('proposedUpdates' in result, false);
 });
-
 
 test('8. partial code match (1809/260 vs 809/26) returns unresolved', () => {
   const partialCodeText =
@@ -554,7 +562,6 @@ test('8. partial code match (1809/260 vs 809/26) returns unresolved', () => {
   assert.equal(result.outcome, 'unresolved');
   assert.equal('proposedUpdates' in result, false);
 });
-
 
 test('9. wrong page or section (excerpt on Page 2, proposal cites Page 1) returns unresolved', () => {
   const result = verifyAndResolveWithOfficialEvidence({
@@ -612,7 +619,6 @@ test('9. wrong page or section (excerpt on Page 2, proposal cites Page 1) return
   assert.equal('proposedUpdates' in result, false);
 });
 
-
 test('10. target listing changes (requested Electrical Post.id, AI supplies valid Civil evidence) returns unresolved', () => {
   const result = verifyAndResolveWithOfficialEvidence({
     knownNotice: {
@@ -653,7 +659,9 @@ test('10. target listing changes (requested Electrical Post.id, AI supplies vali
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT }],
+      sections: [
+        { pageOrSection: 'Page 1, Vacancy Table', text: DSSSB_PDF_TEXT },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -670,7 +678,6 @@ test('10. target listing changes (requested Electrical Post.id, AI supplies vali
   assert.equal(result.outcome, 'unresolved');
   assert.equal('proposedUpdates' in result, false);
 });
-
 
 test('11. deadline absent or different in excerpt returns unresolved', () => {
   const noDateExcerpt =
@@ -737,7 +744,6 @@ test('11. deadline absent or different in excerpt returns unresolved', () => {
   assert.equal(result.outcome, 'unresolved');
   assert.equal('proposedUpdates' in result, false);
 });
-
 
 test('12. identity or revision asserted without evidence in document returns unresolved', () => {
   const plainText =
@@ -841,7 +847,9 @@ test('13. wrong notice (requested 06/2026, official HTML page is 07/2026 with sa
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Section: Vacancy Table', text: htmlSectionText }],
+      sections: [
+        { pageOrSection: 'Section: Vacancy Table', text: htmlSectionText },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -901,7 +909,9 @@ test('14. wrong field label (Closing date 2026-12-11, Exam date 2026-12-31; AI p
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Section: Important Dates', text: htmlSectionText }],
+      sections: [
+        { pageOrSection: 'Section: Important Dates', text: htmlSectionText },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -966,7 +976,9 @@ test('15. wrong post row (Electrical closes 2026-12-11, Civil closes 2026-12-31;
         verifiedIssuer: 'DSSSB',
         authorityBasis: 'direct_official_host',
       },
-      sections: [{ pageOrSection: 'Section: Schedule Table', text: twoRowHtml }],
+      sections: [
+        { pageOrSection: 'Section: Schedule Table', text: twoRowHtml },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',
@@ -1031,7 +1043,9 @@ test('16. notice-wide closing date on official application portal is accepted fo
         authorityBasis: 'linked_from_official_page',
         linkingOfficialPageUrl: 'https://dsssb.delhi.gov.in/',
       },
-      sections: [{ pageOrSection: 'Section: Important Dates', text: portalSection }],
+      sections: [
+        { pageOrSection: 'Section: Important Dates', text: portalSection },
+      ],
     },
     aiProposal: {
       issuingAuthority: 'DSSSB',

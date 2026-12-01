@@ -87,7 +87,9 @@ function hasVerifiedDistinctNoticeEvidence(
 ): boolean {
   const incomingRef = normalizeDistinctRef(incoming.officialNoticeEvidence);
   const existingRef = normalizeDistinctRef(existing.officialNoticeEvidence);
-  return incomingRef !== null && existingRef !== null && incomingRef !== existingRef;
+  return (
+    incomingRef !== null && existingRef !== null && incomingRef !== existingRef
+  );
 }
 
 export function matchPostWithinNotice(
@@ -97,7 +99,8 @@ export function matchPostWithinNotice(
   const incomingCode = normalizePostCode(incoming.postCode);
   const incomingTitle = normalizeQualifierPreservingTitle(incoming.postName);
   const titleMatches = existingPosts.filter(
-    (post) => normalizeQualifierPreservingTitle(post.postName) === incomingTitle,
+    (post) =>
+      normalizeQualifierPreservingTitle(post.postName) === incomingTitle,
   );
 
   if (incomingCode) {

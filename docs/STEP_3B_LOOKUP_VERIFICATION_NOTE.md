@@ -26,6 +26,7 @@
   4. Result: `outcome: 'update'`, `postId: 'post_exim_dm_1'`, `proposedUpdates: { applicationLastDate: '2026-10-21', currentDocumentDate: null }`.
 
 2. **Focused ESLint (8 files):**
+
    ```bash
    pnpm exec eslint src/lib/post-identity-matcher.ts src/lib/notice-identity-matcher.ts src/lib/official-source-verifier.ts src/lib/official-source-lookup.ts scripts/post-identity-matcher.test.ts scripts/notice-identity-matcher.test.ts scripts/official-source-verifier.test.ts scripts/official-source-lookup.test.ts
    ```
@@ -42,7 +43,6 @@
   - Streaming response-size cap (`maxBytes`) and `AbortSignal` (`signal`) cancellation.
 - Wire `AutomatedNoticeRecord` retry scheduling and DB persistence (`Step 3C`).
 
-
 ## Step 3C — Live Adapter Smoke Test & Local PostgreSQL Integration (2026-12-01)
 
 - **New modules:**
@@ -56,7 +56,6 @@
   1. Unresolved attempt persisted `AutomatedNoticeRecord` (`decision: 'retry'`, `nextRetryAt > now`, `Post.applicationLastDate` unchanged). Automatic retry via `runDueSelfFillRetries` (without calling collector) filled `applicationLastDate: '2026-10-21'` on the exact same `Post.id`, fired sync/revalidation hooks, and verified via `prisma.post.findUnique`. Replay returned `already_applied` with `wrotePost: false` and `postCount === 1`.
   2. Concurrent claim test (`Promise.all` on the same due retry) produced `['applied', 'claim_conflict']`. Stale-write test refused to overwrite a newer `2026-12-31` deadline with `2026-10-21` (`wrotePost: false`).
 - **All focused suites:** `59/59` unit/fixture tests + `2/2` local PostgreSQL integration tests = **`61/61` passing**, `0` ESLint errors across all 11 files.
-
 
 ## Final Deadline Self-Fill Verification (2026-12-01)
 

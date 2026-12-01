@@ -258,7 +258,8 @@ export function resolveMonotonicDeadline(input: {
       return {
         outcome: 'resolved',
         applicationLastDate: incomingLastDate,
-        wasExtended: isExtension || (isOfficialCorrection && incomingDay > existingDay),
+        wasExtended:
+          isExtension || (isOfficialCorrection && incomingDay > existingDay),
         currentDocumentDate: incomingDocDay,
       };
     }
