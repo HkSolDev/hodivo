@@ -36,6 +36,7 @@ const { PrismaClient } = require(
 );
 const { enqueueSyncEvents, sourceSyncEvent } =
   await import('../src/lib/sync-queue.js');
+const { buildJobSlug } = await import('../src/lib/job-slug.js');
 
 const cliArgs = process.argv.slice(2);
 const dryRun = cliArgs.includes('--dry-run');
@@ -763,6 +764,20 @@ async function main() {
         if (!existing.categoryRelaxationRules && p.categoryRelaxationRules) {
           postPatch.categoryRelaxationRules = p.categoryRelaxationRules;
         }
+        if (!existing.publishedAt) {
+          postPatch.publishedAt = new Date();
+        }
+        if (!existing.slug) {
+          postPatch.slug = buildJobSlug({
+            id: existing.id,
+            postName: existing.postName,
+            officialPostedDate:
+              postPatch.officialPostedDate ?? existing.officialPostedDate,
+            applicationLastDate:
+              postPatch.applicationLastDate ?? existing.applicationLastDate,
+            publishedAt: postPatch.publishedAt ?? existing.publishedAt,
+          });
+        }
         if (dryRun) {
           console.log(
             `  [DRY-RUN] WOULD UPDATE POST: ${existing.id} (${existing.postName})`,
@@ -785,6 +800,7 @@ async function main() {
         if (dryRun) {
           console.log(`  [DRY-RUN] WOULD CREATE POST: (${p.postName})`);
         } else {
+          const publishedAt = new Date();
           const created = await prisma.post.create({
             data: {
               sourceId: source.id,
@@ -814,12 +830,20 @@ async function main() {
               categoryRelaxationRules: p.categoryRelaxationRules ?? null,
               eligibilityRules: p.eligibilityRules ?? null,
               reviewedDetails: details,
-              reviewedAt: new Date(),
+              reviewedAt: publishedAt,
+              publishedAt,
               reviewNote:
                 p.reviewNote || 'Imported via import-researched-jobs.mjs',
             },
           });
-          console.log(`  CREATED POST: ${created.id} (${created.postName})`);
+          const slug = buildJobSlug(created);
+          await prisma.post.update({
+            where: { id: created.id },
+            data: { slug },
+          });
+          console.log(
+            `  CREATED POST: ${created.id} (${created.postName}) [${slug}]`,
+          );
           touchedIds.push(created.id);
         }
       }
