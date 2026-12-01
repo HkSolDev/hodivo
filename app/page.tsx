@@ -1,3 +1,4 @@
+import { JobsBackToTop } from '@/components/jobs/jobs-back-to-top';
 import type { Metadata } from 'next';
 import {
   CatalogueGrid,
@@ -79,7 +80,7 @@ export default async function HomePage(props: {
     <div className="home-page">
       <section className="intro home-intro" aria-labelledby="page-title">
         <div>
-          <h1 id="page-title">
+          <h1 id="page-title" tabIndex={-1}>
             {ready
               ? 'Find a job that fits you.'
               : 'Find your next opportunity.'}
@@ -121,6 +122,7 @@ export default async function HomePage(props: {
           />
         )}
       </JobSearchRegion>
+      <JobsBackToTop headingId="page-title" />
       {view.reviewProfile === 'guest' && (
         <div className="home-guest-note">
           <strong>Want suggestions based on your profile?</strong>{' '}

@@ -113,7 +113,7 @@ export function HomePaginationLink({
   const syncedView = useSyncedHomeView(view);
   return (
     <Link
-      className="button button-secondary"
+      prefetch={false}
       rel={rel}
       href={`/?${homeSearchParams(filters, page, syncedView)}#jobs`}
     >

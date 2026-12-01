@@ -8,6 +8,8 @@ import {
 import { fetchPublicJobs } from './catalogue-grid';
 import { HomeLayoutList } from './home-layout-controls';
 import { JobCard } from './job-card';
+import { JobsBackToTop } from './jobs-back-to-top';
+import { JobsArchiveLoadMore } from './jobs-archive-load-more';
 import { StateSelectNav, type StateNavOption } from './job-search-controls';
 import {
   FEATURED_DIRECTORY_HUB_SLUGS,
@@ -77,6 +79,9 @@ const ARCHIVE_VIEW = {
 
 export type ArchiveStatus = 'open' | 'closed';
 
+const MAX_ARCHIVE_PAGE = 10000;
+const ARCHIVE_FILTERS = { q: '', qualification: '', sort: 'newest' } as const;
+
 export function parseArchivePageParam(
   rawSearchParams: Record<string, string | string[] | undefined>,
 ): number | null {
@@ -85,7 +90,7 @@ export function parseArchivePageParam(
   const pageText = rawPage ?? '1';
   if (!/^[1-9]\d*$/.test(pageText)) return null;
   const page = Number(pageText);
-  return Number.isSafeInteger(page) && page <= 10000 ? page : null;
+  return Number.isSafeInteger(page) && page <= MAX_ARCHIVE_PAGE ? page : null;
 }
 
 export function archivePath(status: ArchiveStatus, page = 1): string {
@@ -127,16 +132,45 @@ export function jobsArchiveMetadata(
   });
 }
 
+async function loadOpenArchivePage(page: number) {
+  'use server';
+
+  if (!Number.isInteger(page) || page < 1 || page > MAX_ARCHIVE_PAGE) {
+    return null;
+  }
+  const result = await fetchPublicJobs(page, {
+    ...ARCHIVE_FILTERS,
+    status: 'open',
+  });
+  if (
+    !result ||
+    result.freshnessUnconfirmed ||
+    !Array.isArray(result.data) ||
+    !result.data.every((job) => typeof job?.id === 'string') ||
+    result.pagination?.page !== page ||
+    !Number.isSafeInteger(result.pagination.totalPages) ||
+    result.pagination.totalPages < 0
+  ) {
+    return null;
+  }
+  return {
+    jobs: result.data,
+    hasMore: page < Math.min(result.pagination.totalPages, MAX_ARCHIVE_PAGE),
+  };
+}
+
 export async function JobsArchiveView({
   status,
   page,
   hub,
   refine,
+  incremental = false,
 }: {
   status: ArchiveStatus;
   page: number | null;
   hub?: JobHub;
   refine?: HubRefineParams;
+  incremental?: boolean;
 }) {
   const baseHref = hub ? hubPath(hub.slug) : archivePath(status);
   if (page === null) {
@@ -166,12 +200,7 @@ export async function JobsArchiveView({
           ...(activeRefine.state ? { state: activeRefine.state } : {}),
           status: 'open' as const,
         }
-      : {
-          q: '',
-          qualification: '' as const,
-          sort: 'newest' as const,
-          status,
-        };
+      : { ...ARCHIVE_FILTERS, status };
   const result = await fetchPublicJobs(page, effectiveFilters);
   const isClosed = !hub && status === 'closed';
   const viewMode =
@@ -203,6 +232,14 @@ export async function JobsArchiveView({
       ? hubHref(hub, activeRefine, targetPage)
       : archivePath(status, targetPage);
 
+  const cards = result?.data.map((job) => <JobCard key={job.id} job={job} />);
+  const listClassName = `${styles.grid} home-job-list`;
+  const canAppend =
+    incremental &&
+    result &&
+    result.pagination.page <
+      Math.min(result.pagination.totalPages, MAX_ARCHIVE_PAGE);
+
   return (
     <div className="home-page">
       <section className={styles.catalogue} aria-labelledby="jobs-dir-title">
@@ -223,7 +260,7 @@ export async function JobsArchiveView({
         </nav>
 
         <div className={styles.hubHeader}>
-          <h1 id="jobs-dir-title" className={styles.hubTitle}>
+          <h1 id="jobs-dir-title" tabIndex={-1} className={styles.hubTitle}>
             {heading}
           </h1>
           <p className={styles.hubCount}>
@@ -355,14 +392,22 @@ export async function JobsArchiveView({
           </div>
         ) : (
           <>
-            <HomeLayoutList
-              view={viewMode}
-              className={`${styles.grid} home-job-list`}
-            >
-              {result.data.map((job) => (
-                <JobCard key={job.id} job={job} />
-              ))}
-            </HomeLayoutList>
+            {canAppend ? (
+              <JobsArchiveLoadMore
+                key={page}
+                page={result.pagination.page}
+                initialIds={result.data.map(({ id }) => id)}
+                loadPage={loadOpenArchivePage}
+                view={viewMode}
+                className={listClassName}
+              >
+                {cards}
+              </JobsArchiveLoadMore>
+            ) : (
+              <HomeLayoutList view={viewMode} className={listClassName}>
+                {cards}
+              </HomeLayoutList>
+            )}
 
             {result.pagination.totalPages > 1 && (
               <nav className={styles.pagination} aria-label="Job archive pages">
@@ -383,6 +428,7 @@ export async function JobsArchiveView({
                   <Link
                     className="button button-secondary"
                     href={pageHref(result.pagination.page + 1)}
+                    prefetch={canAppend ? false : undefined}
                     rel="next"
                   >
                     Next page →
@@ -392,6 +438,7 @@ export async function JobsArchiveView({
             )}
           </>
         )}
+        <JobsBackToTop headingId="jobs-dir-title" />
       </section>
     </div>
   );

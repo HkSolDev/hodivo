@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { JobCard, type PublicJobItem } from './job-card';
-import { type JobFilters } from '@/frontend/public-job-filters';
+import {
+  jobSearchParams,
+  readJobFilters,
+  type JobFilters,
+} from '@/frontend/public-job-filters';
+import { JobsArchiveLoadMore } from './jobs-archive-load-more';
 import { fetchPublicJobsCached, getJobsBackendUrl } from './jobs-server-cache';
 import { JobSortControl } from './job-search-controls';
 import {
@@ -76,6 +81,35 @@ export async function fetchPublicJobs(
   }
 }
 
+async function loadHomeCataloguePage(query: string, page: number) {
+  'use server';
+
+  if (
+    typeof query !== 'string' ||
+    query.length > 1000 ||
+    !Number.isInteger(page) ||
+    page < 1 ||
+    page > 10000
+  )
+    return null;
+  const filters = readJobFilters(new URLSearchParams(query));
+  if (!filters) return null;
+  const result = await fetchPublicJobs(page, filters);
+  if (
+    !result ||
+    result.freshnessUnconfirmed ||
+    !Array.isArray(result.data) ||
+    !result.data.every((job) => typeof job?.id === 'string') ||
+    result.pagination?.page !== page ||
+    !Number.isSafeInteger(result.pagination.totalPages)
+  )
+    return null;
+  return {
+    jobs: result.data,
+    hasMore: page < Math.min(10000, result.pagination.totalPages),
+  };
+}
+
 export function CatalogueGrid({
   page,
   filters,
@@ -91,6 +125,20 @@ export function CatalogueGrid({
     filters.q || filters.qualification || filters.state,
   );
   const firstPage = `/?${homeSearchParams(filters, 1, view)}#jobs`;
+
+  const query = jobSearchParams(filters).toString();
+  const cards = Array.isArray(result?.data)
+    ? result.data.map((job) => (
+        <JobCard
+          key={job.id}
+          job={job}
+          actions={
+            view.reviewProfile ? <HomeSaveAction id={job.id} /> : undefined
+          }
+        />
+      ))
+    : null;
+  const listClassName = `${styles.grid} home-job-list`;
 
   return (
     <section
@@ -113,6 +161,9 @@ export function CatalogueGrid({
               {result.designReview ? 'example jobs' : 'jobs'}
             </p>
           )}
+          <a className={styles.skipJobs} href="#site-footer">
+            Site links <span aria-hidden="true">↓</span>
+          </a>
         </div>
         <div className="home-result-controls">
           <JobSortControl filters={filters} view={view} />
@@ -159,48 +210,50 @@ export function CatalogueGrid({
         </div>
       ) : (
         <>
-          <HomeLayoutList
-            view={view}
-            className={`${styles.grid} home-job-list`}
-          >
-            {result.data.map((job) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                actions={
-                  view.reviewProfile ? (
-                    <HomeSaveAction id={job.id} />
-                  ) : undefined
-                }
-              />
-            ))}
-          </HomeLayoutList>
+          {page < Math.min(result.pagination.totalPages, 10000) &&
+          !view.reviewProfile ? (
+            <JobsArchiveLoadMore
+              key={`${page}:${query}`}
+              page={page}
+              initialIds={result.data.map(({ id }) => id)}
+              loadPage={loadHomeCataloguePage.bind(null, query)}
+              view={view}
+              className={listClassName}
+              continuous
+            >
+              {cards}
+            </JobsArchiveLoadMore>
+          ) : (
+            <HomeLayoutList view={view} className={listClassName}>
+              {cards}
+            </HomeLayoutList>
+          )}
           {result.pagination.totalPages > 1 && (
-            <nav className={styles.pagination} aria-label="Job pages">
-              {result.pagination.page > 1 && (
-                <HomePaginationLink
-                  filters={filters}
-                  page={result.pagination.page - 1}
-                  view={view}
-                  rel="prev"
-                >
-                  ← Previous page
-                </HomePaginationLink>
-              )}
-              <span className="small">
-                Page {result.pagination.page} of {result.pagination.totalPages}
-              </span>
-              {result.pagination.page < result.pagination.totalPages && (
-                <HomePaginationLink
-                  filters={filters}
-                  page={result.pagination.page + 1}
-                  view={view}
-                  rel="next"
-                >
-                  Next page →
-                </HomePaginationLink>
-              )}
-            </nav>
+            <details className={styles.browsePages}>
+              <summary>Browse by page</summary>
+              <nav aria-label="Job pages">
+                {result.pagination.page > 1 && (
+                  <HomePaginationLink
+                    filters={filters}
+                    page={result.pagination.page - 1}
+                    view={view}
+                    rel="prev"
+                  >
+                    ← Previous page
+                  </HomePaginationLink>
+                )}
+                {result.pagination.page < result.pagination.totalPages && (
+                  <HomePaginationLink
+                    filters={filters}
+                    page={result.pagination.page + 1}
+                    view={view}
+                    rel="next"
+                  >
+                    Next page →
+                  </HomePaginationLink>
+                )}
+              </nav>
+            </details>
           )}
         </>
       )}

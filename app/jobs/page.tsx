@@ -16,5 +16,5 @@ export default async function JobsDirectoryPage(props: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const page = parseArchivePageParam((await props.searchParams) ?? {});
-  return <JobsArchiveView status="open" page={page} />;
+  return <JobsArchiveView status="open" page={page} incremental />;
 }
