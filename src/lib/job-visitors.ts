@@ -2,6 +2,8 @@ import type { createClient } from 'redis';
 import { isSafeJobId } from '../../frontend/job-id.js';
 
 export const JOB_VISITORS_KEY = 'hodivo:jobs:visitors:v1';
+export const JOB_VISITORS_24H_KEY = 'hodivo:jobs:visitors:24h:v1';
+const DAY_MS = 86_400_000;
 const MAX_AGE_MS = 3_600_000;
 
 const applySnapshot = `
@@ -34,18 +36,20 @@ return changed
 
 type VisitorRedis = Pick<ReturnType<typeof createClient>, 'eval'>;
 
-export async function refreshJobVisitors(
-  redis: VisitorRedis,
-  config: { token: string; teamId: string; projectId: string },
+type AnalyticsConfig = { token: string; teamId: string; projectId: string };
+
+export async function fetchJobVisitorCounts(
+  config: AnalyticsConfig,
+  since: Date,
+  until: Date,
   request = fetch,
 ) {
-  const startedAt = Date.now();
   const query = new URLSearchParams({
     teamId: config.teamId,
     projectId: config.projectId,
     by: 'requestPath',
-    since: new Date(startedAt - 7 * 86_400_000).toISOString(),
-    until: new Date(startedAt).toISOString(),
+    since: since.toISOString(),
+    until: until.toISOString(),
     filter: "startswith(requestPath,'/jobs/')",
     limit: '100',
   });
@@ -69,7 +73,7 @@ export async function refreshJobVisitors(
     throw new Error('Invalid Analytics response');
   }
 
-  const counts = new Map<string, string>();
+  const counts = new Map<string, number>();
   const rows: unknown[] = result.data;
   for (const row of rows) {
     if (
@@ -93,14 +97,62 @@ export async function refreshJobVisitors(
     ) {
       throw new Error('Invalid visitor count or duplicate job path');
     }
-    counts.set(id, String(row.visitors));
+    counts.set(id, row.visitors);
   }
 
+  return counts;
+}
+
+type FindVisitorJobs = (
+  paths: string[],
+) => Promise<ReadonlyArray<{ id: string; slug: string | null }>>;
+
+export async function resolveJobVisitorCounts(
+  counts: ReadonlyMap<string, number>,
+  findJobs: FindVisitorJobs,
+) {
+  if (!counts.size) return new Map<string, number>();
+
+  const jobs = await findJobs([...counts.keys()]);
+  const jobIds = new Set(jobs.map(({ id }) => id));
+  const resolved = new Map<string, number>();
+  for (const { id, slug } of jobs) {
+    // The detail route resolves IDs before slugs. Prefer one path per job to
+    // avoid double-counting visitors who opened both URLs.
+    const canonical = slug && !jobIds.has(slug) ? counts.get(slug) : undefined;
+    const visitors = canonical ?? counts.get(id);
+    if (visitors !== undefined) resolved.set(id, visitors);
+  }
+  return resolved;
+}
+
+export async function refreshJobVisitors(
+  redis: VisitorRedis,
+  config: AnalyticsConfig,
+  request = fetch,
+  findJobs?: FindVisitorJobs,
+  window: 'last7Days' | 'last24Hours' = 'last7Days',
+) {
+  const startedAt = Date.now();
+  const isRecentWindow = window === 'last24Hours';
+  const counts = await fetchJobVisitorCounts(
+    config,
+    new Date(startedAt - (isRecentWindow ? DAY_MS : 7 * DAY_MS)),
+    new Date(startedAt),
+    request,
+  );
+  const byJob = findJobs
+    ? await resolveJobVisitorCounts(counts, findJobs)
+    : counts;
+  const snapshot = Object.fromEntries(
+    Array.from(byJob, ([id, visitors]) => [id, String(visitors)]),
+  );
+
   return redis.eval(applySnapshot, {
-    keys: [JOB_VISITORS_KEY],
+    keys: [isRecentWindow ? JOB_VISITORS_24H_KEY : JOB_VISITORS_KEY],
     arguments: [
       String(startedAt),
-      JSON.stringify(Object.fromEntries(counts)),
+      JSON.stringify(snapshot),
       crypto.randomUUID(),
       String(MAX_AGE_MS),
     ],

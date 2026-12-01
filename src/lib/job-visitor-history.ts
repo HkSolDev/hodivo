@@ -1,0 +1,41 @@
+import type { createClient } from 'redis';
+
+type VisitorHistoryRedis = Pick<
+  ReturnType<typeof createClient>,
+  'eval' | 'hGetAll'
+>;
+
+const saveNewerCount = `
+local current = redis.call('HGET', KEYS[1], ARGV[1])
+if current and tonumber(string.match(current, '^%d+')) >= tonumber(ARGV[2]) then
+  return 0
+end
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[2] .. ':' .. ARGV[3])
+return 1
+`;
+
+export function saveDailyJobVisitors(
+  redis: VisitorHistoryRedis,
+  jobId: string,
+  date: string,
+  visitors: number,
+  pollStartedAt: number,
+) {
+  return redis.eval(saveNewerCount, {
+    keys: [`hodivo:jobs:visitors:daily:v1:${jobId}`],
+    arguments: [date, String(pollStartedAt), String(visitors)],
+  });
+}
+
+export async function readDailyJobVisitors(
+  redis: VisitorHistoryRedis,
+  jobId: string,
+) {
+  const days = await redis.hGetAll(`hodivo:jobs:visitors:daily:v1:${jobId}`);
+  return Object.fromEntries(
+    Object.entries(days).map(([date, entry]) => [
+      date,
+      Number(entry.split(':')[1]),
+    ]),
+  );
+}
