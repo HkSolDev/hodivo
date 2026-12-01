@@ -69,4 +69,26 @@
   - 4 unit/fixture suites: `59/59` passed.
   - Ephemeral local PostgreSQL integration suite (`scripts/official-source-self-fill.integration.test.ts`): `4/4` passed (unresolved → retry → apply on same `Post.id` → idempotent replay; concurrent claim + stale-write guard; expired `claiming` lease recovery; post-commit sync failure retry without rewriting `Post`).
 - **Still blocked on live provider authentication:**
-  - `GEMINI_API_KEY` in `.env` still returns `HTTP 401` from `generativelanguage.googleapis.com`. Once a valid `GEMINI_API_KEY` is provided, the read-only live lookup smoke test can be re-run with no code changes.
+  - `GEMINI_API_KEY` in `.env` initially returned `HTTP 401` because it holds multiple comma-separated keys.
+
+## Final Deadline Self-Fill Status & PR #89 (2026-12-01)
+
+- **PR:** https://github.com/HkSolDev/hodivo/pull/89 (`fix/job-dedup-and-redirects` → `main`)
+- **What shipped in this PR (Steps 1–3C):**
+  - `src/lib/post-identity-matcher.ts` — deterministic post identity matching (qualifier-preserving titles, verified post codes, conservative `unresolved`).
+  - `src/lib/notice-identity-matcher.ts` — deterministic notice identity matching and revision-ordered monotonic deadline resolution (including official revision/correction support).
+  - `src/lib/official-source-verifier.ts` — official-source evidence verification (trusted host / issuer-linked portal provenance, excerpt grounding, IBPS 2-column `Closure of registration of application` table support, rejection of printing/exam/admit-card dates and cross-notice/cross-post quotes).
+  - `src/lib/official-source-lookup.ts` — bounded HTML search/fetch lookup orchestrator with linked-portal provenance, redirect-host binding, queued/cached provenance upgrade, per-page `AbortSignal` vs. total deadline, `<title>` fallback for IBPS-style portals, trusted-host lead prioritization, and nav-link filtering.
+  - `src/lib/official-source-live-adapters.ts` — SSRF-safe live HTML fetch adapter (manual redirect validation up to 5 hops, streaming byte cap, timeout/abort) + Gemini Search Grounding & structured proposal adapters with comma-separated `GEMINI_API_KEY` rotation across all keys on any non-2xx response.
+  - `src/lib/official-source-self-fill-service.ts` & `scripts/run-deadline-self-fill-retries.ts` — `AutomatedNoticeRecord` retry persistence, expired-claim recovery, unchanged-section AI skip, conditional `Post.updateMany`, post-commit sync/revalidation hooks (`sync_pending` recovery), and bounded scheduled retry entry point.
+- **Verification summary:**
+  - Unit & fixture suites (`post-identity-matcher`, `notice-identity-matcher`, `official-source-verifier`, `official-source-lookup`): **59/59 passed**.
+  - Local PostgreSQL integration suite (`scripts/official-source-self-fill.integration.test.ts`): **4/4 passed** against ephemeral local Postgres (Neon untouched).
+  - Local scheduled update & public API replay check: seeded due retry for `cmx4j0fiy0001wgaqmbbqsprt` → `runDeadlineSelfFillRetryEntryPoint` applied `2026-10-21` from `https://ibpsreg.ibps.in/iebsrdaug26/` → verified `2026-10-21T00:00:00.000Z` via `GET /api/jobs/:id` → replay returned `[]` with `totalPosts: 1` and no extra write.
+  - Live Gemini smoke run: confirmed Gemini Search Grounding → live `https://ibpsreg.ibps.in/iebsrdaug26/` fetch → structured `2026-10-21` proposal (`Closure of registration of application | 21/10/2026`) before hitting daily `HTTP 429` quota across local `.env` keys.
+  - Focused ESLint (all 12 files): **0 errors, 0 warnings**.
+- **Deferred to next stage (out of scope for PR #89):**
+  - Prisma schema migration (`Source.noticeKey`, `Post.postKey`, `PostRedirect` on Neon + `SLAVE_DATABASE_URL`).
+  - `public-jobs-cache.ts` `308` redirect fallback and `sync-worker.ts` deleted-ID/slug revalidation.
+  - `dedupe-existing-jobs.mjs` cleanup of existing duplicates in Neon with `SavedJob` bookmark migration.
+  - Post-code saving and production rollout.
