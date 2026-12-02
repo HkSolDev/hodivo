@@ -10,6 +10,14 @@ import { handleMatch } from './routes/match.js';
 import { handleExplain } from './routes/explain.js';
 import { handleIngest } from './routes/ingest.js';
 import { registerReviewDraftRoutes } from './routes/review-drafts.js';
+import {
+  registerSyncRetryRoutes,
+  type SyncRetryRouteDeps,
+} from './routes/sync-retry.js';
+import {
+  registerImportJobsRoutes,
+  type ImportJobsRouteDeps,
+} from './routes/import-jobs.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
@@ -31,6 +39,7 @@ export function buildApp(
   database?: Parameters<typeof registerPublicRoutes>[1],
   typingDatabase?: Parameters<typeof registerTypingPracticeRoutes>[1],
   examCatalogue?: Parameters<typeof registerTypingExamRoutes>[1],
+  adminDeps?: SyncRetryRouteDeps & ImportJobsRouteDeps,
 ) {
   const app = Fastify({
     ...safeLoggingOptions,
@@ -97,6 +106,8 @@ export function buildApp(
     auth ?? (config ? createAuth(config, undefined, authStorage) : null);
   if (appAuth) registerAuthRoutes(app, appAuth);
   registerReviewDraftRoutes(app, appAuth, env);
+  registerSyncRetryRoutes(app, env, adminDeps);
+  registerImportJobsRoutes(app, env, adminDeps);
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);

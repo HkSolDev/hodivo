@@ -466,3 +466,66 @@ model TypingAttemptCacheRevision {
 
   @@id([passageId, kind, scope])
 }
+
+enum SyncOutboxStatus {
+  PENDING
+  SENT
+}
+
+// Durable Neon outbox for read-copy sync events. Pending rows are written in
+// the same transaction as the source/post mutation, independent of Redis.
+model SyncOutbox {
+  id         String           @id @default(cuid())
+  entityType String
+  entityId   String
+  status     SyncOutboxStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  sentAt     DateTime?
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId, status])
+}
+
+enum ImportBatchStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ImportItemStatus {
+  SUCCEEDED
+  FAILED
+}
+
+// Durable idempotency + per-item outcome state for HTTP batch job imports.
+model ImportJobBatch {
+  id             String            @id @default(cuid())
+  idempotencyKey String            @unique
+  payloadHash    String
+  totalItems     Int
+  status         ImportBatchStatus @default(IN_PROGRESS)
+  leaseOwner     String?
+  leaseExpiresAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  items          ImportJobItem[]
+}
+
+model ImportJobItem {
+  id          String           @id @default(cuid())
+  batchId     String
+  batch       ImportJobBatch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  itemIndex   Int
+  bundleIndex Int
+  postIndex   Int?
+  status      ImportItemStatus
+  action      String?
+  sourceId    String?
+  postId      String?
+  postName    String?
+  errorCode   String?
+  error       String?
+  createdAt   DateTime         @default(now())
+
+  @@unique([batchId, itemIndex])
+  @@index([batchId, status])
+}

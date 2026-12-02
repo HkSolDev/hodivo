@@ -1,0 +1,837 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import { createClient } from 'redis';
+import { buildApp } from '../src/app.js';
+import { runIdempotentBatchImport } from '../src/lib/researched-jobs-importer.js';
+import { SYNC_STREAM_KEY } from '../src/lib/sync-queue.js';
+import {
+  applySyncEvent,
+  parseStreamEvent,
+  SYNC_GROUP_NAME,
+} from '../src/worker/sync-worker.js';
+import { authDatabase } from './helpers/auth-database.js';
+import { RedisStreamTestServer } from './helpers/redis-stream-test-server.js';
+
+const connection = process.env.TEST_DATABASE_URL;
+const adminToken = 'fictional-import-jobs-credential-for-tests';
+
+function makeBundle(
+  index: number,
+  overrides?: {
+    sourceUrl?: string;
+    sourceName?: string;
+    postName?: string;
+    vacancies?: number | null;
+    payLevel?: string | null;
+    applicationLastDate?: string | null;
+    advertisementNumber?: string | null;
+  },
+) {
+  return {
+    source: {
+      name: overrides?.sourceName ?? `Commission ${index}`,
+      url:
+        overrides?.sourceUrl ??
+        `https://agency-${index}.gov.in/notices/advt-${index}`,
+      officialSiteUrl: `https://agency-${index}.gov.in`,
+    },
+    researchDetails: {
+      advertisementNumber:
+        overrides?.advertisementNumber ?? `ADVT-${index}/2026`,
+      officialPostedDate: '2026-11-01',
+      locations: ['All India'],
+      employmentType: 'Permanent',
+      pay: {
+        minimum_amount: 35400,
+        maximum_amount: 112400,
+        currency: 'INR',
+        period: 'MONTH',
+      },
+    },
+    posts: [
+      {
+        postName: overrides?.postName ?? `Assistant Engineer ${index}`,
+        organization: overrides?.sourceName ?? `Commission ${index}`,
+        vacancies:
+          overrides && 'vacancies' in overrides
+            ? overrides.vacancies
+            : 10 + index,
+        payLevel:
+          overrides && 'payLevel' in overrides ? overrides.payLevel : 'Level-6',
+        minAge: 21,
+        maxAge: 30,
+        applicationLastDate:
+          overrides && 'applicationLastDate' in overrides
+            ? overrides.applicationLastDate
+            : '2026-12-31',
+        educationRequired: 'Bachelor of Engineering',
+        minEducationLevel: 'BACHELORS',
+      },
+    ],
+  };
+}
+
+await test('Stage 3: POST /api/admin/import-jobs enforces auth, idempotency key, and bounded payload shape', async (t) => {
+  const unconfiguredApp = buildApp(undefined, { AUTH_ENABLED: 'false' });
+  t.after(() => unconfiguredApp.close());
+  const disabledRes = await unconfiguredApp.inject({
+    method: 'POST',
+    url: '/api/admin/import-jobs',
+    payload: { bundles: [makeBundle(1)] },
+  });
+  assert.equal(disabledRes.statusCode, 503);
+
+  const app = buildApp(undefined, {
+    AUTH_ENABLED: 'false',
+    INGEST_TOKEN: adminToken,
+  });
+  t.after(() => app.close());
+
+  // Missing/wrong Bearer token -> 401
+  const unauthRes = await app.inject({
+    method: 'POST',
+    url: '/api/admin/import-jobs',
+    headers: { 'idempotency-key': 'key-unauth' },
+    payload: { bundles: [makeBundle(1)] },
+  });
+  assert.equal(unauthRes.statusCode, 401);
+  assert.equal(unauthRes.headers['cache-control'], 'no-store');
+
+  // Missing or invalid Idempotency-Key -> 400
+  const missingKeyRes = await app.inject({
+    method: 'POST',
+    url: '/api/admin/import-jobs',
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { bundles: [makeBundle(1)] },
+  });
+  assert.equal(missingKeyRes.statusCode, 400);
+
+  const badKeyRes = await app.inject({
+    method: 'POST',
+    url: '/api/admin/import-jobs',
+    headers: {
+      authorization: `Bearer ${adminToken}`,
+      'idempotency-key': 'invalid key with spaces',
+    },
+    payload: { bundles: [makeBundle(1)] },
+  });
+  assert.equal(badKeyRes.statusCode, 400);
+
+  // Empty bundles -> 400
+  const emptyRes = await app.inject({
+    method: 'POST',
+    url: '/api/admin/import-jobs',
+    headers: {
+      authorization: `Bearer ${adminToken}`,
+      'idempotency-key': 'key-empty',
+    },
+    payload: { bundles: [] },
+  });
+  assert.equal(emptyRes.statusCode, 400);
+
+  // Oversized batch (> 500 items) -> 400
+  const hugeBundles = Array.from({ length: 501 }, (_, i) => makeBundle(i));
+  const hugeRes = await app.inject({
+    method: 'POST',
+    url: '/api/admin/import-jobs',
+    headers: {
+      authorization: `Bearer ${adminToken}`,
+      'idempotency-key': 'key-too-large',
+    },
+    payload: { bundles: hugeBundles },
+  });
+  assert.equal(hugeRes.statusCode, 400);
+});
+
+await test(
+  'Stage 3: 50-item batch with 1 invalid job saves 49 jobs, identifies failure, and preserves identity on cross-import updates',
+  { skip: !connection },
+  async (t) => {
+    const { database } = await authDatabase(t, connection!);
+    const app = buildApp(
+      undefined,
+      { AUTH_ENABLED: 'false', INGEST_TOKEN: adminToken },
+      undefined,
+      undefined,
+      undefined,
+      { database },
+    );
+    t.after(() => app.close());
+
+    const bundles = Array.from({ length: 50 }, (_, i) =>
+      i === 17
+        ? makeBundle(i, {
+            sourceUrl: 'https://www.sarkariresult.com/bad-aggregator/',
+          })
+        : makeBundle(i),
+    );
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': `batch-50-${randomUUID()}`,
+      },
+      payload: { bundles },
+    });
+    assert.equal(res.statusCode, 200);
+    const body = res.json<{
+      replayed: boolean;
+      totalItems: number;
+      succeeded: number;
+      failed: number;
+      items: Array<{
+        itemIndex: number;
+        status: string;
+        action?: string;
+        postId?: string;
+        sourceId?: string;
+        errorCode?: string;
+        error?: string;
+      }>;
+    }>();
+
+    assert.equal(body.replayed, false);
+    assert.equal(body.totalItems, 50);
+    assert.equal(body.succeeded, 49);
+    assert.equal(body.failed, 1);
+
+    const failedItem = body.items[17];
+    assert.equal(failedItem.itemIndex, 17);
+    assert.equal(failedItem.status, 'FAILED');
+    assert.equal(failedItem.errorCode, 'blocked_aggregator_url');
+    assert.match(failedItem.error ?? '', /aggregator/i);
+
+    assert.equal(await database.post.count(), 49);
+    assert.equal(
+      await database.syncOutbox.count({ where: { status: 'PENDING' } }),
+      49,
+    );
+
+    // Cross-import update using a NEW key and URL variant (http + www + utm_source)
+    // preserves the exact Post.id and updates fields.
+    const originalItem0 = body.items[0];
+    assert.ok(originalItem0.postId && originalItem0.sourceId);
+
+    const updateRes = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': `batch-update-${randomUUID()}`,
+      },
+      payload: {
+        bundles: [
+          makeBundle(0, {
+            sourceUrl:
+              'http://www.agency-0.gov.in/notices/advt-0/?utm_source=cron',
+            vacancies: 99,
+            payLevel: 'Level-8',
+          }),
+          // Also submit a corrected replacement for item 17 using a new key.
+          makeBundle(17),
+        ],
+      },
+    });
+    assert.equal(updateRes.statusCode, 200);
+    const updateBody = updateRes.json<{
+      succeeded: number;
+      failed: number;
+      items: Array<{ action?: string; postId?: string; sourceId?: string }>;
+    }>();
+    assert.equal(updateBody.succeeded, 2);
+    assert.equal(updateBody.failed, 0);
+    assert.equal(updateBody.items[0].action, 'updated');
+    assert.equal(updateBody.items[0].postId, originalItem0.postId);
+    assert.equal(updateBody.items[0].sourceId, originalItem0.sourceId);
+    assert.equal(updateBody.items[1].action, 'created');
+
+    assert.equal(await database.post.count(), 50);
+    const updatedPost0 = await database.post.findUniqueOrThrow({
+      where: { id: originalItem0.postId },
+    });
+    assert.equal(updatedPost0.vacancies, 99);
+    assert.equal(updatedPost0.payLevel, 'Level-8');
+  },
+);
+
+await test(
+  'Stage 4: timeout replay, 409 conflict on payload mismatch, partial completion resume, and concurrent same-key requests',
+  { skip: !connection },
+  async (t) => {
+    const { database } = await authDatabase(t, connection!);
+    const app = buildApp(
+      undefined,
+      { AUTH_ENABLED: 'false', INGEST_TOKEN: adminToken },
+      undefined,
+      undefined,
+      undefined,
+      { database },
+    );
+    t.after(() => app.close());
+
+    // 1. Timeout after commit + replay + 409 conflict
+    const key1 = `idem-replay-${randomUUID()}`;
+    const payload1 = { bundles: [makeBundle(101), makeBundle(102)] };
+
+    const first = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': key1,
+      },
+      payload: payload1,
+    });
+    assert.equal(first.statusCode, 200);
+    const firstBody = first.json<{
+      replayed: boolean;
+      succeeded: number;
+      items: unknown[];
+    }>();
+    assert.equal(firstBody.replayed, false);
+    assert.equal(firstBody.succeeded, 2);
+
+    const replay = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': key1,
+      },
+      payload: payload1,
+    });
+    assert.equal(replay.statusCode, 200);
+    const replayBody = replay.json<{
+      replayed: boolean;
+      succeeded: number;
+      items: unknown[];
+    }>();
+    assert.equal(replayBody.replayed, true);
+    assert.deepEqual(replayBody.items, firstBody.items);
+    assert.equal(await database.post.count(), 2);
+    assert.equal(await database.syncOutbox.count(), 2);
+
+    // Same key + different payload -> 409 Conflict
+    const conflict = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': key1,
+      },
+      payload: {
+        bundles: [makeBundle(101, { vacancies: 999 }), makeBundle(102)],
+      },
+    });
+    assert.equal(conflict.statusCode, 409);
+    assert.equal(await database.post.count(), 2);
+
+    // 2. Partial completion -> simulate failure after item 2, then resume with same key
+    const keyPartial = `idem-partial-${randomUUID()}`;
+    const partialPayload = {
+      bundles: Array.from({ length: 5 }, (_, i) => makeBundle(200 + i)),
+    };
+
+    await assert.rejects(
+      runIdempotentBatchImport({
+        idempotencyKey: keyPartial,
+        body: partialPayload,
+        database,
+        env: {},
+        afterItemCommit: async (idx) => {
+          if (idx === 2) throw new Error('simulated mid-batch crash');
+        },
+      }),
+      /simulated mid-batch crash/,
+    );
+
+    assert.equal(await database.post.count(), 2 + 3);
+    assert.equal(await database.syncOutbox.count(), 2 + 3);
+
+    const resumed = await runIdempotentBatchImport({
+      idempotencyKey: keyPartial,
+      body: partialPayload,
+      database,
+      env: {},
+    });
+    assert.equal(resumed.replayed, true);
+    assert.equal(resumed.totalItems, 5);
+    assert.equal(resumed.succeeded, 5);
+    assert.equal(await database.post.count(), 2 + 5);
+    assert.equal(await database.syncOutbox.count(), 2 + 5);
+
+    // 3. Concurrent requests with the same key and payload -> no duplicates
+    const keyConcurrent = `idem-concurrent-${randomUUID()}`;
+    const concurrentPayload = {
+      bundles: Array.from({ length: 6 }, (_, i) => makeBundle(300 + i)),
+    };
+
+    const [c1, c2] = await Promise.all([
+      app.inject({
+        method: 'POST',
+        url: '/api/admin/import-jobs',
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          'idempotency-key': keyConcurrent,
+        },
+        payload: concurrentPayload,
+      }),
+      app.inject({
+        method: 'POST',
+        url: '/api/admin/import-jobs',
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          'idempotency-key': keyConcurrent,
+        },
+        payload: concurrentPayload,
+      }),
+    ]);
+
+    assert.equal(c1.statusCode, 200);
+    assert.equal(c2.statusCode, 200);
+    const c1Body = c1.json<{ succeeded: number; items: unknown[] }>();
+    const c2Body = c2.json<{ succeeded: number; items: unknown[] }>();
+    assert.equal(c1Body.succeeded, 6);
+    assert.equal(c2Body.succeeded, 6);
+    assert.deepEqual(c1Body.items, c2Body.items);
+    assert.equal(await database.post.count(), 2 + 5 + 6);
+    assert.equal(await database.syncOutbox.count(), 2 + 5 + 6);
+  },
+);
+
+await test(
+  'Stage 5 & Acceptance: 2,000-job bounded HTTP import during Redis outage -> HTTP retry recovery -> slave-db sync -> replay -> safe key retry',
+  { skip: !connection },
+  async (t) => {
+    const { database: masterDb } = await authDatabase(t, connection!);
+    const { database: slaveDb } = await authDatabase(t, connection!);
+
+    const redisServer = new RedisStreamTestServer();
+    await redisServer.start();
+    t.after(() => redisServer.stop());
+    const liveRedisUrl = redisServer.url;
+
+    // 1. Import 2,000 jobs in 10 bounded batches of 200 while Redis is down.
+    const downApp = buildApp(
+      undefined,
+      {
+        AUTH_ENABLED: 'false',
+        INGEST_TOKEN: adminToken,
+        SYNC_REDIS_URL: 'redis://127.0.0.1:1',
+      },
+      undefined,
+      undefined,
+      undefined,
+      { database: masterDb },
+    );
+    t.after(() => downApp.close());
+
+    const firstChunkKey = `accept-2k-chunk-0-${randomUUID()}`;
+    const firstChunkPayload = {
+      bundles: Array.from({ length: 200 }, (_, i) => makeBundle(5000 + i)),
+    };
+
+    let firstChunkPost0Id = '';
+    for (let chunk = 0; chunk < 10; chunk += 1) {
+      const key =
+        chunk === 0
+          ? firstChunkKey
+          : `accept-2k-chunk-${chunk}-${randomUUID()}`;
+      const payload =
+        chunk === 0
+          ? firstChunkPayload
+          : {
+              bundles: Array.from({ length: 200 }, (_, i) =>
+                makeBundle(5000 + chunk * 200 + i),
+              ),
+            };
+      const res = await downApp.inject({
+        method: 'POST',
+        url: '/api/admin/import-jobs',
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          'idempotency-key': key,
+        },
+        payload,
+      });
+      assert.equal(res.statusCode, 200);
+      const body = res.json<{
+        succeeded: number;
+        failed: number;
+        items: Array<{ postId?: string }>;
+      }>();
+      assert.equal(body.succeeded, 200);
+      assert.equal(body.failed, 0);
+      if (chunk === 0) firstChunkPost0Id = body.items[0].postId!;
+    }
+
+    assert.equal(await masterDb.post.count(), 2000);
+    assert.equal(
+      await masterDb.syncOutbox.count({ where: { status: 'PENDING' } }),
+      2000,
+    );
+
+    // 2. Restore Redis and recover all 2,000 pending outbox entries over HTTP retry.
+    const recoveredApp = buildApp(
+      undefined,
+      {
+        AUTH_ENABLED: 'false',
+        INGEST_TOKEN: adminToken,
+        SYNC_REDIS_URL: liveRedisUrl,
+      },
+      undefined,
+      undefined,
+      undefined,
+      { database: masterDb },
+    );
+    t.after(() => recoveredApp.close());
+
+    let remaining = 2000;
+    let retryCalls = 0;
+    while (remaining > 0) {
+      retryCalls += 1;
+      assert.ok(retryCalls <= 10, 'Too many retry iterations');
+      const retryRes = await recoveredApp.inject({
+        method: 'POST',
+        url: '/api/admin/sync/retry',
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { limit: 500 },
+      });
+      assert.equal(retryRes.statusCode, 200);
+      const retryBody = retryRes.json<{
+        synced: boolean;
+        remainingPending: number;
+      }>();
+      assert.equal(retryBody.synced, true);
+      remaining = retryBody.remainingPending;
+    }
+    assert.equal(
+      await masterDb.syncOutbox.count({ where: { status: 'PENDING' } }),
+      0,
+    );
+    assert.equal(redisServer.getStreamEntries(SYNC_STREAM_KEY).length, 2000);
+
+    // 3. Apply all stream events to slaveDb using the sync-worker consumer path.
+    const redis = createClient({ url: liveRedisUrl });
+    redis.on('error', () => {});
+    await redis.connect();
+    t.after(() => redis.destroy());
+    await redis.xGroupCreate(SYNC_STREAM_KEY, SYNC_GROUP_NAME, '0', {
+      MKSTREAM: true,
+    });
+
+    let syncedEvents = 0;
+    while (syncedEvents < 2000) {
+      const readRes = (await redis.xReadGroup(
+        SYNC_GROUP_NAME,
+        'accept-worker',
+        { key: SYNC_STREAM_KEY, id: '>' },
+        { COUNT: 250 },
+      )) as Array<{
+        messages: Array<{ id: string; message: Record<string, string> }>;
+      }> | null;
+      if (!readRes || readRes[0].messages.length === 0) break;
+      for (const msg of readRes[0].messages) {
+        const event = parseStreamEvent(msg.message);
+        assert.ok(event);
+        await applySyncEvent(event, masterDb, slaveDb, {});
+        await redis.xAck(SYNC_STREAM_KEY, SYNC_GROUP_NAME, msg.id);
+        syncedEvents += 1;
+      }
+    }
+    assert.equal(syncedEvents, 2000);
+    assert.equal(await slaveDb.post.count(), 2000);
+
+    // 4. Update job 0 with a new key, sync, then replay its SOURCE event -> 1 row with latest data.
+    const updateRes = await recoveredApp.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': `accept-update-${randomUUID()}`,
+      },
+      payload: {
+        bundles: [makeBundle(5000, { vacancies: 777, payLevel: 'Level-12' })],
+      },
+    });
+    assert.equal(updateRes.statusCode, 200);
+    const updatedSourceId = updateRes.json<{
+      items: Array<{ sourceId: string; postId: string }>;
+    }>().items[0].sourceId;
+    assert.equal(
+      updateRes.json<{ items: Array<{ postId: string }> }>().items[0].postId,
+      firstChunkPost0Id,
+    );
+
+    // Replay the SOURCE event twice onto slaveDb.
+    await applySyncEvent(
+      { entityType: 'SOURCE', entityId: updatedSourceId },
+      masterDb,
+      slaveDb,
+      {},
+    );
+    await applySyncEvent(
+      { entityType: 'SOURCE', entityId: updatedSourceId },
+      masterDb,
+      slaveDb,
+      {},
+    );
+
+    assert.equal(await slaveDb.post.count(), 2000);
+    const slavePost0 = await slaveDb.post.findMany({
+      where: { sourceId: updatedSourceId },
+    });
+    assert.equal(slavePost0.length, 1);
+    assert.equal(slavePost0[0].id, firstChunkPost0Id);
+    assert.equal(slavePost0[0].vacancies, 777);
+    assert.equal(slavePost0[0].payLevel, 'Level-12');
+
+    // 5. Retry original HTTP import with same Idempotency-Key -> zero duplicate jobs.
+    const replayRes = await recoveredApp.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': firstChunkKey,
+      },
+      payload: firstChunkPayload,
+    });
+    assert.equal(replayRes.statusCode, 200);
+    assert.equal(replayRes.json<{ replayed: boolean }>().replayed, true);
+    assert.equal(await masterDb.post.count(), 2000);
+    assert.equal(await slaveDb.post.count(), 2000);
+  },
+);
+
+await test(
+  'Notice identity: multi-post AFCAT notice shares one Source, preserves branch/course details, keeps advt conflict, and isolates invalid deadlines on replay',
+  { skip: !connection },
+  async (t) => {
+    const makeAfcatPayload = (badDeadlineIndex?: number) => [
+      {
+        source: {
+          name: 'Indian Air Force (IAF)',
+          url: 'https://afcat.edcil.co.in/',
+          notificationPdfUrl:
+            'https://careerairforce.gov.in/sites/default/files/2026-11/Notification-for-AFCAT-2027.pdf',
+          officialSiteUrl: 'https://careerairforce.gov.in/',
+          applyUrl: 'https://afcat.edcil.co.in/',
+          officialJobPublicationDate: '2026-11-11',
+        },
+        posts: [
+          {
+            postName:
+              'AFCAT 01/2027 - Flying Branch (Course No. 223/28F/SSC/M&W & NCC Special Entry)',
+            organization: 'Indian Air Force (IAF)',
+            vacancies: 36,
+            officialPostedDate: '2026-11-11',
+            applicationLastDate:
+              badDeadlineIndex === 0 ? 'not-a-date' : '2026-12-11',
+            educationRequired: 'Graduation with 10+2 Physics & Maths',
+            reviewedDetails: {
+              advertisement_number:
+                'AFCAT 01/2027 (Courses Commencing January 2028)',
+              application_last_date:
+                badDeadlineIndex === 0 ? 'not-a-date' : '2026-12-11',
+            },
+          },
+          {
+            postName:
+              'AFCAT 01/2027 - Ground Duty (Technical) Branch: AE (Electronics) & AE (Mechanical)',
+            organization: 'Indian Air Force (IAF)',
+            vacancies: 140,
+            officialPostedDate: '2026-11-11',
+            applicationLastDate:
+              badDeadlineIndex === 1 ? 'not-a-date' : '2026-12-11',
+            educationRequired: 'BE/B.Tech in notified engineering disciplines',
+            reviewedDetails: {
+              advertisement_number:
+                'AFCAT 01/2027 (Courses 222/28T/PC/112AEC/M&W & 222/28T/SSC/112AEC/M&W)',
+              application_last_date:
+                badDeadlineIndex === 1 ? 'not-a-date' : '2026-12-11',
+            },
+          },
+          {
+            postName:
+              'AFCAT 01/2027 - Ground Duty (Non-Technical) Branch: Admin, Logistics & Accounts',
+            organization: 'Indian Air Force (IAF)',
+            vacancies: 108,
+            officialPostedDate: '2026-11-11',
+            applicationLastDate:
+              badDeadlineIndex === 2 ? 'not-a-date' : '2026-12-11',
+            educationRequired: 'Graduation in any discipline',
+            reviewedDetails: {
+              advertisement_number:
+                'AFCAT 01/2027 (Courses 222/28G/PC/M&W & 222/28G/SSC/M&W)',
+              application_last_date:
+                badDeadlineIndex === 2 ? 'not-a-date' : '2026-12-11',
+            },
+          },
+        ],
+      },
+    ];
+
+    // 1. Original 3-branch AFCAT notice -> 1 Source, 3 distinct Posts, 0 failures.
+    const { database: db1 } = await authDatabase(t, connection!);
+    const app1 = buildApp(
+      undefined,
+      { AUTH_ENABLED: 'false', INGEST_TOKEN: adminToken },
+      undefined,
+      undefined,
+      undefined,
+      { database: db1 },
+    );
+    t.after(() => app1.close());
+
+    const res1 = await app1.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': `afcat-ok-${randomUUID()}`,
+      },
+      payload: makeAfcatPayload(),
+    });
+    assert.equal(res1.statusCode, 200);
+    const body1 = res1.json<{
+      succeeded: number;
+      failed: number;
+      items: Array<{
+        status: string;
+        sourceId?: string;
+        postId?: string;
+      }>;
+    }>();
+    assert.equal(body1.succeeded, 3);
+    assert.equal(body1.failed, 0);
+    assert.equal(await db1.source.count(), 1);
+    assert.equal(await db1.post.count(), 3);
+    const sourceIds = new Set(body1.items.map((item) => item.sourceId));
+    const postIds = new Set(body1.items.map((item) => item.postId));
+    assert.equal(sourceIds.size, 1);
+    assert.equal(postIds.size, 3);
+
+    const savedPosts = await db1.post.findMany({ orderBy: { id: 'asc' } });
+    const savedAdvts = savedPosts
+      .map(
+        (p) =>
+          (p.reviewedDetails as Record<string, unknown>).advertisement_number,
+      )
+      .sort();
+    assert.deepEqual(savedAdvts, [
+      'AFCAT 01/2027 (Courses 222/28G/PC/M&W & 222/28G/SSC/M&W)',
+      'AFCAT 01/2027 (Courses 222/28T/PC/112AEC/M&W & 222/28T/SSC/112AEC/M&W)',
+      'AFCAT 01/2027 (Courses Commencing January 2028)',
+    ]);
+
+    // Genuinely different advertisement number on the same PDF URL still conflicts.
+    const conflictRes = await app1.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': `afcat-conflict-${randomUUID()}`,
+      },
+      payload: [
+        {
+          source: {
+            name: 'Indian Air Force (IAF)',
+            url: 'https://afcat.edcil.co.in/',
+            notificationPdfUrl:
+              'https://careerairforce.gov.in/sites/default/files/2026-11/Notification-for-AFCAT-2027.pdf',
+            officialSiteUrl: 'https://careerairforce.gov.in/',
+          },
+          posts: [
+            {
+              postName: 'AFCAT 02/2027 - Flying Branch',
+              vacancies: 40,
+              applicationLastDate: '2027-06-30',
+              reviewedDetails: {
+                advertisement_number: 'AFCAT 02/2027 (Courses July 2028)',
+              },
+            },
+          ],
+        },
+      ],
+    });
+    assert.equal(conflictRes.statusCode, 200);
+    const conflictBody = conflictRes.json<{
+      succeeded: number;
+      failed: number;
+      items: Array<{ errorCode?: string; error?: string }>;
+    }>();
+    assert.equal(conflictBody.succeeded, 0);
+    assert.equal(conflictBody.failed, 1);
+    assert.equal(conflictBody.items[0].errorCode, 'unresolved_source_identity');
+    assert.match(
+      conflictBody.items[0].error ?? '',
+      /conflicting_advt_on_same_pdf/,
+    );
+
+    // 2. Fresh DB + one invalid deadline ("not-a-date") -> 1 Source, 2 Posts, 1 failure.
+    const { database: db2 } = await authDatabase(t, connection!);
+    const app2 = buildApp(
+      undefined,
+      { AUTH_ENABLED: 'false', INGEST_TOKEN: adminToken },
+      undefined,
+      undefined,
+      undefined,
+      { database: db2 },
+    );
+    t.after(() => app2.close());
+
+    const invalidPayload = makeAfcatPayload(1);
+    const invalidKey = `afcat-invalid-${randomUUID()}`;
+    const res2 = await app2.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': invalidKey,
+      },
+      payload: invalidPayload,
+    });
+    assert.equal(res2.statusCode, 200);
+    const body2 = res2.json<{
+      batchId: string;
+      replayed: boolean;
+      succeeded: number;
+      failed: number;
+      items: Array<{ status: string; errorCode?: string; error?: string }>;
+    }>();
+    assert.equal(body2.replayed, false);
+    assert.equal(body2.succeeded, 2);
+    assert.equal(body2.failed, 1);
+    assert.equal(body2.items[1].status, 'FAILED');
+    assert.equal(body2.items[1].errorCode, 'invalid_application_last_date');
+    assert.equal(await db2.source.count(), 1);
+    assert.equal(await db2.post.count(), 2);
+    assert.equal(await db2.syncOutbox.count(), 2);
+
+    // 3. Replay with the exact same key and payload -> same batchId/items, replayed: true, unchanged counts.
+    const res3 = await app2.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': invalidKey,
+      },
+      payload: invalidPayload,
+    });
+    assert.equal(res3.statusCode, 200);
+    const body3 = res3.json<{
+      batchId: string;
+      replayed: boolean;
+      items: unknown[];
+    }>();
+    assert.equal(body3.batchId, body2.batchId);
+    assert.equal(body3.replayed, true);
+    assert.deepEqual(body3.items, body2.items);
+    assert.equal(await db2.source.count(), 1);
+    assert.equal(await db2.post.count(), 2);
+    assert.equal(await db2.syncOutbox.count(), 2);
+  },
+);

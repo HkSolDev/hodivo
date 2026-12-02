@@ -16,7 +16,10 @@ import {
 } from '../../generated/prisma/index.js';
 import { validatePost } from '../../scripts/validate-post.js';
 import { notifyJobsRevalidated } from '../lib/notify-jobs-revalidation.js';
-import { enqueueSyncEvents, sourceSyncEvent } from '../lib/sync-queue.js';
+import {
+  publishPendingSourceOutbox,
+  recordSourceSyncOutbox,
+} from '../lib/sync-outbox.js';
 import {
   isEligibilityRules,
   type EligibilityRules,
@@ -279,10 +282,13 @@ export async function handleIngest(
       await db.post.createMany({
         data: toCreate.map((post) => ({ ...post, sourceId: source.id })),
       });
+      await recordSourceSyncOutbox(db, source.id);
       return { source, affectedJobs };
     });
 
-    await enqueueSyncEvents([sourceSyncEvent(source.id)], env);
+    await publishPendingSourceOutbox({ database: prisma, env }).catch(
+      () => undefined,
+    );
     await Promise.all(
       affectedJobs.map(({ id }) => notifyJobsRevalidated(env, id)),
     );

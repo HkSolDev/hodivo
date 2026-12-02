@@ -43,16 +43,19 @@ function uniqueEvents(events: readonly SyncEvent[]): SyncEvent[] {
   return [...byKey.values()];
 }
 
-// Delivery runs after the Neon commit and must never fail the write itself. A
-// missed event is repaired later by the worker's full catch-up run.
-// A short-lived connection lets CLI scripts exit as soon as they are done.
-export async function enqueueSyncEvents(
+/**
+ * Publishes deduplicated events to hodivo:sync:v1 and returns the event keys
+ * (`entityType:entityId`) whose XADD replies were explicitly confirmed by Redis.
+ * On any connection error, timeout, or partial/uncertain reply, returns an
+ * empty set so callers leave unconfirmed outbox records pending.
+ */
+export async function publishConfirmedSyncEvents(
   events: readonly SyncEvent[],
   env: NodeJS.ProcessEnv = process.env,
-): Promise<boolean> {
+): Promise<Set<string>> {
   const url = env.SYNC_REDIS_URL?.trim() || env.JOBS_REDIS_URL?.trim();
   const queued = uniqueEvents(events);
-  if (!url || queued.length === 0) return false;
+  if (!url || queued.length === 0) return new Set();
 
   const redis = createClient({
     url,
@@ -61,7 +64,7 @@ export async function enqueueSyncEvents(
   redis.on('error', () => {});
   let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([
+    const replies = await Promise.race([
       (async () => {
         await redis.connect();
         const batch = redis.multi();
@@ -79,7 +82,7 @@ export async function enqueueSyncEvents(
             },
           );
         }
-        await batch.exec();
+        return batch.exec();
       })(),
       new Promise<never>((_, reject) => {
         deadline = setTimeout(
@@ -88,12 +91,42 @@ export async function enqueueSyncEvents(
         );
       }),
     ]);
-    return true;
+
+    if (!Array.isArray(replies) || replies.length !== queued.length) {
+      console.error('sync event enqueue uncertain: reply count mismatch');
+      return new Set();
+    }
+
+    const confirmed = new Set<string>();
+    for (let i = 0; i < queued.length; i += 1) {
+      const reply: unknown = replies[i];
+      if (typeof reply === 'string' && reply.length > 0) {
+        confirmed.add(`${queued[i].entityType}:${queued[i].entityId}`);
+      }
+    }
+    if (confirmed.size !== queued.length) {
+      console.error('sync event enqueue uncertain: incomplete XADD replies');
+      return new Set();
+    }
+    return confirmed;
   } catch {
     console.error('sync event enqueue failed');
-    return false;
+    return new Set();
   } finally {
     clearTimeout(deadline);
     redis.destroy();
   }
+}
+
+// Delivery runs after the Neon commit and must never fail the write itself. A
+// missed event is repaired later by outbox retry or the worker's catch-up run.
+// A short-lived connection lets CLI scripts exit as soon as they are done.
+export async function enqueueSyncEvents(
+  events: readonly SyncEvent[],
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<boolean> {
+  const queued = uniqueEvents(events);
+  if (queued.length === 0) return false;
+  const confirmed = await publishConfirmedSyncEvents(queued, env);
+  return confirmed.size === queued.length;
 }

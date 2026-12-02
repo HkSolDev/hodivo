@@ -1,6 +1,9 @@
 import { pathToFileURL } from 'node:url';
 import { prisma } from '../src/db.js';
-import { enqueueSyncEvents, sourceSyncEvent } from '../src/lib/sync-queue.js';
+import {
+  publishPendingSourceOutbox,
+  recordSourceSyncOutbox,
+} from '../src/lib/sync-outbox.js';
 import {
   EducationLevel,
   PostGroup,
@@ -31,7 +34,7 @@ export async function publishExtractionCandidate(
     reviewNote.length > 2000
   )
     throw new Error('Publication requires an identified reviewed draft');
-  const { sourceId, saved } = await database.$transaction(
+  const { saved } = await database.$transaction(
     async (db) => {
       const candidate = await db.extractionCandidate.findUniqueOrThrow({
         where: { id: candidateId },
@@ -135,12 +138,15 @@ export async function publishExtractionCandidate(
           }),
         );
       }
+      if (db !== (database as unknown)) {
+        await recordSourceSyncOutbox(db, source.id);
+      }
       return { sourceId: source.id, saved };
     },
     // Multi-post publication includes several remote database round trips.
     { isolationLevel: 'Serializable', timeout: 60000 },
   );
-  await enqueueSyncEvents([sourceSyncEvent(sourceId)]);
+  await publishPendingSourceOutbox({ database }).catch(() => undefined);
   return saved;
 }
 

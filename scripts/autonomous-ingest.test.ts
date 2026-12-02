@@ -14,6 +14,7 @@ function createInMemoryDb() {
   const candidates = new Map<string, Record<string, unknown>>();
   const posts = new Map<string, Record<string, unknown>>();
   const automatedRecords = new Map<string, Record<string, unknown>>();
+  const syncOutbox: Array<Record<string, unknown>> = [];
   let idCounter = 0;
 
   const db = {
@@ -136,10 +137,68 @@ function createInMemoryDb() {
         return created;
       },
     },
+    syncOutbox: {
+      async create({ data }: { data: Record<string, unknown> }) {
+        const created = {
+          id: `outbox_${++idCounter}`,
+          status: 'PENDING',
+          createdAt: new Date(),
+          sentAt: null,
+          ...data,
+        };
+        syncOutbox.push(created);
+        return created;
+      },
+      async findMany({
+        where,
+        take,
+      }: {
+        where?: { entityType?: string; status?: string };
+        take?: number;
+      }) {
+        const filtered = syncOutbox.filter(
+          (row) =>
+            (!where?.entityType || row.entityType === where.entityType) &&
+            (!where?.status || row.status === where.status),
+        );
+        return typeof take === 'number' ? filtered.slice(0, take) : filtered;
+      },
+      async updateMany({
+        where,
+        data,
+      }: {
+        where: { id?: { in?: string[] }; status?: string };
+        data: Record<string, unknown>;
+      }) {
+        let count = 0;
+        const allowedIds = where.id?.in ? new Set(where.id.in) : null;
+        for (const row of syncOutbox) {
+          if (
+            (!allowedIds || allowedIds.has(String(row.id))) &&
+            (!where.status || row.status === where.status)
+          ) {
+            Object.assign(row, data);
+            count += 1;
+          }
+        }
+        return { count };
+      },
+      async count({
+        where,
+      }: {
+        where?: { entityType?: string; status?: string };
+      }) {
+        return syncOutbox.filter(
+          (row) =>
+            (!where?.entityType || row.entityType === where.entityType) &&
+            (!where?.status || row.status === where.status),
+        ).length;
+      },
+    },
     async $transaction<T>(fn: (tx: unknown) => Promise<T>): Promise<T> {
       return fn(db);
     },
-    _state: { sources, candidates, posts, automatedRecords },
+    _state: { sources, candidates, posts, automatedRecords, syncOutbox },
   };
   return db;
 }
@@ -186,6 +245,7 @@ await test('blocked and retryable autonomous notices persist AutomatedNoticeReco
   assert.deepEqual(res.post_ids, []);
   assert.equal(await db.post.count(), 0);
   assert.equal(db._state.automatedRecords.size, 1);
+  assert.equal(db._state.syncOutbox.length, 0);
 
   // Attempting to force persistenceAllowed=true on a retryable notice fails closed
   await assert.rejects(
@@ -253,6 +313,8 @@ await test('accepted autonomous notice publishes Post, is idempotent on repeat, 
   assert.equal(first.post_ids.length, 1);
   assert.equal(await db.post.count(), 1);
   assert.equal(db._state.candidates.size, 1);
+  assert.equal(db._state.syncOutbox.length, 1);
+  assert.equal(db._state.syncOutbox[0].status, 'PENDING');
 
   const createdPost = db._state.posts.get(first.post_ids[0])!;
   assert.equal(createdPost.postName, 'Headmaster');
@@ -267,6 +329,7 @@ await test('accepted autonomous notice publishes Post, is idempotent on repeat, 
   assert.equal(second.reused_existing, true);
   assert.deepEqual(second.post_ids, first.post_ids);
   assert.equal(await db.post.count(), 1);
+  assert.equal(db._state.syncOutbox.length, 1);
 
   // 3. Stronger later official evidence updates supported fields (vacancies 120 -> 150, payLevel null -> Level-10) and records auditLineage
   const strongerPayload = generateAutonomousPayloadFromPython({
@@ -279,6 +342,7 @@ await test('accepted autonomous notice publishes Post, is idempotent on repeat, 
   assert.equal(third.reused_existing, false);
   assert.deepEqual(third.post_ids, first.post_ids);
   assert.equal(await db.post.count(), 1);
+  assert.equal(db._state.syncOutbox.length, 2);
 
   const updatedPost = db._state.posts.get(first.post_ids[0])!;
   assert.equal(updatedPost.vacancies, 150);

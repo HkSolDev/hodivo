@@ -7,7 +7,10 @@ import {
 } from './official-source-lookup.js';
 import type { VerifiableField } from './official-source-verifier.js';
 import { notifyJobsRevalidated } from './notify-jobs-revalidation.js';
-import { enqueueSyncEvents, sourceSyncEvent } from './sync-queue.js';
+import {
+  publishPendingSourceOutbox,
+  recordSourceSyncOutbox,
+} from './sync-outbox.js';
 
 const EXTRACTION_VERSION = 'step-3c-v1';
 const BASE_BACKOFF_SECONDS = 300;
@@ -382,6 +385,7 @@ export async function runSelfFillAttemptForListing(input: {
           reason: 'concurrent_listing_modification',
         };
       }
+      await recordSourceSyncOutbox(tx, freshPost.sourceId);
     }
 
     const saved = claimedRecordId
@@ -415,7 +419,10 @@ export async function runSelfFillAttemptForListing(input: {
   ) {
     const enqueue =
       hooks?.enqueueSync ??
-      ((sourceId: string) => enqueueSyncEvents([sourceSyncEvent(sourceId)]));
+      (async () => {
+        const res = await publishPendingSourceOutbox({ database: prisma });
+        return res.synced;
+      });
     const revalidate =
       hooks?.revalidateJob ??
       ((postId: string) => notifyJobsRevalidated(process.env, postId));
@@ -505,7 +512,12 @@ export async function runDueSelfFillRetries(input: {
     if (reasonCodes.includes('sync_pending')) {
       const enqueue =
         input.hooks?.enqueueSync ??
-        ((sourceId: string) => enqueueSyncEvents([sourceSyncEvent(sourceId)]));
+        (async () => {
+          const res = await publishPendingSourceOutbox({
+            database: input.prisma,
+          });
+          return res.synced;
+        });
       const revalidate =
         input.hooks?.revalidateJob ??
         ((postId: string) => notifyJobsRevalidated(process.env, postId));
