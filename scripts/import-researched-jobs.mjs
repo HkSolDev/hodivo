@@ -4,9 +4,12 @@
  *
  * Usage:
  *   node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <path-to-jobs.json|-> [--dry-run] [--allow-empty]
+ *   node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <path-to-jobs.json|-> --http [base-url] [--batch-size 100] [--allow-empty]
  *
- * `--import tsx` lets this script load the shared sync queue, so slave-db is
+ * `--import tsx` lets this script load the shared sync outbox/queue, so slave-db is
  * updated automatically (needs SYNC_REDIS_URL or JOBS_REDIS_URL in .env).
+ * `--http` pushes bounded batches over authenticated HTTP (`POST /api/admin/import-jobs`)
+ * using `INGEST_TOKEN` without SSH or direct DB credentials.
  *
  * Accepts either:
  *   - A JSON array of { source, posts, enrichment, researchDetails }
@@ -25,6 +28,7 @@
  *   on the internet before importing—never guess or invent defaults.
  */
 
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -34,19 +38,40 @@ const { PrismaPg } = require('@prisma/adapter-pg');
 const { PrismaClient } = require(
   path.resolve(process.cwd(), 'generated/prisma'),
 );
-const { enqueueSyncEvents, sourceSyncEvent } =
-  await import('../src/lib/sync-queue.js');
+const { publishPendingSourceOutbox, recordSourceSyncOutbox } =
+  await import('../src/lib/sync-outbox.js');
 const { buildJobSlug } = await import('../src/lib/job-slug.js');
 
 const cliArgs = process.argv.slice(2);
 const dryRun = cliArgs.includes('--dry-run');
 const allowEmpty = cliArgs.includes('--allow-empty');
-const positionalArgs = cliArgs.filter((arg) => !arg.startsWith('--'));
+const httpFlagIndex = cliArgs.indexOf('--http');
+const batchSizeFlagIndex = cliArgs.indexOf('--batch-size');
+const httpFlagEnabled = httpFlagIndex !== -1;
+const httpBaseUrlArg =
+  httpFlagEnabled &&
+  cliArgs[httpFlagIndex + 1] &&
+  !cliArgs[httpFlagIndex + 1].startsWith('--')
+    ? cliArgs[httpFlagIndex + 1]
+    : null;
+const batchSizeArg =
+  batchSizeFlagIndex !== -1 ? Number(cliArgs[batchSizeFlagIndex + 1]) : 100;
+const httpBatchSize =
+  Number.isInteger(batchSizeArg) && batchSizeArg >= 1 && batchSizeArg <= 500
+    ? batchSizeArg
+    : 100;
+
+const skipIndices = new Set();
+if (httpBaseUrlArg) skipIndices.add(httpFlagIndex + 1);
+if (batchSizeFlagIndex !== -1) skipIndices.add(batchSizeFlagIndex + 1);
+const positionalArgs = cliArgs.filter(
+  (arg, idx) => !arg.startsWith('--') && !skipIndices.has(idx),
+);
 const inputPath = positionalArgs[0];
 
 if (!inputPath) {
   console.error(
-    'Usage: node --import tsx --no-network-family-autoselection [--env-file=.env] scripts/import-researched-jobs.mjs <jobs.json|-> [--dry-run] [--allow-empty]',
+    'Usage: node --import tsx --no-network-family-autoselection [--env-file=.env] scripts/import-researched-jobs.mjs <jobs.json|-> [--dry-run] [--allow-empty] [--http [base-url]] [--batch-size 100]',
   );
   process.exit(1);
 }
@@ -143,9 +168,7 @@ const rawText =
     : fs.readFileSync(path.resolve(inputPath), 'utf8');
 const bundles = collectBundles(parseSequentialJsonValues(rawText));
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+let prisma;
 
 // Policy: Official links only — never store third-party/competitor job portals.
 const BLOCKED_AGGREGATOR_HOSTS = [
@@ -598,12 +621,111 @@ async function warnPotentialDuplicates(
   }
 }
 
+async function runHttpImport() {
+  const baseUrl = (
+    httpBaseUrlArg ||
+    process.env.APTUS_API_URL ||
+    process.env.BASE_URL ||
+    'http://127.0.0.1:8080'
+  ).replace(/\/+$/, '');
+  const token = process.env.INGEST_TOKEN?.trim();
+  if (!token) {
+    throw new Error('INGEST_TOKEN is required for --http import mode.');
+  }
+
+  let totalSucceeded = 0;
+  let totalFailed = 0;
+  let chunkIndex = 0;
+  let currentBundles = [];
+  let currentItemCount = 0;
+
+  const flushChunk = async () => {
+    if (currentBundles.length === 0) return;
+    const payload = { bundles: currentBundles, allowEmpty };
+    const bodyText = JSON.stringify(payload);
+    const keyDigest = createHash('sha256')
+      .update(bodyText)
+      .digest('hex')
+      .slice(0, 24);
+    const idempotencyKey = `cli-${chunkIndex}-${keyDigest}`;
+    chunkIndex += 1;
+
+    if (dryRun) {
+      console.log(
+        `[DRY-RUN] WOULD POST ${currentItemCount} items (${currentBundles.length} bundles) to ${baseUrl}/api/admin/import-jobs [key=${idempotencyKey}]`,
+      );
+      currentBundles = [];
+      currentItemCount = 0;
+      return;
+    }
+
+    const res = await fetch(`${baseUrl}/api/admin/import-jobs`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${token}`,
+        'idempotency-key': idempotencyKey,
+      },
+      body: bodyText,
+    });
+    const result = await res.json();
+    if (!res.ok) {
+      throw new Error(
+        `HTTP ${res.status} on batch ${chunkIndex}: ${result.error || 'Import failed'}`,
+      );
+    }
+    totalSucceeded += result.succeeded ?? 0;
+    totalFailed += result.failed ?? 0;
+    console.log(
+      `Batch ${chunkIndex}: succeeded=${result.succeeded} failed=${result.failed} replayed=${result.replayed}`,
+    );
+    for (const item of result.items ?? []) {
+      if (item.status === 'FAILED') {
+        console.warn(
+          `  [FAILED item=${item.itemIndex}] ${item.errorCode}: ${item.error}`,
+        );
+      }
+    }
+    currentBundles = [];
+    currentItemCount = 0;
+  };
+
+  for (const bundle of bundles) {
+    const postCount = Math.max(
+      1,
+      Array.isArray(bundle?.posts) ? bundle.posts.length : 1,
+    );
+    if (
+      currentBundles.length > 0 &&
+      currentItemCount + postCount > httpBatchSize
+    ) {
+      await flushChunk();
+    }
+    currentBundles.push(bundle);
+    currentItemCount += postCount;
+  }
+  await flushChunk();
+
+  console.log(
+    `HTTP import complete: succeeded=${totalSucceeded}, failed=${totalFailed}`,
+  );
+  if (totalFailed > 0) process.exitCode = 1;
+}
+
 async function main() {
+  if (httpFlagEnabled) {
+    await runHttpImport();
+    return;
+  }
+
+  prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  });
+
   console.log(
     `[policy] Official-only mode active${dryRun ? ' (DRY RUN)' : ''}: third-party/competitor links and prefixes are stripped automatically.`,
   );
   const touchedIds = [];
-  const touchedSourceIds = new Set();
 
   for (const bundle of bundles) {
     const src = bundle.source || {};
@@ -676,9 +798,6 @@ async function main() {
       );
     }
 
-    if (source?.id) {
-      touchedSourceIds.add(source.id);
-    }
     const posts = Array.isArray(bundle.posts) ? bundle.posts : [];
     for (let i = 0; i < posts.length; i++) {
       const p = posts[i];
@@ -783,9 +902,12 @@ async function main() {
             `  [DRY-RUN] WOULD UPDATE POST: ${existing.id} (${existing.postName})`,
           );
         } else {
-          await prisma.post.update({
-            where: { id: existing.id },
-            data: postPatch,
+          await prisma.$transaction(async (tx) => {
+            await tx.post.update({
+              where: { id: existing.id },
+              data: postPatch,
+            });
+            await recordSourceSyncOutbox(tx, source.id);
           });
           console.log(`  UPDATED POST: ${existing.id} (${existing.postName})`);
           touchedIds.push(existing.id);
@@ -801,48 +923,52 @@ async function main() {
           console.log(`  [DRY-RUN] WOULD CREATE POST: (${p.postName})`);
         } else {
           const publishedAt = new Date();
-          const created = await prisma.post.create({
-            data: {
-              sourceId: source.id,
-              postName: p.postName,
-              organization: p.organization ?? null,
-              postGroup: p.postGroup ?? null,
-              payLevel: p.payLevel ?? null,
-              minAge: p.minAge ?? null,
-              maxAge: p.maxAge ?? null,
-              vacancies: p.vacancies ?? null,
-              applicationLastDate: dateOrNull(p.applicationLastDate),
-              officialPostedDate: dateOrNull(
-                p.officialPostedDate ??
-                  bundle.researchDetails?.officialPostedDate ??
-                  bundle.researchDetails?.officialPublicationDate ??
-                  src.officialJobPublicationDate ??
-                  src.officialPublicationDate,
-              ),
-              ageAsOnDate: dateOrNull(p.ageAsOnDate),
-              educationRequired: p.educationRequired ?? null,
-              minEducationLevel: p.minEducationLevel ?? null,
-              minMarksPercent: p.minMarksPercent ?? null,
-              categoryRelaxationApplies:
-                typeof p.categoryRelaxationApplies === 'boolean'
-                  ? p.categoryRelaxationApplies
-                  : null,
-              categoryRelaxationRules: p.categoryRelaxationRules ?? null,
-              eligibilityRules: p.eligibilityRules ?? null,
-              reviewedDetails: details,
-              reviewedAt: publishedAt,
-              publishedAt,
-              reviewNote:
-                p.reviewNote || 'Imported via import-researched-jobs.mjs',
-            },
-          });
-          const slug = buildJobSlug(created);
-          await prisma.post.update({
-            where: { id: created.id },
-            data: { slug },
+          const created = await prisma.$transaction(async (tx) => {
+            const row = await tx.post.create({
+              data: {
+                sourceId: source.id,
+                postName: p.postName,
+                organization: p.organization ?? null,
+                postGroup: p.postGroup ?? null,
+                payLevel: p.payLevel ?? null,
+                minAge: p.minAge ?? null,
+                maxAge: p.maxAge ?? null,
+                vacancies: p.vacancies ?? null,
+                applicationLastDate: dateOrNull(p.applicationLastDate),
+                officialPostedDate: dateOrNull(
+                  p.officialPostedDate ??
+                    bundle.researchDetails?.officialPostedDate ??
+                    bundle.researchDetails?.officialPublicationDate ??
+                    src.officialJobPublicationDate ??
+                    src.officialPublicationDate,
+                ),
+                ageAsOnDate: dateOrNull(p.ageAsOnDate),
+                educationRequired: p.educationRequired ?? null,
+                minEducationLevel: p.minEducationLevel ?? null,
+                minMarksPercent: p.minMarksPercent ?? null,
+                categoryRelaxationApplies:
+                  typeof p.categoryRelaxationApplies === 'boolean'
+                    ? p.categoryRelaxationApplies
+                    : null,
+                categoryRelaxationRules: p.categoryRelaxationRules ?? null,
+                eligibilityRules: p.eligibilityRules ?? null,
+                reviewedDetails: details,
+                reviewedAt: publishedAt,
+                publishedAt,
+                reviewNote:
+                  p.reviewNote || 'Imported via import-researched-jobs.mjs',
+              },
+            });
+            const slug = buildJobSlug(row);
+            await tx.post.update({
+              where: { id: row.id },
+              data: { slug },
+            });
+            await recordSourceSyncOutbox(tx, source.id);
+            return { ...row, slug };
           });
           console.log(
-            `  CREATED POST: ${created.id} (${created.postName}) [${slug}]`,
+            `  CREATED POST: ${created.id} (${created.postName}) [${created.slug}]`,
           );
           touchedIds.push(created.id);
         }
@@ -856,13 +982,11 @@ async function main() {
     return;
   }
 
-  const synced = await enqueueSyncEvents(
-    [...touchedSourceIds].map(sourceSyncEvent),
-  );
+  const outboxResult = await publishPendingSourceOutbox({ database: prisma });
   console.log(
-    synced
-      ? 'Queued slave-db sync.'
-      : 'slave-db sync NOT queued (no Redis URL or Redis unreachable).',
+    outboxResult.synced
+      ? `Queued slave-db sync (${outboxResult.distinctSources} sources, ${outboxResult.markedSent} outbox rows sent).`
+      : `slave-db sync pending (${outboxResult.remainingPending} outbox rows pending; retry via POST /api/admin/sync/retry).`,
   );
 
   console.log('\n--- AUDIT ---');

@@ -11,7 +11,10 @@ import { validatePost } from '../../scripts/validate-post.js';
 import { prisma } from '../db.js';
 import { buildJobSlug } from '../lib/job-slug.js';
 import { notifyJobsRevalidated } from '../lib/notify-jobs-revalidation.js';
-import { enqueueSyncEvents, sourceSyncEvent } from '../lib/sync-queue.js';
+import {
+  publishPendingSourceOutbox,
+  recordSourceSyncOutbox,
+} from '../lib/sync-outbox.js';
 
 export class AutonomousIngestError extends Error {}
 
@@ -874,6 +877,8 @@ export async function ingestAutonomousNotice(
       },
     });
 
+    await recordSourceSyncOutbox(db, source.id);
+
     return {
       record_id: record.id,
       candidate_id: savedCandidate.id,
@@ -887,8 +892,13 @@ export async function ingestAutonomousNotice(
       refreshListings,
     };
   });
-  const { sourceId, detailIds, refreshListings, ...receipt } = committed;
-  await enqueueSyncEvents([sourceSyncEvent(sourceId)], env);
+  const {
+    sourceId: _sourceId,
+    detailIds,
+    refreshListings,
+    ...receipt
+  } = committed;
+  await publishPendingSourceOutbox({ database, env }).catch(() => undefined);
   const details = await Promise.all(
     [...detailIds].map((id) => notifyJobsRevalidated(env, id)),
   );

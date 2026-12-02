@@ -60,10 +60,21 @@ await test(
     await sql.connect();
     try {
       await sql.query(`CREATE SCHEMA "${schema}"`);
+      await sql.query(
+        `CREATE TYPE "${schema}"."SyncOutboxStatus" AS ENUM ('PENDING', 'SENT')`,
+      );
       for (const table of ['Source', 'ExtractionCandidate', 'Post'])
         await sql.query(
           `CREATE TABLE "${schema}"."${table}" (LIKE public."${table}" INCLUDING ALL)`,
         );
+      await sql.query(`CREATE TABLE "${schema}"."SyncOutbox" (
+        "id" TEXT NOT NULL PRIMARY KEY,
+        "entityType" TEXT NOT NULL,
+        "entityId" TEXT NOT NULL,
+        "status" "${schema}"."SyncOutboxStatus" NOT NULL DEFAULT 'PENDING',
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "sentAt" TIMESTAMP(3)
+      )`);
       const fixture: unknown = JSON.parse(
         execFileSync(
           'services/ai/.venv/bin/python',

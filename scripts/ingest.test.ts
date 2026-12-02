@@ -29,6 +29,7 @@ await test('legacy replacement does not invent first-publication dates', async (
   replace(prisma.source, 'upsert', async () => ({ id: 'fixture-source' }));
   replace(prisma.post, 'findMany', async () => [{ id: 'fixture-post' }]);
   replace(prisma.post, 'deleteMany', async () => ({ count: 1 }));
+  replace(prisma.syncOutbox, 'create', async () => ({ id: 'fixture-outbox' }));
   const dates: unknown[] = [];
   replace(
     prisma.post,
