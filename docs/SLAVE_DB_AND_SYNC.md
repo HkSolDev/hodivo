@@ -10,9 +10,9 @@ Public job and typing reads are offloaded from Neon (Master) to a self-hosted Po
   1. `aptus-api` checks **`redis-public`** first (~1–5ms hit).
   2. Cache misses and version checks (`xmin`, `JobsListingRevision`, `TypingCacheRevision`, `TypingAttemptCacheRevision`) query **`prismaRead`** (`SLAVE_DATABASE_URL` → `slave-db`), **never Neon**.
   3. If `SLAVE_DATABASE_URL` is unset (or matches `DATABASE_URL`), `prismaRead` falls back to `prisma` (`DATABASE_URL`).
-- **Writes (Ingest, Reviewed Publish, Typing Imports, Typing Attempts):**
-  1. Code writes to **Neon (`prisma`)** first.
-  2. After commit, `enqueueSyncEvents` (`src/lib/sync-queue.ts`) pushes `{ entityType, entityId }` onto the local Redis Stream **`hodivo:sync:v1`**.
+- **Writes (Ingest, Reviewed Publish, Batch Import, Typing Imports, Typing Attempts):**
+  1. Code writes to **Neon (`prisma`)** first. Job write paths also insert a `PENDING` `SyncOutbox` row (`entityType: 'SOURCE'`, `entityId: sourceId`) inside the **same Neon transaction**, independent of Redis.
+  2. After commit, `publishPendingSourceOutbox` (`src/lib/sync-outbox.ts`) / `publishConfirmedSyncEvents` (`src/lib/sync-queue.ts`) publishes deduplicated `{ entityType, entityId }` events onto the Redis Stream **`hodivo:sync:v1`** and marks only explicitly Redis-confirmed selected outbox rows as `SENT` (leaving unconfirmed entries `PENDING` for on-demand retry, with zero scheduled Neon polling).
   3. **`sync-worker`** (`src/worker/sync-worker.ts`) blocks on `XREADGROUP` (zero polling against Neon), fetches the updated row(s) from Neon, upserts/deletes them in `slave-db`, and notifies Next.js (`/api/revalidate-jobs`) for job updates.
   4. Postgres triggers in `slave-db` automatically bump `JobsListingRevision`, `TypingCacheRevision`, and `TypingAttemptCacheRevision` so affected Redis keys refresh without wiping unrelated cache entries.
 
@@ -68,9 +68,26 @@ SLAVE_DATABASE_URL=postgresql://aptus:aptus@localhost:5432/aptus_slave \
   node --import tsx --no-network-family-autoselection --env-file=.env src/worker/sync-worker.ts --backfill
 ```
 
+### On-Demand Outbox Retry (`POST /api/admin/sync/retry`)
+
+When Redis was unavailable during writes, recover pending `SyncOutbox` rows over authenticated HTTP without SSH or Neon polling:
+
+```sh
+curl -X POST https://<api-host>/api/admin/sync/retry \
+  -H "Authorization: Bearer $INGEST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"limit": 100}'
+```
+
 ### Importing Researched Jobs
 
-Requires `--import tsx` so the script loads `src/lib/sync-queue.ts` and queues `slave-db` sync automatically:
+1. **Zero-SSH HTTP batch mode (`POST /api/admin/import-jobs`)** — recommended for 10 to 2,000+ researched jobs using bounded client batches (`--batch-size`, default `100`, max `500` per request) and deterministic `Idempotency-Key` retries:
+
+```sh
+node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <jobs.json> --http https://<api-host> --batch-size 100
+```
+
+2. **Direct DB mode** — requires `--import tsx` so the script loads `src/lib/sync-outbox.ts` / `src/lib/sync-queue.ts`, writes `SyncOutbox`, and queues `slave-db` sync automatically:
 
 ```sh
 node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <jobs.json>
