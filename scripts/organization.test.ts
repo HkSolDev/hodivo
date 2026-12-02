@@ -69,6 +69,9 @@ await test('organization crosses ingestion and public API without source fallbac
             return Promise.resolve(rows);
           },
         },
+        syncOutbox: {
+          create: () => Promise.resolve(),
+        },
       },
     ]);
     return result;
