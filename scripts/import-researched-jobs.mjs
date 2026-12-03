@@ -41,6 +41,9 @@ const { PrismaClient } = require(
 const { publishPendingSourceOutbox, recordSourceSyncOutbox } =
   await import('../src/lib/sync-outbox.js');
 const { buildJobSlug } = await import('../src/lib/job-slug.js');
+const { normalizeOptionalExamKey } = await import(
+  '../src/lib/researched-jobs-validation.js'
+);
 
 const cliArgs = process.argv.slice(2);
 const dryRun = cliArgs.includes('--dry-run');
@@ -718,8 +721,13 @@ async function main() {
     return;
   }
 
+  const dbUrl = new URL(process.env.DATABASE_URL);
+  const schema = dbUrl.searchParams.get('schema') || undefined;
   prisma = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    adapter: new PrismaPg(
+      { connectionString: process.env.DATABASE_URL },
+      schema ? { schema } : undefined,
+    ),
   });
 
   console.log(
@@ -830,6 +838,10 @@ async function main() {
         );
       }
 
+      const rawExamKey =
+        p.examKey !== undefined ? p.examKey : bundle.researchDetails?.examKey;
+      const examKey = normalizeOptionalExamKey(rawExamKey);
+
       const existing = source?.id
         ? await prisma.post.findFirst({
             where: { sourceId: source.id, postName: p.postName },
@@ -844,6 +856,7 @@ async function main() {
           ),
           reviewedAt: new Date(),
         };
+        if (examKey !== null) postPatch.examKey = examKey;
         if (!existing.organization && p.organization)
           postPatch.organization = p.organization;
         if (!existing.postGroup && p.postGroup)
@@ -928,6 +941,7 @@ async function main() {
               data: {
                 sourceId: source.id,
                 postName: p.postName,
+                examKey,
                 organization: p.organization ?? null,
                 postGroup: p.postGroup ?? null,
                 payLevel: p.payLevel ?? null,

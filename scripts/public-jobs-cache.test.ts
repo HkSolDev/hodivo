@@ -63,6 +63,7 @@ await test('readDetail resolves readable slugs and shares canonical Redis key wi
   const cache = createPublicJobsCache('redis://127.0.0.1:6379', client);
   const rawCalls: { sql: string; values: unknown[] }[] = [];
   let findUniqueCalls = 0;
+  let papersRev = 'papers-1';
 
   const fakeDb = {
     $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
@@ -70,7 +71,7 @@ await test('readDetail resolves readable slugs and shares canonical Redis key wi
       rawCalls.push({ sql, values });
       const lookup = values[0];
       if (lookup === samplePost.id || lookup === samplePost.slug) {
-        return [{ id: samplePost.id, post: '101', source: '202' }];
+        return [{ id: samplePost.id, post: '101', source: '202', papersRev }];
       }
       return [];
     },
@@ -94,7 +95,7 @@ await test('readDetail resolves readable slugs and shares canonical Redis key wi
   assert.equal(bySlug?.slug, samplePost.slug);
   assert.equal(findUniqueCalls, 2);
   assert.ok(rawCalls[0]?.sql.includes('OR p.slug ='));
-  assert.equal(sets[0], `hodivo:jobs:detail:v2:${samplePost.id}:101:202`);
+  assert.equal(sets[0], `hodivo:jobs:detail:v3:${samplePost.id}:101:202:papers-1`);
 
   // Reading by canonical id hits the same Redis entry without querying Prisma findUnique.
   const byId = await cache.readDetail(samplePost.id, fakeDb);
@@ -102,9 +103,15 @@ await test('readDetail resolves readable slugs and shares canonical Redis key wi
   assert.equal(byId?.slug, samplePost.slug);
   assert.equal(findUniqueCalls, 2);
   assert.deepEqual(gets, [
-    `hodivo:jobs:detail:v2:${samplePost.id}:101:202`,
-    `hodivo:jobs:detail:v2:${samplePost.id}:101:202`,
+    `hodivo:jobs:detail:v3:${samplePost.id}:101:202:papers-1`,
+    `hodivo:jobs:detail:v3:${samplePost.id}:101:202:papers-1`,
   ]);
+
+  papersRev = 'papers-2';
+  const refreshed = await cache.readDetail(samplePost.slug, fakeDb);
+  assert.equal(refreshed?.id, samplePost.id);
+  assert.equal(findUniqueCalls, 4);
+  assert.equal(sets[1], `hodivo:jobs:detail:v3:${samplePost.id}:101:202:papers-2`);
 
   const missing = await cache.readDetail('missing-slug-2026-00000000', fakeDb);
   assert.equal(missing, null);

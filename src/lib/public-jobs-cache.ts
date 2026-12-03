@@ -47,24 +47,25 @@ export function createPublicJobsCache(
     }
   }
 
-  // v2 retires cached payloads built before the HTTPS-only link policy.
+  // v3 includes linked ExamPaper summaries and ExamPaperCacheRevision.
   async function readDetail(id: string, database = prismaRead) {
     const load = () => getPublicJob(id, database);
     if (!redis.isReady) return load();
 
-    // Committed Post and Source row versions retire keys even during Redis outages.
+    // Committed Post, Source, and ExamPaperCacheRevision versions retire keys even during Redis outages.
     async function version() {
       const [row] = await database.$queryRaw<
-        { id: string; post: string; source: string }[]
+        { id: string; post: string; source: string; papersRev: string | null }[]
       >`
-        SELECT p.id AS id, p.xmin::text AS post, s.xmin::text AS source
+        SELECT p.id AS id, p.xmin::text AS post, s.xmin::text AS source,
+               (SELECT "revision" FROM "ExamPaperCacheRevision" WHERE "singleton") AS "papersRev"
         FROM "Post" p JOIN "Source" s ON s.id = p."sourceId"
         WHERE p.id = ${id} OR p.slug = ${id}
         ORDER BY (p.id = ${id}) DESC
         LIMIT 1
       `;
       return row
-        ? `hodivo:jobs:detail:v2:${row.id}:${row.post}:${row.source}`
+        ? `hodivo:jobs:detail:v3:${row.id}:${row.post}:${row.source}:${row.papersRev ?? '0'}`
         : null;
     }
 

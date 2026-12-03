@@ -4,6 +4,7 @@ import {
   type Prisma,
 } from '../../generated/prisma/index.js';
 import { isEligibilityRules } from '../schemas/eligibility-rules.js';
+import { slugifySegment } from './job-slug.js';
 
 export const MAX_IMPORT_ITEMS_PER_REQUEST = 500;
 
@@ -491,6 +492,7 @@ export interface ValidatedImportItem {
   advertisementNumber: string | null;
   postName: string;
   postCode: string | null;
+  examKey: string | null;
   organization: string | null;
   postGroup: PostGroup | null;
   payLevel: string | null;
@@ -650,6 +652,30 @@ function validateOptionalString(
   }
   const trimmed = value.trim();
   return trimmed || null;
+}
+
+export function normalizeOptionalExamKey(raw: unknown): string | null {
+  if (raw === undefined || raw === null) return null;
+  if (
+    typeof raw !== 'string' ||
+    raw.length > 128 ||
+    /[\u0000-\u001f\u007f]/u.test(raw)
+  ) {
+    throw new ImportItemError(
+      'invalid_exam_key',
+      'examKey must be single-line text of at most 128 characters.',
+    );
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const normalized = slugifySegment(trimmed);
+  if (!normalized || normalized.length > 128) {
+    throw new ImportItemError(
+      'invalid_exam_key',
+      'examKey must contain alphanumeric characters and normalize to at most 128 characters.',
+    );
+  }
+  return normalized;
 }
 
 export function validateImportItem(
@@ -849,6 +875,8 @@ export function validateImportItem(
     'organization',
     200,
   );
+  const rawExamKey = post.examKey !== undefined ? post.examKey : rd.examKey;
+  const examKey = normalizeOptionalExamKey(rawExamKey);
   const payLevel = validateOptionalString(post.payLevel, 'payLevel', 120);
   const educationRequired =
     typeof post.educationRequired === 'string' &&
@@ -893,6 +921,7 @@ export function validateImportItem(
     advertisementNumber,
     postName,
     postCode,
+    examKey,
     organization,
     postGroup,
     payLevel,

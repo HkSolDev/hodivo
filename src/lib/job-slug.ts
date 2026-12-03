@@ -20,22 +20,45 @@ function extractYear(value: Date | string | null | undefined): string | null {
   return match ? match[1] : null;
 }
 
-function slugifyTitle(raw: string): string {
-  // Drop parenthetical vacancy breakdowns and post-code lists so URLs stay short.
-  const withoutParens = raw.replace(/\([^)]*\)/g, ' ');
-  const normalized = withoutParens
+export interface SlugifySegmentOptions {
+  maxLength?: number;
+  fallback?: string;
+  stripParentheticals?: boolean;
+}
+
+export function slugifySegment(
+  raw: string,
+  options: SlugifySegmentOptions = {},
+): string {
+  const {
+    maxLength,
+    fallback = '',
+    stripParentheticals = false,
+  } = options;
+  const source = stripParentheticals ? raw.replace(/\([^)]*\)/g, ' ') : raw;
+  const normalized = source
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-  if (!normalized) return 'govt-job';
-  if (normalized.length <= MAX_TITLE_SLUG_LENGTH) return normalized;
+  if (!normalized) return fallback;
+  if (
+    maxLength === undefined ||
+    maxLength <= 0 ||
+    normalized.length <= maxLength
+  ) {
+    return normalized;
+  }
 
-  const cut = normalized.slice(0, MAX_TITLE_SLUG_LENGTH);
+  const cut = normalized.slice(0, maxLength);
   const lastDash = cut.lastIndexOf('-');
-  return (lastDash >= 20 ? cut.slice(0, lastDash) : cut).replace(/-+$/g, '');
+  const minWordCut = Math.min(20, Math.floor(maxLength / 2));
+  return (lastDash >= minWordCut ? cut.slice(0, lastDash) : cut).replace(
+    /-+$/g,
+    '',
+  );
 }
 
 function shortIdSuffix(id: string): string {
@@ -48,7 +71,11 @@ export function buildJobSlug(
   input: JobSlugInput,
   fallbackYear = new Date().getUTCFullYear(),
 ): string {
-  const titleSlug = slugifyTitle(input.postName);
+  const titleSlug = slugifySegment(input.postName, {
+    maxLength: MAX_TITLE_SLUG_LENGTH,
+    fallback: 'govt-job',
+    stripParentheticals: true,
+  });
   const year =
     extractYear(input.officialPostedDate) ??
     extractYear(input.applicationLastDate) ??

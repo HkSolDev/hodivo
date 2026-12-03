@@ -10,6 +10,10 @@ import {
   trustedPublicOrigin,
 } from '../components/jobs/job-sharing';
 import { JOB_HUBS, hubPath, jobMatchesHub } from '../components/jobs/job-hubs';
+import type {
+  PaperHubResponse,
+  PaperHubSummaryItem,
+} from '../components/papers/papers-data';
 
 const SITEMAP_PAGE_SIZE = 100;
 const SITEMAP_MAX_PAGES = 100;
@@ -58,7 +62,12 @@ export function isSitemapEligibleJob(
 
 export function buildSitemapEntries(
   jobs: PublicJobItem[],
-  options: { origin?: string; now?: Date } = {},
+  options: {
+    origin?: string;
+    now?: Date;
+    paperHubs?: PaperHubSummaryItem[];
+    paperPaths?: string[];
+  } = {},
 ): MetadataRoute.Sitemap {
   const baseOrigin =
     trustedPublicOrigin(options.origin ?? process.env.SITE_URL, {
@@ -71,6 +80,7 @@ export function buildSitemapEntries(
     { url: new URL('/', baseOrigin).href },
     { url: new URL('/jobs', baseOrigin).href },
     { url: new URL('/jobs/closed', baseOrigin).href },
+    { url: new URL('/papers', baseOrigin).href },
     { url: new URL('/how-it-works', baseOrigin).href },
     { url: new URL('/typing', baseOrigin).href },
     { url: new URL('/typing/exam', baseOrigin).href },
@@ -105,11 +115,30 @@ export function buildSitemapEntries(
     }
   }
 
+  const paperUrls: string[] = [];
+  for (const hub of options.paperHubs ?? []) {
+    if (!hub.examKey || hub.paperCount <= 0) continue;
+    const url = new URL(`/papers/${hub.examKey}`, baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      paperUrls.push(url);
+    }
+  }
+  for (const path of options.paperPaths ?? []) {
+    const url = new URL(path, baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      paperUrls.push(url);
+    }
+  }
+
   jobUrls.sort((a, b) => a.localeCompare(b));
+  paperUrls.sort((a, b) => a.localeCompare(b));
 
   return [
     ...staticEntries,
     ...hubUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...paperUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
   ];
 }
@@ -182,9 +211,40 @@ export async function generateSitemap(
     for (const entry of pages) allJobs.push(...entry.data);
   }
 
+  let paperHubs: PaperHubSummaryItem[] = [];
+  const paperPaths: string[] = [];
+  try {
+    const hubsRes = await fetchImpl(`${backendUrl}/api/papers`, {
+      next: { revalidate: 3600 },
+    });
+    if (hubsRes.ok) {
+      const hubsBody = (await hubsRes.json()) as {
+        hubs?: PaperHubSummaryItem[];
+      };
+      paperHubs = Array.isArray(hubsBody.hubs)
+        ? hubsBody.hubs.filter((h) => h.paperCount > 0)
+        : [];
+      for (const hub of paperHubs) {
+        const hubRes = await fetchImpl(
+          `${backendUrl}/api/papers/${encodeURIComponent(hub.examKey)}`,
+          { next: { revalidate: 3600 } },
+        );
+        if (!hubRes.ok) continue;
+        const hubBody = (await hubRes.json()) as PaperHubResponse;
+        for (const paper of hubBody.papers ?? []) {
+          paperPaths.push(`/papers/${paper.examKey}/${paper.slug}`);
+        }
+      }
+    }
+  } catch {
+    // Papers API may not be deployed yet; keep jobs sitemap healthy.
+  }
+
   return buildSitemapEntries(allJobs, {
     origin: options.origin,
     now: options.now,
+    paperHubs,
+    paperPaths,
   });
 }
 

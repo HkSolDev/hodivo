@@ -1,4 +1,5 @@
 import { publicJobPresentation } from './public-job-presentation.js';
+import { listPublicPapersForExamKey } from './public-papers.js';
 import { prismaRead } from '../db.js';
 import type { Prisma } from '../../generated/prisma/index.js';
 import type { JobFilters } from '../../frontend/public-job-filters.js';
@@ -190,6 +191,7 @@ export async function getPublicJob(
 ) {
   const select = {
     ...publicFields,
+    examKey: true,
     reviewedDetails: true,
     eligibilityRules: true,
     categoryRelaxationApplies: true,
@@ -198,5 +200,9 @@ export async function getPublicJob(
   const job =
     (await database.post.findUnique({ where: { id: idOrSlug }, select })) ??
     (await database.post.findUnique({ where: { slug: idOrSlug }, select }));
-  return job ? publicJobPresentation(job) : null;
+  if (!job) return null;
+  const papers = job.examKey
+    ? await listPublicPapersForExamKey(job.examKey, database)
+    : [];
+  return { ...publicJobPresentation(job), papers };
 }

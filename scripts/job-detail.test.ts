@@ -62,13 +62,14 @@ await test('anonymous public job detail contract', async (t) => {
     async () => {
       const response = await app.inject('/api/jobs/fixture-job');
       assert.equal(response.statusCode, 200);
-      assert.deepEqual(response.json(), job);
+      assert.deepEqual(response.json(), { ...job, papers: [] });
       assert.equal(response.headers['cache-control'], 'no-store');
       assert.deepEqual(query, {
         where: { id: 'fixture-job' },
         select: {
           id: true,
           slug: true,
+          examKey: true,
           postName: true,
           organization: true,
           postGroup: true,

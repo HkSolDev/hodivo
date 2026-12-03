@@ -7,6 +7,7 @@ import {
 } from '@/components/jobs/catalogue-grid';
 import type { JobFilters } from '@/frontend/public-job-filters';
 import { isSafeJobId } from '@/components/jobs/job-sharing';
+import { parsePaperRevalidationQuery } from '@/src/lib/notify-jobs-revalidation';
 
 // Internal endpoint: after a publication commits, the API notifies this
 // route with the same Bearer convention as /api/internal/ingest
@@ -38,6 +39,22 @@ export async function POST(request: Request) {
     );
   }
   const params = new URL(request.url).searchParams;
+  if (params.has('scope')) {
+    const paths = parsePaperRevalidationQuery(params);
+    if (!paths) {
+      return Response.json(
+        { error: 'Invalid paper revalidation parameters.' },
+        { status: 400, headers: { 'cache-control': 'no-store' } },
+      );
+    }
+    for (const path of paths) {
+      revalidatePath(path);
+    }
+    return Response.json(
+      { revalidated: paths },
+      { headers: { 'cache-control': 'no-store' } },
+    );
+  }
   const jobIds = params.getAll('jobId');
   const jobId = jobIds[0];
   if (
