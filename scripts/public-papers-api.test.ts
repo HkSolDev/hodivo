@@ -43,15 +43,23 @@ function createFakePapersDb() {
       questionCount: 120,
       durationMinutes: 150,
       maxMarks: 300,
-      questionPaperR2Url: 'https://files.hodivo.app/papers/upsc-nda/2026-nda-1-mathematics/qp.pdf',
-      questionPaperOfficialUrl: 'https://www.upsc.gov.in/sites/default/files/QP-NDA-I-2026-MATH.pdf',
+      questionPaperR2Url:
+        'https://files.hodivo.app/papers/upsc-nda/2026-nda-1-mathematics/qp.pdf',
+      questionPaperOfficialUrl:
+        'https://www.upsc.gov.in/sites/default/files/QP-NDA-I-2026-MATH.pdf',
       questionPaperSizeBytes: 1_800_000,
-      answerKeyR2Url: 'https://files.hodivo.app/papers/upsc-nda/2026-nda-1-mathematics/ak.pdf',
-      answerKeyOfficialUrl: 'https://www.upsc.gov.in/sites/default/files/AK-NDA-I-2026-MATH.pdf',
+      answerKeyR2Url:
+        'https://files.hodivo.app/papers/upsc-nda/2026-nda-1-mathematics/ak.pdf',
+      answerKeyOfficialUrl:
+        'https://www.upsc.gov.in/sites/default/files/AK-NDA-I-2026-MATH.pdf',
       answerKeySizeBytes: 380_000,
       answerKeyStatus: 'FINAL',
       previewQuestions: [
-        { number: 1, prompt: 'What is the derivative of sin(x)?', topic: 'Calculus' },
+        {
+          number: 1,
+          prompt: 'What is the derivative of sin(x)?',
+          topic: 'Calculus',
+        },
       ],
       isPublished: true,
       createdAt: new Date('2026-05-01T00:00:00Z'),
@@ -69,8 +77,10 @@ function createFakePapersDb() {
       questionCount: 150,
       durationMinutes: 150,
       maxMarks: 600,
-      questionPaperR2Url: 'https://files.hodivo.app/papers/upsc-nda/2025-nda-2-gat/qp.pdf',
-      questionPaperOfficialUrl: 'https://www.upsc.gov.in/sites/default/files/QP-NDA-II-2025-GAT.pdf',
+      questionPaperR2Url:
+        'https://files.hodivo.app/papers/upsc-nda/2025-nda-2-gat/qp.pdf',
+      questionPaperOfficialUrl:
+        'https://www.upsc.gov.in/sites/default/files/QP-NDA-II-2025-GAT.pdf',
       questionPaperSizeBytes: 2_100_000,
       answerKeyR2Url: null,
       answerKeyOfficialUrl: null,
@@ -132,7 +142,8 @@ function createFakePapersDb() {
       source: {
         name: 'UPSC',
         url: 'https://www.upsc.gov.in/examinations/nda-2026',
-        notificationPdfUrl: 'https://www.upsc.gov.in/sites/default/files/Notif-NDA-2026.pdf',
+        notificationPdfUrl:
+          'https://www.upsc.gov.in/sites/default/files/Notif-NDA-2026.pdf',
         officialSiteUrl: 'https://www.upsc.gov.in',
         applyUrl: 'https://upsconline.nic.in',
         fetchedAt: new Date('2026-01-02T00:00:00Z'),
@@ -184,32 +195,45 @@ function createFakePapersDb() {
       return [{ revision }];
     },
     examPaper: {
-      async findMany(args?: { where?: { isPublished?: boolean; examKey?: string } }) {
+      async findMany(args?: {
+        where?: { isPublished?: boolean; examKey?: string };
+      }) {
         paperFindManyCalls += 1;
         return papers.filter((p) => {
-          if (args?.where?.isPublished !== undefined && p.isPublished !== args.where.isPublished) {
+          if (
+            args?.where?.isPublished !== undefined &&
+            p.isPublished !== args.where.isPublished
+          ) {
             return false;
           }
-          if (args?.where?.examKey !== undefined && p.examKey !== args.where.examKey) {
+          if (
+            args?.where?.examKey !== undefined &&
+            p.examKey !== args.where.examKey
+          ) {
             return false;
           }
           return true;
         });
       },
-      async findFirst(args?: { where?: { examKey?: string; slug?: string; isPublished?: boolean } }) {
+      async findFirst(args?: {
+        where?: { examKey?: string; slug?: string; isPublished?: boolean };
+      }) {
         return (
           papers.find(
             (p) =>
               p.examKey === args?.where?.examKey &&
               p.slug === args?.where?.slug &&
-              (args?.where?.isPublished === undefined || p.isPublished === args.where.isPublished),
+              (args?.where?.isPublished === undefined ||
+                p.isPublished === args.where.isPublished),
           ) ?? null
         );
       },
     },
     post: {
       async findMany(args?: { where?: { examKey?: string } }) {
-        return posts.filter((p) => !args?.where?.examKey || p.examKey === args.where.examKey);
+        return posts.filter(
+          (p) => !args?.where?.examKey || p.examKey === args.where.examKey,
+        );
       },
       async findUnique(args: { where: { id?: string; slug?: string } }) {
         return (
@@ -237,7 +261,12 @@ test('GET /api/papers returns populated published hubs only and rejects non-GET'
   const res = await app.inject({ method: 'GET', url: '/api/papers' });
   assert.equal(res.statusCode, 200);
   const body = res.json() as {
-    hubs: Array<{ examKey: string; examName: string; paperCount: number; latestYear: number }>;
+    hubs: Array<{
+      examKey: string;
+      examName: string;
+      paperCount: number;
+      latestYear: number;
+    }>;
   };
   assert.deepEqual(body.hubs, [
     {
@@ -255,10 +284,16 @@ test('GET /api/papers/:examKey returns published papers and linked jobs, or 404 
   const db = createFakePapersDb();
   const app = buildApp(undefined, {}, db as never);
 
-  const badRes = await app.inject({ method: 'GET', url: '/api/papers/UPPER_CASE!' });
+  const badRes = await app.inject({
+    method: 'GET',
+    url: '/api/papers/UPPER_CASE!',
+  });
   assert.equal(badRes.statusCode, 400);
 
-  const okRes = await app.inject({ method: 'GET', url: '/api/papers/upsc-nda' });
+  const okRes = await app.inject({
+    method: 'GET',
+    url: '/api/papers/upsc-nda',
+  });
   assert.equal(okRes.statusCode, 200);
   const okBody = okRes.json() as {
     examKey: string;
@@ -276,7 +311,10 @@ test('GET /api/papers/:examKey returns published papers and linked jobs, or 404 
   assert.equal(okBody.jobs.length, 1);
   assert.equal(okBody.jobs[0]?.id, 'job-nda-2026');
 
-  const emptyRes = await app.inject({ method: 'GET', url: '/api/papers/nonexistent-exam' });
+  const emptyRes = await app.inject({
+    method: 'GET',
+    url: '/api/papers/nonexistent-exam',
+  });
   assert.equal(emptyRes.statusCode, 404);
   assert.equal((await app.inject('/api/papers/ssc-chsl')).statusCode, 404);
 
@@ -293,7 +331,11 @@ test('GET /api/papers/:examKey/:slug returns full paper with previewQuestions + 
   });
   assert.equal(okRes.statusCode, 200);
   const body = okRes.json() as {
-    paper: { slug: string; answerKeyStatus: string; previewQuestions: unknown[] };
+    paper: {
+      slug: string;
+      answerKeyStatus: string;
+      previewQuestions: unknown[];
+    };
     jobs: Array<{ id: string }>;
   };
   assert.equal(body.paper.slug, '2026-nda-1-mathematics');
@@ -334,7 +376,10 @@ test('getPublicJob includes papers matched by examKey and [] when examKey is nul
 test('createPublicPapersCache caches hubs/hub/detail by ExamPaperCacheRevision and invalidates on revision bump', async () => {
   const db = createFakePapersDb();
   const fakeRedis = createFakeRedis();
-  const cache = createPublicPapersCache('redis://localhost:6379', fakeRedis.client as never);
+  const cache = createPublicPapersCache(
+    'redis://localhost:6379',
+    fakeRedis.client as never,
+  );
 
   const first = await cache.readHubs(db as never);
   assert.equal(first.hubs.length, 1);
@@ -343,13 +388,17 @@ test('createPublicPapersCache caches hubs/hub/detail by ExamPaperCacheRevision a
   const second = await cache.readHubs(db as never);
   assert.equal(second.hubs.length, 1);
   assert.equal(db.paperFindManyCalls, 1);
-  assert.ok(fakeRedis.sets.some((k) => k.startsWith('hodivo:papers:hubs:v1:rev-1')));
+  assert.ok(
+    fakeRedis.sets.some((k) => k.startsWith('hodivo:papers:hubs:v1:rev-1')),
+  );
 
   db.setRevision('rev-2');
   const third = await cache.readHubs(db as never);
   assert.equal(third.hubs.length, 1);
   assert.equal(db.paperFindManyCalls, 2);
-  assert.ok(fakeRedis.sets.some((k) => k.startsWith('hodivo:papers:hubs:v1:rev-2')));
+  assert.ok(
+    fakeRedis.sets.some((k) => k.startsWith('hodivo:papers:hubs:v1:rev-2')),
+  );
 
   cache.close();
 });

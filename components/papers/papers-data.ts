@@ -91,7 +91,9 @@ export function safePaperPdfUrl(value: unknown): string | null {
   return null;
 }
 
-export function formatFileSize(bytes: number | null | undefined): string | null {
+export function formatFileSize(
+  bytes: number | null | undefined,
+): string | null {
   if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes <= 0) {
     return null;
   }

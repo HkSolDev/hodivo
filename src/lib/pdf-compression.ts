@@ -544,3 +544,138 @@ export async function compressPdfBuffer(
     await rm(workDir, { recursive: true, force: true });
   }
 }
+
+type PaperPdfOptimizationMode =
+  PdfCompressionMode | 'lossless-qpdf' | 'scan-150dpi';
+
+export async function optimizePaperPdfBuffer(
+  input: Buffer,
+  options: CompressPdfOptions & { optimizeScan?: boolean } = {},
+): Promise<
+  Omit<CompressPdfResult, 'mode'> & { mode: PaperPdfOptimizationMode }
+> {
+  const baseline = await compressPdfBuffer(input, options);
+  const commandsExecuted = [...baseline.commandsExecuted];
+  const env = buildChildEnv(options.env);
+  const runner = options.runCommand ?? defaultRunCommand;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const qpdf = resolvePdfBinary('qpdf', {
+    env,
+    override: options.binaries?.qpdf,
+  });
+  const dir = await mkdtemp(
+    join(env.TMPDIR || tmpdir(), 'aptus-pdf-compress-'),
+  );
+  const source = join(dir, 'baseline.pdf');
+  const optimized = join(dir, 'optimized.pdf');
+  let best: Omit<CompressPdfResult, 'mode'> & {
+    mode: PaperPdfOptimizationMode;
+  } = baseline;
+
+  async function run(tool: PdfToolName, binary: string, args: string[]) {
+    commandsExecuted.push({ tool, args });
+    return runner(binary, args, { env, timeoutMs });
+  }
+
+  try {
+    await writeFile(source, baseline.buffer);
+    const count = await run('qpdf', qpdf, ['--show-npages', source]);
+
+    async function consider(
+      candidateSource: string,
+      mode: PaperPdfOptimizationMode,
+      gs?: string,
+    ) {
+      const result = await run('qpdf', qpdf, [
+        '--linearize',
+        '--object-streams=generate',
+        '--recompress-flate',
+        '--compression-level=9',
+        candidateSource,
+        optimized,
+      ]);
+      if (result.exitCode !== 0) return;
+
+      const buffer = await readFile(optimized);
+      if (
+        buffer.length >= best.outputSizeBytes ||
+        buffer.subarray(0, 5).toString('ascii') !== '%PDF-'
+      )
+        return;
+
+      commandsExecuted.push({ tool: 'qpdf', args: ['--check', optimized] });
+      const check = await checkPdfLinearized(optimized, {
+        env,
+        qpdfBinary: qpdf,
+        runCommand: runner,
+        timeoutMs,
+      });
+      if (!check.linearized) return;
+
+      const pages = await run('qpdf', qpdf, ['--show-npages', optimized]);
+      if (pages.exitCode !== 0 || pages.stdout.trim() !== count.stdout.trim())
+        return;
+
+      if (gs) {
+        const textArgs = [
+          '-dSAFER',
+          '-dBATCH',
+          '-dNOPAUSE',
+          '-dQUIET',
+          '-sDEVICE=txtwrite',
+          '-sOutputFile=-',
+        ];
+        const originalText = await run('gs', gs, [...textArgs, source]);
+        const candidateText = await run('gs', gs, [...textArgs, optimized]);
+        const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
+        if (
+          originalText.exitCode !== 0 ||
+          candidateText.exitCode !== 0 ||
+          normalize(originalText.stdout) !== normalize(candidateText.stdout)
+        )
+          return;
+      }
+
+      best = {
+        ...baseline,
+        buffer,
+        sha256: sha256Hex(buffer),
+        outputSizeBytes: buffer.length,
+        keptOriginal: false,
+        mode,
+      };
+    }
+
+    if (count.exitCode === 0 && /^[1-9]\d*$/.test(count.stdout.trim())) {
+      await consider(source, 'lossless-qpdf');
+      if (
+        options.optimizeScan &&
+        input.length >=
+          (options.thresholdBytes ?? PDF_COMPRESSION_THRESHOLD_BYTES)
+      ) {
+        const gs = resolvePdfBinary('gs', {
+          env,
+          override: options.binaries?.gs,
+        });
+        const scan = join(dir, 'scan.pdf');
+        const result = await run('gs', gs, [
+          '-dSAFER',
+          '-dBATCH',
+          '-dNOPAUSE',
+          '-dQUIET',
+          '-sDEVICE=pdfwrite',
+          '-dPDFSETTINGS=/ebook',
+          '-dColorImageResolution=150',
+          '-dGrayImageResolution=150',
+          '-dPassThroughJPEGImages=false',
+          `-sOutputFile=${scan}`,
+          source,
+        ]);
+        if (result.exitCode === 0) await consider(scan, 'scan-150dpi', gs);
+      }
+    }
+    return { ...best, commandsExecuted };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}

@@ -51,6 +51,7 @@ pnpm test:web
 ```
 
 ### Key Guardrails to Verify Before Finishing
+
 1. **Zero Neon reads on public routes:** `GET /api/papers*` and `GET /api/jobs/:id` must use `prismaRead` + Redis only.
 2. **Mobile `pdf.js` streaming:** Viewer must initialize `pdf.js` with `{ disableStream: true, disableAutoFetch: true }` using existing `lib/prepare-file/vendor.ts` assets (`public/prepare-file/210e2c2ef75fe79d/pdfjs/`), and pass Playwright mobile + desktop tests against the local HTTP 206 Range server.
 3. **Smart PDF compression:** `< 2 MB` uses `qpdf --linearize` only; `>= 2 MB` uses lossless JBIG2 (`ocrmypdf`) or Ghostscript `/ebook` + `--linearize` (never lossy JBIG2; keep original if output isn't smaller). (`qpdf`, `ocrmypdf`, and `gs` are installed via Homebrew.)

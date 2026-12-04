@@ -10,7 +10,9 @@ import { PdfCanvasViewer } from './pdf-canvas-viewer';
 import styles from './papers.module.css';
 
 export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
-  const [selectedTab, setActiveTab] = useState<'question' | 'answer'>('question');
+  const [selectedTab, setActiveTab] = useState<'question' | 'answer'>(
+    'question',
+  );
   const hasQuestionPaper = Boolean(
     safePaperPdfUrl(paper.questionPaperR2Url) ||
     safePaperPdfUrl(paper.questionPaperOfficialUrl),
@@ -21,14 +23,21 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
   );
   if (!hasQuestionPaper && !hasAnswerKey) return null;
 
-  const activeTab = hasQuestionPaper && hasAnswerKey
-    ? selectedTab
-    : hasQuestionPaper ? 'question' : 'answer';
+  const activeTab =
+    hasQuestionPaper && hasAnswerKey
+      ? selectedTab
+      : hasQuestionPaper
+        ? 'question'
+        : 'answer';
 
   return (
     <div>
       {hasQuestionPaper && hasAnswerKey ? (
-        <div className={styles.tabs} role="tablist" aria-label="Paper documents">
+        <div
+          className={styles.tabs}
+          role="tablist"
+          aria-label="Paper documents"
+        >
           <button
             type="button"
             role="tab"

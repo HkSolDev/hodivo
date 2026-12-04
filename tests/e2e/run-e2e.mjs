@@ -130,7 +130,10 @@ async function checkTcpReachable(connectionString) {
     });
     socket.once('timeout', () => {
       socket.destroy();
-      resolve({ reachable: false, reason: `Timed out connecting to ${host}:${port}` });
+      resolve({
+        reachable: false,
+        reason: `Timed out connecting to ${host}:${port}`,
+      });
     });
     socket.once('error', (error) => {
       socket.destroy();
@@ -181,7 +184,9 @@ function printPreflightReport(status) {
 
 function discoverTestFiles(tier, filterPattern) {
   const entries = readdirSync(e2eDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /^tier\d+.*\.test\.ts$/.test(entry.name))
+    .filter(
+      (entry) => entry.isFile() && /^tier\d+.*\.test\.ts$/.test(entry.name),
+    )
     .map((entry) => entry.name)
     .sort();
 
@@ -336,7 +341,10 @@ async function main() {
     printPreflightReport(status);
 
     const failures = [];
-    if (needsDb && (!status.testDatabaseUrl || !status.postgresReachability.reachable)) {
+    if (
+      needsDb &&
+      (!status.testDatabaseUrl || !status.postgresReachability.reachable)
+    ) {
       failures.push(
         `Postgres prerequisite missing (${status.postgresReachability.reason}). Start Docker Postgres and set TEST_DATABASE_URL.`,
       );
@@ -374,7 +382,9 @@ async function main() {
   }
 
   if (needsBrowserAndNext && !opts.skipBuild) {
-    console.log('Building frontend assets and Next.js app (pnpm build:web && pnpm next:build)...');
+    console.log(
+      'Building frontend assets and Next.js app (pnpm build:web && pnpm next:build)...',
+    );
     const buildWebCode = runCommandSync('pnpm', ['build:web'], repoRoot);
     if (buildWebCode !== 0) {
       process.exitCode = buildWebCode;

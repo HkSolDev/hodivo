@@ -96,6 +96,8 @@ Postgres: notifications → web form (edu/category/DOB) → SQL filter → match
 
 ## Job import & official-source lookup rule
 
+- For previous-year PDFs and answer keys, use `scripts/import-papers.mjs` and
+  follow the [paper import and R2 storage workflow](docs/PAPER_IMPORT.md).
 - When preparing or importing researched jobs via `scripts/import-researched-jobs.mjs`,
   verify that every post has `officialPostedDate` (`official_posted_date`),
   `locations` (city/state or `"All India"`), `employment_type`, `pay`,

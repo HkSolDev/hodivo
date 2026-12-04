@@ -15,13 +15,22 @@ test('prisma schema and chronological dual-DB migration define ExamPaper, Answer
     'utf8',
   );
 
-  assert.match(schema, /enum AnswerKeyStatus\s*\{[\s\S]*NONE[\s\S]*PROVISIONAL[\s\S]*FINAL[\s\S]*\}/);
-  assert.match(schema, /model Post\s*\{[\s\S]*examKey\s+String\?[\s\S]*@@index\(\[examKey\]\)/);
+  assert.match(
+    schema,
+    /enum AnswerKeyStatus\s*\{[\s\S]*NONE[\s\S]*PROVISIONAL[\s\S]*FINAL[\s\S]*\}/,
+  );
+  assert.match(
+    schema,
+    /model Post\s*\{[\s\S]*examKey\s+String\?[\s\S]*@@index\(\[examKey\]\)/,
+  );
   assert.match(
     schema,
     /model ExamPaper\s*\{[\s\S]*@@unique\(\[examKey,\s*slug\]\)[\s\S]*@@index\(\[examKey\]\)/,
   );
-  assert.match(schema, /model ExamPaperCacheRevision\s*\{[\s\S]*singleton\s+Boolean\s+@id/);
+  assert.match(
+    schema,
+    /model ExamPaperCacheRevision\s*\{[\s\S]*singleton\s+Boolean\s+@id/,
+  );
 
   const migrationsDir = new URL('../prisma/migrations/', import.meta.url);
   const dirs = (await readdir(migrationsDir)).sort();
@@ -38,7 +47,10 @@ test('prisma schema and chronological dual-DB migration define ExamPaper, Answer
     new URL(`${paperMigrations[0]}/migration.sql`, migrationsDir),
     'utf8',
   );
-  assert.match(sql, /CREATE TYPE "AnswerKeyStatus" AS ENUM \('NONE', 'PROVISIONAL', 'FINAL'\)/);
+  assert.match(
+    sql,
+    /CREATE TYPE "AnswerKeyStatus" AS ENUM \('NONE', 'PROVISIONAL', 'FINAL'\)/,
+  );
   assert.match(sql, /ALTER TABLE "Post" ADD COLUMN "examKey" TEXT/);
   assert.match(sql, /CREATE TABLE "ExamPaper"/);
   assert.match(sql, /CREATE TABLE "ExamPaperCacheRevision"/);
