@@ -63,3 +63,17 @@ Next: freeze the batch contract and ownership, then run the focused backend test
 - Broader outbox run: 22 passed, 2 could not execute the ingestion fixture because services/ai/.venv/bin/python is absent in this checkout. This environment gap is still open.
 - Next: capture frontend failures before editing the UI. Also verify real link event convergence on separate schemas and correction ordering.
 - Commit: backend implementation commit containing this entry.
+
+## Frontend test-first gate
+
+- Owner: DeepSeek Free for frontend routes and integrations, lead for acceptance tests in tests/e2e/tier1-frontend-exam-updates.test.ts. Nemotron Free reviews fictional desktop and mobile screenshots.
+- Initial check: the baseline build lacked the Home link and sitemap entry and returned 404 for the listing and standalone detail. The job returned 200 with its existing paper link and lacked the city update. These five failures were recorded before frontend edits.
+- An additional Chromium case follows the Home pill to an admit card at desktop and mobile widths, checks the official action and overflow, and can capture fictional screenshots.
+- Passing check: production Next build and all six frontend acceptance checks passed, including Chromium at 1440 and 390 pixels. Nemotron Free reviewed four fictional screenshots and identified clipping of the mobile search hint, which was shortened.
+
+## Read-copy correction replay
+
+- Owner: lead. Paths: src/worker/sync-worker.ts and scripts/exam-updates-api.test.ts.
+- Initial check: correction-first delivery left the copied supersession reference null even after delivering the original twice.
+- Passing check: the same fixture preserves the reference across out-of-order delivery and replay. Local Docker PostgreSQL suite passed 28 tests with no skips, including paper and worker regression coverage.
+- Commit: 7df2917. Next: verify the supported job-link lifecycle across both databases.

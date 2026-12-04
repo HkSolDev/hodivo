@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import Form from 'next/form';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type HomeView, homeSearchParams } from '@/frontend/home-view';
 import {
@@ -404,6 +405,9 @@ export function JobSortControl({
             );
           })}
         </div>
+        <Link href="/exam-updates" className={styles.pill}>
+          Exam updates
+        </Link>
         <StateSelectField
           id="home-state-filter"
           name="state"

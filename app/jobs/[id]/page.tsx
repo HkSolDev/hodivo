@@ -26,6 +26,7 @@ import {
   JobDetailContent,
   type JobDetailData,
 } from '../../../components/jobs/job-detail-content';
+import { fetchExamUpdatesForJob } from '../../../components/exam-updates/exam-updates-data';
 
 function pickSimilarOpenJobs(
   current: JobDetailData,
@@ -210,6 +211,10 @@ export default async function JobDetailPage(props: {
   const similarJobs = listing?.data
     ? pickSimilarOpenJobs(result.job, listing.data)
     : [];
+  const examUpdates =
+    !result.job.designReview && result.job.slug
+      ? await fetchExamUpdatesForJob(result.job.slug)
+      : [];
 
   return (
     <>
@@ -222,7 +227,11 @@ export default async function JobDetailPage(props: {
           }}
         />
       ))}
-      <JobDetailContent job={result.job} similarJobs={similarJobs} />
+      <JobDetailContent
+        job={result.job}
+        similarJobs={similarJobs}
+        examUpdates={examUpdates}
+      />
     </>
   );
 }

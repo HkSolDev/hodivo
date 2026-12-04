@@ -1,0 +1,145 @@
+import Link from 'next/link';
+import {
+  examUpdateKindLabel,
+  examUpdateStatusLabel,
+  formatExamUpdateDate,
+  type ExamUpdateListFilter,
+  type ExamUpdateSummary,
+} from './exam-updates-data';
+import styles from './exam-updates.module.css';
+
+export interface ExamUpdatesTab {
+  value: 'results' | 'admit-cards';
+  label: string;
+  kind: ExamUpdateListFilter;
+}
+
+export const EXAM_UPDATE_TABS: readonly ExamUpdatesTab[] = [
+  { value: 'results', label: 'Results', kind: 'RESULTS' },
+  { value: 'admit-cards', label: 'Admit Cards', kind: 'ADMIT_CARDS' },
+];
+
+export function readExamUpdatesTab(
+  raw: string | string[] | undefined,
+): ExamUpdatesTab {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return (
+    EXAM_UPDATE_TABS.find((tab) => tab.value === value) ?? EXAM_UPDATE_TABS[0]
+  );
+}
+
+export function readExamUpdatesQuery(
+  raw: string | string[] | undefined,
+): string {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === 'string' ? value.trim().slice(0, 100) : '';
+}
+
+export function examUpdatesTabHref(tab: ExamUpdatesTab, q: string): string {
+  const params = new URLSearchParams();
+  params.set('tab', tab.value);
+  if (q) params.set('q', q);
+  return `/exam-updates?${params.toString()}`;
+}
+
+function ExamUpdateCard({ update }: { update: ExamUpdateSummary }) {
+  const published = formatExamUpdateDate(
+    update.officialPublishedAt ?? update.publishedAt,
+  );
+  return (
+    <li className={styles.card}>
+      <div className={styles.cardHeader}>
+        <span className={styles.kind}>{examUpdateKindLabel(update.kind)}</span>
+        <span className={styles.status}>
+          {examUpdateStatusLabel(update.status)}
+        </span>
+      </div>
+      <h2 className={styles.title}>
+        <Link href={`/exam-updates/${encodeURIComponent(update.slug)}`}>
+          {update.title}
+        </Link>
+      </h2>
+      <p className={styles.meta}>
+        {update.recruitment.title} · {update.recruitment.cycleLabel}
+        {update.stage ? ` · ${update.stage}` : ''}
+        {published ? ` · ${published}` : ''}
+      </p>
+      <p className={styles.summary}>{update.summary}</p>
+    </li>
+  );
+}
+
+export function ExamUpdatesList({
+  activeTab,
+  q,
+  items,
+  unavailable,
+}: {
+  activeTab: ExamUpdatesTab;
+  q: string;
+  items: ExamUpdateSummary[];
+  unavailable: boolean;
+}) {
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <h1>Exam updates</h1>
+        <p className="muted">
+          Verified results, admit cards and city details with official links.
+        </p>
+      </header>
+
+      <nav className={styles.tabs} aria-label="Exam update sections">
+        {EXAM_UPDATE_TABS.map((tab) => (
+          <Link
+            key={tab.value}
+            href={examUpdatesTabHref(tab, q)}
+            className={styles.tab}
+            aria-current={tab.value === activeTab.value ? 'page' : undefined}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+
+      <form action="/exam-updates" method="get" className={styles.search}>
+        <input type="hidden" name="tab" value={activeTab.value} />
+        <label htmlFor="exam-updates-q" className="sr-only">
+          Search exam updates
+        </label>
+        <input
+          id="exam-updates-q"
+          name="q"
+          type="search"
+          defaultValue={q}
+          maxLength={100}
+          placeholder="Exam, cycle or advert no."
+        />
+        <button className="button" type="submit">
+          Search
+        </button>
+      </form>
+
+      {unavailable ? (
+        <div className="notice notice-error" role="status">
+          <p>Exam updates are temporarily unavailable. Please try again.</p>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="panel">
+          <h2>No {activeTab.label.toLowerCase()} published yet</h2>
+          <p className="muted">
+            {q
+              ? 'No updates match this search. Try a different exam or cycle.'
+              : 'Verified updates will appear here after publication.'}
+          </p>
+        </div>
+      ) : (
+        <ul className={styles.list}>
+          {items.map((update) => (
+            <ExamUpdateCard key={update.id} update={update} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

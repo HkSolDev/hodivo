@@ -14,6 +14,10 @@ import type {
   PaperHubResponse,
   PaperHubSummaryItem,
 } from '../components/papers/papers-data';
+import {
+  fetchExamUpdates,
+  isValidExamUpdateSlug,
+} from '../components/exam-updates/exam-updates-data';
 
 const SITEMAP_PAGE_SIZE = 100;
 const SITEMAP_MAX_PAGES = 100;
@@ -67,6 +71,7 @@ export function buildSitemapEntries(
     now?: Date;
     paperHubs?: PaperHubSummaryItem[];
     paperPaths?: string[];
+    examUpdatePaths?: string[];
   } = {},
 ): MetadataRoute.Sitemap {
   const baseOrigin =
@@ -135,10 +140,24 @@ export function buildSitemapEntries(
   jobUrls.sort((a, b) => a.localeCompare(b));
   paperUrls.sort((a, b) => a.localeCompare(b));
 
+  const examUpdateUrls: string[] = [];
+  for (const path of options.examUpdatePaths ?? []) {
+    if (path !== '/exam-updates' && !path.startsWith('/exam-updates/')) {
+      continue;
+    }
+    const url = new URL(path, baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      examUpdateUrls.push(url);
+    }
+  }
+  examUpdateUrls.sort((a, b) => a.localeCompare(b));
+
   return [
     ...staticEntries,
     ...hubUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...paperUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...examUpdateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
   ];
 }
@@ -165,6 +184,19 @@ async function fetchSitemapJobsPage(
     throw new Error('Sitemap refused unconfirmed stale catalogue data.');
   }
   return body;
+}
+
+async function collectExamUpdatePaths(
+  fetchImpl: typeof fetch,
+): Promise<string[]> {
+  const result = await fetchExamUpdates({ limit: 100 }, fetchImpl);
+  const paths = (result?.items ?? [])
+    .filter((update) => isValidExamUpdateSlug(update.slug))
+    .map((update) => `/exam-updates/${update.slug}`);
+  if (paths.length > 0) {
+    paths.unshift('/exam-updates');
+  }
+  return paths;
 }
 
 export async function generateSitemap(
@@ -245,6 +277,7 @@ export async function generateSitemap(
     now: options.now,
     paperHubs,
     paperPaths,
+    examUpdatePaths: await collectExamUpdatePaths(fetchImpl),
   });
 }
 
