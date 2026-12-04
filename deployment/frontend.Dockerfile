@@ -12,6 +12,7 @@ COPY lib/typing ./lib/typing
 COPY lib/jobs ./lib/jobs
 COPY lib/prepare-file ./lib/prepare-file
 COPY lib/markdown-negotiation.ts ./lib/markdown-negotiation.ts
+COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
 COPY proxy.ts ./proxy.ts
 COPY frontend ./frontend
 COPY public/css ./public/css
