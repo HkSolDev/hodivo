@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
 import { createClient } from 'redis';
 import { buildApp } from '../src/app.js';
 import { runIdempotentBatchImport } from '../src/lib/researched-jobs-importer.js';
@@ -833,5 +838,339 @@ await test(
     assert.equal(await db2.source.count(), 1);
     assert.equal(await db2.post.count(), 2);
     assert.equal(await db2.syncOutbox.count(), 2);
+  },
+);
+
+const execFileAsync = promisify(execFile);
+
+await test(
+  'M2 examKey: validates, normalizes via slugifySegment, preserves existing Post.examKey on omitted/null/empty updates, enforces 409 on payload mismatch, and replicates to slaveDb',
+  { skip: !connection },
+  async (t) => {
+    const { database: masterDb } = await authDatabase(t, connection!);
+    const { database: slaveDb } = await authDatabase(t, connection!);
+    const app = buildApp(
+      undefined,
+      { AUTH_ENABLED: 'false', INGEST_TOKEN: adminToken },
+      undefined,
+      undefined,
+      undefined,
+      { database: masterDb },
+    );
+    t.after(() => app.close());
+
+    const b1 = makeBundle(901, {
+      sourceUrl: 'https://upsc.gov.in/nda-1-2026',
+      sourceName: 'UPSC',
+      postName: 'NDA & NA (I) 2026',
+    });
+    (b1.posts[0] as Record<string, unknown>).examKey = '  UPSC NDA & NA  ';
+
+    const b2 = makeBundle(902, {
+      sourceUrl: 'https://ssc.gov.in/cgl-2026',
+      sourceName: 'SSC',
+      postName: 'SSC CGL 2026',
+    });
+
+    const badType = makeBundle(903);
+    (badType.posts[0] as Record<string, unknown>).examKey = 123;
+
+    const badPunct = makeBundle(904);
+    (badPunct.posts[0] as Record<string, unknown>).examKey = '---';
+
+    const firstKey = `examkey-create-${randomUUID()}`;
+    const firstPayload = { bundles: [b1, b2, badType, badPunct] };
+    const res1 = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': firstKey,
+      },
+      payload: firstPayload,
+    });
+    assert.equal(res1.statusCode, 200);
+    const body1 = res1.json<{
+      succeeded: number;
+      failed: number;
+      items: Array<{
+        status: string;
+        sourceId?: string;
+        postId?: string;
+        errorCode?: string;
+      }>;
+    }>();
+    assert.equal(body1.succeeded, 2);
+    assert.equal(body1.failed, 2);
+    assert.equal(body1.items[2].errorCode, 'invalid_exam_key');
+    assert.equal(body1.items[3].errorCode, 'invalid_exam_key');
+
+    const post1Id = body1.items[0].postId!;
+    const source1Id = body1.items[0].sourceId!;
+    const post2Id = body1.items[1].postId!;
+    const saved1 = await masterDb.post.findUniqueOrThrow({
+      where: { id: post1Id },
+    });
+    const saved2 = await masterDb.post.findUniqueOrThrow({
+      where: { id: post2Id },
+    });
+    assert.equal(saved1.examKey, 'upsc-nda-na');
+    assert.equal(saved2.examKey, null);
+
+    // Changing only examKey under same Idempotency-Key -> 409 Conflict.
+    const conflictBundle = makeBundle(901, {
+      sourceUrl: 'https://upsc.gov.in/nda-1-2026',
+      sourceName: 'UPSC',
+      postName: 'NDA & NA (I) 2026',
+    });
+    (conflictBundle.posts[0] as Record<string, unknown>).examKey = 'upsc-cds';
+    const conflictRes = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': firstKey,
+      },
+      payload: { bundles: [conflictBundle, b2, badType, badPunct] },
+    });
+    assert.equal(conflictRes.statusCode, 409);
+
+    // Partial updates omitting / null / "" examKey MUST preserve existing Post.examKey.
+    for (const variant of [undefined, null, '   ']) {
+      const patchBundle = makeBundle(901, {
+        sourceUrl: 'https://upsc.gov.in/nda-1-2026',
+        sourceName: 'UPSC',
+        postName: 'NDA & NA (I) 2026',
+        vacancies: 420,
+      });
+      if (variant !== undefined) {
+        (patchBundle.posts[0] as Record<string, unknown>).examKey = variant;
+      }
+      const patchRes = await app.inject({
+        method: 'POST',
+        url: '/api/admin/import-jobs',
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          'idempotency-key': `examkey-preserve-${randomUUID()}`,
+        },
+        payload: { bundles: [patchBundle] },
+      });
+      assert.equal(patchRes.statusCode, 200);
+      const afterPatch = await masterDb.post.findUniqueOrThrow({
+        where: { id: post1Id },
+      });
+      assert.equal(afterPatch.examKey, 'upsc-nda-na');
+      assert.equal(afterPatch.vacancies, 420);
+    }
+
+    // Replicating SOURCE to slaveDb copies Post.examKey and advances ExamPaperCacheRevision.
+    const revBefore = await slaveDb.examPaperCacheRevision.findUniqueOrThrow({
+      where: { singleton: true },
+    });
+    await applySyncEvent(
+      { entityType: 'SOURCE', entityId: source1Id },
+      masterDb,
+      slaveDb,
+      {},
+    );
+    const slavePost1 = await slaveDb.post.findUniqueOrThrow({
+      where: { id: post1Id },
+    });
+    assert.equal(slavePost1.examKey, 'upsc-nda-na');
+    const revAfter = await slaveDb.examPaperCacheRevision.findUniqueOrThrow({
+      where: { singleton: true },
+    });
+    assert.notEqual(revAfter.revision, revBefore.revision);
+
+    // Providing a new valid examKey updates Post.examKey.
+    const updateExamKeyBundle = makeBundle(901, {
+      sourceUrl: 'https://upsc.gov.in/nda-1-2026',
+      sourceName: 'UPSC',
+      postName: 'NDA & NA (I) 2026',
+    });
+    (updateExamKeyBundle.posts[0] as Record<string, unknown>).examKey =
+      'UPSC NDA';
+    const updateKeyRes = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-jobs',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'idempotency-key': `examkey-update-${randomUUID()}`,
+      },
+      payload: { bundles: [updateExamKeyBundle] },
+    });
+    assert.equal(updateKeyRes.statusCode, 200);
+    const afterUpdate = await masterDb.post.findUniqueOrThrow({
+      where: { id: post1Id },
+    });
+    assert.equal(afterUpdate.examKey, 'upsc-nda');
+  },
+);
+
+await test(
+  'M2 CLI: import-researched-jobs.mjs persists normalized examKey and preserves it on partial updates in both --http and direct DB modes',
+  { skip: !connection },
+  async (t) => {
+    const { database: httpDb } = await authDatabase(t, connection!);
+    const app = buildApp(
+      undefined,
+      { AUTH_ENABLED: 'false', INGEST_TOKEN: adminToken },
+      undefined,
+      undefined,
+      undefined,
+      { database: httpDb },
+    );
+    t.after(() => app.close());
+    const baseUrl = await app.listen({ host: '127.0.0.1', port: 0 });
+
+    const dir = await mkdtemp(join(tmpdir(), 'aptus-cli-examkey-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+
+    // 1. --http create + partial update omitting examKey.
+    const httpCreateFile = join(dir, 'http-create.json');
+    const httpBundle = makeBundle(950, {
+      sourceUrl: 'https://jkssb.nic.in/driver-2026',
+      sourceName: 'JKSSB',
+      postName: 'Driver Grade-II',
+    });
+    (httpBundle.posts[0] as Record<string, unknown>).examKey = 'JKSSB Driver';
+    await writeFile(httpCreateFile, JSON.stringify([httpBundle]), 'utf8');
+
+    await execFileAsync(
+      'node',
+      [
+        '--import',
+        'tsx',
+        'scripts/import-researched-jobs.mjs',
+        httpCreateFile,
+        '--http',
+        baseUrl,
+      ],
+      {
+        env: {
+          ...process.env,
+          DOTENV_CONFIG_PATH: '/dev/null',
+          INGEST_TOKEN: adminToken,
+        },
+      },
+    );
+    const httpCreated = await httpDb.post.findFirstOrThrow({
+      where: { postName: 'Driver Grade-II' },
+    });
+    assert.equal(httpCreated.examKey, 'jkssb-driver');
+
+    const httpUpdateFile = join(dir, 'http-update.json');
+    const httpPatchBundle = makeBundle(950, {
+      sourceUrl: 'https://jkssb.nic.in/driver-2026',
+      sourceName: 'JKSSB',
+      postName: 'Driver Grade-II',
+      vacancies: 75,
+    });
+    await writeFile(httpUpdateFile, JSON.stringify([httpPatchBundle]), 'utf8');
+
+    await execFileAsync(
+      'node',
+      [
+        '--import',
+        'tsx',
+        'scripts/import-researched-jobs.mjs',
+        httpUpdateFile,
+        '--http',
+        baseUrl,
+      ],
+      {
+        env: {
+          ...process.env,
+          DOTENV_CONFIG_PATH: '/dev/null',
+          INGEST_TOKEN: adminToken,
+        },
+      },
+    );
+    const httpAfterUpdate = await httpDb.post.findUniqueOrThrow({
+      where: { id: httpCreated.id },
+    });
+    assert.equal(httpAfterUpdate.examKey, 'jkssb-driver');
+    assert.equal(httpAfterUpdate.vacancies, 75);
+
+    // 2. Direct DB mode create + partial update with null examKey.
+    const { database: directDb, client: directClient } = await authDatabase(
+      t,
+      connection!,
+    );
+    const schemaResult = await directClient.query<{ schema: string }>(
+      'SELECT current_schema() AS schema',
+    );
+    const schemaName = schemaResult.rows[0].schema;
+    const directConnUrl = new URL(connection!);
+    directConnUrl.searchParams.set('schema', schemaName);
+
+    const directCreateFile = join(dir, 'direct-create.json');
+    const directBundle = makeBundle(951, {
+      sourceUrl: 'https://ssc.gov.in/chsl-2026',
+      sourceName: 'SSC',
+      postName: 'Lower Division Clerk',
+    });
+    (directBundle.posts[0] as Record<string, unknown>).examKey = 'SSC CHSL';
+    await writeFile(directCreateFile, JSON.stringify([directBundle]), 'utf8');
+
+    await execFileAsync(
+      'node',
+      [
+        '--import',
+        'tsx',
+        'scripts/import-researched-jobs.mjs',
+        directCreateFile,
+      ],
+      {
+        env: {
+          ...process.env,
+          DOTENV_CONFIG_PATH: '/dev/null',
+          DATABASE_URL: directConnUrl.toString(),
+          SYNC_REDIS_URL: '',
+          JOBS_REDIS_URL: '',
+        },
+      },
+    );
+    const directCreated = await directDb.post.findFirstOrThrow({
+      where: { postName: 'Lower Division Clerk' },
+    });
+    assert.equal(directCreated.examKey, 'ssc-chsl');
+
+    const directUpdateFile = join(dir, 'direct-update.json');
+    const directPatchBundle = makeBundle(951, {
+      sourceUrl: 'https://ssc.gov.in/chsl-2026',
+      sourceName: 'SSC',
+      postName: 'Lower Division Clerk',
+      vacancies: null,
+    });
+    (directPatchBundle.posts[0] as Record<string, unknown>).examKey = null;
+    await writeFile(
+      directUpdateFile,
+      JSON.stringify([directPatchBundle]),
+      'utf8',
+    );
+
+    await execFileAsync(
+      'node',
+      [
+        '--import',
+        'tsx',
+        'scripts/import-researched-jobs.mjs',
+        directUpdateFile,
+      ],
+      {
+        env: {
+          ...process.env,
+          DOTENV_CONFIG_PATH: '/dev/null',
+          DATABASE_URL: directConnUrl.toString(),
+          SYNC_REDIS_URL: '',
+          JOBS_REDIS_URL: '',
+        },
+      },
+    );
+    const directAfterUpdate = await directDb.post.findUniqueOrThrow({
+      where: { id: directCreated.id },
+    });
+    assert.equal(directAfterUpdate.examKey, 'ssc-chsl');
   },
 );

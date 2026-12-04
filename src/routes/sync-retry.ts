@@ -5,7 +5,7 @@ import { prisma } from '../db.js';
 import {
   DEFAULT_OUTBOX_BATCH_LIMIT,
   MAX_OUTBOX_BATCH_LIMIT,
-  publishPendingSourceOutbox,
+  publishPendingOutbox,
 } from '../lib/sync-outbox.js';
 import type { SyncEvent } from '../lib/sync-queue.js';
 
@@ -57,7 +57,7 @@ export function registerSyncRetryRoutes(
       }
 
       try {
-        const result = await publishPendingSourceOutbox({
+        const result = await publishPendingOutbox({
           database: deps?.database ?? prisma,
           env,
           limit:

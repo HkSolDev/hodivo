@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import { prisma } from '../db.js';
 import {
+  examPaperSyncEvent,
   publishConfirmedSyncEvents,
   sourceSyncEvent,
   type SyncEvent,
@@ -9,43 +10,76 @@ import {
 export const DEFAULT_OUTBOX_BATCH_LIMIT = 100;
 export const MAX_OUTBOX_BATCH_LIMIT = 500;
 
+export type OutboxEntityType = 'SOURCE' | 'EXAM_PAPER';
+const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
+  'SOURCE',
+  'EXAM_PAPER',
+];
+
 export type OutboxTxClient = Pick<Prisma.TransactionClient, 'syncOutbox'>;
 
 export interface OutboxPublishResult {
   synced: boolean;
   selected: number;
+  distinctEntities: number;
   distinctSources: number;
+  distinctExamPapers: number;
   markedSent: number;
   remainingPending: number;
 }
 
 /**
- * Records a pending SOURCE sync event inside the caller's Neon transaction.
+ * Records a pending sync event inside the caller's Neon transaction.
  * Keeping this in the same transaction guarantees the outbox record commits
- * or rolls back atomically with the job mutation, independent of Redis.
+ * or rolls back atomically with the mutation, independent of Redis.
  */
-export async function recordSourceSyncOutbox(
+export async function recordSyncOutbox(
   db: OutboxTxClient,
-  sourceId: string,
+  entityType: OutboxEntityType,
+  entityId: string,
 ) {
   return db.syncOutbox.create({
     data: {
-      entityType: 'SOURCE',
-      entityId: sourceId,
+      entityType,
+      entityId,
       status: 'PENDING',
     },
   });
 }
 
+export async function recordSourceSyncOutbox(
+  db: OutboxTxClient,
+  sourceId: string,
+) {
+  return recordSyncOutbox(db, 'SOURCE', sourceId);
+}
+
+export async function recordExamPaperSyncOutbox(
+  db: OutboxTxClient,
+  paperId: string,
+) {
+  return recordSyncOutbox(db, 'EXAM_PAPER', paperId);
+}
+
+function toOutboxSyncEvent(
+  entityType: OutboxEntityType,
+  entityId: string,
+): SyncEvent {
+  return entityType === 'EXAM_PAPER'
+    ? examPaperSyncEvent(entityId)
+    : sourceSyncEvent(entityId);
+}
+
 /**
- * Publishes a bounded batch of pending SOURCE outbox entries to hodivo:sync:v1,
- * grouping selected rows by sourceId and marking only those selected rows as
- * SENT after Redis confirms their XADD. Concurrent edits retain their own rows.
+ * Publishes a bounded batch of pending outbox entries to hodivo:sync:v1,
+ * grouping selected rows by (entityType, entityId) and marking only those
+ * selected rows as SENT after Redis confirms their XADD.
  */
-export async function publishPendingSourceOutbox(options?: {
+export async function publishPendingOutbox(options?: {
   database?: Pick<PrismaClient, 'syncOutbox'>;
   env?: NodeJS.ProcessEnv;
   limit?: number;
+  entityTypes?: readonly OutboxEntityType[];
   publishEvents?: (
     events: readonly SyncEvent[],
     env: NodeJS.ProcessEnv,
@@ -58,36 +92,63 @@ export async function publishPendingSourceOutbox(options?: {
     1,
     Math.min(MAX_OUTBOX_BATCH_LIMIT, Math.trunc(requestedLimit)),
   );
+  const targetTypes =
+    options?.entityTypes && options.entityTypes.length > 0
+      ? [...new Set(options.entityTypes)]
+      : [...ALL_OUTBOX_ENTITY_TYPES];
   const publishEvents = options?.publishEvents ?? publishConfirmedSyncEvents;
 
   const pending = await database.syncOutbox.findMany({
     where: {
-      entityType: 'SOURCE',
+      entityType: { in: targetTypes },
       status: 'PENDING',
     },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     take: boundedLimit,
-    select: { id: true, entityId: true },
+    select: { id: true, entityType: true, entityId: true },
   });
 
   if (pending.length === 0) {
     return {
       synced: true,
       selected: 0,
+      distinctEntities: 0,
       distinctSources: 0,
+      distinctExamPapers: 0,
       markedSent: 0,
       remainingPending: 0,
     };
   }
 
-  const idsBySource = new Map<string, string[]>();
+  const groups = new Map<
+    string,
+    { entityType: OutboxEntityType; entityId: string; outboxIds: string[] }
+  >();
   for (const row of pending) {
-    const ids = idsBySource.get(row.entityId);
-    if (ids) ids.push(row.id);
-    else idsBySource.set(row.entityId, [row.id]);
+    const entityType =
+      row.entityType === 'EXAM_PAPER' ? 'EXAM_PAPER' : 'SOURCE';
+    const key = `${entityType}:${row.entityId}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.outboxIds.push(row.id);
+    } else {
+      groups.set(key, {
+        entityType,
+        entityId: row.entityId,
+        outboxIds: [row.id],
+      });
+    }
   }
 
-  const events = [...idsBySource.keys()].map(sourceSyncEvent);
+  let distinctSources = 0;
+  let distinctExamPapers = 0;
+  const events: SyncEvent[] = [];
+  for (const group of groups.values()) {
+    if (group.entityType === 'EXAM_PAPER') distinctExamPapers += 1;
+    else distinctSources += 1;
+    events.push(toOutboxSyncEvent(group.entityType, group.entityId));
+  }
+
   let confirmedKeys: Set<string>;
   try {
     confirmedKeys = await publishEvents(events, env);
@@ -96,9 +157,9 @@ export async function publishPendingSourceOutbox(options?: {
   }
 
   const confirmedOutboxIds: string[] = [];
-  for (const [sourceId, outboxIds] of idsBySource.entries()) {
-    if (confirmedKeys.has(`SOURCE:${sourceId}`)) {
-      confirmedOutboxIds.push(...outboxIds);
+  for (const [key, group] of groups.entries()) {
+    if (confirmedKeys.has(key)) {
+      confirmedOutboxIds.push(...group.outboxIds);
     }
   }
 
@@ -119,7 +180,7 @@ export async function publishPendingSourceOutbox(options?: {
 
   const remainingPending = await database.syncOutbox.count({
     where: {
-      entityType: 'SOURCE',
+      entityType: { in: targetTypes },
       status: 'PENDING',
     },
   });
@@ -127,8 +188,25 @@ export async function publishPendingSourceOutbox(options?: {
   return {
     synced: confirmedOutboxIds.length === pending.length,
     selected: pending.length,
-    distinctSources: idsBySource.size,
+    distinctEntities: groups.size,
+    distinctSources,
+    distinctExamPapers,
     markedSent,
     remainingPending,
   };
+}
+
+export async function publishPendingSourceOutbox(options?: {
+  database?: Pick<PrismaClient, 'syncOutbox'>;
+  env?: NodeJS.ProcessEnv;
+  limit?: number;
+  publishEvents?: (
+    events: readonly SyncEvent[],
+    env: NodeJS.ProcessEnv,
+  ) => Promise<Set<string>>;
+}): Promise<OutboxPublishResult> {
+  return publishPendingOutbox({
+    ...options,
+    entityTypes: ['SOURCE'],
+  });
 }

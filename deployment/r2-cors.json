@@ -1,0 +1,13 @@
+[
+  {
+    "AllowedOrigins": ["https://hodivo.app", "http://localhost:3000"],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["Range", "Content-Type"],
+    "ExposeHeaders": [
+      "Content-Length",
+      "Content-Range",
+      "Accept-Ranges",
+      "ETag"
+    ]
+  }
+]

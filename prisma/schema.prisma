@@ -201,10 +201,13 @@ model Post {
   // Readable canonical URL slug locked with recruitment year (e.g.
   // "appsc-group-ii-services-2026-usvdaqll"). Nullable for safe rollout.
   slug                      String?   @unique
+  // Shared normalized exam identifier linking posts to ExamPaper hubs (e.g. "upsc-nda").
+  examKey                   String?
   savedBy                   SavedJob[]
 
   @@unique([extractionCandidateId, candidatePostIndex])
   @@index([publishedAt])
+  @@index([examKey])
 }
 
 /// Transactional cache version for the default public jobs listing.
@@ -528,4 +531,47 @@ model ImportJobItem {
 
   @@unique([batchId, itemIndex])
   @@index([batchId, status])
+}
+
+enum AnswerKeyStatus {
+  NONE
+  PROVISIONAL
+  FINAL
+}
+
+model ExamPaper {
+  id                       String          @id @default(cuid())
+  examKey                  String
+  slug                     String
+  examName                 String
+  title                    String
+  year                     Int
+  stageOrPaper             String?
+  language                 String?
+  questionCount            Int?
+  durationMinutes          Int?
+  maxMarks                 Int?
+  questionPaperR2Url       String?
+  questionPaperOfficialUrl String?
+  questionPaperHash        String?
+  questionPaperSizeBytes   Int?
+  answerKeyR2Url           String?
+  answerKeyOfficialUrl     String?
+  answerKeyHash            String?
+  answerKeySizeBytes       Int?
+  answerKeyStatus          AnswerKeyStatus @default(NONE)
+  previewQuestions         Json?
+  autoCheckEnabled         Boolean         @default(true)
+  isPublished              Boolean         @default(true)
+  createdAt                DateTime        @default(now())
+  updatedAt                DateTime        @updatedAt
+
+  @@unique([examKey, slug])
+  @@index([examKey])
+}
+
+/// Transactional cache version for public exam papers and hub responses.
+model ExamPaperCacheRevision {
+  singleton Boolean @id @default(true)
+  revision  String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
 }

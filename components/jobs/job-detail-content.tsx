@@ -21,6 +21,8 @@ import {
   HistoricalCutoffsCard,
   type HistoricalCutoffItem,
 } from './historical-cutoffs-card';
+import { JobPapersCard } from '../papers/job-papers-card';
+import type { PublicPaperSummaryItem } from '../papers/papers-data';
 
 type EducationOption = {
   minimum_level?: string | null;
@@ -129,6 +131,8 @@ export interface ReviewedDetails {
 export interface JobDetailData {
   id: string;
   slug?: string | null;
+  examKey?: string | null;
+  papers?: PublicPaperSummaryItem[] | null;
   postName: string;
   organization?: string | null;
   postGroup?: string | null;
@@ -548,6 +552,8 @@ export function JobDetailContent({
     previewOnly || notificationPdf || portalUrl || officialSite || listingUrl,
   );
 
+  const papers = Array.isArray(job.papers) ? job.papers : [];
+
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
     { id: 'age', label: 'Age' },
@@ -570,6 +576,9 @@ export function JobDetailContent({
     ...(officialSyllabus.length ? [{ id: 'syllabus', label: 'Syllabus' }] : []),
     ...(historicalCutoffs.length
       ? [{ id: 'historical-cutoffs', label: 'Cutoffs' }]
+      : []),
+    ...(papers.length
+      ? [{ id: 'previous-year-papers', label: 'Previous year papers' }]
       : []),
     ...(applicationSteps.length
       ? [{ id: 'how-to-apply', label: 'How to apply' }]
@@ -1214,6 +1223,13 @@ export function JobDetailContent({
                 <JobCard key={item.id} job={item} compact />
               ))}
             </SimilarJobsShelf>
+          ) : null}
+
+          {papers.length ? (
+            <section id="previous-year-papers" className={styles.card}>
+              <h2>Previous year papers</h2>
+              <JobPapersCard papers={papers} examKey={job.examKey} />
+            </section>
           ) : null}
 
           {youtubeResources.length ? (

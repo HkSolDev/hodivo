@@ -34,6 +34,7 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     id: 'prep',
     title: 'Exam tools',
     items: [
+      { href: '/papers', label: 'Previous year papers' },
       { href: '/typing', label: 'Typing practice' },
       { href: '/typing/exam', label: 'Typing exam simulation' },
       { href: '/typing/leaderboard', label: 'Typing leaderboard' },

@@ -5,7 +5,9 @@ import { registerTypingLeaderboardRoutes } from './routes/typing-leaderboard.js'
 import { registerTypingExamRoutes } from './routes/typing-exams.js';
 import { registerHealthRoute } from './routes/health.js';
 import { createPublicJobsCache } from './lib/public-jobs-cache.js';
+import { createPublicPapersCache } from './lib/public-papers-cache.js';
 import { registerPublicRoutes } from './routes/public.js';
+import { registerPublicPapersRoutes } from './routes/papers.js';
 import { handleMatch } from './routes/match.js';
 import { handleExplain } from './routes/explain.js';
 import { handleIngest } from './routes/ingest.js';
@@ -18,6 +20,10 @@ import {
   registerImportJobsRoutes,
   type ImportJobsRouteDeps,
 } from './routes/import-jobs.js';
+import {
+  registerImportPapersRoutes,
+  type ImportPapersRouteDeps,
+} from './routes/import-papers.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
@@ -39,7 +45,7 @@ export function buildApp(
   database?: Parameters<typeof registerPublicRoutes>[1],
   typingDatabase?: Parameters<typeof registerTypingPracticeRoutes>[1],
   examCatalogue?: Parameters<typeof registerTypingExamRoutes>[1],
-  adminDeps?: SyncRetryRouteDeps & ImportJobsRouteDeps,
+  adminDeps?: SyncRetryRouteDeps & ImportJobsRouteDeps & ImportPapersRouteDeps,
 ) {
   const app = Fastify({
     ...safeLoggingOptions,
@@ -83,6 +89,15 @@ export function buildApp(
       done();
     });
   }
+  const publicPapersCache = env.JOBS_REDIS_URL
+    ? createPublicPapersCache(env.JOBS_REDIS_URL)
+    : undefined;
+  if (publicPapersCache) {
+    app.addHook('onClose', (_app, done) => {
+      publicPapersCache.close();
+      done();
+    });
+  }
   registerPublicRoutes(
     app,
     database,
@@ -90,6 +105,7 @@ export function buildApp(
     publicJobsCache?.readListing,
     publicJobsCache?.readVisitorCounts,
   );
+  registerPublicPapersRoutes(app, database, publicPapersCache);
   registerTypingPracticeRoutes(app, typingDatabase);
   registerTypingExamRoutes(app, examCatalogue);
   const config = auth ? null : readAuthConfig(env);
@@ -108,6 +124,7 @@ export function buildApp(
   registerReviewDraftRoutes(app, appAuth, env);
   registerSyncRetryRoutes(app, env, adminDeps);
   registerImportJobsRoutes(app, env, adminDeps);
+  registerImportPapersRoutes(app, env, adminDeps);
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);

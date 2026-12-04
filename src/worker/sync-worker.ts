@@ -4,7 +4,10 @@ import 'dotenv/config';
 import { createClient } from 'redis';
 import { Prisma, type PrismaClient } from '../../generated/prisma/index.js';
 import { prisma, prismaRead } from '../db.js';
-import { notifyJobsRevalidated } from '../lib/notify-jobs-revalidation.js';
+import {
+  notifyJobsRevalidated,
+  notifyPapersRevalidated,
+} from '../lib/notify-jobs-revalidation.js';
 import {
   SYNC_STREAM_KEY,
   type SyncEntityType,
@@ -15,6 +18,7 @@ export const SYNC_GROUP_NAME = 'hodivo-sync-workers';
 
 const VALID_ENTITY_TYPES = new Set<SyncEntityType>([
   'SOURCE',
+  'EXAM_PAPER',
   'TYPING_EXAM_VERSION',
   'TYPING_PASSAGE',
   'TYPING_ATTEMPT',
@@ -260,6 +264,56 @@ export async function syncTypingAttempt(
   });
 }
 
+export async function syncExamPaper(
+  paperId: string,
+  master: PrismaClient = prisma,
+  slave: PrismaClient = prismaRead,
+): Promise<{ deleted: boolean; examKey: string | null; slug: string | null }> {
+  const paper = await master.examPaper.findUnique({
+    where: { id: paperId },
+  });
+
+  if (!paper) {
+    const existing = await slave.examPaper.findUnique({
+      where: { id: paperId },
+      select: { examKey: true, slug: true },
+    });
+    await slave.examPaper.deleteMany({ where: { id: paperId } });
+    return {
+      deleted: Boolean(existing),
+      examKey: existing?.examKey ?? null,
+      slug: existing?.slug ?? null,
+    };
+  }
+
+  const row = {
+    ...paper,
+    previewQuestions: toJsonInput(paper.previewQuestions),
+  };
+
+  await slave.$transaction(async (tx) => {
+    // Clear any stale row claiming the same (examKey, slug) with a different id before upserting.
+    await tx.examPaper.deleteMany({
+      where: {
+        examKey: paper.examKey,
+        slug: paper.slug,
+        id: { not: paper.id },
+      },
+    });
+    await tx.examPaper.upsert({
+      where: { id: paper.id },
+      create: row,
+      update: row,
+    });
+  });
+
+  return {
+    deleted: false,
+    examKey: paper.examKey,
+    slug: paper.slug,
+  };
+}
+
 export async function applySyncEvent(
   event: SyncEvent,
   master: PrismaClient = prisma,
@@ -275,6 +329,28 @@ export async function applySyncEvent(
       const { postIds } = await syncSource(event.entityId, master, slave);
       await Promise.all(postIds.map((id) => notifyJobsRevalidated(env, id)));
       await notifyJobsRevalidated(env);
+      return;
+    }
+    case 'EXAM_PAPER': {
+      const synced = await syncExamPaper(event.entityId, master, slave);
+      if (synced.examKey) {
+        const linkedPosts = await slave.post.findMany({
+          where: { examKey: synced.examKey },
+          select: { id: true, slug: true },
+        });
+        const jobTargets = new Set<string>();
+        for (const post of linkedPosts) {
+          jobTargets.add(post.id);
+          if (post.slug) jobTargets.add(post.slug);
+        }
+        await Promise.all(
+          [...jobTargets].map((target) => notifyJobsRevalidated(env, target)),
+        );
+      }
+      await notifyPapersRevalidated(env, {
+        examKey: synced.examKey ?? undefined,
+        slug: synced.slug ?? undefined,
+      });
       return;
     }
     case 'TYPING_EXAM_VERSION':
@@ -297,6 +373,7 @@ export async function runBackfill(
   sources: number;
   examVersions: number;
   attempts: number;
+  examPapers: number;
 }> {
   if (master === slave) {
     throw new Error('SLAVE_DATABASE_URL must differ from DATABASE_URL.');
@@ -312,6 +389,17 @@ export async function runBackfill(
   });
   await slave.source.deleteMany({
     where: sourceIds.length > 0 ? { id: { notIn: sourceIds } } : {},
+  });
+
+  const masterPapers = await master.examPaper.findMany({
+    select: { id: true },
+  });
+  const paperIds = masterPapers.map((row) => row.id);
+  for (const id of paperIds) {
+    await syncExamPaper(id, master, slave);
+  }
+  await slave.examPaper.deleteMany({
+    where: paperIds.length > 0 ? { id: { notIn: paperIds } } : {},
   });
 
   const masterVersions = await master.typingExamVersion.findMany({
@@ -342,11 +430,13 @@ export async function runBackfill(
   });
 
   await notifyJobsRevalidated(env);
+  await notifyPapersRevalidated(env);
 
   return {
     sources: sourceIds.length,
     examVersions: versionIds.length,
     attempts: attemptIds.length,
+    examPapers: paperIds.length,
   };
 }
 

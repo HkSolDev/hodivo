@@ -1,0 +1,265 @@
+import type { Metadata } from 'next';
+import {
+  DEFAULT_PRODUCTION_ORIGIN,
+  publicPageMetadata,
+  trustedPublicOrigin,
+} from '../jobs/job-sharing';
+import type { PublicJobItem } from '../jobs/job-card';
+
+export type AnswerKeyStatusValue = 'NONE' | 'PROVISIONAL' | 'FINAL';
+
+export interface PublicPaperSummaryItem {
+  id: string;
+  examKey: string;
+  slug: string;
+  examName: string;
+  title: string;
+  year: number;
+  stageOrPaper?: string | null;
+  language?: string | null;
+  questionCount?: number | null;
+  durationMinutes?: number | null;
+  maxMarks?: number | null;
+  questionPaperR2Url?: string | null;
+  questionPaperOfficialUrl?: string | null;
+  questionPaperSizeBytes?: number | null;
+  answerKeyR2Url?: string | null;
+  answerKeyOfficialUrl?: string | null;
+  answerKeySizeBytes?: number | null;
+  answerKeyStatus: AnswerKeyStatusValue;
+  updatedAt?: string;
+}
+
+export interface PublicPaperDetailItem extends PublicPaperSummaryItem {
+  previewQuestions?: unknown;
+  createdAt?: string;
+}
+
+export interface PaperHubSummaryItem {
+  examKey: string;
+  examName: string;
+  paperCount: number;
+  latestYear: number;
+}
+
+export interface PaperHubResponse {
+  examKey: string;
+  examName: string | null;
+  paperCount: number;
+  latestYear: number | null;
+  papers: PublicPaperSummaryItem[];
+  jobs: PublicJobItem[];
+}
+
+export interface PaperDetailResponse {
+  paper: PublicPaperDetailItem;
+  jobs: PublicJobItem[];
+}
+
+export interface PreviewQuestionItem {
+  number: number;
+  prompt: string;
+  topic: string | null;
+}
+
+// Mandatory pdf.js options for HTTP 206 Partial Content Range streaming on mobile & desktop.
+export const PDF_VIEWER_LOAD_OPTIONS = {
+  disableStream: true,
+  disableAutoFetch: true,
+} as const;
+
+const SLUG_SEGMENT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function isValidPaperSlugSegment(value: string): boolean {
+  return value.length > 0 && value.length <= 128 && SLUG_SEGMENT_RE.test(value);
+}
+
+export function safePaperPdfUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    if (
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      !url.username &&
+      !url.password
+    ) {
+      return url.href;
+    }
+  } catch {
+    // Invalid or relative URLs do not identify a PDF source.
+  }
+  return null;
+}
+
+export function formatFileSize(bytes: number | null | undefined): string | null {
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes <= 0) {
+    return null;
+  }
+  if (bytes >= 1_048_576) {
+    return `${(bytes / 1_048_576).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+export function answerKeyStatusLabel(status: AnswerKeyStatusValue): string {
+  if (status === 'FINAL') return 'Final answer key';
+  if (status === 'PROVISIONAL') return 'Provisional answer key';
+  return 'Answer key pending';
+}
+
+export function normalizePreviewQuestions(raw: unknown): PreviewQuestionItem[] {
+  if (!Array.isArray(raw)) return [];
+  const items: PreviewQuestionItem[] = [];
+  for (const entry of raw) {
+    if (typeof entry === 'string') {
+      const prompt = entry.trim();
+      if (prompt) {
+        items.push({ number: items.length + 1, prompt, topic: null });
+      }
+      continue;
+    }
+    if (entry && typeof entry === 'object') {
+      const record = entry as Record<string, unknown>;
+      const rawPrompt =
+        typeof record.prompt === 'string'
+          ? record.prompt
+          : typeof record.question === 'string'
+            ? record.question
+            : '';
+      const prompt = rawPrompt.trim();
+      if (!prompt) continue;
+      const num =
+        typeof record.number === 'number' && Number.isFinite(record.number)
+          ? record.number
+          : items.length + 1;
+      const topic =
+        typeof record.topic === 'string' && record.topic.trim()
+          ? record.topic.trim()
+          : null;
+      items.push({ number: num, prompt, topic });
+    }
+  }
+  return items.slice(0, 5);
+}
+
+function backendBaseUrl(): string {
+  return process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
+}
+
+export async function fetchPaperHubs(): Promise<{
+  hubs: PaperHubSummaryItem[];
+  unavailable?: boolean;
+}> {
+  try {
+    const res = await fetch(`${backendBaseUrl()}/api/papers`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return { hubs: [], unavailable: true };
+    const body = (await res.json()) as { hubs?: PaperHubSummaryItem[] };
+    return { hubs: Array.isArray(body.hubs) ? body.hubs : [] };
+  } catch {
+    return { hubs: [], unavailable: true };
+  }
+}
+
+export async function fetchPaperHub(
+  examKey: string,
+): Promise<PaperHubResponse | null | undefined> {
+  if (!isValidPaperSlugSegment(examKey)) return null;
+  try {
+    const res = await fetch(
+      `${backendBaseUrl()}/api/papers/${encodeURIComponent(examKey)}`,
+      { next: { revalidate: 60 } },
+    );
+    if (res.status === 404) return null;
+    if (!res.ok) return undefined;
+    return (await res.json()) as PaperHubResponse;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function fetchPaperDetail(
+  examKey: string,
+  slug: string,
+): Promise<PaperDetailResponse | null> {
+  if (!isValidPaperSlugSegment(examKey) || !isValidPaperSlugSegment(slug)) {
+    return null;
+  }
+  try {
+    const res = await fetch(
+      `${backendBaseUrl()}/api/papers/${encodeURIComponent(examKey)}/${encodeURIComponent(slug)}`,
+      { next: { revalidate: 60 } },
+    );
+    if (!res.ok) return null;
+    return (await res.json()) as PaperDetailResponse;
+  } catch {
+    return null;
+  }
+}
+
+export function papersIndexMetadata(origin?: string): Metadata {
+  return publicPageMetadata({
+    title: 'Previous Year Question Papers & Official Answer Keys',
+    description:
+      'Read and download official government exam previous year question papers and verified answer keys directly on mobile or desktop.',
+    pathname: '/papers',
+    origin: origin ?? process.env.SITE_URL,
+  });
+}
+
+export function paperHubMetadata(
+  examKey: string,
+  hub: PaperHubResponse | null,
+  origin?: string,
+): Metadata {
+  const displayName =
+    hub?.examName ||
+    examKey
+      .split('-')
+      .map((part) => part.toUpperCase())
+      .join(' ');
+  const isEmpty = !hub || hub.paperCount === 0;
+  return publicPageMetadata({
+    title: `${displayName} Previous Year Question Papers & Answer Keys`,
+    description: isEmpty
+      ? `Previous year question papers and official answer keys for ${displayName} will appear here once verified.`
+      : `Browse ${hub.paperCount} verified ${displayName} previous year question papers and official answer keys up to ${hub.latestYear}.`,
+    pathname: `/papers/${examKey}`,
+    origin: origin ?? process.env.SITE_URL,
+    ...(isEmpty ? { robots: { index: false, follow: true } } : {}),
+  });
+}
+
+export function paperDetailMetadata(
+  paper: PublicPaperDetailItem,
+  origin?: string,
+): Metadata {
+  return publicPageMetadata({
+    title: `${paper.title} Question Paper & Answer Key (${paper.year})`,
+    description: `Read ${paper.title} (${paper.examName}, ${paper.year}) official question paper and ${answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase()} with fast mobile PDF preview.`,
+    pathname: `/papers/${paper.examKey}/${paper.slug}`,
+    origin: origin ?? process.env.SITE_URL,
+  });
+}
+
+export function paperBreadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>,
+  origin?: string,
+) {
+  const baseOrigin =
+    trustedPublicOrigin(origin ?? process.env.SITE_URL, {
+      allowLocalhost: false,
+      fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
+    }) ?? DEFAULT_PRODUCTION_ORIGIN;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: new URL(item.path, baseOrigin).href,
+    })),
+  };
+}

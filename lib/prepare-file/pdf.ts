@@ -13,9 +13,10 @@ type PdfPage = {
     cancel(): void;
   };
 };
-type PdfReader = {
+export type PdfReader = {
   numPages: number;
   getPage(page: number): Promise<PdfPage>;
+  destroy?(): Promise<void>;
 };
 type EmbeddedImage = {
   scaleToFit(width: number, height: number): PageSize;
@@ -36,6 +37,15 @@ declare global {
     PDFLib: { PDFDocument: { create(): Promise<PdfWriter> } };
     pdfjsLib: {
       GlobalWorkerOptions: { workerSrc: string };
+      getDocument(options: {
+        url: string;
+        disableStream: boolean;
+        disableAutoFetch: boolean;
+        isEvalSupported: boolean;
+      }): {
+        promise: Promise<PdfReader>;
+        destroy(): Promise<void>;
+      };
       getDocument(options: { data: ArrayBuffer; isEvalSupported: boolean }): {
         promise: Promise<PdfReader>;
         destroy(): Promise<void>;

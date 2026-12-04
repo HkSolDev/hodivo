@@ -294,6 +294,7 @@ async function resolvePostInTx(
     };
 
     if (item.organization !== null) postPatch.organization = item.organization;
+    if (item.examKey !== null) postPatch.examKey = item.examKey;
     if (item.postGroup !== null) postPatch.postGroup = item.postGroup;
     if (item.vacancies !== null) postPatch.vacancies = item.vacancies;
     if (item.payLevel !== null) postPatch.payLevel = item.payLevel;
@@ -347,6 +348,7 @@ async function resolvePostInTx(
     data: {
       sourceId,
       postName: item.postName,
+      examKey: item.examKey,
       organization: item.organization,
       postGroup: item.postGroup,
       payLevel: item.payLevel,
