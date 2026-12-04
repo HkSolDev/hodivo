@@ -11,7 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const { slugifySegment } = await import('../src/lib/job-slug.js');
-const { compressPdfBuffer } = await import('../src/lib/pdf-compression.js');
+const { optimizePaperPdfBuffer } =
+  await import('../src/lib/pdf-compression.js');
 const {
   assertOfficialPdfUrl,
   buildPaperR2Key,
@@ -286,7 +287,9 @@ async function processAsset({
     stored.contentLength !== null &&
     stored.contentLength > 0
   ) {
-    console.log(`[R2] SKIP (hash match) ${r2Key} (${stored.contentLength} bytes)`);
+    console.log(
+      `[R2] SKIP (hash match) ${r2Key} (${stored.contentLength} bytes)`,
+    );
     return {
       officialUrl: validatedOfficialUrl,
       r2Url: buildR2PublicUrl(r2Key, config.publicBaseUrl),
@@ -295,7 +298,13 @@ async function processAsset({
     };
   }
   const useColor = Boolean(item.color ?? cliColor);
-  const compressed = await compressPdfBuffer(rawBuf, { color: useColor });
+  const compressed = await optimizePaperPdfBuffer(rawBuf, {
+    color: useColor,
+    optimizeScan:
+      (isQuestionPaper
+        ? item.optimizeQuestionPaperScan
+        : item.optimizeAnswerKeyScan) === true,
+  });
   const uploaded = await uploadPdfToR2({
     config,
     key: r2Key,
@@ -305,7 +314,7 @@ async function processAsset({
   });
 
   console.log(
-    `[R2] ${uploaded.skipped ? 'SKIP (hash match)' : 'UPLOADED'} ${r2Key} (${compressed.mode}, ${uploaded.sizeBytes} bytes)`,
+    `[R2] ${uploaded.skipped ? 'SKIP (hash match)' : 'UPLOADED'} ${r2Key} (${compressed.mode}, ${compressed.inputSizeBytes} → ${uploaded.sizeBytes} bytes)`,
   );
 
   return {

@@ -11,6 +11,7 @@ import {
   compressPdfBuffer,
   compressPdfFile,
   detectPdfTools,
+  optimizePaperPdfBuffer,
   resolvePdfBinary,
   type PdfCommandRunner,
 } from '../src/lib/pdf-compression.js';
@@ -438,4 +439,43 @@ test('real binaries (qpdf, ocrmypdf, gs) are installed and compress + linearize 
   const bwCheck = await execFileAsync(tools.qpdf, ['--check', bwOutPath]);
   assert.match(bwCheck.stdout, /\bFile is linearized\b/i);
   assert.doesNotMatch(bwCheck.stdout, /\bFile is not linearized\b/i);
+});
+
+test('paper import optimization keeps the smallest validated candidate and checks page count', async () => {
+  const calls: string[][] = [];
+  let candidatePageCount = '2';
+  const runner: PdfCommandRunner = async (_binary, args) => {
+    calls.push(args);
+    if (args[0] === '--check') {
+      return { exitCode: 0, stdout: 'File is linearized\n', stderr: '' };
+    }
+    if (args[0] === '--show-npages') {
+      return {
+        exitCode: 0,
+        stdout: args[1].endsWith('optimized.pdf') ? candidatePageCount : '2',
+        stderr: '',
+      };
+    }
+    assert.equal(args[0], '--linearize');
+    const optimized = args.includes('--recompress-flate');
+    await writeFile(args.at(-1)!, makeFakePdfBuffer(optimized ? 500 : 900));
+    return { exitCode: 0, stdout: '', stderr: '' };
+  };
+
+  const result = await optimizePaperPdfBuffer(makeFakePdfBuffer(1024), {
+    runCommand: runner,
+    binaries: { qpdf: process.execPath },
+  });
+
+  assert.equal(result.outputSizeBytes, 500);
+  assert.equal(result.mode, 'lossless-qpdf');
+  assert.equal(calls.filter((args) => args[0] === '--show-npages').length, 2);
+
+  candidatePageCount = '1';
+  const fallback = await optimizePaperPdfBuffer(makeFakePdfBuffer(1024), {
+    runCommand: runner,
+    binaries: { qpdf: process.execPath },
+  });
+  assert.equal(fallback.outputSizeBytes, 900);
+  assert.equal(fallback.mode, 'linearize-only');
 });
