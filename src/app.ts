@@ -24,6 +24,10 @@ import {
   registerImportPapersRoutes,
   type ImportPapersRouteDeps,
 } from './routes/import-papers.js';
+import {
+  registerExamUpdatesRoutes,
+  type ExamUpdatesRouteDeps,
+} from './routes/exam-updates.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
@@ -45,7 +49,10 @@ export function buildApp(
   database?: Parameters<typeof registerPublicRoutes>[1],
   typingDatabase?: Parameters<typeof registerTypingPracticeRoutes>[1],
   examCatalogue?: Parameters<typeof registerTypingExamRoutes>[1],
-  adminDeps?: SyncRetryRouteDeps & ImportJobsRouteDeps & ImportPapersRouteDeps,
+  adminDeps?: SyncRetryRouteDeps &
+    ImportJobsRouteDeps &
+    ImportPapersRouteDeps &
+    ExamUpdatesRouteDeps,
 ) {
   const app = Fastify({
     ...safeLoggingOptions,
@@ -125,6 +132,7 @@ export function buildApp(
   registerSyncRetryRoutes(app, env, adminDeps);
   registerImportJobsRoutes(app, env, adminDeps);
   registerImportPapersRoutes(app, env, adminDeps);
+  registerExamUpdatesRoutes(app, env, database, adminDeps);
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);

@@ -1,0 +1,280 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { test, type TestContext } from 'node:test';
+import { buildApp } from '../src/app.js';
+import { SYNC_STREAM_KEY } from '../src/lib/sync-queue.js';
+import { applySyncEvent, parseStreamEvent } from '../src/worker/sync-worker.js';
+import { RedisStreamTestServer } from './helpers/redis-stream-test-server.js';
+import { authDatabase } from './helpers/auth-database.js';
+
+const token = 'fictional-exam-updates-import-token';
+const importUrl = '/api/admin/import-exam-updates';
+
+const admitCard = {
+  recruitment: {
+    identityKey: 'ssc:example-2025',
+    issuerKey: 'ssc',
+    title: 'Example Graduate Examination',
+    cycleLabel: '2025',
+    advertisementNumber: 'EXAMPLE/2025',
+  },
+  slug: 'example-2025-admit-card',
+  sourceItemKey: 'notice-2026-01:admit-card',
+  kind: 'ADMIT_CARD',
+  scope: 'RECRUITMENT_WIDE',
+  title: 'Example Graduate Examination admit card',
+  summary: 'The admit card is expected before the exam.',
+  officialNoticeUrl: 'https://ssc.gov.in/notices/example',
+  officialPublishedAt: '2026-01-02T00:00:00.000Z',
+  verifiedAt: '2026-01-02T01:00:00.000Z',
+  publicationStatus: 'PUBLISHED',
+  details: {
+    availability: 'EXPECTED',
+    portalUrl: 'https://ssc.gov.in/example-login',
+  },
+};
+
+test('exam-update import requires the ingestion credential', async (t) => {
+  const app = buildApp(undefined, { AUTH_ENABLED: 'false', INGEST_TOKEN: token });
+  t.after(() => app.close());
+  const response = await app.inject({
+    method: 'POST',
+    url: importUrl,
+    headers: { 'idempotency-key': 'exam-updates-unauthenticated' },
+    payload: { updates: [admitCard] },
+  });
+  assert.equal(response.statusCode, 401);
+});
+
+test('exam-update import rejects a payload for a different kind before writing', async (t) => {
+  const app = buildApp(undefined, { AUTH_ENABLED: 'false', INGEST_TOKEN: token });
+  t.after(() => app.close());
+  const response = await app.inject({
+    method: 'POST',
+    url: importUrl,
+    headers: {
+      authorization: `Bearer ${token}`,
+      'idempotency-key': 'exam-updates-invalid-kind',
+    },
+    payload: {
+      updates: [{ ...admitCard, details: { listType: 'SHORTLIST', lists: [] } }],
+    },
+  });
+  assert.equal(response.statusCode, 400);
+});
+
+const connection = process.env.TEST_DATABASE_URL;
+const publicUrl = '/api/exam-updates';
+const detailUrl = `${publicUrl}/${admitCard.slug}`;
+
+async function fixture(t: TestContext, env: NodeJS.ProcessEnv = {}) {
+  assert.ok(connection, 'Use a disposable PostgreSQL connection');
+  const { database } = await authDatabase(t, connection);
+  const app = buildApp(
+    undefined,
+    { ...env, AUTH_ENABLED: 'false', INGEST_TOKEN: token },
+    database,
+    undefined,
+    undefined,
+    { database },
+  );
+  t.after(() => app.close());
+
+  function send(...updates: unknown[]) {
+    return app.inject({
+      method: 'POST',
+      url: importUrl,
+      headers: {
+        authorization: `Bearer ${token}`,
+        'idempotency-key': randomUUID(),
+      },
+      payload: { updates },
+    });
+  }
+
+  async function publish(...updates: unknown[]) {
+    const response = await send(...updates);
+    assert.equal(response.statusCode, 200, response.body);
+    return response.json().items;
+  }
+
+  async function detail(slug = admitCard.slug) {
+    const response = await app.inject(`${publicUrl}/${slug}`);
+    assert.equal(response.statusCode, 200, response.body);
+    return response.json();
+  }
+
+  async function linkPost(identityKey: string, slug: string) {
+    const source = await database.source.create({
+      data: { name: slug, url: `https://ssc.gov.in/notices/${slug}` },
+    });
+    const post = await database.post.create({
+      data: { sourceId: source.id, postName: slug, slug, examKey: 'ssc-example' },
+    });
+    const linked = await app.inject({
+      method: 'POST',
+      url: '/api/admin/exam-updates/link-post',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { identityKey, postId: post.id },
+    });
+    assert.equal(linked.statusCode, 200, linked.body);
+    return post.id;
+  }
+
+  async function jobUpdates(slug: string) {
+    const response = await app.inject(`/api/jobs/${slug}/exam-updates`);
+    assert.equal(response.statusCode, 200, response.body);
+    return response.json().items.map((item: { slug: string }) => item.slug);
+  }
+
+  return { app, database, send, publish, detail, linkPost, jobUpdates };
+}
+
+function result(slug: string, postIds: string[] = []) {
+  return {
+    ...admitCard,
+    kind: 'RESULT',
+    scope: 'POST_SCOPED',
+    slug,
+    sourceItemKey: `notice-2026-01:${slug}`,
+    postIds,
+    details: {
+      listType: 'SHORTLIST',
+      lists: [{ label: slug, url: `https://ssc.gov.in/results/${slug}.pdf` }],
+    },
+  };
+}
+
+function nextCycle() {
+  return {
+    ...admitCard,
+    slug: 'example-2026-admit-card',
+    recruitment: {
+      ...admitCard.recruitment,
+      identityKey: 'ssc:example-2026',
+      cycleLabel: '2026',
+      advertisementNumber: 'EXAMPLE/2026',
+    },
+  };
+}
+
+test('a published update has a public detail with zero related jobs', { skip: !connection }, async (t) => {
+  const { publish, detail } = await fixture(t);
+  await publish(admitCard);
+  const update = await detail();
+  assert.equal(update.slug, admitCard.slug);
+  assert.deepEqual(update.relatedJobs, []);
+});
+
+test('an update published in 2026 stays attached to the 2025 cycle', { skip: !connection }, async (t) => {
+  const { publish, detail, linkPost, jobUpdates } = await fixture(t);
+  const other = nextCycle();
+  await publish(admitCard, other);
+  await linkPost(admitCard.recruitment.identityKey, 'example-job-2025');
+  await linkPost(other.recruitment.identityKey, 'example-job-2026');
+  assert.equal((await detail()).recruitment.cycleLabel, '2025');
+  assert.deepEqual(await jobUpdates('example-job-2025'), [admitCard.slug]);
+  assert.deepEqual(await jobUpdates('example-job-2026'), [other.slug]);
+});
+
+test('post-scoped results require explicit links within the same recruitment', { skip: !connection }, async (t) => {
+  const { send, publish, linkPost, jobUpdates } = await fixture(t);
+  const other = nextCycle();
+  await publish({ ...admitCard, publicationStatus: 'DRAFT' }, { ...other, publicationStatus: 'DRAFT' });
+  const first = await linkPost(admitCard.recruitment.identityKey, 'example-post-a');
+  const second = await linkPost(admitCard.recruitment.identityKey, 'example-post-b');
+  const unrelated = await linkPost(other.recruitment.identityKey, 'example-post-other');
+  await publish(result('panel-a', [first]), result('panel-b', [second]), result('unlinked'));
+  assert.equal((await send(result('invalid-panel', [unrelated]))).statusCode, 400);
+  assert.deepEqual(await jobUpdates('example-post-a'), ['panel-a']);
+  assert.deepEqual(await jobUpdates('example-post-b'), ['panel-b']);
+  assert.deepEqual(await jobUpdates('example-post-other'), []);
+});
+
+test('replay preserves the row and slug while distinct items in one notice stay distinct', { skip: !connection }, async (t) => {
+  const { publish, detail, app } = await fixture(t);
+  const [original, second] = await publish(admitCard, result('panel-a'));
+  const [replayed] = await publish({ ...admitCard, slug: 'attempted-slug-change', summary: 'Updated official instructions.' });
+  assert.equal(replayed.id, original.id);
+  assert.notEqual(second.id, original.id);
+  assert.equal(replayed.slug, original.slug);
+  assert.equal((await detail()).summary, 'Updated official instructions.');
+  assert.equal((await app.inject(`${publicUrl}/attempted-slug-change`)).statusCode, 404);
+});
+
+test('city details can be available separately from an expected admit card', { skip: !connection }, async (t) => {
+  const { publish, detail } = await fixture(t);
+  const city = {
+    ...admitCard,
+    slug: 'example-city-details',
+    sourceItemKey: 'notice-2026-01:city-details',
+    kind: 'CITY_DETAILS',
+    details: { ...admitCard.details, availability: 'AVAILABLE' },
+  };
+  await publish(admitCard, city);
+  assert.equal((await detail()).details.availability, 'EXPECTED');
+  assert.equal((await detail(city.slug)).details.availability, 'AVAILABLE');
+  assert.equal((await detail(city.slug)).details.portalUrl, admitCard.details.portalUrl);
+});
+
+test('later job linking preserves public URL and unpublished updates remain private', { skip: !connection }, async (t) => {
+  const { app, publish, detail, linkPost, jobUpdates } = await fixture(t);
+  await publish(
+    admitCard,
+    { ...result('draft-panel'), publicationStatus: 'DRAFT' },
+    { ...result('review-panel'), publicationStatus: 'IN_REVIEW' },
+  );
+  const before = await detail();
+  await linkPost(admitCard.recruitment.identityKey, 'example-late-job');
+  const after = await detail();
+  assert.equal(after.id, before.id);
+  assert.equal(after.slug, before.slug);
+  assert.deepEqual(after.relatedJobs.map((job: { slug: string }) => job.slug), ['example-late-job']);
+  assert.deepEqual(await jobUpdates('example-late-job'), [admitCard.slug]);
+  assert.equal((await app.inject(`${publicUrl}/draft-panel`)).statusCode, 404);
+  assert.equal((await app.inject(`${publicUrl}/review-panel`)).statusCode, 404);
+  const list = await app.inject(publicUrl);
+  assert.equal(list.statusCode, 200);
+  assert.deepEqual(list.json().items.map((item: { slug: string }) => item.slug), [admitCard.slug]);
+});
+
+test('the stream syncs standalone publication and withdrawal to the public read database', { skip: !connection }, async (t) => {
+  assert.ok(connection);
+  const redis = new RedisStreamTestServer();
+  await redis.start();
+  t.after(() => redis.stop());
+  const { database: master, publish } = await fixture(t, { SYNC_REDIS_URL: redis.url });
+  const { database: readCopy } = await authDatabase(t, connection);
+  const publicApp = buildApp(undefined, { AUTH_ENABLED: 'false' }, readCopy);
+  t.after(() => publicApp.close());
+
+  async function applyLatestEvent(id: string) {
+    const latest = redis.getStreamEntries(SYNC_STREAM_KEY).at(-1);
+    assert.ok(latest);
+    const event = parseStreamEvent(latest.message);
+    assert.deepEqual(event, { entityType: 'RECRUITMENT_UPDATE', entityId: id });
+    assert.ok(event);
+    await applySyncEvent(event, master, readCopy, {});
+  }
+
+  const [published] = await publish(admitCard);
+  assert.equal((await publicApp.inject(detailUrl)).statusCode, 404);
+  await applyLatestEvent(published.id);
+  const visible = await publicApp.inject(detailUrl);
+  assert.equal(visible.statusCode, 200, visible.body);
+  assert.deepEqual(visible.json().relatedJobs, []);
+
+  await publish({ ...admitCard, publicationStatus: 'DRAFT' });
+  await applyLatestEvent(published.id);
+  assert.equal((await publicApp.inject(detailUrl)).statusCode, 404);
+});
+
+test('an import without Redis leaves a durable pending update event', { skip: !connection }, async (t) => {
+  const { database, publish } = await fixture(t);
+  const [published] = await publish(admitCard);
+  const events = await database.syncOutbox.findMany({
+    where: { entityId: published.id },
+    select: { entityType: true, status: true },
+  });
+  assert.deepEqual(events, [{ entityType: 'RECRUITMENT_UPDATE', status: 'PENDING' }]);
+});
