@@ -4,17 +4,15 @@ import type {
 } from '../../generated/prisma/index.js';
 import { prismaRead } from '../db.js';
 
-export const EXAM_UPDATE_KIND_FILTERS: Record<
-  string,
-  RecruitmentUpdateKind[]
-> = {
-  RESULT: ['RESULT'],
-  RESULTS: ['RESULT'],
-  ADMIT_CARD: ['ADMIT_CARD'],
-  ADMIT_CARDS: ['ADMIT_CARD', 'CITY_DETAILS'],
-  CITY_DETAILS: ['CITY_DETAILS'],
-  CITY: ['CITY_DETAILS'],
-};
+export const EXAM_UPDATE_KIND_FILTERS: Record<string, RecruitmentUpdateKind[]> =
+  {
+    RESULT: ['RESULT'],
+    RESULTS: ['RESULT'],
+    ADMIT_CARD: ['ADMIT_CARD'],
+    ADMIT_CARDS: ['ADMIT_CARD', 'CITY_DETAILS'],
+    CITY_DETAILS: ['CITY_DETAILS'],
+    CITY: ['CITY_DETAILS'],
+  };
 
 const recruitmentFields = {
   id: true,
@@ -59,15 +57,15 @@ const relatedJobFields = {
   publishedAt: true,
 } satisfies Prisma.PostSelect;
 
-export type PublicExamUpdateSummary =
-  Prisma.RecruitmentUpdateGetPayload<{
-    select: typeof publicExamUpdateSummaryFields;
-  }>;
+export type PublicExamUpdateSummary = Prisma.RecruitmentUpdateGetPayload<{
+  select: typeof publicExamUpdateSummaryFields;
+}>;
 
 export interface ListPublicExamUpdatesOptions {
   q?: string;
   kinds?: RecruitmentUpdateKind[];
   limit?: number;
+  cursor?: string;
 }
 
 const DEFAULT_LIMIT = 20;
@@ -122,14 +120,19 @@ function publishedWhere(
 export async function listPublicExamUpdates(
   options: ListPublicExamUpdatesOptions = {},
   database: typeof prismaRead = prismaRead,
-): Promise<{ items: PublicExamUpdateSummary[] }> {
+): Promise<{ items: PublicExamUpdateSummary[]; nextCursor: string | null }> {
+  const limit = boundedLimit(options.limit);
   const items = await database.recruitmentUpdate.findMany({
     where: publishedWhere(options),
     orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
-    take: boundedLimit(options.limit),
+    ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
+    take: limit + 1,
     select: publicExamUpdateSummaryFields,
   });
-  return { items };
+  return {
+    items: items.slice(0, limit),
+    nextCursor: items.length > limit ? items[limit - 1].id : null,
+  };
 }
 
 async function listRelatedJobs(

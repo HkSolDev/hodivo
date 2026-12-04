@@ -298,3 +298,93 @@ test('correction links survive out-of-order read-copy events', { skip: !connecti
   });
   assert.equal(copied.supersedesUpdateId, original.id);
 });
+
+test(
+  'published update listing can continue after the first page',
+  { skip: !connection },
+  async (t) => {
+    const { app, publish } = await fixture(t);
+    await publish(admitCard, result('second-panel'), {
+      ...result('private-panel'),
+      publicationStatus: 'DRAFT',
+    });
+    const first = (await app.inject(`${publicUrl}?limit=1`)).json();
+    assert.equal(first.items.length, 1);
+    assert.ok(first.nextCursor);
+    const second = (
+      await app.inject(`${publicUrl}?limit=1&cursor=${first.nextCursor}`)
+    ).json();
+    assert.equal(second.items.length, 1);
+    assert.equal(second.nextCursor, null);
+    assert.deepEqual(
+      new Set([...first.items, ...second.items].map((item) => item.slug)),
+      new Set([admitCard.slug, 'second-panel']),
+    );
+  },
+);
+
+test(
+  'late job linkage and post-scoped edits converge on the read copy',
+  { skip: !connection },
+  async (t) => {
+    assert.ok(connection);
+    const redis = new RedisStreamTestServer();
+    await redis.start();
+    t.after(() => redis.stop());
+    const {
+      database: master,
+      linkPost,
+      publish,
+    } = await fixture(t, { SYNC_REDIS_URL: redis.url });
+    const { database: readCopy } = await authDatabase(t, connection);
+    const publicApp = buildApp(undefined, { AUTH_ENABLED: 'false' }, readCopy);
+    t.after(() => publicApp.close());
+
+    async function latest() {
+      const entry = redis.getStreamEntries(SYNC_STREAM_KEY).at(-1);
+      assert.ok(entry);
+      const event = parseStreamEvent(entry.message);
+      assert.ok(event);
+      return event;
+    }
+
+    const [admit] = await publish(admitCard);
+    await applySyncEvent(await latest(), master, readCopy, {});
+    const postId = await linkPost(
+      admitCard.recruitment.identityKey,
+      'local-linked-job',
+    );
+    const sourceEvent = await latest();
+    assert.equal(sourceEvent.entityType, 'SOURCE');
+
+    const scoped = result('local-scoped-result', [postId]);
+    await publish(scoped);
+    const updateEvent = await latest();
+    assert.equal(updateEvent.entityType, 'RECRUITMENT_UPDATE');
+    for (const event of [updateEvent, sourceEvent, updateEvent]) {
+      await applySyncEvent(event, master, readCopy, {});
+    }
+    const detail = (await publicApp.inject(detailUrl)).json();
+    assert.equal(detail.id, admit.id);
+    assert.deepEqual(
+      detail.relatedJobs.map((job: { slug: string }) => job.slug),
+      ['local-linked-job'],
+    );
+    const jobUrl = '/api/jobs/local-linked-job/exam-updates';
+    const placement = async () =>
+      new Set(
+        (await publicApp.inject(jobUrl))
+          .json()
+          .items.map((item: { slug: string }) => item.slug),
+      );
+    assert.deepEqual(await placement(), new Set([admitCard.slug, scoped.slug]));
+
+    await publish({ ...scoped, postIds: [] });
+    await applySyncEvent(await latest(), master, readCopy, {});
+    assert.deepEqual(await placement(), new Set([admitCard.slug]));
+    assert.equal(
+      (await publicApp.inject(`${publicUrl}/${scoped.slug}`)).statusCode,
+      200,
+    );
+  },
+);

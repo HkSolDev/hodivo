@@ -245,24 +245,36 @@ function backendBaseUrl(): string {
 }
 
 export async function fetchExamUpdates(
-  options: { kind?: ExamUpdateListFilter; q?: string; limit?: number } = {},
+  options: {
+    kind?: ExamUpdateListFilter;
+    q?: string;
+    limit?: number;
+    cursor?: string;
+  } = {},
   fetchImpl: typeof fetch = fetch,
-): Promise<{ items: ExamUpdateSummary[] } | undefined> {
+  baseUrl = backendBaseUrl(),
+): Promise<
+  { items: ExamUpdateSummary[]; nextCursor: string | null } | undefined
+> {
   const params = new URLSearchParams();
   if (options.kind) params.set('kind', options.kind);
   const query = options.q?.trim();
   if (query) params.set('q', query);
   if (options.limit) params.set('limit', String(options.limit));
+  if (options.cursor) params.set('cursor', options.cursor);
   const suffix = params.toString();
   try {
     const response = await fetchImpl(
-      `${backendBaseUrl()}/api/exam-updates${suffix ? `?${suffix}` : ''}`,
+      `${baseUrl}/api/exam-updates${suffix ? `?${suffix}` : ''}`,
       { next: { revalidate: 60 } },
     );
     if (!response.ok) return undefined;
     const body: unknown = await response.json();
     if (!isRecord(body) || !Array.isArray(body.items)) return undefined;
-    return { items: body.items.filter(isSummary) };
+    return {
+      items: body.items.filter(isSummary),
+      nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
+    };
   } catch {
     return undefined;
   }

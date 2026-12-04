@@ -63,6 +63,11 @@ const backend = createServer((request, response) => {
   if (url.pathname === '/api/papers') return send({ hubs: [] });
   if (url.pathname === '/api/exam-updates') {
     queries.push(url);
+    if (url.searchParams.get('limit') === '100') {
+      return send(url.searchParams.get('cursor') === result.id
+        ? { items: [admit, city], nextCursor: null }
+        : { items: [result], nextCursor: result.id });
+    }
     const kind = url.searchParams.get('kind') ?? url.searchParams.get('type');
     const items = kind === 'RESULTS' ? [result] : kind === 'ADMIT_CARDS' ? [admit, city] : catalogue;
     return send({ items });
@@ -122,7 +127,7 @@ test('a standalone detail renders cycle, stage, status and official action in in
   assert.equal((await read('/exam-updates/example-draft')).status, 404);
 });
 
-test('sitemap includes update details and excludes search URLs and drafts', async () => {
+test('sitemap includes later update pages and excludes search URLs and drafts', async () => {
   const { status, html } = await read('/sitemap.xml');
   assert.equal(status, 200);
   assert.match(html, /<loc>https:\/\/hodivo\.app\/exam-updates\/example-admit-card<\/loc>/);

@@ -77,3 +77,10 @@ Next: freeze the batch contract and ownership, then run the focused backend test
 - Initial check: correction-first delivery left the copied supersession reference null even after delivering the original twice.
 - Passing check: the same fixture preserves the reference across out-of-order delivery and replay. Local Docker PostgreSQL suite passed 28 tests with no skips, including paper and worker regression coverage.
 - Commit: 7df2917. Next: verify the supported job-link lifecycle across both databases.
+
+## Integrated read-copy and sitemap checks
+
+- Owner: lead. Frontend implementation and initial acceptance landed in c33286c. The follow-up changes touch the link endpoint, public list reader, sitemap, and focused regression tests.
+- Initial checks: linking a job recorded a SOURCE outbox event but did not publish it in the request path. The list returned no continuation cursor and the sitemap omitted the second page.
+- Passing checks: Docker PostgreSQL suite passed 30 tests with no skips, including late association, update-first replay, removal of an explicit job placement, and paginated published reads. Typecheck, focused ESLint, seven job-sharing/SEO tests, and six production-build frontend acceptance tests passed. The sitemap now follows cursors using the existing 100-page crawl bound.
+- Next: audit the complete candidate flow and handoff against the original acceptance requirements.

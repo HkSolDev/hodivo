@@ -187,15 +187,26 @@ async function fetchSitemapJobsPage(
 }
 
 async function collectExamUpdatePaths(
+  backendUrl: string,
   fetchImpl: typeof fetch,
 ): Promise<string[]> {
-  const result = await fetchExamUpdates({ limit: 100 }, fetchImpl);
-  const paths = (result?.items ?? [])
-    .filter((update) => isValidExamUpdateSlug(update.slug))
-    .map((update) => `/exam-updates/${update.slug}`);
-  if (paths.length > 0) {
-    paths.unshift('/exam-updates');
+  const paths: string[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < SITEMAP_MAX_PAGES; page += 1) {
+    const result = await fetchExamUpdates(
+      { limit: SITEMAP_PAGE_SIZE, cursor },
+      fetchImpl,
+      backendUrl,
+    );
+    if (!result) break;
+    for (const update of result.items) {
+      if (isValidExamUpdateSlug(update.slug))
+        paths.push(`/exam-updates/${update.slug}`);
+    }
+    if (!result.nextCursor || result.nextCursor === cursor) break;
+    cursor = result.nextCursor;
   }
+  if (paths.length > 0) paths.unshift('/exam-updates');
   return paths;
 }
 
@@ -277,7 +288,7 @@ export async function generateSitemap(
     now: options.now,
     paperHubs,
     paperPaths,
-    examUpdatePaths: await collectExamUpdatePaths(fetchImpl),
+    examUpdatePaths: await collectExamUpdatePaths(backendUrl, fetchImpl),
   });
 }
 

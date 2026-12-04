@@ -1,8 +1,4 @@
-import type {
-  FastifyInstance,
-  FastifyReply,
-  FastifyRequest,
-} from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { PrismaClient } from '../../generated/prisma/index.js';
 import { requireIngestToken } from '../auth/require-ingest-token.js';
 import { prisma } from '../db.js';
@@ -20,6 +16,7 @@ import {
   ImportRequestError,
   isRecord,
 } from '../lib/researched-jobs-validation.js';
+import { publishPendingOutbox } from '../lib/sync-outbox.js';
 import type { SyncEvent } from '../lib/sync-queue.js';
 
 const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
@@ -159,6 +156,12 @@ export function registerExamUpdatesRoutes(
           identityKey,
           database: deps?.database ?? prisma,
         });
+        await publishPendingOutbox({
+          database: deps?.database ?? prisma,
+          env,
+          entityTypes: ['SOURCE', 'RECRUITMENT_UPDATE'],
+          publishEvents: deps?.publishEvents,
+        }).catch(() => undefined);
         return reply.code(200).send(result);
       } catch (error) {
         if (error instanceof ImportRequestError) {
@@ -183,17 +186,19 @@ export function registerExamUpdatesRoutes(
       const rawFilter =
         url.searchParams.get('kind') ?? url.searchParams.get('type');
       const filterKey = rawFilter?.trim().toUpperCase() ?? '';
-      const kinds = filterKey
-        ? EXAM_UPDATE_KIND_FILTERS[filterKey]
-        : undefined;
+      const kinds = filterKey ? EXAM_UPDATE_KIND_FILTERS[filterKey] : undefined;
       if (filterKey && !kinds) {
         return reply.code(400).send({ error: 'Invalid exam update kind.' });
+      }
+      const cursor = url.searchParams.get('cursor') || undefined;
+      if (cursor && !/^[a-z0-9]{1,128}$/i.test(cursor)) {
+        return reply.code(400).send({ error: 'Invalid exam update cursor.' });
       }
       const limitRaw = url.searchParams.get('limit');
       const limit = limitRaw === null ? undefined : Number(limitRaw);
       try {
         const result = await listPublicExamUpdates(
-          { q, kinds, limit },
+          { q, kinds, limit, cursor },
           readDatabase,
         );
         return reply.code(200).send(result);
@@ -224,27 +229,21 @@ export function registerExamUpdatesRoutes(
     },
   });
 
-  app.all<{ Params: { slug: string } }>(
-    '/api/jobs/:slug/exam-updates',
-    {
-      onRequest: async (request, reply) => rejectNonGet(request, reply),
-      handler: async (request, reply) => {
-        const { slug } = request.params;
-        if (!isValidSlug(slug)) {
-          return reply.code(400).send({ error: 'Invalid job slug.' });
-        }
-        try {
-          const result = await listPublicExamUpdatesForJob(
-            slug,
-            readDatabase,
-          );
-          return reply.code(200).send(result);
-        } catch {
-          return reply.code(503).send({
-            error: 'Exam updates are temporarily unavailable.',
-          });
-        }
-      },
+  app.all<{ Params: { slug: string } }>('/api/jobs/:slug/exam-updates', {
+    onRequest: async (request, reply) => rejectNonGet(request, reply),
+    handler: async (request, reply) => {
+      const { slug } = request.params;
+      if (!isValidSlug(slug)) {
+        return reply.code(400).send({ error: 'Invalid job slug.' });
+      }
+      try {
+        const result = await listPublicExamUpdatesForJob(slug, readDatabase);
+        return reply.code(200).send(result);
+      } catch {
+        return reply.code(503).send({
+          error: 'Exam updates are temporarily unavailable.',
+        });
+      }
     },
-  );
+  });
 }
