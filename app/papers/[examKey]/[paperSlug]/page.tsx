@@ -19,12 +19,21 @@ export async function generateMetadata(props: {
   params: Promise<{ examKey: string; paperSlug: string }>;
 }): Promise<Metadata> {
   const { examKey, paperSlug } = await props.params;
-  if (!isValidPaperSlugSegment(examKey) || !isValidPaperSlugSegment(paperSlug)) {
-    return { title: 'Not Found | Hodivo', robots: { index: false, follow: false } };
+  if (
+    !isValidPaperSlugSegment(examKey) ||
+    !isValidPaperSlugSegment(paperSlug)
+  ) {
+    return {
+      title: 'Not Found | Hodivo',
+      robots: { index: false, follow: false },
+    };
   }
   const detail = await fetchPaperDetail(examKey, paperSlug);
   if (!detail) {
-    return { title: 'Not Found | Hodivo', robots: { index: false, follow: false } };
+    return {
+      title: 'Not Found | Hodivo',
+      robots: { index: false, follow: false },
+    };
   }
   return paperDetailMetadata(detail.paper);
 }
@@ -33,7 +42,10 @@ export default async function PaperDetailPage(props: {
   params: Promise<{ examKey: string; paperSlug: string }>;
 }) {
   const { examKey, paperSlug } = await props.params;
-  if (!isValidPaperSlugSegment(examKey) || !isValidPaperSlugSegment(paperSlug)) {
+  if (
+    !isValidPaperSlugSegment(examKey) ||
+    !isValidPaperSlugSegment(paperSlug)
+  ) {
     notFound();
   }
 
@@ -59,7 +71,10 @@ export default async function PaperDetailPage(props: {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
-      <nav className={`small muted ${styles.breadcrumb}`} aria-label="Breadcrumb">
+      <nav
+        className={`small muted ${styles.breadcrumb}`}
+        aria-label="Breadcrumb"
+      >
         <Link href="/">Home</Link>
         {' › '}
         <Link href="/papers">Previous year papers</Link>
@@ -75,8 +90,7 @@ export default async function PaperDetailPage(props: {
           <span>{paper.examName}</span>
           <span>· {paper.year}</span>
           {paper.stageOrPaper ? <span>· {paper.stageOrPaper}</span> : null}
-          {safePaperPdfUrl(paper.answerKeyR2Url) ||
-          officialAnswerUrl ? (
+          {safePaperPdfUrl(paper.answerKeyR2Url) || officialAnswerUrl ? (
             <span className={styles.badge}>
               {answerKeyStatusLabel(paper.answerKeyStatus)}
             </span>
@@ -122,12 +136,20 @@ export default async function PaperDetailPage(props: {
       {officialQuestionUrl || officialAnswerUrl ? (
         <div className={styles.officialLinks}>
           {officialQuestionUrl ? (
-            <a href={officialQuestionUrl} target="_blank" rel="noopener noreferrer">
+            <a
+              href={officialQuestionUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Official question paper
             </a>
           ) : null}
           {officialAnswerUrl ? (
-            <a href={officialAnswerUrl} target="_blank" rel="noopener noreferrer">
+            <a
+              href={officialAnswerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Official answer key
             </a>
           ) : null}

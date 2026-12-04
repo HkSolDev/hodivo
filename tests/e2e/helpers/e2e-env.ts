@@ -305,10 +305,7 @@ function encodeBulkString(value: string): Buffer {
 }
 
 function encodeArray(items: Buffer[]): Buffer {
-  return Buffer.concat([
-    Buffer.from(`*${items.length}\r\n`, 'utf8'),
-    ...items,
-  ]);
+  return Buffer.concat([Buffer.from(`*${items.length}\r\n`, 'utf8'), ...items]);
 }
 
 function encodeMap(entries: Array<[Buffer, Buffer]>): Buffer {
@@ -330,10 +327,7 @@ function parseRespCommands(buffer: Buffer): {
     if (buffer[offset] !== 42) {
       const lineEnd = buffer.indexOf('\r\n', offset);
       if (lineEnd === -1) break;
-      const inline = buffer
-        .subarray(offset, lineEnd)
-        .toString('utf8')
-        .trim();
+      const inline = buffer.subarray(offset, lineEnd).toString('utf8').trim();
       if (inline) {
         commands.push(inline.split(/\s+/));
       }
@@ -343,9 +337,7 @@ function parseRespCommands(buffer: Buffer): {
 
     const lineEnd = buffer.indexOf('\r\n', offset);
     if (lineEnd === -1) break;
-    const count = Number(
-      buffer.subarray(offset + 1, lineEnd).toString('utf8'),
-    );
+    const count = Number(buffer.subarray(offset + 1, lineEnd).toString('utf8'));
     if (!Number.isInteger(count) || count < 0) break;
 
     let pos = lineEnd + 2;
@@ -497,10 +489,7 @@ export async function startMockKvRedisServer(): Promise<MockKvRedisServerHandle>
       for (const [k, v] of item.fields) {
         flatFields.push(encodeBulkString(k), encodeBulkString(v));
       }
-      return encodeArray([
-        encodeBulkString(item.id),
-        encodeArray(flatFields),
-      ]);
+      return encodeArray([encodeBulkString(item.id), encodeArray(flatFields)]);
     });
 
     if (respVersion === 3) {
@@ -823,7 +812,8 @@ export async function startMockKvRedisServer(): Promise<MockKvRedisServerHandle>
             if (!mkstream) return encodeError('ERR no such key');
             streams.set(key, []);
           }
-          const byGroup = groups.get(key) ?? new Map<string, ConsumerGroupState>();
+          const byGroup =
+            groups.get(key) ?? new Map<string, ConsumerGroupState>();
           if (byGroup.has(group)) {
             return encodeError('BUSYGROUP Consumer Group name already exists');
           }
@@ -876,10 +866,13 @@ export async function startMockKvRedisServer(): Promise<MockKvRedisServerHandle>
                 resolve();
               },
             };
-            const timer = setTimeout(() => {
-              waiters.delete(waiter);
-              resolve();
-            }, Math.min(blockMs, 250));
+            const timer = setTimeout(
+              () => {
+                waiters.delete(waiter);
+                resolve();
+              },
+              Math.min(blockMs, 250),
+            );
             waiters.add(waiter);
           });
           const retry = tryReadGroup(key, groupName, idArg, count, rv);
@@ -1183,7 +1176,8 @@ export async function startBackendApiServer(
 ): Promise<BackendApiServerHandle> {
   const port = await allocateFreePort();
   const ingestToken =
-    opts.ingestToken ?? `e2e-test-ingest-token-${randomBytes(16).toString('hex')}`;
+    opts.ingestToken ??
+    `e2e-test-ingest-token-${randomBytes(16).toString('hex')}`;
 
   const childEnv = buildCleanChildEnv({
     PORT: String(port),
@@ -1197,15 +1191,11 @@ export async function startBackendApiServer(
     ...opts.env,
   });
 
-  const child = spawn(
-    process.execPath,
-    ['--import', 'tsx', 'src/server.ts'],
-    {
-      cwd: REPO_ROOT,
-      env: childEnv,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    },
-  );
+  const child = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], {
+    cwd: REPO_ROOT,
+    env: childEnv,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 
   let stdout = '';
   let stderr = '';
@@ -1296,7 +1286,13 @@ export async function runCliCommand(
 ): Promise<CliCommandResult> {
   const child = spawn(
     process.execPath,
-    ['--import', 'tsx', '--no-network-family-autoselection', scriptPath, ...args],
+    [
+      '--import',
+      'tsx',
+      '--no-network-family-autoselection',
+      scriptPath,
+      ...args,
+    ],
     {
       cwd: REPO_ROOT,
       env: buildCleanChildEnv(env),

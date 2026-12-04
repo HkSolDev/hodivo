@@ -486,8 +486,12 @@ describe('Tier 2 Backend, Sync & API Boundaries & Negative Cases (F1–F16)', ()
       },
       body: JSON.stringify({
         papers: [
-          makePaperInput(1, { questionPaperOfficialUrl: 'javascript:alert(1)' }),
-          makePaperInput(2, { answerKeyOfficialUrl: 'ftp://upsc.gov.in/ak.pdf' }),
+          makePaperInput(1, {
+            questionPaperOfficialUrl: 'javascript:alert(1)',
+          }),
+          makePaperInput(2, {
+            answerKeyOfficialUrl: 'ftp://upsc.gov.in/ak.pdf',
+          }),
           makePaperInput(3, {
             questionPaperOfficialUrl: 'https://user:pass@upsc.gov.in/qp.pdf',
           }),
@@ -526,7 +530,8 @@ describe('Tier 2 Backend, Sync & API Boundaries & Negative Cases (F1–F16)', ()
             slug: '2026-partial-boundary',
             questionPaperR2Url: qpUrl,
             previewQuestions: preview,
-            answerKeyR2Url: 'https://files.hodivo.app/papers/upsc-nda/ak-prov.pdf',
+            answerKeyR2Url:
+              'https://files.hodivo.app/papers/upsc-nda/ak-prov.pdf',
             answerKeyHash: sha256Hex('ak-prov'),
             answerKeyStatus: 'PROVISIONAL',
           }),
@@ -732,7 +737,10 @@ describe('Tier 2 Backend, Sync & API Boundaries & Negative Cases (F1–F16)', ()
     });
     t.after(() => api.close());
 
-    assert.equal((await fetch(`${api.url}/api/papers/unknown-exam-xyz`)).status, 404);
+    assert.equal(
+      (await fetch(`${api.url}/api/papers/unknown-exam-xyz`)).status,
+      404,
+    );
     assert.equal((await fetch(`${api.url}/api/papers/bad%20key`)).status, 400);
     assert.equal((await fetch(`${api.url}/api/papers/UPPERCASE`)).status, 400);
     assert.equal(
@@ -821,7 +829,11 @@ describe('Tier 2 Backend, Sync & API Boundaries & Negative Cases (F1–F16)', ()
     });
     t.after(() => api.close());
 
-    for (const path of ['/api/papers', '/api/papers/upsc-nda', '/api/jobs/job-1']) {
+    for (const path of [
+      '/api/papers',
+      '/api/papers/upsc-nda',
+      '/api/jobs/job-1',
+    ]) {
       for (const method of ['POST', 'PUT', 'PATCH', 'DELETE'] as const) {
         const res = await fetch(`${api.url}${path}`, { method });
         assert.equal(res.status, 405, `${method} ${path} expected 405`);
@@ -899,11 +911,14 @@ describe('Tier 2 Backend, Sync & API Boundaries & Negative Cases (F1–F16)', ()
     assert.equal(malformedBody.hubs[0].examKey, 'upsc-nda');
 
     // Part B: 800ms Redis GET stall exceeds 150ms withDeadline -> completes cleanly via prismaRead < 600ms.
-    const slowProxy = await startRespInterceptProxy(kvRedis.port, async (chunk) => {
-      if (/\r\nget\r\n/i.test(chunk.toString('utf8'))) {
-        await delay(800);
-      }
-    });
+    const slowProxy = await startRespInterceptProxy(
+      kvRedis.port,
+      async (chunk) => {
+        if (/\r\nget\r\n/i.test(chunk.toString('utf8'))) {
+          await delay(800);
+        }
+      },
+    );
     t.after(() => slowProxy.close());
 
     const apiSlow = await startBackendApiServer({
@@ -1130,7 +1145,10 @@ describe('Tier 2 Backend, Sync & API Boundaries & Negative Cases (F1–F16)', ()
     const execProxy = await startRespInterceptProxy(
       syncRedis.port,
       async (chunk) => {
-        if (!concurrentInserted && /\r\nexec\r\n/i.test(chunk.toString('utf8'))) {
+        if (
+          !concurrentInserted &&
+          /\r\nexec\r\n/i.test(chunk.toString('utf8'))
+        ) {
           concurrentInserted = true;
           const created = await dualDb.masterDb.syncOutbox.create({
             data: {

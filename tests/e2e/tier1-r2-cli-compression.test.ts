@@ -87,7 +87,9 @@ async function readJsonBody(request: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
     chunks.push(
-      typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk),
+      typeof chunk === 'string'
+        ? Buffer.from(chunk, 'utf8')
+        : Buffer.from(chunk),
     );
   }
   return Buffer.concat(chunks).toString('utf8');
@@ -116,7 +118,10 @@ async function startMockPapersApiServer(
     const method = (request.method ?? 'GET').toUpperCase();
     const requestUrl = new URL(request.url ?? '/', 'http://127.0.0.1');
 
-    if (method === 'POST' && requestUrl.pathname === '/api/admin/import-papers') {
+    if (
+      method === 'POST' &&
+      requestUrl.pathname === '/api/admin/import-papers'
+    ) {
       const auth = request.headers.authorization ?? null;
       if (auth !== `Bearer ${TEST_INGEST_TOKEN}`) {
         sendJson(response, 401, { error: 'Unauthorized' });
@@ -125,11 +130,10 @@ async function startMockPapersApiServer(
       const rawIdem = request.headers['idempotency-key'];
       const idempotencyKey =
         typeof rawIdem === 'string' ? rawIdem.trim() : null;
-      if (
-        !idempotencyKey ||
-        !/^[A-Za-z0-9._:-]{1,128}$/.test(idempotencyKey)
-      ) {
-        sendJson(response, 400, { error: 'Invalid or missing Idempotency-Key.' });
+      if (!idempotencyKey || !/^[A-Za-z0-9._:-]{1,128}$/.test(idempotencyKey)) {
+        sendJson(response, 400, {
+          error: 'Invalid or missing Idempotency-Key.',
+        });
         return;
       }
 
@@ -277,7 +281,10 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
     const parsed = JSON.parse(raw) as unknown;
 
     assert.ok(Array.isArray(parsed), 'r2-cors.json must be a JSON array');
-    assert.ok(parsed.length >= 1, 'r2-cors.json must contain at least one rule');
+    assert.ok(
+      parsed.length >= 1,
+      'r2-cors.json must contain at least one rule',
+    );
 
     const rules = parsed as R2CorsRule[];
     const rule = rules.find(
@@ -468,7 +475,10 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
     const qpdfCalls = invocations.filter((call) => call.tool === 'qpdf');
     const gsCalls = invocations.filter((call) => call.tool === 'gs');
 
-    assert.ok(ocrCalls.length >= 1, 'Expected ocrmypdf to run on >= 2 MB B&W PDF');
+    assert.ok(
+      ocrCalls.length >= 1,
+      'Expected ocrmypdf to run on >= 2 MB B&W PDF',
+    );
     const ocrOptimizeCall = ocrCalls.find((call) =>
       call.args.includes('--optimize'),
     );
@@ -530,10 +540,17 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
     const ocrCalls = invocations.filter((call) => call.tool === 'ocrmypdf');
     const qpdfCalls = invocations.filter((call) => call.tool === 'qpdf');
 
-    assert.ok(gsCalls.length >= 1, 'Expected Ghostscript to run in --color mode');
+    assert.ok(
+      gsCalls.length >= 1,
+      'Expected Ghostscript to run in --color mode',
+    );
     assert.ok(gsCalls[0].args.includes('-sDEVICE=pdfwrite'));
     assert.ok(gsCalls[0].args.includes('-dPDFSETTINGS=/ebook'));
-    assert.equal(ocrCalls.length, 0, 'ocrmypdf must be skipped in --color mode');
+    assert.equal(
+      ocrCalls.length,
+      0,
+      'ocrmypdf must be skipped in --color mode',
+    );
     assert.ok(qpdfCalls.some((call) => call.args.includes('--linearize')));
     assert.ok(qpdfCalls.some((call) => call.args.includes('--check')));
   });
@@ -752,7 +769,10 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
     const r2Endpoint = `http://127.0.0.1:${r2Addr.port}`;
     const api = await startMockPapersApiServer(t);
 
-    const pdfBytes = createSyntheticPdf({ pageCount: 1, targetMinBytes: 16_384 });
+    const pdfBytes = createSyntheticPdf({
+      pageCount: 1,
+      targetMinBytes: 16_384,
+    });
     const pdfPath = path.join(workDir, 'repeat.pdf');
     writeFileSync(pdfPath, pdfBytes);
     const jsonPath = path.join(workDir, 'papers.json');
@@ -848,7 +868,9 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
     const put = putCalls[0];
     assert.equal(put.status, 200);
     assert.ok(put.authorization?.startsWith('AWS4-HMAC-SHA256 '));
-    assert.ok(put.authorization?.includes(`Credential=${TEST_R2_ACCESS_KEY_ID}/`));
+    assert.ok(
+      put.authorization?.includes(`Credential=${TEST_R2_ACCESS_KEY_ID}/`),
+    );
     assert.ok(put.authorization?.includes('SignedHeaders='));
     assert.ok(put.authorization?.includes('Signature='));
     assert.match(put.amzDate ?? '', /^\d{8}T\d{6}Z$/);
@@ -882,10 +904,13 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
       JSON.stringify({
         papers: [
           makePaperJsonEntry(361, {
-            questionPaperOfficialUrl: 'https://www.upsc.gov.in/uploads/nda-2026.pdf',
+            questionPaperOfficialUrl:
+              'https://www.upsc.gov.in/uploads/nda-2026.pdf',
             answerKeyOfficialUrl: 'https://jkssb.nic.in/Pdf/nda-key.pdf',
-            questionPaperR2Url: 'https://files.hodivo.app/papers/upsc-nda/nda-2026.pdf',
-            answerKeyR2Url: 'https://files.hodivo.app/papers/upsc-nda/nda-key.pdf',
+            questionPaperR2Url:
+              'https://files.hodivo.app/papers/upsc-nda/nda-2026.pdf',
+            answerKeyR2Url:
+              'https://files.hodivo.app/papers/upsc-nda/nda-key.pdf',
             answerKeyStatus: 'FINAL',
           }),
         ],
@@ -928,7 +953,10 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
     const api = await startMockPapersApiServer(t);
 
     const pdfPath = path.join(workDir, 'dry-run.pdf');
-    writeFileSync(pdfPath, createSyntheticPdf({ pageCount: 1, targetMinBytes: 8192 }));
+    writeFileSync(
+      pdfPath,
+      createSyntheticPdf({ pageCount: 1, targetMinBytes: 8192 }),
+    );
     const jsonPath = path.join(workDir, 'papers.json');
     writeFileSync(
       jsonPath,
@@ -1040,7 +1068,11 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
       [2, 2, 1],
     );
     const keys = api.posts.map((p) => p.idempotencyKey);
-    assert.equal(new Set(keys).size, 3, 'Each batch needs a distinct Idempotency-Key');
+    assert.equal(
+      new Set(keys).size,
+      3,
+      'Each batch needs a distinct Idempotency-Key',
+    );
     for (const key of keys) {
       assert.match(key ?? '', /^[A-Za-z0-9._:-]{1,128}$/);
     }
@@ -1207,7 +1239,8 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
           makePaperJsonEntry(43, {
             questionPaperPath: qpPath,
             answerKeyPath: akPath,
-            answerKeyOfficialUrl: 'https://www.upsc.gov.in/uploads/nda-ak-43.pdf',
+            answerKeyOfficialUrl:
+              'https://www.upsc.gov.in/uploads/nda-ak-43.pdf',
             answerKeyStatus: 'FINAL',
           }),
         ],
@@ -1219,7 +1252,11 @@ describe('Tier 1 — Area D: R2 CORS, Smart PDF Compression & Import CLI (F17–
       [jsonPath, '--http', api.baseUrl],
       buildR2CliEnv(r2, { PATH: childEnvBase.PATH ?? process.env.PATH ?? '' }),
     );
-    assert.equal(res.code, 0, `Roundtrip CLI failed: ${res.stderr}\n${res.stdout}`);
+    assert.equal(
+      res.code,
+      0,
+      `Roundtrip CLI failed: ${res.stderr}\n${res.stdout}`,
+    );
 
     const putCalls = r2.getPutCalls();
     assert.equal(putCalls.length, 2);

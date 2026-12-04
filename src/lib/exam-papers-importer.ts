@@ -15,7 +15,10 @@ import {
   MAX_IMPORT_ITEMS_PER_REQUEST,
   sanitizeOfficialUrl,
 } from './researched-jobs-validation.js';
-import { publishPendingOutbox, recordExamPaperSyncOutbox } from './sync-outbox.js';
+import {
+  publishPendingOutbox,
+  recordExamPaperSyncOutbox,
+} from './sync-outbox.js';
 import type { SyncEvent } from './sync-queue.js';
 
 const DEFAULT_LEASE_MS = 30_000;
@@ -225,7 +228,10 @@ function validateOptionalOfficialUrl(
   }
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (trimmed.length > MAX_URL_LENGTH || /[\u0000-\u001f\u007f]/u.test(trimmed)) {
+  if (
+    trimmed.length > MAX_URL_LENGTH ||
+    /[\u0000-\u001f\u007f]/u.test(trimmed)
+  ) {
     throw new ImportItemError(
       'invalid_official_url',
       `${field} must be a single-line URL of at most ${MAX_URL_LENGTH} characters.`,

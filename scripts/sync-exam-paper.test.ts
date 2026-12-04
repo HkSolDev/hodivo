@@ -92,10 +92,12 @@ test('syncExamPaper maps previewQuestions null to Prisma.DbNull, clears conflict
   const calls: string[] = [];
   let lastUpsertCreatePreview: unknown = 'unset';
 
-  const makeFakeSlave = (existingForDelete: {
-    examKey: string;
-    slug: string;
-  } | null) => {
+  const makeFakeSlave = (
+    existingForDelete: {
+      examKey: string;
+      slug: string;
+    } | null,
+  ) => {
     const tx = {
       examPaper: {
         findUnique: async () => existingForDelete,
@@ -229,7 +231,12 @@ test('applySyncEvent for EXAM_PAPER notifies linked jobs (id + slug) and papers 
     parsePaperRevalidationQuery(
       new URLSearchParams('scope=papers&examKey=upsc-nda&paperSlug=2026-nda-1'),
     ),
-    ['/papers', '/papers/upsc-nda', '/papers/upsc-nda/2026-nda-1', '/sitemap.xml'],
+    [
+      '/papers',
+      '/papers/upsc-nda',
+      '/papers/upsc-nda/2026-nda-1',
+      '/sitemap.xml',
+    ],
   );
   assert.deepEqual(
     parsePaperRevalidationQuery(new URLSearchParams('scope=papers')),
@@ -443,7 +450,10 @@ await test(
       headers: { authorization: `Bearer ${adminToken}` },
     });
     assert.equal(downRes.statusCode, 503);
-    assert.equal(downRes.json<{ remainingPending: number }>().remainingPending, 5);
+    assert.equal(
+      downRes.json<{ remainingPending: number }>().remainingPending,
+      5,
+    );
 
     // 2. dropOnExec -> 503, 5 remain PENDING, stream empty.
     redisServer.dropOnExec = true;
@@ -536,9 +546,11 @@ await test(
     assert.deepEqual(slavePaperB.previewQuestions, [
       'Question 1: Which river flows through Ladakh?',
     ]);
-    const revAfterSync = await slaveDb.examPaperCacheRevision.findUniqueOrThrow({
-      where: { singleton: true },
-    });
+    const revAfterSync = await slaveDb.examPaperCacheRevision.findUniqueOrThrow(
+      {
+        where: { singleton: true },
+      },
+    );
     assert.notEqual(revAfterSync.revision, revBefore?.revision);
 
     // 5. Partial confirmation leaves unconfirmed EXAM_PAPER row PENDING.
@@ -563,18 +575,8 @@ await test(
       },
     });
     await masterDb.examPaper.delete({ where: { id: paperB.id } });
-    await applySyncEvent(
-      examPaperSyncEvent(paperA.id),
-      masterDb,
-      slaveDb,
-      {},
-    );
-    await applySyncEvent(
-      examPaperSyncEvent(paperB.id),
-      masterDb,
-      slaveDb,
-      {},
-    );
+    await applySyncEvent(examPaperSyncEvent(paperA.id), masterDb, slaveDb, {});
+    await applySyncEvent(examPaperSyncEvent(paperB.id), masterDb, slaveDb, {});
 
     const updatedSlaveA = await slaveDb.examPaper.findUniqueOrThrow({
       where: { id: paperA.id },
@@ -586,9 +588,10 @@ await test(
       await slaveDb.examPaper.findUnique({ where: { id: paperB.id } }),
       null,
     );
-    const revAfterDelete = await slaveDb.examPaperCacheRevision.findUniqueOrThrow(
-      { where: { singleton: true } },
-    );
+    const revAfterDelete =
+      await slaveDb.examPaperCacheRevision.findUniqueOrThrow({
+        where: { singleton: true },
+      });
     assert.notEqual(revAfterDelete.revision, revAfterSync.revision);
   },
 );
