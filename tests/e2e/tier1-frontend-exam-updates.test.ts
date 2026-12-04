@@ -170,8 +170,16 @@ test('desktop and mobile candidates can open the standalone admit card from Home
   ] as const) {
     const page = await chromium.browser.newPage({ viewport });
     try {
+      const buttonStyle = () => page.getByRole('button', { name: 'Search', exact: true }).evaluate((button) => {
+        const style = getComputedStyle(button);
+        return [style.backgroundColor, style.color, style.fontSize, style.fontWeight,
+          style.minHeight, style.padding, style.borderRadius];
+      });
       await page.goto(next.url);
+      const homeSearchStyle = await buttonStyle();
       await page.getByRole('link', { name: 'Exam updates', exact: true }).first().click();
+      await page.waitForURL('**/exam-updates');
+      assert.deepEqual(await buttonStyle(), homeSearchStyle, device);
       await page.getByRole('link', { name: 'Admit Cards', exact: true }).click();
       await expect(page.getByRole('link', { name: 'Example city details' })).toBeVisible();
       if (screenshots) await page.screenshot({ path: join(screenshots, `${device}-index.png`) });

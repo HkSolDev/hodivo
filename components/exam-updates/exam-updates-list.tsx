@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SearchSubmitButton } from '../jobs/search-submit-button';
 import {
   examUpdateKindLabel,
   examUpdateStatusLabel,
@@ -115,9 +116,7 @@ export function ExamUpdatesList({
           maxLength={100}
           placeholder="Exam, cycle or advert no."
         />
-        <button className="button" type="submit">
-          Search
-        </button>
+        <SearchSubmitButton />
       </form>
 
       {unavailable ? (
