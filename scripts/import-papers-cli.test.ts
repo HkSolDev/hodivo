@@ -325,7 +325,7 @@ test('CLI compresses (< 2 MB qpdf-only, >= 2 MB ocrmypdf/gs + qpdf), uploads to 
 
   const invocations1 = spy.getInvocations();
   const ocrCalls = invocations1.filter(
-    (c) => c.tool === 'ocrmypdf' && !c.args.includes('--version'),
+    (c) => c.tool === 'ocrmypdf' && !c.args.includes('--help'),
   );
   assert.equal(ocrCalls.length, 1);
   assert.ok(ocrCalls[0].args.includes('--optimize'));
@@ -367,15 +367,18 @@ test('CLI compresses (< 2 MB qpdf-only, >= 2 MB ocrmypdf/gs + qpdf), uploads to 
 
   // Re-run with identical inputs -> HEAD hits skip both R2 PUTs and reuse exact Idempotency-Key
   spy.resetInvocations();
+  r2.resetCalls();
   const run2 = await runImportPapersCli([papersFile, '--http'], { env });
   assert.equal(run2.code, 0, run2.stderr);
-  assert.equal(r2.putCalls.length, 2);
-  assert.equal(r2.headCalls.length, 4);
+  assert.equal(r2.putCalls.length, 0);
+  assert.equal(r2.headCalls.length, 2);
+  assert.deepEqual(spy.getInvocations(), []);
   assert.equal(api.posts.length, 2);
   assert.equal(api.posts[1].idempotencyKey, post1.idempotencyKey);
 
-  // --color routes >= 2 MB through gs instead of ocrmypdf
+  // --color routes a fresh >= 2 MB file through gs instead of ocrmypdf
   spy.resetInvocations();
+  r2.clearObjects();
   const colorRun = await runImportPapersCli([papersFile, '--http', '--color'], {
     env,
   });

@@ -139,7 +139,10 @@ export async function getPublicPaperHub(
     }),
     database.post.findMany({
       where: { examKey },
-      orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
+      orderBy: [
+        { publishedAt: { sort: 'desc', nulls: 'last' } },
+        { id: 'asc' },
+      ],
       take: 12,
       select: linkedPostFields,
     }),

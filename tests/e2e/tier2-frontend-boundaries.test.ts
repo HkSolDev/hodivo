@@ -111,10 +111,12 @@ async function installPdfJsSpy(page: Page): Promise<void> {
       get() {
         return currentLib;
       },
-      set(lib: {
-        getDocument?: (opts: Record<string, unknown>) => unknown;
-      }) {
-        if (lib && typeof lib === 'object' && typeof lib.getDocument === 'function') {
+      set(lib: { getDocument?: (opts: Record<string, unknown>) => unknown }) {
+        if (
+          lib &&
+          typeof lib === 'object' &&
+          typeof lib.getDocument === 'function'
+        ) {
           currentLib = new Proxy(lib, {
             get(target, prop, receiver) {
               if (prop === 'getDocument') {
@@ -817,10 +819,7 @@ describe('Tier 2 — Frontend, pdf.js & SEO Boundaries (T2-46..T2-65)', () => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    for (const slug of [
-      'null-preview-questions',
-      'empty-preview-questions',
-    ]) {
+    for (const slug of ['null-preview-questions', 'empty-preview-questions']) {
       const res = await page.goto(`${nextServer.url}/papers/upsc-nda/${slug}`);
       assert.equal(res?.status(), 200);
       const mainText = await page.locator('main').innerText();
@@ -947,9 +946,9 @@ describe('Tier 2 — Frontend, pdf.js & SEO Boundaries (T2-46..T2-65)', () => {
       const res = await page.goto(`${nextServer.url}/jobs/${id}`);
       assert.equal(res?.status(), 200);
       await expect(page.locator('#previous-year-papers')).toHaveCount(0);
-      await expect(
-        page.locator('a[href="#previous-year-papers"]'),
-      ).toHaveCount(0);
+      await expect(page.locator('a[href="#previous-year-papers"]')).toHaveCount(
+        0,
+      );
     }
   });
 

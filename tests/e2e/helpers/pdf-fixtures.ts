@@ -77,8 +77,7 @@ export function createSyntheticPdf(
     (_, i) => `${4 + i * 2} 0 R`,
   );
   const pagesObj = `<< /Type /Pages /Kids [${kidRefs.join(' ')}] /Count ${pageCount} >>`;
-  const fontObj =
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+  const fontObj = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
 
   const objects: string[] = [catalogObj, pagesObj, fontObj];
   const pageContents: string[] = [];
@@ -131,13 +130,18 @@ export function createSyntheticPdf(
     objects.push(`<< /Length ${contentLength} >>\nstream\n${content}endstream`);
   }
 
-  const chunks: Buffer[] = [Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'binary')];
+  const chunks: Buffer[] = [
+    Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'binary'),
+  ];
   let byteOffset = chunks[0].length;
   const offsets: number[] = [];
 
   for (let i = 0; i < objects.length; i += 1) {
     offsets.push(byteOffset);
-    const entry = Buffer.from(`${i + 1} 0 obj\n${objects[i]}\nendobj\n`, 'binary');
+    const entry = Buffer.from(
+      `${i + 1} 0 obj\n${objects[i]}\nendobj\n`,
+      'binary',
+    );
     chunks.push(entry);
     byteOffset += entry.length;
   }
@@ -228,6 +232,11 @@ function makeValidPdf(minBytes = 0) {
     String(o4).padStart(10, '0') + ' 00000 n \\n' +
     'trailer\\n<< /Size 5 /Root 1 0 R >>\\nstartxref\\n' + xrefOffset + '\\n%%EOF\\n';
   return Buffer.from(header + body + streamObj + trailer, 'binary');
+}
+
+if (tool === 'ocrmypdf' && args.includes('--help')) {
+  console.log('--jbig2-lossless');
+  process.exit(0);
 }
 
 if (args.includes('--version') || args.includes('-v')) {

@@ -86,7 +86,10 @@ function hmacSha256(key: Buffer | string, data: string): Buffer {
   return createHmac('sha256', key).update(data, 'utf8').digest();
 }
 
-function headerValue(headers: IncomingHttpHeaders, name: string): string | null {
+function headerValue(
+  headers: IncomingHttpHeaders,
+  name: string,
+): string | null {
   const value = headers[name.toLowerCase()];
   if (typeof value === 'string') return value;
   if (Array.isArray(value)) return value.join(', ');
@@ -188,7 +191,9 @@ function verifySigV4Authorization(
   url: URL,
   body: Buffer,
   options: RangeR2ServerOptions,
-): { ok: true; amzDate: string; amzContentSha256: string } | { ok: false; status: number; code: string; message: string } {
+):
+  | { ok: true; amzDate: string; amzContentSha256: string }
+  | { ok: false; status: number; code: string; message: string } {
   const auth = headerValue(request.headers, 'authorization');
   const amzDate = headerValue(request.headers, 'x-amz-date');
   const amzContentSha256 = headerValue(request.headers, 'x-amz-content-sha256');
@@ -239,7 +244,8 @@ function verifySigV4Authorization(
       ok: false,
       status: 403,
       code: 'AuthorizationHeaderMalformed',
-      message: 'Authorization header is missing Credential, SignedHeaders, or Signature.',
+      message:
+        'Authorization header is missing Credential, SignedHeaders, or Signature.',
     };
   }
 
@@ -292,9 +298,7 @@ function verifySigV4Authorization(
       .sort(([aKey, aVal], [bKey, bVal]) =>
         aKey === bKey ? aVal.localeCompare(bVal) : aKey.localeCompare(bKey),
       )
-      .map(
-        ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`,
-      )
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
       .join('&');
     const canonicalRequest = [
       request.method ?? 'PUT',
@@ -333,7 +337,9 @@ async function readRequestBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
     chunks.push(
-      typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk),
+      typeof chunk === 'string'
+        ? Buffer.from(chunk, 'utf8')
+        : Buffer.from(chunk),
     );
   }
   return Buffer.concat(chunks);
@@ -502,6 +508,11 @@ export async function startRangeAndR2Server(
       ETag: stored.etag,
       'Content-Type': stored.contentType,
       ...(stored.cacheControl ? { 'Cache-Control': stored.cacheControl } : {}),
+      ...Object.fromEntries(
+        Object.entries(stored.headers).filter(([name]) =>
+          name.startsWith('x-amz-meta-'),
+        ),
+      ),
     };
 
     if (rangeHeader) {
@@ -519,7 +530,10 @@ export async function startRangeAndR2Server(
         return;
       }
 
-      const slice = stored.body.subarray(parsedRange.start, parsedRange.end + 1);
+      const slice = stored.body.subarray(
+        parsedRange.start,
+        parsedRange.end + 1,
+      );
       const call = record(206, slice.length);
       if (method === 'HEAD') headCalls.push(call);
       else getCalls.push(call);

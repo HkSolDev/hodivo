@@ -25,7 +25,10 @@ export default async function PapersIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
-      <nav className={`small muted ${styles.breadcrumb}`} aria-label="Breadcrumb">
+      <nav
+        className={`small muted ${styles.breadcrumb}`}
+        aria-label="Breadcrumb"
+      >
         <Link href="/">Home</Link>
         {' › '}
         <span aria-current="page">Previous year papers</span>

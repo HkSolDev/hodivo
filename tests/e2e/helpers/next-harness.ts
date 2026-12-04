@@ -204,56 +204,57 @@ export async function assertCanvasRendered(
   const canvas = page.locator(selector).first();
   await canvas.waitFor({ state: 'visible', timeout: timeoutMs });
 
-  const readStats = () => canvas.evaluate((element): CanvasRenderStats => {
-    if (!(element instanceof HTMLCanvasElement)) {
-      throw new Error('Matched element is not an HTMLCanvasElement.');
-    }
-    const width = element.width;
-    const height = element.height;
-    if (width <= 0 || height <= 0) {
+  const readStats = () =>
+    canvas.evaluate((element): CanvasRenderStats => {
+      if (!(element instanceof HTMLCanvasElement)) {
+        throw new Error('Matched element is not an HTMLCanvasElement.');
+      }
+      const width = element.width;
+      const height = element.height;
+      if (width <= 0 || height <= 0) {
+        return {
+          width,
+          height,
+          nonBlankPixels: 0,
+          distinctChannels: 0,
+          dataUrlLength: 0,
+        };
+      }
+
+      const ctx = element.getContext('2d');
+      if (!ctx) {
+        throw new Error('Could not obtain 2D context from canvas.');
+      }
+
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const data = imageData.data;
+      let nonBlankPixels = 0;
+      const sampledColors = new Set<string>();
+      const stride = Math.max(1, Math.floor((width * height) / 4096));
+
+      for (let pixel = 0; pixel < width * height; pixel += stride) {
+        const idx = pixel * 4;
+        const r = data[idx] ?? 0;
+        const g = data[idx + 1] ?? 0;
+        const b = data[idx + 2] ?? 0;
+        const a = data[idx + 3] ?? 0;
+        if (a > 0 && (r < 250 || g < 250 || b < 250)) {
+          nonBlankPixels += 1;
+        }
+        if (sampledColors.size < 32) {
+          sampledColors.add(`${r},${g},${b},${a}`);
+        }
+      }
+
+      const dataUrl = element.toDataURL('image/png');
       return {
         width,
         height,
-        nonBlankPixels: 0,
-        distinctChannels: 0,
-        dataUrlLength: 0,
+        nonBlankPixels,
+        distinctChannels: sampledColors.size,
+        dataUrlLength: dataUrl.length,
       };
-    }
-
-    const ctx = element.getContext('2d');
-    if (!ctx) {
-      throw new Error('Could not obtain 2D context from canvas.');
-    }
-
-    const imageData = ctx.getImageData(0, 0, width, height);
-    const data = imageData.data;
-    let nonBlankPixels = 0;
-    const sampledColors = new Set<string>();
-    const stride = Math.max(1, Math.floor((width * height) / 4096));
-
-    for (let pixel = 0; pixel < width * height; pixel += stride) {
-      const idx = pixel * 4;
-      const r = data[idx] ?? 0;
-      const g = data[idx + 1] ?? 0;
-      const b = data[idx + 2] ?? 0;
-      const a = data[idx + 3] ?? 0;
-      if (a > 0 && (r < 250 || g < 250 || b < 250)) {
-        nonBlankPixels += 1;
-      }
-      if (sampledColors.size < 32) {
-        sampledColors.add(`${r},${g},${b},${a}`);
-      }
-    }
-
-    const dataUrl = element.toDataURL('image/png');
-    return {
-      width,
-      height,
-      nonBlankPixels,
-      distinctChannels: sampledColors.size,
-      dataUrlLength: dataUrl.length,
-    };
-  });
+    });
 
   let stats = await readStats();
   while (stats.nonBlankPixels === 0 && stats.distinctChannels <= 1) {

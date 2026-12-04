@@ -1,10 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Prisma, type PrismaClient } from '../../generated/prisma/index.js';
 import { prisma } from '../db.js';
-import {
-  ImportRequestError,
-  isRecord,
-} from './researched-jobs-validation.js';
+import { ImportRequestError, isRecord } from './researched-jobs-validation.js';
 import {
   validateExamUpdateBatch,
   type ValidatedExamUpdate,
@@ -131,10 +128,7 @@ async function assertLinkedPosts(
     select: { id: true, recruitmentId: true },
   });
   if (posts.length !== postIds.length) {
-    throw new ImportRequestError(
-      400,
-      'One or more postIds do not exist.',
-    );
+    throw new ImportRequestError(400, 'One or more postIds do not exist.');
   }
   if (posts.some((post) => post.recruitmentId !== recruitmentId)) {
     throw new ImportRequestError(
@@ -186,8 +180,7 @@ async function processExamUpdateItem(
           title: item.recruitment.title,
           cycleLabel: item.recruitment.cycleLabel,
           advertisementNumber: item.recruitment.advertisementNumber,
-          officialNotificationUrl:
-            item.recruitment.officialNotificationUrl,
+          officialNotificationUrl: item.recruitment.officialNotificationUrl,
         },
         update: {
           issuerKey: item.recruitment.issuerKey,
@@ -215,16 +208,9 @@ async function processExamUpdateItem(
       });
 
       await assertLinkedPosts(tx, recruitment.id, item.postIds);
-      await assertSupersedes(
-        tx,
-        recruitment.id,
-        item.supersedesUpdateId,
-      );
+      await assertSupersedes(tx, recruitment.id, item.supersedesUpdateId);
 
-      const publishedAt = publishedAtFor(
-        item,
-        existing?.publishedAt ?? null,
-      );
+      const publishedAt = publishedAtFor(item, existing?.publishedAt ?? null);
       const shared = {
         kind: item.kind,
         scope: item.scope,
@@ -366,21 +352,14 @@ export async function runIdempotentExamUpdateBatchImport(
       where: { batchId: batch.id },
       orderBy: { itemIndex: 'asc' },
     });
-    return formatBatchResponse(
-      batch.id,
-      batch.idempotencyKey,
-      true,
-      saved,
-    );
+    return formatBatchResponse(batch.id, batch.idempotencyKey, true, saved);
   }
 
   const existingItems = await database.importJobItem.findMany({
     where: { batchId: batch.id },
     orderBy: { itemIndex: 'asc' },
   });
-  const completedIndexes = new Set(
-    existingItems.map((row) => row.itemIndex),
-  );
+  const completedIndexes = new Set(existingItems.map((row) => row.itemIndex));
   const replayedFromExisting = existingItems.length > 0;
 
   for (let itemIndex = 0; itemIndex < validated.length; itemIndex += 1) {

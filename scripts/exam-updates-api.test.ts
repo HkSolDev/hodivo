@@ -35,7 +35,10 @@ const admitCard = {
 };
 
 test('exam-update import requires the ingestion credential', async (t) => {
-  const app = buildApp(undefined, { AUTH_ENABLED: 'false', INGEST_TOKEN: token });
+  const app = buildApp(undefined, {
+    AUTH_ENABLED: 'false',
+    INGEST_TOKEN: token,
+  });
   t.after(() => app.close());
   const response = await app.inject({
     method: 'POST',
@@ -47,7 +50,10 @@ test('exam-update import requires the ingestion credential', async (t) => {
 });
 
 test('exam-update import rejects a payload for a different kind before writing', async (t) => {
-  const app = buildApp(undefined, { AUTH_ENABLED: 'false', INGEST_TOKEN: token });
+  const app = buildApp(undefined, {
+    AUTH_ENABLED: 'false',
+    INGEST_TOKEN: token,
+  });
   t.after(() => app.close());
   const response = await app.inject({
     method: 'POST',
@@ -57,7 +63,9 @@ test('exam-update import rejects a payload for a different kind before writing',
       'idempotency-key': 'exam-updates-invalid-kind',
     },
     payload: {
-      updates: [{ ...admitCard, details: { listType: 'SHORTLIST', lists: [] } }],
+      updates: [
+        { ...admitCard, details: { listType: 'SHORTLIST', lists: [] } },
+      ],
     },
   });
   assert.equal(response.statusCode, 400);
@@ -109,7 +117,12 @@ async function fixture(t: TestContext, env: NodeJS.ProcessEnv = {}) {
       data: { name: slug, url: `https://ssc.gov.in/notices/${slug}` },
     });
     const post = await database.post.create({
-      data: { sourceId: source.id, postName: slug, slug, examKey: 'ssc-example' },
+      data: {
+        sourceId: source.id,
+        postName: slug,
+        slug,
+        examKey: 'ssc-example',
+      },
     });
     const linked = await app.inject({
       method: 'POST',
@@ -158,146 +171,235 @@ function nextCycle() {
   };
 }
 
-test('a published update has a public detail with zero related jobs', { skip: !connection }, async (t) => {
-  const { publish, detail } = await fixture(t);
-  await publish(admitCard);
-  const update = await detail();
-  assert.equal(update.slug, admitCard.slug);
-  assert.deepEqual(update.relatedJobs, []);
-});
+test(
+  'a published update has a public detail with zero related jobs',
+  { skip: !connection },
+  async (t) => {
+    const { publish, detail } = await fixture(t);
+    await publish(admitCard);
+    const update = await detail();
+    assert.equal(update.slug, admitCard.slug);
+    assert.deepEqual(update.relatedJobs, []);
+  },
+);
 
-test('an update published in 2026 stays attached to the 2025 cycle', { skip: !connection }, async (t) => {
-  const { publish, detail, linkPost, jobUpdates } = await fixture(t);
-  const other = nextCycle();
-  await publish(admitCard, other);
-  await linkPost(admitCard.recruitment.identityKey, 'example-job-2025');
-  await linkPost(other.recruitment.identityKey, 'example-job-2026');
-  assert.equal((await detail()).recruitment.cycleLabel, '2025');
-  assert.deepEqual(await jobUpdates('example-job-2025'), [admitCard.slug]);
-  assert.deepEqual(await jobUpdates('example-job-2026'), [other.slug]);
-});
+test(
+  'an update published in 2026 stays attached to the 2025 cycle',
+  { skip: !connection },
+  async (t) => {
+    const { publish, detail, linkPost, jobUpdates } = await fixture(t);
+    const other = nextCycle();
+    await publish(admitCard, other);
+    await linkPost(admitCard.recruitment.identityKey, 'example-job-2025');
+    await linkPost(other.recruitment.identityKey, 'example-job-2026');
+    assert.equal((await detail()).recruitment.cycleLabel, '2025');
+    assert.deepEqual(await jobUpdates('example-job-2025'), [admitCard.slug]);
+    assert.deepEqual(await jobUpdates('example-job-2026'), [other.slug]);
+  },
+);
 
-test('post-scoped results require explicit links within the same recruitment', { skip: !connection }, async (t) => {
-  const { send, publish, linkPost, jobUpdates } = await fixture(t);
-  const other = nextCycle();
-  await publish({ ...admitCard, publicationStatus: 'DRAFT' }, { ...other, publicationStatus: 'DRAFT' });
-  const first = await linkPost(admitCard.recruitment.identityKey, 'example-post-a');
-  const second = await linkPost(admitCard.recruitment.identityKey, 'example-post-b');
-  const unrelated = await linkPost(other.recruitment.identityKey, 'example-post-other');
-  await publish(result('panel-a', [first]), result('panel-b', [second]), result('unlinked'));
-  assert.equal((await send(result('invalid-panel', [unrelated]))).statusCode, 400);
-  assert.deepEqual(await jobUpdates('example-post-a'), ['panel-a']);
-  assert.deepEqual(await jobUpdates('example-post-b'), ['panel-b']);
-  assert.deepEqual(await jobUpdates('example-post-other'), []);
-});
+test(
+  'post-scoped results require explicit links within the same recruitment',
+  { skip: !connection },
+  async (t) => {
+    const { send, publish, linkPost, jobUpdates } = await fixture(t);
+    const other = nextCycle();
+    await publish(
+      { ...admitCard, publicationStatus: 'DRAFT' },
+      { ...other, publicationStatus: 'DRAFT' },
+    );
+    const first = await linkPost(
+      admitCard.recruitment.identityKey,
+      'example-post-a',
+    );
+    const second = await linkPost(
+      admitCard.recruitment.identityKey,
+      'example-post-b',
+    );
+    const unrelated = await linkPost(
+      other.recruitment.identityKey,
+      'example-post-other',
+    );
+    await publish(
+      result('panel-a', [first]),
+      result('panel-b', [second]),
+      result('unlinked'),
+    );
+    assert.equal(
+      (await send(result('invalid-panel', [unrelated]))).statusCode,
+      400,
+    );
+    assert.deepEqual(await jobUpdates('example-post-a'), ['panel-a']);
+    assert.deepEqual(await jobUpdates('example-post-b'), ['panel-b']);
+    assert.deepEqual(await jobUpdates('example-post-other'), []);
+  },
+);
 
-test('replay preserves the row and slug while distinct items in one notice stay distinct', { skip: !connection }, async (t) => {
-  const { publish, detail, app } = await fixture(t);
-  const [original, second] = await publish(admitCard, result('panel-a'));
-  const [replayed] = await publish({ ...admitCard, slug: 'attempted-slug-change', summary: 'Updated official instructions.' });
-  assert.equal(replayed.id, original.id);
-  assert.notEqual(second.id, original.id);
-  assert.equal(replayed.slug, original.slug);
-  assert.equal((await detail()).summary, 'Updated official instructions.');
-  assert.equal((await app.inject(`${publicUrl}/attempted-slug-change`)).statusCode, 404);
-});
+test(
+  'replay preserves the row and slug while distinct items in one notice stay distinct',
+  { skip: !connection },
+  async (t) => {
+    const { publish, detail, app } = await fixture(t);
+    const [original, second] = await publish(admitCard, result('panel-a'));
+    const [replayed] = await publish({
+      ...admitCard,
+      slug: 'attempted-slug-change',
+      summary: 'Updated official instructions.',
+    });
+    assert.equal(replayed.id, original.id);
+    assert.notEqual(second.id, original.id);
+    assert.equal(replayed.slug, original.slug);
+    assert.equal((await detail()).summary, 'Updated official instructions.');
+    assert.equal(
+      (await app.inject(`${publicUrl}/attempted-slug-change`)).statusCode,
+      404,
+    );
+  },
+);
 
-test('city details can be available separately from an expected admit card', { skip: !connection }, async (t) => {
-  const { publish, detail } = await fixture(t);
-  const city = {
-    ...admitCard,
-    slug: 'example-city-details',
-    sourceItemKey: 'notice-2026-01:city-details',
-    kind: 'CITY_DETAILS',
-    details: { ...admitCard.details, availability: 'AVAILABLE' },
-  };
-  await publish(admitCard, city);
-  assert.equal((await detail()).details.availability, 'EXPECTED');
-  assert.equal((await detail(city.slug)).details.availability, 'AVAILABLE');
-  assert.equal((await detail(city.slug)).details.portalUrl, admitCard.details.portalUrl);
-});
+test(
+  'city details can be available separately from an expected admit card',
+  { skip: !connection },
+  async (t) => {
+    const { publish, detail } = await fixture(t);
+    const city = {
+      ...admitCard,
+      slug: 'example-city-details',
+      sourceItemKey: 'notice-2026-01:city-details',
+      kind: 'CITY_DETAILS',
+      details: { ...admitCard.details, availability: 'AVAILABLE' },
+    };
+    await publish(admitCard, city);
+    assert.equal((await detail()).details.availability, 'EXPECTED');
+    assert.equal((await detail(city.slug)).details.availability, 'AVAILABLE');
+    assert.equal(
+      (await detail(city.slug)).details.portalUrl,
+      admitCard.details.portalUrl,
+    );
+  },
+);
 
-test('later job linking preserves public URL and unpublished updates remain private', { skip: !connection }, async (t) => {
-  const { app, publish, detail, linkPost, jobUpdates } = await fixture(t);
-  await publish(
-    admitCard,
-    { ...result('draft-panel'), publicationStatus: 'DRAFT' },
-    { ...result('review-panel'), publicationStatus: 'IN_REVIEW' },
-  );
-  const before = await detail();
-  await linkPost(admitCard.recruitment.identityKey, 'example-late-job');
-  const after = await detail();
-  assert.equal(after.id, before.id);
-  assert.equal(after.slug, before.slug);
-  assert.deepEqual(after.relatedJobs.map((job: { slug: string }) => job.slug), ['example-late-job']);
-  assert.deepEqual(await jobUpdates('example-late-job'), [admitCard.slug]);
-  assert.equal((await app.inject(`${publicUrl}/draft-panel`)).statusCode, 404);
-  assert.equal((await app.inject(`${publicUrl}/review-panel`)).statusCode, 404);
-  const list = await app.inject(publicUrl);
-  assert.equal(list.statusCode, 200);
-  assert.deepEqual(list.json().items.map((item: { slug: string }) => item.slug), [admitCard.slug]);
-});
+test(
+  'later job linking preserves public URL and unpublished updates remain private',
+  { skip: !connection },
+  async (t) => {
+    const { app, publish, detail, linkPost, jobUpdates } = await fixture(t);
+    await publish(
+      admitCard,
+      { ...result('draft-panel'), publicationStatus: 'DRAFT' },
+      { ...result('review-panel'), publicationStatus: 'IN_REVIEW' },
+    );
+    const before = await detail();
+    await linkPost(admitCard.recruitment.identityKey, 'example-late-job');
+    const after = await detail();
+    assert.equal(after.id, before.id);
+    assert.equal(after.slug, before.slug);
+    assert.deepEqual(
+      after.relatedJobs.map((job: { slug: string }) => job.slug),
+      ['example-late-job'],
+    );
+    assert.deepEqual(await jobUpdates('example-late-job'), [admitCard.slug]);
+    assert.equal(
+      (await app.inject(`${publicUrl}/draft-panel`)).statusCode,
+      404,
+    );
+    assert.equal(
+      (await app.inject(`${publicUrl}/review-panel`)).statusCode,
+      404,
+    );
+    const list = await app.inject(publicUrl);
+    assert.equal(list.statusCode, 200);
+    assert.deepEqual(
+      list.json().items.map((item: { slug: string }) => item.slug),
+      [admitCard.slug],
+    );
+  },
+);
 
-test('the stream syncs standalone publication and withdrawal to the public read database', { skip: !connection }, async (t) => {
-  assert.ok(connection);
-  const redis = new RedisStreamTestServer();
-  await redis.start();
-  t.after(() => redis.stop());
-  const { database: master, publish } = await fixture(t, { SYNC_REDIS_URL: redis.url });
-  const { database: readCopy } = await authDatabase(t, connection);
-  const publicApp = buildApp(undefined, { AUTH_ENABLED: 'false' }, readCopy);
-  t.after(() => publicApp.close());
+test(
+  'the stream syncs standalone publication and withdrawal to the public read database',
+  { skip: !connection },
+  async (t) => {
+    assert.ok(connection);
+    const redis = new RedisStreamTestServer();
+    await redis.start();
+    t.after(() => redis.stop());
+    const { database: master, publish } = await fixture(t, {
+      SYNC_REDIS_URL: redis.url,
+    });
+    const { database: readCopy } = await authDatabase(t, connection);
+    const publicApp = buildApp(undefined, { AUTH_ENABLED: 'false' }, readCopy);
+    t.after(() => publicApp.close());
 
-  async function applyLatestEvent(id: string) {
-    const latest = redis.getStreamEntries(SYNC_STREAM_KEY).at(-1);
-    assert.ok(latest);
-    const event = parseStreamEvent(latest.message);
-    assert.deepEqual(event, { entityType: 'RECRUITMENT_UPDATE', entityId: id });
-    assert.ok(event);
-    await applySyncEvent(event, master, readCopy, {});
-  }
+    async function applyLatestEvent(id: string) {
+      const latest = redis.getStreamEntries(SYNC_STREAM_KEY).at(-1);
+      assert.ok(latest);
+      const event = parseStreamEvent(latest.message);
+      assert.deepEqual(event, {
+        entityType: 'RECRUITMENT_UPDATE',
+        entityId: id,
+      });
+      assert.ok(event);
+      await applySyncEvent(event, master, readCopy, {});
+    }
 
-  const [published] = await publish(admitCard);
-  assert.equal((await publicApp.inject(detailUrl)).statusCode, 404);
-  await applyLatestEvent(published.id);
-  const visible = await publicApp.inject(detailUrl);
-  assert.equal(visible.statusCode, 200, visible.body);
-  assert.deepEqual(visible.json().relatedJobs, []);
+    const [published] = await publish(admitCard);
+    assert.equal((await publicApp.inject(detailUrl)).statusCode, 404);
+    await applyLatestEvent(published.id);
+    const visible = await publicApp.inject(detailUrl);
+    assert.equal(visible.statusCode, 200, visible.body);
+    assert.deepEqual(visible.json().relatedJobs, []);
 
-  await publish({ ...admitCard, publicationStatus: 'DRAFT' });
-  await applyLatestEvent(published.id);
-  assert.equal((await publicApp.inject(detailUrl)).statusCode, 404);
-});
+    await publish({ ...admitCard, publicationStatus: 'DRAFT' });
+    await applyLatestEvent(published.id);
+    assert.equal((await publicApp.inject(detailUrl)).statusCode, 404);
+  },
+);
 
-test('an import without Redis leaves a durable pending update event', { skip: !connection }, async (t) => {
-  const { database, publish } = await fixture(t);
-  const [published] = await publish(admitCard);
-  const events = await database.syncOutbox.findMany({
-    where: { entityId: published.id },
-    select: { entityType: true, status: true },
-  });
-  assert.deepEqual(events, [{ entityType: 'RECRUITMENT_UPDATE', status: 'PENDING' }]);
-});
+test(
+  'an import without Redis leaves a durable pending update event',
+  { skip: !connection },
+  async (t) => {
+    const { database, publish } = await fixture(t);
+    const [published] = await publish(admitCard);
+    const events = await database.syncOutbox.findMany({
+      where: { entityId: published.id },
+      select: { entityType: true, status: true },
+    });
+    assert.deepEqual(events, [
+      { entityType: 'RECRUITMENT_UPDATE', status: 'PENDING' },
+    ]);
+  },
+);
 
-test('correction links survive out-of-order read-copy events', { skip: !connection }, async (t) => {
-  assert.ok(connection);
-  const { database: master, publish } = await fixture(t);
-  const { database: readCopy } = await authDatabase(t, connection);
-  const [original] = await publish(admitCard);
-  const [correction] = await publish({
-    ...admitCard,
-    slug: 'example-admit-card-correction',
-    sourceItemKey: 'notice-2026-02:correction',
-    supersedesUpdateId: original.id,
-  });
-  for (const entityId of [correction.id, original.id, original.id]) {
-    await applySyncEvent({ entityType: 'RECRUITMENT_UPDATE', entityId }, master, readCopy, {});
-  }
-  const copied = await readCopy.recruitmentUpdate.findUniqueOrThrow({
-    where: { id: correction.id },
-  });
-  assert.equal(copied.supersedesUpdateId, original.id);
-});
+test(
+  'correction links survive out-of-order read-copy events',
+  { skip: !connection },
+  async (t) => {
+    assert.ok(connection);
+    const { database: master, publish } = await fixture(t);
+    const { database: readCopy } = await authDatabase(t, connection);
+    const [original] = await publish(admitCard);
+    const [correction] = await publish({
+      ...admitCard,
+      slug: 'example-admit-card-correction',
+      sourceItemKey: 'notice-2026-02:correction',
+      supersedesUpdateId: original.id,
+    });
+    for (const entityId of [correction.id, original.id, original.id]) {
+      await applySyncEvent(
+        { entityType: 'RECRUITMENT_UPDATE', entityId },
+        master,
+        readCopy,
+        {},
+      );
+    }
+    const copied = await readCopy.recruitmentUpdate.findUniqueOrThrow({
+      where: { id: correction.id },
+    });
+    assert.equal(copied.supersedesUpdateId, original.id);
+  },
+);
 
 test(
   'published update listing can continue after the first page',
@@ -389,66 +491,95 @@ test(
   },
 );
 
-test('structured official schedules and scorecard windows survive import', { skip: !connection }, async (t) => {
-  const { publish, detail } = await fixture(t);
-  const examSchedule = { dates: ['2026-02-01', '2026-02-03'] };
-  const scorecard = {
-    url: 'https://ssc.gov.in/example-scorecard',
-    opensAt: '2026-03-01T00:00:00.000Z',
-    closesAt: '2026-03-07T00:00:00.000Z',
-  };
-  const shortlist = result('structured-result');
-  const imported = await publish({
-    ...admitCard,
-    details: {
-      ...admitCard.details,
-      examSchedule,
-      requiredDocuments: ['Photo ID'],
-      reportingInstructions: 'Report an hour before the exam.',
-      officialHelpUrl: 'https://ssc.gov.in/example-help',
-    },
-  }, {
-    ...shortlist,
-    details: {
-      ...shortlist.details,
+test(
+  'structured official schedules and scorecard windows survive import',
+  { skip: !connection },
+  async (t) => {
+    const { publish, detail } = await fixture(t);
+    const examSchedule = { dates: ['2026-02-01', '2026-02-03'] };
+    const scorecard = {
+      url: 'https://ssc.gov.in/example-scorecard',
+      opensAt: '2026-03-01T00:00:00.000Z',
+      closesAt: '2026-03-07T00:00:00.000Z',
+    };
+    const shortlist = result('structured-result');
+    const imported = await publish(
+      {
+        ...admitCard,
+        details: {
+          ...admitCard.details,
+          examSchedule,
+          requiredDocuments: ['Photo ID'],
+          reportingInstructions: 'Report an hour before the exam.',
+          officialHelpUrl: 'https://ssc.gov.in/example-help',
+        },
+      },
+      {
+        ...shortlist,
+        details: {
+          ...shortlist.details,
+          scorecard,
+          nextStage: 'Interview',
+          nextStepDeadline: '2026-03-10T00:00:00.000Z',
+          provisionalConditions: ['Subject to document verification'],
+        },
+      },
+    );
+    assert.deepEqual(
+      imported.map((item: { status: string }) => item.status),
+      ['SUCCEEDED', 'SUCCEEDED'],
+    );
+    assert.deepEqual((await detail()).details.examSchedule, examSchedule);
+    assert.deepEqual(
+      (await detail(shortlist.slug)).details.scorecard,
       scorecard,
-      nextStage: 'Interview',
-      nextStepDeadline: '2026-03-10T00:00:00.000Z',
-      provisionalConditions: ['Subject to document verification'],
-    },
-  });
-  assert.deepEqual(imported.map((item: { status: string }) => item.status), ['SUCCEEDED', 'SUCCEEDED']);
-  assert.deepEqual((await detail()).details.examSchedule, examSchedule);
-  assert.deepEqual((await detail(shortlist.slug)).details.scorecard, scorecard);
-});
+    );
+  },
+);
 
-test('a notice without an official recruitment reference needs explicit identity confirmation', { skip: !connection }, async (t) => {
-  const { app, detail, publish } = await fixture(t);
-  const item = {
-    ...admitCard,
-    recruitment: { ...admitCard.recruitment, advertisementNumber: null },
-  };
-  const [held] = await publish(item);
-  assert.equal(held.status, 'SUCCEEDED');
-  assert.equal((await app.inject(detailUrl)).statusCode, 404);
+test(
+  'a notice without an official recruitment reference needs explicit identity confirmation',
+  { skip: !connection },
+  async (t) => {
+    const { app, detail, publish } = await fixture(t);
+    const item = {
+      ...admitCard,
+      recruitment: { ...admitCard.recruitment, advertisementNumber: null },
+    };
+    const [held] = await publish(item);
+    assert.equal(held.status, 'SUCCEEDED');
+    assert.equal((await app.inject(detailUrl)).statusCode, 404);
 
-  const [verified] = await publish({ ...item, recruitmentIdentityConfirmed: true });
-  assert.equal(verified.id, held.id);
-  assert.equal((await detail()).id, held.id);
-});
+    const [verified] = await publish({
+      ...item,
+      recruitmentIdentityConfirmed: true,
+    });
+    assert.equal(verified.id, held.id);
+    assert.equal((await detail()).id, held.id);
+  },
+);
 
-test('public search matches an official advert or exam name with the selected kind', { skip: !connection }, async (t) => {
-  const { app, publish } = await fixture(t);
-  await publish(admitCard, result('searchable-result'));
-  for (const [q, kind, expected] of [
-    ['EXAMPLE/2025', 'RESULTS', 'searchable-result'],
-    ['Graduate Examination', 'ADMIT_CARDS', admitCard.slug],
-  ]) {
-    const response = await app.inject(`${publicUrl}?${new URLSearchParams({ q, kind })}`);
-    assert.equal(response.statusCode, 200);
-    assert.deepEqual(response.json().items.map((item: { slug: string }) => item.slug), [expected]);
-  }
-  const unrelated = await app.inject(`${publicUrl}?q=EXAMPLE%2F2026`);
-  assert.equal(unrelated.statusCode, 200);
-  assert.deepEqual(unrelated.json().items, []);
-});
+test(
+  'public search matches an official advert or exam name with the selected kind',
+  { skip: !connection },
+  async (t) => {
+    const { app, publish } = await fixture(t);
+    await publish(admitCard, result('searchable-result'));
+    for (const [q, kind, expected] of [
+      ['EXAMPLE/2025', 'RESULTS', 'searchable-result'],
+      ['Graduate Examination', 'ADMIT_CARDS', admitCard.slug],
+    ]) {
+      const response = await app.inject(
+        `${publicUrl}?${new URLSearchParams({ q, kind })}`,
+      );
+      assert.equal(response.statusCode, 200);
+      assert.deepEqual(
+        response.json().items.map((item: { slug: string }) => item.slug),
+        [expected],
+      );
+    }
+    const unrelated = await app.inject(`${publicUrl}?q=EXAMPLE%2F2026`);
+    assert.equal(unrelated.statusCode, 200);
+    assert.deepEqual(unrelated.json().items, []);
+  },
+);

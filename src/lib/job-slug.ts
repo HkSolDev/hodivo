@@ -30,11 +30,7 @@ export function slugifySegment(
   raw: string,
   options: SlugifySegmentOptions = {},
 ): string {
-  const {
-    maxLength,
-    fallback = '',
-    stripParentheticals = false,
-  } = options;
+  const { maxLength, fallback = '', stripParentheticals = false } = options;
   const source = stripParentheticals ? raw.replace(/\([^)]*\)/g, ' ') : raw;
   const normalized = source
     .normalize('NFKD')

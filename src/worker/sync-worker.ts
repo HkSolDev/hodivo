@@ -378,7 +378,10 @@ export async function syncRecruitmentUpdate(
     });
     if (corrections.length > 0) {
       await tx.recruitmentUpdate.updateMany({
-        where: { id: { in: corrections.map(({ id }) => id) }, supersedesUpdateId: null },
+        where: {
+          id: { in: corrections.map(({ id }) => id) },
+          supersedesUpdateId: null,
+        },
         data: { supersedesUpdateId: update.id },
       });
     }

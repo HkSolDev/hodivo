@@ -8,13 +8,13 @@
 - Base: ae22027c658841f4bfd036445a2317179ae5e068, from local origin/main. This includes PR #94 (papers) and PR #93 (zero-SSH ingestion). Remote freshness has not been checked.
 - The previous-year-papers worktree has existing changes and remains separate.
 
-| Boundary | Existing paths |
-| --- | --- |
-| Job to paper | prisma/schema.prisma, components/jobs/job-detail-content.tsx, components/papers/papers-data.ts, app/papers/[examKey]/page.tsx and app/papers/[examKey]/[paperSlug]/page.tsx |
-| Authenticated import | src/routes/import-jobs.ts, src/routes/import-papers.ts, src/lib/exam-papers-importer.ts |
-| Read copy | src/lib/sync-outbox.ts, src/lib/sync-queue.ts, src/worker/sync-worker.ts |
-| Public read and discovery | src/routes/papers.ts, app/papers/[examKey]/[paperSlug]/page.tsx, app/sitemap.ts |
-| Test patterns | scripts/import-papers-api.test.ts, scripts/public-papers-api.test.ts, scripts/sync-exam-paper.test.ts, tests/papers-frontend.test.ts |
+| Boundary                  | Existing paths                                                                                                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job to paper              | prisma/schema.prisma, components/jobs/job-detail-content.tsx, components/papers/papers-data.ts, app/papers/[examKey]/page.tsx and app/papers/[examKey]/[paperSlug]/page.tsx |
+| Authenticated import      | src/routes/import-jobs.ts, src/routes/import-papers.ts, src/lib/exam-papers-importer.ts                                                                                     |
+| Read copy                 | src/lib/sync-outbox.ts, src/lib/sync-queue.ts, src/worker/sync-worker.ts                                                                                                    |
+| Public read and discovery | src/routes/papers.ts, app/papers/[examKey]/[paperSlug]/page.tsx, app/sitemap.ts                                                                                             |
+| Test patterns             | scripts/import-papers-api.test.ts, scripts/public-papers-api.test.ts, scripts/sync-exam-paper.test.ts, tests/papers-frontend.test.ts                                        |
 
 ## Acceptance gates
 

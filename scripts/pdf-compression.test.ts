@@ -93,8 +93,8 @@ test('large PDFs (>= 2 MB, exact threshold & above) with color: false run ocrmyp
   );
 
   const ocrCalls = invocations.filter((c) => c.tool === 'ocrmypdf');
-  assert.equal(ocrCalls.length, 2); // --version probe + compression run
-  assert.deepEqual(ocrCalls[0].args, ['--version']);
+  assert.equal(ocrCalls.length, 2); // --help probe + compression run
+  assert.deepEqual(ocrCalls[0].args, ['--help']);
   const compressArgs = ocrCalls[1].args;
   assert.ok(compressArgs.includes('--optimize'));
   assert.equal(compressArgs[compressArgs.indexOf('--optimize') + 1], '3');
@@ -109,15 +109,15 @@ test('large PDFs (>= 2 MB, exact threshold & above) with color: false run ocrmyp
   assert.equal(qpdfCalls[1].args[0], '--check');
 });
 
-test('ocrmypdf 17.x omits removed --jbig2-lossless flag and never passes lossy JBIG2 flags', async (t) => {
+test('OCRmyPDF omits unsupported --jbig2-lossless flag and never passes lossy JBIG2 flags', async (t) => {
   const spy = createPdfToolSpyDir();
   t.after(() => spy.cleanup());
   const calls: Array<{ binary: string; args: string[] }> = [];
   const runner: PdfCommandRunner = async (binary, args) => {
     calls.push({ binary, args });
     if (binary.endsWith('ocrmypdf')) {
-      if (args.includes('--version')) {
-        return { exitCode: 0, stdout: '17.14.2\n', stderr: '' };
+      if (args.includes('--help')) {
+        return { exitCode: 0, stdout: '--jbig2-lossy', stderr: '' };
       }
       const outputPath = args[args.length - 1];
       await writeFile(outputPath, makeFakePdfBuffer(1024));
@@ -147,7 +147,7 @@ test('ocrmypdf 17.x omits removed --jbig2-lossless flag and never passes lossy J
   assert.equal(result.linearized, true);
 
   const ocrRun = calls.find(
-    (c) => c.binary.endsWith('ocrmypdf') && !c.args.includes('--version'),
+    (c) => c.binary.endsWith('ocrmypdf') && !c.args.includes('--help'),
   );
   assert.ok(ocrRun);
   assert.ok(ocrRun.args.includes('--optimize'));
@@ -194,7 +194,7 @@ test('keeps original when compressed >= original and original is already lineari
   const original = makeFakePdfBuffer(PDF_COMPRESSION_THRESHOLD_BYTES + 4096);
   const runner: PdfCommandRunner = async (binary, args) => {
     if (binary.endsWith('ocrmypdf')) {
-      if (args.includes('--version')) {
+      if (args.includes('--help')) {
         return { exitCode: 0, stdout: '17.14.2\n', stderr: '' };
       }
       const outPath = args[args.length - 1];
