@@ -349,19 +349,10 @@ export async function syncRecruitmentUpdate(
 
   const { recruitment, posts, ...updateData } = update;
   const postIds = posts.map((link) => link.postId);
-  let supersedesUpdateId = updateData.supersedesUpdateId;
-  if (supersedesUpdateId) {
-    const target = await slave.recruitmentUpdate.findUnique({
-      where: { id: supersedesUpdateId },
-      select: { id: true },
-    });
-    if (!target) supersedesUpdateId = null;
-  }
-  const row = {
-    ...updateData,
-    supersedesUpdateId,
-    details: updateData.details as Prisma.InputJsonValue,
-  };
+  const corrections = await master.recruitmentUpdate.findMany({
+    where: { supersedesUpdateId: update.id },
+    select: { id: true },
+  });
 
   await slave.$transaction(async (tx) => {
     await tx.recruitment.upsert({
@@ -369,11 +360,28 @@ export async function syncRecruitmentUpdate(
       create: recruitment,
       update: recruitment,
     });
+    const target = updateData.supersedesUpdateId
+      ? await tx.recruitmentUpdate.findUnique({
+          where: { id: updateData.supersedesUpdateId },
+          select: { id: true },
+        })
+      : null;
+    const row = {
+      ...updateData,
+      supersedesUpdateId: target?.id ?? null,
+      details: updateData.details as Prisma.InputJsonValue,
+    };
     await tx.recruitmentUpdate.upsert({
       where: { id: update.id },
       create: row,
       update: row,
     });
+    if (corrections.length > 0) {
+      await tx.recruitmentUpdate.updateMany({
+        where: { id: { in: corrections.map(({ id }) => id) }, supersedesUpdateId: null },
+        data: { supersedesUpdateId: update.id },
+      });
+    }
     await tx.recruitmentUpdatePost.deleteMany({
       where: {
         updateId: update.id,

@@ -278,3 +278,23 @@ test('an import without Redis leaves a durable pending update event', { skip: !c
   });
   assert.deepEqual(events, [{ entityType: 'RECRUITMENT_UPDATE', status: 'PENDING' }]);
 });
+
+test('correction links survive out-of-order read-copy events', { skip: !connection }, async (t) => {
+  assert.ok(connection);
+  const { database: master, publish } = await fixture(t);
+  const { database: readCopy } = await authDatabase(t, connection);
+  const [original] = await publish(admitCard);
+  const [correction] = await publish({
+    ...admitCard,
+    slug: 'example-admit-card-correction',
+    sourceItemKey: 'notice-2026-02:correction',
+    supersedesUpdateId: original.id,
+  });
+  for (const entityId of [correction.id, original.id, original.id]) {
+    await applySyncEvent({ entityType: 'RECRUITMENT_UPDATE', entityId }, master, readCopy, {});
+  }
+  const copied = await readCopy.recruitmentUpdate.findUniqueOrThrow({
+    where: { id: correction.id },
+  });
+  assert.equal(copied.supersedesUpdateId, original.id);
+});
