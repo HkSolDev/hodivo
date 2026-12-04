@@ -1,0 +1,390 @@
+import type { Metadata } from 'next';
+import { publicPageMetadata } from '../jobs/job-sharing';
+
+export type ExamUpdateKind = 'RESULT' | 'ADMIT_CARD' | 'CITY_DETAILS';
+export type ExamUpdateScope =
+  'RECRUITMENT_WIDE' | 'POST_SCOPED' | 'LIMITED_OR_UNRESOLVED';
+export type ExamUpdateStatus = 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED';
+export type ExamUpdateListFilter = 'RESULTS' | 'ADMIT_CARDS';
+export type Availability =
+  | 'AVAILABLE'
+  | 'EXPECTED'
+  | 'NOT_YET_AVAILABLE'
+  | 'UNAVAILABLE'
+  | 'EXPIRED'
+  | 'UNKNOWN';
+
+export interface ExamUpdateRecruitment {
+  id?: string;
+  identityKey?: string;
+  issuerKey?: string;
+  title: string;
+  cycleLabel: string;
+  advertisementNumber?: string | null;
+  officialNotificationUrl?: string | null;
+}
+
+export interface ExamUpdateSummary {
+  id: string;
+  slug: string;
+  kind: ExamUpdateKind;
+  scope: ExamUpdateScope;
+  stage: string | null;
+  title: string;
+  summary: string;
+  officialNoticeUrl: string;
+  officialPublishedAt: string | null;
+  verifiedAt: string | null;
+  status: ExamUpdateStatus;
+  publishedAt: string | null;
+  recruitment: ExamUpdateRecruitment;
+}
+
+export interface RelatedJob {
+  id: string;
+  slug: string | null;
+  postName: string;
+  organization: string | null;
+  publishedAt: string | null;
+}
+
+export interface ExamUpdateDetail extends ExamUpdateSummary {
+  recruitmentId?: string;
+  supersedesUpdateId?: string | null;
+  details?: unknown;
+  createdAt?: string;
+  updatedAt?: string;
+  relatedJobs: RelatedJob[];
+}
+
+export interface AdmitCardDetails {
+  availability: Availability | null;
+  portalUrl: string | null;
+  releaseRule: string | null;
+  schedule: string | null;
+  requiredDocuments: string[];
+  reportingInstructions: string | null;
+  officialHelpUrl: string | null;
+  instructions: string | null;
+  notes: string | null;
+}
+
+export interface ResultListEntry {
+  label: string;
+  url: string;
+  postId: string | null;
+  region: string | null;
+}
+
+export interface ResultDetails {
+  listType: string | null;
+  lists: ResultListEntry[];
+  scorecardUrl: string | null;
+  scorecardOpens: string | null;
+  scorecardCloses: string | null;
+  portalUrl: string | null;
+  nextStage: string | null;
+  nextStepDeadline: string | null;
+  provisionalConditions: string[];
+  cutoffUrl: string | null;
+  cutoff: string | number | null;
+  nextSteps: string[] | null;
+  notes: string | null;
+}
+
+const SLUG_SEGMENT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function isValidExamUpdateSlug(value: string): boolean {
+  return value.length > 0 && value.length <= 128 && SLUG_SEGMENT_RE.test(value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function text(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+function httpUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function isRecruitment(value: unknown): value is ExamUpdateRecruitment {
+  return (
+    isRecord(value) &&
+    typeof value.title === 'string' &&
+    typeof value.cycleLabel === 'string'
+  );
+}
+
+function isSummary(value: unknown): value is ExamUpdateSummary {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.slug === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.kind === 'string' &&
+    typeof value.summary === 'string' &&
+    typeof value.officialNoticeUrl === 'string' &&
+    isRecruitment(value.recruitment)
+  );
+}
+
+function isRelatedJob(value: unknown): value is RelatedJob {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.postName === 'string'
+  );
+}
+
+function isDetail(value: unknown): value is ExamUpdateDetail {
+  if (!isRecord(value) || !isSummary(value)) return false;
+  return Array.isArray(value.relatedJobs);
+}
+
+function availability(value: unknown): Availability | null {
+  return value === 'AVAILABLE' ||
+    value === 'EXPECTED' ||
+    value === 'NOT_YET_AVAILABLE' ||
+    value === 'UNAVAILABLE' ||
+    value === 'EXPIRED' ||
+    value === 'UNKNOWN'
+    ? value
+    : null;
+}
+
+function textItems(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.map(text).filter((item): item is string => item !== null)
+    : [];
+}
+
+function formatSchedule(value: unknown): string | null {
+  if (!isRecord(value)) return null;
+  const dates = textItems(value.dates)
+    .map(formatExamUpdateDate)
+    .filter(Boolean);
+  if (dates.length) return dates.join(', ');
+  const start = formatExamUpdateDate(text(value.startDate));
+  const end = formatExamUpdateDate(text(value.endDate));
+  return start && end ? `${start} to ${end}` : null;
+}
+
+export function parseAdmitCardDetails(raw: unknown): AdmitCardDetails | null {
+  if (!isRecord(raw)) return null;
+  return {
+    availability: availability(raw.availability),
+    portalUrl: httpUrl(raw.portalUrl),
+    releaseRule: text(raw.releaseRule),
+    schedule: formatSchedule(raw.examSchedule) ?? text(raw.schedule),
+    requiredDocuments: textItems(raw.requiredDocuments),
+    reportingInstructions: text(raw.reportingInstructions),
+    officialHelpUrl: httpUrl(raw.officialHelpUrl),
+    instructions: text(raw.instructions),
+    notes: text(raw.notes),
+  };
+}
+
+export function parseResultDetails(raw: unknown): ResultDetails | null {
+  if (!isRecord(raw)) return null;
+  const lists: ResultListEntry[] = [];
+  if (Array.isArray(raw.lists)) {
+    for (const entry of raw.lists) {
+      if (!isRecord(entry)) continue;
+      const label = text(entry.label);
+      const url = httpUrl(entry.url);
+      if (!label || !url) continue;
+      lists.push({
+        label,
+        url,
+        postId: text(entry.postId),
+        region: text(entry.region),
+      });
+    }
+  }
+  const cutoff =
+    typeof raw.cutoff === 'number' && Number.isFinite(raw.cutoff)
+      ? raw.cutoff
+      : text(raw.cutoff);
+  const singleStep = text(raw.nextSteps);
+  const nextSteps = Array.isArray(raw.nextSteps)
+    ? raw.nextSteps.filter(
+        (step): step is string =>
+          typeof step === 'string' && Boolean(step.trim()),
+      )
+    : singleStep
+      ? [singleStep]
+      : null;
+  const scorecard = isRecord(raw.scorecard) ? raw.scorecard : {};
+  return {
+    listType: text(raw.listType),
+    lists,
+    scorecardUrl: httpUrl(scorecard.url) ?? httpUrl(raw.scorecardUrl),
+    scorecardOpens: formatExamUpdateDate(text(scorecard.opensAt)),
+    scorecardCloses: formatExamUpdateDate(text(scorecard.closesAt)),
+    portalUrl: httpUrl(raw.portalUrl),
+    nextStage: text(raw.nextStage),
+    nextStepDeadline: formatExamUpdateDate(text(raw.nextStepDeadline)),
+    provisionalConditions: textItems(raw.provisionalConditions),
+    cutoffUrl: httpUrl(raw.cutoffUrl),
+    cutoff,
+    nextSteps,
+    notes: text(raw.notes),
+  };
+}
+
+export function examUpdateKindLabel(kind: ExamUpdateKind): string {
+  if (kind === 'RESULT') return 'Result';
+  if (kind === 'ADMIT_CARD') return 'Admit card';
+  return 'City details';
+}
+
+export function examUpdateStatusLabel(status: ExamUpdateStatus): string {
+  if (status === 'PUBLISHED') return 'Published';
+  if (status === 'IN_REVIEW') return 'In review';
+  return 'Draft';
+}
+
+export function examUpdateScopeLabel(scope: ExamUpdateScope): string {
+  if (scope === 'RECRUITMENT_WIDE') return 'Recruitment-wide';
+  if (scope === 'POST_SCOPED') return 'Post-specific';
+  return 'Limited or unresolved';
+}
+
+export function formatExamUpdateDate(
+  value: string | null | undefined,
+): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+export function availabilityLabel(value: Availability | null): string {
+  if (value === 'AVAILABLE') return 'Available';
+  if (value === 'EXPECTED') return 'Expected';
+  if (value === 'NOT_YET_AVAILABLE') return 'Not yet available';
+  if (value === 'UNAVAILABLE') return 'Unavailable';
+  if (value === 'EXPIRED') return 'Expired';
+  if (value === 'UNKNOWN') return 'Unknown';
+  return 'Not specified';
+}
+
+function backendBaseUrl(): string {
+  return process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
+}
+
+export async function fetchExamUpdates(
+  options: {
+    kind?: ExamUpdateListFilter;
+    q?: string;
+    limit?: number;
+    cursor?: string;
+  } = {},
+  fetchImpl: typeof fetch = fetch,
+  baseUrl = backendBaseUrl(),
+): Promise<
+  { items: ExamUpdateSummary[]; nextCursor: string | null } | undefined
+> {
+  const params = new URLSearchParams();
+  if (options.kind) params.set('kind', options.kind);
+  const query = options.q?.trim();
+  if (query) params.set('q', query);
+  if (options.limit) params.set('limit', String(options.limit));
+  if (options.cursor) params.set('cursor', options.cursor);
+  const suffix = params.toString();
+  try {
+    const response = await fetchImpl(
+      `${baseUrl}/api/exam-updates${suffix ? `?${suffix}` : ''}`,
+      { next: { revalidate: 60 } },
+    );
+    if (!response.ok) return undefined;
+    const body: unknown = await response.json();
+    if (!isRecord(body) || !Array.isArray(body.items)) return undefined;
+    return {
+      items: body.items.filter(isSummary),
+      nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+export async function fetchExamUpdateDetail(
+  slug: string,
+): Promise<ExamUpdateDetail | null | undefined> {
+  if (!isValidExamUpdateSlug(slug)) return null;
+  try {
+    const response = await fetch(
+      `${backendBaseUrl()}/api/exam-updates/${encodeURIComponent(slug)}`,
+      { next: { revalidate: 60 } },
+    );
+    if (response.status === 404) return null;
+    if (!response.ok) return undefined;
+    const body: unknown = await response.json();
+    if (!isDetail(body)) return undefined;
+    return {
+      ...body,
+      relatedJobs: body.relatedJobs.filter(isRelatedJob),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+export async function fetchExamUpdatesForJob(
+  jobSlug: string,
+): Promise<ExamUpdateSummary[]> {
+  if (!isValidExamUpdateSlug(jobSlug)) return [];
+  try {
+    const response = await fetch(
+      `${backendBaseUrl()}/api/jobs/${encodeURIComponent(jobSlug)}/exam-updates`,
+      { next: { revalidate: 60 } },
+    );
+    if (!response.ok) return [];
+    const body: unknown = await response.json();
+    if (!isRecord(body) || !Array.isArray(body.items)) return [];
+    return body.items.filter(isSummary);
+  } catch {
+    return [];
+  }
+}
+
+export function examUpdatesIndexMetadata(origin?: string): Metadata {
+  return publicPageMetadata({
+    title: 'Exam Results & Admit Cards',
+    description:
+      'Follow verified Indian government recruitment results, admit cards and city details with official links and publication dates.',
+    pathname: '/exam-updates',
+    origin: origin ?? process.env.SITE_URL,
+  });
+}
+
+export function examUpdateDetailMetadata(
+  update: ExamUpdateDetail,
+  origin?: string,
+): Metadata {
+  return publicPageMetadata({
+    title: `${update.title} — ${update.recruitment.title}`,
+    description:
+      update.summary ||
+      `${examUpdateKindLabel(update.kind)} update for ${update.recruitment.title} (${update.recruitment.cycleLabel}).`,
+    pathname: `/exam-updates/${update.slug}`,
+    origin: origin ?? process.env.SITE_URL,
+  });
+}

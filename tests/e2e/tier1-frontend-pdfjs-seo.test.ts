@@ -160,7 +160,11 @@ async function installPdfJsSpy(page: Page): Promise<void> {
         GlobalWorkerOptions?: { workerSrc?: string };
         getDocument?: (opts: Record<string, unknown>) => unknown;
       }) {
-        if (lib && typeof lib === 'object' && typeof lib.getDocument === 'function') {
+        if (
+          lib &&
+          typeof lib === 'object' &&
+          typeof lib.getDocument === 'function'
+        ) {
           currentLib = new Proxy(lib, {
             get(target, prop, receiver) {
               if (prop === 'getDocument') {
@@ -519,7 +523,10 @@ async function startMockFrontendBackend(
     }
 
     if (pathname === '/api/jobs') {
-      const page = Math.max(1, Number(parsedUrl.searchParams.get('page') ?? '1'));
+      const page = Math.max(
+        1,
+        Number(parsedUrl.searchParams.get('page') ?? '1'),
+      );
       const pageSize = Math.max(
         1,
         Number(parsedUrl.searchParams.get('pageSize') ?? '10'),
@@ -650,7 +657,9 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
         (item) => item['@type'] === 'BreadcrumbList',
       );
       assert.ok(breadcrumb, 'Expected BreadcrumbList JSON-LD on /papers');
-      const items = breadcrumb.itemListElement as Array<Record<string, unknown>>;
+      const items = breadcrumb.itemListElement as Array<
+        Record<string, unknown>
+      >;
       assert.ok(Array.isArray(items) && items.length >= 2);
       assert.equal(items[0]?.item, 'https://hodivo.app/');
       assert.equal(items[1]?.item, 'https://hodivo.app/papers');
@@ -670,15 +679,26 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
         /<link[^>]*rel="canonical"[^>]*href="https:\/\/hodivo\.app\/papers\/upsc-nda"/i,
       );
       assert.match(html, new RegExp(`href="${paperPath}"`));
-      assert.match(html, /NDA &amp; NA \(I\) 2026 Mathematics|NDA & NA \(I\) 2026 Mathematics/);
-      assert.match(html, /UPSC NDA &amp; NA \(I\) 2026 Recruitment|UPSC NDA & NA \(I\) 2026 Recruitment/);
+      assert.match(
+        html,
+        /NDA &amp; NA \(I\) 2026 Mathematics|NDA & NA \(I\) 2026 Mathematics/,
+      );
+      assert.match(
+        html,
+        /UPSC NDA &amp; NA \(I\) 2026 Recruitment|UPSC NDA & NA \(I\) 2026 Recruitment/,
+      );
 
       const jsonLd = extractJsonLdBlocks(html);
       const breadcrumb = jsonLd.find(
         (item) => item['@type'] === 'BreadcrumbList',
       );
-      assert.ok(breadcrumb, 'Expected BreadcrumbList JSON-LD on /papers/upsc-nda');
-      const items = breadcrumb.itemListElement as Array<Record<string, unknown>>;
+      assert.ok(
+        breadcrumb,
+        'Expected BreadcrumbList JSON-LD on /papers/upsc-nda',
+      );
+      const items = breadcrumb.itemListElement as Array<
+        Record<string, unknown>
+      >;
       assert.ok(Array.isArray(items) && items.length >= 3);
       assert.equal(items[2]?.item, 'https://hodivo.app/papers/upsc-nda');
     });
@@ -694,7 +714,10 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       );
       assert.match(html, /JKSSB Driver Recruitment 2026/);
       assert.match(html, /href="\/jobs\/jkssb-driver-2026-job"/);
-      assert.match(html, /no (?:previous year )?papers|coming soon|not available yet/i);
+      assert.match(
+        html,
+        /no (?:previous year )?papers|coming soon|not available yet/i,
+      );
     });
 
     it('T1-47 (F23): SSR /papers/[examKey]/[paperSlug] renders unified Question Paper + Answer Key tabs and visible metadata', async (t) => {
@@ -770,8 +793,10 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
 
       const hiddenOcrCount = await page
         .locator('main .sr-only, main [hidden], main [aria-hidden="true"]')
-        .evaluateAll((elements) =>
-          elements.filter((el) => (el.textContent?.trim().length ?? 0) > 80).length,
+        .evaluateAll(
+          (elements) =>
+            elements.filter((el) => (el.textContent?.trim().length ?? 0) > 80)
+              .length,
         );
       assert.equal(
         hiddenOcrCount,
@@ -799,7 +824,9 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
         (item) => item['@type'] === 'BreadcrumbList',
       );
       assert.ok(breadcrumb, 'Expected BreadcrumbList JSON-LD on paper detail');
-      const items = breadcrumb.itemListElement as Array<Record<string, unknown>>;
+      const items = breadcrumb.itemListElement as Array<
+        Record<string, unknown>
+      >;
       assert.equal(items.length, 4);
       assert.equal(items[0]?.item, 'https://hodivo.app/');
       assert.equal(items[1]?.item, 'https://hodivo.app/papers');
@@ -828,7 +855,10 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       );
 
       const calls = await readPdfJsCalls(page);
-      assert.ok(calls.length >= 1, 'Expected pdfjsLib.getDocument to be called');
+      assert.ok(
+        calls.length >= 1,
+        'Expected pdfjsLib.getDocument to be called',
+      );
       const firstCall = calls[0]!;
       assert.equal(
         firstCall.url,
@@ -886,12 +916,8 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
 
       await expect(page.getByText(/1\s*(?:\/|of)\s*3/i).first()).toBeVisible();
 
-      const nextButton = page
-        .getByRole('button', { name: /next/i })
-        .first();
-      const prevButton = page
-        .getByRole('button', { name: /prev/i })
-        .first();
+      const nextButton = page.getByRole('button', { name: /next/i }).first();
+      const prevButton = page.getByRole('button', { name: /prev/i }).first();
 
       await nextButton.click();
       await expect(page.getByText(/2\s*(?:\/|of)\s*3/i).first()).toBeVisible();
@@ -931,7 +957,10 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       await installPdfJsSpy(page);
 
       await page.goto(`${nextServer.url}${paperPath}`);
-      await assertCanvasRendered(page, 'canvas[aria-label$="question paper page 1"][data-rendered-page="1"]');
+      await assertCanvasRendered(
+        page,
+        'canvas[aria-label$="question paper page 1"][data-rendered-page="1"]',
+      );
       const qpCanvasDataUrl = await page
         .locator('canvas')
         .first()
@@ -954,7 +983,10 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
         })
         .toBe(true);
 
-      await assertCanvasRendered(page, 'canvas[aria-label$="answer key page 1"][data-rendered-page="1"]');
+      await assertCanvasRendered(
+        page,
+        'canvas[aria-label$="answer key page 1"][data-rendered-page="1"]',
+      );
       const akCanvasDataUrl = await page
         .locator('canvas')
         .first()
@@ -970,7 +1002,10 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
         .filter({ hasText: /question paper/i })
         .first();
       await qpTab.click();
-      await assertCanvasRendered(page, 'canvas[aria-label$="question paper page 1"][data-rendered-page="1"]');
+      await assertCanvasRendered(
+        page,
+        'canvas[aria-label$="question paper page 1"][data-rendered-page="1"]',
+      );
       assert.deepEqual(pageErrors, []);
     });
 
@@ -1049,12 +1084,8 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       const section = page.locator('#previous-year-papers');
       await expect(section).toBeVisible();
       await expect(section).toContainText(/Previous year papers/i);
-      await expect(
-        section.locator(`a[href="${paperPath}"]`),
-      ).toBeVisible();
-      await expect(
-        section.locator('a[href="/papers/upsc-nda"]'),
-      ).toBeVisible();
+      await expect(section.locator(`a[href="${paperPath}"]`)).toBeVisible();
+      await expect(section.locator('a[href="/papers/upsc-nda"]')).toBeVisible();
     });
 
     it('T1-56 (F25): /jobs/[id] ON THIS PAGE sidebar & mobile strip include jump link to #previous-year-papers when papers.length > 0', async (t) => {
@@ -1067,7 +1098,9 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       await page.goto(`${nextServer.url}/jobs/upsc-nda-na-2026-job`);
 
       const desktopJump = page
-        .locator('nav[aria-label="Jump to job section"] a[href="#previous-year-papers"]')
+        .locator(
+          'nav[aria-label="Jump to job section"] a[href="#previous-year-papers"]',
+        )
         .first();
       await expect(desktopJump).toBeVisible();
       await desktopJump.click();
@@ -1076,7 +1109,9 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${nextServer.url}/jobs/upsc-nda-na-2026-job`);
       const mobileJump = page
-        .locator('nav[aria-label="Jump to job section"] a[href="#previous-year-papers"]')
+        .locator(
+          'nav[aria-label="Jump to job section"] a[href="#previous-year-papers"]',
+        )
         .filter({ visible: true })
         .first();
       await expect(mobileJump).toBeVisible();
@@ -1092,9 +1127,9 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       assert.equal(res?.status(), 200);
 
       await expect(page.locator('#previous-year-papers')).toHaveCount(0);
-      await expect(
-        page.locator('a[href="#previous-year-papers"]'),
-      ).toHaveCount(0);
+      await expect(page.locator('a[href="#previous-year-papers"]')).toHaveCount(
+        0,
+      );
       const mainText = await page.locator('main').innerText();
       assert.doesNotMatch(mainText, /Previous year papers/i);
     });
@@ -1133,9 +1168,7 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       t.after(() => page.close());
 
       await page.goto(nextServer.url);
-      const papersFooterLink = page
-        .locator('footer a[href="/papers"]')
-        .first();
+      const papersFooterLink = page.locator('footer a[href="/papers"]').first();
       await expect(papersFooterLink).toBeVisible();
       await expect(papersFooterLink).toHaveText('Previous year papers');
 

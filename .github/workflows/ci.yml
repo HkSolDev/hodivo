@@ -56,6 +56,10 @@ jobs:
         run: |
           pnpm exec prisma migrate deploy --config prisma7.config.ts
           node --input-type=module -e "import pg from 'pg'; const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect(); await db.query('CREATE DATABASE aptus_search_fixture'); await db.end();"
+      - name: Install PDF test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qpdf ocrmypdf ghostscript tesseract-ocr-eng
       - name: Install test browser
         run: pnpm exec playwright install --with-deps chromium
       - name: Production dependency audit

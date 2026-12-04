@@ -3,7 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { PdfReader } from '../../lib/prepare-file/pdf';
 import { loadVendorScript, vendorRoot } from '../../lib/prepare-file/vendor';
-import { formatFileSize, PDF_VIEWER_LOAD_OPTIONS, safePaperPdfUrl } from './papers-data';
+import {
+  formatFileSize,
+  PDF_VIEWER_LOAD_OPTIONS,
+  safePaperPdfUrl,
+} from './papers-data';
 import styles from './papers.module.css';
 
 export function PdfCanvasViewer({
@@ -192,7 +196,9 @@ export function PdfCanvasViewer({
             className="button button-secondary"
             aria-label="Zoom out"
             disabled={status !== 'ready' || zoom <= 0.6}
-            onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.2).toFixed(2))))}
+            onClick={() =>
+              setZoom((z) => Math.max(0.6, Number((z - 0.2).toFixed(2))))
+            }
           >
             −
           </button>
@@ -201,7 +207,9 @@ export function PdfCanvasViewer({
             className="button button-secondary"
             aria-label="Zoom in"
             disabled={status !== 'ready' || zoom >= 2}
-            onClick={() => setZoom((z) => Math.min(2, Number((z + 0.2).toFixed(2))))}
+            onClick={() =>
+              setZoom((z) => Math.min(2, Number((z + 0.2).toFixed(2))))
+            }
           >
             +
           </button>

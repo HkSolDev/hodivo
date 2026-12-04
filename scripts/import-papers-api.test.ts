@@ -355,9 +355,10 @@ await test(
     );
 
     // 4. Hash-skip: new Idempotency-Key with matching hashes and no changes -> action: 'skipped', 0 DB/outbox writes.
-    const revBeforeSkip = await database.examPaperCacheRevision.findUniqueOrThrow(
-      { where: { singleton: true } },
-    );
+    const revBeforeSkip =
+      await database.examPaperCacheRevision.findUniqueOrThrow({
+        where: { singleton: true },
+      });
     const skipRes = await app.inject({
       method: 'POST',
       url: '/api/admin/import-papers',
@@ -391,9 +392,10 @@ await test(
       await database.syncOutbox.count({ where: { entityId: paperId } }),
       3,
     );
-    const revAfterSkip = await database.examPaperCacheRevision.findUniqueOrThrow(
-      { where: { singleton: true } },
-    );
+    const revAfterSkip =
+      await database.examPaperCacheRevision.findUniqueOrThrow({
+        where: { singleton: true },
+      });
     assert.equal(revAfterSkip.revision, revBeforeSkip.revision);
 
     // 5. Same hashes + changed metadata (isPublished: false, language) -> updates and never flips autoCheckEnabled back to true.

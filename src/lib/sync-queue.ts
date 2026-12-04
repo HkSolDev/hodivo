@@ -10,11 +10,13 @@ const ENQUEUE_DEADLINE_MS = 2_000;
 // The worker re-reads the row from Neon, so an event only names what changed:
 // - SOURCE: the source and all of its posts (covers replaced or deleted posts)
 // - EXAM_PAPER: the exam paper row (upsert or delete)
+// - RECRUITMENT_UPDATE: the update, its recruitment parent, and its post links
 // - TYPING_EXAM_VERSION: the version, its exam and its passages
 // - TYPING_PASSAGE / TYPING_ATTEMPT: that single row
 export type SyncEntityType =
   | 'SOURCE'
   | 'EXAM_PAPER'
+  | 'RECRUITMENT_UPDATE'
   | 'TYPING_EXAM_VERSION'
   | 'TYPING_PASSAGE'
   | 'TYPING_ATTEMPT';
@@ -30,6 +32,10 @@ export const sourceSyncEvent = (id: string): SyncEvent => ({
 });
 export const examPaperSyncEvent = (id: string): SyncEvent => ({
   entityType: 'EXAM_PAPER',
+  entityId: id,
+});
+export const recruitmentUpdateSyncEvent = (id: string): SyncEvent => ({
+  entityType: 'RECRUITMENT_UPDATE',
   entityId: id,
 });
 export const examVersionSyncEvent = (id: string): SyncEvent => ({

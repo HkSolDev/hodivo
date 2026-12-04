@@ -103,7 +103,8 @@ function makeJobBundle(
   const post: Record<string, unknown> = {
     postName: overrides.postName ?? `Assistant Commandant ${index}`,
     organization: overrides.sourceName ?? `Union Public Service Commission`,
-    vacancies: overrides.vacancies !== undefined ? overrides.vacancies : 100 + index,
+    vacancies:
+      overrides.vacancies !== undefined ? overrides.vacancies : 100 + index,
     payLevel: 'Level-10',
     minAge: 20,
     maxAge: 25,
@@ -230,11 +231,13 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
           makePaperInput(1, { answerKeyStatus: 'NONE' }),
           makePaperInput(2, {
             answerKeyStatus: 'PROVISIONAL',
-            answerKeyR2Url: 'https://files.hodivo.app/papers/upsc-nda/2-ak-prov.pdf',
+            answerKeyR2Url:
+              'https://files.hodivo.app/papers/upsc-nda/2-ak-prov.pdf',
           }),
           makePaperInput(3, {
             answerKeyStatus: 'FINAL',
-            answerKeyR2Url: 'https://files.hodivo.app/papers/upsc-nda/3-ak-final.pdf',
+            answerKeyR2Url:
+              'https://files.hodivo.app/papers/upsc-nda/3-ak-final.pdf',
           }),
         ],
       }),
@@ -541,9 +544,7 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
       slug: '2026-nda-hash-skip',
     });
     assert.equal(beforeRows.length, 1);
-    const updatedAtBefore = new Date(
-      String(beforeRows[0].updatedAt),
-    ).getTime();
+    const updatedAtBefore = new Date(String(beforeRows[0].updatedAt)).getTime();
     assert.equal(
       (await dualDb.master.findSyncOutbox({ entityType: 'EXAM_PAPER' })).length,
       1,
@@ -630,7 +631,8 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
           makePaperInput(1, {
             slug: '2026-auto-check',
             answerKeyStatus: 'FINAL',
-            answerKeyR2Url: 'https://files.hodivo.app/papers/upsc-nda/final.pdf',
+            answerKeyR2Url:
+              'https://files.hodivo.app/papers/upsc-nda/final.pdf',
             answerKeyHash: sha256Hex('final'),
           }),
         ],
@@ -657,7 +659,8 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
             slug: '2026-auto-check',
             maxMarks: 350,
             answerKeyStatus: 'FINAL',
-            answerKeyR2Url: 'https://files.hodivo.app/papers/upsc-nda/final.pdf',
+            answerKeyR2Url:
+              'https://files.hodivo.app/papers/upsc-nda/final.pdf',
             answerKeyHash: sha256Hex('final'),
           }),
         ],
@@ -748,9 +751,7 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
         'idempotency-key': `t1-10-2-${randomUUID()}`,
       },
       body: JSON.stringify({
-        bundles: [
-          makeJobBundle(10, { vacancies: 275, includeExamKey: false }),
-        ],
+        bundles: [makeJobBundle(10, { vacancies: 275, includeExamKey: false })],
       }),
     });
     assert.equal(second.status, 200);
@@ -1258,8 +1259,14 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
     assert.ok(body.papers.every((p) => p.slug !== '2026-nda-hidden'));
     const maths = body.papers.find((p) => p.slug === '2026-nda-maths');
     assert.ok(maths);
-    assert.equal(maths.questionPaperR2Url, 'https://files.hodivo.app/papers/nda-m.pdf');
-    assert.equal(maths.answerKeyR2Url, 'https://files.hodivo.app/papers/nda-m-ak.pdf');
+    assert.equal(
+      maths.questionPaperR2Url,
+      'https://files.hodivo.app/papers/nda-m.pdf',
+    );
+    assert.equal(
+      maths.answerKeyR2Url,
+      'https://files.hodivo.app/papers/nda-m-ak.pdf',
+    );
     assert.equal(maths.answerKeyStatus, 'FINAL');
     assert.equal(body.jobs.length, 1);
     assert.equal(body.jobs[0].id, post.id);
@@ -1679,7 +1686,10 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
 
     const first = await fetch(`${api.url}/api/jobs/${post.id}`);
     assert.equal(first.status, 200);
-    assert.deepEqual(((await first.json()) as { papers: unknown[] }).papers, []);
+    assert.deepEqual(
+      ((await first.json()) as { papers: unknown[] }).papers,
+      [],
+    );
 
     // Publish a paper on slaveDb -> trigger bumps ExamPaperCacheRevision.
     await dualDb.slaveDb.examPaper.create({

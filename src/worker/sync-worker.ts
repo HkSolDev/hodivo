@@ -19,6 +19,7 @@ export const SYNC_GROUP_NAME = 'hodivo-sync-workers';
 const VALID_ENTITY_TYPES = new Set<SyncEntityType>([
   'SOURCE',
   'EXAM_PAPER',
+  'RECRUITMENT_UPDATE',
   'TYPING_EXAM_VERSION',
   'TYPING_PASSAGE',
   'TYPING_ATTEMPT',
@@ -314,6 +315,92 @@ export async function syncExamPaper(
   };
 }
 
+export async function syncRecruitmentUpdate(
+  updateId: string,
+  master: PrismaClient = prisma,
+  slave: PrismaClient = prismaRead,
+): Promise<void> {
+  const update = await master.recruitmentUpdate.findUnique({
+    where: { id: updateId },
+    include: {
+      recruitment: true,
+      posts: {
+        select: {
+          postId: true,
+          post: { select: { sourceId: true } },
+        },
+      },
+    },
+  });
+
+  if (!update) {
+    await slave.$transaction([
+      slave.recruitmentUpdatePost.deleteMany({ where: { updateId } }),
+      slave.recruitmentUpdate.deleteMany({ where: { id: updateId } }),
+    ]);
+    return;
+  }
+
+  // Linked posts must exist in slave-db before the link trigger accepts them.
+  const sourceIds = new Set(update.posts.map((link) => link.post.sourceId));
+  for (const sourceId of sourceIds) {
+    await syncSource(sourceId, master, slave);
+  }
+
+  const { recruitment, posts, ...updateData } = update;
+  const postIds = posts.map((link) => link.postId);
+  const corrections = await master.recruitmentUpdate.findMany({
+    where: { supersedesUpdateId: update.id },
+    select: { id: true },
+  });
+
+  await slave.$transaction(async (tx) => {
+    await tx.recruitment.upsert({
+      where: { id: recruitment.id },
+      create: recruitment,
+      update: recruitment,
+    });
+    const target = updateData.supersedesUpdateId
+      ? await tx.recruitmentUpdate.findUnique({
+          where: { id: updateData.supersedesUpdateId },
+          select: { id: true },
+        })
+      : null;
+    const row = {
+      ...updateData,
+      supersedesUpdateId: target?.id ?? null,
+      details: updateData.details as Prisma.InputJsonValue,
+    };
+    await tx.recruitmentUpdate.upsert({
+      where: { id: update.id },
+      create: row,
+      update: row,
+    });
+    if (corrections.length > 0) {
+      await tx.recruitmentUpdate.updateMany({
+        where: {
+          id: { in: corrections.map(({ id }) => id) },
+          supersedesUpdateId: null,
+        },
+        data: { supersedesUpdateId: update.id },
+      });
+    }
+    await tx.recruitmentUpdatePost.deleteMany({
+      where: {
+        updateId: update.id,
+        ...(postIds.length > 0 ? { postId: { notIn: postIds } } : {}),
+      },
+    });
+    for (const postId of postIds) {
+      await tx.recruitmentUpdatePost.upsert({
+        where: { updateId_postId: { updateId: update.id, postId } },
+        create: { updateId: update.id, postId },
+        update: {},
+      });
+    }
+  });
+}
+
 export async function applySyncEvent(
   event: SyncEvent,
   master: PrismaClient = prisma,
@@ -353,6 +440,9 @@ export async function applySyncEvent(
       });
       return;
     }
+    case 'RECRUITMENT_UPDATE':
+      await syncRecruitmentUpdate(event.entityId, master, slave);
+      return;
     case 'TYPING_EXAM_VERSION':
       await syncTypingExamVersion(event.entityId, master, slave);
       return;
@@ -374,6 +464,7 @@ export async function runBackfill(
   examVersions: number;
   attempts: number;
   examPapers: number;
+  recruitmentUpdates: number;
 }> {
   if (master === slave) {
     throw new Error('SLAVE_DATABASE_URL must differ from DATABASE_URL.');
@@ -400,6 +491,18 @@ export async function runBackfill(
   }
   await slave.examPaper.deleteMany({
     where: paperIds.length > 0 ? { id: { notIn: paperIds } } : {},
+  });
+
+  const masterUpdates = await master.recruitmentUpdate.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: { id: true },
+  });
+  const updateIds = masterUpdates.map((row) => row.id);
+  for (const id of updateIds) {
+    await syncRecruitmentUpdate(id, master, slave);
+  }
+  await slave.recruitmentUpdate.deleteMany({
+    where: updateIds.length > 0 ? { id: { notIn: updateIds } } : {},
   });
 
   const masterVersions = await master.typingExamVersion.findMany({
@@ -437,6 +540,7 @@ export async function runBackfill(
     examVersions: versionIds.length,
     attempts: attemptIds.length,
     examPapers: paperIds.length,
+    recruitmentUpdates: updateIds.length,
   };
 }
 

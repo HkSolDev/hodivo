@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import {
   createServer,
@@ -131,7 +137,9 @@ async function readJsonBody(request: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
     chunks.push(
-      typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk),
+      typeof chunk === 'string'
+        ? Buffer.from(chunk, 'utf8')
+        : Buffer.from(chunk),
     );
   }
   return Buffer.concat(chunks).toString('utf8');
@@ -159,7 +167,10 @@ async function startMockPapersApiServer(
     const method = (request.method ?? 'GET').toUpperCase();
     const requestUrl = new URL(request.url ?? '/', 'http://127.0.0.1');
 
-    if (method === 'POST' && requestUrl.pathname === '/api/admin/import-papers') {
+    if (
+      method === 'POST' &&
+      requestUrl.pathname === '/api/admin/import-papers'
+    ) {
       const rawBody = await readJsonBody(request);
       const parsed = JSON.parse(rawBody) as Record<string, unknown>;
       const papersRaw = Array.isArray(parsed.papers)
@@ -328,7 +339,10 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
 
     const invocations = spy.getInvocations();
     const ocrCalls = invocations.filter((call) => call.tool === 'ocrmypdf');
-    assert.ok(ocrCalls.length >= 1, '2,097,152 bytes must route to >= 2 MB path');
+    assert.ok(
+      ocrCalls.length >= 1,
+      '2,097,152 bytes must route to >= 2 MB path',
+    );
     const ocrOptimizeCall = ocrCalls.find((call) =>
       call.args.includes('--optimize'),
     );
@@ -489,7 +503,10 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     const smallPath = path.join(workDir, 's.pdf');
     const largeBwPath = path.join(workDir, 'lbw.pdf');
     const largeColorPath = path.join(workDir, 'lcol.pdf');
-    writeFileSync(smallPath, createSyntheticPdf({ pageCount: 1, targetMinBytes: 8192 }));
+    writeFileSync(
+      smallPath,
+      createSyntheticPdf({ pageCount: 1, targetMinBytes: 8192 }),
+    );
     writeFileSync(
       largeBwPath,
       createSyntheticPdf({ pageCount: 2, targetMinBytes: 2_150_000 }),
@@ -520,7 +537,9 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     writeFileSync(
       colJson,
       JSON.stringify({
-        papers: [makePaperJsonEntry(2313, { questionPaperPath: largeColorPath })],
+        papers: [
+          makePaperJsonEntry(2313, { questionPaperPath: largeColorPath }),
+        ],
       }),
     );
     const colRes = await runCliCommand(
@@ -579,8 +598,14 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
         const qpUrl = String(item.questionPaperOfficialUrl ?? '').toLowerCase();
         const akUrl = String(item.answerKeyOfficialUrl ?? '').toLowerCase();
         for (const host of BLOCKED_AGGREGATOR_HOSTS) {
-          assert.ok(!qpUrl.includes(host), `Aggregator leaked in QP URL: ${qpUrl}`);
-          assert.ok(!akUrl.includes(host), `Aggregator leaked in AK URL: ${akUrl}`);
+          assert.ok(
+            !qpUrl.includes(host),
+            `Aggregator leaked in QP URL: ${qpUrl}`,
+          );
+          assert.ok(
+            !akUrl.includes(host),
+            `Aggregator leaked in AK URL: ${akUrl}`,
+          );
         }
       }
     }
@@ -696,8 +721,14 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
       );
       assertCliScriptRan(res);
       assert.notEqual(res.code, 0, `Expected failure on R2 HTTP ${status}`);
-      assert.ok(putAttempts >= 1, `Expected CLI to attempt R2 PUT for status ${status}`);
-      assert.match(`${res.stderr}\n${res.stdout}`, new RegExp(`${status}|error|fail`, 'i'));
+      assert.ok(
+        putAttempts >= 1,
+        `Expected CLI to attempt R2 PUT for status ${status}`,
+      );
+      assert.match(
+        `${res.stderr}\n${res.stdout}`,
+        new RegExp(`${status}|error|fail`, 'i'),
+      );
     }
     assert.equal(api.posts.length, 0);
   });
@@ -772,7 +803,11 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     );
     assert.equal(res.code, 0, `CLI failed: ${res.stderr}\n${res.stdout}`);
     assert.ok(headCount >= 1, 'Expected HEAD preflight check against R2');
-    assert.equal(putCount, 0, 'Expected 0 R2 PUTs when HEAD x-amz-meta-sha256 matches');
+    assert.equal(
+      putCount,
+      0,
+      'Expected 0 R2 PUTs when HEAD x-amz-meta-sha256 matches',
+    );
   });
 
   it('T2-36 (F20): scripts/import-papers.mjs with no input path or nonexistent JSON path exits non-zero', async (t) => {
@@ -781,7 +816,10 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     const noArgRes = await runCliCommand('scripts/import-papers.mjs', []);
     assertCliScriptRan(noArgRes);
     assert.notEqual(noArgRes.code, 0);
-    assert.match(`${noArgRes.stderr}\n${noArgRes.stdout}`, /usage|input|path|file/i);
+    assert.match(
+      `${noArgRes.stderr}\n${noArgRes.stdout}`,
+      /usage|input|path|file/i,
+    );
 
     const missingPath = path.join(workDir, 'missing-papers.json');
     const missingRes = await runCliCommand('scripts/import-papers.mjs', [
@@ -789,7 +827,10 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     ]);
     assertCliScriptRan(missingRes);
     assert.notEqual(missingRes.code, 0);
-    assert.match(`${missingRes.stderr}\n${missingRes.stdout}`, /ENOENT|no such file|not found|missing/i);
+    assert.match(
+      `${missingRes.stderr}\n${missingRes.stdout}`,
+      /ENOENT|no such file|not found|missing/i,
+    );
   });
 
   it('T2-37 (F20): scripts/import-papers.mjs with malformed JSON input exits non-zero cleanly', async (t) => {
@@ -804,7 +845,10 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     ]);
     assertCliScriptRan(res);
     assert.notEqual(res.code, 0);
-    assert.match(`${res.stderr}\n${res.stdout}`, /json|syntax|parse|unexpected/i);
+    assert.match(
+      `${res.stderr}\n${res.stdout}`,
+      /json|syntax|parse|unexpected/i,
+    );
   });
 
   it('T2-38 (F20): scripts/import-papers.mjs --http without INGEST_TOKEN exits non-zero before making HTTP requests', async (t) => {
@@ -880,7 +924,9 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     assert.ok(
       overBatchRes.code !== 0 ||
         (api.posts.length >= 2 &&
-          api.posts.every((p) => p.papers.length >= 1 && p.papers.length <= 500)),
+          api.posts.every(
+            (p) => p.papers.length >= 1 && p.papers.length <= 500,
+          )),
       '501 items must NEVER be sent in a single HTTP POST request',
     );
   });
@@ -978,7 +1024,10 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     );
     assertCliScriptRan(res);
     assert.notEqual(res.code, 0);
-    assert.match(`${res.stderr}\n${res.stdout}`, /aggregator|sarkariresult|blocked|invalid|official/i);
+    assert.match(
+      `${res.stderr}\n${res.stdout}`,
+      /aggregator|sarkariresult|blocked|invalid|official/i,
+    );
     assert.equal(r2.getPutCalls().length, 0);
     assert.equal(api.posts.length, 0);
   });
@@ -1031,7 +1080,10 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
       headers: { Range: 'items=0-10' },
     });
     assert.equal(syntaxRes.status, 416);
-    assert.equal(syntaxRes.headers.get('content-range'), `bytes */${pdf.length}`);
+    assert.equal(
+      syntaxRes.headers.get('content-range'),
+      `bytes */${pdf.length}`,
+    );
   });
 
   it('T2-44 (F18): Missing PDF binary fails loudly with actionable diagnostic (zero silent skips)', async (t) => {
@@ -1055,9 +1107,7 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
       createSyntheticPdf({ pageCount: 1, targetMinBytes: 8192 }),
     );
 
-    const mod = (await import(
-      pathToFileURL(compressionModulePath).href
-    )) as {
+    const mod = (await import(pathToFileURL(compressionModulePath).href)) as {
       compressPdfFile: (
         inputPath: string,
         opts?: { binaries?: { qpdf?: string } },
@@ -1089,7 +1139,9 @@ describe('Tier 2 — Area D: R2, Compression & CLI Boundary / Negative Tests (F1
     writeFileSync(
       jsonPath,
       JSON.stringify({
-        papers: [makePaperJsonEntry(245, { questionPaperPath: nonexistentPdf })],
+        papers: [
+          makePaperJsonEntry(245, { questionPaperPath: nonexistentPdf }),
+        ],
       }),
     );
 

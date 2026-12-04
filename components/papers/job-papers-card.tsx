@@ -27,7 +27,9 @@ export function JobPapersCard({
               <strong>{paper.title}</strong>
               <div className={styles.metaRow}>
                 <span>{paper.year}</span>
-                {paper.stageOrPaper ? <span>· {paper.stageOrPaper}</span> : null}
+                {paper.stageOrPaper ? (
+                  <span>· {paper.stageOrPaper}</span>
+                ) : null}
                 <span className={styles.badge}>
                   {answerKeyStatusLabel(paper.answerKeyStatus)}
                 </span>

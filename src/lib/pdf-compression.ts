@@ -249,16 +249,10 @@ async function shouldPassLegacyJbig2Lossless(
   override?: boolean,
 ): Promise<boolean> {
   if (override !== undefined) return override;
-  const args = ['--version'];
+  const args = ['--help'];
   const result = await runner(ocrmypdfBinary, args, { env, timeoutMs });
   commandsExecuted.push({ tool: 'ocrmypdf', args });
-  const versionOutput = `${result.stdout}\n${result.stderr}`.trim();
-  if (/spy-/i.test(versionOutput)) return true;
-  const match = /\b(\d+)\.\d+/.exec(versionOutput);
-  if (match) {
-    return Number(match[1]) < 17;
-  }
-  return false;
+  return result.exitCode === 0 && /--jbig2-lossless\b/.test(result.stdout);
 }
 
 async function runQpdfLinearize(

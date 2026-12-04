@@ -14,6 +14,10 @@ import type {
   PaperHubResponse,
   PaperHubSummaryItem,
 } from '../components/papers/papers-data';
+import {
+  fetchExamUpdates,
+  isValidExamUpdateSlug,
+} from '../components/exam-updates/exam-updates-data';
 
 const SITEMAP_PAGE_SIZE = 100;
 const SITEMAP_MAX_PAGES = 100;
@@ -67,6 +71,7 @@ export function buildSitemapEntries(
     now?: Date;
     paperHubs?: PaperHubSummaryItem[];
     paperPaths?: string[];
+    examUpdatePaths?: string[];
   } = {},
 ): MetadataRoute.Sitemap {
   const baseOrigin =
@@ -135,10 +140,24 @@ export function buildSitemapEntries(
   jobUrls.sort((a, b) => a.localeCompare(b));
   paperUrls.sort((a, b) => a.localeCompare(b));
 
+  const examUpdateUrls: string[] = [];
+  for (const path of options.examUpdatePaths ?? []) {
+    if (path !== '/exam-updates' && !path.startsWith('/exam-updates/')) {
+      continue;
+    }
+    const url = new URL(path, baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      examUpdateUrls.push(url);
+    }
+  }
+  examUpdateUrls.sort((a, b) => a.localeCompare(b));
+
   return [
     ...staticEntries,
     ...hubUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...paperUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...examUpdateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
   ];
 }
@@ -165,6 +184,30 @@ async function fetchSitemapJobsPage(
     throw new Error('Sitemap refused unconfirmed stale catalogue data.');
   }
   return body;
+}
+
+async function collectExamUpdatePaths(
+  backendUrl: string,
+  fetchImpl: typeof fetch,
+): Promise<string[]> {
+  const paths: string[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < SITEMAP_MAX_PAGES; page += 1) {
+    const result = await fetchExamUpdates(
+      { limit: SITEMAP_PAGE_SIZE, cursor },
+      fetchImpl,
+      backendUrl,
+    );
+    if (!result) break;
+    for (const update of result.items) {
+      if (isValidExamUpdateSlug(update.slug))
+        paths.push(`/exam-updates/${update.slug}`);
+    }
+    if (!result.nextCursor || result.nextCursor === cursor) break;
+    cursor = result.nextCursor;
+  }
+  if (paths.length > 0) paths.unshift('/exam-updates');
+  return paths;
 }
 
 export async function generateSitemap(
@@ -245,6 +288,7 @@ export async function generateSitemap(
     now: options.now,
     paperHubs,
     paperPaths,
+    examUpdatePaths: await collectExamUpdatePaths(backendUrl, fetchImpl),
   });
 }
 

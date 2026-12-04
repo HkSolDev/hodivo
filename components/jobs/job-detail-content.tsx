@@ -23,6 +23,10 @@ import {
 } from './historical-cutoffs-card';
 import { JobPapersCard } from '../papers/job-papers-card';
 import type { PublicPaperSummaryItem } from '../papers/papers-data';
+import {
+  examUpdateKindLabel,
+  type ExamUpdateSummary,
+} from '../exam-updates/exam-updates-data';
 
 type EducationOption = {
   minimum_level?: string | null;
@@ -376,9 +380,11 @@ function ExternalLink({
 export function JobDetailContent({
   job,
   similarJobs = [],
+  examUpdates = [],
 }: {
   job: JobDetailData;
   similarJobs?: PublicJobItem[];
+  examUpdates?: ExamUpdateSummary[];
 }) {
   const source = job.source;
   const reviewed = job.reviewedDetails;
@@ -587,6 +593,9 @@ export function JobDetailContent({
       ? [{ id: 'documents', label: 'Documents' }]
       : []),
     { id: 'links', label: 'Links' },
+    ...(examUpdates.length
+      ? [{ id: 'exam-updates', label: 'Exam updates' }]
+      : []),
     ...(similarJobs.length
       ? [{ id: 'similar-jobs', label: 'Similar jobs' }]
       : []),
@@ -1205,6 +1214,29 @@ export function JobDetailContent({
               </p>
             ) : null}
           </section>
+
+          {examUpdates.length ? (
+            <section id="exam-updates" className={styles.card}>
+              <h2>Exam updates</h2>
+              <ul className={styles.bulletList}>
+                {examUpdates.map((update) => (
+                  <li key={update.id}>
+                    <Link
+                      href={`/exam-updates/${encodeURIComponent(update.slug)}`}
+                    >
+                      {update.title}
+                    </Link>
+                    <span className="small muted">
+                      {' '}
+                      · {examUpdateKindLabel(update.kind)} ·{' '}
+                      {update.recruitment.cycleLabel}
+                      {update.stage ? ` · ${update.stage}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {similarJobs.length ? (
             <SimilarJobsShelf

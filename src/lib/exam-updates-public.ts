@@ -1,0 +1,215 @@
+import type {
+  Prisma,
+  RecruitmentUpdateKind,
+} from '../../generated/prisma/index.js';
+import { prismaRead } from '../db.js';
+
+export const EXAM_UPDATE_KIND_FILTERS: Record<string, RecruitmentUpdateKind[]> =
+  {
+    RESULT: ['RESULT'],
+    RESULTS: ['RESULT'],
+    ADMIT_CARD: ['ADMIT_CARD'],
+    ADMIT_CARDS: ['ADMIT_CARD', 'CITY_DETAILS'],
+    CITY_DETAILS: ['CITY_DETAILS'],
+    CITY: ['CITY_DETAILS'],
+  };
+
+const recruitmentFields = {
+  id: true,
+  identityKey: true,
+  issuerKey: true,
+  title: true,
+  cycleLabel: true,
+  advertisementNumber: true,
+  officialNotificationUrl: true,
+} satisfies Prisma.RecruitmentSelect;
+
+export const publicExamUpdateSummaryFields = {
+  id: true,
+  slug: true,
+  kind: true,
+  scope: true,
+  stage: true,
+  title: true,
+  summary: true,
+  officialNoticeUrl: true,
+  officialPublishedAt: true,
+  verifiedAt: true,
+  status: true,
+  publishedAt: true,
+  recruitment: { select: recruitmentFields },
+} satisfies Prisma.RecruitmentUpdateSelect;
+
+export const publicExamUpdateDetailFields = {
+  ...publicExamUpdateSummaryFields,
+  recruitmentId: true,
+  supersedesUpdateId: true,
+  details: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.RecruitmentUpdateSelect;
+
+const relatedJobFields = {
+  id: true,
+  slug: true,
+  postName: true,
+  organization: true,
+  publishedAt: true,
+} satisfies Prisma.PostSelect;
+
+export type PublicExamUpdateSummary = Prisma.RecruitmentUpdateGetPayload<{
+  select: typeof publicExamUpdateSummaryFields;
+}>;
+
+export interface ListPublicExamUpdatesOptions {
+  q?: string;
+  kinds?: RecruitmentUpdateKind[];
+  limit?: number;
+  cursor?: string;
+}
+
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
+const MAX_RELATED_JOBS = 50;
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
+function boundedLimit(raw: number | undefined): number {
+  if (raw === undefined || !Number.isFinite(raw)) return DEFAULT_LIMIT;
+  return Math.max(1, Math.min(MAX_LIMIT, Math.trunc(raw)));
+}
+
+function publishedWhere(
+  options: ListPublicExamUpdatesOptions,
+): Prisma.RecruitmentUpdateWhereInput {
+  const where: Prisma.RecruitmentUpdateWhereInput = {
+    status: 'PUBLISHED',
+  };
+  if (options.kinds && options.kinds.length > 0) {
+    where.kind = { in: options.kinds };
+  }
+  const query = options.q?.trim();
+  if (query) {
+    const keyword = escapeLike(query);
+    where.OR = [
+      { title: { contains: keyword, mode: 'insensitive' } },
+      { summary: { contains: keyword, mode: 'insensitive' } },
+      {
+        recruitment: {
+          is: {
+            OR: [
+              { title: { contains: keyword, mode: 'insensitive' } },
+              { cycleLabel: { contains: keyword, mode: 'insensitive' } },
+              {
+                advertisementNumber: {
+                  contains: keyword,
+                  mode: 'insensitive',
+                },
+              },
+            ],
+          },
+        },
+      },
+    ];
+  }
+  return where;
+}
+
+export async function listPublicExamUpdates(
+  options: ListPublicExamUpdatesOptions = {},
+  database: typeof prismaRead = prismaRead,
+): Promise<{ items: PublicExamUpdateSummary[]; nextCursor: string | null }> {
+  const limit = boundedLimit(options.limit);
+  const items = await database.recruitmentUpdate.findMany({
+    where: publishedWhere(options),
+    orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
+    ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
+    take: limit + 1,
+    select: publicExamUpdateSummaryFields,
+  });
+  return {
+    items: items.slice(0, limit),
+    nextCursor: items.length > limit ? items[limit - 1].id : null,
+  };
+}
+
+async function listRelatedJobs(
+  update: {
+    id: string;
+    scope: string;
+    recruitmentId: string;
+  },
+  database: typeof prismaRead,
+) {
+  if (update.scope === 'RECRUITMENT_WIDE') {
+    return database.post.findMany({
+      where: {
+        recruitmentId: update.recruitmentId,
+        slug: { not: null },
+      },
+      orderBy: [
+        { publishedAt: { sort: 'desc', nulls: 'last' } },
+        { id: 'asc' },
+      ],
+      take: MAX_RELATED_JOBS,
+      select: relatedJobFields,
+    });
+  }
+
+  const links = await database.recruitmentUpdatePost.findMany({
+    where: {
+      updateId: update.id,
+      post: {
+        is: {
+          slug: { not: null },
+          recruitmentId: update.recruitmentId,
+        },
+      },
+    },
+    orderBy: { postId: 'asc' },
+    take: MAX_RELATED_JOBS,
+    select: { post: { select: relatedJobFields } },
+  });
+  return links.map((link) => link.post);
+}
+
+export async function getPublicExamUpdateDetail(
+  slug: string,
+  database: typeof prismaRead = prismaRead,
+) {
+  const update = await database.recruitmentUpdate.findFirst({
+    where: { slug, status: 'PUBLISHED' },
+    select: publicExamUpdateDetailFields,
+  });
+  if (!update) return null;
+  const relatedJobs = await listRelatedJobs(update, database);
+  return { ...update, relatedJobs };
+}
+
+export async function listPublicExamUpdatesForJob(
+  jobSlug: string,
+  database: typeof prismaRead = prismaRead,
+): Promise<{ items: PublicExamUpdateSummary[] }> {
+  const post = await database.post.findUnique({
+    where: { slug: jobSlug },
+    select: { id: true, recruitmentId: true },
+  });
+  if (!post?.recruitmentId) return { items: [] };
+
+  const items = await database.recruitmentUpdate.findMany({
+    where: {
+      recruitmentId: post.recruitmentId,
+      status: 'PUBLISHED',
+      OR: [
+        { scope: 'RECRUITMENT_WIDE' },
+        { posts: { some: { postId: post.id } } },
+      ],
+    },
+    orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
+    take: MAX_LIMIT,
+    select: publicExamUpdateSummaryFields,
+  });
+  return { items };
+}

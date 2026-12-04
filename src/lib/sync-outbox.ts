@@ -3,6 +3,7 @@ import { prisma } from '../db.js';
 import {
   examPaperSyncEvent,
   publishConfirmedSyncEvents,
+  recruitmentUpdateSyncEvent,
   sourceSyncEvent,
   type SyncEvent,
 } from './sync-queue.js';
@@ -10,10 +11,11 @@ import {
 export const DEFAULT_OUTBOX_BATCH_LIMIT = 100;
 export const MAX_OUTBOX_BATCH_LIMIT = 500;
 
-export type OutboxEntityType = 'SOURCE' | 'EXAM_PAPER';
+export type OutboxEntityType = 'SOURCE' | 'EXAM_PAPER' | 'RECRUITMENT_UPDATE';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
   'EXAM_PAPER',
+  'RECRUITMENT_UPDATE',
 ];
 
 export type OutboxTxClient = Pick<Prisma.TransactionClient, 'syncOutbox'>;
@@ -24,6 +26,7 @@ export interface OutboxPublishResult {
   distinctEntities: number;
   distinctSources: number;
   distinctExamPapers: number;
+  distinctRecruitmentUpdates: number;
   markedSent: number;
   remainingPending: number;
 }
@@ -61,13 +64,27 @@ export async function recordExamPaperSyncOutbox(
   return recordSyncOutbox(db, 'EXAM_PAPER', paperId);
 }
 
+export async function recordRecruitmentUpdateSyncOutbox(
+  db: OutboxTxClient,
+  updateId: string,
+) {
+  return recordSyncOutbox(db, 'RECRUITMENT_UPDATE', updateId);
+}
+
 function toOutboxSyncEvent(
   entityType: OutboxEntityType,
   entityId: string,
 ): SyncEvent {
-  return entityType === 'EXAM_PAPER'
-    ? examPaperSyncEvent(entityId)
-    : sourceSyncEvent(entityId);
+  if (entityType === 'EXAM_PAPER') return examPaperSyncEvent(entityId);
+  if (entityType === 'RECRUITMENT_UPDATE') {
+    return recruitmentUpdateSyncEvent(entityId);
+  }
+  return sourceSyncEvent(entityId);
+}
+
+function toOutboxEntityType(value: string): OutboxEntityType {
+  if (value === 'EXAM_PAPER' || value === 'RECRUITMENT_UPDATE') return value;
+  return 'SOURCE';
 }
 
 /**
@@ -115,6 +132,7 @@ export async function publishPendingOutbox(options?: {
       distinctEntities: 0,
       distinctSources: 0,
       distinctExamPapers: 0,
+      distinctRecruitmentUpdates: 0,
       markedSent: 0,
       remainingPending: 0,
     };
@@ -125,8 +143,7 @@ export async function publishPendingOutbox(options?: {
     { entityType: OutboxEntityType; entityId: string; outboxIds: string[] }
   >();
   for (const row of pending) {
-    const entityType =
-      row.entityType === 'EXAM_PAPER' ? 'EXAM_PAPER' : 'SOURCE';
+    const entityType = toOutboxEntityType(row.entityType);
     const key = `${entityType}:${row.entityId}`;
     const existing = groups.get(key);
     if (existing) {
@@ -142,10 +159,13 @@ export async function publishPendingOutbox(options?: {
 
   let distinctSources = 0;
   let distinctExamPapers = 0;
+  let distinctRecruitmentUpdates = 0;
   const events: SyncEvent[] = [];
   for (const group of groups.values()) {
     if (group.entityType === 'EXAM_PAPER') distinctExamPapers += 1;
-    else distinctSources += 1;
+    else if (group.entityType === 'RECRUITMENT_UPDATE') {
+      distinctRecruitmentUpdates += 1;
+    } else distinctSources += 1;
     events.push(toOutboxSyncEvent(group.entityType, group.entityId));
   }
 
@@ -191,6 +211,7 @@ export async function publishPendingOutbox(options?: {
     distinctEntities: groups.size,
     distinctSources,
     distinctExamPapers,
+    distinctRecruitmentUpdates,
     markedSent,
     remainingPending,
   };

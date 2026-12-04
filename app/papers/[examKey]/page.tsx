@@ -17,7 +17,10 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const { examKey } = await props.params;
   if (!isValidPaperSlugSegment(examKey)) {
-    return { title: 'Not Found | Hodivo', robots: { index: false, follow: false } };
+    return {
+      title: 'Not Found | Hodivo',
+      robots: { index: false, follow: false },
+    };
   }
   const hub = await fetchPaperHub(examKey);
   return paperHubMetadata(examKey, hub ?? null);
@@ -54,7 +57,10 @@ export default async function PaperExamHubPage(props: {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
-      <nav className={`small muted ${styles.breadcrumb}`} aria-label="Breadcrumb">
+      <nav
+        className={`small muted ${styles.breadcrumb}`}
+        aria-label="Breadcrumb"
+      >
         <Link href="/">Home</Link>
         {' › '}
         <Link href="/papers">Previous year papers</Link>
@@ -84,7 +90,9 @@ export default async function PaperExamHubPage(props: {
                 <strong>{paper.title}</strong>
                 <div className={styles.metaRow}>
                   <span>{paper.year}</span>
-                  {paper.stageOrPaper ? <span>· {paper.stageOrPaper}</span> : null}
+                  {paper.stageOrPaper ? (
+                    <span>· {paper.stageOrPaper}</span>
+                  ) : null}
                   {paper.language ? <span>· {paper.language}</span> : null}
                   <span className={styles.badge}>
                     {answerKeyStatusLabel(paper.answerKeyStatus)}

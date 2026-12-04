@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import Form from 'next/form';
+import { SearchSubmitButton } from './search-submit-button';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type HomeView, homeSearchParams } from '@/frontend/home-view';
 import {
@@ -267,19 +269,7 @@ export function JobSearchRegion({
           </div>
         </div>
 
-        <button
-          className={`button ${styles.submit}`}
-          type="submit"
-          aria-busy={pending || undefined}
-        >
-          <span className={styles.submitLabels}>
-            <span aria-hidden={pending || undefined}>Search</span>
-            <span aria-hidden={pending ? undefined : true}>
-              <span className={styles.spinner} aria-hidden="true" />
-              Searching…
-            </span>
-          </span>
-        </button>
+        <SearchSubmitButton pending={pending} />
 
         <div className={styles.pillGroup}>
           <span id="qualification-filter-label" className={styles.pillLabel}>
@@ -404,6 +394,9 @@ export function JobSortControl({
             );
           })}
         </div>
+        <Link href="/exam-updates" className={styles.pill}>
+          Exam updates
+        </Link>
         <StateSelectField
           id="home-state-filter"
           name="state"

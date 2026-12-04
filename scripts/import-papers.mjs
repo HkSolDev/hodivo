@@ -286,7 +286,9 @@ async function processAsset({
     stored.contentLength !== null &&
     stored.contentLength > 0
   ) {
-    console.log(`[R2] SKIP (hash match) ${r2Key} (${stored.contentLength} bytes)`);
+    console.log(
+      `[R2] SKIP (hash match) ${r2Key} (${stored.contentLength} bytes)`,
+    );
     return {
       officialUrl: validatedOfficialUrl,
       r2Url: buildR2PublicUrl(r2Key, config.publicBaseUrl),

@@ -41,9 +41,8 @@ const { PrismaClient } = require(
 const { publishPendingSourceOutbox, recordSourceSyncOutbox } =
   await import('../src/lib/sync-outbox.js');
 const { buildJobSlug } = await import('../src/lib/job-slug.js');
-const { normalizeOptionalExamKey } = await import(
-  '../src/lib/researched-jobs-validation.js'
-);
+const { normalizeOptionalExamKey } =
+  await import('../src/lib/researched-jobs-validation.js');
 
 const cliArgs = process.argv.slice(2);
 const dryRun = cliArgs.includes('--dry-run');
