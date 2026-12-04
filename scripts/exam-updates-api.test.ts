@@ -388,3 +388,67 @@ test(
     );
   },
 );
+
+test('structured official schedules and scorecard windows survive import', { skip: !connection }, async (t) => {
+  const { publish, detail } = await fixture(t);
+  const examSchedule = { dates: ['2026-02-01', '2026-02-03'] };
+  const scorecard = {
+    url: 'https://ssc.gov.in/example-scorecard',
+    opensAt: '2026-03-01T00:00:00.000Z',
+    closesAt: '2026-03-07T00:00:00.000Z',
+  };
+  const shortlist = result('structured-result');
+  const imported = await publish({
+    ...admitCard,
+    details: {
+      ...admitCard.details,
+      examSchedule,
+      requiredDocuments: ['Photo ID'],
+      reportingInstructions: 'Report an hour before the exam.',
+      officialHelpUrl: 'https://ssc.gov.in/example-help',
+    },
+  }, {
+    ...shortlist,
+    details: {
+      ...shortlist.details,
+      scorecard,
+      nextStage: 'Interview',
+      nextStepDeadline: '2026-03-10T00:00:00.000Z',
+      provisionalConditions: ['Subject to document verification'],
+    },
+  });
+  assert.deepEqual(imported.map((item: { status: string }) => item.status), ['SUCCEEDED', 'SUCCEEDED']);
+  assert.deepEqual((await detail()).details.examSchedule, examSchedule);
+  assert.deepEqual((await detail(shortlist.slug)).details.scorecard, scorecard);
+});
+
+test('a notice without an official recruitment reference needs explicit identity confirmation', { skip: !connection }, async (t) => {
+  const { app, detail, publish } = await fixture(t);
+  const item = {
+    ...admitCard,
+    recruitment: { ...admitCard.recruitment, advertisementNumber: null },
+  };
+  const [held] = await publish(item);
+  assert.equal(held.status, 'SUCCEEDED');
+  assert.equal((await app.inject(detailUrl)).statusCode, 404);
+
+  const [verified] = await publish({ ...item, recruitmentIdentityConfirmed: true });
+  assert.equal(verified.id, held.id);
+  assert.equal((await detail()).id, held.id);
+});
+
+test('public search matches an official advert or exam name with the selected kind', { skip: !connection }, async (t) => {
+  const { app, publish } = await fixture(t);
+  await publish(admitCard, result('searchable-result'));
+  for (const [q, kind, expected] of [
+    ['EXAMPLE/2025', 'RESULTS', 'searchable-result'],
+    ['Graduate Examination', 'ADMIT_CARDS', admitCard.slug],
+  ]) {
+    const response = await app.inject(`${publicUrl}?${new URLSearchParams({ q, kind })}`);
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(response.json().items.map((item: { slug: string }) => item.slug), [expected]);
+  }
+  const unrelated = await app.inject(`${publicUrl}?q=EXAMPLE%2F2026`);
+  assert.equal(unrelated.statusCode, 200);
+  assert.deepEqual(unrelated.json().items, []);
+});

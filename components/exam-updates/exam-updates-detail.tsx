@@ -23,7 +23,16 @@ function officialActions(update: ExamUpdateDetail): OfficialAction[] {
   if (update.kind === 'RESULT') {
     const details = parseResultDetails(update.details);
     for (const list of details?.lists ?? []) {
-      actions.push({ href: list.url, label: list.label });
+      actions.push({
+        href: list.url,
+        label: list.region ? `${list.label} · ${list.region}` : list.label,
+      });
+    }
+    if (details?.portalUrl) {
+      actions.push({
+        href: details.portalUrl,
+        label: 'Open official results page',
+      });
     }
     if (details?.scorecardUrl) {
       actions.push({ href: details.scorecardUrl, label: 'Scorecard' });
@@ -41,6 +50,9 @@ function officialActions(update: ExamUpdateDetail): OfficialAction[] {
             ? 'City details portal'
             : 'Admit card portal',
       });
+    }
+    if (details?.officialHelpUrl) {
+      actions.push({ href: details.officialHelpUrl, label: 'Official help' });
     }
   }
   actions.push({ href: update.officialNoticeUrl, label: 'Official notice' });
@@ -82,6 +94,14 @@ function AdmitCardDetail({ update }: { update: ExamUpdateDetail }) {
         />
         <DetailRow label="Release rule" value={details.releaseRule} />
         <DetailRow label="Schedule" value={details.schedule} />
+        <DetailRow
+          label="Required documents"
+          value={details.requiredDocuments.join(', ')}
+        />
+        <DetailRow
+          label="Reporting instructions"
+          value={details.reportingInstructions}
+        />
       </dl>
       {details.instructions ? (
         <p className={styles.note}>{details.instructions}</p>
@@ -100,24 +120,18 @@ function ResultDetail({ update }: { update: ExamUpdateDetail }) {
       <dl className={styles.facts}>
         <DetailRow label="List type" value={details.listType} />
         <DetailRow label="Cut-off" value={details.cutoff} />
+        <DetailRow label="Scorecard opens" value={details.scorecardOpens} />
+        <DetailRow label="Scorecard closes" value={details.scorecardCloses} />
+        <DetailRow label="Next stage" value={details.nextStage} />
+        <DetailRow
+          label="Next-step deadline"
+          value={details.nextStepDeadline}
+        />
+        <DetailRow
+          label="Provisional conditions"
+          value={details.provisionalConditions.join('; ')}
+        />
       </dl>
-      {details.lists.length ? (
-        <div className={styles.lists}>
-          <h3>Published lists</h3>
-          <ul>
-            {details.lists.map((list) => (
-              <li key={`${list.label}-${list.url}`}>
-                <a href={list.url} target="_blank" rel="noopener noreferrer">
-                  {list.label} ↗
-                </a>
-                {list.region ? (
-                  <span className="small muted"> · {list.region}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
       {details.nextSteps?.length ? (
         <div className={styles.lists}>
           <h3>Next steps</h3>

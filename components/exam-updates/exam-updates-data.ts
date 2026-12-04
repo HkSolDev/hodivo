@@ -7,7 +7,12 @@ export type ExamUpdateScope =
 export type ExamUpdateStatus = 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED';
 export type ExamUpdateListFilter = 'RESULTS' | 'ADMIT_CARDS';
 export type Availability =
-  'AVAILABLE' | 'EXPECTED' | 'NOT_YET_AVAILABLE' | 'UNAVAILABLE';
+  | 'AVAILABLE'
+  | 'EXPECTED'
+  | 'NOT_YET_AVAILABLE'
+  | 'UNAVAILABLE'
+  | 'EXPIRED'
+  | 'UNKNOWN';
 
 export interface ExamUpdateRecruitment {
   id?: string;
@@ -57,6 +62,9 @@ export interface AdmitCardDetails {
   portalUrl: string | null;
   releaseRule: string | null;
   schedule: string | null;
+  requiredDocuments: string[];
+  reportingInstructions: string | null;
+  officialHelpUrl: string | null;
   instructions: string | null;
   notes: string | null;
 }
@@ -72,6 +80,12 @@ export interface ResultDetails {
   listType: string | null;
   lists: ResultListEntry[];
   scorecardUrl: string | null;
+  scorecardOpens: string | null;
+  scorecardCloses: string | null;
+  portalUrl: string | null;
+  nextStage: string | null;
+  nextStepDeadline: string | null;
+  provisionalConditions: string[];
   cutoffUrl: string | null;
   cutoff: string | number | null;
   nextSteps: string[] | null;
@@ -142,9 +156,28 @@ function availability(value: unknown): Availability | null {
   return value === 'AVAILABLE' ||
     value === 'EXPECTED' ||
     value === 'NOT_YET_AVAILABLE' ||
-    value === 'UNAVAILABLE'
+    value === 'UNAVAILABLE' ||
+    value === 'EXPIRED' ||
+    value === 'UNKNOWN'
     ? value
     : null;
+}
+
+function textItems(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.map(text).filter((item): item is string => item !== null)
+    : [];
+}
+
+function formatSchedule(value: unknown): string | null {
+  if (!isRecord(value)) return null;
+  const dates = textItems(value.dates)
+    .map(formatExamUpdateDate)
+    .filter(Boolean);
+  if (dates.length) return dates.join(', ');
+  const start = formatExamUpdateDate(text(value.startDate));
+  const end = formatExamUpdateDate(text(value.endDate));
+  return start && end ? `${start} to ${end}` : null;
 }
 
 export function parseAdmitCardDetails(raw: unknown): AdmitCardDetails | null {
@@ -153,7 +186,10 @@ export function parseAdmitCardDetails(raw: unknown): AdmitCardDetails | null {
     availability: availability(raw.availability),
     portalUrl: httpUrl(raw.portalUrl),
     releaseRule: text(raw.releaseRule),
-    schedule: text(raw.schedule),
+    schedule: formatSchedule(raw.examSchedule) ?? text(raw.schedule),
+    requiredDocuments: textItems(raw.requiredDocuments),
+    reportingInstructions: text(raw.reportingInstructions),
+    officialHelpUrl: httpUrl(raw.officialHelpUrl),
     instructions: text(raw.instructions),
     notes: text(raw.notes),
   };
@@ -189,10 +225,17 @@ export function parseResultDetails(raw: unknown): ResultDetails | null {
     : singleStep
       ? [singleStep]
       : null;
+  const scorecard = isRecord(raw.scorecard) ? raw.scorecard : {};
   return {
     listType: text(raw.listType),
     lists,
-    scorecardUrl: httpUrl(raw.scorecardUrl),
+    scorecardUrl: httpUrl(scorecard.url) ?? httpUrl(raw.scorecardUrl),
+    scorecardOpens: formatExamUpdateDate(text(scorecard.opensAt)),
+    scorecardCloses: formatExamUpdateDate(text(scorecard.closesAt)),
+    portalUrl: httpUrl(raw.portalUrl),
+    nextStage: text(raw.nextStage),
+    nextStepDeadline: formatExamUpdateDate(text(raw.nextStepDeadline)),
+    provisionalConditions: textItems(raw.provisionalConditions),
     cutoffUrl: httpUrl(raw.cutoffUrl),
     cutoff,
     nextSteps,
@@ -237,6 +280,8 @@ export function availabilityLabel(value: Availability | null): string {
   if (value === 'EXPECTED') return 'Expected';
   if (value === 'NOT_YET_AVAILABLE') return 'Not yet available';
   if (value === 'UNAVAILABLE') return 'Unavailable';
+  if (value === 'EXPIRED') return 'Expired';
+  if (value === 'UNKNOWN') return 'Unknown';
   return 'Not specified';
 }
 

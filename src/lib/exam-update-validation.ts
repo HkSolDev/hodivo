@@ -123,43 +123,42 @@ function assertKnownKeys(
   }
 }
 
-function validateAdmitCardDetails(
-  raw: Record<string, unknown>,
-): Prisma.InputJsonValue {
-  assertKnownKeys(
-    raw,
-    [
-      'availability',
-      'portalUrl',
-      'releaseRule',
-      'schedule',
-      'instructions',
-      'notes',
-    ],
-    'ADMIT_CARD',
-  );
-  const availability = parseEnum(
-    raw.availability,
-    ['AVAILABLE', 'EXPECTED', 'NOT_YET_AVAILABLE', 'UNAVAILABLE'] as const,
-    'details.availability',
-  );
-  return {
-    availability,
-    portalUrl: optionalOfficialUrl(raw.portalUrl, 'details.portalUrl'),
-    releaseRule: optionalText(raw.releaseRule, 'details.releaseRule', 500),
-    schedule: optionalText(raw.schedule, 'details.schedule', 1000),
-    instructions: optionalText(
-      raw.instructions,
-      'details.instructions',
-      2000,
-    ),
-    notes: optionalText(raw.notes, 'details.notes', 1000),
+function validateExamSchedule(raw: unknown): Prisma.InputJsonValue | null {
+  if (raw == null) return null;
+  if (!isRecord(raw)) fail('details.examSchedule must be an object.');
+  assertKnownKeys(raw, ['dates', 'startDate', 'endDate'], 'exam schedule');
+  const day = (value: unknown) => {
+    const date = requiredText(value, 'exam schedule date', 10);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      optionalDate(date, 'exam schedule date')?.toISOString().slice(0, 10) !==
+        date
+    ) {
+      fail('Exam schedule dates must use valid YYYY-MM-DD dates.');
+    }
+    return date;
   };
+  if (
+    Array.isArray(raw.dates) &&
+    raw.dates.length > 0 &&
+    raw.dates.length <= 100 &&
+    raw.startDate == null &&
+    raw.endDate == null
+  ) {
+    return { dates: raw.dates.map(day) };
+  }
+  if (raw.dates != null) fail('Provide exam dates or a date range.');
+  const startDate = day(raw.startDate);
+  const endDate = day(raw.endDate);
+  if (startDate > endDate) fail('The exam schedule ends before it starts.');
+  return { startDate, endDate };
 }
 
-function validateCityDetails(
+function validateAccessDetails(
   raw: Record<string, unknown>,
+  kind: 'ADMIT_CARD' | 'CITY_DETAILS',
 ): Prisma.InputJsonValue {
+  const admit = kind === 'ADMIT_CARD';
   assertKnownKeys(
     raw,
     [
@@ -169,25 +168,53 @@ function validateCityDetails(
       'schedule',
       'instructions',
       'notes',
+      ...(admit
+        ? [
+            'examSchedule',
+            'requiredDocuments',
+            'reportingInstructions',
+            'officialHelpUrl',
+          ]
+        : []),
     ],
-    'CITY_DETAILS',
-  );
-  const availability = parseEnum(
-    raw.availability,
-    ['AVAILABLE', 'EXPECTED', 'NOT_YET_AVAILABLE', 'UNAVAILABLE'] as const,
-    'details.availability',
+    kind,
   );
   return {
-    availability,
+    availability: parseEnum(
+      raw.availability,
+      [
+        'AVAILABLE',
+        'EXPECTED',
+        'NOT_YET_AVAILABLE',
+        'UNAVAILABLE',
+        'EXPIRED',
+        'UNKNOWN',
+      ] as const,
+      'details.availability',
+    ),
     portalUrl: optionalOfficialUrl(raw.portalUrl, 'details.portalUrl'),
     releaseRule: optionalText(raw.releaseRule, 'details.releaseRule', 500),
     schedule: optionalText(raw.schedule, 'details.schedule', 1000),
-    instructions: optionalText(
-      raw.instructions,
-      'details.instructions',
-      2000,
-    ),
+    instructions: optionalText(raw.instructions, 'details.instructions', 2000),
     notes: optionalText(raw.notes, 'details.notes', 1000),
+    ...(admit
+      ? {
+          examSchedule: validateExamSchedule(raw.examSchedule),
+          requiredDocuments: validateTextList(
+            raw.requiredDocuments,
+            'requiredDocuments',
+          ),
+          reportingInstructions: optionalText(
+            raw.reportingInstructions,
+            'details.reportingInstructions',
+            2000,
+          ),
+          officialHelpUrl: optionalOfficialUrl(
+            raw.officialHelpUrl,
+            'details.officialHelpUrl',
+          ),
+        }
+      : {}),
   };
 }
 
@@ -195,11 +222,7 @@ function validateResultList(raw: unknown, index: number) {
   if (!isRecord(raw)) {
     fail(`details.lists[${index}] must be an object.`);
   }
-  assertKnownKeys(
-    raw,
-    ['label', 'url', 'postId', 'region'],
-    'RESULT list',
-  );
+  assertKnownKeys(raw, ['label', 'url', 'postId', 'region'], 'RESULT list');
   return {
     label: requiredText(raw.label, `details.lists[${index}].label`, 200),
     url: requiredOfficialUrl(raw.url, `details.lists[${index}].url`),
@@ -208,16 +231,16 @@ function validateResultList(raw: unknown, index: number) {
   };
 }
 
-function validateNextSteps(raw: unknown): string[] | null {
+function validateTextList(raw: unknown, field: string): string[] | null {
   if (raw === undefined || raw === null) return null;
   if (typeof raw === 'string') {
-    return [requiredText(raw, 'details.nextSteps', 1000)];
+    return [requiredText(raw, `details.${field}`, 1000)];
   }
   if (!Array.isArray(raw) || raw.length > 20) {
-    fail('details.nextSteps must be a string or up to 20 strings.');
+    fail(`details.${field} must be a string or up to 20 strings.`);
   }
   return raw.map((step, index) =>
-    requiredText(step, `details.nextSteps[${index}]`, 1000),
+    requiredText(step, `details.${field}[${index}]`, 1000),
   );
 }
 
@@ -230,6 +253,21 @@ function validateCutoff(raw: unknown): string | number | null {
   fail('details.cutoff must be text or a finite number.');
 }
 
+function validateScorecard(raw: unknown): Prisma.InputJsonValue | null {
+  if (raw == null) return null;
+  if (!isRecord(raw)) fail('details.scorecard must be an object.');
+  assertKnownKeys(raw, ['url', 'opensAt', 'closesAt'], 'scorecard');
+  const opensAt = optionalDate(raw.opensAt, 'details.scorecard.opensAt');
+  const closesAt = optionalDate(raw.closesAt, 'details.scorecard.closesAt');
+  if (opensAt && closesAt && opensAt > closesAt)
+    fail('The scorecard closes before it opens.');
+  return {
+    url: requiredOfficialUrl(raw.url, 'details.scorecard.url'),
+    opensAt: opensAt?.toISOString() ?? null,
+    closesAt: closesAt?.toISOString() ?? null,
+  };
+}
+
 function validateResultDetails(
   raw: Record<string, unknown>,
 ): Prisma.InputJsonValue {
@@ -239,6 +277,11 @@ function validateResultDetails(
       'listType',
       'lists',
       'scorecardUrl',
+      'scorecard',
+      'portalUrl',
+      'nextStage',
+      'nextStepDeadline',
+      'provisionalConditions',
       'cutoffUrl',
       'cutoff',
       'nextSteps',
@@ -253,13 +296,22 @@ function validateResultDetails(
   return {
     listType,
     lists: raw.lists.map(validateResultList),
-    scorecardUrl: optionalOfficialUrl(
-      raw.scorecardUrl,
-      'details.scorecardUrl',
-    ),
+    scorecardUrl: optionalOfficialUrl(raw.scorecardUrl, 'details.scorecardUrl'),
     cutoffUrl: optionalOfficialUrl(raw.cutoffUrl, 'details.cutoffUrl'),
     cutoff: validateCutoff(raw.cutoff),
-    nextSteps: validateNextSteps(raw.nextSteps),
+    scorecard: validateScorecard(raw.scorecard),
+    portalUrl: optionalOfficialUrl(raw.portalUrl, 'details.portalUrl'),
+    nextStage: optionalText(raw.nextStage, 'details.nextStage', 200),
+    nextStepDeadline:
+      optionalDate(
+        raw.nextStepDeadline,
+        'details.nextStepDeadline',
+      )?.toISOString() ?? null,
+    provisionalConditions: validateTextList(
+      raw.provisionalConditions,
+      'provisionalConditions',
+    ),
+    nextSteps: validateTextList(raw.nextSteps, 'nextSteps'),
     notes: optionalText(raw.notes, 'details.notes', 1000),
   };
 }
@@ -273,9 +325,8 @@ function validateDetails(
   }
   switch (kind) {
     case 'ADMIT_CARD':
-      return validateAdmitCardDetails(raw);
     case 'CITY_DETAILS':
-      return validateCityDetails(raw);
+      return validateAccessDetails(raw, kind);
     case 'RESULT':
       return validateResultDetails(raw);
   }
@@ -314,9 +365,10 @@ function validateRecruitment(raw: unknown): ValidatedRecruitment {
 }
 
 export function extractExamUpdates(body: unknown): unknown[] {
-  const updates = isRecord(body) && Array.isArray(body.updates)
-    ? (body.updates as unknown[])
-    : null;
+  const updates =
+    isRecord(body) && Array.isArray(body.updates)
+      ? (body.updates as unknown[])
+      : null;
   if (!updates) {
     fail('Request body must be an object containing an updates array.');
   }
@@ -345,18 +397,32 @@ export function validateExamUpdate(raw: unknown): ValidatedExamUpdate {
     Object.values(RecruitmentUpdateScope),
     'scope',
   );
-  const status = parseEnum(
+  const requestedStatus = parseEnum(
     raw.publicationStatus ?? RecruitmentUpdateStatus.DRAFT,
     Object.values(RecruitmentUpdateStatus),
     'publicationStatus',
   );
+  const recruitment = validateRecruitment(raw.recruitment);
+  if (
+    raw.recruitmentIdentityConfirmed !== undefined &&
+    typeof raw.recruitmentIdentityConfirmed !== 'boolean'
+  ) {
+    fail('recruitmentIdentityConfirmed must be a boolean.');
+  }
+  const identityConfirmed =
+    raw.recruitmentIdentityConfirmed ??
+    Boolean(recruitment.advertisementNumber);
+  const status =
+    requestedStatus === 'PUBLISHED' && !identityConfirmed
+      ? 'IN_REVIEW'
+      : requestedStatus;
   const verifiedAt = optionalDate(raw.verifiedAt, 'verifiedAt');
   if (status === 'PUBLISHED' && !verifiedAt) {
     fail('verifiedAt is required before an update can be published.');
   }
 
   return {
-    recruitment: validateRecruitment(raw.recruitment),
+    recruitment,
     slug: requiredText(raw.slug, 'slug', 128),
     sourceItemKey: requiredText(raw.sourceItemKey, 'sourceItemKey', 256),
     kind,

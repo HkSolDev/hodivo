@@ -22,16 +22,32 @@ const base = {
   scope: 'RECRUITMENT_WIDE',
   relatedJobs: [],
 };
-const result = { ...base, id: 'r1', slug: 'example-result', title: 'Example shortlist', kind: 'RESULT' };
+const result = {
+  ...base, id: 'r1', slug: 'example-result', title: 'Example shortlist', kind: 'RESULT',
+  details: {
+    listType: 'SHORTLIST', lists: [],
+    scorecard: {
+      url: 'https://ssc.gov.in/example-scorecard',
+      opensAt: '2026-03-01T00:00:00.000Z',
+      closesAt: '2026-03-07T00:00:00.000Z',
+    },
+  },
+};
 const admit = {
   ...base,
   id: 'a1',
   slug: 'example-admit-card',
   title: 'Example admit card',
   kind: 'ADMIT_CARD',
-  details: { availability: 'EXPECTED', portalUrl: 'https://ssc.gov.in/example-login' },
+  details: {
+    availability: 'EXPECTED', portalUrl: 'https://ssc.gov.in/example-login',
+    examSchedule: { dates: ['2026-02-01', '2026-02-03'] },
+  },
 };
-const city = { ...base, id: 'c1', slug: 'example-city', title: 'Example city details', kind: 'CITY_DETAILS' };
+const city = {
+  ...base, id: 'c1', slug: 'example-city', title: 'Example city details', kind: 'CITY_DETAILS',
+  details: { availability: 'AVAILABLE', portalUrl: 'https://ssc.gov.in/example-login' },
+};
 const catalogue = [result, admit, city];
 const job = {
   id: 'job-example',
@@ -72,7 +88,8 @@ const backend = createServer((request, response) => {
     const items = kind === 'RESULTS' ? [result] : kind === 'ADMIT_CARDS' ? [admit, city] : catalogue;
     return send({ items });
   }
-  if (url.pathname === '/api/exam-updates/example-admit-card') return send(admit);
+  const update = catalogue.find((item) => url.pathname === `/api/exam-updates/${item.slug}`);
+  if (update) return send(update);
   return send({ error: 'Not Found' }, 404);
 });
 let next: NextServerHandle;
@@ -167,4 +184,16 @@ test('desktop and mobile candidates can open the standalone admit card from Home
       await page.close();
     }
   }
+});
+
+test('official result, city and admit-card details render distinct actions and timing', async () => {
+  const resultPage = await read('/exam-updates/example-result');
+  assert.equal(resultPage.status, 200);
+  assert.match(resultPage.html, /href="https:\/\/ssc\.gov\.in\/example-scorecard"/);
+  assert.match(resultPage.html, /7 Mar 2026/);
+  const cityPage = await read('/exam-updates/example-city');
+  assert.equal(cityPage.status, 200);
+  assert.match(cityPage.html, /href="https:\/\/ssc\.gov\.in\/example-login"[^>]*>City details portal/);
+  const admitPage = await read('/exam-updates/example-admit-card');
+  assert.match(admitPage.html, /1 Feb 2026, 3 Feb 2026/);
 });
