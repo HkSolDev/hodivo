@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { prisma } from '../src/db.js';
 import { listPublicJobs } from '../src/lib/public-jobs.js';
 
-await test('public job listing allows ten seconds to acquire its snapshot transaction', async (t) => {
+await test('public job listing returns locations using a snapshot transaction', async (t) => {
   const original: unknown = Reflect.get(prisma, '$transaction');
   let transactionOptions: unknown;
   Object.defineProperty(prisma, '$transaction', {
@@ -12,7 +12,7 @@ await test('public job listing allows ten seconds to acquire its snapshot transa
       callback: (database: {
         post: {
           count: () => Promise<number>;
-          findMany: () => Promise<[]>;
+          findMany: () => Promise<unknown[]>;
         };
       }) => Promise<unknown>,
       options: unknown,
@@ -20,8 +20,14 @@ await test('public job listing allows ten seconds to acquire its snapshot transa
       transactionOptions = options;
       return callback({
         post: {
-          count: async () => 0,
-          findMany: async () => [],
+          count: async () => 1,
+          findMany: async () => [
+            {
+              postName: 'Technical Assistant',
+              source: { url: 'https://ssc.gov.in/' },
+              reviewedDetails: { locations: [' Uttar Pradesh ', null, ''] },
+            },
+          ],
         },
       });
     },
@@ -33,7 +39,8 @@ await test('public job listing allows ten seconds to acquire its snapshot transa
     }),
   );
 
-  await listPublicJobs(1, 10);
+  const result = await listPublicJobs(1, 10);
+  assert.deepEqual(result.data[0].locations, ['Uttar Pradesh']);
 
   assert.deepEqual(transactionOptions, {
     isolationLevel: 'RepeatableRead',
