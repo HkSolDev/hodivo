@@ -60,7 +60,10 @@ test('review-only recommendation, saved, and profile pages fit mobile, tablet an
   t.after(() => browser.close());
   const page = await browser.newPage();
   await page.route('**/api/auth/**', (route) =>
-    route.fulfill({ json: { user: null, enabled: false } }),
+    route.fulfill({ json: { enabled: false } }),
+  );
+  await page.route('**/api/auth/get-session', (route) =>
+    route.fulfill({ json: { user: { id: 'review-user', name: 'Review User' } } }),
   );
 
   const serverOnlyPage = await browser.newPage({ javaScriptEnabled: false });
@@ -136,7 +139,11 @@ test('review-only recommendation, saved, and profile pages fit mobile, tablet an
       .first()
       .getByRole('button', { name: 'Save', exact: true })
       .click();
-    await page.goto(new URL('/saved', page.url()).href);
+    await expect(
+      cards.first().getByRole('button', { name: 'Saved ✓', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await page.getByLabel('Your account', { exact: true }).click();
+    await page.getByRole('link', { name: 'Saved jobs', exact: true }).click();
     await expect(
       page.getByRole('searchbox', { name: 'Search saved jobs' }),
     ).toBeVisible();

@@ -362,7 +362,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       for (const width of [390, 759, 760, 834]) {
         await page.setViewportSize({ width, height: 600 });
         const tabs = page.getByRole('navigation', {
-          name: 'Jump to job section',
+          name: 'Job detail views',
         });
         await tabs.evaluate((element) => {
           window.scrollBy(0, element.getBoundingClientRect().top + 50);
@@ -384,10 +384,14 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           )
           .toBeLessThanOrEqual(1);
 
-        await tabs
-          .getByRole('link', { name: 'Qualification', exact: true })
-          .click();
-        await expect(page).toHaveURL(/#qualification$/);
+        const qualification = tabs.getByRole('link', {
+          name: 'Qualification',
+          exact: true,
+        });
+        await qualification.click();
+        await expect(qualification).toHaveAttribute('aria-current', 'true');
+        await expect(page.locator('#qualification')).toBeVisible();
+        await expect(page.locator('#eligibility')).toBeHidden();
         await expect
           .poll(() =>
             tabs.evaluate((element) => {
@@ -399,6 +403,8 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
             }),
           )
           .toBeGreaterThanOrEqual(0);
+        await tabs.getByRole('link', { name: 'All details', exact: true }).click();
+        await expect(page.locator('#eligibility')).toBeVisible();
       }
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.emulateMedia({ reducedMotion: null });
