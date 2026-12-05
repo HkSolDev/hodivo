@@ -54,20 +54,25 @@ function isTypingModeActive(pathname: string, modeHref: string): boolean {
 const destinations = [
   {
     href: '/',
-    label: 'Home',
+    label: 'All Jobs',
     wideSuffix: '',
     icon: (
       <>
-        <path d="m3 10 9-7 9 7v10H3z" />
-        <path d="M9 20v-7h6v7" />
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 7V4h8v3M3 12h18" />
       </>
     ),
   },
   {
-    href: '/saved',
-    label: 'Saved',
-    wideSuffix: ' jobs',
-    icon: <path d="M6 3h12v18l-6-4-6 4z" />,
+    href: '/exam-updates',
+    label: 'Exam Updates',
+    wideSuffix: '',
+    icon: (
+      <>
+        <rect x="4" y="5" width="16" height="15" rx="2" />
+        <path d="M8 3v4m8-4v4M4 10h16m-12 4h8m-8 3h5" />
+      </>
+    ),
   },
   {
     href: '/typing',
@@ -269,10 +274,13 @@ export function PrimaryNavigation() {
     pathname === '/sign-in'
       ? '/sign-in'
       : pathname === '/' ||
+          pathname === '/jobs' ||
           pathname.startsWith('/jobs/') ||
           pathname === '/results'
         ? '/'
-        : destinations.find(
+        : pathname === '/saved'
+          ? '/profile'
+          : destinations.find(
             ({ href }) =>
               href !== '/' &&
               (pathname === href || pathname.startsWith(`${href}/`)),

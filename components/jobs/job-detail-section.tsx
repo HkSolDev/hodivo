@@ -1,5 +1,6 @@
 'use client';
 
+import { JobActionIcon } from './job-action-icon';
 import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import styles from './job-detail-section.module.css';
@@ -124,7 +125,8 @@ export function JobPreviewSaveButton({ id }: { id?: string }) {
         else setLocalSaved((value) => !value);
       }}
     >
-      {saved ? 'Saved for this preview' : 'Save job'}
+      <JobActionIcon name="save" />
+      <span>{saved ? 'Saved for this preview' : 'Save job'}</span>
     </button>
   );
 }

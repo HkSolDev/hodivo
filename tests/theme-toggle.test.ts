@@ -130,7 +130,7 @@ test('theme toggle follows device, overrides it, and persists', async (t) => {
     assert.equal(await bodyBackground(page), 'rgb(22, 22, 24)');
     await page.reload();
     assert.equal(await bodyBackground(page), 'rgb(22, 22, 24)');
-    await page.getByRole('link', { name: 'Saved jobs' }).first().click();
+    await page.getByRole('link', { name: 'Exam Updates', exact: true }).click();
     assert.equal(await bodyBackground(page), 'rgb(22, 22, 24)');
     await expect(
       page.getByRole('link', { name: /sign in/i }).first(),

@@ -30,6 +30,18 @@ test('public card shows recorded facts without presenting the scraper as employe
   assert.match(html, /href="\/jobs\/example-job"/);
 });
 
+test('job location is labeled and omitted when missing', () => {
+  const render = (locations?: string[]) =>
+    renderToStaticMarkup(
+      createElement(JobCard, { job: { ...job, locations } }),
+    );
+  assert.match(
+    render(['Uttar Pradesh']),
+    /Job location: <\/span>Uttar Pradesh/,
+  );
+  assert.doesNotMatch(render(), /Job location/);
+});
+
 test('unknown core facts are explicit without inventing optional facts or open status', () => {
   const html = renderToStaticMarkup(
     createElement(JobCard, {

@@ -136,12 +136,7 @@ test('review-only recommendation, saved, and profile pages fit mobile, tablet an
       .first()
       .getByRole('button', { name: 'Save', exact: true })
       .click();
-    await page
-      .getByRole('link', {
-        name: width < 760 ? 'Saved' : 'Saved jobs',
-        exact: true,
-      })
-      .click();
+    await page.goto(new URL('/saved', page.url()).href);
     await expect(
       page.getByRole('searchbox', { name: 'Search saved jobs' }),
     ).toBeVisible();

@@ -136,7 +136,7 @@ test('jobDetailJsonLd swaps expired jobs from JobPosting to Article + Breadcrumb
   );
 });
 
-test('JobDetailContent renders closed notice, breadcrumb, tools links, and similar open jobs rail', () => {
+test('JobDetailContent renders closed notice without visible breadcrumb, tools links, and similar open jobs rail', () => {
   const markup = renderToStaticMarkup(
     createElement(JobDetailContent, {
       job: {
@@ -157,16 +157,29 @@ test('JobDetailContent renders closed notice, breadcrumb, tools links, and simil
           organization: 'BSF',
           vacancies: 120,
           applicationLastDate: '2026-12-25',
+          locations: ['New Delhi'],
           educationRequired: '12th Pass',
+          payLevel: 'Level 4',
+          popularityRank: 2,
           source: { name: 'BSF' },
         },
       ],
     }),
   );
 
-  assert.match(markup, /Applications closed · Deadline was 15 Jan 2020/);
+  assert.doesNotMatch(markup, /aria-label="Breadcrumb"/);
+  assert.match(
+    markup,
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?15 Jan 2020[\s\S]*?Applications closed[\s\S]*?<\/dl>/,
+  );
+  assert.doesNotMatch(markup, /Active notice/);
   assert.match(markup, /Applications closed on 15 Jan 2020/);
-  assert.doesNotMatch(markup, /Apply now/);
+  assert.match(
+    markup,
+    /<aside[^>]+aria-label="Application links">[\s\S]*?<nav[^>]+aria-label="Job actions"/,
+  );
+  assert.doesNotMatch(markup, /days? left|Closes today/i);
+  assert.doesNotMatch(markup, /Apply on official portal/);
   assert.match(markup, /View similar open jobs/);
   assert.match(markup, /href="#similar-jobs"/);
   assert.match(markup, /Scroll similar jobs left/);
@@ -177,6 +190,18 @@ test('JobDetailContent renders closed notice, breadcrumb, tools links, and simil
   assert.match(markup, /href="\/typing"/);
   assert.match(markup, /href="\/typing\/exam"/);
   assert.match(markup, /href="\/jobs\/open-1"/);
+  const similarCard = markup.match(
+    /<a[^>]+href="\/jobs\/open-1"[^>]*>([\s\S]*?)<\/a>/,
+  )?.[1];
+  assert.ok(similarCard);
+  assert.match(similarCard, /Open Head Constable 2026/);
+  assert.match(similarCard, /120 vacancies/);
+  assert.match(similarCard, /Apply by 25 Dec 2026/);
+  assert.match(similarCard, /New Delhi/);
+  assert.match(similarCard, /BSF/);
+  assert.match(similarCard, /Pay: Level 4/);
+  assert.doesNotMatch(similarCard, /Qualification|12th Pass|Trending/);
+
   assert.ok(
     markup.indexOf('id="similar-jobs"') < markup.indexOf('id="prepare-tools"'),
   );

@@ -1,3 +1,4 @@
+import { DetailAccordion } from './detail-accordion';
 import React, { type ReactNode } from 'react';
 import Link from 'next/link';
 import {
@@ -5,14 +6,14 @@ import {
   splitQualificationPoints,
 } from '@/lib/jobs/format-qualification';
 import {
-  JobDetailSection,
   JobPreviewSaveButton,
   SimilarJobsShelf,
 } from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
 import { JobCard, type PublicJobItem } from './job-card';
-import { isJobApplicationClosed } from './job-sharing';
+import { jobApplicationDaysRemaining } from './job-sharing';
 import styles from './job-detail-content.module.css';
+import { JobActionIcon } from './job-action-icon';
 import { JobShareActions } from './job-share-actions';
 import { JobSectionNav, type JobNavSection } from './job-section-nav';
 import { normalizeYoutubeResources } from './youtube-embed';
@@ -175,8 +176,13 @@ function safeUrl(value: string | null | undefined): string | null {
   }
 }
 
+function hasAnnouncedDate(value: string | null | undefined): value is string {
+  const date = typeof value === 'string' ? value.trim() : '';
+  return Boolean(date && !/^(?:not (?:yet )?announced|to be announced|tba|tbd|—|-)\.?$/i.test(date));
+}
+
 function formatDate(value: string | null | undefined): string | null {
-  if (!value) return null;
+  if (!hasAnnouncedDate(value)) return null;
   const date = new Date(value);
   if (Number.isNaN(date.valueOf())) return value;
   return new Intl.DateTimeFormat('en-GB', {
@@ -337,6 +343,62 @@ function Unavailable({
   );
 }
 
+function SummaryTile({
+  label,
+  compactLabel,
+  value,
+  compactValues,
+  categories,
+  icon,
+  badge,
+  note,
+  link,
+}: {
+  label: string;
+  compactLabel?: string;
+  value: string | string[];
+  compactValues?: string[];
+  categories?: (string | undefined)[];
+  icon: 'calendar' | 'fee' | 'vacancies';
+  badge?: string | null;
+  note?: string | null;
+  link?: { href: string; label: string } | null;
+}) {
+  const lines = Array.isArray(value) ? value : [value];
+  return (
+    <div className={styles.tile}>
+      <dt>
+        <span className={compactLabel ? styles.fullTileText : undefined}>{label}</span>
+        {compactLabel && <span className={styles.compactTileText}>{compactLabel}</span>}
+        {badge ? <span className={styles.tileBadge}>{badge}</span> : null}
+        <JobActionIcon name={icon} />
+      </dt>
+      <dd>
+        {lines.map((line, index) => (
+          <span
+            key={`${index}-${line}`}
+            className={lines.length > 1 ? styles.tileLine : styles.tileValue}
+          >
+            {compactValues ? (
+              <>
+                <span className={styles.fullTileText}>
+                  {line}
+                  {categories?.[index] && (
+                    <span className={styles.tileCategory}> · {categories[index]}</span>
+                  )}
+                </span>
+                <span className={styles.compactTileText}>{compactValues[index]}</span>
+              </>
+            ) : line}
+          </span>
+        ))}
+        {note ? <span className={styles.tileNote}>{note}</span> : null}
+        {link ? <a href={link.href}>{link.label}</a> : null}
+      </dd>
+    </div>
+  );
+}
+
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className={styles.fact}>
@@ -351,17 +413,19 @@ function ExternalLink({
   children,
   previewOnly = false,
   className,
+  icon,
 }: {
   href: string | null | undefined;
   children: ReactNode;
   previewOnly?: boolean;
   className?: string;
+  icon?: 'external' | 'document';
 }) {
   const safeHref = safeUrl(href);
   if (previewOnly) {
     return (
       <span className={`${styles.resourceLink} ${className ?? ''}`}>
-        {children} <span className={styles.previewOnly}>Preview only</span>
+        {icon && <JobActionIcon name={icon} />}{children} <span className={styles.previewOnly}>Preview only</span>
       </span>
     );
   }
@@ -372,7 +436,9 @@ function ExternalLink({
       target="_blank"
       rel="noreferrer"
     >
-      {children} ↗
+      {icon === 'document' && <JobActionIcon name="document" />}
+      {children}
+      {icon === 'external' ? <JobActionIcon name="external" /> : !icon && ' ↗'}
     </a>
   ) : null;
 }
@@ -393,9 +459,22 @@ export function JobDetailContent({
 
   const organization = job.organization || reviewed?.recruiting_body;
   const deadlineRaw =
-    job.applicationLastDate ?? reviewed?.application_last_date;
+    reviewed?.application_last_date ?? job.applicationLastDate;
   const deadline = formatDate(deadlineRaw);
-  const isClosed = !previewOnly && isJobApplicationClosed(job);
+  const daysRemaining = jobApplicationDaysRemaining(job);
+  const applicationStart = new Date(reviewed?.application_start_date ?? '');
+  const applicationWindowDays = Number.isFinite(applicationStart.getTime())
+    ? jobApplicationDaysRemaining(job, applicationStart)
+    : null;
+  const isClosed = !previewOnly && daysRemaining !== null && daysRemaining < 0;
+  const timeRemaining =
+    daysRemaining === null || daysRemaining < 0
+      ? null
+      : daysRemaining === 0
+        ? 'Closes today'
+        : daysRemaining === 1
+          ? '1 day left'
+          : `${daysRemaining} days left`;
 
   const applyUrl = safeUrl(reviewed?.apply_url) ?? safeUrl(source?.applyUrl);
   const noticeUrl = recruitmentNotice(source, reviewed);
@@ -481,7 +560,31 @@ export function JobDetailContent({
           (typeof rule.conditions === 'string' && rule.conditions.trim())),
     ) ?? [];
   const feeLastDate = formatDate(reviewed?.fee_payment_last_date);
-  const hasFees = feeRules.length > 0 || Boolean(feeLastDate);
+  const hasSharedDeadline = Boolean(deadline && deadline === feeLastDate);
+  const separateFeeDeadline = hasSharedDeadline ? null : feeLastDate;
+  const hasFees = feeRules.length > 0 || Boolean(separateFeeDeadline);
+
+  const feeAmounts = [...new Set(feeRules.flatMap(({ amount, currency }) =>
+    typeof amount === 'number' ? [formatCurrency(amount, currency)] : [],
+  ))];
+  const feeSummary = feeAmounts.length <= 2 ? feeAmounts.join(' or ') : '';
+
+  const quickFacts = [
+    { label: 'Recruiting body', value: reviewed?.recruiting_body || source?.name || organization },
+    { label: 'Location', value: locations.join(', ') },
+    { label: 'Vacancies', value: vacancies != null ? `${vacancies} posts` : null },
+    { label: 'Pay scale', value: formattedPay ?? payLevel },
+    { label: 'Age limit', value: baseAge },
+    {
+      label: 'Application fee',
+      value: hasFees ? (
+        <>
+          {feeSummary && `${feeSummary} · `}
+          <a href="#fees">{feeSummary ? 'See categories' : 'See fee details'}</a>
+        </>
+      ) : null,
+    },
+  ].filter(({ value }) => Boolean(value));
 
   // Selection process
   const selectionProcess =
@@ -531,7 +634,7 @@ export function JobDetailContent({
   const appStartDate = formatDate(reviewed?.application_start_date);
   const examDates =
     reviewed?.exam_dates?.filter(
-      (d): d is string => typeof d === 'string' && Boolean(d.trim()),
+      hasAnnouncedDate,
     ) ?? [];
   const languageRequirements =
     reviewed?.language_requirements?.filter(
@@ -541,104 +644,142 @@ export function JobDetailContent({
     reviewed?.other_requirements?.filter(
       (r): r is string => typeof r === 'string' && Boolean(r.trim()),
     ) ?? [];
-  const hasAdditional =
-    Boolean(officialPostedDate) ||
-    Boolean(appStartDate) ||
-    examDates.length > 0 ||
-    languageRequirements.length > 0 ||
-    otherRequirements.length > 0;
+  const hasDates = Boolean(officialPostedDate || appStartDate || deadline || examDates.length);
+  const hasAdditional = languageRequirements.length > 0 || otherRequirements.length > 0;
 
   // Recruitment links
   const notificationPdf = safeUrl(source?.notificationPdfUrl);
-  const portalUrl = applyUrl;
-  const officialSite =
-    safeUrl(reviewed?.official_site_url) ?? safeUrl(source?.officialSiteUrl);
   const listingUrl = safeUrl(source?.url);
-  const hasLinks = Boolean(
-    previewOnly || notificationPdf || portalUrl || officialSite || listingUrl,
-  );
+  const extraOfficialLink =
+    !previewOnly && listingUrl && new URL(listingUrl).pathname !== '/' &&
+    listingUrl !== applyUrl && listingUrl !== noticeUrl
+      ? listingUrl
+      : null;
 
   const papers = Array.isArray(job.papers) ? job.papers : [];
+  const hasExamPrep = Boolean(
+    officialSyllabus.length || historicalCutoffs.length || papers.length,
+  );
 
+  const contentId = 'job-details';
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
-    { id: 'age', label: 'Age' },
-    ...(hasVacanciesPay
-      ? [{ id: 'vacancies-pay', label: 'Vacancies & pay' }]
-      : []),
-    ...(hasApplicantRequirements
-      ? [{ id: 'applicant-requirements', label: 'Applicant' }]
-      : []),
-    ...(experienceRules.length
-      ? [{ id: 'experience', label: 'Experience' }]
-      : []),
-    ...(hasFees ? [{ id: 'fees', label: 'Fees' }] : []),
-    ...(hasAdditional
-      ? [{ id: 'important-dates', label: 'Dates & details' }]
-      : []),
-    ...(selectionProcess.length
-      ? [{ id: 'selection', label: 'Selection' }]
-      : []),
-    ...(officialSyllabus.length ? [{ id: 'syllabus', label: 'Syllabus' }] : []),
-    ...(historicalCutoffs.length
-      ? [{ id: 'historical-cutoffs', label: 'Cutoffs' }]
-      : []),
-    ...(papers.length
-      ? [{ id: 'previous-year-papers', label: 'Previous year papers' }]
-      : []),
-    ...(applicationSteps.length
-      ? [{ id: 'how-to-apply', label: 'How to apply' }]
-      : []),
-    ...(documentsRequired.length
-      ? [{ id: 'documents', label: 'Documents' }]
-      : []),
-    { id: 'links', label: 'Links' },
+    ...(hasDates || hasFees ? [{ id: 'dates-fees', label: 'Dates & fees' }] : []),
+    { id: 'eligibility', label: 'Eligibility & documents' },
     ...(examUpdates.length
       ? [{ id: 'exam-updates', label: 'Exam updates' }]
+      : []),
+    ...(hasExamPrep ? [{ id: 'exam-prep', label: 'Exam prep' }] : []),
+    ...(youtubeResources.length
+      ? [{ id: 'videos', label: 'Preparation videos' }]
       : []),
     ...(similarJobs.length
       ? [{ id: 'similar-jobs', label: 'Similar jobs' }]
       : []),
-    ...(youtubeResources.length
-      ? [{ id: 'videos', label: 'Free videos' }]
-      : []),
-    { id: 'prepare-tools', label: 'Form tools' },
+    { id: 'prepare-tools', label: 'Form & typing tools' },
+    ...(extraOfficialLink ? [{ id: 'links', label: 'Official links' }] : []),
   ];
+
+  const applicationLinks = isClosed ? (
+    <>
+      <Link href={similarJobs.length ? '#similar-jobs' : '/jobs'}>
+        {similarJobs.length
+          ? 'View similar open jobs'
+          : 'Browse open jobs'}
+      </Link>
+      <RecruitmentNoticeLink
+        source={source}
+        reviewedDetails={reviewed}
+        previewOnly={previewOnly}
+      />
+    </>
+  ) : applyUrl ? (
+    <>
+      <ExternalLink
+        href={applyUrl}
+        previewOnly={previewOnly}
+        className={styles.primaryAction}
+        icon="external"
+      >
+        {previewOnly
+          ? 'Preview application details'
+          : 'Apply on official portal'}
+      </ExternalLink>
+      <ExternalLink href={noticeUrl} previewOnly={previewOnly} icon="document">
+        {notificationPdf
+          ? 'Official notification (PDF)'
+          : 'View recruitment notice'}
+      </ExternalLink>
+    </>
+  ) : noticeUrl || previewOnly ? (
+    <ExternalLink
+      href={noticeUrl}
+      previewOnly={previewOnly}
+      className={styles.primaryAction}
+      icon="document"
+    >
+      {previewOnly
+        ? 'Preview recruitment notice'
+        : 'View recruitment notice'}
+    </ExternalLink>
+  ) : null;
+
+  const jobActions = (
+    <>
+      {!job.designReview ? (
+        <JobShareActions id={job.id} title={job.postName} />
+      ) : null}
+      {job.designReview ? (
+        <JobPreviewSaveButton id={job.id} />
+      ) : (
+        <SaveJobButton
+          id={job.id}
+          className="button button-secondary"
+          showIcon
+        />
+      )}
+    </>
+  );
 
   return (
     <article className={`${styles.page} job-detail`}>
-      <nav
-        className={`small muted ${styles.breadcrumb}`}
-        aria-label="Breadcrumb"
-      >
-        <Link href="/">Home</Link>
-        {' › '}
-        <Link href="/jobs">Jobs</Link>
-        {' › '}
-        <span aria-current="page">{job.postName}</span>
-      </nav>
-
-      <nav className={styles.topActions} aria-label="Job actions">
-        {!job.designReview ? (
-          <JobShareActions id={job.id} title={job.postName} />
-        ) : null}
-        {job.designReview ? (
-          <JobPreviewSaveButton id={job.id} />
-        ) : (
-          <SaveJobButton id={job.id} className="button button-secondary" />
-        )}
-      </nav>
-
       <header className={styles.header}>
-        {job.designReview ? (
-          <p className={styles.fixtureLabel}>
-            Complete example · fictional recruitment
-          </p>
-        ) : null}
+        <div className={styles.mobileActionRow}>
+          <nav className={`${styles.panelActions} ${styles.heroActions}`} aria-label="Job actions">
+            {jobActions}
+          </nav>
+          {timeRemaining ? <span className={styles.heroCountdown}>{timeRemaining}</span> : null}
+        </div>
+        <div className={styles.heroBadges}>
+          {organization ? (
+            <span className={styles.orgBadge}>{organization}</span>
+          ) : null}
+          {isClosed ? (
+            <span className={styles.metaBadge}>Applications closed</span>
+          ) : daysRemaining !== null ? (
+            <span className={styles.statusBadge}>Active notice</span>
+          ) : null}
+          {timeRemaining ? <span className={styles.heroCountdown}>{timeRemaining}</span> : null}
+        </div>
         <h1>{job.postName}</h1>
-        {organization ? (
-          <p className={styles.organization}>{organization}</p>
-        ) : (
+        <div className={styles.heroMetadata}>
+          {job.designReview ? (
+            <span className={styles.metaBadge}>
+              Complete example · fictional recruitment
+            </span>
+          ) : null}
+          {reviewed?.advertisement_number ? (
+            <span className={styles.metaBadge}>
+              Advt. No. {reviewed.advertisement_number}
+            </span>
+          ) : null}
+          {officialPostedDate ? (
+            <span className={styles.metaBadge}>
+              Published {officialPostedDate}
+            </span>
+          ) : null}
+        </div>
+        {!organization ? (
           <Unavailable
             source={source}
             reviewedDetails={reviewed}
@@ -647,19 +788,47 @@ export function JobDetailContent({
             Recruiting organization unavailable here. Verify in the recruitment
             notice.
           </Unavailable>
-        )}
-        {reviewed?.advertisement_number ? (
-          <p className={styles.advertisementNumber}>
-            Advt. No. {reviewed.advertisement_number}
-          </p>
         ) : null}
-        {deadline ? (
-          <p className={styles.deadline}>
-            {isClosed
-              ? `Applications closed · Deadline was ${deadline}`
-              : `Application deadline: ${deadline}`}
-          </p>
-        ) : (
+        <dl className={styles.summary} aria-label="Job at a glance">
+          <SummaryTile
+            label="Application deadline"
+            compactLabel="Apply by"
+            icon="calendar"
+            badge={timeRemaining}
+            value={deadline ?? 'See notice'}
+            note={isClosed ? 'Applications closed' : null}
+          />
+          <SummaryTile
+            label="Age limit"
+            icon="calendar"
+            value={baseAge ?? 'See notice'}
+            note={ageAsOn ? `As of ${ageAsOn}` : null}
+            link={
+              relaxations.length || ageRules.length
+                ? { href: '#age', label: 'Age relaxations' }
+                : null
+            }
+          />
+          <SummaryTile
+            label="Application fee"
+            compactLabel="App. fee"
+            icon="fee"
+            compactValues={feeRules.length ? feeRules.slice(0, 2).map((rule) =>
+              rule.amount === 0 ? formatCurrency(0, rule.currency) : formatFee(rule)
+            ) : undefined}
+            categories={feeRules.slice(0, 2).map((rule) => rule.categories?.join(', '))}
+            value={feeRules.length ? feeRules.slice(0, 2).map(formatFee) : 'See notice'}
+            link={hasFees ? { href: '#fees', label: 'See fee details' } : null}
+          />
+          <SummaryTile
+            label="Total vacancies"
+            compactLabel="Vacancies"
+            icon="vacancies"
+            value={vacancies != null ? `${vacancies} posts` : 'See notice'}
+            note={locations.length ? locations.join(', ') : null}
+          />
+        </dl>
+        {!deadline ? (
           <p className={styles.unavailable}>
             Deadline unavailable. Check the recruitment notice before applying.{' '}
             <RecruitmentNoticeLink
@@ -668,18 +837,39 @@ export function JobDetailContent({
               previewOnly={previewOnly}
             />
           </p>
-        )}
+        ) : null}
+        {applicationLinks ? (
+          <div className={styles.heroApplicationLinks}>{applicationLinks}</div>
+        ) : null}
       </header>
+
+      <JobSectionNav sections={navSections} contentId={contentId} />
 
       <div className={styles.grid}>
         <div className={styles.sidebar}>
           <aside className={styles.applyPanel} aria-label="Application links">
             {deadline ? (
-              <p className={styles.applyDeadline}>
-                {isClosed
-                  ? `Applications closed on ${deadline}`
-                  : `Apply by ${deadline}`}
-              </p>
+              <div className={styles.applyDeadline}>
+                {timeRemaining ? (
+                  <>
+                    <span className={styles.panelLabel}>Time remaining</span>
+                    <strong>{timeRemaining}</strong>
+                    {applicationWindowDays !== null && applicationWindowDays > 0 && daysRemaining !== null ? (
+                      <meter
+                        className={styles.deadlineMeter}
+                        aria-label="Application time remaining"
+                        max={applicationWindowDays}
+                        value={Math.min(applicationWindowDays, daysRemaining)}
+                      />
+                    ) : <span className={styles.deadlineTrack} aria-hidden="true" />}
+                  </>
+                ) : null}
+                <p>
+                  {isClosed
+                    ? `Applications closed on ${deadline}`
+                    : `Apply by ${deadline}`}
+                </p>
+              </div>
             ) : (
               <p className={styles.unavailable}>
                 Deadline unavailable. Check the recruitment notice before
@@ -692,50 +882,15 @@ export function JobDetailContent({
               </p>
             )}
 
-            {isClosed ? (
-              <>
-                <Link href={similarJobs.length ? '#similar-jobs' : '/jobs'}>
-                  {similarJobs.length
-                    ? 'View similar open jobs'
-                    : 'Browse open jobs'}
-                </Link>
-                <RecruitmentNoticeLink
-                  source={source}
-                  reviewedDetails={reviewed}
-                  previewOnly={previewOnly}
-                />
-              </>
-            ) : applyUrl ? (
-              <>
-                <ExternalLink
-                  href={applyUrl}
-                  previewOnly={previewOnly}
-                  className={styles.primaryAction}
-                >
-                  {previewOnly ? 'Preview application details' : 'Apply now'}
-                </ExternalLink>
-                <RecruitmentNoticeLink
-                  source={source}
-                  reviewedDetails={reviewed}
-                  previewOnly={previewOnly}
-                />
-              </>
-            ) : noticeUrl || previewOnly ? (
-              <ExternalLink
-                href={noticeUrl}
-                previewOnly={previewOnly}
-                className={styles.primaryAction}
-              >
-                {previewOnly
-                  ? 'Preview recruitment notice'
-                  : 'View recruitment notice'}
-              </ExternalLink>
-            ) : (
+            {applicationLinks ?? (
               <p className={styles.unavailable}>
                 Application and notice links are unavailable for this post.
               </p>
             )}
 
+            <nav className={styles.panelActions} aria-label="Job actions">
+              {jobActions}
+            </nav>
             <p className="small muted">
               Read the full notice before applying. Eligibility is verified by
               the recruiting organization.
@@ -747,15 +902,31 @@ export function JobDetailContent({
               </p>
             ) : null}
           </aside>
-          <JobSectionNav sections={navSections} variant="sidebar" />
+          {quickFacts.length ? (
+            <aside
+              className={`${styles.card} ${styles.quickFacts}`}
+              aria-labelledby="job-at-a-glance-heading"
+            >
+              <h2 id="job-at-a-glance-heading">Job at a Glance</h2>
+              <dl className={styles.factList}>
+                {quickFacts.map(({ label, value }) => (
+                  <Fact key={label} label={label}>{value}</Fact>
+                ))}
+              </dl>
+            </aside>
+          ) : null}
         </div>
 
-        <div className={styles.sections}>
-          <JobSectionNav sections={navSections} variant="strip" />
-          <JobDetailSection
-            id="qualification"
-            title="Education & qualification"
-          >
+        <div id={contentId} className={styles.sections}>
+          <section id="qualification" className={`${styles.card} ${styles.overview}`}>
+            <div className={styles.overviewHeader}>
+              <h2>
+                <span className={styles.overviewWideTitle}>Minimum qualification</span>
+                <span className={styles.overviewCompactTitle}>Overview</span>
+              </h2>
+              <a href="#eligibility">Full eligibility</a>
+            </div>
+            <p className={styles.overviewLabel}>Minimum qualification</p>
             {(() => {
               const qualificationPoints =
                 splitQualificationPoints(educationRequired);
@@ -888,331 +1059,301 @@ export function JobDetailContent({
                 previewOnly={previewOnly}
               />
             </p>
-          </JobDetailSection>
-
-          <JobDetailSection id="age" title="Age limit & relaxations">
-            {baseAge ? (
-              <p className={styles.intro}>
-                Base age: <strong>{baseAge}</strong>
-              </p>
-            ) : null}
-            {(minAge == null) !== (maxAge == null) ? (
-              <p className={styles.unavailable}>
-                {minAge == null ? 'Minimum' : 'Maximum'} age unavailable here.
-                Verify in the recruitment notice.
-              </p>
-            ) : null}
-            {ageAsOn ? (
-              <p className="small muted">Age calculated as on {ageAsOn}.</p>
-            ) : null}
-            {ageRules.length ? (
-              <div className={styles.ageGroups}>
-                <h3>Age groups</h3>
-                <dl className={styles.factList}>
-                  {ageRules.map((rule, index) => (
-                    <Fact
-                      key={`${rule.category ?? rule.gender}-${index}`}
-                      label={rule.category ?? rule.gender ?? 'Applicant group'}
-                    >
-                      <strong>
-                        {ageRange(rule.min_age, rule.max_age) ?? 'See notice'}
-                      </strong>
-                      {rule.relaxation_years != null
-                        ? ` · ${rule.relaxation_years} year relaxation`
-                        : ''}
-                      {rule.conditions ? (
-                        <span className={styles.conditionDetail}>
-                          {rule.conditions}
-                        </span>
-                      ) : null}
-                    </Fact>
-                  ))}
-                </dl>
-              </div>
-            ) : !baseAge ? (
-              <Unavailable
-                source={source}
-                reviewedDetails={reviewed}
-                previewOnly={previewOnly}
-              >
-                Age requirements unavailable here. Verify in the recruitment
-                notice.
-              </Unavailable>
-            ) : null}
-            {(job.categoryRelaxationApplies ??
-              reviewed?.category_relaxation_applies) &&
-            relaxations.length ? (
-              <div className={styles.relaxations}>
-                <h3>Category relaxations</h3>
-                <dl className={styles.factList}>
-                  {relaxations.map(([category, years]) => (
-                    <Fact key={category} label={category}>
-                      {years} years
-                    </Fact>
-                  ))}
-                </dl>
-              </div>
-            ) : null}
-            {rules?.relaxation_combination_rule ? (
-              <p className="notice">{rules.relaxation_combination_rule}</p>
-            ) : null}
-            <p className="small muted">
-              <RecruitmentNoticeLink
-                source={source}
-                reviewedDetails={reviewed}
-                previewOnly={previewOnly}
-              />
-            </p>
-          </JobDetailSection>
-
-          {hasVacanciesPay ? (
-            <section id="vacancies-pay" className={styles.card}>
-              <h2>Vacancies and pay</h2>
-              <dl className={styles.factList}>
-                {vacancies != null ? (
-                  <Fact label="Total vacancies">{vacancies}</Fact>
+            {formattedPay || payLevel || employmentType ? (
+              <dl className={styles.overviewFacts}>
+                {formattedPay || payLevel ? (
+                  <Fact label={formattedPay ? 'Pay scale' : 'Pay level'}>
+                    {formattedPay ?? payLevel}
+                  </Fact>
                 ) : null}
                 {employmentType ? (
-                  <Fact label="Employment type">{employmentType}</Fact>
-                ) : null}
-                {postGroup ? <Fact label="Post group">{postGroup}</Fact> : null}
-                {payLevel ? <Fact label="Pay level">{payLevel}</Fact> : null}
-                {formattedPay ? (
-                  <Fact label="Salary">
-                    <strong>{formattedPay}</strong>
-                    {payConditions ? (
-                      <span className={styles.conditionDetail}>
-                        {payConditions}
-                      </span>
-                    ) : null}
-                  </Fact>
-                ) : payConditions ? (
-                  <Fact label="Salary conditions">{payConditions}</Fact>
-                ) : null}
-                {locations.length ? (
-                  <Fact label="Locations">{locations.join(', ')}</Fact>
+                  <Fact label="Appointment type">{employmentType}</Fact>
                 ) : null}
               </dl>
-              {breakdown.length ? (
-                <div className={styles.vacancyBreakdown}>
-                  <h3>Vacancy breakdown</h3>
-                  <div className={styles.breakdownGrid}>
-                    {breakdown.map((item, idx) => {
-                      const label =
-                        [item.category, item.region_or_organisation]
-                          .filter(Boolean)
-                          .join(' · ') || 'Unspecified';
-                      return (
-                        <span key={idx} className={styles.breakdownItem}>
-                          {label}: <strong>{item.count}</strong>
-                        </span>
-                      );
-                    })}
+            ) : null}
+          </section>
+
+          {hasDates || hasFees ? (
+            <section id="dates-fees" className={styles.card}>
+              <h2>Dates &amp; fees</h2>
+              <div className={styles.datesFees}>
+                {hasDates ? (
+                  <div id="important-dates">
+                    <h3>Key dates</h3>
+                    <dl className={styles.factList}>
+                      {officialPostedDate ? (
+                        <Fact label="Official notice posted">
+                          {officialPostedDate}
+                        </Fact>
+                      ) : null}
+                      {appStartDate ? (
+                        <Fact label="Application opens">{appStartDate}</Fact>
+                      ) : null}
+                      {deadline ? (
+                        <Fact label={hasSharedDeadline ? 'Application & fee deadline' : 'Application deadline'}>
+                          {deadline}
+                        </Fact>
+                      ) : null}
+                      {examDates.length ? (
+                        <Fact label="Exam / interview dates">{examDates.join('; ')}</Fact>
+                      ) : null}
+                    </dl>
                   </div>
-                </div>
-              ) : null}
-            </section>
-          ) : null}
-
-          {hasApplicantRequirements ? (
-            <section id="applicant-requirements" className={styles.card}>
-              <h2>Applicant requirements</h2>
-              <dl className={styles.factList}>
-                {rules?.gender_requirement ? (
-                  <Fact label="Gender">{rules.gender_requirement}</Fact>
                 ) : null}
-                {rules?.category_requirement?.length ? (
-                  <Fact label="Categories">
-                    {rules.category_requirement.join(', ')}
-                  </Fact>
-                ) : null}
-                {nationality ? (
-                  <Fact label="Nationality">{nationality}</Fact>
-                ) : null}
-              </dl>
-            </section>
-          ) : null}
-
-          {experienceRules.length ? (
-            <section id="experience" className={styles.card}>
-              <h2>Work experience</h2>
-              <dl className={styles.factList}>
-                {experienceRules.map((rule, idx) => (
-                  <Fact
-                    key={idx}
-                    label={
-                      experienceRules.length > 1
-                        ? `Requirement ${idx + 1}`
-                        : 'Experience'
-                    }
-                  >
-                    <strong>{formatExperience(rule)}</strong>
-                    {rule.conditions ? (
-                      <span className={styles.conditionDetail}>
-                        {rule.conditions}
-                      </span>
+                {hasFees ? (
+                  <div id="fees">
+                    <h3>Fee &amp; exemption rules</h3>
+                    {feeRules.length ? (
+                      <dl className={styles.factList}>
+                        {feeRules.map((rule, idx) => {
+                          const catLabel =
+                            rule.categories && rule.categories.length > 0
+                              ? rule.categories.join(', ')
+                              : 'Category unspecified — verify in notice';
+                          return (
+                            <div key={idx} className={styles.fact}>
+                              <dt>{catLabel}</dt>
+                              <dd><strong>{formatFee(rule)}</strong></dd>
+                              {rule.conditions ? (
+                                <dd className={styles.conditionDetail}>
+                                  {rule.conditions}
+                                </dd>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </dl>
                     ) : null}
-                  </Fact>
-                ))}
-              </dl>
+                    {separateFeeDeadline ? (
+                      <p className="small muted">
+                        Fee payment deadline: {separateFeeDeadline}. Verify payment methods in
+                        the recruitment notice.
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
             </section>
           ) : null}
 
-          {hasFees ? (
-            <section id="fees" className={styles.card}>
-              <h2>Application fees</h2>
-              {feeRules.length ? (
-                <dl className={styles.factList}>
-                  {feeRules.map((rule, idx) => {
-                    const catLabel =
-                      rule.categories && rule.categories.length > 0
-                        ? rule.categories.join(', ')
-                        : 'Category unspecified — verify in notice';
-                    return (
-                      <Fact key={idx} label={catLabel}>
-                        <strong>{formatFee(rule)}</strong>
+          <section id="eligibility" className={styles.card}>
+            <h2>Eligibility &amp; documents</h2>
+            <div className={styles.accordions}>
+              <DetailAccordion id="age" title="Age limit & relaxations">
+                {baseAge ? (
+                  <p className={styles.intro}>
+                    Base age: <strong>{baseAge}</strong>
+                  </p>
+                ) : null}
+                {(minAge == null) !== (maxAge == null) ? (
+                  <p className={styles.unavailable}>
+                    {minAge == null ? 'Minimum' : 'Maximum'} age unavailable here.
+                    Verify in the recruitment notice.
+                  </p>
+                ) : null}
+                {ageAsOn ? (
+                  <p className="small muted">Age calculated as on {ageAsOn}.</p>
+                ) : null}
+                {ageRules.length ? (
+                  <div className={styles.ageGroups}>
+                    <h3>Age groups</h3>
+                    <dl className={styles.factList}>
+                      {ageRules.map((rule, index) => (
+                        <Fact
+                          key={`${rule.category ?? rule.gender}-${index}`}
+                          label={rule.category ?? rule.gender ?? 'Applicant group'}
+                        >
+                          <strong>
+                            {ageRange(rule.min_age, rule.max_age) ?? 'See notice'}
+                          </strong>
+                          {rule.relaxation_years != null
+                            ? ` · ${rule.relaxation_years} year relaxation`
+                            : ''}
+                          {rule.conditions ? (
+                            <span className={styles.conditionDetail}>
+                              {rule.conditions}
+                            </span>
+                          ) : null}
+                        </Fact>
+                      ))}
+                    </dl>
+                  </div>
+                ) : !baseAge ? (
+                  <Unavailable
+                    source={source}
+                    reviewedDetails={reviewed}
+                    previewOnly={previewOnly}
+                  >
+                    Age requirements unavailable here. Verify in the recruitment
+                    notice.
+                  </Unavailable>
+                ) : null}
+                {(job.categoryRelaxationApplies ??
+                  reviewed?.category_relaxation_applies) &&
+                relaxations.length ? (
+                  <div className={styles.relaxations}>
+                    <h3>Category relaxations</h3>
+                    <dl className={styles.factList}>
+                      {relaxations.map(([category, years]) => (
+                        <Fact key={category} label={category}>
+                          {years} years
+                        </Fact>
+                      ))}
+                    </dl>
+                  </div>
+                ) : null}
+                {rules?.relaxation_combination_rule ? (
+                  <p className="notice">{rules.relaxation_combination_rule}</p>
+                ) : null}
+                <p className="small muted">
+                  <RecruitmentNoticeLink
+                    source={source}
+                    reviewedDetails={reviewed}
+                    previewOnly={previewOnly}
+                  />
+                </p>
+              </DetailAccordion>
+
+              {hasVacanciesPay ? (
+                <DetailAccordion id="vacancies-pay" title="Vacancies and pay">
+                  <dl className={styles.factList}>
+                    {vacancies != null ? (
+                      <Fact label="Total vacancies">{vacancies}</Fact>
+                    ) : null}
+                    {employmentType ? (
+                      <Fact label="Employment type">{employmentType}</Fact>
+                    ) : null}
+                    {postGroup ? <Fact label="Post group">{postGroup}</Fact> : null}
+                    {payLevel ? <Fact label="Pay level">{payLevel}</Fact> : null}
+                    {formattedPay ? (
+                      <Fact label="Salary">
+                        <strong>{formattedPay}</strong>
+                        {payConditions ? (
+                          <span className={styles.conditionDetail}>
+                            {payConditions}
+                          </span>
+                        ) : null}
+                      </Fact>
+                    ) : payConditions ? (
+                      <Fact label="Salary conditions">{payConditions}</Fact>
+                    ) : null}
+                    {locations.length ? (
+                      <Fact label="Locations">{locations.join(', ')}</Fact>
+                    ) : null}
+                  </dl>
+                  {breakdown.length ? (
+                    <div className={styles.vacancyBreakdown}>
+                      <h3>Vacancy breakdown</h3>
+                      <div className={styles.breakdownGrid}>
+                        {breakdown.map((item, idx) => {
+                          const label =
+                            [item.category, item.region_or_organisation]
+                              .filter(Boolean)
+                              .join(' · ') || 'Unspecified';
+                          return (
+                            <span key={idx} className={styles.breakdownItem}>
+                              {label}: <strong>{item.count}</strong>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+                </DetailAccordion>
+              ) : null}
+
+              {hasApplicantRequirements ? (
+                <DetailAccordion id="applicant-requirements" title="Applicant requirements">
+                  <dl className={styles.factList}>
+                    {rules?.gender_requirement ? (
+                      <Fact label="Gender">{rules.gender_requirement}</Fact>
+                    ) : null}
+                    {rules?.category_requirement?.length ? (
+                      <Fact label="Categories">
+                        {rules.category_requirement.join(', ')}
+                      </Fact>
+                    ) : null}
+                    {nationality ? (
+                      <Fact label="Nationality">{nationality}</Fact>
+                    ) : null}
+                  </dl>
+                </DetailAccordion>
+              ) : null}
+
+              {experienceRules.length ? (
+                <DetailAccordion id="experience" title="Work experience">
+                  <dl className={styles.factList}>
+                    {experienceRules.map((rule, idx) => (
+                      <Fact
+                        key={idx}
+                        label={
+                          experienceRules.length > 1
+                            ? `Requirement ${idx + 1}`
+                            : 'Experience'
+                        }
+                      >
+                        <strong>{formatExperience(rule)}</strong>
                         {rule.conditions ? (
                           <span className={styles.conditionDetail}>
                             {rule.conditions}
                           </span>
                         ) : null}
                       </Fact>
-                    );
-                  })}
-                </dl>
+                    ))}
+                  </dl>
+                </DetailAccordion>
               ) : null}
-              {feeLastDate ? (
-                <p className="small muted">
-                  Fee payment deadline: {feeLastDate}. Verify payment methods in
-                  the recruitment notice.
-                </p>
-              ) : null}
-            </section>
-          ) : null}
 
-          {hasAdditional ? (
-            <section id="important-dates" className={styles.card}>
-              <h2>Important dates</h2>
-              <dl className={styles.factList}>
-                {officialPostedDate ? (
-                  <Fact label="Official notification date">
-                    {officialPostedDate}
-                  </Fact>
-                ) : null}
-                {appStartDate ? (
-                  <Fact label="Applications open">{appStartDate}</Fact>
-                ) : null}
-                {examDates.length ? (
-                  <Fact label="Exam dates">{examDates.join('; ')}</Fact>
-                ) : null}
-                {languageRequirements.length ? (
-                  <Fact label="Languages">
-                    {languageRequirements.join(', ')}
-                  </Fact>
-                ) : null}
-              </dl>
-              {otherRequirements.length ? (
-                <div className={styles.otherRequirements}>
-                  <h3>Other requirements</h3>
+              {hasAdditional ? (
+                <DetailAccordion id="additional-requirements" title="Additional requirements">
+                  {languageRequirements.length ? (
+                    <dl className={styles.factList}>
+                      <Fact label="Languages">{languageRequirements.join(', ')}</Fact>
+                    </dl>
+                  ) : null}
+                  {otherRequirements.length ? (
+                    <div className={styles.otherRequirements}>
+                      <h3>Other requirements</h3>
+                      <ul className={styles.bulletList}>
+                        {otherRequirements.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </DetailAccordion>
+              ) : null}
+
+              {selectionProcess.length ? (
+                <DetailAccordion id="selection" title="Selection process">
+                  <ol className={styles.stepList}>
+                    {selectionProcess.map((step, index) => (
+                      <li key={index}>{step}</li>
+                    ))}
+                  </ol>
+                </DetailAccordion>
+              ) : null}
+
+              {applicationSteps.length ? (
+                <DetailAccordion id="how-to-apply" title="How to apply">
+                  <ol className={styles.stepList}>
+                    {applicationSteps.map((step, idx) => (
+                      <li key={idx}>{step}</li>
+                    ))}
+                  </ol>
+                </DetailAccordion>
+              ) : null}
+
+              {documentsRequired.length ? (
+                <DetailAccordion id="documents" title="Required documents">
                   <ul className={styles.bulletList}>
-                    {otherRequirements.map((item, idx) => (
-                      <li key={idx}>{item}</li>
+                    {documentsRequired.map((doc, idx) => (
+                      <li key={idx}>{doc}</li>
                     ))}
                   </ul>
-                </div>
+                </DetailAccordion>
               ) : null}
-            </section>
-          ) : null}
-
-          {selectionProcess.length ? (
-            <section id="selection" className={styles.card}>
-              <h2>Selection process</h2>
-              <ol className={styles.stepList}>
-                {selectionProcess.map((step, idx) => (
-                  <li key={idx}>{step}</li>
-                ))}
-              </ol>
-            </section>
-          ) : null}
-
-          {officialSyllabus.length ? (
-            <section id="syllabus" className={styles.card}>
-              <h2>Syllabus &amp; exam pattern</h2>
-              <dl className={styles.factList}>
-                {officialSyllabus.map((entry, idx) => {
-                  const label = [entry.stage, entry.subject]
-                    .filter(Boolean)
-                    .join(' · ');
-                  const topics =
-                    entry.topics?.filter(
-                      (t): t is string =>
-                        typeof t === 'string' && Boolean(t.trim()),
-                    ) ?? [];
-                  return (
-                    <Fact key={idx} label={label || `Section ${idx + 1}`}>
-                      {entry.marks ? <strong>{entry.marks}</strong> : null}
-                      {topics.length ? (
-                        <ul className={styles.bulletList}>
-                          {topics.map((topic, tIdx) => (
-                            <li key={tIdx}>{topic}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </Fact>
-                  );
-                })}
-              </dl>
-            </section>
-          ) : null}
-
-          <HistoricalCutoffsCard items={historicalCutoffs} />
-
-          {applicationSteps.length ? (
-            <section id="how-to-apply" className={styles.card}>
-              <h2>How to apply</h2>
-              <ol className={styles.stepList}>
-                {applicationSteps.map((step, idx) => (
-                  <li key={idx}>{step}</li>
-                ))}
-              </ol>
-            </section>
-          ) : null}
-
-          {documentsRequired.length ? (
-            <section id="documents" className={styles.card}>
-              <h2>Required documents</h2>
-              <ul className={styles.bulletList}>
-                {documentsRequired.map((doc, idx) => (
-                  <li key={idx}>{doc}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          <section id="links" className={styles.card}>
-            <h2>Official links</h2>
-            {hasLinks ? (
-              <div className={styles.links}>
-                <ExternalLink href={notificationPdf} previewOnly={previewOnly}>
-                  Recruitment notice (PDF)
-                </ExternalLink>
-                <ExternalLink href={portalUrl} previewOnly={previewOnly}>
-                  Application portal
-                </ExternalLink>
-                <ExternalLink href={officialSite} previewOnly={previewOnly}>
-                  Official recruitment site
-                </ExternalLink>
-                <ExternalLink href={listingUrl} previewOnly={previewOnly}>
-                  Source listing
-                </ExternalLink>
-              </div>
-            ) : null}
-            {source?.fetchedAt ? (
-              <p className="small muted">
-                Collected {source.fetchedAt}. Collection date is not a
-                verification date.
-              </p>
-            ) : null}
+            </div>
           </section>
 
           {examUpdates.length ? (
@@ -1238,6 +1379,56 @@ export function JobDetailContent({
             </section>
           ) : null}
 
+          {hasExamPrep ? (
+            <section id="exam-prep" className={styles.card} aria-labelledby="exam-prep-heading">
+              <h2 id="exam-prep-heading">Exam preparation</h2>
+              <div className={styles.accordions}>
+                {officialSyllabus.length ? (
+                  <DetailAccordion id="syllabus" title="Syllabus &amp; exam pattern">
+                    <dl className={styles.factList}>
+                      {officialSyllabus.map((entry, idx) => {
+                        const label = [entry.stage, entry.subject]
+                          .filter(Boolean)
+                          .join(' · ');
+                        const topics =
+                          entry.topics?.filter(
+                            (t): t is string =>
+                              typeof t === 'string' && Boolean(t.trim()),
+                          ) ?? [];
+                        return (
+                          <Fact key={idx} label={label || `Section ${idx + 1}`}>
+                            {entry.marks ? <strong>{entry.marks}</strong> : null}
+                            {topics.length ? (
+                              <span className={styles.conditionDetail}>{topics.join(' · ')}</span>
+                            ) : null}
+                          </Fact>
+                        );
+                      })}
+                    </dl>
+                  </DetailAccordion>
+                ) : null}
+
+                {papers.length ? (
+                  <DetailAccordion id="previous-year-papers" title="Previous year papers">
+                    <JobPapersCard papers={papers} examKey={job.examKey} />
+                  </DetailAccordion>
+                ) : null}
+
+                <HistoricalCutoffsCard items={historicalCutoffs} />
+
+                {youtubeResources.length ? (
+                  <a href="#videos">Browse preparation videos ({youtubeResources.length})</a>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+
+          {youtubeResources.length ? (
+            <DetailAccordion id="videos" title="Free preparation videos (YouTube)">
+              <YoutubePrepPlayer videos={youtubeResources} />
+            </DetailAccordion>
+          ) : null}
+
           {similarJobs.length ? (
             <SimilarJobsShelf
               id="similar-jobs"
@@ -1252,23 +1443,9 @@ export function JobDetailContent({
               }}
             >
               {similarJobs.map((item) => (
-                <JobCard key={item.id} job={item} compact />
+                <JobCard key={item.id} job={item} compact summaryOnly />
               ))}
             </SimilarJobsShelf>
-          ) : null}
-
-          {papers.length ? (
-            <section id="previous-year-papers" className={styles.card}>
-              <h2>Previous year papers</h2>
-              <JobPapersCard papers={papers} examKey={job.examKey} />
-            </section>
-          ) : null}
-
-          {youtubeResources.length ? (
-            <section id="videos" className={styles.card}>
-              <h2>Free preparation videos (YouTube)</h2>
-              <YoutubePrepPlayer videos={youtubeResources} />
-            </section>
           ) : null}
 
           <section id="prepare-tools" className={styles.card}>
@@ -1277,14 +1454,26 @@ export function JobDetailContent({
               Resize photos or PDFs to portal limits and practice typing skills
               — files stay on your device.
             </p>
-            <div className={styles.links}>
+            <div className={styles.toolRows}>
               <Link href="/tools/prepare-file" prefetch={false}>
-                Resize photo, signature &amp; PDF
+                Resize photo, signature &amp; PDF <span aria-hidden="true">›</span>
               </Link>
-              <Link href="/typing">Typing practice</Link>
-              <Link href="/typing/exam">Typing exam simulation</Link>
+              <Link href="/typing">Typing practice <span aria-hidden="true">›</span></Link>
+              <Link href="/typing/exam">Typing exam simulation <span aria-hidden="true">›</span></Link>
             </div>
           </section>
+
+          {extraOfficialLink ? (
+            <section id="links" className={styles.card}>
+              <h2>Official links</h2>
+              <ExternalLink href={extraOfficialLink} icon="external">Official exam page</ExternalLink>
+            </section>
+          ) : null}
+          {source?.fetchedAt ? (
+            <p className="small muted">
+              Collected {source.fetchedAt}. Collection date is not a verification date.
+            </p>
+          ) : null}
         </div>
       </div>
     </article>

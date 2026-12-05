@@ -422,7 +422,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           navigation.getByRole('link', { name: 'Profile', exact: true }),
         ).toHaveCount(0);
         await expect(
-          navigation.getByRole('link', { name: 'Home', exact: true }),
+          navigation.getByRole('link', { name: 'All Jobs', exact: true }),
         ).toHaveAttribute('aria-current', 'page');
         await expect(page.locator('.header-signin')).toHaveCount(1);
         const metrics = await navigation.evaluate((element) => {
@@ -447,7 +447,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           const typing = navigation.locator('a[href="/typing"]').first();
           await typing.hover();
           await expect(navigation.getByLabel('Typing modes')).toBeVisible();
-          await navigation.locator('a[href="/saved"]').hover();
+          await navigation.locator('a[href="/exam-updates"]').hover();
           await expect(navigation.getByLabel('Typing modes')).toHaveCount(0);
         }
         if (width < 760) {
@@ -470,7 +470,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         assert.equal(cardColors.length, 3);
         assert.notEqual(cardColors[0], cardColors[1]);
         assert.equal(cardColors[0], cardColors[2]);
-        await navigation.locator('a[href="/saved"]').focus();
+        await navigation.locator('a[href="/exam-updates"]').focus();
         assert.equal(
           await page
             .locator(':focus')
@@ -478,10 +478,8 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           'solid',
         );
         await page.keyboard.press('Enter');
-        await expect(
-          page.getByRole('heading', { name: 'Saved jobs', exact: true }),
-        ).toBeVisible();
-        await expect(navigation.locator('a[href="/saved"]')).toHaveAttribute(
+        await expect(page).toHaveURL(`${origin}/exam-updates`);
+        await expect(navigation.locator('a[href="/exam-updates"]')).toHaveAttribute(
           'aria-current',
           'page',
         );
@@ -501,7 +499,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         ).toBeVisible();
         await expect(page.locator('#profile-fields')).toHaveCount(0);
         await navigation
-          .getByRole('link', { name: 'Home', exact: true })
+          .getByRole('link', { name: 'All Jobs', exact: true })
           .click();
         await expect(page.locator('[data-job-card]')).toHaveCount(1);
       }
@@ -512,12 +510,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       try {
         const noJs = await plain.newPage();
         await noJs.goto(origin);
-        await noJs.locator('.primary-navigation a[href="/saved"]').click();
+        await noJs.locator('.primary-navigation a[href="/exam-updates"]').click();
+        await expect(noJs).toHaveURL(`${origin}/exam-updates`);
         await expect(
-          noJs.getByRole('heading', { name: 'Saved jobs', exact: true }),
-        ).toBeVisible();
-        await expect(
-          noJs.locator('.primary-navigation a[href="/saved"]'),
+          noJs.locator('.primary-navigation a[href="/exam-updates"]'),
         ).toHaveAttribute('aria-current', 'page');
         await noJs.locator('.primary-navigation a[href="/"]').click();
         await expect(noJs.locator('[data-job-card]')).toHaveCount(1);

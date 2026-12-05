@@ -6,7 +6,6 @@ type SocialPlatform = 'youtube' | 'x' | 'instagram';
 type FooterItem = {
   href: string;
   label: string;
-  handle?: string;
   external?: boolean;
   prefetch?: false;
   platform?: SocialPlatform;
@@ -59,23 +58,30 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
       {
         href: 'https://www.youtube.com/@Hodivo',
         label: 'YouTube',
-        handle: '@Hodivo',
         external: true,
         platform: 'youtube',
       },
       {
         href: 'https://x.com/HodivoApp',
         label: 'X',
-        handle: '@HodivoApp',
         external: true,
         platform: 'x',
       },
       {
         href: 'https://www.instagram.com/hodivo.app/',
         label: 'Instagram',
-        handle: '@hodivo.app',
         external: true,
         platform: 'instagram',
+      },
+      {
+        href: 'https://whatsapp.com/channel/0029Vb9zB6RA2pLFvJbVpY3w',
+        label: 'WhatsApp',
+        external: true,
+      },
+      {
+        href: 'https://t.me/HodivoJobAlerts',
+        label: 'Telegram',
+        external: true,
       },
     ],
   },
@@ -122,7 +128,6 @@ function FooterLinkItem({ item }: { item: FooterItem }) {
     <>
       {item.platform && <SocialIcon platform={item.platform} />}
       <span>{item.label}</span>
-      {item.handle && <span className={styles.handle}>{item.handle}</span>}
     </>
   );
 

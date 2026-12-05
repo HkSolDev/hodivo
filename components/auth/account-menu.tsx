@@ -86,6 +86,12 @@ export function AccountMenu({
           Your profile
         </Link>
         <Link
+          href="/saved"
+          onClick={() => disclosure.current?.removeAttribute('open')}
+        >
+          Saved jobs
+        </Link>
+        <Link
           href="/sign-in"
           onClick={() => disclosure.current?.removeAttribute('open')}
         >

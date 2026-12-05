@@ -53,16 +53,17 @@ test('JobDetailContent renders Previous cutoffs after Age limit & relaxations', 
     }),
   );
 
-  const qualIdx = html.indexOf('Education &amp; qualification');
+  const qualIdx = html.indexOf('Minimum qualification');
   const ageIdx = html.indexOf('Age limit &amp; relaxations');
   const cutoffIdx = html.indexOf('Previous cutoffs');
 
-  assert.ok(qualIdx >= 0, 'Education & qualification should render');
+  assert.ok(qualIdx >= 0, 'Minimum qualification should render');
   assert.ok(ageIdx > qualIdx, 'Age limit should render after qualification');
   assert.ok(
     cutoffIdx > ageIdx,
     'Previous cutoffs should render after Age limit',
   );
+  assert.match(html, /<details id="historical-cutoffs" class="detailAccordion"><summary>Previous cutoffs/);
   assert.ok(html.includes('2024'));
   assert.ok(html.includes('Official'));
   assert.ok(html.includes('Reference'));
