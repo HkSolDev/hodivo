@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import Form from 'next/form';
+import { SearchField } from '../ui/search-field';
 import { SearchSubmitButton } from './search-submit-button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -221,52 +222,19 @@ export function JobSearchRegion({
           <label className={styles.searchLabel} htmlFor={SEARCH_INPUT_ID}>
             Search all jobs
           </label>
-          <div className={styles.field}>
-            <svg
-              className={styles.searchIcon}
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <circle
-                cx="7"
-                cy="7"
-                r="4.25"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M10.4 10.4 L13.5 13.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            <input
-              id={SEARCH_INPUT_ID}
-              className={styles.input}
-              name="q"
-              type="search"
-              value={draft}
-              maxLength={100}
-              placeholder="Search SSC, Railway, UPSSSC, BPSC, Banking…"
-              onChange={(event) => {
-                if (feedbackRef.current.pendingHref) dirtyDraft.current = true;
-                setDraft(event.target.value);
-              }}
-            />
-            {hydrated && draft.length > 0 && (
-              <button
-                type="button"
-                className={styles.clearDraft}
-                aria-label="Clear search text"
-                onClick={clearDraft}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            )}
-          </div>
+          <SearchField
+            id={SEARCH_INPUT_ID}
+            className={styles.input}
+            name="q"
+            value={draft}
+            maxLength={100}
+            placeholder="Search SSC, Railway, UPSSSC, BPSC, Banking…"
+            onChange={(event) => {
+              if (feedbackRef.current.pendingHref) dirtyDraft.current = true;
+              setDraft(event.target.value);
+            }}
+            onClear={hydrated && draft.length > 0 ? clearDraft : undefined}
+          />
         </div>
 
         <SearchSubmitButton pending={pending} />

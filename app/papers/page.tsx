@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { PaperCatalogue } from '../../components/papers/paper-catalogue';
 import type { Metadata } from 'next';
 import {
   fetchPaperHubs,
@@ -25,20 +25,9 @@ export default async function PapersIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
-      <nav
-        className={`small muted ${styles.breadcrumb}`}
-        aria-label="Breadcrumb"
-      >
-        <Link href="/">Home</Link>
-        {' › '}
-        <span aria-current="page">Previous year papers</span>
-      </nav>
-
-      <header className={styles.header}>
-        <h1>Previous year question papers &amp; official answer keys</h1>
-        <p className="muted">
-          Verified official PDFs optimized for fast mobile and desktop preview.
-        </p>
+      <header className={styles.indexHeader}>
+        <h1>Previous year papers</h1>
+        <p className="muted">Official PDFs and answer keys</p>
       </header>
 
       {unavailable ? (
@@ -51,23 +40,7 @@ export default async function PapersIndexPage() {
           No previous year papers have been published yet. Check back soon.
         </p>
       ) : (
-        <div className={styles.hubGrid}>
-          {hubs.map((hub) => (
-            <Link
-              key={hub.examKey}
-              href={`/papers/${hub.examKey}`}
-              className={`${styles.card} ${styles.cardLink}`}
-            >
-              <strong>{hub.examName}</strong>
-              <div className={styles.metaRow}>
-                <span>
-                  {hub.paperCount} {hub.paperCount === 1 ? 'paper' : 'papers'}
-                </span>
-                <span>· Latest {hub.latestYear}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <PaperCatalogue hubs={hubs} />
       )}
     </div>
   );

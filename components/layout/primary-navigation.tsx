@@ -9,7 +9,6 @@ import {
   type FocusEvent,
   type ReactNode,
 } from 'react';
-import { useWorkspace } from '@/components/providers/workspace-provider';
 
 const TYPING_MODES = [
   {
@@ -107,17 +106,6 @@ const destinations = [
       </>
     ),
   },
-  {
-    href: '/profile',
-    label: 'Profile',
-    wideSuffix: '',
-    icon: (
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-      </>
-    ),
-  },
 ];
 
 function NavLinkContent({
@@ -193,13 +181,6 @@ export function HeaderModeBreadcrumb() {
 
   return (
     <div className="header-mode-switcher">
-      <span className="header-breadcrumb-divider" aria-hidden="true">
-        |
-      </span>
-      <span className="header-portal-label">Exam Simulation Portal</span>
-      <span className="header-breadcrumb-chevron" aria-hidden="true">
-        ›
-      </span>
       <div
         className="mode-switcher-wrap"
         onMouseEnter={() => setOpen(true)}
@@ -263,10 +244,8 @@ export function HeaderModeBreadcrumb() {
 
 export function PrimaryNavigation() {
   const pathname = usePathname();
-  const { accountName } = useWorkspace();
   const [typingDropdownOpen, setTypingDropdownOpen] = useState(false);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const signedIn = accountName !== null;
 
   useEffect(() => {
     if (hoverTimerRef.current !== null) {
@@ -282,20 +261,14 @@ export function PrimaryNavigation() {
     };
   }, []);
   const active =
-    pathname === '/sign-in'
-      ? '/sign-in'
-      : pathname === '/' ||
-          pathname === '/jobs' ||
-          pathname.startsWith('/jobs/') ||
-          pathname === '/results'
-        ? '/'
-        : pathname === '/saved'
-          ? '/profile'
-          : destinations.find(
-              ({ href }) =>
-                href !== '/' &&
-                (pathname === href || pathname.startsWith(`${href}/`)),
-            )?.href;
+    pathname === '/' ||
+    pathname === '/jobs' ||
+    pathname.startsWith('/jobs/') ||
+    pathname === '/results'
+      ? '/'
+      : destinations.find(
+          ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+        )?.href;
 
   const clearHoverTimer = () => {
     if (hoverTimerRef.current !== null) {
@@ -334,110 +307,95 @@ export function PrimaryNavigation() {
 
   return (
     <nav className="primary-navigation" aria-label="Main navigation">
-      {destinations.map(
-        ({ href: destination, label: title, wideSuffix, icon }) => {
-          const href =
-            destination === '/profile' && !signedIn ? '/sign-in' : destination;
-          const label =
-            destination === '/profile' && !signedIn ? 'Sign in' : title;
-
-          if (destination === '/typing') {
-            return (
-              <div
-                key={href}
-                className="nav-typing-group"
-                onMouseEnter={handleTypingMouseEnter}
-                onMouseLeave={handleTypingMouseLeave}
-                onFocus={openTypingDropdownDesktop}
-                onBlur={handleTypingBlur}
-              >
-                <Link
-                  href={href}
-                  aria-current={active === href ? 'page' : undefined}
-                >
-                  <NavLinkContent
-                    label={
-                      <>
-                        <span className="desktop-label">
-                          {label}
-                          {wideSuffix}
-                        </span>
-                        <span className="mobile-label">Practice</span>
-                      </>
-                    }
-                    icon={icon}
-                    hasDropdown
-                  />
-                </Link>
-                {typingDropdownOpen && (
-                  <div
-                    className="nav-typing-dropdown"
-                    aria-label="Typing modes"
-                  >
-                    {TYPING_MODES.map((mode) => {
-                      const isCurrentMode = isTypingModeActive(
-                        pathname,
-                        mode.href,
-                      );
-                      return (
-                        <Link
-                          key={mode.href}
-                          href={mode.href}
-                          className={`nav-typing-dropdown-item${isCurrentMode ? ' nav-typing-dropdown-item-active' : ''}`}
-                          onClick={() => setTypingDropdownOpen(false)}
-                        >
-                          <div className="mode-switcher-option-top">
-                            <span className="mode-switcher-option-title">
-                              {mode.label}
-                            </span>
-                            {isCurrentMode && (
-                              <span className="mode-switcher-active-tag">
-                                Active
-                              </span>
-                            )}
-                          </div>
-                          <span className="mode-switcher-option-desc">
-                            {mode.description}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          }
-
+      {destinations.map(({ href, label, wideSuffix, icon }) => {
+        if (href === '/typing') {
           return (
-            <Link
+            <div
               key={href}
-              href={href}
-              className={
-                destination === '/profile' ? 'nav-account-link' : undefined
-              }
-              prefetch={
-                destination === '/tools/prepare-file' ? false : undefined
-              }
-              aria-current={active === href ? 'page' : undefined}
+              className="nav-typing-group"
+              onMouseEnter={handleTypingMouseEnter}
+              onMouseLeave={handleTypingMouseLeave}
+              onFocus={openTypingDropdownDesktop}
+              onBlur={handleTypingBlur}
             >
-              <NavLinkContent
-                label={
-                  destination === '/exam-updates' ? (
+              <Link
+                href={href}
+                aria-current={active === href ? 'page' : undefined}
+              >
+                <NavLinkContent
+                  label={
                     <>
-                      <span className="desktop-label">{label}</span>
-                      <span className="mobile-label">Updates</span>
+                      <span className="desktop-label">
+                        {label}
+                        {wideSuffix}
+                      </span>
+                      <span className="mobile-label">Practice</span>
                     </>
-                  ) : (
-                    label
-                  )
-                }
-                wideSuffix={wideSuffix}
-                icon={icon}
-              />
-            </Link>
+                  }
+                  icon={icon}
+                  hasDropdown
+                />
+              </Link>
+              {typingDropdownOpen && (
+                <div className="nav-typing-dropdown" aria-label="Typing modes">
+                  {TYPING_MODES.map((mode) => {
+                    const isCurrentMode = isTypingModeActive(
+                      pathname,
+                      mode.href,
+                    );
+                    return (
+                      <Link
+                        key={mode.href}
+                        href={mode.href}
+                        className={`nav-typing-dropdown-item${isCurrentMode ? ' nav-typing-dropdown-item-active' : ''}`}
+                        onClick={() => setTypingDropdownOpen(false)}
+                      >
+                        <div className="mode-switcher-option-top">
+                          <span className="mode-switcher-option-title">
+                            {mode.label}
+                          </span>
+                          {isCurrentMode && (
+                            <span className="mode-switcher-active-tag">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <span className="mode-switcher-option-desc">
+                          {mode.description}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           );
-        },
-      )}
+        }
+
+        return (
+          <Link
+            key={href}
+            href={href}
+            prefetch={href === '/tools/prepare-file' ? false : undefined}
+            aria-current={active === href ? 'page' : undefined}
+          >
+            <NavLinkContent
+              label={
+                href === '/exam-updates' ? (
+                  <>
+                    <span className="desktop-label">{label}</span>
+                    <span className="mobile-label">Updates</span>
+                  </>
+                ) : (
+                  label
+                )
+              }
+              wideSuffix={wideSuffix}
+              icon={icon}
+            />
+          </Link>
+        );
+      })}
     </nav>
   );
 }

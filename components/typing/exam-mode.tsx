@@ -358,9 +358,6 @@ export function ExamMode() {
       setPassages(cachedPassages);
       setIsLoadingVersionDetail(false);
       setErrorMessage(null);
-      if (cachedDetail.readiness.canStart && cachedPassages.length > 0) {
-        void loadPassageForVersion(cachedDetail, '');
-      }
       return;
     }
     const controller = new AbortController();
@@ -379,9 +376,6 @@ export function ExamMode() {
           );
           setVersionDetail(detail);
           setPassages(passageList);
-          if (detail.readiness.canStart && passageList.length > 0) {
-            void loadPassageForVersion(detail, '');
-          }
         }
       })
       .catch((error) => {
@@ -396,7 +390,7 @@ export function ExamMode() {
         if (!controller.signal.aborted) setIsLoadingVersionDetail(false);
       });
     return () => controller.abort();
-  }, [selectedVersionId, retry, loadPassageForVersion]);
+  }, [selectedVersionId, retry]);
 
   const loadPassage = async (passageIdOverride?: string) => {
     if (!versionDetail) return;
@@ -835,7 +829,7 @@ export function ExamMode() {
               )}
             </div>
 
-            <div className={styles.headerRight}>
+            <div className={styles.headerRight} hidden={!versionDetail}>
               {!isExamRunning && (
                 <span className={styles.headerSub}>
                   {versionDetail
@@ -879,6 +873,7 @@ export function ExamMode() {
           {/* Lower HUD Parameter Ribbon: Scale, Backspace Protocol & Real-time Telemetry */}
           <nav
             className={styles.toolbar}
+            hidden={!session}
             aria-label="Controls and Counters Bar"
           >
             <div className={styles.toolbarSection}>
@@ -1067,8 +1062,17 @@ export function ExamMode() {
         </p>
       )}
 
+      {(isLoadingVersionDetail || isLoadingSnapshot) && !session && (
+        <p className={styles.statusNotice} role="status">
+          Loading master passage...
+        </p>
+      )}
+
       {/* Dual-Pane Viewport-Locked Split Workspace (Strict internal auto-scroll only) */}
-      <div className={styles.splitScreen}>
+      <div
+        className={styles.splitScreen}
+        hidden={!session || isLoadingSnapshot}
+      >
         {/* PANE 1: Official Master Passage (Top Half) */}
         <section className={styles.panel} aria-labelledby="passage-heading">
           <div className={styles.panelHeader}>
@@ -1116,17 +1120,7 @@ export function ExamMode() {
             className={styles.passageContent}
             lang={isHindiExam ? 'hi' : undefined}
           >
-            {isLoadingVersionDetail || isLoadingSnapshot ? (
-              <p className={styles.passagePlaceholder}>
-                Loading master passage...
-              </p>
-            ) : snapshot?.passage.text ? (
-              snapshot.passage.text
-            ) : (
-              <span className={styles.passagePlaceholder}>
-                Select a ready exam version to load passage.
-              </span>
-            )}
+            {snapshot?.passage.text}
           </div>
         </section>
 
@@ -1257,7 +1251,7 @@ export function ExamMode() {
       </div>
 
       {/* Pinned Bottom Simulation Action & Integrity Bar */}
-      <footer className={styles.footer}>
+      <footer className={styles.footer} hidden={!session || isLoadingSnapshot}>
         {!isExamRunning && (
           <div className={styles.footerLeft}>
             <Link href="/typing" className={styles.exitLink}>
