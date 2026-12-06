@@ -372,13 +372,21 @@ test('server-rendered practice page, footer link and no-JS message stay literal 
 
 test('Connect links to Hodivo job alerts on WhatsApp and Telegram', () => {
   const footerHtml = renderToStaticMarkup(createElement(Footer));
-  const connect = footerHtml.match(/aria-labelledby="footer-col-connect"[\s\S]*?<\/ul>/)?.[0];
+  const connect = footerHtml.match(
+    /aria-labelledby="footer-col-connect"[\s\S]*?<\/ul>/,
+  )?.[0];
   assert.ok(connect);
   for (const platform of ['YouTube', 'X', 'Instagram']) {
     assert.ok(connect.includes(`<span>${platform}</span></a>`));
   }
-  assert.match(connect, /href="https:\/\/whatsapp\.com\/channel\/0029Vb9zB6RA2pLFvJbVpY3w"[^>]*><span>WhatsApp<\/span>/);
-  assert.match(connect, /href="https:\/\/t\.me\/HodivoJobAlerts"[^>]*><span>Telegram<\/span>/);
+  assert.match(
+    connect,
+    /href="https:\/\/whatsapp\.com\/channel\/0029Vb9zB6RA2pLFvJbVpY3w"[^>]*><span>WhatsApp<\/span>/,
+  );
+  assert.match(
+    connect,
+    /href="https:\/\/t\.me\/HodivoJobAlerts"[^>]*><span>Telegram<\/span>/,
+  );
 });
 
 test('evaluate aligns word-by-word so missing or extra letters do not shift subsequent words', () => {

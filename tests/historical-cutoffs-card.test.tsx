@@ -63,7 +63,10 @@ test('JobDetailContent renders Previous cutoffs after Age limit & relaxations', 
     cutoffIdx > ageIdx,
     'Previous cutoffs should render after Age limit',
   );
-  assert.match(html, /<details id="historical-cutoffs" class="detailAccordion"><summary>Previous cutoffs/);
+  assert.match(
+    html,
+    /<details id="historical-cutoffs" class="detailAccordion"><summary>Previous cutoffs/,
+  );
   assert.ok(html.includes('2024'));
   assert.ok(html.includes('Official'));
   assert.ok(html.includes('Reference'));

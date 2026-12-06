@@ -974,7 +974,8 @@
     background: var(--accent);
   }
 
-  .heroApplicationLinks > :not(.primaryAction):has([data-action-icon='document']) {
+  .heroApplicationLinks
+    > :not(.primaryAction):has([data-action-icon='document']) {
     background: var(--line);
     border-color: var(--control-line);
   }

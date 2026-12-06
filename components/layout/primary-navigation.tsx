@@ -281,10 +281,10 @@ export function PrimaryNavigation() {
         : pathname === '/saved'
           ? '/profile'
           : destinations.find(
-            ({ href }) =>
-              href !== '/' &&
-              (pathname === href || pathname.startsWith(`${href}/`)),
-          )?.href;
+              ({ href }) =>
+                href !== '/' &&
+                (pathname === href || pathname.startsWith(`${href}/`)),
+            )?.href;
 
   const clearHoverTimer = () => {
     if (hoverTimerRef.current !== null) {

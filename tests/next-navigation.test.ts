@@ -403,7 +403,9 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
             }),
           )
           .toBeGreaterThanOrEqual(0);
-        await tabs.getByRole('link', { name: 'All details', exact: true }).click();
+        await tabs
+          .getByRole('link', { name: 'All details', exact: true })
+          .click();
         await expect(page.locator('#eligibility')).toBeVisible();
       }
       await page.setViewportSize({ width: 1280, height: 720 });
@@ -433,20 +435,40 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(page.locator('.header-signin')).toHaveCount(1);
         const metrics = await navigation.evaluate((element) => {
           const bounds = element.getBoundingClientRect();
+          const scrollWidth = document.documentElement.scrollWidth;
+          const overflowingElements =
+            scrollWidth > innerWidth
+              ? Array.from(document.body.querySelectorAll('*'))
+                  .map((node) => ({
+                    element: node.tagName.toLowerCase(),
+                    id: node.id,
+                    className: node.getAttribute('class'),
+                    right: Math.ceil(node.getBoundingClientRect().right),
+                  }))
+                  .filter(({ right }) => right > innerWidth)
+                  .sort((a, b) => b.right - a.right)
+                  .slice(0, 8)
+              : [];
           return {
             position: getComputedStyle(element).position,
             bottom: bounds.bottom,
             headerHeight: document
               .querySelector('header')
               ?.getBoundingClientRect().height,
-            overflow: document.documentElement.scrollWidth > innerWidth,
+            overflow: scrollWidth > innerWidth,
+            scrollWidth,
+            overflowingElements,
             targets: Array.from(element.querySelectorAll('a'), (link) => ({
               width: link.getBoundingClientRect().width,
               height: link.getBoundingClientRect().height,
             })),
           };
         });
-        assert.equal(metrics.overflow, false);
+        assert.equal(
+          metrics.overflow,
+          false,
+          `Homepage overflows at ${width}px (document width ${metrics.scrollWidth}px). Right-edge elements: ${JSON.stringify(metrics.overflowingElements)}`,
+        );
         assert.equal(metrics.position === 'fixed', width < 760);
         assert.equal(metrics.headerHeight, width < 760 ? 68 : 76);
         if (width >= 760) {
@@ -485,10 +507,9 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         );
         await page.keyboard.press('Enter');
         await expect(page).toHaveURL(`${origin}/exam-updates`);
-        await expect(navigation.locator('a[href="/exam-updates"]')).toHaveAttribute(
-          'aria-current',
-          'page',
-        );
+        await expect(
+          navigation.locator('a[href="/exam-updates"]'),
+        ).toHaveAttribute('aria-current', 'page');
         if (width < 760) {
           await navigation
             .getByRole('link', { name: 'Sign in', exact: true })
@@ -516,7 +537,9 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       try {
         const noJs = await plain.newPage();
         await noJs.goto(origin);
-        await noJs.locator('.primary-navigation a[href="/exam-updates"]').click();
+        await noJs
+          .locator('.primary-navigation a[href="/exam-updates"]')
+          .click();
         await expect(noJs).toHaveURL(`${origin}/exam-updates`);
         await expect(
           noJs.locator('.primary-navigation a[href="/exam-updates"]'),

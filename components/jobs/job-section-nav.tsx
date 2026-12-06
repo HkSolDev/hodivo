@@ -9,7 +9,10 @@ export type JobNavSection = {
   label: string;
 };
 
-const sectionIcons: Record<string, React.ComponentProps<typeof JobActionIcon>['name']> = {
+const sectionIcons: Record<
+  string,
+  React.ComponentProps<typeof JobActionIcon>['name']
+> = {
   qualification: 'document',
   'dates-fees': 'calendar',
   eligibility: 'shield',
@@ -22,13 +25,18 @@ const sectionIcons: Record<string, React.ComponentProps<typeof JobActionIcon>['n
 };
 
 function showSections(container: HTMLElement, target: HTMLElement) {
-  const previous = document.getElementById(container.dataset.activeSection ?? '');
+  const previous = document.getElementById(
+    container.dataset.activeSection ?? '',
+  );
   if (previous instanceof HTMLDetailsElement && previous !== target) {
     previous.open = false;
   }
   container.dataset.activeSection = target.id;
   for (const section of Array.from(container.children)) {
-    section.toggleAttribute('hidden', target !== container && !section.contains(target));
+    section.toggleAttribute(
+      'hidden',
+      target !== container && !section.contains(target),
+    );
   }
 }
 
@@ -47,7 +55,10 @@ export function JobSectionNav({
       const target = document.getElementById(window.location.hash.slice(1));
       if (!container || !target || !container.contains(target)) return;
 
-      if (target instanceof HTMLDetailsElement && sections.some((section) => section.id === target.id)) {
+      if (
+        target instanceof HTMLDetailsElement &&
+        sections.some((section) => section.id === target.id)
+      ) {
         showSections(container, target);
         target.open = true;
         setActiveId(target.id);
@@ -73,15 +84,26 @@ export function JobSectionNav({
     return () => window.removeEventListener('hashchange', revealLinkedSection);
   }, [contentId, sections]);
 
-  function selectSection(event: React.MouseEvent<HTMLAnchorElement>, id: string) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  function selectSection(
+    event: React.MouseEvent<HTMLAnchorElement>,
+    id: string,
+  ) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
     const container = document.getElementById(contentId);
     const target = document.getElementById(id);
     if (!container || !target || !container.contains(target)) return;
 
     event.preventDefault();
-    if (window.location.hash === `#${container.dataset.activeSection}` && target.id !== container.dataset.activeSection) {
-      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    if (
+      window.location.hash === `#${container.dataset.activeSection}` &&
+      target.id !== container.dataset.activeSection
+    ) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        window.location.pathname + window.location.search,
+      );
     }
     showSections(container, target);
     if (target instanceof HTMLDetailsElement) target.open = true;
@@ -92,22 +114,24 @@ export function JobSectionNav({
   return (
     <nav aria-label="Job detail views" className={styles.strip}>
       <ul className={styles.stripList}>
-        {[{ id: contentId, label: 'All details' }, ...sections].map((section) => {
-          const isActive = activeId === section.id;
-          return (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                aria-current={isActive ? 'true' : undefined}
-                className={`${styles.stripLink} ${isActive ? styles.stripLinkActive : ''}`}
-                onClick={(event) => selectSection(event, section.id)}
-              >
-                <JobActionIcon name={sectionIcons[section.id] ?? 'info'} />
-                {section.label}
-              </a>
-            </li>
-          );
-        })}
+        {[{ id: contentId, label: 'All details' }, ...sections].map(
+          (section) => {
+            const isActive = activeId === section.id;
+            return (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`${styles.stripLink} ${isActive ? styles.stripLinkActive : ''}`}
+                  onClick={(event) => selectSection(event, section.id)}
+                >
+                  <JobActionIcon name={sectionIcons[section.id] ?? 'info'} />
+                  {section.label}
+                </a>
+              </li>
+            );
+          },
+        )}
       </ul>
     </nav>
   );

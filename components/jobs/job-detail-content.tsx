@@ -5,10 +5,7 @@ import {
   splitLeadAndBody,
   splitQualificationPoints,
 } from '@/lib/jobs/format-qualification';
-import {
-  JobPreviewSaveButton,
-  SimilarJobsShelf,
-} from './job-detail-section';
+import { JobPreviewSaveButton, SimilarJobsShelf } from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
 import { JobCard, type PublicJobItem } from './job-card';
 import { jobApplicationDaysRemaining } from './job-sharing';
@@ -178,7 +175,10 @@ function safeUrl(value: string | null | undefined): string | null {
 
 function hasAnnouncedDate(value: string | null | undefined): value is string {
   const date = typeof value === 'string' ? value.trim() : '';
-  return Boolean(date && !/^(?:not (?:yet )?announced|to be announced|tba|tbd|—|-)\.?$/i.test(date));
+  return Boolean(
+    date &&
+    !/^(?:not (?:yet )?announced|to be announced|tba|tbd|—|-)\.?$/i.test(date),
+  );
 }
 
 function formatDate(value: string | null | undefined): string | null {
@@ -368,8 +368,12 @@ function SummaryTile({
   return (
     <div className={styles.tile}>
       <dt>
-        <span className={compactLabel ? styles.fullTileText : undefined}>{label}</span>
-        {compactLabel && <span className={styles.compactTileText}>{compactLabel}</span>}
+        <span className={compactLabel ? styles.fullTileText : undefined}>
+          {label}
+        </span>
+        {compactLabel && (
+          <span className={styles.compactTileText}>{compactLabel}</span>
+        )}
         {badge ? <span className={styles.tileBadge}>{badge}</span> : null}
         <JobActionIcon name={icon} />
       </dt>
@@ -384,12 +388,19 @@ function SummaryTile({
                 <span className={styles.fullTileText}>
                   {line}
                   {categories?.[index] && (
-                    <span className={styles.tileCategory}> · {categories[index]}</span>
+                    <span className={styles.tileCategory}>
+                      {' '}
+                      · {categories[index]}
+                    </span>
                   )}
                 </span>
-                <span className={styles.compactTileText}>{compactValues[index]}</span>
+                <span className={styles.compactTileText}>
+                  {compactValues[index]}
+                </span>
               </>
-            ) : line}
+            ) : (
+              line
+            )}
           </span>
         ))}
         {note ? <span className={styles.tileNote}>{note}</span> : null}
@@ -425,7 +436,8 @@ function ExternalLink({
   if (previewOnly) {
     return (
       <span className={`${styles.resourceLink} ${className ?? ''}`}>
-        {icon && <JobActionIcon name={icon} />}{children} <span className={styles.previewOnly}>Preview only</span>
+        {icon && <JobActionIcon name={icon} />}
+        {children} <span className={styles.previewOnly}>Preview only</span>
       </span>
     );
   }
@@ -564,15 +576,25 @@ export function JobDetailContent({
   const separateFeeDeadline = hasSharedDeadline ? null : feeLastDate;
   const hasFees = feeRules.length > 0 || Boolean(separateFeeDeadline);
 
-  const feeAmounts = [...new Set(feeRules.flatMap(({ amount, currency }) =>
-    typeof amount === 'number' ? [formatCurrency(amount, currency)] : [],
-  ))];
+  const feeAmounts = [
+    ...new Set(
+      feeRules.flatMap(({ amount, currency }) =>
+        typeof amount === 'number' ? [formatCurrency(amount, currency)] : [],
+      ),
+    ),
+  ];
   const feeSummary = feeAmounts.length <= 2 ? feeAmounts.join(' or ') : '';
 
   const quickFacts = [
-    { label: 'Recruiting body', value: reviewed?.recruiting_body || source?.name || organization },
+    {
+      label: 'Recruiting body',
+      value: reviewed?.recruiting_body || source?.name || organization,
+    },
     { label: 'Location', value: locations.join(', ') },
-    { label: 'Vacancies', value: vacancies != null ? `${vacancies} posts` : null },
+    {
+      label: 'Vacancies',
+      value: vacancies != null ? `${vacancies} posts` : null,
+    },
     { label: 'Pay scale', value: formattedPay ?? payLevel },
     { label: 'Age limit', value: baseAge },
     {
@@ -580,7 +602,9 @@ export function JobDetailContent({
       value: hasFees ? (
         <>
           {feeSummary && `${feeSummary} · `}
-          <a href="#fees">{feeSummary ? 'See categories' : 'See fee details'}</a>
+          <a href="#fees">
+            {feeSummary ? 'See categories' : 'See fee details'}
+          </a>
         </>
       ) : null,
     },
@@ -632,10 +656,7 @@ export function JobDetailContent({
     job.officialPostedDate ?? reviewed?.official_posted_date,
   );
   const appStartDate = formatDate(reviewed?.application_start_date);
-  const examDates =
-    reviewed?.exam_dates?.filter(
-      hasAnnouncedDate,
-    ) ?? [];
+  const examDates = reviewed?.exam_dates?.filter(hasAnnouncedDate) ?? [];
   const languageRequirements =
     reviewed?.language_requirements?.filter(
       (l): l is string => typeof l === 'string' && Boolean(l.trim()),
@@ -644,15 +665,21 @@ export function JobDetailContent({
     reviewed?.other_requirements?.filter(
       (r): r is string => typeof r === 'string' && Boolean(r.trim()),
     ) ?? [];
-  const hasDates = Boolean(officialPostedDate || appStartDate || deadline || examDates.length);
-  const hasAdditional = languageRequirements.length > 0 || otherRequirements.length > 0;
+  const hasDates = Boolean(
+    officialPostedDate || appStartDate || deadline || examDates.length,
+  );
+  const hasAdditional =
+    languageRequirements.length > 0 || otherRequirements.length > 0;
 
   // Recruitment links
   const notificationPdf = safeUrl(source?.notificationPdfUrl);
   const listingUrl = safeUrl(source?.url);
   const extraOfficialLink =
-    !previewOnly && listingUrl && new URL(listingUrl).pathname !== '/' &&
-    listingUrl !== applyUrl && listingUrl !== noticeUrl
+    !previewOnly &&
+    listingUrl &&
+    new URL(listingUrl).pathname !== '/' &&
+    listingUrl !== applyUrl &&
+    listingUrl !== noticeUrl
       ? listingUrl
       : null;
 
@@ -664,7 +691,9 @@ export function JobDetailContent({
   const contentId = 'job-details';
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
-    ...(hasDates || hasFees ? [{ id: 'dates-fees', label: 'Dates & fees' }] : []),
+    ...(hasDates || hasFees
+      ? [{ id: 'dates-fees', label: 'Dates & fees' }]
+      : []),
     { id: 'eligibility', label: 'Eligibility & documents' },
     ...(examUpdates.length
       ? [{ id: 'exam-updates', label: 'Exam updates' }]
@@ -683,9 +712,7 @@ export function JobDetailContent({
   const applicationLinks = isClosed ? (
     <>
       <Link href={similarJobs.length ? '#similar-jobs' : '/jobs'}>
-        {similarJobs.length
-          ? 'View similar open jobs'
-          : 'Browse open jobs'}
+        {similarJobs.length ? 'View similar open jobs' : 'Browse open jobs'}
       </Link>
       <RecruitmentNoticeLink
         source={source}
@@ -718,9 +745,7 @@ export function JobDetailContent({
       className={styles.primaryAction}
       icon="document"
     >
-      {previewOnly
-        ? 'Preview recruitment notice'
-        : 'View recruitment notice'}
+      {previewOnly ? 'Preview recruitment notice' : 'View recruitment notice'}
     </ExternalLink>
   ) : null;
 
@@ -745,10 +770,15 @@ export function JobDetailContent({
     <article className={`${styles.page} job-detail`}>
       <header className={styles.header}>
         <div className={styles.mobileActionRow}>
-          <nav className={`${styles.panelActions} ${styles.heroActions}`} aria-label="Job actions">
+          <nav
+            className={`${styles.panelActions} ${styles.heroActions}`}
+            aria-label="Job actions"
+          >
             {jobActions}
           </nav>
-          {timeRemaining ? <span className={styles.heroCountdown}>{timeRemaining}</span> : null}
+          {timeRemaining ? (
+            <span className={styles.heroCountdown}>{timeRemaining}</span>
+          ) : null}
         </div>
         <div className={styles.heroBadges}>
           {organization ? (
@@ -759,7 +789,9 @@ export function JobDetailContent({
           ) : daysRemaining !== null ? (
             <span className={styles.statusBadge}>Active notice</span>
           ) : null}
-          {timeRemaining ? <span className={styles.heroCountdown}>{timeRemaining}</span> : null}
+          {timeRemaining ? (
+            <span className={styles.heroCountdown}>{timeRemaining}</span>
+          ) : null}
         </div>
         <h1>{job.postName}</h1>
         <div className={styles.heroMetadata}>
@@ -813,11 +845,25 @@ export function JobDetailContent({
             label="Application fee"
             compactLabel="App. fee"
             icon="fee"
-            compactValues={feeRules.length ? feeRules.slice(0, 2).map((rule) =>
-              rule.amount === 0 ? formatCurrency(0, rule.currency) : formatFee(rule)
-            ) : undefined}
-            categories={feeRules.slice(0, 2).map((rule) => rule.categories?.join(', '))}
-            value={feeRules.length ? feeRules.slice(0, 2).map(formatFee) : 'See notice'}
+            compactValues={
+              feeRules.length
+                ? feeRules
+                    .slice(0, 2)
+                    .map((rule) =>
+                      rule.amount === 0
+                        ? formatCurrency(0, rule.currency)
+                        : formatFee(rule),
+                    )
+                : undefined
+            }
+            categories={feeRules
+              .slice(0, 2)
+              .map((rule) => rule.categories?.join(', '))}
+            value={
+              feeRules.length
+                ? feeRules.slice(0, 2).map(formatFee)
+                : 'See notice'
+            }
             link={hasFees ? { href: '#fees', label: 'See fee details' } : null}
           />
           <SummaryTile
@@ -854,14 +900,21 @@ export function JobDetailContent({
                   <>
                     <span className={styles.panelLabel}>Time remaining</span>
                     <strong>{timeRemaining}</strong>
-                    {applicationWindowDays !== null && applicationWindowDays > 0 && daysRemaining !== null ? (
+                    {applicationWindowDays !== null &&
+                    applicationWindowDays > 0 &&
+                    daysRemaining !== null ? (
                       <meter
                         className={styles.deadlineMeter}
                         aria-label="Application time remaining"
                         max={applicationWindowDays}
                         value={Math.min(applicationWindowDays, daysRemaining)}
                       />
-                    ) : <span className={styles.deadlineTrack} aria-hidden="true" />}
+                    ) : (
+                      <span
+                        className={styles.deadlineTrack}
+                        aria-hidden="true"
+                      />
+                    )}
                   </>
                 ) : null}
                 <p>
@@ -910,7 +963,9 @@ export function JobDetailContent({
               <h2 id="job-at-a-glance-heading">Job at a Glance</h2>
               <dl className={styles.factList}>
                 {quickFacts.map(({ label, value }) => (
-                  <Fact key={label} label={label}>{value}</Fact>
+                  <Fact key={label} label={label}>
+                    {value}
+                  </Fact>
                 ))}
               </dl>
             </aside>
@@ -918,10 +973,15 @@ export function JobDetailContent({
         </div>
 
         <div id={contentId} className={styles.sections}>
-          <section id="qualification" className={`${styles.card} ${styles.overview}`}>
+          <section
+            id="qualification"
+            className={`${styles.card} ${styles.overview}`}
+          >
             <div className={styles.overviewHeader}>
               <h2>
-                <span className={styles.overviewWideTitle}>Minimum qualification</span>
+                <span className={styles.overviewWideTitle}>
+                  Minimum qualification
+                </span>
                 <span className={styles.overviewCompactTitle}>Overview</span>
               </h2>
               <a href="#eligibility">Full eligibility</a>
@@ -1090,12 +1150,20 @@ export function JobDetailContent({
                         <Fact label="Application opens">{appStartDate}</Fact>
                       ) : null}
                       {deadline ? (
-                        <Fact label={hasSharedDeadline ? 'Application & fee deadline' : 'Application deadline'}>
+                        <Fact
+                          label={
+                            hasSharedDeadline
+                              ? 'Application & fee deadline'
+                              : 'Application deadline'
+                          }
+                        >
                           {deadline}
                         </Fact>
                       ) : null}
                       {examDates.length ? (
-                        <Fact label="Exam / interview dates">{examDates.join('; ')}</Fact>
+                        <Fact label="Exam / interview dates">
+                          {examDates.join('; ')}
+                        </Fact>
                       ) : null}
                     </dl>
                   </div>
@@ -1113,7 +1181,9 @@ export function JobDetailContent({
                           return (
                             <div key={idx} className={styles.fact}>
                               <dt>{catLabel}</dt>
-                              <dd><strong>{formatFee(rule)}</strong></dd>
+                              <dd>
+                                <strong>{formatFee(rule)}</strong>
+                              </dd>
                               {rule.conditions ? (
                                 <dd className={styles.conditionDetail}>
                                   {rule.conditions}
@@ -1126,8 +1196,8 @@ export function JobDetailContent({
                     ) : null}
                     {separateFeeDeadline ? (
                       <p className="small muted">
-                        Fee payment deadline: {separateFeeDeadline}. Verify payment methods in
-                        the recruitment notice.
+                        Fee payment deadline: {separateFeeDeadline}. Verify
+                        payment methods in the recruitment notice.
                       </p>
                     ) : null}
                   </div>
@@ -1147,8 +1217,8 @@ export function JobDetailContent({
                 ) : null}
                 {(minAge == null) !== (maxAge == null) ? (
                   <p className={styles.unavailable}>
-                    {minAge == null ? 'Minimum' : 'Maximum'} age unavailable here.
-                    Verify in the recruitment notice.
+                    {minAge == null ? 'Minimum' : 'Maximum'} age unavailable
+                    here. Verify in the recruitment notice.
                   </p>
                 ) : null}
                 {ageAsOn ? (
@@ -1161,10 +1231,13 @@ export function JobDetailContent({
                       {ageRules.map((rule, index) => (
                         <Fact
                           key={`${rule.category ?? rule.gender}-${index}`}
-                          label={rule.category ?? rule.gender ?? 'Applicant group'}
+                          label={
+                            rule.category ?? rule.gender ?? 'Applicant group'
+                          }
                         >
                           <strong>
-                            {ageRange(rule.min_age, rule.max_age) ?? 'See notice'}
+                            {ageRange(rule.min_age, rule.max_age) ??
+                              'See notice'}
                           </strong>
                           {rule.relaxation_years != null
                             ? ` · ${rule.relaxation_years} year relaxation`
@@ -1223,8 +1296,12 @@ export function JobDetailContent({
                     {employmentType ? (
                       <Fact label="Employment type">{employmentType}</Fact>
                     ) : null}
-                    {postGroup ? <Fact label="Post group">{postGroup}</Fact> : null}
-                    {payLevel ? <Fact label="Pay level">{payLevel}</Fact> : null}
+                    {postGroup ? (
+                      <Fact label="Post group">{postGroup}</Fact>
+                    ) : null}
+                    {payLevel ? (
+                      <Fact label="Pay level">{payLevel}</Fact>
+                    ) : null}
                     {formattedPay ? (
                       <Fact label="Salary">
                         <strong>{formattedPay}</strong>
@@ -1263,7 +1340,10 @@ export function JobDetailContent({
               ) : null}
 
               {hasApplicantRequirements ? (
-                <DetailAccordion id="applicant-requirements" title="Applicant requirements">
+                <DetailAccordion
+                  id="applicant-requirements"
+                  title="Applicant requirements"
+                >
                   <dl className={styles.factList}>
                     {rules?.gender_requirement ? (
                       <Fact label="Gender">{rules.gender_requirement}</Fact>
@@ -1305,10 +1385,15 @@ export function JobDetailContent({
               ) : null}
 
               {hasAdditional ? (
-                <DetailAccordion id="additional-requirements" title="Additional requirements">
+                <DetailAccordion
+                  id="additional-requirements"
+                  title="Additional requirements"
+                >
                   {languageRequirements.length ? (
                     <dl className={styles.factList}>
-                      <Fact label="Languages">{languageRequirements.join(', ')}</Fact>
+                      <Fact label="Languages">
+                        {languageRequirements.join(', ')}
+                      </Fact>
                     </dl>
                   ) : null}
                   {otherRequirements.length ? (
@@ -1380,11 +1465,18 @@ export function JobDetailContent({
           ) : null}
 
           {hasExamPrep ? (
-            <section id="exam-prep" className={styles.card} aria-labelledby="exam-prep-heading">
+            <section
+              id="exam-prep"
+              className={styles.card}
+              aria-labelledby="exam-prep-heading"
+            >
               <h2 id="exam-prep-heading">Exam preparation</h2>
               <div className={styles.accordions}>
                 {officialSyllabus.length ? (
-                  <DetailAccordion id="syllabus" title="Syllabus &amp; exam pattern">
+                  <DetailAccordion
+                    id="syllabus"
+                    title="Syllabus &amp; exam pattern"
+                  >
                     <dl className={styles.factList}>
                       {officialSyllabus.map((entry, idx) => {
                         const label = [entry.stage, entry.subject]
@@ -1397,9 +1489,13 @@ export function JobDetailContent({
                           ) ?? [];
                         return (
                           <Fact key={idx} label={label || `Section ${idx + 1}`}>
-                            {entry.marks ? <strong>{entry.marks}</strong> : null}
+                            {entry.marks ? (
+                              <strong>{entry.marks}</strong>
+                            ) : null}
                             {topics.length ? (
-                              <span className={styles.conditionDetail}>{topics.join(' · ')}</span>
+                              <span className={styles.conditionDetail}>
+                                {topics.join(' · ')}
+                              </span>
                             ) : null}
                           </Fact>
                         );
@@ -1409,7 +1505,10 @@ export function JobDetailContent({
                 ) : null}
 
                 {papers.length ? (
-                  <DetailAccordion id="previous-year-papers" title="Previous year papers">
+                  <DetailAccordion
+                    id="previous-year-papers"
+                    title="Previous year papers"
+                  >
                     <JobPapersCard papers={papers} examKey={job.examKey} />
                   </DetailAccordion>
                 ) : null}
@@ -1417,14 +1516,19 @@ export function JobDetailContent({
                 <HistoricalCutoffsCard items={historicalCutoffs} />
 
                 {youtubeResources.length ? (
-                  <a href="#videos">Browse preparation videos ({youtubeResources.length})</a>
+                  <a href="#videos">
+                    Browse preparation videos ({youtubeResources.length})
+                  </a>
                 ) : null}
               </div>
             </section>
           ) : null}
 
           {youtubeResources.length ? (
-            <DetailAccordion id="videos" title="Free preparation videos (YouTube)">
+            <DetailAccordion
+              id="videos"
+              title="Free preparation videos (YouTube)"
+            >
               <YoutubePrepPlayer videos={youtubeResources} />
             </DetailAccordion>
           ) : null}
@@ -1456,22 +1560,30 @@ export function JobDetailContent({
             </p>
             <div className={styles.toolRows}>
               <Link href="/tools/prepare-file" prefetch={false}>
-                Resize photo, signature &amp; PDF <span aria-hidden="true">›</span>
+                Resize photo, signature &amp; PDF{' '}
+                <span aria-hidden="true">›</span>
               </Link>
-              <Link href="/typing">Typing practice <span aria-hidden="true">›</span></Link>
-              <Link href="/typing/exam">Typing exam simulation <span aria-hidden="true">›</span></Link>
+              <Link href="/typing">
+                Typing practice <span aria-hidden="true">›</span>
+              </Link>
+              <Link href="/typing/exam">
+                Typing exam simulation <span aria-hidden="true">›</span>
+              </Link>
             </div>
           </section>
 
           {extraOfficialLink ? (
             <section id="links" className={styles.card}>
               <h2>Official links</h2>
-              <ExternalLink href={extraOfficialLink} icon="external">Official exam page</ExternalLink>
+              <ExternalLink href={extraOfficialLink} icon="external">
+                Official exam page
+              </ExternalLink>
             </section>
           ) : null}
           {source?.fetchedAt ? (
             <p className="small muted">
-              Collected {source.fetchedAt}. Collection date is not a verification date.
+              Collected {source.fetchedAt}. Collection date is not a
+              verification date.
             </p>
           ) : null}
         </div>

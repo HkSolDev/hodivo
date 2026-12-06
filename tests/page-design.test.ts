@@ -63,7 +63,9 @@ test('review-only recommendation, saved, and profile pages fit mobile, tablet an
     route.fulfill({ json: { enabled: false } }),
   );
   await page.route('**/api/auth/get-session', (route) =>
-    route.fulfill({ json: { user: { id: 'review-user', name: 'Review User' } } }),
+    route.fulfill({
+      json: { user: { id: 'review-user', name: 'Review User' } },
+    }),
   );
 
   const serverOnlyPage = await browser.newPage({ javaScriptEnabled: false });
