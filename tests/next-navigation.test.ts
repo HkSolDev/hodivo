@@ -469,6 +469,15 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           false,
           `Homepage overflows at ${width}px (document width ${metrics.scrollWidth}px). Right-edge elements: ${JSON.stringify(metrics.overflowingElements)}`,
         );
+        if (width >= 760) {
+          const utility = await page.locator('.header-utility').boundingBox();
+          const header = await page.locator('.site-header').boundingBox();
+          assert(utility && header);
+          assert(
+            utility.x + utility.width <= header.x + header.width,
+            `Header actions extend past the header content at ${width}px`,
+          );
+        }
         assert.equal(metrics.position === 'fixed', width < 760);
         assert.equal(metrics.headerHeight, width < 760 ? 68 : 76);
         if (width >= 760) {
