@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from 'next/link';
+import { CHSL_MATHS_PRACTICE_PATH } from '../../lib/chsl-maths-practice';
 import { PaperCatalogue } from '../../components/papers/paper-catalogue';
 import type { Metadata } from 'next';
 import {
@@ -29,6 +31,13 @@ export default async function PapersIndexPage() {
         <h1>Previous year papers</h1>
         <p className="muted">Official PDFs and answer keys</p>
       </header>
+
+      <p>
+        <Link href={CHSL_MATHS_PRACTICE_PATH}>
+          SSC CHSL Tier-I Maths Practice
+        </Link>
+        {' · 20 original bilingual questions'}
+      </p>
 
       {unavailable ? (
         <p className="muted">
