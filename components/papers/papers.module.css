@@ -90,23 +90,6 @@
   padding-bottom: var(--space-2);
 }
 
-.tabButton {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.45rem 0.95rem;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  color: inherit;
-}
-
-.tabButtonActive {
-  background: var(--fg, #111);
-  color: var(--bg, #fff);
-  border-color: var(--fg, #111);
-}
-
 .viewerShell {
   background: var(--surface);
   border: 1px solid var(--border);

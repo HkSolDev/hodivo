@@ -9,6 +9,7 @@ export function SaveJobButton(props: {
   id: string;
   className?: string;
   showIcon?: boolean;
+  iconOnly?: boolean;
 }) {
   const { sessionVersion } = useWorkspace();
   return <SaveJobAction key={`${sessionVersion}:${props.id}`} {...props} />;
@@ -18,10 +19,12 @@ function SaveJobAction({
   id,
   className,
   showIcon,
+  iconOnly,
 }: {
   id: string;
   className?: string;
   showIcon?: boolean;
+  iconOnly?: boolean;
 }) {
   const {
     accountName,
@@ -47,7 +50,8 @@ function SaveJobAction({
   if (sessionChecked && accountName === null) {
     return (
       <Link href="/sign-in" className={className}>
-        {showIcon && <JobActionIcon name="save" />} <span>Save</span>
+        {showIcon && <JobActionIcon name="save" />}{' '}
+        <span className={iconOnly ? 'sr-only' : undefined}>Save</span>
       </Link>
     );
   }
@@ -91,7 +95,7 @@ function SaveJobAction({
         title={error ?? undefined}
       >
         {showIcon && <JobActionIcon name="save" />}
-        <span>
+        <span className={iconOnly ? 'sr-only' : undefined}>
           {pending
             ? 'Saving…'
             : !checked

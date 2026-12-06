@@ -126,3 +126,34 @@ test('the closing-day label follows the India calendar date', (t) => {
   assert.doesNotMatch(render('2026-11-29'), /Last day to apply/);
   assert.match(render('2026-12-01'), /Apply by 1 Dec 2026/);
 });
+
+test('home listing shows short recorded education and hides qualification prose', () => {
+  const html = renderToStaticMarkup(
+    createElement(JobCard, {
+      homeListing: true,
+      job: { ...job, minEducationLevel: 'DIPLOMA', visitorCount: 14 },
+      actions: 'Bookmark',
+    }),
+  );
+  assert.match(html, />Diploma</);
+  assert.match(html, />View</);
+  assert.match(html, /Bookmark/);
+  assert.match(html, /data-job-vacancies.*data-job-visitors[^>]*>14 visitors/);
+  assert.doesNotMatch(html, /Diploma in Electronics/);
+});
+
+test('home listing does not infer education or repeat appointment when location is known', () => {
+  const html = renderToStaticMarkup(
+    createElement(JobCard, {
+      homeListing: true,
+      job: {
+        ...job,
+        locations: ['All India'],
+        appointmentType: 'Direct recruitment',
+      },
+      actions: 'Bookmark',
+    }),
+  );
+  assert.match(html, /All India/);
+  assert.doesNotMatch(html, /Diploma|Direct recruitment|data-job-visitors/);
+});

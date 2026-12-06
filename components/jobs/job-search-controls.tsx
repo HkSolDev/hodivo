@@ -291,7 +291,7 @@ export function JobSearchRegion({
                   type="submit"
                   name="qualification"
                   value={option.value}
-                  className={styles.pill}
+                  className={`control-pill ${styles.pill}`}
                   aria-pressed={isActive}
                   data-pending={isPendingPill ? 'true' : undefined}
                   onClick={(event) => {
@@ -334,7 +334,6 @@ export function JobSortControl({
   const [isPending, startTransition] = useTransition();
   const [sortValue, setSortValue] = useState(filters.sort);
   const [stateValue, setStateValue] = useState(filters.state ?? '');
-  const sortRailRef = useRef<HTMLDivElement>(null);
   const syncedView = useSyncedHomeView(view);
 
   useEffect(() => {
@@ -345,10 +344,6 @@ export function JobSortControl({
     setStateValue(filters.state ?? '');
   }, [filters.state]);
 
-  useEffect(() => {
-    scrollActivePill(sortRailRef.current);
-  }, [sortValue]);
-
   return (
     <Form action="/" scroll={false} className={styles.sort}>
       <input type="hidden" name="q" value={filters.q} />
@@ -357,7 +352,6 @@ export function JobSortControl({
       <div className={styles.sortBar}>
         <span className={styles.pillLabel}>Sort</span>
         <div
-          ref={sortRailRef}
           className={styles.pillRail}
           role="group"
           aria-label="Sort all jobs"
@@ -371,7 +365,7 @@ export function JobSortControl({
                 type="submit"
                 name="sort"
                 value={option.value}
-                className={styles.pill}
+                className={`control-pill ${styles.pill}`}
                 aria-pressed={active}
                 disabled={isPending}
                 data-pending={isPending && active ? 'true' : undefined}
@@ -394,8 +388,9 @@ export function JobSortControl({
             );
           })}
         </div>
-        <Link href="/exam-updates" className={styles.pill}>
-          Exam updates
+        <Link href="/exam-updates" className={`control-pill ${styles.pill}`}>
+          <span className="desktop-label">Exam updates</span>
+          <span className="mobile-label">Updates</span>
         </Link>
         <StateSelectField
           id="home-state-filter"

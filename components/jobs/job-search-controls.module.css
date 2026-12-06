@@ -119,13 +119,13 @@
   font-weight: 600;
 }
 
-.search button,
+.search button.submit,
 button.submit {
-  min-height: var(--space-7);
-  padding: 10px 18px;
-  font-size: 16px;
-  font-weight: 550;
-  line-height: 1.5;
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .submit {
@@ -200,10 +200,6 @@ button.submit {
 
   .resultsPending {
     background: var(--soft);
-  }
-
-  .pill {
-    transition: none;
   }
 }
 
@@ -326,61 +322,6 @@ button.submit {
   font-size: 1rem;
 }
 
-.pill,
-.search .pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-xs);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    box-shadow var(--transition-fast),
-    opacity var(--transition-fast);
-}
-
-.pill:not([aria-pressed='true']):not(:disabled):hover,
-.search .pill:not([aria-pressed='true']):not(:disabled):hover {
-  background: var(--soft);
-  border-color: var(--control-line);
-  color: var(--ink);
-}
-
-.pill:focus-visible,
-.search .pill:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.pill[aria-pressed='true'],
-.search .pill[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-  box-shadow: var(--shadow-xs);
-  font-weight: 600;
-}
-
-.pill[aria-pressed='true']:not(:disabled):hover,
-.search .pill[aria-pressed='true']:not(:disabled):hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: var(--on-accent);
-}
-
 .pill[data-pending='true'],
 .search .pill[data-pending='true'] {
   opacity: 0.72;
@@ -440,6 +381,37 @@ button.submit {
     margin-block: -4px;
   }
 
+  .sortBar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 2px;
+    margin-block: -4px;
+  }
+
+  .sortBar .stateGroup {
+    order: -1;
+  }
+
+  .sortBar .pillRail {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sortBar .pillLabel {
+    display: none;
+  }
+
+  .sortBar .updating {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .sortBar::-webkit-scrollbar,
   .pillRail::-webkit-scrollbar {
     display: none;
   }
@@ -447,9 +419,6 @@ button.submit {
   .pill,
   .search .pill {
     flex: 0 0 auto;
-    min-height: var(--target);
-    padding: 8px 16px;
-    font-size: 0.875rem;
   }
 
   .stateFace {

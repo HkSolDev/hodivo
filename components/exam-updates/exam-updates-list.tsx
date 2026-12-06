@@ -51,21 +51,18 @@ function ExamUpdateCard({ update }: { update: ExamUpdateSummary }) {
     <li className={styles.card}>
       <div className={styles.cardHeader}>
         <span className={styles.kind}>{examUpdateKindLabel(update.kind)}</span>
-        <span className={styles.status}>
-          {examUpdateStatusLabel(update.status)}
-        </span>
+        {update.status !== 'PUBLISHED' && (
+          <span className={styles.status}>
+            {examUpdateStatusLabel(update.status)}
+          </span>
+        )}
+        {published && <span className={styles.cardDate}>{published}</span>}
       </div>
       <h2 className={styles.title}>
         <Link href={`/exam-updates/${encodeURIComponent(update.slug)}`}>
           {update.title}
         </Link>
       </h2>
-      <p className={styles.meta}>
-        {update.recruitment.title} · {update.recruitment.cycleLabel}
-        {update.stage ? ` · ${update.stage}` : ''}
-        {published ? ` · ${published}` : ''}
-      </p>
-      <p className={styles.summary}>{update.summary}</p>
     </li>
   );
 }
@@ -82,12 +79,12 @@ export function ExamUpdatesList({
   unavailable: boolean;
 }) {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.index}`}>
       <header className={styles.header}>
-        <h1>Exam updates</h1>
-        <p className="muted">
-          Verified results, admit cards and city details with official links.
-        </p>
+        <h1>
+          <span className="desktop-label">Exam updates</span>
+          <span className="mobile-label">Updates</span>
+        </h1>
       </header>
 
       <nav className={styles.tabs} aria-label="Exam update sections">
@@ -95,7 +92,7 @@ export function ExamUpdatesList({
           <Link
             key={tab.value}
             href={examUpdatesTabHref(tab, q)}
-            className={styles.tab}
+            className="control-pill"
             aria-current={tab.value === activeTab.value ? 'page' : undefined}
           >
             {tab.label}

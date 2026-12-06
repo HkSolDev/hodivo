@@ -28,14 +28,6 @@
 
 @media (max-width: 759px) {
   .switch {
-    display: flex;
-  }
-}
-
-@media (max-width: 759px) {
-  .switch button,
-  .switch a {
-    min-height: var(--target);
-    padding: var(--space-2) var(--space-3);
+    display: none;
   }
 }

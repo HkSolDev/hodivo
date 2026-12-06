@@ -145,7 +145,12 @@ export function JobsArchiveLoadMore({
       <HomeLayoutList view={view} className={className}>
         {children}
         {jobs.map(({ job, batchStart }) => (
-          <JobCard key={job.id} job={job} batchStart={batchStart} />
+          <JobCard
+            key={job.id}
+            job={job}
+            batchStart={batchStart}
+            homeListing={continuous}
+          />
         ))}
       </HomeLayoutList>
       {hydrated && (

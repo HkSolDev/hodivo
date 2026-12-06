@@ -65,7 +65,7 @@ const destinations = [
   },
   {
     href: '/exam-updates',
-    label: 'Exam Updates',
+    label: 'Exam Update',
     wideSuffix: '',
     icon: (
       <>
@@ -115,7 +115,7 @@ function NavLinkContent({
   icon,
   hasDropdown,
 }: {
-  label: string;
+  label: ReactNode;
   wideSuffix?: string;
   icon: ReactNode;
   hasDropdown?: boolean;
@@ -400,7 +400,16 @@ export function PrimaryNavigation() {
               aria-current={active === href ? 'page' : undefined}
             >
               <NavLinkContent
-                label={label}
+                label={
+                  destination === '/exam-updates' ? (
+                    <>
+                      <span className="desktop-label">{label}</span>
+                      <span className="mobile-label">Updates</span>
+                    </>
+                  ) : (
+                    label
+                  )
+                }
                 wideSuffix={wideSuffix}
                 icon={icon}
               />
