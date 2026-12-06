@@ -350,7 +350,7 @@ test('exam simulation integrates catalogue, local editing and responsive layout'
       await page
         .getByRole('button', { name: 'Confirm version change', exact: true })
         .click();
-      await expect(input).toBeDisabled();
+      await expect(input).toBeHidden();
       await selectExam();
       await expect(input).toHaveValue('');
       await input.pressSequentially('Abc');

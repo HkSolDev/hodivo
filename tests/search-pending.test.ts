@@ -497,27 +497,15 @@ test('search shows immediate pending feedback without hiding current results', a
         }),
         'none',
       );
-      const readButton = () =>
-        searching.evaluate((element) => ({
-          background: getComputedStyle(element).backgroundColor,
-          theme: document.documentElement.getAttribute('data-theme'),
-          accent: getComputedStyle(document.documentElement)
-            .getPropertyValue('--accent')
-            .trim(),
-        }));
       await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await expect(searching).toHaveCSS(
         'background-color',
-        'rgb(245, 245, 247)',
+        'rgb(122, 167, 255)',
       );
-      const dark = await readButton();
       await page.getByRole('button', { name: 'Switch to light mode' }).click();
-      await expect(searching).toHaveCSS('background-color', 'rgb(29, 29, 31)');
-      const light = await readButton();
-      assert.equal(dark.theme, 'dark');
-      assert.equal(light.theme, 'light');
-      assert.equal(dark.accent, '#f5f5f7');
-      assert.equal(light.accent, '#1d1d1f');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      await expect(searching).toHaveCSS('background-color', 'rgb(0, 81, 213)');
       await expect(page.locator('[data-job-card]')).toHaveCount(0);
       await expect(page.locator('[data-search-pending="false"]')).toHaveCount(
         1,

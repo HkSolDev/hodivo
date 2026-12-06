@@ -541,13 +541,17 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           navigation.locator('a[href="/exam-updates"]'),
         ).toHaveAttribute('aria-current', 'page');
         if (width < 760) {
-          await navigation
+          await expect(
+            navigation.getByRole('link', { name: 'Sign in', exact: true }),
+          ).toHaveCount(0);
+          await page
+            .getByRole('banner')
             .getByRole('link', { name: 'Sign in', exact: true })
             .click();
           await expect(page).toHaveURL(`${origin}/sign-in`);
           await expect(
-            navigation.locator('a[href="/sign-in"]'),
-          ).toHaveAttribute('aria-current', 'page');
+            page.getByRole('heading', { name: 'Sign in to Hodivo' }),
+          ).toBeVisible();
         }
         await page.goto(`${origin}/profile`);
         await expect(page).toHaveURL(`${origin}/profile`);
@@ -745,7 +749,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(page.locator('.account-avatar')).toBeFocused();
       }
       await page.locator('.account-avatar').click();
-      await page.locator('h1').click();
+      await page.getByRole('searchbox', { name: 'Search all jobs' }).click();
       await expect(page.locator('.account-menu')).not.toHaveAttribute('open');
       await page.locator('.account-avatar').click();
       await page
