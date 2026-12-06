@@ -600,6 +600,9 @@
   .nav-typing-group {
     display: contents;
   }
+  .primary-navigation > .nav-account-link {
+    display: none;
+  }
   .primary-navigation svg.nav-dropdown-chevron {
     display: none;
   }

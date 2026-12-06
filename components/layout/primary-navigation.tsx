@@ -86,6 +86,17 @@ const destinations = [
     ),
   },
   {
+    href: '/papers',
+    label: 'Papers',
+    wideSuffix: '',
+    icon: (
+      <>
+        <rect x="7" y="3" width="13" height="15" rx="2" />
+        <path d="M4 7v12a2 2 0 0 0 2 2h10M10 8h7m-7 4h5" />
+      </>
+    ),
+  },
+  {
     href: '/tools/prepare-file',
     label: 'Resize',
     wideSuffix: ' files',
@@ -345,8 +356,15 @@ export function PrimaryNavigation() {
                   aria-current={active === href ? 'page' : undefined}
                 >
                   <NavLinkContent
-                    label={label}
-                    wideSuffix={wideSuffix}
+                    label={
+                      <>
+                        <span className="desktop-label">
+                          {label}
+                          {wideSuffix}
+                        </span>
+                        <span className="mobile-label">Practice</span>
+                      </>
+                    }
                     icon={icon}
                     hasDropdown
                   />
@@ -394,6 +412,9 @@ export function PrimaryNavigation() {
             <Link
               key={href}
               href={href}
+              className={
+                destination === '/profile' ? 'nav-account-link' : undefined
+              }
               prefetch={
                 destination === '/tools/prepare-file' ? false : undefined
               }
