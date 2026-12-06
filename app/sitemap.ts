@@ -1,3 +1,4 @@
+import { CHSL_MATHS_PRACTICE_PATH } from '../lib/chsl-maths-practice';
 import { RESIZE_PATH } from '../lib/prepare-file/seo';
 import { connection } from 'next/server';
 import type { MetadataRoute } from 'next';
@@ -86,6 +87,7 @@ export function buildSitemapEntries(
     { url: new URL('/jobs', baseOrigin).href },
     { url: new URL('/jobs/closed', baseOrigin).href },
     { url: new URL('/papers', baseOrigin).href },
+    { url: new URL(CHSL_MATHS_PRACTICE_PATH, baseOrigin).href },
     { url: new URL('/how-it-works', baseOrigin).href },
     { url: new URL('/typing', baseOrigin).href },
     { url: new URL('/typing/exam', baseOrigin).href },
