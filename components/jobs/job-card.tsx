@@ -21,6 +21,7 @@ export interface PublicJobItem {
   popularityRank?: number;
   applicationLastDate: string | null;
   educationRequired: string | null;
+  minEducationLevel?: string | null;
   payLevel?: string | null;
   source: {
     name: string;
@@ -45,6 +46,7 @@ export function JobCard({
   recommended = false,
   compact = false,
   summaryOnly = false,
+  homeListing = false,
   matchSummary,
   actions,
 }: {
@@ -53,6 +55,7 @@ export function JobCard({
   recommended?: boolean;
   compact?: boolean;
   summaryOnly?: boolean;
+  homeListing?: boolean;
   matchSummary?: ReactNode;
   actions?: ReactNode;
 }) {
@@ -76,7 +79,29 @@ export function JobCard({
     Boolean(appointmentType) && !/^not specified$/i.test(appointmentType!);
 
   const location = job.locations?.join(', ');
+  const minimumEducation =
+    job.minEducationLevel === 'TENTH'
+      ? '10th'
+      : job.minEducationLevel === 'DIPLOMA'
+        ? 'Diploma'
+        : null;
+  const showAppointment =
+    !compact && hasAppointmentType && (!homeListing || !location);
   const detailHref = jobPath(job.id, job.slug);
+  const vacancies = job.vacancies != null && (
+    <span className={styles.vacancyPill} data-job-vacancies>
+      {job.vacancies.toLocaleString('en-IN')}{' '}
+      {job.vacancies === 1 ? 'vacancy' : 'vacancies'}
+    </span>
+  );
+  const visitorCount = !compact &&
+    Number.isSafeInteger(visitors) &&
+    visitors > 0 && (
+      <p className="small muted" data-job-visitors>
+        {visitors.toLocaleString('en-IN')}{' '}
+        {visitors === 1 ? 'visitor' : 'visitors'}
+      </p>
+    );
   const body = (
     <>
       <div className={styles.primary}>
@@ -90,20 +115,31 @@ export function JobCard({
             <Link href={detailHref}>{job.postName}</Link>
           )}
         </h3>
-        {(location || (!compact && hasAppointmentType)) && (
+        {(location || showAppointment || (homeListing && minimumEducation)) && (
           <div className={styles.meta}>
             {location && (
               <p>
-                <span className={styles.metaLabel}>Job location: </span>
+                {!homeListing && (
+                  <span className={styles.metaLabel}>Job location: </span>
+                )}
                 {location}
               </p>
             )}
-            {!compact && hasAppointmentType && (
+            {showAppointment && (
               <p className="muted" data-job-appointment>
-                <span className={styles.metaLabel}>Appointment: </span>
+                {!homeListing && (
+                  <span className={styles.metaLabel}>Appointment: </span>
+                )}
                 {appointmentType}
               </p>
             )}
+            {homeListing && minimumEducation && <p>{minimumEducation}</p>}
+          </div>
+        )}
+        {homeListing && (vacancies || visitorCount) && (
+          <div className={styles.listingCounts}>
+            {vacancies}
+            {visitorCount}
           </div>
         )}
         <div className={styles.primaryStatusRow}>
@@ -121,16 +157,11 @@ export function JobCard({
               'Deadline not specified'
             )}
           </p>
-          {job.vacancies != null && (
-            <span className={styles.vacancyPill} data-job-vacancies>
-              {job.vacancies.toLocaleString('en-IN')}{' '}
-              {job.vacancies === 1 ? 'vacancy' : 'vacancies'}
-            </span>
-          )}
+          {!homeListing && vacancies}
         </div>
         {matchSummary}
       </div>
-      {(!summaryOnly || job.payLevel) && (
+      {!homeListing && (!summaryOnly || job.payLevel) && (
         <div className={styles.facts}>
           {!summaryOnly && hasQualification && (
             <div className={styles.qualification}>
@@ -176,22 +207,34 @@ export function JobCard({
           {!summaryOnly && job.popularityRank !== undefined && (
             <p className="small muted">#{job.popularityRank} in Trending</p>
           )}
-          {!compact && Number.isSafeInteger(visitors) && visitors > 0 && (
-            <p className="small muted" data-job-visitors>
-              {visitors.toLocaleString('en-IN')}{' '}
-              {visitors === 1 ? 'visitor' : 'visitors'}
-            </p>
-          )}
+          {visitorCount}
         </div>
       )}
       {!compact && (
         <div className={styles.actions}>
-          <Link className={styles.open} href={detailHref}>
-            View details
-          </Link>
+          {!homeListing && (
+            <Link className={styles.open} href={detailHref}>
+              View details
+            </Link>
+          )}
           <div className={styles.secondaryActions}>
-            {actions ?? <SaveJobButton id={job.id} />}
+            {actions ?? (
+              <SaveJobButton
+                id={job.id}
+                showIcon={homeListing}
+                iconOnly={homeListing}
+              />
+            )}
           </div>
+          {homeListing && (
+            <Link
+              className={styles.open}
+              href={detailHref}
+              aria-label="View details"
+            >
+              View
+            </Link>
+          )}
         </div>
       )}
     </>
@@ -214,6 +257,7 @@ export function JobCard({
       className={`${styles.card}${recommended ? ` ${styles.recommended}` : ''}`}
       data-job-card
       data-job-batch={batchStart}
+      data-home-listing={homeListing || undefined}
     >
       {body}
     </article>

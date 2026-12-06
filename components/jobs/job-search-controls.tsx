@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import Form from 'next/form';
+import { SearchField } from '../ui/search-field';
 import { SearchSubmitButton } from './search-submit-button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -221,52 +222,19 @@ export function JobSearchRegion({
           <label className={styles.searchLabel} htmlFor={SEARCH_INPUT_ID}>
             Search all jobs
           </label>
-          <div className={styles.field}>
-            <svg
-              className={styles.searchIcon}
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <circle
-                cx="7"
-                cy="7"
-                r="4.25"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M10.4 10.4 L13.5 13.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            <input
-              id={SEARCH_INPUT_ID}
-              className={styles.input}
-              name="q"
-              type="search"
-              value={draft}
-              maxLength={100}
-              placeholder="Search SSC, Railway, UPSSSC, BPSC, Banking…"
-              onChange={(event) => {
-                if (feedbackRef.current.pendingHref) dirtyDraft.current = true;
-                setDraft(event.target.value);
-              }}
-            />
-            {hydrated && draft.length > 0 && (
-              <button
-                type="button"
-                className={styles.clearDraft}
-                aria-label="Clear search text"
-                onClick={clearDraft}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            )}
-          </div>
+          <SearchField
+            id={SEARCH_INPUT_ID}
+            className={styles.input}
+            name="q"
+            value={draft}
+            maxLength={100}
+            placeholder="Search SSC, Railway, UPSSSC, BPSC, Banking…"
+            onChange={(event) => {
+              if (feedbackRef.current.pendingHref) dirtyDraft.current = true;
+              setDraft(event.target.value);
+            }}
+            onClear={hydrated && draft.length > 0 ? clearDraft : undefined}
+          />
         </div>
 
         <SearchSubmitButton pending={pending} />
@@ -291,7 +259,7 @@ export function JobSearchRegion({
                   type="submit"
                   name="qualification"
                   value={option.value}
-                  className={styles.pill}
+                  className={`control-pill ${styles.pill}`}
                   aria-pressed={isActive}
                   data-pending={isPendingPill ? 'true' : undefined}
                   onClick={(event) => {
@@ -334,7 +302,6 @@ export function JobSortControl({
   const [isPending, startTransition] = useTransition();
   const [sortValue, setSortValue] = useState(filters.sort);
   const [stateValue, setStateValue] = useState(filters.state ?? '');
-  const sortRailRef = useRef<HTMLDivElement>(null);
   const syncedView = useSyncedHomeView(view);
 
   useEffect(() => {
@@ -345,10 +312,6 @@ export function JobSortControl({
     setStateValue(filters.state ?? '');
   }, [filters.state]);
 
-  useEffect(() => {
-    scrollActivePill(sortRailRef.current);
-  }, [sortValue]);
-
   return (
     <Form action="/" scroll={false} className={styles.sort}>
       <input type="hidden" name="q" value={filters.q} />
@@ -357,7 +320,6 @@ export function JobSortControl({
       <div className={styles.sortBar}>
         <span className={styles.pillLabel}>Sort</span>
         <div
-          ref={sortRailRef}
           className={styles.pillRail}
           role="group"
           aria-label="Sort all jobs"
@@ -371,7 +333,7 @@ export function JobSortControl({
                 type="submit"
                 name="sort"
                 value={option.value}
-                className={styles.pill}
+                className={`control-pill ${styles.pill}`}
                 aria-pressed={active}
                 disabled={isPending}
                 data-pending={isPending && active ? 'true' : undefined}
@@ -394,8 +356,9 @@ export function JobSortControl({
             );
           })}
         </div>
-        <Link href="/exam-updates" className={styles.pill}>
-          Exam updates
+        <Link href="/exam-updates" className={`control-pill ${styles.pill}`}>
+          <span className="desktop-label">Exam updates</span>
+          <span className="mobile-label">Updates</span>
         </Link>
         <StateSelectField
           id="home-state-filter"

@@ -182,3 +182,18 @@ test('PDF viewer rejects unsafe sources and keeps a valid official fallback', ()
   assert.match(hosted, /rel="noopener noreferrer"/);
   assert.doesNotMatch(hosted, /javascript:/);
 });
+
+test('paper catalogue search matches exam names, keys and abbreviations', async () => {
+  const { matchesPaperHub } =
+    await import('../components/papers/paper-hub-search.js');
+  const ssc = { examKey: 'ssc-je', examName: 'SSC Junior Engineer (JE)' };
+  const gate = {
+    examKey: 'gate-me',
+    examName: 'GATE Mechanical Engineering (ME)',
+  };
+  assert.equal(matchesPaperHub(ssc, '  sSc JE '), true);
+  assert.equal(matchesPaperHub(gate, 'GATE mech'), true);
+  assert.equal(matchesPaperHub(gate, 'ME'), true);
+  assert.equal(matchesPaperHub(gate, 'SSC JE'), false);
+  assert.equal(matchesPaperHub(gate, '  '), true);
+});

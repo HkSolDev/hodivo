@@ -122,11 +122,18 @@ export function JobSectionNav({
                 <a
                   href={`#${section.id}`}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`${styles.stripLink} ${isActive ? styles.stripLinkActive : ''}`}
+                  className="control-pill"
                   onClick={(event) => selectSection(event, section.id)}
                 >
                   <JobActionIcon name={sectionIcons[section.id] ?? 'info'} />
-                  {section.label}
+                  {section.id === 'exam-updates' ? (
+                    <>
+                      <span className="desktop-label">{section.label}</span>
+                      <span className="mobile-label">Updates</span>
+                    </>
+                  ) : (
+                    section.label
+                  )}
                 </a>
               </li>
             );

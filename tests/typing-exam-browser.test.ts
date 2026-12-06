@@ -220,12 +220,26 @@ test('exam simulation integrates catalogue, local editing and responsive layout'
   await page.goto(`${origin}/typing/exam`);
   // Labels are the public UI acceptance boundary, not CSS implementation details.
   const input = page.getByRole('textbox', { name: 'Your answer', exact: true });
+  await t.test(
+    'exam setup keeps the workspace hidden until a passage loads',
+    async () => {
+      await expect(page.getByLabel('Exam', { exact: true })).toBeVisible();
+      await expect(input).toBeHidden();
+      await expect(
+        page.getByText('Official Master Passage', { exact: true }),
+      ).toBeHidden();
+    },
+  );
   async function selectExam() {
     await page.getByLabel('Exam', { exact: true }).selectOption('exam1');
     await page.getByLabel('Version', { exact: true }).selectOption('version1');
-    await page
-      .getByRole('button', { name: 'Load passage', exact: true })
-      .click();
+    const load = page.getByRole('button', {
+      name: 'Load passage',
+      exact: true,
+    });
+    await expect(load).toBeEnabled();
+    await expect(input).toBeHidden();
+    await load.click();
     await expect(input).toBeEnabled();
   }
   await t.test(
@@ -243,7 +257,7 @@ test('exam simulation integrates catalogue, local editing and responsive layout'
       await expect(
         page.getByRole('button', { name: 'Load passage', exact: true }),
       ).toBeDisabled();
-      await expect(input).toBeDisabled();
+      await expect(input).toBeHidden();
     },
   );
   await t.test(
@@ -269,7 +283,7 @@ test('exam simulation integrates catalogue, local editing and responsive layout'
       ).not.toBeVisible();
       release?.();
       await page.unrouteAll({ behavior: 'wait' });
-      await expect(input).toBeDisabled();
+      await expect(input).toBeHidden();
     },
   );
   await selectExam();
@@ -336,7 +350,7 @@ test('exam simulation integrates catalogue, local editing and responsive layout'
       await page
         .getByRole('button', { name: 'Confirm version change', exact: true })
         .click();
-      await expect(input).toBeDisabled();
+      await expect(input).toBeHidden();
       await selectExam();
       await expect(input).toHaveValue('');
       await input.pressSequentially('Abc');
@@ -587,6 +601,9 @@ test('exam simulation integrates catalogue, local editing and responsive layout'
       await page
         .getByLabel('Version', { exact: true })
         .selectOption('version3');
+      await page
+        .getByRole('button', { name: 'Load passage', exact: true })
+        .click();
       await expect(input).toHaveAttribute('lang', 'hi');
       await expect(page.getByText(hindiText, { exact: true })).toBeVisible();
       await input.focus();

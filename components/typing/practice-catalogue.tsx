@@ -78,7 +78,7 @@ export function PracticeCatalogue({
             {(['en', 'hi'] as const).map((option) => (
               <button
                 key={option}
-                className={styles.control}
+                className="control-pill"
                 type="button"
                 lang={option}
                 aria-pressed={option === language}

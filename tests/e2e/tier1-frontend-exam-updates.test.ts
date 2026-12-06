@@ -150,13 +150,17 @@ async function read(path: string) {
 test('Home renders a pill link to Exam updates', async () => {
   const { status, html } = await read('/');
   assert.equal(status, 200);
-  assert.match(html, /<a[^>]+href="\/exam-updates"[^>]*>Exam updates<\/a>/i);
+  assert.match(
+    html,
+    /<a[^>]+href="\/exam-updates"[^>]*><span[^>]*>Exam updates<\/span><span[^>]*>Updates<\/span><\/a>/i,
+  );
 });
 
 test('the tabs forward the selected kind and preserve the advert query', async () => {
   const results = await read('/exam-updates?tab=results&q=EXAMPLE%2F2025');
   assert.equal(results.status, 200);
   assert.match(results.html, /Example shortlist/);
+  assert.doesNotMatch(results.html, /See the official instructions\./);
   assert.match(
     results.html,
     /href="\/exam-updates\?[^"]*tab=admit-cards[^"]*q=EXAMPLE%2F2025/i,
@@ -238,7 +242,7 @@ test('desktop and mobile candidates can open the standalone admit card from Home
       await page.goto(next.url);
       const homeSearchStyle = await buttonStyle();
       await page
-        .getByRole('link', { name: 'Exam updates', exact: true })
+        .getByRole('link', { name: /^(Exam updates|Updates)$/i })
         .first()
         .click();
       await page.waitForURL('**/exam-updates');

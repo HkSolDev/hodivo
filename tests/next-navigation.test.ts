@@ -309,6 +309,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           home.getByRole('button', { name: 'Load more' }),
         ).toHaveCount(0);
         await home.goto(origin);
+        await expect(
+          home.getByRole('link', { name: 'Site links' }),
+        ).toBeHidden();
+        await home.setViewportSize({ width: 1440, height: 900 });
         const siteLinks = home.getByRole('link', { name: 'Site links' });
         await expect(
           siteLinks.locator('..').getByRole('heading', { name: 'All jobs' }),
@@ -353,7 +357,12 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
   await expect(
     page.getByRole('searchbox', { name: 'Search all jobs' }),
   ).toBeFocused();
-  await page.getByRole('link', { name: 'View details' }).click();
+  await page
+    .locator('[data-job-card]')
+    .first()
+    .click({
+      position: { x: 8, y: 8 },
+    });
   await expect(page.locator('.job-detail h1')).toHaveText(job.postName);
   await t.test(
     'job section tabs stay below the header on narrow screens',
@@ -432,6 +441,18 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(
           navigation.getByRole('link', { name: 'All Jobs', exact: true }),
         ).toHaveAttribute('aria-current', 'page');
+        await expect(navigation.locator('a[href="/papers"]')).toBeVisible();
+        await expect(
+          navigation.locator('a[href="/sign-in"], a[href="/profile"]'),
+        ).toHaveCount(0);
+        if (width < 760) {
+          await expect(
+            navigation.getByRole('link', { name: 'Papers' }),
+          ).toBeVisible();
+          await expect(
+            navigation.getByRole('link', { name: 'Practice', exact: true }),
+          ).toHaveAttribute('href', '/typing');
+        }
         await expect(page.locator('.header-signin')).toHaveCount(1);
         const metrics = await navigation.evaluate((element) => {
           const bounds = element.getBoundingClientRect();
@@ -520,13 +541,17 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           navigation.locator('a[href="/exam-updates"]'),
         ).toHaveAttribute('aria-current', 'page');
         if (width < 760) {
-          await navigation
+          await expect(
+            navigation.getByRole('link', { name: 'Sign in', exact: true }),
+          ).toHaveCount(0);
+          await page
+            .getByRole('banner')
             .getByRole('link', { name: 'Sign in', exact: true })
             .click();
           await expect(page).toHaveURL(`${origin}/sign-in`);
           await expect(
-            navigation.locator('a[href="/sign-in"]'),
-          ).toHaveAttribute('aria-current', 'page');
+            page.getByRole('heading', { name: 'Sign in to Hodivo' }),
+          ).toBeVisible();
         }
         await page.goto(`${origin}/profile`);
         await expect(page).toHaveURL(`${origin}/profile`);
@@ -724,7 +749,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(page.locator('.account-avatar')).toBeFocused();
       }
       await page.locator('.account-avatar').click();
-      await page.locator('h1').click();
+      await page.getByRole('searchbox', { name: 'Search all jobs' }).click();
       await expect(page.locator('.account-menu')).not.toHaveAttribute('open');
       await page.locator('.account-avatar').click();
       await page
@@ -776,18 +801,14 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
   );
 
   await t.test(
-    'mobile List is shorter than Cards and preserves the chosen view',
+    'mobile keeps a compact feed and opens details from the card',
     async () => {
       await page.setViewportSize({ width: 390, height: 900 });
       await page.goto(origin);
-      const layouts = page.getByRole('form', { name: 'All jobs layout' });
-      const list = layouts.getByRole('button', { name: 'List', exact: true });
-      await expect(list).toBeVisible();
-      await expect(list).toHaveAttribute('aria-pressed', 'true');
+      await expect(
+        page.getByRole('form', { name: 'All jobs layout' }),
+      ).toBeHidden();
       const row = page.locator('[data-job-card]').first();
-      const rowHeight = await row.evaluate(
-        (element) => element.getBoundingClientRect().height,
-      );
       await expect(row.locator('[data-job-extra]')).toBeHidden();
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
@@ -806,43 +827,13 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         'color',
         'rgb(29, 29, 31)',
       );
-      await layouts.getByRole('button', { name: 'Cards', exact: true }).click();
-      await expect(page).toHaveURL(/layout=cards/);
-      await expect(row.locator('[data-job-extra]')).toBeVisible();
-      const cardHeight = await row.evaluate(
-        (element) => element.getBoundingClientRect().height,
-      );
-      assert(
-        cardHeight > rowHeight + 24,
-        `Cards ${cardHeight}px should be taller than List ${rowHeight}px`,
-      );
-      await page
-        .getByRole('link', { name: 'View details', exact: true })
-        .click();
+      await expect(
+        row.getByRole('link', { name: 'View details' }),
+      ).toBeVisible();
+      await row.click({ position: { x: 8, y: 8 } });
       await expect(page.locator('.job-detail h1')).toHaveText(job.postName);
       await page.goBack();
-      await expect(
-        layouts.getByRole('button', { name: 'Cards', exact: true }),
-      ).toHaveAttribute('aria-pressed', 'true');
-      const plain = await browser.newContext({
-        javaScriptEnabled: false,
-        viewport: { width: 390, height: 900 },
-      });
-      try {
-        const noJs = await plain.newPage();
-        await noJs.goto(origin);
-        const controls = noJs.getByRole('form', { name: 'All jobs layout' });
-        await controls
-          .getByRole('button', { name: 'Cards', exact: true })
-          .click();
-        await expect(noJs).toHaveURL(/layout=cards/);
-        await controls
-          .getByRole('button', { name: 'List', exact: true })
-          .click();
-        await expect(noJs).toHaveURL(/layout=rows/);
-      } finally {
-        await plain.close();
-      }
+      await expect(row).toBeVisible();
       await page.emulateMedia({ colorScheme: 'light' });
       await page.setViewportSize({ width: 1440, height: 900 });
     },
@@ -879,7 +870,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       assert.equal(params.get('qualification'), 'DIPLOMA');
       assert.equal(params.get('sort'), 'soonest');
       assert.equal(params.get('layout'), 'cards');
-      await page.getByRole('link', { name: 'View details' }).click();
+      await page.locator('[data-job-title] a').click();
       await expect(page.locator('.job-detail h1')).toBeVisible();
       await page.goBack();
       await expect(page.getByRole('searchbox')).toHaveValue('Technical');

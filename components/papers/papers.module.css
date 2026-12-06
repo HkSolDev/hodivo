@@ -16,6 +16,21 @@
   margin: 0 0 var(--space-2);
 }
 
+.indexHeader {
+  margin-bottom: var(--space-4);
+}
+
+.indexHeader h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem);
+  line-height: 1.2;
+}
+
+.indexHeader p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+}
+
 .hubGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -88,23 +103,6 @@
   margin-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
   padding-bottom: var(--space-2);
-}
-
-.tabButton {
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.45rem 0.95rem;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  color: inherit;
-}
-
-.tabButtonActive {
-  background: var(--fg, #111);
-  color: var(--bg, #fff);
-  border-color: var(--fg, #111);
 }
 
 .viewerShell {
@@ -208,4 +206,9 @@
 .jobPaperBrowse {
   font-size: 0.8125rem;
   margin: var(--space-2) 0 0;
+}
+
+.catalogueSearch {
+  max-width: 28rem;
+  margin-bottom: var(--space-4);
 }

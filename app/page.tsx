@@ -78,18 +78,9 @@ export default async function HomePage(props: {
 
   const content = (
     <div className="home-page">
-      <section className="intro home-intro" aria-labelledby="page-title">
-        <div>
-          <h1 id="page-title" tabIndex={-1}>
-            {ready
-              ? 'Find a job that fits you.'
-              : 'Find your next opportunity.'}
-          </h1>
-          <p className="intro-copy">
-            Search all jobs, or explore opportunities below.
-          </p>
-        </div>
-      </section>
+      <h1 id="page-title" className="sr-only" tabIndex={-1}>
+        All jobs
+      </h1>
 
       <JobSearchRegion
         filters={filters}

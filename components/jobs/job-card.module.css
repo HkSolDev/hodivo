@@ -550,3 +550,246 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+:global(.home-page) :global(.home-job-list) .card[data-home-listing] {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--job-radius);
+  --listing-row: var(--surface);
+  background: var(--listing-row);
+  box-shadow: none;
+}
+
+:global(.home-page) .card[data-home-listing]:nth-child(even),
+:global(.home-page)
+  :global(.home-layout-rows)
+  .card[data-home-listing]:nth-child(even) {
+  --listing-row: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  background: var(--listing-row);
+}
+
+@media (hover: hover) {
+  :global(.home-page) :global(.home-job-list) .card[data-home-listing]:hover {
+    background: color-mix(in srgb, var(--ink) 7%, var(--listing-row));
+  }
+}
+
+.card[data-home-listing] .title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--job-radius);
+  z-index: 1;
+}
+
+.card[data-home-listing] .actions :is(a, button) {
+  position: relative;
+  z-index: 2;
+}
+
+.card[data-home-listing] .listingCounts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.card[data-home-listing] .listingCounts p {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+:global(.home-page) .card[data-home-listing] .title {
+  font-size: 1.0625rem;
+}
+
+.card[data-home-listing] .meta {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: 0.8125rem;
+}
+
+:global(.home-page) :global(.home-job-list) .card[data-home-listing] .actions {
+  display: flex;
+  flex-direction: row;
+  grid-column: auto;
+  width: auto;
+  justify-self: end;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+:global(.home-page) :global(.home-job-list) .card[data-home-listing] .open {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 0;
+  border-radius: 8px;
+  padding: 0 var(--space-3);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.card[data-home-listing] .secondaryActions {
+  flex: 0 0 auto;
+  max-width: 8rem;
+}
+
+:global(.home-job-list)
+  .card[data-home-listing]
+  .secondaryActions
+  > :is(a, button) {
+  box-sizing: border-box;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+:global(.home-page)
+  :global(.home-job-list)
+  .card[data-home-listing]
+  .open:hover {
+  background: var(--accent-hover);
+}
+
+:global(.home-job-list)
+  .card[data-home-listing]
+  .secondaryActions
+  > :is(a:hover, button:enabled:hover),
+:global(.home-job-list)
+  .card[data-home-listing]
+  .secondaryActions
+  > [aria-pressed='true'] {
+  background: var(--soft-hover);
+  border-color: var(--control-line);
+}
+
+.card[data-home-listing] .secondaryActions > [aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+@media (min-width: 760px) {
+  :global(.home-page) :global(.home-job-list) .card[data-home-listing] .open {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  :global(.home-layout-rows) .card[data-home-listing] .primary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem 11rem;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  :global(.home-layout-rows) .card[data-home-listing] .listingCounts {
+    grid-area: 1 / 2 / span 3;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  :global(.home-layout-rows) .card[data-home-listing] .primaryStatusRow {
+    grid-area: 1 / 3 / span 3;
+    justify-content: flex-end;
+    margin: 0;
+  }
+}
+
+@media (max-width: 759px) {
+  :global(.home-page) :global(.home-job-list) .card[data-home-listing] {
+    row-gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  :global(.home-page) .card[data-home-listing] .title {
+    line-height: 1.25;
+  }
+
+  .card[data-home-listing] :is(.organization, .meta, .listingCounts) {
+    margin: 0;
+  }
+
+  :global(.home-page) .card[data-home-listing] .primary {
+    display: contents;
+  }
+
+  .card[data-home-listing] :is(.organization, .title, .meta, .listingCounts) {
+    grid-column: 1 / -1;
+  }
+
+  .card[data-home-listing] .primaryStatusRow {
+    margin: 0;
+    align-self: center;
+  }
+
+  :global(.home-page) :global(.home-job-list) .card[data-home-listing] .open,
+  :global(.home-job-list)
+    .card[data-home-listing]
+    .secondaryActions
+    > :is(a, button) {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  :global(.home-page)
+    :global(.home-job-list)
+    .card[data-home-listing]
+    .open::before,
+  :global(.home-job-list)
+    .card[data-home-listing]
+    .secondaryActions
+    > :is(a, button)::before {
+    content: '';
+    position: absolute;
+    inset: 3px -1px;
+    z-index: -1;
+    border: 1px solid var(--button-border, var(--line));
+    border-radius: 8px;
+    background: var(--button-surface, var(--surface));
+  }
+
+  :global(.home-page) :global(.home-job-list) .card[data-home-listing] .open {
+    --button-surface: var(--accent);
+    --button-border: var(--accent);
+  }
+
+  :global(.home-page)
+    :global(.home-job-list)
+    .card[data-home-listing]
+    .open:hover {
+    --button-surface: var(--accent-hover);
+    background: transparent;
+  }
+
+  :global(.home-job-list)
+    .card[data-home-listing]
+    .secondaryActions
+    > :is(a:hover, button:enabled:hover, [aria-pressed='true']) {
+    --button-surface: var(--soft-hover);
+    --button-border: var(--control-line);
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .card[data-home-listing] .listingCounts {
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--line-subtle);
+  }
+}

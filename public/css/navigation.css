@@ -47,6 +47,7 @@
   }
   .app-header:has(.header-mode-switcher) .site-header,
   body:has(#typing-title) .app-header .site-header {
+    flex-wrap: nowrap;
     min-height: 56px;
     padding-block: 0.25rem;
   }
@@ -56,6 +57,10 @@
     align-items: center;
     justify-content: space-between;
     min-width: 0;
+  }
+  .app-header:has(.header-mode-switcher) .header-actions {
+    flex-wrap: nowrap;
+    column-gap: var(--space-2);
   }
   .site-header .primary-navigation {
     margin-inline: auto;
@@ -93,19 +98,6 @@
   font-size: 0.75rem;
   color: var(--muted);
   min-width: 0;
-}
-.header-breadcrumb-divider {
-  color: var(--line);
-  font-weight: 400;
-}
-.header-portal-label {
-  font-weight: 500;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-}
-.header-breadcrumb-chevron {
-  color: var(--muted);
-  font-size: 0.875rem;
 }
 .mode-switcher-wrap {
   position: relative;
@@ -415,14 +407,6 @@
 .account-popover button:focus-visible {
   background: var(--soft-hover);
 }
-@media (min-width: 760px) {
-  .primary-navigation a[href='/sign-in'] {
-    display: none;
-  }
-  .header-actions:has(.account-menu) .primary-navigation a[href='/profile'] {
-    display: none;
-  }
-}
 .primary-navigation a[aria-current='page'] {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
@@ -460,7 +444,14 @@
   }
   .primary-navigation > a,
   .nav-typing-group > a {
+    position: relative;
     padding-inline: var(--space-2);
+  }
+  .primary-navigation .nav-pending-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    margin-left: 0;
   }
 }
 @media (min-width: 1050px) {
@@ -516,11 +507,6 @@
     display: inline-flex;
     align-items: center;
     line-height: 1;
-  }
-  .header-breadcrumb-divider,
-  .header-portal-label,
-  .header-breadcrumb-chevron {
-    display: none;
   }
   .mode-switcher-pill {
     display: inline-flex;

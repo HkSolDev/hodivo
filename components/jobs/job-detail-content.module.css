@@ -1,9 +1,6 @@
 /* Job-detail palette from the desktop reference; scoped to this page only. */
 .page {
-  --job-section-tab-height: 2.25rem;
-  --job-section-nav-height: calc(
-    var(--job-section-tab-height) + 2 * var(--space-2) + 1px
-  );
+  --job-section-nav-height: calc(var(--pill-height) + 2 * var(--space-2) + 1px);
   --job-section-scroll-margin: calc(
     var(--site-header-height) + var(--job-section-nav-height) + var(--space-5)
   );
@@ -15,9 +12,6 @@
   --muted: #475569;
   --line: #e2e8f0;
   --line-subtle: #f1f5f9;
-  --accent: #0051d5;
-  --accent-hover: #0045b8;
-  --on-accent: #ffffff;
   --job-navy: #0f172a;
   --job-on-navy: #ffffff;
   max-width: var(--content-width);
@@ -36,9 +30,6 @@
   --muted: #a8b3c4;
   --line: #2a3a55;
   --line-subtle: #1b2840;
-  --accent: #7aa7ff;
-  --accent-hover: #a3c2ff;
-  --on-accent: #0b1220;
   --job-navy: #e2e8f0;
   --job-on-navy: #0b1220;
 }
@@ -797,7 +788,7 @@
 
 @media (min-width: 1050px) {
   .page {
-    --job-section-nav-height: calc(var(--job-section-tab-height) + 1px);
+    --job-section-nav-height: calc(var(--pill-height) + 1px);
   }
 
   .grid {

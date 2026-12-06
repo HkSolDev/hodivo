@@ -42,7 +42,7 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
             type="button"
             role="tab"
             aria-selected={activeTab === 'question'}
-            className={`${styles.tabButton} ${activeTab === 'question' ? styles.tabButtonActive : ''}`}
+            className="control-pill"
             onClick={() => setActiveTab('question')}
           >
             Question paper
@@ -51,7 +51,7 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
             type="button"
             role="tab"
             aria-selected={activeTab === 'answer'}
-            className={`${styles.tabButton} ${activeTab === 'answer' ? styles.tabButtonActive : ''}`}
+            className="control-pill"
             onClick={() => setActiveTab('answer')}
           >
             Answer key ({answerKeyStatusLabel(paper.answerKeyStatus)})

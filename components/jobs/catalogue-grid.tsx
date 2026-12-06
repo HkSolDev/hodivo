@@ -132,8 +132,11 @@ export function CatalogueGrid({
         <JobCard
           key={job.id}
           job={job}
+          homeListing
           actions={
-            view.reviewProfile ? <HomeSaveAction id={job.id} /> : undefined
+            view.reviewProfile ? (
+              <HomeSaveAction id={job.id} iconOnly />
+            ) : undefined
           }
         />
       ))
@@ -147,7 +150,7 @@ export function CatalogueGrid({
       aria-labelledby="jobs-title"
     >
       <div className={`results-heading ${styles.header}`}>
-        <div>
+        <div className={styles.summary}>
           <h2 id="jobs-title">
             {filters.state && !filters.q && !filters.qualification
               ? `${filters.state} jobs`
