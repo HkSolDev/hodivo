@@ -140,10 +140,11 @@ test('Next.js frontend: server-rendered SEO, private caching, in-memory workspac
     });
   });
 
-  // 1. Start Fastify backend on port 8081 (local internal port)
-  const fastifyPort = 8081;
-  await fastifyServer.listen({ port: fastifyPort, host: '127.0.0.1' });
-  const fastifyOrigin = `http://127.0.0.1:${fastifyPort}`;
+  // 1. Start Fastify on an OS-assigned port to avoid local collisions.
+  const fastifyOrigin = await fastifyServer.listen({
+    port: 0,
+    host: '127.0.0.1',
+  });
 
   t.after(async () => {
     await fastifyServer.close();
@@ -341,7 +342,16 @@ test('Next.js frontend: server-rendered SEO, private caching, in-memory workspac
           page.getByRole('heading', { name: 'Junior Scientific Officer' }),
         ).toBeVisible();
         await expect(
-          page.getByText('Staff Selection Commission'),
+          page
+            .getByRole('article')
+            .locator('header')
+            .getByText('Staff Selection Commission', { exact: true }),
+        ).toBeVisible();
+        await expect(
+          page
+            .getByRole('complementary', { name: 'Job at a Glance' })
+            .getByRole('definition')
+            .filter({ hasText: 'Staff Selection Commission' }),
         ).toBeVisible();
       } finally {
         await noJsContext.close();
