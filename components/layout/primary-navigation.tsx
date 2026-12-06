@@ -327,7 +327,9 @@ export function PrimaryNavigation() {
                     <>
                       <span className="desktop-label">
                         {label}
-                        {wideSuffix}
+                        <span className="navigation-wide-label">
+                          {wideSuffix}
+                        </span>
                       </span>
                       <span className="mobile-label">Practice</span>
                     </>
