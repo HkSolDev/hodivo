@@ -1,5 +1,5 @@
 import React from 'react';
-import { JobDetailSection } from './job-detail-section';
+import { DetailAccordion } from './detail-accordion';
 import styles from './historical-cutoffs-card.module.css';
 
 export type HistoricalCutoffItem = {
@@ -35,78 +35,98 @@ export function HistoricalCutoffsCard({
 }) {
   if (!items.length) return null;
 
+  const groups = new Map<string, HistoricalCutoffItem[]>();
+  for (const item of items) {
+    const label =
+      [item.post, item.stage].filter(Boolean).join(' · ') || 'Cutoff marks';
+    const group = groups.get(label) ?? [];
+    group.push(item);
+    groups.set(label, group);
+  }
+
   return (
-    <JobDetailSection id="historical-cutoffs" title="Previous cutoffs">
+    <DetailAccordion id="historical-cutoffs" title="Previous cutoffs">
       <div className={styles.list}>
-        {items.map((item, idx) => {
-          const entries =
-            item.cutoffs && typeof item.cutoffs === 'object'
-              ? Object.entries(item.cutoffs).filter(
-                  ([, v]) =>
-                    v !== null && v !== undefined && String(v).trim() !== '',
-                )
-              : [];
-          const sourceHref = safeHttpUrl(item.sourceUrl);
+        {[...groups].map(([label, group]) => {
+          const categories = [
+            ...new Set(
+              group.flatMap((item) => Object.keys(item.cutoffs ?? {})),
+            ),
+          ];
           return (
             <div
-              key={`${item.examYear ?? 'yr'}-${item.post ?? idx}`}
-              className={styles.entry}
+              key={label}
+              className={styles.tableWrap}
+              tabIndex={0}
+              role="region"
+              aria-label={label}
             >
-              <div className={styles.entryHeader}>
-                <div className={styles.titleGroup}>
-                  {item.post ? (
-                    <h3 className={styles.postTitle}>{item.post}</h3>
-                  ) : null}
-                  {item.stage ? (
-                    <p className={styles.stageText}>{item.stage}</p>
-                  ) : null}
-                </div>
-                <div className={styles.badges}>
-                  {typeof item.examYear === 'number' ? (
-                    <span className={styles.yearBadge}>{item.examYear}</span>
-                  ) : null}
-                  {item.isOfficial === true ? (
-                    <span className={styles.officialBadge}>Official</span>
-                  ) : (
-                    <span className={styles.referenceBadge}>Reference</span>
-                  )}
-                </div>
-              </div>
-
-              {entries.length > 0 ? (
-                <div className={styles.cutoffGrid}>
-                  {entries.map(([cat, val]) => (
-                    <div key={cat} className={styles.cutoffPill}>
-                      <span className={styles.categoryLabel}>
-                        {formatCategoryLabel(cat)}
-                      </span>
-                      <span className={styles.cutoffValue}>{String(val)}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {item.notes || sourceHref ? (
-                <div className={styles.footer}>
-                  {item.notes ? (
-                    <p className={styles.notes}>{item.notes}</p>
-                  ) : null}
-                  {sourceHref ? (
-                    <a
-                      href={sourceHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.sourceLink}
-                    >
-                      Source &#8599;
-                    </a>
-                  ) : null}
-                </div>
-              ) : null}
+              <table className={styles.table}>
+                <caption>
+                  <span>{label}</span>
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Year</th>
+                    {categories.map((category) => (
+                      <th key={category} scope="col">
+                        {formatCategoryLabel(category)}
+                      </th>
+                    ))}
+                    <th scope="col">Source</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...group]
+                    .sort((a, b) => (b.examYear ?? 0) - (a.examYear ?? 0))
+                    .map((item, index) => {
+                      const source = safeHttpUrl(item.sourceUrl);
+                      const sourceLabel =
+                        item.isOfficial === true ? 'Official' : 'Reference';
+                      return (
+                        <React.Fragment key={index}>
+                          <tr>
+                            <th scope="row">{item.examYear ?? '—'}</th>
+                            {categories.map((category) => (
+                              <td key={category}>
+                                {String(
+                                  item.cutoffs?.[category] ?? '',
+                                ).trim() || '—'}
+                              </td>
+                            ))}
+                            <td>
+                              {source ? (
+                                <a
+                                  href={source}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  {sourceLabel}
+                                </a>
+                              ) : (
+                                sourceLabel
+                              )}
+                            </td>
+                          </tr>
+                          {item.notes ? (
+                            <tr>
+                              <td
+                                colSpan={categories.length + 2}
+                                className={styles.note}
+                              >
+                                <span>{item.notes}</span>
+                              </td>
+                            </tr>
+                          ) : null}
+                        </React.Fragment>
+                      );
+                    })}
+                </tbody>
+              </table>
             </div>
           );
         })}
       </div>
-    </JobDetailSection>
+    </DetailAccordion>
   );
 }

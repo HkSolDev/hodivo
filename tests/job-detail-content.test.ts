@@ -60,11 +60,12 @@ const jobWithReviewedDetails: JobDetailData = {
   organization: 'University of Delhi',
   applicationLastDate: '2026-12-15',
   vacancies: 25,
+  payLevel: 'Pay Matrix Level 6 plus admissible allowances',
   minAge: 18,
   maxAge: 30,
   reviewedDetails: {
     post_name: 'Senior Assistant (Administration)',
-    recruiting_body: 'University of Delhi',
+    recruiting_body: 'University of Delhi Recruitment Board',
     advertisement_number: 'Estab.IV/01/2026',
     vacancies: 25,
     employment_type: 'Direct Recruitment (Regular)',
@@ -142,12 +143,12 @@ test('renders complete job details with linked requirements and application acti
 
   assert.match(markup, /Technical Assistant — Physics and Electronics/);
   assert.match(markup, /Example Public Research Institute/);
-  assert.match(markup, /Education &amp; qualification/);
+  assert.match(markup, /Minimum qualification/);
   assert.match(markup, /Diploma in Electronics/);
   assert.match(markup, /Age limit &amp; relaxations/);
   assert.match(markup, /Applicant requirements/);
   assert.match(markup, /Vacancies and pay/);
-  assert.match(markup, /Application portal/);
+  assert.match(markup, /Preview recruitment notice/);
   assert.match(markup, /Save job/);
   assert.match(markup, /Bachelor’s degree/);
   assert.match(markup, /Preview only/);
@@ -160,11 +161,44 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
     createElement(JobDetailContent, { job: jobWithReviewedDetails }),
   );
 
+  const overview = markup.match(
+    /<section id="qualification"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(overview);
+  assert.match(overview, />Overview<\/span>/);
+  assert.match(overview, /href="#eligibility">Full eligibility<\/a>/);
+  assert.match(overview, /Minimum qualification/);
+  assert.match(
+    overview,
+    /Pay scale<\/dt><dd>₹35,400 – ₹1,12,400 \(per month\)<\/dd>/,
+  );
+  assert.match(overview, /Appointment type/);
+  assert.doesNotMatch(overview, /Hide details/);
+
+  const quickFacts = markup.match(
+    /<aside[^>]+aria-labelledby="job-at-a-glance-heading"[\s\S]*?<\/aside>/,
+  )?.[0];
+  assert.ok(quickFacts);
+  assert.match(
+    quickFacts,
+    /Recruiting body<\/dt><dd>University of Delhi Recruitment Board<\/dd>/,
+  );
+  assert.match(quickFacts, /Location<\/dt><dd>New Delhi, Delhi NCR/);
+  assert.match(
+    quickFacts,
+    /Application fee<\/dt><dd>₹500 or ₹0 · <a href="#fees">See categories<\/a>/,
+  );
+  assert.doesNotMatch(quickFacts, /Scorecard|See notice/);
+
   // Header & identity
   assert.match(markup, /Senior Assistant \(Administration\)/);
   assert.match(markup, /University of Delhi/);
   assert.match(markup, /Advt\. No\. Estab\.IV\/01\/2026/);
-  assert.match(markup, /Application deadline: 15 Dec 2026/);
+  assert.match(
+    markup,
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?Application deadline[\s\S]*?15 Dec 2026[\s\S]*?<\/dl>/,
+  );
+  assert.match(markup, /Published 10 Nov 2026/);
 
   // Pay and employment
   assert.match(markup, /₹35,400 – ₹1,12,400 \(per month\)/);
@@ -180,20 +214,49 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
     /Experience in administration or accounts in university or PSU/,
   );
 
+  const datesAndFees = markup.match(
+    /<section id="dates-fees"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(datesAndFees);
+  assert.match(datesAndFees, /Dates &amp; fees/);
+  assert.match(datesAndFees, /id="important-dates"/);
+  assert.match(datesAndFees, /Application deadline<\/dt><dd>15 Dec 2026/);
+  assert.match(datesAndFees, /id="fees"/);
+  assert.doesNotMatch(datesAndFees, /Other requirements/);
+
   // Application fees & zero fee preservation
-  assert.match(markup, /Application fees/);
+  assert.match(markup, /Fee &amp; exemption rules/);
   assert.match(markup, /₹500/);
   assert.match(markup, /Free \/ Nil \(₹0\)/);
   assert.match(markup, /SC, ST, PwBD, Female/);
   assert.match(markup, /Fee payment deadline: 16 Dec 2026/);
 
   // Selection process & application steps
-  assert.match(markup, /Selection process/);
+  assert.doesNotMatch(markup, /href="#selection"/);
+  assert.match(markup, /<h2>Eligibility &amp; documents<\/h2>/);
+  assert.match(
+    markup,
+    /href="#prepare-tools"[^>]*>[^]*?Form &amp; typing tools<\/a>/,
+  );
+  assert.match(
+    markup,
+    /<section id="eligibility"[\s\S]*?<details id="selection"[^>]*>[\s\S]*?Selection process[\s\S]*?<ol/,
+  );
+  assert.doesNotMatch(markup, /<section id="selection"/);
   assert.match(markup, /Written Examination \(Objective &amp; Descriptive\)/);
   assert.match(markup, /Skill Test on Computer/);
   assert.match(markup, /How to apply/);
   assert.match(markup, /Access the online recruitment portal/);
   assert.match(markup, /Submit the form and retain the application receipt/);
+
+  assert.match(markup, /<section id="eligibility"[^>]*>/);
+  for (const id of ['age', 'vacancies-pay', 'documents', 'how-to-apply']) {
+    const accordion = markup.match(
+      new RegExp(`<details id="${id}"[^>]*>`),
+    )?.[0];
+    assert.ok(accordion, `Expected an accordion for ${id}`);
+    assert.doesNotMatch(accordion, / open=/);
+  }
 
   // Required documents
   assert.match(markup, /Required documents/);
@@ -201,10 +264,10 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
   assert.match(markup, /Relevant experience certificate from employer/);
 
   // Important dates and other notes
-  assert.match(markup, /Important dates/);
-  assert.match(markup, /Official notification date/);
+  assert.match(markup, /Key dates/);
+  assert.match(markup, /Official notice posted/);
   assert.match(markup, /10 Nov 2026/);
-  assert.match(markup, /Applications open/);
+  assert.match(markup, /Application opens/);
   assert.match(markup, /15 Nov 2026/);
   assert.match(markup, /Tier 1 CBT: February 2027/);
   assert.match(markup, /Working knowledge of English and Hindi/);
@@ -213,8 +276,91 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
   // Nationality
   assert.match(markup, /Citizen of India/);
 
-  // Apply now action
-  assert.match(markup, /Apply now/);
+  // Official application action
+  assert.match(markup, /Apply on official portal/);
+  assert.match(markup, /Official notification \(PDF\)/);
+  assert.match(
+    markup,
+    /class="heroApplicationLinks"[^>]*>[\s\S]*?Apply on official portal[\s\S]*?Official notification \(PDF\)<\/a><\/div>[\s\S]*?<\/header>/,
+  );
+});
+
+test('shows time remaining for an open job with a stored deadline', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        id: 'future-job',
+        postName: 'Future job',
+        organization: 'Example board',
+        applicationLastDate: '2099-12-31',
+      },
+    }),
+  );
+
+  assert.match(markup, /\d+ days left/);
+  assert.match(markup, /Apply by 31 Dec 2099/);
+  assert.match(markup, /Active notice/);
+  assert.doesNotMatch(markup, /<meter/);
+  // No source closing time is stored, so no clock time may be invented.
+  assert.doesNotMatch(markup, /\bIST\b|Closes at/);
+});
+
+test('renders application icons and a remaining-time bar when the application window is known', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        id: 'future-job',
+        postName: 'Future job',
+        applicationLastDate: '2099-12-31',
+        reviewedDetails: { application_start_date: '2000-01-01' },
+        source: {
+          applyUrl: 'https://example.invalid/apply',
+          notificationPdfUrl: 'https://example.invalid/notice.pdf',
+        },
+      },
+    }),
+  );
+  assert.match(
+    markup,
+    /<meter[^>]*aria-label="Application time remaining"[^>]*>/,
+  );
+  for (const icon of ['external', 'document', 'share', 'save']) {
+    assert.match(markup, new RegExp(`<svg[^>]*data-action-icon="${icon}"`));
+  }
+});
+
+test('offers compact hero labels and fee amounts while retaining the full fee rules', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...completeJob,
+        reviewedDetails: {
+          fee_rules: [
+            {
+              amount: 708,
+              currency: 'INR',
+              categories: ['UR', 'EWS', 'OBC (NCL)'],
+            },
+            {
+              amount: 0,
+              currency: 'INR',
+              categories: ['SC', 'ST', 'PwBD', 'Female', 'Ex-SM'],
+            },
+          ],
+        },
+      },
+    }),
+  );
+  assert.match(markup, /class="compactTileText">Apply by</);
+  assert.match(markup, /class="compactTileText">₹708<\/span>/);
+  assert.match(markup, /class="compactTileText">₹0<\/span>/);
+  assert.match(
+    markup,
+    /class="tileCategory"> · (?:<!-- -->)?SC, ST, PwBD, Female, Ex-SM</,
+  );
+  for (const icon of ['calendar', 'fee', 'vacancies']) {
+    assert.match(markup, new RegExp(`data-action-icon="${icon}"`));
+  }
 });
 
 test('renders primary view notice action when apply URL is missing', () => {
@@ -234,7 +380,7 @@ test('renders primary view notice action when apply URL is missing', () => {
   );
 
   assert.match(markup, /View recruitment notice/);
-  assert.doesNotMatch(markup, /Apply now/);
+  assert.doesNotMatch(markup, /Apply on official portal/);
   assert.match(markup, /https:\/\/spwd\.gov\.in\/docs\/je-recruitment\.pdf/);
 });
 
@@ -320,7 +466,23 @@ test('does not render unsafe recruitment links or empty-field placeholders', () 
   assert.doesNotMatch(markup, /How to apply/);
   assert.doesNotMatch(markup, /Required documents/);
   assert.doesNotMatch(markup, /Work experience/);
-  assert.doesNotMatch(markup, /Application fees/);
+  assert.doesNotMatch(markup, /Fee &amp; exemption rules/);
+});
+
+test('combines the application and fee deadline only when both recorded dates match', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          fee_payment_last_date: '2026-12-15',
+        },
+      },
+    }),
+  );
+  assert.match(markup, /Application &amp; fee deadline<\/dt><dd>15 Dec 2026/);
+  assert.doesNotMatch(markup, /Fee payment deadline: 15 Dec 2026/);
 });
 
 test('uses the stored vacancy count and preserves condition-only requirements without inventing currency or fee scope', () => {
@@ -410,7 +572,7 @@ test('public projection renders official notice links without discovery-portal r
     markup,
     /sarkariresult\.com|freejobalert\.com|mysarkarinaukri\.com/i,
   );
-  assert.doesNotMatch(markup, /Apply now/);
+  assert.doesNotMatch(markup, /Apply on official portal/);
 });
 
 test('renders click-to-play YouTube facade without iframe on initial SSR for single video', () => {
@@ -558,16 +720,18 @@ test('uses playlist count labels when all youtube_resources are playlists', () =
   assert.doesNotMatch(markup, /2 videos/);
 });
 
-test('renders JobDetailSection disclosure toggle with responsive button markup', () => {
+test('renders age requirements in a native disclosure', () => {
   const markup = renderToStaticMarkup(
     createElement(JobDetailContent, { job: completeJob }),
   );
-  assert.match(markup, /Education &amp; qualification/);
-  assert.match(markup, /Hide<span class="toggleSuffix"> details<\/span>/);
-  assert.match(markup, /class="toggleButton"/);
+  assert.match(markup, /Minimum qualification/);
+  assert.match(
+    markup,
+    /<details id="age" class="detailAccordion"><summary>Age limit &amp; relaxations<\/summary>/,
+  );
 });
 
-test('renders dynamic On this page jump links only for present sections', () => {
+test('renders All details by default with links only for present sections', () => {
   const minimalMarkup = renderToStaticMarkup(
     createElement(JobDetailContent, {
       job: {
@@ -576,15 +740,28 @@ test('renders dynamic On this page jump links only for present sections', () => 
       },
     }),
   );
-  assert.match(minimalMarkup, /aria-label="Jump to job section"/);
+  assert.match(
+    minimalMarkup,
+    /<\/header><nav[^>]+aria-label="Job detail views"[\s\S]+?<aside[^>]+aria-label="Application links"/,
+  );
+  assert.equal(
+    minimalMarkup.match(/aria-label="Job detail views"/g)?.length,
+    1,
+  );
+  assert.match(
+    minimalMarkup,
+    /href="#job-details" aria-current="true"[^>]*><svg[^>]*data-action-icon="info"[\s\S]*?<\/svg>All details<\/a>/,
+  );
+  assert.match(minimalMarkup, /id="job-details"/);
   assert.match(minimalMarkup, /href="#qualification"/);
   assert.match(minimalMarkup, /id="qualification"/);
-  assert.match(minimalMarkup, /href="#age"/);
+  assert.match(minimalMarkup, /href="#eligibility"/);
   assert.match(minimalMarkup, /id="age"/);
-  assert.match(minimalMarkup, /href="#links"/);
-  assert.match(minimalMarkup, /id="links"/);
-  assert.doesNotMatch(minimalMarkup, /href="#videos"/);
+  assert.doesNotMatch(minimalMarkup, /href="#links"/);
+  assert.doesNotMatch(minimalMarkup, /id="links"/);
+  assert.doesNotMatch(minimalMarkup, /href="#exam-prep"/);
   assert.doesNotMatch(minimalMarkup, /href="#syllabus"/);
+  assert.doesNotMatch(minimalMarkup, /href="#videos"/);
 
   const richMarkup = renderToStaticMarkup(
     createElement(JobDetailContent, {
@@ -603,10 +780,144 @@ test('renders dynamic On this page jump links only for present sections', () => 
       },
     }),
   );
-  assert.match(richMarkup, /href="#syllabus"/);
+  assert.match(
+    richMarkup,
+    /href="#exam-prep"[^>]*><svg[^>]*data-action-icon="book"[\s\S]*?<\/svg>Exam prep<\/a>/,
+  );
+  assert.match(
+    richMarkup,
+    /id="exam-prep"[^>]*>[\s\S]*id="syllabus"[\s\S]*id="videos"/,
+  );
+  for (const id of ['syllabus', 'videos']) {
+    assert.match(
+      richMarkup,
+      new RegExp(`<details id="${id}" class="detailAccordion"><summary>`),
+    );
+  }
   assert.match(richMarkup, /id="syllabus"/);
-  assert.match(richMarkup, /href="#videos"/);
+  assert.match(
+    richMarkup,
+    /href="#videos"[^>]*><svg[^>]*data-action-icon="video"[\s\S]*?<\/svg>Preparation videos<\/a>/,
+  );
+  assert.match(
+    richMarkup,
+    /<details id="videos"[^>]*><summary>Free preparation videos \(YouTube\)/,
+  );
+  assert.equal(richMarkup.match(/id="videos"/g)?.length, 1);
   assert.match(richMarkup, /id="videos"/);
-  assert.match(richMarkup, /href="#how-to-apply"/);
+  assert.doesNotMatch(richMarkup, /href="#how-to-apply"/);
   assert.match(richMarkup, /id="how-to-apply"/);
+});
+
+test('omits unpublished dates while preserving announced exam schedules', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...completeJob,
+        officialPostedDate: null,
+        reviewedDetails: {
+          official_posted_date: 'Not announced',
+          application_start_date: 'TBA',
+          exam_dates: ['Not yet announced', 'March 2027 (tentative)'],
+        },
+      },
+    }),
+  );
+  assert.doesNotMatch(
+    markup,
+    /Official notice posted|Application opens|Not yet announced/,
+  );
+  assert.match(
+    markup,
+    /Exam \/ interview dates<\/dt><dd>March 2027 \(tentative\)/,
+  );
+});
+
+test('places mobile job actions and the countdown in the notice header', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...completeJob,
+        designReview: false,
+        applicationLastDate: '2099-12-31',
+      },
+    }),
+  );
+  const header = markup.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0];
+  assert.ok(header);
+  assert.match(
+    header,
+    /aria-label="Job actions"[\s\S]*?data-action-icon="share"[\s\S]*?data-action-icon="save"/,
+  );
+  assert.match(header, /class="heroCountdown"/);
+  assert.doesNotMatch(header, /<meter/);
+});
+
+test('renders comparable historical cutoffs in a table without losing source links', () => {
+  const cutoffSource =
+    'https://www.upsc.gov.in/uploads/2026/07/combined-defence-services-examination-i-2025-1.pdf';
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...completeJob,
+        reviewedDetails: {
+          historical_cutoffs: [
+            {
+              examYear: 2025,
+              stage: 'Written exam',
+              isOfficial: true,
+              sourceUrl: cutoffSource,
+              cutoffs: { IMA: '120 / 300', INA: '104 / 300' },
+            },
+            {
+              examYear: 2025,
+              stage: 'Final result',
+              isOfficial: true,
+              sourceUrl: cutoffSource,
+              cutoffs: { IMA: '243 / 600', INA: '230 / 600' },
+            },
+          ],
+        },
+      },
+    }),
+  );
+  assert.match(
+    markup,
+    /id="historical-cutoffs"[\s\S]*<table[\s\S]*<caption[^>]*><span>Written exam<\/span><\/caption>/,
+  );
+  assert.match(markup, /<th scope="col"[^>]*>IMA<\/th>/);
+  assert.match(markup, /<th scope="row"[^>]*>2025<\/th>/);
+  assert.match(markup, /120 \/ 300/);
+  assert.match(markup, /<caption[^>]*><span>Final result<\/span><\/caption>/);
+  assert.ok(markup.includes(cutoffSource));
+});
+
+test('puts the distinct official exam page after tools and omits duplicate links', () => {
+  const source = {
+    url: 'https://upsc.gov.in/exams/cds',
+    officialSiteUrl: 'https://upsc.gov.in/',
+    applyUrl: 'https://upsconline.nic.in/',
+    notificationPdfUrl: 'https://upsc.gov.in/notices/cds.pdf',
+  };
+  const render = (url: string) =>
+    renderToStaticMarkup(
+      createElement(JobDetailContent, {
+        job: {
+          ...completeJob,
+          designReview: false,
+          source: { ...source, url },
+        },
+      }),
+    );
+
+  const markup = render(source.url);
+  assert.match(
+    markup,
+    /id="prepare-tools"[\s\S]*id="links"[\s\S]*>Official exam page/,
+  );
+  const links = markup.slice(markup.indexOf('id="links"'));
+  assert.match(links, /href="https:\/\/upsc\.gov\.in\/exams\/cds"/);
+  assert.doesNotMatch(links, /upsconline|cds\.pdf/);
+  assert.doesNotMatch(render(source.notificationPdfUrl), /id="links"/);
+  assert.doesNotMatch(render(source.officialSiteUrl), /id="links"/);
 });

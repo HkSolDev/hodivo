@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { ProfileReview } from '@/components/profile/profile-review';
 import { headers } from 'next/headers';
@@ -26,7 +27,12 @@ export default async function ProfilePage() {
     process.env.APTUS_LOCAL_REVIEW === '1' &&
     process.env.NODE_ENV === 'development'
   )
-    return <ProfileReview />;
+    return (
+      <>
+        <ProfileReview />
+        <Link href="/saved">Saved jobs</Link>
+      </>
+    );
   const cookie = (await headers()).get('cookie');
   let signedIn = false;
   if (cookie) {
@@ -56,6 +62,7 @@ export default async function ProfilePage() {
   return (
     <ProfileAccess>
       <ProfileForm />
+      <Link href="/saved">Saved jobs</Link>
     </ProfileAccess>
   );
 }

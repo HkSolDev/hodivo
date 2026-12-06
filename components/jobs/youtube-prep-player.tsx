@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './youtube-prep-player.module.css';
 import type { YoutubeEmbedResource } from './youtube-embed';
 
@@ -58,6 +58,20 @@ export function YoutubePrepPlayer({
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const details = wrapperRef.current?.closest('details');
+    if (!details) return;
+
+    function stopWhenClosed() {
+      if (details && !details.open) setIsPlaying(false);
+    }
+
+    details.addEventListener('toggle', stopWhenClosed);
+    return () => details.removeEventListener('toggle', stopWhenClosed);
+  }, []);
+
   if (videos.length === 0) return null;
 
   const allTopics = collectTopics(videos);
@@ -90,7 +104,7 @@ export function YoutubePrepPlayer({
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} ref={wrapperRef}>
       {showFilters ? (
         <div className={styles.headerRow}>
           <span className={styles.countBadge}>
@@ -127,83 +141,85 @@ export function YoutubePrepPlayer({
         </div>
       ) : null}
 
-      <div className={styles.stage}>
-        {isPlaying ? (
-          <iframe
-            key={current.embedUrl}
-            className={styles.iframe}
-            src={current.embedUrl}
-            title={current.title}
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        ) : current.thumbnailUrl ? (
-          <>
-            <img
-              src={current.thumbnailUrl}
-              alt=""
-              className={styles.posterImage}
-              loading="lazy"
-              decoding="async"
+      <div className={styles.playback}>
+        <div className={styles.stage}>
+          {isPlaying ? (
+            <iframe
+              key={current.embedUrl}
+              className={styles.iframe}
+              src={current.embedUrl}
+              title={current.title}
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
             />
-            <div className={styles.posterOverlay} />
-            <button
-              type="button"
-              className={styles.playButton}
-              aria-label={`Play ${current.title}`}
-              onClick={() => setIsPlaying(true)}
-            >
-              <PlayIcon />
-            </button>
-            <span className={styles.stageHint}>Click to play here</span>
-          </>
-        ) : (
-          <div className={styles.playlistPoster}>
-            <div className={styles.playlistPosterInner}>
-              <span className={styles.playlistEyebrow}>
-                <PlaylistIcon />
-                <span>YouTube Playlist</span>
-              </span>
+          ) : current.thumbnailUrl ? (
+            <>
+              <img
+                src={current.thumbnailUrl}
+                alt=""
+                className={styles.posterImage}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className={styles.posterOverlay} />
               <button
                 type="button"
-                className={`${styles.playButton} ${styles.playButtonInline}`}
+                className={styles.playButton}
                 aria-label={`Play ${current.title}`}
                 onClick={() => setIsPlaying(true)}
               >
                 <PlayIcon />
               </button>
-              <p className={styles.playlistPosterTitle}>{current.title}</p>
-              <span className={styles.playlistHint}>Click to play here</span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className={styles.infoBar}>
-        <div className={styles.infoMain}>
-          {current.topics.length > 0 || current.channel ? (
-            <div className={styles.metaRow}>
-              {current.topics.map((topic) => (
-                <span key={topic} className={styles.topicPill}>
-                  {topic}
+              <span className={styles.stageHint}>Click to play here</span>
+            </>
+          ) : (
+            <div className={styles.playlistPoster}>
+              <div className={styles.playlistPosterInner}>
+                <span className={styles.playlistEyebrow}>
+                  <PlaylistIcon />
+                  <span>YouTube Playlist</span>
                 </span>
-              ))}
-              {current.channel ? (
-                <span className={styles.channel}>{current.channel}</span>
-              ) : null}
+                <button
+                  type="button"
+                  className={`${styles.playButton} ${styles.playButtonInline}`}
+                  aria-label={`Play ${current.title}`}
+                  onClick={() => setIsPlaying(true)}
+                >
+                  <PlayIcon />
+                </button>
+                <p className={styles.playlistPosterTitle}>{current.title}</p>
+                <span className={styles.playlistHint}>Click to play here</span>
+              </div>
             </div>
-          ) : null}
-          <h3 className={styles.activeTitle}>{current.title}</h3>
+          )}
         </div>
-        <a
-          href={current.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.externalLink}
-        >
-          Open on YouTube ↗
-        </a>
+
+        <div className={styles.infoBar}>
+          <div className={styles.infoMain}>
+            {current.topics.length > 0 || current.channel ? (
+              <div className={styles.metaRow}>
+                {current.topics.map((topic) => (
+                  <span key={topic} className={styles.topicPill}>
+                    {topic}
+                  </span>
+                ))}
+                {current.channel ? (
+                  <span className={styles.channel}>{current.channel}</span>
+                ) : null}
+              </div>
+            ) : null}
+            <h3 className={styles.activeTitle}>{current.title}</h3>
+          </div>
+          <a
+            href={current.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.externalLink}
+          >
+            Open on YouTube ↗
+          </a>
+        </div>
       </div>
 
       {videos.length > 1 ? (

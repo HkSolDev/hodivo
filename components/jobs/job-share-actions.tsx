@@ -1,5 +1,6 @@
 'use client';
 
+import { JobActionIcon } from './job-action-icon';
 import React, { useState } from 'react';
 import { jobShareUrl } from './job-sharing';
 
@@ -39,7 +40,7 @@ export function JobShareActions({ id, title }: { id: string; title: string }) {
   return (
     <>
       <button type="button" className="button button-secondary" onClick={share}>
-        Share
+        <JobActionIcon name="share" /> <span>Share</span>
       </button>
       <span role="status">{message}</span>
       {fallbackUrl ? (

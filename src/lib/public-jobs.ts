@@ -164,10 +164,19 @@ export function listPublicJobs(
           reviewed.employment_type.trim()
             ? reviewed.employment_type.trim()
             : null;
+        const locations = Array.isArray(reviewed?.locations)
+          ? reviewed.locations
+              .filter(
+                (location): location is string => typeof location === 'string',
+              )
+              .map((location) => location.trim())
+              .filter(Boolean)
+          : [];
         const { reviewedDetails: _, ...item } = publicJobPresentation(post);
         return {
           ...item,
           appointmentType,
+          locations,
           ...(popular ? { popularityRank: skip + index + 1 } : {}),
         };
       });

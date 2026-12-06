@@ -180,3 +180,32 @@
   padding: 0;
   margin: 0;
 }
+
+.jobPaperList {
+  gap: 0;
+}
+
+.jobPaperList > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.jobPaperList .cardLink {
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  min-height: var(--target);
+  padding-block: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.jobPaperList .cardLink:hover strong {
+  text-decoration: underline;
+}
+
+.jobPaperBrowse {
+  font-size: 0.8125rem;
+  margin: var(--space-2) 0 0;
+}

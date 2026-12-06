@@ -17,15 +17,15 @@ export function JobPapersCard({
 
   return (
     <div>
-      <ul className={styles.paperList}>
+      <ul className={`${styles.paperList} ${styles.jobPaperList}`}>
         {papers.slice(0, 6).map((paper) => (
-          <li key={paper.id} className={styles.card}>
+          <li key={paper.id}>
             <Link
               href={`/papers/${paper.examKey}/${paper.slug}`}
               className={styles.cardLink}
             >
               <strong>{paper.title}</strong>
-              <div className={styles.metaRow}>
+              <span className={styles.metaRow}>
                 <span>{paper.year}</span>
                 {paper.stageOrPaper ? (
                   <span>· {paper.stageOrPaper}</span>
@@ -33,13 +33,13 @@ export function JobPapersCard({
                 <span className={styles.badge}>
                   {answerKeyStatusLabel(paper.answerKeyStatus)}
                 </span>
-              </div>
+              </span>
             </Link>
           </li>
         ))}
       </ul>
       {examKey ? (
-        <p className="small" style={{ marginTop: 'var(--space-3)' }}>
+        <p className={`small ${styles.jobPaperBrowse}`}>
           <Link href={`/papers/${examKey}`}>
             Browse all {papers[0]?.examName ?? examKey} previous year papers →
           </Link>

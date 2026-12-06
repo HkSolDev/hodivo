@@ -15,6 +15,7 @@ export interface PublicJobItem {
   postName: string;
   organization?: string | null;
   appointmentType?: string | null;
+  locations?: string[];
   vacancies: number | null;
   visitorCount?: number | null;
   popularityRank?: number;
@@ -43,6 +44,7 @@ export function JobCard({
   batchStart,
   recommended = false,
   compact = false,
+  summaryOnly = false,
   matchSummary,
   actions,
 }: {
@@ -50,6 +52,7 @@ export function JobCard({
   batchStart?: number;
   recommended?: boolean;
   compact?: boolean;
+  summaryOnly?: boolean;
   matchSummary?: ReactNode;
   actions?: ReactNode;
 }) {
@@ -72,6 +75,7 @@ export function JobCard({
   const hasAppointmentType =
     Boolean(appointmentType) && !/^not specified$/i.test(appointmentType!);
 
+  const location = job.locations?.join(', ');
   const detailHref = jobPath(job.id, job.slug);
   const body = (
     <>
@@ -86,15 +90,20 @@ export function JobCard({
             <Link href={detailHref}>{job.postName}</Link>
           )}
         </h3>
-        {!compact && hasAppointmentType && (
+        {(location || (!compact && hasAppointmentType)) && (
           <div className={styles.meta}>
-            <p
-              className={`muted ${styles.appointmentType}`}
-              data-job-appointment
-            >
-              <span className={styles.metaLabel}>Appointment: </span>
-              {appointmentType}
-            </p>
+            {location && (
+              <p>
+                <span className={styles.metaLabel}>Job location: </span>
+                {location}
+              </p>
+            )}
+            {!compact && hasAppointmentType && (
+              <p className="muted" data-job-appointment>
+                <span className={styles.metaLabel}>Appointment: </span>
+                {appointmentType}
+              </p>
+            )}
           </div>
         )}
         <div className={styles.primaryStatusRow}>
@@ -121,58 +130,60 @@ export function JobCard({
         </div>
         {matchSummary}
       </div>
-      <div className={styles.facts}>
-        {hasQualification && (
-          <div className={styles.qualification}>
-            <p className="small muted">Qualification</p>
-            {compact || qualPoints.length === 1 ? (
-              <p>
-                {compact
-                  ? shortenQualificationPoint(qualPoints[0])
-                  : qualPoints[0]}
-              </p>
-            ) : (
-              <>
-                {qualChips.length > 0 && (
-                  <div className={styles.qualChips}>
-                    {qualChips.map((chip) => (
-                      <span className={styles.qualChip} key={chip}>
-                        {chip}
-                      </span>
+      {(!summaryOnly || job.payLevel) && (
+        <div className={styles.facts}>
+          {!summaryOnly && hasQualification && (
+            <div className={styles.qualification}>
+              <p className="small muted">Qualification</p>
+              {compact || qualPoints.length === 1 ? (
+                <p>
+                  {compact
+                    ? shortenQualificationPoint(qualPoints[0])
+                    : qualPoints[0]}
+                </p>
+              ) : (
+                <>
+                  {qualChips.length > 0 && (
+                    <div className={styles.qualChips}>
+                      {qualChips.map((chip) => (
+                        <span className={styles.qualChip} key={chip}>
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <ul className={styles.qualList}>
+                    {visibleQualPoints.map((point, idx) => (
+                      <li key={`${idx}-${point.slice(0, 24)}`}>
+                        {shortenQualificationPoint(point)}
+                      </li>
                     ))}
-                  </div>
-                )}
-                <ul className={styles.qualList}>
-                  {visibleQualPoints.map((point, idx) => (
-                    <li key={`${idx}-${point.slice(0, 24)}`}>
-                      {shortenQualificationPoint(point)}
-                    </li>
-                  ))}
-                </ul>
-                {hiddenQualCount > 0 && (
-                  <p className={`small muted ${styles.qualMore}`}>
-                    +{hiddenQualCount} more in details
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        )}
-        {job.payLevel && (
-          <p className={`small ${styles.extra}`} data-job-extra>
-            {`Pay: ${job.payLevel}`}
-          </p>
-        )}
-        {job.popularityRank !== undefined && (
-          <p className="small muted">#{job.popularityRank} in Trending</p>
-        )}
-        {!compact && Number.isSafeInteger(visitors) && visitors > 0 && (
-          <p className="small muted" data-job-visitors>
-            {visitors.toLocaleString('en-IN')}{' '}
-            {visitors === 1 ? 'visitor' : 'visitors'}
-          </p>
-        )}
-      </div>
+                  </ul>
+                  {hiddenQualCount > 0 && (
+                    <p className={`small muted ${styles.qualMore}`}>
+                      +{hiddenQualCount} more in details
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          {job.payLevel && (
+            <p className={`small ${styles.extra}`} data-job-extra>
+              {`Pay: ${job.payLevel}`}
+            </p>
+          )}
+          {!summaryOnly && job.popularityRank !== undefined && (
+            <p className="small muted">#{job.popularityRank} in Trending</p>
+          )}
+          {!compact && Number.isSafeInteger(visitors) && visitors > 0 && (
+            <p className="small muted" data-job-visitors>
+              {visitors.toLocaleString('en-IN')}{' '}
+              {visitors === 1 ? 'visitor' : 'visitors'}
+            </p>
+          )}
+        </div>
+      )}
       {!compact && (
         <div className={styles.actions}>
           <Link className={styles.open} href={detailHref}>

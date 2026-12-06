@@ -507,14 +507,25 @@ function isExplicitlyRemoteJob(
   );
 }
 
+export function jobApplicationDaysRemaining(
+  job: Pick<JobDetailData, 'applicationLastDate' | 'reviewedDetails'>,
+  now = new Date(),
+): number | null {
+  const deadline =
+    job.reviewedDetails?.application_last_date ?? job.applicationLastDate;
+  const validThrough = isoCalendarDate(deadline);
+  if (!validThrough) return null;
+  return (
+    (Date.parse(validThrough) - Date.parse(indiaDateKey(now))) / 86_400_000
+  );
+}
+
 export function isJobApplicationClosed(
   job: Pick<JobDetailData, 'applicationLastDate' | 'reviewedDetails'>,
   now = new Date(),
 ): boolean {
-  const deadline =
-    job.reviewedDetails?.application_last_date ?? job.applicationLastDate;
-  const validThrough = isoCalendarDate(deadline);
-  return Boolean(validThrough && validThrough < indiaDateKey(now));
+  const days = jobApplicationDaysRemaining(job, now);
+  return days !== null && days < 0;
 }
 
 /**

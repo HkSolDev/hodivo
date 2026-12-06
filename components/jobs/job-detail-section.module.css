@@ -85,7 +85,11 @@
 
 .content {
   border-top: 1px solid var(--line);
-  padding: 1.5rem 1.75rem 0;
+  padding: 1.5rem 1.75rem;
+}
+
+.content:has(+ .bottomToggle) {
+  padding-bottom: 0;
 }
 
 .saveButton {
@@ -158,7 +162,7 @@
   }
 
   .content {
-    padding: 1.25rem 1.25rem 0;
+    padding: 1.25rem;
   }
 
   .bottomToggle {

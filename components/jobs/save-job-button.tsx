@@ -1,15 +1,28 @@
 'use client';
 
+import { JobActionIcon } from './job-action-icon';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useWorkspace } from '../providers/workspace-provider';
 
-export function SaveJobButton(props: { id: string; className?: string }) {
+export function SaveJobButton(props: {
+  id: string;
+  className?: string;
+  showIcon?: boolean;
+}) {
   const { sessionVersion } = useWorkspace();
   return <SaveJobAction key={`${sessionVersion}:${props.id}`} {...props} />;
 }
 
-function SaveJobAction({ id, className }: { id: string; className?: string }) {
+function SaveJobAction({
+  id,
+  className,
+  showIcon,
+}: {
+  id: string;
+  className?: string;
+  showIcon?: boolean;
+}) {
   const {
     accountName,
     sessionVersion,
@@ -34,7 +47,7 @@ function SaveJobAction({ id, className }: { id: string; className?: string }) {
   if (sessionChecked && accountName === null) {
     return (
       <Link href="/sign-in" className={className}>
-        Save
+        {showIcon && <JobActionIcon name="save" />} <span>Save</span>
       </Link>
     );
   }
@@ -77,15 +90,18 @@ function SaveJobAction({ id, className }: { id: string; className?: string }) {
         onClick={() => void handleClick()}
         title={error ?? undefined}
       >
-        {pending
-          ? 'Saving…'
-          : !checked
-            ? savedStatusError
-              ? 'Retry saved status'
-              : 'Checking…'
-            : saved
-              ? 'Saved ✓'
-              : 'Save'}
+        {showIcon && <JobActionIcon name="save" />}
+        <span>
+          {pending
+            ? 'Saving…'
+            : !checked
+              ? savedStatusError
+                ? 'Retry saved status'
+                : 'Checking…'
+              : saved
+                ? 'Saved ✓'
+                : 'Save'}
+        </span>
       </button>
       {(error || (!checked && savedStatusError)) && (
         <span role="alert">{error || savedStatusError}</span>

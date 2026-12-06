@@ -1,4 +1,5 @@
-.wrapper {
+.wrapper,
+.playback {
   display: grid;
   gap: var(--space-4);
 }
@@ -475,5 +476,33 @@
 
   .playButton:hover {
     transform: none;
+  }
+}
+
+.stage:has(> .iframe) {
+  min-height: 200px;
+}
+
+.playback {
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .wrapper:has(> .playlistSection) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .headerRow {
+    grid-column: 1 / -1;
+  }
+
+  .playlistSection {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .playlistGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

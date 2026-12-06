@@ -362,7 +362,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       for (const width of [390, 759, 760, 834]) {
         await page.setViewportSize({ width, height: 600 });
         const tabs = page.getByRole('navigation', {
-          name: 'Jump to job section',
+          name: 'Job detail views',
         });
         await tabs.evaluate((element) => {
           window.scrollBy(0, element.getBoundingClientRect().top + 50);
@@ -384,10 +384,14 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           )
           .toBeLessThanOrEqual(1);
 
-        await tabs
-          .getByRole('link', { name: 'Qualification', exact: true })
-          .click();
-        await expect(page).toHaveURL(/#qualification$/);
+        const qualification = tabs.getByRole('link', {
+          name: 'Qualification',
+          exact: true,
+        });
+        await qualification.click();
+        await expect(qualification).toHaveAttribute('aria-current', 'true');
+        await expect(page.locator('#qualification')).toBeVisible();
+        await expect(page.locator('#eligibility')).toBeHidden();
         await expect
           .poll(() =>
             tabs.evaluate((element) => {
@@ -399,6 +403,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
             }),
           )
           .toBeGreaterThanOrEqual(0);
+        await tabs
+          .getByRole('link', { name: 'All details', exact: true })
+          .click();
+        await expect(page.locator('#eligibility')).toBeVisible();
       }
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.emulateMedia({ reducedMotion: null });
@@ -422,32 +430,61 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           navigation.getByRole('link', { name: 'Profile', exact: true }),
         ).toHaveCount(0);
         await expect(
-          navigation.getByRole('link', { name: 'Home', exact: true }),
+          navigation.getByRole('link', { name: 'All Jobs', exact: true }),
         ).toHaveAttribute('aria-current', 'page');
         await expect(page.locator('.header-signin')).toHaveCount(1);
         const metrics = await navigation.evaluate((element) => {
           const bounds = element.getBoundingClientRect();
+          const scrollWidth = document.documentElement.scrollWidth;
+          const overflowingElements =
+            scrollWidth > innerWidth
+              ? Array.from(document.body.querySelectorAll('*'))
+                  .map((node) => ({
+                    element: node.tagName.toLowerCase(),
+                    id: node.id,
+                    className: node.getAttribute('class'),
+                    right: Math.ceil(node.getBoundingClientRect().right),
+                  }))
+                  .filter(({ right }) => right > innerWidth)
+                  .sort((a, b) => b.right - a.right)
+                  .slice(0, 8)
+              : [];
           return {
             position: getComputedStyle(element).position,
             bottom: bounds.bottom,
             headerHeight: document
               .querySelector('header')
               ?.getBoundingClientRect().height,
-            overflow: document.documentElement.scrollWidth > innerWidth,
+            overflow: scrollWidth > innerWidth,
+            scrollWidth,
+            overflowingElements,
             targets: Array.from(element.querySelectorAll('a'), (link) => ({
               width: link.getBoundingClientRect().width,
               height: link.getBoundingClientRect().height,
             })),
           };
         });
-        assert.equal(metrics.overflow, false);
+        assert.equal(
+          metrics.overflow,
+          false,
+          `Homepage overflows at ${width}px (document width ${metrics.scrollWidth}px). Right-edge elements: ${JSON.stringify(metrics.overflowingElements)}`,
+        );
+        if (width >= 760) {
+          const utility = await page.locator('.header-utility').boundingBox();
+          const header = await page.locator('.site-header').boundingBox();
+          assert(utility && header);
+          assert(
+            utility.x + utility.width <= header.x + header.width,
+            `Header actions extend past the header content at ${width}px`,
+          );
+        }
         assert.equal(metrics.position === 'fixed', width < 760);
         assert.equal(metrics.headerHeight, width < 760 ? 68 : 76);
         if (width >= 760) {
           const typing = navigation.locator('a[href="/typing"]').first();
           await typing.hover();
           await expect(navigation.getByLabel('Typing modes')).toBeVisible();
-          await navigation.locator('a[href="/saved"]').hover();
+          await navigation.locator('a[href="/exam-updates"]').hover();
           await expect(navigation.getByLabel('Typing modes')).toHaveCount(0);
         }
         if (width < 760) {
@@ -470,7 +507,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         assert.equal(cardColors.length, 3);
         assert.notEqual(cardColors[0], cardColors[1]);
         assert.equal(cardColors[0], cardColors[2]);
-        await navigation.locator('a[href="/saved"]').focus();
+        await navigation.locator('a[href="/exam-updates"]').focus();
         assert.equal(
           await page
             .locator(':focus')
@@ -478,13 +515,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           'solid',
         );
         await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(`${origin}/exam-updates`);
         await expect(
-          page.getByRole('heading', { name: 'Saved jobs', exact: true }),
-        ).toBeVisible();
-        await expect(navigation.locator('a[href="/saved"]')).toHaveAttribute(
-          'aria-current',
-          'page',
-        );
+          navigation.locator('a[href="/exam-updates"]'),
+        ).toHaveAttribute('aria-current', 'page');
         if (width < 760) {
           await navigation
             .getByRole('link', { name: 'Sign in', exact: true })
@@ -501,7 +535,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         ).toBeVisible();
         await expect(page.locator('#profile-fields')).toHaveCount(0);
         await navigation
-          .getByRole('link', { name: 'Home', exact: true })
+          .getByRole('link', { name: 'All Jobs', exact: true })
           .click();
         await expect(page.locator('[data-job-card]')).toHaveCount(1);
       }
@@ -512,12 +546,12 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       try {
         const noJs = await plain.newPage();
         await noJs.goto(origin);
-        await noJs.locator('.primary-navigation a[href="/saved"]').click();
+        await noJs
+          .locator('.primary-navigation a[href="/exam-updates"]')
+          .click();
+        await expect(noJs).toHaveURL(`${origin}/exam-updates`);
         await expect(
-          noJs.getByRole('heading', { name: 'Saved jobs', exact: true }),
-        ).toBeVisible();
-        await expect(
-          noJs.locator('.primary-navigation a[href="/saved"]'),
+          noJs.locator('.primary-navigation a[href="/exam-updates"]'),
         ).toHaveAttribute('aria-current', 'page');
         await noJs.locator('.primary-navigation a[href="/"]').click();
         await expect(noJs.locator('[data-job-card]')).toHaveCount(1);
