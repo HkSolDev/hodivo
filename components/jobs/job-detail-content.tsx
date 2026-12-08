@@ -834,7 +834,7 @@ export function JobDetailContent({
         <dl className={styles.summary} aria-label="Job at a glance">
           <SummaryTile
             label="Application deadline"
-            compactLabel="Apply by"
+            compactLabel="Last date"
             icon="calendar"
             badge={timeRemaining}
             value={deadline ?? 'See notice'}
@@ -930,7 +930,7 @@ export function JobDetailContent({
                 <p>
                   {isClosed
                     ? `Applications closed on ${deadline}`
-                    : `Apply by ${deadline}`}
+                    : `Last date ${deadline}`}
                 </p>
               </div>
             ) : (

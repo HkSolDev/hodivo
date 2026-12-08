@@ -196,7 +196,7 @@ test('JobDetailContent renders closed notice without visible breadcrumb, tools l
   assert.ok(similarCard);
   assert.match(similarCard, /Open Head Constable 2026/);
   assert.match(similarCard, /120 vacancies/);
-  assert.match(similarCard, /Apply by 25 Dec 2026/);
+  assert.match(similarCard, /Last date 25 Dec 2026/);
   assert.match(similarCard, /New Delhi/);
   assert.match(similarCard, /BSF/);
   assert.match(similarCard, /Pay: Level 4/);
