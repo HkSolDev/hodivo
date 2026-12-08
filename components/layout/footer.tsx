@@ -162,7 +162,8 @@ export function Footer() {
         <p className={styles.notice}>
           Check the recruitment notice before applying. Always verify age
           cutoffs, category rules, and corrigenda directly on the official board
-          website.
+          website. As an Amazon Associate, Hodivo earns from qualifying
+          purchases.
         </p>
 
         <nav className={styles.directory} aria-label="Footer navigation">

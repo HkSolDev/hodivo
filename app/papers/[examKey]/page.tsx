@@ -10,6 +10,8 @@ import {
   paperHubMetadata,
 } from '../../../components/papers/papers-data';
 import { JobCard } from '../../../components/jobs/job-card';
+import { AffiliateRecommendationCard } from '../../../components/recommendations/affiliate-recommendation-card';
+import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
 import styles from '../../../components/papers/papers.module.css';
 
 export async function generateMetadata(props: {
@@ -44,6 +46,10 @@ export default async function PaperExamHubPage(props: {
       .join(' ');
   const papers = hub?.papers ?? [];
   const jobs = hub?.jobs ?? [];
+  const recommendation = resolveAffiliateRecommendation({
+    examKey,
+    examName: displayName,
+  });
 
   const breadcrumb = paperBreadcrumbJsonLd([
     { name: 'Home', path: '/' },
@@ -81,25 +87,36 @@ export default async function PaperExamHubPage(props: {
 
       {papers.length > 0 ? (
         <ul className={styles.paperList}>
-          {papers.map((paper) => (
-            <li key={paper.id}>
-              <Link
-                href={`/papers/${paper.examKey}/${paper.slug}`}
-                className={`${styles.card} ${styles.cardLink}`}
-              >
-                <strong>{paper.title}</strong>
-                <div className={styles.metaRow}>
-                  <span>{paper.year}</span>
-                  {paper.stageOrPaper ? (
-                    <span>· {paper.stageOrPaper}</span>
-                  ) : null}
-                  {paper.language ? <span>· {paper.language}</span> : null}
-                  <span className={styles.badge}>
-                    {answerKeyStatusLabel(paper.answerKeyStatus)}
-                  </span>
-                </div>
-              </Link>
-            </li>
+          {papers.map((paper, index) => (
+            <React.Fragment key={paper.id}>
+              <li>
+                <Link
+                  href={`/papers/${paper.examKey}/${paper.slug}`}
+                  className={`${styles.card} ${styles.cardLink}`}
+                >
+                  <strong>{paper.title}</strong>
+                  <div className={styles.metaRow}>
+                    <span>{paper.year}</span>
+                    {paper.stageOrPaper ? (
+                      <span>· {paper.stageOrPaper}</span>
+                    ) : null}
+                    {paper.language ? <span>· {paper.language}</span> : null}
+                    <span className={styles.badge}>
+                      {answerKeyStatusLabel(paper.answerKeyStatus)}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+              {index === 1 && papers.length > 2 && recommendation ? (
+                <li>
+                  <AffiliateRecommendationCard
+                    recommendation={recommendation}
+                    pagePath={`/papers/${examKey}`}
+                    pageType="paper"
+                  />
+                </li>
+              ) : null}
+            </React.Fragment>
           ))}
         </ul>
       ) : (
@@ -110,6 +127,14 @@ export default async function PaperExamHubPage(props: {
           </p>
         </div>
       )}
+
+      {papers.length <= 2 && recommendation ? (
+        <AffiliateRecommendationCard
+          recommendation={recommendation}
+          pagePath={`/papers/${examKey}`}
+          pageType="paper"
+        />
+      ) : null}
 
       {jobs.length > 0 ? (
         <section className={styles.section}>

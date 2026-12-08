@@ -20,7 +20,13 @@ import {
   type HistoricalCutoffItem,
 } from './historical-cutoffs-card';
 import { JobPapersCard } from '../papers/job-papers-card';
-import type { PublicPaperSummaryItem } from '../papers/papers-data';
+import {
+  affiliateResourceCategory,
+  type AffiliateRecommendationItem,
+  type PublicPaperSummaryItem,
+} from '../papers/papers-data';
+import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
   type ExamUpdateSummary,
@@ -459,10 +465,12 @@ export function JobDetailContent({
   job,
   similarJobs = [],
   examUpdates = [],
+  recommendation = null,
 }: {
   job: JobDetailData;
   similarJobs?: PublicJobItem[];
   examUpdates?: ExamUpdateSummary[];
+  recommendation?: AffiliateRecommendationItem | null;
 }) {
   const source = job.source;
   const reviewed = job.reviewedDetails;
@@ -691,6 +699,9 @@ export function JobDetailContent({
   const contentId = 'job-details';
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
+    ...(recommendation
+      ? [{ id: 'study-resources', label: 'Study resources' }]
+      : []),
     ...(hasDates || hasFees
       ? [{ id: 'dates-fees', label: 'Dates & fees' }]
       : []),
@@ -1132,6 +1143,68 @@ export function JobDetailContent({
               </dl>
             ) : null}
           </section>
+
+          {recommendation ? (
+            <section
+              id="study-resources"
+              className={styles.card}
+              aria-labelledby="study-resources-heading"
+            >
+              <h2 id="study-resources-heading">Recommended study resources</h2>
+              <div className={styles.prepStack}>
+                {affiliateResourceCategory(recommendation.primary) ===
+                'Books' ? (
+                  <DetailAccordion
+                    id="recommended-books"
+                    title="Books & PYQ guides"
+                    defaultOpen
+                  >
+                    <AffiliateRecommendationCard
+                      recommendation={recommendation}
+                      pagePath={jobPath(job.id, job.slug)}
+                      pageType="job"
+                      embedded
+                      hideHeading
+                    />
+                  </DetailAccordion>
+                ) : null}
+
+                {affiliateResourceCategory(recommendation.primary) ===
+                'Test Series' ? (
+                  <DetailAccordion
+                    id="mock-test-series"
+                    title="Mock test series"
+                    defaultOpen
+                  >
+                    <AffiliateRecommendationCard
+                      recommendation={recommendation}
+                      pagePath={jobPath(job.id, job.slug)}
+                      pageType="job"
+                      embedded
+                      hideHeading
+                    />
+                  </DetailAccordion>
+                ) : null}
+
+                {affiliateResourceCategory(recommendation.primary) ===
+                'Course' ? (
+                  <DetailAccordion
+                    id="online-courses"
+                    title="Online courses"
+                    defaultOpen
+                  >
+                    <AffiliateRecommendationCard
+                      recommendation={recommendation}
+                      pagePath={jobPath(job.id, job.slug)}
+                      pageType="job"
+                      embedded
+                      hideHeading
+                    />
+                  </DetailAccordion>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
 
           {hasDates || hasFees ? (
             <section id="dates-fees" className={styles.card}>

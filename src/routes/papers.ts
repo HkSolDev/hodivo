@@ -4,6 +4,7 @@ import {
   getPublicPaperHub,
   listPublicPaperHubs,
 } from '../lib/public-papers.js';
+import { resolveAffiliateRecommendation } from '../lib/affiliate-recommendations.js';
 import type { prismaRead } from '../db.js';
 import type { createPublicPapersCache } from '../lib/public-papers-cache.js';
 
@@ -93,7 +94,17 @@ export function registerPublicPapersRoutes(
           if (!result) {
             return reply.code(404).send({ error: 'Not Found' });
           }
-          return reply.code(200).send(result);
+          const recommendation = resolveAffiliateRecommendation({
+            examKey: result.paper.examKey,
+            examName: result.paper.examName,
+            paperSlug: result.paper.slug,
+            title: result.paper.title,
+            stageOrPaper: result.paper.stageOrPaper,
+          });
+          return reply.code(200).send({
+            ...result,
+            recommendation,
+          });
         } catch {
           return reply.code(503).send({
             error: 'Previous year papers are temporarily unavailable.',

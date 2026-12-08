@@ -1,0 +1,31 @@
+{
+  "excludedExamKeys": [],
+  "offers": [
+    {
+      "id": "ssc-je-civil-amazon-pyq",
+      "provider": "amazon",
+      "offerTitle": "SSC JE Civil Engineering Previous Year Solved Papers (PYQ Book)",
+      "examKey": "ssc-je",
+      "discipline": "civil",
+      "subject": null,
+      "paperSlug": null,
+      "asin": null,
+      "trackedUrl": null,
+      "mode": "MIXED",
+      "active": false
+    },
+    {
+      "id": "ibps-rrb-clerk-examatlas-mock",
+      "provider": "examatlas",
+      "offerTitle": "IBPS RRB Clerk Full-Length Mock Test Series",
+      "examKey": "ibps-rrb-clerk",
+      "discipline": null,
+      "subject": null,
+      "paperSlug": null,
+      "asin": null,
+      "trackedUrl": null,
+      "mode": "CURATED",
+      "active": false
+    }
+  ]
+}
