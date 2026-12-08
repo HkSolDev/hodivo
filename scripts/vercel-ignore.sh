@@ -7,12 +7,18 @@ BASE="${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}"
 git rev-parse --verify "${BASE}^{commit}" >/dev/null 2>&1 || BASE="HEAD^"
 git rev-parse --verify "${BASE}^{commit}" >/dev/null 2>&1 || exit 1
 
+if [ "$(git rev-parse "$BASE")" = "$(git rev-parse HEAD)" ]; then
+  exit 1
+fi
+
 git diff --quiet "$BASE" HEAD -- \
   app \
   components \
+  content/affiliates \
   frontend \
   lib \
   public \
+  src/lib/affiliate-recommendations.ts \
   next.config.ts \
   proxy.ts \
   package.json \
