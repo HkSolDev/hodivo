@@ -13,6 +13,8 @@ import {
 } from '../../../../components/papers/papers-data';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
 import { JobCard } from '../../../../components/jobs/job-card';
+import { AffiliateRecommendationCard } from '../../../../components/recommendations/affiliate-recommendation-card';
+import { resolveAffiliateRecommendation } from '../../../../src/lib/affiliate-recommendations';
 import styles from '../../../../components/papers/papers.module.css';
 
 export async function generateMetadata(props: {
@@ -55,6 +57,15 @@ export default async function PaperDetailPage(props: {
   }
 
   const { paper, jobs } = detail;
+  const recommendation =
+    detail.recommendation ??
+    resolveAffiliateRecommendation({
+      examKey: paper.examKey,
+      examName: paper.examName,
+      paperSlug: paper.slug,
+      title: paper.title,
+      stageOrPaper: paper.stageOrPaper,
+    });
   const officialQuestionUrl = safePaperPdfUrl(paper.questionPaperOfficialUrl);
   const officialAnswerUrl = safePaperPdfUrl(paper.answerKeyOfficialUrl);
   const previewQuestions = normalizePreviewQuestions(paper.previewQuestions);
@@ -157,6 +168,12 @@ export default async function PaperDetailPage(props: {
       ) : null}
 
       <PaperReaderTabs paper={paper} />
+
+      <AffiliateRecommendationCard
+        recommendation={recommendation}
+        pagePath={`/papers/${paper.examKey}/${paper.slug}`}
+        pageType="paper"
+      />
 
       {previewQuestions.length > 0 ? (
         <section className={styles.section}>

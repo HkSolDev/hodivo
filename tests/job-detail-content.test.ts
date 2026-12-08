@@ -298,7 +298,7 @@ test('shows time remaining for an open job with a stored deadline', () => {
   );
 
   assert.match(markup, /\d+ days left/);
-  assert.match(markup, /Apply by 31 Dec 2099/);
+  assert.match(markup, /Last date 31 Dec 2099/);
   assert.match(markup, /Active notice/);
   assert.doesNotMatch(markup, /<meter/);
   // No source closing time is stored, so no clock time may be invented.
@@ -351,7 +351,7 @@ test('offers compact hero labels and fee amounts while retaining the full fee ru
       },
     }),
   );
-  assert.match(markup, /class="compactTileText">Apply by</);
+  assert.match(markup, /class="compactTileText">Last date</);
   assert.match(markup, /class="compactTileText">₹708<\/span>/);
   assert.match(markup, /class="compactTileText">₹0<\/span>/);
   assert.match(

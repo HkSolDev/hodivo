@@ -56,7 +56,7 @@ test('unknown core facts are explicit without inventing optional facts or open s
   assert.match(html, /data-job-org[^>]*>Not specified<\/p>/);
   assert.doesNotMatch(html, /Organization:|Appointment:/);
   assert.match(html, /Deadline not specified/);
-  assert.doesNotMatch(html, /Apply by|Qualification|vacancies|Open/);
+  assert.doesNotMatch(html, /Last date|Qualification|vacancies|Open/);
   assert.match(html, /View details/);
 });
 
@@ -73,7 +73,7 @@ test('pay level stays as recorded and untrusted title text stays escaped', () =>
   );
   assert.match(html, /Pay: Level 8/);
   assert.match(html, /&lt;script&gt;/);
-  assert.doesNotMatch(html, /<script>|Apply by|₹/);
+  assert.doesNotMatch(html, /<script>|Last date|₹/);
 });
 
 test('inline bullet qualifications split into a scannable list with chips', () => {
@@ -124,7 +124,7 @@ test('the closing-day label follows the India calendar date', (t) => {
     /Last day to apply.*<time dateTime="2026-11-30">30 Nov 2026<\/time>/,
   );
   assert.doesNotMatch(render('2026-11-29'), /Last day to apply/);
-  assert.match(render('2026-12-01'), /Apply by 1 Dec 2026/);
+  assert.match(render('2026-12-01'), /Last date 1 Dec 2026/);
 });
 
 test('home listing shows short recorded education and hides qualification prose', () => {

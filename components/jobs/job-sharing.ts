@@ -592,7 +592,7 @@ export function jobPostingJsonLd(
     vacancies != null
       ? `Vacancies: ${vacancies.toLocaleString('en-IN')}`
       : null,
-    validThrough ? `Apply by: ${validThrough}` : null,
+    validThrough ? `Last date: ${validThrough}` : null,
     locations.length ? `Locations: ${locations.join(', ')}` : null,
   ].filter(Boolean);
 

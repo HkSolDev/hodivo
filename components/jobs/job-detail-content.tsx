@@ -20,7 +20,12 @@ import {
   type HistoricalCutoffItem,
 } from './historical-cutoffs-card';
 import { JobPapersCard } from '../papers/job-papers-card';
-import type { PublicPaperSummaryItem } from '../papers/papers-data';
+import type {
+  AffiliateRecommendationItem,
+  PublicPaperSummaryItem,
+} from '../papers/papers-data';
+import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
   type ExamUpdateSummary,
@@ -459,10 +464,12 @@ export function JobDetailContent({
   job,
   similarJobs = [],
   examUpdates = [],
+  recommendation = null,
 }: {
   job: JobDetailData;
   similarJobs?: PublicJobItem[];
   examUpdates?: ExamUpdateSummary[];
+  recommendation?: AffiliateRecommendationItem | null;
 }) {
   const source = job.source;
   const reviewed = job.reviewedDetails;
@@ -691,6 +698,9 @@ export function JobDetailContent({
   const contentId = 'job-details';
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
+    ...(recommendation
+      ? [{ id: 'study-resources', label: 'Study resources' }]
+      : []),
     ...(hasDates || hasFees
       ? [{ id: 'dates-fees', label: 'Dates & fees' }]
       : []),
@@ -824,7 +834,7 @@ export function JobDetailContent({
         <dl className={styles.summary} aria-label="Job at a glance">
           <SummaryTile
             label="Application deadline"
-            compactLabel="Apply by"
+            compactLabel="Last date"
             icon="calendar"
             badge={timeRemaining}
             value={deadline ?? 'See notice'}
@@ -920,7 +930,7 @@ export function JobDetailContent({
                 <p>
                   {isClosed
                     ? `Applications closed on ${deadline}`
-                    : `Apply by ${deadline}`}
+                    : `Last date ${deadline}`}
                 </p>
               </div>
             ) : (
@@ -1132,6 +1142,23 @@ export function JobDetailContent({
               </dl>
             ) : null}
           </section>
+
+          {recommendation ? (
+            <section
+              id="study-resources"
+              className={styles.card}
+              aria-labelledby="study-resources-heading"
+            >
+              <h2 id="study-resources-heading">Recommended study resources</h2>
+              <AffiliateRecommendationCard
+                recommendation={recommendation}
+                pagePath={jobPath(job.id, job.slug)}
+                pageType="job"
+                embedded
+                hideHeading
+              />
+            </section>
+          ) : null}
 
           {hasDates || hasFees ? (
             <section id="dates-fees" className={styles.card}>

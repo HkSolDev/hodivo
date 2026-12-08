@@ -13,6 +13,8 @@ COPY lib/jobs ./lib/jobs
 COPY lib/prepare-file ./lib/prepare-file
 COPY lib/markdown-negotiation.ts ./lib/markdown-negotiation.ts
 COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
+COPY src/lib/affiliate-recommendations.ts ./src/lib/affiliate-recommendations.ts
+COPY content/affiliates ./content/affiliates
 COPY proxy.ts ./proxy.ts
 COPY frontend ./frontend
 COPY public/css ./public/css
@@ -30,6 +32,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/content/affiliates ./content/affiliates
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \

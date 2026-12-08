@@ -254,7 +254,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
           'Direct Recruitment',
         );
         await expect(card1.locator('[data-job-deadline]')).toContainText(
-          'Apply by 20 Nov 2026',
+          'Last date 20 Nov 2026',
         );
 
         const card2 = page.locator('[data-job-card]').nth(1);

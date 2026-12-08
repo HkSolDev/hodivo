@@ -152,7 +152,7 @@ export function JobCard({
                 </time>
               </>
             ) : applyBy ? (
-              `Apply by ${applyBy}`
+              `Last date ${applyBy}`
             ) : (
               'Deadline not specified'
             )}

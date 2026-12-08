@@ -27,6 +27,7 @@ import {
   type JobDetailData,
 } from '../../../components/jobs/job-detail-content';
 import { fetchExamUpdatesForJob } from '../../../components/exam-updates/exam-updates-data';
+import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
 
 function pickSimilarOpenJobs(
   current: JobDetailData,
@@ -215,6 +216,13 @@ export default async function JobDetailPage(props: {
     !result.job.designReview && result.job.slug
       ? await fetchExamUpdatesForJob(result.job.slug)
       : [];
+  const recommendation = !result.job.designReview
+    ? resolveAffiliateRecommendation({
+        examKey: result.job.examKey,
+        postName: result.job.postName,
+        title: result.job.postName,
+      })
+    : null;
 
   return (
     <>
@@ -231,6 +239,7 @@ export default async function JobDetailPage(props: {
         job={result.job}
         similarJobs={similarJobs}
         examUpdates={examUpdates}
+        recommendation={recommendation}
       />
     </>
   );
