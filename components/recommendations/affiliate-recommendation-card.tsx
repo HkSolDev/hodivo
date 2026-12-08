@@ -17,6 +17,14 @@ export interface AffiliateRecommendationCardProps {
   hideHeading?: boolean;
 }
 
+function accordionTitleForCategory(
+  category: 'Books' | 'Test Series' | 'Course',
+): string {
+  if (category === 'Test Series') return 'Test series';
+  if (category === 'Course') return 'Online courses';
+  return 'Books & ebooks';
+}
+
 function offerSubtitle(offer: AffiliateOfferLinkItem): string {
   if (offer.isSearchFallback) {
     return `Previous year solved papers & practice sets on ${offer.provider}`;
@@ -94,58 +102,84 @@ export function AffiliateRecommendationCard({
     });
   }
 
-  const { primary, contextualSearch } = recommendation;
-
-  const category = affiliateResourceCategory(primary);
+  const offers: AffiliateOfferLinkItem[] = [recommendation.primary];
+  if (recommendation.mode === 'MIXED' && recommendation.contextualSearch) {
+    offers.push(recommendation.contextualSearch);
+  }
 
   return (
     <aside
       ref={containerRef}
-      className={embedded ? `${styles.section} ${styles.embedded}` : styles.section}
+      className={
+        embedded ? `${styles.section} ${styles.embedded}` : styles.section
+      }
       aria-label="Recommended study resources"
       data-affiliate-mode={recommendation.mode}
-      data-affiliate-provider={primary.provider}
+      data-affiliate-provider={recommendation.primary.provider}
     >
       {!hideHeading ? (
-        <h3 className={styles.heading}>Recommended study resources</h3>
+        <h2 className={styles.heading}>Recommended study resources</h2>
       ) : null}
 
-      <div className={styles.row}>
-        <div className={styles.rowContent}>
-          <div className={styles.meta}>
-            <span className={styles.categoryBadge}>{category}</span>
-            <span className={styles.providerText}>{primary.provider}</span>
-          </div>
-          <p className={styles.title}>{primary.title}</p>
-          <p className={styles.subtitle}>{offerSubtitle(primary)}</p>
-        </div>
+      <div className={styles.accordionStack}>
+        {offers.map((offer, index) => {
+          const category = affiliateResourceCategory(offer);
+          return (
+            <details
+              key={offer.id}
+              className={styles.accordion}
+              open={index === 0}
+            >
+              <summary className={styles.summary}>
+                <span>{accordionTitleForCategory(category)}</span>
+                <svg
+                  className={styles.chevron}
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div className={styles.accordionBody}>
+                <div className={styles.row}>
+                  <div className={styles.rowContent}>
+                    <div className={styles.meta}>
+                      <span className={styles.categoryBadge}>{category}</span>
+                      <span className={styles.providerText}>
+                        {offer.provider}
+                      </span>
+                      {offer.isFree ? (
+                        <span className={styles.categoryBadge}>Free</span>
+                      ) : null}
+                    </div>
+                    <p className={styles.title}>{offer.title}</p>
+                    <p className={styles.subtitle}>{offerSubtitle(offer)}</p>
+                  </div>
 
-        <a
-          className={styles.cta}
-          href={primary.url}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          onClick={() => handleOutboundClick(primary)}
-        >
-          {primary.isSearchFallback
-            ? `Browse on ${primary.provider} →`
-            : `View on ${primary.provider} →`}
-        </a>
+                  <a
+                    className={styles.cta}
+                    href={offer.url}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() => handleOutboundClick(offer)}
+                  >
+                    {offer.isSearchFallback
+                      ? `Browse on ${offer.provider} →`
+                      : `View on ${offer.provider} →`}
+                  </a>
+                </div>
+              </div>
+            </details>
+          );
+        })}
       </div>
-
-      {recommendation.mode === 'MIXED' && contextualSearch ? (
-        <div className={styles.footerRow}>
-          <a
-            className={styles.exploreLink}
-            href={contextualSearch.url}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            onClick={() => handleOutboundClick(contextualSearch)}
-          >
-            Explore more {contextualSearch.title} on {contextualSearch.provider} →
-          </a>
-        </div>
-      ) : null}
     </aside>
   );
 }

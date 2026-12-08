@@ -26,7 +26,8 @@ const FIXTURE_CATALOG: AffiliateCatalog = {
     {
       id: 'ssc-je-civil-amazon-pyq',
       provider: 'amazon',
-      offerTitle: 'SSC JE Civil Engineering Previous Year Solved Papers (PYQ Book)',
+      offerTitle:
+        'SSC JE Civil Engineering Previous Year Solved Papers (PYQ Book)',
       examKey: 'ssc-je',
       discipline: 'civil',
       subject: null,
@@ -39,14 +40,18 @@ const FIXTURE_CATALOG: AffiliateCatalog = {
     {
       id: 'ibps-rrb-clerk-examatlas-mock',
       provider: 'examatlas',
-      offerTitle: 'IBPS RRB Clerk Full-Length Mock Test Series',
+      offerTitle: 'IBPS RRB Office Assistant (Clerk) Prelims Mock Test 2026',
+      resourceType: 'MOCK_TEST',
       examKey: 'ibps-rrb-clerk',
+      tier: 'prelims',
       discipline: null,
       subject: null,
       paperSlug: null,
       asin: null,
-      trackedUrl: 'https://www.examatlas.in/ibps-rrb-clerk?ref=hodivo',
-      mode: 'CURATED',
+      trackedUrl:
+        'https://examatlas.com/test-series/ibps-rrb-office-assistant-prelims-mock-test?ref=HODIVO',
+      mode: 'MIXED',
+      isFree: true,
       active: true,
     },
     {
@@ -112,16 +117,48 @@ test('ASIN validation and canonical Amazon URL generation use hodivo-21', () => 
 
 test('exact HTTPS hostname allowlist rejects unsafe URLs', () => {
   assert.equal(
-    validateProviderUrl('amazon', 'https://www.amazon.in/dp/B09XYZ1234?tag=hodivo-21'),
+    validateProviderUrl(
+      'amazon',
+      'https://www.amazon.in/dp/B09XYZ1234?tag=hodivo-21',
+    ),
     'https://www.amazon.in/dp/B09XYZ1234?tag=hodivo-21',
   );
   assert.equal(
-    validateProviderUrl('examatlas', 'https://www.examatlas.in/ibps-rrb-clerk?ref=hodivo'),
-    'https://www.examatlas.in/ibps-rrb-clerk?ref=hodivo',
+    validateProviderUrl(
+      'examatlas',
+      'https://examatlas.com/test-series/ssc-cgl-tier1?ref=HODIVO',
+    ),
+    'https://examatlas.com/test-series/ssc-cgl-tier1?ref=HODIVO',
   );
-  assert.equal(validateProviderUrl('amazon', 'http://www.amazon.in/dp/B09XYZ1234'), null);
-  assert.equal(validateProviderUrl('amazon', 'https://user:pass@www.amazon.in/dp/B09XYZ1234'), null);
-  assert.equal(validateProviderUrl('amazon', 'https://amazon.in.evil.com/dp/B09XYZ1234'), null);
+  assert.equal(
+    validateProviderUrl(
+      'examatlas',
+      'https://www.examatlas.com/test-series/ssc-cgl-tier1?ref=HODIVO',
+    ),
+    'https://www.examatlas.com/test-series/ssc-cgl-tier1?ref=HODIVO',
+  );
+  assert.equal(
+    validateProviderUrl(
+      'examatlas',
+      'https://evil.examatlas.com/test-series/ssc-cgl-tier1?ref=HODIVO',
+    ),
+    null,
+  );
+  assert.equal(
+    validateProviderUrl('amazon', 'http://www.amazon.in/dp/B09XYZ1234'),
+    null,
+  );
+  assert.equal(
+    validateProviderUrl(
+      'amazon',
+      'https://user:pass@www.amazon.in/dp/B09XYZ1234',
+    ),
+    null,
+  );
+  assert.equal(
+    validateProviderUrl('amazon', 'https://amazon.in.evil.com/dp/B09XYZ1234'),
+    null,
+  );
   assert.equal(validateProviderUrl('examatlas', 'javascript:alert(1)'), null);
 });
 
@@ -143,13 +180,17 @@ test('MIXED mode returns curated Amazon ASIN product + optional contextual searc
     'https://www.amazon.in/dp/B09XYZ1234?tag=hodivo-21',
   );
   assert.ok(res.contextualSearch);
-  assert.match(res.contextualSearch.url, /^https:\/\/www\.amazon\.in\/s\?k=.*&tag=hodivo-21$/);
+  assert.match(
+    res.contextualSearch.url,
+    /^https:\/\/www\.amazon\.in\/s\?k=.*&tag=hodivo-21$/,
+  );
 });
 
-test('CURATED mode returns approved non-Amazon provider offer without contextual search', () => {
+test('ExamAtlas mock test defaults to MIXED mode (ExamAtlas primary + Amazon book search secondary)', () => {
   const res = resolveAffiliateRecommendation(
     {
       examKey: 'ibps-rrb-clerk',
+      examName: 'IBPS RRB Office Assistant',
       paperSlug: '2024-ibps-rrb-clerk-prelims',
       title: 'IBPS RRB Clerk Prelims 2024',
     },
@@ -157,13 +198,16 @@ test('CURATED mode returns approved non-Amazon provider offer without contextual
     ENABLED_CONFIG,
   );
   assert.ok(res);
-  assert.equal(res.mode, 'CURATED');
+  assert.equal(res.mode, 'MIXED');
   assert.equal(res.primary.provider, 'ExamAtlas');
+  assert.equal(res.primary.resourceType, 'MOCK_TEST');
+  assert.equal(res.primary.isFree, true);
   assert.equal(
     res.primary.url,
-    'https://www.examatlas.in/ibps-rrb-clerk?ref=hodivo',
+    'https://examatlas.com/test-series/ibps-rrb-office-assistant-prelims-mock-test?ref=HODIVO',
   );
-  assert.equal(res.contextualSearch, null);
+  assert.ok(res.contextualSearch);
+  assert.equal(res.contextualSearch.provider, 'Amazon');
 });
 
 test('AUTO mode generates contextual Amazon search link when no curated offer matches', () => {
@@ -180,7 +224,10 @@ test('AUTO mode generates contextual Amazon search link when no curated offer ma
   assert.ok(res);
   assert.equal(res.mode, 'AUTO');
   assert.equal(res.primary.provider, 'Amazon');
-  assert.match(res.primary.url, /^https:\/\/www\.amazon\.in\/s\?k=.*UP%20Police.*&tag=hodivo-21$/i);
+  assert.match(
+    res.primary.url,
+    /^https:\/\/www\.amazon\.in\/s\?k=.*UP%20Police.*&tag=hodivo-21$/i,
+  );
   assert.equal(res.contextualSearch, null);
 });
 
@@ -235,23 +282,106 @@ test('intentional restrictions (exam exclusion, provider disable, inactive suppr
 
 test('unreliable or generic context hides recommendation', () => {
   assert.equal(
-    resolveAffiliateRecommendation({ examKey: null, title: 'Assistant' }, FIXTURE_CATALOG, ENABLED_CONFIG),
+    resolveAffiliateRecommendation(
+      { examKey: null, title: 'Assistant' },
+      FIXTURE_CATALOG,
+      ENABLED_CONFIG,
+    ),
     null,
   );
   assert.equal(
-    resolveAffiliateRecommendation({ examKey: '', postName: 'Clerk' }, FIXTURE_CATALOG, ENABLED_CONFIG),
+    resolveAffiliateRecommendation(
+      { examKey: '', postName: 'Clerk' },
+      FIXTURE_CATALOG,
+      ENABLED_CONFIG,
+    ),
     null,
   );
   assert.equal(
-    resolveAffiliateRecommendation({ examKey: null, postName: 'Technical Assistant' }, FIXTURE_CATALOG, ENABLED_CONFIG),
+    resolveAffiliateRecommendation(
+      { examKey: null, postName: 'Technical Assistant' },
+      FIXTURE_CATALOG,
+      ENABLED_CONFIG,
+    ),
     null,
   );
 });
 
-test('stored catalog loads safely and fails open on missing file', () => {
-  const missing = loadStoredAffiliateOffers('/nonexistent/path/recommendations.json');
+test('stored catalog loads safely, prioritizes free ExamAtlas mocks, and enforces strict tier/subject isolation', () => {
+  const missing = loadStoredAffiliateOffers(
+    '/nonexistent/path/recommendations.json',
+  );
   assert.deepEqual(missing.offers, []);
 
   const stored = loadStoredAffiliateOffers();
-  assert.ok(stored.offers.length >= 2);
+  assert.ok(stored.offers.length >= 25);
+
+  // Free RRB NTPC CBT 1 prioritized over paid CBT 1, and never matches CBT 2
+  const ntpcCbt1 = resolveAffiliateRecommendation(
+    {
+      examKey: 'rrb-ntpc',
+      examName: 'RRB NTPC',
+      title: 'RRB NTPC CBT 1 Question Paper',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(ntpcCbt1);
+  assert.equal(ntpcCbt1.mode, 'MIXED');
+  assert.equal(ntpcCbt1.primary.isFree, true);
+  assert.equal(
+    ntpcCbt1.primary.url,
+    'https://examatlas.com/test-series/rrb-ntpc-cbt-1-mock-test-2026?ref=HODIVO',
+  );
+
+  const ntpcCbt2 = resolveAffiliateRecommendation(
+    {
+      examKey: 'rrb-ntpc',
+      examName: 'RRB NTPC',
+      title: 'RRB NTPC CBT 2 Question Paper',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(ntpcCbt2);
+  assert.equal(
+    ntpcCbt2.primary.url,
+    'https://examatlas.com/test-series/rrb-ntpc-cbt-2-mock-test-series-2026?ref=HODIVO',
+  );
+
+  // CTET Paper 1 matches Paper 1, while Paper 2 falls back to AUTO Amazon search
+  const ctetP1 = resolveAffiliateRecommendation(
+    { examKey: 'ctet', examName: 'CTET', title: 'CTET Paper 1 Primary 2025' },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.equal(
+    ctetP1?.primary.url,
+    'https://examatlas.com/test-series/ctet-paper-1-test-series-2026?ref=HODIVO',
+  );
+  const ctetP2 = resolveAffiliateRecommendation(
+    {
+      examKey: 'ctet',
+      examName: 'CTET',
+      title: 'CTET Paper 2 Upper Primary 2025',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.equal(ctetP2?.mode, 'AUTO');
+
+  // BPSC TRE subject isolation
+  const treSoc = resolveAffiliateRecommendation(
+    {
+      examKey: 'bpsc-tre',
+      examName: 'BPSC TRE 4.0',
+      title: 'BPSC TRE Class 11-12 Sociology',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.equal(
+    treSoc?.primary.url,
+    'https://examatlas.com/test-series/bpsc-tre-4-sociology-class-11-12-mock-test-series?ref=HODIVO',
+  );
 });

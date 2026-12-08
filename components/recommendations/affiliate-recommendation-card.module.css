@@ -10,19 +10,62 @@
 }
 
 .embedded {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-3) 0 0;
+  margin: 0;
+  padding: 0;
   background: transparent;
   border: none;
-  border-top: 1px solid var(--border);
   border-radius: 0;
 }
 
 .heading {
   margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.accordionStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.accordion {
+  background: var(--surface-subtle, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.85rem var(--space-4);
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 150ms ease;
+}
+
+.accordion[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.accordionBody {
+  padding: 0 var(--space-4) var(--space-3);
 }
 
 .row {
@@ -30,8 +73,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface-subtle, rgba(148, 163, 184, 0.1));
+  padding: var(--space-3);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 10px);
 }
@@ -46,6 +89,7 @@
 .meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
@@ -54,7 +98,7 @@
   align-items: center;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--surface-subtle, rgba(148, 163, 184, 0.12));
   border: 1px solid var(--border);
   font-size: 0.72rem;
   font-weight: 600;
@@ -96,22 +140,13 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
 }
 
 .cta:hover {
   border-color: var(--accent, #1d4ed8);
-}
-
-.footerRow {
-  padding-top: var(--space-1, 0.25rem);
-}
-
-.exploreLink {
-  font-size: 0.85rem;
-  color: var(--accent, inherit);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 @media (max-width: 560px) {

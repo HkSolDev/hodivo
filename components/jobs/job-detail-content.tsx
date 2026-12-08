@@ -20,10 +20,9 @@ import {
   type HistoricalCutoffItem,
 } from './historical-cutoffs-card';
 import { JobPapersCard } from '../papers/job-papers-card';
-import {
-  affiliateResourceCategory,
-  type AffiliateRecommendationItem,
-  type PublicPaperSummaryItem,
+import type {
+  AffiliateRecommendationItem,
+  PublicPaperSummaryItem,
 } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import { jobPath } from './job-sharing';
@@ -1151,58 +1150,13 @@ export function JobDetailContent({
               aria-labelledby="study-resources-heading"
             >
               <h2 id="study-resources-heading">Recommended study resources</h2>
-              <div className={styles.prepStack}>
-                {affiliateResourceCategory(recommendation.primary) ===
-                'Books' ? (
-                  <DetailAccordion
-                    id="recommended-books"
-                    title="Books & PYQ guides"
-                    defaultOpen
-                  >
-                    <AffiliateRecommendationCard
-                      recommendation={recommendation}
-                      pagePath={jobPath(job.id, job.slug)}
-                      pageType="job"
-                      embedded
-                      hideHeading
-                    />
-                  </DetailAccordion>
-                ) : null}
-
-                {affiliateResourceCategory(recommendation.primary) ===
-                'Test Series' ? (
-                  <DetailAccordion
-                    id="mock-test-series"
-                    title="Mock test series"
-                    defaultOpen
-                  >
-                    <AffiliateRecommendationCard
-                      recommendation={recommendation}
-                      pagePath={jobPath(job.id, job.slug)}
-                      pageType="job"
-                      embedded
-                      hideHeading
-                    />
-                  </DetailAccordion>
-                ) : null}
-
-                {affiliateResourceCategory(recommendation.primary) ===
-                'Course' ? (
-                  <DetailAccordion
-                    id="online-courses"
-                    title="Online courses"
-                    defaultOpen
-                  >
-                    <AffiliateRecommendationCard
-                      recommendation={recommendation}
-                      pagePath={jobPath(job.id, job.slug)}
-                      pageType="job"
-                      embedded
-                      hideHeading
-                    />
-                  </DetailAccordion>
-                ) : null}
-              </div>
+              <AffiliateRecommendationCard
+                recommendation={recommendation}
+                pagePath={jobPath(job.id, job.slug)}
+                pageType="job"
+                embedded
+                hideHeading
+              />
             </section>
           ) : null}
 

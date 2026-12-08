@@ -6,18 +6,23 @@ export const AMAZON_ASSOCIATES_TAG = 'hodivo-21';
 
 export type AffiliateProviderKey = 'amazon' | 'examatlas' | 'testbook';
 export type AffiliateMode = 'AUTO' | 'CURATED' | 'MIXED';
+export type AffiliateResourceType =
+  'BOOK' | 'MOCK_TEST' | 'TEST_SERIES' | 'EBOOK' | 'COURSE' | 'BUNDLE';
 
 export interface StoredAffiliateOffer {
   id: string;
   provider: AffiliateProviderKey;
   offerTitle: string;
+  resourceType?: AffiliateResourceType;
   examKey: string;
+  tier?: string | null;
   discipline?: string | null;
   subject?: string | null;
   paperSlug?: string | null;
   asin?: string | null;
   trackedUrl?: string | null;
   mode?: 'CURATED' | 'MIXED';
+  isFree?: boolean;
   active: boolean;
   suppressAutoFallback?: boolean;
 }
@@ -42,6 +47,8 @@ export interface AffiliateOfferLink {
   id: string;
   provider: string;
   providerKey: AffiliateProviderKey;
+  resourceType?: AffiliateResourceType;
+  isFree?: boolean;
   title: string;
   url: string;
   isSearchFallback: boolean;
@@ -70,11 +77,17 @@ const PROVIDER_DISPLAY_NAMES: Record<AffiliateProviderKey, string> = {
   testbook: 'Testbook',
 };
 
-const PROVIDER_HOST_ALLOWLIST: Record<AffiliateProviderKey, readonly string[]> = {
-  amazon: ['www.amazon.in', 'amazon.in', 'amzn.to'],
-  examatlas: ['examatlas.in', 'www.examatlas.in'],
-  testbook: ['testbook.com', 'www.testbook.com'],
-};
+const PROVIDER_HOST_ALLOWLIST: Record<AffiliateProviderKey, readonly string[]> =
+  {
+    amazon: ['www.amazon.in', 'amazon.in', 'amzn.to'],
+    examatlas: [
+      'examatlas.com',
+      'www.examatlas.com',
+      'examatlas.in',
+      'www.examatlas.in',
+    ],
+    testbook: ['testbook.com', 'www.testbook.com'],
+  };
 
 const GENERIC_POST_TITLES = new Set([
   'assistant',
@@ -170,7 +183,10 @@ export function validateProviderUrl(
     if (parsed.protocol !== 'https:') return null;
     if (parsed.username || parsed.password) return null;
     const allowedHosts = PROVIDER_HOST_ALLOWLIST[provider];
-    if (!allowedHosts || !allowedHosts.includes(parsed.hostname.toLowerCase())) {
+    if (
+      !allowedHosts ||
+      !allowedHosts.includes(parsed.hostname.toLowerCase())
+    ) {
       return null;
     }
     return trimmed;
@@ -200,7 +216,9 @@ export function loadStoredAffiliateOffers(
     if (parsed && typeof parsed === 'object') {
       const record = parsed as Record<string, unknown>;
       const excludedExamKeys = Array.isArray(record.excludedExamKeys)
-        ? record.excludedExamKeys.filter((v): v is string => typeof v === 'string')
+        ? record.excludedExamKeys.filter(
+            (v): v is string => typeof v === 'string',
+          )
         : [];
       const offers = Array.isArray(record.offers)
         ? record.offers.filter(
@@ -220,11 +238,20 @@ export const defaultAffiliateCatalogRepository: AffiliateCatalogRepository = {
   load: () => loadStoredAffiliateOffers(),
 };
 
+function normalizeMatchText(value: string | null | undefined): string {
+  return (value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b(cbt|tier|paper)\s*([0-9]+)\b/g, '$1 $2')
+    .replace(/\s+/g, ' ');
+}
+
 function matchesTokenInContext(
   requiredToken: string | null | undefined,
   context: AffiliateMatchContext,
 ): boolean {
-  const needle = normalizeToken(requiredToken);
+  const needle = normalizeMatchText(requiredToken);
   if (!needle) return true;
   const haystack = [
     context.examKey,
@@ -236,7 +263,7 @@ function matchesTokenInContext(
     context.subject,
     context.stageOrPaper,
   ]
-    .map((part) => normalizeToken(part))
+    .map((part) => normalizeMatchText(part))
     .join(' ');
   return haystack.includes(needle);
 }
@@ -254,7 +281,9 @@ function resolveCuratedOfferUrl(
   return validateProviderUrl(offer.provider, offer.trackedUrl);
 }
 
-function buildContextualExamLabel(context: AffiliateMatchContext): string | null {
+function buildContextualExamLabel(
+  context: AffiliateMatchContext,
+): string | null {
   const examName = context.examName?.trim();
   const examKey = context.examKey?.trim();
   const discipline = context.discipline?.trim();
@@ -262,7 +291,10 @@ function buildContextualExamLabel(context: AffiliateMatchContext): string | null
 
   if (examName && !GENERIC_POST_TITLES.has(examName.toLowerCase())) {
     const parts = [examName];
-    if (discipline && !examName.toLowerCase().includes(discipline.toLowerCase())) {
+    if (
+      discipline &&
+      !examName.toLowerCase().includes(discipline.toLowerCase())
+    ) {
       parts.push(discipline);
     }
     if (subject && !examName.toLowerCase().includes(subject.toLowerCase())) {
@@ -274,7 +306,11 @@ function buildContextualExamLabel(context: AffiliateMatchContext): string | null
   if (examKey && examKey.includes('-')) {
     const readable = examKey
       .split('-')
-      .map((seg) => (seg.length <= 3 ? seg.toUpperCase() : seg[0].toUpperCase() + seg.slice(1)))
+      .map((seg) =>
+        seg.length <= 3
+          ? seg.toUpperCase()
+          : seg[0].toUpperCase() + seg.slice(1),
+      )
       .join(' ');
     return discipline ? `${readable} ${discipline}` : readable;
   }
@@ -359,19 +395,24 @@ export function resolveAffiliateRecommendation(
           if (config.disabledProviders.has(offer.provider)) return false;
           const offerSlug = normalizeToken(offer.paperSlug);
           if (offerSlug && offerSlug !== paperSlug) return false;
+          if (!matchesTokenInContext(offer.tier, context)) return false;
           if (!matchesTokenInContext(offer.discipline, context)) return false;
           if (!matchesTokenInContext(offer.subject, context)) return false;
           return resolveCuratedOfferUrl(offer, config) !== null;
         })
         .sort((a, b) => {
           const aScore =
-            (normalizeToken(a.paperSlug) ? 4 : 0) +
+            (normalizeToken(a.paperSlug) ? 8 : 0) +
+            (normalizeToken(a.tier) ? 4 : 0) +
             (normalizeToken(a.discipline) ? 2 : 0) +
-            (normalizeToken(a.subject) ? 1 : 0);
+            (normalizeToken(a.subject) ? 2 : 0) +
+            (a.isFree ? 1 : 0);
           const bScore =
-            (normalizeToken(b.paperSlug) ? 4 : 0) +
+            (normalizeToken(b.paperSlug) ? 8 : 0) +
+            (normalizeToken(b.tier) ? 4 : 0) +
             (normalizeToken(b.discipline) ? 2 : 0) +
-            (normalizeToken(b.subject) ? 1 : 0);
+            (normalizeToken(b.subject) ? 2 : 0) +
+            (b.isFree ? 1 : 0);
           return bScore - aScore;
         });
 
@@ -383,11 +424,19 @@ export function resolveAffiliateRecommendation(
             id: winner.id,
             provider: PROVIDER_DISPLAY_NAMES[winner.provider],
             providerKey: winner.provider,
+            resourceType: winner.resourceType,
+            isFree: winner.isFree,
             title: winner.offerTitle.trim(),
             url,
             isSearchFallback: false,
           };
-          const wantsMixed = winner.mode === 'MIXED';
+          const isExamAtlasMock =
+            winner.provider === 'examatlas' &&
+            (winner.resourceType === 'MOCK_TEST' ||
+              winner.resourceType === 'TEST_SERIES');
+          const wantsMixed =
+            winner.mode === 'MIXED' ||
+            (isExamAtlasMock && winner.mode !== 'CURATED');
           const contextualSearch = wantsMixed
             ? buildAutoAmazonOffer(context, config)
             : null;

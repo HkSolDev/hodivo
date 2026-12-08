@@ -28,7 +28,10 @@ test('AffiliateRecommendationCard renders CURATED mode with disclosure and spons
   assert.match(html, /Recommended study resources/);
   assert.match(html, /Test Series/);
   assert.match(html, /ExamAtlas/);
-  assert.match(html, /href="https:\/\/www\.examatlas\.in\/ibps-rrb-clerk\?ref=hodivo"/);
+  assert.match(
+    html,
+    /href="https:\/\/www\.examatlas\.in\/ibps-rrb-clerk\?ref=hodivo"/,
+  );
   assert.match(html, /rel="noopener noreferrer sponsored"/);
   assert.doesNotMatch(html, /Explore more/);
 });
@@ -55,7 +58,10 @@ test('AffiliateRecommendationCard renders AUTO mode with Amazon search link', ()
 
   assert.match(html, /data-affiliate-mode="AUTO"/);
   assert.match(html, /Browse on Amazon/);
-  assert.match(html, /href="https:\/\/www\.amazon\.in\/s\?k=UP%20Police%20SI&amp;tag=hodivo-21"/);
+  assert.match(
+    html,
+    /href="https:\/\/www\.amazon\.in\/s\?k=UP%20Police%20SI&amp;tag=hodivo-21"/,
+  );
 });
 
 test('AffiliateRecommendationCard renders MIXED mode with 1 curated offer + 1 compact explore link', () => {
@@ -69,7 +75,8 @@ test('AffiliateRecommendationCard renders MIXED mode with 1 curated offer + 1 co
           id: 'ssc-je-civil-amazon-pyq',
           provider: 'Amazon',
           providerKey: 'amazon',
-          title: 'SSC JE Civil Engineering Previous Year Solved Papers (PYQ Book)',
+          title:
+            'SSC JE Civil Engineering Previous Year Solved Papers (PYQ Book)',
           url: 'https://www.amazon.in/dp/B09XYZ1234?tag=hodivo-21',
           isSearchFallback: false,
         },
@@ -86,8 +93,11 @@ test('AffiliateRecommendationCard renders MIXED mode with 1 curated offer + 1 co
   );
 
   assert.match(html, /data-affiliate-mode="MIXED"/);
-  assert.match(html, /href="https:\/\/www\.amazon\.in\/dp\/B09XYZ1234\?tag=hodivo-21"/);
-  assert.match(html, /Explore more SSC JE Civil Books &amp; Previous Year Papers on Amazon/);
+  assert.match(
+    html,
+    /href="https:\/\/www\.amazon\.in\/dp\/B09XYZ1234\?tag=hodivo-21"/,
+  );
+  assert.match(html, /Books &amp; ebooks/);
   assert.equal((html.match(/<aside\b/g) ?? []).length, 1);
 });
 

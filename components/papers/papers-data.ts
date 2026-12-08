@@ -51,10 +51,15 @@ export interface PaperHubResponse {
   jobs: PublicJobItem[];
 }
 
+export type AffiliateResourceType =
+  'BOOK' | 'MOCK_TEST' | 'TEST_SERIES' | 'EBOOK' | 'COURSE' | 'BUNDLE';
+
 export interface AffiliateOfferLinkItem {
   id: string;
   provider: string;
   providerKey: 'amazon' | 'examatlas' | 'testbook';
+  resourceType?: AffiliateResourceType;
+  isFree?: boolean;
   title: string;
   url: string;
   isSearchFallback: boolean;
@@ -69,6 +74,22 @@ export interface AffiliateRecommendationItem {
 export function affiliateResourceCategory(
   offer: AffiliateOfferLinkItem,
 ): 'Books' | 'Test Series' | 'Course' {
+  if (
+    offer.resourceType === 'MOCK_TEST' ||
+    offer.resourceType === 'TEST_SERIES'
+  ) {
+    return 'Test Series';
+  }
+  if (offer.resourceType === 'COURSE') {
+    return 'Course';
+  }
+  if (
+    offer.resourceType === 'BOOK' ||
+    offer.resourceType === 'EBOOK' ||
+    offer.resourceType === 'BUNDLE'
+  ) {
+    return 'Books';
+  }
   const text = `${offer.title} ${offer.provider}`.toLowerCase();
   if (text.includes('mock') || text.includes('test series')) {
     return 'Test Series';
