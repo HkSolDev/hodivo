@@ -16,7 +16,10 @@ export function isFinalSelectionStage(
   stage: string | null | undefined,
 ): boolean {
   if (!stage) return false;
-  const normalized = stage.trim().toUpperCase().replace(/[\s-]+/g, '_');
+  const normalized = stage
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
   return FINAL_STAGE_TOKENS.has(normalized);
 }
 
@@ -35,7 +38,10 @@ export function resolveVerifiedExamKey(
     .map((part) => part.trim())
     .filter((part) => part.length > 0 && !/^\d{4}(?:-\d{2,4})?$/.test(part));
   if (parts.length === 0) return null;
-  const key = parts.join('-').replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  const key = parts
+    .join('-')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-|-$/g, '');
   return key.length >= 3 ? key : null;
 }
 

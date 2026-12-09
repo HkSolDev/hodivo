@@ -699,21 +699,27 @@
 }
 
 @media (min-width: 900px) {
-  :global(.home-layout-rows) .card[data-home-listing] .primary {
+  :global(.home-layout-rows:not(.home-job-preview))
+    .card[data-home-listing]
+    .primary {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 8rem 11rem;
     align-items: center;
     column-gap: var(--space-4);
   }
 
-  :global(.home-layout-rows) .card[data-home-listing] .listingCounts {
+  :global(.home-layout-rows:not(.home-job-preview))
+    .card[data-home-listing]
+    .listingCounts {
     grid-area: 1 / 2 / span 3;
     flex-direction: column;
     align-items: flex-start;
     margin: 0;
   }
 
-  :global(.home-layout-rows) .card[data-home-listing] .primaryStatusRow {
+  :global(.home-layout-rows:not(.home-job-preview))
+    .card[data-home-listing]
+    .primaryStatusRow {
     grid-area: 1 / 3 / span 3;
     justify-content: flex-end;
     margin: 0;

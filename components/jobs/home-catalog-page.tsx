@@ -6,12 +6,23 @@ import {
   type JobsApiResponse,
 } from '@/components/jobs/catalogue-grid';
 import { readJobFilters } from '@/frontend/public-job-filters';
-import { JobSearchRegion } from '@/components/jobs/job-search-controls';
+import {
+  JobSearchRegion,
+  JobSortControl,
+} from '@/components/jobs/job-search-controls';
 import { readHomeView } from '@/frontend/home-view';
 import { HomeReviewControls } from '@/components/jobs/home-layout-controls';
 import { HomeReviewState } from '@/components/jobs/home-review-state';
 import { HomeRecommendations } from '@/components/jobs/home-recommendations';
 import type { SearchOutcome } from '@/frontend/search-pending';
+import { fetchExamUpdates } from '@/components/exam-updates/exam-updates-data';
+import {
+  EXAM_UPDATE_TABS,
+  ExamUpdatesPreview,
+} from '@/components/exam-updates/exam-updates-list';
+import styles from './home-overview.module.css';
+
+const HOME_PREVIEW_LIMIT = 3;
 
 function searchOutcome(result: JobsApiResponse | null): SearchOutcome {
   if (!result || !result.data) return 'unavailable';
@@ -63,12 +74,41 @@ export async function HomeCatalogPage({
     );
   }
 
-  const result = await fetchPublicJobs(page, filters);
+  const searching = Boolean(
+    filters.q || filters.qualification || filters.state,
+  );
+  const showOverview =
+    basePath === '/' &&
+    !params.has('page') &&
+    !searching &&
+    (!filters.status || filters.status === 'open') &&
+    !localReview;
+  const [result, updates] = await Promise.all([
+    fetchPublicJobs(page, filters),
+    showOverview
+      ? Promise.all(
+          EXAM_UPDATE_TABS.map((tab) =>
+            fetchExamUpdates({
+              kind: tab.kind,
+              limit: HOME_PREVIEW_LIMIT,
+              signal: AbortSignal.timeout(1500),
+            }),
+          ),
+        )
+      : null,
+  ]);
   const review = localReview && result?.designReview === true;
   if (!review) delete view.reviewProfile;
   const ready = view.reviewProfile === 'ready';
-  const searching = Boolean(
-    filters.q || filters.qualification || filters.state,
+  const catalogue = (
+    <CatalogueGrid
+      page={page}
+      filters={filters}
+      view={view}
+      result={result}
+      basePath={basePath}
+      previewLimit={updates ? HOME_PREVIEW_LIMIT : undefined}
+    />
   );
 
   const content = (
@@ -78,20 +118,51 @@ export async function HomeCatalogPage({
       </h1>
 
       <JobSearchRegion
+        basePath={basePath}
         filters={filters}
         view={view}
         page={page}
         outcome={searchOutcome(result)}
         results={
-          <CatalogueGrid
-            page={page}
-            filters={filters}
-            view={view}
-            result={result}
-            basePath={basePath}
-          />
+          updates ? (
+            <div className={styles.columns}>
+              {catalogue}
+              {EXAM_UPDATE_TABS.map((tab, index) => (
+                <ExamUpdatesPreview
+                  key={tab.value}
+                  tab={tab}
+                  items={updates[index]?.items}
+                />
+              ))}
+            </div>
+          ) : (
+            catalogue
+          )
         }
       >
+        {updates && (
+          <div className={styles.controls}>
+            <nav className={styles.jumpLinks} aria-label="Homepage sections">
+              <a className="control-pill" href="#jobs">
+                Jobs
+              </a>
+              {EXAM_UPDATE_TABS.map((tab) => (
+                <a
+                  className="control-pill"
+                  key={tab.value}
+                  href={`#${tab.value}`}
+                >
+                  {tab.label}
+                </a>
+              ))}
+            </nav>
+            <JobSortControl
+              filters={filters}
+              view={view}
+              showUpdatesLink={false}
+            />
+          </div>
+        )}
         {view.reviewProfile === 'setup' && !searching && (
           <section className="panel home-profile-gate">
             <h2>Find jobs for your qualifications</h2>

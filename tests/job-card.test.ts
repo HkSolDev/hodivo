@@ -133,7 +133,10 @@ test('the closing-day label follows the India calendar date', (t) => {
   );
   assert.doesNotMatch(render('2026-11-29'), /Last day to apply/);
   assert.match(render('2026-12-10'), /Last date 10 Dec 2026/);
-  assert.doesNotMatch(render('2026-12-10'), /data-deadline-urgency="(?:critical|soon)"/);
+  assert.doesNotMatch(
+    render('2026-12-10'),
+    /data-deadline-urgency="(?:critical|soon)"/,
+  );
 });
 
 test('home listing shows short recorded education and hides qualification prose', () => {

@@ -96,20 +96,20 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 
 ## 3. File Ownership Map
 
-| Concern                                                                      | Source of Truth                                                         |
-| :--------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
-| Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata`        | `components/jobs/job-sharing.ts`                                        |
-| Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined` | `components/jobs/job-hubs.ts`                                           |
-| Open directory (`/jobs`) reuses Home All Jobs catalog UI + archive metadata  | `app/jobs/page.tsx` → `app/page.tsx`                                    |
-| Archive/Hub view (`JobsArchiveView`) & shared state/degree links             | `components/jobs/jobs-archive-view.tsx`                                 |
-| `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`                     | `frontend/public-job-filters.ts`, `frontend/home-view.ts`               |
-| `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion`    | `components/jobs/job-search-controls.tsx`                               |
-| `robots.txt` & disallowed private paths                                      | `app/robots.ts`                                                         |
-| Dynamic populated-only `sitemap.xml` (`buildSitemapEntries`)                 | `app/sitemap.ts`                                                        |
-| Open/closed deadline bounds & PostgreSQL queries                             | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`             |
-| Job detail + Hub dispatch (`[id]/page.tsx`) & closed detail UX               | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx`      |
-| Global SEO directory footer & official social links (`rel="me"`)             | `components/layout/footer.tsx`, `components/layout/footer.module.css`   |
-| Live product explainer (`/how-it-works`)                                     | `app/how-it-works/page.tsx`, `app/how-it-works/how-it-works.module.css` |
+| Concern                                                                            | Source of Truth                                                         |
+| :--------------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
+| Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata`              | `components/jobs/job-sharing.ts`                                        |
+| Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined`       | `components/jobs/job-hubs.ts`                                           |
+| Open directory (`/jobs`) reuses shared Home All Jobs catalog UI + archive metadata | `app/jobs/page.tsx` → `components/jobs/home-catalog-page.tsx`           |
+| Archive/Hub view (`JobsArchiveView`) & shared state/degree links                   | `components/jobs/jobs-archive-view.tsx`                                 |
+| `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`                           | `frontend/public-job-filters.ts`, `frontend/home-view.ts`               |
+| `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion`          | `components/jobs/job-search-controls.tsx`                               |
+| `robots.txt` & disallowed private paths                                            | `app/robots.ts`                                                         |
+| Dynamic populated-only `sitemap.xml` (`buildSitemapEntries`)                       | `app/sitemap.ts`                                                        |
+| Open/closed deadline bounds & PostgreSQL queries                                   | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`             |
+| Job detail + Hub dispatch (`[id]/page.tsx`) & closed detail UX                     | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx`      |
+| Global SEO directory footer & official social links (`rel="me"`)                   | `components/layout/footer.tsx`, `components/layout/footer.module.css`   |
+| Live product explainer (`/how-it-works`)                                           | `app/how-it-works/page.tsx`, `app/how-it-works/how-it-works.module.css` |
 
 ---
 

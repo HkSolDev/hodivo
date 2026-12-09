@@ -85,6 +85,15 @@ const job = {
     },
   ],
 };
+const jobs = [
+  job,
+  ...[2, 3, 4].map((number) => ({
+    ...job,
+    id: `job-example-${number}`,
+    slug: `example-job-${number}`,
+    postName: `Example job ${number}`,
+  })),
+];
 const queries: URL[] = [];
 const backend = createServer((request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost');
@@ -94,8 +103,13 @@ const backend = createServer((request, response) => {
   };
   if (url.pathname === '/api/jobs')
     return send({
-      data: [],
-      pagination: { page: 1, pageSize: 10, totalItems: 0, totalPages: 1 },
+      data: jobs,
+      pagination: {
+        page: 1,
+        pageSize: 10,
+        totalItems: jobs.length,
+        totalPages: 1,
+      },
     });
   if (url.pathname === '/api/jobs/example-job') return send(job);
   if (url.pathname === '/api/jobs/example-job/exam-updates')
@@ -147,13 +161,34 @@ async function read(path: string) {
   return { status: response.status, html: await response.text() };
 }
 
-test('Home renders a pill link to Exam updates', async () => {
+test('Home renders three previews with links to each listing and detail page', async () => {
   const { status, html } = await read('/');
   assert.equal(status, 200);
-  assert.match(
-    html,
-    /<a[^>]+href="\/exam-updates"[^>]*><span[^>]*>Exam updates<\/span><span[^>]*>Updates<\/span><\/a>/i,
-  );
+  for (const href of [
+    '/jobs',
+    '/jobs/example-job',
+    '/exam-updates?tab=results',
+    '/exam-updates/example-result',
+    '/exam-updates?tab=admit-cards',
+    '/exam-updates/example-admit-card',
+    '/exam-updates/example-city',
+  ]) {
+    assert.ok(html.includes(`href="${href}"`), href);
+  }
+  assert.equal((html.match(/data-job-card=/g) ?? []).length, 3);
+  for (const kind of ['RESULTS', 'ADMIT_CARDS']) {
+    assert.ok(
+      queries.some(
+        (query) =>
+          query.searchParams.get('kind') === kind &&
+          query.searchParams.get('limit') === '3',
+      ),
+      kind,
+    );
+  }
+  const directory = await read('/jobs');
+  assert.equal((directory.html.match(/data-job-card=/g) ?? []).length, 4);
+  assert.doesNotMatch(directory.html, /href="\/exam-updates\/example-result"/);
 });
 
 test('the tabs forward the selected kind and preserve the advert query', async () => {
@@ -214,12 +249,12 @@ test('the matching job keeps its paper link and shows only the applicable city u
   assert.doesNotMatch(html, /href="\/exam-updates\/example-result"/);
 });
 
-test('desktop and mobile candidates can open the standalone admit card from Home', async (t) => {
+test('Home previews sit side by side on laptops and stack on phones', async (t) => {
   const chromium = await launchTestBrowser();
   t.after(() => chromium.close());
   const screenshots = process.env.EXAM_UPDATES_SCREENSHOT_DIR;
   for (const [device, viewport] of [
-    ['desktop', { width: 1440, height: 1000 }],
+    ['desktop', { width: 1100, height: 800 }],
     ['mobile', { width: 390, height: 844 }],
   ] as const) {
     const page = await chromium.browser.newPage({ viewport });
@@ -241,15 +276,41 @@ test('desktop and mobile candidates can open the standalone admit card from Home
           });
       await page.goto(next.url);
       const homeSearchStyle = await buttonStyle();
-      await page
-        .getByRole('link', { name: /^(Exam updates|Updates)$/i })
-        .first()
-        .click();
-      await page.waitForURL('**/exam-updates');
+      const sections = await Promise.all(
+        ['Jobs', 'Results', 'Admit Cards'].map((name) =>
+          page.getByRole('region', { name, exact: true }).boundingBox(),
+        ),
+      );
+      const [jobsBox, resultsBox, admitBox] = sections;
+      assert.ok(jobsBox && resultsBox && admitBox);
+      if (device === 'desktop') {
+        assert.ok(jobsBox.x < resultsBox.x && resultsBox.x < admitBox.x);
+        assert.equal(jobsBox.y, resultsBox.y);
+        assert.equal(resultsBox.y, admitBox.y);
+        assert.ok(admitBox.y < viewport.height);
+      } else {
+        assert.equal(jobsBox.x, resultsBox.x);
+        assert.equal(resultsBox.x, admitBox.x);
+        assert.ok(jobsBox.y < resultsBox.y && resultsBox.y < admitBox.y);
+      }
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        device,
+      );
+      if (screenshots)
+        await page.screenshot({
+          path: join(screenshots, `${device}-home.png`),
+        });
+      await page.getByRole('link', { name: 'Example admit card' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Example admit card' }),
+      ).toBeVisible();
+      await page.goBack();
+      await page.getByRole('link', { name: 'View all admit cards' }).click();
+      await page.waitForURL('**/exam-updates?tab=admit-cards');
       assert.deepEqual(await buttonStyle(), homeSearchStyle, device);
-      await page
-        .getByRole('link', { name: 'Admit Cards', exact: true })
-        .click();
       await expect(
         page.getByRole('link', { name: 'Example city details' }),
       ).toBeVisible();
@@ -274,6 +335,12 @@ test('desktop and mobile candidates can open the standalone admit card from Home
         await page.screenshot({
           path: join(screenshots, `${device}-detail.png`),
         });
+      await page.goto(next.url);
+      await page.getByRole('link', { name: 'View all jobs' }).click();
+      await page.waitForURL('**/jobs');
+      await page.getByRole('button', { name: 'Trending', exact: true }).click();
+      await expect(page).toHaveURL(/\/jobs\?sort=popular/);
+      await expect(page.locator('[data-job-card]')).toHaveCount(4);
     } finally {
       await page.close();
     }

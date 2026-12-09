@@ -47,9 +47,11 @@ export function examUpdatesTabHref(tab: ExamUpdatesTab, q: string): string {
 function ExamUpdateCard({
   update,
   showKindBadge,
+  titleTag: Title = 'h2',
 }: {
   update: ExamUpdateSummary;
   showKindBadge: boolean;
+  titleTag?: 'h2' | 'h3';
 }) {
   const stage = examUpdateStageLabel(update.stage);
   const publicationDate = examUpdatePublicationDate(update);
@@ -76,7 +78,7 @@ function ExamUpdateCard({
               )}
             </div>
           )}
-          <h2 className={styles.title}>{update.title}</h2>
+          <Title className={styles.title}>{update.title}</Title>
           {stage && <span className={styles.stage}>{stage}</span>}
         </div>
         {publicationDate && (
@@ -91,6 +93,47 @@ function ExamUpdateCard({
         )}
       </Link>
     </li>
+  );
+}
+
+export function ExamUpdatesPreview({
+  tab,
+  items,
+}: {
+  tab: ExamUpdatesTab;
+  items?: ExamUpdateSummary[];
+}) {
+  const titleId = `home-${tab.value}-title`;
+  return (
+    <section id={tab.value} aria-labelledby={titleId}>
+      <header>
+        <h2 id={titleId}>{tab.label}</h2>
+        <Link
+          href={examUpdatesTabHref(tab, '')}
+          aria-label={`View all ${tab.label.toLowerCase()}`}
+        >
+          View all
+        </Link>
+      </header>
+      {items?.length ? (
+        <ul className={`${styles.list} ${styles.previewList}`}>
+          {items.map((update) => (
+            <ExamUpdateCard
+              key={update.id}
+              update={update}
+              titleTag="h3"
+              showKindBadge={update.kind === 'CITY_DETAILS'}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">
+          {items
+            ? `No ${tab.label.toLowerCase()} published yet.`
+            : 'Updates are temporarily unavailable.'}
+        </p>
+      )}
+    </section>
   );
 }
 

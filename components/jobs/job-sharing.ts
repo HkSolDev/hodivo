@@ -521,11 +521,7 @@ export function jobApplicationDaysRemaining(
 }
 
 export type DeadlineUrgencyTier =
-  | 'closed'
-  | 'critical'
-  | 'soon'
-  | 'normal'
-  | 'unknown';
+  'closed' | 'critical' | 'soon' | 'normal' | 'unknown';
 
 export function jobDeadlineUrgency(
   daysRemaining: number | null,

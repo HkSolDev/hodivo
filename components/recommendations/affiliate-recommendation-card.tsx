@@ -162,7 +162,9 @@ export function AffiliateRecommendationCard({
         data-affiliate-mode={recommendation.mode}
         data-affiliate-provider={offer.provider}
       >
-        {!hideHeading ? <h2 className={styles.heading}>{headingText}</h2> : null}
+        {!hideHeading ? (
+          <h2 className={styles.heading}>{headingText}</h2>
+        ) : null}
         <div className={styles.accordionBody}>
           <div className={styles.row}>
             <div className={styles.rowContent}>

@@ -46,7 +46,9 @@ function makeDetail(
       ],
       nextStage: 'Document verification',
       nextStepDeadline: '2026-11-30T00:00:00.000Z',
-      nextSteps: ['Report with original certificates at the allotted regional office.'],
+      nextSteps: [
+        'Report with original certificates at the allotted regional office.',
+      ],
       provisionalConditions: ['Subject to document verification.'],
       scorecard: {
         url: 'https://kvsangathan.nic.in/scorecard',
@@ -84,13 +86,26 @@ test('Result detail orders title, readable stage and official date, official act
   const titlePos = html.indexOf('KVS PGT Select Panel 2025</h1>');
   const actionPos = html.indexOf('https://kvsangathan.nic.in/select-panel.pdf');
   const nextPos = html.indexOf('What to do next');
-  assert.ok(titlePos > -1 && actionPos > titlePos, 'Official action should follow title');
-  const scorecardLink = /href="https:\/\/kvsangathan\.nic\.in\/scorecard"[^>]*>Scorecard \(16 Nov 2026 – 23 Nov 2026\)/.exec(
-    html,
+  assert.ok(
+    titlePos > -1 && actionPos > titlePos,
+    'Official action should follow title',
   );
-  assert.ok(scorecardLink, 'Scorecard should link to the official URL and show its availability window');
-  assert.ok(scorecardLink.index > actionPos, 'Scorecard should follow the primary result link');
-  assert.ok(nextPos > scorecardLink.index, 'Scorecard should appear before the collapsed next steps');
+  const scorecardLink =
+    /href="https:\/\/kvsangathan\.nic\.in\/scorecard"[^>]*>Scorecard \(16 Nov 2026 – 23 Nov 2026\)/.exec(
+      html,
+    );
+  assert.ok(
+    scorecardLink,
+    'Scorecard should link to the official URL and show its availability window',
+  );
+  assert.ok(
+    scorecardLink.index > actionPos,
+    'Scorecard should follow the primary result link',
+  );
+  assert.ok(
+    nextPos > scorecardLink.index,
+    'Scorecard should appear before the collapsed next steps',
+  );
 });
 
 test('Result detail handles portal-only result and Added to Hodivo date fallback', () => {
@@ -113,7 +128,10 @@ test('Result detail handles portal-only result and Added to Hodivo date fallback
 
   assert.match(html, /CBT result/);
   assert.match(html, /Added to Hodivo · 18 Nov 2026/);
-  assert.match(html, /href="https:\/\/bsf\.gov\.in\/results-portal"[^>]*>Open official results page/);
+  assert.match(
+    html,
+    /href="https:\/\/bsf\.gov\.in\/results-portal"[^>]*>Open official results page/,
+  );
   assert.match(html, /What to do next/);
   assert.match(html, /Phase III/);
   assert.match(html, /5 Dec 2026/);
@@ -168,7 +186,10 @@ test('Result detail omits What to do next when no next action is announced and k
   );
 
   assert.doesNotMatch(html, /What to do next/);
-  assert.match(html, /href="https:\/\/kvsangathan\.nic\.in\/select-panel\.pdf"/);
+  assert.match(
+    html,
+    /href="https:\/\/kvsangathan\.nic\.in\/select-panel\.pdf"/,
+  );
   assert.match(html, /Official notice/);
 });
 
@@ -199,10 +220,16 @@ test('Admit card detail view uses the unified layout with collapsed toggles', ()
   assert.match(html, /Admit card/);
   assert.match(html, /Tier 1/);
   assert.match(html, /Added to Hodivo · 20 Nov 2026/);
-  assert.match(html, /href="https:\/\/ssc\.gov\.in\/login"[^>]*>Admit card portal/);
+  assert.match(
+    html,
+    /href="https:\/\/ssc\.gov\.in\/login"[^>]*>Admit card portal/,
+  );
   assert.match(html, /href="https:\/\/ssc\.gov\.in\/help"[^>]*>Official help/);
   assert.match(html, /Official notice/);
-  assert.match(html, /<details[^>]*open[^>]*><summary>What to do next<\/summary>/);
+  assert.match(
+    html,
+    /<details[^>]*open[^>]*><summary>What to do next<\/summary>/,
+  );
   assert.match(html, /4 days before exam/);
   assert.match(html, /Printed admit card, Photo ID/);
   assert.match(html, /Carry two passport photos\./);
@@ -227,7 +254,10 @@ test('City details view omits What to do next when no instructions are present',
   );
 
   assert.match(html, /City details/);
-  assert.match(html, /href="https:\/\/ssc\.gov\.in\/city"[^>]*>City details portal/);
+  assert.match(
+    html,
+    /href="https:\/\/ssc\.gov\.in\/city"[^>]*>City details portal/,
+  );
   assert.doesNotMatch(html, /What to do next/);
   assert.match(html, /<details[^>]*><summary>Notice information<\/summary>/);
 });

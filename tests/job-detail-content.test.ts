@@ -952,10 +952,7 @@ test('shows filled progressbar and urgency tiers (critical 0-1d, soon 2-7d) even
   // 0 days (Closes today) -> critical, 100% progressbar even without start date
   const todayHtml = render('2026-12-09');
   assert.match(todayHtml, /data-deadline-urgency="critical"/);
-  assert.match(
-    todayHtml,
-    /role="progressbar"[^>]*aria-valuenow="100"/,
-  );
+  assert.match(todayHtml, /role="progressbar"[^>]*aria-valuenow="100"/);
 
   // 1 day left -> critical
   const oneDayHtml = render('2026-12-10');
@@ -995,7 +992,10 @@ test('renders category-wise vacancies card for General, OBC, SC, ST only (exclud
     /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
   )?.[0];
   assert.ok(summary);
-  assert.match(summary, /Total vacancies[\s\S]*?Category-wise[\s\S]*?Age limit[\s\S]*?Application fee/);
+  assert.match(
+    summary,
+    /Total vacancies[\s\S]*?Category-wise[\s\S]*?Age limit[\s\S]*?Application fee/,
+  );
   assert.match(summary, /General[\s\S]*?12/);
   assert.match(summary, /OBC[\s\S]*?6/);
   assert.match(summary, /SC[\s\S]*?4/);
@@ -1031,7 +1031,9 @@ test('parses embedded category counts across sub-posts and ignores non-category 
   )?.[0];
   assert.ok(upSummary);
   assert.match(upSummary, /Category-wise/);
-  const categoryGrid = upSummary.match(/<div class="categoryGrid">[\s\S]*?<\/dd>/)?.[0];
+  const categoryGrid = upSummary.match(
+    /<div class="categoryGrid">[\s\S]*?<\/dd>/,
+  )?.[0];
   assert.ok(categoryGrid);
   assert.match(categoryGrid, /General[\s\S]*?625/);
   assert.match(categoryGrid, /OBC[\s\S]*?418/);

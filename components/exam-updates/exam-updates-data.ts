@@ -347,6 +347,7 @@ export async function fetchExamUpdates(
     q?: string;
     limit?: number;
     cursor?: string;
+    signal?: AbortSignal;
   } = {},
   fetchImpl: typeof fetch = fetch,
   baseUrl = backendBaseUrl(),
@@ -363,7 +364,7 @@ export async function fetchExamUpdates(
   try {
     const response = await fetchImpl(
       `${baseUrl}/api/exam-updates${suffix ? `?${suffix}` : ''}`,
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 60 }, signal: options.signal },
     );
     if (!response.ok) return undefined;
     const body: unknown = await response.json();

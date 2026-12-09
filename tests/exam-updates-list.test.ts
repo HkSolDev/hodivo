@@ -7,6 +7,7 @@ import type { ExamUpdateSummary } from '../components/exam-updates/exam-updates-
 
 const {
   EXAM_UPDATE_TABS,
+  ExamUpdatesPreview,
   ExamUpdatesList,
 }: typeof import('../components/exam-updates/exam-updates-list') =
   await tsImport('../components/exam-updates/exam-updates-list.tsx', {
@@ -41,6 +42,19 @@ function makeUpdate(
 
 const resultsTab = EXAM_UPDATE_TABS[0];
 const admitCardsTab = EXAM_UPDATE_TABS[1];
+
+test('Home update previews expose the detail and matching listing links', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdatesPreview, {
+      tab: admitCardsTab,
+      items: [makeUpdate({ kind: 'CITY_DETAILS', slug: 'example-city-slip' })],
+    }),
+  );
+  assert.match(html, /<h2[^>]*>Admit Cards<\/h2>/);
+  assert.match(html, /href="\/exam-updates\?tab=admit-cards"/);
+  assert.match(html, /href="\/exam-updates\/example-city-slip"/);
+  assert.match(html, /City details/);
+});
 
 test('Results tab formats FINAL_RESULT as Final result and prefers officialPublishedAt', () => {
   const html = renderToStaticMarkup(

@@ -116,34 +116,72 @@ export function CatalogueGrid({
   view,
   result,
   basePath = '/',
+  previewLimit,
 }: {
   page: number;
   filters: JobFilters;
   view: HomeView;
   result: JobsApiResponse | null;
   basePath?: '/' | '/jobs';
+  previewLimit?: number;
 }) {
   const hasFilters = Boolean(
     filters.q || filters.qualification || filters.state,
   );
-  const firstPage = `/?${homeSearchParams(filters, 1, view)}#jobs`;
 
   const query = jobSearchParams(filters).toString();
   const cards = Array.isArray(result?.data)
-    ? result.data.map((job) => (
-        <JobCard
-          key={job.id}
-          job={job}
-          homeListing
-          actions={
-            view.reviewProfile ? (
-              <HomeSaveAction id={job.id} iconOnly />
-            ) : undefined
-          }
-        />
-      ))
+    ? result.data
+        .slice(0, previewLimit)
+        .map((job) => (
+          <JobCard
+            key={job.id}
+            job={job}
+            homeListing
+            actions={
+              view.reviewProfile ? (
+                <HomeSaveAction id={job.id} iconOnly />
+              ) : undefined
+            }
+          />
+        ))
     : null;
   const listClassName = `${styles.grid} home-job-list`;
+  if (previewLimit) {
+    return (
+      <section
+        id="jobs"
+        className={styles.catalogue}
+        aria-labelledby="jobs-title"
+      >
+        <header>
+          <h2 id="jobs-title">Jobs</h2>
+          <Link
+            href={filters.sort === 'newest' ? '/jobs' : `/jobs?${query}`}
+            aria-label="View all jobs"
+          >
+            View all
+          </Link>
+        </header>
+        {result?.freshnessUnconfirmed && (
+          <p className="muted" role="status">
+            Showing the last confirmed jobs.
+          </p>
+        )}
+        {cards?.length ? (
+          <div className={`${listClassName} home-layout-rows home-job-preview`}>
+            {cards}
+          </div>
+        ) : (
+          <p className="muted">
+            {cards
+              ? 'No jobs available yet.'
+              : 'Jobs are temporarily unavailable.'}
+          </p>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section
@@ -171,8 +209,13 @@ export function CatalogueGrid({
           </a>
         </div>
         <div className="home-result-controls">
-          <JobSortControl filters={filters} view={view} />
-          <HomeLayoutControls filters={filters} view={view} page={page} />
+          <JobSortControl filters={filters} view={view} basePath={basePath} />
+          <HomeLayoutControls
+            filters={filters}
+            view={view}
+            page={page}
+            basePath={basePath}
+          />
         </div>
       </div>
       {result?.freshnessUnconfirmed && (
@@ -186,7 +229,7 @@ export function CatalogueGrid({
       {!result || !result.data ? (
         <div className="notice notice-error">
           <p>Jobs are temporarily unavailable. Please try again shortly.</p>
-          <a href={`/?${homeSearchParams(filters, page, view)}#jobs`}>
+          <a href={`${basePath}?${homeSearchParams(filters, page, view)}#jobs`}>
             Try again
           </a>
         </div>
@@ -201,10 +244,18 @@ export function CatalogueGrid({
           </h3>
           <p className="muted">
             {result.pagination.totalItems ? (
-              <Link href={firstPage}>Return to the first page.</Link>
+              <HomePaginationLink
+                filters={filters}
+                page={1}
+                view={view}
+                rel="prev"
+                basePath={basePath}
+              >
+                Return to the first page.
+              </HomePaginationLink>
             ) : hasFilters ? (
               <Link
-                href={`/?${homeSearchParams({ ...filters, q: '', qualification: '', state: '' }, 1, view)}`}
+                href={`${basePath}?${homeSearchParams({ ...filters, q: '', qualification: '', state: '' }, 1, view)}`}
               >
                 Clear search and filter
               </Link>
@@ -234,10 +285,7 @@ export function CatalogueGrid({
             </HomeLayoutList>
           )}
           {result.pagination.totalPages > 1 && (
-            <details
-              className={styles.browsePages}
-              open={basePath === '/jobs'}
-            >
+            <details className={styles.browsePages} open={basePath === '/jobs'}>
               <summary>Browse by page</summary>
               <nav aria-label="Job pages">
                 {result.pagination.page > 1 && (

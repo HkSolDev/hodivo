@@ -93,6 +93,19 @@
   overflow: hidden;
 }
 
+.previewList .rowLink {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.previewList .title {
+  overflow-wrap: anywhere;
+}
+
+.previewList .cardDate {
+  text-align: start;
+}
+
 .section {
   padding: 20px;
   border: 1px solid var(--line);
@@ -353,7 +366,7 @@
 }
 
 .disclosure summary::after {
-  content: "";
+  content: '';
   width: 8px;
   height: 8px;
   flex-shrink: 0;
@@ -454,7 +467,9 @@
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 150ms ease, background 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
 }
 
 .paperCard:hover {

@@ -264,9 +264,9 @@ function NextStepsDisclosure({
     const details = resultDetails;
     const hasNextAction = Boolean(
       details?.nextStage ||
-        details?.nextStepDeadline ||
-        details?.nextSteps?.length ||
-        details?.provisionalConditions.length,
+      details?.nextStepDeadline ||
+      details?.nextSteps?.length ||
+      details?.provisionalConditions.length,
     );
     if (!hasNextAction || !details) return null;
 
@@ -304,11 +304,11 @@ function NextStepsDisclosure({
     : null;
   const hasNextAction = Boolean(
     availability ||
-      details.releaseRule ||
-      details.schedule ||
-      details.requiredDocuments.length ||
-      details.reportingInstructions ||
-      details.instructions,
+    details.releaseRule ||
+    details.schedule ||
+    details.requiredDocuments.length ||
+    details.reportingInstructions ||
+    details.instructions,
   );
   if (!hasNextAction) return null;
 
@@ -537,7 +537,11 @@ export function ExamUpdateDetailView({
           }}
         >
           {recommendedPaperHubs.slice(0, 6).map((hub) => (
-            <Link key={hub.examKey} href={hub.href} className={styles.paperCard}>
+            <Link
+              key={hub.examKey}
+              href={hub.href}
+              className={styles.paperCard}
+            >
               <span className={styles.paperCardTitle}>{hub.examName}</span>
               <span className={styles.paperCardMeta}>
                 {hub.paperCount} previous-year{' '}

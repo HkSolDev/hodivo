@@ -391,7 +391,7 @@ test('search shows immediate pending feedback without hiding current results', a
     async () => {
       try {
         jobsDelay = 2500;
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await page.getByRole('searchbox').fill('slow-assistant');
         await page.getByRole('button', { name: 'Search', exact: true }).click();
         await expect(
@@ -425,13 +425,12 @@ test('search shows immediate pending feedback without hiding current results', a
         assert.doesNotMatch(page.url(), /slow-assistant/);
 
         showNextPage = true;
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await page.getByRole('searchbox').fill('slow-assistant');
         await page.getByRole('button', { name: 'Search', exact: true }).click();
         await expect(
           page.getByRole('button', { name: 'Searching…' }),
         ).toBeVisible();
-        await page.getByText('Browse by page').click();
         await page.getByRole('link', { name: /Next page/ }).click();
         await expect(page).toHaveURL(/page=2/);
         assert.equal(new URL(page.url()).searchParams.get('q'), null);

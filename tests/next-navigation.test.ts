@@ -296,7 +296,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         viewport: { width: 390, height: 844 },
       });
       try {
-        await home.goto(origin);
+        await home.goto(`${origin}/?page=1`);
         await expect(home.locator('[data-job-card]')).toHaveCount(10);
         await expect(home.getByText('Page 1 of 3')).toHaveCount(0);
         await home.locator('[data-job-card]').last().scrollIntoViewIfNeeded();
@@ -308,7 +308,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(
           home.getByRole('button', { name: 'Load more' }),
         ).toHaveCount(0);
-        await home.goto(origin);
+        await home.goto(`${origin}/?page=1`);
         await expect(
           home.getByRole('link', { name: 'Site links' }),
         ).toBeHidden();
@@ -336,6 +336,9 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         ).toHaveAttribute('href', 'https://hodivo.app/?page=2');
         await expect(noScriptHome.locator('[data-job-card]')).toHaveCount(10);
         await noScriptHome.getByText('Browse by page', { exact: true }).click();
+        await expect(
+          noScriptHome.getByRole('link', { name: /Previous page/ }),
+        ).toHaveAttribute('href', /[?&]page=1(?:[&#]|$)/);
         await noScriptHome.getByRole('link', { name: /Next page/ }).click();
         await expect(noScriptHome).toHaveURL(/page=3/);
         await expect(noScriptHome.locator('[data-job-card]')).toHaveCount(9);

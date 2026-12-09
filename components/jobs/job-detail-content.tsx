@@ -8,10 +8,7 @@ import {
 import { JobPreviewSaveButton, SimilarJobsShelf } from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
 import { JobCard, type PublicJobItem } from './job-card';
-import {
-  jobApplicationDaysRemaining,
-  jobDeadlineUrgency,
-} from './job-sharing';
+import { jobApplicationDaysRemaining, jobDeadlineUrgency } from './job-sharing';
 import styles from './job-detail-content.module.css';
 import { JobActionIcon } from './job-action-icon';
 import { JobShareActions } from './job-share-actions';
@@ -200,7 +197,9 @@ const CORE_CATEGORY_ORDER: readonly CoreCategoryKey[] = [
   'ST',
 ];
 
-function matchCoreCategory(raw: string | null | undefined): CoreCategoryKey | null {
+function matchCoreCategory(
+  raw: string | null | undefined,
+): CoreCategoryKey | null {
   const value = raw?.trim();
   if (!value) return null;
   if (/\bews\b/i.test(value) && !/\b(?:ur|general|unreserved)\b/i.test(value)) {
@@ -1022,7 +1021,9 @@ export function JobDetailContent({
                       >
                         <span
                           className={styles.deadlineFill}
-                          style={{ width: `${deadlineUrgency.progressPercent}%` }}
+                          style={{
+                            width: `${deadlineUrgency.progressPercent}%`,
+                          }}
                         />
                       </div>
                     ) : null}
