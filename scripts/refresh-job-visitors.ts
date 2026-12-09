@@ -112,13 +112,9 @@ async function main() {
           { publishedAt: { lte: scoreTime } },
         ],
       },
-      select: { id: true },
+      select: { id: true, publishedAt: true },
     });
-    const changed = await refreshJobTrending(
-      redis,
-      openJobs.map(({ id }) => id),
-      scoreTime,
-    );
+    const changed = await refreshJobTrending(redis, openJobs, scoreTime);
     console.log(
       changed === null
         ? 'Skipped outdated Trending refresh'

@@ -8,32 +8,44 @@ import {
   saveJobVisitorSnapshot,
 } from './job-visitors.js';
 
+export type TrendingJobInput =
+  string | { id: string; publishedAt: Date | null };
+
 export async function refreshJobTrending(
   redis: Parameters<typeof readDailyJobVisitors>[0] &
     Parameters<typeof saveJobVisitorSnapshot>[0],
-  openIds: readonly string[],
+  openJobs: readonly TrendingJobInput[],
   now = new Date(),
 ) {
   const today = indiaDateKey(now);
+  const nowMs = now.getTime();
   const recent = readJobVisitors(
     await redis.hGetAll(JOB_VISITORS_24H_KEY),
-    now.getTime(),
+    nowMs,
   )?.counts;
   const scores = new Map<string, number>();
 
-  for (let offset = 0; offset < openIds.length; offset += 100) {
+  for (let offset = 0; offset < openJobs.length; offset += 100) {
     await Promise.all(
-      openIds.slice(offset, offset + 100).map(async (id) => {
+      openJobs.slice(offset, offset + 100).map(async (entry) => {
+        const id = typeof entry === 'string' ? entry : entry.id;
+        const publishedAt =
+          typeof entry === 'string' ? null : entry.publishedAt;
+        const ageDays =
+          publishedAt instanceof Date
+            ? Math.max(0, (nowMs - publishedAt.getTime()) / 86_400_000)
+            : undefined;
         const days = await readDailyJobVisitors(redis, id);
         const { score } = summarizeJobVisitors(
           days,
           today,
           recent?.get(id) ?? 0,
+          ageDays,
         );
         if (score > 0) scores.set(id, score);
       }),
     );
   }
 
-  return saveJobVisitorSnapshot(redis, JOB_TRENDING_KEY, scores, now.getTime());
+  return saveJobVisitorSnapshot(redis, JOB_TRENDING_KEY, scores, nowMs);
 }

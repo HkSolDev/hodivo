@@ -53,12 +53,12 @@ function isTypingModeActive(pathname: string, modeHref: string): boolean {
 const destinations = [
   {
     href: '/',
-    label: 'All Jobs',
+    label: 'Home',
     wideSuffix: '',
     icon: (
       <>
-        <rect x="3" y="7" width="18" height="13" rx="2" />
-        <path d="M8 7V4h8v3M3 12h18" />
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5 9.5V20h14V9.5" />
       </>
     ),
   },

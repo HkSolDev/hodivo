@@ -440,7 +440,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           navigation.getByRole('link', { name: 'Profile', exact: true }),
         ).toHaveCount(0);
         await expect(
-          navigation.getByRole('link', { name: 'All Jobs', exact: true }),
+          navigation.getByRole('link', { name: 'Home', exact: true }),
         ).toHaveAttribute('aria-current', 'page');
         await expect(navigation.locator('a[href="/papers"]')).toBeVisible();
         await expect(
@@ -561,7 +561,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         ).toBeVisible();
         await expect(page.locator('#profile-fields')).toHaveCount(0);
         await navigation
-          .getByRole('link', { name: 'All Jobs', exact: true })
+          .getByRole('link', { name: 'Home', exact: true })
           .click();
         await expect(page.locator('[data-job-card]')).toHaveCount(1);
       }

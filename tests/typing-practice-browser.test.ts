@@ -591,7 +591,7 @@ test('public typing practice works in an isolated browser session', async (t) =>
     await expect(noJs.locator('noscript p')).toBeVisible();
     await expect(noJs.locator('noscript p')).toContainText(/JavaScript/);
     await expect(
-      noJs.getByRole('link', { name: 'All Jobs', exact: true }),
+      noJs.getByRole('link', { name: 'Home', exact: true }),
     ).toBeVisible();
   } finally {
     await plain.close();

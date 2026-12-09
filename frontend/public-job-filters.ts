@@ -8,8 +8,7 @@ export const JOB_QUALIFICATIONS = [
 ] as const;
 
 export const PUBLIC_SORT_OPTIONS = [
-  { value: 'newest', label: 'Latest' },
-  { value: 'popular', label: 'Trending' },
+  { value: 'newest', label: 'Top' },
   { value: 'soonest', label: 'Closing soon' },
 ] as const;
 

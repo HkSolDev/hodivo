@@ -701,9 +701,15 @@
 @media (min-width: 900px) {
   :global(.home-layout-rows) .card[data-home-listing] .primary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem 11rem;
+    grid-template-columns: minmax(0, 1fr) 8rem max-content;
     align-items: center;
     column-gap: var(--space-4);
+  }
+
+  :global(.home-layout-rows)
+    .card[data-home-listing]
+    :is(.organization, .title, .meta) {
+    grid-column: 1;
   }
 
   :global(.home-layout-rows) .card[data-home-listing] .listingCounts {

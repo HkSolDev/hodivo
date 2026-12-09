@@ -8,6 +8,7 @@ export function summarizeJobVisitors(
   days: Record<string, number>,
   today: string,
   visitorsLast24Hours: number,
+  ageDays?: number,
 ) {
   const todayMs = Date.parse(today);
   return {
@@ -18,6 +19,7 @@ export function summarizeJobVisitors(
         daysAgo: (todayMs - Date.parse(date)) / 86_400_000,
       })),
       visitorsLast24Hours,
+      ageDays,
     ),
   };
 }
