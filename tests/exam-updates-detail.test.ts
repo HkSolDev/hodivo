@@ -1,0 +1,684 @@
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { test } from 'node:test';
+import { tsImport } from 'tsx/esm/api';
+import type { ExamUpdateDetail } from '../components/exam-updates/exam-updates-data';
+
+const {
+  ExamUpdateDetailView,
+}: typeof import('../components/exam-updates/exam-updates-detail') =
+  await tsImport('../components/exam-updates/exam-updates-detail.tsx', {
+    parentURL: import.meta.url,
+    tsconfig: 'tsconfig.next.json',
+  });
+
+function makeDetail(
+  overrides: Partial<ExamUpdateDetail> = {},
+): ExamUpdateDetail {
+  return {
+    id: 'res-1',
+    slug: 'kvs-select-panel-2025',
+    kind: 'RESULT',
+    scope: 'RECRUITMENT_WIDE',
+    stage: 'FINAL_RESULT',
+    title: 'KVS PGT Select Panel 2025',
+    summary: 'Official final select panel published by KVS.',
+    officialNoticeUrl: 'https://kvsangathan.nic.in/select-panel.pdf',
+    officialPublishedAt: '2026-11-14T00:00:00.000Z',
+    verifiedAt: '2026-11-14T12:00:00.000Z',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-16T00:00:00.000Z',
+    recruitment: {
+      title: 'KVS Recruitment',
+      cycleLabel: '2025',
+      advertisementNumber: 'KVS/2025/01',
+    },
+    details: {
+      listType: 'SELECT_PANEL',
+      lists: [
+        {
+          label: 'Select panel PDF',
+          url: 'https://kvsangathan.nic.in/select-panel.pdf',
+          postId: null,
+          region: null,
+        },
+      ],
+      nextStage: 'Document verification',
+      nextStepDeadline: '2026-11-30T00:00:00.000Z',
+      nextSteps: ['Report with original certificates at the allotted regional office.'],
+      provisionalConditions: ['Subject to document verification.'],
+      scorecard: {
+        url: 'https://kvsangathan.nic.in/scorecard',
+        opensAt: '2026-11-16T00:00:00.000Z',
+        closesAt: '2026-11-23T00:00:00.000Z',
+      },
+      cutoffUrl: 'https://kvsangathan.nic.in/cutoff.pdf',
+    },
+    relatedJobs: [],
+    ...overrides,
+  };
+}
+
+test('Result detail orders title, readable stage and official date, official action, then What to do next', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, { update: makeDetail() }),
+  );
+
+  assert.match(html, /Final result/);
+  assert.doesNotMatch(html, /FINAL_RESULT/);
+  assert.match(html, /14 Nov 2026/);
+  assert.doesNotMatch(html, /Added to Hodivo/);
+  assert.match(html, /<details[^>]*><summary>What to do next<\/summary>/);
+  assert.doesNotMatch(
+    html,
+    /<details[^>]*open[^>]*><summary>What to do next<\/summary>/,
+  );
+  assert.match(html, /30 Nov 2026/);
+  assert.match(html, /Report with original certificates/);
+  assert.match(html, /<details[^>]*><summary>Notice information<\/summary>/);
+  assert.doesNotMatch(html, /<h2>Update details<\/h2>/);
+  assert.doesNotMatch(html, /<h2>Result details<\/h2>/);
+  assert.doesNotMatch(html, /<h2>Supporting links<\/h2>/);
+
+  const titlePos = html.indexOf('KVS PGT Select Panel 2025</h1>');
+  const actionPos = html.indexOf('https://kvsangathan.nic.in/select-panel.pdf');
+  const nextPos = html.indexOf('What to do next');
+  assert.ok(titlePos > -1 && actionPos > titlePos, 'Official action should follow title');
+  const scorecardLink = /href="https:\/\/kvsangathan\.nic\.in\/scorecard"[^>]*>Scorecard \(16 Nov 2026 – 23 Nov 2026\)/.exec(
+    html,
+  );
+  assert.ok(scorecardLink, 'Scorecard should link to the official URL and show its availability window');
+  assert.ok(scorecardLink.index > actionPos, 'Scorecard should follow the primary result link');
+  assert.ok(nextPos > scorecardLink.index, 'Scorecard should appear before the collapsed next steps');
+});
+
+test('Result detail handles portal-only result and Added to Hodivo date fallback', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        stage: 'CBT result',
+        officialPublishedAt: null,
+        publishedAt: '2026-11-18T00:00:00.000Z',
+        details: {
+          lists: [],
+          portalUrl: 'https://bsf.gov.in/results-portal',
+          nextStage: 'Phase III',
+          nextStepDeadline: '2026-12-05T00:00:00.000Z',
+          nextSteps: ['Download Phase III call letter from the portal.'],
+        },
+      }),
+    }),
+  );
+
+  assert.match(html, /CBT result/);
+  assert.match(html, /Added to Hodivo · 18 Nov 2026/);
+  assert.match(html, /href="https:\/\/bsf\.gov\.in\/results-portal"[^>]*>Open official results page/);
+  assert.match(html, /What to do next/);
+  assert.match(html, /Phase III/);
+  assert.match(html, /5 Dec 2026/);
+});
+
+test('Result detail preserves post and region labels for multiple lists', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        title: 'DSSSB Result (Post Code 06/24)',
+        details: {
+          lists: [
+            {
+              label: 'Select List PDF',
+              url: 'https://dsssb.delhi.gov.in/east.pdf',
+              postId: '06/24',
+              region: 'Eastern Region',
+            },
+            {
+              label: 'Reserve List PDF',
+              url: 'https://dsssb.delhi.gov.in/west.pdf',
+              postId: '06/24',
+              region: 'Western Region',
+            },
+          ],
+        },
+      }),
+    }),
+  );
+
+  assert.match(html, /Select List PDF · Eastern Region/);
+  assert.match(html, /Reserve List PDF · Western Region/);
+  assert.match(html, /href="https:\/\/dsssb\.delhi\.gov\.in\/east\.pdf"/);
+  assert.match(html, /href="https:\/\/dsssb\.delhi\.gov\.in\/west\.pdf"/);
+});
+
+test('Result detail omits What to do next when no next action is announced and keeps official notice accessible', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        stage: null,
+        details: {
+          lists: [],
+          portalUrl: null,
+          nextStage: null,
+          nextStepDeadline: null,
+          nextSteps: null,
+          provisionalConditions: [],
+        },
+      }),
+    }),
+  );
+
+  assert.doesNotMatch(html, /What to do next/);
+  assert.match(html, /href="https:\/\/kvsangathan\.nic\.in\/select-panel\.pdf"/);
+  assert.match(html, /Official notice/);
+});
+
+test('Admit card detail view uses the unified layout with collapsed toggles', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        kind: 'ADMIT_CARD',
+        stage: 'Tier 1',
+        title: 'SSC CGL Tier 1 Admit Card',
+        officialPublishedAt: null,
+        publishedAt: '2026-11-20T00:00:00.000Z',
+        details: {
+          availability: 'AVAILABLE',
+          portalUrl: 'https://ssc.gov.in/login',
+          officialHelpUrl: 'https://ssc.gov.in/help',
+          releaseRule: '4 days before exam',
+          schedule: '1–15 Dec 2026',
+          requiredDocuments: ['Printed admit card', 'Photo ID'],
+          reportingInstructions: 'Report 60 minutes before gate close.',
+          instructions: 'Carry two passport photos.',
+          notes: 'Regional portals open separately.',
+        },
+      }),
+    }),
+  );
+
+  assert.match(html, /Admit card/);
+  assert.match(html, /Tier 1/);
+  assert.match(html, /Added to Hodivo · 20 Nov 2026/);
+  assert.match(html, /href="https:\/\/ssc\.gov\.in\/login"[^>]*>Admit card portal/);
+  assert.match(html, /href="https:\/\/ssc\.gov\.in\/help"[^>]*>Official help/);
+  assert.match(html, /Official notice/);
+  assert.match(html, /<details[^>]*open[^>]*><summary>What to do next<\/summary>/);
+  assert.match(html, /4 days before exam/);
+  assert.match(html, /Printed admit card, Photo ID/);
+  assert.match(html, /Carry two passport photos\./);
+  assert.match(html, /<details[^>]*><summary>Notice information<\/summary>/);
+  assert.match(html, /Regional portals open separately\./);
+  assert.doesNotMatch(html, /<h2>Update details<\/h2>/);
+  assert.doesNotMatch(html, /<h2>Admit card details<\/h2>/);
+});
+
+test('City details view omits What to do next when no instructions are present', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        kind: 'CITY_DETAILS',
+        stage: 'CBT',
+        title: 'SSC CGL Exam City Intimation',
+        details: {
+          portalUrl: 'https://ssc.gov.in/city',
+        },
+      }),
+    }),
+  );
+
+  assert.match(html, /City details/);
+  assert.match(html, /href="https:\/\/ssc\.gov\.in\/city"[^>]*>City details portal/);
+  assert.doesNotMatch(html, /What to do next/);
+  assert.match(html, /<details[^>]*><summary>Notice information<\/summary>/);
+});
+
+test('Explore this recruitment orders same-recruitment follow-up before View recruitment details and consolidates Related jobs', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'upd-res-1',
+        recruitmentId: 'rec-kvs-2025',
+        recruitment: {
+          id: 'rec-kvs-2025',
+          title: 'KVS Recruitment',
+          cycleLabel: '2025',
+          advertisementNumber: 'KVS/2025',
+        },
+        relatedUpdates: [
+          {
+            id: 'upd-unrelated',
+            slug: 'ssc-other-admit-card',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'TIER_2',
+            title: 'SSC Unrelated Admit Card',
+            summary: 'Wrong recruitment.',
+            officialNoticeUrl: 'https://ssc.gov.in/other.pdf',
+            officialPublishedAt: '2026-11-20T00:00:00.000Z',
+            verifiedAt: '2026-11-20T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-20T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-ssc-other',
+              title: 'SSC Other',
+              cycleLabel: '2025',
+            },
+          },
+          {
+            id: 'upd-dv-2',
+            slug: 'kvs-dv-call-letter-2025',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'DOCUMENT_VERIFICATION',
+            title: 'KVS Document Verification Call Letter 2025',
+            summary: 'Download DV call letter.',
+            officialNoticeUrl: 'https://kvsangathan.nic.in/dv.pdf',
+            officialPublishedAt: '2026-11-18T00:00:00.000Z',
+            verifiedAt: '2026-11-18T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-18T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-kvs-2025',
+              title: 'KVS Recruitment',
+              cycleLabel: '2025',
+            },
+          },
+        ],
+        relatedJobs: [
+          {
+            id: 'job-kvs-1',
+            slug: 'kvs-pgt-recruitment-2025',
+            postName: 'KVS PGT Recruitment 2025',
+            organization: 'Kendriya Vidyalaya Sangathan',
+            publishedAt: '2026-01-10T00:00:00.000Z',
+          },
+        ],
+      }),
+    }),
+  );
+
+  assert.match(html, /<h2[^>]*>Explore this recruitment<\/h2>/);
+  assert.doesNotMatch(html, /<h2>Related jobs<\/h2>/);
+  assert.doesNotMatch(html, /SSC Unrelated Admit Card/);
+  assert.match(html, /href="\/exam-updates\/kvs-dv-call-letter-2025"/);
+  assert.match(html, /KVS Document Verification Call Letter 2025/);
+  assert.match(html, /href="\/jobs\/kvs-pgt-recruitment-2025"/);
+  assert.match(html, /KVS PGT Recruitment 2025/);
+  assert.ok(
+    html.indexOf('KVS Document Verification Call Letter 2025') <
+      html.indexOf('KVS PGT Recruitment 2025'),
+    'follow-up update should appear before recruitment details link',
+  );
+});
+
+test('Explore this recruitment prefers a newer correction over an older admit card, and caps job links at 2', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'upd-res-1',
+        officialPublishedAt: '2026-11-14T00:00:00.000Z',
+        recruitmentId: 'rec-kvs-2025',
+        recruitment: {
+          id: 'rec-kvs-2025',
+          title: 'KVS Recruitment',
+          cycleLabel: '2025',
+        },
+        relatedUpdates: [
+          {
+            id: 'upd-old-admit',
+            slug: 'kvs-old-cbt-admit-card',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'CBT',
+            title: 'KVS CBT Admit Card 2025 (Older)',
+            summary: 'Old admit card.',
+            officialNoticeUrl: 'https://kvsangathan.nic.in/old-admit.pdf',
+            officialPublishedAt: '2026-09-01T00:00:00.000Z',
+            verifiedAt: '2026-09-01T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-09-01T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-kvs-2025',
+              title: 'KVS Recruitment',
+              cycleLabel: '2025',
+            },
+          },
+          {
+            id: 'upd-correction',
+            slug: 'kvs-select-panel-corrigendum',
+            kind: 'RESULT',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'FINAL_RESULT',
+            supersedesUpdateId: 'upd-res-1',
+            title: 'KVS PGT Select Panel 2025 — Corrigendum',
+            summary: 'Revised panel.',
+            officialNoticeUrl: 'https://kvsangathan.nic.in/corrigendum.pdf',
+            officialPublishedAt: '2026-11-18T00:00:00.000Z',
+            verifiedAt: '2026-11-18T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-18T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-kvs-2025',
+              title: 'KVS Recruitment',
+              cycleLabel: '2025',
+            },
+          },
+        ],
+        relatedJobs: [
+          {
+            id: 'job-1',
+            slug: 'kvs-pgt-1',
+            postName: 'KVS PGT Biology',
+            organization: 'KVS',
+            publishedAt: '2026-01-10T00:00:00.000Z',
+          },
+          {
+            id: 'job-2',
+            slug: 'kvs-pgt-2',
+            postName: 'KVS PGT Chemistry',
+            organization: 'KVS',
+            publishedAt: '2026-01-10T00:00:00.000Z',
+          },
+          {
+            id: 'job-3',
+            slug: 'kvs-pgt-3',
+            postName: 'KVS PGT Physics',
+            organization: 'KVS',
+            publishedAt: '2026-01-10T00:00:00.000Z',
+          },
+        ],
+      }),
+    }),
+  );
+
+  assert.match(html, /KVS PGT Select Panel 2025 — Corrigendum/);
+  assert.doesNotMatch(html, /KVS CBT Admit Card 2025 \(Older\)/);
+  assert.match(html, /KVS PGT Biology/);
+  assert.match(html, /KVS PGT Chemistry/);
+  assert.doesNotMatch(html, /KVS PGT Physics/);
+});
+
+test('Explore this recruitment omits older admit cards when no newer follow-up exists', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'upd-res-1',
+        officialPublishedAt: '2026-11-14T00:00:00.000Z',
+        recruitmentId: 'rec-kvs-2025',
+        relatedUpdates: [
+          {
+            id: 'upd-old-admit',
+            slug: 'kvs-old-cbt-admit-card',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'CBT',
+            title: 'KVS CBT Admit Card 2025 (Older)',
+            summary: 'Old admit card.',
+            officialNoticeUrl: 'https://kvsangathan.nic.in/old-admit.pdf',
+            officialPublishedAt: '2026-09-01T00:00:00.000Z',
+            verifiedAt: '2026-09-01T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-09-01T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-kvs-2025',
+              title: 'KVS Recruitment',
+              cycleLabel: '2025',
+            },
+          },
+        ],
+        relatedJobs: [
+          {
+            id: 'job-1',
+            slug: 'kvs-pgt-2025',
+            postName: 'KVS PGT 2025',
+            organization: 'KVS',
+            publishedAt: '2026-01-10T00:00:00.000Z',
+          },
+        ],
+      }),
+    }),
+  );
+
+  assert.doesNotMatch(html, /KVS CBT Admit Card 2025 \(Older\)/);
+  assert.match(html, /KVS PGT 2025/);
+});
+
+test('Explore this recruitment does not promote a late-imported notice without a newer official date', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'upd-res-1',
+        officialPublishedAt: '2026-11-14T00:00:00.000Z',
+        publishedAt: '2026-11-15T00:00:00.000Z',
+        recruitmentId: 'rec-kvs-2025',
+        relatedUpdates: [
+          {
+            id: 'upd-late-import',
+            slug: 'kvs-late-imported-admit-card',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'CBT',
+            title: 'KVS CBT Admit Card (Late Import)',
+            summary: 'Imported late without official date.',
+            officialNoticeUrl: 'https://kvsangathan.nic.in/late-admit.pdf',
+            officialPublishedAt: null,
+            verifiedAt: '2026-11-20T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-20T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-kvs-2025',
+              title: 'KVS Recruitment',
+              cycleLabel: '2025',
+            },
+          },
+        ],
+        relatedJobs: [],
+      }),
+    }),
+  );
+
+  assert.doesNotMatch(html, /KVS CBT Admit Card \(Late Import\)/);
+  assert.doesNotMatch(html, /Explore this recruitment/);
+});
+
+test('Stage 3: shows one free next-stage paper when verified examKey and stage match, and omits wrong-stage or unmatched papers', () => {
+  const matchedHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'upd-chsl-t1',
+        slug: 'ssc-chsl-tier-1-result-2025',
+        stage: 'TIER_1',
+        title: 'SSC CHSL Tier I Result 2025',
+        recruitment: {
+          id: 'rec-chsl-2025',
+          identityKey: 'ssc:chsl:2025',
+          title: 'SSC CHSL',
+          cycleLabel: '2025',
+        },
+        details: {
+          portalUrl: 'https://ssc.gov.in/chsl-result',
+          nextStage: 'Tier II',
+        },
+      }),
+      freePaper: {
+        id: 'paper-chsl-t2-2024',
+        examKey: 'ssc-chsl',
+        slug: 'ssc-chsl-tier-2-2024',
+        examName: 'SSC CHSL',
+        title: 'SSC CHSL Tier II 2024 Official Paper',
+        year: 2024,
+        stageOrPaper: 'Tier II',
+        answerKeyStatus: 'FINAL',
+      },
+    }),
+  );
+
+  assert.match(matchedHtml, /Practice for Tier II/);
+  assert.match(matchedHtml, /Tier II previous-year papers/);
+  assert.match(matchedHtml, /href="\/papers\/ssc-chsl\/ssc-chsl-tier-2-2024"/);
+
+  const wrongStageHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'upd-chsl-t1',
+        stage: 'TIER_1',
+        title: 'SSC CHSL Tier I Result 2025',
+        recruitment: {
+          id: 'rec-chsl-2025',
+          identityKey: 'ssc:chsl:2025',
+          title: 'SSC CHSL',
+          cycleLabel: '2025',
+        },
+        details: {
+          portalUrl: 'https://ssc.gov.in/chsl-result',
+          nextStage: 'Tier II',
+        },
+      }),
+      freePaper: {
+        id: 'paper-chsl-t1-2024',
+        examKey: 'ssc-chsl',
+        slug: 'ssc-chsl-tier-1-2024',
+        examName: 'SSC CHSL',
+        title: 'SSC CHSL Tier I 2024 Official Paper',
+        year: 2024,
+        stageOrPaper: 'Tier I',
+        answerKeyStatus: 'FINAL',
+      },
+    }),
+  );
+
+  assert.doesNotMatch(wrongStageHtml, /Practice for/);
+  assert.doesNotMatch(wrongStageHtml, /ssc-chsl-tier-1-2024/);
+});
+
+test('Stage 4: renders the standard Recommended study resources card (Test series + Amazon books) on Result and Admit Card pages', () => {
+  const mixedRecommendation = {
+    mode: 'MIXED' as const,
+    primary: {
+      id: 'ssc-chsl-t2-examatlas',
+      provider: 'ExamAtlas',
+      providerKey: 'examatlas' as const,
+      resourceType: 'TEST_SERIES' as const,
+      title: 'SSC CHSL Tier II Mock Test Series',
+      url: 'https://examatlas.com/ssc-chsl',
+      isSearchFallback: false,
+    },
+    contextualSearch: {
+      id: 'amazon-fallback',
+      provider: 'Amazon',
+      providerKey: 'amazon' as const,
+      resourceType: 'BOOK' as const,
+      title: 'SSC CHSL Previous Year Papers & Books',
+      url: 'https://www.amazon.in/s?k=ssc+chsl&tag=hodivo-21',
+      isSearchFallback: true,
+    },
+  };
+
+  const resultHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'upd-chsl-t1',
+        slug: 'ssc-chsl-tier-1-result-2025',
+        stage: 'TIER_1',
+        title: 'SSC CHSL Tier I Result 2025',
+      }),
+      paidRecommendation: mixedRecommendation,
+    }),
+  );
+
+  assert.match(resultHtml, /Recommended study resources/);
+  assert.match(resultHtml, /Test series/);
+  assert.match(resultHtml, /SSC CHSL Tier II Mock Test Series/);
+  assert.match(resultHtml, /ExamAtlas/);
+  assert.match(resultHtml, /Books &amp; ebooks/);
+  assert.match(resultHtml, /SSC CHSL Previous Year Papers &amp; Books/);
+  assert.match(resultHtml, /Browse on Amazon/);
+
+  const admitCardHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        kind: 'ADMIT_CARD',
+        stage: 'PRELIMS',
+        title: 'IBPS RRB Office Assistant Prelims Admit Card 2026',
+        details: { portalUrl: 'https://ibpsreg.ibps.in' },
+      }),
+      paidRecommendation: mixedRecommendation,
+    }),
+  );
+
+  assert.match(admitCardHtml, /Recommended study resources/);
+  assert.match(admitCardHtml, /SSC CHSL Tier II Mock Test Series/);
+});
+
+test('Recommended jobs and papers show concrete clickable items when no direct recruitment links exist', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        relatedUpdates: [],
+        relatedJobs: [],
+      }),
+      recommendedJobs: [
+        {
+          id: 'job-rrb-1',
+          slug: 'rrb-ntpc-2026',
+          postName: 'RRB NTPC Graduate Posts 2026',
+          organization: 'Railway Recruitment Board',
+          educationRequired: 'Graduate',
+          locations: ['All India'],
+          applicationLastDate: '2027-01-08T00:00:00.000Z',
+        },
+      ],
+      recommendedPaperHubs: [
+        {
+          examKey: 'rrb-ntpc',
+          examName: 'RRB NTPC',
+          paperCount: 12,
+          latestYear: 2025,
+          href: '/papers/rrb-ntpc',
+        },
+      ],
+    }),
+  );
+
+  assert.doesNotMatch(html, /Explore this recruitment/);
+  assert.match(html, /Recommended open jobs/);
+  assert.match(html, /RRB NTPC Graduate Posts 2026/);
+  assert.match(html, /href="\/jobs\/rrb-ntpc-2026"/);
+  assert.match(html, /Previous-year papers/);
+  assert.match(html, /RRB NTPC/);
+  assert.match(html, /href="\/papers\/rrb-ntpc"/);
+  assert.doesNotMatch(html, /Free on Hodivo/);
+});
+
+test('Explore this recruitment renders with only a linked job and hides when both links are absent', () => {
+  const onlyJobHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        relatedUpdates: [],
+        relatedJobs: [
+          {
+            id: 'job-1',
+            slug: 'kvs-pgt-2025',
+            postName: 'KVS PGT 2025',
+            organization: 'KVS',
+            publishedAt: '2026-01-10T00:00:00.000Z',
+          },
+        ],
+      }),
+    }),
+  );
+  assert.match(onlyJobHtml, /<h2[^>]*>Explore this recruitment<\/h2>/);
+  assert.match(onlyJobHtml, /KVS PGT 2025/);
+  assert.match(onlyJobHtml, /href="\/jobs\/kvs-pgt-2025"/);
+
+  const neitherHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        relatedUpdates: [],
+        relatedJobs: [],
+      }),
+    }),
+  );
+  assert.doesNotMatch(neitherHtml, /Explore this recruitment/);
+  assert.doesNotMatch(neitherHtml, /Related jobs/);
+});

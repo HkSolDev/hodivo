@@ -100,6 +100,7 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 | :--------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
 | Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata`        | `components/jobs/job-sharing.ts`                                        |
 | Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined` | `components/jobs/job-hubs.ts`                                           |
+| Open directory (`/jobs`) reuses Home All Jobs catalog UI + archive metadata  | `app/jobs/page.tsx` → `app/page.tsx`                                    |
 | Archive/Hub view (`JobsArchiveView`) & shared state/degree links             | `components/jobs/jobs-archive-view.tsx`                                 |
 | `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`                     | `frontend/public-job-filters.ts`, `frontend/home-view.ts`               |
 | `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion`    | `components/jobs/job-search-controls.tsx`                               |

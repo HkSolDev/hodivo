@@ -28,6 +28,8 @@ import { AffiliateRecommendationCard } from '../recommendations/affiliate-recomm
 import { jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
+  examUpdatePublicationDate,
+  examUpdateStageLabel,
   type ExamUpdateSummary,
 } from '../exam-updates/exam-updates-data';
 
@@ -1472,21 +1474,27 @@ export function JobDetailContent({
             <section id="exam-updates" className={styles.card}>
               <h2>Exam updates</h2>
               <ul className={styles.bulletList}>
-                {examUpdates.map((update) => (
-                  <li key={update.id}>
-                    <Link
-                      href={`/exam-updates/${encodeURIComponent(update.slug)}`}
-                    >
-                      {update.title}
-                    </Link>
-                    <span className="small muted">
-                      {' '}
-                      · {examUpdateKindLabel(update.kind)} ·{' '}
-                      {update.recruitment.cycleLabel}
-                      {update.stage ? ` · ${update.stage}` : ''}
-                    </span>
-                  </li>
-                ))}
+                {examUpdates.map((update) => {
+                  const meta = [
+                    examUpdateKindLabel(update.kind),
+                    examUpdateStageLabel(update.stage),
+                    examUpdatePublicationDate(update)?.text,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+                  return (
+                    <li key={update.id}>
+                      <Link
+                        href={`/exam-updates/${encodeURIComponent(update.slug)}`}
+                      >
+                        {update.title}
+                      </Link>
+                      {meta ? (
+                        <span className="small muted"> · {meta}</span>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}

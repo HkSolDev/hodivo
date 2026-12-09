@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { SearchSubmitButton } from '../jobs/search-submit-button';
 import {
   examUpdateKindLabel,
+  examUpdatePublicationDate,
+  examUpdateStageLabel,
   examUpdateStatusLabel,
-  formatExamUpdateDate,
   type ExamUpdateListFilter,
   type ExamUpdateSummary,
 } from './exam-updates-data';
@@ -43,26 +44,52 @@ export function examUpdatesTabHref(tab: ExamUpdatesTab, q: string): string {
   return `/exam-updates?${params.toString()}`;
 }
 
-function ExamUpdateCard({ update }: { update: ExamUpdateSummary }) {
-  const published = formatExamUpdateDate(
-    update.officialPublishedAt ?? update.publishedAt,
-  );
+function ExamUpdateCard({
+  update,
+  showKindBadge,
+}: {
+  update: ExamUpdateSummary;
+  showKindBadge: boolean;
+}) {
+  const stage = examUpdateStageLabel(update.stage);
+  const publicationDate = examUpdatePublicationDate(update);
+  const showBadges = showKindBadge || update.status !== 'PUBLISHED';
+
   return (
     <li className={styles.card}>
-      <div className={styles.cardHeader}>
-        <span className={styles.kind}>{examUpdateKindLabel(update.kind)}</span>
-        {update.status !== 'PUBLISHED' && (
-          <span className={styles.status}>
-            {examUpdateStatusLabel(update.status)}
+      <Link
+        href={`/exam-updates/${encodeURIComponent(update.slug)}`}
+        className={styles.rowLink}
+      >
+        <div className={styles.rowMain}>
+          {showBadges && (
+            <div className={styles.cardHeader}>
+              {showKindBadge && (
+                <span className={styles.kind}>
+                  {examUpdateKindLabel(update.kind)}
+                </span>
+              )}
+              {update.status !== 'PUBLISHED' && (
+                <span className={styles.status}>
+                  {examUpdateStatusLabel(update.status)}
+                </span>
+              )}
+            </div>
+          )}
+          <h2 className={styles.title}>{update.title}</h2>
+          {stage && <span className={styles.stage}>{stage}</span>}
+        </div>
+        {publicationDate && (
+          <span className={styles.cardDate}>
+            {stage && (
+              <span className={styles.mobileSep} aria-hidden="true">
+                {' · '}
+              </span>
+            )}
+            {publicationDate.text}
           </span>
         )}
-        {published && <span className={styles.cardDate}>{published}</span>}
-      </div>
-      <h2 className={styles.title}>
-        <Link href={`/exam-updates/${encodeURIComponent(update.slug)}`}>
-          {update.title}
-        </Link>
-      </h2>
+      </Link>
     </li>
   );
 }
@@ -132,7 +159,11 @@ export function ExamUpdatesList({
       ) : (
         <ul className={styles.list}>
           {items.map((update) => (
-            <ExamUpdateCard key={update.id} update={update} />
+            <ExamUpdateCard
+              key={update.id}
+              update={update}
+              showKindBadge={update.kind === 'CITY_DETAILS'}
+            />
           ))}
         </ul>
       )}

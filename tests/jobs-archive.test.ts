@@ -384,3 +384,14 @@ test('Level 4 readable slugs avoid collisions, strip parenthetical noise, and wi
     entries.some((e) => e.url === `https://hodivo.app/jobs/${longSlug}`),
   );
 });
+
+test('/jobs page reuses the home All Jobs catalog UI while keeping open-directory metadata', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(
+    new URL('../app/jobs/page.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(source, /import HomePage from '\.\.\/page'/);
+  assert.match(source, /<HomePage searchParams=\{props\.searchParams\} \/>/);
+  assert.match(source, /jobsArchiveMetadata\('open'/);
+});

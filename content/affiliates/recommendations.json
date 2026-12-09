@@ -467,6 +467,53 @@
       "mode": "MIXED",
       "isFree": false,
       "active": true
+    },
+    {
+      "id": "daily-current-affairs-practice-examatlas",
+      "provider": "examatlas",
+      "offerTitle": "Daily Current Affairs Practice Set",
+      "resourceType": "MOCK_TEST",
+      "examKey": "current-affairs",
+      "trackedUrl": "https://examatlas.com/practice-tests/daily-current-affairs-practice-set?ref=HODIVO",
+      "mode": "MIXED",
+      "isFree": true,
+      "active": true
+    },
+    {
+      "id": "ctet-paper1-500-expected-ebook-examatlas",
+      "provider": "examatlas",
+      "offerTitle": "CTET Paper 1 500 Most Expected Questions Ebook",
+      "resourceType": "EBOOK",
+      "examKey": "ctet",
+      "tier": "paper 1",
+      "trackedUrl": "https://examatlas.com/ebooks/ctet-paper-1-500-most-expected-questions?ref=HODIVO",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "sbi-clerk-500-expected-ebook-examatlas",
+      "provider": "examatlas",
+      "offerTitle": "SBI Clerk Prelims 500 Most Expected Questions 2026 Ebook",
+      "resourceType": "EBOOK",
+      "examKey": "sbi-clerk",
+      "tier": "prelims",
+      "trackedUrl": "https://examatlas.com/ebooks/sbi-clerk-prelims-500-most-expected-questions-2026?ref=HODIVO",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "bpsc-tre-gs-ebook-examatlas",
+      "provider": "examatlas",
+      "offerTitle": "BPSC TRE 4.0 General Studies (Samanya Adhyan) Ebook",
+      "resourceType": "EBOOK",
+      "examKey": "bpsc-tre",
+      "subject": "general studies",
+      "trackedUrl": "https://examatlas.com/ebooks/bpsc-tre-4-general-studies-samanya-adhyan?ref=HODIVO",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
     }
   ]
 }

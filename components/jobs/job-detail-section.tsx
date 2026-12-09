@@ -139,12 +139,14 @@ export function SimilarJobsShelf({
   id,
   title,
   viewAllHref,
+  viewAllLabel = 'View all open jobs →',
   classNames,
   children,
 }: {
   id: string;
   title: string;
   viewAllHref: string;
+  viewAllLabel?: string;
   classNames: {
     section: string;
     header: string;
@@ -194,7 +196,7 @@ export function SimilarJobsShelf({
             ›
           </button>
           <Link href={viewAllHref} className="small">
-            View all open jobs →
+            {viewAllLabel}
           </Link>
         </div>
       </div>
