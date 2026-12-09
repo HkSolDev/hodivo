@@ -47,8 +47,10 @@ export function listPublicJobs(
   now = new Date(),
   trendingScores?: ReadonlyMap<string, number>,
 ) {
-  const popular = filters?.sort === 'popular';
-  const status = popular ? 'open' : (filters?.status ?? 'open');
+  const useRankedFeed =
+    filters?.sort === 'newest' || filters?.sort === 'popular';
+  const status =
+    filters?.sort === 'popular' ? 'open' : (filters?.status ?? 'open');
   const conditions: Prisma.PostWhereInput[] =
     status === 'all'
       ? []
@@ -101,8 +103,6 @@ export function listPublicJobs(
       ],
     });
   }
-  if (popular)
-    conditions.push({ id: { in: [...(trendingScores?.keys() ?? [])] } });
   const where: Prisma.PostWhereInput = { AND: conditions };
   // Sorting applies to the entire matching set before pagination.
   // Unknown values (missing deadline / unknown first publication) sort last.
@@ -130,7 +130,7 @@ export function listPublicJobs(
         reviewedDetails: true,
       } as const;
       const posts = await (async () => {
-        if (!popular || !trendingScores?.size) {
+        if (!useRankedFeed || !trendingScores?.size) {
           return db.post.findMany({
             skip,
             take: pageSize,
@@ -181,7 +181,9 @@ export function listPublicJobs(
           ...item,
           appointmentType,
           locations,
-          ...(popular ? { popularityRank: skip + index + 1 } : {}),
+          ...(filters?.sort === 'popular'
+            ? { popularityRank: skip + index + 1 }
+            : {}),
         };
       });
       return {

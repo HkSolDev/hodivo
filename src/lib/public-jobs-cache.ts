@@ -99,9 +99,9 @@ export function createPublicJobsCache(
     database = prismaRead,
     now = new Date(),
   ) {
-    const popular = filters?.sort === 'popular';
+    const ranked = filters?.sort === 'newest' || filters?.sort === 'popular';
     const fields =
-      popular && redis.isReady
+      ranked && redis.isReady
         ? await withDeadline(redis.hGetAll(JOB_TRENDING_KEY))
         : undefined;
     const snapshot = fields && readJobVisitors(fields, now.getTime(), true);
@@ -111,7 +111,7 @@ export function createPublicJobsCache(
       !redis.isReady ||
       page !== 1 ||
       (pageSize !== 10 && pageSize !== 30) ||
-      (filters?.sort !== 'newest' && !snapshot) ||
+      !ranked ||
       filters?.q ||
       filters?.qualification ||
       filters?.state ||
@@ -130,7 +130,7 @@ export function createPublicJobsCache(
     if (!revision) return load();
     const date = indiaDateKey(now);
     const key = snapshot
-      ? `hodivo:jobs:popular:v3:${date}:${pageSize}:${revision}:${snapshot.revision}`
+      ? `hodivo:jobs:ranked:v1:${date}:${pageSize}:${revision}:${snapshot.revision}`
       : `hodivo:jobs:listing:v2:${date}:${pageSize}:${revision}`;
     const stored = await withDeadline(redis.get(key));
     if (stored) {

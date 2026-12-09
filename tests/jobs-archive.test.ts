@@ -269,11 +269,19 @@ test('buildSitemapEntries includes only populated hubs and omits empty hubs', ()
   assert.ok(!urls.includes('https://hodivo.app/jobs/phd'));
 });
 
-test('State filter and 3-pill sort work cleanly across Home and hubs', () => {
+test('State filter and 2-pill sort work cleanly across Home and hubs', () => {
   assert.deepEqual(
-    PUBLIC_SORT_OPTIONS.map((opt) => opt.value),
-    ['newest', 'popular', 'soonest'],
+    PUBLIC_SORT_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
+    [
+      { value: 'newest', label: 'Top' },
+      { value: 'soonest', label: 'Closing soon' },
+    ],
   );
+  assert.deepEqual(readJobFilters(new URLSearchParams('sort=popular')), {
+    q: '',
+    qualification: '',
+    sort: 'popular',
+  });
 
   assert.deepEqual(readJobFilters(new URLSearchParams('state=bihar')), {
     q: '',
