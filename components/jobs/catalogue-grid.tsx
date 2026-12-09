@@ -115,11 +115,13 @@ export function CatalogueGrid({
   filters,
   view,
   result,
+  basePath = '/',
 }: {
   page: number;
   filters: JobFilters;
   view: HomeView;
   result: JobsApiResponse | null;
+  basePath?: '/' | '/jobs';
 }) {
   const hasFilters = Boolean(
     filters.q || filters.qualification || filters.state,
@@ -222,7 +224,7 @@ export function CatalogueGrid({
               loadPage={loadHomeCataloguePage.bind(null, query)}
               view={view}
               className={listClassName}
-              continuous
+              continuous={basePath !== '/jobs'}
             >
               {cards}
             </JobsArchiveLoadMore>
@@ -232,7 +234,10 @@ export function CatalogueGrid({
             </HomeLayoutList>
           )}
           {result.pagination.totalPages > 1 && (
-            <details className={styles.browsePages}>
+            <details
+              className={styles.browsePages}
+              open={basePath === '/jobs'}
+            >
               <summary>Browse by page</summary>
               <nav aria-label="Job pages">
                 {result.pagination.page > 1 && (
@@ -241,6 +246,7 @@ export function CatalogueGrid({
                     page={result.pagination.page - 1}
                     view={view}
                     rel="prev"
+                    basePath={basePath}
                   >
                     ← Previous page
                   </HomePaginationLink>
@@ -251,6 +257,7 @@ export function CatalogueGrid({
                     page={result.pagination.page + 1}
                     view={view}
                     rel="next"
+                    basePath={basePath}
                   >
                     Next page →
                   </HomePaginationLink>

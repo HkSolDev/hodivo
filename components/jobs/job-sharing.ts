@@ -520,6 +520,51 @@ export function jobApplicationDaysRemaining(
   );
 }
 
+export type DeadlineUrgencyTier =
+  | 'closed'
+  | 'critical'
+  | 'soon'
+  | 'normal'
+  | 'unknown';
+
+export function jobDeadlineUrgency(
+  daysRemaining: number | null,
+  applicationWindowDays?: number | null,
+): {
+  tier: DeadlineUrgencyTier;
+  daysRemaining: number | null;
+  progressPercent: number | null;
+} {
+  if (daysRemaining === null) {
+    return { tier: 'unknown', daysRemaining: null, progressPercent: null };
+  }
+  if (daysRemaining < 0) {
+    return { tier: 'closed', daysRemaining, progressPercent: 100 };
+  }
+  const tier: DeadlineUrgencyTier =
+    daysRemaining <= 1 ? 'critical' : daysRemaining <= 7 ? 'soon' : 'normal';
+
+  let progressPercent: number;
+  if (daysRemaining === 0) {
+    progressPercent = 100;
+  } else if (
+    typeof applicationWindowDays === 'number' &&
+    applicationWindowDays > 0
+  ) {
+    const elapsed = Math.max(0, applicationWindowDays - daysRemaining);
+    const raw = Math.round((elapsed / applicationWindowDays) * 100);
+    progressPercent = Math.min(96, Math.max(12, raw));
+  } else if (daysRemaining === 1) {
+    progressPercent = 92;
+  } else if (daysRemaining <= 7) {
+    progressPercent = Math.round(70 + ((7 - daysRemaining) / 6) * 18);
+  } else {
+    progressPercent = 35;
+  }
+
+  return { tier, daysRemaining, progressPercent };
+}
+
 export function isJobApplicationClosed(
   job: Pick<JobDetailData, 'applicationLastDate' | 'reviewedDetails'>,
   now = new Date(),

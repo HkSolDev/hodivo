@@ -1,12 +1,15 @@
 import React, { type ReactNode } from 'react';
 import Link from 'next/link';
-import { indiaDateKey } from '@/frontend/india-date';
 import {
   shortenQualificationPoint,
   summarizeQualification,
 } from '@/lib/jobs/format-qualification';
 import styles from './job-card.module.css';
-import { jobPath } from './job-sharing';
+import {
+  jobApplicationDaysRemaining,
+  jobDeadlineUrgency,
+  jobPath,
+} from './job-sharing';
 import { SaveJobButton } from './save-job-button';
 
 export interface PublicJobItem {
@@ -61,9 +64,21 @@ export function JobCard({
 }) {
   const visitors = job.visitorCount ?? 0;
   const applyBy = formatDate(job.applicationLastDate);
-  const closesToday =
-    applyBy !== null &&
-    job.applicationLastDate?.slice(0, 10) === indiaDateKey();
+  const daysRemaining =
+    applyBy !== null
+      ? jobApplicationDaysRemaining({
+          applicationLastDate: job.applicationLastDate,
+        })
+      : null;
+  const urgency = jobDeadlineUrgency(daysRemaining);
+  const closesToday = urgency.daysRemaining === 0;
+  const urgentLabel = closesToday
+    ? 'Last day to apply'
+    : urgency.tier === 'critical'
+      ? '1 day left'
+      : urgency.tier === 'soon' && urgency.daysRemaining !== null
+        ? `${urgency.daysRemaining} days left`
+        : null;
   const { points: qualPoints, chips: qualChips } = summarizeQualification(
     job.educationRequired,
   );
@@ -143,10 +158,26 @@ export function JobCard({
           </div>
         )}
         <div className={styles.primaryStatusRow}>
-          <p className={styles.deadline} data-job-deadline>
-            {closesToday ? (
+          <p
+            className={styles.deadline}
+            data-job-deadline
+            data-deadline-urgency={
+              urgency.tier === 'critical' || urgency.tier === 'soon'
+                ? urgency.tier
+                : undefined
+            }
+          >
+            {urgentLabel ? (
               <>
-                <span className={styles.deadlineToday}>Last day to apply</span>{' '}
+                <span
+                  className={
+                    urgency.tier === 'critical'
+                      ? styles.deadlineToday
+                      : styles.deadlineSoon
+                  }
+                >
+                  {urgentLabel}
+                </span>{' '}
                 <time dateTime={job.applicationLastDate?.slice(0, 10)}>
                   {applyBy}
                 </time>

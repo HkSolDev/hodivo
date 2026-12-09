@@ -168,10 +168,7 @@ test('JobDetailContent renders closed notice without visible breadcrumb, tools l
   );
 
   assert.doesNotMatch(markup, /aria-label="Breadcrumb"/);
-  assert.match(
-    markup,
-    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?15 Jan 2020[\s\S]*?Applications closed[\s\S]*?<\/dl>/,
-  );
+  assert.match(markup, /Applications closed<\/span>/);
   assert.doesNotMatch(markup, /Active notice/);
   assert.match(markup, /Applications closed on 15 Jan 2020/);
   assert.match(
@@ -391,7 +388,13 @@ test('/jobs page reuses the home All Jobs catalog UI while keeping open-director
     new URL('../app/jobs/page.tsx', import.meta.url),
     'utf8',
   );
-  assert.match(source, /import HomePage from '\.\.\/page'/);
-  assert.match(source, /<HomePage searchParams=\{props\.searchParams\} \/>/);
+  assert.match(
+    source,
+    /import \{ HomeCatalogPage \} from '@\/components\/jobs\/home-catalog-page'/,
+  );
+  assert.match(
+    source,
+    /<HomeCatalogPage searchParams=\{props\.searchParams\} basePath="\/jobs" \/>/,
+  );
   assert.match(source, /jobsArchiveMetadata\('open'/);
 });

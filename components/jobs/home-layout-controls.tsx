@@ -102,21 +102,31 @@ export function HomePaginationLink({
   page,
   view,
   rel,
+  basePath = '/',
   children,
 }: {
   filters: JobFilters;
   page: number;
   view: HomeView;
   rel: 'prev' | 'next';
+  basePath?: '/' | '/jobs';
   children: ReactNode;
 }) {
   const syncedView = useSyncedHomeView(view);
+  const hasFilters = Boolean(
+    filters.q ||
+      filters.qualification ||
+      filters.state ||
+      filters.sort !== 'newest',
+  );
+  const href =
+    basePath === '/jobs' && !hasFilters
+      ? page > 1
+        ? `/jobs?page=${page}`
+        : '/jobs'
+      : `${basePath}?${homeSearchParams(filters, page, syncedView)}#jobs`;
   return (
-    <Link
-      prefetch={false}
-      rel={rel}
-      href={`/?${homeSearchParams(filters, page, syncedView)}#jobs`}
-    >
+    <Link prefetch={false} rel={rel} href={href}>
       {children}
     </Link>
   );
