@@ -439,7 +439,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
           exact: true,
         });
         const latestBtn = sortGroup.getByRole('button', {
-          name: 'Latest',
+          name: 'Top',
           exact: true,
         });
         // First gated use of soonest in this server run: it reaches the API.
@@ -561,7 +561,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       exact: true,
     });
     const latest = sortGroup.getByRole('button', {
-      name: 'Latest',
+      name: 'Top',
       exact: true,
     });
     await expect(closingSoon).toHaveAttribute('aria-pressed', 'true');
@@ -605,7 +605,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
         name: 'Sort all jobs',
       });
       await expect(
-        sortGroup.getByRole('button', { name: 'Latest', exact: true }),
+        sortGroup.getByRole('button', { name: 'Top', exact: true }),
       ).toHaveAttribute('aria-pressed', 'true');
       assert.deepEqual(await getVisibleCardIds(noJsPage), NEWEST);
 
