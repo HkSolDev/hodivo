@@ -102,21 +102,33 @@ export function HomePaginationLink({
   page,
   view,
   rel,
+  basePath = '/',
   children,
 }: {
   filters: JobFilters;
   page: number;
   view: HomeView;
   rel: 'prev' | 'next';
+  basePath?: '/' | '/jobs';
   children: ReactNode;
 }) {
   const syncedView = useSyncedHomeView(view);
+  const hasFilters = Boolean(
+    filters.q ||
+    filters.qualification ||
+    filters.state ||
+    filters.sort !== 'newest',
+  );
+  const params = homeSearchParams(filters, page, syncedView);
+  if (basePath === '/' && page === 1) params.set('page', '1');
+  const href =
+    basePath === '/jobs' && !hasFilters
+      ? page > 1
+        ? `/jobs?page=${page}`
+        : '/jobs'
+      : `${basePath}?${params}#jobs`;
   return (
-    <Link
-      prefetch={false}
-      rel={rel}
-      href={`/?${homeSearchParams(filters, page, syncedView)}#jobs`}
-    >
+    <Link prefetch={false} rel={rel} href={href}>
       {children}
     </Link>
   );
@@ -127,11 +139,13 @@ export function HomeLayoutControls({
   view,
   scope = 'all',
   page = 1,
+  basePath = '/',
 }: {
   filters: JobFilters;
   view: HomeView;
   scope?: 'all' | 'rec';
   page?: number;
+  basePath?: '/' | '/jobs';
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -141,7 +155,7 @@ export function HomeLayoutControls({
   params.delete(key);
   return (
     <form
-      action="/"
+      action={basePath}
       method="get"
       onSubmit={(event) => {
         const submitter =
@@ -155,7 +169,7 @@ export function HomeLayoutControls({
         if (syncedView[key] === nextMode) return;
         const nextParams = new URLSearchParams(params);
         nextParams.set(key, nextMode);
-        const nextHref = `/?${nextParams}${window.location.hash}`;
+        const nextHref = `${basePath}?${nextParams}${window.location.hash}`;
         const pendingSearch = Boolean(
           document.querySelector('[data-search-pending="true"]'),
         );

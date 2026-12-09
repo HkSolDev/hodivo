@@ -344,7 +344,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       const page: Page = await context.newPage();
 
       try {
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
 
         // Default order is Newest (first publication desc, equal timestamps
@@ -426,7 +426,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       const page: Page = await browser.newPage();
       try {
         await installCardObserver(page);
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
         await page.evaluate(() => {
           (window as unknown as { __cardStates: unknown[] }).__cardStates = [];
@@ -486,7 +486,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
     async () => {
       const page: Page = await browser.newPage();
       try {
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
         const sortGroup = page.getByRole('group', {
           name: 'Sort all jobs',
@@ -497,7 +497,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
         });
         // A q filter creates a fresh cache identity, so this gated soonest
         // request really reaches the fixture API.
-        await page.goto(`${origin}/?q=Junior`);
+        await page.goto(`${origin}/jobs?q=Junior`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
         const gateSoonest = createGate();
         gateMap.set('soonest', gateSoonest);
@@ -554,7 +554,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
     const page: Page = await browser.newPage();
 
     // Deep link directly to ?sort=soonest
-    await page.goto(`${origin}/?sort=soonest#jobs`);
+    await page.goto(`${origin}/jobs?sort=soonest#jobs`);
     const sortGroup = page.getByRole('group', { name: 'Sort all jobs' });
     const closingSoon = sortGroup.getByRole('button', {
       name: 'Closing soon',
@@ -600,7 +600,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       });
       const noJsPage: Page = await noJsContext.newPage();
 
-      await noJsPage.goto(origin);
+      await noJsPage.goto(`${origin}/jobs`);
       const sortGroup = noJsPage.getByRole('group', {
         name: 'Sort all jobs',
       });

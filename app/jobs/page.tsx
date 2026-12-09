@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
+import { HomeCatalogPage } from '@/components/jobs/home-catalog-page';
 import {
-  JobsArchiveView,
   jobsArchiveMetadata,
   parseArchivePageParam,
 } from '@/components/jobs/jobs-archive-view';
@@ -15,6 +15,5 @@ export async function generateMetadata(props: {
 export default async function JobsDirectoryPage(props: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const page = parseArchivePageParam((await props.searchParams) ?? {});
-  return <JobsArchiveView status="open" page={page} incremental />;
+  return <HomeCatalogPage searchParams={props.searchParams} basePath="/jobs" />;
 }

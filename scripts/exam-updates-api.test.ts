@@ -71,6 +71,296 @@ test('exam-update import rejects a payload for a different kind before writing',
   assert.equal(response.statusCode, 400);
 });
 
+test('public exam-updates list exposes stage, officialPublishedAt and publishedAt', async (t) => {
+  const sampleRow = {
+    id: 'upd-res-1',
+    slug: 'dsssb-post-code-06-24-final-result',
+    kind: 'RESULT',
+    scope: 'POST_SCOPED',
+    stage: 'TIER_1',
+    title: 'DSSSB Tier I Result (Post Code 06/24)',
+    details: { nextStage: 'Tier II' },
+    summary: 'Official result notice.',
+    officialNoticeUrl: 'https://dsssb.delhi.gov.in/example-result.pdf',
+    officialPublishedAt: '2026-11-10T00:00:00.000Z',
+    verifiedAt: '2026-11-11T00:00:00.000Z',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-12T00:00:00.000Z',
+    recruitment: {
+      id: 'rec-1',
+      identityKey: 'dsssb:2024',
+      issuerKey: 'dsssb',
+      title: 'DSSSB Recruitment',
+      cycleLabel: '2024',
+      advertisementNumber: '06/24',
+      officialNotificationUrl: 'https://dsssb.delhi.gov.in/advt-06-24.pdf',
+    },
+  };
+  let capturedSelect: Record<string, unknown> | undefined;
+  const fakeReadDb = {
+    recruitmentUpdate: {
+      findMany: async (args: { select?: Record<string, unknown> }) => {
+        capturedSelect = args.select;
+        return [sampleRow];
+      },
+    },
+  } as unknown as Parameters<typeof buildApp>[2];
+  const app = buildApp(
+    undefined,
+    { AUTH_ENABLED: 'false', INGEST_TOKEN: token },
+    fakeReadDb,
+  );
+  t.after(() => app.close());
+
+  const response = await app.inject({
+    method: 'GET',
+    url: '/api/exam-updates?kind=RESULTS',
+  });
+  assert.equal(response.statusCode, 200);
+  assert.equal(capturedSelect?.stage, true);
+  assert.equal(capturedSelect?.officialPublishedAt, true);
+  assert.equal(capturedSelect?.publishedAt, true);
+  const body = response.json() as {
+    items: Array<Record<string, unknown>>;
+    nextCursor: string | null;
+  };
+  assert.equal(body.items.length, 1);
+  assert.equal(body.items[0].stage, 'TIER_1');
+  assert.equal(body.items[0].nextStage, 'Tier II');
+  assert.equal(Object.hasOwn(body.items[0], 'details'), false);
+  assert.equal(body.items[0].officialPublishedAt, '2026-11-10T00:00:00.000Z');
+  assert.equal(body.items[0].publishedAt, '2026-11-12T00:00:00.000Z');
+  assert.equal(body.nextCursor, null);
+});
+
+test('public exam-update detail exposes published same-recruitment relatedUpdates', async (t) => {
+  const detailRow = {
+    id: 'upd-res-1',
+    slug: 'kvs-select-panel-2025',
+    recruitmentId: 'rec-kvs-2025',
+    kind: 'RESULT',
+    scope: 'RECRUITMENT_WIDE',
+    stage: 'FINAL_RESULT',
+    title: 'KVS PGT Select Panel 2025',
+    summary: 'Official select panel released.',
+    officialNoticeUrl: 'https://kvsangathan.nic.in/panel.pdf',
+    officialPublishedAt: '2026-11-14T00:00:00.000Z',
+    verifiedAt: '2026-11-14T12:00:00.000Z',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-16T00:00:00.000Z',
+    details: { lists: [] },
+    recruitment: {
+      id: 'rec-kvs-2025',
+      identityKey: 'kvs:2025',
+      issuerKey: 'kvs',
+      title: 'KVS Recruitment',
+      cycleLabel: '2025',
+      advertisementNumber: 'KVS/2025',
+      officialNotificationUrl: 'https://kvsangathan.nic.in/advt.pdf',
+    },
+  };
+  const followUpRow = {
+    id: 'upd-dv-2',
+    slug: 'kvs-dv-schedule-2025',
+    kind: 'ADMIT_CARD',
+    scope: 'RECRUITMENT_WIDE',
+    stage: 'DOCUMENT_VERIFICATION',
+    title: 'KVS Document Verification Call Letter 2025',
+    summary: 'Download DV call letter.',
+    officialNoticeUrl: 'https://kvsangathan.nic.in/dv.pdf',
+    officialPublishedAt: '2026-11-18T00:00:00.000Z',
+    verifiedAt: '2026-11-18T02:00:00.000Z',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-18T03:00:00.000Z',
+    recruitment: detailRow.recruitment,
+  };
+  let capturedWhere: Record<string, unknown> | undefined;
+  const fakeReadDb = {
+    recruitmentUpdate: {
+      findFirst: async (args: { where?: Record<string, unknown> }) =>
+        args.where?.slug ? detailRow : null,
+      findMany: async (args: { where?: Record<string, unknown> }) => {
+        capturedWhere = args.where;
+        return [followUpRow];
+      },
+    },
+    post: {
+      findMany: async () => [],
+    },
+  } as unknown as Parameters<typeof buildApp>[2];
+  const app = buildApp(
+    undefined,
+    { AUTH_ENABLED: 'false', INGEST_TOKEN: token },
+    fakeReadDb,
+  );
+  t.after(() => app.close());
+
+  const response = await app.inject({
+    method: 'GET',
+    url: '/api/exam-updates/kvs-select-panel-2025',
+  });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(capturedWhere, {
+    recruitmentId: 'rec-kvs-2025',
+    status: 'PUBLISHED',
+    id: { not: 'upd-res-1' },
+    scope: 'RECRUITMENT_WIDE',
+  });
+  const body = response.json() as {
+    relatedUpdates?: Array<{ slug: string }>;
+  };
+  assert.deepEqual(
+    body.relatedUpdates?.map((item) => item.slug),
+    ['kvs-dv-schedule-2025'],
+  );
+});
+
+test('public exam-update detail scopes post-specific relatedUpdates to shared posts or recruitment-wide notices', async (t) => {
+  const detailRow = {
+    id: 'upd-post-1',
+    slug: 'dsssb-pgt-result-2025',
+    recruitmentId: 'rec-dsssb-2025',
+    kind: 'RESULT',
+    scope: 'POST_SCOPED',
+    stage: 'FINAL_RESULT',
+    title: 'DSSSB PGT Result 2025',
+    summary: 'Post-specific result.',
+    officialNoticeUrl: 'https://dsssb.delhi.gov.in/pgt.pdf',
+    officialPublishedAt: '2026-11-14T00:00:00.000Z',
+    verifiedAt: '2026-11-14T12:00:00.000Z',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-16T00:00:00.000Z',
+    details: { lists: [] },
+    recruitment: {
+      id: 'rec-dsssb-2025',
+      identityKey: 'dsssb:2025',
+      issuerKey: 'dsssb',
+      title: 'DSSSB Recruitment',
+      cycleLabel: '2025',
+      advertisementNumber: '06/25',
+      officialNotificationUrl: 'https://dsssb.delhi.gov.in/advt.pdf',
+    },
+  };
+  let capturedWhere: Record<string, unknown> | undefined;
+  const fakeReadDb = {
+    recruitmentUpdate: {
+      findFirst: async (args: { where?: Record<string, unknown> }) =>
+        args.where?.slug ? detailRow : null,
+      findMany: async (args: { where?: Record<string, unknown> }) => {
+        capturedWhere = args.where;
+        return [];
+      },
+    },
+    recruitmentUpdatePost: {
+      findMany: async () => [
+        {
+          post: {
+            id: 'post-pgt-1',
+            slug: 'dsssb-pgt-2025',
+            postName: 'PGT Biology',
+            organization: 'DSSSB',
+            publishedAt: '2026-01-01T00:00:00.000Z',
+          },
+        },
+      ],
+    },
+  } as unknown as Parameters<typeof buildApp>[2];
+  const app = buildApp(
+    undefined,
+    { AUTH_ENABLED: 'false', INGEST_TOKEN: token },
+    fakeReadDb,
+  );
+  t.after(() => app.close());
+
+  const response = await app.inject({
+    method: 'GET',
+    url: '/api/exam-updates/dsssb-pgt-result-2025',
+  });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(capturedWhere, {
+    recruitmentId: 'rec-dsssb-2025',
+    status: 'PUBLISHED',
+    id: { not: 'upd-post-1' },
+    OR: [
+      { scope: 'RECRUITMENT_WIDE' },
+      { posts: { some: { postId: { in: ['post-pgt-1'] } } } },
+    ],
+  });
+});
+
+test('public exam-update detail prioritizes a direct correction even outside the newest five notices', async (t) => {
+  const detailRow = {
+    id: 'upd-res-1',
+    slug: 'kvs-select-panel-2025',
+    recruitmentId: 'rec-kvs-2025',
+    kind: 'RESULT',
+    scope: 'RECRUITMENT_WIDE',
+    stage: 'FINAL_RESULT',
+    title: 'KVS PGT Select Panel 2025',
+    summary: 'Official select panel released.',
+    officialNoticeUrl: 'https://kvsangathan.nic.in/panel.pdf',
+    officialPublishedAt: '2026-11-14T00:00:00.000Z',
+    verifiedAt: '2026-11-14T12:00:00.000Z',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-16T00:00:00.000Z',
+    details: { lists: [] },
+    recruitment: {
+      id: 'rec-kvs-2025',
+      identityKey: 'kvs:2025',
+      issuerKey: 'kvs',
+      title: 'KVS Recruitment',
+      cycleLabel: '2025',
+      advertisementNumber: 'KVS/2025',
+      officialNotificationUrl: 'https://kvsangathan.nic.in/advt.pdf',
+    },
+  };
+  const correctionRow = {
+    id: 'upd-corr-99',
+    slug: 'kvs-select-panel-corrigendum',
+    kind: 'RESULT',
+    scope: 'RECRUITMENT_WIDE',
+    stage: 'FINAL_RESULT',
+    supersedesUpdateId: 'upd-res-1',
+    title: 'KVS Select Panel Corrigendum',
+    summary: 'Corrigendum.',
+    officialNoticeUrl: 'https://kvsangathan.nic.in/corrigendum.pdf',
+    officialPublishedAt: '2026-11-15T00:00:00.000Z',
+    verifiedAt: '2026-11-15T01:00:00.000Z',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-15T02:00:00.000Z',
+    recruitment: detailRow.recruitment,
+  };
+  let findFirstCalls = 0;
+  const fakeReadDb = {
+    recruitmentUpdate: {
+      findFirst: async () => {
+        findFirstCalls += 1;
+        return findFirstCalls === 1 ? detailRow : correctionRow;
+      },
+      findMany: async () => [],
+    },
+    post: {
+      findMany: async () => [],
+    },
+  } as unknown as Parameters<typeof buildApp>[2];
+  const app = buildApp(
+    undefined,
+    { AUTH_ENABLED: 'false', INGEST_TOKEN: token },
+    fakeReadDb,
+  );
+  t.after(() => app.close());
+
+  const response = await app.inject({
+    method: 'GET',
+    url: '/api/exam-updates/kvs-select-panel-2025',
+  });
+  assert.equal(response.statusCode, 200);
+  const body = response.json() as {
+    relatedUpdates?: Array<{ slug: string }>;
+  };
+  assert.equal(body.relatedUpdates?.[0]?.slug, 'kvs-select-panel-corrigendum');
+});
+
 const connection = process.env.TEST_DATABASE_URL;
 const publicUrl = '/api/exam-updates';
 const detailUrl = `${publicUrl}/${admitCard.slug}`;

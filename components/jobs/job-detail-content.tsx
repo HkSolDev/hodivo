@@ -8,7 +8,7 @@ import {
 import { JobPreviewSaveButton, SimilarJobsShelf } from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
 import { JobCard, type PublicJobItem } from './job-card';
-import { jobApplicationDaysRemaining } from './job-sharing';
+import { jobApplicationDaysRemaining, jobDeadlineUrgency } from './job-sharing';
 import styles from './job-detail-content.module.css';
 import { JobActionIcon } from './job-action-icon';
 import { JobShareActions } from './job-share-actions';
@@ -28,6 +28,8 @@ import { AffiliateRecommendationCard } from '../recommendations/affiliate-recomm
 import { jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
+  examUpdatePublicationDate,
+  examUpdateStageLabel,
   type ExamUpdateSummary,
 } from '../exam-updates/exam-updates-data';
 
@@ -184,6 +186,66 @@ function hasAnnouncedDate(value: string | null | undefined): value is string {
     date &&
     !/^(?:not (?:yet )?announced|to be announced|tba|tbd|—|-)\.?$/i.test(date),
   );
+}
+
+type CoreCategoryKey = 'General' | 'OBC' | 'SC' | 'ST';
+
+const CORE_CATEGORY_ORDER: readonly CoreCategoryKey[] = [
+  'General',
+  'OBC',
+  'SC',
+  'ST',
+];
+
+function matchCoreCategory(
+  raw: string | null | undefined,
+): CoreCategoryKey | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  if (/\bews\b/i.test(value) && !/\b(?:ur|general|unreserved)\b/i.test(value)) {
+    return null;
+  }
+  if (/^(?:sc\s*[/&]\s*st|st\s*[/&]\s*sc)$/i.test(value)) return null;
+  if (/^(?:ur|unreserved|gen(?:eral)?)(?:\b|[\s/(-])/i.test(value)) {
+    return 'General';
+  }
+  if (/^obc(?:\b|[\s/(-])/i.test(value)) return 'OBC';
+  if (/^sc(?:\b|[\s/(-])/i.test(value)) return 'SC';
+  if (/^st(?:\b|[\s/(-])/i.test(value)) return 'ST';
+  return null;
+}
+
+const INLINE_CATEGORY_COUNT_RE =
+  /\b(UR|Unreserved|General|Gen|OBC(?:\s*\([^)]*\))?|SC|ST)\s*[:=-]\s*(\d+)\b/gi;
+const UNNUMBERED_CORE_CATEGORY_RE =
+  /\b(UR|Unreserved|General|OBC|SC|ST)\b(?!\s*(?:\([^)]*\)\s*)?[:=-]\s*\d)/i;
+
+function extractCoreCategoryVacancies(
+  breakdown: ReviewedVacancyCount[],
+): Array<{ category: CoreCategoryKey; count: number }> {
+  const totals = new Map<CoreCategoryKey, number>();
+  for (const item of breakdown) {
+    const directKey = matchCoreCategory(item.category);
+    if (directKey && typeof item.count === 'number') {
+      totals.set(directKey, (totals.get(directKey) ?? 0) + item.count);
+      continue;
+    }
+    if (typeof item.category !== 'string') continue;
+    const matches = [...item.category.matchAll(INLINE_CATEGORY_COUNT_RE)];
+    if (matches.length === 0) continue;
+    // Skip incomplete inline summaries like "(UR: 32, OBC: 24, EWS, SC, ST)" where some categories lack counts.
+    if (UNNUMBERED_CORE_CATEGORY_RE.test(item.category)) return [];
+    for (const match of matches) {
+      const key = matchCoreCategory(match[1]);
+      const count = Number.parseInt(match[2], 10);
+      if (!key || !Number.isFinite(count)) continue;
+      totals.set(key, (totals.get(key) ?? 0) + count);
+    }
+  }
+  return CORE_CATEGORY_ORDER.flatMap((category) => {
+    const count = totals.get(category);
+    return count !== undefined ? [{ category, count }] : [];
+  });
 }
 
 function formatDate(value: string | null | undefined): string | null {
@@ -485,6 +547,10 @@ export function JobDetailContent({
   const applicationWindowDays = Number.isFinite(applicationStart.getTime())
     ? jobApplicationDaysRemaining(job, applicationStart)
     : null;
+  const deadlineUrgency = jobDeadlineUrgency(
+    daysRemaining,
+    applicationWindowDays,
+  );
   const isClosed = !previewOnly && daysRemaining !== null && daysRemaining < 0;
   const timeRemaining =
     daysRemaining === null || daysRemaining < 0
@@ -550,6 +616,7 @@ export function JobDetailContent({
     reviewed?.vacancy_breakdown?.filter((b): b is ReviewedVacancyCount =>
       Boolean(b && typeof b.count === 'number'),
     ) ?? [];
+  const coreCategoryVacancies = extractCoreCategoryVacancies(breakdown);
   const hasVacanciesPay =
     vacancies != null ||
     Boolean(payLevel) ||
@@ -787,7 +854,12 @@ export function JobDetailContent({
             {jobActions}
           </nav>
           {timeRemaining ? (
-            <span className={styles.heroCountdown}>{timeRemaining}</span>
+            <span
+              className={styles.heroCountdown}
+              data-deadline-urgency={deadlineUrgency.tier}
+            >
+              {timeRemaining}
+            </span>
           ) : null}
         </div>
         <div className={styles.heroBadges}>
@@ -800,7 +872,12 @@ export function JobDetailContent({
             <span className={styles.statusBadge}>Active notice</span>
           ) : null}
           {timeRemaining ? (
-            <span className={styles.heroCountdown}>{timeRemaining}</span>
+            <span
+              className={styles.heroCountdown}
+              data-deadline-urgency={deadlineUrgency.tier}
+            >
+              {timeRemaining}
+            </span>
           ) : null}
         </div>
         <h1>{job.postName}</h1>
@@ -833,23 +910,50 @@ export function JobDetailContent({
         ) : null}
         <dl className={styles.summary} aria-label="Job at a glance">
           <SummaryTile
-            label="Application deadline"
-            compactLabel="Last date"
-            icon="calendar"
-            badge={timeRemaining}
-            value={deadline ?? 'See notice'}
-            note={isClosed ? 'Applications closed' : null}
+            label="Total vacancies"
+            compactLabel="Vacancies"
+            icon="vacancies"
+            value={vacancies != null ? `${vacancies} posts` : 'See notice'}
+            note={locations.length ? locations.join(', ') : null}
+            link={
+              hasVacanciesPay
+                ? { href: '#vacancies-pay', label: 'Vacancies & pay' }
+                : null
+            }
           />
+          {coreCategoryVacancies.length > 0 ? (
+            <div className={styles.tile}>
+              <dt>
+                <span>Category-wise</span>
+                <JobActionIcon name="vacancies" />
+              </dt>
+              <dd>
+                <div className={styles.categoryGrid}>
+                  {coreCategoryVacancies.map(({ category, count }) => (
+                    <div key={category} className={styles.categoryCell}>
+                      <span className={styles.categoryLabel}>{category}</span>
+                      <strong className={styles.categoryCount}>
+                        {count.toLocaleString('en-IN')}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+                <a href="#vacancies-pay">See breakdown</a>
+              </dd>
+            </div>
+          ) : null}
           <SummaryTile
             label="Age limit"
             icon="calendar"
             value={baseAge ?? 'See notice'}
             note={ageAsOn ? `As of ${ageAsOn}` : null}
-            link={
-              relaxations.length || ageRules.length
-                ? { href: '#age', label: 'Age relaxations' }
-                : null
-            }
+            link={{
+              href: '#age',
+              label:
+                relaxations.length || ageRules.length
+                  ? 'Age relaxations'
+                  : 'Age details',
+            }}
           />
           <SummaryTile
             label="Application fee"
@@ -876,13 +980,6 @@ export function JobDetailContent({
             }
             link={hasFees ? { href: '#fees', label: 'See fee details' } : null}
           />
-          <SummaryTile
-            label="Total vacancies"
-            compactLabel="Vacancies"
-            icon="vacancies"
-            value={vacancies != null ? `${vacancies} posts` : 'See notice'}
-            note={locations.length ? locations.join(', ') : null}
-          />
         </dl>
         {!deadline ? (
           <p className={styles.unavailable}>
@@ -905,26 +1002,31 @@ export function JobDetailContent({
         <div className={styles.sidebar}>
           <aside className={styles.applyPanel} aria-label="Application links">
             {deadline ? (
-              <div className={styles.applyDeadline}>
+              <div
+                className={styles.applyDeadline}
+                data-deadline-urgency={deadlineUrgency.tier}
+              >
                 {timeRemaining ? (
                   <>
                     <span className={styles.panelLabel}>Time remaining</span>
                     <strong>{timeRemaining}</strong>
-                    {applicationWindowDays !== null &&
-                    applicationWindowDays > 0 &&
-                    daysRemaining !== null ? (
-                      <meter
-                        className={styles.deadlineMeter}
+                    {deadlineUrgency.progressPercent !== null ? (
+                      <div
+                        className={styles.deadlineBar}
+                        role="progressbar"
                         aria-label="Application time remaining"
-                        max={applicationWindowDays}
-                        value={Math.min(applicationWindowDays, daysRemaining)}
-                      />
-                    ) : (
-                      <span
-                        className={styles.deadlineTrack}
-                        aria-hidden="true"
-                      />
-                    )}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={deadlineUrgency.progressPercent}
+                      >
+                        <span
+                          className={styles.deadlineFill}
+                          style={{
+                            width: `${deadlineUrgency.progressPercent}%`,
+                          }}
+                        />
+                      </div>
+                    ) : null}
                   </>
                 ) : null}
                 <p>
@@ -1472,21 +1574,27 @@ export function JobDetailContent({
             <section id="exam-updates" className={styles.card}>
               <h2>Exam updates</h2>
               <ul className={styles.bulletList}>
-                {examUpdates.map((update) => (
-                  <li key={update.id}>
-                    <Link
-                      href={`/exam-updates/${encodeURIComponent(update.slug)}`}
-                    >
-                      {update.title}
-                    </Link>
-                    <span className="small muted">
-                      {' '}
-                      · {examUpdateKindLabel(update.kind)} ·{' '}
-                      {update.recruitment.cycleLabel}
-                      {update.stage ? ` · ${update.stage}` : ''}
-                    </span>
-                  </li>
-                ))}
+                {examUpdates.map((update) => {
+                  const meta = [
+                    examUpdateKindLabel(update.kind),
+                    examUpdateStageLabel(update.stage),
+                    examUpdatePublicationDate(update)?.text,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+                  return (
+                    <li key={update.id}>
+                      <Link
+                        href={`/exam-updates/${encodeURIComponent(update.slug)}`}
+                      >
+                        {update.title}
+                      </Link>
+                      {meta ? (
+                        <span className="small muted"> · {meta}</span>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}

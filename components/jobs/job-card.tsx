@@ -1,18 +1,23 @@
 import React, { type ReactNode } from 'react';
 import Link from 'next/link';
-import { indiaDateKey } from '@/frontend/india-date';
 import {
   shortenQualificationPoint,
   summarizeQualification,
 } from '@/lib/jobs/format-qualification';
 import styles from './job-card.module.css';
-import { jobPath } from './job-sharing';
+import overview from './home-overview.module.css';
+import {
+  jobApplicationDaysRemaining,
+  jobDeadlineUrgency,
+  jobPath,
+} from './job-sharing';
 import { SaveJobButton } from './save-job-button';
 
 export interface PublicJobItem {
   id: string;
   slug?: string | null;
   postName: string;
+  examKey?: string | null;
   organization?: string | null;
   appointmentType?: string | null;
   locations?: string[];
@@ -45,6 +50,7 @@ export function JobCard({
   batchStart,
   recommended = false,
   compact = false,
+  preview = false,
   summaryOnly = false,
   homeListing = false,
   matchSummary,
@@ -54,6 +60,7 @@ export function JobCard({
   batchStart?: number;
   recommended?: boolean;
   compact?: boolean;
+  preview?: boolean;
   summaryOnly?: boolean;
   homeListing?: boolean;
   matchSummary?: ReactNode;
@@ -61,9 +68,65 @@ export function JobCard({
 }) {
   const visitors = job.visitorCount ?? 0;
   const applyBy = formatDate(job.applicationLastDate);
-  const closesToday =
-    applyBy !== null &&
-    job.applicationLastDate?.slice(0, 10) === indiaDateKey();
+  const detailHref = jobPath(job.id, job.slug);
+  const vacancies = job.vacancies != null && (
+    <span className={styles.vacancyPill} data-job-vacancies>
+      {job.vacancies.toLocaleString('en-IN')}{' '}
+      {job.vacancies === 1 ? 'vacancy' : 'vacancies'}
+    </span>
+  );
+  const visitorCount = !compact &&
+    Number.isSafeInteger(visitors) &&
+    (visitors > 0 || (preview && job.visitorCount === 0)) && (
+      <p className="small muted" data-job-visitors>
+        {visitors.toLocaleString('en-IN')}{' '}
+        {visitors === 1 ? 'visitor' : 'visitors'}
+      </p>
+    );
+
+  if (preview) {
+    return (
+      <article className={overview.row} data-job-card>
+        <h3 className={overview.title} data-job-title>
+          <Link href={detailHref}>{job.postName}</Link>
+        </h3>
+        <div className={overview.meta}>
+          <div className={overview.details}>
+            {vacancies}
+            {visitorCount}
+          </div>
+          <p className={overview.date} data-job-deadline>
+            {applyBy ? (
+              <>
+                Last date{' '}
+                <time dateTime={job.applicationLastDate?.slice(0, 10)}>
+                  {applyBy}
+                </time>
+              </>
+            ) : (
+              'Deadline not specified'
+            )}
+          </p>
+        </div>
+      </article>
+    );
+  }
+
+  const daysRemaining =
+    applyBy !== null
+      ? jobApplicationDaysRemaining({
+          applicationLastDate: job.applicationLastDate,
+        })
+      : null;
+  const urgency = jobDeadlineUrgency(daysRemaining);
+  const closesToday = urgency.daysRemaining === 0;
+  const urgentLabel = closesToday
+    ? 'Last day to apply'
+    : urgency.tier === 'critical'
+      ? '1 day left'
+      : urgency.tier === 'soon' && urgency.daysRemaining !== null
+        ? `${urgency.daysRemaining} days left`
+        : null;
   const { points: qualPoints, chips: qualChips } = summarizeQualification(
     job.educationRequired,
   );
@@ -87,21 +150,6 @@ export function JobCard({
         : null;
   const showAppointment =
     !compact && hasAppointmentType && (!homeListing || !location);
-  const detailHref = jobPath(job.id, job.slug);
-  const vacancies = job.vacancies != null && (
-    <span className={styles.vacancyPill} data-job-vacancies>
-      {job.vacancies.toLocaleString('en-IN')}{' '}
-      {job.vacancies === 1 ? 'vacancy' : 'vacancies'}
-    </span>
-  );
-  const visitorCount = !compact &&
-    Number.isSafeInteger(visitors) &&
-    visitors > 0 && (
-      <p className="small muted" data-job-visitors>
-        {visitors.toLocaleString('en-IN')}{' '}
-        {visitors === 1 ? 'visitor' : 'visitors'}
-      </p>
-    );
   const body = (
     <>
       <div className={styles.primary}>
@@ -143,10 +191,26 @@ export function JobCard({
           </div>
         )}
         <div className={styles.primaryStatusRow}>
-          <p className={styles.deadline} data-job-deadline>
-            {closesToday ? (
+          <p
+            className={styles.deadline}
+            data-job-deadline
+            data-deadline-urgency={
+              urgency.tier === 'critical' || urgency.tier === 'soon'
+                ? urgency.tier
+                : undefined
+            }
+          >
+            {urgentLabel ? (
               <>
-                <span className={styles.deadlineToday}>Last day to apply</span>{' '}
+                <span
+                  className={
+                    urgency.tier === 'critical'
+                      ? styles.deadlineToday
+                      : styles.deadlineSoon
+                  }
+                >
+                  {urgentLabel}
+                </span>{' '}
                 <time dateTime={job.applicationLastDate?.slice(0, 10)}>
                   {applyBy}
                 </time>

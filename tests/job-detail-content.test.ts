@@ -194,10 +194,15 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
   assert.match(markup, /Senior Assistant \(Administration\)/);
   assert.match(markup, /University of Delhi/);
   assert.match(markup, /Advt\. No\. Estab\.IV\/01\/2026/);
+  const summary = markup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(summary);
   assert.match(
-    markup,
-    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?Application deadline[\s\S]*?15 Dec 2026[\s\S]*?<\/dl>/,
+    summary,
+    /Total vacancies[\s\S]*?25 posts[\s\S]*?Age limit[\s\S]*?Application fee/,
   );
+  assert.doesNotMatch(summary, /Application deadline/);
   assert.match(markup, /Published 10 Nov 2026/);
 
   // Pay and employment
@@ -300,7 +305,10 @@ test('shows time remaining for an open job with a stored deadline', () => {
   assert.match(markup, /\d+ days left/);
   assert.match(markup, /Last date 31 Dec 2099/);
   assert.match(markup, /Active notice/);
-  assert.doesNotMatch(markup, /<meter/);
+  assert.match(
+    markup,
+    /role="progressbar"[^>]*aria-label="Application time remaining"/,
+  );
   // No source closing time is stored, so no clock time may be invented.
   assert.doesNotMatch(markup, /\bIST\b|Closes at/);
 });
@@ -322,7 +330,7 @@ test('renders application icons and a remaining-time bar when the application wi
   );
   assert.match(
     markup,
-    /<meter[^>]*aria-label="Application time remaining"[^>]*>/,
+    /role="progressbar"[^>]*aria-label="Application time remaining"/,
   );
   for (const icon of ['external', 'document', 'share', 'save']) {
     assert.match(markup, new RegExp(`<svg[^>]*data-action-icon="${icon}"`));
@@ -351,7 +359,7 @@ test('offers compact hero labels and fee amounts while retaining the full fee ru
       },
     }),
   );
-  assert.match(markup, /class="compactTileText">Last date</);
+  assert.match(markup, /class="compactTileText">Vacancies</);
   assert.match(markup, /class="compactTileText">₹708<\/span>/);
   assert.match(markup, /class="compactTileText">₹0<\/span>/);
   assert.match(
@@ -920,4 +928,165 @@ test('puts the distinct official exam page after tools and omits duplicate links
   assert.doesNotMatch(links, /upsconline|cds\.pdf/);
   assert.doesNotMatch(render(source.notificationPdfUrl), /id="links"/);
   assert.doesNotMatch(render(source.officialSiteUrl), /id="links"/);
+});
+
+test('shows filled progressbar and urgency tiers (critical 0-1d, soon 2-7d) even without start date', (t) => {
+  t.mock.timers.enable({
+    apis: ['Date'],
+    now: new Date('2026-12-09T06:00:00Z'),
+  });
+  const render = (applicationLastDate: string, startDate?: string) =>
+    renderToStaticMarkup(
+      createElement(JobDetailContent, {
+        job: {
+          ...completeJob,
+          designReview: false,
+          applicationLastDate,
+          reviewedDetails: startDate
+            ? { application_start_date: startDate }
+            : undefined,
+        },
+      }),
+    );
+
+  // 0 days (Closes today) -> critical, 100% progressbar even without start date
+  const todayHtml = render('2026-12-09');
+  assert.match(todayHtml, /data-deadline-urgency="critical"/);
+  assert.match(todayHtml, /role="progressbar"[^>]*aria-valuenow="100"/);
+
+  // 1 day left -> critical
+  const oneDayHtml = render('2026-12-10');
+  assert.match(oneDayHtml, /data-deadline-urgency="critical"/);
+  assert.match(oneDayHtml, /1 day left/);
+
+  // 6 days left without start date -> soon (amber) with non-zero progressbar
+  const sixDaysHtml = render('2026-12-15');
+  assert.match(sixDaysHtml, /data-deadline-urgency="soon"/);
+  assert.match(sixDaysHtml, /6 days left/);
+  assert.match(sixDaysHtml, /role="progressbar"/);
+
+  // 20 days left -> normal
+  const normalHtml = render('2026-12-29', '2026-12-01');
+  assert.match(normalHtml, /data-deadline-urgency="normal"/);
+});
+
+test('renders category-wise vacancies card for General, OBC, SC, ST only (excluding EWS) and preserves 0 counts', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancy_breakdown: [
+            { category: 'General / UR', count: 12 },
+            { category: 'OBC (NCL)', count: 6 },
+            { category: 'SC', count: 4 },
+            { category: 'ST', count: 0 },
+            { category: 'EWS', count: 3 },
+          ],
+        },
+      },
+    }),
+  );
+  const summary = markup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(summary);
+  assert.match(
+    summary,
+    /Total vacancies[\s\S]*?Category-wise[\s\S]*?Age limit[\s\S]*?Application fee/,
+  );
+  assert.match(summary, /General[\s\S]*?12/);
+  assert.match(summary, /OBC[\s\S]*?6/);
+  assert.match(summary, /SC[\s\S]*?4/);
+  assert.match(summary, /ST[\s\S]*?0/);
+  assert.doesNotMatch(summary, /EWS[\s\S]*?3/);
+});
+
+test('parses embedded category counts across sub-posts and ignores non-category titles', () => {
+  const upPoliceMarkup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancy_breakdown: [
+            {
+              category:
+                'Platoon Commander (PAC) - Male Only (UR: 607, EWS: 151, OBC: 408, SC: 317, ST: 30)',
+              count: 1513,
+            },
+            {
+              category:
+                'Platoon Commander (SSF) - Male Only (UR: 18, EWS: 4, OBC: 10, SC: 8, ST: 0)',
+              count: 40,
+            },
+          ],
+        },
+      },
+    }),
+  );
+  const upSummary = upPoliceMarkup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(upSummary);
+  assert.match(upSummary, /Category-wise/);
+  const categoryGrid = upSummary.match(
+    /<div class="categoryGrid">[\s\S]*?<\/dd>/,
+  )?.[0];
+  assert.ok(categoryGrid);
+  assert.match(categoryGrid, /General[\s\S]*?625/);
+  assert.match(categoryGrid, /OBC[\s\S]*?418/);
+  assert.match(categoryGrid, /SC[\s\S]*?325/);
+  assert.match(categoryGrid, /ST[\s\S]*?30/);
+  assert.doesNotMatch(categoryGrid, /EWS/);
+  assert.match(upSummary, /href="#vacancies-pay">Vacancies &amp; pay<\/a>/);
+  assert.match(upSummary, /href="#vacancies-pay">See breakdown<\/a>/);
+  assert.match(upSummary, /href="#age"/);
+  assert.match(upSummary, /href="#fees"/);
+
+  const nonCategoryMarkup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancy_breakdown: [
+            {
+              category: 'Project Intern (General) - Rs. 35,000/month',
+              count: 2,
+            },
+          ],
+        },
+      },
+    }),
+  );
+  const nonCatSummary = nonCategoryMarkup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(nonCatSummary);
+  assert.doesNotMatch(nonCatSummary, /Category-wise/);
+
+  const incompleteBhelMarkup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancy_breakdown: [
+            {
+              category:
+                'Engineer Trainee - Mechanical (UR: 32, OBC: 24, EWS, SC, ST)',
+              count: 80,
+            },
+          ],
+        },
+      },
+    }),
+  );
+  const bhelSummary = incompleteBhelMarkup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(bhelSummary);
+  assert.doesNotMatch(bhelSummary, /Category-wise/);
 });

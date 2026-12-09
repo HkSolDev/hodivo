@@ -5,8 +5,90 @@ import {
   examUpdateDetailMetadata,
   fetchExamUpdateDetail,
   isValidExamUpdateSlug,
+  parseResultDetails,
 } from '../../../components/exam-updates/exam-updates-data';
-import { ExamUpdateDetailView } from '../../../components/exam-updates/exam-updates-detail';
+import {
+  ExamUpdateDetailView,
+  type RecommendedPaperHub,
+} from '../../../components/exam-updates/exam-updates-detail';
+import {
+  pickFreePreparationPaper,
+  resolveVerifiedExamKey,
+} from '../../../components/exam-updates/exam-updates-next-links';
+import { fetchPublicJobs } from '../../../components/jobs/catalogue-grid';
+import {
+  fetchPaperHub,
+  fetchPaperHubs,
+} from '../../../components/papers/papers-data';
+import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
+
+function relevanceTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 3 && !/^\d{4}$/.test(t));
+}
+
+function tokenMatchScore(haystack: string, tokens: readonly string[]): number {
+  const lower = haystack.toLowerCase();
+  let score = 0;
+  for (const token of tokens) {
+    if (lower.includes(token)) score += 1;
+  }
+  return score;
+}
+
+function inferEbookMatch(tokens: readonly string[]): {
+  examKey: string;
+  stageOrPaper: string | null;
+} | null {
+  const joined = tokens.join(' ');
+  if (
+    joined.includes('sbi') ||
+    joined.includes('ibps') ||
+    joined.includes('bank')
+  ) {
+    return { examKey: 'sbi-clerk', stageOrPaper: 'prelims' };
+  }
+  if (
+    joined.includes('ctet') ||
+    joined.includes('stet') ||
+    joined.includes('kvs') ||
+    joined.includes('tet') ||
+    joined.includes('teacher') ||
+    joined.includes('pgt') ||
+    joined.includes('tgt')
+  ) {
+    return { examKey: 'ctet', stageOrPaper: 'paper 1' };
+  }
+  if (joined.includes('bpsc') || joined.includes('bihar')) {
+    return { examKey: 'bpsc-tre', stageOrPaper: null };
+  }
+  return null;
+}
+
+function inferTestSeriesMatch(tokens: readonly string[]): {
+  examKey: string;
+  stageOrPaper: string | null;
+} {
+  const joined = tokens.join(' ');
+  if (joined.includes('rrb') || joined.includes('railway')) {
+    return { examKey: 'rrb-ntpc', stageOrPaper: 'cbt 1' };
+  }
+  if (joined.includes('ibps') || joined.includes('bank')) {
+    return { examKey: 'ibps-rrb-clerk', stageOrPaper: null };
+  }
+  if (joined.includes('chsl')) {
+    return { examKey: 'ssc-chsl', stageOrPaper: 'tier 1' };
+  }
+  if (joined.includes('mts')) {
+    return { examKey: 'ssc-mts', stageOrPaper: null };
+  }
+  if (joined.includes('gd')) {
+    return { examKey: 'ssc-gd', stageOrPaper: null };
+  }
+  return { examKey: 'ssc-cgl', stageOrPaper: 'tier 1' };
+}
 
 const loadExamUpdate = cache(async (slug: string) =>
   fetchExamUpdateDetail(slug),
@@ -48,5 +130,117 @@ export default async function ExamUpdateDetailPage(props: {
     throw new Error('Exam update temporarily unavailable');
   }
 
-  return <ExamUpdateDetailView update={update} />;
+  const resultDetails =
+    update.kind === 'RESULT' ? parseResultDetails(update.details) : null;
+  const verifiedExamKey = resolveVerifiedExamKey(update);
+  const queryTokens = relevanceTokens(
+    `${update.recruitment.title} ${update.title}`,
+  );
+
+  let freePaper = null;
+  if (verifiedExamKey && update.kind === 'RESULT') {
+    const hub = await fetchPaperHub(verifiedExamKey);
+    if (hub?.papers?.length) {
+      freePaper = pickFreePreparationPaper(hub.papers, update, resultDetails);
+    }
+  }
+
+  const baseRecommendation = resolveAffiliateRecommendation({
+    examKey: verifiedExamKey,
+    examName: update.recruitment.title,
+    title: update.title,
+    stageOrPaper: resultDetails?.nextStage ?? update.stage,
+  });
+
+  let paidRecommendation = baseRecommendation;
+  if (baseRecommendation?.mode === 'AUTO') {
+    const fallbackMatch = inferTestSeriesMatch(queryTokens);
+    const familySeries = resolveAffiliateRecommendation({
+      examKey: fallbackMatch.examKey,
+      examName: update.recruitment.title,
+      title: update.title,
+      stageOrPaper: fallbackMatch.stageOrPaper,
+    });
+    if (familySeries && !familySeries.primary.isSearchFallback) {
+      paidRecommendation = {
+        mode: 'MIXED',
+        primary: familySeries.primary,
+        contextualSearch: baseRecommendation.primary,
+      };
+    }
+  }
+
+  const [jobsResult, hubsResult] = await Promise.all([
+    update.relatedJobs.length === 0
+      ? fetchPublicJobs(1, {
+          q: '',
+          qualification: '',
+          sort: 'newest',
+          status: 'open',
+        }).catch(() => null)
+      : Promise.resolve(null),
+    !freePaper ? fetchPaperHubs().catch(() => null) : Promise.resolve(null),
+  ]);
+
+  const recommendedJobs = (jobsResult?.data ?? [])
+    .slice()
+    .sort((a, b) => {
+      const scoreDiff =
+        tokenMatchScore(`${b.postName} ${b.organization ?? ''}`, queryTokens) -
+        tokenMatchScore(`${a.postName} ${a.organization ?? ''}`, queryTokens);
+      return scoreDiff;
+    })
+    .slice(0, 6);
+
+  const recommendedPaperHubs: RecommendedPaperHub[] = (hubsResult?.hubs ?? [])
+    .filter((hub) => hub.paperCount > 0)
+    .slice()
+    .sort((a, b) => {
+      const scoreDiff =
+        tokenMatchScore(`${b.examName} ${b.examKey}`, queryTokens) -
+        tokenMatchScore(`${a.examName} ${a.examKey}`, queryTokens);
+      if (scoreDiff !== 0) return scoreDiff;
+      return b.paperCount - a.paperCount;
+    })
+    .slice(0, 6)
+    .map((hub) => ({
+      examKey: hub.examKey,
+      examName: hub.examName,
+      paperCount: hub.paperCount,
+      latestYear: hub.latestYear,
+      href: `/papers/${hub.examKey}`,
+    }));
+
+  const extraOffers = [];
+  const practiceSet = resolveAffiliateRecommendation({
+    examKey: 'current-affairs',
+  });
+  if (practiceSet && !practiceSet.primary.isSearchFallback) {
+    extraOffers.push(practiceSet.primary);
+  }
+  const ebookMatch = inferEbookMatch(queryTokens);
+  if (ebookMatch) {
+    const ebookRec = resolveAffiliateRecommendation({
+      examKey: ebookMatch.examKey,
+      stageOrPaper: ebookMatch.stageOrPaper,
+    });
+    if (
+      ebookRec &&
+      !ebookRec.primary.isSearchFallback &&
+      ebookRec.primary.resourceType === 'EBOOK'
+    ) {
+      extraOffers.push(ebookRec.primary);
+    }
+  }
+
+  return (
+    <ExamUpdateDetailView
+      update={update}
+      freePaper={freePaper}
+      paidRecommendation={paidRecommendation}
+      extraOffers={extraOffers}
+      recommendedJobs={recommendedJobs}
+      recommendedPaperHubs={recommendedPaperHubs}
+    />
+  );
 }

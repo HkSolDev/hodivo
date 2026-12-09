@@ -244,7 +244,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       const page = await browser.newPage();
       try {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto(origin, { waitUntil: 'networkidle' });
+        await page.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         const card1 = page.locator('[data-job-card]').first();
         await expect(card1.locator('[data-job-org]')).toContainText(
@@ -277,7 +277,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       const page = await browser.newPage();
       try {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto(origin, { waitUntil: 'networkidle' });
+        await page.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         const qualGroup = page.getByRole('group', { name: 'Qualification' });
         await expect(qualGroup).toBeVisible();
@@ -321,7 +321,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       const guestPage = await browser.newPage();
       try {
         await guestPage.setViewportSize({ width: 390, height: 844 });
-        await guestPage.goto(origin, { waitUntil: 'networkidle' });
+        await guestPage.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         // Guest: clicking Save navigates to sign-in
         const saveLink = guestPage
@@ -340,7 +340,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       });
       const authedPage = await authedContext.newPage();
       try {
-        await authedPage.goto(origin, { waitUntil: 'networkidle' });
+        await authedPage.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         const saveBtn = authedPage
           .locator('[data-job-card]')
@@ -430,7 +430,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
     });
     try {
       const page = await context.newPage();
-      await page.goto(origin);
+      await page.goto(`${origin}/jobs`);
       await page
         .getByRole('group', { name: 'Qualification' })
         .getByRole('button', { name: 'Graduation', exact: true })

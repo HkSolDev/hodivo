@@ -1,5 +1,40 @@
 import type { JobFilters } from './public-job-filters.js';
 
+export const HOME_PREVIEW_LIMIT = 10;
+
+export function homeStudyResourceSlots<
+  Resource extends { primary: { id: string } },
+>(
+  items: readonly { id: string; studyResource?: Resource | null }[],
+  trending: readonly Resource[] = [],
+) {
+  const spacing = 7;
+  const slots = new Map<number, Resource>();
+  const used = new Set<string>();
+  for (let end = spacing; end <= items.length; end += spacing) {
+    const candidates = items
+      .slice(end - spacing, end)
+      .flatMap(({ studyResource }) =>
+        studyResource && !used.has(studyResource.primary.id)
+          ? [studyResource]
+          : [],
+      );
+    const pool = trending.length ? trending : candidates;
+    if (!pool.length) continue;
+    const unused = pool.filter((offer) => !used.has(offer.primary.id));
+    const rotation = unused.length ? unused : pool;
+    const seed =
+      Array.from(items[end - 1].id).reduce(
+        (hash, character) => Math.imul(hash, 31) + character.charCodeAt(0),
+        0,
+      ) >>> 0;
+    const recommendation = rotation[seed % rotation.length];
+    slots.set(end - 1, recommendation);
+    used.add(recommendation.primary.id);
+  }
+  return slots;
+}
+
 export interface HomeView {
   layout: 'rows' | 'cards';
   recLayout: 'rows' | 'cards';

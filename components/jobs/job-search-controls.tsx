@@ -55,6 +55,7 @@ export function JobSearchRegion({
   outcome,
   children,
   results,
+  basePath = '/',
 }: {
   filters: JobFilters;
   view: HomeView;
@@ -62,6 +63,7 @@ export function JobSearchRegion({
   outcome: SearchOutcome;
   children?: ReactNode;
   results: ReactNode;
+  basePath?: '/' | '/jobs';
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -174,7 +176,7 @@ export function JobSearchRegion({
     );
     const query = params.toString();
     setPendingQualification(nextQualification);
-    submitHref(query ? `/?${query}` : '/');
+    submitHref(query ? `${basePath}?${query}` : basePath);
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -193,7 +195,7 @@ export function JobSearchRegion({
       syncedView,
     );
     const query = params.toString();
-    submitHref(query ? `/?${query}` : '/');
+    submitHref(query ? `${basePath}?${query}` : basePath);
   }
 
   function clearDraft() {
@@ -205,7 +207,7 @@ export function JobSearchRegion({
   return (
     <>
       <Form
-        action="/"
+        action={basePath}
         scroll={false}
         className={styles.search}
         onSubmit={onSubmit}
@@ -294,9 +296,11 @@ export function JobSearchRegion({
 export function JobSortControl({
   filters,
   view,
+  basePath = '/',
 }: {
   filters: JobFilters;
   view: HomeView;
+  basePath?: '/' | '/jobs';
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -313,7 +317,7 @@ export function JobSortControl({
   }, [filters.state]);
 
   return (
-    <Form action="/" scroll={false} className={styles.sort}>
+    <Form action={basePath} scroll={false} className={styles.sort}>
       <input type="hidden" name="q" value={filters.q} />
       <input type="hidden" name="qualification" value={filters.qualification} />
       <HomeViewFields view={syncedView} />
@@ -347,7 +351,9 @@ export function JobSortControl({
                       1,
                       syncedView,
                     );
-                    router.push(`/?${params}#jobs`, { scroll: false });
+                    router.push(`${basePath}?${params}#jobs`, {
+                      scroll: false,
+                    });
                   });
                 }}
               >
@@ -383,7 +389,7 @@ export function JobSortControl({
                 1,
                 syncedView,
               );
-              router.push(`/?${params}#jobs`, { scroll: false });
+              router.push(`${basePath}?${params}#jobs`, { scroll: false });
             });
           }}
         />

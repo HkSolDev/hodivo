@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -349,6 +350,15 @@ function buildAutoAmazonOffer(
   };
 }
 
+function curatedSpecificity(offer: StoredAffiliateOffer): number {
+  return (
+    (normalizeToken(offer.paperSlug) ? 8 : 0) +
+    (normalizeToken(offer.tier) ? 4 : 0) +
+    (normalizeToken(offer.discipline) ? 2 : 0) +
+    (normalizeToken(offer.subject) ? 2 : 0)
+  );
+}
+
 /**
  * Shared server-side affiliate recommendation resolver for both paper and job detail pages.
  * Fails open (returns null) on any error or intentional restriction.
@@ -357,6 +367,7 @@ export function resolveAffiliateRecommendation(
   context: AffiliateMatchContext,
   catalog: AffiliateCatalog = defaultAffiliateCatalogRepository.load(),
   config: AffiliateConfig = resolveAffiliateConfig(),
+  rotationKey?: string,
 ): AffiliateRecommendationResult | null {
   try {
     if (!config.enabled) return null;
@@ -401,22 +412,24 @@ export function resolveAffiliateRecommendation(
           return resolveCuratedOfferUrl(offer, config) !== null;
         })
         .sort((a, b) => {
-          const aScore =
-            (normalizeToken(a.paperSlug) ? 8 : 0) +
-            (normalizeToken(a.tier) ? 4 : 0) +
-            (normalizeToken(a.discipline) ? 2 : 0) +
-            (normalizeToken(a.subject) ? 2 : 0) +
-            (a.isFree ? 1 : 0);
-          const bScore =
-            (normalizeToken(b.paperSlug) ? 8 : 0) +
-            (normalizeToken(b.tier) ? 4 : 0) +
-            (normalizeToken(b.discipline) ? 2 : 0) +
-            (normalizeToken(b.subject) ? 2 : 0) +
-            (b.isFree ? 1 : 0);
-          return bScore - aScore;
+          return (
+            curatedSpecificity(b) - curatedSpecificity(a) ||
+            Number(Boolean(b.isFree)) - Number(Boolean(a.isFree))
+          );
         });
 
-      const winner = matchedCurated[0];
+      let winner = matchedCurated[0];
+      if (winner && rotationKey) {
+        const specificity = curatedSpecificity(winner);
+        const equivalent = matchedCurated.filter(
+          (offer) => curatedSpecificity(offer) === specificity,
+        );
+        const seed = createHash('sha256')
+          .update(rotationKey)
+          .digest()
+          .readUInt32BE();
+        winner = equivalent[seed % equivalent.length];
+      }
       if (winner) {
         const url = resolveCuratedOfferUrl(winner, config);
         if (url) {

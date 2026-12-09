@@ -1,13 +1,21 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { SearchSubmitButton } from '../jobs/search-submit-button';
 import {
-  examUpdateKindLabel,
-  examUpdateStatusLabel,
-  formatExamUpdateDate,
+  fetchExamUpdates,
   type ExamUpdateListFilter,
   type ExamUpdateSummary,
 } from './exam-updates-data';
 import styles from './exam-updates.module.css';
+import { ExamUpdateCard } from './exam-update-card';
+import { ExamUpdateOverviewFeed } from '../jobs/home-overview-feed';
+import { withExamUpdateStudyResources } from '../jobs/home-study-resources';
+import {
+  HOME_PREVIEW_LIMIT,
+  homeStudyResourceSlots,
+} from '@/frontend/home-view';
+import type { AffiliateRecommendationItem } from '../papers/papers-data';
+import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 
 export interface ExamUpdatesTab {
   value: 'results' | 'admit-cards';
@@ -43,27 +51,69 @@ export function examUpdatesTabHref(tab: ExamUpdatesTab, q: string): string {
   return `/exam-updates?${params.toString()}`;
 }
 
-function ExamUpdateCard({ update }: { update: ExamUpdateSummary }) {
-  const published = formatExamUpdateDate(
-    update.officialPublishedAt ?? update.publishedAt,
-  );
+async function loadExamOverviewPage(
+  kind: ExamUpdateListFilter,
+  cursor: string,
+) {
+  'use server';
+
+  if (
+    (kind !== 'RESULTS' && kind !== 'ADMIT_CARDS') ||
+    typeof cursor !== 'string' ||
+    !/^[a-z0-9]{1,128}$/i.test(cursor)
+  )
+    return null;
+  const page = await fetchExamUpdates({
+    kind,
+    cursor,
+    limit: HOME_PREVIEW_LIMIT,
+    signal: AbortSignal.timeout(5000),
+  });
+  return page
+    ? { ...page, items: withExamUpdateStudyResources(page.items) }
+    : null;
+}
+
+export function ExamUpdatesPreview({
+  tab,
+  items,
+  nextCursor = null,
+  trendingResources,
+}: {
+  tab: ExamUpdatesTab;
+  items?: ExamUpdateSummary[];
+  nextCursor?: string | null;
+  trendingResources?: AffiliateRecommendationItem[];
+}) {
+  const titleId = `home-${tab.value}-title`;
   return (
-    <li className={styles.card}>
-      <div className={styles.cardHeader}>
-        <span className={styles.kind}>{examUpdateKindLabel(update.kind)}</span>
-        {update.status !== 'PUBLISHED' && (
-          <span className={styles.status}>
-            {examUpdateStatusLabel(update.status)}
-          </span>
-        )}
-        {published && <span className={styles.cardDate}>{published}</span>}
-      </div>
-      <h2 className={styles.title}>
-        <Link href={`/exam-updates/${encodeURIComponent(update.slug)}`}>
-          {update.title}
+    <section id={tab.value} aria-labelledby={titleId}>
+      <header>
+        <h2 id={titleId}>{tab.label}</h2>
+        <Link
+          href={examUpdatesTabHref(tab, '')}
+          aria-label={`View all ${tab.label.toLowerCase()}`}
+        >
+          View all
         </Link>
-      </h2>
-    </li>
+      </header>
+      {items?.length ? (
+        <ExamUpdateOverviewFeed
+          key={JSON.stringify([items.map(({ id }) => id), nextCursor])}
+          items={withExamUpdateStudyResources(items)}
+          nextCursor={nextCursor}
+          loadPage={loadExamOverviewPage.bind(null, tab.kind)}
+          labelledBy={titleId}
+          trendingResources={trendingResources}
+        />
+      ) : (
+        <p className="muted">
+          {items
+            ? `No ${tab.label.toLowerCase()} published yet.`
+            : 'Updates are temporarily unavailable.'}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -72,12 +122,20 @@ export function ExamUpdatesList({
   q,
   items,
   unavailable,
+  trendingResources,
 }: {
   activeTab: ExamUpdatesTab;
   q: string;
   items: ExamUpdateSummary[];
   unavailable: boolean;
+  trendingResources?: AffiliateRecommendationItem[];
 }) {
+  const enrichedItems = withExamUpdateStudyResources(items);
+  const studyResources = homeStudyResourceSlots(
+    enrichedItems,
+    trendingResources,
+  );
+  const pageType = activeTab.value === 'admit-cards' ? 'admit-card' : 'result';
   return (
     <div className={`${styles.page} ${styles.index}`}>
       <header className={styles.header}>
@@ -131,9 +189,27 @@ export function ExamUpdatesList({
         </div>
       ) : (
         <ul className={styles.list}>
-          {items.map((update) => (
-            <ExamUpdateCard key={update.id} update={update} />
-          ))}
+          {enrichedItems.map((update, index) => {
+            const recommendation = studyResources.get(index);
+            return (
+              <Fragment key={update.id}>
+                <ExamUpdateCard
+                  update={update}
+                  showKindBadge={update.kind === 'CITY_DETAILS'}
+                />
+                {recommendation && (
+                  <li data-study-resource>
+                    <AffiliateRecommendationCard
+                      recommendation={recommendation}
+                      pagePath="/exam-updates"
+                      pageType={pageType}
+                      feed
+                    />
+                  </li>
+                )}
+              </Fragment>
+            );
+          })}
         </ul>
       )}
     </div>

@@ -120,17 +120,30 @@ function publishedWhere(
 export async function listPublicExamUpdates(
   options: ListPublicExamUpdatesOptions = {},
   database: typeof prismaRead = prismaRead,
-): Promise<{ items: PublicExamUpdateSummary[]; nextCursor: string | null }> {
+): Promise<{
+  items: Array<PublicExamUpdateSummary & { nextStage?: string }>;
+  nextCursor: string | null;
+}> {
   const limit = boundedLimit(options.limit);
   const items = await database.recruitmentUpdate.findMany({
     where: publishedWhere(options),
     orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
     ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
     take: limit + 1,
-    select: publicExamUpdateSummaryFields,
+    select: { ...publicExamUpdateSummaryFields, details: true },
   });
   return {
-    items: items.slice(0, limit),
+    items: items.slice(0, limit).map(({ details, ...item }) => {
+      const nextStage =
+        item.kind === 'RESULT' &&
+        details &&
+        typeof details === 'object' &&
+        !Array.isArray(details) &&
+        typeof details.nextStage === 'string'
+          ? details.nextStage.trim().slice(0, 120)
+          : '';
+      return nextStage ? { ...item, nextStage } : item;
+    }),
     nextCursor: items.length > limit ? items[limit - 1].id : null,
   };
 }
@@ -175,6 +188,64 @@ async function listRelatedJobs(
   return links.map((link) => link.post);
 }
 
+async function listRelatedUpdates(
+  update: { id: string; scope: string; recruitmentId: string },
+  relatedJobIds: string[],
+  database: typeof prismaRead,
+) {
+  if (update.scope === 'LIMITED_OR_UNRESOLVED') return [];
+
+  const scopeFilter =
+    update.scope === 'POST_SCOPED'
+      ? relatedJobIds.length > 0
+        ? {
+            OR: [
+              { scope: 'RECRUITMENT_WIDE' as const },
+              { posts: { some: { postId: { in: relatedJobIds } } } },
+            ],
+          }
+        : null
+      : { scope: 'RECRUITMENT_WIDE' as const };
+
+  if (!scopeFilter) return [];
+
+  const baseWhere = {
+    recruitmentId: update.recruitmentId,
+    status: 'PUBLISHED' as const,
+    id: { not: update.id },
+    ...scopeFilter,
+  };
+  const select = {
+    ...publicExamUpdateSummaryFields,
+    supersedesUpdateId: true,
+  };
+  const orderBy = [
+    { officialPublishedAt: { sort: 'desc' as const, nulls: 'last' as const } },
+    { publishedAt: { sort: 'desc' as const, nulls: 'last' as const } },
+    { id: 'asc' as const },
+  ];
+
+  const [directCorrection, recent] = await Promise.all([
+    database.recruitmentUpdate.findFirst({
+      where: { ...baseWhere, supersedesUpdateId: update.id },
+      orderBy,
+      select,
+    }),
+    database.recruitmentUpdate.findMany({
+      where: baseWhere,
+      orderBy,
+      take: 5,
+      select,
+    }),
+  ]);
+
+  if (!directCorrection) return recent;
+  return [
+    directCorrection,
+    ...recent.filter((item) => item.id !== directCorrection.id),
+  ];
+}
+
 export async function getPublicExamUpdateDetail(
   slug: string,
   database: typeof prismaRead = prismaRead,
@@ -185,7 +256,12 @@ export async function getPublicExamUpdateDetail(
   });
   if (!update) return null;
   const relatedJobs = await listRelatedJobs(update, database);
-  return { ...update, relatedJobs };
+  const relatedUpdates = await listRelatedUpdates(
+    update,
+    relatedJobs.map((job) => job.id),
+    database,
+  );
+  return { ...update, relatedJobs, relatedUpdates };
 }
 
 export async function listPublicExamUpdatesForJob(

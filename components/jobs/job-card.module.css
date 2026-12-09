@@ -81,14 +81,24 @@
   min-width: 0;
 }
 
-.deadlineToday {
+.deadlineToday,
+.deadlineSoon {
   display: inline-block;
   margin-inline-end: 0.25rem;
   padding: 2px 9px;
   border-radius: 9999px;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadlineToday {
   background: var(--danger-bg);
   color: var(--danger);
-  font-size: 0.875em;
+}
+
+.deadlineSoon {
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 .vacancyPill {

@@ -30,6 +30,7 @@ export interface ExamUpdateSummary {
   kind: ExamUpdateKind;
   scope: ExamUpdateScope;
   stage: string | null;
+  nextStage?: string;
   title: string;
   summary: string;
   officialNoticeUrl: string;
@@ -37,6 +38,7 @@ export interface ExamUpdateSummary {
   verifiedAt: string | null;
   status: ExamUpdateStatus;
   publishedAt: string | null;
+  supersedesUpdateId?: string | null;
   recruitment: ExamUpdateRecruitment;
 }
 
@@ -55,6 +57,7 @@ export interface ExamUpdateDetail extends ExamUpdateSummary {
   createdAt?: string;
   updatedAt?: string;
   relatedJobs: RelatedJob[];
+  relatedUpdates?: ExamUpdateSummary[];
 }
 
 export interface AdmitCardDetails {
@@ -249,6 +252,56 @@ export function examUpdateKindLabel(kind: ExamUpdateKind): string {
   return 'City details';
 }
 
+const KNOWN_STAGE_LABELS: Record<string, string> = {
+  FINAL_RESULT: 'Final result',
+  SELECT_PANEL: 'Select panel',
+  RESERVE_LIST: 'Reserve list',
+  MERIT_LIST: 'Merit list',
+  SHORTLIST: 'Shortlist',
+  DOCUMENT_VERIFICATION: 'Document verification',
+  SKILL_TEST: 'Skill test',
+  TIER_1: 'Tier 1',
+  TIER_2: 'Tier 2',
+  TIER_3: 'Tier 3',
+  PHASE_I: 'Phase I',
+  PHASE_II: 'Phase II',
+  PHASE_III: 'Phase III',
+  PRELIMS: 'Prelims',
+  MAINS: 'Mains',
+  INTERVIEW: 'Interview',
+  CBT: 'CBT',
+  PET_PST: 'PET / PST',
+};
+
+export function examUpdateStageLabel(
+  stage: string | null | undefined,
+): string | null {
+  const cleaned = stage?.trim();
+  if (!cleaned) return null;
+  const normalized = cleaned.toUpperCase().replace(/[\s-]+/g, '_');
+  if (KNOWN_STAGE_LABELS[normalized]) return KNOWN_STAGE_LABELS[normalized];
+  if (/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/.test(cleaned)) {
+    const words = cleaned.toLowerCase().replace(/_/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+  return cleaned;
+}
+
+export interface ExamUpdatePublicationDate {
+  text: string;
+  source: 'official' | 'hodivo';
+}
+
+export function examUpdatePublicationDate(
+  update: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+): ExamUpdatePublicationDate | null {
+  const official = formatExamUpdateDate(update.officialPublishedAt);
+  if (official) return { text: official, source: 'official' };
+  const added = formatExamUpdateDate(update.publishedAt);
+  if (added) return { text: `Added to Hodivo · ${added}`, source: 'hodivo' };
+  return null;
+}
+
 export function examUpdateStatusLabel(status: ExamUpdateStatus): string {
   if (status === 'PUBLISHED') return 'Published';
   if (status === 'IN_REVIEW') return 'In review';
@@ -295,6 +348,7 @@ export async function fetchExamUpdates(
     q?: string;
     limit?: number;
     cursor?: string;
+    signal?: AbortSignal;
   } = {},
   fetchImpl: typeof fetch = fetch,
   baseUrl = backendBaseUrl(),
@@ -311,7 +365,7 @@ export async function fetchExamUpdates(
   try {
     const response = await fetchImpl(
       `${baseUrl}/api/exam-updates${suffix ? `?${suffix}` : ''}`,
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 60 }, signal: options.signal },
     );
     if (!response.ok) return undefined;
     const body: unknown = await response.json();
@@ -341,6 +395,9 @@ export async function fetchExamUpdateDetail(
     return {
       ...body,
       relatedJobs: body.relatedJobs.filter(isRelatedJob),
+      relatedUpdates: Array.isArray(body.relatedUpdates)
+        ? body.relatedUpdates.filter(isSummary)
+        : [],
     };
   } catch {
     return undefined;

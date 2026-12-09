@@ -1,64 +1,236 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { JobCard, type PublicJobItem } from '../jobs/job-card';
+import { SimilarJobsShelf } from '../jobs/job-detail-section';
 import { jobPath } from '../jobs/job-sharing';
+import type {
+  AffiliateOfferLinkItem,
+  AffiliateRecommendationItem,
+  PublicPaperSummaryItem,
+} from '../papers/papers-data';
+import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import {
   availabilityLabel,
   examUpdateKindLabel,
+  examUpdatePublicationDate,
   examUpdateScopeLabel,
+  examUpdateStageLabel,
   examUpdateStatusLabel,
   formatExamUpdateDate,
   parseAdmitCardDetails,
   parseResultDetails,
+  type AdmitCardDetails,
   type ExamUpdateDetail,
+  type ExamUpdateSummary,
+  type ResultDetails,
 } from './exam-updates-data';
+import { pickFreePreparationPaper } from './exam-updates-next-links';
 import styles from './exam-updates.module.css';
+
+export interface RecommendedPaperHub {
+  examKey: string;
+  examName: string;
+  paperCount: number;
+  latestYear: number | null;
+  href: string;
+}
 
 interface OfficialAction {
   href: string;
   label: string;
 }
 
-function officialActions(update: ExamUpdateDetail): OfficialAction[] {
-  const actions: OfficialAction[] = [];
+function buildActions(
+  update: ExamUpdateDetail,
+  resultDetails: ResultDetails | null,
+  admitDetails: AdmitCardDetails | null,
+): {
+  primaryActions: OfficialAction[];
+  supportingActions: OfficialAction[];
+} {
+  const primaryActions: OfficialAction[] = [];
+  const supportingActions: OfficialAction[] = [];
+
   if (update.kind === 'RESULT') {
-    const details = parseResultDetails(update.details);
-    for (const list of details?.lists ?? []) {
-      actions.push({
+    for (const list of resultDetails?.lists ?? []) {
+      primaryActions.push({
         href: list.url,
         label: list.region ? `${list.label} · ${list.region}` : list.label,
       });
     }
-    if (details?.portalUrl) {
-      actions.push({
-        href: details.portalUrl,
+    if (resultDetails?.portalUrl) {
+      primaryActions.push({
+        href: resultDetails.portalUrl,
         label: 'Open official results page',
       });
     }
-    if (details?.scorecardUrl) {
-      actions.push({ href: details.scorecardUrl, label: 'Scorecard' });
+    if (resultDetails?.scorecardUrl) {
+      const windowParts = [
+        resultDetails.scorecardOpens,
+        resultDetails.scorecardCloses,
+      ].filter(Boolean);
+      const suffix = windowParts.length ? ` (${windowParts.join(' – ')})` : '';
+      supportingActions.push({
+        href: resultDetails.scorecardUrl,
+        label: `Scorecard${suffix}`,
+      });
     }
-    if (details?.cutoffUrl) {
-      actions.push({ href: details.cutoffUrl, label: 'Cut-off marks' });
+    if (resultDetails?.cutoffUrl) {
+      supportingActions.push({
+        href: resultDetails.cutoffUrl,
+        label: 'Cut-off marks',
+      });
     }
   } else {
-    const details = parseAdmitCardDetails(update.details);
-    if (details?.portalUrl) {
-      actions.push({
-        href: details.portalUrl,
+    if (admitDetails?.portalUrl) {
+      primaryActions.push({
+        href: admitDetails.portalUrl,
         label:
           update.kind === 'CITY_DETAILS'
             ? 'City details portal'
             : 'Admit card portal',
       });
     }
-    if (details?.officialHelpUrl) {
-      actions.push({ href: details.officialHelpUrl, label: 'Official help' });
+    if (admitDetails?.officialHelpUrl) {
+      supportingActions.push({
+        href: admitDetails.officialHelpUrl,
+        label: 'Official help',
+      });
     }
   }
-  actions.push({ href: update.officialNoticeUrl, label: 'Official notice' });
-  return actions;
+
+  if (primaryActions.length > 0) {
+    supportingActions.push({
+      href: update.officialNoticeUrl,
+      label: 'Official notice',
+    });
+  } else {
+    primaryActions.push({
+      href: update.officialNoticeUrl,
+      label: 'Official notice',
+    });
+  }
+
+  return { primaryActions, supportingActions };
 }
 
+function parseIsoMs(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  const parsed = Date.parse(raw);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function isNewerFollowUp(
+  current: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+  candidate: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+): boolean {
+  const currentOfficial = parseIsoMs(current.officialPublishedAt);
+  const candidateOfficial = parseIsoMs(candidate.officialPublishedAt);
+  if (currentOfficial !== null || candidateOfficial !== null) {
+    return (
+      currentOfficial !== null &&
+      candidateOfficial !== null &&
+      candidateOfficial > currentOfficial
+    );
+  }
+  const currentPublished = parseIsoMs(current.publishedAt);
+  const candidatePublished = parseIsoMs(candidate.publishedAt);
+  return (
+    currentPublished !== null &&
+    candidatePublished !== null &&
+    candidatePublished > currentPublished
+  );
+}
+
+function pickFollowUpUpdate(
+  update: ExamUpdateDetail,
+): ExamUpdateSummary | null {
+  const currentRecruitmentId = update.recruitmentId ?? update.recruitment.id;
+  const candidates = (update.relatedUpdates ?? []).filter((item) => {
+    if (item.id === update.id || item.status !== 'PUBLISHED') return false;
+    if (
+      currentRecruitmentId &&
+      item.recruitment.id &&
+      item.recruitment.id !== currentRecruitmentId
+    ) {
+      return false;
+    }
+    return true;
+  });
+  if (!candidates.length) return null;
+
+  const correction = candidates.find(
+    (item) => item.supersedesUpdateId === update.id,
+  );
+  if (correction) return correction;
+
+  const newer = candidates.filter((item) => isNewerFollowUp(update, item));
+  if (!newer.length) return null;
+
+  return newer[0];
+}
+
+function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
+  const followUp = pickFollowUpUpdate(update);
+  const jobs = update.relatedJobs.slice(0, 2);
+  if (!followUp && jobs.length === 0) return null;
+
+  const followUpStage = followUp ? examUpdateStageLabel(followUp.stage) : null;
+  const followUpDate = followUp ? examUpdatePublicationDate(followUp) : null;
+  const followUpMeta = followUp
+    ? [examUpdateKindLabel(followUp.kind), followUpStage]
+        .filter(Boolean)
+        .join(' · ')
+    : null;
+
+  return (
+    <section className={styles.explore} aria-labelledby="explore-recruitment">
+      <h2 id="explore-recruitment">Explore this recruitment</h2>
+      <ul className={styles.list}>
+        {followUp ? (
+          <li className={styles.card}>
+            <Link
+              href={`/exam-updates/${encodeURIComponent(followUp.slug)}`}
+              className={styles.rowLink}
+            >
+              <div className={styles.rowMain}>
+                <span className={styles.title}>{followUp.title}</span>
+                {followUpMeta ? (
+                  <span className={styles.stage}>{followUpMeta}</span>
+                ) : null}
+              </div>
+              {followUpDate ? (
+                <span className={styles.cardDate}>
+                  {followUpMeta ? (
+                    <span className={styles.mobileSep} aria-hidden="true">
+                      {' · '}
+                    </span>
+                  ) : null}
+                  {followUpDate.text}
+                </span>
+              ) : null}
+            </Link>
+          </li>
+        ) : null}
+        {jobs.map((job) => (
+          <li key={job.id} className={styles.card}>
+            <Link href={jobPath(job.id, job.slug)} className={styles.rowLink}>
+              <div className={styles.rowMain}>
+                <span className={styles.title}>{job.postName}</span>
+                <span className={styles.stage}>
+                  {job.organization ?? 'Recruitment details'}
+                </span>
+              </div>
+              <span className={styles.cardDate} aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className={styles.fact}>
@@ -79,19 +251,72 @@ function DetailRow({
   return <Fact label={label}>{value}</Fact>;
 }
 
-function AdmitCardDetail({ update }: { update: ExamUpdateDetail }) {
-  const details = parseAdmitCardDetails(update.details);
+function NextStepsDisclosure({
+  update,
+  resultDetails,
+  admitDetails,
+}: {
+  update: ExamUpdateDetail;
+  resultDetails: ResultDetails | null;
+  admitDetails: AdmitCardDetails | null;
+}) {
+  if (update.kind === 'RESULT') {
+    const details = resultDetails;
+    const hasNextAction = Boolean(
+      details?.nextStage ||
+      details?.nextStepDeadline ||
+      details?.nextSteps?.length ||
+      details?.provisionalConditions.length,
+    );
+    if (!hasNextAction || !details) return null;
+
+    return (
+      <details className={styles.disclosure}>
+        <summary>What to do next</summary>
+        {(details.nextStage || details.nextStepDeadline) && (
+          <dl className={styles.facts}>
+            <DetailRow label="Next stage" value={details.nextStage} />
+            <DetailRow label="Deadline" value={details.nextStepDeadline} />
+          </dl>
+        )}
+        {details.nextSteps?.length ? (
+          <div className={styles.lists}>
+            <ol>
+              {details.nextSteps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+        {details.provisionalConditions.length ? (
+          <p className={styles.note}>
+            {details.provisionalConditions.join(' · ')}
+          </p>
+        ) : null}
+      </details>
+    );
+  }
+
+  const details = admitDetails;
   if (!details) return null;
+  const availability = details.availability
+    ? availabilityLabel(details.availability)
+    : null;
+  const hasNextAction = Boolean(
+    availability ||
+    details.releaseRule ||
+    details.schedule ||
+    details.requiredDocuments.length ||
+    details.reportingInstructions ||
+    details.instructions,
+  );
+  if (!hasNextAction) return null;
+
   return (
-    <section className={styles.section}>
-      <h2>
-        {update.kind === 'CITY_DETAILS' ? 'City details' : 'Admit card details'}
-      </h2>
+    <details className={styles.disclosure} open>
+      <summary>What to do next</summary>
       <dl className={styles.facts}>
-        <DetailRow
-          label="Availability"
-          value={availabilityLabel(details.availability)}
-        />
+        <DetailRow label="Availability" value={availability} />
         <DetailRow label="Release rule" value={details.releaseRule} />
         <DetailRow label="Schedule" value={details.schedule} />
         <DetailRow
@@ -106,52 +331,52 @@ function AdmitCardDetail({ update }: { update: ExamUpdateDetail }) {
       {details.instructions ? (
         <p className={styles.note}>{details.instructions}</p>
       ) : null}
-      {details.notes ? <p className={styles.note}>{details.notes}</p> : null}
-    </section>
+    </details>
   );
 }
 
-function ResultDetail({ update }: { update: ExamUpdateDetail }) {
-  const details = parseResultDetails(update.details);
-  if (!details) return null;
-  return (
-    <section className={styles.section}>
-      <h2>Result details</h2>
-      <dl className={styles.facts}>
-        <DetailRow label="List type" value={details.listType} />
-        <DetailRow label="Cut-off" value={details.cutoff} />
-        <DetailRow label="Scorecard opens" value={details.scorecardOpens} />
-        <DetailRow label="Scorecard closes" value={details.scorecardCloses} />
-        <DetailRow label="Next stage" value={details.nextStage} />
-        <DetailRow
-          label="Next-step deadline"
-          value={details.nextStepDeadline}
-        />
-        <DetailRow
-          label="Provisional conditions"
-          value={details.provisionalConditions.join('; ')}
-        />
-      </dl>
-      {details.nextSteps?.length ? (
-        <div className={styles.lists}>
-          <h3>Next steps</h3>
-          <ol>
-            {details.nextSteps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
-      {details.notes ? <p className={styles.note}>{details.notes}</p> : null}
-    </section>
-  );
-}
-
-export function ExamUpdateDetailView({ update }: { update: ExamUpdateDetail }) {
-  const actions = officialActions(update);
-  const officialPublished = formatExamUpdateDate(update.officialPublishedAt);
+export function ExamUpdateDetailView({
+  update,
+  freePaper = null,
+  paidRecommendation = null,
+  extraOffers = [],
+  recommendedJobs = [],
+  recommendedPaperHubs = [],
+}: {
+  update: ExamUpdateDetail;
+  freePaper?: PublicPaperSummaryItem | null;
+  paidRecommendation?: AffiliateRecommendationItem | null;
+  extraOffers?: readonly AffiliateOfferLinkItem[];
+  recommendedJobs?: readonly PublicJobItem[];
+  recommendedPaperHubs?: readonly RecommendedPaperHub[];
+}) {
+  const resultDetails =
+    update.kind === 'RESULT' ? parseResultDetails(update.details) : null;
+  const admitDetails =
+    update.kind !== 'RESULT' ? parseAdmitCardDetails(update.details) : null;
+  const matchedPaper = freePaper
+    ? pickFreePreparationPaper([freePaper], update, resultDetails)
+    : null;
+  const targetStageLabel = resultDetails?.nextStage?.trim() || null;
+  const showRecommendedJobs =
+    update.relatedJobs.length === 0 && recommendedJobs.length > 0;
+  const showRecommendedPapers =
+    !matchedPaper && recommendedPaperHubs.length > 0;
+  const stage = examUpdateStageLabel(update.stage);
+  const publicationDate = examUpdatePublicationDate(update);
   const verified = formatExamUpdateDate(update.verifiedAt);
-  const published = formatExamUpdateDate(update.publishedAt);
+  const { primaryActions, supportingActions } = buildActions(
+    update,
+    resultDetails,
+    admitDetails,
+  );
+
+  const metaParts = [
+    update.kind !== 'RESULT' ? examUpdateKindLabel(update.kind) : null,
+    stage,
+    publicationDate?.text,
+  ].filter(Boolean);
+  const notes = resultDetails?.notes ?? admitDetails?.notes ?? null;
 
   return (
     <article className={styles.page}>
@@ -167,78 +392,165 @@ export function ExamUpdateDetailView({ update }: { update: ExamUpdateDetail }) {
       </nav>
 
       <header className={styles.header}>
-        <div className={styles.cardHeader}>
-          <span className={styles.kind}>
-            {examUpdateKindLabel(update.kind)}
-          </span>
-          <span className={styles.status}>
-            {examUpdateStatusLabel(update.status)}
-          </span>
-        </div>
+        {update.status !== 'PUBLISHED' && (
+          <div className={styles.cardHeader}>
+            <span className={styles.status}>
+              {examUpdateStatusLabel(update.status)}
+            </span>
+          </div>
+        )}
         <h1>{update.title}</h1>
-        <p className={styles.meta}>
-          {update.recruitment.title} · {update.recruitment.cycleLabel}
-          {update.stage ? ` · ${update.stage}` : ''}
-        </p>
-        <p className={styles.summary}>{update.summary}</p>
+        {metaParts.length > 0 && (
+          <p className={styles.meta}>{metaParts.join(' · ')}</p>
+        )}
+        {update.summary ? (
+          <p className={styles.summary}>{update.summary}</p>
+        ) : null}
       </header>
 
-      {actions.length ? (
-        <section className={styles.actions} aria-label="Official actions">
-          {actions.map((action, index) => (
-            <a
-              key={`${action.label}-${action.href}`}
-              href={action.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={index === 0 ? styles.primaryAction : styles.action}
-            >
-              {action.label} ↗
-            </a>
-          ))}
-        </section>
-      ) : null}
+      <section className={styles.actions} aria-label="Official actions">
+        {primaryActions.map((action, index) => (
+          <a
+            key={`${action.label}-${action.href}`}
+            href={action.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={
+              primaryActions.length === 1 && index === 0
+                ? styles.primaryAction
+                : styles.action
+            }
+          >
+            {action.label} ↗
+          </a>
+        ))}
+        {supportingActions.map((action) => (
+          <a
+            key={`${action.label}-${action.href}`}
+            href={action.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.action}
+          >
+            {action.label} ↗
+          </a>
+        ))}
+      </section>
 
-      <section className={styles.section}>
-        <h2>Update details</h2>
+      <NextStepsDisclosure
+        update={update}
+        resultDetails={resultDetails}
+        admitDetails={admitDetails}
+      />
+
+      <details className={styles.disclosure}>
+        <summary>Notice information</summary>
         <dl className={styles.facts}>
+          <Fact label="Recruitment">{update.recruitment.title}</Fact>
           <Fact label="Cycle">{update.recruitment.cycleLabel}</Fact>
-          <Fact label="Stage">{update.stage ?? 'Not specified'}</Fact>
-          <Fact label="Status">{examUpdateStatusLabel(update.status)}</Fact>
-          <Fact label="Scope">{examUpdateScopeLabel(update.scope)}</Fact>
           {update.recruitment.advertisementNumber ? (
             <Fact label="Advertisement">
               {update.recruitment.advertisementNumber}
             </Fact>
           ) : null}
-          {officialPublished ? (
-            <Fact label="Official publication">{officialPublished}</Fact>
+          {resultDetails?.cutoff !== null &&
+          resultDetails?.cutoff !== undefined ? (
+            <Fact label="Cut-off">{resultDetails.cutoff}</Fact>
           ) : null}
+          <Fact label="Scope">{examUpdateScopeLabel(update.scope)}</Fact>
           {verified ? <Fact label="Verified">{verified}</Fact> : null}
-          {published ? <Fact label="Published">{published}</Fact> : null}
+          {notes ? <Fact label="Notes">{notes}</Fact> : null}
         </dl>
-      </section>
+      </details>
 
-      {update.kind === 'RESULT' ? (
-        <ResultDetail update={update} />
-      ) : (
-        <AdmitCardDetail update={update} />
-      )}
+      <ExploreRecruitmentSection update={update} />
 
-      {update.relatedJobs.length ? (
-        <section className={styles.section}>
-          <h2>Related jobs</h2>
-          <ul className={styles.related}>
-            {update.relatedJobs.map((job) => (
-              <li key={job.id}>
-                <Link href={jobPath(job.id, job.slug)}>{job.postName}</Link>
-                {job.organization ? (
-                  <span className="small muted"> · {job.organization}</span>
-                ) : null}
-              </li>
-            ))}
+      {matchedPaper ? (
+        <section className={styles.explore} aria-labelledby="practice-next">
+          <h2 id="practice-next">
+            Practice for {targetStageLabel ?? matchedPaper.examName}
+          </h2>
+          <ul className={styles.list}>
+            <li className={styles.card}>
+              <Link
+                href={`/papers/${matchedPaper.examKey}/${matchedPaper.slug}`}
+                className={styles.rowLink}
+              >
+                <div className={styles.rowMain}>
+                  <span className={styles.title}>
+                    {targetStageLabel
+                      ? `${targetStageLabel} previous-year papers`
+                      : `${matchedPaper.examName} previous-year papers`}
+                  </span>
+                  <span className={styles.stage}>{matchedPaper.title}</span>
+                </div>
+                <span className={styles.cardDate} aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            </li>
           </ul>
         </section>
+      ) : null}
+
+      {paidRecommendation?.primary?.url ? (
+        <AffiliateRecommendationCard
+          recommendation={paidRecommendation}
+          extraOffers={extraOffers}
+          pagePath={`/exam-updates/${update.slug}`}
+          pageType="result"
+        />
+      ) : null}
+
+      {showRecommendedJobs ? (
+        <SimilarJobsShelf
+          id="recommended-jobs"
+          title="Recommended open jobs"
+          viewAllHref="/jobs"
+          viewAllLabel="View all open jobs →"
+          classNames={{
+            section: styles.shelfSection,
+            header: styles.shelfHeader,
+            actions: styles.shelfActions,
+            stepButton: styles.stepButton,
+            rail: styles.shelfRail,
+          }}
+        >
+          {recommendedJobs.slice(0, 6).map((job) => (
+            <JobCard key={job.id} job={job} compact summaryOnly />
+          ))}
+        </SimilarJobsShelf>
+      ) : null}
+
+      {showRecommendedPapers ? (
+        <SimilarJobsShelf
+          id="recommended-papers"
+          title="Previous-year papers"
+          viewAllHref="/papers"
+          viewAllLabel="View all papers →"
+          classNames={{
+            section: styles.shelfSection,
+            header: styles.shelfHeader,
+            actions: styles.shelfActions,
+            stepButton: styles.stepButton,
+            rail: styles.shelfRail,
+          }}
+        >
+          {recommendedPaperHubs.slice(0, 6).map((hub) => (
+            <Link
+              key={hub.examKey}
+              href={hub.href}
+              className={styles.paperCard}
+            >
+              <span className={styles.paperCardTitle}>{hub.examName}</span>
+              <span className={styles.paperCardMeta}>
+                {hub.paperCount} previous-year{' '}
+                {hub.paperCount === 1 ? 'paper' : 'papers'}
+                {hub.latestYear ? ` · ${hub.latestYear}` : ''}
+              </span>
+            </Link>
+          ))}
+        </SimilarJobsShelf>
       ) : null}
     </article>
   );

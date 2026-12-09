@@ -48,7 +48,7 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 
 - **Single source of truth:** `INDIAN_STATES` (33 Indian states/UTs) and `normalizeIndianState()` live once in `frontend/public-job-filters.ts` and are reused by `STATE_HUBS` (`components/jobs/job-hubs.ts`), `StateSelectField` / `StateSelectNav` (`components/jobs/job-search-controls.tsx`), and `JobsArchiveView` (`components/jobs/jobs-archive-view.tsx`).
 - **Two clean URL behaviors depending on context:**
-  - **Home (`/`):** `StateSelectField` submits `/?state=<State>#jobs` (handled as `noindex, follow` with canonical `/`).
+  - **Home (`/`):** The landing view links to the dedicated Jobs and Exam Updates listings. The Jobs directory hosts search and filters. Existing filtered homepage URLs such as `/?state=<State>#jobs` still render the filtered catalog and use `noindex, follow` with canonical `/`. The [homepage handoff](AFFILIATE_RECOMMENDATIONS.md#homepage-handoff--9-december-2026) records the preview layout, study-resource slots, and verification.
   - **Hubs & `/jobs`:** `StateSelectNav` navigates to the canonical state hub `/jobs/<state-slug>` (`stateHubSlug`) when on `/jobs` or switching states on a state hub; on non-state hubs (like `/jobs/graduate`) it applies `?state=<State>` (canonicalized to the unrefined hub + `noindex, follow`).
 - **CRITICAL Deployment Invariant (`BACKEND_INTERNAL_URL=https://hodivo.app`):**
   - While local `.env` points `BACKEND_INTERNAL_URL` to production (`https://hodivo.app`), production `/api/jobs` may lag behind local `src/lib/public-jobs.ts`.
@@ -96,19 +96,20 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 
 ## 3. File Ownership Map
 
-| Concern                                                                      | Source of Truth                                                         |
-| :--------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
-| Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata`        | `components/jobs/job-sharing.ts`                                        |
-| Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined` | `components/jobs/job-hubs.ts`                                           |
-| Archive/Hub view (`JobsArchiveView`) & shared state/degree links             | `components/jobs/jobs-archive-view.tsx`                                 |
-| `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`                     | `frontend/public-job-filters.ts`, `frontend/home-view.ts`               |
-| `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion`    | `components/jobs/job-search-controls.tsx`                               |
-| `robots.txt` & disallowed private paths                                      | `app/robots.ts`                                                         |
-| Dynamic populated-only `sitemap.xml` (`buildSitemapEntries`)                 | `app/sitemap.ts`                                                        |
-| Open/closed deadline bounds & PostgreSQL queries                             | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`             |
-| Job detail + Hub dispatch (`[id]/page.tsx`) & closed detail UX               | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx`      |
-| Global SEO directory footer & official social links (`rel="me"`)             | `components/layout/footer.tsx`, `components/layout/footer.module.css`   |
-| Live product explainer (`/how-it-works`)                                     | `app/how-it-works/page.tsx`, `app/how-it-works/how-it-works.module.css` |
+| Concern                                                                            | Source of Truth                                                         |
+| :--------------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
+| Canonical URLs, `JobPosting`/`Article` JSON-LD, `homeCatalogMetadata`              | `components/jobs/job-sharing.ts`                                        |
+| Clean hub registry (`JOB_HUBS`), `STATE_HUBS`, `hubMetadata`, `isHubRefined`       | `components/jobs/job-hubs.ts`                                           |
+| Open directory (`/jobs`) reuses shared Home All Jobs catalog UI + archive metadata | `app/jobs/page.tsx` → `components/jobs/home-catalog-page.tsx`           |
+| Archive/Hub view (`JobsArchiveView`) & shared state/degree links                   | `components/jobs/jobs-archive-view.tsx`                                 |
+| `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `readJobFilters`                           | `frontend/public-job-filters.ts`, `frontend/home-view.ts`               |
+| `StateSelectField`, `StateSelectNav`, `JobSortControl`, `JobSearchRegion`          | `components/jobs/job-search-controls.tsx`                               |
+| `robots.txt` & disallowed private paths                                            | `app/robots.ts`                                                         |
+| Dynamic populated-only `sitemap.xml` (`buildSitemapEntries`)                       | `app/sitemap.ts`                                                        |
+| Open/closed deadline bounds & PostgreSQL queries                                   | `src/lib/application-deadline.ts`, `src/lib/public-jobs.ts`             |
+| Job detail + Hub dispatch (`[id]/page.tsx`) & closed detail UX                     | `app/jobs/[id]/page.tsx`, `components/jobs/job-detail-content.tsx`      |
+| Global SEO directory footer & official social links (`rel="me"`)                   | `components/layout/footer.tsx`, `components/layout/footer.module.css`   |
+| Live product explainer (`/how-it-works`)                                           | `app/how-it-works/page.tsx`, `app/how-it-works/how-it-works.module.css` |
 
 ---
 

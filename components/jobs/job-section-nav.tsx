@@ -50,9 +50,9 @@ export function JobSectionNav({
   const [activeId, setActiveId] = useState(contentId);
 
   useEffect(() => {
-    function revealLinkedSection() {
+    function revealTargetById(id: string) {
       const container = document.getElementById(contentId);
-      const target = document.getElementById(window.location.hash.slice(1));
+      const target = document.getElementById(id);
       if (!container || !target || !container.contains(target)) return;
 
       if (
@@ -79,9 +79,29 @@ export function JobSectionNav({
       }
     }
 
+    function revealLinkedSection() {
+      const id = window.location.hash.slice(1);
+      if (id) revealTargetById(id);
+    }
+
+    function onDocumentClick(event: MouseEvent) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const anchor = (event.target as Element | null)?.closest('a[href^="#"]');
+      const href = anchor?.getAttribute('href');
+      if (!href || href.length < 2) return;
+      if (window.location.hash === href) {
+        revealTargetById(href.slice(1));
+      }
+    }
+
     revealLinkedSection();
     window.addEventListener('hashchange', revealLinkedSection);
-    return () => window.removeEventListener('hashchange', revealLinkedSection);
+    document.addEventListener('click', onDocumentClick);
+    return () => {
+      window.removeEventListener('hashchange', revealLinkedSection);
+      document.removeEventListener('click', onDocumentClick);
+    };
   }, [contentId, sections]);
 
   function selectSection(

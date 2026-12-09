@@ -20,6 +20,42 @@ const job: PublicJobItem = {
   source: { name: 'Example aggregator' },
 };
 
+test('homepage job preview shows only the linked title, vacancies, visitors and last date', () => {
+  const html = renderToStaticMarkup(
+    createElement(JobCard, {
+      preview: true,
+      job: {
+        ...job,
+        slug: 'technical-assistant',
+        organization: 'Example department',
+        locations: ['Example city'],
+        payLevel: 'Level 8',
+        visitorCount: 12,
+      },
+    }),
+  );
+  assert.match(
+    html,
+    /href="\/jobs\/technical-assistant"[^>]*>Technical Assistant<\/a>/,
+  );
+  assert.match(html, /0 vacancies/);
+  assert.match(html, /12 visitors/);
+  assert.match(html, /Last date.*30 Nov 2026/);
+  assert.doesNotMatch(
+    html,
+    /Example department|Example city|Level 8|Diploma|Save|View details/,
+  );
+});
+
+test('homepage job preview distinguishes a zero visitor count from an unknown count', () => {
+  const render = (visitorCount: number | null) =>
+    renderToStaticMarkup(
+      createElement(JobCard, { preview: true, job: { ...job, visitorCount } }),
+    );
+  assert.match(render(0), /0 visitors/);
+  assert.doesNotMatch(render(null), /data-job-visitors/);
+});
+
 test('public card shows recorded facts without presenting the scraper as employer', () => {
   const html = renderToStaticMarkup(createElement(JobCard, { job }));
   assert.match(html, /Technical Assistant/);
@@ -121,10 +157,22 @@ test('the closing-day label follows the India calendar date', (t) => {
     );
   assert.match(
     render('2026-11-30'),
-    /Last day to apply.*<time dateTime="2026-11-30">30 Nov 2026<\/time>/,
+    /data-deadline-urgency="critical"[^>]*>.*Last day to apply.*<time dateTime="2026-11-30">30 Nov 2026<\/time>/,
+  );
+  assert.match(
+    render('2026-12-01'),
+    /data-deadline-urgency="critical"[^>]*>.*1 day left.*<time dateTime="2026-12-01">1 Dec 2026<\/time>/,
+  );
+  assert.match(
+    render('2026-12-05'),
+    /data-deadline-urgency="soon"[^>]*>.*5 days left.*<time dateTime="2026-12-05">5 Dec 2026<\/time>/,
   );
   assert.doesNotMatch(render('2026-11-29'), /Last day to apply/);
-  assert.match(render('2026-12-01'), /Last date 1 Dec 2026/);
+  assert.match(render('2026-12-10'), /Last date 10 Dec 2026/);
+  assert.doesNotMatch(
+    render('2026-12-10'),
+    /data-deadline-urgency="(?:critical|soon)"/,
+  );
 });
 
 test('home listing shows short recorded education and hides qualification prose', () => {
