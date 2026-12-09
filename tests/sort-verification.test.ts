@@ -522,7 +522,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
         const restoredSort =
           new URL(page.url()).searchParams.get('sort') ?? 'newest';
         const sortLabelByValue = {
-          newest: 'Latest',
+          newest: 'Top',
           popular: 'Trending',
           soonest: 'Closing soon',
           furthest: 'Closing last',
