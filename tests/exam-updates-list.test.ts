@@ -43,6 +43,48 @@ function makeUpdate(
 const resultsTab = EXAM_UPDATE_TABS[0];
 const admitCardsTab = EXAM_UPDATE_TABS[1];
 
+test('homepage admits match live SSC and IBPS recruitment identifiers', (t) => {
+  const previous = process.env.AFFILIATE_ENABLED;
+  process.env.AFFILIATE_ENABLED = 'true';
+  t.after(() => {
+    if (previous === undefined) delete process.env.AFFILIATE_ENABLED;
+    else process.env.AFFILIATE_ENABLED = previous;
+  });
+
+  for (const [identityKey, stage, product] of [
+    ['ssc-chsl-2026', 'TIER_I', /examatlas\.com\/test-series\/ssc-chsl-tier-1/],
+    [
+      'ibps-crp-rrbs-xv-office-assistant',
+      'PRELIMS',
+      /examatlas\.com\/test-series\/ibps-rrb-office-assistant-prelims/,
+    ],
+  ] as const) {
+    const items = Array.from({ length: 8 }, (_, index) =>
+      makeUpdate({
+        id: String(index),
+        slug: `example-admit-${index}`,
+        kind: 'ADMIT_CARD',
+        stage,
+        recruitment: {
+          identityKey: index === 0 ? identityKey : 'example:other:2026',
+          title: 'Example exam',
+          cycleLabel: '2026',
+        },
+      }),
+    );
+    const html = renderToStaticMarkup(
+      createElement(ExamUpdatesPreview, { tab: admitCardsTab, items }),
+    );
+    const slot = html.indexOf('data-study-resource=');
+    assert.ok(
+      html.indexOf('href="/exam-updates/example-admit-6"') < slot &&
+        slot < html.indexOf('href="/exam-updates/example-admit-7"'),
+      identityKey,
+    );
+    assert.match(html, product);
+  }
+});
+
 test('Home update previews expose the detail and matching listing links', () => {
   const html = renderToStaticMarkup(
     createElement(ExamUpdatesPreview, {
@@ -54,6 +96,10 @@ test('Home update previews expose the detail and matching listing links', () => 
   assert.match(html, /href="\/exam-updates\?tab=admit-cards"/);
   assert.match(html, /href="\/exam-updates\/example-city-slip"/);
   assert.match(html, /City details/);
+  assert.match(
+    html,
+    /<div class="meta"><span class="details">Final result<\/span><span class="date">14 Nov 2026<\/span><\/div>/,
+  );
 });
 
 test('Results tab formats FINAL_RESULT as Final result and prefers officialPublishedAt', () => {

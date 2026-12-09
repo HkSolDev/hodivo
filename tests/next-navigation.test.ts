@@ -357,9 +357,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(
-    page.getByRole('searchbox', { name: 'Search all jobs' }),
-  ).toBeFocused();
+  await expect(page.getByRole('link', { name: 'View all jobs' })).toBeFocused();
   await page
     .locator('[data-job-card]')
     .first()
@@ -752,7 +750,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(page.locator('.account-avatar')).toBeFocused();
       }
       await page.locator('.account-avatar').click();
-      await page.getByRole('searchbox', { name: 'Search all jobs' }).click();
+      await page.getByRole('heading', { name: 'Jobs', exact: true }).click();
       await expect(page.locator('.account-menu')).not.toHaveAttribute('open');
       await page.locator('.account-avatar').click();
       await page
@@ -830,9 +828,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         'color',
         'rgb(29, 29, 31)',
       );
-      await expect(
-        row.getByRole('link', { name: 'View details' }),
-      ).toBeVisible();
+      await expect(row.getByRole('link', { name: job.postName })).toBeVisible();
       await row.click({ position: { x: 8, y: 8 } });
       await expect(page.locator('.job-detail h1')).toHaveText(job.postName);
       await page.goBack();
@@ -843,9 +839,9 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
   );
 
   await t.test(
-    'Home controls preserve filters through sorting, pagination and Back',
+    'Jobs directory controls preserve filters through sorting, pagination and Back',
     async () => {
-      await page.goto(origin);
+      await page.goto(`${origin}/jobs`);
       await page
         .getByRole('searchbox', { name: 'Search all jobs' })
         .fill('Technical');
@@ -864,7 +860,6 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         .getByRole('button', { name: 'Closing soon', exact: true })
         .click();
       await expect(page).toHaveURL(/sort=soonest/);
-      await page.getByText('Browse by page', { exact: true }).click();
       await page.getByRole('link', { name: 'Next page' }).click();
       await expect(page).toHaveURL(/page=2/);
       await expect(page.locator('[data-job-card]')).toHaveCount(1);
@@ -909,7 +904,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       const plain = await browser.newContext({ javaScriptEnabled: false });
       try {
         const noJs = await plain.newPage();
-        await noJs.goto(origin);
+        await noJs.goto(`${origin}/jobs`);
         await noJs.getByRole('searchbox').fill('Technical');
         await noJs
           .getByRole('group', { name: 'Qualification' })

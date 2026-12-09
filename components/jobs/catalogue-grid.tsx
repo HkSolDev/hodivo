@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { JobCard, type PublicJobItem } from './job-card';
 import {
@@ -13,10 +14,18 @@ import {
   HomeLayoutList,
   HomePaginationLink,
 } from './home-layout-controls';
-import { homeSearchParams, type HomeView } from '@/frontend/home-view';
+import {
+  homeSearchParams,
+  homeStudyResourceSlots,
+  type HomeView,
+} from '@/frontend/home-view';
 import type { ReviewRecommendation } from './home-recommendations';
 import { HomeSaveAction } from './home-review-state';
 import styles from './catalogue-grid.module.css';
+import { JobOverviewFeed } from './home-overview-feed';
+import { withJobStudyResources } from './home-study-resources';
+import type { AffiliateRecommendationItem } from '../papers/papers-data';
+import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 
 export interface JobsApiResponse {
   designReview?: boolean;
@@ -105,9 +114,21 @@ async function loadHomeCataloguePage(query: string, page: number) {
   )
     return null;
   return {
-    jobs: result.data,
+    jobs: withJobStudyResources(result.data),
     hasMore: page < Math.min(10000, result.pagination.totalPages),
   };
+}
+
+async function loadJobOverviewPage(query: string, page: number) {
+  'use server';
+
+  const result = await loadHomeCataloguePage(query, page);
+  return (
+    result && {
+      items: withJobStudyResources(result.jobs),
+      nextCursor: result.hasMore ? page + 1 : null,
+    }
+  );
 }
 
 export function CatalogueGrid({
@@ -117,6 +138,7 @@ export function CatalogueGrid({
   result,
   basePath = '/',
   previewLimit,
+  trendingResources,
 }: {
   page: number;
   filters: JobFilters;
@@ -124,30 +146,22 @@ export function CatalogueGrid({
   result: JobsApiResponse | null;
   basePath?: '/' | '/jobs';
   previewLimit?: number;
+  trendingResources?: AffiliateRecommendationItem[];
 }) {
   const hasFilters = Boolean(
     filters.q || filters.qualification || filters.state,
   );
 
   const query = jobSearchParams(filters).toString();
-  const cards = Array.isArray(result?.data)
-    ? result.data
-        .slice(0, previewLimit)
-        .map((job) => (
-          <JobCard
-            key={job.id}
-            job={job}
-            homeListing
-            actions={
-              view.reviewProfile ? (
-                <HomeSaveAction id={job.id} iconOnly />
-              ) : undefined
-            }
-          />
-        ))
-    : null;
-  const listClassName = `${styles.grid} home-job-list`;
+  const jobs = Array.isArray(result?.data) ? result.data : null;
   if (previewLimit) {
+    const items = jobs?.slice(0, previewLimit) ?? [];
+    const nextCursor =
+      result &&
+      !result.freshnessUnconfirmed &&
+      result.pagination.totalPages > page
+        ? page + 1
+        : null;
     return (
       <section
         id="jobs"
@@ -165,16 +179,21 @@ export function CatalogueGrid({
         </header>
         {result?.freshnessUnconfirmed && (
           <p className="muted" role="status">
-            Showing the last confirmed jobs.
+            Showing the last confirmed results.
           </p>
         )}
-        {cards?.length ? (
-          <div className={`${listClassName} home-layout-rows home-job-preview`}>
-            {cards}
-          </div>
+        {items.length ? (
+          <JobOverviewFeed
+            key={JSON.stringify([query, items.map(({ id }) => id), nextCursor])}
+            items={withJobStudyResources(items)}
+            nextCursor={nextCursor}
+            loadPage={loadJobOverviewPage.bind(null, query)}
+            labelledBy="jobs-title"
+            trendingResources={trendingResources}
+          />
         ) : (
           <p className="muted">
-            {cards
+            {jobs
               ? 'No jobs available yet.'
               : 'Jobs are temporarily unavailable.'}
           </p>
@@ -182,6 +201,38 @@ export function CatalogueGrid({
       </section>
     );
   }
+
+  const enrichedJobs = jobs ? withJobStudyResources(jobs) : null;
+  const studyResources = enrichedJobs
+    ? homeStudyResourceSlots(enrichedJobs, trendingResources)
+    : null;
+  const cards = enrichedJobs?.map((job, index) => {
+    const recommendation = studyResources?.get(index);
+    return (
+      <Fragment key={job.id}>
+        <JobCard
+          job={job}
+          homeListing
+          actions={
+            view.reviewProfile ? (
+              <HomeSaveAction id={job.id} iconOnly />
+            ) : undefined
+          }
+        />
+        {recommendation && (
+          <div data-study-resource>
+            <AffiliateRecommendationCard
+              recommendation={recommendation}
+              pagePath={basePath}
+              pageType="job"
+              feed
+            />
+          </div>
+        )}
+      </Fragment>
+    );
+  });
+  const listClassName = `${styles.grid} home-job-list`;
 
   return (
     <section
@@ -276,6 +327,8 @@ export function CatalogueGrid({
               view={view}
               className={listClassName}
               continuous={basePath !== '/jobs'}
+              pagePath={basePath}
+              trendingResources={trendingResources}
             >
               {cards}
             </JobsArchiveLoadMore>

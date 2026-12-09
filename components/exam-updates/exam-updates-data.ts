@@ -30,6 +30,7 @@ export interface ExamUpdateSummary {
   kind: ExamUpdateKind;
   scope: ExamUpdateScope;
   stage: string | null;
+  nextStage?: string;
   title: string;
   summary: string;
   officialNoticeUrl: string;

@@ -13,10 +13,11 @@ export interface AffiliateRecommendationCardProps {
   recommendation: AffiliateRecommendationItem | null | undefined;
   extraOffers?: readonly AffiliateOfferLinkItem[];
   pagePath: string;
-  pageType: 'paper' | 'job' | 'result';
+  pageType: 'paper' | 'job' | 'result' | 'admit-card';
   embedded?: boolean;
   hideHeading?: boolean;
   compactSingleOffer?: boolean;
+  feed?: boolean;
   stageLabel?: string | null;
 }
 
@@ -73,6 +74,19 @@ function offerSubtitle(offer: AffiliateOfferLinkItem): string {
   return `Recommended study resource on ${offer.provider}`;
 }
 
+function regularResourceUrl(offer: AffiliateOfferLinkItem): string | null {
+  const url = new URL(offer.url);
+  if (url.hostname === 'amzn.to') return null;
+  const search =
+    offer.providerKey === 'amazon' && url.pathname === '/s'
+      ? url.searchParams.get('k')
+      : null;
+  url.search = '';
+  url.hash = '';
+  if (search) url.searchParams.set('k', search);
+  return url.href;
+}
+
 export function AffiliateRecommendationCard({
   recommendation,
   extraOffers = [],
@@ -81,13 +95,14 @@ export function AffiliateRecommendationCard({
   embedded = false,
   hideHeading = false,
   compactSingleOffer = false,
+  feed = false,
   stageLabel = null,
 }: AffiliateRecommendationCardProps) {
   const containerRef = useRef<HTMLElement | null>(null);
   const trackedImpressionsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    if (!recommendation?.primary?.url) return;
+    if (feed || !recommendation?.primary?.url) return;
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
 
@@ -128,7 +143,7 @@ export function AffiliateRecommendationCard({
       if (timer) clearTimeout(timer);
       observer.disconnect();
     };
-  }, [pagePath, pageType, recommendation]);
+  }, [feed, pagePath, pageType, recommendation]);
 
   if (!recommendation?.primary?.url) {
     return null;
@@ -146,44 +161,58 @@ export function AffiliateRecommendationCard({
     });
   }
 
-  if (compactSingleOffer) {
+  if (compactSingleOffer || feed) {
     const offer = recommendation.primary;
-    if (offer.isSearchFallback) return null;
+    if (offer.isSearchFallback && !feed) return null;
+    const href = feed ? regularResourceUrl(offer) : offer.url;
+    if (!href) return null;
     const category = affiliateResourceCategory(offer);
-    const headingText = stageLabel
-      ? `Recommended for ${stageLabel}`
-      : 'Recommended resource';
+    const headingText = feed
+      ? 'Study resource'
+      : stageLabel
+        ? `Recommended for ${stageLabel}`
+        : 'Recommended resource';
 
     return (
       <aside
         ref={containerRef}
-        className={styles.section}
+        className={feed ? styles.feed : styles.section}
         aria-label={headingText}
         data-affiliate-mode={recommendation.mode}
         data-affiliate-provider={offer.provider}
       >
         {!hideHeading ? (
-          <h2 className={styles.heading}>{headingText}</h2>
+          <h2 className={feed ? styles.feedLabel : styles.heading}>
+            {headingText}
+          </h2>
         ) : null}
         <div className={styles.accordionBody}>
           <div className={styles.row}>
             <div className={styles.rowContent}>
-              <p className={styles.subtitle}>
-                {compactBenefitCopy(category, stageLabel)}
-              </p>
+              {!feed && (
+                <p className={styles.subtitle}>
+                  {compactBenefitCopy(category, stageLabel)}
+                </p>
+              )}
               <p className={styles.title}>{offer.title}</p>
-              <p className={styles.subtitle}>
-                {offer.provider} · {commissionDisclosure(offer)}
-              </p>
+              {!feed && (
+                <p className={styles.subtitle}>
+                  {`${offer.provider} · ${commissionDisclosure(offer)}`}
+                </p>
+              )}
             </div>
             <a
               className={styles.cta}
-              href={offer.url}
+              href={href}
               target="_blank"
-              rel="noopener noreferrer sponsored"
-              onClick={() => handleOutboundClick(offer)}
+              rel={
+                feed ? 'noopener noreferrer' : 'noopener noreferrer sponsored'
+              }
+              onClick={feed ? undefined : () => handleOutboundClick(offer)}
             >
-              {compactCtaLabel(category)}
+              {feed
+                ? `${category === 'Test Series' ? 'Try' : 'View'} on ${offer.provider} ↗`
+                : compactCtaLabel(category)}
             </a>
           </div>
         </div>

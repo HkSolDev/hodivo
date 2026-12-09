@@ -3,6 +3,115 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AffiliateRecommendationCard } from '../components/recommendations/affiliate-recommendation-card';
+import { homeStudyResourceSlots } from '../frontend/home-view';
+import type { AffiliateRecommendationItem } from '../components/papers/papers-data';
+
+const homeMock: AffiliateRecommendationItem = {
+  mode: 'CURATED',
+  primary: {
+    id: 'example-home-mock',
+    provider: 'ExamAtlas',
+    providerKey: 'examatlas',
+    title: 'Example Tier 1 Mock',
+    resourceType: 'MOCK_TEST',
+    url: 'https://examatlas.com/test-series/example?ref=HODIVO',
+    isSearchFallback: false,
+  },
+  contextualSearch: null,
+};
+
+test('homepage resource row uses a regular provider link without commission copy', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(AffiliateRecommendationCard, {
+      pagePath: '/',
+      pageType: 'admit-card',
+      feed: true,
+      recommendation: homeMock,
+    }),
+  );
+  assert.match(html, /Study resource/);
+  assert.match(html, /Example Tier 1 Mock/);
+  assert.match(html, /Try on ExamAtlas/);
+  assert.match(html, /href="https:\/\/examatlas\.com\/test-series\/example"/);
+  assert.match(html, /rel="noopener noreferrer"/);
+  assert.doesNotMatch(html, /commission|[?&]ref=|>Affiliate link|<details/);
+  const amazon = renderToStaticMarkup(
+    React.createElement(AffiliateRecommendationCard, {
+      pagePath: '/',
+      pageType: 'job',
+      feed: true,
+      recommendation: {
+        ...homeMock,
+        primary: {
+          ...homeMock.primary,
+          provider: 'Amazon',
+          providerKey: 'amazon',
+          url: 'https://www.amazon.in/s?k=UPSC+CDS&tag=hodivo-21',
+          isSearchFallback: true,
+        },
+      },
+    }),
+  );
+  assert.match(amazon, /href="https:\/\/www\.amazon\.in\/s\?k=UPSC\+CDS"/);
+  assert.doesNotMatch(amazon, /[?&]tag=/);
+});
+
+test('homepage skips opaque Amazon short links', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(AffiliateRecommendationCard, {
+      pagePath: '/',
+      pageType: 'job',
+      feed: true,
+      recommendation: {
+        ...homeMock,
+        primary: {
+          ...homeMock.primary,
+          provider: 'Amazon',
+          providerKey: 'amazon',
+          url: 'https://amzn.to/example',
+        },
+      },
+    }),
+  );
+  assert.equal(html, '');
+});
+
+test('homepage counts each seven organic rows across loads and skips unmatched or repeated offers', () => {
+  const other = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'example-second' },
+  };
+  const items = Array.from({ length: 21 }, (_, index) => ({
+    id: String(index),
+    studyResource:
+      index === 1 || index === 17 ? homeMock : index === 11 ? other : null,
+  }));
+  assert.deepEqual([...homeStudyResourceSlots(items.slice(0, 6)).keys()], []);
+  assert.deepEqual([...homeStudyResourceSlots(items.slice(0, 10)).keys()], [6]);
+  assert.deepEqual([...homeStudyResourceSlots(items).keys()], [6, 13]);
+});
+
+test('homepage fills each seventh slot from trending offers even when notices have no match', () => {
+  const items = Array.from({ length: 21 }, (_, index) => ({
+    id: String(index),
+  }));
+  const book: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: {
+      ...homeMock.primary,
+      id: 'example-trending-book',
+      provider: 'Amazon',
+    },
+  };
+  const trending = [homeMock, book];
+  const slots = homeStudyResourceSlots(items, trending);
+  assert.deepEqual([...slots.keys()], [6, 13, 20]);
+  assert.notEqual(slots.get(6)?.primary.id, slots.get(13)?.primary.id);
+  assert.deepEqual(
+    homeStudyResourceSlots(items.slice(0, 10), trending).get(6),
+    slots.get(6),
+  );
+});
 
 test('AffiliateRecommendationCard renders CURATED mode with disclosure and sponsored rel', () => {
   const html = renderToStaticMarkup(

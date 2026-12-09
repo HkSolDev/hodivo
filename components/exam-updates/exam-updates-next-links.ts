@@ -26,7 +26,7 @@ export function isFinalSelectionStage(
 /**
  * Extracts a verified papers/affiliate examKey only from an explicit
  * recruitment.identityKey (never inferred from free-text titles).
- * Example: "ssc:chsl:2025" -> "ssc-chsl", "ibps:rrb-clerk:2025" -> "ibps-rrb-clerk".
+ * Example: "ssc:chsl:2025" or "ssc-chsl-2025" -> "ssc-chsl".
  */
 export function resolveVerifiedExamKey(
   update: Pick<ExamUpdateDetail, 'recruitment'>,
@@ -41,7 +41,11 @@ export function resolveVerifiedExamKey(
   const key = parts
     .join('-')
     .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^-|-$/g, '')
+    .replace(/-(?:19|20)\d{2}(?:-\d{2,4})?$/, '');
+  if (/^ibps-crp-rrbs-[ivxlcdm]+-office-assistant$/.test(key)) {
+    return 'ibps-rrb-clerk';
+  }
   return key.length >= 3 ? key : null;
 }
 
@@ -52,10 +56,10 @@ export function normalizeStageToken(
   const cleaned = stage
     .trim()
     .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
     .replace(/\biii\b/g, '3')
     .replace(/\bii\b/g, '2')
     .replace(/\bi\b/g, '1')
-    .replace(/[^a-z0-9]+/g, ' ')
     .trim();
   if (!cleaned) return null;
   return cleaned.replace(/\s+/g, '-');

@@ -77,8 +77,9 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
     slug: 'dsssb-post-code-06-24-final-result',
     kind: 'RESULT',
     scope: 'POST_SCOPED',
-    stage: 'FINAL_RESULT',
-    title: 'DSSSB Result (Post Code 06/24) — Reserve List',
+    stage: 'TIER_1',
+    title: 'DSSSB Tier I Result (Post Code 06/24)',
+    details: { nextStage: 'Tier II' },
     summary: 'Official result notice.',
     officialNoticeUrl: 'https://dsssb.delhi.gov.in/example-result.pdf',
     officialPublishedAt: '2026-11-10T00:00:00.000Z',
@@ -124,7 +125,9 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
     nextCursor: string | null;
   };
   assert.equal(body.items.length, 1);
-  assert.equal(body.items[0].stage, 'FINAL_RESULT');
+  assert.equal(body.items[0].stage, 'TIER_1');
+  assert.equal(body.items[0].nextStage, 'Tier II');
+  assert.equal(Object.hasOwn(body.items[0], 'details'), false);
   assert.equal(body.items[0].officialPublishedAt, '2026-11-10T00:00:00.000Z');
   assert.equal(body.items[0].publishedAt, '2026-11-12T00:00:00.000Z');
   assert.equal(body.nextCursor, null);

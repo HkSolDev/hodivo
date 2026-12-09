@@ -8,6 +8,10 @@ import {
   readExamUpdatesQuery,
   readExamUpdatesTab,
 } from '../../components/exam-updates/exam-updates-list';
+import {
+  fetchTrendingStudyJobs,
+  homeTrendingStudyResources,
+} from '../../components/jobs/home-study-resources';
 
 export function generateMetadata(): Metadata {
   return examUpdatesIndexMetadata(process.env.SITE_URL);
@@ -19,14 +23,20 @@ export default async function ExamUpdatesPage(props: {
   const searchParams = (await props.searchParams) ?? {};
   const activeTab = readExamUpdatesTab(searchParams.tab);
   const q = readExamUpdatesQuery(searchParams.q);
-  const result = await fetchExamUpdates({ kind: activeTab.kind, q });
+  const [result, trendingJobs] = await Promise.all([
+    fetchExamUpdates({ kind: activeTab.kind, q }),
+    fetchTrendingStudyJobs(),
+  ]);
+  const items = result?.items ?? [];
+  const trendingResources = homeTrendingStudyResources(trendingJobs, items);
 
   return (
     <ExamUpdatesList
       activeTab={activeTab}
       q={q}
-      items={result?.items ?? []}
+      items={items}
       unavailable={!result}
+      trendingResources={trendingResources}
     />
   );
 }

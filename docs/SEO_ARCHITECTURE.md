@@ -48,7 +48,7 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 
 - **Single source of truth:** `INDIAN_STATES` (33 Indian states/UTs) and `normalizeIndianState()` live once in `frontend/public-job-filters.ts` and are reused by `STATE_HUBS` (`components/jobs/job-hubs.ts`), `StateSelectField` / `StateSelectNav` (`components/jobs/job-search-controls.tsx`), and `JobsArchiveView` (`components/jobs/jobs-archive-view.tsx`).
 - **Two clean URL behaviors depending on context:**
-  - **Home (`/`):** `StateSelectField` submits `/?state=<State>#jobs` (handled as `noindex, follow` with canonical `/`).
+  - **Home (`/`):** The landing view links to the dedicated Jobs and Exam Updates listings. The Jobs directory hosts search and filters. Existing filtered homepage URLs such as `/?state=<State>#jobs` still render the filtered catalog and use `noindex, follow` with canonical `/`. The [homepage handoff](AFFILIATE_RECOMMENDATIONS.md#homepage-handoff--9-december-2026) records the preview layout, study-resource slots, and verification.
   - **Hubs & `/jobs`:** `StateSelectNav` navigates to the canonical state hub `/jobs/<state-slug>` (`stateHubSlug`) when on `/jobs` or switching states on a state hub; on non-state hubs (like `/jobs/graduate`) it applies `?state=<State>` (canonicalized to the unrefined hub + `noindex, follow`).
 - **CRITICAL Deployment Invariant (`BACKEND_INTERNAL_URL=https://hodivo.app`):**
   - While local `.env` points `BACKEND_INTERNAL_URL` to production (`https://hodivo.app`), production `/api/jobs` may lag behind local `src/lib/public-jobs.ts`.

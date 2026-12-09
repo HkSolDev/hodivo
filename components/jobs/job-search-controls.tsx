@@ -296,12 +296,10 @@ export function JobSearchRegion({
 export function JobSortControl({
   filters,
   view,
-  showUpdatesLink = true,
   basePath = '/',
 }: {
   filters: JobFilters;
   view: HomeView;
-  showUpdatesLink?: boolean;
   basePath?: '/' | '/jobs';
 }) {
   const router = useRouter();
@@ -364,12 +362,10 @@ export function JobSortControl({
             );
           })}
         </div>
-        {showUpdatesLink && (
-          <Link href="/exam-updates" className={`control-pill ${styles.pill}`}>
-            <span className="desktop-label">Exam updates</span>
-            <span className="mobile-label">Updates</span>
-          </Link>
-        )}
+        <Link href="/exam-updates" className={`control-pill ${styles.pill}`}>
+          <span className="desktop-label">Exam updates</span>
+          <span className="mobile-label">Updates</span>
+        </Link>
         <StateSelectField
           id="home-state-filter"
           name="state"

@@ -124,7 +124,11 @@ export function listPublicJobs(
     async (db) => {
       const totalItems = await db.post.count({ where });
       const skip = (page - 1) * pageSize;
-      const select = { ...publicFields, reviewedDetails: true } as const;
+      const select = {
+        ...publicFields,
+        examKey: true,
+        reviewedDetails: true,
+      } as const;
       const posts = await (async () => {
         if (!popular || !trendingScores?.size) {
           return db.post.findMany({

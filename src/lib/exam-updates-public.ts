@@ -120,17 +120,30 @@ function publishedWhere(
 export async function listPublicExamUpdates(
   options: ListPublicExamUpdatesOptions = {},
   database: typeof prismaRead = prismaRead,
-): Promise<{ items: PublicExamUpdateSummary[]; nextCursor: string | null }> {
+): Promise<{
+  items: Array<PublicExamUpdateSummary & { nextStage?: string }>;
+  nextCursor: string | null;
+}> {
   const limit = boundedLimit(options.limit);
   const items = await database.recruitmentUpdate.findMany({
     where: publishedWhere(options),
     orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
     ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
     take: limit + 1,
-    select: publicExamUpdateSummaryFields,
+    select: { ...publicExamUpdateSummaryFields, details: true },
   });
   return {
-    items: items.slice(0, limit),
+    items: items.slice(0, limit).map(({ details, ...item }) => {
+      const nextStage =
+        item.kind === 'RESULT' &&
+        details &&
+        typeof details === 'object' &&
+        !Array.isArray(details) &&
+        typeof details.nextStage === 'string'
+          ? details.nextStage.trim().slice(0, 120)
+          : '';
+      return nextStage ? { ...item, nextStage } : item;
+    }),
     nextCursor: items.length > limit ? items[limit - 1].id : null,
   };
 }

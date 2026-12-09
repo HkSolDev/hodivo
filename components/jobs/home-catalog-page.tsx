@@ -6,11 +6,8 @@ import {
   type JobsApiResponse,
 } from '@/components/jobs/catalogue-grid';
 import { readJobFilters } from '@/frontend/public-job-filters';
-import {
-  JobSearchRegion,
-  JobSortControl,
-} from '@/components/jobs/job-search-controls';
-import { readHomeView } from '@/frontend/home-view';
+import { JobSearchRegion } from '@/components/jobs/job-search-controls';
+import { HOME_PREVIEW_LIMIT, readHomeView } from '@/frontend/home-view';
 import { HomeReviewControls } from '@/components/jobs/home-layout-controls';
 import { HomeReviewState } from '@/components/jobs/home-review-state';
 import { HomeRecommendations } from '@/components/jobs/home-recommendations';
@@ -21,8 +18,7 @@ import {
   ExamUpdatesPreview,
 } from '@/components/exam-updates/exam-updates-list';
 import styles from './home-overview.module.css';
-
-const HOME_PREVIEW_LIMIT = 3;
+import { homeTrendingStudyResources } from './home-study-resources';
 
 function searchOutcome(result: JobsApiResponse | null): SearchOutcome {
   if (!result || !result.data) return 'unavailable';
@@ -97,6 +93,12 @@ export async function HomeCatalogPage({
         )
       : null,
   ]);
+  const trendingResources = !localReview
+    ? homeTrendingStudyResources(
+        Array.isArray(result?.data) ? result.data : [],
+        updates ? updates.flatMap((page) => page?.items ?? []) : [],
+      )
+    : [];
   const review = localReview && result?.designReview === true;
   if (!review) delete view.reviewProfile;
   const ready = view.reviewProfile === 'ready';
@@ -108,78 +110,56 @@ export async function HomeCatalogPage({
       result={result}
       basePath={basePath}
       previewLimit={updates ? HOME_PREVIEW_LIMIT : undefined}
+      trendingResources={trendingResources}
     />
   );
 
   const content = (
-    <div className="home-page">
+    <div className={updates ? `home-page ${styles.overview}` : 'home-page'}>
       <h1 id="page-title" className="sr-only" tabIndex={-1}>
         {basePath === '/jobs' ? 'Open Government Jobs' : 'All jobs'}
       </h1>
 
-      <JobSearchRegion
-        basePath={basePath}
-        filters={filters}
-        view={view}
-        page={page}
-        outcome={searchOutcome(result)}
-        results={
-          updates ? (
-            <div className={styles.columns}>
-              {catalogue}
-              {EXAM_UPDATE_TABS.map((tab, index) => (
-                <ExamUpdatesPreview
-                  key={tab.value}
-                  tab={tab}
-                  items={updates[index]?.items}
-                />
-              ))}
-            </div>
-          ) : (
-            catalogue
-          )
-        }
-      >
-        {updates && (
-          <div className={styles.controls}>
-            <nav className={styles.jumpLinks} aria-label="Homepage sections">
-              <a className="control-pill" href="#jobs">
-                Jobs
-              </a>
-              {EXAM_UPDATE_TABS.map((tab) => (
-                <a
-                  className="control-pill"
-                  key={tab.value}
-                  href={`#${tab.value}`}
-                >
-                  {tab.label}
-                </a>
-              ))}
-            </nav>
-            <JobSortControl
+      {updates ? (
+        <div className={styles.columns}>
+          {catalogue}
+          {EXAM_UPDATE_TABS.map((tab, index) => (
+            <ExamUpdatesPreview
+              key={tab.value}
+              tab={tab}
+              items={updates[index]?.items}
+              nextCursor={updates[index]?.nextCursor}
+              trendingResources={trendingResources}
+            />
+          ))}
+        </div>
+      ) : (
+        <JobSearchRegion
+          basePath={basePath}
+          filters={filters}
+          view={view}
+          page={page}
+          outcome={searchOutcome(result)}
+          results={catalogue}
+        >
+          {view.reviewProfile === 'setup' && !searching && (
+            <section className="panel home-profile-gate">
+              <h2>Find jobs for your qualifications</h2>
+              <p>Complete your profile to see recommendations here.</p>
+              <Link className="button button-secondary" href="/profile">
+                Complete profile
+              </Link>
+            </section>
+          )}
+          {ready && result?.reviewRecommendations && (
+            <HomeRecommendations
+              jobs={result.reviewRecommendations}
               filters={filters}
               view={view}
-              showUpdatesLink={false}
             />
-          </div>
-        )}
-        {view.reviewProfile === 'setup' && !searching && (
-          <section className="panel home-profile-gate">
-            <h2>Find jobs for your qualifications</h2>
-            <p>Complete your profile to see recommendations here.</p>
-            <Link className="button button-secondary" href="/profile">
-              Complete profile
-            </Link>
-          </section>
-        )}
-        {ready && result?.reviewRecommendations && (
-          <HomeRecommendations
-            jobs={result.reviewRecommendations}
-            filters={filters}
-            view={view}
-          />
-        )}
-      </JobSearchRegion>
+          )}
+        </JobSearchRegion>
+      )}
       <JobsBackToTop headingId="page-title" />
       {view.reviewProfile === 'guest' && (
         <div className="home-guest-note">

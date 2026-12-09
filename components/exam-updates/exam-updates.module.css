@@ -93,19 +93,6 @@
   overflow: hidden;
 }
 
-.previewList .rowLink {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.previewList .title {
-  overflow-wrap: anywhere;
-}
-
-.previewList .cardDate {
-  text-align: start;
-}
-
 .section {
   padding: 20px;
   border: 1px solid var(--line);

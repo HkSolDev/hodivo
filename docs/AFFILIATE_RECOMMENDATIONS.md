@@ -44,8 +44,18 @@ All affiliate output is **disabled by default** (`AFFILIATE_ENABLED` must be `'t
   - `affiliate_outbound_click`: Fires on outbound link click (`rel="noopener noreferrer sponsored"`).
 - **Disclosure:** Amazon Associates disclosure added to the site footer (`components/layout/footer.tsx`).
 
+## Homepage handoff — 9 December 2026
+
+The homepage changes are local on `feat/results-ui-refresh`. They have not been committed or deployed as part of this handoff. Preserve the working-tree changes when continuing.
+
+- **Layout:** Jobs, Results, and Admit Cards share an equal-width desktop panel. On phones and tablets they stack in that order. Each list loads more independently. Search and filters are available through the Jobs directory. Existing detail URLs, canonical rules, and sitemap behavior remain in place.
+- **Placement:** `frontend/home-view.ts` inserts one study resource after every seven official entries per panel, including across appended pages. `components/jobs/home-overview-feed.tsx` renders it using the shared recommendation card. Selection is stable while scrolling and skips empty slots.
+- **Selection:** `components/jobs/home-study-resources.ts` uses the existing provider catalog and affiliate feature flags, plus the public trending-job feed. Verified exam and stage matches supplement trending book searches. Listing API metadata includes `examKey` for jobs and a result’s public `nextStage` when recorded.
+- **Homepage links:** The card shows **Study resource**, the title, and the provider button. Homepage links earn no commission. The shared component removes query parameters and fragments, preserves the Amazon search keyword, skips opaque Amazon short links, and omits sponsored markup and affiliate tracking events for the homepage variant. Detail-page tracking and disclosures continue through the existing variants.
+- **Verification:** `tests/affiliate-recommendation-card.test.tsx` covers cleaned homepage URLs, including Amazon search, commission copy, and tracked detail links. `tests/exam-updates-list.test.ts` covers live-style exam identifiers. `tests/e2e/tier1-frontend-exam-updates.test.ts` covers responsive layout and independent paging. The scripted browser suite requires a local listener. The sandbox returned `EPERM` during earlier runs. The latest link copy and URL changes were verified with rendered HTML tests.
+
 ## Deployment & Follow-ups
 
 - **Backend (`aptus-api`):** `deployment/api.Dockerfile` copies `content/affiliates`; deployed `localhost:5000/aptus-api:96c29c22996ddf1766bdcd0734661babdc8e261c` on `akash9568` via Coolify (`pzvqgrcr4r2ruzfxi6mqjq2b`) with `AFFILIATE_ENABLED=true`.
 - **Frontend (Vercel):** `deployment/frontend.Dockerfile` copies `src/lib/affiliate-recommendations.ts` and `content/affiliates`; `scripts/vercel-ignore.sh` updated (`bfbd719`) so manual redeploys and `content/affiliates` changes trigger builds.
-- **Known follow-up:** On Vercel serverless functions, `fs.readFileSync('content/affiliates/recommendations.json')` is not automatically traced into the bundle (falling back to `AUTO` Amazon); switching to a static JSON import will enable `MIXED` ExamAtlas directly on Vercel pages.
+- **Catalog packaging:** The homepage trace in `next.config.ts` explicitly includes the catalog JSON. Verify packaged catalog resolution on other Vercel routes separately if they fall back to Amazon search.

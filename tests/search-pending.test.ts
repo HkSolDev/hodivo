@@ -161,7 +161,7 @@ test('search shows immediate pending feedback without hiding current results', a
     await expect(page.locator('form [role="status"]')).toHaveText('Searching…');
   }
 
-  await page.goto(origin);
+  await page.goto(`${origin}/jobs`);
   await expect(page.locator('[data-job-card]')).toHaveCount(2);
   jobsDelay = 1200;
 
@@ -213,7 +213,7 @@ test('search shows immediate pending feedback without hiding current results', a
   });
 
   await t.test('empty results, editing, same query, and Back', async () => {
-    await page.goto(origin);
+    await page.goto(`${origin}/jobs`);
     await page.getByRole('searchbox').fill('no-such-job');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(
@@ -281,7 +281,7 @@ test('search shows immediate pending feedback without hiding current results', a
 
   await t.test('a failed jobs response clears the pending state', async () => {
     try {
-      await page.goto(origin);
+      await page.goto(`${origin}/jobs`);
       failJobs = true;
       await page.getByRole('searchbox').fill('never-seen');
       await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -304,7 +304,7 @@ test('search shows immediate pending feedback without hiding current results', a
       ).toBeVisible();
 
       failJobs = false;
-      await page.goto(origin);
+      await page.goto(`${origin}/jobs`);
       await page.getByRole('searchbox').fill('technical');
       await page.getByRole('button', { name: 'Search', exact: true }).click();
       await expect(page.locator('[data-job-card]')).toHaveCount(1);
@@ -337,7 +337,7 @@ test('search shows immediate pending feedback without hiding current results', a
     'a fresh visit treats explicit defaults as the same search',
     async () => {
       await page.setViewportSize({ width: 1100, height: 900 });
-      await page.goto(origin);
+      await page.goto(`${origin}/jobs`);
       await page.getByRole('button', { name: 'Search', exact: true }).click();
       await delay(200);
       assert.equal(new URL(page.url()).search, '');
@@ -345,7 +345,7 @@ test('search shows immediate pending feedback without hiding current results', a
         page.getByRole('button', { name: 'Searching…' }),
       ).toHaveCount(0);
 
-      await page.goto(`${origin}/?sort=newest`);
+      await page.goto(`${origin}/jobs?sort=newest`);
       await page.getByRole('button', { name: 'Search', exact: true }).click();
       await delay(200);
       assert.equal(new URL(page.url()).search, '?sort=newest');
@@ -442,7 +442,7 @@ test('search shows immediate pending feedback without hiding current results', a
 
         showNextPage = false;
         jobsDelay = 0;
-        await page.goto(`${origin}/?q=technical`);
+        await page.goto(`${origin}/jobs?q=technical`);
         await expect(
           page.getByText('Example Technical Assistant'),
         ).toBeVisible();
@@ -474,7 +474,7 @@ test('search shows immediate pending feedback without hiding current results', a
     async () => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(origin);
+      await page.goto(`${origin}/jobs`);
       const qualRail = page.getByRole('group', { name: 'Qualification' });
       await expect(
         qualRail.getByRole('button', { name: 'All', exact: true }),
@@ -579,7 +579,7 @@ test('search shows immediate pending feedback without hiding current results', a
           await route.continue();
         });
         for (const query of ['abort-search', 'status-search']) {
-          await failed.goto(origin);
+          await failed.goto(`${origin}/jobs`);
           await failed.evaluate(() => {
             window.__searchDocument = 'spa';
           });
@@ -610,7 +610,7 @@ test('search shows immediate pending feedback without hiding current results', a
     const plain = await browser.newContext({ javaScriptEnabled: false });
     try {
       const noJs = await plain.newPage();
-      await noJs.goto(origin);
+      await noJs.goto(`${origin}/jobs`);
       await noJs.getByRole('searchbox').fill('technical');
       await noJs
         .getByRole('group', { name: 'Qualification' })

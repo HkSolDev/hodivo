@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useRef,
@@ -8,7 +9,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import type { HomeView } from '@/frontend/home-view';
+import { homeStudyResourceSlots, type HomeView } from '@/frontend/home-view';
+import type { AffiliateRecommendationItem } from '../papers/papers-data';
+import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import { HomeLayoutList } from './home-layout-controls';
 import { JobCard, type PublicJobItem } from './job-card';
 import styles from './catalogue-grid.module.css';
@@ -16,6 +19,10 @@ import styles from './catalogue-grid.module.css';
 const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
+
+type FeedJobItem = PublicJobItem & {
+  studyResource?: AffiliateRecommendationItem;
+};
 
 export function JobsArchiveLoadMore({
   page,
@@ -25,16 +32,20 @@ export function JobsArchiveLoadMore({
   view,
   className,
   continuous = false,
+  pagePath = '/jobs',
+  trendingResources,
 }: {
   page: number;
   initialIds: string[];
   loadPage: (
     page: number,
-  ) => Promise<{ jobs: PublicJobItem[]; hasMore: boolean } | null>;
+  ) => Promise<{ jobs: FeedJobItem[]; hasMore: boolean } | null>;
   children: ReactNode;
   view: HomeView;
   className: string;
   continuous?: boolean;
+  pagePath?: '/' | '/jobs';
+  trendingResources?: AffiliateRecommendationItem[];
 }) {
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
@@ -46,9 +57,9 @@ export function JobsArchiveLoadMore({
   const seen = useRef(new Set(initialIds));
   const inFlight = useRef(false);
   const attempted = useRef(false);
-  const [jobs, setJobs] = useState<
-    { job: PublicJobItem; batchStart?: number }[]
-  >([]);
+  const [jobs, setJobs] = useState<{ job: FeedJobItem; batchStart?: number }[]>(
+    [],
+  );
   const [paused, setPaused] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'done'>(
     'idle',
@@ -140,18 +151,41 @@ export function JobsArchiveLoadMore({
     return () => window.removeEventListener('scroll', updatePage);
   }, [continuous, jobs, page]);
 
+  const appendedResources = homeStudyResourceSlots(
+    [
+      ...initialIds.map((id) => ({ id })),
+      ...jobs.map(({ job }) => ({
+        id: job.id,
+        studyResource: job.studyResource,
+      })),
+    ],
+    trendingResources,
+  );
+
   return (
     <>
       <HomeLayoutList view={view} className={className}>
         {children}
-        {jobs.map(({ job, batchStart }) => (
-          <JobCard
-            key={job.id}
-            job={job}
-            batchStart={batchStart}
-            homeListing={continuous}
-          />
-        ))}
+        {jobs.map(({ job, batchStart }, index) => {
+          const recommendation = appendedResources.get(
+            initialIds.length + index,
+          );
+          return (
+            <Fragment key={job.id}>
+              <JobCard job={job} batchStart={batchStart} homeListing />
+              {recommendation && (
+                <div data-study-resource>
+                  <AffiliateRecommendationCard
+                    recommendation={recommendation}
+                    pagePath={pagePath}
+                    pageType="job"
+                    feed
+                  />
+                </div>
+              )}
+            </Fragment>
+          );
+        })}
       </HomeLayoutList>
       {hydrated && (
         <div

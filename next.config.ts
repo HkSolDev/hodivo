@@ -6,6 +6,11 @@ const staticToolCacheControl =
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/': ['./content/affiliates/recommendations.json'],
+    '/jobs': ['./content/affiliates/recommendations.json'],
+    '/exam-updates': ['./content/affiliates/recommendations.json'],
+  },
   devIndicators: process.env.APTUS_LOCAL_REVIEW === '1' ? false : undefined,
   distDir:
     process.env.APTUS_LOCAL_REVIEW === '1' ? '.next-design-review' : '.next',
