@@ -197,3 +197,26 @@ test('paper catalogue search matches exam names, keys and abbreviations', async 
   assert.equal(matchesPaperHub(gate, 'SSC JE'), false);
   assert.equal(matchesPaperHub(gate, '  '), true);
 });
+
+test('GATE Civil hub renders a crawlable link to the NHPC Civil job, not on other hubs', async (t) => {
+  const path = '/jobs/nhpc-trainee-engineer-recruitment-2026-via-gate-2025-2026-mof13phx';
+  const { default: PaperExamHubPage } = await import('../app/papers/[examKey]/page.js');
+  for (const examKey of ['gate-civil-ce', 'gate-electrical-ee']) {
+    const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
+      Response.json({
+        examKey,
+        examName: examKey,
+        paperCount: 1,
+        latestYear: 2026,
+        jobs: [],
+        papers: [{ id: 'test', examKey, slug: 'sample-paper', title: 'Sample paper', year: 2026 }],
+      }),
+    );
+    try {
+      const html = renderToStaticMarkup(await PaperExamHubPage({ params: Promise.resolve({ examKey }) }));
+      assert.equal(html.includes('href="' + path + '"'), examKey === 'gate-civil-ce');
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+});
