@@ -54,6 +54,14 @@ The homepage changes are local on `feat/results-ui-refresh`. They have not been 
 - **Feed & Homepage links:** The card shows **Study resource**, the title, compact commission disclosure, and the tracked provider CTA (`?ref=HODIVO` for ExamAtlas, `tag=hodivo-21` for Amazon, `rel="noopener noreferrer sponsored"`, and click/impression tracking) across both homepage/list feeds and detail pages.
 - **Verification:** `tests/affiliate-recommendation-card.test.tsx` covers tracked feed URLs (`?ref=HODIVO` / `tag=hodivo-21`), rank-order slot picking, commission disclosure, and tracked detail links.
 
+## Community prompt & navigation clarity — 10 December 2026
+
+- **Shared hourly rotation:** `frontend/community-links.ts` defines all five platforms (Telegram, WhatsApp Channel, YouTube, Instagram, X) and `getCommunityPrompt(nowMs)` (`completeHours % 5` since `2026-01-01T00:00:00Z`). `components/community/community-prompt.tsx` resolves the pick once on client mount so cached HTML routes stay fresh across hour boundaries without shifting mid-read, and tracks `community_prompt_impression` and `community_prompt_click` via `@vercel/analytics`.
+- **Feed placement (revenue-safe):** `homeCommunityPromptIndex` in `frontend/home-view.ts` places the community prompt at staggered slots before slot 7 (after item #3 in Jobs, #4 in Results, #5 in Admit Cards) so **Study resource** cards remain at slots 7, 14, 21…
+- **Other placements & footer:** Placed below official actions on job detail (`variant="stacked"`) and exam-update detail (where **Notice information** `<details>` is open by default), dismissible inside the typing session summary, and on papers, archive, how-it-works, and prepare-file pages. `components/layout/footer.tsx` renders all five platforms with shared `SocialIcon` SVGs every hour.
+- **Navigation & action clarity:** Primary nav labels updated to `Home · Exam Updates · Typing Practice · Papers · Resize Files`; homepage column links updated to `All jobs`, `All results`, and `All admit cards`; primary detail actions updated to `Apply on official site`, `Check result`, and `Download admit card`.
+- **Verification:** `tests/community-prompt.test.tsx` covers hourly rotation, hour boundaries, midnight wraparound, fresh-visit rollover, all five platform renders, and footer coverage; existing unit and browser tests updated for the new labels.
+
 ## Deployment & Follow-ups
 
 - **Backend (`aptus-api`):** `deployment/api.Dockerfile` copies `content/affiliates`; deployed `localhost:5000/aptus-api:96c29c22996ddf1766bdcd0734661babdc8e261c` on `akash9568` via Coolify (`pzvqgrcr4r2ruzfxi6mqjq2b`) with `AFFILIATE_ENABLED=true`.

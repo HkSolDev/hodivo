@@ -357,7 +357,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'View all jobs' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'All jobs' })).toBeFocused();
   await page
     .locator('[data-job-card]')
     .first()

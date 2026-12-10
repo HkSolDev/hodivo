@@ -172,9 +172,9 @@ export function CatalogueGrid({
           <h2 id="jobs-title">Jobs</h2>
           <Link
             href={filters.sort === 'newest' ? '/jobs' : `/jobs?${query}`}
-            aria-label="View all jobs"
+            aria-label="All jobs"
           >
-            View all
+            All jobs
           </Link>
         </header>
         {result?.freshnessUnconfirmed && (

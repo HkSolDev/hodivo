@@ -94,9 +94,9 @@ export function ExamUpdatesPreview({
         <h2 id={titleId}>{tab.label}</h2>
         <Link
           href={examUpdatesTabHref(tab, '')}
-          aria-label={`View all ${tab.label.toLowerCase()}`}
+          aria-label={`All ${tab.label.toLowerCase()}`}
         >
-          View all
+          All {tab.label.toLowerCase()}
         </Link>
       </header>
       {items?.length ? (

@@ -130,7 +130,7 @@ test('Result detail handles portal-only result and Added to Hodivo date fallback
   assert.match(html, /Added to Hodivo · 18 Nov 2026/);
   assert.match(
     html,
-    /href="https:\/\/bsf\.gov\.in\/results-portal"[^>]*>Open official results page/,
+    /href="https:\/\/bsf\.gov\.in\/results-portal"[^>]*>Check result/,
   );
   assert.match(html, /What to do next/);
   assert.match(html, /Phase III/);
@@ -222,7 +222,7 @@ test('Admit card detail view uses the unified layout with collapsed toggles', ()
   assert.match(html, /Added to Hodivo · 20 Nov 2026/);
   assert.match(
     html,
-    /href="https:\/\/ssc\.gov\.in\/login"[^>]*>Admit card portal/,
+    /href="https:\/\/ssc\.gov\.in\/login"[^>]*>Download admit card/,
   );
   assert.match(html, /href="https:\/\/ssc\.gov\.in\/help"[^>]*>Official help/);
   assert.match(html, /Official notice/);

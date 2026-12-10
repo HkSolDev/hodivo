@@ -109,7 +109,7 @@ test(
           name: 'Main navigation',
         });
         const prepare = navigation.getByRole('link', {
-          name: width < 760 ? 'Resize' : 'Resize files',
+          name: width < 760 ? 'Resize' : 'Resize Files',
           exact: true,
         });
         await expect(prepare).toBeVisible();

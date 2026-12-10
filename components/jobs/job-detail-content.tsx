@@ -808,7 +808,7 @@ export function JobDetailContent({
       >
         {previewOnly
           ? 'Preview application details'
-          : 'Apply on official portal'}
+          : 'Apply on official site'}
       </ExternalLink>
       <ExternalLink href={noticeUrl} previewOnly={previewOnly} icon="document">
         {notificationPdf

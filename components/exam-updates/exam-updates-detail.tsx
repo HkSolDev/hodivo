@@ -62,7 +62,7 @@ function buildActions(
     if (resultDetails?.portalUrl) {
       primaryActions.push({
         href: resultDetails.portalUrl,
-        label: 'Open official results page',
+        label: 'Check result',
       });
     }
     if (resultDetails?.scorecardUrl) {
@@ -89,7 +89,7 @@ function buildActions(
         label:
           update.kind === 'CITY_DETAILS'
             ? 'City details portal'
-            : 'Admit card portal',
+            : 'Download admit card',
       });
     }
     if (admitDetails?.officialHelpUrl) {
