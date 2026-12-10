@@ -243,9 +243,15 @@ test('AffiliateRecommendationCard renders nothing when recommendation is null or
 });
 
 test('homepage jobs show one community card in the first insert slot', async (context) => {
-  Object.defineProperty(globalThis, 'React', { value: React, configurable: true });
-  context.after(() => { Reflect.deleteProperty(globalThis, 'React'); });
-  const { JobOverviewFeed } = await import('../components/jobs/home-overview-feed');
+  Object.defineProperty(globalThis, 'React', {
+    value: React,
+    configurable: true,
+  });
+  context.after(() => {
+    Reflect.deleteProperty(globalThis, 'React');
+  });
+  const { JobOverviewFeed } =
+    await import('../components/jobs/home-overview-feed');
   const items = Array.from({ length: 21 }, (_, index) => ({
     id: String(index),
     postName: `Example job ${index + 1}`,

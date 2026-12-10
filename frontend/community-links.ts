@@ -1,9 +1,5 @@
 export type CommunityPlatformId =
-  | 'telegram'
-  | 'whatsapp'
-  | 'youtube'
-  | 'instagram'
-  | 'x';
+  'telegram' | 'whatsapp' | 'youtube' | 'instagram' | 'x';
 
 export interface CommunityPlatform {
   readonly platform: CommunityPlatformId;

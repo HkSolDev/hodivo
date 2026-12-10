@@ -27,7 +27,11 @@ export function homeStudyResourceSlots<
   const spacing = HOME_INSERT_SPACING;
   const slots = new Map<number, Resource>();
   const used = new Set<string>();
-  for (let end = reserveFirstSlot ? 2 * spacing : spacing; end <= items.length; end += spacing) {
+  for (
+    let end = reserveFirstSlot ? 2 * spacing : spacing;
+    end <= items.length;
+    end += spacing
+  ) {
     const candidates = items
       .slice(end - spacing, end)
       .flatMap(({ studyResource }) =>

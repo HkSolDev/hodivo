@@ -78,7 +78,11 @@ test('Result detail orders title, readable stage and official date, official act
   );
   assert.match(html, /30 Nov 2026/);
   assert.match(html, /Report with original certificates/);
-  assert.match(html, /<details[^>]*><summary>Notice information<\/summary>/);
+  assert.match(
+    html,
+    /<details[^>]*open[^>]*><summary>Notice information<\/summary>/,
+  );
+  assert.match(html, /data-community-placement="exam-update-detail"/);
   assert.doesNotMatch(html, /<h2>Update details<\/h2>/);
   assert.doesNotMatch(html, /<h2>Result details<\/h2>/);
   assert.doesNotMatch(html, /<h2>Supporting links<\/h2>/);
@@ -102,9 +106,12 @@ test('Result detail orders title, readable stage and official date, official act
     scorecardLink.index > actionPos,
     'Scorecard should follow the primary result link',
   );
+  const communityPos = html.indexOf(
+    'data-community-placement="exam-update-detail"',
+  );
   assert.ok(
-    nextPos > scorecardLink.index,
-    'Scorecard should appear before the collapsed next steps',
+    communityPos > scorecardLink.index && nextPos > communityPos,
+    'Community prompt should follow official actions and appear before next steps',
   );
 });
 
@@ -193,7 +200,7 @@ test('Result detail omits What to do next when no next action is announced and k
   assert.match(html, /Official notice/);
 });
 
-test('Admit card detail view uses the unified layout with collapsed toggles', () => {
+test('Admit card detail view uses the unified layout with open toggles', () => {
   const html = renderToStaticMarkup(
     createElement(ExamUpdateDetailView, {
       update: makeDetail({
@@ -233,7 +240,10 @@ test('Admit card detail view uses the unified layout with collapsed toggles', ()
   assert.match(html, /4 days before exam/);
   assert.match(html, /Printed admit card, Photo ID/);
   assert.match(html, /Carry two passport photos\./);
-  assert.match(html, /<details[^>]*><summary>Notice information<\/summary>/);
+  assert.match(
+    html,
+    /<details[^>]*open[^>]*><summary>Notice information<\/summary>/,
+  );
   assert.match(html, /Regional portals open separately\./);
   assert.doesNotMatch(html, /<h2>Update details<\/h2>/);
   assert.doesNotMatch(html, /<h2>Admit card details<\/h2>/);
@@ -259,7 +269,10 @@ test('City details view omits What to do next when no instructions are present',
     /href="https:\/\/ssc\.gov\.in\/city"[^>]*>City details portal/,
   );
   assert.doesNotMatch(html, /What to do next/);
-  assert.match(html, /<details[^>]*><summary>Notice information<\/summary>/);
+  assert.match(
+    html,
+    /<details[^>]*open[^>]*><summary>Notice information<\/summary>/,
+  );
 });
 
 test('Explore this recruitment orders same-recruitment follow-up before View recruitment details and consolidates Related jobs', () => {

@@ -288,6 +288,10 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
     markup,
     /class="heroApplicationLinks"[^>]*>[\s\S]*?Apply on official site[\s\S]*?Official notification \(PDF\)<\/a><\/div>[\s\S]*?<\/header>/,
   );
+  assert.match(
+    markup,
+    /class="applyPanel"[^>]*>[\s\S]*?Apply on official site[\s\S]*?Official notification \(PDF\)[\s\S]*?data-community-placement="job-detail"[\s\S]*?<\/aside>/,
+  );
 });
 
 test('shows time remaining for an open job with a stored deadline', () => {

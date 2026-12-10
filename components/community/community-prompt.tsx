@@ -52,7 +52,10 @@ export function CommunityPrompt({
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting) && !trackedRef.current) {
+        if (
+          entries.some((entry) => entry.isIntersecting) &&
+          !trackedRef.current
+        ) {
           trackedRef.current = true;
           track('community_prompt_impression', {
             platform: platform.platform,

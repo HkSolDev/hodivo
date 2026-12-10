@@ -1023,10 +1023,7 @@ export function TypingPractice() {
                         : 'Practice estimate only — not an official qualification result.'}
                     </span>
                   </div>
-                  <CommunityPrompt
-                    placement="typing-complete"
-                    dismissible
-                  />
+                  <CommunityPrompt placement="typing-complete" dismissible />
                   <dl className={styles.summaryGrid}>
                     <div
                       className={

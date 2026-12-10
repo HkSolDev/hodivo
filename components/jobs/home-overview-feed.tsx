@@ -64,8 +64,7 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   const Tag = asList ? 'ul' : 'div';
   const End = asList ? 'li' : 'div';
   const allItems = [...items, ...added];
-  const communitySeed =
-    pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
+  const communitySeed = pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
   const communityIndex = homeCommunityPromptIndex(
     allItems.length,
     communitySeed,
