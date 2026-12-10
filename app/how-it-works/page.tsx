@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CommunityPrompt } from '../../components/community/community-prompt';
 import {
   HOW_IT_WORKS_SEO_DESCRIPTION,
   HOW_IT_WORKS_SEO_TITLE,
@@ -135,6 +136,7 @@ export default function HowItWorksPage() {
           Jobs directory
         </Link>
       </div>
+      <CommunityPrompt placement="how-it-works" />
     </section>
   );
 }

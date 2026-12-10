@@ -8,6 +8,7 @@ import type {
   AffiliateRecommendationItem,
   PublicPaperSummaryItem,
 } from '../papers/papers-data';
+import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import {
   availabilityLabel,
@@ -437,13 +438,15 @@ export function ExamUpdateDetailView({
         ))}
       </section>
 
+      <CommunityPrompt placement="exam-update-detail" />
+
       <NextStepsDisclosure
         update={update}
         resultDetails={resultDetails}
         admitDetails={admitDetails}
       />
 
-      <details className={styles.disclosure}>
+      <details className={styles.disclosure} open>
         <summary>Notice information</summary>
         <dl className={styles.facts}>
           <Fact label="Recruitment">{update.recruitment.title}</Fact>

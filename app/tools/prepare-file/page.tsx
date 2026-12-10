@@ -4,6 +4,7 @@ import {
   RESIZE_PATH,
   RESIZE_TITLE,
 } from '@/lib/prepare-file/seo';
+import { CommunityPrompt } from '@/components/community/community-prompt';
 import { PrepareFile } from './prepare-file';
 import styles from './prepare-file.module.css';
 
@@ -30,6 +31,9 @@ export default function PrepareFilePage() {
         Enable JavaScript to prepare files directly in your browser.
       </noscript>
       <PrepareFile />
+      <div style={{ maxWidth: '40rem' }}>
+        <CommunityPrompt placement="tools-prepare-file" />
+      </div>
     </div>
   );
 }

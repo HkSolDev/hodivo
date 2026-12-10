@@ -13,6 +13,7 @@ import {
 } from '../../../../components/papers/papers-data';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
 import { JobCard } from '../../../../components/jobs/job-card';
+import { CommunityPrompt } from '../../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../../components/recommendations/affiliate-recommendation-card';
 import { resolveAffiliateRecommendation } from '../../../../src/lib/affiliate-recommendations';
 import styles from '../../../../components/papers/papers.module.css';
@@ -168,6 +169,8 @@ export default async function PaperDetailPage(props: {
       ) : null}
 
       <PaperReaderTabs paper={paper} />
+
+      <CommunityPrompt placement="paper-detail" />
 
       <AffiliateRecommendationCard
         recommendation={recommendation}

@@ -11,7 +11,11 @@ import { ExamUpdateCard } from '../exam-updates/exam-update-card';
 import type { ExamUpdateSummary } from '../exam-updates/exam-updates-data';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
-import { homeStudyResourceSlots } from '@/frontend/home-view';
+import { CommunityPrompt } from '../community/community-prompt';
+import {
+  homeCommunityPromptIndex,
+  homeStudyResourceSlots,
+} from '@/frontend/home-view';
 import { JobCard, type PublicJobItem } from './job-card';
 import styles from './home-overview.module.css';
 
@@ -60,6 +64,12 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   const Tag = asList ? 'ul' : 'div';
   const End = asList ? 'li' : 'div';
   const allItems = [...items, ...added];
+  const communitySeed =
+    pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
+  const communityIndex = homeCommunityPromptIndex(
+    allItems.length,
+    communitySeed,
+  );
   const resources = homeStudyResourceSlots(allItems, trendingResources);
 
   async function loadMore() {
@@ -113,6 +123,14 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
         return (
           <Fragment key={item.id}>
             {renderItem(item)}
+            {communityIndex !== null && index === communityIndex && (
+              <End className={styles.resourceRow} data-community-card>
+                <CommunityPrompt
+                  placement={`home-${pageType}-feed`}
+                  variant="feed"
+                />
+              </End>
+            )}
             {recommendation && (
               <End className={styles.resourceRow} data-study-resource>
                 <AffiliateRecommendationCard
