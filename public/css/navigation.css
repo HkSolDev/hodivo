@@ -451,6 +451,9 @@
     padding: 0.35rem 0.5rem;
     font-size: 0.78125rem;
   }
+  .header-utility {
+    gap: var(--space-2);
+  }
   .primary-navigation .nav-pending-dot {
     position: absolute;
     top: 4px;
@@ -621,7 +624,7 @@
   }
 }
 
-@media (max-width: 759px) {
+@media (max-width: 819px) {
   .navigation-wide-label {
     display: none;
   }
