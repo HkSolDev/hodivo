@@ -7,13 +7,9 @@
   padding: var(--space-2) 0;
   border: 0;
   box-shadow: none;
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-}
-
-:global([data-theme='dark']) .strip {
-  background: rgba(15, 23, 42, 0.84);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
 }
 
 .stripList {

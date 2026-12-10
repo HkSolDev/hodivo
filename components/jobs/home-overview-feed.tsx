@@ -152,15 +152,19 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
           ) : (
             <button
               type="button"
-              className="button button-secondary"
+              className={styles.loadMoreButton}
+              aria-label={status === 'error' ? undefined : 'Load more'}
               aria-disabled={status === 'loading'}
               onClick={loadMore}
             >
-              {status === 'loading'
-                ? 'Loading…'
-                : status === 'error'
+              {status !== 'error' && (
+                <span className={styles.spinner} aria-hidden="true" />
+              )}
+              <span>
+                {status === 'error'
                   ? 'Retry loading'
-                  : 'Load more'}
+                  : 'Loading more notices...'}
+              </span>
             </button>
           )}
         </End>
