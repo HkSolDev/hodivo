@@ -23,11 +23,12 @@ const {
 } = await import('../src/lib/r2-client.js');
 
 const USAGE =
-  'Usage: node --import tsx --no-network-family-autoselection [--env-file=.env] scripts/import-papers.mjs <papers.json|-> [--dry-run] [--http [base-url]] [--batch-size 100] [--color]';
+  'Usage: node --import tsx --no-network-family-autoselection [--env-file=.env] scripts/import-papers.mjs <papers.json|-> [--dry-run] [--http [base-url]] [--batch-size 100] [--color] [--precompressed]';
 
 function parseCliArgs(argv) {
   let dryRun = false;
   let color = false;
+  let precompressed = false;
   let httpEnabled = false;
   let httpBaseUrl = null;
   let batchSize = 100;
@@ -39,6 +40,8 @@ function parseCliArgs(argv) {
       dryRun = true;
     } else if (arg === '--color') {
       color = true;
+    } else if (arg === '--precompressed') {
+      precompressed = true;
     } else if (arg === '--http') {
       httpEnabled = true;
       const next = argv[i + 1];
@@ -83,6 +86,7 @@ function parseCliArgs(argv) {
     inputPath: positional[0] ?? null,
     dryRun,
     color,
+    precompressed,
     httpEnabled,
     httpBaseUrl,
     batchSize,
@@ -202,6 +206,7 @@ async function processAsset({
   slug,
   inputBaseDir,
   cliColor,
+  cliPrecompressed,
   dryRun,
   getR2Config,
 }) {
@@ -296,8 +301,24 @@ async function processAsset({
       sizeBytes: stored.contentLength,
     };
   }
+  const usePrecompressed =
+    hasLocalPath && Boolean(item.precompressed ?? cliPrecompressed);
+  if (
+    usePrecompressed &&
+    (rawBuf.length < 5 || rawBuf.subarray(0, 5).toString('latin1') !== '%PDF-')
+  ) {
+    throw new Error(
+      `Precompressed local asset for ${r2Key} is not a valid PDF.`,
+    );
+  }
   const useColor = Boolean(item.color ?? cliColor);
-  const compressed = await compressPdfBuffer(rawBuf, { color: useColor });
+  const compressed = usePrecompressed
+    ? {
+        buffer: rawBuf,
+        sha256: rawSha256,
+        mode: 'precompressed',
+      }
+    : await compressPdfBuffer(rawBuf, { color: useColor });
   const uploaded = await uploadPdfToR2({
     config,
     key: r2Key,
@@ -462,6 +483,7 @@ async function main() {
       slug,
       inputBaseDir,
       cliColor: cli.color,
+      cliPrecompressed: cli.precompressed,
       dryRun: cli.dryRun,
       getR2Config,
     });
@@ -472,6 +494,7 @@ async function main() {
       slug,
       inputBaseDir,
       cliColor: cli.color,
+      cliPrecompressed: cli.precompressed,
       dryRun: cli.dryRun,
       getR2Config,
     });

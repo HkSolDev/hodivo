@@ -503,3 +503,60 @@ test('stdin (-) partial update omits absent optional fields and batches with dis
   });
   assert.equal(failedItemRes.code, 1);
 });
+
+test('import-papers CLI: --precompressed uploads local PDF directly without re-running compression', async (t) => {
+  const workDir = await mkdtemp(path.join(tmpdir(), 'aptus-precompressed-'));
+  t.after(() => rm(workDir, { recursive: true, force: true }));
+
+  const spy = createPdfToolSpyDir();
+  t.after(() => spy.cleanup());
+
+  const r2 = await startRangeAndR2Server({
+    bucket: 'hodivo-papers',
+    accessKeyId: 'k1',
+    secretAccessKey: 's1',
+  });
+  t.after(() => r2.close());
+
+  const api = await startMockAdminAndOfficialServer({});
+  t.after(() => api.close());
+
+  const localPdfPath = path.join(workDir, 'reviewed-scan.pdf');
+  const pdfBuf = createSyntheticPdf(64);
+  await writeFile(localPdfPath, pdfBuf);
+
+  const env: NodeJS.ProcessEnv = {
+    ...spy.envWithSpyPath(),
+    INGEST_TOKEN: 'test-ingest-token-12345678901234567890',
+    R2_ENDPOINT: r2.r2Endpoint,
+    R2_BUCKET: 'hodivo-papers',
+    R2_ACCESS_KEY_ID: 'k1',
+    R2_SECRET_ACCESS_KEY: 's1',
+  };
+
+  const res = await runImportPapersCli(
+    ['-', '--http', api.baseUrl, '--precompressed'],
+    {
+      env,
+      stdinText: JSON.stringify([
+        {
+          examKey: 'bpsc-aedo',
+          examName: 'BPSC AEDO',
+          slug: '2022-precompressed-test',
+          title: 'BPSC AEDO 2022 Precompressed',
+          year: 2022,
+          questionPaperLocalPath: localPdfPath,
+          questionPaperOfficialUrl: 'https://bpsc.bihar.gov.in/test.pdf',
+          answerKeyStatus: 'NONE',
+        },
+      ]),
+    },
+  );
+  assert.equal(res.code, 0, res.stderr);
+  assert.match(res.stdout, /\(precompressed, \d+ bytes\)/);
+  assert.equal(api.posts.length, 1);
+  const posted = (
+    api.posts[0].body.papers as Array<Record<string, unknown>>
+  )[0];
+  assert.equal(posted.questionPaperSizeBytes, pdfBuf.length);
+});

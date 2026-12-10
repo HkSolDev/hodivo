@@ -74,19 +74,6 @@ function offerSubtitle(offer: AffiliateOfferLinkItem): string {
   return `Recommended study resource on ${offer.provider}`;
 }
 
-function regularResourceUrl(offer: AffiliateOfferLinkItem): string | null {
-  const url = new URL(offer.url);
-  if (url.hostname === 'amzn.to') return null;
-  const search =
-    offer.providerKey === 'amazon' && url.pathname === '/s'
-      ? url.searchParams.get('k')
-      : null;
-  url.search = '';
-  url.hash = '';
-  if (search) url.searchParams.set('k', search);
-  return url.href;
-}
-
 export function AffiliateRecommendationCard({
   recommendation,
   extraOffers = [],
@@ -102,7 +89,7 @@ export function AffiliateRecommendationCard({
   const trackedImpressionsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    if (feed || !recommendation?.primary?.url) return;
+    if (!recommendation?.primary?.url) return;
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
 
@@ -143,7 +130,7 @@ export function AffiliateRecommendationCard({
       if (timer) clearTimeout(timer);
       observer.disconnect();
     };
-  }, [feed, pagePath, pageType, recommendation]);
+  }, [pagePath, pageType, recommendation]);
 
   if (!recommendation?.primary?.url) {
     return null;
@@ -164,7 +151,7 @@ export function AffiliateRecommendationCard({
   if (compactSingleOffer || feed) {
     const offer = recommendation.primary;
     if (offer.isSearchFallback && !feed) return null;
-    const href = feed ? regularResourceUrl(offer) : offer.url;
+    const href = offer.url;
     if (!href) return null;
     const category = affiliateResourceCategory(offer);
     const headingText = feed
@@ -195,20 +182,18 @@ export function AffiliateRecommendationCard({
                 </p>
               )}
               <p className={styles.title}>{offer.title}</p>
-              {!feed && (
-                <p className={styles.subtitle}>
-                  {`${offer.provider} · ${commissionDisclosure(offer)}`}
-                </p>
-              )}
+              <p className={styles.subtitle}>
+                {feed
+                  ? commissionDisclosure(offer)
+                  : `${offer.provider} · ${commissionDisclosure(offer)}`}
+              </p>
             </div>
             <a
               className={styles.cta}
               href={href}
               target="_blank"
-              rel={
-                feed ? 'noopener noreferrer' : 'noopener noreferrer sponsored'
-              }
-              onClick={feed ? undefined : () => handleOutboundClick(offer)}
+              rel="noopener noreferrer sponsored"
+              onClick={() => handleOutboundClick(offer)}
             >
               {feed
                 ? `${category === 'Test Series' ? 'Try' : 'View'} on ${offer.provider} ↗`

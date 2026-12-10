@@ -19,16 +19,10 @@ export function homeStudyResourceSlots<
           ? [studyResource]
           : [],
       );
-    const pool = trending.length ? trending : candidates;
+    const pool = candidates.length ? candidates : trending;
     if (!pool.length) continue;
     const unused = pool.filter((offer) => !used.has(offer.primary.id));
-    const rotation = unused.length ? unused : pool;
-    const seed =
-      Array.from(items[end - 1].id).reduce(
-        (hash, character) => Math.imul(hash, 31) + character.charCodeAt(0),
-        0,
-      ) >>> 0;
-    const recommendation = rotation[seed % rotation.length];
+    const recommendation = (unused.length ? unused : pool)[0];
     slots.set(end - 1, recommendation);
     used.add(recommendation.primary.id);
   }

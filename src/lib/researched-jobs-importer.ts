@@ -244,6 +244,125 @@ async function resolveSourceInTx(
   });
 }
 
+async function applyPostPatchInTx(
+  tx: Prisma.TransactionClient,
+  existing: Awaited<
+    ReturnType<Prisma.TransactionClient['post']['findMany']>
+  >[number],
+  item: ValidatedImportItem,
+): Promise<{ postId: string; action: 'updated' }> {
+  const now = new Date();
+  const publishedAt = existing.publishedAt ?? now;
+  const postPatch: Prisma.PostUpdateInput = {
+    reviewedDetails: mergeReviewedDetails(
+      existing.reviewedDetails,
+      item.reviewedDetails,
+      true,
+    ),
+    reviewedAt: now,
+    reviewNote: item.reviewNote,
+    ...(existing.publishedAt ? {} : { publishedAt }),
+  };
+
+  if (item.organization !== null) postPatch.organization = item.organization;
+  if (item.examKey !== null) postPatch.examKey = item.examKey;
+  if (item.postGroup !== null) postPatch.postGroup = item.postGroup;
+  if (item.vacancies !== null) postPatch.vacancies = item.vacancies;
+  if (item.payLevel !== null) postPatch.payLevel = item.payLevel;
+  if (item.minAge !== null) postPatch.minAge = item.minAge;
+  if (item.maxAge !== null) postPatch.maxAge = item.maxAge;
+  if (item.applicationLastDate !== null) {
+    postPatch.applicationLastDate = item.applicationLastDate;
+  }
+  if (item.officialPostedDate !== null) {
+    postPatch.officialPostedDate = item.officialPostedDate;
+  }
+  if (item.ageAsOnDate !== null) postPatch.ageAsOnDate = item.ageAsOnDate;
+  if (item.educationRequired !== null) {
+    postPatch.educationRequired = item.educationRequired;
+  }
+  if (item.minEducationLevel !== null) {
+    postPatch.minEducationLevel = item.minEducationLevel;
+  }
+  if (item.minMarksPercent !== null) {
+    postPatch.minMarksPercent = item.minMarksPercent;
+  }
+  if (item.categoryRelaxationApplies !== null) {
+    postPatch.categoryRelaxationApplies = item.categoryRelaxationApplies;
+  }
+  if (item.categoryRelaxationRules !== null) {
+    postPatch.categoryRelaxationRules = item.categoryRelaxationRules;
+  }
+  if (item.eligibilityRules !== null) {
+    postPatch.eligibilityRules = item.eligibilityRules;
+  }
+  if (!existing.slug) {
+    postPatch.slug = buildJobSlug({
+      id: existing.id,
+      postName: existing.postName,
+      officialPostedDate:
+        item.officialPostedDate ?? existing.officialPostedDate,
+      applicationLastDate:
+        item.applicationLastDate ?? existing.applicationLastDate,
+      publishedAt,
+    });
+  }
+
+  await tx.post.update({
+    where: { id: existing.id },
+    data: postPatch,
+  });
+  return { postId: existing.id, action: 'updated' };
+}
+
+async function resolveTargetPostInTx(
+  tx: Prisma.TransactionClient,
+  item: ValidatedImportItem,
+): Promise<{ sourceId: string; postId: string; action: 'updated' }> {
+  const existing = item.targetPostId
+    ? await tx.post.findUnique({ where: { id: item.targetPostId } })
+    : item.targetSlug
+      ? await tx.post.findUnique({ where: { slug: item.targetSlug } })
+      : null;
+
+  if (
+    !existing ||
+    (item.targetSlug && existing.slug !== item.targetSlug) ||
+    (item.targetPostId && existing.id !== item.targetPostId)
+  ) {
+    const label = item.targetPostId ?? item.targetSlug ?? 'unknown';
+    throw new ImportItemError(
+      'target_not_found',
+      `Target job "${label}" was not found.`,
+    );
+  }
+
+  const existingSource = await tx.source.findUnique({
+    where: { id: existing.sourceId },
+  });
+  if (existingSource) {
+    const srcPatch: Prisma.SourceUpdateInput = {};
+    if (item.notificationPdfUrl && !existingSource.notificationPdfUrl) {
+      srcPatch.notificationPdfUrl = item.notificationPdfUrl;
+    }
+    if (item.officialSiteUrl && !existingSource.officialSiteUrl) {
+      srcPatch.officialSiteUrl = item.officialSiteUrl;
+    }
+    if (item.applyUrl && !existingSource.applyUrl) {
+      srcPatch.applyUrl = item.applyUrl;
+    }
+    if (Object.keys(srcPatch).length > 0) {
+      await tx.source.update({
+        where: { id: existingSource.id },
+        data: srcPatch,
+      });
+    }
+  }
+
+  const { postId, action } = await applyPostPatchInTx(tx, existing, item);
+  return { sourceId: existing.sourceId, postId, action };
+}
+
 async function resolvePostInTx(
   tx: Prisma.TransactionClient,
   sourceId: string,
@@ -277,72 +396,12 @@ async function resolvePostInTx(
     );
   }
 
-  const now = new Date();
-
   if (postMatch.outcome === 'match') {
     const existing = existingPosts.find((p) => p.id === postMatch.postId)!;
-    const publishedAt = existing.publishedAt ?? now;
-    const postPatch: Prisma.PostUpdateInput = {
-      reviewedDetails: mergeReviewedDetails(
-        existing.reviewedDetails,
-        item.reviewedDetails,
-        true,
-      ),
-      reviewedAt: now,
-      reviewNote: item.reviewNote,
-      ...(existing.publishedAt ? {} : { publishedAt }),
-    };
-
-    if (item.organization !== null) postPatch.organization = item.organization;
-    if (item.examKey !== null) postPatch.examKey = item.examKey;
-    if (item.postGroup !== null) postPatch.postGroup = item.postGroup;
-    if (item.vacancies !== null) postPatch.vacancies = item.vacancies;
-    if (item.payLevel !== null) postPatch.payLevel = item.payLevel;
-    if (item.minAge !== null) postPatch.minAge = item.minAge;
-    if (item.maxAge !== null) postPatch.maxAge = item.maxAge;
-    if (item.applicationLastDate !== null) {
-      postPatch.applicationLastDate = item.applicationLastDate;
-    }
-    if (item.officialPostedDate !== null) {
-      postPatch.officialPostedDate = item.officialPostedDate;
-    }
-    if (item.ageAsOnDate !== null) postPatch.ageAsOnDate = item.ageAsOnDate;
-    if (item.educationRequired !== null) {
-      postPatch.educationRequired = item.educationRequired;
-    }
-    if (item.minEducationLevel !== null) {
-      postPatch.minEducationLevel = item.minEducationLevel;
-    }
-    if (item.minMarksPercent !== null) {
-      postPatch.minMarksPercent = item.minMarksPercent;
-    }
-    if (item.categoryRelaxationApplies !== null) {
-      postPatch.categoryRelaxationApplies = item.categoryRelaxationApplies;
-    }
-    if (item.categoryRelaxationRules !== null) {
-      postPatch.categoryRelaxationRules = item.categoryRelaxationRules;
-    }
-    if (item.eligibilityRules !== null) {
-      postPatch.eligibilityRules = item.eligibilityRules;
-    }
-    if (!existing.slug) {
-      postPatch.slug = buildJobSlug({
-        id: existing.id,
-        postName: existing.postName,
-        officialPostedDate:
-          item.officialPostedDate ?? existing.officialPostedDate,
-        applicationLastDate:
-          item.applicationLastDate ?? existing.applicationLastDate,
-        publishedAt,
-      });
-    }
-
-    await tx.post.update({
-      where: { id: existing.id },
-      data: postPatch,
-    });
-    return { postId: existing.id, action: 'updated' };
+    return applyPostPatchInTx(tx, existing, item);
   }
+
+  const now = new Date();
 
   const created = await tx.post.create({
     data: {
@@ -479,13 +538,20 @@ async function processSingleItem(
 
   try {
     await database.$transaction(async (tx) => {
-      const source = await resolveSourceInTx(tx, validated);
-      const { postId, action } = await resolvePostInTx(
-        tx,
-        source.id,
-        validated,
-      );
-      await recordSourceSyncOutbox(tx, source.id);
+      let sourceId: string;
+      let postId: string;
+      let action: 'created' | 'updated';
+      if (validated.targetPostId || validated.targetSlug) {
+        ({ sourceId, postId, action } = await resolveTargetPostInTx(
+          tx,
+          validated,
+        ));
+      } else {
+        const source = await resolveSourceInTx(tx, validated);
+        sourceId = source.id;
+        ({ postId, action } = await resolvePostInTx(tx, source.id, validated));
+      }
+      await recordSourceSyncOutbox(tx, sourceId);
       await tx.importJobItem.create({
         data: {
           batchId,
@@ -494,7 +560,7 @@ async function processSingleItem(
           postIndex: flatItem.postIndex,
           status: 'SUCCEEDED',
           action,
-          sourceId: source.id,
+          sourceId,
           postId,
           postName: validated.postName,
         },

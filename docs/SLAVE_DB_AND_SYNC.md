@@ -81,7 +81,7 @@ curl -X POST https://<api-host>/api/admin/sync/retry \
 
 ### Importing Researched Jobs
 
-1. **Zero-SSH HTTP batch mode (`POST /api/admin/import-jobs`)** — recommended for 10 to 2,000+ researched jobs using bounded client batches (`--batch-size`, default `100`, max `500` per request) and deterministic `Idempotency-Key` retries:
+1. **Zero-SSH HTTP batch mode (`POST /api/admin/import-jobs`)** — recommended for 10 to 2,000+ researched jobs using bounded client batches (`--batch-size`, default `100`, max `500` per request) and deterministic `Idempotency-Key` retries. Include `targetSlug` or `targetPostId` on a post entry to patch an existing job directly without ambiguous notice matching; see [PRODUCTION_IMPORT.md](PRODUCTION_IMPORT.md) for the full Jobs, Exam Updates, and Papers (`--precompressed`) workflow:
 
 ```sh
 node --import tsx --no-network-family-autoselection --env-file=.env scripts/import-researched-jobs.mjs <jobs.json> --http https://<api-host> --batch-size 100
