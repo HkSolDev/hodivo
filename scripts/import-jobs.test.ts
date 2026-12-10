@@ -1174,3 +1174,105 @@ await test(
     assert.equal(directAfterUpdate.examKey, 'ssc-chsl');
   },
 );
+
+await test(
+  'targetSlug and targetPostId bypass ambiguous notice matching to patch an existing job directly',
+  { skip: !connection },
+  async (t) => {
+    const { database: db } = await authDatabase(t, connection!);
+
+    // Seed two distinct sources under the same board + advertisement number
+    const sourceA = await db.source.create({
+      data: {
+        name: 'DSSSB',
+        url: 'https://dsssb.delhi.gov.in/advt-06-2026-je',
+        officialSiteUrl: 'https://dsssb.delhi.gov.in/',
+      },
+    });
+    const sourceB = await db.source.create({
+      data: {
+        name: 'DSSSB',
+        url: 'https://dsssb.delhi.gov.in/advt-06-2026-mts',
+        officialSiteUrl: 'https://dsssb.delhi.gov.in/',
+      },
+    });
+    await db.post.create({
+      data: {
+        sourceId: sourceA.id,
+        postName: 'DSSSB JE Electrical (809/26)',
+        slug: 'dsssb-je-electrical-2026-testa',
+        reviewedDetails: { advertisement_number: 'Advt. No. 06/2026' },
+      },
+    });
+    const mtsPost = await db.post.create({
+      data: {
+        sourceId: sourceB.id,
+        postName: 'DSSSB MTS (810/26)',
+        slug: 'dsssb-mts-2026-testb',
+        minAge: null,
+        maxAge: null,
+        reviewedDetails: {
+          advertisement_number: 'Advt. No. 06/2026',
+          fee_rules: null,
+        },
+      },
+    });
+
+    const patchResult = await runIdempotentBatchImport({
+      idempotencyKey: `target-slug-patch-${randomUUID()}`,
+      database: db,
+      env: {},
+      body: {
+        bundles: [
+          {
+            source: {
+              name: 'DSSSB',
+              url: 'https://dsssb.delhi.gov.in/',
+            },
+            posts: [
+              {
+                targetSlug: mtsPost.slug,
+                postName: mtsPost.postName,
+                examKey: 'dsssb-mts-810-26',
+                minAge: 18,
+                maxAge: 27,
+                reviewedDetails: {
+                  fee_rules: [
+                    {
+                      categories: ['General', 'OBC', 'EWS'],
+                      amount: 100,
+                      currency: 'INR',
+                    },
+                  ],
+                },
+              },
+              {
+                targetSlug: 'does-not-exist-2026-zzzz',
+                postName: 'Missing Target',
+                minAge: 20,
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    assert.equal(patchResult.succeeded, 1);
+    assert.equal(patchResult.failed, 1);
+    assert.equal(patchResult.items[0].status, 'SUCCEEDED');
+    assert.equal(patchResult.items[0].action, 'updated');
+    assert.equal(patchResult.items[0].postId, mtsPost.id);
+    assert.equal(patchResult.items[1].status, 'FAILED');
+    assert.equal(patchResult.items[1].errorCode, 'target_not_found');
+
+    const updated = await db.post.findUniqueOrThrow({
+      where: { id: mtsPost.id },
+    });
+    assert.equal(updated.slug, mtsPost.slug);
+    assert.equal(updated.examKey, 'dsssb-mts-810-26');
+    assert.equal(updated.minAge, 18);
+    assert.equal(updated.maxAge, 27);
+    const rd = updated.reviewedDetails as Record<string, unknown>;
+    assert.ok(Array.isArray(rd.fee_rules) && rd.fee_rules.length === 1);
+  },
+);

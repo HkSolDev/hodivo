@@ -490,6 +490,8 @@ export interface ValidatedImportItem {
   applyUrl: string | null;
   notificationPdfUrl: string | null;
   advertisementNumber: string | null;
+  targetSlug: string | null;
+  targetPostId: string | null;
   postName: string;
   postCode: string | null;
   examKey: string | null;
@@ -743,6 +745,13 @@ export function validateImportItem(
     );
   }
 
+  const targetSlug = validateOptionalString(post.targetSlug, 'targetSlug', 200);
+  const targetPostId = validateOptionalString(
+    post.targetPostId,
+    'targetPostId',
+    64,
+  );
+
   const postName = validateOptionalString(post.postName, 'postName', 300);
   if (!postName) {
     throw new ImportItemError(
@@ -751,7 +760,7 @@ export function validateImportItem(
     );
   }
 
-  if (!allowEmpty && isStubPost(post)) {
+  if (!allowEmpty && !targetSlug && !targetPostId && isStubPost(post)) {
     throw new ImportItemError(
       'empty_stub_post',
       'Empty stub post missing vacancies, deadline, education, and age limits.',
@@ -919,6 +928,8 @@ export function validateImportItem(
     applyUrl,
     notificationPdfUrl,
     advertisementNumber,
+    targetSlug,
+    targetPostId,
     postName,
     postCode,
     examKey,

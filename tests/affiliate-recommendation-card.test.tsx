@@ -20,7 +20,7 @@ const homeMock: AffiliateRecommendationItem = {
   contextualSearch: null,
 };
 
-test('homepage resource row uses a regular provider link without commission copy', () => {
+test('homepage resource row keeps affiliate tags, sponsored rel, and commission disclosure', () => {
   const html = renderToStaticMarkup(
     React.createElement(AffiliateRecommendationCard, {
       pagePath: '/',
@@ -32,9 +32,12 @@ test('homepage resource row uses a regular provider link without commission copy
   assert.match(html, /Study resource/);
   assert.match(html, /Example Tier 1 Mock/);
   assert.match(html, /Try on ExamAtlas/);
-  assert.match(html, /href="https:\/\/examatlas\.com\/test-series\/example"/);
-  assert.match(html, /rel="noopener noreferrer"/);
-  assert.doesNotMatch(html, /commission|[?&]ref=|>Affiliate link|<details/);
+  assert.match(
+    html,
+    /href="https:\/\/examatlas\.com\/test-series\/example\?ref=HODIVO"/,
+  );
+  assert.match(html, /rel="noopener noreferrer sponsored"/);
+  assert.match(html, /Affiliate link/);
   const amazon = renderToStaticMarkup(
     React.createElement(AffiliateRecommendationCard, {
       pagePath: '/',
@@ -52,28 +55,44 @@ test('homepage resource row uses a regular provider link without commission copy
       },
     }),
   );
-  assert.match(amazon, /href="https:\/\/www\.amazon\.in\/s\?k=UPSC\+CDS"/);
-  assert.doesNotMatch(amazon, /[?&]tag=/);
+  assert.match(
+    amazon,
+    /href="https:\/\/www\.amazon\.in\/s\?k=UPSC\+CDS&amp;tag=hodivo-21"/,
+  );
+  assert.match(amazon, /As an Amazon Associate/);
 });
 
-test('homepage skips opaque Amazon short links', () => {
-  const html = renderToStaticMarkup(
-    React.createElement(AffiliateRecommendationCard, {
-      pagePath: '/',
-      pageType: 'job',
-      feed: true,
-      recommendation: {
-        ...homeMock,
-        primary: {
-          ...homeMock.primary,
-          provider: 'Amazon',
-          providerKey: 'amazon',
-          url: 'https://amzn.to/example',
-        },
-      },
-    }),
+test('homepage picks each seventh slot in top-rank order and prefers slice matches', () => {
+  const ranked1: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'ranked-1' },
+  };
+  const ranked2: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'ranked-2', provider: 'Amazon' },
+  };
+  const ranked3: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'ranked-3' },
+  };
+  const sliceMatch: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'slice-match' },
+  };
+  const items = Array.from({ length: 21 }, (_, index) => ({
+    id: String(index),
+    studyResource: index === 9 ? sliceMatch : null,
+  }));
+  const slots = homeStudyResourceSlots(items, [ranked1, ranked2, ranked3]);
+  assert.deepEqual([...slots.keys()], [6, 13, 20]);
+  assert.equal(slots.get(6)?.primary.id, 'ranked-1');
+  assert.equal(slots.get(13)?.primary.id, 'slice-match');
+  assert.equal(slots.get(20)?.primary.id, 'ranked-2');
+  assert.equal(
+    homeStudyResourceSlots(items.slice(0, 10), [ranked1, ranked2]).get(6)
+      ?.primary.id,
+    'ranked-1',
   );
-  assert.equal(html, '');
 });
 
 test('homepage counts each seven organic rows across loads and skips unmatched or repeated offers', () => {
