@@ -87,6 +87,31 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       response.end(JSON.stringify(detail ?? {}));
       return;
     }
+    if (path === '/api/exam-updates') {
+      const kindParam = params.get('kind');
+      const kind = kindParam === 'ADMIT_CARDS' ? 'ADMIT_CARD' : 'RESULT';
+      const items = Array.from({ length: 3 }, (_, index) => ({
+        id: `${kind.toLowerCase()}-${index}`,
+        slug: `example-${kind.toLowerCase().replace('_', '-')}-${index}`,
+        kind,
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'CBT',
+        title: `Example ${kind === 'RESULT' ? 'result' : 'admit card'} ${index + 1}`,
+        summary: 'Official update summary.',
+        officialNoticeUrl: 'https://example.gov.in/notice.pdf',
+        officialPublishedAt: '2026-12-07T00:00:00.000Z',
+        verifiedAt: '2026-12-07T00:00:00.000Z',
+        status: 'PUBLISHED',
+        publishedAt: '2026-12-07T00:00:00.000Z',
+        recruitment: {
+          title: 'Example Recruitment',
+          cycleLabel: '2026',
+        },
+      }));
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify({ items, nextCursor: 'next-1' }));
+      return;
+    }
     const matching =
       params.get('q') === 'Technical'
         ? Array.from({ length: 7 }, (_, index) => ({
@@ -357,7 +382,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'View all jobs' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'All jobs' })).toBeFocused();
   await page
     .locator('[data-job-card]')
     .first()
@@ -433,7 +458,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         name: 'Main navigation',
         exact: true,
       });
-      for (const width of [390, 759, 760, 834, 1440]) {
+      for (const width of [390, 759, 760, 820, 834, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(origin);
         await expect(
@@ -499,7 +524,127 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
             utility.x + utility.width <= header.x + header.width,
             `Header actions extend past the header content at ${width}px`,
           );
+          if (width >= 820) {
+            await expect(
+              navigation.getByRole('link', { name: 'Typing Practice' }),
+            ).toBeVisible();
+            await expect(
+              navigation.getByRole('link', {
+                name: 'Resize Files',
+                exact: true,
+              }),
+            ).toBeVisible();
+          }
         }
+        const jumpNav = page.getByRole('navigation', {
+          name: 'Jump to section',
+          exact: true,
+        });
+        if (width < 900) {
+          await expect(jumpNav).toBeVisible();
+          for (const [label, href] of [
+            ['Jobs', '#jobs'],
+            ['Results', '#results'],
+            ['Admit Cards', '#admit-cards'],
+          ]) {
+            await expect(
+              jumpNav.getByRole('link', { name: label, exact: true }),
+            ).toHaveAttribute('href', href);
+          }
+        } else {
+          await expect(jumpNav).toBeHidden();
+        }
+        const [jobsBox, resultsBox, admitBox] = await Promise.all([
+          page.locator('#jobs').boundingBox(),
+          page.locator('#results').boundingBox(),
+          page.locator('#admit-cards').boundingBox(),
+        ]);
+        assert(jobsBox && resultsBox && admitBox);
+        if (width < 720) {
+          assert.equal(jobsBox.x, resultsBox.x);
+          assert.equal(resultsBox.x, admitBox.x);
+          assert(jobsBox.y + jobsBox.height < resultsBox.y);
+          assert(resultsBox.y + resultsBox.height < admitBox.y);
+        } else if (width < 900) {
+          assert(jobsBox.x + jobsBox.width < resultsBox.x);
+          assert(Math.abs(jobsBox.y - resultsBox.y) < 1);
+          assert(Math.abs(jobsBox.width - resultsBox.width) < 1);
+          assert(admitBox.y > jobsBox.y + jobsBox.height);
+          assert(admitBox.width > jobsBox.width * 1.8);
+        } else {
+          assert(jobsBox.x + jobsBox.width + 8 < resultsBox.x);
+          assert(resultsBox.x + resultsBox.width + 8 < admitBox.x);
+          assert(Math.abs(jobsBox.y - resultsBox.y) < 1);
+          assert(Math.abs(resultsBox.y - admitBox.y) < 1);
+          assert(Math.abs(jobsBox.width - resultsBox.width) < 1);
+          assert(Math.abs(resultsBox.width - admitBox.width) < 1);
+          assert.equal(jobsBox.height, resultsBox.height);
+          assert.equal(resultsBox.height, admitBox.height);
+        }
+        const resultFeedColors = await page
+          .locator('#results [data-overview-feed] > li')
+          .evaluateAll((rows) =>
+            rows
+              .slice(0, 3)
+              .map((row) => getComputedStyle(row).backgroundColor),
+          );
+        assert.equal(resultFeedColors.length, 3);
+        assert.notEqual(resultFeedColors[0], resultFeedColors[1]);
+        assert.equal(resultFeedColors[0], resultFeedColors[2]);
+        await expect(
+          page.locator('#results [data-overview-feed]').getByRole('button', {
+            name: 'Load more',
+          }),
+        ).toContainText('Loading more notices...');
+        const feedScrollStyles = await page
+          .locator('[data-overview-feed]')
+          .evaluateAll((feeds) =>
+            feeds.map((feed) => {
+              const style = getComputedStyle(feed);
+              return {
+                overflowY: style.overflowY,
+                scrollbarWidth: style.scrollbarWidth,
+                scrollbarGutter: style.scrollbarGutter,
+              };
+            }),
+          );
+        assert.equal(feedScrollStyles.length, 3);
+        for (const feedStyle of feedScrollStyles) {
+          assert.equal(feedStyle.overflowY, 'auto');
+          assert.equal(feedStyle.scrollbarWidth, 'none');
+          assert.notEqual(feedStyle.scrollbarGutter, 'stable');
+        }
+        const glossyState = await page.evaluate(() => {
+          const appHeader = document.querySelector('.app-header');
+          const sectionHeader = document.querySelector('#results > header');
+          const feed = document.querySelector('#results [data-overview-feed]');
+          const firstRow = document.querySelector(
+            '#results [data-overview-feed] > li',
+          );
+          if (!appHeader || !sectionHeader || !feed || !firstRow) return null;
+          const appHeaderStyle = getComputedStyle(appHeader, '::before');
+          const sectionHeaderStyle = getComputedStyle(sectionHeader);
+          return {
+            appBackdrop:
+              appHeaderStyle.backdropFilter ||
+              appHeaderStyle.getPropertyValue('-webkit-backdrop-filter'),
+            headerPosition: sectionHeaderStyle.position,
+            headerBackdrop:
+              sectionHeaderStyle.backdropFilter ||
+              sectionHeaderStyle.getPropertyValue('-webkit-backdrop-filter'),
+            headerRect: sectionHeader.getBoundingClientRect().toJSON(),
+            feedRect: feed.getBoundingClientRect().toJSON(),
+            firstRowRect: firstRow.getBoundingClientRect().toJSON(),
+          };
+        });
+        assert(glossyState);
+        assert.match(glossyState.appBackdrop, /blur\(/);
+        assert.equal(glossyState.headerPosition, 'absolute');
+        assert.match(glossyState.headerBackdrop, /blur\(/);
+        assert(glossyState.feedRect.top <= glossyState.headerRect.top + 1);
+        assert(
+          glossyState.firstRowRect.top >= glossyState.headerRect.bottom - 1,
+        );
         assert.equal(metrics.position === 'fixed', width < 760);
         assert.equal(metrics.headerHeight, width < 760 ? 68 : 76);
         if (width >= 760) {

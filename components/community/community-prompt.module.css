@@ -1,0 +1,192 @@
+.wrapper {
+  position: relative;
+}
+
+.prompt {
+  --cp-brand: #229ed9;
+  --cp-bg: rgba(34, 158, 217, 0.08);
+  --cp-bg-hover: rgba(34, 158, 217, 0.13);
+  --cp-border: rgba(34, 158, 217, 0.25);
+  --cp-action: #0077b5;
+  --cp-badge-bg: rgba(34, 158, 217, 0.14);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-height: 3.35rem;
+  padding: 0.78rem 1rem;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border);
+  border-left: 3px solid var(--cp-brand);
+  border-radius: var(--radius-md, 0.875rem);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.prompt[data-community-prompt='whatsapp'] {
+  --cp-brand: #25d366;
+  --cp-bg: rgba(37, 211, 102, 0.09);
+  --cp-bg-hover: rgba(37, 211, 102, 0.14);
+  --cp-border: rgba(37, 211, 102, 0.28);
+  --cp-action: #128c7e;
+  --cp-badge-bg: rgba(37, 211, 102, 0.15);
+}
+
+.prompt[data-community-prompt='youtube'] {
+  --cp-brand: #ff0000;
+  --cp-bg: rgba(255, 0, 0, 0.06);
+  --cp-bg-hover: rgba(255, 0, 0, 0.1);
+  --cp-border: rgba(255, 0, 0, 0.22);
+  --cp-action: #cc0000;
+  --cp-badge-bg: rgba(255, 0, 0, 0.11);
+}
+
+.prompt[data-community-prompt='instagram'] {
+  --cp-brand: #e1306c;
+  --cp-bg: rgba(225, 48, 108, 0.07);
+  --cp-bg-hover: rgba(225, 48, 108, 0.12);
+  --cp-border: rgba(225, 48, 108, 0.24);
+  --cp-action: #c13584;
+  --cp-badge-bg: rgba(225, 48, 108, 0.13);
+}
+
+.prompt[data-community-prompt='x'] {
+  --cp-brand: #111827;
+  --cp-bg: rgba(17, 24, 39, 0.05);
+  --cp-bg-hover: rgba(17, 24, 39, 0.09);
+  --cp-border: rgba(17, 24, 39, 0.18);
+  --cp-action: #111827;
+  --cp-badge-bg: rgba(17, 24, 39, 0.1);
+}
+
+:global([data-theme='dark']) .prompt[data-community-prompt='x'] {
+  --cp-brand: #e5e7eb;
+  --cp-bg: rgba(255, 255, 255, 0.06);
+  --cp-bg-hover: rgba(255, 255, 255, 0.1);
+  --cp-border: rgba(255, 255, 255, 0.18);
+  --cp-action: #f3f4f6;
+  --cp-badge-bg: rgba(255, 255, 255, 0.12);
+}
+
+.prompt:hover {
+  background: var(--cp-bg-hover);
+}
+
+.prompt:focus-visible {
+  outline: 2px solid var(--cp-brand);
+  outline-offset: 2px;
+}
+
+.feed {
+  border-radius: 0;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid var(--cp-brand);
+  padding: 0.8rem 1rem;
+}
+
+.stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.stacked .action {
+  padding-left: 2.35rem;
+}
+
+.dismissible {
+  padding-right: 2.4rem;
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.iconBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  background: var(--cp-badge-bg);
+  color: var(--cp-brand);
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.text {
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cp-action);
+  white-space: nowrap;
+}
+
+.prompt:hover .action {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.dismissButton {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dismissButton:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .prompt {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.78rem 0.9rem;
+  }
+
+  .action {
+    padding-left: 2.35rem;
+  }
+}

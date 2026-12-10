@@ -24,6 +24,7 @@ import type {
   AffiliateRecommendationItem,
   PublicPaperSummaryItem,
 } from '../papers/papers-data';
+import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import { jobPath } from './job-sharing';
 import {
@@ -805,9 +806,7 @@ export function JobDetailContent({
         className={styles.primaryAction}
         icon="external"
       >
-        {previewOnly
-          ? 'Preview application details'
-          : 'Apply on official portal'}
+        {previewOnly ? 'Preview application details' : 'Apply on official site'}
       </ExternalLink>
       <ExternalLink href={noticeUrl} previewOnly={previewOnly} icon="document">
         {notificationPdf
@@ -1056,6 +1055,7 @@ export function JobDetailContent({
             <nav className={styles.panelActions} aria-label="Job actions">
               {jobActions}
             </nav>
+            <CommunityPrompt placement="job-detail" variant="stacked" />
             <p className="small muted">
               Read the full notice before applying. Eligibility is verified by
               the recruiting organization.

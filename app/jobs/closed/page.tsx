@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CommunityPrompt } from '@/components/community/community-prompt';
 import {
   JobsArchiveView,
   jobsArchiveMetadata,
@@ -16,5 +17,12 @@ export default async function ClosedJobsArchivePage(props: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const page = parseArchivePageParam((await props.searchParams) ?? {});
-  return <JobsArchiveView status="closed" page={page} />;
+  return (
+    <>
+      <JobsArchiveView status="closed" page={page} />
+      <div className="page-width" style={{ marginTop: '1.5rem' }}>
+        <CommunityPrompt placement="jobs-closed" />
+      </div>
+    </>
+  );
 }

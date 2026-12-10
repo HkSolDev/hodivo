@@ -12,8 +12,10 @@ import { ExamUpdateOverviewFeed } from '../jobs/home-overview-feed';
 import { withExamUpdateStudyResources } from '../jobs/home-study-resources';
 import {
   HOME_PREVIEW_LIMIT,
+  homeCommunityPromptIndex,
   homeStudyResourceSlots,
 } from '@/frontend/home-view';
+import { CommunityPrompt } from '../community/community-prompt';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 
@@ -92,9 +94,9 @@ export function ExamUpdatesPreview({
         <h2 id={titleId}>{tab.label}</h2>
         <Link
           href={examUpdatesTabHref(tab, '')}
-          aria-label={`View all ${tab.label.toLowerCase()}`}
+          aria-label={`All ${tab.label.toLowerCase()}`}
         >
-          View all
+          All {tab.label.toLowerCase()}
         </Link>
       </header>
       {items?.length ? (
@@ -131,11 +133,15 @@ export function ExamUpdatesList({
   trendingResources?: AffiliateRecommendationItem[];
 }) {
   const enrichedItems = withExamUpdateStudyResources(items);
+  const pageType = activeTab.value === 'admit-cards' ? 'admit-card' : 'result';
+  const communityIndex = homeCommunityPromptIndex(
+    enrichedItems.length,
+    pageType === 'result' ? 1 : 2,
+  );
   const studyResources = homeStudyResourceSlots(
     enrichedItems,
     trendingResources,
   );
-  const pageType = activeTab.value === 'admit-cards' ? 'admit-card' : 'result';
   return (
     <div className={`${styles.page} ${styles.index}`}>
       <header className={styles.header}>
@@ -197,6 +203,14 @@ export function ExamUpdatesList({
                   update={update}
                   showKindBadge={update.kind === 'CITY_DETAILS'}
                 />
+                {communityIndex !== null && index === communityIndex && (
+                  <li data-community-card>
+                    <CommunityPrompt
+                      placement={`exam-updates-${pageType}-feed`}
+                      variant="feed"
+                    />
+                  </li>
+                )}
                 {recommendation && (
                   <li data-study-resource>
                     <AffiliateRecommendationCard

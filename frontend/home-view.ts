@@ -1,17 +1,37 @@
 import type { JobFilters } from './public-job-filters.js';
 
 export const HOME_PREVIEW_LIMIT = 10;
+export const HOME_INSERT_SPACING = 7;
+
+const COMMUNITY_SLOT_OFFSETS = [2, 3, 4] as const;
+
+export function homeCommunityPromptIndex(
+  itemCount: number,
+  seed = 0,
+): number | null {
+  const index =
+    COMMUNITY_SLOT_OFFSETS[
+      ((seed % COMMUNITY_SLOT_OFFSETS.length) + COMMUNITY_SLOT_OFFSETS.length) %
+        COMMUNITY_SLOT_OFFSETS.length
+    ];
+  return itemCount > index ? index : null;
+}
 
 export function homeStudyResourceSlots<
   Resource extends { primary: { id: string } },
 >(
   items: readonly { id: string; studyResource?: Resource | null }[],
   trending: readonly Resource[] = [],
+  { reserveFirstSlot = false } = {},
 ) {
-  const spacing = 7;
+  const spacing = HOME_INSERT_SPACING;
   const slots = new Map<number, Resource>();
   const used = new Set<string>();
-  for (let end = spacing; end <= items.length; end += spacing) {
+  for (
+    let end = reserveFirstSlot ? 2 * spacing : spacing;
+    end <= items.length;
+    end += spacing
+  ) {
     const candidates = items
       .slice(end - spacing, end)
       .flatMap(({ studyResource }) =>

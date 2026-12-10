@@ -459,7 +459,7 @@ test('Home previews share a desktop panel and stack in order on mobile', async (
         page.getByRole('heading', { name: 'Example admit card' }),
       ).toBeVisible();
       await page.goBack();
-      await page.getByRole('link', { name: 'View all admit cards' }).click();
+      await page.getByRole('link', { name: 'All admit cards' }).click();
       await page.waitForURL('**/exam-updates?tab=admit-cards');
       const updateSearchStyle = await buttonStyle();
       await expect(
@@ -487,7 +487,7 @@ test('Home previews share a desktop panel and stack in order on mobile', async (
           path: join(screenshots, `${device}-detail.png`),
         });
       await page.goto(next.url);
-      await page.getByRole('link', { name: 'View all jobs' }).click();
+      await page.getByRole('link', { name: 'All jobs' }).click();
       await page.waitForURL('**/jobs');
       assert.deepEqual(await buttonStyle(), updateSearchStyle, device);
       await page.getByRole('button', { name: 'Trending', exact: true }).click();

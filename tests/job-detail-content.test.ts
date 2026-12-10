@@ -282,11 +282,15 @@ test('renders published reviewedDetails fields including pay, experience, fees, 
   assert.match(markup, /Citizen of India/);
 
   // Official application action
-  assert.match(markup, /Apply on official portal/);
+  assert.match(markup, /Apply on official site/);
   assert.match(markup, /Official notification \(PDF\)/);
   assert.match(
     markup,
-    /class="heroApplicationLinks"[^>]*>[\s\S]*?Apply on official portal[\s\S]*?Official notification \(PDF\)<\/a><\/div>[\s\S]*?<\/header>/,
+    /class="heroApplicationLinks"[^>]*>[\s\S]*?Apply on official site[\s\S]*?Official notification \(PDF\)<\/a><\/div>[\s\S]*?<\/header>/,
+  );
+  assert.match(
+    markup,
+    /class="applyPanel"[^>]*>[\s\S]*?Apply on official site[\s\S]*?Official notification \(PDF\)[\s\S]*?data-community-placement="job-detail"[\s\S]*?<\/aside>/,
   );
 });
 
@@ -388,7 +392,7 @@ test('renders primary view notice action when apply URL is missing', () => {
   );
 
   assert.match(markup, /View recruitment notice/);
-  assert.doesNotMatch(markup, /Apply on official portal/);
+  assert.doesNotMatch(markup, /Apply on official site/);
   assert.match(markup, /https:\/\/spwd\.gov\.in\/docs\/je-recruitment\.pdf/);
 });
 
@@ -580,7 +584,7 @@ test('public projection renders official notice links without discovery-portal r
     markup,
     /sarkariresult\.com|freejobalert\.com|mysarkarinaukri\.com/i,
   );
-  assert.doesNotMatch(markup, /Apply on official portal/);
+  assert.doesNotMatch(markup, /Apply on official site/);
 });
 
 test('renders click-to-play YouTube facade without iframe on initial SSR for single video', () => {

@@ -381,11 +381,11 @@ test('Connect links to Hodivo job alerts on WhatsApp and Telegram', () => {
   }
   assert.match(
     connect,
-    /href="https:\/\/whatsapp\.com\/channel\/0029Vb9zB6RA2pLFvJbVpY3w"[^>]*><span>WhatsApp<\/span>/,
+    /href="https:\/\/whatsapp\.com\/channel\/0029Vb9zB6RA2pLFvJbVpY3w"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span>WhatsApp<\/span>/,
   );
   assert.match(
     connect,
-    /href="https:\/\/t\.me\/HodivoJobAlerts"[^>]*><span>Telegram<\/span>/,
+    /href="https:\/\/t\.me\/HodivoJobAlerts"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span>Telegram<\/span>/,
   );
 });
 

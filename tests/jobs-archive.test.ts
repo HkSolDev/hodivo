@@ -176,7 +176,7 @@ test('JobDetailContent renders closed notice without visible breadcrumb, tools l
     /<aside[^>]+aria-label="Application links">[\s\S]*?<nav[^>]+aria-label="Job actions"/,
   );
   assert.doesNotMatch(markup, /days? left|Closes today/i);
-  assert.doesNotMatch(markup, /Apply on official portal/);
+  assert.doesNotMatch(markup, /Apply on official site/);
   assert.match(markup, /View similar open jobs/);
   assert.match(markup, /href="#similar-jobs"/);
   assert.match(markup, /Scroll similar jobs left/);

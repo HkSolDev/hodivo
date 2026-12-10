@@ -10,6 +10,7 @@ import {
   paperHubMetadata,
 } from '../../../components/papers/papers-data';
 import { JobCard } from '../../../components/jobs/job-card';
+import { CommunityPrompt } from '../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../components/recommendations/affiliate-recommendation-card';
 import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
 import styles from '../../../components/papers/papers.module.css';
@@ -127,6 +128,8 @@ export default async function PaperExamHubPage(props: {
           </p>
         </div>
       )}
+
+      <CommunityPrompt placement="papers-exam" />
 
       {papers.length <= 2 && recommendation ? (
         <AffiliateRecommendationCard

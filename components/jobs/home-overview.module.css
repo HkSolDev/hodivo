@@ -2,6 +2,32 @@
   padding-top: var(--space-4);
 }
 
+.jumpNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.jumpLabel {
+  color: var(--muted);
+}
+
+.jumpNav a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.jumpNav a:hover,
+.jumpNav a:focus-visible {
+  text-decoration: underline;
+}
+
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -9,6 +35,7 @@
 }
 
 .columns > section {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -22,17 +49,30 @@
 }
 
 .columns > section > header {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2;
   display: flex;
-  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: calc(var(--target) + 1px);
   padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--line-subtle);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .columns > section > p {
-  margin: var(--space-3);
+  margin: calc(var(--target) + var(--space-3) + 1px) var(--space-3)
+    var(--space-3);
+}
+
+.columns > section > header + p + .list {
+  padding-block-start: 0;
 }
 
 .columns > section > header > a {
@@ -51,9 +91,16 @@
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   margin: 0;
-  padding: 0;
+  padding: calc(var(--target) + 1px) 0 0;
+  scroll-padding-block-start: calc(var(--target) + 2px);
   list-style: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
 }
 
 .list:focus-visible {
@@ -68,6 +115,50 @@
   min-block-size: calc(var(--target) + 2 * var(--space-2));
   padding: var(--space-2);
   overflow-anchor: none;
+}
+
+.loadMoreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.loadMoreButton:hover,
+.loadMoreButton:focus-visible {
+  color: var(--ink);
+}
+
+.spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: overviewSpin 0.8s linear infinite;
+  flex: none;
+}
+
+@keyframes overviewSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }
 
 .list > * + * {
@@ -92,7 +183,12 @@
 .row:focus-within {
   color: var(--ink);
   text-decoration: none;
-  background: var(--soft);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.row:hover .title,
+.row:focus-within .title {
+  color: var(--accent);
 }
 
 .row:focus-visible,
@@ -122,7 +218,7 @@
 .meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 2px var(--space-2);
   color: var(--ink-secondary);
   font-size: 0.8125rem;
@@ -132,6 +228,7 @@
 .details {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 2px var(--space-2);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -150,35 +247,42 @@
   overflow-wrap: anywhere;
 }
 
+@media (min-width: 720px) and (max-width: 899px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .columns > section:nth-child(1),
+  .columns > section:nth-child(2) {
+    block-size: clamp(22rem, 52svh, 34rem);
+  }
+
+  .columns > section:nth-child(3) {
+    grid-column: 1 / -1;
+    block-size: clamp(16rem, 36svh, 24rem);
+  }
+}
+
 @media (min-width: 900px) {
+  .jumpNav {
+    display: none;
+  }
+
   :global(.page-width):has(> .overview) {
     --content-width: 90rem;
   }
 
   .columns {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
+    gap: var(--space-4);
     block-size: max(
       24rem,
       calc(100svh - var(--site-header-height, 76px) - var(--space-4))
     );
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
   }
 
   .columns > section {
     block-size: auto;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .columns > section + section {
-    border-inline-start: 1px solid var(--line-subtle);
-  }
-
-  .list {
-    scrollbar-gutter: stable;
   }
 }

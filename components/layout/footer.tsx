@@ -1,14 +1,18 @@
+import React from 'react';
+import {
+  COMMUNITY_PLATFORMS,
+  type CommunityPlatformId,
+} from '../../frontend/community-links';
 import Link from 'next/link';
+import { SocialIcon } from '../community/social-icon';
 import styles from './footer.module.css';
-
-type SocialPlatform = 'youtube' | 'x' | 'instagram';
 
 type FooterItem = {
   href: string;
   label: string;
   external?: boolean;
   prefetch?: false;
-  platform?: SocialPlatform;
+  platform?: CommunityPlatformId;
 };
 
 type FooterColumn = {
@@ -54,79 +58,21 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     id: 'connect',
     title: 'Connect',
-    items: [
-      {
-        href: 'https://www.youtube.com/@Hodivo',
-        label: 'YouTube',
-        external: true,
-        platform: 'youtube',
-      },
-      {
-        href: 'https://x.com/HodivoApp',
-        label: 'X',
-        external: true,
-        platform: 'x',
-      },
-      {
-        href: 'https://www.instagram.com/hodivo.app/',
-        label: 'Instagram',
-        external: true,
-        platform: 'instagram',
-      },
-      {
-        href: 'https://whatsapp.com/channel/0029Vb9zB6RA2pLFvJbVpY3w',
-        label: 'WhatsApp',
-        external: true,
-      },
-      {
-        href: 'https://t.me/HodivoJobAlerts',
-        label: 'Telegram',
-        external: true,
-      },
-    ],
+    items: COMMUNITY_PLATFORMS.map(({ href, label, platform }) => ({
+      href,
+      label,
+      external: true,
+      platform,
+    })),
   },
 ];
-
-function SocialIcon({ platform }: { platform: SocialPlatform }) {
-  return (
-    <svg
-      className={styles.socialIcon}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {platform === 'youtube' && (
-        <>
-          <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
-          <path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none" />
-        </>
-      )}
-      {platform === 'x' && (
-        <path
-          d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-          fill="currentColor"
-          stroke="none"
-        />
-      )}
-      {platform === 'instagram' && (
-        <>
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <circle cx="12" cy="12" r="4" />
-          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-        </>
-      )}
-    </svg>
-  );
-}
 
 function FooterLinkItem({ item }: { item: FooterItem }) {
   const content = (
     <>
-      {item.platform && <SocialIcon platform={item.platform} />}
+      {item.platform && (
+        <SocialIcon platform={item.platform} className={styles.socialIcon} />
+      )}
       <span>{item.label}</span>
     </>
   );

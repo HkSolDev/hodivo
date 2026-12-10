@@ -64,7 +64,7 @@ const destinations = [
   },
   {
     href: '/exam-updates',
-    label: 'Exam Update',
+    label: 'Exam Updates',
     wideSuffix: '',
     icon: (
       <>
@@ -76,7 +76,7 @@ const destinations = [
   {
     href: '/typing',
     label: 'Typing',
-    wideSuffix: ' practice',
+    wideSuffix: ' Practice',
     icon: (
       <>
         <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -98,7 +98,7 @@ const destinations = [
   {
     href: '/tools/prepare-file',
     label: 'Resize',
-    wideSuffix: ' files',
+    wideSuffix: ' Files',
     icon: (
       <>
         <path d="M6 3h8l4 4v14H6zM14 3v5h4" />

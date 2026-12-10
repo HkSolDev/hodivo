@@ -30,6 +30,7 @@ import {
 } from '@/lib/typing/session';
 import { PassageView } from './passage-view';
 import { PillSwitch } from './pill-switch';
+import { CommunityPrompt } from '../community/community-prompt';
 import styles from './typing-practice.module.css';
 
 const DURATION_PRESETS = [
@@ -1022,6 +1023,7 @@ export function TypingPractice() {
                         : 'Practice estimate only — not an official qualification result.'}
                     </span>
                   </div>
+                  <CommunityPrompt placement="typing-complete" dismissible />
                   <dl className={styles.summaryGrid}>
                     <div
                       className={

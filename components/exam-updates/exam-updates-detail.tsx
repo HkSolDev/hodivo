@@ -8,6 +8,7 @@ import type {
   AffiliateRecommendationItem,
   PublicPaperSummaryItem,
 } from '../papers/papers-data';
+import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import {
   availabilityLabel,
@@ -61,7 +62,7 @@ function buildActions(
     if (resultDetails?.portalUrl) {
       primaryActions.push({
         href: resultDetails.portalUrl,
-        label: 'Open official results page',
+        label: 'Check result',
       });
     }
     if (resultDetails?.scorecardUrl) {
@@ -88,7 +89,7 @@ function buildActions(
         label:
           update.kind === 'CITY_DETAILS'
             ? 'City details portal'
-            : 'Admit card portal',
+            : 'Download admit card',
       });
     }
     if (admitDetails?.officialHelpUrl) {
@@ -437,13 +438,15 @@ export function ExamUpdateDetailView({
         ))}
       </section>
 
+      <CommunityPrompt placement="exam-update-detail" />
+
       <NextStepsDisclosure
         update={update}
         resultDetails={resultDetails}
         admitDetails={admitDetails}
       />
 
-      <details className={styles.disclosure}>
+      <details className={styles.disclosure} open>
         <summary>Notice information</summary>
         <dl className={styles.facts}>
           <Fact label="Recruitment">{update.recruitment.title}</Fact>
