@@ -51,23 +51,30 @@ export interface PaperHubResponse {
   jobs: PublicJobItem[];
 }
 
+import type { AffiliateProviderKey } from '@/src/lib/affiliate-recommendations';
+
 export type AffiliateResourceType =
   'BOOK' | 'MOCK_TEST' | 'TEST_SERIES' | 'EBOOK' | 'COURSE' | 'BUNDLE';
 
 export interface AffiliateOfferLinkItem {
   id: string;
   provider: string;
-  providerKey: 'amazon' | 'examatlas' | 'testbook';
+  providerKey: AffiliateProviderKey;
   resourceType?: AffiliateResourceType;
   isFree?: boolean;
   title: string;
   url: string;
   isSearchFallback: boolean;
+  ctaLabel?: string;
+  referralCode?: string;
+  secondaryUrl?: string;
+  secondaryCtaLabel?: string;
 }
 
 export interface AffiliateRecommendationItem {
   mode: 'AUTO' | 'CURATED' | 'MIXED';
   primary: AffiliateOfferLinkItem;
+  secondaryOffers?: AffiliateOfferLinkItem[];
   contextualSearch: AffiliateOfferLinkItem | null;
 }
 

@@ -1,0 +1,32 @@
+{
+  "provider": "inrdeals",
+  "publisherPortal": "https://publisher.inrdeals.com",
+  "inventoryId": "Brp2j2",
+  "subId1": "hodivo",
+  "deepLinkingAvailable": false,
+  "campaigns": [
+    {
+      "campaignId": "p9rrMc",
+      "merchant": "bookchor",
+      "campaignUrl": "https://publisher.inrdeals.com/campaigns/p9rrMc",
+      "trackedUrl": "https://inr.li/1dg",
+      "deepLinkingAvailable": false,
+      "eligible": true
+    }
+  ],
+  "offers": [
+    {
+      "id": "bookchor-inrdeals-store",
+      "provider": "bookchor",
+      "campaignId": "p9rrMc",
+      "offerTitle": "Competitive Exam Books",
+      "resourceType": "BOOK",
+      "examKey": "",
+      "trackedUrl": "https://inr.li/1dg",
+      "ctaLabel": "Browse competitive books",
+      "mode": "CURATED",
+      "active": true,
+      "note": "Static INRDeals campaign link only (no dynamic links)."
+    }
+  ]
+}

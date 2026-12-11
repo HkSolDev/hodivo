@@ -85,6 +85,28 @@ test('homepage admits match live SSC and IBPS recruitment identifiers', (t) => {
   }
 });
 
+test('resolveVerifiedExamKey strips month suffixes like cbse-ctet-december-2026 -> cbse-ctet', async () => {
+  const {
+    resolveVerifiedExamKey,
+  }: typeof import('../components/exam-updates/exam-updates-next-links') =
+    await tsImport('../components/exam-updates/exam-updates-next-links.ts', {
+      parentURL: import.meta.url,
+      tsconfig: 'tsconfig.next.json',
+    });
+  assert.equal(
+    resolveVerifiedExamKey({
+      recruitment: { identityKey: 'cbse-ctet-december-2026', title: 'CTET' },
+    }),
+    'cbse-ctet',
+  );
+  assert.equal(
+    resolveVerifiedExamKey({
+      recruitment: { identityKey: 'bseb-bihar-stet-2026', title: 'Bihar STET' },
+    }),
+    'bseb-bihar-stet',
+  );
+});
+
 test('Home update previews expose the detail and matching listing links', () => {
   const html = renderToStaticMarkup(
     createElement(ExamUpdatesPreview, {

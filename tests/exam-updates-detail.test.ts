@@ -630,12 +630,12 @@ test('Stage 4: renders the standard Recommended study resources card (Test serie
   );
 
   assert.match(resultHtml, /Recommended study resources/);
-  assert.match(resultHtml, /Test series/);
+  assert.match(resultHtml, /Mock tests/);
   assert.match(resultHtml, /SSC CHSL Tier II Mock Test Series/);
   assert.match(resultHtml, /ExamAtlas/);
-  assert.match(resultHtml, /Books &amp; ebooks/);
+  assert.match(resultHtml, /Previous year papers/);
   assert.match(resultHtml, /SSC CHSL Previous Year Papers &amp; Books/);
-  assert.match(resultHtml, /Browse on Amazon/);
+  assert.match(resultHtml, /Check previous year papers/);
 
   const admitCardHtml = renderToStaticMarkup(
     createElement(ExamUpdateDetailView, {

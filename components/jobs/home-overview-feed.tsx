@@ -30,6 +30,7 @@ type FeedProps<Item, Cursor> = {
   } | null>;
   labelledBy: string;
   trendingResources?: AffiliateRecommendationItem[];
+  excludeResourceIds?: readonly string[];
 };
 
 const subscribeToHydration = () => () => {};
@@ -45,6 +46,7 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   renderItem,
   pageType,
   trendingResources,
+  excludeResourceIds,
 }: FeedProps<Item, Cursor> & {
   asList?: boolean;
   renderItem: (item: Item) => ReactNode;
@@ -69,7 +71,9 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
     allItems.length,
     communitySeed,
   );
-  const resources = homeStudyResourceSlots(allItems, trendingResources);
+  const resources = homeStudyResourceSlots(allItems, trendingResources, {
+    excludeIds: excludeResourceIds,
+  });
 
   async function loadMore() {
     if (next === null || inFlight.current) return;

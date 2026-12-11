@@ -70,7 +70,7 @@ function inferEbookMatch(tokens: readonly string[]): {
 function inferTestSeriesMatch(tokens: readonly string[]): {
   examKey: string;
   stageOrPaper: string | null;
-} {
+} | null {
   const joined = tokens.join(' ');
   if (joined.includes('rrb') || joined.includes('railway')) {
     return { examKey: 'rrb-ntpc', stageOrPaper: 'cbt 1' };
@@ -78,8 +78,14 @@ function inferTestSeriesMatch(tokens: readonly string[]): {
   if (joined.includes('ibps') || joined.includes('bank')) {
     return { examKey: 'ibps-rrb-clerk', stageOrPaper: null };
   }
+  if (joined.includes('cpo')) {
+    return { examKey: 'ssc-cpo', stageOrPaper: null };
+  }
   if (joined.includes('chsl')) {
     return { examKey: 'ssc-chsl', stageOrPaper: 'tier 1' };
+  }
+  if (joined.includes('cgl')) {
+    return { examKey: 'ssc-cgl', stageOrPaper: 'tier 1' };
   }
   if (joined.includes('mts')) {
     return { examKey: 'ssc-mts', stageOrPaper: null };
@@ -87,7 +93,16 @@ function inferTestSeriesMatch(tokens: readonly string[]): {
   if (joined.includes('gd')) {
     return { examKey: 'ssc-gd', stageOrPaper: null };
   }
-  return { examKey: 'ssc-cgl', stageOrPaper: 'tier 1' };
+  if (joined.includes('epfo') || joined.includes('apfc')) {
+    return { examKey: 'upsc-epfo', stageOrPaper: null };
+  }
+  if (joined.includes('cds')) {
+    return { examKey: 'upsc-cds', stageOrPaper: null };
+  }
+  if (joined.includes('civil') && joined.includes('upsc')) {
+    return { examKey: 'upsc-cse', stageOrPaper: null };
+  }
+  return null;
 }
 
 const loadExamUpdate = cache(async (slug: string) =>
@@ -155,16 +170,21 @@ export default async function ExamUpdateDetailPage(props: {
   let paidRecommendation = baseRecommendation;
   if (baseRecommendation?.mode === 'AUTO') {
     const fallbackMatch = inferTestSeriesMatch(queryTokens);
-    const familySeries = resolveAffiliateRecommendation({
-      examKey: fallbackMatch.examKey,
-      examName: update.recruitment.title,
-      title: update.title,
-      stageOrPaper: fallbackMatch.stageOrPaper,
-    });
+    const familySeries = fallbackMatch
+      ? resolveAffiliateRecommendation({
+          examKey: fallbackMatch.examKey,
+          examName: update.recruitment.title,
+          title: update.title,
+          stageOrPaper: fallbackMatch.stageOrPaper,
+        })
+      : null;
     if (familySeries && !familySeries.primary.isSearchFallback) {
       paidRecommendation = {
         mode: 'MIXED',
         primary: familySeries.primary,
+        ...(familySeries.secondaryOffers?.length
+          ? { secondaryOffers: familySeries.secondaryOffers }
+          : {}),
         contextualSearch: baseRecommendation.primary,
       };
     }
