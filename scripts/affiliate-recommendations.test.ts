@@ -351,7 +351,7 @@ test('stored catalog loads safely, prioritizes free ExamAtlas mocks, and enforce
     'https://examatlas.com/test-series/rrb-ntpc-cbt-2-mock-test-series-2026?ref=HODIVO',
   );
 
-  // CTET Paper 1 matches Paper 1, while Paper 2 falls back to AUTO Amazon search
+  // CTET Paper 1 matches ExamAtlas Paper 1, while Paper 2 skips Paper 1 and falls back to Test Series Pro
   const ctetP1 = resolveAffiliateRecommendation(
     { examKey: 'ctet', examName: 'CTET', title: 'CTET Paper 1 Primary 2025' },
     stored,
@@ -371,9 +371,12 @@ test('stored catalog loads safely, prioritizes free ExamAtlas mocks, and enforce
     ENABLED_CONFIG,
   );
   assert.equal(ctetP2?.mode, 'MIXED');
-  assert.equal(ctetP2?.primary.providerKey, 'testbook');
-  assert.equal(ctetP2?.primary.url, 'https://testbook.com/invite/QYS6V6');
-  assert.equal(ctetP2?.primary.referralCode, 'QYS6V6');
+  assert.equal(ctetP2?.primary.providerKey, 'testseriespro');
+  assert.equal(
+    ctetP2?.primary.url,
+    'https://testseriespro.com/product/teaching-exam-mock-test/?ref=hksoldev',
+  );
+  assert.equal(ctetP2?.secondaryOffers?.[0]?.providerKey, 'testbook');
 
   // BPSC TRE subject isolation
   const treSoc = resolveAffiliateRecommendation(
@@ -405,7 +408,10 @@ test('per-provider directory loads verified Testbook, inactive INRDeals Bookchor
     false,
   );
   assert.equal(
-    validateProviderUrl('testbook', 'https://testbook.com/ssc-je-ce/test-series'),
+    validateProviderUrl(
+      'testbook',
+      'https://testbook.com/ssc-je-ce/test-series',
+    ),
     'https://testbook.com/ssc-je-ce/test-series',
   );
   assert.equal(
@@ -431,9 +437,37 @@ test('per-provider directory loads verified Testbook, inactive INRDeals Bookchor
     validateProviderUrl('pw', 'https://www.pw.live/ssc-exams'),
     'https://www.pw.live/ssc-exams',
   );
+  assert.equal(
+    validateProviderUrl(
+      'testseriespro',
+      'https://testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev',
+    ),
+    'https://testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev',
+  );
+  assert.equal(
+    validateProviderUrl(
+      'testseriespro',
+      'https://testseriespro.com/?ref=hksoldev',
+    ),
+    'https://testseriespro.com/?ref=hksoldev',
+  );
+  assert.equal(
+    validateProviderUrl(
+      'testseriespro',
+      'https://exam.testseriespro.com/exams/ssc/531',
+    ),
+    null,
+  );
+  assert.equal(
+    validateProviderUrl(
+      'testseriespro',
+      'https://evil.testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev',
+    ),
+    null,
+  );
 
   const stored = loadStoredAffiliateOffers();
-  // Verified SSC JE Civil Testbook offer is active and matches
+  // Test Series Pro ranks ahead of Testbook for SSC JE Civil even when Testbook has discipline specificity
   const sscJeCivil = resolveAffiliateRecommendation(
     {
       examKey: 'ssc-je',
@@ -446,11 +480,35 @@ test('per-provider directory loads verified Testbook, inactive INRDeals Bookchor
   );
   assert.ok(sscJeCivil);
   assert.equal(sscJeCivil.mode, 'MIXED');
-  assert.equal(sscJeCivil.primary.providerKey, 'testbook');
-  assert.equal(sscJeCivil.primary.url, 'https://testbook.com/invite/QYS6V6');
-  assert.equal(sscJeCivil.primary.referralCode, 'QYS6V6');
-  assert.equal(sscJeCivil.primary.ctaLabel, 'View mock tests');
+  assert.equal(sscJeCivil.primary.providerKey, 'testseriespro');
+  assert.equal(
+    sscJeCivil.primary.url,
+    'https://testseriespro.com/product/graduate-engineering-mock-test/?ref=hksoldev',
+  );
+  assert.equal(sscJeCivil.secondaryOffers?.[0]?.providerKey, 'testbook');
   assert.equal(sscJeCivil.contextualSearch?.providerKey, 'amazon');
+
+  // If neither ExamAtlas nor Test Series Pro matches, fall back to Testbook
+  const testbookFallback = resolveAffiliateRecommendation(
+    {
+      examKey: 'ssc-je',
+      examName: 'SSC JE',
+      discipline: 'civil',
+      title: 'SSC JE Civil Paper-I 2025',
+    },
+    stored,
+    {
+      ...ENABLED_CONFIG,
+      disabledProviders: new Set(['examatlas', 'testseriespro']),
+    },
+  );
+  assert.ok(testbookFallback);
+  assert.equal(testbookFallback.primary.providerKey, 'testbook');
+  assert.equal(
+    testbookFallback.primary.url,
+    'https://testbook.com/invite/QYS6V6',
+  );
+  assert.equal(testbookFallback.primary.referralCode, 'QYS6V6');
 
   // Active Bookchor INRDeals store offer is loaded from inrdeals.json
   assert.equal(
@@ -475,14 +533,21 @@ test('examKey aliases resolve cbse-ctet, bseb-bihar-stet, and rrb-ntpc cycle var
     cbseCtetP1?.primary.url,
     'https://examatlas.com/test-series/ctet-paper-1-test-series-2026?ref=HODIVO',
   );
-  // ExamAtlas primary + Testbook secondary when both match the same exam
-  assert.equal(cbseCtetP1?.secondaryOffers?.[0]?.providerKey, 'testbook');
+  // ExamAtlas primary + Test Series Pro then Testbook secondary when all match the same exam
+  assert.deepEqual(
+    cbseCtetP1?.secondaryOffers?.map((o) => o.providerKey),
+    ['testseriespro', 'testbook'],
+  );
   assert.equal(
     cbseCtetP1?.secondaryOffers?.[0]?.url,
+    'https://testseriespro.com/product/teaching-exam-mock-test/?ref=hksoldev',
+  );
+  assert.equal(
+    cbseCtetP1?.secondaryOffers?.[1]?.url,
     'https://testbook.com/invite/QYS6V6',
   );
 
-  // SSC CPO SI aliases to ssc-cpo (Testbook), never falling back to SSC CGL
+  // SSC CPO SI aliases to ssc-cpo (Test Series Pro before Testbook), never falling back to SSC CGL
   const sscCpo = resolveAffiliateRecommendation(
     {
       examKey: 'ssc-cpo-si',
@@ -492,8 +557,12 @@ test('examKey aliases resolve cbse-ctet, bseb-bihar-stet, and rrb-ntpc cycle var
     stored,
     ENABLED_CONFIG,
   );
-  assert.equal(sscCpo?.primary.providerKey, 'testbook');
-  assert.equal(sscCpo?.primary.url, 'https://testbook.com/invite/QYS6V6');
+  assert.equal(sscCpo?.primary.providerKey, 'testseriespro');
+  assert.equal(
+    sscCpo?.primary.url,
+    'https://testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev',
+  );
+  assert.equal(sscCpo?.secondaryOffers?.[0]?.providerKey, 'testbook');
   assert.match(
     sscCpo?.contextualSearch?.title ?? '',
     /Previous Year Solved Papers/,
@@ -581,7 +650,11 @@ test('recognized exams with noisy database titles normalize to clean Amazon quer
     ENABLED_CONFIG,
   );
   assert.ok(afcat);
-  assert.equal(afcat.primary.providerKey, 'testbook');
+  assert.equal(afcat.primary.providerKey, 'testseriespro');
+  assert.equal(
+    afcat.primary.url,
+    'https://testseriespro.com/product/defense-and-police-exams-mock-test/?ref=hksoldev',
+  );
   assert.equal(
     afcat.contextualSearch?.url,
     'https://www.amazon.in/s?k=AFCAT%20previous%20year%20papers%20book&tag=hodivo-21',
@@ -598,7 +671,7 @@ test('recognized exams with noisy database titles normalize to clean Amazon quer
     ENABLED_CONFIG,
   );
   assert.ok(dsssbMts);
-  assert.equal(dsssbMts.primary.providerKey, 'testbook');
+  assert.equal(dsssbMts.primary.providerKey, 'testseriespro');
   assert.equal(
     dsssbMts.contextualSearch?.url,
     'https://www.amazon.in/s?k=DSSSB%20MTS%20previous%20year%20papers%20book&tag=hodivo-21',
@@ -615,9 +688,9 @@ test('recognized exams with noisy database titles normalize to clean Amazon quer
     ENABLED_CONFIG,
   );
   assert.ok(dsssbJe);
-  assert.equal(dsssbJe.mode, 'AUTO');
+  assert.equal(dsssbJe.primary.providerKey, 'testseriespro');
   assert.equal(
-    dsssbJe.primary.url,
+    dsssbJe.contextualSearch?.url,
     'https://www.amazon.in/s?k=DSSSB%20JE%20Electrical%20previous%20year%20papers%20book&tag=hodivo-21',
   );
 
@@ -645,9 +718,9 @@ test('recognized exams with noisy database titles normalize to clean Amazon quer
     ENABLED_CONFIG,
   );
   assert.ok(rbiGradeA);
-  assert.equal(rbiGradeA.mode, 'AUTO');
+  assert.equal(rbiGradeA.primary.providerKey, 'testseriespro');
   assert.equal(
-    rbiGradeA.primary.url,
+    rbiGradeA.contextualSearch?.url,
     'https://www.amazon.in/s?k=RBI%20Grade%20A%20previous%20year%20papers%20book&tag=hodivo-21',
   );
 
@@ -661,8 +734,9 @@ test('recognized exams with noisy database titles normalize to clean Amazon quer
     ENABLED_CONFIG,
   );
   assert.ok(upscNda);
+  assert.equal(upscNda.primary.providerKey, 'testseriespro');
   assert.equal(
-    upscNda.primary.url,
+    upscNda.contextualSearch?.url,
     'https://www.amazon.in/s?k=UPSC%20NDA%20previous%20year%20papers%20book&tag=hodivo-21',
   );
 });

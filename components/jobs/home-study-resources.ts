@@ -4,6 +4,7 @@ import {
   resolveAffiliateRecommendation,
   type AffiliateMatchContext,
 } from '@/src/lib/affiliate-recommendations';
+import { affiliateProviderPriority } from '@/frontend/affiliate-provider-priority';
 import type { ExamUpdateSummary } from '../exam-updates/exam-updates-data';
 import {
   isFinalSelectionStage,
@@ -141,20 +142,12 @@ export function homeTrendingStudyResources(
     }
     return [...offers.values()];
   };
-  const prioritized = [
+  const pool: AffiliateRecommendationItem[] = [
     ...collect(rankedResources, 6),
     ...collect(withExamUpdateStudyResources(updates), 2),
-  ].sort((a, b) => {
-    const weight = (r: AffiliateRecommendationItem) =>
-      r.primary.providerKey === 'examatlas'
-        ? 3
-        : r.primary.providerKey === 'testbook'
-          ? 2
-          : 1;
-    return weight(b) - weight(a);
-  });
+  ];
 
-  // Mix active general Bookchor store campaign into the pool for homepage rotation
+  // Include active Bookchor store campaign in the ranked homepage pool (rank 5)
   const config = resolveAffiliateConfig();
   if (config.enabled && !config.disabledProviders.has('bookchor')) {
     const catalog = loadStoredAffiliateOffers();
@@ -166,7 +159,7 @@ export function homeTrendingStudyResources(
         o.trackedUrl.trim().length > 0,
     );
     if (bookchorOffer?.trackedUrl) {
-      prioritized.splice(Math.min(2, prioritized.length), 0, {
+      pool.push({
         mode: 'CURATED',
         primary: {
           id: bookchorOffer.id,
@@ -175,12 +168,17 @@ export function homeTrendingStudyResources(
           resourceType: bookchorOffer.resourceType ?? 'BOOK',
           title: bookchorOffer.offerTitle,
           url: bookchorOffer.trackedUrl,
-          ctaLabel: bookchorOffer.ctaLabel ?? 'Browse Bookchor',
+          ctaLabel: bookchorOffer.ctaLabel ?? 'Browse competitive books',
           isSearchFallback: false,
         },
         contextualSearch: null,
       });
     }
   }
-  return prioritized;
+
+  return pool.sort(
+    (a, b) =>
+      affiliateProviderPriority(b.primary.providerKey) -
+      affiliateProviderPriority(a.primary.providerKey),
+  );
 }

@@ -24,10 +24,7 @@
       "offerTitle": "RRB NTPC Undergraduate Mock Tests, PYPs & Study Material",
       "resourceType": "TEST_SERIES",
       "examKey": "rrb-ntpc-ug",
-      "examKeys": [
-        "rrb-ntpc-ug",
-        "rrb-ntpc-undergraduate"
-      ],
+      "examKeys": ["rrb-ntpc-ug", "rrb-ntpc-undergraduate"],
       "trackedUrl": "https://testbook.com/prep/study-material/rrb-ntpc-ug",
       "ctaLabel": "View mock tests",
       "mode": "MIXED",
@@ -94,10 +91,7 @@
       "offerTitle": "SSC GD Constable Mock Test Series",
       "resourceType": "TEST_SERIES",
       "examKey": "ssc-gd-constable",
-      "examKeys": [
-        "ssc-gd-constable",
-        "ssc-gd"
-      ],
+      "examKeys": ["ssc-gd-constable", "ssc-gd"],
       "trackedUrl": "https://testbook.com/ssc-gd-constable/test-series",
       "ctaLabel": "View mock tests",
       "mode": "MIXED",

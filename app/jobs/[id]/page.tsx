@@ -221,7 +221,8 @@ export default async function JobDetailPage(props: {
         examKey: result.job.examKey,
         postName: result.job.postName,
         title: result.job.postName,
-        organization: result.job.organization ?? result.job.source?.name ?? null,
+        organization:
+          result.job.organization ?? result.job.source?.name ?? null,
       })
     : null;
 

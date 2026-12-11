@@ -7,7 +7,11 @@ import {
   type AffiliateOfferLinkItem,
   type AffiliateRecommendationItem,
 } from '../papers/papers-data';
+import { affiliateProviderPriority } from '@/frontend/affiliate-provider-priority';
 import styles from './affiliate-recommendation-card.module.css';
+
+const FORBIDDEN_PROVIDER_NAME_RE =
+  /\b(?:amazon|examatlas|testbook|bookchor|test\s*series\s*pro|testseriespro|physics\s*wallah|pw)\b/i;
 
 export interface AffiliateRecommendationCardProps {
   recommendation: AffiliateRecommendationItem | null | undefined;
@@ -65,7 +69,7 @@ function standardCtaLabel(
   offer: AffiliateOfferLinkItem,
   category: 'Books' | 'Test Series' | 'Course',
 ): string {
-  if (offer.ctaLabel && !/\b(?:amazon|examatlas|testbook|bookchor)\b/i.test(offer.ctaLabel)) {
+  if (offer.ctaLabel && !FORBIDDEN_PROVIDER_NAME_RE.test(offer.ctaLabel)) {
     return `${offer.ctaLabel} →`;
   }
   if (offer.providerKey === 'amazon' && offer.isSearchFallback) {
@@ -88,7 +92,7 @@ function feedCtaLabel(
   offer: AffiliateOfferLinkItem,
   category: 'Books' | 'Test Series' | 'Course',
 ): string {
-  if (offer.ctaLabel && !/\b(?:amazon|examatlas|testbook|bookchor)\b/i.test(offer.ctaLabel)) {
+  if (offer.ctaLabel && !FORBIDDEN_PROVIDER_NAME_RE.test(offer.ctaLabel)) {
     return `${offer.ctaLabel} ↗`;
   }
   if (offer.providerKey === 'amazon' && offer.isSearchFallback) {
@@ -238,9 +242,7 @@ export function AffiliateRecommendationCard({
               rel="noopener noreferrer sponsored"
               onClick={() => handleOutboundClick(offer)}
             >
-              {feed
-                ? feedCtaLabel(offer, category)
-                : compactCtaLabel(category)}
+              {feed ? feedCtaLabel(offer, category) : compactCtaLabel(category)}
             </a>
           </div>
         </div>
@@ -263,6 +265,11 @@ export function AffiliateRecommendationCard({
     seenIds.add(candidate.id);
     offers.push(candidate);
   }
+  offers.sort(
+    (a, b) =>
+      affiliateProviderPriority(b.providerKey) -
+      affiliateProviderPriority(a.providerKey),
+  );
 
   return (
     <aside

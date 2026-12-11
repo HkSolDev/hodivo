@@ -3,15 +3,15 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  AFFILIATE_PROVIDER_PRIORITY,
+  affiliateProviderPriority,
+  type AffiliateProviderKey,
+} from '../../frontend/affiliate-provider-priority.js';
+
 export const AMAZON_ASSOCIATES_TAG = 'hodivo-21';
 
-export type AffiliateProviderKey =
-  | 'amazon'
-  | 'examatlas'
-  | 'testbook'
-  | 'bookchor'
-  | 'inrdeals'
-  | 'pw';
+export type { AffiliateProviderKey };
 export type AffiliateMode = 'AUTO' | 'CURATED' | 'MIXED';
 export type AffiliateResourceType =
   'BOOK' | 'MOCK_TEST' | 'TEST_SERIES' | 'EBOOK' | 'COURSE' | 'BUNDLE';
@@ -108,32 +108,37 @@ const AFFILIATE_PROVIDERS: Record<
       'examatlas.in',
       'www.examatlas.in',
     ],
-    priority: 3,
+    priority: AFFILIATE_PROVIDER_PRIORITY.examatlas,
   },
-  testbook: {
-    displayName: 'Testbook',
-    hosts: ['testbook.com', 'www.testbook.com'],
-    priority: 2,
-  },
-  pw: {
-    displayName: 'Physics Wallah',
-    hosts: ['pw.live', 'www.pw.live', 'store.pw.live'],
-    priority: 2,
-  },
-  bookchor: {
-    displayName: 'Bookchor',
-    hosts: ['www.bookchor.com', 'bookchor.com'],
-    priority: 1,
-  },
-  inrdeals: {
-    displayName: 'INRDeals',
-    hosts: [],
-    priority: 1,
+  testseriespro: {
+    displayName: 'Test Series Pro',
+    hosts: ['testseriespro.com', 'www.testseriespro.com'],
+    priority: AFFILIATE_PROVIDER_PRIORITY.testseriespro,
   },
   amazon: {
     displayName: 'Amazon',
     hosts: ['www.amazon.in', 'amazon.in', 'amzn.to'],
-    priority: 1,
+    priority: AFFILIATE_PROVIDER_PRIORITY.amazon,
+  },
+  testbook: {
+    displayName: 'Testbook',
+    hosts: ['testbook.com', 'www.testbook.com'],
+    priority: AFFILIATE_PROVIDER_PRIORITY.testbook,
+  },
+  pw: {
+    displayName: 'Physics Wallah',
+    hosts: ['pw.live', 'www.pw.live', 'store.pw.live'],
+    priority: AFFILIATE_PROVIDER_PRIORITY.pw,
+  },
+  bookchor: {
+    displayName: 'Bookchor',
+    hosts: ['www.bookchor.com', 'bookchor.com'],
+    priority: AFFILIATE_PROVIDER_PRIORITY.bookchor,
+  },
+  inrdeals: {
+    displayName: 'INRDeals',
+    hosts: [],
+    priority: AFFILIATE_PROVIDER_PRIORITY.inrdeals,
   },
 };
 
@@ -474,7 +479,10 @@ export function loadStoredAffiliateOffers(
       const providerReferralInvites: Partial<
         Record<AffiliateProviderKey, ProviderReferralInvite>
       > = {};
-      if (fs.existsSync(providersDir) && fs.statSync(providersDir).isDirectory()) {
+      if (
+        fs.existsSync(providersDir) &&
+        fs.statSync(providersDir).isDirectory()
+      ) {
         const files = fs
           .readdirSync(providersDir)
           .filter((name) => name.endsWith('.json'))
@@ -498,7 +506,10 @@ export function loadStoredAffiliateOffers(
               : isAffiliateProviderKey(stem)
                 ? stem
                 : undefined;
-            const invite = parseReferralInvite(record.referralInvite, fileProvider);
+            const invite = parseReferralInvite(
+              record.referralInvite,
+              fileProvider,
+            );
             if (fileProvider && invite) {
               providerReferralInvites[fileProvider] = invite;
             }
@@ -590,10 +601,16 @@ function resolveCuratedOfferUrl(
 
 function inferExamKeyFromContext(context: AffiliateMatchContext): string {
   const primaryText = [context.examName, context.postName, context.title]
-    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .filter(
+      (part): part is string =>
+        typeof part === 'string' && part.trim().length > 0,
+    )
     .join(' ');
   const combined = [primaryText, context.organization]
-    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .filter(
+      (part): part is string =>
+        typeof part === 'string' && part.trim().length > 0,
+    )
     .join(' ');
   if (!combined) return '';
 
@@ -630,7 +647,10 @@ function isNonBookRecruitment(context: AffiliateMatchContext): boolean {
     context.title,
     context.organization,
   ]
-    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .filter(
+      (part): part is string =>
+        typeof part === 'string' && part.trim().length > 0,
+    )
     .join(' ');
   return Boolean(combined) && NON_BOOK_RECRUITMENT_RE.test(combined);
 }
@@ -691,7 +711,9 @@ function buildContextualExamLabel(
 function buildAutoAmazonOffer(
   context: AffiliateMatchContext,
   config: AffiliateConfig,
-  canonicalExamKey: string = canonicalizeAffiliateExamKey(context.examKey ?? ''),
+  canonicalExamKey: string = canonicalizeAffiliateExamKey(
+    context.examKey ?? '',
+  ),
   hasCuratedMatch = false,
 ): AffiliateOfferLink | null {
   if (config.disabledProviders.has('amazon')) return null;
@@ -725,7 +747,9 @@ function canonicalizeAffiliateExamKey(
   const aliased =
     catalogAliases?.[normalized] ?? DEFAULT_EXAM_KEY_ALIASES[normalized];
   if (aliased) return normalizeToken(aliased);
-  if (/^rrb-ntpc-(?:undergraduate|graduate)(?:-cen-[a-z0-9-]+)?$/.test(normalized)) {
+  if (
+    /^rrb-ntpc-(?:undergraduate|graduate)(?:-cen-[a-z0-9-]+)?$/.test(normalized)
+  ) {
     return 'rrb-ntpc';
   }
   if (/^ibps-crp-rrbs-[ivxlcdm]+-office-assistant$/.test(normalized)) {
@@ -746,16 +770,18 @@ function offerMatchesExamKey(
       : []),
   ].filter(Boolean);
   if (keys.length === 0) return false;
-  return keys.includes(rawKey) || (Boolean(canonicalKey) && keys.includes(canonicalKey));
+  return (
+    keys.includes(rawKey) ||
+    (Boolean(canonicalKey) && keys.includes(canonicalKey))
+  );
 }
 
 function providerPriority(provider: AffiliateProviderKey): number {
-  return AFFILIATE_PROVIDERS[provider]?.priority ?? 0;
+  return affiliateProviderPriority(provider);
 }
 
 function curatedSpecificity(offer: StoredAffiliateOffer): number {
   return (
-    (normalizeToken(offer.paperSlug) ? 8 : 0) +
     (normalizeToken(offer.tier) ? 4 : 0) +
     (normalizeToken(offer.discipline) ? 2 : 0) +
     (normalizeToken(offer.subject) ? 2 : 0)
@@ -824,9 +850,11 @@ export function resolveAffiliateRecommendation(
         })
         .sort((a, b) => {
           return (
+            Number(Boolean(normalizeToken(b.paperSlug))) -
+              Number(Boolean(normalizeToken(a.paperSlug))) ||
+            providerPriority(b.provider) - providerPriority(a.provider) ||
             curatedSpecificity(b) - curatedSpecificity(a) ||
-            Number(Boolean(b.isFree)) - Number(Boolean(a.isFree)) ||
-            providerPriority(b.provider) - providerPriority(a.provider)
+            Number(Boolean(b.isFree)) - Number(Boolean(a.isFree))
           );
         });
 
@@ -870,7 +898,9 @@ export function resolveAffiliateRecommendation(
 
         const primary = buildOfferLink(winner);
         if (primary) {
-          const seenProviders = new Set<AffiliateProviderKey>([winner.provider]);
+          const seenProviders = new Set<AffiliateProviderKey>([
+            winner.provider,
+          ]);
           const secondaryOffers: AffiliateOfferLink[] = [];
           for (const candidate of matchedCurated) {
             if (seenProviders.has(candidate.provider)) continue;

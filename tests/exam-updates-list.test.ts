@@ -86,7 +86,9 @@ test('homepage admits match live SSC and IBPS recruitment identifiers', (t) => {
 });
 
 test('resolveVerifiedExamKey strips month suffixes like cbse-ctet-december-2026 -> cbse-ctet', async () => {
-  const { resolveVerifiedExamKey }: typeof import('../components/exam-updates/exam-updates-next-links') =
+  const {
+    resolveVerifiedExamKey,
+  }: typeof import('../components/exam-updates/exam-updates-next-links') =
     await tsImport('../components/exam-updates/exam-updates-next-links.ts', {
       parentURL: import.meta.url,
       tsconfig: 'tsconfig.next.json',

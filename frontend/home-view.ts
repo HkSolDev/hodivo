@@ -1,4 +1,5 @@
 import type { JobFilters } from './public-job-filters.js';
+import { affiliateProviderPriority } from './affiliate-provider-priority.js';
 
 export const HOME_PREVIEW_LIMIT = 10;
 export const HOME_INSERT_SPACING = 7;
@@ -18,7 +19,7 @@ export function homeCommunityPromptIndex(
 }
 
 export function homeStudyResourceSlots<
-  Resource extends { primary: { id: string } },
+  Resource extends { primary: { id: string; providerKey?: string } },
 >(
   items: readonly { id: string; studyResource?: Resource | null }[],
   trending: readonly Resource[] = [],
@@ -41,6 +42,11 @@ export function homeStudyResourceSlots<
         studyResource && !used.has(studyResource.primary.id)
           ? [studyResource]
           : [],
+      )
+      .sort(
+        (a, b) =>
+          affiliateProviderPriority(b.primary.providerKey) -
+          affiliateProviderPriority(a.primary.providerKey),
       );
     const pool = candidates.length ? candidates : trending;
     if (!pool.length) continue;

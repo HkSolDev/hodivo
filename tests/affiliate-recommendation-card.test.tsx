@@ -284,17 +284,37 @@ test('homepage jobs show one community card in the first insert slot', async (co
 test('homepage columns deduplicate trending fallbacks via excludeIds', () => {
   const book1: AffiliateRecommendationItem = {
     ...homeMock,
-    primary: { ...homeMock.primary, id: 'auto-amazon-job-1', provider: 'Amazon', providerKey: 'amazon', isSearchFallback: true },
+    primary: {
+      ...homeMock.primary,
+      id: 'auto-amazon-job-1',
+      provider: 'Amazon',
+      providerKey: 'amazon',
+      isSearchFallback: true,
+    },
   };
   const book2: AffiliateRecommendationItem = {
     ...homeMock,
-    primary: { ...homeMock.primary, id: 'auto-amazon-job-2', provider: 'Amazon', providerKey: 'amazon', isSearchFallback: true },
+    primary: {
+      ...homeMock.primary,
+      id: 'auto-amazon-job-2',
+      provider: 'Amazon',
+      providerKey: 'amazon',
+      isSearchFallback: true,
+    },
   };
   const book3: AffiliateRecommendationItem = {
     ...homeMock,
-    primary: { ...homeMock.primary, id: 'auto-amazon-job-3', provider: 'Amazon', providerKey: 'amazon', isSearchFallback: true },
+    primary: {
+      ...homeMock.primary,
+      id: 'auto-amazon-job-3',
+      provider: 'Amazon',
+      providerKey: 'amazon',
+      isSearchFallback: true,
+    },
   };
-  const items = Array.from({ length: 10 }, (_, index) => ({ id: String(index) }));
+  const items = Array.from({ length: 10 }, (_, index) => ({
+    id: String(index),
+  }));
   const trending = [book1, book2, book3];
 
   const jobsSlots = homeStudyResourceSlots(items, trending);
@@ -387,4 +407,160 @@ test('AffiliateRecommendationCard renders uniform single-button UI for Testbook 
   assert.match(feedHtml, /View mock tests/);
   assert.doesNotMatch(feedHtml, /Study resource on Testbook/i);
   assert.doesNotMatch(feedHtml, /Code QYS6V6/i);
+});
+
+test('AffiliateRecommendationCard orders detail offers as ExamAtlas > Test Series Pro > Amazon > Testbook > Bookchor without showing provider names', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(AffiliateRecommendationCard, {
+      pagePath: '/jobs/ssc-chsl-2026',
+      pageType: 'job',
+      recommendation: {
+        mode: 'MIXED',
+        primary: {
+          id: 'ssc-chsl-examatlas',
+          provider: 'ExamAtlas',
+          providerKey: 'examatlas',
+          resourceType: 'TEST_SERIES',
+          title: 'SSC CHSL Tier 1 Mock Test Series',
+          url: 'https://examatlas.com/test-series/ssc-chsl-tier-1-mock-test-2026?ref=HODIVO',
+          isSearchFallback: false,
+        },
+        secondaryOffers: [
+          {
+            id: 'ssc-chsl-testbook',
+            provider: 'Testbook',
+            providerKey: 'testbook',
+            resourceType: 'TEST_SERIES',
+            title: 'SSC CHSL Mock Test Series',
+            url: 'https://testbook.com/invite/QYS6V6',
+            isSearchFallback: false,
+          },
+          {
+            id: 'ssc-chsl-testseriespro',
+            provider: 'Test Series Pro',
+            providerKey: 'testseriespro',
+            resourceType: 'TEST_SERIES',
+            title: 'SSC Exams Mock Test Package',
+            url: 'https://testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev',
+            ctaLabel: 'Test Series Pro mock tests',
+            isSearchFallback: false,
+          },
+        ],
+        contextualSearch: {
+          id: 'auto-amazon-ssc-chsl',
+          provider: 'Amazon',
+          providerKey: 'amazon',
+          title: 'SSC CHSL Previous Year Solved Papers',
+          url: 'https://www.amazon.in/s?k=SSC%20CHSL%20previous%20year%20papers%20book&tag=hodivo-21',
+          isSearchFallback: true,
+        },
+      },
+      extraOffers: [
+        {
+          id: 'bookchor-inrdeals-store',
+          provider: 'Bookchor',
+          providerKey: 'bookchor',
+          resourceType: 'BOOK',
+          title: 'Competitive Exam Books',
+          url: 'https://inr.li/1dg',
+          isSearchFallback: false,
+        },
+      ],
+    }),
+  );
+
+  const eaPos = html.indexOf('examatlas.com/test-series/ssc-chsl');
+  const tspPos = html.indexOf(
+    'testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev',
+  );
+  const amzPos = html.indexOf('amazon.in/s?k=SSC%20CHSL');
+  const tbPos = html.indexOf('testbook.com/invite/QYS6V6');
+  const bcPos = html.indexOf('inr.li/1dg');
+
+  assert.ok(
+    eaPos !== -1 &&
+      tspPos !== -1 &&
+      amzPos !== -1 &&
+      tbPos !== -1 &&
+      bcPos !== -1,
+  );
+  assert.ok(
+    eaPos < tspPos && tspPos < amzPos && amzPos < tbPos && tbPos < bcPos,
+  );
+  assert.doesNotMatch(html, /Test Series Pro/i);
+  assert.doesNotMatch(html, />ExamAtlas</i);
+  assert.doesNotMatch(html, />Testbook</i);
+  assert.doesNotMatch(html, />Amazon</i);
+  assert.doesNotMatch(html, />Bookchor</i);
+});
+
+test('homeStudyResourceSlots and homeTrendingStudyResources rank ExamAtlas > Test Series Pro > Amazon > Testbook > Bookchor', async () => {
+  const previous = process.env.AFFILIATE_ENABLED;
+  process.env.AFFILIATE_ENABLED = 'true';
+  try {
+    const items = Array.from({ length: 7 }, (_, index) => {
+      if (index === 0) {
+        return {
+          id: 'bookchor-item',
+          studyResource: {
+            mode: 'CURATED' as const,
+            primary: {
+              id: 'bc-1',
+              provider: 'Bookchor',
+              providerKey: 'bookchor' as const,
+              title: 'Competitive Exam Books',
+              url: 'https://inr.li/1dg',
+              isSearchFallback: false,
+            },
+            contextualSearch: null,
+          },
+        };
+      }
+      if (index === 1) {
+        return {
+          id: 'tsp-item',
+          studyResource: {
+            mode: 'CURATED' as const,
+            primary: {
+              id: 'tsp-1',
+              provider: 'Test Series Pro',
+              providerKey: 'testseriespro' as const,
+              title: 'SSC Exams Mock Test Package',
+              url: 'https://testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev',
+              isSearchFallback: false,
+            },
+            contextualSearch: null,
+          },
+        };
+      }
+      return { id: String(index) };
+    });
+
+    const slots = homeStudyResourceSlots(items, []);
+    assert.equal(slots.get(6)?.primary.id, 'tsp-1');
+
+    const { homeTrendingStudyResources } =
+      await import('../components/jobs/home-study-resources');
+    const trending = homeTrendingStudyResources(
+      [
+        { id: '1', examKey: 'rbi-grade-a', postName: 'RBI Grade A' },
+        { id: '2', examKey: 'ssc-chsl', postName: 'SSC CHSL Tier 1' },
+        {
+          id: '3',
+          examKey: 'up-police-constable',
+          postName: 'UP Police Constable',
+        },
+      ] as Parameters<typeof homeTrendingStudyResources>[0],
+      [],
+    );
+    const keys = trending.map((r) => r.primary.providerKey);
+    assert.ok(keys.includes('examatlas'));
+    assert.ok(keys.includes('testseriespro'));
+    assert.ok(keys.includes('bookchor'));
+    assert.ok(keys.indexOf('examatlas') < keys.indexOf('testseriespro'));
+    assert.ok(keys.indexOf('testseriespro') < keys.indexOf('bookchor'));
+  } finally {
+    if (previous === undefined) delete process.env.AFFILIATE_ENABLED;
+    else process.env.AFFILIATE_ENABLED = previous;
+  }
 });
