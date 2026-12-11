@@ -86,6 +86,16 @@ export default async function PaperExamHubPage(props: {
         </p>
       </header>
 
+      {examKey === 'gate-civil-ce' && papers.length > 0 ? (
+        <p className="small muted">
+          Preparing for PSU recruitment through GATE?{' '}
+          <Link href="/jobs/nhpc-trainee-engineer-recruitment-2026-via-gate-2025-2026-mof13phx">
+            NHPC Trainee Engineer (Civil) recruitment through GATE
+          </Link>
+          .
+        </p>
+      ) : null}
+
       {papers.length > 0 ? (
         <ul className={styles.paperList}>
           {papers.map((paper, index) => (
