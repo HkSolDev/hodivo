@@ -81,11 +81,13 @@ export function ExamUpdatesPreview({
   items,
   nextCursor = null,
   trendingResources,
+  excludeResourceIds,
 }: {
   tab: ExamUpdatesTab;
   items?: ExamUpdateSummary[];
   nextCursor?: string | null;
   trendingResources?: AffiliateRecommendationItem[];
+  excludeResourceIds?: readonly string[];
 }) {
   const titleId = `home-${tab.value}-title`;
   return (
@@ -107,6 +109,7 @@ export function ExamUpdatesPreview({
           loadPage={loadExamOverviewPage.bind(null, tab.kind)}
           labelledBy={titleId}
           trendingResources={trendingResources}
+          excludeResourceIds={excludeResourceIds}
         />
       ) : (
         <p className="muted">

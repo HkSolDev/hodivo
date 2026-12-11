@@ -1,0 +1,11 @@
+{
+  "excludedExamKeys": [],
+  "examKeyAliases": {
+    "cbse-ctet": "ctet",
+    "cbse-ctet-december": "ctet",
+    "bseb-bihar-stet": "bihar-stet",
+    "ssc-cpo-si": "ssc-cpo",
+    "dsssb-mts-810-26": "dsssb-mts",
+    "gate-mechanical-me": "gate-me"
+  }
+}

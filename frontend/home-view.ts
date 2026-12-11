@@ -22,11 +22,14 @@ export function homeStudyResourceSlots<
 >(
   items: readonly { id: string; studyResource?: Resource | null }[],
   trending: readonly Resource[] = [],
-  { reserveFirstSlot = false } = {},
+  {
+    reserveFirstSlot = false,
+    excludeIds = [],
+  }: { reserveFirstSlot?: boolean; excludeIds?: Iterable<string> } = {},
 ) {
   const spacing = HOME_INSERT_SPACING;
   const slots = new Map<number, Resource>();
-  const used = new Set<string>();
+  const used = new Set<string>(excludeIds);
   for (
     let end = reserveFirstSlot ? 2 * spacing : spacing;
     end <= items.length;

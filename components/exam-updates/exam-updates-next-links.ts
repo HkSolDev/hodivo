@@ -42,7 +42,11 @@ export function resolveVerifiedExamKey(
     .join('-')
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-|-$/g, '')
-    .replace(/-(?:19|20)\d{2}(?:-\d{2,4})?$/, '');
+    .replace(/-(?:19|20)\d{2}(?:-\d{2,4})?$/, '')
+    .replace(
+      /-(?:january|february|march|april|may|june|july|august|september|october|november|december)$/,
+      '',
+    );
   if (/^ibps-crp-rrbs-[ivxlcdm]+-office-assistant$/.test(key)) {
     return 'ibps-rrb-clerk';
   }

@@ -31,13 +31,16 @@ test('homepage resource row keeps affiliate tags, sponsored rel, and commission 
   );
   assert.match(html, /Study resource/);
   assert.match(html, /Example Tier 1 Mock/);
-  assert.match(html, /Try on ExamAtlas/);
+  assert.match(html, /View mock tests ↗/);
+  assert.doesNotMatch(html, />ExamAtlas</);
   assert.match(
     html,
     /href="https:\/\/examatlas\.com\/test-series\/example\?ref=HODIVO"/,
   );
   assert.match(html, /rel="noopener noreferrer sponsored"/);
-  assert.match(html, /Affiliate link/);
+  assert.match(html, /View mock tests ↗/);
+  assert.doesNotMatch(html, />ExamAtlas</);
+  assert.doesNotMatch(html, /earn a commission/i);
   const amazon = renderToStaticMarkup(
     React.createElement(AffiliateRecommendationCard, {
       pagePath: '/',
@@ -59,7 +62,8 @@ test('homepage resource row keeps affiliate tags, sponsored rel, and commission 
     amazon,
     /href="https:\/\/www\.amazon\.in\/s\?k=UPSC\+CDS&amp;tag=hodivo-21"/,
   );
-  assert.match(amazon, /As an Amazon Associate/);
+  assert.match(amazon, /Solved papers &amp; latest exam guide/);
+  assert.doesNotMatch(amazon, /earns from qualifying purchases/i);
 });
 
 test('homepage picks each seventh slot in top-rank order and prefers slice matches', () => {
@@ -185,7 +189,10 @@ test('AffiliateRecommendationCard renders AUTO mode with Amazon search link', ()
   );
 
   assert.match(html, /data-affiliate-mode="AUTO"/);
-  assert.match(html, /Browse on Amazon/);
+  assert.match(html, /Check previous year papers/);
+  assert.match(html, /Previous year papers/);
+  assert.doesNotMatch(html, /Books &amp; ebooks/);
+  assert.doesNotMatch(html, /Recommended study resource on/i);
   assert.match(
     html,
     /href="https:\/\/www\.amazon\.in\/s\?k=UP%20Police%20SI&amp;tag=hodivo-21"/,
@@ -225,7 +232,7 @@ test('AffiliateRecommendationCard renders MIXED mode with 1 curated offer + 1 co
     html,
     /href="https:\/\/www\.amazon\.in\/dp\/B09XYZ1234\?tag=hodivo-21"/,
   );
-  assert.match(html, /Books &amp; ebooks/);
+  assert.match(html, /Previous year papers/);
   assert.equal((html.match(/<aside\b/g) ?? []).length, 1);
 });
 
@@ -272,4 +279,112 @@ test('homepage jobs show one community card in the first insert slot', async (co
     /Example job 3[\s\S]*data-community-prompt="[\s\S]*Example job 4/,
   );
   assert.match(html, /Example job 7[\s\S]*Study resource[\s\S]*Example job 8/);
+});
+
+test('homepage columns deduplicate trending fallbacks via excludeIds', () => {
+  const book1: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'auto-amazon-job-1', provider: 'Amazon', providerKey: 'amazon', isSearchFallback: true },
+  };
+  const book2: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'auto-amazon-job-2', provider: 'Amazon', providerKey: 'amazon', isSearchFallback: true },
+  };
+  const book3: AffiliateRecommendationItem = {
+    ...homeMock,
+    primary: { ...homeMock.primary, id: 'auto-amazon-job-3', provider: 'Amazon', providerKey: 'amazon', isSearchFallback: true },
+  };
+  const items = Array.from({ length: 10 }, (_, index) => ({ id: String(index) }));
+  const trending = [book1, book2, book3];
+
+  const jobsSlots = homeStudyResourceSlots(items, trending);
+  const usedAfterJobs = [...jobsSlots.values()].map((r) => r.primary.id);
+  const resultsSlots = homeStudyResourceSlots(items, trending, {
+    excludeIds: usedAfterJobs,
+  });
+  const usedAfterResults = [
+    ...usedAfterJobs,
+    ...[...resultsSlots.values()].map((r) => r.primary.id),
+  ];
+  const admitSlots = homeStudyResourceSlots(items, trending, {
+    excludeIds: usedAfterResults,
+  });
+
+  assert.equal(jobsSlots.get(6)?.primary.id, 'auto-amazon-job-1');
+  assert.equal(resultsSlots.get(6)?.primary.id, 'auto-amazon-job-2');
+  assert.equal(admitSlots.get(6)?.primary.id, 'auto-amazon-job-3');
+});
+
+test('AffiliateRecommendationCard hides platform names and uses Browse exam books for Bookchor store links', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(AffiliateRecommendationCard, {
+      pagePath: '/jobs/ssc-je-2026',
+      pageType: 'job',
+      recommendation: {
+        mode: 'CURATED',
+        primary: {
+          id: 'bookchor-store',
+          provider: 'Bookchor',
+          providerKey: 'bookchor',
+          title: 'Competitive Exam Books & Previous Year Papers',
+          url: 'https://inr.li/1dc',
+          isSearchFallback: false,
+          ctaLabel: 'Browse exam books',
+        },
+        contextualSearch: null,
+      },
+    }),
+  );
+  assert.match(html, /Browse exam books/);
+  assert.doesNotMatch(html, />Bookchor</);
+  assert.match(html, /href="https:\/\/inr\.li\/1dc"/);
+});
+
+test('AffiliateRecommendationCard renders uniform single-button UI for Testbook without promo clutter', () => {
+  const rec = {
+    mode: 'MIXED' as const,
+    primary: {
+      id: 'up-police-constable-testbook-series',
+      provider: 'Testbook',
+      providerKey: 'testbook' as const,
+      resourceType: 'TEST_SERIES' as const,
+      title: 'UP Police Constable Mock Test Series',
+      url: 'https://testbook.com/up-police-constable/test-series',
+      ctaLabel: 'View mock tests',
+      referralCode: 'QYS6V6',
+      isSearchFallback: false,
+    },
+    contextualSearch: null,
+  };
+
+  const detailHtml = renderToStaticMarkup(
+    React.createElement(AffiliateRecommendationCard, {
+      pagePath: '/jobs/up-police-constable',
+      pageType: 'job',
+      recommendation: rec,
+    }),
+  );
+  assert.match(
+    detailHtml,
+    /href="https:\/\/testbook\.com\/up-police-constable\/test-series"/,
+  );
+  assert.match(detailHtml, /View mock tests/);
+  assert.doesNotMatch(detailHtml, /Study resource on Testbook/i);
+  assert.doesNotMatch(detailHtml, /Code: QYS6V6/i);
+
+  const feedHtml = renderToStaticMarkup(
+    React.createElement(AffiliateRecommendationCard, {
+      pagePath: '/',
+      pageType: 'job',
+      feed: true,
+      recommendation: rec,
+    }),
+  );
+  assert.match(
+    feedHtml,
+    /href="https:\/\/testbook\.com\/up-police-constable\/test-series"/,
+  );
+  assert.match(feedHtml, /View mock tests/);
+  assert.doesNotMatch(feedHtml, /Study resource on Testbook/i);
+  assert.doesNotMatch(feedHtml, /Code QYS6V6/i);
 });

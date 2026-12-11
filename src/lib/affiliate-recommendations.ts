@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 
 export const AMAZON_ASSOCIATES_TAG = 'hodivo-21';
 
-export type AffiliateProviderKey = 'amazon' | 'examatlas' | 'testbook';
+export type AffiliateProviderKey =
+  | 'amazon'
+  | 'examatlas'
+  | 'testbook'
+  | 'bookchor'
+  | 'inrdeals'
+  | 'pw';
 export type AffiliateMode = 'AUTO' | 'CURATED' | 'MIXED';
 export type AffiliateResourceType =
   'BOOK' | 'MOCK_TEST' | 'TEST_SERIES' | 'EBOOK' | 'COURSE' | 'BUNDLE';
@@ -16,20 +22,32 @@ export interface StoredAffiliateOffer {
   offerTitle: string;
   resourceType?: AffiliateResourceType;
   examKey: string;
+  examKeys?: string[];
   tier?: string | null;
   discipline?: string | null;
   subject?: string | null;
   paperSlug?: string | null;
   asin?: string | null;
   trackedUrl?: string | null;
+  ctaLabel?: string | null;
   mode?: 'CURATED' | 'MIXED';
   isFree?: boolean;
   active: boolean;
   suppressAutoFallback?: boolean;
 }
 
+export interface ProviderReferralInvite {
+  code: string;
+  url: string;
+  ctaLabel?: string;
+}
+
 export interface AffiliateCatalog {
   excludedExamKeys: string[];
+  examKeyAliases?: Record<string, string>;
+  providerReferralInvites?: Partial<
+    Record<AffiliateProviderKey, ProviderReferralInvite>
+  >;
   offers: StoredAffiliateOffer[];
 }
 
@@ -53,11 +71,16 @@ export interface AffiliateOfferLink {
   title: string;
   url: string;
   isSearchFallback: boolean;
+  ctaLabel?: string;
+  referralCode?: string;
+  secondaryUrl?: string;
+  secondaryCtaLabel?: string;
 }
 
 export interface AffiliateRecommendationResult {
   mode: AffiliateMode;
   primary: AffiliateOfferLink;
+  secondaryOffers?: AffiliateOfferLink[];
   contextualSearch: AffiliateOfferLink | null;
 }
 
@@ -65,6 +88,7 @@ export interface AffiliateMatchContext {
   examKey?: string | null;
   examName?: string | null;
   postName?: string | null;
+  organization?: string | null;
   paperSlug?: string | null;
   title?: string | null;
   discipline?: string | null;
@@ -72,23 +96,173 @@ export interface AffiliateMatchContext {
   stageOrPaper?: string | null;
 }
 
-const PROVIDER_DISPLAY_NAMES: Record<AffiliateProviderKey, string> = {
-  amazon: 'Amazon',
-  examatlas: 'ExamAtlas',
-  testbook: 'Testbook',
-};
-
-const PROVIDER_HOST_ALLOWLIST: Record<AffiliateProviderKey, readonly string[]> =
-  {
-    amazon: ['www.amazon.in', 'amazon.in', 'amzn.to'],
-    examatlas: [
+const AFFILIATE_PROVIDERS: Record<
+  AffiliateProviderKey,
+  { displayName: string; hosts: readonly string[]; priority: number }
+> = {
+  examatlas: {
+    displayName: 'ExamAtlas',
+    hosts: [
       'examatlas.com',
       'www.examatlas.com',
       'examatlas.in',
       'www.examatlas.in',
     ],
-    testbook: ['testbook.com', 'www.testbook.com'],
-  };
+    priority: 3,
+  },
+  testbook: {
+    displayName: 'Testbook',
+    hosts: ['testbook.com', 'www.testbook.com'],
+    priority: 2,
+  },
+  pw: {
+    displayName: 'Physics Wallah',
+    hosts: ['pw.live', 'www.pw.live', 'store.pw.live'],
+    priority: 2,
+  },
+  bookchor: {
+    displayName: 'Bookchor',
+    hosts: ['www.bookchor.com', 'bookchor.com'],
+    priority: 1,
+  },
+  inrdeals: {
+    displayName: 'INRDeals',
+    hosts: [],
+    priority: 1,
+  },
+  amazon: {
+    displayName: 'Amazon',
+    hosts: ['www.amazon.in', 'amazon.in', 'amzn.to'],
+    priority: 1,
+  },
+};
+
+const DEFAULT_EXAM_KEY_ALIASES: Readonly<Record<string, string>> = {
+  'cbse-ctet': 'ctet',
+  'cbse-ctet-december': 'ctet',
+  'bseb-bihar-stet': 'bihar-stet',
+  'ssc-cpo-si': 'ssc-cpo',
+  'dsssb-mts-810-26': 'dsssb-mts',
+};
+
+const CANONICAL_EXAM_LABELS: Readonly<Record<string, string>> = {
+  'ssc-cgl': 'SSC CGL',
+  'ssc-chsl': 'SSC CHSL',
+  'ssc-mts': 'SSC MTS',
+  'ssc-gd': 'SSC GD Constable',
+  'ssc-gd-constable': 'SSC GD Constable',
+  'ssc-cpo': 'SSC CPO',
+  'ssc-je': 'SSC JE',
+  'ssc-stenographer': 'SSC Stenographer',
+  'ssc-selection-post': 'SSC Selection Post',
+  'rrb-ntpc': 'RRB NTPC',
+  'rrb-ntpc-ug': 'RRB NTPC',
+  'rrb-ntpc-undergraduate': 'RRB NTPC',
+  'rrb-group-d': 'RRB Group D',
+  'rrb-alp': 'RRB ALP',
+  'rrb-je': 'RRB JE',
+  'rpf-constable': 'RPF Constable',
+  'rpf-si': 'RPF SI',
+  'upsc-cse': 'UPSC Civil Services',
+  'upsc-cds': 'UPSC CDS',
+  'upsc-nda': 'UPSC NDA',
+  'upsc-epfo': 'UPSC EPFO APFC',
+  'upsc-capf': 'UPSC CAPF',
+  afcat: 'AFCAT',
+  'army-agniveer': 'Army Agniveer GD',
+  'crpf-constable': 'CRPF Constable',
+  ctet: 'CTET',
+  uptet: 'UPTET',
+  htet: 'HTET',
+  reet: 'REET',
+  'bihar-stet': 'Bihar STET',
+  'bpsc-cce': 'BPSC',
+  'bpsc-tre': 'BPSC TRE',
+  'bpsc-aedo': 'BPSC AEDO',
+  'bssc-inter-level': 'BSSC Inter Level',
+  'up-police-constable': 'UP Police Constable',
+  'up-police-si': 'UP Police SI',
+  'delhi-police-constable': 'Delhi Police Constable',
+  'mp-police-constable': 'MP Police Constable',
+  'mp-police-driver': 'MP Police Driver',
+  'uksssc-police-constable': 'Uttarakhand Police Constable',
+  'uppsc-pcs': 'UPPSC PCS',
+  'uppsc-apo': 'UPPSC APO',
+  'uppsc-ro-aro': 'UPPSC RO ARO',
+  'uppsc-civil-judge': 'UPPSC Civil Judge',
+  'upsssc-pet': 'UPSSSC PET',
+  'dsssb-mts': 'DSSSB MTS',
+  'dsssb-je-electrical': 'DSSSB JE Electrical',
+  'rssb-je': 'RSSB JE',
+  'rssb-cet-12th-level': 'RSSB CET 12th Level',
+  'rajasthan-cet-graduates': 'Rajasthan CET Graduate',
+  'haryana-cet-group-d': 'Haryana CET Group D',
+  'ibps-po': 'IBPS PO',
+  'ibps-clerk': 'IBPS Clerk',
+  'ibps-rrb-clerk': 'IBPS RRB Clerk',
+  'ibps-rrb-po': 'IBPS RRB PO',
+  'sbi-po': 'SBI PO',
+  'sbi-clerk': 'SBI Clerk',
+  'rbi-grade-a': 'RBI Grade A',
+  'rbi-grade-b': 'RBI Grade B',
+  'sidbi-grade-a': 'SIDBI Grade A',
+  'sidbi-grade-b': 'SIDBI Grade B',
+  'nabard-grade-a': 'NABARD Grade A',
+  'ugc-net': 'UGC NET',
+  'csir-net': 'CSIR NET',
+  'clat-ug': 'CLAT UG',
+  'clat-pg': 'CLAT PG',
+  'gate-civil-ce': 'GATE Civil Engineering',
+  'gate-mechanical-me': 'GATE Mechanical Engineering',
+  'gate-me': 'GATE Mechanical Engineering',
+  'gate-electrical-ee': 'GATE Electrical Engineering',
+  'gate-electronics-ec': 'GATE Electronics ECE',
+  'gate-computer-science-cs': 'GATE Computer Science',
+  'gate-data-science-da': 'GATE Data Science AI',
+  'barc-oces-dgfs': 'BARC OCES',
+  'bhel-engineer-trainee': 'BHEL Engineer Trainee',
+  'mpsc-group-c': 'MPSC Group C',
+  'wbpsc-clerkship': 'WBPSC Clerkship',
+  'opsc-aso': 'OPSC ASO',
+  'appsc-group-2': 'APPSC Group 2',
+  'allahabad-high-court-ro': 'Allahabad High Court RO ARO',
+  'up-tgt': 'UP TGT',
+  'up-pgt': 'UP PGT',
+  'kvs-nvs': 'KVS NVS',
+};
+
+const INFERRED_EXAM_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bafcat\b/i, 'afcat'],
+  [/\buptet\b/i, 'uptet'],
+  [/\bctet\b/i, 'ctet'],
+  [/\bsidbi\b.*\bgrade\s*['"]?a['"]?/i, 'sidbi-grade-a'],
+  [/\bsidbi\b.*\bgrade\s*['"]?b['"]?/i, 'sidbi-grade-b'],
+  [/\bbhel\b.*\bengineer\s+trainee\b/i, 'bhel-engineer-trainee'],
+  [/\bappsc\b.*\bgroup[- ]?(?:ii|2)\b/i, 'appsc-group-2'],
+  [/\buttarakhand\b.*\bconstable\b/i, 'uksssc-police-constable'],
+  [/\brbi\b.*\bgrade\s*['"]?a['"]?/i, 'rbi-grade-a'],
+  [/\brbi\b.*\bgrade\s*['"]?b['"]?/i, 'rbi-grade-b'],
+  [/\bibps\b.*\brrb\b.*\b(?:office\s+assistant|clerk)\b/i, 'ibps-rrb-clerk'],
+  [/\bibps\b.*\brrb\b.*\b(?:po|officer\s+scale)\b/i, 'ibps-rrb-po'],
+  [/\bssc\b.*\bcgl\b/i, 'ssc-cgl'],
+  [/\bssc\b.*\bchsl\b/i, 'ssc-chsl'],
+  [/\bssc\b.*\bcpo\b/i, 'ssc-cpo'],
+  [/\bssc\b.*\bgd\b/i, 'ssc-gd-constable'],
+  [/\bssc\b.*\bmts\b/i, 'ssc-mts'],
+  [/\bssc\b.*\bstenographer\b/i, 'ssc-stenographer'],
+  [/\bssc\b.*\b(?:junior\s+engineer|je)\b/i, 'ssc-je'],
+  [/\brrb\b.*\bntpc\b/i, 'rrb-ntpc'],
+  [/\brrb\b.*\balp\b/i, 'rrb-alp'],
+  [/\brrb\b.*\bgroup\s*d\b/i, 'rrb-group-d'],
+  [/\bupsc\b.*\bnda\b/i, 'upsc-nda'],
+  [/\bupsc\b.*\b(?:cds|combined\s+defence\s+services)\b/i, 'upsc-cds'],
+  [/\bupsc\b.*\bepfo\b/i, 'upsc-epfo'],
+  [/\bup\s*police\b.*\bconstable\b/i, 'up-police-constable'],
+  [/\bup\s*police\b.*\b(?:sub\s*inspector|si)\b/i, 'up-police-si'],
+];
+
+const NON_BOOK_RECRUITMENT_RE =
+  /\b(?:apprentice(?:ship)?s?|contractual|intern(?:ship)?s?|fellow(?:ship)?s?|retired|deputation|guest\s+faculty|visiting\s+faculty|ad[- ]?hoc|locum|honorarium|walk[- ]?in|anganwadi|sahayika|karyakatri|asha\s+worker|project\s+(?:intern|assistant|associate|engineer|nurse|research|technical|staff)|research\s+(?:assistant|associate|analyst)|support\s+person|pocso|yoga\s+instructor|sports\s+coach|beldar|whitewasher|carpenter|plumber|wireman|cook|peon|attendant|dresser|caretaker|videographer|photographer|copy\s*editor|(?:assistant|associate)\s+professor|professor|medical\s+officer|consultant|radiologist|sonologist)\b/i;
 
 const GENERIC_POST_TITLES = new Set([
   'assistant',
@@ -119,10 +293,12 @@ const GENERIC_POST_TITLES = new Set([
 const ASIN_RE = /^[A-Z0-9]{10}$/;
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_OFFERS_PATH = path.resolve(
-  MODULE_DIR,
-  '../../content/affiliates/recommendations.json',
-);
+
+function resolveDefaultCatalogPath(): string {
+  const cwdPath = path.resolve(process.cwd(), 'content/affiliates');
+  if (fs.existsSync(cwdPath)) return cwdPath;
+  return path.resolve(MODULE_DIR, '../../content/affiliates');
+}
 
 function normalizeToken(value: string | null | undefined): string {
   return (value ?? '').trim().toLowerCase();
@@ -183,35 +359,169 @@ export function validateProviderUrl(
     const parsed = new URL(trimmed);
     if (parsed.protocol !== 'https:') return null;
     if (parsed.username || parsed.password) return null;
-    const allowedHosts = PROVIDER_HOST_ALLOWLIST[provider];
-    if (
-      !allowedHosts ||
-      !allowedHosts.includes(parsed.hostname.toLowerCase())
-    ) {
-      return null;
+    const providerMeta = AFFILIATE_PROVIDERS[provider];
+    if (!providerMeta) return null;
+    const host = parsed.hostname.toLowerCase();
+    if (providerMeta.hosts.includes(host)) {
+      return trimmed;
     }
-    return trimmed;
+    if (provider === 'bookchor' || provider === 'inrdeals') {
+      if (host === 'inr.li' && /^\/[A-Za-z0-9_-]+$/.test(parsed.pathname)) {
+        return trimmed;
+      }
+      if (host === 'linkinr.com' && parsed.pathname === '/') {
+        const campaignId = parsed.searchParams.get('campaign_id')?.trim();
+        const inventoryId = parsed.searchParams.get('inventory_id')?.trim();
+        const targetRaw = parsed.searchParams.get('url')?.trim();
+        if (!campaignId || !inventoryId || !targetRaw) return null;
+        const target = new URL(targetRaw);
+        if (
+          target.protocol === 'https:' &&
+          !target.username &&
+          !target.password &&
+          (provider === 'inrdeals' ||
+            providerMeta.hosts.includes(target.hostname.toLowerCase()))
+        ) {
+          return trimmed;
+        }
+      }
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
+function isAffiliateProviderKey(value: unknown): value is AffiliateProviderKey {
+  return typeof value === 'string' && value in AFFILIATE_PROVIDERS;
+}
+
+function parseOfferArray(
+  rawOffers: unknown,
+  defaultProvider?: AffiliateProviderKey,
+): StoredAffiliateOffer[] {
+  if (!Array.isArray(rawOffers)) return [];
+  const offers: StoredAffiliateOffer[] = [];
+  for (const item of rawOffers) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const provider = isAffiliateProviderKey(record.provider)
+      ? record.provider
+      : defaultProvider;
+    if (!provider) continue;
+    offers.push({
+      ...(record as unknown as StoredAffiliateOffer),
+      provider,
+    });
+  }
+  return offers;
+}
+
+function parseReferralInvite(
+  raw: unknown,
+  provider: AffiliateProviderKey | undefined,
+): ProviderReferralInvite | null {
+  if (!provider || !raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const record = raw as Record<string, unknown>;
+  if (record.active !== true) return null;
+  const code = typeof record.code === 'string' ? record.code.trim() : '';
+  const url = validateProviderUrl(provider, record.url);
+  if (!code || !url) return null;
+  const ctaLabel =
+    typeof record.ctaLabel === 'string' && record.ctaLabel.trim()
+      ? record.ctaLabel.trim()
+      : undefined;
+  return { code, url, ...(ctaLabel ? { ctaLabel } : {}) };
+}
+function parseAliases(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const result: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'string' && k.trim() && v.trim()) {
+      result[normalizeToken(k)] = normalizeToken(v);
+    }
+  }
+  return result;
+}
+
 export function loadStoredAffiliateOffers(
-  filePath: string = DEFAULT_OFFERS_PATH,
+  targetPath: string = resolveDefaultCatalogPath(),
 ): AffiliateCatalog {
   try {
-    if (!fs.existsSync(filePath)) {
-      return { excludedExamKeys: [], offers: [] };
+    if (!fs.existsSync(targetPath)) {
+      return { excludedExamKeys: [], examKeyAliases: {}, offers: [] };
     }
-    const raw = fs.readFileSync(filePath, 'utf8');
+    const stat = fs.statSync(targetPath);
+    if (stat.isDirectory()) {
+      let excludedExamKeys: string[] = [];
+      let examKeyAliases: Record<string, string> = {};
+      const configPath = path.join(targetPath, 'config.json');
+      if (fs.existsSync(configPath)) {
+        const parsedConfig = JSON.parse(
+          fs.readFileSync(configPath, 'utf8'),
+        ) as Record<string, unknown>;
+        if (Array.isArray(parsedConfig.excludedExamKeys)) {
+          excludedExamKeys = parsedConfig.excludedExamKeys.filter(
+            (v): v is string => typeof v === 'string',
+          );
+        }
+        examKeyAliases = parseAliases(parsedConfig.examKeyAliases);
+      }
+      const providersDir = path.join(targetPath, 'providers');
+      const offers: StoredAffiliateOffer[] = [];
+      const providerReferralInvites: Partial<
+        Record<AffiliateProviderKey, ProviderReferralInvite>
+      > = {};
+      if (fs.existsSync(providersDir) && fs.statSync(providersDir).isDirectory()) {
+        const files = fs
+          .readdirSync(providersDir)
+          .filter((name) => name.endsWith('.json'))
+          .sort();
+        for (const file of files) {
+          const stem = file.replace(/\.json$/i, '').toLowerCase();
+          const parsed = JSON.parse(
+            fs.readFileSync(path.join(providersDir, file), 'utf8'),
+          ) as unknown;
+          if (Array.isArray(parsed)) {
+            offers.push(
+              ...parseOfferArray(
+                parsed,
+                isAffiliateProviderKey(stem) ? stem : undefined,
+              ),
+            );
+          } else if (parsed && typeof parsed === 'object') {
+            const record = parsed as Record<string, unknown>;
+            const fileProvider = isAffiliateProviderKey(record.provider)
+              ? record.provider
+              : isAffiliateProviderKey(stem)
+                ? stem
+                : undefined;
+            const invite = parseReferralInvite(record.referralInvite, fileProvider);
+            if (fileProvider && invite) {
+              providerReferralInvites[fileProvider] = invite;
+            }
+            offers.push(...parseOfferArray(record.offers, fileProvider));
+          }
+        }
+      }
+      return {
+        excludedExamKeys,
+        examKeyAliases,
+        ...(Object.keys(providerReferralInvites).length > 0
+          ? { providerReferralInvites }
+          : {}),
+        offers,
+      };
+    }
+    const raw = fs.readFileSync(targetPath, 'utf8');
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       return {
         excludedExamKeys: [],
-        offers: parsed.filter(
-          (item): item is StoredAffiliateOffer =>
-            Boolean(item) && typeof item === 'object' && !Array.isArray(item),
-        ),
+        examKeyAliases: {},
+        offers: parseOfferArray(parsed),
       };
     }
     if (parsed && typeof parsed === 'object') {
@@ -221,17 +531,13 @@ export function loadStoredAffiliateOffers(
             (v): v is string => typeof v === 'string',
           )
         : [];
-      const offers = Array.isArray(record.offers)
-        ? record.offers.filter(
-            (item): item is StoredAffiliateOffer =>
-              Boolean(item) && typeof item === 'object' && !Array.isArray(item),
-          )
-        : [];
-      return { excludedExamKeys, offers };
+      const examKeyAliases = parseAliases(record.examKeyAliases);
+      const offers = parseOfferArray(record.offers);
+      return { excludedExamKeys, examKeyAliases, offers };
     }
-    return { excludedExamKeys: [], offers: [] };
+    return { excludedExamKeys: [], examKeyAliases: {}, offers: [] };
   } catch {
-    return { excludedExamKeys: [], offers: [] };
+    return { excludedExamKeys: [], examKeyAliases: {}, offers: [] };
   }
 }
 
@@ -282,14 +588,89 @@ function resolveCuratedOfferUrl(
   return validateProviderUrl(offer.provider, offer.trackedUrl);
 }
 
+function inferExamKeyFromContext(context: AffiliateMatchContext): string {
+  const primaryText = [context.examName, context.postName, context.title]
+    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .join(' ');
+  const combined = [primaryText, context.organization]
+    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .join(' ');
+  if (!combined) return '';
+
+  // Distinguish multi-post DSSSB notices using post-level text before org-level text
+  if (/\bdsssb\b|\bpost\s*code\s*8(?:09|10)\/26\b/i.test(combined)) {
+    const postScope = primaryText || combined;
+    if (
+      /\b(?:junior\s+engineer|je)\b.*\belectrical\b|\bpost\s*code\s*809\/26\b/i.test(
+        postScope,
+      )
+    ) {
+      return 'dsssb-je-electrical';
+    }
+    if (
+      /\b(?:multi[- ]?tasking\s+staff|mts)\b|\bpost\s*code\s*810\/26\b/i.test(
+        postScope,
+      )
+    ) {
+      return 'dsssb-mts';
+    }
+  }
+
+  for (const [pattern, key] of INFERRED_EXAM_PATTERNS) {
+    if (pattern.test(combined)) return key;
+  }
+  return '';
+}
+
+function isNonBookRecruitment(context: AffiliateMatchContext): boolean {
+  const combined = [
+    context.examKey,
+    context.examName,
+    context.postName,
+    context.title,
+    context.organization,
+  ]
+    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .join(' ');
+  return Boolean(combined) && NON_BOOK_RECRUITMENT_RE.test(combined);
+}
+
 function buildContextualExamLabel(
   context: AffiliateMatchContext,
+  canonicalExamKey: string,
+  hasCuratedMatch: boolean,
 ): string | null {
-  const examName = context.examName?.trim();
-  const examKey = context.examKey?.trim();
+  if (canonicalExamKey === 'current-affairs') return null;
+  if (!hasCuratedMatch && isNonBookRecruitment(context)) return null;
+
+  const rawKey = normalizeToken(context.examKey);
+  const canonicalLabel =
+    CANONICAL_EXAM_LABELS[canonicalExamKey] ?? CANONICAL_EXAM_LABELS[rawKey];
   const discipline = context.discipline?.trim();
   const subject = context.subject?.trim();
 
+  if (canonicalLabel) {
+    const parts = [canonicalLabel];
+    if (
+      discipline &&
+      !canonicalLabel.toLowerCase().includes(discipline.toLowerCase())
+    ) {
+      parts.push(discipline);
+    }
+    if (
+      subject &&
+      !canonicalLabel.toLowerCase().includes(subject.toLowerCase())
+    ) {
+      parts.push(subject);
+    }
+    return parts.join(' ');
+  }
+
+  if (!hasCuratedMatch) {
+    return null;
+  }
+
+  const examName = context.examName?.trim();
   if (examName && !GENERIC_POST_TITLES.has(examName.toLowerCase())) {
     const parts = [examName];
     if (
@@ -304,36 +685,21 @@ function buildContextualExamLabel(
     return parts.join(' ');
   }
 
-  if (examKey && examKey.includes('-')) {
-    const readable = examKey
-      .split('-')
-      .map((seg) =>
-        seg.length <= 3
-          ? seg.toUpperCase()
-          : seg[0].toUpperCase() + seg.slice(1),
-      )
-      .join(' ');
-    return discipline ? `${readable} ${discipline}` : readable;
-  }
-
-  const postName = context.postName?.trim();
-  if (
-    postName &&
-    postName.length >= 12 &&
-    !GENERIC_POST_TITLES.has(postName.toLowerCase())
-  ) {
-    return postName;
-  }
-
   return null;
 }
 
 function buildAutoAmazonOffer(
   context: AffiliateMatchContext,
   config: AffiliateConfig,
+  canonicalExamKey: string = canonicalizeAffiliateExamKey(context.examKey ?? ''),
+  hasCuratedMatch = false,
 ): AffiliateOfferLink | null {
   if (config.disabledProviders.has('amazon')) return null;
-  const label = buildContextualExamLabel(context);
+  const label = buildContextualExamLabel(
+    context,
+    canonicalExamKey,
+    hasCuratedMatch,
+  );
   if (!label) return null;
 
   const query = `${label} previous year papers book`;
@@ -341,13 +707,50 @@ function buildAutoAmazonOffer(
   if (!url) return null;
 
   return {
-    id: `auto-amazon-${normalizeToken(context.examKey || label).replace(/[^a-z0-9]+/g, '-')}`,
-    provider: PROVIDER_DISPLAY_NAMES.amazon,
+    id: `auto-amazon-${normalizeToken(canonicalExamKey || context.examKey || label).replace(/[^a-z0-9]+/g, '-')}`,
+    provider: AFFILIATE_PROVIDERS.amazon.displayName,
     providerKey: 'amazon',
-    title: `${label} Books & Previous Year Papers`,
+    title: `${label} Previous Year Solved Papers`,
     url,
     isSearchFallback: true,
   };
+}
+
+function canonicalizeAffiliateExamKey(
+  rawExamKey: string,
+  catalogAliases?: Record<string, string>,
+): string {
+  const normalized = normalizeToken(rawExamKey);
+  if (!normalized) return '';
+  const aliased =
+    catalogAliases?.[normalized] ?? DEFAULT_EXAM_KEY_ALIASES[normalized];
+  if (aliased) return normalizeToken(aliased);
+  if (/^rrb-ntpc-(?:undergraduate|graduate)(?:-cen-[a-z0-9-]+)?$/.test(normalized)) {
+    return 'rrb-ntpc';
+  }
+  if (/^ibps-crp-rrbs-[ivxlcdm]+-office-assistant$/.test(normalized)) {
+    return 'ibps-rrb-clerk';
+  }
+  return normalized;
+}
+
+function offerMatchesExamKey(
+  offer: StoredAffiliateOffer,
+  rawKey: string,
+  canonicalKey: string,
+): boolean {
+  const keys = [
+    normalizeToken(offer.examKey),
+    ...(Array.isArray(offer.examKeys)
+      ? offer.examKeys.map((k) => normalizeToken(k))
+      : []),
+  ].filter(Boolean);
+  if (keys.length === 0) return false;
+  return keys.includes(rawKey) || (Boolean(canonicalKey) && keys.includes(canonicalKey));
+}
+
+function providerPriority(provider: AffiliateProviderKey): number {
+  return AFFILIATE_PROVIDERS[provider]?.priority ?? 0;
 }
 
 function curatedSpecificity(offer: StoredAffiliateOffer): number {
@@ -372,20 +775,28 @@ export function resolveAffiliateRecommendation(
   try {
     if (!config.enabled) return null;
 
-    const examKey = normalizeToken(context.examKey);
+    const rawExamKey = normalizeToken(context.examKey);
+    const examKey = rawExamKey || inferExamKeyFromContext(context);
+    const canonicalExamKey = canonicalizeAffiliateExamKey(
+      examKey,
+      catalog.examKeyAliases,
+    );
     const allExcluded = new Set([
       ...config.excludedExamKeys,
       ...catalog.excludedExamKeys.map((k) => normalizeToken(k)),
     ]);
-    if (examKey && allExcluded.has(examKey)) {
+    if (
+      (examKey && allExcluded.has(examKey)) ||
+      (canonicalExamKey && allExcluded.has(canonicalExamKey))
+    ) {
       return null;
     }
 
     const paperSlug = normalizeToken(context.paperSlug);
 
     if (examKey) {
-      const examOffers = catalog.offers.filter(
-        (offer) => normalizeToken(offer.examKey) === examKey,
+      const examOffers = catalog.offers.filter((offer) =>
+        offerMatchesExamKey(offer, examKey, canonicalExamKey),
       );
 
       // Respect intentional suppression on inactive curated offers
@@ -414,15 +825,21 @@ export function resolveAffiliateRecommendation(
         .sort((a, b) => {
           return (
             curatedSpecificity(b) - curatedSpecificity(a) ||
-            Number(Boolean(b.isFree)) - Number(Boolean(a.isFree))
+            Number(Boolean(b.isFree)) - Number(Boolean(a.isFree)) ||
+            providerPriority(b.provider) - providerPriority(a.provider)
           );
         });
 
       let winner = matchedCurated[0];
       if (winner && rotationKey) {
         const specificity = curatedSpecificity(winner);
+        const winnerFree = Boolean(winner.isFree);
+        const winnerPriority = providerPriority(winner.provider);
         const equivalent = matchedCurated.filter(
-          (offer) => curatedSpecificity(offer) === specificity,
+          (offer) =>
+            curatedSpecificity(offer) === specificity &&
+            Boolean(offer.isFree) === winnerFree &&
+            providerPriority(offer.provider) === winnerPriority,
         );
         const seed = createHash('sha256')
           .update(rotationKey)
@@ -431,38 +848,64 @@ export function resolveAffiliateRecommendation(
         winner = equivalent[seed % equivalent.length];
       }
       if (winner) {
-        const url = resolveCuratedOfferUrl(winner, config);
-        if (url) {
-          const primary: AffiliateOfferLink = {
-            id: winner.id,
-            provider: PROVIDER_DISPLAY_NAMES[winner.provider],
-            providerKey: winner.provider,
-            resourceType: winner.resourceType,
-            isFree: winner.isFree,
-            title: winner.offerTitle.trim(),
-            url,
+        const buildOfferLink = (
+          offer: StoredAffiliateOffer,
+        ): AffiliateOfferLink | null => {
+          const offerUrl = resolveCuratedOfferUrl(offer, config);
+          if (!offerUrl) return null;
+          const invite = catalog.providerReferralInvites?.[offer.provider];
+          return {
+            id: offer.id,
+            provider: AFFILIATE_PROVIDERS[offer.provider].displayName,
+            providerKey: offer.provider,
+            resourceType: offer.resourceType,
+            isFree: offer.isFree,
+            title: offer.offerTitle.trim(),
+            url: invite ? invite.url : offerUrl,
             isSearchFallback: false,
+            ...(offer.ctaLabel ? { ctaLabel: offer.ctaLabel.trim() } : {}),
+            ...(invite ? { referralCode: invite.code } : {}),
           };
-          const isExamAtlasMock =
-            winner.provider === 'examatlas' &&
+        };
+
+        const primary = buildOfferLink(winner);
+        if (primary) {
+          const seenProviders = new Set<AffiliateProviderKey>([winner.provider]);
+          const secondaryOffers: AffiliateOfferLink[] = [];
+          for (const candidate of matchedCurated) {
+            if (seenProviders.has(candidate.provider)) continue;
+            const link = buildOfferLink(candidate);
+            if (!link) continue;
+            seenProviders.add(candidate.provider);
+            secondaryOffers.push(link);
+          }
+          const isCuratedPracticeOrCourse =
+            winner.provider !== 'amazon' &&
             (winner.resourceType === 'MOCK_TEST' ||
-              winner.resourceType === 'TEST_SERIES');
+              winner.resourceType === 'TEST_SERIES' ||
+              winner.resourceType === 'COURSE');
           const wantsMixed =
             winner.mode === 'MIXED' ||
-            (isExamAtlasMock && winner.mode !== 'CURATED');
+            (isCuratedPracticeOrCourse && winner.mode !== 'CURATED');
           const contextualSearch = wantsMixed
-            ? buildAutoAmazonOffer(context, config)
+            ? buildAutoAmazonOffer(context, config, canonicalExamKey, true)
             : null;
           return {
             mode: contextualSearch ? 'MIXED' : 'CURATED',
             primary,
+            ...(secondaryOffers.length > 0 ? { secondaryOffers } : {}),
             contextualSearch,
           };
         }
       }
     }
 
-    const autoOffer = buildAutoAmazonOffer(context, config);
+    const autoOffer = buildAutoAmazonOffer(
+      context,
+      config,
+      canonicalExamKey,
+      false,
+    );
     if (!autoOffer) return null;
 
     return {

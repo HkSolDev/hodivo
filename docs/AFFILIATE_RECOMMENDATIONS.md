@@ -5,7 +5,7 @@ Implemented on 8–9 December 2026 (`PR #100`, merged at `96c29c2`, Vercel ignor
 ## Architecture & Neon-Zero Invariants
 
 - **Shared server-side resolver:** `src/lib/affiliate-recommendations.ts`
-- **Editable catalog:** `content/affiliates/recommendations.json` behind `AffiliateCatalogRepository` (extensible to PostgreSQL/Redis later without changing UI callers).
+- **Modular per-provider catalog:** `content/affiliates/config.json` (`excludedExamKeys`, `examKeyAliases`) + `content/affiliates/providers/{examatlas,amazon,testbook,inrdeals,pw}.json` behind `AffiliateCatalogRepository` (extensible to PostgreSQL/Redis later without changing UI callers).
 - **Zero new Neon reads, external API calls, background workers, or LLM calls.**
 - **Redis cache isolation:** `src/routes/papers.ts` evaluates `resolveAffiliateRecommendation` _after_ `public-papers-cache.ts` so toggling feature flags works immediately without flushing Redis.
 - **Fail-open:** Missing/malformed catalog files or resolver errors return `null` and never break official job or paper pages.
@@ -20,9 +20,12 @@ Implemented on 8–9 December 2026 (`PR #100`, merged at `96c29c2`, Vercel ignor
 
 ### Providers & Security
 
-- **Amazon India:** Associates tag `hodivo-21`; strict 10-char ASIN validation (`/^[A-Z0-9]{10}$/`); exact HTTPS host allowlist (`www.amazon.in`, `amazon.in`, `amzn.to`).
-- **ExamAtlas:** Referral code `HODIVO` (`https://examatlas.com/?ref=HODIVO`); exact HTTPS host allowlist (`examatlas.com`, `www.examatlas.com`, `examatlas.in`, `www.examatlas.in`); uses exact dashboard-generated product URLs only.
-- **Strict matching:** Normalizes tiers (`cbt 1` vs `cbt 2`, `paper 1` vs `paper 2`, `tier 1`, `class 1 5` vs `class 11 12`) and subjects/disciplines so unrelated exams never cross-match. Prioritizes `isFree: true` mock tests when specificity ties.
+- **Amazon India:** Associates tag `hodivo-21`; strict 10-char ASIN validation (`/^[A-Z0-9]{10}$/`); exact HTTPS host allowlist (`www.amazon.in`, `amazon.in`, `amzn.to`); dynamic search fallback labeled **Search books on Amazon**.
+- **ExamAtlas:** Referral code `HODIVO` (`https://examatlas.com/?ref=HODIVO`); exact HTTPS host allowlist (`examatlas.com`, `www.examatlas.com`, `examatlas.in`, `www.examatlas.in`); uses exact dashboard-generated product URLs only and retains tie-break priority over other partners.
+- **Testbook:** Exact HTTPS host allowlist (`testbook.com`, `www.testbook.com`); verified exam-specific test series stored in `content/affiliates/providers/testbook.json` alongside the verified referral invite (`QYS6V6` / `https://testbook.com/invite/QYS6V6`, `active: true`). Primary clicks route through the invite link (`Get Testbook Pass`, showing `Code: QYS6V6`), while the exam's direct mock-test page stays accessible on detail cards via `View mock tests →`.
+- **INRDeals campaigns (currently Bookchor):** Publisher campaigns (`https://publisher.inrdeals.com`, `inventoryId: "Brp2j2"`, `subId1: "hodivo"`) live together in `content/affiliates/providers/inrdeals.json`. The active Bookchor campaign (`campaignId: "p9rrMc"`, `https://publisher.inrdeals.com/campaigns/p9rrMc`, static short link `https://inr.li/1dc`) is labeled **Browse Bookchor** (`active: false` until landing page is confirmed; no dynamic links — static campaign URLs only).
+- **Physics Wallah (PW):** Exact HTTPS host allowlist (`pw.live`, `www.pw.live`, `store.pw.live`); scaffolded in `content/affiliates/providers/pw.json`.
+- **Strict matching & aliases:** Normalizes tiers (`cbt 1` vs `cbt 2`, `paper 1` vs `paper 2`, `tier 1`, `class 1 5` vs `class 11 12`) and subjects/disciplines so unrelated exams never cross-match. Canonicalizes aliases (`cbse-ctet` → `ctet`, `bseb-bihar-stet` → `bihar-stet`, `rrb-ntpc-...` → `rrb-ntpc`) and strips trailing month suffixes (`cbse-ctet-december-2026` → `cbse-ctet`) in `resolveVerifiedExamKey`. Prioritizes `isFree: true` and ExamAtlas exact matches when specificity ties.
 
 ## Feature Flags & Kill Switches
 
@@ -42,7 +45,7 @@ All affiliate output is **disabled by default** (`AFFILIATE_ENABLED` must be `'t
 - **Analytics:** Reuses `@vercel/analytics` `track(...)`:
   - `affiliate_impression`: Fires via `IntersectionObserver` (`threshold: 0.5`, visible ≥ 1000ms, deduplicated per offer per page visit).
   - `affiliate_outbound_click`: Fires on outbound link click (`rel="noopener noreferrer sponsored"`).
-- **Disclosure:** Amazon Associates disclosure added to the site footer (`components/layout/footer.tsx`).
+- **Disclosure & brand-neutral card rule (do not break):** Keep the Amazon Associates disclosure strictly in the site footer (`components/layout/footer.tsx`). **Never** display "earns a commission", "earns from qualifying purchases", "Affiliate link", or external partner/platform names (`Amazon`, `ExamAtlas`, `Testbook`, `Bookchor`) in visible text inside individual study-resource cards (`components/recommendations/affiliate-recommendation-card.tsx`) — use resource-first labels (`Mock tests`, `Previous year papers`, `View mock tests`, `Check previous year papers`, `Browse exam books`).
 
 ## Homepage handoff — 9 December 2026
 
@@ -51,7 +54,7 @@ The homepage changes are local on `feat/results-ui-refresh`. They have not been 
 - **Layout:** Jobs, Results, and Admit Cards share an equal-width desktop panel. On phones and tablets they stack in that order. Each list loads more independently. Search and filters are available through the Jobs directory. Existing detail URLs, canonical rules, and sitemap behavior remain in place.
 - **Placement:** `frontend/home-view.ts` inserts one study resource after every seven official entries per panel, preferring an unused matching resource from that 7-row window and falling back to top-ranked trending offers in rank order.
 - **Selection:** `components/jobs/home-study-resources.ts` uses the existing provider catalog and affiliate feature flags, plus the public trending-job feed. Verified exam and stage matches supplement trending book searches. Listing API metadata includes `examKey` for jobs and a result’s public `nextStage` when recorded.
-- **Feed & Homepage links:** The card shows **Study resource**, the title, compact commission disclosure, and the tracked provider CTA (`?ref=HODIVO` for ExamAtlas, `tag=hodivo-21` for Amazon, `rel="noopener noreferrer sponsored"`, and click/impression tracking) across both homepage/list feeds and detail pages.
+- **Feed & Homepage links:** The card shows **Study resource**, the title, a neutral provider subtitle (no commission/affiliate warning copy on cards — disclosure stays in the footer), and the tracked provider CTA (`?ref=HODIVO` for ExamAtlas, `tag=hodivo-21` for Amazon, `rel="noopener noreferrer sponsored"`, and click/impression tracking) across both homepage/list feeds and detail pages.
 - **Verification:** `tests/affiliate-recommendation-card.test.tsx` covers tracked feed URLs (`?ref=HODIVO` / `tag=hodivo-21`), rank-order slot picking, commission disclosure, and tracked detail links.
 
 ## Community prompt & navigation clarity — 10 December 2026
@@ -73,4 +76,5 @@ The homepage changes are local on `feat/results-ui-refresh`. They have not been 
 
 - **Backend (`aptus-api`):** `deployment/api.Dockerfile` copies `content/affiliates`; deployed `localhost:5000/aptus-api:96c29c22996ddf1766bdcd0734661babdc8e261c` on `akash9568` via Coolify (`pzvqgrcr4r2ruzfxi6mqjq2b`) with `AFFILIATE_ENABLED=true`.
 - **Frontend (Vercel):** `deployment/frontend.Dockerfile` copies `src/lib/affiliate-recommendations.ts` and `content/affiliates`; `scripts/vercel-ignore.sh` updated (`bfbd719`) so manual redeploys and `content/affiliates` changes trigger builds.
-- **Catalog packaging:** The homepage trace in `next.config.ts` explicitly includes the catalog JSON. Verify packaged catalog resolution on other Vercel routes separately if they fall back to Amazon search.
+- **Catalog packaging:** `next.config.ts` traces `./content/affiliates/**/*` across `/`, `/jobs`, `/jobs/**`, `/exam-updates`, `/exam-updates/**`, and `/papers/**`, and `src/lib/affiliate-recommendations.ts` resolves the catalog from `process.cwd()` first so Vercel serverless routes always load `config.json` and `providers/*.json`.
+- **Homepage deduplication (11 December 2026):** `components/jobs/home-catalog-page.tsx` passes `excludeResourceIds` sequentially across **Jobs → Results → Admit Cards** via `homeStudyResourceSlots` so two homepage columns never repeat the same fallback book/resource.

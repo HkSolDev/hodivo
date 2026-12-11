@@ -169,10 +169,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem 0.95rem;
   border-radius: 9px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--accent-surface, #eff6ff);
+  border: 1px solid rgba(37, 99, 235, 0.28);
   color: var(--accent, #1d4ed8);
   font-size: 0.875rem;
   font-weight: 600;
@@ -185,6 +185,7 @@
 
 .cta:hover {
   border-color: var(--accent, #1d4ed8);
+  background: var(--accent-surface-hover, rgba(37, 99, 235, 0.14));
 }
 
 @media (max-width: 560px) {

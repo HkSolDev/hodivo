@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
   AMAZON_ASSOCIATES_TAG,
@@ -368,7 +370,10 @@ test('stored catalog loads safely, prioritizes free ExamAtlas mocks, and enforce
     stored,
     ENABLED_CONFIG,
   );
-  assert.equal(ctetP2?.mode, 'AUTO');
+  assert.equal(ctetP2?.mode, 'MIXED');
+  assert.equal(ctetP2?.primary.providerKey, 'testbook');
+  assert.equal(ctetP2?.primary.url, 'https://testbook.com/invite/QYS6V6');
+  assert.equal(ctetP2?.primary.referralCode, 'QYS6V6');
 
   // BPSC TRE subject isolation
   const treSoc = resolveAffiliateRecommendation(
@@ -383,5 +388,281 @@ test('stored catalog loads safely, prioritizes free ExamAtlas mocks, and enforce
   assert.equal(
     treSoc?.primary.url,
     'https://examatlas.com/test-series/bpsc-tre-4-sociology-class-11-12-mock-test-series?ref=HODIVO',
+  );
+});
+
+test('per-provider directory loads verified Testbook, inactive INRDeals Bookchor/QYS6V6, and validates new partner URLs', () => {
+  assert.equal(
+    fs.existsSync(
+      path.resolve(process.cwd(), 'content/affiliates/providers/inrdeals.json'),
+    ),
+    true,
+  );
+  assert.equal(
+    fs.existsSync(
+      path.resolve(process.cwd(), 'content/affiliates/providers/bookchor.json'),
+    ),
+    false,
+  );
+  assert.equal(
+    validateProviderUrl('testbook', 'https://testbook.com/ssc-je-ce/test-series'),
+    'https://testbook.com/ssc-je-ce/test-series',
+  );
+  assert.equal(
+    validateProviderUrl('testbook', 'https://testbook.com/invite/QYS6V6'),
+    'https://testbook.com/invite/QYS6V6',
+  );
+  assert.equal(
+    validateProviderUrl('inrdeals', 'https://inr.li/1dc'),
+    'https://inr.li/1dc',
+  );
+  assert.equal(
+    validateProviderUrl('bookchor', 'https://inr.li/1dc'),
+    'https://inr.li/1dc',
+  );
+  assert.equal(
+    validateProviderUrl(
+      'bookchor',
+      'https://linkinr.com/?campaign_id=p9rrMc&inventory_id=Brp2j2&url=https%3A%2F%2Fevil.example.com%2F&sub_id1=hodivo',
+    ),
+    null,
+  );
+  assert.equal(
+    validateProviderUrl('pw', 'https://www.pw.live/ssc-exams'),
+    'https://www.pw.live/ssc-exams',
+  );
+
+  const stored = loadStoredAffiliateOffers();
+  // Verified SSC JE Civil Testbook offer is active and matches
+  const sscJeCivil = resolveAffiliateRecommendation(
+    {
+      examKey: 'ssc-je',
+      examName: 'SSC JE',
+      discipline: 'civil',
+      title: 'SSC JE Civil Paper-I 2025',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(sscJeCivil);
+  assert.equal(sscJeCivil.mode, 'MIXED');
+  assert.equal(sscJeCivil.primary.providerKey, 'testbook');
+  assert.equal(sscJeCivil.primary.url, 'https://testbook.com/invite/QYS6V6');
+  assert.equal(sscJeCivil.primary.referralCode, 'QYS6V6');
+  assert.equal(sscJeCivil.primary.ctaLabel, 'View mock tests');
+  assert.equal(sscJeCivil.contextualSearch?.providerKey, 'amazon');
+
+  // Active Bookchor INRDeals store offer is loaded from inrdeals.json
+  assert.equal(
+    stored.offers.some((o) => o.id === 'bookchor-inrdeals-store' && o.active),
+    true,
+  );
+});
+
+test('examKey aliases resolve cbse-ctet, bseb-bihar-stet, and rrb-ntpc cycle variants', () => {
+  const stored = loadStoredAffiliateOffers();
+
+  const cbseCtetP1 = resolveAffiliateRecommendation(
+    {
+      examKey: 'cbse-ctet',
+      examName: 'Central Teacher Eligibility Test (CTET)',
+      title: 'CTET Paper 1 Primary 2025',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.equal(
+    cbseCtetP1?.primary.url,
+    'https://examatlas.com/test-series/ctet-paper-1-test-series-2026?ref=HODIVO',
+  );
+  // ExamAtlas primary + Testbook secondary when both match the same exam
+  assert.equal(cbseCtetP1?.secondaryOffers?.[0]?.providerKey, 'testbook');
+  assert.equal(
+    cbseCtetP1?.secondaryOffers?.[0]?.url,
+    'https://testbook.com/invite/QYS6V6',
+  );
+
+  // SSC CPO SI aliases to ssc-cpo (Testbook), never falling back to SSC CGL
+  const sscCpo = resolveAffiliateRecommendation(
+    {
+      examKey: 'ssc-cpo-si',
+      examName: 'SSC CPO SI',
+      title: 'SSC CPO SI 2025 Paper-II Tentative Answer Key',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.equal(sscCpo?.primary.providerKey, 'testbook');
+  assert.equal(sscCpo?.primary.url, 'https://testbook.com/invite/QYS6V6');
+  assert.match(
+    sscCpo?.contextualSearch?.title ?? '',
+    /Previous Year Solved Papers/,
+  );
+
+  const rrbNtpcCycle = resolveAffiliateRecommendation(
+    {
+      examKey: 'rrb-ntpc-undergraduate-cen-07',
+      examName: 'RRB NTPC Undergraduate',
+      stageOrPaper: 'cbt 1',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.equal(
+    rrbNtpcCycle?.primary.url,
+    'https://examatlas.com/test-series/rrb-ntpc-cbt-1-mock-test-2026?ref=HODIVO',
+  );
+
+  // Excluding either canonical or aliased examKey blocks recommendations
+  const excludedConfig: AffiliateConfig = {
+    ...ENABLED_CONFIG,
+    excludedExamKeys: new Set(['ctet']),
+  };
+  assert.equal(
+    resolveAffiliateRecommendation(
+      { examKey: 'cbse-ctet', title: 'CTET Paper 1 Primary 2025' },
+      stored,
+      excludedConfig,
+    ),
+    null,
+  );
+});
+
+test('non-exam, contractual, apprentice, and niche institute posts skip AUTO Amazon fallback', () => {
+  const stored = loadStoredAffiliateOffers();
+  const nonExamContexts = [
+    {
+      examKey: 'bhu-non-teaching-group-c',
+      postName: 'Junior Assistant (Medical Record) (Code 26036)',
+      title: 'Junior Assistant (Medical Record) (Code 26036)',
+    },
+    {
+      examKey: 'iih-project-intern-research-assistant',
+      postName:
+        'IIH Contractual Project Interns, Research Assistants & Project Assistants Recruitment 2026',
+      title:
+        'IIH Contractual Project Interns, Research Assistants & Project Assistants Recruitment 2026',
+    },
+    {
+      examKey: 'ccl-apprentice',
+      postName:
+        'Central Coalfields Limited (CCL) Trade, Fresher, Technician & Graduate Apprentice Recruitment 2026-27',
+    },
+    {
+      examKey: null,
+      postName: 'Muzaffarnagar Anganwadi Sahayika Recruitment 2026',
+    },
+    {
+      examKey: null,
+      postName: 'Bank of Baroda Contractual Professionals Recruitment 2026',
+    },
+  ];
+  for (const context of nonExamContexts) {
+    assert.equal(
+      resolveAffiliateRecommendation(context, stored, ENABLED_CONFIG),
+      null,
+      `Expected null recommendation for ${context.examKey ?? context.postName}`,
+    );
+  }
+});
+
+test('recognized exams with noisy database titles normalize to clean Amazon queries and infer missing examKeys', () => {
+  const stored = loadStoredAffiliateOffers();
+
+  const afcat = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName:
+        'AFCAT 01/2027 - Flying Branch (Course No. 223/28F/SSC/M&W & NCC Special Entry)',
+      title:
+        'AFCAT 01/2027 - Flying Branch (Course No. 223/28F/SSC/M&W & NCC Special Entry)',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(afcat);
+  assert.equal(afcat.primary.providerKey, 'testbook');
+  assert.equal(
+    afcat.contextualSearch?.url,
+    'https://www.amazon.in/s?k=AFCAT%20previous%20year%20papers%20book&tag=hodivo-21',
+  );
+
+  const dsssbMts = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName:
+        'Multi-Tasking Staff — Directorate of Education (General Duty) (Post Code 810/26)',
+      organization: 'DSSSB Advertisement 06/2026 — JE Electrical and MTS',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(dsssbMts);
+  assert.equal(dsssbMts.primary.providerKey, 'testbook');
+  assert.equal(
+    dsssbMts.contextualSearch?.url,
+    'https://www.amazon.in/s?k=DSSSB%20MTS%20previous%20year%20papers%20book&tag=hodivo-21',
+  );
+
+  const dsssbJe = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName:
+        'Junior Engineer (Electrical) — Municipal Corporation of Delhi (Post Code 809/26)',
+      organization: 'DSSSB Advertisement 06/2026 — JE Electrical and MTS',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(dsssbJe);
+  assert.equal(dsssbJe.mode, 'AUTO');
+  assert.equal(
+    dsssbJe.primary.url,
+    'https://www.amazon.in/s?k=DSSSB%20JE%20Electrical%20previous%20year%20papers%20book&tag=hodivo-21',
+  );
+
+  const upConstable = resolveAffiliateRecommendation(
+    {
+      examKey: 'up-police-constable',
+      examName:
+        'UP Police Constable (Civil Police & Special Security Force) Direct Recruitment 2026',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.equal(
+    upConstable?.contextualSearch?.url,
+    'https://www.amazon.in/s?k=UP%20Police%20Constable%20previous%20year%20papers%20book&tag=hodivo-21',
+  );
+
+  const rbiGradeA = resolveAffiliateRecommendation(
+    {
+      examKey: 'rbi-grade-a',
+      examName:
+        "RBI Officers in Grade 'A' (Direct Recruit) (General) - Combined Seniority Group (CSG) Cadre",
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(rbiGradeA);
+  assert.equal(rbiGradeA.mode, 'AUTO');
+  assert.equal(
+    rbiGradeA.primary.url,
+    'https://www.amazon.in/s?k=RBI%20Grade%20A%20previous%20year%20papers%20book&tag=hodivo-21',
+  );
+
+  const upscNda = resolveAffiliateRecommendation(
+    {
+      examKey: 'upsc-nda',
+      postName:
+        'UPSC NDA & NA (I) 2027 - National Defence Academy Army Wing (159th Course)',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(upscNda);
+  assert.equal(
+    upscNda.primary.url,
+    'https://www.amazon.in/s?k=UPSC%20NDA%20previous%20year%20papers%20book&tag=hodivo-21',
   );
 });

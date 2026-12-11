@@ -37,11 +37,17 @@ function compactBenefitCopy(
   return `Focused study book ${target}`;
 }
 
-function commissionDisclosure(offer: AffiliateOfferLinkItem): string {
-  if (offer.providerKey === 'amazon') {
-    return 'As an Amazon Associate, Hodivo earns from qualifying purchases.';
+function compactSubtitle(offer: AffiliateOfferLinkItem): string | null {
+  if (offer.isSearchFallback) {
+    return 'Solved papers & latest exam guide';
   }
-  return 'Affiliate link — Hodivo may earn a commission at no extra cost.';
+  if (offer.providerKey === 'bookchor') {
+    return 'Affordable paperbacks & exam books';
+  }
+  if (offer.isFree) {
+    return 'Free mock test with solutions';
+  }
+  return null;
 }
 
 function accordionTitleForOffer(
@@ -50,28 +56,67 @@ function accordionTitleForOffer(
 ): string {
   if (offer.url.includes('/practice-tests/')) return 'Practice tests';
   if (offer.resourceType === 'EBOOK') return 'Ebooks';
-  if (category === 'Test Series') return 'Test series';
+  if (category === 'Test Series') return 'Mock tests';
   if (category === 'Course') return 'Online courses';
-  return 'Books & ebooks';
+  return 'Previous year papers';
 }
 
 function standardCtaLabel(
   offer: AffiliateOfferLinkItem,
   category: 'Books' | 'Test Series' | 'Course',
 ): string {
-  if (offer.isSearchFallback) return `Browse on ${offer.provider} →`;
+  if (offer.ctaLabel && !/\b(?:amazon|examatlas|testbook|bookchor)\b/i.test(offer.ctaLabel)) {
+    return `${offer.ctaLabel} →`;
+  }
+  if (offer.providerKey === 'amazon' && offer.isSearchFallback) {
+    return 'Check previous year papers →';
+  }
+  if (offer.providerKey === 'bookchor') {
+    return 'Browse exam books →';
+  }
+  if (offer.isSearchFallback) return 'Check previous year papers →';
   if (offer.url.includes('/practice-tests/')) return 'Start practice test →';
   if (offer.resourceType === 'EBOOK') return 'View ebook →';
-  if (category === 'Test Series') return 'Start mock test →';
+  if (category === 'Test Series') {
+    return offer.isFree ? 'Start free mock test →' : 'Start mock test →';
+  }
   if (category === 'Course') return 'View course →';
-  return `View on ${offer.provider} →`;
+  return 'View previous year papers →';
 }
 
-function offerSubtitle(offer: AffiliateOfferLinkItem): string {
-  if (offer.isSearchFallback) {
-    return `Previous year solved papers & practice sets on ${offer.provider}`;
+function feedCtaLabel(
+  offer: AffiliateOfferLinkItem,
+  category: 'Books' | 'Test Series' | 'Course',
+): string {
+  if (offer.ctaLabel && !/\b(?:amazon|examatlas|testbook|bookchor)\b/i.test(offer.ctaLabel)) {
+    return `${offer.ctaLabel} ↗`;
   }
-  return `Recommended study resource on ${offer.provider}`;
+  if (offer.providerKey === 'amazon' && offer.isSearchFallback) {
+    return 'Check previous year papers ↗';
+  }
+  if (offer.providerKey === 'bookchor') {
+    return 'Browse exam books ↗';
+  }
+  if (offer.url.includes('/practice-tests/')) return 'Start practice test ↗';
+  if (offer.resourceType === 'EBOOK') return 'View ebook ↗';
+  if (category === 'Test Series') {
+    return offer.isFree ? 'Start free mock test ↗' : 'View mock tests ↗';
+  }
+  if (category === 'Course') return 'View course ↗';
+  return 'View previous year papers ↗';
+}
+
+function offerSubtitle(offer: AffiliateOfferLinkItem): string | null {
+  if (offer.isSearchFallback) {
+    return 'Solved papers & latest exam guide';
+  }
+  if (offer.providerKey === 'bookchor') {
+    return 'Affordable paperbacks & exam books';
+  }
+  if (offer.isFree) {
+    return 'Free full-length mock test with solutions';
+  }
+  return null;
 }
 
 export function AffiliateRecommendationCard({
@@ -182,11 +227,9 @@ export function AffiliateRecommendationCard({
                 </p>
               )}
               <p className={styles.title}>{offer.title}</p>
-              <p className={styles.subtitle}>
-                {feed
-                  ? commissionDisclosure(offer)
-                  : `${offer.provider} · ${commissionDisclosure(offer)}`}
-              </p>
+              {compactSubtitle(offer) ? (
+                <p className={styles.subtitle}>{compactSubtitle(offer)}</p>
+              ) : null}
             </div>
             <a
               className={styles.cta}
@@ -196,7 +239,7 @@ export function AffiliateRecommendationCard({
               onClick={() => handleOutboundClick(offer)}
             >
               {feed
-                ? `${category === 'Test Series' ? 'Try' : 'View'} on ${offer.provider} ↗`
+                ? feedCtaLabel(offer, category)
                 : compactCtaLabel(category)}
             </a>
           </div>
@@ -209,6 +252,7 @@ export function AffiliateRecommendationCard({
   const offers: AffiliateOfferLinkItem[] = [];
   const candidates: AffiliateOfferLinkItem[] = [
     recommendation.primary,
+    ...(recommendation.secondaryOffers ?? []),
     ...extraOffers,
     ...(recommendation.mode === 'MIXED' && recommendation.contextualSearch
       ? [recommendation.contextualSearch]
@@ -265,15 +309,14 @@ export function AffiliateRecommendationCard({
                   <div className={styles.rowContent}>
                     <div className={styles.meta}>
                       <span className={styles.categoryBadge}>{category}</span>
-                      <span className={styles.providerText}>
-                        {offer.provider}
-                      </span>
                       {offer.isFree ? (
                         <span className={styles.categoryBadge}>Free</span>
                       ) : null}
                     </div>
                     <p className={styles.title}>{offer.title}</p>
-                    <p className={styles.subtitle}>{offerSubtitle(offer)}</p>
+                    {offerSubtitle(offer) ? (
+                      <p className={styles.subtitle}>{offerSubtitle(offer)}</p>
+                    ) : null}
                   </div>
 
                   <a

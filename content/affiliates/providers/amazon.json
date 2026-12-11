@@ -1,0 +1,18 @@
+{
+  "provider": "amazon",
+  "offers": [
+    {
+      "id": "ssc-je-civil-amazon-pyq",
+      "offerTitle": "SSC JE Civil Engineering Previous Year Solved Papers (PYQ Book)",
+      "resourceType": "BOOK",
+      "examKey": "ssc-je",
+      "discipline": "civil",
+      "subject": null,
+      "paperSlug": null,
+      "asin": null,
+      "trackedUrl": null,
+      "mode": "MIXED",
+      "active": false
+    }
+  ]
+}

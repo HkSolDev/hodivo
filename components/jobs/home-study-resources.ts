@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import {
   loadStoredAffiliateOffers,
   resolveAffiliateConfig,
@@ -23,9 +22,7 @@ function withStudyResources<Item extends { id: string }>(
 ): Array<Item & { studyResource?: AffiliateRecommendationItem }> {
   const config = resolveAffiliateConfig();
   if (!config.enabled) return items;
-  const catalog = loadStoredAffiliateOffers(
-    join(process.cwd(), 'content/affiliates/recommendations.json'),
-  );
+  const catalog = loadStoredAffiliateOffers();
   return items.map((item) => {
     const context = getContext(item);
     if (!context?.examKey) return item;
@@ -144,8 +141,46 @@ export function homeTrendingStudyResources(
     }
     return [...offers.values()];
   };
-  return [
-    ...collect(rankedResources, 3),
+  const prioritized = [
+    ...collect(rankedResources, 6),
     ...collect(withExamUpdateStudyResources(updates), 2),
-  ];
+  ].sort((a, b) => {
+    const weight = (r: AffiliateRecommendationItem) =>
+      r.primary.providerKey === 'examatlas'
+        ? 3
+        : r.primary.providerKey === 'testbook'
+          ? 2
+          : 1;
+    return weight(b) - weight(a);
+  });
+
+  // Mix active general Bookchor store campaign into the pool for homepage rotation
+  const config = resolveAffiliateConfig();
+  if (config.enabled && !config.disabledProviders.has('bookchor')) {
+    const catalog = loadStoredAffiliateOffers();
+    const bookchorOffer = catalog.offers.find(
+      (o) =>
+        o.active &&
+        o.provider === 'bookchor' &&
+        typeof o.trackedUrl === 'string' &&
+        o.trackedUrl.trim().length > 0,
+    );
+    if (bookchorOffer?.trackedUrl) {
+      prioritized.splice(Math.min(2, prioritized.length), 0, {
+        mode: 'CURATED',
+        primary: {
+          id: bookchorOffer.id,
+          provider: 'Bookchor',
+          providerKey: 'bookchor',
+          resourceType: bookchorOffer.resourceType ?? 'BOOK',
+          title: bookchorOffer.offerTitle,
+          url: bookchorOffer.trackedUrl,
+          ctaLabel: bookchorOffer.ctaLabel ?? 'Browse Bookchor',
+          isSearchFallback: false,
+        },
+        contextualSearch: null,
+      });
+    }
+  }
+  return prioritized;
 }

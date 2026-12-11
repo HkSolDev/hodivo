@@ -7,7 +7,11 @@ import {
 } from '@/components/jobs/catalogue-grid';
 import { readJobFilters } from '@/frontend/public-job-filters';
 import { JobSearchRegion } from '@/components/jobs/job-search-controls';
-import { HOME_PREVIEW_LIMIT, readHomeView } from '@/frontend/home-view';
+import {
+  HOME_PREVIEW_LIMIT,
+  homeStudyResourceSlots,
+  readHomeView,
+} from '@/frontend/home-view';
 import { HomeReviewControls } from '@/components/jobs/home-layout-controls';
 import { HomeReviewState } from '@/components/jobs/home-review-state';
 import { HomeRecommendations } from '@/components/jobs/home-recommendations';
@@ -18,7 +22,11 @@ import {
   ExamUpdatesPreview,
 } from '@/components/exam-updates/exam-updates-list';
 import styles from './home-overview.module.css';
-import { homeTrendingStudyResources } from './home-study-resources';
+import {
+  homeTrendingStudyResources,
+  withExamUpdateStudyResources,
+  withJobStudyResources,
+} from './home-study-resources';
 
 function searchOutcome(result: JobsApiResponse | null): SearchOutcome {
   if (!result || !result.data) return 'unavailable';
@@ -99,6 +107,28 @@ export async function HomeCatalogPage({
         updates ? updates.flatMap((page) => page?.items ?? []) : [],
       )
     : [];
+  const examUpdateColumnExcludes: string[][] = [];
+  if (updates && !localReview) {
+    const usedIds = new Set<string>();
+    const jobPreviewItems = Array.isArray(result?.data)
+      ? withJobStudyResources(result.data.slice(0, HOME_PREVIEW_LIMIT))
+      : [];
+    for (const offer of homeStudyResourceSlots(
+      jobPreviewItems,
+      trendingResources,
+    ).values()) {
+      usedIds.add(offer.primary.id);
+    }
+    for (const page of updates) {
+      examUpdateColumnExcludes.push([...usedIds]);
+      const enriched = withExamUpdateStudyResources(page?.items ?? []);
+      for (const offer of homeStudyResourceSlots(enriched, trendingResources, {
+        excludeIds: usedIds,
+      }).values()) {
+        usedIds.add(offer.primary.id);
+      }
+    }
+  }
   const review = localReview && result?.designReview === true;
   if (!review) delete view.reviewProfile;
   const ready = view.reviewProfile === 'ready';
@@ -139,6 +169,7 @@ export async function HomeCatalogPage({
                 items={updates[index]?.items}
                 nextCursor={updates[index]?.nextCursor}
                 trendingResources={trendingResources}
+                excludeResourceIds={examUpdateColumnExcludes[index]}
               />
             ))}
           </div>
