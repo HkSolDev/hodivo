@@ -1,5 +1,6 @@
 import { publicJobPresentation } from './public-job-presentation.js';
 import { listPublicPapersForExamKey } from './public-papers.js';
+import { effectiveJobTrendingScore } from './job-trending-score.js';
 import { prismaRead } from '../db.js';
 import type { Prisma } from '../../generated/prisma/index.js';
 import type { JobFilters } from '../../frontend/public-job-filters.js';
@@ -142,12 +143,24 @@ export function listPublicJobs(
         const candidates = await db.post.findMany({
           where,
           orderBy,
-          select: { id: true },
+          select: { id: true, publishedAt: true },
         });
+        const nowMs = now.getTime();
         // Stable sort keeps publication time and ID as tie-breakers.
         candidates.sort(
           (a, b) =>
-            (trendingScores.get(b.id) ?? 0) - (trendingScores.get(a.id) ?? 0),
+            effectiveJobTrendingScore(
+              b.id,
+              b.publishedAt,
+              trendingScores,
+              nowMs,
+            ) -
+            effectiveJobTrendingScore(
+              a.id,
+              a.publishedAt,
+              trendingScores,
+              nowMs,
+            ),
         );
         const rankedIds = candidates
           .slice(skip, skip + pageSize)

@@ -1,4 +1,5 @@
 import { indiaDateKey } from '../../frontend/india-date.js';
+import { jobAgeDays } from './job-trending-score.js';
 import { readDailyJobVisitors } from './job-visitor-history.js';
 import { summarizeJobVisitors } from './job-visitor-summary.js';
 import {
@@ -31,10 +32,9 @@ export async function refreshJobTrending(
         const id = typeof entry === 'string' ? entry : entry.id;
         const publishedAt =
           typeof entry === 'string' ? null : entry.publishedAt;
+        const rawAgeDays = jobAgeDays(publishedAt, nowMs);
         const ageDays =
-          publishedAt instanceof Date
-            ? Math.max(0, (nowMs - publishedAt.getTime()) / 86_400_000)
-            : undefined;
+          rawAgeDays === undefined ? undefined : Math.max(0, rawAgeDays);
         const days = await readDailyJobVisitors(redis, id);
         const { score } = summarizeJobVisitors(
           days,
