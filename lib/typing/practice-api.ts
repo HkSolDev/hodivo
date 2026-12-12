@@ -13,16 +13,6 @@ const passageCache = new Map<
   string,
   { value: PracticePassage | null; cachedAt: number }
 >();
-const catalogueCache = new Map<
-  string,
-  {
-    value: {
-      passages: Pick<PracticePassage, 'id' | 'title'>[];
-      nextCursor: string | null;
-    };
-    cachedAt: number;
-  }
->();
 
 export async function loadPracticePassage(
   signal: AbortSignal,
@@ -107,14 +97,7 @@ export async function loadPracticeCatalogue(
   const query = new URLSearchParams();
   if (cursor) query.set('cursor', cursor);
   if (language) query.set('language', language);
-  const url = `${endpoint}s${query.size ? `?${query}` : ''}`;
-  if (typeof window !== 'undefined') {
-    const cached = catalogueCache.get(url);
-    if (cached && Date.now() - cached.cachedAt < CLIENT_CACHE_TTL_MS) {
-      return cached.value;
-    }
-  }
-  const response = await fetch(url, {
+  const response = await fetch(`${endpoint}s${query.size ? `?${query}` : ''}`, {
     cache: 'no-store',
     signal,
   });
@@ -133,12 +116,8 @@ export async function loadPracticeCatalogue(
   ) {
     throw new Error('Practice catalogue response was invalid.');
   }
-  const result = {
+  return {
     passages: payload.passages as Pick<PracticePassage, 'id' | 'title'>[],
     nextCursor: payload.nextCursor,
   };
-  if (typeof window !== 'undefined') {
-    catalogueCache.set(url, { value: result, cachedAt: Date.now() });
-  }
-  return result;
 }

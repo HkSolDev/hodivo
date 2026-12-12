@@ -873,7 +873,9 @@ export function JobDetailContent({
 
   const applicationLinks = isClosed ? (
     <>
-      <Link href={similarJobs.length || similarJobsSlot ? '#similar-jobs' : '/jobs'}>
+      <Link
+        href={similarJobs.length || similarJobsSlot ? '#similar-jobs' : '/jobs'}
+      >
         {similarJobs.length || similarJobsSlot
           ? 'View similar open jobs'
           : 'Browse open jobs'}
@@ -1656,7 +1658,9 @@ export function JobDetailContent({
             </div>
           </section>
 
-          {examUpdatesSlot ?? <JobExamUpdatesSection examUpdates={examUpdates} />}
+          {examUpdatesSlot ?? (
+            <JobExamUpdatesSection examUpdates={examUpdates} />
+          )}
 
           {hasExamPrep ? (
             <section

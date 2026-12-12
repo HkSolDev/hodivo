@@ -180,7 +180,9 @@ async function SimilarJobsSection({ job }: { job: JobDetailData }) {
     },
     3600,
   );
-  const similarJobs = listing?.data ? pickSimilarOpenJobs(job, listing.data) : [];
+  const similarJobs = listing?.data
+    ? pickSimilarOpenJobs(job, listing.data)
+    : [];
   return <SimilarJobsSectionShelf jobs={similarJobs} showEmptyFallback />;
 }
 
