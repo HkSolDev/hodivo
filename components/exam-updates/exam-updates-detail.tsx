@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JobCard, type PublicJobItem } from '../jobs/job-card';
+import { SimilarJobsShelf } from '../jobs/job-detail-section';
 import { jobPath } from '../jobs/job-sharing';
 import type {
   AffiliateOfferLinkItem,
@@ -400,36 +401,6 @@ export function MatchedPaperSection({
   );
 }
 
-function RecommendationGrid({
-  id,
-  title,
-  href,
-  linkLabel,
-  children,
-}: {
-  id: string;
-  title: string;
-  href: string;
-  linkLabel: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      id={id}
-      className={styles.shelfSection}
-      aria-labelledby={`${id}-title`}
-    >
-      <div className={styles.shelfHeader}>
-        <h2 id={`${id}-title`}>{title}</h2>
-        <Link href={href} className="small">
-          {linkLabel}
-        </Link>
-      </div>
-      <div className={styles.recommendationGrid}>{children}</div>
-    </section>
-  );
-}
-
 export function RecommendedJobsShelf({
   jobs,
 }: {
@@ -437,16 +408,23 @@ export function RecommendedJobsShelf({
 }) {
   if (!jobs.length) return null;
   return (
-    <RecommendationGrid
+    <SimilarJobsShelf
       id="recommended-jobs"
       title="Recommended open jobs"
-      href="/jobs"
-      linkLabel="View all open jobs →"
+      viewAllHref="/jobs"
+      viewAllLabel="View all open jobs →"
+      classNames={{
+        section: styles.shelfSection,
+        header: styles.shelfHeader,
+        actions: styles.shelfActions,
+        stepButton: styles.stepButton,
+        rail: styles.shelfRail,
+      }}
     >
-      {jobs.slice(0, 3).map((job) => (
+      {jobs.slice(0, 6).map((job) => (
         <JobCard key={job.id} job={job} compact summaryOnly />
       ))}
-    </RecommendationGrid>
+    </SimilarJobsShelf>
   );
 }
 
@@ -457,13 +435,20 @@ export function RecommendedPaperHubsShelf({
 }) {
   if (!hubs.length) return null;
   return (
-    <RecommendationGrid
+    <SimilarJobsShelf
       id="recommended-papers"
       title="Previous-year papers"
-      href="/papers"
-      linkLabel="View all papers →"
+      viewAllHref="/papers"
+      viewAllLabel="View all papers →"
+      classNames={{
+        section: styles.shelfSection,
+        header: styles.shelfHeader,
+        actions: styles.shelfActions,
+        stepButton: styles.stepButton,
+        rail: styles.shelfRail,
+      }}
     >
-      {hubs.slice(0, 3).map((hub) => (
+      {hubs.slice(0, 6).map((hub) => (
         <Link key={hub.examKey} href={hub.href} className={styles.paperCard}>
           <span className={styles.paperCardTitle}>{hub.examName}</span>
           <span className={styles.paperCardMeta}>
@@ -473,7 +458,7 @@ export function RecommendedPaperHubsShelf({
           </span>
         </Link>
       ))}
-    </RecommendationGrid>
+    </SimilarJobsShelf>
   );
 }
 

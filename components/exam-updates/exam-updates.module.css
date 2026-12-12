@@ -403,14 +403,50 @@
   letter-spacing: -0.015em;
 }
 
-.recommendationGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-3);
+.shelfActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.recommendationGrid > * {
-  min-width: 0;
+.stepButton {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepButton:hover {
+  background: var(--soft);
+}
+
+.shelfRail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 280px);
+  gap: var(--space-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: var(--space-1) 2px var(--space-2);
+}
+
+.shelfRail::-webkit-scrollbar {
+  display: none;
+}
+
+.shelfRail > * {
+  scroll-snap-align: start;
 }
 
 .paperCard {

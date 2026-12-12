@@ -1350,3 +1350,13 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
+
+.qualificationHide,
+.qualificationDisclosure:has(details[open]) .qualificationPreview,
+.qualificationDisclosure details[open] .qualificationShow {
+  display: none;
+}
+
+.qualificationDisclosure details[open] .qualificationHide {
+  display: inline;
+}
