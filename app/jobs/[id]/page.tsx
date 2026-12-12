@@ -38,10 +38,6 @@ import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recom
 
 export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return [];
-}
-
 function pickSimilarOpenJobs(
   current: JobDetailData,
   candidates: PublicJobItem[],

@@ -162,6 +162,15 @@ export async function fetchPublicJobsRevalidated<T>(
   const backendUrl = getJobsBackendUrl();
   const params = jobSearchParams(filters, page);
   params.set('pageSize', String(PAGE_SIZE));
+  const istParams = new URLSearchParams(params);
+  istParams.set('istDate', indiaDateKey());
+  const entry = jobsCache.get(istParams.toString());
+  if (
+    entry &&
+    Date.now() - entry.fetchedAt < getJobsRevalidateSeconds() * 1000
+  ) {
+    return entry.result as T;
+  }
   try {
     const res = await fetch(`${backendUrl}/api/jobs?${params.toString()}`, {
       next: { revalidate: revalidateSeconds },
