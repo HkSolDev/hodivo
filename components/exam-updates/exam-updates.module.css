@@ -403,44 +403,14 @@
   letter-spacing: -0.015em;
 }
 
-.shelfActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.stepButton {
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.stepButton:hover {
-  border-color: var(--ink-muted);
-}
-
-.shelfRail {
+.recommendationGrid {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(240px, 280px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-3);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  padding-bottom: var(--space-2);
 }
 
-.shelfRail > * {
-  scroll-snap-align: start;
+.recommendationGrid > * {
+  min-width: 0;
 }
 
 .paperCard {
@@ -449,9 +419,11 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  border-radius: var(--job-radius);
+  border: 1px solid var(--line);
   background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  overflow-wrap: anywhere;
   color: var(--ink);
   text-decoration: none;
   transition:
@@ -461,7 +433,7 @@
 
 .paperCard:hover {
   border-color: var(--accent);
-  background: var(--surface-subtle);
+  box-shadow: var(--shadow-sm);
 }
 
 .paperCardTitle {

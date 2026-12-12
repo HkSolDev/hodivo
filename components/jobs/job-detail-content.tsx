@@ -1220,11 +1220,18 @@ export function JobDetailContent({
 
               if (longQualification) {
                 return (
-                  <p className="small">
-                    <a href="#role-qualifications">
-                      Read qualification requirements
-                    </a>
-                  </p>
+                  <>
+                    <p
+                      className={`${styles.intro} ${styles.qualificationPreview}`}
+                    >
+                      {educationRequired}
+                    </p>
+                    <p className="small">
+                      <a href="#role-qualifications">
+                        Read qualification requirements
+                      </a>
+                    </p>
+                  </>
                 );
               }
 

@@ -685,6 +685,7 @@ test('Recommended jobs and papers show concrete clickable items when no direct r
 
   assert.doesNotMatch(html, /Explore this recruitment/);
   assert.match(html, /Recommended open jobs/);
+  assert.doesNotMatch(html, /Scroll similar jobs/);
   assert.match(html, /RRB NTPC Graduate Posts 2026/);
   assert.match(html, /href="\/jobs\/rrb-ntpc-2026"/);
   assert.match(html, /Previous-year papers/);

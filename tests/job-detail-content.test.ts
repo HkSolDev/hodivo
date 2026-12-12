@@ -1138,6 +1138,6 @@ test('keeps short single-role qualifications visible and long prose in full elig
   const preview =
     markup.match(/<section id="qualification"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(preview, /Read qualification requirements/);
-  assert.doesNotMatch(preview, /Applicants must submit/);
+  assert.match(preview, /12th pass with English typing/);
   assert.match(markup, /id="role-qualifications"[\s\S]*Applicants must submit/);
 });
