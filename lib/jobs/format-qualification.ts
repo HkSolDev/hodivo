@@ -90,3 +90,26 @@ export function splitLeadAndBody(point: string): QualificationPoint {
   }
   return { body: point };
 }
+
+/**
+ * Legacy combined notices identify each role with a parenthetical post count.
+ * Require at least two such rows before treating the text as a combined listing.
+ */
+export function splitRoleQualifications(text: string | null | undefined) {
+  if (!text) return [];
+  const rows = [
+    ...text.matchAll(
+      /(?:^|[.!;]\s+|\n+)([^:\n.!;]+?\(\d+\s+posts?\b[^)\n]*\)[^:\n.!;]*):\s*/gi,
+    ),
+  ];
+  if (rows.length < 2 || rows[0].index !== 0) return [];
+
+  return rows
+    .map((row, index) => ({
+      lead: row[1].replace(/\s*\(\d+\s+posts?\b[^)]*\)/gi, '').trim(),
+      body: text
+        .slice(row.index + row[0].length, rows[index + 1]?.index ?? text.length)
+        .trim(),
+    }))
+    .filter(({ lead, body }) => lead && body);
+}
