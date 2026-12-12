@@ -274,6 +274,7 @@ async function applyPostPatchInTx(
       incomingReviewedDetails: item.reviewedDetails,
       mergedReviewedDetails: mergedRd,
       allowVacancyOverwrite,
+      allowTotalOverwrite: true,
     });
   } catch (err) {
     if (err instanceof VacancyValidationError) {

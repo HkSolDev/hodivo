@@ -765,6 +765,7 @@ export function prepareMergedPostVacancies(params: {
   incomingReviewedDetails: Record<string, unknown>;
   mergedReviewedDetails?: Record<string, unknown>;
   allowVacancyOverwrite: boolean;
+  allowTotalOverwrite?: boolean;
 }): {
   vacancies: number | null;
   reviewedDetails: Record<string, unknown>;
@@ -776,6 +777,7 @@ export function prepareMergedPostVacancies(params: {
     incomingReviewedDetails,
     allowVacancyOverwrite,
   } = params;
+  const canOverwriteTotal = params.allowTotalOverwrite ?? allowVacancyOverwrite;
 
   const existingRd = isRecord(existingReviewedDetails)
     ? existingReviewedDetails
@@ -794,7 +796,7 @@ export function prepareMergedPostVacancies(params: {
     );
 
   if (
-    !allowVacancyOverwrite &&
+    !canOverwriteTotal &&
     existingTotal !== null &&
     incomingTotal !== null &&
     existingTotal !== incomingTotal
@@ -806,7 +808,7 @@ export function prepareMergedPostVacancies(params: {
   }
 
   const finalTotal =
-    allowVacancyOverwrite && incomingTotal !== null
+    canOverwriteTotal && incomingTotal !== null
       ? incomingTotal
       : (existingTotal ?? incomingTotal);
 
