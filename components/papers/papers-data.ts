@@ -211,7 +211,7 @@ export async function fetchPaperHubs(): Promise<{
 }> {
   try {
     const res = await fetch(`${backendBaseUrl()}/api/papers`, {
-      next: { revalidate: 60 },
+      next: { revalidate: 28800 },
     });
     if (!res.ok) return { hubs: [], unavailable: true };
     const body = (await res.json()) as { hubs?: PaperHubSummaryItem[] };
@@ -228,7 +228,7 @@ export async function fetchPaperHub(
   try {
     const res = await fetch(
       `${backendBaseUrl()}/api/papers/${encodeURIComponent(examKey)}`,
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 28800 } },
     );
     if (res.status === 404) return null;
     if (!res.ok) return undefined;
@@ -248,7 +248,7 @@ export async function fetchPaperDetail(
   try {
     const res = await fetch(
       `${backendBaseUrl()}/api/papers/${encodeURIComponent(examKey)}/${encodeURIComponent(slug)}`,
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 28800 } },
     );
     if (!res.ok) return null;
     return (await res.json()) as PaperDetailResponse;

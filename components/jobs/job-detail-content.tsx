@@ -523,15 +523,97 @@ function ExternalLink({
   ) : null;
 }
 
+export function SimilarJobsSectionFallback() {
+  return (
+    <section id="similar-jobs" className={styles.card}>
+      <h2>Similar open jobs</h2>
+      <p className="small muted">Loading similar open jobs…</p>
+      <Link href="/jobs">Browse open jobs →</Link>
+    </section>
+  );
+}
+
+export function SimilarJobsSectionShelf({
+  jobs,
+  showEmptyFallback = false,
+}: {
+  jobs: PublicJobItem[];
+  showEmptyFallback?: boolean;
+}) {
+  if (!jobs.length) {
+    if (!showEmptyFallback) return null;
+    return (
+      <section id="similar-jobs" className={styles.card}>
+        <h2>Similar open jobs</h2>
+        <Link href="/jobs">Browse open jobs →</Link>
+      </section>
+    );
+  }
+  return (
+    <SimilarJobsShelf
+      id="similar-jobs"
+      title="Similar open jobs"
+      viewAllHref="/jobs"
+      classNames={{
+        section: styles.similarSection,
+        header: styles.similarHeader,
+        actions: styles.similarActions,
+        stepButton: styles.stepButton,
+        rail: styles.similarRail,
+      }}
+    >
+      {jobs.map((item) => (
+        <JobCard key={item.id} job={item} compact summaryOnly />
+      ))}
+    </SimilarJobsShelf>
+  );
+}
+
+export function JobExamUpdatesSection({
+  examUpdates,
+}: {
+  examUpdates: ExamUpdateSummary[];
+}) {
+  if (!examUpdates.length) return null;
+  return (
+    <section id="exam-updates" className={styles.card}>
+      <h2>Exam updates</h2>
+      <ul className={styles.bulletList}>
+        {examUpdates.map((update) => {
+          const meta = [
+            examUpdateKindLabel(update.kind),
+            examUpdateStageLabel(update.stage),
+            examUpdatePublicationDate(update)?.text,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return (
+            <li key={update.id}>
+              <Link href={`/exam-updates/${encodeURIComponent(update.slug)}`}>
+                {update.title}
+              </Link>
+              {meta ? <span className="small muted"> · {meta}</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export function JobDetailContent({
   job,
   similarJobs = [],
+  similarJobsSlot,
   examUpdates = [],
+  examUpdatesSlot,
   recommendation = null,
 }: {
   job: JobDetailData;
   similarJobs?: PublicJobItem[];
+  similarJobsSlot?: ReactNode;
   examUpdates?: ExamUpdateSummary[];
+  examUpdatesSlot?: ReactNode;
   recommendation?: AffiliateRecommendationItem | null;
 }) {
   const source = job.source;
@@ -775,12 +857,14 @@ export function JobDetailContent({
     { id: 'eligibility', label: 'Eligibility & documents' },
     ...(examUpdates.length
       ? [{ id: 'exam-updates', label: 'Exam updates' }]
-      : []),
+      : examUpdatesSlot
+        ? [{ id: 'exam-updates', label: 'Exam updates', optional: true }]
+        : []),
     ...(hasExamPrep ? [{ id: 'exam-prep', label: 'Exam prep' }] : []),
     ...(youtubeResources.length
       ? [{ id: 'videos', label: 'Preparation videos' }]
       : []),
-    ...(similarJobs.length
+    ...(similarJobs.length || similarJobsSlot
       ? [{ id: 'similar-jobs', label: 'Similar jobs' }]
       : []),
     { id: 'prepare-tools', label: 'Form & typing tools' },
@@ -789,8 +873,12 @@ export function JobDetailContent({
 
   const applicationLinks = isClosed ? (
     <>
-      <Link href={similarJobs.length ? '#similar-jobs' : '/jobs'}>
-        {similarJobs.length ? 'View similar open jobs' : 'Browse open jobs'}
+      <Link
+        href={similarJobs.length || similarJobsSlot ? '#similar-jobs' : '/jobs'}
+      >
+        {similarJobs.length || similarJobsSlot
+          ? 'View similar open jobs'
+          : 'Browse open jobs'}
       </Link>
       <RecruitmentNoticeLink
         source={source}
@@ -1570,34 +1658,9 @@ export function JobDetailContent({
             </div>
           </section>
 
-          {examUpdates.length ? (
-            <section id="exam-updates" className={styles.card}>
-              <h2>Exam updates</h2>
-              <ul className={styles.bulletList}>
-                {examUpdates.map((update) => {
-                  const meta = [
-                    examUpdateKindLabel(update.kind),
-                    examUpdateStageLabel(update.stage),
-                    examUpdatePublicationDate(update)?.text,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ');
-                  return (
-                    <li key={update.id}>
-                      <Link
-                        href={`/exam-updates/${encodeURIComponent(update.slug)}`}
-                      >
-                        {update.title}
-                      </Link>
-                      {meta ? (
-                        <span className="small muted"> · {meta}</span>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
+          {examUpdatesSlot ?? (
+            <JobExamUpdatesSection examUpdates={examUpdates} />
+          )}
 
           {hasExamPrep ? (
             <section
@@ -1668,24 +1731,7 @@ export function JobDetailContent({
             </DetailAccordion>
           ) : null}
 
-          {similarJobs.length ? (
-            <SimilarJobsShelf
-              id="similar-jobs"
-              title="Similar open jobs"
-              viewAllHref="/jobs"
-              classNames={{
-                section: styles.similarSection,
-                header: styles.similarHeader,
-                actions: styles.similarActions,
-                stepButton: styles.stepButton,
-                rail: styles.similarRail,
-              }}
-            >
-              {similarJobs.map((item) => (
-                <JobCard key={item.id} job={item} compact summaryOnly />
-              ))}
-            </SimilarJobsShelf>
-          ) : null}
+          {similarJobsSlot ?? <SimilarJobsSectionShelf jobs={similarJobs} />}
 
           <section id="prepare-tools" className={styles.card}>
             <h2>Form &amp; typing tools</h2>

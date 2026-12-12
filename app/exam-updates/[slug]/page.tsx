@@ -1,4 +1,4 @@
-import { cache } from 'react';
+import { cache, Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
@@ -6,21 +6,33 @@ import {
   fetchExamUpdateDetail,
   isValidExamUpdateSlug,
   parseResultDetails,
+  type ExamUpdateDetail,
+  type ResultDetails,
 } from '../../../components/exam-updates/exam-updates-data';
 import {
   ExamUpdateDetailView,
+  MatchedPaperSection,
+  RecommendedJobsShelf,
+  RecommendedPaperHubsShelf,
   type RecommendedPaperHub,
 } from '../../../components/exam-updates/exam-updates-detail';
 import {
   pickFreePreparationPaper,
   resolveVerifiedExamKey,
 } from '../../../components/exam-updates/exam-updates-next-links';
-import { fetchPublicJobs } from '../../../components/jobs/catalogue-grid';
+import type { JobsApiResponse } from '../../../components/jobs/catalogue-grid';
+import { fetchPublicJobsRevalidated } from '../../../components/jobs/jobs-server-cache';
 import {
   fetchPaperHub,
   fetchPaperHubs,
 } from '../../../components/papers/papers-data';
 import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
+
+export const revalidate = 28800;
+
+export function generateStaticParams() {
+  return [];
+}
 
 function relevanceTokens(text: string): string[] {
   return text
@@ -129,6 +141,89 @@ export async function generateMetadata(props: {
   return examUpdateDetailMetadata(update, process.env.SITE_URL);
 }
 
+async function RecommendedJobsSection({
+  queryTokens,
+}: {
+  queryTokens: readonly string[];
+}) {
+  const jobsResult = await fetchPublicJobsRevalidated<JobsApiResponse>(
+    1,
+    {
+      q: '',
+      qualification: '',
+      sort: 'newest',
+      status: 'open',
+    },
+    28800,
+  ).catch(() => null);
+
+  const recommendedJobs = (jobsResult?.data ?? [])
+    .slice()
+    .sort((a, b) => {
+      const scoreDiff =
+        tokenMatchScore(`${b.postName} ${b.organization ?? ''}`, queryTokens) -
+        tokenMatchScore(`${a.postName} ${a.organization ?? ''}`, queryTokens);
+      return scoreDiff;
+    })
+    .slice(0, 6);
+
+  return <RecommendedJobsShelf jobs={recommendedJobs} />;
+}
+
+async function PaperPreparationSection({
+  update,
+  resultDetails,
+  verifiedExamKey,
+  queryTokens,
+}: {
+  update: ExamUpdateDetail;
+  resultDetails: ResultDetails | null;
+  verifiedExamKey: string | null;
+  queryTokens: readonly string[];
+}) {
+  let freePaper = null;
+  if (verifiedExamKey && update.kind === 'RESULT') {
+    const hub = await fetchPaperHub(verifiedExamKey).catch(() => null);
+    if (hub?.papers?.length) {
+      freePaper = pickFreePreparationPaper(hub.papers, update, resultDetails);
+    }
+  }
+
+  const matchedPaper = freePaper
+    ? pickFreePreparationPaper([freePaper], update, resultDetails)
+    : null;
+  if (matchedPaper) {
+    return (
+      <MatchedPaperSection
+        matchedPaper={matchedPaper}
+        targetStageLabel={resultDetails?.nextStage?.trim() || null}
+      />
+    );
+  }
+
+  const hubsResult = await fetchPaperHubs().catch(() => null);
+  const recommendedPaperHubs: RecommendedPaperHub[] = (hubsResult?.hubs ?? [])
+    .filter((hub) => hub.paperCount > 0)
+    .slice()
+    .sort((a, b) => {
+      const scoreDiff =
+        tokenMatchScore(`${b.examName} ${b.examKey}`, queryTokens) -
+        tokenMatchScore(`${a.examName} ${a.examKey}`, queryTokens);
+      if (scoreDiff !== 0) return scoreDiff;
+      return b.paperCount - a.paperCount;
+    })
+    .slice(0, 6)
+    .map((hub) => ({
+      examKey: hub.examKey,
+      examName: hub.examName,
+      paperCount: hub.paperCount,
+      latestYear: hub.latestYear,
+      href: `/papers/${hub.examKey}`,
+    }));
+
+  return <RecommendedPaperHubsShelf hubs={recommendedPaperHubs} />;
+}
+
 export default async function ExamUpdateDetailPage(props: {
   params: Promise<{ slug: string }>;
 }) {
@@ -151,14 +246,6 @@ export default async function ExamUpdateDetailPage(props: {
   const queryTokens = relevanceTokens(
     `${update.recruitment.title} ${update.title}`,
   );
-
-  let freePaper = null;
-  if (verifiedExamKey && update.kind === 'RESULT') {
-    const hub = await fetchPaperHub(verifiedExamKey);
-    if (hub?.papers?.length) {
-      freePaper = pickFreePreparationPaper(hub.papers, update, resultDetails);
-    }
-  }
 
   const baseRecommendation = resolveAffiliateRecommendation({
     examKey: verifiedExamKey,
@@ -190,47 +277,6 @@ export default async function ExamUpdateDetailPage(props: {
     }
   }
 
-  const [jobsResult, hubsResult] = await Promise.all([
-    update.relatedJobs.length === 0
-      ? fetchPublicJobs(1, {
-          q: '',
-          qualification: '',
-          sort: 'newest',
-          status: 'open',
-        }).catch(() => null)
-      : Promise.resolve(null),
-    !freePaper ? fetchPaperHubs().catch(() => null) : Promise.resolve(null),
-  ]);
-
-  const recommendedJobs = (jobsResult?.data ?? [])
-    .slice()
-    .sort((a, b) => {
-      const scoreDiff =
-        tokenMatchScore(`${b.postName} ${b.organization ?? ''}`, queryTokens) -
-        tokenMatchScore(`${a.postName} ${a.organization ?? ''}`, queryTokens);
-      return scoreDiff;
-    })
-    .slice(0, 6);
-
-  const recommendedPaperHubs: RecommendedPaperHub[] = (hubsResult?.hubs ?? [])
-    .filter((hub) => hub.paperCount > 0)
-    .slice()
-    .sort((a, b) => {
-      const scoreDiff =
-        tokenMatchScore(`${b.examName} ${b.examKey}`, queryTokens) -
-        tokenMatchScore(`${a.examName} ${a.examKey}`, queryTokens);
-      if (scoreDiff !== 0) return scoreDiff;
-      return b.paperCount - a.paperCount;
-    })
-    .slice(0, 6)
-    .map((hub) => ({
-      examKey: hub.examKey,
-      examName: hub.examName,
-      paperCount: hub.paperCount,
-      latestYear: hub.latestYear,
-      href: `/papers/${hub.examKey}`,
-    }));
-
   const extraOffers = [];
   const practiceSet = resolveAffiliateRecommendation({
     examKey: 'current-affairs',
@@ -256,11 +302,25 @@ export default async function ExamUpdateDetailPage(props: {
   return (
     <ExamUpdateDetailView
       update={update}
-      freePaper={freePaper}
       paidRecommendation={paidRecommendation}
       extraOffers={extraOffers}
-      recommendedJobs={recommendedJobs}
-      recommendedPaperHubs={recommendedPaperHubs}
+      recommendedJobsSlot={
+        update.relatedJobs.length === 0 ? (
+          <Suspense fallback={null}>
+            <RecommendedJobsSection queryTokens={queryTokens} />
+          </Suspense>
+        ) : null
+      }
+      recommendedPaperHubsSlot={
+        <Suspense fallback={null}>
+          <PaperPreparationSection
+            update={update}
+            resultDetails={resultDetails}
+            verifiedExamKey={verifiedExamKey}
+            queryTokens={queryTokens}
+          />
+        </Suspense>
+      }
     />
   );
 }

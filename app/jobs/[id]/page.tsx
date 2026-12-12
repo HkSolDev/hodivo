@@ -1,4 +1,4 @@
-import { cache } from 'react';
+import { cache, Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
@@ -9,7 +9,11 @@ import {
   jobPath,
   trustedPublicOrigin,
 } from '../../../components/jobs/job-sharing';
-import { fetchPublicJobs } from '../../../components/jobs/catalogue-grid';
+import {
+  fetchPublicJobs,
+  type JobsApiResponse,
+} from '../../../components/jobs/catalogue-grid';
+import { fetchPublicJobsRevalidated } from '../../../components/jobs/jobs-server-cache';
 import type { PublicJobItem } from '../../../components/jobs/job-card';
 import {
   findJobHub,
@@ -24,10 +28,15 @@ import {
 } from '../../../components/jobs/jobs-archive-view';
 import {
   JobDetailContent,
+  JobExamUpdatesSection,
+  SimilarJobsSectionFallback,
+  SimilarJobsSectionShelf,
   type JobDetailData,
 } from '../../../components/jobs/job-detail-content';
 import { fetchExamUpdatesForJob } from '../../../components/exam-updates/exam-updates-data';
 import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
+
+export const revalidate = 3600;
 
 function pickSimilarOpenJobs(
   current: JobDetailData,
@@ -71,7 +80,7 @@ const fetchJobDetail = cache(async function fetchJobDetail(
     const res = await fetch(
       `${backendUrl}/api/jobs/${encodeURIComponent(id.trim())}`,
       {
-        next: { revalidate: 60 },
+        next: { revalidate: 3600 },
       },
     );
     if (res.status === 404 || res.status === 400) {
@@ -156,6 +165,28 @@ export async function generateMetadata(props: {
   return metadata;
 }
 
+async function SimilarJobsSection({ job }: { job: JobDetailData }) {
+  const listing = await fetchPublicJobsRevalidated<JobsApiResponse>(
+    1,
+    {
+      q: '',
+      qualification: '',
+      sort: 'newest',
+      status: 'open',
+    },
+    3600,
+  );
+  const similarJobs = listing?.data
+    ? pickSimilarOpenJobs(job, listing.data)
+    : [];
+  return <SimilarJobsSectionShelf jobs={similarJobs} showEmptyFallback />;
+}
+
+async function ExamUpdatesSection({ jobSlug }: { jobSlug: string }) {
+  const examUpdates = await fetchExamUpdatesForJob(jobSlug);
+  return <JobExamUpdatesSection examUpdates={examUpdates} />;
+}
+
 export default async function JobDetailPage(props: {
   params: Promise<{ id: string }>;
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -201,21 +232,6 @@ export default async function JobDetailPage(props: {
   const schemas = !result.job.designReview
     ? jobDetailJsonLd(result.job, origin)
     : [];
-  const listing = !result.job.designReview
-    ? await fetchPublicJobs(1, {
-        q: '',
-        qualification: '',
-        sort: 'newest',
-        status: 'open',
-      })
-    : null;
-  const similarJobs = listing?.data
-    ? pickSimilarOpenJobs(result.job, listing.data)
-    : [];
-  const examUpdates =
-    !result.job.designReview && result.job.slug
-      ? await fetchExamUpdatesForJob(result.job.slug)
-      : [];
   const recommendation = !result.job.designReview
     ? resolveAffiliateRecommendation({
         examKey: result.job.examKey,
@@ -239,8 +255,20 @@ export default async function JobDetailPage(props: {
       ))}
       <JobDetailContent
         job={result.job}
-        similarJobs={similarJobs}
-        examUpdates={examUpdates}
+        similarJobsSlot={
+          !result.job.designReview ? (
+            <Suspense fallback={<SimilarJobsSectionFallback />}>
+              <SimilarJobsSection job={result.job} />
+            </Suspense>
+          ) : null
+        }
+        examUpdatesSlot={
+          !result.job.designReview && result.job.slug ? (
+            <Suspense fallback={null}>
+              <ExamUpdatesSection jobSlug={result.job.slug} />
+            </Suspense>
+          ) : null
+        }
         recommendation={recommendation}
       />
     </>

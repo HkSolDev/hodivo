@@ -149,3 +149,35 @@ export async function fetchPublicJobsCached<T extends FreshnessMarkable>(
   jobsInFlight.set(cacheKey, request);
   return request;
 }
+
+/**
+ * List-only fetch backed by Next.js Data Cache (no `no-store`, no visitor counts).
+ * Safe to use inside ISR-cached detail pages without opting the route into dynamic rendering.
+ */
+export async function fetchPublicJobsRevalidated<T>(
+  page: number,
+  filters: JobFilters,
+  revalidateSeconds = 3600,
+): Promise<T | null> {
+  const backendUrl = getJobsBackendUrl();
+  const params = jobSearchParams(filters, page);
+  params.set('pageSize', String(PAGE_SIZE));
+  const istParams = new URLSearchParams(params);
+  istParams.set('istDate', indiaDateKey());
+  const entry = jobsCache.get(istParams.toString());
+  if (
+    entry &&
+    Date.now() - entry.fetchedAt < getJobsRevalidateSeconds() * 1000
+  ) {
+    return entry.result as T;
+  }
+  try {
+    const res = await fetch(`${backendUrl}/api/jobs?${params.toString()}`, {
+      next: { revalidate: revalidateSeconds },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}

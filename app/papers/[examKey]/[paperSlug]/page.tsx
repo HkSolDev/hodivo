@@ -18,6 +18,12 @@ import { AffiliateRecommendationCard } from '../../../../components/recommendati
 import { resolveAffiliateRecommendation } from '../../../../src/lib/affiliate-recommendations';
 import styles from '../../../../components/papers/papers.module.css';
 
+export const revalidate = 28800;
+
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ examKey: string; paperSlug: string }>;
 }): Promise<Metadata> {

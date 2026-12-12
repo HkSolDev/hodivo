@@ -7,6 +7,7 @@ import styles from './job-section-nav.module.css';
 export type JobNavSection = {
   id: string;
   label: string;
+  optional?: boolean;
 };
 
 const sectionIcons: Record<
@@ -48,6 +49,33 @@ export function JobSectionNav({
   contentId: string;
 }) {
   const [activeId, setActiveId] = useState(contentId);
+  const [presentOptionalIds, setPresentOptionalIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const optionalSections = sections.filter((section) => section.optional);
+    if (!optionalSections.length) return;
+    const container = document.getElementById(contentId);
+    if (!container) return;
+
+    const syncPresent = () => {
+      const next = optionalSections
+        .filter((section) => {
+          const el = document.getElementById(section.id);
+          return Boolean(el && container.contains(el));
+        })
+        .map((section) => section.id);
+      setPresentOptionalIds((prev) =>
+        prev.length === next.length && prev.every((id, i) => id === next[i])
+          ? prev
+          : next,
+      );
+    };
+
+    syncPresent();
+    const observer = new MutationObserver(syncPresent);
+    observer.observe(container, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [contentId, sections]);
 
   useEffect(() => {
     function revealTargetById(id: string) {
@@ -131,10 +159,14 @@ export function JobSectionNav({
     target.scrollIntoView({ block: 'start' });
   }
 
+  const visibleSections = sections.filter(
+    (section) => !section.optional || presentOptionalIds.includes(section.id),
+  );
+
   return (
     <nav aria-label="Job detail views" className={styles.strip}>
       <ul className={styles.stripList}>
-        {[{ id: contentId, label: 'All details' }, ...sections].map(
+        {[{ id: contentId, label: 'All details' }, ...visibleSections].map(
           (section) => {
             const isActive = activeId === section.id;
             return (

@@ -377,7 +377,7 @@ test('Level 4 readable slugs avoid collisions, strip parenthetical noise, and wi
         postName: 'APPSC Group-II Services',
         organization: 'APPSC',
         vacancies: 720,
-        applicationLastDate: '2026-12-11',
+        applicationLastDate: '2027-12-11',
         educationRequired: 'Graduation',
         source: { name: 'APPSC' },
       },

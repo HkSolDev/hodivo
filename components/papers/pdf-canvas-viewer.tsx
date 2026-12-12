@@ -25,6 +25,7 @@ export function PdfCanvasViewer({
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const docRef = useRef<PdfReader | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [numPages, setNumPages] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -234,7 +235,30 @@ export function PdfCanvasViewer({
         </div>
       </div>
 
-      <div className={styles.viewerCanvasWrap}>
+      <div
+        className={styles.viewerCanvasWrap}
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          if (touch) {
+            touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+          }
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          if (!start || status !== 'ready' || zoom > 1) return;
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - start.x;
+          const dy = touch.clientY - start.y;
+          if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          if (dx < 0 && pageNumber < numPages) {
+            setPageNumber((p) => Math.min(numPages, p + 1));
+          } else if (dx > 0 && pageNumber > 1) {
+            setPageNumber((p) => Math.max(1, p - 1));
+          }
+        }}
+      >
         {status === 'error' ? (
           <p className="muted" role="alert">
             {errorMessage}

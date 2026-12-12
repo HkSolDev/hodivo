@@ -336,6 +336,104 @@ function NextStepsDisclosure({
   );
 }
 
+export function MatchedPaperSection({
+  matchedPaper,
+  targetStageLabel,
+}: {
+  matchedPaper: PublicPaperSummaryItem | null;
+  targetStageLabel: string | null;
+}) {
+  if (!matchedPaper) return null;
+  return (
+    <section className={styles.explore} aria-labelledby="practice-next">
+      <h2 id="practice-next">
+        Practice for {targetStageLabel ?? matchedPaper.examName}
+      </h2>
+      <ul className={styles.list}>
+        <li className={styles.card}>
+          <Link
+            href={`/papers/${matchedPaper.examKey}/${matchedPaper.slug}`}
+            className={styles.rowLink}
+          >
+            <div className={styles.rowMain}>
+              <span className={styles.title}>
+                {targetStageLabel
+                  ? `${targetStageLabel} previous-year papers`
+                  : `${matchedPaper.examName} previous-year papers`}
+              </span>
+              <span className={styles.stage}>{matchedPaper.title}</span>
+            </div>
+            <span className={styles.cardDate} aria-hidden="true">
+              →
+            </span>
+          </Link>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+export function RecommendedJobsShelf({
+  jobs,
+}: {
+  jobs: readonly PublicJobItem[];
+}) {
+  if (!jobs.length) return null;
+  return (
+    <SimilarJobsShelf
+      id="recommended-jobs"
+      title="Recommended open jobs"
+      viewAllHref="/jobs"
+      viewAllLabel="View all open jobs →"
+      classNames={{
+        section: styles.shelfSection,
+        header: styles.shelfHeader,
+        actions: styles.shelfActions,
+        stepButton: styles.stepButton,
+        rail: styles.shelfRail,
+      }}
+    >
+      {jobs.slice(0, 6).map((job) => (
+        <JobCard key={job.id} job={job} compact summaryOnly />
+      ))}
+    </SimilarJobsShelf>
+  );
+}
+
+export function RecommendedPaperHubsShelf({
+  hubs,
+}: {
+  hubs: readonly RecommendedPaperHub[];
+}) {
+  if (!hubs.length) return null;
+  return (
+    <SimilarJobsShelf
+      id="recommended-papers"
+      title="Previous-year papers"
+      viewAllHref="/papers"
+      viewAllLabel="View all papers →"
+      classNames={{
+        section: styles.shelfSection,
+        header: styles.shelfHeader,
+        actions: styles.shelfActions,
+        stepButton: styles.stepButton,
+        rail: styles.shelfRail,
+      }}
+    >
+      {hubs.slice(0, 6).map((hub) => (
+        <Link key={hub.examKey} href={hub.href} className={styles.paperCard}>
+          <span className={styles.paperCardTitle}>{hub.examName}</span>
+          <span className={styles.paperCardMeta}>
+            {hub.paperCount} previous-year{' '}
+            {hub.paperCount === 1 ? 'paper' : 'papers'}
+            {hub.latestYear ? ` · ${hub.latestYear}` : ''}
+          </span>
+        </Link>
+      ))}
+    </SimilarJobsShelf>
+  );
+}
+
 export function ExamUpdateDetailView({
   update,
   freePaper = null,
@@ -343,6 +441,8 @@ export function ExamUpdateDetailView({
   extraOffers = [],
   recommendedJobs = [],
   recommendedPaperHubs = [],
+  recommendedJobsSlot,
+  recommendedPaperHubsSlot,
 }: {
   update: ExamUpdateDetail;
   freePaper?: PublicPaperSummaryItem | null;
@@ -350,6 +450,8 @@ export function ExamUpdateDetailView({
   extraOffers?: readonly AffiliateOfferLinkItem[];
   recommendedJobs?: readonly PublicJobItem[];
   recommendedPaperHubs?: readonly RecommendedPaperHub[];
+  recommendedJobsSlot?: ReactNode;
+  recommendedPaperHubsSlot?: ReactNode;
 }) {
   const resultDetails =
     update.kind === 'RESULT' ? parseResultDetails(update.details) : null;
@@ -469,31 +571,10 @@ export function ExamUpdateDetailView({
       <ExploreRecruitmentSection update={update} />
 
       {matchedPaper ? (
-        <section className={styles.explore} aria-labelledby="practice-next">
-          <h2 id="practice-next">
-            Practice for {targetStageLabel ?? matchedPaper.examName}
-          </h2>
-          <ul className={styles.list}>
-            <li className={styles.card}>
-              <Link
-                href={`/papers/${matchedPaper.examKey}/${matchedPaper.slug}`}
-                className={styles.rowLink}
-              >
-                <div className={styles.rowMain}>
-                  <span className={styles.title}>
-                    {targetStageLabel
-                      ? `${targetStageLabel} previous-year papers`
-                      : `${matchedPaper.examName} previous-year papers`}
-                  </span>
-                  <span className={styles.stage}>{matchedPaper.title}</span>
-                </div>
-                <span className={styles.cardDate} aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            </li>
-          </ul>
-        </section>
+        <MatchedPaperSection
+          matchedPaper={matchedPaper}
+          targetStageLabel={targetStageLabel}
+        />
       ) : null}
 
       {paidRecommendation?.primary?.url ? (
@@ -505,56 +586,15 @@ export function ExamUpdateDetailView({
         />
       ) : null}
 
-      {showRecommendedJobs ? (
-        <SimilarJobsShelf
-          id="recommended-jobs"
-          title="Recommended open jobs"
-          viewAllHref="/jobs"
-          viewAllLabel="View all open jobs →"
-          classNames={{
-            section: styles.shelfSection,
-            header: styles.shelfHeader,
-            actions: styles.shelfActions,
-            stepButton: styles.stepButton,
-            rail: styles.shelfRail,
-          }}
-        >
-          {recommendedJobs.slice(0, 6).map((job) => (
-            <JobCard key={job.id} job={job} compact summaryOnly />
-          ))}
-        </SimilarJobsShelf>
-      ) : null}
+      {recommendedJobsSlot ??
+        (showRecommendedJobs ? (
+          <RecommendedJobsShelf jobs={recommendedJobs} />
+        ) : null)}
 
-      {showRecommendedPapers ? (
-        <SimilarJobsShelf
-          id="recommended-papers"
-          title="Previous-year papers"
-          viewAllHref="/papers"
-          viewAllLabel="View all papers →"
-          classNames={{
-            section: styles.shelfSection,
-            header: styles.shelfHeader,
-            actions: styles.shelfActions,
-            stepButton: styles.stepButton,
-            rail: styles.shelfRail,
-          }}
-        >
-          {recommendedPaperHubs.slice(0, 6).map((hub) => (
-            <Link
-              key={hub.examKey}
-              href={hub.href}
-              className={styles.paperCard}
-            >
-              <span className={styles.paperCardTitle}>{hub.examName}</span>
-              <span className={styles.paperCardMeta}>
-                {hub.paperCount} previous-year{' '}
-                {hub.paperCount === 1 ? 'paper' : 'papers'}
-                {hub.latestYear ? ` · ${hub.latestYear}` : ''}
-              </span>
-            </Link>
-          ))}
-        </SimilarJobsShelf>
-      ) : null}
+      {recommendedPaperHubsSlot ??
+        (showRecommendedPapers ? (
+          <RecommendedPaperHubsShelf hubs={recommendedPaperHubs} />
+        ) : null)}
     </article>
   );
 }
