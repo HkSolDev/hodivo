@@ -5,6 +5,12 @@ import {
 } from '../../generated/prisma/index.js';
 import { isEligibilityRules } from '../schemas/eligibility-rules.js';
 import { slugifySegment } from './job-slug.js';
+import {
+  mergeCategoryWiseVacancies,
+  mergeVacancyBreakdown,
+  resolvePostVacancyFields,
+  VacancyValidationError,
+} from './vacancy-normalization.js';
 
 export const MAX_IMPORT_ITEMS_PER_REQUEST = 500;
 
@@ -243,7 +249,9 @@ export function mergeReviewedDetails(
   existing: unknown = {},
   incoming: Record<string, unknown> = {},
   overwriteScalars = false,
+  options?: { allowVacancyOverwrite?: boolean },
 ): Prisma.InputJsonObject {
+  const allowVacancyOverwrite = options?.allowVacancyOverwrite ?? false;
   const base: Record<string, unknown> = isRecord(existing)
     ? { ...existing }
     : {};
@@ -270,6 +278,10 @@ export function mergeReviewedDetails(
       if (inc.length > ex.length || (!exHasStructured && incHasStructured)) {
         base[k] = inc;
       }
+    } else if (k === 'category_wise_vacancies') {
+      base[k] = mergeCategoryWiseVacancies(base[k], v, allowVacancyOverwrite);
+    } else if (k === 'vacancy_breakdown') {
+      base[k] = mergeVacancyBreakdown(base[k], v, allowVacancyOverwrite);
     } else if (
       overwriteScalars ||
       base[k] === undefined ||
@@ -336,12 +348,24 @@ export function buildReviewedDetails(
           .filter(Boolean)
       : null);
 
-  const rdVacancyBreakdown = asUnknownArray(rd.vacancyBreakdown);
-  const vacancyBreakdown = Array.isArray(rd.vacancyBreakdown)
-    ? (rdVacancyBreakdown.find(
-        (v) => isRecord(v) && v.postIndex === postIndex,
-      ) ?? rdVacancyBreakdown)
-    : (rd.vacancyBreakdown ?? null);
+  const totalPostsInBundle = Array.isArray(bundle.posts)
+    ? bundle.posts.length
+    : 1;
+  let resolvedVacancies: ReturnType<typeof resolvePostVacancyFields>;
+  try {
+    resolvedVacancies = resolvePostVacancyFields({
+      postVacancies: post.vacancies,
+      reviewedDetails: existingRd,
+      researchDetails: rd,
+      postIndex,
+      totalPostsInBundle,
+    });
+  } catch (err) {
+    if (err instanceof VacancyValidationError) {
+      throw new ImportItemError(err.code, err.message);
+    }
+    throw err;
+  }
 
   const rdAudience = asUnknownArray(rd.audienceClassification);
   const audienceClassification = Array.isArray(rd.audienceClassification)
@@ -360,7 +384,8 @@ export function buildReviewedDetails(
     pay: existingRd.pay ?? rd.pay ?? null,
     min_age: existingRd.min_age ?? post.minAge ?? null,
     max_age: existingRd.max_age ?? post.maxAge ?? null,
-    vacancies: existingRd.vacancies ?? post.vacancies ?? null,
+    vacancies: resolvedVacancies.vacancies,
+    category_wise_vacancies: resolvedVacancies.categoryWiseVacancies,
     application_last_date:
       existingRd.application_last_date ??
       post.applicationLastDate ??
@@ -417,7 +442,7 @@ export function buildReviewedDetails(
       existingRd.application_steps ?? rd.applicationSteps ?? null,
     application_instructions:
       existingRd.application_instructions ?? rd.applicationInstructions ?? null,
-    vacancy_breakdown: existingRd.vacancy_breakdown ?? vacancyBreakdown,
+    vacancy_breakdown: resolvedVacancies.vacancyBreakdown,
     reader_summary: existingRd.reader_summary ?? enr.readerSummary ?? null,
     official_syllabus: officialSyllabus,
     youtube_resources: youtubeResources,
@@ -938,7 +963,10 @@ export function validateImportItem(
     payLevel,
     minAge,
     maxAge,
-    vacancies,
+    vacancies:
+      typeof reviewedDetails.vacancies === 'number'
+        ? reviewedDetails.vacancies
+        : vacancies,
     applicationLastDate,
     officialPostedDate,
     ageAsOnDate,

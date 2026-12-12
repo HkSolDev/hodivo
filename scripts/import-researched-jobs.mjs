@@ -41,8 +41,10 @@ const { PrismaClient } = require(
 const { publishPendingSourceOutbox, recordSourceSyncOutbox } =
   await import('../src/lib/sync-outbox.js');
 const { buildJobSlug } = await import('../src/lib/job-slug.js');
-const { normalizeOptionalExamKey } =
+const { normalizeOptionalExamKey, mergeReviewedDetails } =
   await import('../src/lib/researched-jobs-validation.js');
+const { resolvePostVacancyFields, prepareMergedPostVacancies } =
+  await import('../src/lib/vacancy-normalization.js');
 
 const cliArgs = process.argv.slice(2);
 const dryRun = cliArgs.includes('--dry-run');
@@ -349,41 +351,6 @@ function normalizeHistoricalCutoffs(list = []) {
   });
 }
 
-function mergeReviewedDetails(existing = {}, incoming = {}) {
-  const base =
-    existing && typeof existing === 'object' && !Array.isArray(existing)
-      ? { ...existing }
-      : {};
-  for (const [k, v] of Object.entries(incoming)) {
-    if (v === null || v === undefined) continue;
-    if (k === 'youtube_resources') {
-      base[k] = normalizeYoutubeList([
-        ...(Array.isArray(base[k]) ? base[k] : []),
-        ...v,
-      ]);
-    } else if (k === 'official_syllabus') {
-      if (!Array.isArray(base[k]) || base[k].length === 0) {
-        base[k] = v;
-      }
-    } else if (k === 'historical_cutoffs') {
-      const ex = Array.isArray(base[k]) ? base[k] : [];
-      const inc = Array.isArray(v) ? v : [];
-      const exHasStructured = ex.some(
-        (x) => x && typeof x.cutoffs === 'object',
-      );
-      const incHasStructured = inc.some(
-        (x) => x && typeof x.cutoffs === 'object',
-      );
-      if (inc.length > ex.length || (!exHasStructured && incHasStructured)) {
-        base[k] = inc;
-      }
-    } else if (base[k] === undefined || base[k] === null || base[k] === '') {
-      base[k] = v;
-    }
-  }
-  return base;
-}
-
 function dateOrNull(val) {
   if (!val || typeof val !== 'string') return null;
   const d = new Date(val);
@@ -441,6 +408,17 @@ function buildReviewedDetails(bundle, post, postIndex) {
           .filter(Boolean)
       : null);
 
+  const totalPostsInBundle = Array.isArray(bundle.posts)
+    ? bundle.posts.length
+    : 1;
+  const resolvedVacancies = resolvePostVacancyFields({
+    postVacancies: post.vacancies,
+    reviewedDetails: existingRd,
+    researchDetails: rd,
+    postIndex,
+    totalPostsInBundle,
+  });
+
   return {
     ...existingRd,
     post_name: post.postName,
@@ -451,7 +429,8 @@ function buildReviewedDetails(bundle, post, postIndex) {
     pay: existingRd.pay ?? rd.pay ?? null,
     min_age: existingRd.min_age ?? post.minAge ?? null,
     max_age: existingRd.max_age ?? post.maxAge ?? null,
-    vacancies: existingRd.vacancies ?? post.vacancies ?? null,
+    vacancies: resolvedVacancies.vacancies,
+    category_wise_vacancies: resolvedVacancies.categoryWiseVacancies,
     application_last_date:
       existingRd.application_last_date ??
       post.applicationLastDate ??
@@ -503,12 +482,7 @@ function buildReviewedDetails(bundle, post, postIndex) {
       existingRd.application_steps ?? rd.applicationSteps ?? null,
     application_instructions:
       existingRd.application_instructions ?? rd.applicationInstructions ?? null,
-    vacancy_breakdown:
-      existingRd.vacancy_breakdown ??
-      (Array.isArray(rd.vacancyBreakdown)
-        ? rd.vacancyBreakdown.find((v) => v.postIndex === postIndex) ||
-          rd.vacancyBreakdown
-        : (rd.vacancyBreakdown ?? null)),
+    vacancy_breakdown: resolvedVacancies.vacancyBreakdown,
     reader_summary: existingRd.reader_summary ?? enr.readerSummary ?? null,
     official_syllabus: officialSyllabus,
     youtube_resources: youtubeResources,
@@ -848,11 +822,20 @@ async function main() {
         : null;
 
       if (existing) {
+        const mergedRd = mergeReviewedDetails(
+          existing.reviewedDetails,
+          details,
+        );
+        const reconciledVacancies = prepareMergedPostVacancies({
+          existingVacancies: existing.vacancies,
+          existingReviewedDetails: existing.reviewedDetails,
+          incomingVacancies: details.vacancies,
+          incomingReviewedDetails: details,
+          mergedReviewedDetails: mergedRd,
+          allowVacancyOverwrite: false,
+        });
         const postPatch = {
-          reviewedDetails: mergeReviewedDetails(
-            existing.reviewedDetails,
-            details,
-          ),
+          reviewedDetails: reconciledVacancies.reviewedDetails,
           reviewedAt: new Date(),
         };
         if (examKey !== null) postPatch.examKey = examKey;
@@ -860,8 +843,8 @@ async function main() {
           postPatch.organization = p.organization;
         if (!existing.postGroup && p.postGroup)
           postPatch.postGroup = p.postGroup;
-        if (!existing.vacancies && p.vacancies)
-          postPatch.vacancies = p.vacancies;
+        if (reconciledVacancies.vacancies !== null)
+          postPatch.vacancies = reconciledVacancies.vacancies;
         if (!existing.payLevel && p.payLevel) postPatch.payLevel = p.payLevel;
         if (existing.minAge == null && p.minAge != null)
           postPatch.minAge = p.minAge;
@@ -946,7 +929,7 @@ async function main() {
                 payLevel: p.payLevel ?? null,
                 minAge: p.minAge ?? null,
                 maxAge: p.maxAge ?? null,
-                vacancies: p.vacancies ?? null,
+                vacancies: details.vacancies ?? null,
                 applicationLastDate: dateOrNull(p.applicationLastDate),
                 officialPostedDate: dateOrNull(
                   p.officialPostedDate ??

@@ -11,6 +11,10 @@ import {
 } from './notice-identity-matcher.js';
 import { matchPostWithinNotice } from './post-identity-matcher.js';
 import {
+  prepareMergedPostVacancies,
+  VacancyValidationError,
+} from './vacancy-normalization.js';
+import {
   extractImportBundles,
   extractNoticeAdvertisementNumber,
   flattenImportItems,
@@ -253,12 +257,32 @@ async function applyPostPatchInTx(
 ): Promise<{ postId: string; action: 'updated' }> {
   const now = new Date();
   const publishedAt = existing.publishedAt ?? now;
-  const postPatch: Prisma.PostUpdateInput = {
-    reviewedDetails: mergeReviewedDetails(
+  const allowVacancyOverwrite =
+    item.targetSlug !== null || item.targetPostId !== null;
+  let mergedVacancies: ReturnType<typeof prepareMergedPostVacancies>;
+  try {
+    const mergedRd = mergeReviewedDetails(
       existing.reviewedDetails,
       item.reviewedDetails,
       true,
-    ),
+      { allowVacancyOverwrite },
+    );
+    mergedVacancies = prepareMergedPostVacancies({
+      existingVacancies: existing.vacancies,
+      existingReviewedDetails: existing.reviewedDetails,
+      incomingVacancies: item.vacancies,
+      incomingReviewedDetails: item.reviewedDetails,
+      mergedReviewedDetails: mergedRd,
+      allowVacancyOverwrite,
+    });
+  } catch (err) {
+    if (err instanceof VacancyValidationError) {
+      throw new ImportItemError(err.code, err.message);
+    }
+    throw err;
+  }
+  const postPatch: Prisma.PostUpdateInput = {
+    reviewedDetails: mergedVacancies.reviewedDetails as Prisma.InputJsonObject,
     reviewedAt: now,
     reviewNote: item.reviewNote,
     ...(existing.publishedAt ? {} : { publishedAt }),
@@ -267,7 +291,9 @@ async function applyPostPatchInTx(
   if (item.organization !== null) postPatch.organization = item.organization;
   if (item.examKey !== null) postPatch.examKey = item.examKey;
   if (item.postGroup !== null) postPatch.postGroup = item.postGroup;
-  if (item.vacancies !== null) postPatch.vacancies = item.vacancies;
+  if (mergedVacancies.vacancies !== null) {
+    postPatch.vacancies = mergedVacancies.vacancies;
+  }
   if (item.payLevel !== null) postPatch.payLevel = item.payLevel;
   if (item.minAge !== null) postPatch.minAge = item.minAge;
   if (item.maxAge !== null) postPatch.maxAge = item.maxAge;
