@@ -1220,11 +1220,31 @@ export function JobDetailContent({
 
               if (longQualification) {
                 return (
-                  <p className="small">
-                    <a href="#role-qualifications">
-                      Read qualification requirements
-                    </a>
-                  </p>
+                  <div className={styles.qualificationDisclosure}>
+                    <p
+                      className={`${styles.intro} ${styles.qualificationPreview}`}
+                    >
+                      {educationRequired}
+                    </p>
+                    <details className={styles.detailAccordion}>
+                      <summary>
+                        <span className={styles.qualificationShow}>
+                          Show more
+                        </span>
+                        <span className={styles.qualificationHide}>
+                          Show less
+                        </span>
+                      </summary>
+                      <div>
+                        <p className={styles.intro}>{educationRequired}</p>
+                        {minMarksPercent != null ? (
+                          <p className="small">
+                            Minimum marks: {minMarksPercent}%
+                          </p>
+                        ) : null}
+                      </div>
+                    </details>
+                  </div>
                 );
               }
 
@@ -1352,13 +1372,6 @@ export function JobDetailContent({
                 </Unavailable>
               );
             })()}
-            <p className="small muted">
-              <RecruitmentNoticeLink
-                source={source}
-                reviewedDetails={reviewed}
-                previewOnly={previewOnly}
-              />
-            </p>
             {formattedPay || payLevel || employmentType ? (
               <dl className={styles.overviewFacts}>
                 {formattedPay || payLevel ? (
@@ -1479,16 +1492,6 @@ export function JobDetailContent({
                       </li>
                     ))}
                   </ul>
-                </DetailAccordion>
-              ) : longQualification ? (
-                <DetailAccordion
-                  id="role-qualifications"
-                  title="Minimum qualification"
-                >
-                  <p className={styles.intro}>{educationRequired}</p>
-                  {minMarksPercent != null ? (
-                    <p className="small">Minimum marks: {minMarksPercent}%</p>
-                  ) : null}
                 </DetailAccordion>
               ) : null}
               <DetailAccordion id="age" title="Age limit & relaxations">
