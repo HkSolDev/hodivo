@@ -198,29 +198,21 @@ test('paper catalogue search matches exam names, keys and abbreviations', async 
   assert.equal(matchesPaperHub(gate, '  '), true);
 });
 
-test('papers index fails regeneration on an upstream outage and renders a valid empty list', async (t) => {
-  const { default: PapersIndexPage } = await import('../app/papers/page.js');
+test('papers catalogue fetch distinguishes upstream failure from an empty catalogue', async (t) => {
+  const { fetchPaperHubs } =
+    await import('../components/papers/papers-data.js');
   const fetch = t.mock.method(
     globalThis,
     'fetch',
     async () => new Response(null, { status: 503 }),
   );
-  await assert.rejects(
-    PapersIndexPage(),
-    /Previous year papers are temporarily unavailable/,
-  );
+  assert.deepEqual(await fetchPaperHubs(), { hubs: [], unavailable: true });
 
   fetch.mock.mockImplementation(async () => Response.json({}));
-  await assert.rejects(
-    PapersIndexPage(),
-    /Previous year papers are temporarily unavailable/,
-  );
+  assert.deepEqual(await fetchPaperHubs(), { hubs: [], unavailable: true });
 
   fetch.mock.mockImplementation(async () => Response.json({ hubs: [] }));
-  assert.match(
-    renderToStaticMarkup(await PapersIndexPage()),
-    /No previous year papers have been published yet/,
-  );
+  assert.deepEqual(await fetchPaperHubs(), { hubs: [] });
 });
 
 test('paper catalogue groups GATE hubs and ranks the exact exam key first', async () => {

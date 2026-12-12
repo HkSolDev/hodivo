@@ -2,6 +2,7 @@ import React from 'react';
 import { CommunityPrompt } from '../../components/community/community-prompt';
 import { PaperCatalogue } from '../../components/papers/paper-catalogue';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import {
   fetchPaperHubs,
   paperBreadcrumbJsonLd,
@@ -14,6 +15,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function PapersIndexPage() {
+  await connection();
   const { hubs, unavailable } = await fetchPaperHubs();
   if (unavailable) {
     throw new Error('Previous year papers are temporarily unavailable');
