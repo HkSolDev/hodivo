@@ -70,7 +70,7 @@ export async function fetchPublicJobs(
     const response = await fetch(
       `${getJobsBackendUrl()}/api/jobs/visitors/counts?${params}`,
       {
-        cache: 'no-store',
+        next: { revalidate: 300 },
         signal: AbortSignal.timeout(1000),
       },
     );

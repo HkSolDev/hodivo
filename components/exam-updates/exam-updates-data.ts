@@ -365,7 +365,7 @@ export async function fetchExamUpdates(
   try {
     const response = await fetchImpl(
       `${baseUrl}/api/exam-updates${suffix ? `?${suffix}` : ''}`,
-      { next: { revalidate: 60 }, signal: options.signal },
+      { next: { revalidate: 300 }, signal: options.signal },
     );
     if (!response.ok) return undefined;
     const body: unknown = await response.json();
@@ -386,7 +386,7 @@ export async function fetchExamUpdateDetail(
   try {
     const response = await fetch(
       `${backendBaseUrl()}/api/exam-updates/${encodeURIComponent(slug)}`,
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 28800 } },
     );
     if (response.status === 404) return null;
     if (!response.ok) return undefined;
@@ -411,7 +411,7 @@ export async function fetchExamUpdatesForJob(
   try {
     const response = await fetch(
       `${backendBaseUrl()}/api/jobs/${encodeURIComponent(jobSlug)}/exam-updates`,
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 3600 } },
     );
     if (!response.ok) return [];
     const body: unknown = await response.json();

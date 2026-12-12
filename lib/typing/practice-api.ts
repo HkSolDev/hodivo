@@ -8,6 +8,21 @@ export interface PracticePassage {
 import { HINDI_EXAM_LETTER, HINDI_EXAM_TEXT } from './exam-contract';
 
 const endpoint = '/api/typing/practice-passage';
+const CLIENT_CACHE_TTL_MS = 10 * 60 * 1000;
+const passageCache = new Map<
+  string,
+  { value: PracticePassage | null; cachedAt: number }
+>();
+const catalogueCache = new Map<
+  string,
+  {
+    value: {
+      passages: Pick<PracticePassage, 'id' | 'title'>[];
+      nextCursor: string | null;
+    };
+    cachedAt: number;
+  }
+>();
 
 export async function loadPracticePassage(
   signal: AbortSignal,
@@ -16,6 +31,12 @@ export async function loadPracticePassage(
   const path = passageId
     ? `${endpoint}s/${encodeURIComponent(passageId)}`
     : endpoint;
+  if (typeof window !== 'undefined') {
+    const cached = passageCache.get(path);
+    if (cached && Date.now() - cached.cachedAt < CLIENT_CACHE_TTL_MS) {
+      return cached.value;
+    }
+  }
   const response = await fetch(path, { cache: 'no-store', signal });
   if (passageId && response.status === 404) return null;
   if (!response.ok) throw new Error('Practice passage request failed.');
@@ -49,9 +70,14 @@ export async function loadPracticePassage(
   ) {
     throw new Error('Practice passage response was invalid.');
   }
-  return language === 'hi'
-    ? { id, title, text, language }
-    : { id, title, text };
+  const result =
+    language === 'hi'
+      ? ({ id, title, text, language } as PracticePassage)
+      : ({ id, title, text } as PracticePassage);
+  if (typeof window !== 'undefined') {
+    passageCache.set(path, { value: result, cachedAt: Date.now() });
+  }
+  return result;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -81,7 +107,14 @@ export async function loadPracticeCatalogue(
   const query = new URLSearchParams();
   if (cursor) query.set('cursor', cursor);
   if (language) query.set('language', language);
-  const response = await fetch(`${endpoint}s${query.size ? `?${query}` : ''}`, {
+  const url = `${endpoint}s${query.size ? `?${query}` : ''}`;
+  if (typeof window !== 'undefined') {
+    const cached = catalogueCache.get(url);
+    if (cached && Date.now() - cached.cachedAt < CLIENT_CACHE_TTL_MS) {
+      return cached.value;
+    }
+  }
+  const response = await fetch(url, {
     cache: 'no-store',
     signal,
   });
@@ -100,8 +133,12 @@ export async function loadPracticeCatalogue(
   ) {
     throw new Error('Practice catalogue response was invalid.');
   }
-  return {
+  const result = {
     passages: payload.passages as Pick<PracticePassage, 'id' | 'title'>[],
     nextCursor: payload.nextCursor,
   };
+  if (typeof window !== 'undefined') {
+    catalogueCache.set(url, { value: result, cachedAt: Date.now() });
+  }
+  return result;
 }
