@@ -1,0 +1,62 @@
+import Link from 'next/link';
+import { publicPageMetadata } from '@/components/jobs/job-sharing';
+import styles from '../how-it-works/how-it-works.module.css';
+
+export const metadata = publicPageMetadata({
+  title: 'Terms',
+  description:
+    'What Hodivo provides and what to verify before applying for a government job.',
+  pathname: '/terms',
+});
+
+export default function TermsPage() {
+  return (
+    <article className={styles.page}>
+      <header className={styles.hero}>
+        <h1 className={styles.title}>Terms</h1>
+        <p className={styles.subtitle}>
+          Find government job updates and prepare for the exam in one place.
+        </p>
+        <p className="small muted">Last updated 13 December 2026</p>
+      </header>
+      <section className={styles.hero}>
+        <h2 className={styles.cardTitle}>What can I do on Hodivo?</h2>
+        <p className={styles.cardBody}>
+          Find <Link href="/jobs">jobs</Link> and{' '}
+          <Link href="/exam-updates">results and admit cards</Link>, read{' '}
+          <Link href="/papers">previous-year papers</Link>, watch preparation
+          videos where available, and practise{' '}
+          <Link href="/typing">exam typing</Link>.
+        </p>
+      </section>
+      <section className={styles.hero}>
+        <h2 className={styles.cardTitle}>Who decides whether I can apply?</h2>
+        <p className={styles.cardBody}>
+          The recruiting body sets eligibility, fees, deadlines, and selection
+          rules. Hodivo summarizes notices to help you understand them. Check
+          the official notice and any corrections before applying or paying.
+          Submit your application through the official portal linked by the
+          recruiting body.
+        </p>
+      </section>
+      <section className={styles.hero}>
+        <h2 className={styles.cardTitle}>
+          What about study resources and external links?
+        </h2>
+        <p className={styles.cardBody}>
+          Papers, videos, and study resources may be provided by other
+          organizations. Their availability and terms can change. Some study
+          resource links may earn Hodivo a commission. As an Amazon Associate,
+          Hodivo earns from qualifying purchases.
+        </p>
+      </section>
+      <section className={styles.hero}>
+        <h2 className={styles.cardTitle}>How should I use my account?</h2>
+        <p className={styles.cardBody}>
+          Use your own account and protect your sign-in details. Respect the
+          rights of other users and the publishers of the materials you access.
+        </p>
+      </section>
+    </article>
+  );
+}

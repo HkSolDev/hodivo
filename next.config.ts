@@ -33,6 +33,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/:policy(privacy|terms)',
+        headers: [
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=86400',
+          },
+        ],
+      },
+      {
         source: `${vendorRoot}/:path*`,
         headers: [
           {

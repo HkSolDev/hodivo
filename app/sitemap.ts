@@ -87,6 +87,8 @@ export function buildSitemapEntries(
     { url: new URL('/jobs/closed', baseOrigin).href },
     { url: new URL('/papers', baseOrigin).href },
     { url: new URL('/how-it-works', baseOrigin).href },
+    { url: new URL('/privacy', baseOrigin).href },
+    { url: new URL('/terms', baseOrigin).href },
     { url: new URL('/typing', baseOrigin).href },
     { url: new URL('/typing/exam', baseOrigin).href },
     { url: new URL(RESIZE_PATH, baseOrigin).href },

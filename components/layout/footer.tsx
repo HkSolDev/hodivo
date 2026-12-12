@@ -137,7 +137,11 @@ export function Footer() {
             </Link>
             <span>Indian government jobs &amp; preparation tools.</span>
           </div>
-          <span>hodivo.app · India</span>
+          <div className={styles.brandMeta}>
+            <FooterLinkItem item={{ href: '/privacy', label: 'Privacy' }} />
+            <FooterLinkItem item={{ href: '/terms', label: 'Terms' }} />
+            <span>hodivo.app · India</span>
+          </div>
         </div>
       </div>
     </footer>
