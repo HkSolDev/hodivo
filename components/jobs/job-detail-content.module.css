@@ -1317,3 +1317,29 @@
     padding: var(--space-1);
   }
 }
+
+.qualificationRows {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.qualificationRows li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+}
+
+.qualificationRows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.overview .qualificationRows li > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

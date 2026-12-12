@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {
   splitLeadAndBody,
   splitQualificationPoints,
+  splitRoleQualifications,
 } from '@/lib/jobs/format-qualification';
 import { JobPreviewSaveButton, SimilarJobsShelf } from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
@@ -659,6 +660,14 @@ export function JobDetailContent({
         option.qualification || option.minimum_level || option.conditions,
     ) ?? [];
 
+  const roleQualifications = educationOptions.length
+    ? []
+    : splitRoleQualifications(educationRequired);
+  const longQualification =
+    roleQualifications.length < 2 &&
+    educationOptions.length === 0 &&
+    (educationRequired?.trim().length ?? 0) > 280;
+
   // Age requirements
   const minAge = job.minAge ?? reviewed?.min_age;
   const maxAge = job.maxAge ?? reviewed?.max_age;
@@ -1188,6 +1197,37 @@ export function JobDetailContent({
             </div>
             <p className={styles.overviewLabel}>Minimum qualification</p>
             {(() => {
+              if (roleQualifications.length > 1) {
+                return (
+                  <>
+                    <p className="small muted">Qualification varies by role</p>
+                    <ul className={styles.qualificationRows}>
+                      {roleQualifications.slice(0, 3).map(({ lead, body }) => (
+                        <li key={lead}>
+                          <strong>{lead}</strong>
+                          <span>{body}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="small">
+                      <a href="#role-qualifications">
+                        See all role requirements
+                      </a>
+                    </p>
+                  </>
+                );
+              }
+
+              if (longQualification) {
+                return (
+                  <p className="small">
+                    <a href="#role-qualifications">
+                      Read qualification requirements
+                    </a>
+                  </p>
+                );
+              }
+
               const qualificationPoints =
                 splitQualificationPoints(educationRequired);
               const optionText = educationOptions
@@ -1426,6 +1466,31 @@ export function JobDetailContent({
           <section id="eligibility" className={styles.card}>
             <h2>Eligibility &amp; documents</h2>
             <div className={styles.accordions}>
+              {roleQualifications.length > 1 ? (
+                <DetailAccordion
+                  id="role-qualifications"
+                  title="Qualifications by role"
+                >
+                  <ul className={styles.qualificationRows}>
+                    {roleQualifications.map(({ lead, body }) => (
+                      <li key={lead}>
+                        <strong>{lead}</strong>
+                        <span>{body}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </DetailAccordion>
+              ) : longQualification ? (
+                <DetailAccordion
+                  id="role-qualifications"
+                  title="Minimum qualification"
+                >
+                  <p className={styles.intro}>{educationRequired}</p>
+                  {minMarksPercent != null ? (
+                    <p className="small">Minimum marks: {minMarksPercent}%</p>
+                  ) : null}
+                </DetailAccordion>
+              ) : null}
               <DetailAccordion id="age" title="Age limit & relaxations">
                 {baseAge ? (
                   <p className={styles.intro}>
