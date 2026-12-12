@@ -1,0 +1,365 @@
+[
+  {
+    "source": {
+      "name": "Staff Selection Commission (SSC)",
+      "url": "https://ssc.gov.in/notices/example-a-single-post-2026",
+      "officialSiteUrl": "https://ssc.gov.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "SSC-EX-A/2026",
+      "officialPostedDate": "2026-11-01",
+      "locations": ["All India"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postName": "Assistant Section Officer (Example A: Simple Single-Post Central)",
+        "vacancies": 100,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 100,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 40 },
+            { "category": "OBC", "count": 27 },
+            { "category": "SC", "count": 15 },
+            { "category": "ST", "count": 8 },
+            { "category": "EWS", "count": 10 }
+          ],
+          "vacancy_breakdown": null
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "National Research Institute",
+      "url": "https://nri.gov.in/notices/example-b-multi-post-2026",
+      "officialSiteUrl": "https://nri.gov.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "NRI-EX-B/2026",
+      "officialPostedDate": "2026-11-02",
+      "locations": ["All India"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postCode": "P-01",
+        "postName": "Scientist-B (Example B: Multi-Post 1)",
+        "vacancies": 10,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 10,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 5 },
+            { "category": "OBC", "count": 3 },
+            { "category": "SC", "count": 1 },
+            { "category": "ST", "count": 0 },
+            { "category": "EWS", "count": 1 }
+          ],
+          "vacancy_breakdown": null
+        }
+      },
+      {
+        "postCode": "P-02",
+        "postName": "Lower Division Clerk (Example B: Multi-Post 2)",
+        "vacancies": 25,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 25,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 12 },
+            { "category": "OBC", "count": 7 },
+            { "category": "SC", "count": 4 },
+            { "category": "ST", "count": 2 }
+          ],
+          "vacancy_breakdown": null
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "State Bank of India (SBI)",
+      "url": "https://sbi.co.in/notices/example-c-state-wise-banking-2026",
+      "officialSiteUrl": "https://sbi.co.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "SBI-EX-C/2026",
+      "officialPostedDate": "2026-11-03",
+      "locations": ["Uttar Pradesh", "Maharashtra"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postName": "Junior Associate (Example C: State-Wise Banking)",
+        "vacancies": 500,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 500,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 210 },
+            { "category": "OBC", "count": 135 },
+            { "category": "SC", "count": 75 },
+            { "category": "ST", "count": 30 },
+            { "category": "EWS", "count": 50 }
+          ],
+          "vacancy_breakdown": [
+            {
+              "category": "UR",
+              "count": 120,
+              "region_or_organisation": "Lucknow Circle",
+              "state": "Uttar Pradesh",
+              "reservation_type": "vertical",
+              "source_page": 2
+            },
+            {
+              "category": "OBC",
+              "count": 80,
+              "region_or_organisation": "Lucknow Circle",
+              "state": "Uttar Pradesh",
+              "reservation_type": "vertical",
+              "source_page": 2
+            },
+            {
+              "category": "UR",
+              "count": 90,
+              "region_or_organisation": "Mumbai Circle",
+              "state": "Maharashtra",
+              "reservation_type": "vertical",
+              "source_page": 3
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "Railway Recruitment Board (RRB)",
+      "url": "https://rrbcdg.gov.in/notices/example-d-railway-zonal-2026",
+      "officialSiteUrl": "https://rrbcdg.gov.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "CEN-EX-D/2026",
+      "officialPostedDate": "2026-11-04",
+      "locations": ["All India"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postName": "Assistant Loco Pilot (Example D: Railway Zonal)",
+        "vacancies": 300,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 300,
+          "category_wise_vacancies": null,
+          "vacancy_breakdown": [
+            {
+              "category": "UR",
+              "count": 80,
+              "region_or_organisation": "Northern Railway",
+              "organisation": "Northern Railway",
+              "reservation_type": "vertical",
+              "source_page": 14
+            },
+            {
+              "category": "OBC",
+              "count": 45,
+              "region_or_organisation": "Northern Railway",
+              "organisation": "Northern Railway",
+              "reservation_type": "vertical",
+              "source_page": 14
+            },
+            {
+              "category": "UR",
+              "count": 100,
+              "region_or_organisation": "Western Railway",
+              "organisation": "Western Railway",
+              "reservation_type": "vertical",
+              "source_page": 15
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "Public Works Department",
+      "url": "https://pwd.gov.in/notices/example-e-department-technical-2026",
+      "officialSiteUrl": "https://pwd.gov.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "PWD-EX-E/2026",
+      "officialPostedDate": "2026-11-05",
+      "locations": ["All India"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postName": "Junior Engineer (Example E: Department & Discipline)",
+        "vacancies": 60,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 60,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 26 },
+            { "category": "OBC", "count": 16 },
+            { "category": "SC", "count": 9 },
+            { "category": "ST", "count": 4 },
+            { "category": "EWS", "count": 5 }
+          ],
+          "vacancy_breakdown": [
+            {
+              "category": "UR",
+              "count": 16,
+              "department": "CPWD",
+              "discipline": "Civil",
+              "reservation_type": "vertical",
+              "source_page": 5
+            },
+            {
+              "category": "UR",
+              "count": 10,
+              "department": "MES",
+              "discipline": "Electrical",
+              "reservation_type": "vertical",
+              "source_page": 5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "Union Public Service Commission (UPSC)",
+      "url": "https://upsc.gov.in/notices/example-f-horizontal-2026",
+      "officialSiteUrl": "https://upsc.gov.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "UPSC-EX-F/2026",
+      "officialPostedDate": "2026-11-06",
+      "locations": ["All India"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postName": "Enforcement Officer (Example F: Horizontal Reservations)",
+        "vacancies": 100,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 100,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 40 },
+            { "category": "OBC", "count": 27 },
+            { "category": "SC", "count": 15 },
+            { "category": "ST", "count": 8 },
+            { "category": "EWS", "count": 10 }
+          ],
+          "vacancy_breakdown": [
+            {
+              "category": "PwBD",
+              "count": 4,
+              "reservation_type": "horizontal",
+              "source_page": 3
+            },
+            {
+              "category": "Ex-Servicemen",
+              "count": 10,
+              "reservation_type": "horizontal",
+              "source_page": 3
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "Defence Research Organisation",
+      "url": "https://dro.gov.in/notices/example-g-total-only-2026",
+      "officialSiteUrl": "https://dro.gov.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "DRO-EX-G/2026",
+      "officialPostedDate": "2026-11-07",
+      "locations": ["All India"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postName": "Technical Officer (Example G: Total Only, No Category Split)",
+        "vacancies": 45,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 45,
+          "category_wise_vacancies": null,
+          "vacancy_breakdown": null
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "State Health Mission",
+      "url": "https://shm.gov.in/notices/example-h-partial-category-2026",
+      "officialSiteUrl": "https://shm.gov.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "SHM-EX-H/2026",
+      "officialPostedDate": "2026-11-08",
+      "locations": ["Madhya Pradesh"],
+      "employmentType": "Contractual"
+    },
+    "posts": [
+      {
+        "postName": "Staff Nurse (Example H: Partial Category Info)",
+        "vacancies": 80,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 80,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 32 },
+            { "category": "OBC", "count": null },
+            { "category": "SC", "count": 16 }
+          ],
+          "vacancy_breakdown": null
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "Bihar Public Service Commission (BPSC)",
+      "url": "https://bpsc.bih.nic.in/notices/example-i-state-specific-2026",
+      "officialSiteUrl": "https://bpsc.bih.nic.in"
+    },
+    "researchDetails": {
+      "advertisementNumber": "BPSC-EX-I/2026",
+      "officialPostedDate": "2026-11-09",
+      "locations": ["Bihar"],
+      "employmentType": "Permanent"
+    },
+    "posts": [
+      {
+        "postName": "Block Welfare Officer (Example I: State-Specific Categories)",
+        "vacancies": 100,
+        "applicationLastDate": "2026-12-31",
+        "reviewedDetails": {
+          "vacancies": 100,
+          "category_wise_vacancies": [
+            { "category": "UR", "count": 35 },
+            { "category": "EWS", "count": 10 },
+            { "category": "EBC", "count": 25 },
+            { "category": "BC", "count": 12 },
+            { "category": "SC", "count": 16 },
+            { "category": "ST", "count": 2 }
+          ],
+          "vacancy_breakdown": null
+        }
+      }
+    ]
+  }
+]
