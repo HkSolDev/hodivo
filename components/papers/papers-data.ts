@@ -215,7 +215,8 @@ export async function fetchPaperHubs(): Promise<{
     });
     if (!res.ok) return { hubs: [], unavailable: true };
     const body = (await res.json()) as { hubs?: PaperHubSummaryItem[] };
-    return { hubs: Array.isArray(body.hubs) ? body.hubs : [] };
+    if (!Array.isArray(body?.hubs)) return { hubs: [], unavailable: true };
+    return { hubs: body.hubs };
   } catch {
     return { hubs: [], unavailable: true };
   }

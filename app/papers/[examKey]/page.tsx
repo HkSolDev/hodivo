@@ -3,7 +3,6 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
-  answerKeyStatusLabel,
   fetchPaperHub,
   isValidPaperSlugSegment,
   paperBreadcrumbJsonLd,
@@ -13,6 +12,7 @@ import { JobCard } from '../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../components/recommendations/affiliate-recommendation-card';
 import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
+import { PaperHubCatalogue } from '../../../components/papers/paper-hub-catalogue';
 import styles from '../../../components/papers/papers.module.css';
 
 export const revalidate = 28800;
@@ -93,39 +93,18 @@ export default async function PaperExamHubPage(props: {
       </header>
 
       {papers.length > 0 ? (
-        <ul className={styles.paperList}>
-          {papers.map((paper, index) => (
-            <React.Fragment key={paper.id}>
-              <li>
-                <Link
-                  href={`/papers/${paper.examKey}/${paper.slug}`}
-                  className={`${styles.card} ${styles.cardLink}`}
-                >
-                  <strong>{paper.title}</strong>
-                  <div className={styles.metaRow}>
-                    <span>{paper.year}</span>
-                    {paper.stageOrPaper ? (
-                      <span>· {paper.stageOrPaper}</span>
-                    ) : null}
-                    {paper.language ? <span>· {paper.language}</span> : null}
-                    <span className={styles.badge}>
-                      {answerKeyStatusLabel(paper.answerKeyStatus)}
-                    </span>
-                  </div>
-                </Link>
-              </li>
-              {index === 1 && papers.length > 2 && recommendation ? (
-                <li>
-                  <AffiliateRecommendationCard
-                    recommendation={recommendation}
-                    pagePath={`/papers/${examKey}`}
-                    pageType="paper"
-                  />
-                </li>
-              ) : null}
-            </React.Fragment>
-          ))}
-        </ul>
+        <PaperHubCatalogue
+          papers={papers}
+          recommendation={
+            recommendation && papers.length > 2 ? (
+              <AffiliateRecommendationCard
+                recommendation={recommendation}
+                pagePath={`/papers/${examKey}`}
+                pageType="paper"
+              />
+            ) : undefined
+          }
+        />
       ) : (
         <div className={styles.card}>
           <p className="muted">

@@ -197,3 +197,75 @@ test('paper catalogue search matches exam names, keys and abbreviations', async 
   assert.equal(matchesPaperHub(gate, 'SSC JE'), false);
   assert.equal(matchesPaperHub(gate, '  '), true);
 });
+
+test('papers index fails regeneration on an upstream outage and renders a valid empty list', async (t) => {
+  const { default: PapersIndexPage } = await import('../app/papers/page.js');
+  const fetch = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(null, { status: 503 }),
+  );
+  await assert.rejects(
+    PapersIndexPage(),
+    /Previous year papers are temporarily unavailable/,
+  );
+
+  fetch.mock.mockImplementation(async () => Response.json({}));
+  await assert.rejects(
+    PapersIndexPage(),
+    /Previous year papers are temporarily unavailable/,
+  );
+
+  fetch.mock.mockImplementation(async () => Response.json({ hubs: [] }));
+  assert.match(
+    renderToStaticMarkup(await PapersIndexPage()),
+    /No previous year papers have been published yet/,
+  );
+});
+
+test('paper catalogue groups GATE hubs and ranks the exact exam key first', async () => {
+  const { searchPaperHubs } =
+    await import('../components/papers/paper-hub-search.js');
+  const hubs = [
+    { examKey: 'ssc-je', examName: 'SSC JE' },
+    { examKey: 'gate-ee-paper-2', examName: 'GATE EE Paper 2' },
+    { examKey: 'gate-ce', examName: 'GATE Civil Engineering' },
+    { examKey: 'gate-ee', examName: 'GATE Electrical Engineering (EE)' },
+  ].map((hub) => ({ ...hub, latestYear: 2026, paperCount: 2 }));
+
+  assert.deepEqual(
+    searchPaperHubs(hubs, '').map((hub) => hub.examKey),
+    ['gate-ce', 'gate-ee', 'gate-ee-paper-2', 'ssc-je'],
+  );
+  assert.equal(searchPaperHubs(hubs, 'GATE EE')[0]?.examKey, 'gate-ee');
+});
+
+test('paper filters intersect year and shift and sort shifts numerically', async () => {
+  const { filterPapers } =
+    await import('../components/papers/paper-hub-catalogue.js');
+  const papers = [
+    [2026, 'Shift 10'],
+    [2025, 'Shift 1'],
+    [2026, 'Shift 2'],
+  ].map(([year, shift], index) => ({
+    id: String(index),
+    slug: String(index),
+    examKey: 'rssb-cet',
+    examName: 'RSSB CET',
+    year: Number(year),
+    title: String(shift),
+    stageOrPaper: String(shift),
+    answerKeyStatus: 'NONE' as const,
+  }));
+
+  assert.deepEqual(
+    filterPapers(papers, '2026', '').map((paper) => paper.title),
+    ['Shift 2', 'Shift 10'],
+  );
+  assert.equal(filterPapers(papers, '2025', 'Shift 1').length, 1);
+  assert.equal(filterPapers(papers, '2025', 'Shift 2').length, 0);
+  assert.deepEqual(
+    filterPapers(papers, '2026', '', 'shift 2').map((paper) => paper.title),
+    ['Shift 2'],
+  );
+});

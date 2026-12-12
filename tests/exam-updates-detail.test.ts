@@ -435,13 +435,13 @@ test('Explore this recruitment prefers a newer correction over an older admit ca
   );
 
   assert.match(html, /KVS PGT Select Panel 2025 — Corrigendum/);
-  assert.doesNotMatch(html, /KVS CBT Admit Card 2025 \(Older\)/);
+  assert.match(html, /KVS CBT Admit Card 2025 \(Older\)/);
   assert.match(html, /KVS PGT Biology/);
   assert.match(html, /KVS PGT Chemistry/);
   assert.doesNotMatch(html, /KVS PGT Physics/);
 });
 
-test('Explore this recruitment omits older admit cards when no newer follow-up exists', () => {
+test('Explore this recruitment shows an earlier admit card even without a newer follow-up', () => {
   const html = renderToStaticMarkup(
     createElement(ExamUpdateDetailView, {
       update: makeDetail({
@@ -482,7 +482,7 @@ test('Explore this recruitment omits older admit cards when no newer follow-up e
     }),
   );
 
-  assert.doesNotMatch(html, /KVS CBT Admit Card 2025 \(Older\)/);
+  assert.match(html, /KVS CBT Admit Card 2025 \(Older\)/);
   assert.match(html, /KVS PGT 2025/);
 });
 

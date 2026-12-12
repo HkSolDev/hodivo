@@ -4,12 +4,10 @@
   z-index: 25;
   min-width: 0;
   margin-inline: calc(var(--page-gutter) * -1);
-  padding: var(--space-2) 0;
+  padding: var(--space-1) 0;
   border: 0;
-  box-shadow: none;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-backdrop);
-  -webkit-backdrop-filter: var(--glass-backdrop);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 14%, var(--line));
+  background: var(--page);
 }
 
 .stripList {
@@ -34,12 +32,6 @@
 @media (max-width: 640px) {
   .strip {
     margin-inline: calc(50% - 50vw);
-    background: var(--page);
-    backdrop-filter: none;
-  }
-
-  :global([data-theme='dark']) .strip {
-    background: var(--page);
   }
 
   .stripList {
@@ -50,10 +42,6 @@
 @media (min-width: 1050px) {
   .strip {
     margin: 0 0 var(--space-5);
-    padding-block: 0;
-    background: var(--surface);
-    border-color: var(--line);
-    box-shadow: none;
   }
 
   .stripList {

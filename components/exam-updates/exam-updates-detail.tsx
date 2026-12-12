@@ -143,23 +143,30 @@ function isNewerFollowUp(
   );
 }
 
-function pickFollowUpUpdate(
-  update: ExamUpdateDetail,
-): ExamUpdateSummary | null {
-  const currentRecruitmentId = update.recruitmentId ?? update.recruitment.id;
-  const candidates = (update.relatedUpdates ?? []).filter((item) => {
-    if (item.id === update.id || item.status !== 'PUBLISHED') return false;
+function recruitmentNotices(update: ExamUpdateDetail): ExamUpdateSummary[] {
+  const recruitmentId = update.recruitmentId ?? update.recruitment.id;
+  if (!recruitmentId || update.scope === 'LIMITED_OR_UNRESOLVED') return [];
+  const seen = new Set([update.slug]);
+  return (update.relatedUpdates ?? []).filter((item) => {
     if (
-      currentRecruitmentId &&
-      item.recruitment.id &&
-      item.recruitment.id !== currentRecruitmentId
-    ) {
+      item.id === update.id ||
+      item.status !== 'PUBLISHED' ||
+      item.scope === 'LIMITED_OR_UNRESOLVED' ||
+      (update.scope === 'RECRUITMENT_WIDE' &&
+        item.scope !== 'RECRUITMENT_WIDE') ||
+      item.recruitment.id !== recruitmentId ||
+      seen.has(item.slug)
+    )
       return false;
-    }
+    seen.add(item.slug);
     return true;
   });
-  if (!candidates.length) return null;
+}
 
+function pickFollowUpUpdate(
+  update: ExamUpdateDetail,
+  candidates: ExamUpdateSummary[],
+): ExamUpdateSummary | null {
   const correction = candidates.find(
     (item) => item.supersedesUpdateId === update.id,
   );
@@ -168,13 +175,19 @@ function pickFollowUpUpdate(
   const newer = candidates.filter((item) => isNewerFollowUp(update, item));
   if (!newer.length) return null;
 
-  return newer[0];
+  return update.kind === 'ADMIT_CARD'
+    ? (newer.find((item) => item.kind === 'RESULT') ?? newer[0])
+    : newer[0];
 }
 
 function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
-  const followUp = pickFollowUpUpdate(update);
+  const notices = recruitmentNotices(update);
+  const followUp = pickFollowUpUpdate(update, notices);
+  const earlier = notices
+    .filter((item) => item.id !== followUp?.id && isNewerFollowUp(item, update))
+    .slice(0, 2);
   const jobs = update.relatedJobs.slice(0, 2);
-  if (!followUp && jobs.length === 0) return null;
+  if (!followUp && earlier.length === 0 && jobs.length === 0) return null;
 
   const followUpStage = followUp ? examUpdateStageLabel(followUp.stage) : null;
   const followUpDate = followUp ? examUpdatePublicationDate(followUp) : null;
@@ -213,6 +226,21 @@ function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
             </Link>
           </li>
         ) : null}
+        {earlier.map((notice) => (
+          <li key={notice.id} className={styles.card}>
+            <Link
+              href={`/exam-updates/${encodeURIComponent(notice.slug)}`}
+              className={styles.rowLink}
+            >
+              <div className={styles.rowMain}>
+                <span className={styles.title}>{notice.title}</span>
+                <span className={styles.stage}>
+                  {examUpdateKindLabel(notice.kind)}
+                </span>
+              </div>
+            </Link>
+          </li>
+        ))}
         {jobs.map((job) => (
           <li key={job.id} className={styles.card}>
             <Link href={jobPath(job.id, job.slug)} className={styles.rowLink}>

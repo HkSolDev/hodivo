@@ -4,13 +4,13 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { SearchField } from '../ui/search-field';
 import type { PaperHubSummaryItem } from './papers-data';
-import { matchesPaperHub } from './paper-hub-search';
+import { searchPaperHubs } from './paper-hub-search';
 import styles from './papers.module.css';
 
 export function PaperCatalogue({ hubs }: { hubs: PaperHubSummaryItem[] }) {
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const matches = hubs.filter((hub) => matchesPaperHub(hub, query));
+  const matches = searchPaperHubs(hubs, query);
 
   return (
     <>

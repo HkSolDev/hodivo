@@ -15,6 +15,9 @@ export function generateMetadata(): Metadata {
 
 export default async function PapersIndexPage() {
   const { hubs, unavailable } = await fetchPaperHubs();
+  if (unavailable) {
+    throw new Error('Previous year papers are temporarily unavailable');
+  }
   const breadcrumb = paperBreadcrumbJsonLd([
     { name: 'Home', path: '/' },
     { name: 'Previous year papers', path: '/papers' },
@@ -33,12 +36,7 @@ export default async function PapersIndexPage() {
 
       <CommunityPrompt placement="papers-hub" />
 
-      {unavailable ? (
-        <p className="muted">
-          Previous year papers are temporarily unavailable. Please try again in
-          a moment.
-        </p>
-      ) : hubs.length === 0 ? (
+      {hubs.length === 0 ? (
         <p className="muted">
           No previous year papers have been published yet. Check back soon.
         </p>
