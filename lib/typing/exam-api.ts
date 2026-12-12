@@ -127,16 +127,7 @@ export async function loadExamSnapshot(
   return snapshot;
 }
 
-const EXAM_CLIENT_CACHE_TTL_MS = 10 * 60 * 1000;
-const examJsonCache = new Map<string, { payload: unknown; cachedAt: number }>();
-
 async function requestJson(url: string, signal: AbortSignal): Promise<unknown> {
-  if (typeof window !== 'undefined') {
-    const cached = examJsonCache.get(url);
-    if (cached && Date.now() - cached.cachedAt < EXAM_CLIENT_CACHE_TTL_MS) {
-      return cached.payload;
-    }
-  }
   const response = await fetch(url, {
     method: 'GET',
     cache: 'no-store',
@@ -146,9 +137,6 @@ async function requestJson(url: string, signal: AbortSignal): Promise<unknown> {
   if (!response.ok) throw await buildApiError(response);
   try {
     const payload: unknown = await response.json();
-    if (typeof window !== 'undefined') {
-      examJsonCache.set(url, { payload, cachedAt: Date.now() });
-    }
     return payload;
   } catch (error) {
     if (isAbortError(error)) throw error;

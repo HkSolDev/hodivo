@@ -8,11 +8,6 @@ export interface PracticePassage {
 import { HINDI_EXAM_LETTER, HINDI_EXAM_TEXT } from './exam-contract';
 
 const endpoint = '/api/typing/practice-passage';
-const CLIENT_CACHE_TTL_MS = 10 * 60 * 1000;
-const passageCache = new Map<
-  string,
-  { value: PracticePassage | null; cachedAt: number }
->();
 
 export async function loadPracticePassage(
   signal: AbortSignal,
@@ -21,12 +16,6 @@ export async function loadPracticePassage(
   const path = passageId
     ? `${endpoint}s/${encodeURIComponent(passageId)}`
     : endpoint;
-  if (typeof window !== 'undefined') {
-    const cached = passageCache.get(path);
-    if (cached && Date.now() - cached.cachedAt < CLIENT_CACHE_TTL_MS) {
-      return cached.value;
-    }
-  }
   const response = await fetch(path, { cache: 'no-store', signal });
   if (passageId && response.status === 404) return null;
   if (!response.ok) throw new Error('Practice passage request failed.');
@@ -60,14 +49,9 @@ export async function loadPracticePassage(
   ) {
     throw new Error('Practice passage response was invalid.');
   }
-  const result =
-    language === 'hi'
-      ? ({ id, title, text, language } as PracticePassage)
-      : ({ id, title, text } as PracticePassage);
-  if (typeof window !== 'undefined') {
-    passageCache.set(path, { value: result, cachedAt: Date.now() });
-  }
-  return result;
+  return language === 'hi'
+    ? { id, title, text, language }
+    : { id, title, text };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
