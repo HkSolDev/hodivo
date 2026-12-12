@@ -1100,11 +1100,11 @@ test('combined recruitment previews three roles and keeps the full list in eligi
     createElement(JobDetailContent, {
       job: {
         ...completeJob,
+        eligibilityRules: undefined,
         minEducationLevel: 'TENTH',
         educationRequired:
           'Multi-Tasking Staff (2 Posts — Level 1, Age 18–25): 10th pass. Lower Division Clerk (1 Post — Level 2): 12th pass plus typing. Technical Assistant II (1 Post — Level 6): B.Sc. in Science or a diploma. Administrative Officer (1 Post — Level 11): Bachelor’s degree plus 5 years of experience.',
       },
-      eligibilityRules: undefined,
     }),
   );
   const preview =
