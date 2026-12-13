@@ -88,6 +88,9 @@ and the user has agreed.
 - Book recommendations: revisit after exam overlap is working and validated.
 - Do not add notifications, broad scraping, or an autonomous AI agent as part
   of the current stages.
+- Schema/migration backlog: `AutomatedNoticeRecord.updatedAt` has a pre-existing
+  `prisma migrate diff` drift (`DEFAULT CURRENT_TIMESTAMP` in migration vs
+  `@updatedAt` in `prisma/schema.prisma`); align in a dedicated cleanup migration.
 
 ## Working rule
 

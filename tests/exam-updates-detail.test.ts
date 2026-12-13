@@ -435,7 +435,7 @@ test('Explore this recruitment prefers a newer correction over an older admit ca
   );
 
   assert.match(html, /KVS PGT Select Panel 2025 — Corrigendum/);
-  assert.match(html, /KVS CBT Admit Card 2025 \(Older\)/);
+  assert.doesNotMatch(html, /KVS CBT Admit Card 2025 \(Older\)/);
   assert.match(html, /KVS PGT Biology/);
   assert.match(html, /KVS PGT Chemistry/);
   assert.doesNotMatch(html, /KVS PGT Physics/);
@@ -446,6 +446,7 @@ test('Explore this recruitment shows an earlier admit card even without a newer 
     createElement(ExamUpdateDetailView, {
       update: makeDetail({
         id: 'upd-res-1',
+        stage: 'CBT',
         officialPublishedAt: '2026-11-14T00:00:00.000Z',
         recruitmentId: 'rec-kvs-2025',
         relatedUpdates: [
@@ -728,4 +729,258 @@ test('Explore this recruitment renders with only a linked job and hides when bot
   );
   assert.doesNotMatch(neitherHtml, /Explore this recruitment/);
   assert.doesNotMatch(neitherHtml, /Related jobs/);
+});
+
+test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier in this recruitment without self-links', () => {
+  const interviewUpdate = makeDetail({
+    id: 'cmxlbjm07000n01mxohvrhw74',
+    slug: 'ibps-crp-spl-xvi-2026-interview-call-letter',
+    recruitmentId: 'cmxg4mxu9000101sargxyqgsc',
+    kind: 'ADMIT_CARD',
+    scope: 'RECRUITMENT_WIDE',
+    stage: 'INTERVIEW',
+    title:
+      'IBPS Specialist Officers (CRP SPL-XVI) Interview Call Letter 2026 Released',
+    summary: 'Interview call letter released.',
+    officialNoticeUrl: 'https://www.ibps.in/index.php/specialist-officers-xvi/',
+    officialPublishedAt: '2026-12-11T18:30:00.000Z',
+    publishedAt: '2026-12-13T04:03:27.654Z',
+    recruitment: {
+      id: 'cmxg4mxu9000101sargxyqgsc',
+      identityKey: 'ibps-crp-spl-xvi-2026',
+      issuerKey: 'ibps',
+      title:
+        'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+      cycleLabel: '2026-2027',
+      advertisementNumber: 'CRP SPL-XVI',
+    },
+    relatedJobs: [],
+    relatedUpdates: [
+      {
+        id: 'cmxlbjm07000n01mxohvrhw74-dup',
+        slug: 'ibps-crp-spl-xvi-2026-interview-call-letter',
+        kind: 'ADMIT_CARD',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'INTERVIEW',
+        title: 'Duplicate self by slug',
+        summary: 'Self',
+        officialNoticeUrl:
+          'https://www.ibps.in/index.php/specialist-officers-xvi/',
+        officialPublishedAt: '2026-12-11T18:30:00.000Z',
+        verifiedAt: '2026-12-13T03:49:00.000Z',
+        status: 'PUBLISHED',
+        publishedAt: '2026-12-13T04:03:27.654Z',
+        recruitment: {
+          id: 'cmxg4mxu9000101sargxyqgsc',
+          title:
+            'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          cycleLabel: '2026-2027',
+        },
+      },
+      {
+        id: 'cmxg4mya8000201saz6st856m',
+        slug: 'ibps-crp-spl-xvi-mains-result-2026',
+        kind: 'RESULT',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'MAINS',
+        title:
+          'IBPS Specialist Officer CRP-SPL-XVI Main Examination Result Status Released',
+        summary: 'Mains result status.',
+        officialNoticeUrl:
+          'https://www.ibps.in/index.php/result-status-of-online-main-examination-for-crp-spl-xvi/',
+        officialPublishedAt: '2026-12-07T18:30:00.000Z',
+        verifiedAt: '2026-12-09T12:42:00.000Z',
+        status: 'PUBLISHED',
+        publishedAt: '2026-12-09T12:51:15.338Z',
+        recruitment: {
+          id: 'cmxg4mxu9000101sargxyqgsc',
+          title:
+            'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          cycleLabel: '2026-2027',
+        },
+      },
+      {
+        id: 'dup-mains-id',
+        slug: 'ibps-crp-spl-xvi-mains-result-2026',
+        kind: 'RESULT',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'MAINS',
+        title: 'Duplicate Mains Result',
+        summary: 'Duplicate',
+        officialNoticeUrl:
+          'https://www.ibps.in/index.php/result-status-of-online-main-examination-for-crp-spl-xvi/',
+        officialPublishedAt: '2026-12-07T18:30:00.000Z',
+        verifiedAt: '2026-12-09T12:42:00.000Z',
+        status: 'PUBLISHED',
+        publishedAt: '2026-12-09T12:51:15.338Z',
+        recruitment: {
+          id: 'cmxg4mxu9000101sargxyqgsc',
+          title:
+            'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          cycleLabel: '2026-2027',
+        },
+      },
+    ],
+  });
+
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, { update: interviewUpdate }),
+  );
+
+  assert.match(html, /<h2[^>]*>Earlier in this recruitment<\/h2>/);
+  assert.match(
+    html,
+    /href="\/exam-updates\/ibps-crp-spl-xvi-mains-result-2026"/,
+  );
+  assert.doesNotMatch(
+    html,
+    /href="\/exam-updates\/ibps-crp-spl-xvi-2026-interview-call-letter"/,
+  );
+  assert.doesNotMatch(html, /Duplicate Mains Result/);
+});
+
+test('Result page shows most recent matching earlier admit card labeled Previous admit card', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'res-mains-1',
+        slug: 'ibps-spl-xvi-mains-result',
+        recruitmentId: 'rec-spl-xvi',
+        kind: 'RESULT',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'MAINS',
+        officialPublishedAt: '2026-12-08T00:00:00.000Z',
+        recruitment: {
+          id: 'rec-spl-xvi',
+          title: 'IBPS SPL-XVI',
+          cycleLabel: '2026',
+        },
+        relatedUpdates: [
+          {
+            id: 'admit-older',
+            slug: 'ibps-spl-xvi-mains-admit-older',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'MAINS',
+            title: 'IBPS SPL-XVI Mains Admit Card (Notice 1)',
+            summary: 'First notice.',
+            officialNoticeUrl: 'https://ibps.in/admit-1',
+            officialPublishedAt: '2026-11-20T00:00:00.000Z',
+            verifiedAt: '2026-11-20T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-20T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-spl-xvi',
+              title: 'IBPS SPL-XVI',
+              cycleLabel: '2026',
+            },
+          },
+          {
+            id: 'admit-recent',
+            slug: 'ibps-spl-xvi-mains-admit-recent',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'MAINS',
+            title: 'IBPS SPL-XVI Mains Call Letter (Revised)',
+            summary: 'Revised call letter.',
+            officialNoticeUrl: 'https://ibps.in/admit-2',
+            officialPublishedAt: '2026-11-28T00:00:00.000Z',
+            verifiedAt: '2026-11-28T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-28T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-spl-xvi',
+              title: 'IBPS SPL-XVI',
+              cycleLabel: '2026',
+            },
+          },
+        ],
+      }),
+    }),
+  );
+
+  assert.match(html, /<h2[^>]*>Earlier in this recruitment<\/h2>/);
+  assert.match(html, /href="\/exam-updates\/ibps-spl-xvi-mains-admit-recent"/);
+  assert.match(html, /Previous admit card/);
+  assert.match(html, /28 Nov 2026/);
+  assert.doesNotMatch(html, /ibps-spl-xvi-mains-admit-older/);
+});
+
+test('Result page omits earlier admit cards with different stage, mismatched post scope, or equal timestamp', () => {
+  const baseResult = {
+    id: 'res-mains-2',
+    slug: 'ibps-spl-xvi-mains-result-2',
+    recruitmentId: 'rec-spl-xvi',
+    kind: 'RESULT' as const,
+    scope: 'RECRUITMENT_WIDE' as const,
+    stage: 'MAINS',
+    officialPublishedAt: '2026-12-08T00:00:00.000Z',
+    recruitment: {
+      id: 'rec-spl-xvi',
+      title: 'IBPS SPL-XVI',
+      cycleLabel: '2026',
+    },
+  };
+
+  const makeAdmit = (overrides: Record<string, unknown>) => ({
+    id: 'admit-x',
+    slug: 'admit-x',
+    kind: 'ADMIT_CARD' as const,
+    scope: 'RECRUITMENT_WIDE' as const,
+    stage: 'MAINS',
+    title: 'IBPS Admit Card',
+    summary: 'Admit card.',
+    officialNoticeUrl: 'https://ibps.in/admit-x',
+    officialPublishedAt: '2026-11-28T00:00:00.000Z',
+    verifiedAt: '2026-11-28T01:00:00.000Z',
+    status: 'PUBLISHED' as const,
+    publishedAt: '2026-11-28T02:00:00.000Z',
+    recruitment: {
+      id: 'rec-spl-xvi',
+      title: 'IBPS SPL-XVI',
+      cycleLabel: '2026',
+    },
+    ...overrides,
+  });
+
+  // Different stage (PRELIMS vs MAINS)
+  const diffStageHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        ...baseResult,
+        relatedUpdates: [makeAdmit({ id: 'a1', slug: 'a1', stage: 'PRELIMS' })],
+      }),
+    }),
+  );
+  assert.doesNotMatch(diffStageHtml, /Earlier in this recruitment/);
+
+  // Post-scoped admit card on recruitment-wide result
+  const postScopedHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        ...baseResult,
+        relatedUpdates: [
+          makeAdmit({ id: 'a2', slug: 'a2', scope: 'POST_SCOPED' }),
+        ],
+      }),
+    }),
+  );
+  assert.doesNotMatch(postScopedHtml, /Earlier in this recruitment/);
+
+  // Equal officialPublishedAt timestamp
+  const equalTsHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        ...baseResult,
+        relatedUpdates: [
+          makeAdmit({
+            id: 'a3',
+            slug: 'a3',
+            officialPublishedAt: '2026-12-08T00:00:00.000Z',
+          }),
+        ],
+      }),
+    }),
+  );
+  assert.doesNotMatch(equalTsHtml, /Earlier in this recruitment/);
 });

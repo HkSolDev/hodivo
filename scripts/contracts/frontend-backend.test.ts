@@ -89,6 +89,11 @@ test('Save and Remove clients consume real route receipts and preserve account o
   const app = server(t);
   const check = await contractChecker();
   t.after(() => check.close());
+  stub(t, prisma, '$transaction', async (run: (db: typeof prisma) => unknown) =>
+    run(prisma),
+  );
+  stub(t, prisma, '$executeRaw', async () => 0);
+  stub(t, prisma.appliedJob, 'findUnique', async () => null);
   stub(t, prisma.post, 'findUnique', async () => ({ id: 'contract-job' }));
   stub(
     t,

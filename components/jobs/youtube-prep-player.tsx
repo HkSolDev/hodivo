@@ -166,12 +166,12 @@ export function YoutubePrepPlayer({
               <button
                 type="button"
                 className={styles.playButton}
-                aria-label={`Play ${current.title}`}
+                aria-label={`Play video: ${current.title}`}
                 onClick={() => setIsPlaying(true)}
               >
                 <PlayIcon />
               </button>
-              <span className={styles.stageHint}>Click to play here</span>
+              <span className={styles.stageHint}>Play video</span>
             </>
           ) : (
             <div className={styles.playlistPoster}>
@@ -183,13 +183,13 @@ export function YoutubePrepPlayer({
                 <button
                   type="button"
                   className={`${styles.playButton} ${styles.playButtonInline}`}
-                  aria-label={`Play ${current.title}`}
+                  aria-label={`Play playlist: ${current.title}`}
                   onClick={() => setIsPlaying(true)}
                 >
                   <PlayIcon />
                 </button>
                 <p className={styles.playlistPosterTitle}>{current.title}</p>
-                <span className={styles.playlistHint}>Click to play here</span>
+                <span className={styles.playlistHint}>Play playlist</span>
               </div>
             </div>
           )}

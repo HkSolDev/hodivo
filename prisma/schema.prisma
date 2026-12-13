@@ -26,6 +26,7 @@ model AuthUser {
   accounts      AuthAccount[]
   passkeys      AuthPasskey[]
   savedJobs     SavedJob[]
+  appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
 }
 
@@ -208,6 +209,7 @@ model Post {
   recruitment               Recruitment? @relation(fields: [recruitmentId], references: [id], onDelete: SetNull)
   recruitmentUpdatePosts    RecruitmentUpdatePost[]
   savedBy                   SavedJob[]
+  appliedBy                 AppliedJob[]
 
   @@unique([extractionCandidateId, candidatePostIndex])
   @@index([publishedAt])
@@ -311,6 +313,19 @@ model SavedJob {
 
   @@unique([authUserId, postId])
   @@index([authUserId, savedAt])
+}
+
+// Account-owned applied jobs history, independent of profile completion.
+model AppliedJob {
+  id         String   @id @default(cuid())
+  authUserId String
+  authUser   AuthUser @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  postId     String
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  appliedAt  DateTime @default(now())
+
+  @@unique([authUserId, postId])
+  @@index([authUserId, appliedAt])
 }
 
 // Offline extraction drafts. Public browsing and matching read Post, not this table.

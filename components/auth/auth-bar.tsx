@@ -7,6 +7,7 @@ import { useWorkspace } from '@/components/providers/workspace-provider';
 import { Passkeys } from './passkeys';
 import { GoogleIcon } from './auth-icons';
 import { AccountMenu } from './account-menu';
+import { startGoogleSignIn } from '@/frontend/google-sign-in';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -138,55 +139,7 @@ export function AuthBar({
     setError(null);
     setLoading(true);
     try {
-      let response: Response;
-      try {
-        response = await fetch('/api/auth/sign-in/social', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider: 'google' }),
-          credentials: 'same-origin',
-          signal: AbortSignal.timeout(15000),
-        });
-      } catch (networkError) {
-        if (
-          networkError instanceof DOMException &&
-          networkError.name === 'TimeoutError'
-        ) {
-          throw new Error(
-            'The sign-in request took too long. Check your connection and try again.',
-          );
-        }
-        throw new Error(
-          'Couldn’t reach Hodivo. Check your connection and try again.',
-        );
-      }
-
-      const data: unknown = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const message =
-          isRecord(data) && typeof data.error === 'string'
-            ? data.error
-            : failedSignIn;
-        throw new Error(message);
-      }
-
-      if (!isRecord(data) || typeof data.url !== 'string') {
-        throw new Error(failedSignIn);
-      }
-
-      let target: URL;
-      try {
-        target = new URL(data.url);
-      } catch {
-        throw new Error(failedSignIn);
-      }
-
-      if (target.protocol !== 'https:' && target.protocol !== 'http:') {
-        throw new Error(failedSignIn);
-      }
-
-      window.location.assign(target.href);
+      await startGoogleSignIn();
     } catch (err) {
       setLoading(false);
       setError(

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { JobCard } from '@/components/jobs/job-card';
+import { JobListSkeleton } from '@/components/jobs/job-list-skeleton';
 import {
   fetchSavedJobs,
   type SavedJobItem,
@@ -117,17 +118,20 @@ function SavedJobsContent() {
     );
   }
 
-  // Loading state
-  if (!sessionChecked || loading) {
+  // Loading state (first load only; keep loaded cards visible during refreshes)
+  if (!savedData && (!sessionChecked || loading)) {
     return (
       <section className={styles.page} aria-labelledby="saved-title">
         <header className={styles.intro}>
           <p className="eyebrow">YOUR SHORTLIST</p>
           <h1 id="saved-title">Saved jobs</h1>
         </header>
-        <div className="panel">
-          <p role="status">Loading your saved jobs…</p>
-        </div>
+        <JobListSkeleton
+          count={3}
+          className={styles.grid}
+          label="Loading your saved jobs…"
+          showActions
+        />
       </section>
     );
   }
