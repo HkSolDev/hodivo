@@ -215,21 +215,59 @@ test('papers catalogue fetch distinguishes upstream failure from an empty catalo
   assert.deepEqual(await fetchPaperHubs(), { hubs: [] });
 });
 
-test('paper catalogue groups GATE hubs and ranks the exact exam key first', async () => {
+test('paper catalogue ranks exact exam matches first and sorts A-Z by visible exam name', async () => {
   const { searchPaperHubs } =
     await import('../components/papers/paper-hub-search.js');
   const hubs = [
     { examKey: 'ssc-je', examName: 'SSC JE' },
     { examKey: 'gate-ee-paper-2', examName: 'GATE EE Paper 2' },
-    { examKey: 'gate-ce', examName: 'GATE Civil Engineering' },
     { examKey: 'gate-ee', examName: 'GATE Electrical Engineering (EE)' },
+    { examKey: 'gate-ce', examName: 'GATE Civil Engineering' },
   ].map((hub) => ({ ...hub, latestYear: 2026, paperCount: 2 }));
 
   assert.deepEqual(
-    searchPaperHubs(hubs, '').map((hub) => hub.examKey),
-    ['gate-ce', 'gate-ee', 'gate-ee-paper-2', 'ssc-je'],
+    searchPaperHubs(hubs, '', 'az').map((hub) => hub.examName),
+    [
+      'GATE Civil Engineering',
+      'GATE EE Paper 2',
+      'GATE Electrical Engineering (EE)',
+      'SSC JE',
+    ],
+  );
+  assert.deepEqual(
+    searchPaperHubs(hubs, 'GATE', 'az').map((hub) => hub.examName),
+    [
+      'GATE Civil Engineering',
+      'GATE EE Paper 2',
+      'GATE Electrical Engineering (EE)',
+    ],
   );
   assert.equal(searchPaperHubs(hubs, 'GATE EE')[0]?.examKey, 'gate-ee');
+  assert.equal(searchPaperHubs(hubs, 'GATE EE', 'az')[0]?.examKey, 'gate-ee');
+});
+
+test('paper catalogue groups A-Z sorted exams by leading letter', async () => {
+  const { groupPaperHubsByLetter } =
+    await import('../components/papers/paper-catalogue.js');
+  const { searchPaperHubs } =
+    await import('../components/papers/paper-hub-search.js');
+  const hubs = [
+    { examKey: 'ssc-je', examName: 'SSC JE' },
+    { examKey: 'gate-ee', examName: 'GATE Electrical Engineering (EE)' },
+    { examKey: 'gate-ce', examName: 'GATE Civil Engineering' },
+    { examKey: '10th-board', examName: '10th Board' },
+  ].map((hub) => ({ ...hub, latestYear: 2026, paperCount: 2 }));
+
+  const sorted = searchPaperHubs(hubs, '', 'az');
+  const groups = groupPaperHubsByLetter(sorted);
+  assert.deepEqual(
+    groups.map((g) => [g.letter, g.hubs.map((h) => h.examName)]),
+    [
+      ['#', ['10th Board']],
+      ['G', ['GATE Civil Engineering', 'GATE Electrical Engineering (EE)']],
+      ['S', ['SSC JE']],
+    ],
+  );
 });
 
 test('paper filters intersect year and shift and sort shifts numerically', async () => {

@@ -213,6 +213,84 @@
   margin-bottom: var(--space-4);
 }
 
+.catalogueControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.catalogueControls .catalogueSearch {
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.sortSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+
+.sortSwitch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--small-radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.sortSwitch button:hover {
+  color: var(--ink);
+}
+
+.sortSwitch button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.letterGroups {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.letterSection {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.letterHeading {
+  margin: 0;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.paperPlaceholder {
+  min-height: 5rem;
+}
+
 .paperFilters {
   display: flex;
   flex-wrap: wrap;
@@ -230,8 +308,4 @@
 .paperFilters select {
   margin-top: 0;
   max-width: min(100%, 24rem);
-}
-
-.paperPlaceholder {
-  min-height: 5rem;
 }
