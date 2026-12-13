@@ -826,3 +826,149 @@ test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier i
   );
   assert.doesNotMatch(html, /Duplicate Mains Result/);
 });
+
+test('Result page shows most recent matching earlier admit card labeled Previous admit card', () => {
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        id: 'res-mains-1',
+        slug: 'ibps-spl-xvi-mains-result',
+        recruitmentId: 'rec-spl-xvi',
+        kind: 'RESULT',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'MAINS',
+        officialPublishedAt: '2026-12-08T00:00:00.000Z',
+        recruitment: {
+          id: 'rec-spl-xvi',
+          title: 'IBPS SPL-XVI',
+          cycleLabel: '2026',
+        },
+        relatedUpdates: [
+          {
+            id: 'admit-older',
+            slug: 'ibps-spl-xvi-mains-admit-older',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'MAINS',
+            title: 'IBPS SPL-XVI Mains Admit Card (Notice 1)',
+            summary: 'First notice.',
+            officialNoticeUrl: 'https://ibps.in/admit-1',
+            officialPublishedAt: '2026-11-20T00:00:00.000Z',
+            verifiedAt: '2026-11-20T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-20T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-spl-xvi',
+              title: 'IBPS SPL-XVI',
+              cycleLabel: '2026',
+            },
+          },
+          {
+            id: 'admit-recent',
+            slug: 'ibps-spl-xvi-mains-admit-recent',
+            kind: 'ADMIT_CARD',
+            scope: 'RECRUITMENT_WIDE',
+            stage: 'MAINS',
+            title: 'IBPS SPL-XVI Mains Call Letter (Revised)',
+            summary: 'Revised call letter.',
+            officialNoticeUrl: 'https://ibps.in/admit-2',
+            officialPublishedAt: '2026-11-28T00:00:00.000Z',
+            verifiedAt: '2026-11-28T01:00:00.000Z',
+            status: 'PUBLISHED',
+            publishedAt: '2026-11-28T02:00:00.000Z',
+            recruitment: {
+              id: 'rec-spl-xvi',
+              title: 'IBPS SPL-XVI',
+              cycleLabel: '2026',
+            },
+          },
+        ],
+      }),
+    }),
+  );
+
+  assert.match(html, /<h2[^>]*>Earlier in this recruitment<\/h2>/);
+  assert.match(html, /href="\/exam-updates\/ibps-spl-xvi-mains-admit-recent"/);
+  assert.match(html, /Previous admit card/);
+  assert.match(html, /28 Nov 2026/);
+  assert.doesNotMatch(html, /ibps-spl-xvi-mains-admit-older/);
+});
+
+test('Result page omits earlier admit cards with different stage, mismatched post scope, or equal timestamp', () => {
+  const baseResult = {
+    id: 'res-mains-2',
+    slug: 'ibps-spl-xvi-mains-result-2',
+    recruitmentId: 'rec-spl-xvi',
+    kind: 'RESULT' as const,
+    scope: 'RECRUITMENT_WIDE' as const,
+    stage: 'MAINS',
+    officialPublishedAt: '2026-12-08T00:00:00.000Z',
+    recruitment: {
+      id: 'rec-spl-xvi',
+      title: 'IBPS SPL-XVI',
+      cycleLabel: '2026',
+    },
+  };
+
+  const makeAdmit = (overrides: Record<string, unknown>) => ({
+    id: 'admit-x',
+    slug: 'admit-x',
+    kind: 'ADMIT_CARD' as const,
+    scope: 'RECRUITMENT_WIDE' as const,
+    stage: 'MAINS',
+    title: 'IBPS Admit Card',
+    summary: 'Admit card.',
+    officialNoticeUrl: 'https://ibps.in/admit-x',
+    officialPublishedAt: '2026-11-28T00:00:00.000Z',
+    verifiedAt: '2026-11-28T01:00:00.000Z',
+    status: 'PUBLISHED' as const,
+    publishedAt: '2026-11-28T02:00:00.000Z',
+    recruitment: {
+      id: 'rec-spl-xvi',
+      title: 'IBPS SPL-XVI',
+      cycleLabel: '2026',
+    },
+    ...overrides,
+  });
+
+  // Different stage (PRELIMS vs MAINS)
+  const diffStageHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        ...baseResult,
+        relatedUpdates: [makeAdmit({ id: 'a1', slug: 'a1', stage: 'PRELIMS' })],
+      }),
+    }),
+  );
+  assert.doesNotMatch(diffStageHtml, /Earlier in this recruitment/);
+
+  // Post-scoped admit card on recruitment-wide result
+  const postScopedHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        ...baseResult,
+        relatedUpdates: [
+          makeAdmit({ id: 'a2', slug: 'a2', scope: 'POST_SCOPED' }),
+        ],
+      }),
+    }),
+  );
+  assert.doesNotMatch(postScopedHtml, /Earlier in this recruitment/);
+
+  // Equal officialPublishedAt timestamp
+  const equalTsHtml = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, {
+      update: makeDetail({
+        ...baseResult,
+        relatedUpdates: [
+          makeAdmit({
+            id: 'a3',
+            slug: 'a3',
+            officialPublishedAt: '2026-12-08T00:00:00.000Z',
+          }),
+        ],
+      }),
+    }),
+  );
+  assert.doesNotMatch(equalTsHtml, /Earlier in this recruitment/);
+});

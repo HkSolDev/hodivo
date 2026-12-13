@@ -121,25 +121,61 @@ function parseIsoMs(raw: string | null | undefined): number | null {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
+function compareByTimestamp(
+  current: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+  candidate: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+): number | null {
+  const currentOfficial = parseIsoMs(current.officialPublishedAt);
+  const candidateOfficial = parseIsoMs(candidate.officialPublishedAt);
+  if (currentOfficial !== null || candidateOfficial !== null) {
+    if (currentOfficial === null || candidateOfficial === null) return null;
+    return candidateOfficial - currentOfficial;
+  }
+  const currentPublished = parseIsoMs(current.publishedAt);
+  const candidatePublished = parseIsoMs(candidate.publishedAt);
+  if (currentPublished === null || candidatePublished === null) return null;
+  return candidatePublished - currentPublished;
+}
+
 function isNewerFollowUp(
   current: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
   candidate: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
 ): boolean {
-  const currentOfficial = parseIsoMs(current.officialPublishedAt);
-  const candidateOfficial = parseIsoMs(candidate.officialPublishedAt);
-  if (currentOfficial !== null || candidateOfficial !== null) {
-    return (
-      currentOfficial !== null &&
-      candidateOfficial !== null &&
-      candidateOfficial > currentOfficial
-    );
+  const diff = compareByTimestamp(current, candidate);
+  return diff !== null && diff > 0;
+}
+
+function isStrictlyEarlier(
+  current: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+  candidate: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+): boolean {
+  const diff = compareByTimestamp(current, candidate);
+  return diff !== null && diff < 0;
+}
+
+function normalizeStage(stage: string | null | undefined): string | null {
+  const trimmed = stage?.trim().toUpperCase();
+  return trimmed || null;
+}
+
+function isMatchingScopeForResult(
+  update: ExamUpdateDetail,
+  candidate: ExamUpdateSummary,
+): boolean {
+  if (
+    update.scope === 'LIMITED_OR_UNRESOLVED' ||
+    candidate.scope === 'LIMITED_OR_UNRESOLVED'
+  ) {
+    return false;
   }
-  const currentPublished = parseIsoMs(current.publishedAt);
-  const candidatePublished = parseIsoMs(candidate.publishedAt);
+  if (candidate.scope === 'RECRUITMENT_WIDE') {
+    return true;
+  }
+  // A post-scoped admit card matches only a post-scoped result with verified linked posts.
   return (
-    currentPublished !== null &&
-    candidatePublished !== null &&
-    candidatePublished > currentPublished
+    candidate.scope === 'POST_SCOPED' &&
+    update.scope === 'POST_SCOPED' &&
+    update.relatedJobs.length > 0
   );
 }
 
@@ -201,10 +237,24 @@ function pickFollowUpUpdate(
 function pickEarlierUpdate(
   update: ExamUpdateDetail,
 ): ExamUpdateSummary | null {
+  const currentRecruitmentId = update.recruitmentId ?? update.recruitment.id;
+  const currentStage = normalizeStage(update.stage);
+
   const candidates = sameRecruitmentCandidates(update).filter((item) => {
-    if (isNewerFollowUp(update, item)) return false;
-    // Older admit cards/city slips are expired once a result is out.
-    if (update.kind === 'RESULT' && item.kind !== 'RESULT') return false;
+    if (!isStrictlyEarlier(update, item)) return false;
+
+    if (update.kind === 'RESULT') {
+      if (item.kind !== 'ADMIT_CARD') return false;
+      if (!currentRecruitmentId || item.recruitment.id !== currentRecruitmentId) {
+        return false;
+      }
+      const itemStage = normalizeStage(item.stage);
+      if (!currentStage || !itemStage || itemStage !== currentStage) {
+        return false;
+      }
+      return isMatchingScopeForResult(update, item);
+    }
+
     return true;
   });
   if (!candidates.length) return null;
@@ -221,12 +271,18 @@ function pickEarlierUpdate(
   return candidates[0];
 }
 
-function UpdateLinkCard({ item }: { item: ExamUpdateSummary }) {
+function UpdateLinkCard({
+  item,
+  metaOverride,
+}: {
+  item: ExamUpdateSummary;
+  metaOverride?: string;
+}) {
   const stage = examUpdateStageLabel(item.stage);
   const date = examUpdatePublicationDate(item);
-  const meta = [examUpdateKindLabel(item.kind), stage]
-    .filter(Boolean)
-    .join(' · ');
+  const meta =
+    metaOverride ??
+    [examUpdateKindLabel(item.kind), stage].filter(Boolean).join(' · ');
 
   return (
     <li className={styles.card}>
@@ -259,6 +315,11 @@ function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
   const jobs = update.relatedJobs.slice(0, 2);
   if (!followUp && !earlier && jobs.length === 0) return null;
 
+  const earlierMeta =
+    earlier && update.kind === 'RESULT' && earlier.kind === 'ADMIT_CARD'
+      ? 'Previous admit card'
+      : undefined;
+
   return (
     <>
       {earlier ? (
@@ -268,7 +329,7 @@ function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
         >
           <h2 id="earlier-in-recruitment">Earlier in this recruitment</h2>
           <ul className={styles.list}>
-            <UpdateLinkCard item={earlier} />
+            <UpdateLinkCard item={earlier} metaOverride={earlierMeta} />
           </ul>
         </section>
       ) : null}
