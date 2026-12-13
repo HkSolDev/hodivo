@@ -97,7 +97,11 @@ test('apply flow: Google resume, guest persistence, tracking failure, and delaye
           }),
         });
       } else {
-        await route.fulfill({ status: 401, contentType: 'application/json', body: '{}' });
+        await route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          body: '{}',
+        });
       }
     });
 
@@ -152,7 +156,11 @@ test('apply flow: Google resume, guest persistence, tracking failure, and delaye
     const page = await context.newPage();
 
     await page.route('**/api/auth/get-session', async (route) => {
-      await route.fulfill({ status: 401, contentType: 'application/json', body: '{}' });
+      await route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: '{}',
+      });
     });
 
     await page.goto(`${origin}${jobPath}`);

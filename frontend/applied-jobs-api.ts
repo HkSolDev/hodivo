@@ -120,7 +120,9 @@ export async function applyJobApi(
     data.applied !== true ||
     !isValidIsoDateTime(data.appliedAt)
   ) {
-    throw new Error('Hodivo returned an unexpected response. Please try again.');
+    throw new Error(
+      'Hodivo returned an unexpected response. Please try again.',
+    );
   }
 
   return { applied: true, appliedAt: data.appliedAt };

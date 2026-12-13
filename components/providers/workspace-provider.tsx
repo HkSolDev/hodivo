@@ -296,7 +296,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (!sessionChecked || accountName === null || typeof window === 'undefined')
+    if (
+      !sessionChecked ||
+      accountName === null ||
+      typeof window === 'undefined'
+    )
       return;
     const intent = readPendingApplyIntent();
     if (!intent) return;

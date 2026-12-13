@@ -415,7 +415,9 @@ function ProfileJobsContent() {
                       job={job}
                       matchSummary={
                         <span className={styles.appliedDate}>
-                          {appliedLabel ? `Applied on ${appliedLabel}` : 'Applied'}
+                          {appliedLabel
+                            ? `Applied on ${appliedLabel}`
+                            : 'Applied'}
                         </span>
                       }
                     />

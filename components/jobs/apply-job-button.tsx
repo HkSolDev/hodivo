@@ -26,7 +26,8 @@ export function ApplyJobButton({
   applyUrl: string;
   className?: string;
 }) {
-  const { accountName, sessionChecked, isJobApplied, applyJob } = useWorkspace();
+  const { accountName, sessionChecked, isJobApplied, applyJob } =
+    useWorkspace();
   const [promptOpen, setPromptOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [googlePending, setGooglePending] = useState(false);

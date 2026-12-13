@@ -39,7 +39,10 @@ export function isSafeReturnPath(path: unknown): path is string {
   );
 }
 
-export function savePendingApplyIntent(jobId: string, returnPath: string): void {
+export function savePendingApplyIntent(
+  jobId: string,
+  returnPath: string,
+): void {
   if (typeof window === 'undefined' || !isSafeReturnPath(returnPath)) return;
   try {
     window.sessionStorage.setItem(

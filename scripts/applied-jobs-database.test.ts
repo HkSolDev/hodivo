@@ -44,7 +44,10 @@ test(
     }
 
     const source = await database.source.create({
-      data: { name: 'Fixture source', url: 'https://example.test/applied-notice' },
+      data: {
+        name: 'Fixture source',
+        url: 'https://example.test/applied-notice',
+      },
     });
 
     const [post1, post2, post3, postCascade] = await Promise.all([
@@ -237,10 +240,7 @@ test(
       (await request('PUT', `/api/applied-jobs/${post1.id}`)).statusCode,
       401,
     );
-    assert.equal(
-      (await request('GET', '/api/applied-jobs')).statusCode,
-      401,
-    );
+    assert.equal((await request('GET', '/api/applied-jobs')).statusCode, 401);
 
     // 8. User isolation: fixture-b has independent saved/applied state.
     identity = 'fixture-b';
