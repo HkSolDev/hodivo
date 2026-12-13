@@ -3,7 +3,8 @@ WORKDIR /app
 RUN corepack enable
 
 # Frontend build does not need Prisma generation or backend credentials.
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY next.config.ts tsconfig.next.json ./
 COPY app ./app

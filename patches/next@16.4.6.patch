@@ -1,0 +1,28 @@
+diff --git a/dist/build/templates/app-page-runtime.js b/dist/build/templates/app-page-runtime.js
+--- a/dist/build/templates/app-page-runtime.js
++++ b/dist/build/templates/app-page-runtime.js
+@@ -1393,6 +1393,10 @@
+                     }
+                     for (let [key, value] of Object.entries(headers)){
+                         if (typeof value === 'undefined') continue;
++                        if (key.toLowerCase() === 'location') {
++                            res.setHeader(key, value);
++                            continue;
++                        }
+                         if (Array.isArray(value)) {
+                             for (const v of value){
+                                 res.appendHeader(key, v);
+diff --git a/dist/esm/build/templates/app-page-runtime.js b/dist/esm/build/templates/app-page-runtime.js
+--- a/dist/esm/build/templates/app-page-runtime.js
++++ b/dist/esm/build/templates/app-page-runtime.js
+@@ -1416,6 +1416,10 @@
+                     }
+                     for (let [key, value] of Object.entries(headers)){
+                         if (typeof value === 'undefined') continue;
++                        if (key.toLowerCase() === 'location') {
++                            res.setHeader(key, value);
++                            continue;
++                        }
+                         if (Array.isArray(value)) {
+                             for (const v of value){
+                                 res.appendHeader(key, v);
