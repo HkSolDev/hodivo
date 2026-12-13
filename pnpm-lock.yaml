@@ -17,13 +17,18 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.1: 7.1.1
   css-what@>=2.0.0 <8.1.0: 8.1.0
 
+patchedDependencies:
+  next@16.4.6:
+    hash: ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c
+    path: patches/next@16.4.6.patch
+
 importers:
 
   .:
     dependencies:
       '@better-auth/passkey':
         specifier: 1.7.7
-        version: 1.7.7(@better-auth/core@1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(better-call@1.4.0(zod@4.6.6))(nanostores@1.5.4)
+        version: 1.7.7(@better-auth/core@1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(better-call@1.4.0(zod@4.6.6))(nanostores@1.5.4)
       '@better-auth/prisma-adapter':
         specifier: 1.7.7
         version: 1.7.7(@better-auth/core@1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))
@@ -47,13 +52,13 @@ importers:
         version: 1.1.5
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
+        version: 2.0.1(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
       '@vercel/speed-insights':
         specifier: ^2.1.0
-        version: 2.1.0(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
+        version: 2.1.0(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
       better-auth:
         specifier: 1.7.7
-        version: 1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       cheerio:
         specifier: ^1.2.0
         version: 1.2.0
@@ -65,7 +70,7 @@ importers:
         version: 5.12.6
       next:
         specifier: 16.4.6
-        version: 16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       openai:
         specifier: ^7.10.0
         version: 7.30.0(undici@7.30.1)(zod@4.6.6)
@@ -2362,14 +2367,14 @@ snapshots:
       '@better-auth/core': 1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
 
-  '@better-auth/passkey@1.7.7(@better-auth/core@1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(better-call@1.4.0(zod@4.6.6))(nanostores@1.5.4)':
+  '@better-auth/passkey@1.7.7(@better-auth/core@1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-auth@1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(better-call@1.4.0(zod@4.6.6))(nanostores@1.5.4)':
     dependencies:
       '@better-auth/core': 1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.4.2
       '@better-fetch/fetch': 1.3.2
       '@simplewebauthn/browser': 13.3.0
       '@simplewebauthn/server': 13.3.3
-      better-auth: 1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      better-auth: 1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       better-call: 1.4.0(zod@4.6.6)
       nanostores: 1.5.4
       zod: 4.6.6
@@ -3220,14 +3225,14 @@ snapshots:
       '@typescript-eslint/types': 8.69.0
       eslint-visitor-keys: 5.0.1
 
-  '@vercel/analytics@2.0.1(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)':
+  '@vercel/analytics@2.0.1(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)':
     optionalDependencies:
-      next: 16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      next: 16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react: 19.0.0
 
-  '@vercel/speed-insights@2.1.0(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)':
+  '@vercel/speed-insights@2.1.0(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)':
     optionalDependencies:
-      next: 16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      next: 16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react: 19.0.0
 
   '@visx/curve@4.0.1-alpha.0':
@@ -3352,7 +3357,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.27: {}
 
-  better-auth@1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
+  better-auth@1.7.7(@prisma/client@7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3))(mysql2@3.23.1(@types/node@26.4.1))(next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(pg@8.23.0)(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
     dependencies:
       '@better-auth/core': 1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/drizzle-adapter': 1.7.7(@better-auth/core@1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.6))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.4.2)
@@ -3374,7 +3379,7 @@ snapshots:
     optionalDependencies:
       '@prisma/client': 7.10.0(prisma@7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3))(typescript@6.0.3)
       mysql2: 3.23.1(@types/node@26.4.1)
-      next: 16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      next: 16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       pg: 8.23.0
       prisma: 7.10.0(@types/node@26.4.1)(@types/react-dom@19.0.0)(@types/react@19.0.0)(magicast@0.5.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@6.0.3)
       react: 19.0.0
@@ -3914,7 +3919,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next@16.4.6(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
+  next@16.4.6(patch_hash=ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c)(@types/node@26.4.1)(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
     dependencies:
       '@next/env': 16.4.6
       '@swc/helpers': 0.5.23

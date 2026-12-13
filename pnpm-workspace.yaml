@@ -4,3 +4,5 @@ ignoredBuiltDependencies:
   - '@prisma/engines'
   - esbuild
   - prisma
+patchedDependencies:
+  next@16.4.6: patches/next@16.4.6.patch

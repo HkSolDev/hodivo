@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { formatRobotsTxt } from './app/robots';
+import { findJobHub } from './components/jobs/job-hubs';
 import { hasPublicMarkdown, prefersMarkdown } from './lib/markdown-negotiation';
 
 export function proxy(request: NextRequest) {
@@ -26,6 +27,19 @@ export function proxy(request: NextRequest) {
     const targetPath = pathname === '/' ? '/md' : `/md${pathname}`;
     const rewriteUrl = new URL(`${targetPath}${search}`, request.url);
     return NextResponse.rewrite(rewriteUrl);
+  }
+
+  if (
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    pathname.startsWith('/jobs/')
+  ) {
+    const slug = pathname.slice('/jobs/'.length);
+    if (slug && !slug.includes('/') && findJobHub(slug)) {
+      const rewriteUrl = new URL(`/jobs/hub/${slug}${search}`, request.url);
+      const response = NextResponse.rewrite(rewriteUrl);
+      response.headers.set('Vary', 'Accept');
+      return response;
+    }
   }
 
   const response = NextResponse.next();
