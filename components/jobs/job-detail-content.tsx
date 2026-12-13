@@ -714,11 +714,6 @@ export function JobDetailContent({
   const roleQualifications = educationOptions.length
     ? []
     : splitRoleQualifications(educationRequired);
-  const longQualification =
-    roleQualifications.length < 2 &&
-    educationOptions.length === 0 &&
-    (educationRequired?.trim().length ?? 0) > 280;
-
   // Age requirements
   const minAge = job.minAge ?? reviewed?.min_age;
   const maxAge = job.maxAge ?? reviewed?.max_age;
@@ -1284,36 +1279,6 @@ export function JobDetailContent({
                       </a>
                     </p>
                   </>
-                );
-              }
-
-              if (longQualification && !educationRequired?.includes(';')) {
-                return (
-                  <div className={styles.qualificationDisclosure}>
-                    <p
-                      className={`${styles.intro} ${styles.qualificationPreview}`}
-                    >
-                      {educationRequired}
-                    </p>
-                    <details className={styles.detailAccordion}>
-                      <summary>
-                        <span className={styles.qualificationShow}>
-                          Show more
-                        </span>
-                        <span className={styles.qualificationHide}>
-                          Show less
-                        </span>
-                      </summary>
-                      <div>
-                        <p className={styles.intro}>{educationRequired}</p>
-                        {minMarksPercent != null ? (
-                          <p className="small">
-                            Minimum marks: {minMarksPercent}%
-                          </p>
-                        ) : null}
-                      </div>
-                    </details>
-                  </div>
                 );
               }
 

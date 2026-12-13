@@ -1287,7 +1287,7 @@ test('combined recruitment previews three roles and keeps the full list in eligi
   assert.match(full, /B\.Sc\. in Science or a diploma/);
 });
 
-test('keeps short single-role qualifications visible and long prose in full eligibility', () => {
+test('keeps short qualifications visible and gives long prose a Read more button', () => {
   const short = '12th pass with English typing at 30 words per minute.';
   const long = `${short} ${'Applicants must submit the applicable certificate in the format specified by the recruiting authority. '.repeat(4)}`;
   function render(educationRequired: string) {
@@ -1309,7 +1309,10 @@ test('keeps short single-role qualifications visible and long prose in full elig
     preview,
     /Read qualification requirements|Read the recruitment notice/,
   );
-  assert.match(preview, /<details[\s\S]*?<summary>[\s\S]*?Show more/);
+  assert.match(
+    preview,
+    /<button[^>]*aria-expanded="false"[^>]*>Read more<\/button>/,
+  );
   assert.match(preview, /12th pass with English typing/);
-  assert.match(preview, /<details[\s\S]*Applicants must submit/);
+  assert.doesNotMatch(preview, /recruiting authority. Applicants must submit/);
 });
