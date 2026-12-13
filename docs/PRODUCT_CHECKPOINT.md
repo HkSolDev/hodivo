@@ -1,5 +1,26 @@
 # Aptus product checkpoint
 
+## 13 December 2026 (IST) · Hodivo engineering handoff
+
+| PR                                                  | Status at handoff | What changed                                                                                                                                                                                                |
+| --------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [#110](https://github.com/HkSolDev/hodivo/pull/110) | Merged `09ffe14`  | Papers discovery and exam-level Year and Paper/Shift filters. Related recruitment notices on exam-update pages.                                                                                             |
+| [#111](https://github.com/HkSolDev/hodivo/pull/111) | Merged `96d2c93`  | Privacy and Terms sitemap coverage and detail-page polish.                                                                                                                                                  |
+| [#112](https://github.com/HkSolDev/hodivo/pull/112) | Merged `9140a2b`  | Applied Jobs schema and API, atomic Saved → Applied transition, Google sign-in resume and guest Apply, My Jobs lists and skeletons, qualification and prep-video polish, and relevant earlier exam notices. |
+| [#113](https://github.com/HkSolDev/hodivo/pull/113) | Merged `c1e7ac3`  | Use Read more / Show less for long single-role qualifications with or without semicolons. Keep separate role previews for combined listings.                                                                |
+| [#114](https://github.com/HkSolDev/hodivo/pull/114) | Merged `6891466`  | Add the visible A–Z control and letter grouping on the main Papers catalogue. Keep filters inside individual exams.                                                                                         |
+| [#115](https://github.com/HkSolDev/hodivo/pull/115) | Merged `ce11393`  | Recognize Coast Guard Assistant Commandant and offer a targeted Amazon search for CGCAT books. The link is a search, with no specific edition verified on Amazon.                                           |
+| [#116](https://github.com/HkSolDev/hodivo/pull/116) | Open              | Cache individual public job pages with one-hour ISR. Keep query-driven hubs dynamic behind their original URLs. Patch Next.js 16.4.6 to send a single Location header on uncached legacy-ID redirects.      |
+
+### Verification and outstanding checks
+
+- **Public job cache:** Before #116, five signed-out requests to the same production job returned `MISS` and `private, no-store`. The patched local production build returned `MISS → HIT` for the canonical job, a single valid `308` redirect on both cache miss and hit for its legacy ID, and distinct results for graduate hub pages 2 and 3. All 52 focused tests passed. The full CI rerun and production deployment remain to be verified.
+- **Cache freshness:** Keep the one-hour interval until the normal job-edit flow invalidates the canonical slug page. Several callers still send a database ID to revalidation. After deployment, check Vercel cache headers and measure function invocations and Active CPU for `/jobs/[id]`.
+- **My Jobs:** Disposable PostgreSQL verified the additive migration, Saved → Applied, repeat clicks, and cascade deletion. Browser fixtures verified the Google return and workspace states. Live OAuth and production database rollout were not verified in this session. Keep account data private. Alerts and delivery remain future work.
+- **Exam notices:** The local IBPS SPL-XVI interview notice linked to its earlier mains result. The earlier same-stage admit-card case on a result page is covered by tests because the local dataset lacked a matching pair.
+
+Earlier checkpoints below are historical.
+
 <!-- aptus-checkpoint-2026-10-24 -->
 
 **Current checkpoint — 24 October 2026:** [Production, worker results and review-system next steps](PRODUCTION_REVIEW_CHECKPOINT_2026-10-24.md). Frontend `d577942`, backend/worker `94ccc9d` deployed. Worker saves drafts but has published zero new jobs in the observed runs. Earlier snapshots below are historical.
