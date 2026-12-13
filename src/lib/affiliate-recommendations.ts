@@ -151,6 +151,8 @@ const DEFAULT_EXAM_KEY_ALIASES: Readonly<Record<string, string>> = {
 };
 
 const CANONICAL_EXAM_LABELS: Readonly<Record<string, string>> = {
+  'indian-coast-guard-assistant-commandant':
+    'Indian Coast Guard Assistant Commandant CGCAT',
   'ssc-cgl': 'SSC CGL',
   'ssc-chsl': 'SSC CHSL',
   'ssc-mts': 'SSC MTS',
@@ -732,7 +734,10 @@ function buildAutoAmazonOffer(
     id: `auto-amazon-${normalizeToken(canonicalExamKey || context.examKey || label).replace(/[^a-z0-9]+/g, '-')}`,
     provider: AFFILIATE_PROVIDERS.amazon.displayName,
     providerKey: 'amazon',
-    title: `${label} Previous Year Solved Papers`,
+    title:
+      canonicalExamKey === 'indian-coast-guard-assistant-commandant'
+        ? 'Find CGCAT previous-year paper books'
+        : `${label} Previous Year Solved Papers`,
     url,
     isSearchFallback: true,
   };
@@ -802,7 +807,16 @@ export function resolveAffiliateRecommendation(
     if (!config.enabled) return null;
 
     const rawExamKey = normalizeToken(context.examKey);
-    const examKey = rawExamKey || inferExamKeyFromContext(context);
+    const isCoastGuardAssistantCommandant =
+      /\bcoast guard\b/i.test(
+        [context.postName, context.title, context.organization].join(' '),
+      ) &&
+      /\bassistant commandant\b/i.test(
+        [context.postName, context.title].join(' '),
+      );
+    const examKey = isCoastGuardAssistantCommandant
+      ? 'indian-coast-guard-assistant-commandant'
+      : rawExamKey || inferExamKeyFromContext(context);
     const canonicalExamKey = canonicalizeAffiliateExamKey(
       examKey,
       catalog.examKeyAliases,
