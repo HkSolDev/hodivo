@@ -1,5 +1,7 @@
 import type { PaperHubSummaryItem } from './papers-data';
 
+export type PaperHubSort = 'default' | 'az';
+
 function searchTerms(value: string): string[] {
   return value.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 }
@@ -25,7 +27,11 @@ const examOrder = new Intl.Collator('en-IN', {
   sensitivity: 'base',
 });
 
-export function searchPaperHubs(hubs: PaperHubSummaryItem[], query: string) {
+export function searchPaperHubs(
+  hubs: PaperHubSummaryItem[],
+  query: string,
+  sort: PaperHubSort = 'default',
+) {
   const terms = searchTerms(query).join(' ');
   const rank = (hub: PaperHubSummaryItem) => {
     if (!terms) return 0;
@@ -33,9 +39,14 @@ export function searchPaperHubs(hubs: PaperHubSummaryItem[], query: string) {
     const name = searchTerms(hub.examName).join(' ');
     return key === terms || name === terms ? 0 : 1;
   };
-  return hubs
-    .filter((hub) => matchesPaperHub(hub, query))
-    .sort(
-      (a, b) => rank(a) - rank(b) || examOrder.compare(a.examKey, b.examKey),
+  const filtered = hubs.filter((hub) => matchesPaperHub(hub, query));
+  if (sort === 'az') {
+    return [...filtered].sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        examOrder.compare(a.examName, b.examName) ||
+        examOrder.compare(a.examKey, b.examKey),
     );
+  }
+  return [...filtered].sort((a, b) => rank(a) - rank(b));
 }
