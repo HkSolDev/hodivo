@@ -441,11 +441,12 @@ test('Explore this recruitment prefers a newer correction over an older admit ca
   assert.doesNotMatch(html, /KVS PGT Physics/);
 });
 
-test('Explore this recruitment omits older admit cards when no newer follow-up exists', () => {
+test('Explore this recruitment shows an earlier admit card even without a newer follow-up', () => {
   const html = renderToStaticMarkup(
     createElement(ExamUpdateDetailView, {
       update: makeDetail({
         id: 'upd-res-1',
+        stage: 'CBT',
         officialPublishedAt: '2026-11-14T00:00:00.000Z',
         recruitmentId: 'rec-kvs-2025',
         relatedUpdates: [
@@ -482,7 +483,7 @@ test('Explore this recruitment omits older admit cards when no newer follow-up e
     }),
   );
 
-  assert.doesNotMatch(html, /KVS CBT Admit Card 2025 \(Older\)/);
+  assert.match(html, /KVS CBT Admit Card 2025 \(Older\)/);
   assert.match(html, /KVS PGT 2025/);
 });
 
@@ -685,6 +686,10 @@ test('Recommended jobs and papers show concrete clickable items when no direct r
 
   assert.doesNotMatch(html, /Explore this recruitment/);
   assert.match(html, /Recommended open jobs/);
+  assert.equal(
+    (html.match(/aria-label="Scroll similar jobs right"/g) ?? []).length,
+    2,
+  );
   assert.match(html, /RRB NTPC Graduate Posts 2026/);
   assert.match(html, /href="\/jobs\/rrb-ntpc-2026"/);
   assert.match(html, /Previous-year papers/);
@@ -734,7 +739,8 @@ test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier i
     kind: 'ADMIT_CARD',
     scope: 'RECRUITMENT_WIDE',
     stage: 'INTERVIEW',
-    title: 'IBPS Specialist Officers (CRP SPL-XVI) Interview Call Letter 2026 Released',
+    title:
+      'IBPS Specialist Officers (CRP SPL-XVI) Interview Call Letter 2026 Released',
     summary: 'Interview call letter released.',
     officialNoticeUrl: 'https://www.ibps.in/index.php/specialist-officers-xvi/',
     officialPublishedAt: '2026-12-11T18:30:00.000Z',
@@ -743,7 +749,8 @@ test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier i
       id: 'cmxg4mxu9000101sargxyqgsc',
       identityKey: 'ibps-crp-spl-xvi-2026',
       issuerKey: 'ibps',
-      title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+      title:
+        'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
       cycleLabel: '2026-2027',
       advertisementNumber: 'CRP SPL-XVI',
     },
@@ -757,14 +764,16 @@ test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier i
         stage: 'INTERVIEW',
         title: 'Duplicate self by slug',
         summary: 'Self',
-        officialNoticeUrl: 'https://www.ibps.in/index.php/specialist-officers-xvi/',
+        officialNoticeUrl:
+          'https://www.ibps.in/index.php/specialist-officers-xvi/',
         officialPublishedAt: '2026-12-11T18:30:00.000Z',
         verifiedAt: '2026-12-13T03:49:00.000Z',
         status: 'PUBLISHED',
         publishedAt: '2026-12-13T04:03:27.654Z',
         recruitment: {
           id: 'cmxg4mxu9000101sargxyqgsc',
-          title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          title:
+            'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
           cycleLabel: '2026-2027',
         },
       },
@@ -774,7 +783,8 @@ test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier i
         kind: 'RESULT',
         scope: 'RECRUITMENT_WIDE',
         stage: 'MAINS',
-        title: 'IBPS Specialist Officer CRP-SPL-XVI Main Examination Result Status Released',
+        title:
+          'IBPS Specialist Officer CRP-SPL-XVI Main Examination Result Status Released',
         summary: 'Mains result status.',
         officialNoticeUrl:
           'https://www.ibps.in/index.php/result-status-of-online-main-examination-for-crp-spl-xvi/',
@@ -784,7 +794,8 @@ test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier i
         publishedAt: '2026-12-09T12:51:15.338Z',
         recruitment: {
           id: 'cmxg4mxu9000101sargxyqgsc',
-          title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          title:
+            'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
           cycleLabel: '2026-2027',
         },
       },
@@ -804,7 +815,8 @@ test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier i
         publishedAt: '2026-12-09T12:51:15.338Z',
         recruitment: {
           id: 'cmxg4mxu9000101sargxyqgsc',
-          title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          title:
+            'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
           cycleLabel: '2026-2027',
         },
       },

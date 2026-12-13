@@ -401,6 +401,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  scrollbar-width: none;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
@@ -1322,4 +1323,74 @@
   .detailAccordion[id='historical-cutoffs'] > div {
     padding: var(--space-1);
   }
+}
+
+.qualificationRows {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.qualificationRows li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+}
+
+.qualificationRows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.overview .qualificationRows li > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.qualificationPreview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.qualificationHide,
+.qualificationDisclosure:has(details[open]) .qualificationPreview,
+.qualificationDisclosure details[open] .qualificationShow {
+  display: none;
+}
+
+.qualificationDisclosure details[open] .qualificationHide {
+  display: inline;
+}
+
+.qualificationDisclosure > .detailAccordion {
+  border: 0;
+  background: transparent;
+}
+
+.qualificationDisclosure > .detailAccordion > summary {
+  width: fit-content;
+  margin-inline-start: auto;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  gap: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--accent);
+  font-size: 0.8125rem;
+}
+
+.qualificationDisclosure > .detailAccordion > summary:hover {
+  border-color: var(--accent);
+}
+
+.qualificationDisclosure > .detailAccordion > div {
+  padding-inline: 0;
+  background: transparent;
 }

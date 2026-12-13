@@ -1262,3 +1262,54 @@ test('hides category-wise card when no usable category counts exist', () => {
   assert.ok(summary);
   assert.doesNotMatch(summary, /Category-wise/);
 });
+
+test('combined recruitment previews three roles and keeps the full list in eligibility', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...completeJob,
+        eligibilityRules: undefined,
+        minEducationLevel: 'TENTH',
+        educationRequired:
+          'Multi-Tasking Staff (2 Posts — Level 1, Age 18–25): 10th pass. Lower Division Clerk (1 Post — Level 2): 12th pass plus typing. Technical Assistant II (1 Post — Level 6): B.Sc. in Science or a diploma. Administrative Officer (1 Post — Level 11): Bachelor’s degree plus 5 years of experience.',
+      },
+    }),
+  );
+  const preview =
+    markup.match(/<section id="qualification"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const full =
+    markup.match(/<section id="eligibility"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(preview, /Qualification varies by role/);
+  assert.match(preview, /<strong>Lower Division Clerk<\/strong>/);
+  assert.doesNotMatch(preview, /Administrative Officer|Age 18|Minimum level/);
+  assert.match(full, /Administrative Officer/);
+  assert.match(full, /Bachelor’s degree plus 5 years of experience/);
+  assert.match(full, /B\.Sc\. in Science or a diploma/);
+});
+
+test('keeps short single-role qualifications visible and long prose in full eligibility', () => {
+  const short = '12th pass with English typing at 30 words per minute.';
+  const long = `${short} ${'Applicants must submit the applicable certificate in the format specified by the recruiting authority. '.repeat(4)}`;
+  function render(educationRequired: string) {
+    return renderToStaticMarkup(
+      createElement(JobDetailContent, {
+        job: { ...completeJob, educationRequired, eligibilityRules: undefined },
+      }),
+    );
+  }
+
+  assert.match(
+    render(short),
+    /Minimum qualification[\s\S]*12th pass with English typing/,
+  );
+  const markup = render(long);
+  const preview =
+    markup.match(/<section id="qualification"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.doesNotMatch(
+    preview,
+    /Read qualification requirements|Read the recruitment notice/,
+  );
+  assert.match(preview, /<details[\s\S]*?<summary>[\s\S]*?Show more/);
+  assert.match(preview, /12th pass with English typing/);
+  assert.match(preview, /<details[\s\S]*Applicants must submit/);
+});

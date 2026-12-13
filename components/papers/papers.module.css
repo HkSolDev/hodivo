@@ -212,3 +212,26 @@
   max-width: 28rem;
   margin-bottom: var(--space-4);
 }
+
+.paperFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.paperFilters label {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.paperFilters select {
+  margin-top: 0;
+  max-width: min(100%, 24rem);
+}
+
+.paperPlaceholder {
+  min-height: 5rem;
+}

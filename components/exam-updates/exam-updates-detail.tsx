@@ -183,6 +183,8 @@ function sameRecruitmentCandidates(
   update: ExamUpdateDetail,
 ): ExamUpdateSummary[] {
   const currentRecruitmentId = update.recruitmentId ?? update.recruitment.id;
+  if (!currentRecruitmentId || update.scope === 'LIMITED_OR_UNRESOLVED')
+    return [];
   const seenSlugs = new Set<string>();
   const candidates: ExamUpdateSummary[] = [];
 
@@ -190,15 +192,13 @@ function sameRecruitmentCandidates(
     if (
       item.id === update.id ||
       item.slug === update.slug ||
-      item.status !== 'PUBLISHED'
+      item.status !== 'PUBLISHED' ||
+      item.scope === 'LIMITED_OR_UNRESOLVED' ||
+      (update.scope === 'RECRUITMENT_WIDE' && item.scope !== 'RECRUITMENT_WIDE')
     ) {
       continue;
     }
-    if (
-      currentRecruitmentId &&
-      item.recruitment.id &&
-      item.recruitment.id !== currentRecruitmentId
-    ) {
+    if (item.recruitment.id !== currentRecruitmentId) {
       continue;
     }
     if (seenSlugs.has(item.slug)) continue;
@@ -234,9 +234,7 @@ function pickFollowUpUpdate(
   return newer[0];
 }
 
-function pickEarlierUpdate(
-  update: ExamUpdateDetail,
-): ExamUpdateSummary | null {
+function pickEarlierUpdate(update: ExamUpdateDetail): ExamUpdateSummary | null {
   const currentRecruitmentId = update.recruitmentId ?? update.recruitment.id;
   const currentStage = normalizeStage(update.stage);
 
@@ -245,7 +243,10 @@ function pickEarlierUpdate(
 
     if (update.kind === 'RESULT') {
       if (item.kind !== 'ADMIT_CARD') return false;
-      if (!currentRecruitmentId || item.recruitment.id !== currentRecruitmentId) {
+      if (
+        !currentRecruitmentId ||
+        item.recruitment.id !== currentRecruitmentId
+      ) {
         return false;
       }
       const itemStage = normalizeStage(item.stage);
