@@ -20,6 +20,13 @@ test('browser Save request reaches authenticated storage instead of failing JSON
     session: { expiresAt: new Date(Date.now() + 60000) },
   }));
   for (const [target, key, implementation] of [
+    [
+      prisma,
+      '$transaction',
+      async (run: (db: typeof prisma) => unknown) => run(prisma),
+    ],
+    [prisma, '$executeRaw', async () => 0],
+    [prisma.appliedJob, 'findUnique', async () => null],
     [prisma.post, 'findUnique', async () => ({ id: 'fixture-job' })],
     [
       prisma.savedJob,
