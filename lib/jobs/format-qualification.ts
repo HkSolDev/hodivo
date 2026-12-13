@@ -30,16 +30,23 @@ const CHIP_RULES: ChipRule[] = [
 /**
  * Splits inline bulleted or newline-separated qualification strings from the DB
  * into clean individual points without altering stored records.
+ * Pass `{ splitSemicolons: true }` on job-detail views where semicolon-separated
+ * requirements should render as separate lines.
  */
 export function splitQualificationPoints(
   text: string | null | undefined,
+  { splitSemicolons = false }: { splitSemicolons?: boolean } = {},
 ): string[] {
   if (!text) return [];
   const trimmed = text.trim();
   if (!trimmed || /^not specified$/i.test(trimmed)) return [];
 
+  const pattern = splitSemicolons
+    ? /\s*•\s*|\s*;\s*|\r?\n+|(?:^|\s+)[-–*]\s+|(?<=\.)\s+(?=[A-Z][^.!?\n]{1,60}:)/
+    : /\s*•\s*|\r?\n+|(?:^|\s+)[-–*]\s+/;
+
   return trimmed
-    .split(/\s*•\s*|\r?\n+|(?:^|\s+)[-–*]\s+/)
+    .split(pattern)
     .map((part) => part.replace(/^[•\-–*\s]+/, '').trim())
     .filter(Boolean);
 }
@@ -82,7 +89,7 @@ export function shortenQualificationPoint(point: string): string {
  */
 export function splitLeadAndBody(point: string): QualificationPoint {
   const colonIdx = point.indexOf(':');
-  if (colonIdx > 2 && colonIdx <= 32) {
+  if (colonIdx > 2 && colonIdx <= 48) {
     return {
       lead: point.slice(0, colonIdx + 1).trim(),
       body: point.slice(colonIdx + 1).trim(),

@@ -725,3 +725,104 @@ test('Explore this recruitment renders with only a linked job and hides when bot
   assert.doesNotMatch(neitherHtml, /Explore this recruitment/);
   assert.doesNotMatch(neitherHtml, /Related jobs/);
 });
+
+test('IBPS SPL-XVI interview call letter shows earlier mains result as Earlier in this recruitment without self-links', () => {
+  const interviewUpdate = makeDetail({
+    id: 'cmxlbjm07000n01mxohvrhw74',
+    slug: 'ibps-crp-spl-xvi-2026-interview-call-letter',
+    recruitmentId: 'cmxg4mxu9000101sargxyqgsc',
+    kind: 'ADMIT_CARD',
+    scope: 'RECRUITMENT_WIDE',
+    stage: 'INTERVIEW',
+    title: 'IBPS Specialist Officers (CRP SPL-XVI) Interview Call Letter 2026 Released',
+    summary: 'Interview call letter released.',
+    officialNoticeUrl: 'https://www.ibps.in/index.php/specialist-officers-xvi/',
+    officialPublishedAt: '2026-12-11T18:30:00.000Z',
+    publishedAt: '2026-12-13T04:03:27.654Z',
+    recruitment: {
+      id: 'cmxg4mxu9000101sargxyqgsc',
+      identityKey: 'ibps-crp-spl-xvi-2026',
+      issuerKey: 'ibps',
+      title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+      cycleLabel: '2026-2027',
+      advertisementNumber: 'CRP SPL-XVI',
+    },
+    relatedJobs: [],
+    relatedUpdates: [
+      {
+        id: 'cmxlbjm07000n01mxohvrhw74-dup',
+        slug: 'ibps-crp-spl-xvi-2026-interview-call-letter',
+        kind: 'ADMIT_CARD',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'INTERVIEW',
+        title: 'Duplicate self by slug',
+        summary: 'Self',
+        officialNoticeUrl: 'https://www.ibps.in/index.php/specialist-officers-xvi/',
+        officialPublishedAt: '2026-12-11T18:30:00.000Z',
+        verifiedAt: '2026-12-13T03:49:00.000Z',
+        status: 'PUBLISHED',
+        publishedAt: '2026-12-13T04:03:27.654Z',
+        recruitment: {
+          id: 'cmxg4mxu9000101sargxyqgsc',
+          title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          cycleLabel: '2026-2027',
+        },
+      },
+      {
+        id: 'cmxg4mya8000201saz6st856m',
+        slug: 'ibps-crp-spl-xvi-mains-result-2026',
+        kind: 'RESULT',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'MAINS',
+        title: 'IBPS Specialist Officer CRP-SPL-XVI Main Examination Result Status Released',
+        summary: 'Mains result status.',
+        officialNoticeUrl:
+          'https://www.ibps.in/index.php/result-status-of-online-main-examination-for-crp-spl-xvi/',
+        officialPublishedAt: '2026-12-07T18:30:00.000Z',
+        verifiedAt: '2026-12-09T12:42:00.000Z',
+        status: 'PUBLISHED',
+        publishedAt: '2026-12-09T12:51:15.338Z',
+        recruitment: {
+          id: 'cmxg4mxu9000101sargxyqgsc',
+          title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          cycleLabel: '2026-2027',
+        },
+      },
+      {
+        id: 'dup-mains-id',
+        slug: 'ibps-crp-spl-xvi-mains-result-2026',
+        kind: 'RESULT',
+        scope: 'RECRUITMENT_WIDE',
+        stage: 'MAINS',
+        title: 'Duplicate Mains Result',
+        summary: 'Duplicate',
+        officialNoticeUrl:
+          'https://www.ibps.in/index.php/result-status-of-online-main-examination-for-crp-spl-xvi/',
+        officialPublishedAt: '2026-12-07T18:30:00.000Z',
+        verifiedAt: '2026-12-09T12:42:00.000Z',
+        status: 'PUBLISHED',
+        publishedAt: '2026-12-09T12:51:15.338Z',
+        recruitment: {
+          id: 'cmxg4mxu9000101sargxyqgsc',
+          title: 'IBPS Common Recruitment Process for Specialist Officers (CRP SPL-XVI)',
+          cycleLabel: '2026-2027',
+        },
+      },
+    ],
+  });
+
+  const html = renderToStaticMarkup(
+    createElement(ExamUpdateDetailView, { update: interviewUpdate }),
+  );
+
+  assert.match(html, /<h2[^>]*>Earlier in this recruitment<\/h2>/);
+  assert.match(
+    html,
+    /href="\/exam-updates\/ibps-crp-spl-xvi-mains-result-2026"/,
+  );
+  assert.doesNotMatch(
+    html,
+    /href="\/exam-updates\/ibps-crp-spl-xvi-2026-interview-call-letter"/,
+  );
+  assert.doesNotMatch(html, /Duplicate Mains Result/);
+});

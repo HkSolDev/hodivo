@@ -143,21 +143,48 @@ function isNewerFollowUp(
   );
 }
 
-function pickFollowUpUpdate(
+function sameRecruitmentCandidates(
   update: ExamUpdateDetail,
-): ExamUpdateSummary | null {
+): ExamUpdateSummary[] {
   const currentRecruitmentId = update.recruitmentId ?? update.recruitment.id;
-  const candidates = (update.relatedUpdates ?? []).filter((item) => {
-    if (item.id === update.id || item.status !== 'PUBLISHED') return false;
+  const seenSlugs = new Set<string>();
+  const candidates: ExamUpdateSummary[] = [];
+
+  for (const item of update.relatedUpdates ?? []) {
+    if (
+      item.id === update.id ||
+      item.slug === update.slug ||
+      item.status !== 'PUBLISHED'
+    ) {
+      continue;
+    }
     if (
       currentRecruitmentId &&
       item.recruitment.id &&
       item.recruitment.id !== currentRecruitmentId
     ) {
-      return false;
+      continue;
     }
-    return true;
-  });
+    if (seenSlugs.has(item.slug)) continue;
+    seenSlugs.add(item.slug);
+    candidates.push(item);
+  }
+
+  return candidates;
+}
+
+function noticeTimestampMs(
+  item: Pick<ExamUpdateSummary, 'officialPublishedAt' | 'publishedAt'>,
+): number {
+  return (
+    parseIsoMs(item.officialPublishedAt) ?? parseIsoMs(item.publishedAt) ?? 0
+  );
+}
+
+function pickFollowUpUpdate(
+  update: ExamUpdateDetail,
+): ExamUpdateSummary | null {
+  const candidates = sameRecruitmentCandidates(update);
   if (!candidates.length) return null;
 
   const correction = candidates.find(
@@ -171,65 +198,110 @@ function pickFollowUpUpdate(
   return newer[0];
 }
 
-function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
-  const followUp = pickFollowUpUpdate(update);
-  const jobs = update.relatedJobs.slice(0, 2);
-  if (!followUp && jobs.length === 0) return null;
+function pickEarlierUpdate(
+  update: ExamUpdateDetail,
+): ExamUpdateSummary | null {
+  const candidates = sameRecruitmentCandidates(update).filter((item) => {
+    if (isNewerFollowUp(update, item)) return false;
+    // Older admit cards/city slips are expired once a result is out.
+    if (update.kind === 'RESULT' && item.kind !== 'RESULT') return false;
+    return true;
+  });
+  if (!candidates.length) return null;
 
-  const followUpStage = followUp ? examUpdateStageLabel(followUp.stage) : null;
-  const followUpDate = followUp ? examUpdatePublicationDate(followUp) : null;
-  const followUpMeta = followUp
-    ? [examUpdateKindLabel(followUp.kind), followUpStage]
-        .filter(Boolean)
-        .join(' · ')
-    : null;
+  candidates.sort((a, b) => {
+    if (update.kind !== 'RESULT') {
+      const aResult = a.kind === 'RESULT' ? 1 : 0;
+      const bResult = b.kind === 'RESULT' ? 1 : 0;
+      if (aResult !== bResult) return bResult - aResult;
+    }
+    return noticeTimestampMs(b) - noticeTimestampMs(a);
+  });
+
+  return candidates[0];
+}
+
+function UpdateLinkCard({ item }: { item: ExamUpdateSummary }) {
+  const stage = examUpdateStageLabel(item.stage);
+  const date = examUpdatePublicationDate(item);
+  const meta = [examUpdateKindLabel(item.kind), stage]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <section className={styles.explore} aria-labelledby="explore-recruitment">
-      <h2 id="explore-recruitment">Explore this recruitment</h2>
-      <ul className={styles.list}>
-        {followUp ? (
-          <li className={styles.card}>
-            <Link
-              href={`/exam-updates/${encodeURIComponent(followUp.slug)}`}
-              className={styles.rowLink}
-            >
-              <div className={styles.rowMain}>
-                <span className={styles.title}>{followUp.title}</span>
-                {followUpMeta ? (
-                  <span className={styles.stage}>{followUpMeta}</span>
-                ) : null}
-              </div>
-              {followUpDate ? (
-                <span className={styles.cardDate}>
-                  {followUpMeta ? (
-                    <span className={styles.mobileSep} aria-hidden="true">
-                      {' · '}
-                    </span>
-                  ) : null}
-                  {followUpDate.text}
-                </span>
-              ) : null}
-            </Link>
-          </li>
-        ) : null}
-        {jobs.map((job) => (
-          <li key={job.id} className={styles.card}>
-            <Link href={jobPath(job.id, job.slug)} className={styles.rowLink}>
-              <div className={styles.rowMain}>
-                <span className={styles.title}>{job.postName}</span>
-                <span className={styles.stage}>
-                  {job.organization ?? 'Recruitment details'}
-                </span>
-              </div>
-              <span className={styles.cardDate} aria-hidden="true">
-                →
+    <li className={styles.card}>
+      <Link
+        href={`/exam-updates/${encodeURIComponent(item.slug)}`}
+        className={styles.rowLink}
+      >
+        <div className={styles.rowMain}>
+          <span className={styles.title}>{item.title}</span>
+          {meta ? <span className={styles.stage}>{meta}</span> : null}
+        </div>
+        {date ? (
+          <span className={styles.cardDate}>
+            {meta ? (
+              <span className={styles.mobileSep} aria-hidden="true">
+                {' · '}
               </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+            ) : null}
+            {date.text}
+          </span>
+        ) : null}
+      </Link>
+    </li>
+  );
+}
+
+function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
+  const followUp = pickFollowUpUpdate(update);
+  const earlier = followUp ? null : pickEarlierUpdate(update);
+  const jobs = update.relatedJobs.slice(0, 2);
+  if (!followUp && !earlier && jobs.length === 0) return null;
+
+  return (
+    <>
+      {earlier ? (
+        <section
+          className={styles.explore}
+          aria-labelledby="earlier-in-recruitment"
+        >
+          <h2 id="earlier-in-recruitment">Earlier in this recruitment</h2>
+          <ul className={styles.list}>
+            <UpdateLinkCard item={earlier} />
+          </ul>
+        </section>
+      ) : null}
+      {followUp || jobs.length > 0 ? (
+        <section
+          className={styles.explore}
+          aria-labelledby="explore-recruitment"
+        >
+          <h2 id="explore-recruitment">Explore this recruitment</h2>
+          <ul className={styles.list}>
+            {followUp ? <UpdateLinkCard item={followUp} /> : null}
+            {jobs.map((job) => (
+              <li key={job.id} className={styles.card}>
+                <Link
+                  href={jobPath(job.id, job.slug)}
+                  className={styles.rowLink}
+                >
+                  <div className={styles.rowMain}>
+                    <span className={styles.title}>{job.postName}</span>
+                    <span className={styles.stage}>
+                      {job.organization ?? 'Recruitment details'}
+                    </span>
+                  </div>
+                  <span className={styles.cardDate} aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
   );
 }
 function Fact({ label, children }: { label: string; children: ReactNode }) {

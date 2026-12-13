@@ -1,7 +1,9 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import type { AppAuth } from '../auth/auth.js';
-import { requireSession } from '../auth/require-session.js';
-import { logSecurityEvent } from '../lib/logging.js';
+import {
+  createOriginGuard,
+  createSessionGuard,
+} from '../auth/require-session.js';
 import {
   listSavedJobs,
   saveJobForUser,
@@ -14,12 +16,8 @@ export function registerSavedJobsRoutes(
   app: FastifyInstance,
   auth: AppAuth | null,
 ): void {
-  const sessionGuard = auth
-    ? requireSession(auth)
-    : async (_request: FastifyRequest, reply: FastifyReply) =>
-        reply.code(503).send({
-          error: 'Sign-in is temporarily unavailable. Please try again later.',
-        });
+  const sessionGuard = createSessionGuard(auth);
+  const originGuard = createOriginGuard(auth);
 
   // GET /api/saved-jobs?page=1
   app.get<{ Querystring: { page?: string } }>(
@@ -101,15 +99,7 @@ export function registerSavedJobsRoutes(
   app.put<{ Params: { jobId: string } }>(
     '/api/saved-jobs/:jobId',
     {
-      onRequest: async (request, reply) => {
-        if (auth && request.headers.origin !== auth.options.baseURL) {
-          logSecurityEvent(request, 'origin_rejected', 'origin_mismatch');
-          return reply.code(403).header('cache-control', 'no-store').send({
-            error:
-              'This request could not be verified. Refresh Aptus and try again.',
-          });
-        }
-      },
+      onRequest: originGuard,
       preHandler: sessionGuard,
     },
     async (request, reply) => {
@@ -146,15 +136,7 @@ export function registerSavedJobsRoutes(
   app.delete<{ Params: { jobId: string } }>(
     '/api/saved-jobs/:jobId',
     {
-      onRequest: async (request, reply) => {
-        if (auth && request.headers.origin !== auth.options.baseURL) {
-          logSecurityEvent(request, 'origin_rejected', 'origin_mismatch');
-          return reply.code(403).header('cache-control', 'no-store').send({
-            error:
-              'This request could not be verified. Refresh Aptus and try again.',
-          });
-        }
-      },
+      onRequest: originGuard,
       preHandler: sessionGuard,
     },
     async (request, reply) => {

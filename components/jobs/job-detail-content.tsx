@@ -1,12 +1,11 @@
 import { DetailAccordion } from './detail-accordion';
 import React, { type ReactNode } from 'react';
 import Link from 'next/link';
-import {
-  splitLeadAndBody,
-  splitQualificationPoints,
-} from '@/lib/jobs/format-qualification';
+import { splitQualificationPoints } from '@/lib/jobs/format-qualification';
 import { JobPreviewSaveButton, SimilarJobsShelf } from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
+import { ApplyJobButton } from './apply-job-button';
+import { QualificationPoints } from './qualification-points';
 import { JobCard, type PublicJobItem } from './job-card';
 import { jobApplicationDaysRemaining, jobDeadlineUrgency } from './job-sharing';
 import styles from './job-detail-content.module.css';
@@ -82,6 +81,12 @@ export type ReviewedFeeRule = {
 export type ReviewedVacancyCount = {
   category?: string | null;
   region_or_organisation?: string | null;
+  reservation_type?: string | null;
+  count?: number | null;
+};
+
+export type ReviewedCategoryVacancy = {
+  category?: string | null;
   count?: number | null;
 };
 
@@ -104,6 +109,7 @@ export interface ReviewedDetails {
   recruiting_body?: string | null;
   advertisement_number?: string | null;
   vacancies?: number | null;
+  category_wise_vacancies?: ReviewedCategoryVacancy[] | null;
   vacancy_breakdown?: ReviewedVacancyCount[] | null;
   application_start_date?: string | null;
   application_last_date?: string | null;
@@ -198,21 +204,36 @@ const CORE_CATEGORY_ORDER: readonly CoreCategoryKey[] = [
   'ST',
 ];
 
+function isValidVacancyCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
 function matchCoreCategory(
   raw: string | null | undefined,
 ): CoreCategoryKey | null {
   const value = raw?.trim();
   if (!value) return null;
-  if (/\bews\b/i.test(value) && !/\b(?:ur|general|unreserved)\b/i.test(value)) {
-    return null;
-  }
-  if (/^(?:sc\s*[/&]\s*st|st\s*[/&]\s*sc)$/i.test(value)) return null;
-  if (/^(?:ur|unreserved|gen(?:eral)?)(?:\b|[\s/(-])/i.test(value)) {
+  const normalized = value.toLowerCase().replace(/\s+/g, ' ');
+  if (
+    /^(?:ur|unreserved|general|gen|general\s*\/\s*ur|ur\s*\/\s*general|general\s*\(\s*ur\s*\)|ur\s*\(\s*general\s*\))$/.test(
+      normalized,
+    )
+  ) {
     return 'General';
   }
-  if (/^obc(?:\b|[\s/(-])/i.test(value)) return 'OBC';
-  if (/^sc(?:\b|[\s/(-])/i.test(value)) return 'SC';
-  if (/^st(?:\b|[\s/(-])/i.test(value)) return 'ST';
+  if (
+    /^(?:obc|obc[-_\s]ncl|obc\s*\(\s*ncl\s*\)|other backward class(?:es)?(?:\s*\(\s*obc\s*\))?)$/.test(
+      normalized,
+    )
+  ) {
+    return 'OBC';
+  }
+  if (/^(?:sc|scheduled castes?(?:\s*\(\s*sc\s*\))?)$/.test(normalized)) {
+    return 'SC';
+  }
+  if (/^(?:st|scheduled tribes?(?:\s*\(\s*st\s*\))?)$/.test(normalized)) {
+    return 'ST';
+  }
   return null;
 }
 
@@ -221,13 +242,41 @@ const INLINE_CATEGORY_COUNT_RE =
 const UNNUMBERED_CORE_CATEGORY_RE =
   /\b(UR|Unreserved|General|OBC|SC|ST)\b(?!\s*(?:\([^)]*\)\s*)?[:=-]\s*\d)/i;
 
+function isExcludedReservationType(
+  reservationType: string | null | undefined,
+): boolean {
+  if (typeof reservationType !== 'string') return false;
+  const normalized = reservationType.trim().toLowerCase();
+  return normalized === 'horizontal' || normalized === 'total';
+}
+
 function extractCoreCategoryVacancies(
+  canonical: ReviewedCategoryVacancy[] | null | undefined,
   breakdown: ReviewedVacancyCount[],
 ): Array<{ category: CoreCategoryKey; count: number }> {
+  if (Array.isArray(canonical)) {
+    const canonicalTotals = new Map<CoreCategoryKey, number>();
+    for (const item of canonical) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const key = matchCoreCategory(item.category);
+      if (!key || !isValidVacancyCount(item.count)) continue;
+      if (!canonicalTotals.has(key)) {
+        canonicalTotals.set(key, item.count);
+      }
+    }
+    if (canonicalTotals.size > 0) {
+      return CORE_CATEGORY_ORDER.flatMap((category) => {
+        const count = canonicalTotals.get(category);
+        return count !== undefined ? [{ category, count }] : [];
+      });
+    }
+  }
+
   const totals = new Map<CoreCategoryKey, number>();
   for (const item of breakdown) {
+    if (isExcludedReservationType(item.reservation_type)) continue;
     const directKey = matchCoreCategory(item.category);
-    if (directKey && typeof item.count === 'number') {
+    if (directKey && isValidVacancyCount(item.count)) {
       totals.set(directKey, (totals.get(directKey) ?? 0) + item.count);
       continue;
     }
@@ -239,7 +288,7 @@ function extractCoreCategoryVacancies(
     for (const match of matches) {
       const key = matchCoreCategory(match[1]);
       const count = Number.parseInt(match[2], 10);
-      if (!key || !Number.isFinite(count)) continue;
+      if (!key || !isValidVacancyCount(count)) continue;
       totals.set(key, (totals.get(key) ?? 0) + count);
     }
   }
@@ -695,11 +744,20 @@ export function JobDetailContent({
     reviewed?.locations?.filter(
       (l): l is string => typeof l === 'string' && Boolean(l.trim()),
     ) ?? [];
-  const breakdown =
-    reviewed?.vacancy_breakdown?.filter((b): b is ReviewedVacancyCount =>
-      Boolean(b && typeof b.count === 'number'),
-    ) ?? [];
-  const coreCategoryVacancies = extractCoreCategoryVacancies(breakdown);
+  const breakdown = Array.isArray(reviewed?.vacancy_breakdown)
+    ? reviewed.vacancy_breakdown.filter((b): b is ReviewedVacancyCount =>
+        Boolean(
+          b &&
+          typeof b === 'object' &&
+          !Array.isArray(b) &&
+          isValidVacancyCount(b.count),
+        ),
+      )
+    : [];
+  const coreCategoryVacancies = extractCoreCategoryVacancies(
+    reviewed?.category_wise_vacancies,
+    breakdown,
+  );
   const hasVacanciesPay =
     vacancies != null ||
     Boolean(payLevel) ||
@@ -708,7 +766,8 @@ export function JobDetailContent({
     Boolean(formattedPay) ||
     Boolean(payConditions) ||
     locations.length > 0 ||
-    breakdown.length > 0;
+    breakdown.length > 0 ||
+    coreCategoryVacancies.length > 0;
 
   // Experience rules
   const experienceRules =
@@ -862,7 +921,7 @@ export function JobDetailContent({
         : []),
     ...(hasExamPrep ? [{ id: 'exam-prep', label: 'Exam prep' }] : []),
     ...(youtubeResources.length
-      ? [{ id: 'videos', label: 'Preparation videos' }]
+      ? [{ id: 'videos', label: 'Prep videos' }]
       : []),
     ...(similarJobs.length || similarJobsSlot
       ? [{ id: 'similar-jobs', label: 'Similar jobs' }]
@@ -888,14 +947,22 @@ export function JobDetailContent({
     </>
   ) : applyUrl ? (
     <>
-      <ExternalLink
-        href={applyUrl}
-        previewOnly={previewOnly}
-        className={styles.primaryAction}
-        icon="external"
-      >
-        {previewOnly ? 'Preview application details' : 'Apply on official site'}
-      </ExternalLink>
+      {previewOnly ? (
+        <ExternalLink
+          href={applyUrl}
+          previewOnly={previewOnly}
+          className={styles.primaryAction}
+          icon="external"
+        >
+          Preview application details
+        </ExternalLink>
+      ) : (
+        <ApplyJobButton
+          id={job.id}
+          applyUrl={applyUrl}
+          className={`${styles.resourceLink} ${styles.primaryAction}`}
+        />
+      )}
       <ExternalLink href={noticeUrl} previewOnly={previewOnly} icon="document">
         {notificationPdf
           ? 'Official notification (PDF)'
@@ -1188,8 +1255,10 @@ export function JobDetailContent({
             </div>
             <p className={styles.overviewLabel}>Minimum qualification</p>
             {(() => {
-              const qualificationPoints =
-                splitQualificationPoints(educationRequired);
+              const qualificationPoints = splitQualificationPoints(
+                educationRequired,
+                { splitSemicolons: true },
+              );
               const optionText = educationOptions
                 .map((o) =>
                   [o.qualification, o.subject_requirement, o.conditions]
@@ -1212,27 +1281,13 @@ export function JobDetailContent({
                   })
                 : qualificationPoints;
 
-              const renderPoints = (points: string[], className: string) =>
-                points.length === 1 ? (
-                  <p className={className}>{points[0]}</p>
-                ) : points.length > 1 ? (
-                  <ul className={styles.introList}>
-                    {points.map((point, idx) => {
-                      const { lead, body } = splitLeadAndBody(point);
-                      return (
-                        <li key={`${idx}-${point.slice(0, 24)}`}>
-                          {lead ? (
-                            <>
-                              <strong>{lead}</strong> {body}
-                            </>
-                          ) : (
-                            body
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null;
+              const renderPoints = (points: string[], className: string) => (
+                <QualificationPoints
+                  points={points}
+                  singleClassName={className}
+                  listClassName={styles.introList}
+                />
+              );
 
               if (educationOptions.length) {
                 return (
@@ -1715,7 +1770,7 @@ export function JobDetailContent({
 
                 {youtubeResources.length ? (
                   <a href="#videos">
-                    Browse preparation videos ({youtubeResources.length})
+                    Watch prep videos
                   </a>
                 ) : null}
               </div>
@@ -1725,7 +1780,7 @@ export function JobDetailContent({
           {youtubeResources.length ? (
             <DetailAccordion
               id="videos"
-              title="Free preparation videos (YouTube)"
+              title="Exam preparation videos"
             >
               <YoutubePrepPlayer videos={youtubeResources} />
             </DetailAccordion>

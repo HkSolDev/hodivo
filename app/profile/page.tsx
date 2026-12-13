@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { ProfileReview } from '@/components/profile/profile-review';
+import { ProfileJobsSection } from '@/components/results/profile-jobs-section';
 import { headers } from 'next/headers';
 import {
   ProfileAccess,
@@ -62,6 +63,7 @@ export default async function ProfilePage() {
   return (
     <ProfileAccess>
       <ProfileForm />
+      <ProfileJobsSection />
       <Link href="/saved">Saved jobs</Link>
     </ProfileAccess>
   );

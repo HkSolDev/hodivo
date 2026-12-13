@@ -39,3 +39,23 @@ export function requireSession(auth: AppAuth) {
     }
   };
 }
+
+export function createSessionGuard(auth: AppAuth | null) {
+  if (auth) return requireSession(auth);
+  return async (_request: FastifyRequest, reply: FastifyReply) =>
+    reply.code(503).send({
+      error: 'Sign-in is temporarily unavailable. Please try again later.',
+    });
+}
+
+export function createOriginGuard(auth: AppAuth | null) {
+  return async (request: FastifyRequest, reply: FastifyReply) => {
+    if (auth && request.headers.origin !== auth.options.baseURL) {
+      logSecurityEvent(request, 'origin_rejected', 'origin_mismatch');
+      return reply.code(403).header('cache-control', 'no-store').send({
+        error:
+          'This request could not be verified. Refresh Aptus and try again.',
+      });
+    }
+  };
+}

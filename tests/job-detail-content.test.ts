@@ -605,14 +605,14 @@ test('renders click-to-play YouTube facade without iframe on initial SSR for sin
       },
     }),
   );
-  assert.match(markup, /Free preparation videos \(YouTube\)/);
+  assert.match(markup, /Exam preparation videos/);
   assert.match(markup, /SSC CGL Strategy Breakdown/);
   assert.match(markup, /StudyIQ/);
   assert.match(
     markup,
     /https:\/\/i\.ytimg\.com\/vi\/dQw4w9WgXcQ\/hqdefault\.jpg/,
   );
-  assert.match(markup, /aria-label="Play SSC CGL Strategy Breakdown"/);
+  assert.match(markup, /aria-label="Play video: SSC CGL Strategy Breakdown"/);
   assert.match(markup, /Open on YouTube/);
   assert.doesNotMatch(markup, /<iframe/i);
   assert.doesNotMatch(markup, /Up next ·/);
@@ -676,7 +676,7 @@ test('ignores invalid or non-YouTube URLs in youtube_resources', () => {
       },
     }),
   );
-  assert.doesNotMatch(markup, /Free preparation videos \(YouTube\)/);
+  assert.doesNotMatch(markup, /Exam preparation videos/);
   assert.doesNotMatch(markup, /Not YouTube|Insecure HTTP|XSS attempt/);
 });
 
@@ -809,11 +809,11 @@ test('renders All details by default with links only for present sections', () =
   assert.match(richMarkup, /id="syllabus"/);
   assert.match(
     richMarkup,
-    /href="#videos"[^>]*><svg[^>]*data-action-icon="video"[\s\S]*?<\/svg>Preparation videos<\/a>/,
+    /href="#videos"[^>]*><svg[^>]*data-action-icon="video"[\s\S]*?<\/svg>Prep videos<\/a>/,
   );
   assert.match(
     richMarkup,
-    /<details id="videos"[^>]*><summary>Free preparation videos \(YouTube\)/,
+    /<details id="videos"[^>]*><summary>Exam preparation videos/,
   );
   assert.equal(richMarkup.match(/id="videos"/g)?.length, 1);
   assert.match(richMarkup, /id="videos"/);
@@ -1093,4 +1093,172 @@ test('parses embedded category counts across sub-posts and ignores non-category 
   )?.[0];
   assert.ok(bhelSummary);
   assert.doesNotMatch(bhelSummary, /Category-wise/);
+});
+
+test('prefers canonical category_wise_vacancies over conflicting legacy breakdown and keeps partial list partial', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        vacancies: 100,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancies: 100,
+          category_wise_vacancies: [
+            { category: 'UR', count: 80 },
+            { category: 'SC', count: 15 },
+          ],
+          vacancy_breakdown: [
+            { category: 'UR', count: 50 },
+            { category: 'OBC', count: 30 },
+            { category: 'SC', count: 20 },
+          ],
+        } as JobDetailData['reviewedDetails'],
+      },
+    }),
+  );
+  const summary = markup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(summary);
+  const categoryGrid = summary.match(
+    /<div class="categoryGrid">[\s\S]*?<\/dd>/,
+  )?.[0];
+  assert.ok(categoryGrid);
+  assert.match(categoryGrid, /General[\s\S]*?80/);
+  assert.match(categoryGrid, /SC[\s\S]*?15/);
+  assert.doesNotMatch(categoryGrid, /OBC/);
+  assert.doesNotMatch(categoryGrid, /ST/);
+  assert.doesNotMatch(categoryGrid, /20/);
+});
+
+test('displays canonical zero, hides null counts, and does not backfill missing categories from legacy breakdown', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        vacancies: 50,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancies: 50,
+          category_wise_vacancies: [
+            { category: 'UR', count: 50 },
+            { category: 'OBC', count: null },
+            { category: 'ST', count: 0 },
+          ],
+          vacancy_breakdown: [
+            { category: 'UR', count: 20 },
+            { category: 'OBC', count: 15 },
+            { category: 'SC', count: 10 },
+            { category: 'ST', count: 5 },
+          ],
+        } as JobDetailData['reviewedDetails'],
+      },
+    }),
+  );
+  const summary = markup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(summary);
+  const categoryGrid = summary.match(
+    /<div class="categoryGrid">[\s\S]*?<\/dd>/,
+  )?.[0];
+  assert.ok(categoryGrid);
+  assert.match(categoryGrid, /General[\s\S]*?50/);
+  assert.match(categoryGrid, /ST[\s\S]*?0/);
+  assert.doesNotMatch(categoryGrid, /OBC/);
+  assert.doesNotMatch(categoryGrid, /SC/);
+});
+
+test('renders job page without throwing when legacy vacancy_breakdown is an object', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancy_breakdown: {
+            UR: 10,
+            OBC: 5,
+          } as unknown as NonNullable<
+            JobDetailData['reviewedDetails']
+          >['vacancy_breakdown'],
+        },
+      },
+    }),
+  );
+  assert.match(markup, /Senior Assistant \(Administration\)/);
+  const summary = markup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(summary);
+  assert.doesNotMatch(summary, /Category-wise/);
+});
+
+test('excludes General Recruitment, ST-PwBD, horizontal reservations, and subtotals from category summary', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        vacancies: 100,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          vacancies: 100,
+          vacancy_breakdown: [
+            { category: 'UR', count: 40 },
+            { category: 'OBC-NCL', count: 27 },
+            { category: 'SC', count: 15 },
+            { category: 'ST', count: 8 },
+            { category: 'General Recruitment', count: 100 },
+            { category: 'ST-PwBD', count: 2 },
+            { category: 'PwBD', count: 4, reservation_type: 'horizontal' },
+            { category: 'Total', count: 100, reservation_type: 'total' },
+          ] as NonNullable<
+            JobDetailData['reviewedDetails']
+          >['vacancy_breakdown'],
+        },
+      },
+    }),
+  );
+  const summary = markup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(summary);
+  const categoryGrid = summary.match(
+    /<div class="categoryGrid">[\s\S]*?<\/dd>/,
+  )?.[0];
+  assert.ok(categoryGrid);
+  assert.match(categoryGrid, /General[\s\S]*?40/);
+  assert.match(categoryGrid, /OBC[\s\S]*?27/);
+  assert.match(categoryGrid, /SC[\s\S]*?15/);
+  assert.match(categoryGrid, /ST[\s\S]*?8/);
+  assert.doesNotMatch(categoryGrid, /140/);
+  assert.doesNotMatch(categoryGrid, /10/);
+  assert.match(markup, /Vacancy breakdown/);
+});
+
+test('hides category-wise card when no usable category counts exist', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, {
+      job: {
+        ...jobWithReviewedDetails,
+        reviewedDetails: {
+          ...jobWithReviewedDetails.reviewedDetails,
+          category_wise_vacancies: [
+            { category: 'UR', count: null },
+            { category: 'EWS', count: 10 },
+          ],
+          vacancy_breakdown: [
+            { category: 'General Recruitment', count: 50 },
+            { category: 'PwBD', count: 3, reservation_type: 'horizontal' },
+          ],
+        } as JobDetailData['reviewedDetails'],
+      },
+    }),
+  );
+  const summary = markup.match(
+    /<dl[^>]+aria-label="Job at a glance"[\s\S]*?<\/dl>/,
+  )?.[0];
+  assert.ok(summary);
+  assert.doesNotMatch(summary, /Category-wise/);
 });
