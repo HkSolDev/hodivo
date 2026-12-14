@@ -9,6 +9,7 @@
     "start": "pnpm serve",
     "serve": "pnpm build:web && tsx --env-file=.env src/server.ts",
     "worker:notifications": "tsx --env-file=.env src/worker/notification-fanout-worker.ts",
+    "send:notification-pilot": "tsx --env-file=.env src/worker/notification-email-worker.ts",
     "cleanup:notifications": "tsx --env-file=.env scripts/cleanup-notification-outbox.ts",
     "cleanup:notifications-neon": "tsx --env-file=.env scripts/cleanup-neon-notification-handoff.ts",
     "backfill:notifications-slave": "tsx --env-file=.env scripts/backfill-notification-slave.ts",

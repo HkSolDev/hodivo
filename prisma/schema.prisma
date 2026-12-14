@@ -655,26 +655,55 @@ enum NotificationDeliveryStatus {
   FAILED
 }
 
+enum NotificationDeliveryAttemptOutcome {
+  ATTEMPTING
+  ACCEPTED
+  SKIPPED_CAPACITY
+  QUOTA_REJECTED
+  AMBIGUOUS
+  ERROR
+}
+
 // Durable per-user delivery row created by the fanout worker from a committed
 // NotificationOutboxEvent. Unique per (eventId, userId, channel).
+// Note: SENT means the email provider accepted the send request (not inbox delivery).
 model NotificationDelivery {
-  id           String                     @id @default(cuid())
-  eventId      String
-  event        NotificationOutboxEvent    @relation(fields: [eventId], references: [id], onDelete: Restrict)
-  userId       String
-  user         AuthUser                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  channel      NotificationChannel        @default(EMAIL)
-  status       NotificationDeliveryStatus @default(QUEUED)
-  attemptCount Int                        @default(0)
-  claimedAt    DateTime?
-  sentAt       DateTime?
-  lastError    String?
-  createdAt    DateTime                   @default(now())
-  updatedAt    DateTime                   @updatedAt
+  id                     String                        @id @default(cuid())
+  eventId                String
+  event                  NotificationOutboxEvent       @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  userId                 String
+  user                   AuthUser                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel                NotificationChannel           @default(EMAIL)
+  status                 NotificationDeliveryStatus    @default(QUEUED)
+  attemptCount           Int                           @default(0)
+  claimedAt              DateTime?
+  provider               String?
+  providerMessageId      String?
+  acceptedAt             DateTime?
+  reconciliationRequired Boolean                       @default(false)
+  sentAt                 DateTime?
+  lastError              String?
+  createdAt              DateTime                      @default(now())
+  updatedAt              DateTime                      @updatedAt
+  attempts               NotificationDeliveryAttempt[]
 
   @@unique([eventId, userId, channel])
   @@index([status, createdAt])
   @@index([userId, status])
+  @@index([provider, acceptedAt])
+}
+
+model NotificationDeliveryAttempt {
+  id                String                             @id @default(cuid())
+  deliveryId        String
+  delivery          NotificationDelivery               @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  provider          String
+  outcome           NotificationDeliveryAttemptOutcome
+  providerMessageId String?
+  errorMessage      String?
+  createdAt         DateTime                           @default(now())
+
+  @@index([deliveryId, createdAt])
 }
 
 enum ImportBatchStatus {

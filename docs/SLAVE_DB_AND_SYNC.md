@@ -128,3 +128,13 @@ pnpm worker:notifications
 pnpm cleanup:notifications
 pnpm cleanup:notifications-neon
 ```
+
+- **Stage 3 run-once pilot send** (`SLAVE_DATABASE_URL` only; single delivery ID verified against `NOTIFICATION_TEST_EMAIL`):
+  - Provider order: `Resend → Brevo → Mailtrap Live Sending`.
+  - `NotificationDelivery.status = 'SENT'` records **provider acceptance** (`provider`, `providerMessageId`, `acceptedAt`, `sentAt`), which is distinct from inbox delivery.
+  - `BREVO_DAILY_LIMIT` (optional) checks local `slave-db` accepted counts for today UTC; account-wide capacity across external senders is outside this pilot.
+  - Ambiguous errors (timeouts, 5xx, unreadable responses) or crashes between acceptance and DB commit leave `reconciliationRequired = true` (`CLAIMED`) so a second run never blindly sends through another provider.
+
+```sh
+pnpm send:notification-pilot <deliveryId>
+```

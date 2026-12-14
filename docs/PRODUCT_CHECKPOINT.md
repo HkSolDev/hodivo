@@ -1,5 +1,18 @@
 # Aptus product checkpoint
 
+## 14 December 2026 (IST) · Notifications pipeline (`feat/notification-outbox-stage1`)
+
+| Stage | Status | What changed |
+| --- | --- | --- |
+| Stage 1B | Committed (`28bdb2e`) | Polymorphic `NotificationOutboxEvent` recorded atomically on Neon for `JOB_PUBLISHED`, `PAPER_PUBLISHED`, `ANSWER_KEY_PUBLISHED`, `ADMIT_CARD_PUBLISHED`, `RESULT_PUBLISHED`, and `CITY_DETAILS_PUBLISHED`. |
+| Stage 2 | Committed (`724df06`) | `sync-worker` copies content + `NotificationOutboxEvent` + `LocalSyncCheckpoint` (`RepeatableRead` snapshots, exact `SyncOutbox` ID acks, `XAUTOCLAIM` recovery, `backfill:notifications-slave`) to `SLAVE_DATABASE_URL`. `notification-fanout-worker` (`hodivo:notifications:v1`) and `cleanup:notifications` (30-day retention) run strictly on `SLAVE_DATABASE_URL`; `cleanup:notifications-neon` retires Neon handoff rows. |
+| Stage 3 Pilot | Local tree (uncommitted) | Run-once pilot (`pnpm send:notification-pilot <deliveryId>`) on `SLAVE_DATABASE_URL` using `Resend → Brevo → Mailtrap Live Sending`. Adds `NotificationDelivery` receipt columns (`provider`, `providerMessageId`, `acceptedAt`, `reconciliationRequired`) and `NotificationDeliveryAttempt`. `SENT` records provider acceptance; ambiguous outcomes and post-accept crashes lock `CLAIMED` + `reconciliationRequired = true`. |
+
+### Stage 1B–3 verification and pending steps
+
+- **Verified locally:** `prisma validate`, `tsc --noEmit`, `tsc -p tsconfig.web.json --noEmit`, focused ESLint, and ephemeral PostgreSQL + `RedisStreamTestServer` suites (`notification-provider.test.ts`, `notification-fanout-database.test.ts`, `notification-outbox-database.test.ts`, `sync-worker.test.ts`, `sync-outbox.test.ts`, `sync-exam-paper.test.ts`, `import-jobs.test.ts`, `legacy-ingest-regression.test.ts`, `exam-updates-api.test.ts`).
+- **Pending before enabling continuous sending:** Apply Prisma migrations to `slave-db` (and Neon), run the first live `pnpm send:notification-pilot <deliveryId>` send to `NOTIFICATION_TEST_EMAIL`, and verify the provider receipt + `NotificationDelivery`/`NotificationDeliveryAttempt` rows.
+
 ## 13 December 2026 (IST) · Hodivo engineering handoff
 
 | PR                                                  | Status at handoff | What changed                                                                                                                                                                                                |
@@ -10,7 +23,7 @@
 | [#113](https://github.com/HkSolDev/hodivo/pull/113) | Merged `c1e7ac3`  | Use Read more / Show less for long single-role qualifications with or without semicolons. Keep separate role previews for combined listings.                                                                |
 | [#114](https://github.com/HkSolDev/hodivo/pull/114) | Merged `6891466`  | Add the visible A–Z control and letter grouping on the main Papers catalogue. Keep filters inside individual exams.                                                                                         |
 | [#115](https://github.com/HkSolDev/hodivo/pull/115) | Merged `ce11393`  | Recognize Coast Guard Assistant Commandant and offer a targeted Amazon search for CGCAT books. The link is a search, with no specific edition verified on Amazon.                                           |
-| [#116](https://github.com/HkSolDev/hodivo/pull/116) | Open              | Cache individual public job pages with one-hour ISR. Keep query-driven hubs dynamic behind their original URLs. Patch Next.js 16.4.6 to send a single Location header on uncached legacy-ID redirects.      |
+| [#116](https://github.com/HkSolDev/hodivo/pull/116) | Merged `c8e8bde`  | Cache individual public job pages with one-hour ISR. Keep query-driven hubs dynamic behind their original URLs. Patch Next.js 16.4.6 to send a single Location header on uncached legacy-ID redirects.      |
 
 ### Verification and outstanding checks
 
