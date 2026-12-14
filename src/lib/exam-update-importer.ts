@@ -11,6 +11,7 @@ import {
   recordRecruitmentUpdateSyncOutbox,
   recordSourceSyncOutbox,
 } from './sync-outbox.js';
+import { recordExamUpdateNotificationOutbox } from './notification-outbox.js';
 import type { SyncEvent } from './sync-queue.js';
 
 export interface ImportExamUpdateItemResult {
@@ -254,6 +255,13 @@ async function processExamUpdateItem(
       }
 
       await recordRecruitmentUpdateSyncOutbox(tx, update.id);
+      if (
+        update.status === 'PUBLISHED' &&
+        update.verifiedAt !== null &&
+        existing?.status !== 'PUBLISHED'
+      ) {
+        await recordExamUpdateNotificationOutbox(tx, update.id, update.kind);
+      }
       await tx.importJobItem.create({
         data: {
           batchId,

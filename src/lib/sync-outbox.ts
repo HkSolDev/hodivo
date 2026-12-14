@@ -5,17 +5,20 @@ import {
   publishConfirmedSyncEvents,
   recruitmentUpdateSyncEvent,
   sourceSyncEvent,
+  userJobTrackingSyncEvent,
   type SyncEvent,
 } from './sync-queue.js';
 
 export const DEFAULT_OUTBOX_BATCH_LIMIT = 100;
 export const MAX_OUTBOX_BATCH_LIMIT = 500;
 
-export type OutboxEntityType = 'SOURCE' | 'EXAM_PAPER' | 'RECRUITMENT_UPDATE';
+export type OutboxEntityType =
+  'SOURCE' | 'EXAM_PAPER' | 'RECRUITMENT_UPDATE' | 'USER_JOB_TRACKING';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
   'EXAM_PAPER',
   'RECRUITMENT_UPDATE',
+  'USER_JOB_TRACKING',
 ];
 
 export type OutboxTxClient = Pick<Prisma.TransactionClient, 'syncOutbox'>;
@@ -71,6 +74,13 @@ export async function recordRecruitmentUpdateSyncOutbox(
   return recordSyncOutbox(db, 'RECRUITMENT_UPDATE', updateId);
 }
 
+export async function recordUserJobTrackingSyncOutbox(
+  db: OutboxTxClient,
+  authUserId: string,
+) {
+  return recordSyncOutbox(db, 'USER_JOB_TRACKING', authUserId);
+}
+
 function toOutboxSyncEvent(
   entityType: OutboxEntityType,
   entityId: string,
@@ -79,11 +89,20 @@ function toOutboxSyncEvent(
   if (entityType === 'RECRUITMENT_UPDATE') {
     return recruitmentUpdateSyncEvent(entityId);
   }
+  if (entityType === 'USER_JOB_TRACKING') {
+    return userJobTrackingSyncEvent(entityId);
+  }
   return sourceSyncEvent(entityId);
 }
 
 function toOutboxEntityType(value: string): OutboxEntityType {
-  if (value === 'EXAM_PAPER' || value === 'RECRUITMENT_UPDATE') return value;
+  if (
+    value === 'EXAM_PAPER' ||
+    value === 'RECRUITMENT_UPDATE' ||
+    value === 'USER_JOB_TRACKING'
+  ) {
+    return value;
+  }
   return 'SOURCE';
 }
 
@@ -165,7 +184,7 @@ export async function publishPendingOutbox(options?: {
     if (group.entityType === 'EXAM_PAPER') distinctExamPapers += 1;
     else if (group.entityType === 'RECRUITMENT_UPDATE') {
       distinctRecruitmentUpdates += 1;
-    } else distinctSources += 1;
+    } else if (group.entityType === 'SOURCE') distinctSources += 1;
     events.push(toOutboxSyncEvent(group.entityType, group.entityId));
   }
 

@@ -34,6 +34,8 @@ const IBPS_HTML = `<html><body>
 </body></html>`;
 
 before(async () => {
+  await prisma.notificationDelivery.deleteMany();
+  await prisma.notificationOutboxEvent.deleteMany();
   await prisma.automatedNoticeRecord.deleteMany();
   await prisma.post.deleteMany();
   await prisma.source.deleteMany();

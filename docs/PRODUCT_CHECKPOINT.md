@@ -1,5 +1,21 @@
 # Aptus product checkpoint
 
+## 14 December 2026 (IST) · Notifications pipeline (`feat/notification-outbox-stage1`)
+
+| Stage         | Status                | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage 1B      | Committed (`28bdb2e`) | Polymorphic `NotificationOutboxEvent` recorded atomically on Neon for `JOB_PUBLISHED`, `PAPER_PUBLISHED`, `ANSWER_KEY_PUBLISHED`, `ADMIT_CARD_PUBLISHED`, `RESULT_PUBLISHED`, and `CITY_DETAILS_PUBLISHED`.                                                                                                                                                                                                                                                                            |
+| Stage 2       | Committed (`724df06`) | `sync-worker` copies content + `NotificationOutboxEvent` + `LocalSyncCheckpoint` (`RepeatableRead` snapshots, exact `SyncOutbox` ID acks, `XAUTOCLAIM` recovery, `backfill:notifications-slave`) to `SLAVE_DATABASE_URL`. `notification-fanout-worker` (`hodivo:notifications:v1`) and `cleanup:notifications` (30-day retention) run strictly on `SLAVE_DATABASE_URL`; `cleanup:notifications-neon` retires Neon handoff rows.                                                        |
+| Stage 3 Pilot | Committed (`98b0545`) | Run-once pilot (`pnpm send:notification-pilot <deliveryId>`) on `SLAVE_DATABASE_URL` using `Resend → Brevo → Mailtrap Live Sending`. Adds `NotificationDelivery` receipt columns (`provider`, `providerMessageId`, `acceptedAt`, `reconciliationRequired`), `NotificationDeliveryAttempt`, and shared responsive HTML + plain-text layout (`notification-email-template.ts`) for `JOB_PUBLISHED` and `ADMIT_CARD_PUBLISHED` (with reviewed-deadline precedence and bold vacancy pill). |
+
+### Architectural rationale & today's verification
+
+- **Why local-only runtime (`SLAVE_DATABASE_URL`):** Offloads fanout, recipient matching, delivery attempts, and 30-day cleanup from Neon so Neon scales to zero between imports. `RepeatableRead` snapshots and `LocalSyncCheckpoint` ensure `SavedJob`/`AppliedJob` state committed before a publication is applied locally before fanout runs.
+- **Why strict fallback & reconciliation locking:** Only verified quota exhaustion (`429` quota / `402` credits) or explicit capacity skip advances to the next provider. Timeouts, 5xx, and post-accept DB crashes lock the row as `CLAIMED` with `reconciliationRequired = true` so a retry never double-sends through another provider (`SENT` = provider acceptance).
+- **Why one shared template:** Keeps brand tokens (`#f5f5f7`, `#ffffff`, `#0051d5`, `Hodivo.` wordmark), HTML escaping, and canonical `https://hodivo.app` links identical across Resend, Brevo, and Mailtrap.
+- **Verified today:** Automated `prisma validate`, `tsc`, focused ESLint, and ephemeral Postgres + `RedisStreamTestServer` suites passed. Live isolated pilot sends to `hemantkumar4213@gmail.com` via **Resend**, **Brevo** (after authorizing `106.215.162.43`), and **Mailtrap Live Sending** all returned `SENT` receipts in `aptus_slave` and arrived in Gmail.
+- **Still off before subscriber rollout:** Continuous delivery worker, Hodivo-owned opt-in & signed one-click `List-Unsubscribe` across all three providers, and production `prisma migrate deploy` on Neon and `slave-db`.
+
 ## 13 December 2026 (IST) · Hodivo engineering handoff
 
 | PR                                                  | Status at handoff | What changed                                                                                                                                                                                                |
@@ -10,7 +26,7 @@
 | [#113](https://github.com/HkSolDev/hodivo/pull/113) | Merged `c1e7ac3`  | Use Read more / Show less for long single-role qualifications with or without semicolons. Keep separate role previews for combined listings.                                                                |
 | [#114](https://github.com/HkSolDev/hodivo/pull/114) | Merged `6891466`  | Add the visible A–Z control and letter grouping on the main Papers catalogue. Keep filters inside individual exams.                                                                                         |
 | [#115](https://github.com/HkSolDev/hodivo/pull/115) | Merged `ce11393`  | Recognize Coast Guard Assistant Commandant and offer a targeted Amazon search for CGCAT books. The link is a search, with no specific edition verified on Amazon.                                           |
-| [#116](https://github.com/HkSolDev/hodivo/pull/116) | Open              | Cache individual public job pages with one-hour ISR. Keep query-driven hubs dynamic behind their original URLs. Patch Next.js 16.4.6 to send a single Location header on uncached legacy-ID redirects.      |
+| [#116](https://github.com/HkSolDev/hodivo/pull/116) | Merged `c8e8bde`  | Cache individual public job pages with one-hour ISR. Keep query-driven hubs dynamic behind their original URLs. Patch Next.js 16.4.6 to send a single Location header on uncached legacy-ID redirects.      |
 
 ### Verification and outstanding checks
 

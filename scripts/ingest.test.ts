@@ -5,7 +5,7 @@ import { prisma } from '../src/db.js';
 
 const token = 'fictional-ingest-credential-for-tests-only';
 
-await test('legacy replacement does not invent first-publication dates', async (t) => {
+await test('legacy updates preserve the first-publication date', async (t) => {
   const server = buildApp(undefined, {
     AUTH_ENABLED: 'false',
     INGEST_TOKEN: token,
@@ -27,16 +27,22 @@ await test('legacy replacement does not invent first-publication dates', async (
     rawHash: 'old',
   }));
   replace(prisma.source, 'upsert', async () => ({ id: 'fixture-source' }));
-  replace(prisma.post, 'findMany', async () => [{ id: 'fixture-post' }]);
-  replace(prisma.post, 'deleteMany', async () => ({ count: 1 }));
+  replace(prisma.post, 'findMany', async () => [
+    { id: 'fixture-post', postName: 'Existing role' },
+  ]);
   replace(prisma.syncOutbox, 'create', async () => ({ id: 'fixture-outbox' }));
+  replace(prisma.syncOutbox, 'findMany', async () => []);
   const dates: unknown[] = [];
   replace(
     prisma.post,
-    'createMany',
-    async (args: { data: Array<{ publishedAt?: Date | null }> }) => {
-      dates.push(...args.data.map((row) => row.publishedAt));
-      return { count: args.data.length };
+    'update',
+    async (args: {
+      where: { id: string };
+      data: { publishedAt?: Date | null };
+    }) => {
+      assert.equal(args.where.id, 'fixture-post');
+      dates.push(args.data.publishedAt);
+      return { id: 'fixture-post' };
     },
   );
   let committed = false;
@@ -77,7 +83,7 @@ await test('legacy replacement does not invent first-publication dates', async (
     });
     assert.equal(response.statusCode, 200);
   }
-  assert.deepEqual(dates, [null, null]);
+  assert.deepEqual(dates, [undefined, undefined]);
   assert.deepEqual(notifications, [
     '/api/revalidate-jobs?jobId=fixture-post',
     '/api/revalidate-jobs',

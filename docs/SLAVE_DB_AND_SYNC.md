@@ -100,3 +100,42 @@ node --import tsx --no-network-family-autoselection --env-file=.env scripts/impo
    - `slave-db` (`SLAVE_DATABASE_URL`): `DATABASE_URL="$SLAVE_DATABASE_URL" npx prisma migrate deploy --config prisma7.config.ts`
 2. Rebuild `aptus-api` and `sync-worker` so the updated Prisma client is bundled.
 3. If an API response payload changed, bump the cache version prefix (e.g., `v2` → `v3` in `src/lib/public-jobs-cache.ts`) or delete `hodivo:jobs:*` keys. **Avoid `FLUSHDB` on DB 0** while sharing DB 0 with `hodivo:sync:v1` (`sync-worker` self-heals `NOGROUP` automatically, but `FLUSHDB` drops queued events).
+
+---
+
+## 5. Notification Fanout Worker & Retention
+
+Notifications sync from Neon through `sync-worker` and execute **exclusively on `slave-db` (`SLAVE_DATABASE_URL`)**:
+
+- **Handoff via `sync-worker`**: Manual imports record `NotificationOutboxEvent` and `SyncOutbox` atomically on Neon (`DATABASE_URL`). `sync-worker` flushes any `USER_JOB_TRACKING` (`SavedJob`/`AppliedJob`) mutations committed up to the event timestamp, copies the content + `NotificationOutboxEvent` + `LocalSyncCheckpoint` in the **same local `slave-db` transaction**, marks `transferredToSlaveAt` on Neon, and dispatches the event ID to `hodivo:notifications:v1` only after the local transaction commits.
+- **Zero Neon dependency in notification runtime**: `notification-fanout-worker` (`src/worker/notification-fanout-worker.ts`, group `hodivo-notification-fanout`) and `cleanup:notifications` connect **only** to `SLAVE_DATABASE_URL` (startup fails if `SLAVE_DATABASE_URL` is missing or matches `DATABASE_URL`, or if `NOTIFICATIONS_PILOT_ENABLED=true` with an empty `NOTIFICATIONS_PILOT_USER_IDS`). All event lookup, recovery, recipient readiness (`LocalSyncCheckpoint`), matching, delivery creation, and retries run locally on `slave-db`, including while idle.
+- **Bootstrap `slave-db` before enabling the pilot**:
+
+```sh
+pnpm backfill:notifications-slave
+```
+
+- **Start the fanout worker** (using the existing `api.Dockerfile` / Node image):
+
+```sh
+pnpm worker:notifications
+```
+
+- **30-day local retention & Neon handoff retirement**:
+  - `cleanup:notifications` (local `SLAVE_DATABASE_URL` only): deletes local `NotificationDelivery` and `NotificationOutboxEvent` rows older than 30 days from `createdAt` regardless of event/delivery status in bounded batches, without touching `Post`, `ExamPaper`, or `RecruitmentUpdate`.
+  - `cleanup:notifications-neon` (Neon `DATABASE_URL`): retires transferred (`transferredToSlaveAt != null`) and expired (`>30 days`) `NotificationOutboxEvent` handoff rows from Neon in bounded batches so primary storage stays lean.
+
+```sh
+pnpm cleanup:notifications
+pnpm cleanup:notifications-neon
+```
+
+- **Stage 3 run-once pilot send** (`SLAVE_DATABASE_URL` only; single delivery ID verified against `NOTIFICATION_TEST_EMAIL`):
+  - Provider order: `Resend → Brevo → Mailtrap Live Sending`.
+  - `NotificationDelivery.status = 'SENT'` records **provider acceptance** (`provider`, `providerMessageId`, `acceptedAt`, `sentAt`), which is distinct from inbox delivery.
+  - `BREVO_DAILY_LIMIT` (optional) checks local `slave-db` accepted counts for today UTC; account-wide capacity across external senders is outside this pilot.
+  - Ambiguous errors (timeouts, 5xx, unreadable responses) or crashes between acceptance and DB commit leave `reconciliationRequired = true` (`CLAIMED`) so a second run never blindly sends through another provider.
+
+```sh
+pnpm send:notification-pilot <deliveryId>
+```
