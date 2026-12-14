@@ -55,7 +55,13 @@ test(
       NOTIFICATIONS_PILOT_USER_IDS: 'u-saved,u-applied,u-multi,u-other',
     };
 
-    for (const id of ['u-saved', 'u-applied', 'u-multi', 'u-other', 'u-nonpilot']) {
+    for (const id of [
+      'u-saved',
+      'u-applied',
+      'u-multi',
+      'u-other',
+      'u-nonpilot',
+    ]) {
       await master.authUser.create({
         data: { id, name: id, email: `${id}@example.test` },
       });
@@ -171,9 +177,10 @@ test(
       'ADMIT_CARD',
     );
     await syncRecruitmentUpdate(postScopedNotice.id, master, slave);
-    const postScopedEvent = await slave.notificationOutboxEvent.findUniqueOrThrow({
-      where: { dedupeKey: `ADMIT_CARD_PUBLISHED:${postScopedNotice.id}` },
-    });
+    const postScopedEvent =
+      await slave.notificationOutboxEvent.findUniqueOrThrow({
+        where: { dedupeKey: `ADMIT_CARD_PUBLISHED:${postScopedNotice.id}` },
+      });
 
     const disabledRes = await fanoutNotificationEvent(postScopedEvent.id, {
       slave,
@@ -233,16 +240,28 @@ test(
       }),
     );
     assert.equal(
-      await slave.notificationDelivery.count({ where: { eventId: wideEvent.id } }),
+      await slave.notificationDelivery.count({
+        where: { eventId: wideEvent.id },
+      }),
       2,
     );
 
     await Promise.all([
-      fanoutNotificationEvent(wideEvent.id, { slave, env: baseEnv, batchSize: 2 }),
-      fanoutNotificationEvent(wideEvent.id, { slave, env: baseEnv, batchSize: 2 }),
+      fanoutNotificationEvent(wideEvent.id, {
+        slave,
+        env: baseEnv,
+        batchSize: 2,
+      }),
+      fanoutNotificationEvent(wideEvent.id, {
+        slave,
+        env: baseEnv,
+        batchSize: 2,
+      }),
     ]);
     assert.equal(
-      await slave.notificationDelivery.count({ where: { eventId: wideEvent.id } }),
+      await slave.notificationDelivery.count({
+        where: { eventId: wideEvent.id },
+      }),
       3,
     );
 
@@ -360,7 +379,9 @@ test(
     });
     await fanoutNotificationEvent(upscEvent.id, { slave, env: baseEnv });
     assert.equal(
-      await slave.notificationDelivery.count({ where: { eventId: upscEvent.id } }),
+      await slave.notificationDelivery.count({
+        where: { eventId: upscEvent.id },
+      }),
       0,
     );
 
@@ -383,7 +404,11 @@ test(
         details: { availability: 'AVAILABLE' },
       },
     });
-    await recordExamUpdateNotificationOutbox(master, cityNotice.id, 'CITY_DETAILS');
+    await recordExamUpdateNotificationOutbox(
+      master,
+      cityNotice.id,
+      'CITY_DETAILS',
+    );
     await applySyncEvent(
       { entityType: 'RECRUITMENT_UPDATE', entityId: cityNotice.id },
       master,
@@ -419,7 +444,9 @@ test(
       }),
     );
     assert.equal(
-      await slave.notificationDelivery.count({ where: { eventId: cityEvent.id } }),
+      await slave.notificationDelivery.count({
+        where: { eventId: cityEvent.id },
+      }),
       3,
     );
 
@@ -432,7 +459,9 @@ test(
     assert.equal(reclaimed.processed, 1);
     assert.equal(reclaimed.acked, 1);
     assert.equal(
-      await slave.notificationDelivery.count({ where: { eventId: cityEvent.id } }),
+      await slave.notificationDelivery.count({
+        where: { eventId: cityEvent.id },
+      }),
       3,
     );
   },
@@ -656,7 +685,9 @@ test(
     assert.equal(newConsumerRes.processed, 1);
     assert.equal(newConsumerRes.acked, 1);
     assert.equal(
-      await slave.notificationDelivery.count({ where: { eventId: syncedEvent.id } }),
+      await slave.notificationDelivery.count({
+        where: { eventId: syncedEvent.id },
+      }),
       1,
     );
     assert.equal(await master.notificationDelivery.count(), 0);
@@ -684,7 +715,9 @@ test(
     });
     assert.equal(afterSignupRes.status, 'already_completed');
     assert.equal(
-      await slave.notificationDelivery.count({ where: { eventId: zeroEvent.id } }),
+      await slave.notificationDelivery.count({
+        where: { eventId: zeroEvent.id },
+      }),
       0,
     );
 
@@ -735,7 +768,9 @@ test(
     assert.equal(localCleanup.batches, 2);
 
     assert.ok(
-      await slave.notificationOutboxEvent.findUnique({ where: { id: zeroEvent.id } }),
+      await slave.notificationOutboxEvent.findUnique({
+        where: { id: zeroEvent.id },
+      }),
     );
     assert.ok(await slave.post.findUnique({ where: { id: post1.id } }));
     assert.ok(
@@ -806,7 +841,9 @@ test(
     assert.ok(await slave.post.findUnique({ where: { id: samePost1.id } }));
     assert.ok(await slave.post.findUnique({ where: { id: samePost2.id } }));
     assert.equal(
-      await slave.savedJob.count({ where: { authUserId: 'u-r1', postId: samePost1.id } }),
+      await slave.savedJob.count({
+        where: { authUserId: 'u-r1', postId: samePost1.id },
+      }),
       1,
     );
 
@@ -814,9 +851,16 @@ test(
     await runNotificationBootstrap(master, slave, baseEnv);
     const concurrentSaveAt = new Date(Date.now() + 50);
     await master.savedJob.create({
-      data: { authUserId: 'u-r2', postId: samePost1.id, savedAt: concurrentSaveAt },
+      data: {
+        authUserId: 'u-r2',
+        postId: samePost1.id,
+        savedAt: concurrentSaveAt,
+      },
     });
-    const concurrentOutbox = await recordUserJobTrackingSyncOutbox(master, 'u-r2');
+    const concurrentOutbox = await recordUserJobTrackingSyncOutbox(
+      master,
+      'u-r2',
+    );
     assert.equal(
       (
         await master.syncOutbox.findUniqueOrThrow({
@@ -837,7 +881,9 @@ test(
       null,
     );
     assert.equal(
-      await slave.savedJob.count({ where: { authUserId: 'u-r2', postId: samePost1.id } }),
+      await slave.savedJob.count({
+        where: { authUserId: 'u-r2', postId: samePost1.id },
+      }),
       1,
     );
 
@@ -878,7 +924,11 @@ test(
             publishedAt: new Date(),
           },
         });
-        await recordExamUpdateNotificationOutbox(tx, raceNotice.id, 'ADMIT_CARD');
+        await recordExamUpdateNotificationOutbox(
+          tx,
+          raceNotice.id,
+          'ADMIT_CARD',
+        );
       }),
     ]);
     const slaveRaceNotice = await slave.recruitmentUpdate.findUniqueOrThrow({
@@ -996,9 +1046,11 @@ test(
     }
     assert.ok(drained >= 1);
 
-    const importedEvent = await slave.notificationOutboxEvent.findUniqueOrThrow({
-      where: { dedupeKey: `JOB_PUBLISHED:${importedPostId}` },
-    });
+    const importedEvent = await slave.notificationOutboxEvent.findUniqueOrThrow(
+      {
+        where: { dedupeKey: `JOB_PUBLISHED:${importedPostId}` },
+      },
+    );
 
     // Make Neon completely unreachable (disconnect client + invalid DATABASE_URL).
     await master.$disconnect();

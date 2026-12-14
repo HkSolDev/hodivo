@@ -458,7 +458,12 @@ test(
     );
 
     // 3c. Legacy re-import via POST /api/internal/ingest preserves Post ID and pending NotificationOutboxEvent.
-    for (const key of ['post', 'source', 'syncOutbox', '$transaction'] as const) {
+    for (const key of [
+      'post',
+      'source',
+      'syncOutbox',
+      '$transaction',
+    ] as const) {
       const original = Reflect.get(prisma, key);
       const value =
         key === '$transaction'
@@ -516,14 +521,18 @@ test(
     `);
 
     const countBeforeRollback = await database.notificationOutboxEvent.count();
-    const failRes = await postAdmin(importExamUpdatesUrl, 'notif-rollback-test', {
-      updates: [
-        makeAdmitCard({
-          slug: 'ssc-cgl-2026-rollback-admit-card',
-          sourceItemKey: 'notice-cgl-2026-rollback-admit',
-        }),
-      ],
-    });
+    const failRes = await postAdmin(
+      importExamUpdatesUrl,
+      'notif-rollback-test',
+      {
+        updates: [
+          makeAdmitCard({
+            slug: 'ssc-cgl-2026-rollback-admit-card',
+            sourceItemKey: 'notice-cgl-2026-rollback-admit',
+          }),
+        ],
+      },
+    );
     assert.equal(failRes.statusCode, 200);
     assert.equal(failRes.json().failed, 1);
     assert.equal(

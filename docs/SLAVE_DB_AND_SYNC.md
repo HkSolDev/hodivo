@@ -106,6 +106,7 @@ node --import tsx --no-network-family-autoselection --env-file=.env scripts/impo
 ## 5. Notification Fanout Worker & Retention
 
 Notifications sync from Neon through `sync-worker` and execute **exclusively on `slave-db` (`SLAVE_DATABASE_URL`)**:
+
 - **Handoff via `sync-worker`**: Manual imports record `NotificationOutboxEvent` and `SyncOutbox` atomically on Neon (`DATABASE_URL`). `sync-worker` flushes any `USER_JOB_TRACKING` (`SavedJob`/`AppliedJob`) mutations committed up to the event timestamp, copies the content + `NotificationOutboxEvent` + `LocalSyncCheckpoint` in the **same local `slave-db` transaction**, marks `transferredToSlaveAt` on Neon, and dispatches the event ID to `hodivo:notifications:v1` only after the local transaction commits.
 - **Zero Neon dependency in notification runtime**: `notification-fanout-worker` (`src/worker/notification-fanout-worker.ts`, group `hodivo-notification-fanout`) and `cleanup:notifications` connect **only** to `SLAVE_DATABASE_URL` (startup fails if `SLAVE_DATABASE_URL` is missing or matches `DATABASE_URL`, or if `NOTIFICATIONS_PILOT_ENABLED=true` with an empty `NOTIFICATIONS_PILOT_USER_IDS`). All event lookup, recovery, recipient readiness (`LocalSyncCheckpoint`), matching, delivery creation, and retries run locally on `slave-db`, including while idle.
 - **Bootstrap `slave-db` before enabling the pilot**:

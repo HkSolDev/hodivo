@@ -19,7 +19,12 @@ export type PilotDeliveryResult =
       acceptedAt: string;
     }
   | {
-      status: 'not_found' | 'already_processed' | 'recipient_mismatch' | 'ineligible' | 'already_claimed';
+      status:
+        | 'not_found'
+        | 'already_processed'
+        | 'recipient_mismatch'
+        | 'ineligible'
+        | 'already_claimed';
       deliveryId: string;
       reason: string;
     }

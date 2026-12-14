@@ -13,10 +13,7 @@ export const DEFAULT_OUTBOX_BATCH_LIMIT = 100;
 export const MAX_OUTBOX_BATCH_LIMIT = 500;
 
 export type OutboxEntityType =
-  | 'SOURCE'
-  | 'EXAM_PAPER'
-  | 'RECRUITMENT_UPDATE'
-  | 'USER_JOB_TRACKING';
+  'SOURCE' | 'EXAM_PAPER' | 'RECRUITMENT_UPDATE' | 'USER_JOB_TRACKING';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
   'EXAM_PAPER',

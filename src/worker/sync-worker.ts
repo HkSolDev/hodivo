@@ -43,7 +43,15 @@ function toJsonInput(
 
 type MasterSnapshotClient = Pick<
   PrismaClient,
-  'source' | 'recruitment' | 'examPaper' | 'recruitmentUpdate' | 'authUser' | 'savedJob' | 'appliedJob' | 'syncOutbox' | 'notificationOutboxEvent'
+  | 'source'
+  | 'recruitment'
+  | 'examPaper'
+  | 'recruitmentUpdate'
+  | 'authUser'
+  | 'savedJob'
+  | 'appliedJob'
+  | 'syncOutbox'
+  | 'notificationOutboxEvent'
 >;
 
 async function readMasterSnapshot<T>(
@@ -470,24 +478,27 @@ export async function syncExamPaper(
   master: PrismaClient = prisma,
   slave: PrismaClient = prismaRead,
 ): Promise<{ deleted: boolean; examKey: string | null; slug: string | null }> {
-  const { paper, masterEvents } = await readMasterSnapshot(master, async (tx) => {
-    const paper = await tx.examPaper.findUnique({
-      where: { id: paperId },
-    });
-    if (!paper) {
-      return { paper: null, masterEvents: [] as NotificationOutboxEvent[] };
-    }
-    const masterEvents = tx.notificationOutboxEvent
-      ? await tx.notificationOutboxEvent.findMany({
-          where: {
-            paperId: paper.id,
-            createdAt: { gt: getNotificationExpiryCutoff() },
-          },
-          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        })
-      : [];
-    return { paper, masterEvents };
-  });
+  const { paper, masterEvents } = await readMasterSnapshot(
+    master,
+    async (tx) => {
+      const paper = await tx.examPaper.findUnique({
+        where: { id: paperId },
+      });
+      if (!paper) {
+        return { paper: null, masterEvents: [] as NotificationOutboxEvent[] };
+      }
+      const masterEvents = tx.notificationOutboxEvent
+        ? await tx.notificationOutboxEvent.findMany({
+            where: {
+              paperId: paper.id,
+              createdAt: { gt: getNotificationExpiryCutoff() },
+            },
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          })
+        : [];
+      return { paper, masterEvents };
+    },
+  );
 
   if (!paper) {
     const existing = await slave.examPaper.findUnique({
@@ -730,7 +741,9 @@ export async function syncUserJobTracking(
       select: { id: true },
     });
     const slavePostIdSet = new Set(existingSlavePosts.map((row) => row.id));
-    const missingPostIds = trackedPostIds.filter((id) => !slavePostIdSet.has(id));
+    const missingPostIds = trackedPostIds.filter(
+      (id) => !slavePostIdSet.has(id),
+    );
     if (missingPostIds.length > 0) {
       const masterPosts = await master.post.findMany({
         where: { id: { in: missingPostIds } },
@@ -937,11 +950,15 @@ export async function runNotificationBootstrap(
   }
   await slave.savedJob.deleteMany({
     where:
-      trackedUserIds.length > 0 ? { authUserId: { notIn: trackedUserIds } } : {},
+      trackedUserIds.length > 0
+        ? { authUserId: { notIn: trackedUserIds } }
+        : {},
   });
   await slave.appliedJob.deleteMany({
     where:
-      trackedUserIds.length > 0 ? { authUserId: { notIn: trackedUserIds } } : {},
+      trackedUserIds.length > 0
+        ? { authUserId: { notIn: trackedUserIds } }
+        : {},
   });
 
   const checkpointDate = await computeUserTrackingCheckpoint(master);
@@ -1013,8 +1030,14 @@ export async function runBackfill(
   });
 
   const [savedUsers, appliedUsers] = await Promise.all([
-    master.savedJob.findMany({ select: { authUserId: true }, distinct: ['authUserId'] }),
-    master.appliedJob.findMany({ select: { authUserId: true }, distinct: ['authUserId'] }),
+    master.savedJob.findMany({
+      select: { authUserId: true },
+      distinct: ['authUserId'],
+    }),
+    master.appliedJob.findMany({
+      select: { authUserId: true },
+      distinct: ['authUserId'],
+    }),
   ]);
   const trackedUserIds = [
     ...new Set([
@@ -1026,10 +1049,16 @@ export async function runBackfill(
     await syncUserJobTracking(userId, master, slave);
   }
   await slave.savedJob.deleteMany({
-    where: trackedUserIds.length > 0 ? { authUserId: { notIn: trackedUserIds } } : {},
+    where:
+      trackedUserIds.length > 0
+        ? { authUserId: { notIn: trackedUserIds } }
+        : {},
   });
   await slave.appliedJob.deleteMany({
-    where: trackedUserIds.length > 0 ? { authUserId: { notIn: trackedUserIds } } : {},
+    where:
+      trackedUserIds.length > 0
+        ? { authUserId: { notIn: trackedUserIds } }
+        : {},
   });
   const checkpointDate = await computeUserTrackingCheckpoint(master);
   await slave.$transaction((tx) =>

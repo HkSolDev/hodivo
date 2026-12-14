@@ -3,7 +3,11 @@ import { prisma, prismaRead } from '../src/db.js';
 import { runNotificationBootstrap } from '../src/worker/sync-worker.js';
 
 async function main() {
-  const counts = await runNotificationBootstrap(prisma, prismaRead, process.env);
+  const counts = await runNotificationBootstrap(
+    prisma,
+    prismaRead,
+    process.env,
+  );
   console.log('notification-slave bootstrap complete:', JSON.stringify(counts));
 }
 

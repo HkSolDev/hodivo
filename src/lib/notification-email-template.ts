@@ -60,7 +60,9 @@ export function sanitizeHttpUrl(rawUrl: string): string {
   return parsed.toString();
 }
 
-export function formatDeadlineIst(date: Date | null | undefined): string | null {
+export function formatDeadlineIst(
+  date: Date | null | undefined,
+): string | null {
   if (!date || Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat('en-IN', {
     day: 'numeric',
@@ -251,7 +253,13 @@ export function renderHodivoNotificationEmail(
       textLines.push(`  ${row.url}`);
     }
   }
-  textLines.push('', `${input.buttonLabel}: ${buttonUrl}`, '', '---', input.footerReason);
+  textLines.push(
+    '',
+    `${input.buttonLabel}: ${buttonUrl}`,
+    '',
+    '---',
+    input.footerReason,
+  );
   if (preferencesUrl) {
     textLines.push(
       `${input.preferencesLabel || 'Manage email preferences'}: ${preferencesUrl}`,
@@ -402,9 +410,8 @@ export function buildAdmitCardEmail(params: {
   recipientTracksRecruitment?: boolean;
 }): RenderedHodivoEmail {
   const title = params.title.trim();
-  const isCallLetter = /\binterview\b.*\bcall\s*letter\b|\bcall\s*letter\b/i.test(
-    title,
-  );
+  const isCallLetter =
+    /\binterview\b.*\bcall\s*letter\b|\bcall\s*letter\b/i.test(title);
   const examPrefix = params.examTitle?.trim();
   const shortSubject = isCallLetter
     ? examPrefix
@@ -441,7 +448,8 @@ export function buildAdmitCardEmail(params: {
     summary,
     buttonLabel,
     buttonUrl: `https://hodivo.app/exam-updates/${encodeURIComponent(params.slug)}`,
-    footerReason: 'You received this alert because you track this recruitment on Hodivo.',
+    footerReason:
+      'You received this alert because you track this recruitment on Hodivo.',
     preferencesUrl: 'https://hodivo.app/profile',
     preferencesLabel: 'Manage saved & applied jobs',
   });

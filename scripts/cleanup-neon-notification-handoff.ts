@@ -5,7 +5,10 @@ import { cleanupNeonNotificationHandoff } from '../src/lib/notification-cleanup.
 async function main() {
   try {
     const result = await cleanupNeonNotificationHandoff({ database: prisma });
-    console.log('neon-notification-handoff-cleanup complete:', JSON.stringify(result));
+    console.log(
+      'neon-notification-handoff-cleanup complete:',
+      JSON.stringify(result),
+    );
   } finally {
     await prisma.$disconnect();
   }

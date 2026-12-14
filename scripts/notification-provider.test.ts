@@ -59,10 +59,9 @@ test('Provider fallback: Resend quota -> Brevo retry-queue acceptance stops fall
       const url = String(input);
       urls.push(url);
       if (url.includes('resend.com')) {
-        return new Response(
-          JSON.stringify({ name: 'daily_quota_exceeded' }),
-          { status: 429 },
-        );
+        return new Response(JSON.stringify({ name: 'daily_quota_exceeded' }), {
+          status: 429,
+        });
       }
       return new Response(JSON.stringify({ messageId: '<brevo-queued-1>' }), {
         status: 201,
@@ -154,10 +153,9 @@ test('Provider fallback: all providers unavailable returns no_available_provider
     fetchFn: async (input) => {
       const url = String(input);
       if (url.includes('resend.com')) {
-        return new Response(
-          JSON.stringify({ name: 'daily_quota_exceeded' }),
-          { status: 429 },
-        );
+        return new Response(JSON.stringify({ name: 'daily_quota_exceeded' }), {
+          status: 429,
+        });
       }
       if (url.includes('brevo.com')) {
         return new Response(JSON.stringify({ code: 'not_enough_credits' }), {
@@ -471,7 +469,10 @@ test(
       },
     });
     assert.equal(jobRes.status, 'sent');
-    assert.equal(sentPayload.subject, 'New job: Rajasthan Junior Engineer 2026');
+    assert.equal(
+      sentPayload.subject,
+      'New job: Rajasthan Junior Engineer 2026',
+    );
     assert.match(String(sentPayload.html ?? ''), /View job details/);
     assert.match(
       String(sentPayload.html ?? ''),

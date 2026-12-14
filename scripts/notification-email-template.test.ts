@@ -72,15 +72,9 @@ test('buildJobPublishedEmail uses verified structured detail when available and 
     isPreview: true,
   });
   assert.match(withDetail.html, /font-weight: 700[^>]*>14 vacancies</);
-  assert.match(
-    withDetail.html,
-    /Monthly honorarium Rs\. 1,04,173–1,43,444\./,
-  );
+  assert.match(withDetail.html, /Monthly honorarium Rs\. 1,04,173–1,43,444\./);
   assert.match(withDetail.text, /14 vacancies/);
-  assert.match(
-    withDetail.text,
-    /Monthly honorarium Rs\. 1,04,173–1,43,444\./,
-  );
+  assert.match(withDetail.text, /Monthly honorarium Rs\. 1,04,173–1,43,444\./);
   assert.doesNotMatch(withDetail.html, /Review eligibility criteria/);
 
   const withoutDetail = buildJobPublishedEmail({
@@ -118,14 +112,18 @@ test('buildJobPublishedEmail omits missing organization and deadline cleanly', (
 test('buildAdmitCardEmail differentiates interview call letter vs admit card', () => {
   const callLetter = buildAdmitCardEmail({
     slug: 'ibps-crp-spl-xvi-2026-interview-call-letter',
-    title: 'IBPS Specialist Officers (CRP SPL-XVI) Interview Call Letter 2026 Released',
+    title:
+      'IBPS Specialist Officers (CRP SPL-XVI) Interview Call Letter 2026 Released',
     summary: null,
     examTitle: 'IBPS SO',
     recipientTracksRecruitment: true,
   });
   assert.equal(callLetter.subject, 'IBPS SO: Interview call letter released');
   assert.match(callLetter.html, /Interview call letter/);
-  assert.match(callLetter.html, /Your IBPS SO interview call letter is available/);
+  assert.match(
+    callLetter.html,
+    /Your IBPS SO interview call letter is available/,
+  );
   assert.match(callLetter.html, /View call letter update/);
   assert.match(
     callLetter.html,
@@ -191,7 +189,10 @@ test('renderHodivoNotificationEmail escapes imported HTML and rejects unsafe URL
   });
 
   assert.doesNotMatch(escaped.html, /<script>/);
-  assert.match(escaped.html, /&lt;script&gt;alert\(&quot;xss&quot;\)&lt;\/script&gt;/);
+  assert.match(
+    escaped.html,
+    /&lt;script&gt;alert\(&quot;xss&quot;\)&lt;\/script&gt;/,
+  );
   assert.match(escaped.html, /Board &amp; Co &quot;Test&quot;/);
 
   assert.throws(() =>

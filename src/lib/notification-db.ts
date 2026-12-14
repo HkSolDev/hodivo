@@ -3,7 +3,9 @@ import { PrismaClient } from '../../generated/prisma/index.js';
 
 export const USER_JOB_TRACKING_CHECKPOINT_KEY = 'USER_JOB_TRACKING';
 
-export function createPrismaClientFromUrl(connectionString: string): PrismaClient {
+export function createPrismaClientFromUrl(
+  connectionString: string,
+): PrismaClient {
   const schema = new URL(connectionString).searchParams.get('schema');
   const adapter = new PrismaPg(
     { connectionString },

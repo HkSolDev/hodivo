@@ -15,31 +15,34 @@ const EXAM_KEY_ALIASES: Readonly<Record<string, string>> = {
   'ssc-gd-constable': 'ssc-gd',
 };
 
-const VERIFIED_RELATED_EXAM_TRACKS: Readonly<Record<string, readonly string[]>> =
-  {
-    'ssc-cgl': ['ssc-chsl', 'ssc-cpo'],
-    'ssc-chsl': ['ssc-cgl', 'ssc-mts'],
-    'ssc-mts': ['ssc-chsl'],
-    'ssc-cpo': ['ssc-cgl'],
-    'ssc-gd': ['rpf-constable', 'crpf-constable'],
-    'rpf-constable': ['ssc-gd', 'crpf-constable'],
-    'ibps-po': ['ibps-clerk', 'sbi-po'],
-    'ibps-clerk': ['ibps-po', 'sbi-clerk'],
-    'ibps-rrb-po': ['ibps-rrb-clerk'],
-    'ibps-rrb-clerk': ['ibps-rrb-po'],
-    'sbi-po': ['ibps-po', 'sbi-clerk'],
-    'sbi-clerk': ['ibps-clerk', 'sbi-po'],
-    'rrb-ntpc': ['rrb-group-d'],
-    'rrb-group-d': ['rrb-ntpc'],
-    'upsc-cds': ['afcat'],
-    afcat: ['upsc-cds'],
-    ctet: ['uptet', 'htet', 'reet'],
-    uptet: ['ctet'],
-    htet: ['ctet'],
-    reet: ['ctet'],
-  };
+const VERIFIED_RELATED_EXAM_TRACKS: Readonly<
+  Record<string, readonly string[]>
+> = {
+  'ssc-cgl': ['ssc-chsl', 'ssc-cpo'],
+  'ssc-chsl': ['ssc-cgl', 'ssc-mts'],
+  'ssc-mts': ['ssc-chsl'],
+  'ssc-cpo': ['ssc-cgl'],
+  'ssc-gd': ['rpf-constable', 'crpf-constable'],
+  'rpf-constable': ['ssc-gd', 'crpf-constable'],
+  'ibps-po': ['ibps-clerk', 'sbi-po'],
+  'ibps-clerk': ['ibps-po', 'sbi-clerk'],
+  'ibps-rrb-po': ['ibps-rrb-clerk'],
+  'ibps-rrb-clerk': ['ibps-rrb-po'],
+  'sbi-po': ['ibps-po', 'sbi-clerk'],
+  'sbi-clerk': ['ibps-clerk', 'sbi-po'],
+  'rrb-ntpc': ['rrb-group-d'],
+  'rrb-group-d': ['rrb-ntpc'],
+  'upsc-cds': ['afcat'],
+  afcat: ['upsc-cds'],
+  ctet: ['uptet', 'htet', 'reet'],
+  uptet: ['ctet'],
+  htet: ['ctet'],
+  reet: ['ctet'],
+};
 
-export function canonicalizeExamKey(raw: string | null | undefined): string | null {
+export function canonicalizeExamKey(
+  raw: string | null | undefined,
+): string | null {
   const normalized = raw?.trim().toLowerCase();
   if (!normalized) return null;
   if (/^ibps-crp-rrbs-[ivxlcdm]+-office-assistant$/.test(normalized)) {
@@ -167,7 +170,10 @@ export async function resolveEligibleRecipients(
     !checkpoint ||
     checkpoint.syncedThrough.getTime() < event.createdAt.getTime()
   ) {
-    return { status: 'sync_pending', reason: 'user_tracking_checkpoint_behind' };
+    return {
+      status: 'sync_pending',
+      reason: 'user_tracking_checkpoint_behind',
+    };
   }
 
   if (
