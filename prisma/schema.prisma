@@ -210,6 +210,7 @@ model Post {
   recruitmentUpdatePosts    RecruitmentUpdatePost[]
   savedBy                   SavedJob[]
   appliedBy                 AppliedJob[]
+  notificationEvents        NotificationOutboxEvent[]
 
   @@unique([extractionCandidateId, candidatePostIndex])
   @@index([publishedAt])
@@ -278,6 +279,7 @@ model RecruitmentUpdate {
   createdAt           DateTime                @default(now())
   updatedAt           DateTime                @updatedAt
   posts               RecruitmentUpdatePost[]
+  notificationEvents  NotificationOutboxEvent[]
 
   @@unique([recruitmentId, sourceItemKey])
   @@index([status, publishedAt])
@@ -588,6 +590,45 @@ model SyncOutbox {
   @@index([entityType, entityId, status])
 }
 
+enum NotificationOutboxEventType {
+  JOB_PUBLISHED
+  PAPER_PUBLISHED
+  ANSWER_KEY_PUBLISHED
+  ADMIT_CARD_PUBLISHED
+  RESULT_PUBLISHED
+  CITY_DETAILS_PUBLISHED
+}
+
+enum NotificationOutboxStatus {
+  PENDING
+  DISPATCHED
+  COMPLETED
+  FAILED
+}
+
+// Durable Neon outbox for notification fanout events. Pending rows are written
+// in the same transaction as the source publication, independent of Redis.
+model NotificationOutboxEvent {
+  id                String                      @id @default(cuid())
+  postId            String?
+  post              Post?                       @relation(fields: [postId], references: [id], onDelete: Restrict)
+  paperId           String?
+  paper             ExamPaper?                  @relation(fields: [paperId], references: [id], onDelete: Restrict)
+  noticeId          String?
+  notice            RecruitmentUpdate?          @relation(fields: [noticeId], references: [id], onDelete: Restrict)
+  eventType         NotificationOutboxEventType
+  dedupeKey         String                      @unique
+  status            NotificationOutboxStatus    @default(PENDING)
+  createdAt         DateTime                    @default(now())
+  fanoutCompletedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([postId])
+  @@index([paperId])
+  @@index([noticeId])
+  @@index([fanoutCompletedAt])
+}
+
 enum ImportBatchStatus {
   IN_PROGRESS
   COMPLETED
@@ -662,6 +703,7 @@ model ExamPaper {
   previewQuestions         Json?
   autoCheckEnabled         Boolean         @default(true)
   isPublished              Boolean         @default(true)
+  notificationEvents       NotificationOutboxEvent[]
   createdAt                DateTime        @default(now())
   updatedAt                DateTime        @updatedAt
 

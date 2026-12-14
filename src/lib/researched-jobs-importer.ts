@@ -31,6 +31,7 @@ import {
   publishPendingSourceOutbox,
   recordSourceSyncOutbox,
 } from './sync-outbox.js';
+import { recordJobNotificationOutbox } from './notification-outbox.js';
 import type { SyncEvent } from './sync-queue.js';
 
 const DEFAULT_LEASE_MS = 30_000;
@@ -339,6 +340,9 @@ async function applyPostPatchInTx(
     where: { id: existing.id },
     data: postPatch,
   });
+  if (existing.publishedAt === null) {
+    await recordJobNotificationOutbox(tx, existing.id);
+  }
   return { postId: existing.id, action: 'updated' };
 }
 
@@ -468,6 +472,7 @@ async function resolvePostInTx(
     where: { id: created.id },
     data: { slug },
   });
+  await recordJobNotificationOutbox(tx, created.id);
   return { postId: created.id, action: 'created' };
 }
 

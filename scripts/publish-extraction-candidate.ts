@@ -4,6 +4,7 @@ import {
   publishPendingSourceOutbox,
   recordSourceSyncOutbox,
 } from '../src/lib/sync-outbox.js';
+import { recordJobNotificationOutbox } from '../src/lib/notification-outbox.js';
 import {
   EducationLevel,
   PostGroup,
@@ -124,19 +125,21 @@ export async function publishExtractionCandidate(
           publishedAt: new Date(),
           reviewNote: reviewNote.trim(),
         };
-        saved.push(
-          await db.post.upsert({
-            where: {
-              extractionCandidateId_candidatePostIndex: {
-                extractionCandidateId: candidate.id,
-                candidatePostIndex: index,
-              },
+        const upsertedPost = await db.post.upsert({
+          where: {
+            extractionCandidateId_candidatePostIndex: {
+              extractionCandidateId: candidate.id,
+              candidatePostIndex: index,
             },
-            update: {},
-            create: data,
-            select: { id: true, postName: true },
-          }),
-        );
+          },
+          update: {},
+          create: data,
+          select: { id: true, postName: true },
+        });
+        if (db !== (database as unknown)) {
+          await recordJobNotificationOutbox(db, upsertedPost.id);
+        }
+        saved.push(upsertedPost);
       }
       if (db !== (database as unknown)) {
         await recordSourceSyncOutbox(db, source.id);

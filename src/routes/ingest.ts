@@ -20,6 +20,7 @@ import {
   publishPendingSourceOutbox,
   recordSourceSyncOutbox,
 } from '../lib/sync-outbox.js';
+import { matchPostWithinNotice } from '../lib/post-identity-matcher.js';
 import {
   isEligibilityRules,
   type EligibilityRules,
@@ -271,17 +272,47 @@ export async function handleIngest(
           applyUrl: body.apply_url ?? null,
         },
       });
-      const affectedJobs = await db.post.findMany({
+      const existingPosts = await db.post.findMany({
         where: { sourceId: source.id },
-        select: { id: true },
+        orderBy: { id: 'asc' },
+        select: { id: true, postName: true },
       });
+      const affectedJobs = existingPosts.map(({ id }) => ({ id }));
       // An empty extraction can mean the upstream extractor failed.
       if (posts.length === 0) return { source, affectedJobs };
 
-      await db.post.deleteMany({ where: { sourceId: source.id } });
-      await db.post.createMany({
-        data: toCreate.map((post) => ({ ...post, sourceId: source.id })),
-      });
+      let remaining = [...existingPosts];
+      for (const post of toCreate) {
+        const match = matchPostWithinNotice(
+          { postName: post.postName, postCode: null },
+          remaining.map((p) => ({
+            id: p.id,
+            postName: p.postName,
+            postCode: null,
+          })),
+        );
+        if (match.outcome === 'match') {
+          const { publishedAt: _legacyPublishedAt, ...updateFields } = post;
+          await db.post.update({
+            where: { id: match.postId },
+            data: updateFields,
+          });
+          remaining = remaining.filter((p) => p.id !== match.postId);
+        } else {
+          await db.post.create({
+            data: { ...post, sourceId: source.id },
+          });
+        }
+      }
+
+      if (remaining.length > 0) {
+        await db.post.deleteMany({
+          where: {
+            id: { in: remaining.map((p) => p.id) },
+            notificationEvents: { none: {} },
+          },
+        });
+      }
       await recordSourceSyncOutbox(db, source.id);
       return { source, affectedJobs };
     });

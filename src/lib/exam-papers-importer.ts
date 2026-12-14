@@ -19,6 +19,10 @@ import {
   publishPendingOutbox,
   recordExamPaperSyncOutbox,
 } from './sync-outbox.js';
+import {
+  recordAnswerKeyNotificationOutbox,
+  recordPaperNotificationOutbox,
+} from './notification-outbox.js';
 import type { SyncEvent } from './sync-queue.js';
 
 const DEFAULT_LEASE_MS = 30_000;
@@ -513,6 +517,7 @@ async function upsertExamPaperInTx(
       ? false
       : (item.autoCheckEnabled ?? true);
 
+    const isPublished = item.isPublished ?? true;
     const created = await tx.examPaper.create({
       data: {
         examKey: item.examKey,
@@ -539,12 +544,25 @@ async function upsertExamPaperInTx(
             ? item.previewQuestions
             : Prisma.DbNull,
         autoCheckEnabled,
-        isPublished: item.isPublished ?? true,
+        isPublished,
       },
       select: { id: true, examKey: true, slug: true },
     });
 
     await recordExamPaperSyncOutbox(tx, created.id);
+    if (isPublished) {
+      await recordPaperNotificationOutbox(tx, created.id);
+      if (
+        answerKeyStatus !== AnswerKeyStatus.NONE &&
+        (item.answerKeyR2Url !== null || item.answerKeyOfficialUrl !== null)
+      ) {
+        await recordAnswerKeyNotificationOutbox(
+          tx,
+          created.id,
+          answerKeyStatus,
+        );
+      }
+    }
     return {
       paperId: created.id,
       examKey: created.examKey,
@@ -651,6 +669,25 @@ async function upsertExamPaperInTx(
     select: { id: true, examKey: true, slug: true },
   });
   await recordExamPaperSyncOutbox(tx, updated.id);
+  if (nextIsPublished) {
+    if (!existing.isPublished) {
+      await recordPaperNotificationOutbox(tx, updated.id);
+    }
+    const hadPublicKey =
+      existing.isPublished &&
+      existing.answerKeyStatus !== AnswerKeyStatus.NONE &&
+      (existing.answerKeyR2Url !== null ||
+        existing.answerKeyOfficialUrl !== null);
+    const hasPublicKeyNow =
+      nextAkStatus !== AnswerKeyStatus.NONE &&
+      (nextAkR2 !== null || nextAkOfficial !== null);
+    if (
+      hasPublicKeyNow &&
+      (!hadPublicKey || nextAkStatus !== existing.answerKeyStatus)
+    ) {
+      await recordAnswerKeyNotificationOutbox(tx, updated.id, nextAkStatus);
+    }
+  }
   return {
     paperId: updated.id,
     examKey: updated.examKey,

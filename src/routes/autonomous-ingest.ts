@@ -15,6 +15,7 @@ import {
   publishPendingSourceOutbox,
   recordSourceSyncOutbox,
 } from '../lib/sync-outbox.js';
+import { recordJobNotificationOutbox } from '../lib/notification-outbox.js';
 
 export class AutonomousIngestError extends Error {}
 
@@ -674,6 +675,7 @@ export async function ingestAutonomousNotice(
           where: { id: created.id },
           data: { slug },
         });
+        await recordJobNotificationOutbox(db, created.id);
         savedPostIds.push(created.id);
         detailIds.add(created.id);
         refreshListings = true;
