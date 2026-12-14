@@ -150,6 +150,21 @@ For bug fixes and behavior changes, work test-first:
   agreed boilerplate, hints, review, and tests. Explicit requests for full
   implementation override that default, but still explain and verify the work.
 
+## Before pushing a PR
+
+Run the same relevant checks as `.github/workflows/ci.yml`:
+
+- `pnpm lint`
+- `pnpm exec prettier --check .`
+- `pnpm typecheck`
+- `pnpm check:contracts`
+- `pnpm test`
+
+Fix failures before pushing. Report any skipped or unavailable checks and why.
+When behavior changes, update affected test fixtures and mocks without weakening
+their assertions. After pushing, check the new GitHub Actions run and fix any
+failures within the requested task.
+
 </content>
 
 <!-- BEGIN:nextjs-agent-rules -->
