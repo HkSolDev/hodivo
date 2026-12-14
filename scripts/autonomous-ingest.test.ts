@@ -195,6 +195,11 @@ function createInMemoryDb() {
         ).length;
       },
     },
+    notificationOutboxEvent: {
+      async createMany() {
+        return { count: 0 };
+      },
+    },
     async $transaction<T>(fn: (tx: unknown) => Promise<T>): Promise<T> {
       return fn(db);
     },
@@ -598,8 +603,15 @@ await test(
       const source = await prisma.source.findUnique({
         where: { url: sourceUrl },
       });
-      if (source)
+      if (source) {
+        await prisma.notificationDelivery.deleteMany({
+          where: { event: { post: { sourceId: source.id } } },
+        });
+        await prisma.notificationOutboxEvent.deleteMany({
+          where: { post: { sourceId: source.id } },
+        });
         await prisma.post.deleteMany({ where: { sourceId: source.id } });
+      }
       await prisma.automatedNoticeRecord.deleteMany({ where: { bundleId } });
       await prisma.extractionCandidate.deleteMany({ where: { bundleId } });
       if (source) await prisma.source.delete({ where: { id: source.id } });

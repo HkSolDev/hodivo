@@ -58,6 +58,22 @@ await test('organization crosses ingestion and public API without source fallbac
       {
         source: prisma.source,
         post: {
+          create: ({ data }: { data: Record<string, unknown> }) => {
+            const created = { id: `fixture-${rows.length}`, ...data, source };
+            rows.push(created);
+            return Promise.resolve(created);
+          },
+          update: ({
+            where,
+            data,
+          }: {
+            where: { id: string };
+            data: Record<string, unknown>;
+          }) => {
+            const idx = rows.findIndex((r) => r.id === where.id);
+            if (idx >= 0) rows[idx] = { ...rows[idx], ...data };
+            return Promise.resolve(rows[idx] ?? null);
+          },
           createMany: prisma.post.createMany,
           deleteMany: prisma.post.deleteMany,
           count: ({ where }: { where: unknown }) => {
@@ -71,6 +87,9 @@ await test('organization crosses ingestion and public API without source fallbac
         },
         syncOutbox: {
           create: () => Promise.resolve(),
+        },
+        notificationOutboxEvent: {
+          createMany: () => Promise.resolve({ count: 0 }),
         },
       },
     ]);

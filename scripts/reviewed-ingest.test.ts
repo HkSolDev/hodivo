@@ -70,6 +70,12 @@ await test(
         where: { url: sourceUrl },
       });
       if (source) {
+        await prisma.notificationDelivery.deleteMany({
+          where: { event: { post: { sourceId: source.id } } },
+        });
+        await prisma.notificationOutboxEvent.deleteMany({
+          where: { post: { sourceId: source.id } },
+        });
         await prisma.post.deleteMany({ where: { sourceId: source.id } });
         await prisma.source.delete({ where: { id: source.id } });
       }
