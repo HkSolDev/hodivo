@@ -17,6 +17,7 @@ export type SyncEntityType =
   | 'SOURCE'
   | 'EXAM_PAPER'
   | 'RECRUITMENT_UPDATE'
+  | 'USER_JOB_TRACKING'
   | 'TYPING_EXAM_VERSION'
   | 'TYPING_PASSAGE'
   | 'TYPING_ATTEMPT';
@@ -36,6 +37,10 @@ export const examPaperSyncEvent = (id: string): SyncEvent => ({
 });
 export const recruitmentUpdateSyncEvent = (id: string): SyncEvent => ({
   entityType: 'RECRUITMENT_UPDATE',
+  entityId: id,
+});
+export const userJobTrackingSyncEvent = (id: string): SyncEvent => ({
+  entityType: 'USER_JOB_TRACKING',
   entityId: id,
 });
 export const examVersionSyncEvent = (id: string): SyncEvent => ({

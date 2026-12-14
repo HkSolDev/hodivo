@@ -2,6 +2,10 @@ import { prisma } from '../db.js';
 import { publicJobPresentation } from './public-job-presentation.js';
 import { publicFields, type PublicJob } from './public-jobs.js';
 import { JOB_ID_REGEX } from './saved-jobs.js';
+import {
+  publishPendingOutbox,
+  recordUserJobTrackingSyncOutbox,
+} from './sync-outbox.js';
 
 export interface AppliedJobItem extends PublicJob {
   appliedAt: string;
@@ -78,7 +82,7 @@ export async function applyJobForUser(
     return { ok: false, error: 'Invalid job ID', status: 400 };
   }
 
-  return prisma.$transaction(async (db) => {
+  const result = await prisma.$transaction(async (db) => {
     // Serialize Save and Apply transitions for the same (authUserId, jobId) pair.
     await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${authUserId}), hashtext(${jobId}))`;
 
@@ -88,7 +92,7 @@ export async function applyJobForUser(
     });
 
     if (!post) {
-      return { ok: false, error: 'Job not found', status: 404 };
+      return { ok: false as const, error: 'Job not found', status: 404 };
     }
 
     await db.appliedJob.createMany({
@@ -103,7 +107,14 @@ export async function applyJobForUser(
     await db.savedJob.deleteMany({
       where: { authUserId, postId: jobId },
     });
+    await recordUserJobTrackingSyncOutbox(db, authUserId);
 
-    return { ok: true, appliedAt: applied.appliedAt.toISOString() };
+    return { ok: true as const, appliedAt: applied.appliedAt.toISOString() };
   });
+  if (result.ok) {
+    await publishPendingOutbox({
+      entityTypes: ['USER_JOB_TRACKING'],
+    }).catch(() => {});
+  }
+  return result;
 }

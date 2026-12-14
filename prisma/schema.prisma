@@ -28,6 +28,7 @@ model AuthUser {
   savedJobs     SavedJob[]
   appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
+  notificationDeliveries NotificationDelivery[]
 }
 
 // Public verification material only; private keys stay with the authenticator.
@@ -579,15 +580,23 @@ enum SyncOutboxStatus {
 // Durable Neon outbox for read-copy sync events. Pending rows are written in
 // the same transaction as the source/post mutation, independent of Redis.
 model SyncOutbox {
-  id         String           @id @default(cuid())
-  entityType String
-  entityId   String
-  status     SyncOutboxStatus @default(PENDING)
-  createdAt  DateTime         @default(now())
-  sentAt     DateTime?
+  id               String           @id @default(cuid())
+  entityType       String
+  entityId         String
+  status           SyncOutboxStatus @default(PENDING)
+  createdAt        DateTime         @default(now())
+  sentAt           DateTime?
+  appliedToSlaveAt DateTime?
 
   @@index([status, createdAt])
   @@index([entityType, entityId, status])
+  @@index([entityType, appliedToSlaveAt, createdAt])
+}
+
+model LocalSyncCheckpoint {
+  key           String   @id
+  syncedThrough DateTime
+  updatedAt     DateTime @updatedAt
 }
 
 enum NotificationOutboxEventType {
@@ -619,14 +628,53 @@ model NotificationOutboxEvent {
   eventType         NotificationOutboxEventType
   dedupeKey         String                      @unique
   status            NotificationOutboxStatus    @default(PENDING)
-  createdAt         DateTime                    @default(now())
-  fanoutCompletedAt DateTime?
+  createdAt            DateTime                    @default(now())
+  dispatchedAt         DateTime?
+  transferredToSlaveAt DateTime?
+  fanoutCompletedAt    DateTime?
+  deliveries           NotificationDelivery[]
 
   @@index([status, createdAt])
+  @@index([status, dispatchedAt])
+  @@index([transferredToSlaveAt, createdAt])
   @@index([postId])
   @@index([paperId])
   @@index([noticeId])
   @@index([fanoutCompletedAt])
+}
+
+enum NotificationChannel {
+  EMAIL
+}
+
+enum NotificationDeliveryStatus {
+  QUEUED
+  CLAIMED
+  SENT
+  SKIPPED
+  FAILED
+}
+
+// Durable per-user delivery row created by the fanout worker from a committed
+// NotificationOutboxEvent. Unique per (eventId, userId, channel).
+model NotificationDelivery {
+  id           String                     @id @default(cuid())
+  eventId      String
+  event        NotificationOutboxEvent    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  userId       String
+  user         AuthUser                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel      NotificationChannel        @default(EMAIL)
+  status       NotificationDeliveryStatus @default(QUEUED)
+  attemptCount Int                        @default(0)
+  claimedAt    DateTime?
+  sentAt       DateTime?
+  lastError    String?
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  @@unique([eventId, userId, channel])
+  @@index([status, createdAt])
+  @@index([userId, status])
 }
 
 enum ImportBatchStatus {

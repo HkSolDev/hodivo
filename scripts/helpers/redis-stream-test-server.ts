@@ -5,9 +5,15 @@ interface StreamItem {
   fields: Array<[string, string]>;
 }
 
+interface PendingEntry {
+  item: StreamItem;
+  consumer: string;
+  deliveredAt: number;
+}
+
 interface ConsumerGroupState {
   lastDeliveredIndex: number;
-  pel: Map<string, StreamItem>;
+  pel: Map<string, PendingEntry>;
 }
 
 function encodeSimpleString(value: string): Buffer {
@@ -301,6 +307,7 @@ export class RedisStreamTestServer {
             idx += 1;
           }
         }
+        const consumer = args[3];
         const groupName = args[2];
         const key = args[idx];
         const idArg = args[idx + 1];
@@ -313,9 +320,16 @@ export class RedisStreamTestServer {
         }
 
         const items = this.streams.get(key) ?? [];
+        const now = Date.now();
         let selected: StreamItem[] = [];
         if (idArg === '0' || idArg === '0-0') {
-          selected = [...group.pel.values()].slice(0, count);
+          const ownEntries = [...group.pel.values()].filter(
+            (entry) => entry.consumer === consumer,
+          );
+          selected = ownEntries.slice(0, count).map((entry) => {
+            entry.deliveredAt = now;
+            return entry.item;
+          });
         } else {
           selected = items.slice(
             group.lastDeliveredIndex,
@@ -323,7 +337,7 @@ export class RedisStreamTestServer {
           );
           group.lastDeliveredIndex += selected.length;
           for (const item of selected) {
-            group.pel.set(item.id, item);
+            group.pel.set(item.id, { item, consumer, deliveredAt: now });
           }
         }
 
@@ -345,6 +359,54 @@ export class RedisStreamTestServer {
         return encodeArray([
           encodeBulkString(key),
           encodeArray(encodedMessages),
+        ]);
+      }
+      case 'XAUTOCLAIM': {
+        const key = args[1];
+        const groupName = args[2];
+        const consumer = args[3];
+        const minIdleTimeMs = Number(args[4] ?? 0);
+        const startId = args[5] ?? '0-0';
+        let count = 100;
+        for (let i = 6; i < args.length; i += 1) {
+          if (args[i]?.toUpperCase() === 'COUNT') {
+            count = Number(args[i + 1] ?? 100);
+            i += 1;
+          }
+        }
+        const group = this.groups.get(key)?.get(groupName);
+        if (!group) {
+          return encodeError(
+            `NOGROUP No such key '${key}' or consumer group '${groupName}'`,
+          );
+        }
+        const now = Date.now();
+        const claimed: StreamItem[] = [];
+        for (const entry of group.pel.values()) {
+          if (claimed.length >= count) break;
+          if (startId !== '0-0' && startId !== '0' && entry.item.id < startId) {
+            continue;
+          }
+          if (now - entry.deliveredAt >= minIdleTimeMs) {
+            entry.consumer = consumer;
+            entry.deliveredAt = now;
+            claimed.push(entry.item);
+          }
+        }
+        const encodedMessages = claimed.map((item) => {
+          const flatFields: Buffer[] = [];
+          for (const [k, v] of item.fields) {
+            flatFields.push(encodeBulkString(k), encodeBulkString(v));
+          }
+          return encodeArray([
+            encodeBulkString(item.id),
+            encodeArray(flatFields),
+          ]);
+        });
+        return encodeArray([
+          encodeBulkString('0-0'),
+          encodeArray(encodedMessages),
+          encodeArray([]),
         ]);
       }
       case 'XACK': {

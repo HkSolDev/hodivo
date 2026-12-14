@@ -305,14 +305,6 @@ export async function handleIngest(
         }
       }
 
-      if (remaining.length > 0) {
-        await db.post.deleteMany({
-          where: {
-            id: { in: remaining.map((p) => p.id) },
-            notificationEvents: { none: {} },
-          },
-        });
-      }
       await recordSourceSyncOutbox(db, source.id);
       return { source, affectedJobs };
     });
