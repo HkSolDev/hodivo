@@ -130,6 +130,22 @@ test('shouldRenderAdPreviewSlot renders exactly one slot per viewport and falls 
     }),
     true,
   );
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'bottom',
+      isDesktop: true,
+      hasQuickFacts: true,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'bottom',
+      isDesktop: false,
+      hasQuickFacts: true,
+    }),
+    true,
+  );
 });
 
 test('JobDetailContent normal server render omits ad placement preview', () => {

@@ -6,7 +6,7 @@ import styles from './job-detail-content.module.css';
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
 const DESKTOP_SIDEBAR_QUERY = '(min-width: 1050px)';
 
-export type AdPreviewPlacement = 'sidebar' | 'inline';
+export type AdPreviewPlacement = 'sidebar' | 'inline' | 'bottom';
 
 export function isLocalAdPreviewEnabled({
   nodeEnv = process.env.NODE_ENV,
@@ -33,6 +33,9 @@ export function shouldRenderAdPreviewSlot({
   isDesktop: boolean;
   hasQuickFacts: boolean;
 }): boolean {
+  if (placement === 'bottom') {
+    return true;
+  }
   if (placement === 'sidebar') {
     return isDesktop && hasQuickFacts;
   }
@@ -77,14 +80,31 @@ function getServerSnapshot(): boolean {
   return false;
 }
 
+function placementDescription(
+  placement: AdPreviewPlacement,
+  hasExamPrep: boolean,
+): string {
+  if (placement === 'sidebar') {
+    return 'Sidebar slot · 300×250 desktop unit';
+  }
+  if (placement === 'bottom') {
+    return hasExamPrep
+      ? 'Bottom strip · Horizontal unit (~100 px)'
+      : 'Bottom strip (~100 px) · Short page candidate to skip';
+  }
+  return 'Inline strip · Horizontal unit (~100 px) with safe tap margin';
+}
+
 export function AdPlacementPreviewBox({
   placement,
+  hasExamPrep = true,
 }: {
   placement: AdPreviewPlacement;
+  hasExamPrep?: boolean;
 }) {
   return (
     <aside
-      id="ad-placement-preview"
+      id={`ad-placement-preview-${placement}`}
       className={styles.adPreviewFrame}
       aria-label="Advertisement"
       data-ad-preview="true"
@@ -94,9 +114,7 @@ export function AdPlacementPreviewBox({
       <div className={styles.adPreviewSlot}>
         <p className={styles.adPreviewTitle}>Ad placement preview</p>
         <p className={styles.adPreviewNote}>
-          {placement === 'sidebar'
-            ? 'Sidebar slot · 300×250 desktop unit'
-            : 'Buffered slot · Non-full-width safe tap margin'}
+          {placementDescription(placement, hasExamPrep)}
         </p>
       </div>
     </aside>
@@ -106,9 +124,11 @@ export function AdPlacementPreviewBox({
 export function AdPlacementPreview({
   placement,
   hasQuickFacts,
+  hasExamPrep = true,
 }: {
   placement: AdPreviewPlacement;
   hasQuickFacts: boolean;
+  hasExamPrep?: boolean;
 }) {
   const enabled = useSyncExternalStore(
     subscribeToPreviewEnvironment,
@@ -116,5 +136,7 @@ export function AdPlacementPreview({
     getServerSnapshot,
   );
   if (!enabled) return null;
-  return <AdPlacementPreviewBox placement={placement} />;
+  return (
+    <AdPlacementPreviewBox placement={placement} hasExamPrep={hasExamPrep} />
+  );
 }

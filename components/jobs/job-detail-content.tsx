@@ -1860,6 +1860,13 @@ export function JobDetailContent({
               </ExternalLink>
             </section>
           ) : null}
+          {process.env.NODE_ENV !== 'production' ? (
+            <AdPlacementPreview
+              placement="bottom"
+              hasQuickFacts={quickFacts.length > 0}
+              hasExamPrep={hasExamPrep}
+            />
+          ) : null}
           {source?.fetchedAt ? (
             <p className="small muted">
               Collected {source.fetchedAt}. Collection date is not a

@@ -1364,7 +1364,8 @@
   background: var(--page);
 }
 
-.adPreviewFrame[data-ad-placement='inline'] {
+.adPreviewFrame[data-ad-placement='inline'],
+.adPreviewFrame[data-ad-placement='bottom'] {
   margin-block: var(--space-2);
 }
 
@@ -1393,6 +1394,12 @@
   background: var(--soft);
   color: var(--muted);
   text-align: center;
+}
+
+.adPreviewFrame[data-ad-placement='inline'] .adPreviewSlot,
+.adPreviewFrame[data-ad-placement='bottom'] .adPreviewSlot {
+  min-height: 100px;
+  padding: var(--space-3) var(--space-4);
 }
 
 .adPreviewTitle {
