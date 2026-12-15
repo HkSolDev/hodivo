@@ -28,6 +28,7 @@ import type {
 } from '../papers/papers-data';
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { AdPlacementPreview } from './ad-placement-preview';
 import { jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
@@ -1747,6 +1748,10 @@ export function JobDetailContent({
               ) : null}
             </div>
           </section>
+
+          {process.env.NODE_ENV !== 'production' ? (
+            <AdPlacementPreview />
+          ) : null}
 
           {examUpdatesSlot ?? (
             <JobExamUpdatesSection examUpdates={examUpdates} />
