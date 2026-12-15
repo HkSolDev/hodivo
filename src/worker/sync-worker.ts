@@ -61,7 +61,7 @@ async function readMasterSnapshot<T>(
   if (typeof master.$transaction === 'function') {
     return master.$transaction(
       (tx) => fn(tx as unknown as MasterSnapshotClient),
-      { isolationLevel: 'RepeatableRead' },
+      { isolationLevel: 'RepeatableRead', maxWait: 15_000 },
     );
   }
   return fn(master);
