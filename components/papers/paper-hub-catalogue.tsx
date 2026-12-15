@@ -7,6 +7,7 @@ import {
   type PublicPaperSummaryItem,
 } from './papers-data';
 import { SearchField } from '../ui/search-field';
+import { ExamUpdatesAdPreview } from '../jobs/ad-placement-preview';
 import { matchesPaperSearch } from './paper-hub-search';
 import styles from './papers.module.css';
 
@@ -152,6 +153,12 @@ export function PaperHubCatalogue({
             </li>
             {index === 1 && visiblePapers.length > 2 && recommendation ? (
               <li>{recommendation}</li>
+            ) : null}
+            {process.env.NODE_ENV !== 'production' &&
+            !filtered &&
+            visiblePapers.length >= 6 &&
+            index === 5 ? (
+              <ExamUpdatesAdPreview variant="feed" />
             ) : null}
           </React.Fragment>
         ))}

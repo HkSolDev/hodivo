@@ -11,7 +11,6 @@ import {
 import { JobCard } from '../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../components/recommendations/affiliate-recommendation-card';
-import { ExamUpdatesAdPreview } from '../../../components/jobs/ad-placement-preview';
 import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
 import { PaperHubCatalogue } from '../../../components/papers/paper-hub-catalogue';
 import styles from '../../../components/papers/papers.module.css';
@@ -134,10 +133,6 @@ export default async function PaperExamHubPage(props: {
             ))}
           </div>
         </section>
-      ) : null}
-
-      {papers.length > 2 && process.env.NODE_ENV !== 'production' ? (
-        <ExamUpdatesAdPreview variant="bottom" />
       ) : null}
     </div>
   );
