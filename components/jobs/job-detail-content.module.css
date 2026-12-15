@@ -1352,21 +1352,20 @@
   overflow: hidden;
 }
 
-.adPreview {
+.adPreviewFrame {
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: auto 1fr;
-  justify-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
-  min-height: 250px;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  border: 1px dashed var(--control-line);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--line-subtle);
   border-radius: var(--radius);
-  background: var(--soft);
-  color: var(--muted);
-  text-align: center;
+  background: var(--page);
+}
+
+.adPreviewFrame[data-ad-placement='inline'] {
+  margin-block: var(--space-2);
 }
 
 .adPreviewLabel {
@@ -1379,10 +1378,21 @@
   text-transform: uppercase;
 }
 
-.adPreviewBody {
+.adPreviewSlot {
+  box-sizing: border-box;
   display: grid;
+  align-content: center;
+  justify-items: center;
   gap: var(--space-1);
-  place-self: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 250px;
+  padding: var(--space-4);
+  border: 1px dashed var(--control-line);
+  border-radius: var(--small-radius);
+  background: var(--soft);
+  color: var(--muted);
+  text-align: center;
 }
 
 .adPreviewTitle {

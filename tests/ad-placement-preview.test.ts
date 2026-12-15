@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   AdPlacementPreviewBox,
   isLocalAdPreviewEnabled,
+  shouldRenderAdPreviewSlot,
 } from '../components/jobs/ad-placement-preview.tsx';
 import {
   JobDetailContent,
@@ -71,10 +72,64 @@ test('isLocalAdPreviewEnabled only enables on localhost with previewAd=1 outside
 });
 
 test('AdPlacementPreviewBox renders Advertisement label and static placeholder without AdSense scripts', () => {
-  const markup = renderToStaticMarkup(createElement(AdPlacementPreviewBox));
+  const markup = renderToStaticMarkup(
+    createElement(AdPlacementPreviewBox, { placement: 'inline' }),
+  );
   assert.match(markup, /Advertisement/);
   assert.match(markup, /Ad placement preview/);
+  assert.match(markup, /data-ad-placement="inline"/);
   assert.doesNotMatch(markup, /googlesyndication|adsbygoogle|ca-pub-/i);
+});
+
+test('shouldRenderAdPreviewSlot renders exactly one slot per viewport and falls back when Job at a Glance is absent', () => {
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'sidebar',
+      isDesktop: true,
+      hasQuickFacts: true,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'inline',
+      isDesktop: true,
+      hasQuickFacts: true,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'sidebar',
+      isDesktop: false,
+      hasQuickFacts: true,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'inline',
+      isDesktop: false,
+      hasQuickFacts: true,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'sidebar',
+      isDesktop: true,
+      hasQuickFacts: false,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldRenderAdPreviewSlot({
+      placement: 'inline',
+      isDesktop: true,
+      hasQuickFacts: false,
+    }),
+    true,
+  );
 });
 
 test('JobDetailContent normal server render omits ad placement preview', () => {

@@ -1244,6 +1244,12 @@ export function JobDetailContent({
               </dl>
             </aside>
           ) : null}
+          {process.env.NODE_ENV !== 'production' ? (
+            <AdPlacementPreview
+              placement="sidebar"
+              hasQuickFacts={quickFacts.length > 0}
+            />
+          ) : null}
         </div>
 
         <div id={contentId} className={styles.sections}>
@@ -1750,7 +1756,10 @@ export function JobDetailContent({
           </section>
 
           {process.env.NODE_ENV !== 'production' ? (
-            <AdPlacementPreview />
+            <AdPlacementPreview
+              placement="inline"
+              hasQuickFacts={quickFacts.length > 0}
+            />
           ) : null}
 
           {examUpdatesSlot ?? (
