@@ -16,6 +16,7 @@ import {
 import type { Format } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
 import { useFilePreparation } from './use-file-preparation';
+import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
 import styles from './prepare-file.module.css';
 
 const presets = [
@@ -471,107 +472,118 @@ export function PrepareFile() {
         </section>
       </div>
 
-      <section className={styles.card} aria-labelledby="prepare-preview">
-        <div className={styles.previewHeading}>
-          <h2 id="prepare-preview">Verification &amp; preview</h2>
-          <span
-            className={styles.status}
-            data-state={
-              aboveLimit || belowMinimum
-                ? 'warning'
-                : output
-                  ? 'success'
-                  : 'idle'
-            }
-            role="status"
-          >
-            {status}
-          </span>
-        </div>
-        <dl className={styles.metrics}>
-          <div>
-            <dt>Original file</dt>
-            <dd>{files.length ? formatBytes(sourceSize) : '—'}</dd>
-            {output && <small>{output.sourceDetails}</small>}
-          </div>
-          <div>
-            <dt>Prepared output</dt>
-            <dd>{output ? formatBytes(output.blob.size) : '—'}</dd>
-            {output && <small>{output.outputDetails}</small>}
-          </div>
-        </dl>
-        {error && (
-          <p className={styles.warning} role="alert">
-            {error}
-          </p>
-        )}
-        {output && (aboveLimit || belowMinimum) && (
-          <div className={styles.warning}>
-            <p role="alert">
-              {belowMinimum
-                ? `The result is ${output.blob.size.toLocaleString()} bytes, below the requested minimum.`
-                : `Couldn’t reach ${maximumKB} KB. Smallest result found: ${formatBytes(output.blob.size)} (${output.blob.size.toLocaleString()} bytes).`}
-            </p>
-            {aboveLimit &&
-              format === 'pdf' &&
-              suggestedKB &&
-              suggestedKB <= 50_000 && (
-                <button
-                  type="button"
-                  className="button button-secondary"
-                  onClick={() => changeLimit(String(suggestedKB))}
-                >
-                  Try a {suggestedKB} KB limit
-                </button>
-              )}
-          </div>
-        )}
-        <div className={styles.preview} aria-busy={busy}>
-          {output ? (
-            <Image
-              src={output.previewUrl}
-              unoptimized
-              width={320}
-              height={300}
-              alt={
-                format === 'pdf' ? 'First prepared PDF page' : 'Prepared JPG'
+      <div
+        style={{
+          display: 'grid',
+          gap: 'var(--space-6)',
+          alignContent: 'start',
+        }}
+      >
+        <section className={styles.card} aria-labelledby="prepare-preview">
+          <div className={styles.previewHeading}>
+            <h2 id="prepare-preview">Verification &amp; preview</h2>
+            <span
+              className={styles.status}
+              data-state={
+                aboveLimit || belowMinimum
+                  ? 'warning'
+                  : output
+                    ? 'success'
+                    : 'idle'
               }
-            />
-          ) : (
-            <p>
-              {busy
-                ? 'Preparing your file…'
-                : 'Your prepared file will appear here.'}
+              role="status"
+            >
+              {status}
+            </span>
+          </div>
+          <dl className={styles.metrics}>
+            <div>
+              <dt>Original file</dt>
+              <dd>{files.length ? formatBytes(sourceSize) : '—'}</dd>
+              {output && <small>{output.sourceDetails}</small>}
+            </div>
+            <div>
+              <dt>Prepared output</dt>
+              <dd>{output ? formatBytes(output.blob.size) : '—'}</dd>
+              {output && <small>{output.outputDetails}</small>}
+            </div>
+          </dl>
+          {error && (
+            <p className={styles.warning} role="alert">
+              {error}
             </p>
           )}
-        </div>
-        {canDownload ? (
-          <a
-            className={`button button-primary ${styles.download}`}
-            href={output.url}
-            download={`${files[0].name.replace(/\.[^/.]+$/, '')}_prepared_${maximumKB}kb.${format}`}
-          >
-            Download {format.toUpperCase()} ({formatBytes(output.blob.size)})
-          </a>
-        ) : (
-          <button
-            type="button"
-            className={`button button-primary ${styles.download}`}
-            disabled
-          >
-            Download {format.toUpperCase()}
-          </button>
-        )}
-        {files.length > 0 && (
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={choose}
-          >
-            Choose another file
-          </button>
-        )}
-      </section>
+          {output && (aboveLimit || belowMinimum) && (
+            <div className={styles.warning}>
+              <p role="alert">
+                {belowMinimum
+                  ? `The result is ${output.blob.size.toLocaleString()} bytes, below the requested minimum.`
+                  : `Couldn’t reach ${maximumKB} KB. Smallest result found: ${formatBytes(output.blob.size)} (${output.blob.size.toLocaleString()} bytes).`}
+              </p>
+              {aboveLimit &&
+                format === 'pdf' &&
+                suggestedKB &&
+                suggestedKB <= 50_000 && (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => changeLimit(String(suggestedKB))}
+                  >
+                    Try a {suggestedKB} KB limit
+                  </button>
+                )}
+            </div>
+          )}
+          <div className={styles.preview} aria-busy={busy}>
+            {output ? (
+              <Image
+                src={output.previewUrl}
+                unoptimized
+                width={320}
+                height={300}
+                alt={
+                  format === 'pdf' ? 'First prepared PDF page' : 'Prepared JPG'
+                }
+              />
+            ) : (
+              <p>
+                {busy
+                  ? 'Preparing your file…'
+                  : 'Your prepared file will appear here.'}
+              </p>
+            )}
+          </div>
+          {canDownload ? (
+            <a
+              className={`button button-primary ${styles.download}`}
+              href={output.url}
+              download={`${files[0].name.replace(/\.[^/.]+$/, '')}_prepared_${maximumKB}kb.${format}`}
+            >
+              Download {format.toUpperCase()} ({formatBytes(output.blob.size)})
+            </a>
+          ) : (
+            <button
+              type="button"
+              className={`button button-primary ${styles.download}`}
+              disabled
+            >
+              Download {format.toUpperCase()}
+            </button>
+          )}
+          {files.length > 0 && (
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={choose}
+            >
+              Choose another file
+            </button>
+          )}
+        </section>
+        {process.env.NODE_ENV !== 'production' ? (
+          <AdPlacementPreview placement="sidebar" hasQuickFacts />
+        ) : null}
+      </div>
     </div>
   );
 }
