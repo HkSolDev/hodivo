@@ -564,3 +564,35 @@ test('homeStudyResourceSlots and homeTrendingStudyResources rank ExamAtlas > Tes
     else process.env.AFFILIATE_ENABLED = previous;
   }
 });
+
+test('AffiliateRecommendationCard renders preparation book copy for non-PYQ search fallbacks', () => {
+  const html = renderToStaticMarkup(
+    <AffiliateRecommendationCard
+      pagePath="/jobs/rbi-summer-internship"
+      pageType="job"
+      embedded
+      hideHeading
+      recommendation={{
+        mode: 'AUTO',
+        primary: {
+          id: 'auto-amazon-prep-rbi-internship',
+          provider: 'Amazon',
+          providerKey: 'amazon',
+          resourceType: 'BOOK',
+          title: 'Banking, Finance & Interview Preparation Books',
+          url: 'https://www.amazon.in/s?k=RBI%20banking%20economics%20interview%20preparation%20books&tag=hodivo-21',
+          isSearchFallback: true,
+          ctaLabel: 'Browse preparation books',
+        },
+        contextualSearch: null,
+      }}
+    />,
+  );
+
+  const visibleText = html.replace(/<[^>]+>/g, ' ');
+  assert.match(html, />Preparation books</);
+  assert.match(html, /Interview, aptitude &amp; preparation guides/);
+  assert.match(html, /Browse preparation books →/);
+  assert.doesNotMatch(visibleText, /Previous year papers/);
+  assert.doesNotMatch(visibleText, /Amazon|ExamAtlas|Testbook/i);
+});

@@ -41,7 +41,16 @@ function compactBenefitCopy(
   return `Focused study book ${target}`;
 }
 
+function isPrepBookFallback(offer: AffiliateOfferLinkItem): boolean {
+  return (
+    offer.isSearchFallback && offer.ctaLabel === 'Browse preparation books'
+  );
+}
+
 function compactSubtitle(offer: AffiliateOfferLinkItem): string | null {
+  if (isPrepBookFallback(offer)) {
+    return 'Interview, aptitude & preparation guides';
+  }
   if (offer.isSearchFallback) {
     return 'Solved papers & latest exam guide';
   }
@@ -60,6 +69,7 @@ function accordionTitleForOffer(
 ): string {
   if (offer.url.includes('/practice-tests/')) return 'Practice tests';
   if (offer.resourceType === 'EBOOK') return 'Ebooks';
+  if (isPrepBookFallback(offer)) return 'Preparation books';
   if (category === 'Test Series') return 'Mock tests';
   if (category === 'Course') return 'Online courses';
   return 'Previous year papers';
@@ -111,6 +121,9 @@ function feedCtaLabel(
 }
 
 function offerSubtitle(offer: AffiliateOfferLinkItem): string | null {
+  if (isPrepBookFallback(offer)) {
+    return 'Interview, aptitude & preparation guides';
+  }
   if (offer.isSearchFallback) {
     return 'Solved papers & latest exam guide';
   }

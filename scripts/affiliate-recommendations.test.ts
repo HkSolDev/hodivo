@@ -597,42 +597,216 @@ test('examKey aliases resolve cbse-ctet, bseb-bihar-stet, and rrb-ntpc cycle var
   );
 });
 
-test('non-exam, contractual, apprentice, and niche institute posts skip AUTO Amazon fallback', () => {
+test('internships, apprenticeships, contractual, and niche posts return relevant Amazon preparation books', () => {
   const stored = loadStoredAffiliateOffers();
-  const nonExamContexts = [
+  const cases = [
     {
-      examKey: 'bhu-non-teaching-group-c',
-      postName: 'Junior Assistant (Medical Record) (Code 26036)',
-      title: 'Junior Assistant (Medical Record) (Code 26036)',
+      context: {
+        examKey: null,
+        postName: 'PM Internship Scheme 2026 Stipend Online Apply',
+      },
+      expectedTitle: /Aptitude, Interview & Career Preparation Books/,
+      expectedQuery: /aptitude.*interview.*books/i,
     },
     {
-      examKey: 'iih-project-intern-research-assistant',
-      postName:
-        'IIH Contractual Project Interns, Research Assistants & Project Assistants Recruitment 2026',
-      title:
-        'IIH Contractual Project Interns, Research Assistants & Project Assistants Recruitment 2026',
+      context: {
+        examKey: null,
+        postName: 'RBI Summer Internship 2027 Rs. 25,000 Stipend',
+        organization: 'Reserve Bank of India',
+      },
+      expectedTitle: /Banking, Finance & Interview Preparation Books/,
+      expectedQuery: /RBI.*banking.*interview.*books/i,
     },
     {
-      examKey: 'ccl-apprentice',
-      postName:
-        'Central Coalfields Limited (CCL) Trade, Fresher, Technician & Graduate Apprentice Recruitment 2026-27',
+      context: {
+        examKey: null,
+        postName: 'Digital India Corporation Paid Internship 2026',
+      },
+      expectedTitle: /Technical Interview, Coding & Aptitude Books/,
+      expectedQuery: /technical.*coding.*aptitude.*books/i,
     },
     {
-      examKey: null,
-      postName: 'Muzaffarnagar Anganwadi Sahayika Recruitment 2026',
+      context: {
+        examKey: null,
+        postName: 'NICSI Winter Paid Internship 2026-27 Apply Online',
+      },
+      expectedTitle: /Technical Interview, Coding & Aptitude Books/,
+      expectedQuery: /technical.*coding.*aptitude.*books/i,
     },
     {
-      examKey: null,
-      postName: 'Bank of Baroda Contractual Professionals Recruitment 2026',
+      context: {
+        examKey: null,
+        postName: 'DRDO SAG Delhi Paid Internship 2027 Apply Online',
+      },
+      expectedTitle: /Technical Interview, Coding & Aptitude Books/,
+      expectedQuery: /technical.*coding.*aptitude.*books/i,
+    },
+    {
+      context: {
+        examKey: 'ccl-apprentice',
+        postName:
+          'Central Coalfields Limited (CCL) Trade, Fresher, Technician & Graduate Apprentice Recruitment 2026-27',
+      },
+      expectedTitle: /Apprentice/i,
+      expectedQuery: /apprentice.*books/i,
+    },
+    {
+      context: {
+        examKey: 'bhu-non-teaching-group-c',
+        postName: 'Junior Assistant (Medical Record) (Code 26036)',
+        title: 'Junior Assistant (Medical Record) (Code 26036)',
+      },
+      expectedTitle: /Junior Assistant.*Books/i,
+      expectedQuery: /Junior.*Assistant.*books?/i,
+    },
+    {
+      context: {
+        examKey: 'iih-project-intern-research-assistant',
+        postName:
+          'IIH Contractual Project Interns, Research Assistants & Project Assistants Recruitment 2026',
+      },
+      expectedTitle: /Preparation Books/,
+      expectedQuery: /preparation.*books/i,
+    },
+    {
+      context: {
+        examKey: null,
+        postName: 'Bank of Baroda Contractual Professionals Recruitment 2026',
+      },
+      expectedTitle: /Bank of Baroda.*Books/i,
+      expectedQuery: /Bank.*Baroda.*books/i,
     },
   ];
-  for (const context of nonExamContexts) {
-    assert.equal(
-      resolveAffiliateRecommendation(context, stored, ENABLED_CONFIG),
-      null,
-      `Expected null recommendation for ${context.examKey ?? context.postName}`,
+
+  for (const item of cases) {
+    const rec = resolveAffiliateRecommendation(
+      item.context,
+      stored,
+      ENABLED_CONFIG,
     );
+    assert.ok(
+      rec,
+      `Expected recommendation for ${item.context.examKey ?? item.context.postName}`,
+    );
+    assert.equal(rec.mode, 'AUTO');
+    assert.equal(rec.primary.providerKey, 'amazon');
+    assert.equal(rec.primary.ctaLabel, 'Browse preparation books');
+    assert.match(rec.primary.title, item.expectedTitle);
+    assert.match(
+      decodeURIComponent(rec.primary.url),
+      /amazon\.in\/s\?k=.*&tag=hodivo-21/,
+    );
+    assert.match(decodeURIComponent(rec.primary.url), item.expectedQuery);
   }
+});
+
+test('unmapped and missing-examKey recruitments resolve curated or Amazon book recommendations', () => {
+  const stored = loadStoredAffiliateOffers();
+
+  const biharStet = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName: 'Bihar STET 2026 Eligibility Test Syllabus Key',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(biharStet);
+  assert.equal(biharStet.primary.providerKey, 'testseriespro');
+  assert.match(
+    biharStet.contextualSearch?.url ?? '',
+    /Bihar%20STET%20previous%20year%20papers%20book/,
+  );
+
+  const upPgt = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName:
+        'UPESSC UP PGT Lecturer Recruitment 2026 (2,607 Posts) Syllabus',
+      organization:
+        'Uttar Pradesh Education Service Selection Commission (UPESSC), Prayagraj',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(upPgt);
+  assert.equal(upPgt.primary.providerKey, 'testseriespro');
+  assert.match(
+    upPgt.contextualSearch?.url ?? '',
+    /UP%20PGT%20previous%20year%20papers%20book/,
+  );
+
+  const upesscPgtAliased = resolveAffiliateRecommendation(
+    {
+      examKey: 'upessc-up-pgt',
+      postName: 'UPESSC UP PGT Lecturer Recruitment 2026',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(upesscPgtAliased);
+  assert.equal(upesscPgtAliased.primary.providerKey, 'testseriespro');
+
+  const bpscArt = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName: 'BPSC District Art & Culture Officer 2026 Apply Online',
+      organization: 'Bihar Public Service Commission',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(bpscArt);
+  assert.equal(bpscArt.primary.providerKey, 'amazon');
+  assert.match(
+    decodeURIComponent(bpscArt.primary.url),
+    /BPSC District Art & Culture Officer/i,
+  );
+
+  const bpscAgri = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName: 'BPSC Agriculture Dept Recruitment 2026 Apply Online',
+      organization: 'Bihar Public Service Commission',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(bpscAgri);
+  assert.equal(bpscAgri.primary.providerKey, 'amazon');
+  assert.match(decodeURIComponent(bpscAgri.primary.url), /BPSC Agriculture/i);
+
+  const policeFireman = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName:
+        'District Police Constable / PAC / IRB Constable / Fireman 2026',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(policeFireman);
+  assert.equal(policeFireman.primary.providerKey, 'amazon');
+  assert.match(
+    decodeURIComponent(policeFireman.primary.url),
+    /Police Constable.*Fireman/i,
+  );
+
+  const navyCadet = resolveAffiliateRecommendation(
+    {
+      examKey: null,
+      postName: 'Indian Navy 10+2 B.Tech Cadet Entry 2027 Apply Online',
+    },
+    stored,
+    ENABLED_CONFIG,
+  );
+  assert.ok(navyCadet);
+  assert.equal(navyCadet.primary.providerKey, 'amazon');
+  assert.equal(navyCadet.primary.ctaLabel, 'Browse preparation books');
+  assert.match(
+    decodeURIComponent(navyCadet.primary.url),
+    /SSB interview Indian Navy/i,
+  );
 });
 
 test('recognized exams with noisy database titles normalize to clean Amazon queries and infer missing examKeys', () => {
