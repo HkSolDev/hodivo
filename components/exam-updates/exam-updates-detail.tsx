@@ -647,6 +647,7 @@ export function ExamUpdateDetailView({
             points={[update.summary]}
             singleClassName={styles.summary}
             listClassName={styles.summary}
+            collapsedClassName={styles.summaryCollapsed}
           />
         ) : null}
       </header>
