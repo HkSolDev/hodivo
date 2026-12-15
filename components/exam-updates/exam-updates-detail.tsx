@@ -10,6 +10,7 @@ import type {
 } from '../papers/papers-data';
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { ExamUpdatesAdPreview } from '../jobs/ad-placement-preview';
 import {
   availabilityLabel,
   examUpdateKindLabel,
@@ -718,12 +719,19 @@ export function ExamUpdateDetailView({
           pagePath={`/exam-updates/${update.slug}`}
           pageType="result"
         />
+      ) : process.env.NODE_ENV !== 'production' ? (
+        <ExamUpdatesAdPreview variant="bottom" />
       ) : null}
 
       {recommendedJobsSlot ??
         (showRecommendedJobs ? (
           <RecommendedJobsShelf jobs={recommendedJobs} />
         ) : null)}
+
+      {paidRecommendation?.primary?.url &&
+      process.env.NODE_ENV !== 'production' ? (
+        <ExamUpdatesAdPreview variant="bottom" />
+      ) : null}
 
       {recommendedPaperHubsSlot ??
         (showRecommendedPapers ? (
