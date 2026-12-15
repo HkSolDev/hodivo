@@ -239,7 +239,7 @@ export async function JobsArchiveView({
       <JobCard job={job} />
       {process.env.NODE_ENV !== 'production' &&
         result.data.length >= 6 &&
-        (index === 3 || index === 10) && (
+        (index === 3 || index === 9) && (
           <div style={{ gridColumn: '1 / -1' }}>
             <ExamUpdatesAdPreview variant="bottom" />
           </div>
