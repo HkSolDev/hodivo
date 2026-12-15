@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
+import homeStyles from './home-overview.module.css';
 import styles from './job-detail-content.module.css';
 
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -190,5 +191,27 @@ export function AdPlacementPreview({
   if (!enabled) return null;
   return (
     <AdPlacementPreviewBox placement={placement} hasExamPrep={hasExamPrep} />
+  );
+}
+
+export function HomeBottomAdPreview() {
+  const enabled = useLocalAdPreview();
+  if (!enabled) return null;
+  return (
+    <aside
+      id="ad-placement-preview-home-bottom"
+      className={homeStyles.homeBottomAdFrame}
+      aria-label="Advertisement"
+      data-ad-preview="true"
+      data-ad-placement="home-bottom"
+    >
+      <p className={homeStyles.feedAdLabel}>Advertisement</p>
+      <div className={homeStyles.feedAdSlot}>
+        <p className={homeStyles.feedAdTitle}>Ad placement preview</p>
+        <p className={homeStyles.feedAdNote}>
+          Pre-footer banner · Horizontal unit (728×90 desktop / 320×100 mobile)
+        </p>
+      </div>
+    </aside>
   );
 }

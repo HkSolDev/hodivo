@@ -15,6 +15,7 @@ import {
 import { HomeReviewControls } from '@/components/jobs/home-layout-controls';
 import { HomeReviewState } from '@/components/jobs/home-review-state';
 import { HomeRecommendations } from '@/components/jobs/home-recommendations';
+import { HomeBottomAdPreview } from '@/components/jobs/ad-placement-preview';
 import type { SearchOutcome } from '@/frontend/search-pending';
 import { fetchExamUpdates } from '@/components/exam-updates/exam-updates-data';
 import {
@@ -173,6 +174,9 @@ export async function HomeCatalogPage({
               />
             ))}
           </div>
+          {process.env.NODE_ENV !== 'production' ? (
+            <HomeBottomAdPreview />
+          ) : null}
         </>
       ) : (
         <JobSearchRegion
