@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   AdPlacementPreviewBox,
   isLocalAdPreviewEnabled,
+  planExamUpdatesAdPreview,
   planHomeFeedAdPreview,
   shouldRenderAdPreviewSlot,
 } from '../components/jobs/ad-placement-preview.tsx';
@@ -181,4 +182,18 @@ test('planHomeFeedAdPreview coordinates social, affiliate, and AdSense across co
   for (const adIdx of deepJobs.adIndices) {
     assert.equal(deepJobs.affiliateIndices.has(adIdx), false);
   }
+});
+
+test('planExamUpdatesAdPreview guards short lists, avoids affiliate slots, and caps ads', () => {
+  const short = planExamUpdatesAdPreview(5);
+  assert.equal(short.adIndices.size, 0);
+  assert.equal(short.showPreFooter, false);
+
+  const medium = planExamUpdatesAdPreview(8);
+  assert.equal(medium.adIndices.size, 0);
+  assert.equal(medium.showPreFooter, true);
+
+  const full = planExamUpdatesAdPreview(30);
+  assert.deepEqual([...full.adIndices], [10, 17, 24]);
+  assert.equal(full.showPreFooter, true);
 });

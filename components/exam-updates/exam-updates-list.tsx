@@ -18,6 +18,10 @@ import {
 import { CommunityPrompt } from '../community/community-prompt';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import {
+  ExamUpdatesAdPreview,
+  planExamUpdatesAdPreview,
+} from '../jobs/ad-placement-preview';
 
 export interface ExamUpdatesTab {
   value: 'results' | 'admit-cards';
@@ -145,6 +149,10 @@ export function ExamUpdatesList({
     enrichedItems,
     trendingResources,
   );
+  const adPreviewPlan =
+    process.env.NODE_ENV !== 'production'
+      ? planExamUpdatesAdPreview(enrichedItems.length)
+      : null;
   return (
     <div className={`${styles.page} ${styles.index}`}>
       <header className={styles.header}>
@@ -224,10 +232,16 @@ export function ExamUpdatesList({
                     />
                   </li>
                 )}
+                {adPreviewPlan?.adIndices.has(index) && (
+                  <ExamUpdatesAdPreview variant="feed" />
+                )}
               </Fragment>
             );
           })}
         </ul>
+      )}
+      {adPreviewPlan?.showPreFooter && (
+        <ExamUpdatesAdPreview variant="bottom" />
       )}
     </div>
   );

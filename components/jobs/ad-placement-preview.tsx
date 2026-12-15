@@ -11,6 +11,28 @@ export type AdPreviewPlacement = 'sidebar' | 'inline' | 'bottom';
 export type HomeFeedColumnType = 'job' | 'result' | 'admit-card';
 
 const MAX_HOME_FEED_ADS_PER_COLUMN = 3;
+const MAX_EXAM_UPDATES_ADS = 3;
+
+export function planExamUpdatesAdPreview(itemCount: number): {
+  adIndices: Set<number>;
+  showPreFooter: boolean;
+} {
+  const adIndices = new Set<number>();
+  if (itemCount < 6) {
+    return { adIndices, showPreFooter: false };
+  }
+  let lastAdIdx = -1;
+  for (
+    let idx = 10;
+    idx < itemCount && adIndices.size < MAX_EXAM_UPDATES_ADS;
+    idx += 7
+  ) {
+    adIndices.add(idx);
+    lastAdIdx = idx;
+  }
+  const showPreFooter = lastAdIdx === -1 || itemCount - 1 - lastAdIdx >= 4;
+  return { adIndices, showPreFooter };
+}
 
 export function planHomeFeedAdPreview(
   itemCount: number,
@@ -213,5 +235,46 @@ export function HomeBottomAdPreview() {
         </p>
       </div>
     </aside>
+  );
+}
+
+export function ExamUpdatesAdPreview({
+  variant,
+}: {
+  variant: 'feed' | 'bottom';
+}) {
+  const enabled = useLocalAdPreview();
+  if (!enabled) return null;
+  const content = (
+    <aside
+      className={
+        variant === 'bottom'
+          ? homeStyles.homeBottomAdFrame
+          : homeStyles.feedAdFrame
+      }
+      aria-label="Advertisement"
+    >
+      <p className={homeStyles.feedAdLabel}>Advertisement</p>
+      <div className={homeStyles.feedAdSlot}>
+        <p className={homeStyles.feedAdTitle}>Ad placement preview</p>
+        <p className={homeStyles.feedAdNote}>
+          {variant === 'bottom'
+            ? 'Pre-footer banner · Horizontal unit (~96 px)'
+            : 'In-feed strip (~96 px) · Padded safe tap row'}
+        </p>
+      </div>
+    </aside>
+  );
+  if (variant === 'feed') {
+    return (
+      <li data-ad-preview="true" data-ad-placement="exam-updates-feed">
+        {content}
+      </li>
+    );
+  }
+  return (
+    <div data-ad-preview="true" data-ad-placement="exam-updates-bottom">
+      {content}
+    </div>
   );
 }
