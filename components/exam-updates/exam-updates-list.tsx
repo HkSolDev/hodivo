@@ -18,10 +18,8 @@ import {
 import { CommunityPrompt } from '../community/community-prompt';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
-import {
-  ExamUpdatesAdPreview,
-  planExamUpdatesAdPreview,
-} from '../jobs/ad-placement-preview';
+import { ExamUpdatesAdPreview } from '../jobs/ad-placement-preview';
+import { planExamUpdatesAdPreview } from '../jobs/ad-placement-preview-plan';
 
 export interface ExamUpdatesTab {
   value: 'results' | 'admit-cards';
