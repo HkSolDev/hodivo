@@ -11,6 +11,7 @@ import type {
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import { ExamUpdatesAdPreview } from '../jobs/ad-placement-preview';
+import { QualificationPoints } from '../jobs/qualification-points';
 import {
   availabilityLabel,
   examUpdateKindLabel,
@@ -642,7 +643,11 @@ export function ExamUpdateDetailView({
           <p className={styles.meta}>{metaParts.join(' · ')}</p>
         )}
         {update.summary ? (
-          <p className={styles.summary}>{update.summary}</p>
+          <QualificationPoints
+            points={[update.summary]}
+            singleClassName={styles.summary}
+            listClassName={styles.summary}
+          />
         ) : null}
       </header>
 
