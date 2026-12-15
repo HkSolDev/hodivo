@@ -214,6 +214,28 @@ test('Next.js frontend: server-rendered SEO, private caching, in-memory workspac
       );
       assert.ok(html.includes('rel="canonical" href="https://hodivo.app/"'));
 
+      const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+      assert.ok(headMatch, 'Initial HTML must contain a <head> element');
+      const adsenseMetaMatches =
+        headMatch[1].match(
+          /<meta\b[^>]*name=["']google-adsense-account["'][^>]*>/gi,
+        ) ?? [];
+      assert.equal(
+        adsenseMetaMatches.length,
+        1,
+        'Expected exactly one google-adsense-account meta tag inside <head>',
+      );
+      assert.match(
+        adsenseMetaMatches[0],
+        /\bcontent=["']ca-pub-5030362193091967["']/,
+      );
+      assert.equal(
+        html.match(/<meta\b[^>]*name=["']google-adsense-account["'][^>]*>/gi)
+          ?.length ?? 0,
+        1,
+        'Expected no duplicate google-adsense-account <meta> tags in HTML',
+      );
+
       // Check initial server-rendered job post from backend
       assert.ok(
         html.includes('Junior Scientific Officer'),

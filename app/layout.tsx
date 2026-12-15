@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     template: '%s | Hodivo',
   },
   description: HOME_SEO_DESCRIPTION,
+  other: {
+    'google-adsense-account': 'ca-pub-5030362193091967',
+  },
 };
 
 export default function RootLayout({
