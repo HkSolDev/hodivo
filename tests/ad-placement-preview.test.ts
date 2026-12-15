@@ -190,10 +190,10 @@ test('planExamUpdatesAdPreview guards short lists, avoids affiliate slots, and c
   assert.equal(short.showPreFooter, false);
 
   const medium = planExamUpdatesAdPreview(8);
-  assert.equal(medium.adIndices.size, 0);
-  assert.equal(medium.showPreFooter, true);
+  assert.deepEqual([...medium.adIndices], [7]);
+  assert.equal(medium.showPreFooter, false);
 
   const full = planExamUpdatesAdPreview(30);
-  assert.deepEqual([...full.adIndices], [10, 17, 24]);
+  assert.deepEqual([...full.adIndices], [7, 12, 17]);
   assert.equal(full.showPreFooter, true);
 });

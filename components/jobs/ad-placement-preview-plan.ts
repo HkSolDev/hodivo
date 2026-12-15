@@ -85,9 +85,9 @@ export function planExamUpdatesAdPreview(itemCount: number): {
   }
   let lastAdIdx = -1;
   for (
-    let idx = 10;
+    let idx = 7;
     idx < itemCount && adIndices.size < MAX_EXAM_UPDATES_ADS;
-    idx += 7
+    idx += 5
   ) {
     adIndices.add(idx);
     lastAdIdx = idx;
