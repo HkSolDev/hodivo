@@ -16,6 +16,10 @@ import {
   homeCommunityPromptIndex,
   homeStudyResourceSlots,
 } from '@/frontend/home-view';
+import {
+  planHomeFeedAdPreview,
+  useLocalAdPreview,
+} from './ad-placement-preview';
 import { JobCard, type PublicJobItem } from './job-card';
 import styles from './home-overview.module.css';
 
@@ -66,14 +70,36 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   const Tag = asList ? 'ul' : 'div';
   const End = asList ? 'li' : 'div';
   const allItems = [...items, ...added];
+  const localAdPreview = useLocalAdPreview();
+  const adPreviewActive =
+    process.env.NODE_ENV !== 'production' && localAdPreview;
   const communitySeed = pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
-  const communityIndex = homeCommunityPromptIndex(
+  const defaultCommunityIndex = homeCommunityPromptIndex(
     allItems.length,
     communitySeed,
   );
-  const resources = homeStudyResourceSlots(allItems, trendingResources, {
+  const defaultResources = homeStudyResourceSlots(allItems, trendingResources, {
     excludeIds: excludeResourceIds,
   });
+  const previewPlan = adPreviewActive
+    ? planHomeFeedAdPreview(allItems.length, pageType)
+    : null;
+  const communityIndex = previewPlan
+    ? previewPlan.communityIndex
+    : defaultCommunityIndex;
+  const resources = (() => {
+    if (!previewPlan) return defaultResources;
+    const pool = [...defaultResources.values(), ...(trendingResources ?? [])];
+    const mapped = new Map<number, AffiliateRecommendationItem>();
+    let cursor = 0;
+    for (const idx of previewPlan.affiliateIndices) {
+      const offer = pool[cursor];
+      if (!offer) break;
+      mapped.set(idx, offer);
+      cursor = (cursor + 1) % pool.length;
+    }
+    return mapped;
+  })();
 
   async function loadMore() {
     if (next === null || inFlight.current) return;
@@ -123,9 +149,30 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
     >
       {allItems.map((item, index) => {
         const recommendation = resources.get(index);
+        const showAdPreview = previewPlan?.adIndices.has(index) ?? false;
         return (
           <Fragment key={item.id}>
             {renderItem(item)}
+            {showAdPreview && (
+              <End
+                className={styles.resourceRow}
+                data-ad-preview="true"
+                data-ad-placement={`home-${pageType}`}
+              >
+                <aside
+                  className={styles.feedAdFrame}
+                  aria-label="Advertisement"
+                >
+                  <p className={styles.feedAdLabel}>Advertisement</p>
+                  <div className={styles.feedAdSlot}>
+                    <p className={styles.feedAdTitle}>Ad placement preview</p>
+                    <p className={styles.feedAdNote}>
+                      In-feed strip (~96 px) · Padded safe tap row
+                    </p>
+                  </div>
+                </aside>
+              </End>
+            )}
             {communityIndex !== null && index === communityIndex && (
               <End className={styles.resourceRow} data-community-card>
                 <CommunityPrompt

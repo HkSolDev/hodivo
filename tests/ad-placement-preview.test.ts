@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   AdPlacementPreviewBox,
   isLocalAdPreviewEnabled,
+  planHomeFeedAdPreview,
   shouldRenderAdPreviewSlot,
 } from '../components/jobs/ad-placement-preview.tsx';
 import {
@@ -153,4 +154,31 @@ test('JobDetailContent normal server render omits ad placement preview', () => {
     createElement(JobDetailContent, { job: sampleJob }),
   );
   assert.doesNotMatch(markup, /Ad placement preview/);
+});
+
+test('planHomeFeedAdPreview coordinates social, affiliate, and AdSense across columns without overlap', () => {
+  const shortJob = planHomeFeedAdPreview(5, 'job');
+  assert.equal(shortJob.adIndices.size, 0);
+  assert.equal(shortJob.communityIndex, null);
+
+  const jobs = planHomeFeedAdPreview(10, 'job');
+  assert.equal(jobs.communityIndex, null);
+  assert.deepEqual([...jobs.adIndices], [3]);
+  assert.deepEqual([...jobs.affiliateIndices], [8]);
+
+  const results = planHomeFeedAdPreview(10, 'result');
+  assert.equal(results.communityIndex, null);
+  assert.deepEqual([...results.affiliateIndices], [3]);
+  assert.deepEqual([...results.adIndices], [8]);
+
+  const admitCards = planHomeFeedAdPreview(10, 'admit-card');
+  assert.equal(admitCards.communityIndex, 3);
+  assert.deepEqual([...admitCards.affiliateIndices], [8]);
+  assert.deepEqual([...admitCards.adIndices], []);
+
+  const deepJobs = planHomeFeedAdPreview(60, 'job');
+  assert.equal(deepJobs.adIndices.size, 3);
+  for (const adIdx of deepJobs.adIndices) {
+    assert.equal(deepJobs.affiliateIndices.has(adIdx), false);
+  }
 });

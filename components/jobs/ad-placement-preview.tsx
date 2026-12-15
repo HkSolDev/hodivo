@@ -7,6 +7,58 @@ const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
 const DESKTOP_SIDEBAR_QUERY = '(min-width: 1050px)';
 
 export type AdPreviewPlacement = 'sidebar' | 'inline' | 'bottom';
+export type HomeFeedColumnType = 'job' | 'result' | 'admit-card';
+
+const MAX_HOME_FEED_ADS_PER_COLUMN = 3;
+
+export function planHomeFeedAdPreview(
+  itemCount: number,
+  pageType: HomeFeedColumnType,
+): {
+  communityIndex: number | null;
+  adIndices: Set<number>;
+  affiliateIndices: Set<number>;
+} {
+  const adIndices = new Set<number>();
+  const affiliateIndices = new Set<number>();
+  const communityIndex = pageType === 'admit-card' && itemCount > 3 ? 3 : null;
+
+  if (itemCount < 6) {
+    return { communityIndex, adIndices, affiliateIndices };
+  }
+
+  const firstAd = pageType === 'job' ? 3 : pageType === 'result' ? 8 : 14;
+  const firstAffiliate = pageType === 'result' ? 3 : 8;
+
+  for (
+    let idx = firstAd;
+    idx < itemCount && adIndices.size < MAX_HOME_FEED_ADS_PER_COLUMN;
+    idx += idx === 3 ? 11 : 12
+  ) {
+    adIndices.add(idx);
+  }
+
+  for (let idx = firstAffiliate; idx < itemCount; idx += idx === 3 ? 11 : 12) {
+    if (!adIndices.has(idx) && idx !== communityIndex) {
+      affiliateIndices.add(idx);
+    }
+  }
+
+  return { communityIndex, adIndices, affiliateIndices };
+}
+
+export function useLocalAdPreview(): boolean {
+  return useSyncExternalStore(
+    subscribeToPreviewEnvironment,
+    () =>
+      typeof window !== 'undefined' &&
+      isLocalAdPreviewEnabled({
+        hostname: window.location.hostname,
+        search: window.location.search,
+      }),
+    getServerSnapshot,
+  );
+}
 
 export function isLocalAdPreviewEnabled({
   nodeEnv = process.env.NODE_ENV,
