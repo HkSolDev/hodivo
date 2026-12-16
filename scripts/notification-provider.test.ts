@@ -308,6 +308,7 @@ test(
 
     // 2. Two concurrent invocations make at most one provider send attempt.
     let providerCalls = 0;
+    let sentProviderId: string | null = null;
     const [r1, r2] = await Promise.all([
       sendPilotDeliveryOnce({
         deliveryId: delivery.id,
@@ -315,6 +316,7 @@ test(
         env: neonUnreachableEnv,
         fetchFn: async () => {
           providerCalls += 1;
+          sentProviderId = 're_conc_1';
           return new Response(JSON.stringify({ id: 're_conc_1' }), {
             status: 200,
           });
@@ -326,6 +328,7 @@ test(
         env: neonUnreachableEnv,
         fetchFn: async () => {
           providerCalls += 1;
+          sentProviderId = 're_conc_2';
           return new Response(JSON.stringify({ id: 're_conc_2' }), {
             status: 200,
           });
@@ -353,7 +356,8 @@ test(
     });
     assert.equal(savedDelivery.status, 'SENT');
     assert.equal(savedDelivery.provider, 'resend');
-    assert.equal(savedDelivery.providerMessageId, 're_conc_1');
+    // Either concurrent call may win the claim; the stored id must match the one that sent.
+    assert.equal(savedDelivery.providerMessageId, sentProviderId);
     assert.equal(savedDelivery.reconciliationRequired, false);
     assert.deepEqual(
       savedDelivery.attempts.map((a) => `${a.provider}:${a.outcome}`),
