@@ -19,6 +19,7 @@ COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts
 COPY src/lib/mock-test-rules.ts ./src/lib/mock-test-rules.ts
 COPY src/lib/mock-test-timed-demo.ts ./src/lib/mock-test-timed-demo.ts
 COPY content/affiliates ./content/affiliates
+COPY content/mock-tests/rules ./content/mock-tests/rules
 COPY proxy.ts ./proxy.ts
 COPY frontend ./frontend
 COPY public/css ./public/css
@@ -37,6 +38,7 @@ COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/content/affiliates ./content/affiliates
+COPY --from=build --chown=node:node /app/content/mock-tests/rules ./content/mock-tests/rules
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
