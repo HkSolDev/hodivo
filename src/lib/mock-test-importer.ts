@@ -9,6 +9,60 @@ export interface MockTestImportSummary {
   setId: string;
 }
 
+export interface CuratedPaperOption {
+  id: string;
+  text: string;
+}
+
+export interface CuratedPaperQuestion {
+  id: string;
+  sourcePaperId: string;
+  sourceQuestionNumber: number;
+  sectionId: string;
+  topicId: string;
+  language: string;
+  prompt: string;
+  options: CuratedPaperOption[];
+  correctOptionId: string;
+  answerSource: string;
+  explanation: string;
+}
+
+export interface CuratedPaperFixture {
+  exam: {
+    groupId: string;
+    groupLabel: string;
+    examKey: string;
+    examName: string;
+  };
+  sourcePaper: {
+    sourcePaperId: string;
+    setSlug: string;
+    title: string;
+    examCycleYear: number;
+    stageId: string;
+    stageLabel: string;
+    paperTypeId: string;
+    paperTypeLabel: string;
+    sittingDate: string | null;
+    shift: string | null;
+    verificationStatus: string;
+  };
+  questionIds: string[];
+  questions: CuratedPaperQuestion[];
+}
+
+export interface MultiPaperImportSummary {
+  ruleId: string;
+  importedSets: number;
+  importedQuestions: number;
+  paperSummaries: {
+    sourcePaperId: string;
+    setId: string;
+    questionCount: number;
+  }[];
+}
+
 interface RawExamRuleJson {
   id: string;
   examKey: string;
@@ -21,6 +75,8 @@ interface RawExamRuleJson {
   sections?: unknown[];
   [key: string]: unknown;
 }
+
+type PrismaTx = Prisma.TransactionClient;
 
 function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
   const rulePath = path.join(
@@ -42,6 +98,187 @@ function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
   return raw;
 }
 
+function validateQuestionList(
+  questionIds: readonly string[],
+  questions: readonly {
+    id: string;
+    prompt: string;
+    options: readonly { id: string; text?: string }[];
+    correctOptionId: string;
+  }[],
+  label: string,
+): void {
+  const uniqueIds = new Set(questionIds);
+  if (uniqueIds.size !== questionIds.length) {
+    throw new Error(`Duplicate question IDs found in ${label}.`);
+  }
+  const seenOwnIds = new Set<string>();
+  for (const question of questions) {
+    if (seenOwnIds.has(question.id)) {
+      throw new Error(`Duplicate question object ${question.id} in ${label}.`);
+    }
+    seenOwnIds.add(question.id);
+    if (!question.prompt.trim()) {
+      throw new Error(`Empty prompt on question ${question.id} in ${label}.`);
+    }
+    const optionIds = new Set(question.options.map((opt) => opt.id));
+    if (optionIds.size !== question.options.length || optionIds.size < 2) {
+      throw new Error(
+        `Invalid options on question ${question.id} in ${label}.`,
+      );
+    }
+    if (!optionIds.has(question.correctOptionId)) {
+      throw new Error(
+        `Question ${question.id} correctOptionId "${question.correctOptionId}" not found in options.`,
+      );
+    }
+  }
+}
+
+async function ensureVerifiedSscRule(
+  tx: PrismaTx,
+  rule: RawExamRuleJson,
+): Promise<void> {
+  const existingRule = await tx.examRuleVersion.findUnique({
+    where: { id: rule.id },
+    select: { id: true },
+  });
+  if (existingRule) return;
+
+  await tx.examRuleVersion.create({
+    data: {
+      id: rule.id,
+      examKey: rule.examKey,
+      tierSlug: rule.stageId,
+      paperSlug: rule.paperTypeId,
+      version: 1,
+      coveredCycles: rule.coveredCycles,
+      verificationStatus: rule.verificationStatus,
+      officialSources: (rule.sources ?? []) as Prisma.InputJsonValue,
+      config: rule as unknown as Prisma.InputJsonValue,
+      isPublished: rule.verificationStatus === 'verified',
+    },
+  });
+}
+
+async function upsertMockQuestion(
+  tx: PrismaTx,
+  question: {
+    id: string;
+    sourcePaperId: string;
+    sourceQuestionNumber: number;
+    sectionId: string;
+    topicId?: string | null;
+    language: string;
+    prompt: string;
+    options: readonly { id: string; text: string }[];
+    correctOptionId: string;
+    explanation?: string | null;
+    answerSource: string;
+  },
+): Promise<void> {
+  const topic = question.topicId ?? 'unknown';
+  const explanation = question.explanation ?? '';
+  const options = question.options.map((opt) => ({
+    id: opt.id,
+    text: opt.text,
+  }));
+  await tx.mockQuestion.upsert({
+    where: { id: question.id },
+    create: {
+      id: question.id,
+      sourcePaperId: question.sourcePaperId,
+      examPaperId: null,
+      sourceQuestionNumber: question.sourceQuestionNumber,
+      section: question.sectionId,
+      topic,
+      language: question.language,
+      prompt: question.prompt,
+      options,
+      correctOptionId: question.correctOptionId,
+      explanation,
+      answerSource: question.answerSource,
+      revision: 1,
+    },
+    update: {
+      sourcePaperId: question.sourcePaperId,
+      sourceQuestionNumber: question.sourceQuestionNumber,
+      section: question.sectionId,
+      topic,
+      language: question.language,
+      prompt: question.prompt,
+      options,
+      correctOptionId: question.correctOptionId,
+      explanation,
+      answerSource: question.answerSource,
+    },
+  });
+}
+
+async function upsertRuleBoundMockTestSet(
+  tx: PrismaTx,
+  input: {
+    examKey: string;
+    setSlug: string;
+    title: string;
+    questionIds: string[];
+    ruleVersionId: string;
+  },
+): Promise<string> {
+  const setId = `${input.examKey}:${input.setSlug}`;
+  await tx.mockTestSet.upsert({
+    where: { id: setId },
+    create: {
+      id: setId,
+      examKey: input.examKey,
+      setSlug: input.setSlug,
+      title: input.title,
+      questionIds: input.questionIds,
+      ruleVersionId: input.ruleVersionId,
+      isCountOnly: false,
+    },
+    update: {
+      examKey: input.examKey,
+      setSlug: input.setSlug,
+      title: input.title,
+      questionIds: input.questionIds,
+      ruleVersionId: input.ruleVersionId,
+      isCountOnly: false,
+    },
+  });
+  return setId;
+}
+
+/**
+ * Loads curated paper fixtures from `content/mock-tests/papers/*.json` in deterministic order.
+ */
+export function loadCuratedPaperFixtures(
+  papersDir: string = path.join(process.cwd(), 'content/mock-tests/papers'),
+): CuratedPaperFixture[] {
+  if (!fs.existsSync(papersDir)) return [];
+  const files = fs
+    .readdirSync(papersDir)
+    .filter((name) => name.endsWith('.json'))
+    .sort();
+
+  return files.map((file) => {
+    const fullPath = path.join(papersDir, file);
+    const parsed = JSON.parse(
+      fs.readFileSync(fullPath, 'utf8'),
+    ) as CuratedPaperFixture;
+    if (
+      !parsed?.exam?.examKey ||
+      !parsed?.sourcePaper?.sourcePaperId ||
+      !parsed?.sourcePaper?.setSlug ||
+      !Array.isArray(parsed.questionIds) ||
+      !Array.isArray(parsed.questions)
+    ) {
+      throw new Error(`Invalid curated paper fixture at ${fullPath}`);
+    }
+    return parsed;
+  });
+}
+
 /**
  * Idempotently imports the verified SSC CGL rule, the 7 draft preview questions,
  * and the count-only practice set into PostgreSQL.
@@ -58,105 +295,123 @@ export async function importMockTestsV0(
   }
 
   const questionIds = fixture.questions.map((question) => question.id);
-  const uniqueQuestionIds = new Set(questionIds);
-  if (uniqueQuestionIds.size !== questionIds.length) {
-    throw new Error('Duplicate question IDs found in preview fixture.');
-  }
+  validateQuestionList(questionIds, fixture.questions, `${examKey}/${setSlug}`);
 
-  for (const question of fixture.questions) {
-    const optionIds = new Set(question.options.map((opt) => opt.id));
-    if (optionIds.size !== question.options.length) {
-      throw new Error(`Duplicate option IDs on question ${question.id}.`);
-    }
-    if (!optionIds.has(question.correctOptionId)) {
-      throw new Error(
-        `Question ${question.id} correctOptionId "${question.correctOptionId}" not found in options.`,
-      );
-    }
-  }
-
-  await database.$transaction(async (tx) => {
-    const existingRule = await tx.examRuleVersion.findUnique({
-      where: { id: rule.id },
-      select: { id: true, isPublished: true },
-    });
-
-    if (!existingRule) {
-      await tx.examRuleVersion.create({
-        data: {
-          id: rule.id,
-          examKey: rule.examKey,
-          tierSlug: rule.stageId,
-          paperSlug: rule.paperTypeId,
-          version: 1,
-          coveredCycles: rule.coveredCycles,
-          verificationStatus: rule.verificationStatus,
-          officialSources: (rule.sources ?? []) as Prisma.InputJsonValue,
-          config: rule as unknown as Prisma.InputJsonValue,
-          isPublished: rule.verificationStatus === 'verified',
-        },
-      });
-    }
-
-    for (const question of fixture.questions) {
-      await tx.mockQuestion.upsert({
-        where: { id: question.id },
-        create: {
-          id: question.id,
-          sourcePaperId: question.sourcePaperId,
-          examPaperId: null,
-          sourceQuestionNumber: question.sourceQuestionNumber,
-          section: question.sectionId,
-          topic: question.topicId ?? 'unknown',
-          language: question.language,
-          prompt: question.prompt,
-          options: question.options as unknown as Prisma.InputJsonValue,
-          correctOptionId: question.correctOptionId,
-          explanation: question.explanation ?? '',
-          answerSource: question.answerSource,
-          revision: 1,
-        },
-        update: {
-          sourcePaperId: question.sourcePaperId,
-          sourceQuestionNumber: question.sourceQuestionNumber,
-          section: question.sectionId,
-          topic: question.topicId ?? 'unknown',
-          language: question.language,
-          prompt: question.prompt,
-          options: question.options as unknown as Prisma.InputJsonValue,
-          correctOptionId: question.correctOptionId,
-          explanation: question.explanation ?? '',
-          answerSource: question.answerSource,
-        },
-      });
-    }
-
-    const setId = `${examKey}:${setSlug}`;
-    await tx.mockTestSet.upsert({
-      where: { id: setId },
-      create: {
-        id: setId,
+  await database.$transaction(
+    async (tx) => {
+      await ensureVerifiedSscRule(tx, rule);
+      for (const question of fixture.questions) {
+        await upsertMockQuestion(tx, question);
+      }
+      await upsertRuleBoundMockTestSet(tx, {
         examKey,
         setSlug,
         title: fixture.title,
         questionIds,
-        ruleVersionId: null,
-        isCountOnly: true,
-      },
-      update: {
-        examKey,
-        setSlug,
-        title: fixture.title,
-        questionIds,
-        ruleVersionId: null,
-        isCountOnly: true,
-      },
-    });
-  });
+        ruleVersionId: rule.id,
+      });
+    },
+    { maxWait: 15_000, timeout: 30_000 },
+  );
 
   return {
     ruleId: rule.id,
     questionIds,
     setId: `${examKey}:${setSlug}`,
+  };
+}
+
+/**
+ * Idempotently imports curated paper fixtures (all or filtered by `paperIds`)
+ * one paper transaction at a time into PostgreSQL.
+ */
+export async function importMockTestPapers(
+  database: PrismaClient,
+  options?: { paperIds?: readonly string[]; papersDir?: string },
+): Promise<MultiPaperImportSummary> {
+  const rule = loadVerifiedSscRuleFromDisk();
+  const allFixtures = loadCuratedPaperFixtures(options?.papersDir);
+
+  let selected = allFixtures;
+  if (options?.paperIds && options.paperIds.length > 0) {
+    const byId = new Map(
+      allFixtures.map((f) => [f.sourcePaper.sourcePaperId, f]),
+    );
+    selected = options.paperIds.map((id) => {
+      const match = byId.get(id);
+      if (!match) {
+        throw new Error(`Curated paper fixture "${id}" not found.`);
+      }
+      return match;
+    });
+  }
+
+  for (const fixture of selected) {
+    validateQuestionList(
+      fixture.questionIds,
+      fixture.questions,
+      fixture.sourcePaper.sourcePaperId,
+    );
+  }
+
+  // Ensure shared rule exists before per-paper transactions.
+  await database.$transaction(
+    async (tx) => {
+      await ensureVerifiedSscRule(tx, rule);
+    },
+    { maxWait: 15_000 },
+  );
+
+  const paperSummaries: MultiPaperImportSummary['paperSummaries'] = [];
+  let importedQuestions = 0;
+
+  for (const fixture of selected) {
+    const ownIds = new Set(fixture.questions.map((q) => q.id));
+    const referencedSharedIds = fixture.questionIds.filter(
+      (id) => !ownIds.has(id),
+    );
+    if (referencedSharedIds.length > 0) {
+      const existingShared = await database.mockQuestion.findMany({
+        where: { id: { in: referencedSharedIds } },
+        select: { id: true },
+      });
+      if (existingShared.length !== referencedSharedIds.length) {
+        const foundSet = new Set(existingShared.map((r) => r.id));
+        const missing = referencedSharedIds.filter((id) => !foundSet.has(id));
+        throw new Error(
+          `Shared question IDs missing before importing ${fixture.sourcePaper.sourcePaperId}: ${missing.join(', ')}. Run importMockTestsV0 first.`,
+        );
+      }
+    }
+
+    const setId = await database.$transaction(
+      async (tx) => {
+        for (const question of fixture.questions) {
+          await upsertMockQuestion(tx, question);
+        }
+        return upsertRuleBoundMockTestSet(tx, {
+          examKey: fixture.exam.examKey,
+          setSlug: fixture.sourcePaper.setSlug,
+          title: fixture.sourcePaper.title,
+          questionIds: fixture.questionIds,
+          ruleVersionId: rule.id,
+        });
+      },
+      { maxWait: 15_000, timeout: 60_000 },
+    );
+
+    importedQuestions += fixture.questions.length;
+    paperSummaries.push({
+      sourcePaperId: fixture.sourcePaper.sourcePaperId,
+      setId,
+      questionCount: fixture.questionIds.length,
+    });
+  }
+
+  return {
+    ruleId: rule.id,
+    importedSets: paperSummaries.length,
+    importedQuestions,
+    paperSummaries,
   };
 }

@@ -1,0 +1,4428 @@
+{
+  "exam": {
+    "groupId": "ssc",
+    "groupLabel": "SSC",
+    "examKey": "ssc-cgl",
+    "examName": "SSC CGL",
+    "examFullName": "Staff Selection Commission Combined Graduate Level Examination"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+    "setSlug": "2022-tier-2-paper-1-2023-03-03",
+    "title": "SSC CGL 2022 Tier-II Paper 1 · 03 Mar 2023 (142 questions)",
+    "examCycleYear": 2022,
+    "stageId": "tier-2",
+    "stageLabel": "Tier II",
+    "paperTypeId": "paper-1",
+    "paperTypeLabel": "Paper 1",
+    "sittingDate": "2023-03-03",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "ssc-cgl-2022-t2-p1-20230303-q1",
+    "ssc-cgl-2022-t2-p1-20230303-q2",
+    "ssc-cgl-2022-t2-p1-20230303-q3",
+    "ssc-cgl-2022-t2-p1-20230303-q4",
+    "ssc-cgl-2022-t2-p1-20230303-q5",
+    "ssc-cgl-2022-t2-p1-20230303-q6",
+    "ssc-cgl-2022-t2-p1-20230303-q7",
+    "ssc-cgl-2022-t2-p1-20230303-q8",
+    "ssc-cgl-2022-t2-p1-20230303-q9",
+    "ssc-cgl-2022-t2-p1-20230303-q10",
+    "ssc-cgl-2022-t2-p1-20230303-q11",
+    "ssc-cgl-2022-t2-p1-20230303-q12",
+    "ssc-cgl-2022-t2-p1-20230303-q13",
+    "ssc-cgl-2022-t2-p1-20230303-q14",
+    "ssc-cgl-2022-t2-p1-20230303-q15",
+    "ssc-cgl-2022-t2-p1-20230303-q16",
+    "ssc-cgl-2022-t2-p1-20230303-q17",
+    "ssc-cgl-2022-t2-p1-20230303-q18",
+    "ssc-cgl-2022-t2-p1-20230303-q19",
+    "ssc-cgl-2022-t2-p1-20230303-q20",
+    "ssc-cgl-2022-t2-p1-20230303-q21",
+    "ssc-cgl-2022-t2-p1-20230303-q22",
+    "ssc-cgl-2022-t2-p1-20230303-q23",
+    "ssc-cgl-2022-t2-p1-20230303-q24",
+    "ssc-cgl-2022-t2-p1-20230303-q25",
+    "ssc-cgl-2022-t2-p1-20230303-q26",
+    "ssc-cgl-2022-t2-p1-20230303-q27",
+    "ssc-cgl-2022-t2-p1-20230303-q28",
+    "ssc-cgl-2022-t2-p1-20230303-q29",
+    "ssc-cgl-2022-t2-p1-20230303-q30",
+    "ssc-cgl-2022-t2-p1-20230303-q31",
+    "ssc-cgl-2022-t2-p1-20230303-q34",
+    "ssc-cgl-2022-t2-p1-20230303-q35",
+    "ssc-cgl-2022-t2-p1-20230303-q36",
+    "ssc-cgl-2022-t2-p1-20230303-q37",
+    "ssc-cgl-2022-t2-p1-20230303-q39",
+    "ssc-cgl-2022-t2-p1-20230303-q40",
+    "ssc-cgl-2022-t2-p1-20230303-q41",
+    "ssc-cgl-2022-t2-p1-20230303-q43",
+    "ssc-cgl-2022-t2-p1-20230303-q45",
+    "ssc-cgl-2022-t2-p1-20230303-q46",
+    "ssc-cgl-2022-t2-p1-20230303-q47",
+    "ssc-cgl-2022-t2-p1-20230303-q48",
+    "ssc-cgl-2022-t2-p1-20230303-q49",
+    "ssc-cgl-2022-t2-p1-20230303-q50",
+    "ssc-cgl-2022-t2-p1-20230303-q51",
+    "ssc-cgl-2022-t2-p1-20230303-q53",
+    "ssc-cgl-2022-t2-p1-20230303-q54",
+    "ssc-cgl-2022-t2-p1-20230303-q55",
+    "ssc-cgl-2022-t2-p1-20230303-q56",
+    "ssc-cgl-2022-t2-p1-20230303-q57",
+    "ssc-cgl-2022-t2-p1-20230303-q58",
+    "ssc-cgl-2022-t2-p1-20230303-q60",
+    "ssc-cgl-2022-t2-p1-20230303-q61",
+    "ssc-cgl-2022-t2-p1-20230303-q62",
+    "ssc-cgl-2022-t2-p1-20230303-q63",
+    "ssc-cgl-2022-t2-p1-20230303-q64",
+    "ssc-cgl-2022-t2-p1-20230303-q65",
+    "ssc-cgl-2022-t2-p1-20230303-q66",
+    "ssc-cgl-2022-t2-p1-20230303-q67",
+    "ssc-cgl-2022-t2-p1-20230303-q68",
+    "ssc-cgl-2022-t2-p1-20230303-q69",
+    "ssc-cgl-2022-t2-p1-20230303-q70",
+    "ssc-cgl-2022-t2-p1-20230303-q71",
+    "ssc-cgl-2022-t2-p1-20230303-q72",
+    "ssc-cgl-2022-t2-p1-20230303-q73",
+    "ssc-cgl-2022-t2-p1-20230303-q74",
+    "ssc-cgl-2022-t2-p1-20230303-q75",
+    "ssc-cgl-2022-t2-p1-20230303-q76",
+    "ssc-cgl-2022-t2-p1-20230303-q77",
+    "ssc-cgl-2022-t2-p1-20230303-q78",
+    "ssc-cgl-2022-t2-p1-20230303-q79",
+    "ssc-cgl-2022-t2-p1-20230303-q80",
+    "ssc-cgl-2022-t2-p1-20230303-q81",
+    "ssc-cgl-2022-t2-p1-20230303-q82",
+    "ssc-cgl-2022-t2-p1-20230303-q83",
+    "ssc-cgl-2022-t2-p1-20230303-q84",
+    "ssc-cgl-2022-t2-p1-20230303-q85",
+    "ssc-cgl-2022-t2-p1-20230303-q86",
+    "ssc-cgl-2022-t2-p1-20230303-q87",
+    "ssc-cgl-2022-t2-p1-20230303-q88",
+    "ssc-cgl-2022-t2-p1-20230303-q89",
+    "ssc-cgl-2022-t2-p1-20230303-q90",
+    "ssc-cgl-2022-t2-p1-20230303-q91",
+    "ssc-cgl-2022-t2-p1-20230303-q92",
+    "ssc-cgl-2022-t2-p1-20230303-q93",
+    "ssc-cgl-2022-t2-p1-20230303-q94",
+    "ssc-cgl-2022-t2-p1-20230303-q95",
+    "ssc-cgl-2022-t2-p1-20230303-q96",
+    "ssc-cgl-2022-t2-p1-20230303-q97",
+    "ssc-cgl-2022-t2-p1-20230303-q98",
+    "ssc-cgl-2022-t2-p1-20230303-q99",
+    "ssc-cgl-2022-t2-p1-20230303-q100",
+    "ssc-cgl-2022-t2-p1-20230303-q101",
+    "ssc-cgl-2022-t2-p1-20230303-q102",
+    "ssc-cgl-2022-t2-p1-20230303-q103",
+    "ssc-cgl-2022-t2-p1-20230303-q104",
+    "ssc-cgl-2022-t2-p1-20230303-q105",
+    "ssc-cgl-2022-t2-p1-20230303-q106",
+    "ssc-cgl-2022-t2-p1-20230303-q107",
+    "ssc-cgl-2022-t2-p1-20230303-q108",
+    "ssc-cgl-2022-t2-p1-20230303-q109",
+    "ssc-cgl-2022-t2-p1-20230303-q110",
+    "ssc-cgl-2022-t2-p1-20230303-q111",
+    "ssc-cgl-2022-t2-p1-20230303-q112",
+    "ssc-cgl-2022-t2-p1-20230303-q113",
+    "ssc-cgl-2022-t2-p1-20230303-q114",
+    "ssc-cgl-2022-t2-p1-20230303-q115",
+    "ssc-cgl-2022-t2-p1-20230303-q116",
+    "ssc-cgl-2022-t2-p1-20230303-q117",
+    "ssc-cgl-2022-t2-p1-20230303-q118",
+    "ssc-cgl-2022-t2-p1-20230303-q119",
+    "ssc-cgl-2022-t2-p1-20230303-q120",
+    "ssc-cgl-2022-t2-p1-20230303-q121",
+    "ssc-cgl-2022-t2-p1-20230303-q122",
+    "ssc-cgl-2022-t2-p1-20230303-q123",
+    "ssc-cgl-2022-t2-p1-20230303-q124",
+    "ssc-cgl-2022-t2-p1-20230303-q125",
+    "ssc-cgl-2022-t2-p1-20230303-q126",
+    "ssc-cgl-2022-t2-p1-20230303-q127",
+    "ssc-cgl-2022-t2-p1-20230303-q128",
+    "ssc-cgl-2022-t2-p1-20230303-q129",
+    "ssc-cgl-2022-t2-p1-20230303-q130",
+    "ssc-cgl-2022-t2-p1-20230303-q131",
+    "ssc-cgl-2022-t2-p1-20230303-q132",
+    "ssc-cgl-2022-t2-p1-20230303-q133",
+    "ssc-cgl-2022-t2-p1-20230303-q134",
+    "ssc-cgl-2022-t2-p1-20230303-q135",
+    "ssc-cgl-2022-t2-p1-20230303-q136",
+    "ssc-cgl-2022-t2-p1-20230303-q137",
+    "ssc-cgl-2022-t2-p1-20230303-q138",
+    "ssc-cgl-2022-t2-p1-20230303-q139",
+    "ssc-cgl-2022-t2-p1-20230303-q140",
+    "ssc-cgl-2022-t2-p1-20230303-q141",
+    "ssc-cgl-2022-t2-p1-20230303-q142",
+    "ssc-cgl-2022-t2-p1-20230303-q143",
+    "ssc-cgl-2022-t2-p1-20230303-q144",
+    "ssc-cgl-2022-t2-p1-20230303-q145",
+    "ssc-cgl-2022-t2-p1-20230303-q146",
+    "ssc-cgl-2022-t2-p1-20230303-q147",
+    "ssc-cgl-2022-t2-p1-20230303-q148",
+    "ssc-cgl-2022-t2-p1-20230303-q149"
+  ],
+  "questions": [
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q1",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 1,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "boats-and-streams",
+      "language": "en",
+      "prompt": "A boat covers 35 km downstream in 2 h and covers the same distance upstream in 7 h.\nFind the speed (in km/h) of the boat in still water.",
+      "options": [
+        {
+          "id": "a",
+          "text": "11.25"
+        },
+        {
+          "id": "b",
+          "text": "28.75"
+        },
+        {
+          "id": "c",
+          "text": "18.25"
+        },
+        {
+          "id": "d",
+          "text": "10.55"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q2",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 2,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "compound-interest",
+      "language": "en",
+      "prompt": "What is the compound interest on a sum of ₹25,000 after three years at a rate of 12 per\ncent per annum interest compounded yearly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹10,123.20"
+        },
+        {
+          "id": "b",
+          "text": "₹9,824.00"
+        },
+        {
+          "id": "c",
+          "text": "₹10,520.00"
+        },
+        {
+          "id": "d",
+          "text": "₹9,956.86"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q3",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 3,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "hcf-and-lcm",
+      "language": "en",
+      "prompt": "The LCM of x² − 8x + 15 and x² − 5x + 6 is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "(x - 2) (x - 3) (x − 5)"
+        },
+        {
+          "id": "b",
+          "text": "(x − 6)² (x + 1) (x − 3)"
+        },
+        {
+          "id": "c",
+          "text": "(x − 6) (x + 1) (x − 3)"
+        },
+        {
+          "id": "d",
+          "text": "(x + 6) (x + 1) (x − 3)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q4",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 4,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ratio-and-proportion",
+      "language": "en",
+      "prompt": "The cost of 3 kg of rice is ₹180. The cost of 8 kg of rice is equal to that of 5 kg of pulse.\nThe cost of 15 kg of pulses is equal to that of 2 kg of tea. The cost of 3 kg of tea is\nequal to that of 6 kg of walnuts. What is the cost (in ₹) of 10 kg of walnuts?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2400"
+        },
+        {
+          "id": "b",
+          "text": "3200"
+        },
+        {
+          "id": "c",
+          "text": "2800"
+        },
+        {
+          "id": "d",
+          "text": "3600"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q5",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 5,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simple-interest",
+      "language": "en",
+      "prompt": "What is the ratio of the simple interest earned on a certain amount at the rate of 21%\nper annum for 8 years to that earned on the same sum at the same rate for 21 years?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8:21"
+        },
+        {
+          "id": "b",
+          "text": "21:5"
+        },
+        {
+          "id": "c",
+          "text": "5:21"
+        },
+        {
+          "id": "d",
+          "text": "21:8"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q6",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 6,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "Select the INCORRECT formula from the following options.",
+      "options": [
+        {
+          "id": "a",
+          "text": "cosec²θ - cot²θ = 1"
+        },
+        {
+          "id": "b",
+          "text": "sin²θ + cos²θ = 1"
+        },
+        {
+          "id": "c",
+          "text": "sec²θ + cos²θ = 1"
+        },
+        {
+          "id": "d",
+          "text": "sec²θ - tan²θ = 1"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q7",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 7,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "Find the standard deviation of the following data (rounded off to two decimal places).\n5, 3, 4, 7",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.48"
+        },
+        {
+          "id": "b",
+          "text": "3.21"
+        },
+        {
+          "id": "c",
+          "text": "4.12"
+        },
+        {
+          "id": "d",
+          "text": "2.45"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q8",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 8,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "partnership",
+      "language": "en",
+      "prompt": "Suresh, Dinesh and Ramesh became partners in a business by investing money in the ratio of 3 : 6 : 8. If their investments is increased by 5%, 15% and 20%, respectively, then what will be the ratio of their profits for one year?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7:46:64"
+        },
+        {
+          "id": "b",
+          "text": "19:46:64"
+        },
+        {
+          "id": "c",
+          "text": "21:46:64"
+        },
+        {
+          "id": "d",
+          "text": "35:46:64"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q9",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 9,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ratio-and-proportion",
+      "language": "en",
+      "prompt": "The ratio of marks obtained by Rajesh, Rakesh and Ramesh in an exam is 2 : 4 : 9.\nWhat are the marks obtained by Rakesh and Ramesh, if Rajesh scored 30 marks in the\nexam?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rakesh = 40, Ramesh = 90"
+        },
+        {
+          "id": "b",
+          "text": "Rakesh = 60, Ramesh = 135"
+        },
+        {
+          "id": "c",
+          "text": "Rakesh = 120, Ramesh = 180"
+        },
+        {
+          "id": "d",
+          "text": "Rakesh = 90, Ramesh = 40"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q10",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 10,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "The average of 20 numbers is 32. If two numbers are 29 and 31, then what is the\naverage of the remaining numbers (correct up to two decimals)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "31.24"
+        },
+        {
+          "id": "b",
+          "text": "30.22"
+        },
+        {
+          "id": "c",
+          "text": "34.44"
+        },
+        {
+          "id": "d",
+          "text": "32.22"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q11",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 11,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "heights-and-distances",
+      "language": "en",
+      "prompt": "The angle of elevation of the top of a building at a distance of 70 m from its foot on a horizontal plane is found to be 60°. Find the height of the building.",
+      "options": [
+        {
+          "id": "a",
+          "text": "70√3 m"
+        },
+        {
+          "id": "b",
+          "text": "60√3 m"
+        },
+        {
+          "id": "c",
+          "text": "50√3 m"
+        },
+        {
+          "id": "d",
+          "text": "70√2 m"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q12",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 12,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "ABCD is a cyclic quadrilateral and BC is a diameter of the related circle on which A and D also lie. ∠ BCA = 19° and ∠ CAD = 32°. What is the measure of ∠ ACD?",
+      "options": [
+        {
+          "id": "a",
+          "text": "41°"
+        },
+        {
+          "id": "b",
+          "text": "38°"
+        },
+        {
+          "id": "c",
+          "text": "40°"
+        },
+        {
+          "id": "d",
+          "text": "39°"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q13",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 13,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "Find the value of the given expression.",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "5"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q14",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 14,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "discount-and-marked-price",
+      "language": "en",
+      "prompt": "Find the single equivalent discount for successive discounts of 12%, 18% and 25% on\nthe marked price of a car.",
+      "options": [
+        {
+          "id": "a",
+          "text": "35.28%"
+        },
+        {
+          "id": "b",
+          "text": "42.65%"
+        },
+        {
+          "id": "c",
+          "text": "40.25%"
+        },
+        {
+          "id": "d",
+          "text": "45.88%"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q15",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 15,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "linear-equations",
+      "language": "en",
+      "prompt": "Rewa has some hens and some goats. If the total number of animal heads is 100 and\nthe total number of animal feet is 348, then what is the total number of goats with\nRewa?",
+      "options": [
+        {
+          "id": "a",
+          "text": "76"
+        },
+        {
+          "id": "b",
+          "text": "74"
+        },
+        {
+          "id": "c",
+          "text": "55"
+        },
+        {
+          "id": "d",
+          "text": "80"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q16",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 16,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "quadrilaterals-and-polygons",
+      "language": "en",
+      "prompt": "If the external angle of a regular polygon is 18°, then the number of diagonals in this\npolygon is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "180"
+        },
+        {
+          "id": "b",
+          "text": "150"
+        },
+        {
+          "id": "c",
+          "text": "170"
+        },
+        {
+          "id": "d",
+          "text": "140"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q17",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 17,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "divisibility-and-remainders",
+      "language": "en",
+      "prompt": "The number 2918245 is divisible by which of the following numbers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "11"
+        },
+        {
+          "id": "c",
+          "text": "12"
+        },
+        {
+          "id": "d",
+          "text": "9"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q18",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 18,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "averages",
+      "language": "en",
+      "prompt": "The average weight of three men is increased by 4 kg when one of them, whose weight\nis 100 kg, is replaced by another man. What is the weight of the new man?",
+      "options": [
+        {
+          "id": "a",
+          "text": "107 kg"
+        },
+        {
+          "id": "b",
+          "text": "103 kg"
+        },
+        {
+          "id": "c",
+          "text": "104 kg"
+        },
+        {
+          "id": "d",
+          "text": "112 kg"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q19",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 19,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "The median of the following data will be _________.\n32, 25,33,27, 35, 29 and 30",
+      "options": [
+        {
+          "id": "a",
+          "text": "32"
+        },
+        {
+          "id": "b",
+          "text": "27"
+        },
+        {
+          "id": "c",
+          "text": "30"
+        },
+        {
+          "id": "d",
+          "text": "29"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q20",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 20,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "mixtures-and-alligation",
+      "language": "en",
+      "prompt": "A hemispherical bowl of internal radius 18 cm is full of liquid. This liquid is to be filled\nin cylindrical bottles each of radius 3 cm and height 6 cm. How many bottles are\nrequired to empty the bowl?",
+      "options": [
+        {
+          "id": "a",
+          "text": "72"
+        },
+        {
+          "id": "b",
+          "text": "70"
+        },
+        {
+          "id": "c",
+          "text": "68"
+        },
+        {
+          "id": "d",
+          "text": "66"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q21",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 21,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "Find the value of given expression.\n[76 – {90 ÷ 5 ⨯ (24 – 36 ÷ 3) ÷ 3}]",
+      "options": [
+        {
+          "id": "a",
+          "text": "71.5"
+        },
+        {
+          "id": "b",
+          "text": "75.5"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "77.5"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q22",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 22,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "profit-and-loss",
+      "language": "en",
+      "prompt": "Products pass successively through the hands of three traders and each of them sells\nhis goods at a profit of 30% of his cost price. If the last trader sold the products for\nRs.300, then how much did the first trader pay for them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rs.330.55 (approx)"
+        },
+        {
+          "id": "b",
+          "text": "Rs.136.55 (approx)"
+        },
+        {
+          "id": "c",
+          "text": "Rs.240.55 (approx)"
+        },
+        {
+          "id": "d",
+          "text": "Rs.137.55 (approx)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q23",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 23,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "prism-and-pyramid",
+      "language": "en",
+      "prompt": "What is the total surface area of a pyramid whose base is a square with side 8 cm and\nheight of the pyramid is 3 cm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "169 cm2"
+        },
+        {
+          "id": "b",
+          "text": "121 cm2"
+        },
+        {
+          "id": "c",
+          "text": "144 cm2"
+        },
+        {
+          "id": "d",
+          "text": "184 cm2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q24",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 24,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "cube-and-cuboid",
+      "language": "en",
+      "prompt": "The breadth 'b' of a room is twice its height and half of its length. Find the length of the longest diagonal of the room.",
+      "options": [
+        {
+          "id": "a",
+          "text": "√20\\,b/2"
+        },
+        {
+          "id": "b",
+          "text": "b/2"
+        },
+        {
+          "id": "c",
+          "text": "√21\\,b/2"
+        },
+        {
+          "id": "d",
+          "text": "√19\\,b/2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q25",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 25,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "What is the simplified form of the expression (1 + x)(1 + x²)(1 + x⁴)(1 + x⁸)(1 − x)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 − x⁴⁰"
+        },
+        {
+          "id": "b",
+          "text": "1 − x³²"
+        },
+        {
+          "id": "c",
+          "text": "1 − x¹⁶"
+        },
+        {
+          "id": "d",
+          "text": "1 − x⁴²"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q26",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 26,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "triangles-and-centres",
+      "language": "en",
+      "prompt": "If the areas of two similar triangles are in the ratio 196 : 625,what would be the ratio of\nthe corresponding sides?",
+      "options": [
+        {
+          "id": "a",
+          "text": "14:25"
+        },
+        {
+          "id": "b",
+          "text": "13:20"
+        },
+        {
+          "id": "c",
+          "text": "14:20"
+        },
+        {
+          "id": "d",
+          "text": "13:25"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q27",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 27,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "probability",
+      "language": "en",
+      "prompt": "A speaks the truth 5 out of 7 times and B speaks truth 8 out of 9 times. What is the probability that they contradict each other in stating the same fact?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1/7"
+        },
+        {
+          "id": "b",
+          "text": "1/9"
+        },
+        {
+          "id": "c",
+          "text": "1/4"
+        },
+        {
+          "id": "d",
+          "text": "1/3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q28",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 28,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "pipes-and-cisterns",
+      "language": "en",
+      "prompt": "There are two inlets A and B connected to a tank. A and B can fill the tank in 32 h and\n28 h, respectively. If both the pipes are opened alternately for 1 h, starting with A, then\nin how much time (in hours, to nearest integer) will the tank be filled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "22"
+        },
+        {
+          "id": "b",
+          "text": "30"
+        },
+        {
+          "id": "c",
+          "text": "36"
+        },
+        {
+          "id": "d",
+          "text": "24"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q29",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 29,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "percentages",
+      "language": "en",
+      "prompt": "Two candidates contested an election.One of them got 64% of the votes and won by\n434 votes.What was the total number of votes polled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1550"
+        },
+        {
+          "id": "b",
+          "text": "1345"
+        },
+        {
+          "id": "c",
+          "text": "1680"
+        },
+        {
+          "id": "d",
+          "text": "1684"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q30",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 30,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "heights-and-distances",
+      "language": "en",
+      "prompt": "From the top of an upright pole 17.75 m high, the angle of elevation of the top of an upright tower was 60°. If the tower was 57.75 m tall, how far away (in m) from the foot of the pole was the foot of the tower?",
+      "options": [
+        {
+          "id": "a",
+          "text": "40√3"
+        },
+        {
+          "id": "b",
+          "text": "151√3/6"
+        },
+        {
+          "id": "c",
+          "text": "77/4√3"
+        },
+        {
+          "id": "d",
+          "text": "40√3/3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q31",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 31,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "Select the correct combination of mathematical signs to sequentially replace the *\nsigns and balance the given equation.\n33 * 4 * 15 * 3 * 61 = 188",
+      "options": [
+        {
+          "id": "a",
+          "text": "+ × ÷ −"
+        },
+        {
+          "id": "b",
+          "text": "× − ÷ +"
+        },
+        {
+          "id": "c",
+          "text": "+ − ÷ ×"
+        },
+        {
+          "id": "d",
+          "text": "÷ × − +"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q34",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 34,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "A number has been denoted to each of the given letters. Select the option from the\nfollowing four possible arrangements of these numbers that forms a meaningful word.\nE = 1, N = 2, T = 3, S = 4, T = 5, D = 6, U = 7",
+      "options": [
+        {
+          "id": "a",
+          "text": "4,3,7,6,1,2,5"
+        },
+        {
+          "id": "b",
+          "text": "2,1,4,3,6,7,5"
+        },
+        {
+          "id": "c",
+          "text": "4,3,7,1,6,5,2"
+        },
+        {
+          "id": "d",
+          "text": "2,1,4,6,3,5,7"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q35",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 35,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "In this question, the statement is followed by two conclusions. Which of the two\nconclusion(s) is/are true?\nStatement: A = B ≥ C ≤ D > G < E < F\nConclusions:\nI. B > F\nII. C < A",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only conclusion I is true."
+        },
+        {
+          "id": "b",
+          "text": "Only conclusion II is true."
+        },
+        {
+          "id": "c",
+          "text": "Neither conclusion I nor II is true."
+        },
+        {
+          "id": "d",
+          "text": "Both conclusions I and II are true."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q36",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 36,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-courses-of-action",
+      "language": "en",
+      "prompt": "In this question, a statement is followed by two courses of action, numbered I and II.\nYou must assume everything in the statement to be true and on the basis of the\ninformation given in the statement, decide which course of action/s logically follows\nfor pursuing.\nStatement: There is a large increase in migration of villagers to urban areas as\nrepeated crop failure has put them into financial problems.\nCourse of action:\nI. The villagers should be provided with an alternate source of income in their villages\nwhich will make them stay there only.\nII. To ensure their survival, the migrated villagers should be given access to all\nhousing options in urban areas.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only II follows"
+        },
+        {
+          "id": "b",
+          "text": "Both I and II follow"
+        },
+        {
+          "id": "c",
+          "text": "Neither I nor II follows"
+        },
+        {
+          "id": "d",
+          "text": "Only I follows"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q37",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 37,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "A question is given, followed by two statements numbered (I) and (II). You have to\ndecide whether the data provided in the statements is sufficient to answer the\nquestion. Read both the statements and select the appropriate answer.\nQuestion: A, B, C and D are sitting around a circular table facing the centre. Who sits\nto the immediate right of A?\nStatements:\n(I) C sits to the immediate left of A; only one person sits between C and D.\n(II) Only one person sits between A and B; C sits to the immediate right of B.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in statement I alone is sufficient to answer the question while data in statement\nII is not"
+        },
+        {
+          "id": "b",
+          "text": "Data in either statement I alone or statement II alone is sufficient to answer the\nquestion"
+        },
+        {
+          "id": "c",
+          "text": "Data in statements I and II together is sufficient to answer the question"
+        },
+        {
+          "id": "d",
+          "text": "Data in statement II alone is sufficient to answer the question while data in statement\nI is not"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q39",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 39,
+      "sectionId": "reasoning",
+      "topicId": "seating-arrangements",
+      "language": "en",
+      "prompt": "Six friends J, K, L, M, N and O are sitting around a circular table facing the centre. N is\nnot an immediate neighbour of M. M is sitting to the immediate left of J. J is sitting\nopposite to L, who is sitting to the immediate right of K. Who is sitting second to the\nleft of L?",
+      "options": [
+        {
+          "id": "a",
+          "text": "M"
+        },
+        {
+          "id": "b",
+          "text": "O"
+        },
+        {
+          "id": "c",
+          "text": "K"
+        },
+        {
+          "id": "d",
+          "text": "N"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q40",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 40,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "Three of the following words are alike in some manner and hence form a group. Which\nword does NOT belong to that group? (The words must be considered as meaningful\nEnglish words and must not be grouped based on the number of letters/number of\nconsonants/vowels in the word)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Clarinet"
+        },
+        {
+          "id": "b",
+          "text": "Flute"
+        },
+        {
+          "id": "c",
+          "text": "Piano"
+        },
+        {
+          "id": "d",
+          "text": "Piccolo"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q41",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 41,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code, the word COMPAQ is written as DQNRBS and SONY is written as\nTQOA. In the same code, how is MOTOROLA written?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NPUPSPMB"
+        },
+        {
+          "id": "b",
+          "text": "INUNSNMB"
+        },
+        {
+          "id": "c",
+          "text": "NQUQSQMC"
+        },
+        {
+          "id": "d",
+          "text": "OPUPUPIB"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q43",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 43,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘CROSS’ is written as ‘66’ and ‘CHART’ is written as ‘90’.\nHow will ‘SYMBOL’ be written in that language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "82"
+        },
+        {
+          "id": "b",
+          "text": "93"
+        },
+        {
+          "id": "c",
+          "text": "76"
+        },
+        {
+          "id": "d",
+          "text": "88"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q45",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 45,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Which of the following letter-clusters should replace # and % so that the pattern and\nrelationship followed between the letter-cluster pair on the left side of :: is the same as\nthat on the right side of ::?\n# : CLQ:: NDK: %",
+      "options": [
+        {
+          "id": "a",
+          "text": "# = AJS, % = MAM"
+        },
+        {
+          "id": "b",
+          "text": "# = AOO, % = PAM"
+        },
+        {
+          "id": "c",
+          "text": "# = EIT, % = QBN"
+        },
+        {
+          "id": "d",
+          "text": "# = DIS, % = PBN"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q46",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 46,
+      "sectionId": "reasoning",
+      "topicId": "direction-sense",
+      "language": "en",
+      "prompt": "In a row of people all facing north, Prince is 5th from the right end. Amit is 15th from\nthe right end. Amit is exactly between Prince and Aditya. If Aditya is sixth from the left\nend of the line, how many people are there in the row?",
+      "options": [
+        {
+          "id": "a",
+          "text": "29"
+        },
+        {
+          "id": "b",
+          "text": "31"
+        },
+        {
+          "id": "c",
+          "text": "30"
+        },
+        {
+          "id": "d",
+          "text": "32"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q47",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 47,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "If + means −, − means ×, × means ÷, and ÷ means +, what will be the value of the\nfollowing expression?\n45 × 9 ÷ 12 – 5 + 3",
+      "options": [
+        {
+          "id": "a",
+          "text": "34"
+        },
+        {
+          "id": "b",
+          "text": "27"
+        },
+        {
+          "id": "c",
+          "text": "36"
+        },
+        {
+          "id": "d",
+          "text": "62"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q48",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 48,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "The second number in the given number-pairs is obtained by performing certain\nmathematical operation(s) on the first number. The same operation(s) is/are followed\nin all the number-pairs except one. Find that odd number-pair.",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 : 33"
+        },
+        {
+          "id": "b",
+          "text": "2 : 9"
+        },
+        {
+          "id": "c",
+          "text": "8 : 29"
+        },
+        {
+          "id": "d",
+          "text": "6 : 21"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q49",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 49,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the number from among the given options that can replace the question mark\n(?) in the following series.\n189, 532, 316, ?, 377",
+      "options": [
+        {
+          "id": "a",
+          "text": "384"
+        },
+        {
+          "id": "b",
+          "text": "291"
+        },
+        {
+          "id": "c",
+          "text": "441"
+        },
+        {
+          "id": "d",
+          "text": "405"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q50",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 50,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "Three Statements are given followed by two conclusions numbered I and II. Assuming\nthe statements to be true, even if they seem to be at variance with commonly known\nfacts, decide which of the conclusions logically follow(s) from the statements.\nStatements:\nSome poems are horses.\nAll horses are toys.\nAll toys are ships.\nConclusions:\nI. All toys being poems is a possibility.\nII. Some horses are ships.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both conclusions I and II follow."
+        },
+        {
+          "id": "b",
+          "text": "Either conclusion I or II follows."
+        },
+        {
+          "id": "c",
+          "text": "Only conclusion I follows."
+        },
+        {
+          "id": "d",
+          "text": "Neither conclusion I nor II follows."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q51",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 51,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "‘A # B’ means ‘A is the brother of B’.\n‘A @ B’ means ‘A is the daughter of B’.\n‘A & B’ means ‘A is the husband of B’.\n‘A % B’ means ‘A is the wife of B’.\nIf S % D # F @ G & H @ J,\nthen how is F related to H?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Daughter"
+        },
+        {
+          "id": "b",
+          "text": "Mother"
+        },
+        {
+          "id": "c",
+          "text": "Daughter’s daughter"
+        },
+        {
+          "id": "d",
+          "text": "Son’s wife"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q53",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 53,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the option that represents the letters that, when placed from left to right in the\nfollowing blanks, will complete the letter-series.\n_ V J R W B _ _ R W B V L _ _ B V _ _ W",
+      "options": [
+        {
+          "id": "a",
+          "text": "B V K R W M R"
+        },
+        {
+          "id": "b",
+          "text": "A V K R W M R"
+        },
+        {
+          "id": "c",
+          "text": "A W K R X N R"
+        },
+        {
+          "id": "d",
+          "text": "B W K R W M R"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q54",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 54,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-inferences",
+      "language": "en",
+      "prompt": "Directions: A statement is given followed by two inferences I and II. You have to consider the statement to be true even if it seems to be at variance with commonly known facts. You have to decide which of the given inferences, if any, follow from the given statement.\n\nStatement:\n\nExtensive use of pesticides in agricultural production contaminates soil and water, remain in the crops and finally enter food chain, thereby posing threat to the human beings.\n\nInference:\n\nI. Excessive use of pesticides in agricultural production is not good for people.\n\nII. Excessive use of pesticides in agricultural production can have a bad effect on water.",
+      "options": [
+        {
+          "id": "a",
+          "text": "If only II follows"
+        },
+        {
+          "id": "b",
+          "text": "If neither I nor II follows"
+        },
+        {
+          "id": "c",
+          "text": "If only I follows"
+        },
+        {
+          "id": "d",
+          "text": "If both I and II follow"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q55",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 55,
+      "sectionId": "reasoning",
+      "topicId": "cause-and-effect",
+      "language": "en",
+      "prompt": "In this question, two statements I and II have been given. These statements may be\nindependent causes or effects of independent causes or a common cause. One of the\nstatements may be the effect of the other statement. Read both statements and select\nthe correct answer.\nI. Country X reduced their crude oil import by 6% in the last 5 years.\nII. The automobile industry in Country X has witnessed a sharp decline of 13% in its\ngrowth margin this year.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both I and II are effects of independent causes."
+        },
+        {
+          "id": "b",
+          "text": "I is the cause and II is its possible effect."
+        },
+        {
+          "id": "c",
+          "text": "II is the cause and I is its possible effect."
+        },
+        {
+          "id": "d",
+          "text": "Both I and II are independent causes."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q56",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 56,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "‘A # B’ means ‘A is the brother of B’.\n‘A @ B’ means ‘A is the daughter of B’.\n‘A & B’ means ‘A is the husband of B’.\n‘A % B’ means ‘A is the wife of B’.\nIf D @ N @ H & Y @ F % V, then how is V related to H?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Father’s father"
+        },
+        {
+          "id": "b",
+          "text": "Father"
+        },
+        {
+          "id": "c",
+          "text": "Son-in-law"
+        },
+        {
+          "id": "d",
+          "text": "Wife’s father"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q57",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 57,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "Select the set in which the numbers are related in the same way as are the\nnumbers of the following set.\n(NOTE : Operations should be performed on the whole numbers, without\nbreaking down the numbers into its constituent digits. E.g. 13 – Operations on 13\nsuch as adding /deleting /multiplying etc. to 13 can be performed. Breaking down\n13 into 1 and 3 and then performing mathematical operations on 1 and 3 is NOT\nallowed)\n(7, 3, 43)\n(5, 2, 21)",
+      "options": [
+        {
+          "id": "a",
+          "text": "(11,5,111)"
+        },
+        {
+          "id": "b",
+          "text": "(15,6,34)"
+        },
+        {
+          "id": "c",
+          "text": "(13,23,131)"
+        },
+        {
+          "id": "d",
+          "text": "(12,3,43)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q58",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 58,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "Given below is a question followed by two statements I and II. Read both statements\ncarefully to decide which one of them is sufficient to answer the question.\nSix people - A, B, C, D, E and F are sitting in a straight line facing north. Who sits to\nthe immediate left of D?\n(I) A sits second from one of the extreme ends of the line. Only two people sit between\nA and B. E sits to the immediate right of C.\n(II) C sits third from the left end of the line. Only one person sits between C and F. E\nsits third to the right of F.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in statement II alone is sufficient to answer the question while data in statement\nI is not."
+        },
+        {
+          "id": "b",
+          "text": "Data in statement I alone is sufficient to answer the question while data in statement\nII is not."
+        },
+        {
+          "id": "c",
+          "text": "Data in statements I and II together are not sufficient to answer the question."
+        },
+        {
+          "id": "d",
+          "text": "Data in statements I and II together are sufficient to answer the question."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q60",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 60,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been split into four segments. Identify the segment that\ncontains a grammatical error.\nWe should sorted out / the problem ourselves / rather than depending / on the third\nparty.",
+      "options": [
+        {
+          "id": "a",
+          "text": "rather than depending"
+        },
+        {
+          "id": "b",
+          "text": "the problem ourselves"
+        },
+        {
+          "id": "c",
+          "text": "We should sorted out"
+        },
+        {
+          "id": "d",
+          "text": "on the third party"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q61",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 61,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA. She shot the movie on the widest canvas possible using the same kind of\nequipment that captured Star Wars landscapes, and applied a muted colour grading to\nevery frame.\nB.She said last year that she wanted the ensemble film to look like “a faded postcard”.\nC.Polley lends the central conversation a visual gravitas normally reserved for epics.\nD.Women Talking, adapted by the writer-director Sarah Polley from Miriam Toews’s\n2018 novel, is vibrant cinema.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DABC"
+        },
+        {
+          "id": "b",
+          "text": "DBCA"
+        },
+        {
+          "id": "c",
+          "text": "CABD"
+        },
+        {
+          "id": "d",
+          "text": "DCAB"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q62",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 62,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA. On the afternoon of that eventful day, I stood on the porch, dumb, expectant and\nguessed vaguely from my mother's signs and from the hurrying to and fro in the\nhouse that something unusual was about to happen, so I went to the door and waited\non the steps.\nB. I did not know what the future held of marvel or surprise for me and anger and\nbitterness had preyed upon me continually for weeks and a deep languor had\nsucceeded this passionate struggle.\nC. The most important day I remember in all my life is the one on which my teacher,\nAnne Mansfield Sullivan, came to me and I am filled with wonder when I consider the\nimmeasurable contrasts between the two lives which it connects and it was the third\nof March, 1887, three months before I was seven years old.\nD. The afternoon sun penetrated the mass of honeysuckle that covered the porch, and\nfell on my upturned face and my fingers lingered almost unconsciously on the familiar\nleaves and blossoms which had just come forth to greet the sweet southern spring.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DABC"
+        },
+        {
+          "id": "b",
+          "text": "CBAD"
+        },
+        {
+          "id": "c",
+          "text": "CADB"
+        },
+        {
+          "id": "d",
+          "text": "CDAB"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q63",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 63,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nThe mistress appointed him monitor.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Monitor had been appointed as mistress."
+        },
+        {
+          "id": "b",
+          "text": "He had been appointed as monitor."
+        },
+        {
+          "id": "c",
+          "text": "He was appointed monitor by the mistress."
+        },
+        {
+          "id": "d",
+          "text": "He appointed mistress as monitor."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q64",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 64,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Given below are four jumbled sentences. Select the option that gives their correct\nlogical sequence.\nA. When faced with uncertainty, humans look out for the action of others and become\na victim of ineffective rational thinking during compelling, confusing situations.\nB. According to him, in an emergency, we tend to forget that everybody else observing\nthe event is also likely to be looking out for social evidence.\nC. Robert B. Cialdini explains this reaction with a psychological phenomenon called\n'pluralistic ignorance'.\nD. Since we all prefer to appear poised and unflustered among others, we are likely to\nsearch for answers placidly, with brief, camouflaged glances at those around us.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ACBD"
+        },
+        {
+          "id": "b",
+          "text": "BCDA"
+        },
+        {
+          "id": "c",
+          "text": "ABCD"
+        },
+        {
+          "id": "d",
+          "text": "ABDC"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q65",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 65,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the highlighted idiom.\nThe team members seem to be running around in circles.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To be extremely successful"
+        },
+        {
+          "id": "b",
+          "text": "Hardly any time to breathe"
+        },
+        {
+          "id": "c",
+          "text": "To be very active but with few results"
+        },
+        {
+          "id": "d",
+          "text": "Very dynamic and hardworking"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q66",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 66,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in active voice.\nThe canons are being fired continuously by them.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They fired canons continuously."
+        },
+        {
+          "id": "b",
+          "text": "They are firing the canons continuously."
+        },
+        {
+          "id": "c",
+          "text": "They have fired the canons continuously."
+        },
+        {
+          "id": "d",
+          "text": "The canons fire continuously."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q67",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 67,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nMany students do not _____________ attention in botany class.",
+      "options": [
+        {
+          "id": "a",
+          "text": "exhibit"
+        },
+        {
+          "id": "b",
+          "text": "drive"
+        },
+        {
+          "id": "c",
+          "text": "pay"
+        },
+        {
+          "id": "d",
+          "text": "trace"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q68",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 68,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Identify the option that arranges the given parts in the correct order to form a\nmeaningful paragraph.\nA. Then a nurse and a doctor came\nB. After the terrible accident\nC. A car took Raman to the hospital\nD. The two men carried him to a bed and put him in it carefully",
+      "options": [
+        {
+          "id": "a",
+          "text": "DCBA"
+        },
+        {
+          "id": "b",
+          "text": "ABCD"
+        },
+        {
+          "id": "c",
+          "text": "BCDA"
+        },
+        {
+          "id": "d",
+          "text": "ACDB"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q69",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 69,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nMarvel Comics created Superman.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Superman was created by Marvel Comics."
+        },
+        {
+          "id": "b",
+          "text": "Superman was created."
+        },
+        {
+          "id": "c",
+          "text": "Superman is created by Marvel Comics."
+        },
+        {
+          "id": "d",
+          "text": "Marvel Comics is creating Superman."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q70",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 70,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nTia wanted a dog that was __________ than Larry’s dog.",
+      "options": [
+        {
+          "id": "a",
+          "text": "smarty and strong"
+        },
+        {
+          "id": "b",
+          "text": "smartest and strongest"
+        },
+        {
+          "id": "c",
+          "text": "smarter and stronger"
+        },
+        {
+          "id": "d",
+          "text": "smart and strong"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q71",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 71,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the underlined word.\nThe reputed officer was removed from his post as he was having a clandestine affair.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Surreptitious"
+        },
+        {
+          "id": "b",
+          "text": "Overt"
+        },
+        {
+          "id": "c",
+          "text": "Amorous"
+        },
+        {
+          "id": "d",
+          "text": "Casual"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q72",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 72,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the highlighted idiom.\nIt was a Catch 22 situation for the manager.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Worthy successor to the throne"
+        },
+        {
+          "id": "b",
+          "text": "A difficult situation in which the solution to a problem is impossible"
+        },
+        {
+          "id": "c",
+          "text": "Hailed as the ultimate champion"
+        },
+        {
+          "id": "d",
+          "text": "A positive outcome in a tough situation"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q73",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 73,
+      "sectionId": "english",
+      "topicId": "spelling",
+      "language": "en",
+      "prompt": "Select the sentence that contains no spelling errors.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The granduor of the ancient Roman Empire is visible in many monuments in Italy and\nGreece."
+        },
+        {
+          "id": "b",
+          "text": "The grandour of the ancient Roman Empire is visible in many monumants in Italy and\nGreece."
+        },
+        {
+          "id": "c",
+          "text": "The grandeur of the ancient Roman Empire is visible in many monuments in Italy and\nGreece."
+        },
+        {
+          "id": "d",
+          "text": "The granduer of the ancient Roman Empire is visible in many monuments in Italy and\nGreece."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q74",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 74,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate synonym of the word given in brackets to fill in the blank.\nThe doctor has __________ (advised) medicine for the treatment of the disease.",
+      "options": [
+        {
+          "id": "a",
+          "text": "prevented"
+        },
+        {
+          "id": "b",
+          "text": "proscribed"
+        },
+        {
+          "id": "c",
+          "text": "presented"
+        },
+        {
+          "id": "d",
+          "text": "prescribed"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q75",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 75,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA.The temperature of the world has increased, resulting in global warming.\nB.The melting of the ice caps will increase the sea level, thereby drowning many\nislands and coastal regions.\nC.The increased amount of carbon emission is considered as the reason behind global\nwarming.\nD.The increase in the global temperature is melting the polar ice caps.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ABCD"
+        },
+        {
+          "id": "b",
+          "text": "ACBD"
+        },
+        {
+          "id": "c",
+          "text": "ACDB"
+        },
+        {
+          "id": "d",
+          "text": "BADC"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q76",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 76,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the underlined word.\nThe placid conversation between the two cricketers on a TV show aroused much\ncontroversy.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sardonic"
+        },
+        {
+          "id": "b",
+          "text": "Inappropriate"
+        },
+        {
+          "id": "c",
+          "text": "Informal"
+        },
+        {
+          "id": "d",
+          "text": "Angry"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q77",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 77,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA.Road accidents have become very common in India.\nB.Condition of roads in India is pathetic.\nC.Increasing number of vehicles leave little space on roads.\nD.Roads are narrow and remain congested most of the time.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ACBD"
+        },
+        {
+          "id": "b",
+          "text": "BDCA"
+        },
+        {
+          "id": "c",
+          "text": "BCDA"
+        },
+        {
+          "id": "d",
+          "text": "CDBA"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q78",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 78,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Select the INCORRECTLY spelt word.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Greave"
+        },
+        {
+          "id": "b",
+          "text": "Groan"
+        },
+        {
+          "id": "c",
+          "text": "Guarentee"
+        },
+        {
+          "id": "d",
+          "text": "Gravely"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q79",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 79,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in indirect speech.\n“So help me heaven!”, the man cried, “I shall never lie again.”",
+      "options": [
+        {
+          "id": "a",
+          "text": "The man cries out to heaven to help him not to lie again ever."
+        },
+        {
+          "id": "b",
+          "text": "The man called upon heaven to witness his resolve that he would never lie again."
+        },
+        {
+          "id": "c",
+          "text": "The man requested heaven to help him and see that he lie again."
+        },
+        {
+          "id": "d",
+          "text": "The man called heaven and ordered to help him and see to it that she never lies\nagain."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q80",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 80,
+      "sectionId": "english",
+      "topicId": "synonyms",
+      "language": "en",
+      "prompt": "Identify the pair of synonyms from the underlined words in the given sentence.\nIt was a fairly foul day , as omens could be seen in abundance from the threshold of\nhis border town ever since the dawn struck.",
+      "options": [
+        {
+          "id": "a",
+          "text": "fairly, abundance"
+        },
+        {
+          "id": "b",
+          "text": "foul, omens"
+        },
+        {
+          "id": "c",
+          "text": "day, border"
+        },
+        {
+          "id": "d",
+          "text": "threshold, dawn"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q81",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 81,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been divided into parts. One of them may contain an error.\nSelect the part that contains the error from the given options. If you don’t find any\nerror, mark ‘No error’ as your answer.\nDan needed help / to get the / tight coat of him.",
+      "options": [
+        {
+          "id": "a",
+          "text": "No error"
+        },
+        {
+          "id": "b",
+          "text": "Dan needed help"
+        },
+        {
+          "id": "c",
+          "text": "to get the"
+        },
+        {
+          "id": "d",
+          "text": "tight coat of him"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q82",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 82,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe management wants to ______________ restrictions at the workplace.",
+      "options": [
+        {
+          "id": "a",
+          "text": "break"
+        },
+        {
+          "id": "b",
+          "text": "impose"
+        },
+        {
+          "id": "c",
+          "text": "settle"
+        },
+        {
+          "id": "d",
+          "text": "encourage"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q83",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 83,
+      "sectionId": "english",
+      "topicId": "sentence-improvement",
+      "language": "en",
+      "prompt": "Select the most appropriate option to replace the underlined word in the given\nsentence.\nHritik is slow than Heer.",
+      "options": [
+        {
+          "id": "a",
+          "text": "slowliest"
+        },
+        {
+          "id": "b",
+          "text": "much slow"
+        },
+        {
+          "id": "c",
+          "text": "slower"
+        },
+        {
+          "id": "d",
+          "text": "slowest"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q84",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 84,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in direct speech.\nHira inquired how I was doing being all alone in my house.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hira said to me, “Are you doing fine being all alone in your house.”"
+        },
+        {
+          "id": "b",
+          "text": "Hira said to me, “How are you doing being all alone in my house.”"
+        },
+        {
+          "id": "c",
+          "text": "Hira said to me, “How are you doing being all alone in your house?”"
+        },
+        {
+          "id": "d",
+          "text": "Hira said to me, “How you are doing being all alone in your house?”"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q85",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 85,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the correct homonym from the given options to fill in the blank.\nThe wind________ so powerfully that the door closed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "blow"
+        },
+        {
+          "id": "b",
+          "text": "blew"
+        },
+        {
+          "id": "c",
+          "text": "blues"
+        },
+        {
+          "id": "d",
+          "text": "blue"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q86",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 86,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given group of\nwords.\nPhotographers who follow celebrities to get their pictures to sell them",
+      "options": [
+        {
+          "id": "a",
+          "text": "Paparazzi"
+        },
+        {
+          "id": "b",
+          "text": "Reporter"
+        },
+        {
+          "id": "c",
+          "text": "Editor"
+        },
+        {
+          "id": "d",
+          "text": "Interviewer"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q87",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 87,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given group of\nwords.\nSomeone who is reserved and shy.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Introvert"
+        },
+        {
+          "id": "b",
+          "text": "Extrovert"
+        },
+        {
+          "id": "c",
+          "text": "Chauffeur"
+        },
+        {
+          "id": "d",
+          "text": "Talkative"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q88",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 88,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in reported speech.\nJoey said to the girl, “How are you doing?”",
+      "options": [
+        {
+          "id": "a",
+          "text": "Joey asked the girl if she was doing fine."
+        },
+        {
+          "id": "b",
+          "text": "Joey asked the girl how was she doing."
+        },
+        {
+          "id": "c",
+          "text": "Joey asked the girl that how was she doing."
+        },
+        {
+          "id": "d",
+          "text": "Joey asked the girl how she was doing."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q89",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 89,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe effects of plastic bags on the environment are really (1)______ devastating because\nthere is no disposal method that will really help eliminate the problem. The biggest problem\nwith them is that once they have been (2)______, they end up In the trash, which then ends\nup in the landfill or is burned. The indefinite period of time that it takes for the average plastic\nbag to break (3)______ can be literally hundreds of years. Throughout the world, plastic bags\nare responsible for suffocation and deaths of woodland animals as well as (4)______ soil\nnutrients. The land litter that is made up of plastic bags has the potential to kill over and over\nagain. It has been estimated that one bag has the potential to inadvertently kill one animal per\nevery three months due to unintentional digestion or inhalation. There are always alternatives\nto plastic bags and the search for more alternatives continues.\nSubQuestion No : 30\n\nSelect the most appropriate option to fill in blank number 1.",
+      "options": [
+        {
+          "id": "a",
+          "text": "vaguely"
+        },
+        {
+          "id": "b",
+          "text": "randomly"
+        },
+        {
+          "id": "c",
+          "text": "quite"
+        },
+        {
+          "id": "d",
+          "text": "seldom"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q90",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 90,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe effects of plastic bags on the environment are really (1)______ devastating because\nthere is no disposal method that will really help eliminate the problem. The biggest problem\nwith them is that once they have been (2)______, they end up In the trash, which then ends\nup in the landfill or is burned. The indefinite period of time that it takes for the average plastic\nbag to break (3)______ can be literally hundreds of years. Throughout the world, plastic bags\nare responsible for suffocation and deaths of woodland animals as well as (4)______ soil\nnutrients. The land litter that is made up of plastic bags has the potential to kill over and over\nagain. It has been estimated that one bag has the potential to inadvertently kill one animal per\nevery three months due to unintentional digestion or inhalation. There are always alternatives\nto plastic bags and the search for more alternatives continues.\nSubQuestion No : 31\n\nSelect the most appropriate option to fill in blank number 2.",
+      "options": [
+        {
+          "id": "a",
+          "text": "disinfected"
+        },
+        {
+          "id": "b",
+          "text": "soiled"
+        },
+        {
+          "id": "c",
+          "text": "moulded"
+        },
+        {
+          "id": "d",
+          "text": "recycled"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q91",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 91,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe effects of plastic bags on the environment are really (1)______ devastating because\nthere is no disposal method that will really help eliminate the problem. The biggest problem\nwith them is that once they have been (2)______, they end up In the trash, which then ends\nup in the landfill or is burned. The indefinite period of time that it takes for the average plastic\nbag to break (3)______ can be literally hundreds of years. Throughout the world, plastic bags\nare responsible for suffocation and deaths of woodland animals as well as (4)______ soil\nnutrients. The land litter that is made up of plastic bags has the potential to kill over and over\nagain. It has been estimated that one bag has the potential to inadvertently kill one animal per\nevery three months due to unintentional digestion or inhalation. There are always alternatives\nto plastic bags and the search for more alternatives continues.\nSubQuestion No : 32\n\nSelect the most appropriate option to fill in blank number 3.",
+      "options": [
+        {
+          "id": "a",
+          "text": "through"
+        },
+        {
+          "id": "b",
+          "text": "out"
+        },
+        {
+          "id": "c",
+          "text": "down"
+        },
+        {
+          "id": "d",
+          "text": "even"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q92",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 92,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe effects of plastic bags on the environment are really (1)______ devastating because\nthere is no disposal method that will really help eliminate the problem. The biggest problem\nwith them is that once they have been (2)______, they end up In the trash, which then ends\nup in the landfill or is burned. The indefinite period of time that it takes for the average plastic\nbag to break (3)______ can be literally hundreds of years. Throughout the world, plastic bags\nare responsible for suffocation and deaths of woodland animals as well as (4)______ soil\nnutrients. The land litter that is made up of plastic bags has the potential to kill over and over\nagain. It has been estimated that one bag has the potential to inadvertently kill one animal per\nevery three months due to unintentional digestion or inhalation. There are always alternatives\nto plastic bags and the search for more alternatives continues.\nSubQuestion No : 33\n\nSelect the most appropriate option to fill in blank number 4.",
+      "options": [
+        {
+          "id": "a",
+          "text": "accumulating"
+        },
+        {
+          "id": "b",
+          "text": "inhibiting"
+        },
+        {
+          "id": "c",
+          "text": "demanding"
+        },
+        {
+          "id": "d",
+          "text": "converting"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q93",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 93,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nAmidst a maze of rocks tucked in the Aravalli mountain ranges of Haryana, a team of\narchaeologists discovered cave paintings they believe belong to the Upper Palaeolithic age.\nThe cave paintings have been discovered just outside the national capital and a stone’s throw\naway from a holy grove called Mangar Bani- the region’s only surviving patch of primary\nforest.\nWhile the residents of the villages have been familiar with the paintings for ages, the Haryana\ngovernment’s museum and archaeology department took note of them just recently.\nA fact-finding team was sent to the area in the last week of June. The team came across cave\npaintings comprising images of human figurines, animals, foliage, and geometric drawings.\nWhile some have paled over time, others are still very visible. They also discovered rock art\nand open-air ceremonial sites.\nBanani Bhattacharyya, deputy director of the department of archaeology and museums\ninformed, “So far, cave paintings in Delhi-NCR have only been found here. The paintings are\nyet to be dated but at least some of them belong to the Upper Palaeolithic period in all\nlikelihood. We are viewing the paintings in continuation with the Soanian culture which has\nbeen found in Shivalik hills, Narmada and Aravallis.”\nMost of the cave paintings found were in ochre colour, but some were in white. As per\nexperts, cave paintings in white are usually from a later stage (early contemporary era), while\nStone Age paintings are more often than not in ochre. “Stone age paintings generally use red\nand ochre colours. Stones of these colour used to be available locally and inhabitants\ncrushed the stones for preparing the colour for paintings,” added Bhattacharyya.\nThe Upper Paleolithic Age began around 40,000 years ago and lasted till around 10,000\nyears ago. While yet to be established through archaeological dating, Bhattacharyya says the\nMangar cave art is 20,000-40,000 years old. Bhattacharyya claimed that the discovery is\nextremely significant. “Starting from the Lower Palaeolithic to Middle Palaeolithic then Upper\nPalaeolithic, we see the evolution here. We have found significant remains from Lower\nPalaeolithic till Middle and Upper Palaeolithic period too,” she explained. “Though tools from\nthe Palaeolithic Age have been identified earlier in parts of the Aravallis, it is for the first time\nthat cave paintings and rock art of a large magnitude have been found in Haryana,” she\nadded.\nSubQuestion No : 34\n\nThe cave paintings found in Aravalli hills are significant mainly because",
+      "options": [
+        {
+          "id": "a",
+          "text": "they are the only prehistoric cave paintings found in Aravalli Hills."
+        },
+        {
+          "id": "b",
+          "text": "they are found in such a large magnitude for the first time."
+        },
+        {
+          "id": "c",
+          "text": "they have been discovered just outside the national capital, Delhi"
+        },
+        {
+          "id": "d",
+          "text": "they depict the evolution from Lower to Upper Paleolithic period."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q94",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 94,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nAmidst a maze of rocks tucked in the Aravalli mountain ranges of Haryana, a team of\narchaeologists discovered cave paintings they believe belong to the Upper Palaeolithic age.\nThe cave paintings have been discovered just outside the national capital and a stone’s throw\naway from a holy grove called Mangar Bani- the region’s only surviving patch of primary\nforest.\nWhile the residents of the villages have been familiar with the paintings for ages, the Haryana\ngovernment’s museum and archaeology department took note of them just recently.\nA fact-finding team was sent to the area in the last week of June. The team came across cave\npaintings comprising images of human figurines, animals, foliage, and geometric drawings.\nWhile some have paled over time, others are still very visible. They also discovered rock art\nand open-air ceremonial sites.\nBanani Bhattacharyya, deputy director of the department of archaeology and museums\ninformed, “So far, cave paintings in Delhi-NCR have only been found here. The paintings are\nyet to be dated but at least some of them belong to the Upper Palaeolithic period in all\nlikelihood. We are viewing the paintings in continuation with the Soanian culture which has\nbeen found in Shivalik hills, Narmada and Aravallis.”\nMost of the cave paintings found were in ochre colour, but some were in white. As per\nexperts, cave paintings in white are usually from a later stage (early contemporary era), while\nStone Age paintings are more often than not in ochre. “Stone age paintings generally use red\nand ochre colours. Stones of these colour used to be available locally and inhabitants\ncrushed the stones for preparing the colour for paintings,” added Bhattacharyya.\nThe Upper Paleolithic Age began around 40,000 years ago and lasted till around 10,000\nyears ago. While yet to be established through archaeological dating, Bhattacharyya says the\nMangar cave art is 20,000-40,000 years old. Bhattacharyya claimed that the discovery is\nextremely significant. “Starting from the Lower Palaeolithic to Middle Palaeolithic then Upper\nPalaeolithic, we see the evolution here. We have found significant remains from Lower\nPalaeolithic till Middle and Upper Palaeolithic period too,” she explained. “Though tools from\nthe Palaeolithic Age have been identified earlier in parts of the Aravallis, it is for the first time\nthat cave paintings and rock art of a large magnitude have been found in Haryana,” she\nadded.\nSubQuestion No : 35\n\nMost of the cave paintings found in Mangar forest area in Haryana are in which\ncolour?",
+      "options": [
+        {
+          "id": "a",
+          "text": "black"
+        },
+        {
+          "id": "b",
+          "text": "white"
+        },
+        {
+          "id": "c",
+          "text": "red"
+        },
+        {
+          "id": "d",
+          "text": "ochre"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q95",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 95,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nAmidst a maze of rocks tucked in the Aravalli mountain ranges of Haryana, a team of\narchaeologists discovered cave paintings they believe belong to the Upper Palaeolithic age.\nThe cave paintings have been discovered just outside the national capital and a stone’s throw\naway from a holy grove called Mangar Bani- the region’s only surviving patch of primary\nforest.\nWhile the residents of the villages have been familiar with the paintings for ages, the Haryana\ngovernment’s museum and archaeology department took note of them just recently.\nA fact-finding team was sent to the area in the last week of June. The team came across cave\npaintings comprising images of human figurines, animals, foliage, and geometric drawings.\nWhile some have paled over time, others are still very visible. They also discovered rock art\nand open-air ceremonial sites.\nBanani Bhattacharyya, deputy director of the department of archaeology and museums\ninformed, “So far, cave paintings in Delhi-NCR have only been found here. The paintings are\nyet to be dated but at least some of them belong to the Upper Palaeolithic period in all\nlikelihood. We are viewing the paintings in continuation with the Soanian culture which has\nbeen found in Shivalik hills, Narmada and Aravallis.”\nMost of the cave paintings found were in ochre colour, but some were in white. As per\nexperts, cave paintings in white are usually from a later stage (early contemporary era), while\nStone Age paintings are more often than not in ochre. “Stone age paintings generally use red\nand ochre colours. Stones of these colour used to be available locally and inhabitants\ncrushed the stones for preparing the colour for paintings,” added Bhattacharyya.\nThe Upper Paleolithic Age began around 40,000 years ago and lasted till around 10,000\nyears ago. While yet to be established through archaeological dating, Bhattacharyya says the\nMangar cave art is 20,000-40,000 years old. Bhattacharyya claimed that the discovery is\nextremely significant. “Starting from the Lower Palaeolithic to Middle Palaeolithic then Upper\nPalaeolithic, we see the evolution here. We have found significant remains from Lower\nPalaeolithic till Middle and Upper Palaeolithic period too,” she explained. “Though tools from\nthe Palaeolithic Age have been identified earlier in parts of the Aravallis, it is for the first time\nthat cave paintings and rock art of a large magnitude have been found in Haryana,” she\nadded.\nSubQuestion No : 36\n\nWhich of the following statement is NOT correct according to the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The cave men crushed the locally available stones for preparing the colour for\npaintings."
+        },
+        {
+          "id": "b",
+          "text": "The paintings comprise images of human figurines, animals, foliage, and geometric\ndrawings."
+        },
+        {
+          "id": "c",
+          "text": "The Mangar cave art is 20,000-40,000 years old."
+        },
+        {
+          "id": "d",
+          "text": "The paintings in red belong to early contemporary era."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q96",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 96,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nAmidst a maze of rocks tucked in the Aravalli mountain ranges of Haryana, a team of\narchaeologists discovered cave paintings they believe belong to the Upper Palaeolithic age.\nThe cave paintings have been discovered just outside the national capital and a stone’s throw\naway from a holy grove called Mangar Bani- the region’s only surviving patch of primary\nforest.\nWhile the residents of the villages have been familiar with the paintings for ages, the Haryana\ngovernment’s museum and archaeology department took note of them just recently.\nA fact-finding team was sent to the area in the last week of June. The team came across cave\npaintings comprising images of human figurines, animals, foliage, and geometric drawings.\nWhile some have paled over time, others are still very visible. They also discovered rock art\nand open-air ceremonial sites.\nBanani Bhattacharyya, deputy director of the department of archaeology and museums\ninformed, “So far, cave paintings in Delhi-NCR have only been found here. The paintings are\nyet to be dated but at least some of them belong to the Upper Palaeolithic period in all\nlikelihood. We are viewing the paintings in continuation with the Soanian culture which has\nbeen found in Shivalik hills, Narmada and Aravallis.”\nMost of the cave paintings found were in ochre colour, but some were in white. As per\nexperts, cave paintings in white are usually from a later stage (early contemporary era), while\nStone Age paintings are more often than not in ochre. “Stone age paintings generally use red\nand ochre colours. Stones of these colour used to be available locally and inhabitants\ncrushed the stones for preparing the colour for paintings,” added Bhattacharyya.\nThe Upper Paleolithic Age began around 40,000 years ago and lasted till around 10,000\nyears ago. While yet to be established through archaeological dating, Bhattacharyya says the\nMangar cave art is 20,000-40,000 years old. Bhattacharyya claimed that the discovery is\nextremely significant. “Starting from the Lower Palaeolithic to Middle Palaeolithic then Upper\nPalaeolithic, we see the evolution here. We have found significant remains from Lower\nPalaeolithic till Middle and Upper Palaeolithic period too,” she explained. “Though tools from\nthe Palaeolithic Age have been identified earlier in parts of the Aravallis, it is for the first time\nthat cave paintings and rock art of a large magnitude have been found in Haryana,” she\nadded.\nSubQuestion No : 37\n\nThe archaeological findings in the Mangar Forest consist of all the following except",
+      "options": [
+        {
+          "id": "a",
+          "text": "tools"
+        },
+        {
+          "id": "b",
+          "text": "ceremonial sites"
+        },
+        {
+          "id": "c",
+          "text": "cave paintings"
+        },
+        {
+          "id": "d",
+          "text": "rock art"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q97",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 97,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTotal area sown under Rabi crops has increased by 3.25% from 697.98 lakh hectares in\n2021-22 to 720.68 lakh hectares in 2022-23. This is 22.71 lakh hectares more this year\ncompared to corresponding period of 2021-22. Comparing with normal sown area(average of\nthe last five years), the increase is to the tune of 13.71% from 633.80 to 720.68 lakh hectares.\nThe increase in area is across all crops, - highest being in rice. Out of 22.71 lakh hectares\nincrease in all Rabi crops, increase in rice area is 11.20 lakh hectares from 35.05 lakh\nhectares in 2021-22 to 46.25 lakh hectares in 2022-23. However, this is lower than normal\nsown area of 47.71 lakh hectares. Maximum increase in area under rice is in states of\nTelangana and West Bengal.\nArea under oilseeds increased by 7.31% from 102.36 lakh hectares during 2021-22 to 109.84\nlakh hectares this year. The increase in area under oilseeds at the rate of 7.31% is more than\ndouble the rate of increase of 3.25% in all crops together. Rajasthan, Madhya Pradesh and\nChhattisgarh accounted for major expansion in area of oilseeds.\nRapeseed & Mustard contributed maximum in increasing oilseeds area during this Rabi\nseason. Mustard area increased by 6.77 lakh hectares from 91.25 lakh hectares in 2021-22 to\n98.02 lakh hectares in 2022-23. Thus, out of 7.49 lakh hectares increase in area under\noilseeds, rapeseed & mustard alone accounted for 6.44 lakh hectares.\nPulse production is being focused to make country self-sufficient in these commodities. Area\nunder pulses increased by 0.56 lakh hectares from 167.31 to 167.86 lakh hectares. Mung\nbean and lentil accounted for increase in area under pulses.\nThe United Nations General Assembly has declared the year 2023 as the International Year\nof Millets and India is at the forefront in celebrating the event in a big way. In order to create\nawareness about the benefits of millets as superfood and to meet its growing demand around\nthe world, the Government is promoting millet production through the NFSM-Nutri Cereals\ncomponent of National Food Security Mission programme in 212 districts of 14 states. Coarse\ncum Nutri-cereals saw an increase of 2.08 lakh hectares in area under cultivation from 51.42\nlakh hectares in 2021-22 to 53.49 lakh hectares in 2022-23.\nSubQuestion No : 38\n\nMatch the following crops with the area.\nCrop area in 2022-23\na. millets 1. 98.02 lakh hectares\nb. pulses 2. 53.49 lakh hectares\nc. mustard 3. 167.86 lakh hectares",
+      "options": [
+        {
+          "id": "a",
+          "text": "a-1, b- 3, c-2"
+        },
+        {
+          "id": "b",
+          "text": "a -3, b -1, c-2"
+        },
+        {
+          "id": "c",
+          "text": "a-2, b-1, c-3"
+        },
+        {
+          "id": "d",
+          "text": "a-2, b-3, c-1"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q98",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 98,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTotal area sown under Rabi crops has increased by 3.25% from 697.98 lakh hectares in\n2021-22 to 720.68 lakh hectares in 2022-23. This is 22.71 lakh hectares more this year\ncompared to corresponding period of 2021-22. Comparing with normal sown area(average of\nthe last five years), the increase is to the tune of 13.71% from 633.80 to 720.68 lakh hectares.\nThe increase in area is across all crops, - highest being in rice. Out of 22.71 lakh hectares\nincrease in all Rabi crops, increase in rice area is 11.20 lakh hectares from 35.05 lakh\nhectares in 2021-22 to 46.25 lakh hectares in 2022-23. However, this is lower than normal\nsown area of 47.71 lakh hectares. Maximum increase in area under rice is in states of\nTelangana and West Bengal.\nArea under oilseeds increased by 7.31% from 102.36 lakh hectares during 2021-22 to 109.84\nlakh hectares this year. The increase in area under oilseeds at the rate of 7.31% is more than\ndouble the rate of increase of 3.25% in all crops together. Rajasthan, Madhya Pradesh and\nChhattisgarh accounted for major expansion in area of oilseeds.\nRapeseed & Mustard contributed maximum in increasing oilseeds area during this Rabi\nseason. Mustard area increased by 6.77 lakh hectares from 91.25 lakh hectares in 2021-22 to\n98.02 lakh hectares in 2022-23. Thus, out of 7.49 lakh hectares increase in area under\noilseeds, rapeseed & mustard alone accounted for 6.44 lakh hectares.\nPulse production is being focused to make country self-sufficient in these commodities. Area\nunder pulses increased by 0.56 lakh hectares from 167.31 to 167.86 lakh hectares. Mung\nbean and lentil accounted for increase in area under pulses.\nThe United Nations General Assembly has declared the year 2023 as the International Year\nof Millets and India is at the forefront in celebrating the event in a big way. In order to create\nawareness about the benefits of millets as superfood and to meet its growing demand around\nthe world, the Government is promoting millet production through the NFSM-Nutri Cereals\ncomponent of National Food Security Mission programme in 212 districts of 14 states. Coarse\ncum Nutri-cereals saw an increase of 2.08 lakh hectares in area under cultivation from 51.42\nlakh hectares in 2021-22 to 53.49 lakh hectares in 2022-23.\nSubQuestion No : 39\n\nOn which of the following crops, is the Indian Government specially focussing this\nyear?",
+      "options": [
+        {
+          "id": "a",
+          "text": "rice"
+        },
+        {
+          "id": "b",
+          "text": "oilseeds"
+        },
+        {
+          "id": "c",
+          "text": "pulses"
+        },
+        {
+          "id": "d",
+          "text": "millets"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q99",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 99,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTotal area sown under Rabi crops has increased by 3.25% from 697.98 lakh hectares in\n2021-22 to 720.68 lakh hectares in 2022-23. This is 22.71 lakh hectares more this year\ncompared to corresponding period of 2021-22. Comparing with normal sown area(average of\nthe last five years), the increase is to the tune of 13.71% from 633.80 to 720.68 lakh hectares.\nThe increase in area is across all crops, - highest being in rice. Out of 22.71 lakh hectares\nincrease in all Rabi crops, increase in rice area is 11.20 lakh hectares from 35.05 lakh\nhectares in 2021-22 to 46.25 lakh hectares in 2022-23. However, this is lower than normal\nsown area of 47.71 lakh hectares. Maximum increase in area under rice is in states of\nTelangana and West Bengal.\nArea under oilseeds increased by 7.31% from 102.36 lakh hectares during 2021-22 to 109.84\nlakh hectares this year. The increase in area under oilseeds at the rate of 7.31% is more than\ndouble the rate of increase of 3.25% in all crops together. Rajasthan, Madhya Pradesh and\nChhattisgarh accounted for major expansion in area of oilseeds.\nRapeseed & Mustard contributed maximum in increasing oilseeds area during this Rabi\nseason. Mustard area increased by 6.77 lakh hectares from 91.25 lakh hectares in 2021-22 to\n98.02 lakh hectares in 2022-23. Thus, out of 7.49 lakh hectares increase in area under\noilseeds, rapeseed & mustard alone accounted for 6.44 lakh hectares.\nPulse production is being focused to make country self-sufficient in these commodities. Area\nunder pulses increased by 0.56 lakh hectares from 167.31 to 167.86 lakh hectares. Mung\nbean and lentil accounted for increase in area under pulses.\nThe United Nations General Assembly has declared the year 2023 as the International Year\nof Millets and India is at the forefront in celebrating the event in a big way. In order to create\nawareness about the benefits of millets as superfood and to meet its growing demand around\nthe world, the Government is promoting millet production through the NFSM-Nutri Cereals\ncomponent of National Food Security Mission programme in 212 districts of 14 states. Coarse\ncum Nutri-cereals saw an increase of 2.08 lakh hectares in area under cultivation from 51.42\nlakh hectares in 2021-22 to 53.49 lakh hectares in 2022-23.\nSubQuestion No : 40\n\nThe main theme of the passage is",
+      "options": [
+        {
+          "id": "a",
+          "text": "increase in the area of Rabi crops in 2022-23"
+        },
+        {
+          "id": "b",
+          "text": "area under rabi crop in last five years"
+        },
+        {
+          "id": "c",
+          "text": "increase in the production of pulses"
+        },
+        {
+          "id": "d",
+          "text": "increase in the area of oilseeds like mustard"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q100",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 100,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTotal area sown under Rabi crops has increased by 3.25% from 697.98 lakh hectares in\n2021-22 to 720.68 lakh hectares in 2022-23. This is 22.71 lakh hectares more this year\ncompared to corresponding period of 2021-22. Comparing with normal sown area(average of\nthe last five years), the increase is to the tune of 13.71% from 633.80 to 720.68 lakh hectares.\nThe increase in area is across all crops, - highest being in rice. Out of 22.71 lakh hectares\nincrease in all Rabi crops, increase in rice area is 11.20 lakh hectares from 35.05 lakh\nhectares in 2021-22 to 46.25 lakh hectares in 2022-23. However, this is lower than normal\nsown area of 47.71 lakh hectares. Maximum increase in area under rice is in states of\nTelangana and West Bengal.\nArea under oilseeds increased by 7.31% from 102.36 lakh hectares during 2021-22 to 109.84\nlakh hectares this year. The increase in area under oilseeds at the rate of 7.31% is more than\ndouble the rate of increase of 3.25% in all crops together. Rajasthan, Madhya Pradesh and\nChhattisgarh accounted for major expansion in area of oilseeds.\nRapeseed & Mustard contributed maximum in increasing oilseeds area during this Rabi\nseason. Mustard area increased by 6.77 lakh hectares from 91.25 lakh hectares in 2021-22 to\n98.02 lakh hectares in 2022-23. Thus, out of 7.49 lakh hectares increase in area under\noilseeds, rapeseed & mustard alone accounted for 6.44 lakh hectares.\nPulse production is being focused to make country self-sufficient in these commodities. Area\nunder pulses increased by 0.56 lakh hectares from 167.31 to 167.86 lakh hectares. Mung\nbean and lentil accounted for increase in area under pulses.\nThe United Nations General Assembly has declared the year 2023 as the International Year\nof Millets and India is at the forefront in celebrating the event in a big way. In order to create\nawareness about the benefits of millets as superfood and to meet its growing demand around\nthe world, the Government is promoting millet production through the NFSM-Nutri Cereals\ncomponent of National Food Security Mission programme in 212 districts of 14 states. Coarse\ncum Nutri-cereals saw an increase of 2.08 lakh hectares in area under cultivation from 51.42\nlakh hectares in 2021-22 to 53.49 lakh hectares in 2022-23.\nSubQuestion No : 41\n\nWhich state recorded the maximum increase in sown area of the rice crop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chhattisgarh"
+        },
+        {
+          "id": "b",
+          "text": "Telangana"
+        },
+        {
+          "id": "c",
+          "text": "Rajasthan"
+        },
+        {
+          "id": "d",
+          "text": "Madhya Pradesh"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q101",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 101,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nMy grandmother, like everybody’s grandmother, was an old woman. She had been old and\nwrinkled for the twenty years that I had known her. People said that she once had been young\nand pretty and had even had a husband, but that was hard to believe. My grandfather’s\nportrait hung above the mantelpiece in the drawing room. He wore a big turban and loose\nfitting clothes. His long, white beard covered the best part of his chest and he looked at least\na hundred years old. He did not look the sort of person who would have a wife or children. He\nlooked as if he could only have lots and lots of grandchildren. As my grandmother being\nyoung and pretty, the thought was almost revolting. She often told us of the games she used\nto play as a child. That seemed quite absurd and undignified on her part and we treated it like\nthe fables of the Prophets she used to tell us.\nSubQuestion No : 42\n\nSelect the most appropriate fact from the given options.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The author and grandma lived for twenty years."
+        },
+        {
+          "id": "b",
+          "text": "Grandma was twenty years old."
+        },
+        {
+          "id": "c",
+          "text": "The author was twenty when grandma died."
+        },
+        {
+          "id": "d",
+          "text": "The author was twenty years old when he wrote the story."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q102",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 102,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nMy grandmother, like everybody’s grandmother, was an old woman. She had been old and\nwrinkled for the twenty years that I had known her. People said that she once had been young\nand pretty and had even had a husband, but that was hard to believe. My grandfather’s\nportrait hung above the mantelpiece in the drawing room. He wore a big turban and loose\nfitting clothes. His long, white beard covered the best part of his chest and he looked at least\na hundred years old. He did not look the sort of person who would have a wife or children. He\nlooked as if he could only have lots and lots of grandchildren. As my grandmother being\nyoung and pretty, the thought was almost revolting. She often told us of the games she used\nto play as a child. That seemed quite absurd and undignified on her part and we treated it like\nthe fables of the Prophets she used to tell us.\nSubQuestion No : 43\n\nSelect an appropriate title for the given passage.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Grandchildren"
+        },
+        {
+          "id": "b",
+          "text": "My Grandfather"
+        },
+        {
+          "id": "c",
+          "text": "Grandmothers"
+        },
+        {
+          "id": "d",
+          "text": "My Grandmother"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q103",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 103,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nMy grandmother, like everybody’s grandmother, was an old woman. She had been old and\nwrinkled for the twenty years that I had known her. People said that she once had been young\nand pretty and had even had a husband, but that was hard to believe. My grandfather’s\nportrait hung above the mantelpiece in the drawing room. He wore a big turban and loose\nfitting clothes. His long, white beard covered the best part of his chest and he looked at least\na hundred years old. He did not look the sort of person who would have a wife or children. He\nlooked as if he could only have lots and lots of grandchildren. As my grandmother being\nyoung and pretty, the thought was almost revolting. She often told us of the games she used\nto play as a child. That seemed quite absurd and undignified on her part and we treated it like\nthe fables of the Prophets she used to tell us.\nSubQuestion No : 44\n\nSelect the most appropriate ANTONYM of the given word.\nRevolting",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attractive"
+        },
+        {
+          "id": "b",
+          "text": "Unpleasant"
+        },
+        {
+          "id": "c",
+          "text": "Rebel"
+        },
+        {
+          "id": "d",
+          "text": "Peace"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q104",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 104,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nMy grandmother, like everybody’s grandmother, was an old woman. She had been old and\nwrinkled for the twenty years that I had known her. People said that she once had been young\nand pretty and had even had a husband, but that was hard to believe. My grandfather’s\nportrait hung above the mantelpiece in the drawing room. He wore a big turban and loose\nfitting clothes. His long, white beard covered the best part of his chest and he looked at least\na hundred years old. He did not look the sort of person who would have a wife or children. He\nlooked as if he could only have lots and lots of grandchildren. As my grandmother being\nyoung and pretty, the thought was almost revolting. She often told us of the games she used\nto play as a child. That seemed quite absurd and undignified on her part and we treated it like\nthe fables of the Prophets she used to tell us.\nSubQuestion No : 45\n\nSelect the most appropriate inference drawn from the passage.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The author looked upon his grandmother as an old woman like every grandmother."
+        },
+        {
+          "id": "b",
+          "text": "People said that the grandmother was pretty."
+        },
+        {
+          "id": "c",
+          "text": "Grandmother had a husband."
+        },
+        {
+          "id": "d",
+          "text": "Grandmother loved to talk of her childhood."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q105",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 105,
+      "sectionId": "general-awareness",
+      "topicId": "government-schemes",
+      "language": "en",
+      "prompt": "Which of the following statements is/are correct regarding the changes made to small\nsavings schemes by the Government of India in December 2022?\nA. The interest rate of five year National Saving Certificate has been increased to 7 per\ncent from 6.8 per cent.\nB. The interest rate on senior citizen saving schemes increased to 8 per cent from 7.6\nper cent.\nC. The interest rate on Public Provident Fund, Sukanya Samriddhi Account and Saving\nDeposit have been changed 9% from 7.5%.",
+      "options": [
+        {
+          "id": "a",
+          "text": "B and C only"
+        },
+        {
+          "id": "b",
+          "text": "A, B and C"
+        },
+        {
+          "id": "c",
+          "text": "A and C only"
+        },
+        {
+          "id": "d",
+          "text": "A and B only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q106",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 106,
+      "sectionId": "general-awareness",
+      "topicId": "census-and-demography",
+      "language": "en",
+      "prompt": "Which of the following states has the highest fertility rate in India according to the\n2011 census?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kerala"
+        },
+        {
+          "id": "b",
+          "text": "Punjab"
+        },
+        {
+          "id": "c",
+          "text": "Maharashtra"
+        },
+        {
+          "id": "d",
+          "text": "Bihar"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q107",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 107,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "With the 2022 amendments to the Indian Constitution, which of the following\ncommunities have been granted the Scheduled Tribes status by the Government of\nIndia?\nA. Narikoravan community\nB. Hattee community\nC. Kadu Kuruba community\nD. Kapu community",
+      "options": [
+        {
+          "id": "a",
+          "text": "A, B and C only"
+        },
+        {
+          "id": "b",
+          "text": "B, C and D only"
+        },
+        {
+          "id": "c",
+          "text": "A and D only"
+        },
+        {
+          "id": "d",
+          "text": "A, B, C and D"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q108",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 108,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "In 1962, who published 'The History of Ocean Basins', which outlined the theory of\nhow tectonic plates could move, later called 'sea floor spreading'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "George Edward Backus"
+        },
+        {
+          "id": "b",
+          "text": "Alfred Wegener"
+        },
+        {
+          "id": "c",
+          "text": "Louis Bauer"
+        },
+        {
+          "id": "d",
+          "text": "Harry Hammond Hess"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q109",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Identify a class of compounds that has a functional group –OH.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Alcohol"
+        },
+        {
+          "id": "b",
+          "text": "Ethane"
+        },
+        {
+          "id": "c",
+          "text": "Ketone"
+        },
+        {
+          "id": "d",
+          "text": "Aldehyde"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q110",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Match the columns.\nMineral | Reserves region\n(A) Bauxite | (I) Lohardaga\n(B) Mica | (II) Bhilwara\n(C) Coal | (III) Jhunjhunu\n(D) Copper | (IV) Jharia",
+      "options": [
+        {
+          "id": "a",
+          "text": "A-IV, B-III, C-I, D-II"
+        },
+        {
+          "id": "b",
+          "text": "A-I, B-II, C-IV, D-III"
+        },
+        {
+          "id": "c",
+          "text": "A-II, B-III, C-IV, D-I"
+        },
+        {
+          "id": "d",
+          "text": "A-II, B-I, C-III, D-IV"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q111",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 111,
+      "sectionId": "general-awareness",
+      "topicId": "transport-and-institutions",
+      "language": "en",
+      "prompt": "What was the distance (around in km) covered by the first-ever train between Bombay\nand Thane in 1853?",
+      "options": [
+        {
+          "id": "a",
+          "text": "38"
+        },
+        {
+          "id": "b",
+          "text": "25"
+        },
+        {
+          "id": "c",
+          "text": "34"
+        },
+        {
+          "id": "d",
+          "text": "51"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q112",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 112,
+      "sectionId": "general-awareness",
+      "topicId": "awards-books-and-personalities",
+      "language": "en",
+      "prompt": "Match List-I and List-II regarding the BCCI awards for the year 2022.\n\nList-I\na) Rishabh Panth\nb) Jasprit Bhumra\nc) Surya Kumar Yadav\nd) Shreyas Iyer\n\nList-II\ni) Best Batsman in test matches for the year 2022\nii) Best Bowler in the test matches for the year 2022\niii) Best batsman in the One Day International matches for the year 2022\niv) Best Batsman in T20 matches for the year 2022",
+      "options": [
+        {
+          "id": "a",
+          "text": "a-ii, b-i, c-iv, d-iii"
+        },
+        {
+          "id": "b",
+          "text": "a-ii, b-i, c-iii, d-iv"
+        },
+        {
+          "id": "c",
+          "text": "a-i, b-ii, c-iv, d-iii"
+        },
+        {
+          "id": "d",
+          "text": "a-i, b-ii, c-iii, d-iv"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q113",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 113,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Which of the following books was written by the Roman writer Pliny the elder?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Indica"
+        },
+        {
+          "id": "b",
+          "text": "Natural History"
+        },
+        {
+          "id": "c",
+          "text": "Geographica"
+        },
+        {
+          "id": "d",
+          "text": "Periplus of the Erythraean Sea"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q114",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 114,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which law was studied in the year 1787, in which it was said that the volume of a gas\nincreases with its absolute temperature and if its absolute temperature decreases,\nthen its volume will decrease?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Boyle’s law"
+        },
+        {
+          "id": "b",
+          "text": "Dalton’s law"
+        },
+        {
+          "id": "c",
+          "text": "Avogadro’s law"
+        },
+        {
+          "id": "d",
+          "text": "Charles's law"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q115",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 115,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "In India, which of the following bills CANNOT be introduced in the Rajya Sabha?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both constitutional amendment and ordinary bills"
+        },
+        {
+          "id": "b",
+          "text": "The constitutional amendment bill"
+        },
+        {
+          "id": "c",
+          "text": "The money bill"
+        },
+        {
+          "id": "d",
+          "text": "The ordinary bill"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q116",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 116,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which Article of the Constitution of India empowers a high court to issue a writ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Article 132"
+        },
+        {
+          "id": "b",
+          "text": "Article 226"
+        },
+        {
+          "id": "c",
+          "text": "Article 143"
+        },
+        {
+          "id": "d",
+          "text": "Article 32"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q117",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 117,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "In which year was the Doppler effect discovered by Austrian scientist Christian\nDoppler, that describes the change in frequency of any kind of sound or light wave\nproduced by a moving source with respect to an observer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1846"
+        },
+        {
+          "id": "b",
+          "text": "1844"
+        },
+        {
+          "id": "c",
+          "text": "1842"
+        },
+        {
+          "id": "d",
+          "text": "1840"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q118",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 118,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which Article of the Constitution of India lays down that an Indian citizen has the right\nto use any restaurant, road or public place?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Article 17 (1)"
+        },
+        {
+          "id": "b",
+          "text": "Article 15 (2)"
+        },
+        {
+          "id": "c",
+          "text": "Article 14 (2)"
+        },
+        {
+          "id": "d",
+          "text": "Article 16 (1)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q119",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 119,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "Which of the following is an indirect tax?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Capital gains tax"
+        },
+        {
+          "id": "b",
+          "text": "Goods and services tax"
+        },
+        {
+          "id": "c",
+          "text": "Wealth tax"
+        },
+        {
+          "id": "d",
+          "text": "Gift tax"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q120",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 120,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Below are few statements given about afforestation.\nA. Afforestation could prevent flooding.\nB. Afforestation can balance our ecosystem.\nWhich of above statements is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both A & B are incorrect"
+        },
+        {
+          "id": "b",
+          "text": "Only B"
+        },
+        {
+          "id": "c",
+          "text": "Both A & B"
+        },
+        {
+          "id": "d",
+          "text": "Only A"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q121",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 121,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "In India, which of the following is NOT an objective of the National Manufacturing\nPolicy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To increase the sectoral share of manufacturing in GOP to at least 25% by 2022."
+        },
+        {
+          "id": "b",
+          "text": "To double the exports of manufacturing goods by 2022."
+        },
+        {
+          "id": "c",
+          "text": "To increase the rate of job creation so as to create 100 million additional jobs by\n2022."
+        },
+        {
+          "id": "d",
+          "text": "To enhance global competitiveness, domestic value addition, technological depth and\nenvironmental sustainability of growth."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q122",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 122,
+      "sectionId": "general-awareness",
+      "topicId": "census-and-demography",
+      "language": "en",
+      "prompt": "What is the name of the scheme launched in 2021 for students to attain foundational\nliteracy and numeracy up to class 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NIPUN Bharat"
+        },
+        {
+          "id": "b",
+          "text": "NISHTHA 2.0"
+        },
+        {
+          "id": "c",
+          "text": "SUGAM"
+        },
+        {
+          "id": "d",
+          "text": "SAFAL"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q123",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 123,
+      "sectionId": "general-awareness",
+      "topicId": "agriculture-and-institutes",
+      "language": "en",
+      "prompt": "Identify which of the following statements are correct.\n1.The headquarter of ICAR-Directorate of Groundnut Research is located in Junagarh.\n2.The headquarter of ICAR-Directorate of Rapeseed & Mustard Research is located in\nBharatpur.\n3.The headquarter of ICAR-Directorate of Soybean Research is located in Indore.",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "d",
+          "text": "1 and 3 only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q124",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 124,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "Zafar khan was a famous General of which of the following rulers of the Delhi\nSultanate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Alauddin Khilji"
+        },
+        {
+          "id": "b",
+          "text": "Iltutmish"
+        },
+        {
+          "id": "c",
+          "text": "Muhammad bin Tughluq"
+        },
+        {
+          "id": "d",
+          "text": "Balban"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q125",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 125,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following statements is/are correct about the neighbouring countries of\nIndia?\n(A) India supported Maldives in 2022 with a grant of nearly $4 billion to support the\ndwindling economy.\n(B) India has the highest GDP in dollar terms as compared to Sri Lanka, Bhutan and\nBangladesh.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only B"
+        },
+        {
+          "id": "b",
+          "text": "Neither A nor B"
+        },
+        {
+          "id": "c",
+          "text": "Only A"
+        },
+        {
+          "id": "d",
+          "text": "Both A and B"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q126",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 126,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "Which of the following is essential to form haemoglobin in blood?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fats"
+        },
+        {
+          "id": "b",
+          "text": "Iron"
+        },
+        {
+          "id": "c",
+          "text": "Calcium"
+        },
+        {
+          "id": "d",
+          "text": "Protein"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q127",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 127,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "Which of the following can degrade detritus into simpler inorganic substances?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Algae"
+        },
+        {
+          "id": "b",
+          "text": "Phytoplankton"
+        },
+        {
+          "id": "c",
+          "text": "Fungal enzymes"
+        },
+        {
+          "id": "d",
+          "text": "Lichens"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q128",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 128,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "What is the correct order of radiations in descending order of frequencies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Infrared > Microwaves > Radio waves > X-rays"
+        },
+        {
+          "id": "b",
+          "text": "Radio waves > X-rays > Microwaves > Infrared"
+        },
+        {
+          "id": "c",
+          "text": "X-rays > Infrared > Microwaves > Radio waves"
+        },
+        {
+          "id": "d",
+          "text": "Infrared > Microwaves > X-rays > Radio waves"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q129",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 129,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "Which group of animals are named because of their spiny skin and have a peculiar\nwater-driven tube system that they use for moving around?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hemichordata"
+        },
+        {
+          "id": "b",
+          "text": "Aschelminthes"
+        },
+        {
+          "id": "c",
+          "text": "Echinodermata"
+        },
+        {
+          "id": "d",
+          "text": "Mollusca"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q130",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 130,
+      "sectionId": "computer-knowledge",
+      "topicId": "web-cookies-and-privacy",
+      "language": "en",
+      "prompt": "Some cookies are automatically recreated after a user has deleted them. These are called as ________ cookies.",
+      "options": [
+        {
+          "id": "a",
+          "text": "third party"
+        },
+        {
+          "id": "b",
+          "text": "zombie"
+        },
+        {
+          "id": "c",
+          "text": "persistent"
+        },
+        {
+          "id": "d",
+          "text": "session"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q131",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 131,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Which among the following devices is also known as Visual Display Unit (VDU)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Printer"
+        },
+        {
+          "id": "b",
+          "text": "Scanner"
+        },
+        {
+          "id": "c",
+          "text": "Track Ball"
+        },
+        {
+          "id": "d",
+          "text": "Monitor"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q132",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 132,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "In web browser, which of the following is responsible for displaying the web pages?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Server"
+        },
+        {
+          "id": "b",
+          "text": "Rendering engine"
+        },
+        {
+          "id": "c",
+          "text": "Page engine"
+        },
+        {
+          "id": "d",
+          "text": "Search Engine"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q133",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 133,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Which among the following ports is also known as Line Printer Port?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Parallel"
+        },
+        {
+          "id": "b",
+          "text": "Video Graphic Array"
+        },
+        {
+          "id": "c",
+          "text": "High Definition Media Interface"
+        },
+        {
+          "id": "d",
+          "text": "Display"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q134",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 134,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "______ viruses are embedded in a system's memory so it can be reactivated if the original virus is deleted.",
+      "options": [
+        {
+          "id": "a",
+          "text": "File"
+        },
+        {
+          "id": "b",
+          "text": "Resident"
+        },
+        {
+          "id": "c",
+          "text": "Polymorphic"
+        },
+        {
+          "id": "d",
+          "text": "Rootkit"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q135",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 135,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Which among the following statements is incorrect about secondary memory?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is known as the backup memory."
+        },
+        {
+          "id": "b",
+          "text": "Data is permanently stored even if power is switched OFF."
+        },
+        {
+          "id": "c",
+          "text": "Computer may run without the secondary memory."
+        },
+        {
+          "id": "d",
+          "text": "It is a volatile memory."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q136",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 136,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "______ memory is sometimes used to increase the speed of processing by making current programs and data available to the CPU at a rapid rate.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Backup"
+        },
+        {
+          "id": "b",
+          "text": "Auxiliary"
+        },
+        {
+          "id": "c",
+          "text": "Main"
+        },
+        {
+          "id": "d",
+          "text": "Cache"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q137",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 137,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which of the following statement(s) about Quick Access Toolbar in MS-Word 2010 is/are incorrect?\n\nP: The Quick Access Toolbar has Save, Undo, and Redo buttons by default.\nQ: The Quick Access Toolbar has Cut, Undo, and Redo buttons by default.\nR: You can place more buttons on the Quick Access toolbar.\nS: There is no option on Quick Access toolbar for \"show below the Ribbon\".",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only Q and R"
+        },
+        {
+          "id": "b",
+          "text": "Only Q and S"
+        },
+        {
+          "id": "c",
+          "text": "only P, Q, R"
+        },
+        {
+          "id": "d",
+          "text": "All P, Q, R, S"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q138",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 138,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "______ is the oldest type of Central Processing Unit (CPU).",
+      "options": [
+        {
+          "id": "a",
+          "text": "Triple Core"
+        },
+        {
+          "id": "b",
+          "text": "Single Core"
+        },
+        {
+          "id": "c",
+          "text": "Dual Core"
+        },
+        {
+          "id": "d",
+          "text": "Quad Core"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q139",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 139,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "Which of the following is Math and trigonometric functions available in MS-Excel 365?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Text function"
+        },
+        {
+          "id": "b",
+          "text": "ABS function"
+        },
+        {
+          "id": "c",
+          "text": "Logical function"
+        },
+        {
+          "id": "d",
+          "text": "Financial function"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q140",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 140,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Which among the following generations of computer used the technology of transistors for the first time?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Third"
+        },
+        {
+          "id": "b",
+          "text": "Second"
+        },
+        {
+          "id": "c",
+          "text": "First"
+        },
+        {
+          "id": "d",
+          "text": "Fourth"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q141",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 141,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which of the following option can be pressed to create a new email message in Gmail?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Settings"
+        },
+        {
+          "id": "b",
+          "text": "Outbound"
+        },
+        {
+          "id": "c",
+          "text": "Compose"
+        },
+        {
+          "id": "d",
+          "text": "Drafts"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q142",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 142,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "Each cell in the worksheet of MS-Excel 365 is identified by a cell _______.",
+      "options": [
+        {
+          "id": "a",
+          "text": "color"
+        },
+        {
+          "id": "b",
+          "text": "size"
+        },
+        {
+          "id": "c",
+          "text": "rounding"
+        },
+        {
+          "id": "d",
+          "text": "reference"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q143",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 143,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "______ is a type of dedicated file storage device that provides local-area network (LAN) users with centralized, consolidated disk storage through a standard Ethernet connection.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Solid-State Drive (SSD)"
+        },
+        {
+          "id": "b",
+          "text": "USB Hard Drives"
+        },
+        {
+          "id": "c",
+          "text": "USB Sticks"
+        },
+        {
+          "id": "d",
+          "text": "Network Attached Storage (NAS)"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q144",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 144,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "Which among the following statements is incorrect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The right window of Windows Explorer is called Navigation Pane."
+        },
+        {
+          "id": "b",
+          "text": "From the Navigation pane, you can view your computer's file and folder structure and access files and folders."
+        },
+        {
+          "id": "c",
+          "text": "In the Navigation Pane, there is a Quick Access area."
+        },
+        {
+          "id": "d",
+          "text": "Navigation Pane is to enable easier navigation through Windows Explorer."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q145",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 145,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "Once ______ has infected a substantial number of computer systems, it generates revenue either by displaying advertisements or using \"pay per click\" mechanism to charge its clients against the number of clicks on their displayed ads.",
+      "options": [
+        {
+          "id": "a",
+          "text": "worms"
+        },
+        {
+          "id": "b",
+          "text": "virus"
+        },
+        {
+          "id": "c",
+          "text": "spyware"
+        },
+        {
+          "id": "d",
+          "text": "adware"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q146",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 146,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which among the following keyboard shortcuts is used to bookmark the current webpage on the web browser?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ctrl + N"
+        },
+        {
+          "id": "b",
+          "text": "Ctrl + I"
+        },
+        {
+          "id": "c",
+          "text": "Ctrl + B"
+        },
+        {
+          "id": "d",
+          "text": "Ctrl + D"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q147",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 147,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "__________ is also known as protocol convertor.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hub"
+        },
+        {
+          "id": "b",
+          "text": "Bridge"
+        },
+        {
+          "id": "c",
+          "text": "Switch"
+        },
+        {
+          "id": "d",
+          "text": "Gateway"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q148",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 148,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "__________ are rules that exist at several levels in a telecommunication connection.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bandwidth"
+        },
+        {
+          "id": "b",
+          "text": "Network Surface Unit"
+        },
+        {
+          "id": "c",
+          "text": "Protocol"
+        },
+        {
+          "id": "d",
+          "text": "Domain Name"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230303-q149",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230303",
+      "sourceQuestionNumber": 149,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which of the following font effects is not available in the MS-Word 2010 font dialog box?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Superscript"
+        },
+        {
+          "id": "b",
+          "text": "Small Cap"
+        },
+        {
+          "id": "c",
+          "text": "Double Strikethrough"
+        },
+        {
+          "id": "d",
+          "text": "Equalize Character Height"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    }
+  ]
+}

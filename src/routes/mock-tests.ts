@@ -43,6 +43,39 @@ function parseSubmitBody(body: unknown): {
   return { attemptId: record.attemptId, answers };
 }
 
+function parseAnswerBody(body: unknown): {
+  attemptId: string;
+  questionId: string;
+  optionId: string | null;
+} | null {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const record = body as Record<string, unknown>;
+  if (
+    typeof record.attemptId !== 'string' ||
+    record.attemptId.length === 0 ||
+    record.attemptId.length > 120 ||
+    typeof record.questionId !== 'string' ||
+    record.questionId.length === 0 ||
+    record.questionId.length > 120
+  ) {
+    return null;
+  }
+  const optionId = record.optionId;
+  if (
+    optionId !== null &&
+    (typeof optionId !== 'string' ||
+      optionId.length === 0 ||
+      optionId.length > 32)
+  ) {
+    return null;
+  }
+  return {
+    attemptId: record.attemptId,
+    questionId: record.questionId,
+    optionId,
+  };
+}
+
 function methodNotAllowed(reply: FastifyReply, allowed: string) {
   return reply
     .header('Allow', allowed)
@@ -55,9 +88,10 @@ export function registerMockTestRoutes(
   auth: AppAuth | null = null,
   database: typeof prisma = prisma,
   readDatabase: typeof prismaRead = database,
+  storeOverride?: ReturnType<typeof createMockTestDbAttemptStore>,
 ) {
-  const readStore = createMockTestDbAttemptStore(readDatabase);
-  const writeStore = createMockTestDbAttemptStore(database);
+  const readStore = storeOverride ?? createMockTestDbAttemptStore(readDatabase);
+  const writeStore = storeOverride ?? createMockTestDbAttemptStore(database);
   const sessionGuard = auth
     ? requireSession(auth)
     : async (_request: FastifyRequest, reply: FastifyReply) =>
@@ -152,9 +186,54 @@ export function registerMockTestRoutes(
           attemptId: attempt.attemptId,
           questionIds: attempt.questionIds,
           questions: attempt.questions,
+          groupWindows: attempt.groupWindows,
+          serverNowMs: attempt.serverNowMs,
+          ruleLabel: attempt.ruleLabel,
+          overallDurationSeconds: attempt.overallDurationSeconds,
         });
       } catch {
         return reply.code(503).send({ error: 'Could not start mock test.' });
+      }
+    },
+  );
+
+  app.all<{ Params: { examKey: string; setSlug: string } }>(
+    '/api/mock-tests/:examKey/:setSlug/answer',
+    { preHandler: sessionGuard },
+    async (request, reply) => {
+      reply.header('Cache-Control', 'no-store');
+      if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
+      const authUserId = request.authUserId;
+      if (!authUserId) {
+        return reply.code(401).send({ error: 'Please sign in again.' });
+      }
+      const { examKey, setSlug } = request.params;
+      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
+        return reply.code(404).send({ error: 'Mock test not found.' });
+      }
+      const parsed = parseAnswerBody(request.body);
+      if (!parsed) {
+        return reply.code(400).send({
+          error: 'Expected attemptId, questionId, and optionId.',
+        });
+      }
+      try {
+        const saved = await writeStore.saveAnswer({
+          attemptId: parsed.attemptId,
+          ownerToken: `user:${authUserId}`,
+          examKey,
+          questionId: parsed.questionId,
+          optionId: parsed.optionId,
+        });
+        if (!saved) {
+          return reply.code(404).send({ error: 'Attempt not found.' });
+        }
+        return reply.code(200).send(saved);
+      } catch (error) {
+        if (error instanceof MockTestValidationError) {
+          return reply.code(400).send({ error: error.message });
+        }
+        return reply.code(503).send({ error: 'Could not save answer.' });
       }
     },
   );

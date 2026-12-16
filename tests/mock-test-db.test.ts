@@ -36,10 +36,11 @@ test('1. Running importMockTestsV0 twice produces one rule, one set, and seven u
     assert.equal(rules.length, 1);
     assert.equal(rules[0]?.isPublished, true);
     assert.equal(sets.length, 1);
-    assert.equal(sets[0]?.isCountOnly, true);
+    assert.equal(sets[0]?.isCountOnly, false);
+    assert.equal(sets[0]?.ruleVersionId, 'ssc-cgl-tier-2-paper-1-2024-v1');
     assert.equal(questions.length, 7);
     for (const q of questions) {
-      assert.equal(q.answerSource, 'derived');
+      assert.equal(q.answerSource, 'official_final');
       assert.equal(q.examPaperId, null);
     }
   } finally {
@@ -350,6 +351,150 @@ test('6. Fastify /api/mock-tests routes with signed-in session: catalogue, topic
       headers: { cookie },
     });
     assert.equal(emptyTopic.statusCode, 404);
+  } finally {
+    await app.close();
+    await db.$disconnect();
+  }
+});
+
+test('7. Full paper enforces server timed groups, rejects locked-group answers, and scores +3/-1 marks via rule', async () => {
+  const db = createTestPrisma();
+  let fakeNowMs = Date.UTC(2026, 11, 16, 10, 0, 0);
+  const store = createMockTestDbAttemptStore(db, { now: () => fakeNowMs });
+  const app = Fastify();
+  const fakeAuth = {
+    api: {
+      getSession: async ({ headers }: { headers: Headers }) =>
+        headers.get('cookie')?.includes('session=valid')
+          ? {
+              user: { id: 'timed-user-1', email: 'timed@example.com' },
+              session: {
+                id: 'timed-sess-1',
+                expiresAt: new Date(Date.now() + 60_000),
+              },
+            }
+          : null,
+    },
+  } as unknown as Parameters<typeof registerMockTestRoutes>[1];
+  registerMockTestRoutes(app, fakeAuth, db, db, store);
+
+  try {
+    await importMockTestsV0(db);
+
+    const paperSet = await store.getSetForClient(
+      'ssc-cgl',
+      '2024-tier-2-paper-1',
+    );
+    assert.ok(paperSet);
+    assert.equal(paperSet.isTimed, true);
+    assert.equal(paperSet.overallDurationSeconds, 8100);
+    assert.equal(paperSet.timedGroups?.length, 3);
+
+    const topicSet = await store.getSetForClient(
+      'ssc-cgl',
+      'topic-quantitative-aptitude--ratio-and-proportion',
+    );
+    assert.ok(topicSet);
+    assert.equal(topicSet.isTimed, false);
+
+    const cookie = 'session=valid';
+    const startRes = await app.inject({
+      method: 'POST',
+      url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/start',
+      headers: { cookie },
+    });
+    assert.equal(startRes.statusCode, 200);
+    const started = startRes.json() as {
+      attemptId: string;
+      groupWindows?: Array<{
+        groupId: string;
+        opensAtMs: number;
+        closesAtMs: number;
+      }>;
+      serverNowMs?: number;
+    };
+    assert.equal(started.groupWindows?.length, 3);
+    assert.equal(typeof started.serverNowMs, 'number');
+
+    // Save Section I question (q3=c, correct) while Section I is open
+    const saveSec1 = await app.inject({
+      method: 'POST',
+      url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/answer',
+      headers: { cookie },
+      payload: {
+        attemptId: started.attemptId,
+        questionId: 'ssc-cgl-2024-t2-p1-q3',
+        optionId: 'c',
+      },
+    });
+    assert.equal(saveSec1.statusCode, 200);
+
+    // Reject Section II question (q64) while Section I is still active
+    const rejectFuture = await app.inject({
+      method: 'POST',
+      url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/answer',
+      headers: { cookie },
+      payload: {
+        attemptId: started.attemptId,
+        questionId: 'ssc-cgl-2024-t2-p1-q64',
+        optionId: 'a',
+      },
+    });
+    assert.equal(rejectFuture.statusCode, 400);
+
+    // Advance clock into Section II (t = 61 min)
+    fakeNowMs += 61 * 60 * 1000;
+
+    // Section I is now locked
+    const rejectLockedSec1 = await app.inject({
+      method: 'POST',
+      url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/answer',
+      headers: { cookie },
+      payload: {
+        attemptId: started.attemptId,
+        questionId: 'ssc-cgl-2024-t2-p1-q5',
+        optionId: 'c',
+      },
+    });
+    assert.equal(rejectLockedSec1.statusCode, 400);
+
+    // Save Section II question (q64=b, incorrect)
+    const saveSec2 = await app.inject({
+      method: 'POST',
+      url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/answer',
+      headers: { cookie },
+      payload: {
+        attemptId: started.attemptId,
+        questionId: 'ssc-cgl-2024-t2-p1-q64',
+        optionId: 'b',
+      },
+    });
+    assert.equal(saveSec2.statusCode, 200);
+
+    // Finalize after deadline -> grades server-accepted answers (+3 - 1 = +2 marks)
+    fakeNowMs += 90 * 60 * 1000;
+    const submitRes = await app.inject({
+      method: 'POST',
+      url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
+      headers: { cookie },
+      payload: {
+        attemptId: started.attemptId,
+        answers: {
+          'ssc-cgl-2024-t2-p1-q5': 'c', // must be ignored since Section I closed
+        },
+      },
+    });
+    assert.equal(submitRes.statusCode, 200);
+    const graded = submitRes.json() as {
+      counts: { correct: number; incorrect: number; skipped: number };
+      overallMarksScaled?: number;
+      maxMarksScaled?: number;
+      markingBreakdown?: string;
+    };
+    assert.deepEqual(graded.counts, { correct: 1, incorrect: 1, skipped: 5 });
+    assert.equal(graded.overallMarksScaled, 200);
+    assert.equal(graded.maxMarksScaled, 2100);
+    assert.match(graded.markingBreakdown ?? '', /= 2 marks\./);
   } finally {
     await app.close();
     await db.$disconnect();

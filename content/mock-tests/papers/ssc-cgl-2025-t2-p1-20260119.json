@@ -1,0 +1,4397 @@
+{
+  "exam": {
+    "groupId": "ssc",
+    "groupLabel": "SSC",
+    "examKey": "ssc-cgl",
+    "examName": "SSC CGL",
+    "examFullName": "Staff Selection Commission Combined Graduate Level Examination"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+    "setSlug": "2025-tier-2-paper-1-2026-01-19",
+    "title": "SSC CGL 2025 Tier-II Paper 1 · 19 Jan 2026 (141 questions)",
+    "examCycleYear": 2025,
+    "stageId": "tier-2",
+    "stageLabel": "Tier II",
+    "paperTypeId": "paper-1",
+    "paperTypeLabel": "Paper 1",
+    "sittingDate": "2026-01-19",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "ssc-cgl-2025-t2-p1-20260119-q1",
+    "ssc-cgl-2025-t2-p1-20260119-q2",
+    "ssc-cgl-2025-t2-p1-20260119-q3",
+    "ssc-cgl-2025-t2-p1-20260119-q4",
+    "ssc-cgl-2025-t2-p1-20260119-q5",
+    "ssc-cgl-2025-t2-p1-20260119-q6",
+    "ssc-cgl-2025-t2-p1-20260119-q7",
+    "ssc-cgl-2025-t2-p1-20260119-q8",
+    "ssc-cgl-2025-t2-p1-20260119-q9",
+    "ssc-cgl-2025-t2-p1-20260119-q10",
+    "ssc-cgl-2025-t2-p1-20260119-q11",
+    "ssc-cgl-2025-t2-p1-20260119-q12",
+    "ssc-cgl-2025-t2-p1-20260119-q13",
+    "ssc-cgl-2025-t2-p1-20260119-q14",
+    "ssc-cgl-2025-t2-p1-20260119-q15",
+    "ssc-cgl-2025-t2-p1-20260119-q16",
+    "ssc-cgl-2025-t2-p1-20260119-q17",
+    "ssc-cgl-2025-t2-p1-20260119-q18",
+    "ssc-cgl-2025-t2-p1-20260119-q19",
+    "ssc-cgl-2025-t2-p1-20260119-q20",
+    "ssc-cgl-2025-t2-p1-20260119-q21",
+    "ssc-cgl-2025-t2-p1-20260119-q22",
+    "ssc-cgl-2025-t2-p1-20260119-q23",
+    "ssc-cgl-2025-t2-p1-20260119-q24",
+    "ssc-cgl-2025-t2-p1-20260119-q25",
+    "ssc-cgl-2025-t2-p1-20260119-q26",
+    "ssc-cgl-2025-t2-p1-20260119-q27",
+    "ssc-cgl-2025-t2-p1-20260119-q28",
+    "ssc-cgl-2025-t2-p1-20260119-q29",
+    "ssc-cgl-2025-t2-p1-20260119-q30",
+    "ssc-cgl-2025-t2-p1-20260119-q31",
+    "ssc-cgl-2025-t2-p1-20260119-q32",
+    "ssc-cgl-2025-t2-p1-20260119-q33",
+    "ssc-cgl-2025-t2-p1-20260119-q35",
+    "ssc-cgl-2025-t2-p1-20260119-q36",
+    "ssc-cgl-2025-t2-p1-20260119-q37",
+    "ssc-cgl-2025-t2-p1-20260119-q38",
+    "ssc-cgl-2025-t2-p1-20260119-q39",
+    "ssc-cgl-2025-t2-p1-20260119-q41",
+    "ssc-cgl-2025-t2-p1-20260119-q42",
+    "ssc-cgl-2025-t2-p1-20260119-q43",
+    "ssc-cgl-2025-t2-p1-20260119-q44",
+    "ssc-cgl-2025-t2-p1-20260119-q45",
+    "ssc-cgl-2025-t2-p1-20260119-q46",
+    "ssc-cgl-2025-t2-p1-20260119-q48",
+    "ssc-cgl-2025-t2-p1-20260119-q50",
+    "ssc-cgl-2025-t2-p1-20260119-q51",
+    "ssc-cgl-2025-t2-p1-20260119-q53",
+    "ssc-cgl-2025-t2-p1-20260119-q54",
+    "ssc-cgl-2025-t2-p1-20260119-q55",
+    "ssc-cgl-2025-t2-p1-20260119-q56",
+    "ssc-cgl-2025-t2-p1-20260119-q58",
+    "ssc-cgl-2025-t2-p1-20260119-q59",
+    "ssc-cgl-2025-t2-p1-20260119-q60",
+    "ssc-cgl-2025-t2-p1-20260119-q61",
+    "ssc-cgl-2025-t2-p1-20260119-q62",
+    "ssc-cgl-2025-t2-p1-20260119-q63",
+    "ssc-cgl-2025-t2-p1-20260119-q64",
+    "ssc-cgl-2025-t2-p1-20260119-q65",
+    "ssc-cgl-2025-t2-p1-20260119-q66",
+    "ssc-cgl-2025-t2-p1-20260119-q67",
+    "ssc-cgl-2025-t2-p1-20260119-q68",
+    "ssc-cgl-2025-t2-p1-20260119-q69",
+    "ssc-cgl-2025-t2-p1-20260119-q70",
+    "ssc-cgl-2025-t2-p1-20260119-q71",
+    "ssc-cgl-2025-t2-p1-20260119-q72",
+    "ssc-cgl-2025-t2-p1-20260119-q73",
+    "ssc-cgl-2025-t2-p1-20260119-q74",
+    "ssc-cgl-2025-t2-p1-20260119-q75",
+    "ssc-cgl-2025-t2-p1-20260119-q76",
+    "ssc-cgl-2025-t2-p1-20260119-q77",
+    "ssc-cgl-2025-t2-p1-20260119-q78",
+    "ssc-cgl-2025-t2-p1-20260119-q79",
+    "ssc-cgl-2025-t2-p1-20260119-q80",
+    "ssc-cgl-2025-t2-p1-20260119-q81",
+    "ssc-cgl-2025-t2-p1-20260119-q82",
+    "ssc-cgl-2025-t2-p1-20260119-q83",
+    "ssc-cgl-2025-t2-p1-20260119-q84",
+    "ssc-cgl-2025-t2-p1-20260119-q85",
+    "ssc-cgl-2025-t2-p1-20260119-q86",
+    "ssc-cgl-2025-t2-p1-20260119-q87",
+    "ssc-cgl-2025-t2-p1-20260119-q88",
+    "ssc-cgl-2025-t2-p1-20260119-q89",
+    "ssc-cgl-2025-t2-p1-20260119-q90",
+    "ssc-cgl-2025-t2-p1-20260119-q91",
+    "ssc-cgl-2025-t2-p1-20260119-q92",
+    "ssc-cgl-2025-t2-p1-20260119-q93",
+    "ssc-cgl-2025-t2-p1-20260119-q94",
+    "ssc-cgl-2025-t2-p1-20260119-q95",
+    "ssc-cgl-2025-t2-p1-20260119-q96",
+    "ssc-cgl-2025-t2-p1-20260119-q97",
+    "ssc-cgl-2025-t2-p1-20260119-q98",
+    "ssc-cgl-2025-t2-p1-20260119-q99",
+    "ssc-cgl-2025-t2-p1-20260119-q100",
+    "ssc-cgl-2025-t2-p1-20260119-q101",
+    "ssc-cgl-2025-t2-p1-20260119-q102",
+    "ssc-cgl-2025-t2-p1-20260119-q103",
+    "ssc-cgl-2025-t2-p1-20260119-q104",
+    "ssc-cgl-2025-t2-p1-20260119-q105",
+    "ssc-cgl-2025-t2-p1-20260119-q106",
+    "ssc-cgl-2025-t2-p1-20260119-q107",
+    "ssc-cgl-2025-t2-p1-20260119-q108",
+    "ssc-cgl-2025-t2-p1-20260119-q109",
+    "ssc-cgl-2025-t2-p1-20260119-q110",
+    "ssc-cgl-2025-t2-p1-20260119-q111",
+    "ssc-cgl-2025-t2-p1-20260119-q112",
+    "ssc-cgl-2025-t2-p1-20260119-q113",
+    "ssc-cgl-2025-t2-p1-20260119-q114",
+    "ssc-cgl-2025-t2-p1-20260119-q115",
+    "ssc-cgl-2025-t2-p1-20260119-q116",
+    "ssc-cgl-2025-t2-p1-20260119-q117",
+    "ssc-cgl-2025-t2-p1-20260119-q118",
+    "ssc-cgl-2025-t2-p1-20260119-q119",
+    "ssc-cgl-2025-t2-p1-20260119-q120",
+    "ssc-cgl-2025-t2-p1-20260119-q121",
+    "ssc-cgl-2025-t2-p1-20260119-q122",
+    "ssc-cgl-2025-t2-p1-20260119-q123",
+    "ssc-cgl-2025-t2-p1-20260119-q124",
+    "ssc-cgl-2025-t2-p1-20260119-q125",
+    "ssc-cgl-2025-t2-p1-20260119-q126",
+    "ssc-cgl-2025-t2-p1-20260119-q127",
+    "ssc-cgl-2025-t2-p1-20260119-q128",
+    "ssc-cgl-2025-t2-p1-20260119-q129",
+    "ssc-cgl-2025-t2-p1-20260119-q130",
+    "ssc-cgl-2025-t2-p1-20260119-q131",
+    "ssc-cgl-2025-t2-p1-20260119-q132",
+    "ssc-cgl-2025-t2-p1-20260119-q133",
+    "ssc-cgl-2025-t2-p1-20260119-q134",
+    "ssc-cgl-2025-t2-p1-20260119-q135",
+    "ssc-cgl-2025-t2-p1-20260119-q136",
+    "ssc-cgl-2025-t2-p1-20260119-q137",
+    "ssc-cgl-2025-t2-p1-20260119-q138",
+    "ssc-cgl-2025-t2-p1-20260119-q139",
+    "ssc-cgl-2025-t2-p1-20260119-q140",
+    "ssc-cgl-2025-t2-p1-20260119-q141",
+    "ssc-cgl-2025-t2-p1-20260119-q142",
+    "ssc-cgl-2025-t2-p1-20260119-q143",
+    "ssc-cgl-2025-t2-p1-20260119-q144",
+    "ssc-cgl-2025-t2-p1-20260119-q145",
+    "ssc-cgl-2025-t2-p1-20260119-q146",
+    "ssc-cgl-2025-t2-p1-20260119-q147"
+  ],
+  "questions": [
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q1",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 1,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "pipes-and-cisterns",
+      "language": "en",
+      "prompt": "The diagonals of three faces of a rectangular parallelepiped that meet at a single corner measure √5 cm, √10 cm, and √13 cm. What is the volume of this parallelepiped?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12\\,cm³"
+        },
+        {
+          "id": "b",
+          "text": "24\\,cm³"
+        },
+        {
+          "id": "c",
+          "text": "6\\,cm³"
+        },
+        {
+          "id": "d",
+          "text": "18\\,cm³"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q2",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 2,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "triangles-and-centres",
+      "language": "en",
+      "prompt": "In a triangle △ PQR, ∠ R = 62°. The perpendicular bisector of PQ at S meets QR at T. If ∠ TPR = 38°, what is the measure of ∠ PQR?",
+      "options": [
+        {
+          "id": "a",
+          "text": "60°"
+        },
+        {
+          "id": "b",
+          "text": "80°"
+        },
+        {
+          "id": "c",
+          "text": "35°"
+        },
+        {
+          "id": "d",
+          "text": "40°"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q3",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 3,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "probability",
+      "language": "en",
+      "prompt": "A number is chosen at random from the set {1, 2, 3, ..., 120}. What is the probability that the number chosen is divisible by 6 or 8 but not divisible by 24?",
+      "options": [
+        {
+          "id": "a",
+          "text": "25/120"
+        },
+        {
+          "id": "b",
+          "text": "19/120"
+        },
+        {
+          "id": "c",
+          "text": "21/120"
+        },
+        {
+          "id": "d",
+          "text": "23/120"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q4",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 4,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "probability",
+      "language": "en",
+      "prompt": "In an equilateral triangle, the circumcenter coincides with which of the following?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A point outside the triangle"
+        },
+        {
+          "id": "b",
+          "text": "The midpoint of one of its sides"
+        },
+        {
+          "id": "c",
+          "text": "The centroid of the triangle"
+        },
+        {
+          "id": "d",
+          "text": "One of the vertices"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q5",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 5,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "What is the value of 3/2 ((cos 39°)/(sin 51°)) - √ sin² 39° + sin² 51°?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3/2"
+        },
+        {
+          "id": "b",
+          "text": "7/8"
+        },
+        {
+          "id": "c",
+          "text": "5/6"
+        },
+        {
+          "id": "d",
+          "text": "1/2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q6",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 6,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "A set of n values X_1, X_2,...,X_n has a standard deviation of 5. The standard deviation of n values X_1-7, X_2-7,...,X_n-7 will be:",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "10"
+        },
+        {
+          "id": "d",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q7",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 7,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "The given table shows the number of people in different age groups. Find the mean age of the given number of people.\n\nClass interval of age (in years) | Number of people (f)\n25 - 29 | 10\n30 - 34 | 12\n35 - 39 | 8\n40 - 44 | 5\n45 - 49 | 15\n50 - 54 | 10\n55 - 59 | 15",
+      "options": [
+        {
+          "id": "a",
+          "text": "38.6 years"
+        },
+        {
+          "id": "b",
+          "text": "32.4 years"
+        },
+        {
+          "id": "c",
+          "text": "54.2 years"
+        },
+        {
+          "id": "d",
+          "text": "43.2 years"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q8",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 8,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "quadrilaterals-and-polygons",
+      "language": "en",
+      "prompt": "A rectangle is such that its area is 48\\,cm² and its perimeter is 28 cm. If a rhombus is formed by joining the midpoints of the sides of this rectangle, what is the area of the rhombus?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12\\,cm²"
+        },
+        {
+          "id": "b",
+          "text": "24\\,cm²"
+        },
+        {
+          "id": "c",
+          "text": "48\\,cm²"
+        },
+        {
+          "id": "d",
+          "text": "20\\,cm²"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q9",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 9,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "If a chord of a circle subtends an angle of 60° at the circumference of the circle, then what is the ratio of the radius of the circle and the length of the chord respectively?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1:2"
+        },
+        {
+          "id": "b",
+          "text": "3:4"
+        },
+        {
+          "id": "c",
+          "text": "2:√5"
+        },
+        {
+          "id": "d",
+          "text": "1:√3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q10",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 10,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "A hemispherical tank is full of water. It is connected to a pipe that empties it at a rate of 7 litres per second. How much approximate time (in minutes) will it take to empty half the tank if the internal radius of the tank is 2.1 meters? (Use π = 22/7 and 1 m³=1000 liters)",
+      "options": [
+        {
+          "id": "a",
+          "text": "16 minutes"
+        },
+        {
+          "id": "b",
+          "text": "11 minutes"
+        },
+        {
+          "id": "c",
+          "text": "46 minutes"
+        },
+        {
+          "id": "d",
+          "text": "23 minutes"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q11",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 11,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "triangles-and-centres",
+      "language": "en",
+      "prompt": "In a right-angled triangle ABC, the angle at B is 90°. If AB = 6 cm and BC = 8 cm, what is the distance between the centroid G and the orthocenter H?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 cm"
+        },
+        {
+          "id": "b",
+          "text": "10/3 cm"
+        },
+        {
+          "id": "c",
+          "text": "8 cm"
+        },
+        {
+          "id": "d",
+          "text": "20/3 cm"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q12",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 12,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "If 3x - ky + 8 = 0 and 9x - 18y + 20 = 0 have no solution, find k.",
+      "options": [
+        {
+          "id": "a",
+          "text": "9"
+        },
+        {
+          "id": "b",
+          "text": "10"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q13",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 13,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "sphere-and-hemisphere",
+      "language": "en",
+      "prompt": "A sphere of radius 21 cm is cut into 8 identical pieces by making three mutually perpendicular cuts through its center (one along each axis). Find the total surface area of each piece in cm².",
+      "options": [
+        {
+          "id": "a",
+          "text": "625.25π cm²"
+        },
+        {
+          "id": "b",
+          "text": "560πcm²"
+        },
+        {
+          "id": "c",
+          "text": "450.75π cm²"
+        },
+        {
+          "id": "d",
+          "text": "551.25π cm²"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q14",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 14,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "If x + 1/x = 2√3, then find the value of x³ + 1/x³.",
+      "options": [
+        {
+          "id": "a",
+          "text": "10√3"
+        },
+        {
+          "id": "b",
+          "text": "6√3"
+        },
+        {
+          "id": "c",
+          "text": "24√3"
+        },
+        {
+          "id": "d",
+          "text": "18√3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q15",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 15,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "averages",
+      "language": "en",
+      "prompt": "The expenditure of a company on five heads A, B, C, D and E is in proportion to 3:5:7:11:2 respectively. The expenditure on E is equal to the arithmetic mean of the expenditures on A and D. If the expenditure on C exceeds that on B by ₹18,000, find the total expenditure (₹) of the company.",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹2,40,000"
+        },
+        {
+          "id": "b",
+          "text": "₹2,97,000"
+        },
+        {
+          "id": "c",
+          "text": "₹1,80,000"
+        },
+        {
+          "id": "d",
+          "text": "₹2,52,000"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q16",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 16,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "partnership",
+      "language": "en",
+      "prompt": "A, B, and C invest in a business in the ratio 2:3:5. After 4 months, A increases his capital by 50%, B decreases his capital by\n1/3, and C leaves the capital unchanged. At the end of the year, if the total profit is Rs. 33,000, find the share of B.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rs. 7,700"
+        },
+        {
+          "id": "b",
+          "text": "Rs. 8,000"
+        },
+        {
+          "id": "c",
+          "text": "Rs. 9,000"
+        },
+        {
+          "id": "d",
+          "text": "Rs. 10,500"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q17",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 17,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "Simplify: (tan²θ - sin²θ)/(2 + tan²θ + cot²θ)",
+      "options": [
+        {
+          "id": "a",
+          "text": "sec^6θ"
+        },
+        {
+          "id": "b",
+          "text": "sin^6θ"
+        },
+        {
+          "id": "c",
+          "text": "cos²θ"
+        },
+        {
+          "id": "d",
+          "text": "sin²θ"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q18",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 18,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "(0.1667 × 0.8333 × 0.3333)/(0.2222 × 0.6667 × 0.1250) is approximately equal to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "4.5"
+        },
+        {
+          "id": "b",
+          "text": "2.5"
+        },
+        {
+          "id": "c",
+          "text": "0.25"
+        },
+        {
+          "id": "d",
+          "text": "0.5"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q19",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 19,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "time-and-work",
+      "language": "en",
+      "prompt": "P and Q can do a piece of work in 20 days and 30 days, respectively. They work together for 6 days, and then Q is replaced by R. If the rest of the work is completed by P and R in 8 more days, in how many days can R alone complete 60% of the work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "28 days"
+        },
+        {
+          "id": "b",
+          "text": "34 days"
+        },
+        {
+          "id": "c",
+          "text": "64 days"
+        },
+        {
+          "id": "d",
+          "text": "48 days"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q20",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 20,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "prism-and-pyramid",
+      "language": "en",
+      "prompt": "The base of a right pyramid is an equilateral triangle with side 10 cm, and its vertical height is 24 cm. Find the volume (in cm³) of the pyramid.",
+      "options": [
+        {
+          "id": "a",
+          "text": "100√3 cm³"
+        },
+        {
+          "id": "b",
+          "text": "400√3 cm³"
+        },
+        {
+          "id": "c",
+          "text": "150√3 cm³"
+        },
+        {
+          "id": "d",
+          "text": "200√3 cm³"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q21",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 21,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "compound-interest",
+      "language": "en",
+      "prompt": "At what rate of interest per annum will a sum of ₹15,625 amount to ₹19,683 in 1 year 6 months, if the interest is compounded half-yearly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "20%"
+        },
+        {
+          "id": "b",
+          "text": "8%"
+        },
+        {
+          "id": "c",
+          "text": "16%"
+        },
+        {
+          "id": "d",
+          "text": "18%"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q22",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 22,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "If the marks scored by the students in a class test out of 50 then, Find the Median of the following data:\n\nMarks | Frequency\n0-10 | 5\n10-20 | 8\n20-30 | 6\n30-40 | 6\n40-50 | 5",
+      "options": [
+        {
+          "id": "a",
+          "text": "38.9"
+        },
+        {
+          "id": "b",
+          "text": "18.8"
+        },
+        {
+          "id": "c",
+          "text": "14.1"
+        },
+        {
+          "id": "d",
+          "text": "23.3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q23",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 23,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "The marks obtained by 9 students in a test are: 5, 8, 7, 9, 6, 7, 8,7, 10. Determine: (i) Mode of the marks, (ii) Number of students scoring above average.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mode = 7, Number of students scoring above average = 4"
+        },
+        {
+          "id": "b",
+          "text": "Mode = 7, Number of students scoring above average = 3"
+        },
+        {
+          "id": "c",
+          "text": "Mode = 8, Number of students scoring above average = 4"
+        },
+        {
+          "id": "d",
+          "text": "Mode = 8, Number of students scoring above average = 3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q24",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 24,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "prism-and-pyramid",
+      "language": "en",
+      "prompt": "The height of a pyramid is 8 m, and the base of the pyramid is a square whose diagonal is √512 m. Find the approximate volume of the pyramid.",
+      "options": [
+        {
+          "id": "a",
+          "text": "683 m³"
+        },
+        {
+          "id": "b",
+          "text": "982 m³"
+        },
+        {
+          "id": "c",
+          "text": "1092 m³"
+        },
+        {
+          "id": "d",
+          "text": "782 m³"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q25",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 25,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "prism-and-pyramid",
+      "language": "en",
+      "prompt": "The base of a right prism is an isosceles trapezium with parallel sides measuring 10 cm and 20 cm, and non-parallel sides measuring 13 cm each. The volume of the prism is 3240 cm³. What is the total surface area of the prism?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1940 cm²"
+        },
+        {
+          "id": "b",
+          "text": "1368 cm²"
+        },
+        {
+          "id": "c",
+          "text": "1620 cm²"
+        },
+        {
+          "id": "d",
+          "text": "2120 cm²"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q26",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 26,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "How many integers in the set {1, 2, 3……, 100} have exactly 3 divisors?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q27",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 27,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "If the mode of the data set \\{a, a + 2, a + 4, a + 6, a + 6, a + 6, a + 8\\} is 26, find a.",
+      "options": [
+        {
+          "id": "a",
+          "text": "40"
+        },
+        {
+          "id": "b",
+          "text": "20"
+        },
+        {
+          "id": "c",
+          "text": "30"
+        },
+        {
+          "id": "d",
+          "text": "10"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q28",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 28,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ratio-and-proportion",
+      "language": "en",
+      "prompt": "A sum of Rs. 4800 is divided among A, B, and C in the ratio 3 : 4 : 5. The share of B is how much more than that of A?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rs. 500"
+        },
+        {
+          "id": "b",
+          "text": "Rs. 200"
+        },
+        {
+          "id": "c",
+          "text": "Rs. 400"
+        },
+        {
+          "id": "d",
+          "text": "Rs. 300"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q29",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 29,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "averages",
+      "language": "en",
+      "prompt": "The weekly expenditure (in dollars) of 5 families on groceries is: Family A = 250, Family B = 400, Family C = 350, Family D = 500, Family E = 300. Determine: (i) Average expenditure, (ii) Family spending above average, (iii) Difference between highest and lowest expenditure.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Average = $350, Families above average = B,D, Difference = $250"
+        },
+        {
+          "id": "b",
+          "text": "Average = $360, Families above average = C,D, Difference = $250"
+        },
+        {
+          "id": "c",
+          "text": "Average = $360, Families above average = B,D, Difference = $200"
+        },
+        {
+          "id": "d",
+          "text": "Average = $360, Families above average = B,D, Difference = $250"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q30",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 30,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "If sinθ/x = cosθ/y, then sinθ - cosθ is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "(x - y)/(√(x² + y²))"
+        },
+        {
+          "id": "b",
+          "text": "(5x - y)/(3√(x² + y²))"
+        },
+        {
+          "id": "c",
+          "text": "(x - y)/(2√(x² + y²))"
+        },
+        {
+          "id": "d",
+          "text": "(x - y)/(√(3x² + 5y²))"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q31",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 31,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "If P denotes '+', Q means '÷', R means '-' and S means '×', then which of the following equations is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "16 \\, S \\, 5 \\, R \\, 10 \\, P \\, 4 \\, Q \\, 3 = 9"
+        },
+        {
+          "id": "b",
+          "text": "16 \\, P \\, 5 \\, R \\, 10 \\, S \\, 4 \\, Q \\, 3 = 19"
+        },
+        {
+          "id": "c",
+          "text": "16 \\, Q \\, 5 \\, P \\, 10 \\, S \\, 4 \\, R \\, 3 = 12"
+        },
+        {
+          "id": "d",
+          "text": "16 \\, S \\, 5 \\, Q \\, 10 \\, P \\, 4 \\, R \\, 3 = 9"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q32",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 32,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain language, COMPUTER is coded as OCPMTURE. How is KEYBOARD coded in that code?",
+      "options": [
+        {
+          "id": "a",
+          "text": "EKYOBARD"
+        },
+        {
+          "id": "b",
+          "text": "EKBYAODR"
+        },
+        {
+          "id": "c",
+          "text": "KYEOBARD"
+        },
+        {
+          "id": "d",
+          "text": "KYEOBADR"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q33",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 33,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "If in a certain code, ALMIRAH is written as BNPMWGO, which word would be written as DNRWLUA?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CLOSGOT"
+        },
+        {
+          "id": "b",
+          "text": "TOGSOLC"
+        },
+        {
+          "id": "c",
+          "text": "COSGOLT"
+        },
+        {
+          "id": "d",
+          "text": "TOGCLOS"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q35",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 35,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "Identify the word that cannot be constructed using the letters of the given word.\nPROCRASTINATE",
+      "options": [
+        {
+          "id": "a",
+          "text": "PRINTED"
+        },
+        {
+          "id": "b",
+          "text": "PAINTER"
+        },
+        {
+          "id": "c",
+          "text": "TRACTOR"
+        },
+        {
+          "id": "d",
+          "text": "PATTERN"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q36",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 36,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "Select the option that is related to the fifth number in the same way as the second number is related to the first number and the fourth number is related to the third number:\n4 : 49 :: 6 : 81 :: 8 : ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "187"
+        },
+        {
+          "id": "b",
+          "text": "176"
+        },
+        {
+          "id": "c",
+          "text": "145"
+        },
+        {
+          "id": "d",
+          "text": "121"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q37",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 37,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "In the following letter sequence, each group follows a specific pattern. Identify the group of letters that should come next in the sequence.\nZYA, WVD, TSG, QPJ, ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MNM"
+        },
+        {
+          "id": "b",
+          "text": "MON"
+        },
+        {
+          "id": "c",
+          "text": "NMM"
+        },
+        {
+          "id": "d",
+          "text": "OMN"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q38",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 38,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "From the given options, select the group of letters that, when inserted in order from left to right into the blanks of the incomplete series, will logically complete it.\ncd_fc_efcdefcde_cdefcde_cdef",
+      "options": [
+        {
+          "id": "a",
+          "text": "fcde"
+        },
+        {
+          "id": "b",
+          "text": "cddf"
+        },
+        {
+          "id": "c",
+          "text": "edff"
+        },
+        {
+          "id": "d",
+          "text": "efdf"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q39",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 39,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "P is married to M. W is the wife of S. G is the daughter of A. M is the mother of S. A is the sister of P. How is P related to W?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Daughter-in-law"
+        },
+        {
+          "id": "b",
+          "text": "Son-in-law"
+        },
+        {
+          "id": "c",
+          "text": "Father-in-law"
+        },
+        {
+          "id": "d",
+          "text": "Mother-in-law"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q41",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 41,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "Which two numbers need to be swapped to make this equation correct?\n20 ÷ 5 × 3 + 10 - 4 = 20",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 and 10"
+        },
+        {
+          "id": "b",
+          "text": "3 and 4"
+        },
+        {
+          "id": "c",
+          "text": "20 and 10"
+        },
+        {
+          "id": "d",
+          "text": "4 and 5"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q42",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 42,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "Directions: In the following question, two statements are given, followed by two conclusions (I and II). Assume the statements to be true even if they appear to contradict general facts. Determine which conclusion(s) logically follow(s) from the statements.\n\nStatements:\nAll televisions are radios.\nSome radios are transistors.\n\nConclusions:\nI. All radios are televisions.\nII. Some televisions are transistors.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only conclusion I follows."
+        },
+        {
+          "id": "b",
+          "text": "Only conclusion II follows."
+        },
+        {
+          "id": "c",
+          "text": "Both conclusion I and II follows."
+        },
+        {
+          "id": "d",
+          "text": "Neither conclusion I nor II follows."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q43",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 43,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "The following series of numbers is given. One number is missing. Study the pattern and find the missing number.\n8, 32, 72, 128, ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "228"
+        },
+        {
+          "id": "b",
+          "text": "200"
+        },
+        {
+          "id": "c",
+          "text": "250"
+        },
+        {
+          "id": "d",
+          "text": "300"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q44",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 44,
+      "sectionId": "reasoning",
+      "topicId": "matrix-coding",
+      "language": "en",
+      "prompt": "Two matrices are provided: Matrix I uses row and column numbers 0 to 4. Matrix II uses row and column numbers 5 to 9. A letter is represented by row number, column number (for example, 23 means row 2, column 3 in Matrix I; 66 means row 6, column 6 in Matrix II). From the matrices, find the row-column codes for each letter in DUNG in sequence, and select the correct option from the given alternatives.\nMatrix-I| 0 | 1 | 2 | 3 | 4\n0 | M | A | E | L | M\n1 | C | G | M | J | K\n2 | F | B | I | C | F\n3 | F | A | L | J | I\n4 | C | L | D | K | F\nMatrix-II| 5 | 6 | 7 | 8 | 9\n5 | V | Y | U | S | S\n6 | P | X | Q | O | R\n7 | N | V | V | O | Q\n8 | S | Q | U | T | U\n9 | Q | X | S | V | Z\n\n | 0 | 1 | 2 | 3 | 4\n0 | M | A | E | L | M\n1 | C | G | M | J | K\n2 | F | B | I | C | F\n3 | F | A | L | J | I\n4 | C | L | D | K | F\n\n | 5 | 6 | 7 | 8 | 9\n5 | V | Y | U | S | S\n6 | P | X | Q | O | R\n7 | N | V | V | O | Q\n8 | S | Q | U | T | U\n9 | Q | X | S | V | Z",
+      "options": [
+        {
+          "id": "a",
+          "text": "33, 68, 31, 75"
+        },
+        {
+          "id": "b",
+          "text": "31, 76, 24, 96"
+        },
+        {
+          "id": "c",
+          "text": "20, 59, 41, 88"
+        },
+        {
+          "id": "d",
+          "text": "42, 57, 75, 11"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q45",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 45,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "From the given options, select the group of letters that, when inserted in order from left to right into the blanks of the incomplete series, will logically complete it.\nS__KB_FH_BSF_K_SF__B",
+      "options": [
+        {
+          "id": "a",
+          "text": "FHSKHKHK"
+        },
+        {
+          "id": "b",
+          "text": "FHSHKBHK"
+        },
+        {
+          "id": "c",
+          "text": "FHSKBHHK"
+        },
+        {
+          "id": "d",
+          "text": "FHSKHBHK"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q46",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 46,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "If '+' means 'division', '×' means 'addition', '-' means 'multiplication', and '÷' means 'subtraction', then find the value of the following expression:\n36 - 2 + 4 × 10 ÷ 5",
+      "options": [
+        {
+          "id": "a",
+          "text": "23"
+        },
+        {
+          "id": "b",
+          "text": "34"
+        },
+        {
+          "id": "c",
+          "text": "11"
+        },
+        {
+          "id": "d",
+          "text": "41"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q48",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 48,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "Pointing to Sakshi, I said, 'She is the daughter of the brother of the son of my wife.' How am I related to Sakshi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Granddaughter"
+        },
+        {
+          "id": "b",
+          "text": "Grandson"
+        },
+        {
+          "id": "c",
+          "text": "Grandmother"
+        },
+        {
+          "id": "d",
+          "text": "Grandfather"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q50",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 50,
+      "sectionId": "reasoning",
+      "topicId": "missing-number",
+      "language": "en",
+      "prompt": "Observe the following table and determine the missing number in the last cell:\n\nA | B | C | D | Result\n5 | 2 | 3 | 10 | 40\n4 | 3 | 5 | 8 | 40\n6 | 4 | 2 | 12 | ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "72"
+        },
+        {
+          "id": "b",
+          "text": "48"
+        },
+        {
+          "id": "c",
+          "text": "50"
+        },
+        {
+          "id": "d",
+          "text": "25"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q51",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 51,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "Each letter in a word is assigned a specific number. From the four given arrangements of these numbers, identify which one represents a meaningful word when the numbers are translated back to their corresponding letters.\nN, D, I, O, I, T, C, A, R\n1 2 3 4 5 6 7 8 9",
+      "options": [
+        {
+          "id": "a",
+          "text": "4, 9, 1, 3, 2, 8, 6, 7, 5"
+        },
+        {
+          "id": "b",
+          "text": "2, 5, 1, 8, 7, 3, 4, 6, 9"
+        },
+        {
+          "id": "c",
+          "text": "5, 1, 2, 3, 7, 8, 6, 4, 9"
+        },
+        {
+          "id": "d",
+          "text": "5, 2, 1, 9, 8, 4, 3, 7, 6"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q53",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 53,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "Instructions: In each of the following, the first and second pair of letters have a specific relationship. Apply the same logic to complete the third pair.\n\nWOODLAND : ZIRXOUQX :: PERIODIC : SYUCRXLW :: MAGAZINE : ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LOWXSYCZ"
+        },
+        {
+          "id": "b",
+          "text": "HERDWBMO"
+        },
+        {
+          "id": "c",
+          "text": "NUCAQOLP"
+        },
+        {
+          "id": "d",
+          "text": "PUJUCCQY"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q54",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 54,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-inferences",
+      "language": "en",
+      "prompt": "In the following question, one statement is given, followed by certain inferences. Consider the statement to be true even if it seems to contradict commonly known facts. Read the inferences carefully and decide which of them logically follow(s) from the given statement.\n\nStatement:\nHumans cannot match the data processing speed of supercomputers, which perform billions of calculations per second.\n\nInferences:\nI. Humans are less efficient than supercomputers in data processing.\nII. Humans and supercomputers differ in their capabilities.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only I follows"
+        },
+        {
+          "id": "b",
+          "text": "Neither I nor II follows"
+        },
+        {
+          "id": "c",
+          "text": "Only II follows"
+        },
+        {
+          "id": "d",
+          "text": "Both I and II follows"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q55",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 55,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "In the following letter sequence, one term is missing. Choose the correct option that will replace the question mark.\nEV, GT, JO, OL, ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "VE"
+        },
+        {
+          "id": "b",
+          "text": "RI"
+        },
+        {
+          "id": "c",
+          "text": "KP"
+        },
+        {
+          "id": "d",
+          "text": "UF"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q56",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 56,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "Select the option that is related to the fifth number in the same way as the second number is related to the first number and the fourth number is related to the third number:\n3 : 30 :: 4 : 68 :: 5 : ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "175"
+        },
+        {
+          "id": "b",
+          "text": "145"
+        },
+        {
+          "id": "c",
+          "text": "130"
+        },
+        {
+          "id": "d",
+          "text": "126"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q58",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 58,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the correct indirect form of the given sentence.\n\"Do you suppose you know better than your own father?\" jeered his angry mother.",
+      "options": [
+        {
+          "id": "a",
+          "text": "His angry mother jeered and asked if you suppose you know better than your own father."
+        },
+        {
+          "id": "b",
+          "text": "His angry mother jeered and asked whether he had supposed he has known better than his own father."
+        },
+        {
+          "id": "c",
+          "text": "His angry mother jeered that did he suppose he knew better than his own father."
+        },
+        {
+          "id": "d",
+          "text": "His angry mother jeered and asked whether he supposed he knew better than his own father."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q59",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 59,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the correct active form of the given sentence.\nThe massive exterior wall of the old mansion was being painted by the skilled laborers when it suddenly started raining heavily.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The skilled laborers had been painting the massive exterior wall of the old mansion when it suddenly started raining heavily."
+        },
+        {
+          "id": "b",
+          "text": "The skilled laborers are painting the massive exterior wall of the old mansion when it suddenly started raining heavily."
+        },
+        {
+          "id": "c",
+          "text": "The skilled laborers were painting the massive exterior wall of the old mansion when it suddenly started raining heavily."
+        },
+        {
+          "id": "d",
+          "text": "The skilled laborers painted the massive exterior wall of the old mansion when it suddenly started raining heavily."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q60",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 60,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Choose the most appropriate option to fill the blank in the given sentence.\n\nRadium ________ rays that can damage the eyes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "gives over"
+        },
+        {
+          "id": "b",
+          "text": "gives up"
+        },
+        {
+          "id": "c",
+          "text": "gives off"
+        },
+        {
+          "id": "d",
+          "text": "gives away"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q61",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 61,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the correct direct form of the given sentence.\nI asked Mary if she would lend me a pencil.",
+      "options": [
+        {
+          "id": "a",
+          "text": "I said, \"Mary, will she lend me a pencil?\""
+        },
+        {
+          "id": "b",
+          "text": "I said to Mary, \"Can you lent me a pencil?\""
+        },
+        {
+          "id": "c",
+          "text": "I asked to Mary, \"Would you lend me a pencil?\""
+        },
+        {
+          "id": "d",
+          "text": "I said, \"Mary, will you lend me a pencil?\""
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q62",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 62,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the correct passive form of the given sentence.\nThe burglar destroyed several items in the room. Even the carpet has been torn.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The burglar, being destroyed several items in the room, also carpet has torn."
+        },
+        {
+          "id": "b",
+          "text": "Several items in the room were destroyed by the burglar. Even the carpet has been torn."
+        },
+        {
+          "id": "c",
+          "text": "Including the carpet, several items in the room have been torn by the burglar."
+        },
+        {
+          "id": "d",
+          "text": "Several items destroyed in the room by the burglar. Even the carpet he has torn."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q63",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 63,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "In the following question, out of the four alternatives, choose the one which gives the meaning of the given idiom or phrase.\nA stitch in time saves nine",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tailoring is a valuable skill"
+        },
+        {
+          "id": "b",
+          "text": "Drunk or intoxicated"
+        },
+        {
+          "id": "c",
+          "text": "Timely action prevents more work"
+        },
+        {
+          "id": "d",
+          "text": "Saving money for the future"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q64",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 64,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Given below are four jumbled parts of a sentence. Select the option that gives their correct order.\nA) has been attributed by many climate scientists\nB) the unprecedented frequency of extreme weather events\nC) to the steady rise in global atmospheric temperatures\nD) observed across various continents over the last decade",
+      "options": [
+        {
+          "id": "a",
+          "text": "CBAD"
+        },
+        {
+          "id": "b",
+          "text": "BDAC"
+        },
+        {
+          "id": "c",
+          "text": "ADBC"
+        },
+        {
+          "id": "d",
+          "text": "ABCD"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q65",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 65,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Given below are four jumbled parts of a sentence. Select the option that gives their correct order.\nA) By the intricate tapestry of\nB) the philosopher was captivated\nC) that define human existence\nD) moral and ethical dilemmas",
+      "options": [
+        {
+          "id": "a",
+          "text": "DBAC"
+        },
+        {
+          "id": "b",
+          "text": "BADC"
+        },
+        {
+          "id": "c",
+          "text": "ABCD"
+        },
+        {
+          "id": "d",
+          "text": "CBAD"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q66",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 66,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Select the wrongly spelt word out of the four alternatives.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Impetuous"
+        },
+        {
+          "id": "b",
+          "text": "Impetunent"
+        },
+        {
+          "id": "c",
+          "text": "Implication"
+        },
+        {
+          "id": "d",
+          "text": "Imperial"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q67",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 67,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "In the following question, out of the four alternatives, choose the one which gives the meaning of the given idiom or phrase.\nTo strain at a gnat and swallow a camel",
+      "options": [
+        {
+          "id": "a",
+          "text": "To fuss over trifles while ignoring big issues"
+        },
+        {
+          "id": "b",
+          "text": "To have a very large appetite"
+        },
+        {
+          "id": "c",
+          "text": "To be meticulous in everything"
+        },
+        {
+          "id": "d",
+          "text": "To be extremely physically weak"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q68",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 68,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the correct indirect form of the given sentence.\n\"Call the first witness,\" said the judge.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The judge ordered them to call the first witness."
+        },
+        {
+          "id": "b",
+          "text": "The judge asked if they would call the first witness."
+        },
+        {
+          "id": "c",
+          "text": "The judge ordered that called the first witness."
+        },
+        {
+          "id": "d",
+          "text": "The judge said that the first witness should be called."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q69",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 69,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Choose the option that contains the homonym of the highlighted word in the given sentence.\n\nPlease make sure to write your full home address, including the apartment number and zip code, on the top of the application form.",
+      "options": [
+        {
+          "id": "a",
+          "text": "After living in the city for ten years, Sarah had to notify the post office that her permanent address was changing to a rural farmhouse."
+        },
+        {
+          "id": "b",
+          "text": "The celebrity requested that her residential address be kept private and removed from all public search directories for security reasons."
+        },
+        {
+          "id": "c",
+          "text": "Millions of people tuned in to watch the president's televised address regarding the new economic policies."
+        },
+        {
+          "id": "d",
+          "text": "The delivery driver called me because he was having trouble finding my address on the GPS due to the new construction in the neighborhood."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q70",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 70,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Choose the appropriate antonym of the given word.\nGullibility",
+      "options": [
+        {
+          "id": "a",
+          "text": "Naviety"
+        },
+        {
+          "id": "b",
+          "text": "Innocence"
+        },
+        {
+          "id": "c",
+          "text": "Trust"
+        },
+        {
+          "id": "d",
+          "text": "Skepticism"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q71",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 71,
+      "sectionId": "english",
+      "topicId": "synonyms",
+      "language": "en",
+      "prompt": "Choose the appropriate synonym of the given word.\nErroneous",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fallacious"
+        },
+        {
+          "id": "b",
+          "text": "Right"
+        },
+        {
+          "id": "c",
+          "text": "Vital"
+        },
+        {
+          "id": "d",
+          "text": "Accurate"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q72",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 72,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "In the following question, out of the four alternatives, choose the one which can be substituted for the given words/sentence.\n\nFear of ugliness.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Arachnophobia"
+        },
+        {
+          "id": "b",
+          "text": "Cacophobia"
+        },
+        {
+          "id": "c",
+          "text": "Hydrophobia"
+        },
+        {
+          "id": "d",
+          "text": "Acrophobia"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q73",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 73,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Select the correctly spelt word out of the four alternatives.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grosteasque"
+        },
+        {
+          "id": "b",
+          "text": "Grostasque"
+        },
+        {
+          "id": "c",
+          "text": "Growtesque"
+        },
+        {
+          "id": "d",
+          "text": "Grotesque"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q74",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 74,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the most appropriate option to substitute the highlighted segment in the given sentence. If there is no need to substitute it, select 'No improvement'.\nCome quickly if you will catch the train.",
+      "options": [
+        {
+          "id": "a",
+          "text": "No improvement"
+        },
+        {
+          "id": "b",
+          "text": "If you will have"
+        },
+        {
+          "id": "c",
+          "text": "If you have"
+        },
+        {
+          "id": "d",
+          "text": "If you want to"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q75",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 75,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been divided into four parts. Identify the part which contains a grammatical error. If there is no error in the sentence, then select 'No Error'.\n\nThe company will invest more(A) six hundred crores(B) in the next five years to expand(C) its operations in Britain (D).",
+      "options": [
+        {
+          "id": "a",
+          "text": "B"
+        },
+        {
+          "id": "b",
+          "text": "C"
+        },
+        {
+          "id": "c",
+          "text": "D"
+        },
+        {
+          "id": "d",
+          "text": "A"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q76",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 76,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Given below are four jumbled sentences. Select the option that gives their correct order.\nA. Faced with the high cost and scarcity of Indian indigo, European manufacturers were forced to rely on the woad plant for their dyeing needs.\nB. However, cloth dyers still preferred indigo, as it produced a significantly richer and more vibrant blue than woad ever could.\nC. Since woad thrived in temperate climates, it was readily available and easily cultivated throughout Europe.\nD. Indian indigo was prohibitively expensive, and only meager quantities ever reached European markets.",
+      "options": [
+        {
+          "id": "a",
+          "text": "BCAD"
+        },
+        {
+          "id": "b",
+          "text": "DACB"
+        },
+        {
+          "id": "c",
+          "text": "CBAD"
+        },
+        {
+          "id": "d",
+          "text": "ABCD"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q77",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 77,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Choose the most appropriate option to fill the blank in the given sentence.\n\nThe tiny deer stood looking at them with _______ eyes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luminous"
+        },
+        {
+          "id": "b",
+          "text": "Arid"
+        },
+        {
+          "id": "c",
+          "text": "Stationary"
+        },
+        {
+          "id": "d",
+          "text": "Transparent"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q78",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 78,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the correct active form of the given sentence.\nWhy was such a letter written by your brother?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Why was your brother writing such a letter?"
+        },
+        {
+          "id": "b",
+          "text": "Why did your brother write such a letter?"
+        },
+        {
+          "id": "c",
+          "text": "Why does your brother write such a letter?"
+        },
+        {
+          "id": "d",
+          "text": "Why had your brother written such a letter?"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q79",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 79,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been divided into four parts. Identify the part which contains a grammatical error. If there is no error in the sentence, then select 'No Error'.\n\nThe whole family (A)/ would burst into (B)/ peals for laughter. (C)/ No Error (D)",
+      "options": [
+        {
+          "id": "a",
+          "text": "B"
+        },
+        {
+          "id": "b",
+          "text": "A"
+        },
+        {
+          "id": "c",
+          "text": "D"
+        },
+        {
+          "id": "d",
+          "text": "C"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q80",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 80,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the most appropriate option to substitute the highlighted segment in the given sentence. If there is no need to substitute it, select 'No improvement'.\nTom was standing besides the schoolhouse poster, when the ball rolled towards him.",
+      "options": [
+        {
+          "id": "a",
+          "text": "standing beside the schoolhouse poster"
+        },
+        {
+          "id": "b",
+          "text": "No improvement"
+        },
+        {
+          "id": "c",
+          "text": "stood beside the schoolhouse poster"
+        },
+        {
+          "id": "d",
+          "text": "stand beside the schoolhouse poster"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q81",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 81,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the correct direct form of the given sentence.\nHe inquired whether the boy's name was Ahmed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "He asked, \"The boy's name is Ahmed?\""
+        },
+        {
+          "id": "b",
+          "text": "He asked, \"Is the boy's name Ahmed?\""
+        },
+        {
+          "id": "c",
+          "text": "He asked, \"Whether the boy's name was Ahmed?\""
+        },
+        {
+          "id": "d",
+          "text": "He asked, \"Was the boy's name Ahmed?\""
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q82",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 82,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Given below are four jumbled sentences. Select the option that gives their correct order.\nA. Here, the picture-perfect French Quarter and heritage laden Tamil streets blend into one another.\nB. Across many metropolitan cities, there exists a visible conflict in how the old and the new coexist.\nC. The old and new, like two different worlds, surviving side by side yet never crossing that chasm.\nD. However, Puducherry stands as a striking exception, where these very contrasts are celebrated rather than endured.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ABCD"
+        },
+        {
+          "id": "b",
+          "text": "DABC"
+        },
+        {
+          "id": "c",
+          "text": "BACD"
+        },
+        {
+          "id": "d",
+          "text": "BDAC"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q83",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 83,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "What are the major themes expressed by the first line of the novel?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nature and the countryside"
+        },
+        {
+          "id": "b",
+          "text": "Love & War"
+        },
+        {
+          "id": "c",
+          "text": "Wealth, status, and marriage"
+        },
+        {
+          "id": "d",
+          "text": "Education and morality"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q84",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 84,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Which defects in character does the name \"Pride and Prejudice\" primarily refer to?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Arrogance of Lady Catherine and Mr. Collins's servility"
+        },
+        {
+          "id": "b",
+          "text": "Darcy's pride and Elizabeth's prejudice"
+        },
+        {
+          "id": "c",
+          "text": "Lydia's erratic behavior and Wickham's deceits"
+        },
+        {
+          "id": "d",
+          "text": "Mr. Bennet's wit and Mrs. Bennet's fussiness"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q85",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 85,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "How is the character of Lady Catherine de Bourgh employed in the novel as a criticism of society?",
+      "options": [
+        {
+          "id": "a",
+          "text": "She symbolizes ideal maternal love and wisdom."
+        },
+        {
+          "id": "b",
+          "text": "She represents the struggle of the working class against the landed gentry."
+        },
+        {
+          "id": "c",
+          "text": "She is purely comic relief and has no other significance."
+        },
+        {
+          "id": "d",
+          "text": "She represents social tyranny and class prejudice."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q86",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 86,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "What is the key event that marks a turning point in making Elizabeth change her view of Darcy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Her visit to Pemberley and her reception of Darcy's letter"
+        },
+        {
+          "id": "b",
+          "text": "Rejection of Mr. Collins's Proposal"
+        },
+        {
+          "id": "c",
+          "text": "The Netherfield Ball"
+        },
+        {
+          "id": "d",
+          "text": "Lydia's elopement with Wickham"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q87",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 87,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "What kind of marriage does Jane Austen appear to prize the most, according to the conclusion of the novel?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Marriage contracts entered into by reason of romantic love alone"
+        },
+        {
+          "id": "b",
+          "text": "Marriages for convenience and connections to family"
+        },
+        {
+          "id": "c",
+          "text": "Based on mutual respect, love, and understanding in marriage"
+        },
+        {
+          "id": "d",
+          "text": "Marriages based solely on financial security"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q88",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 88,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nWhat might be the author's overall purpose for discussing the development from MGNREGA to the VB-GRAM G Act?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Argue that a transition from a rights-based framework to an AI-based system is necessary to achieve efficient results for rural communities."
+        },
+        {
+          "id": "b",
+          "text": "Argue that technology-based interventions will necessarily increase the levels of transparency and accountability associated with public programs"
+        },
+        {
+          "id": "c",
+          "text": "Emphasize how institutional reforms try to maintain constitutionally provided rights while recognizing administrative weaknesses"
+        },
+        {
+          "id": "d",
+          "text": "Argue that a decrease in the role of government can logically solve the inherent shortcomings in rural employment patterns"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q89",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 89,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nThe author's tone regarding new rules (e.g., photo-based attendance) is best described as?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cautiously critical, admitting the benefits of innovation while pointing out the dangers of abuse in bureaucracies"
+        },
+        {
+          "id": "b",
+          "text": "It is a direct rejection that states tech solutions do not work in rural welfare activities because the officials are illiterate"
+        },
+        {
+          "id": "c",
+          "text": "Detachedly descriptive, outlining reforms to procedures without evaluative judgments."
+        },
+        {
+          "id": "d",
+          "text": "Digital interventions will resolve longstanding governance issues."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q90",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 90,
+      "sectionId": "english",
+      "topicId": "sentence-improvement",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nWhat can be reasonably inferred about the relationship between women's participation and rural resilience during the pandemic?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The fact that they were active seemingly led to the acceleration of the community's fiscal problems because it resulted in program expenditure being amplified during a time of uncertainty."
+        },
+        {
+          "id": "b",
+          "text": "Their significant involvement contributed to the continuation of the community through the maintenance of the local economy in spite of the general economic disruptions that were happening."
+        },
+        {
+          "id": "c",
+          "text": "Their involvement could have led to a decrease in total program productivity owing to the fact that the local populace was heavily burdened with expanded caregiving during the pandemic."
+        },
+        {
+          "id": "d",
+          "text": "Their intensified appearance might have worsened the existing support structures that were failing in the health crisis."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q91",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 91,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nWhat does the author's discussion of lack of funding primarily indicate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Local administrations limit opportunities so as to have control over the release of finances."
+        },
+        {
+          "id": "b",
+          "text": "Administrative inefficiencies and implementation challenges due to a shortage of funding."
+        },
+        {
+          "id": "c",
+          "text": "Resource allocation practices are highly effective but seem problematic due to certain short-term fiscal fluctuations"
+        },
+        {
+          "id": "d",
+          "text": "Decentralized authority has caused divergent effects that will certainly lead to a reduction in job guarantees."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q92",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 92,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nWhat does \"sustainable development\" mean most nearly in the context of the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Outcomes that emphasize the creation of jobs in the short term, even if there are uncertain long-term consequences for individual welfare"
+        },
+        {
+          "id": "b",
+          "text": "Discusses advancements that are characterized by fast infrastructure development without consideration of administrative viability."
+        },
+        {
+          "id": "c",
+          "text": "Improvements relating to long-term socioeconomic benefits for rural households via stable program design"
+        },
+        {
+          "id": "d",
+          "text": "Strategies that place emphasis mainly on technological diffusion as a principal means of rural transformation"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q93",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 93,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nWhich of the following is most true in regard to stating the structure of logic found in the author's conclusion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It proposes that bank managers should be given more freedom in setting."
+        },
+        {
+          "id": "b",
+          "text": "It suggests a complete deregulation of the banking system to promote a competitive world economy."
+        },
+        {
+          "id": "c",
+          "text": "It urges a transition from procedural pedantry towards a results-oriented strategic framework."
+        },
+        {
+          "id": "d",
+          "text": "It suggests that the responsibility for assurance should lie with organizations rather than with outsiders."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q94",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 94,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nThe use of \"stress tests\" by the author is an example of illustrating which of the following consequences?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The failure of financial institutions to report their internal capital requirements accurately."
+        },
+        {
+          "id": "b",
+          "text": "The movement of risk-related financial activities into industries that are less heavily regulated."
+        },
+        {
+          "id": "c",
+          "text": "The direct relationship between complex regulatory obligations and long-term stability."
+        },
+        {
+          "id": "d",
+          "text": "The enhanced clarity of communication between shareholders and bank managers."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q95",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 95,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nWhy are supervisors often slow to act when banks have problems?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They use a secret strategy to keep their contracts private."
+        },
+        {
+          "id": "b",
+          "text": "They are confused because modern bank rules are too simple."
+        },
+        {
+          "id": "c",
+          "text": "They do not have the legal power to stop a financial crash."
+        },
+        {
+          "id": "d",
+          "text": "They prefer to avoid conflict instead of fixing risks early."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q96",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 96,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nWhat would \"positive incentives\" do for the banking system?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make bank rules much more complicated and harder to follow."
+        },
+        {
+          "id": "b",
+          "text": "Bring back micro-management and focus on tiny details."
+        },
+        {
+          "id": "c",
+          "text": "Stop banks and regulators from talking to each other often."
+        },
+        {
+          "id": "d",
+          "text": "Help banks behave in a way that keeps the economy stable."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q97",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 97,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage carefully and answer the questions based on the passage:\n\nThe Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act (VB-GRAM G), 2025, has been replaced by the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA). The goal of this modification is to improve Article 21 of the Indian Constitution, which protects the right to life. MGNREGA has improved socioeconomic conditions by facilitating wage payments, providing unemployment benefits, and promoting equal earnings. There has been sustainable development, and research has confirmed the impact of this program to raise earnings, alleviate poverty, and encourage school enrollment. In the past five years, women have comprised 58% of the workforce, significantly contributing to rural development, particularly during the COVID-19 pandemic. Given these factors, it is important to assess both the benefits and current challenges of the system.\n\nDespite MGNREGA's successes, the program has faced implementation challenges, mainly due to inadequate funding, as acknowledged by the Ministry of Finance. Delays in wage payments and fewer work opportunities have resulted from this lack of funds. Recent rules, such as introducing an attendance application that uses photos, have created new problems and made corruption easier. Due to these issues, the VB-GRAM G Act has introduced important changes, including sections 5(1) and 4(5), which give the Union Government greater control over the public works program.\n\nThe tone with which the author approaches the current situation of \"complex regulation\" is best described as:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hopeful that it will eventually help find hidden money problems."
+        },
+        {
+          "id": "b",
+          "text": "Uninterested in how these rules change where money is stored."
+        },
+        {
+          "id": "c",
+          "text": "Critical because complicated rules can actually cause more risk."
+        },
+        {
+          "id": "d",
+          "text": "Impressed by how much attention supervisors pay to tiny details."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q98",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 98,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following question, some of the words in the passage have been left out. Read the passage carefully and choose the correct word for each blank, out of the four alternatives and fill in the blanks.\n\nAfter falling consistently ________ (1) the U.S. dollar for a major part of the year, the rupee has ________ (2) somewhat over the last few weeks. It has risen by almost 5% from its lowest levels, ________ (3) in October. Even with this recent improvement, the rupee is still down about 11% since the start of the year. The rupee's performance has been closely ________ (4) to global crude oil prices. This makes sense, as imported oil accounts for about 80% of India's total demand. The value of the rupee dropped when oil prices climbed earlier this year, a trend that lasted until early October. Since then, as global crude prices have fallen, the rupee has ________ (5) against the dollar.\n\nWhat should come in blank (1)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "for"
+        },
+        {
+          "id": "b",
+          "text": "against"
+        },
+        {
+          "id": "c",
+          "text": "of"
+        },
+        {
+          "id": "d",
+          "text": "with"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q99",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 99,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following question, some of the words in the passage have been left out. Read the passage carefully and choose the correct word for each blank, out of the four alternatives and fill in the blanks.\n\nAfter falling consistently ________ (1) the U.S. dollar for a major part of the year, the rupee has ________ (2) somewhat over the last few weeks. It has risen by almost 5% from its lowest levels, ________ (3) in October. Even with this recent improvement, the rupee is still down about 11% since the start of the year. The rupee's performance has been closely ________ (4) to global crude oil prices. This makes sense, as imported oil accounts for about 80% of India's total demand. The value of the rupee dropped when oil prices climbed earlier this year, a trend that lasted until early October. Since then, as global crude prices have fallen, the rupee has ________ (5) against the dollar.\n\nWhat should come in blank (2)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "admire"
+        },
+        {
+          "id": "b",
+          "text": "energy"
+        },
+        {
+          "id": "c",
+          "text": "ground"
+        },
+        {
+          "id": "d",
+          "text": "recovered"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q100",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 100,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following question, some of the words in the passage have been left out. Read the passage carefully and choose the correct word for each blank, out of the four alternatives and fill in the blanks.\n\nAfter falling consistently ________ (1) the U.S. dollar for a major part of the year, the rupee has ________ (2) somewhat over the last few weeks. It has risen by almost 5% from its lowest levels, ________ (3) in October. Even with this recent improvement, the rupee is still down about 11% since the start of the year. The rupee's performance has been closely ________ (4) to global crude oil prices. This makes sense, as imported oil accounts for about 80% of India's total demand. The value of the rupee dropped when oil prices climbed earlier this year, a trend that lasted until early October. Since then, as global crude prices have fallen, the rupee has ________ (5) against the dollar.\n\nWhat should come in blank (3)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "behind"
+        },
+        {
+          "id": "b",
+          "text": "render"
+        },
+        {
+          "id": "c",
+          "text": "reached"
+        },
+        {
+          "id": "d",
+          "text": "admire"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q101",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 101,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following question, some of the words in the passage have been left out. Read the passage carefully and choose the correct word for each blank, out of the four alternatives and fill in the blanks.\n\nAfter falling consistently ________ (1) the U.S. dollar for a major part of the year, the rupee has ________ (2) somewhat over the last few weeks. It has risen by almost 5% from its lowest levels, ________ (3) in October. Even with this recent improvement, the rupee is still down about 11% since the start of the year. The rupee's performance has been closely ________ (4) to global crude oil prices. This makes sense, as imported oil accounts for about 80% of India's total demand. The value of the rupee dropped when oil prices climbed earlier this year, a trend that lasted until early October. Since then, as global crude prices have fallen, the rupee has ________ (5) against the dollar.\n\nWhat should come in blank (4)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "tightly"
+        },
+        {
+          "id": "b",
+          "text": "morally"
+        },
+        {
+          "id": "c",
+          "text": "tied"
+        },
+        {
+          "id": "d",
+          "text": "amicably"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q102",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 102,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following question, some of the words in the passage have been left out. Read the passage carefully and choose the correct word for each blank, out of the four alternatives and fill in the blanks.\n\nAfter falling consistently ________ (1) the U.S. dollar for a major part of the year, the rupee has ________ (2) somewhat over the last few weeks. It has risen by almost 5% from its lowest levels, ________ (3) in October. Even with this recent improvement, the rupee is still down about 11% since the start of the year. The rupee's performance has been closely ________ (4) to global crude oil prices. This makes sense, as imported oil accounts for about 80% of India's total demand. The value of the rupee dropped when oil prices climbed earlier this year, a trend that lasted until early October. Since then, as global crude prices have fallen, the rupee has ________ (5) against the dollar.\n\nWhat should come in blank (5)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "strengthened"
+        },
+        {
+          "id": "b",
+          "text": "tandem"
+        },
+        {
+          "id": "c",
+          "text": "culture"
+        },
+        {
+          "id": "d",
+          "text": "relating"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q103",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 103,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "Read the following statements regarding the 'Doctrine of Repugnancy' (Article 254):\nStatement I: If a 'State law' on a 'Concurrent List' subject conflict with a 'Union law', then the Union law prevails, and the State law becomes 'void' to the extent of the repugnancy.\nStatement II: A State law on a Concurrent subject that conflicts with a Union law can still prevail within that State if it has been reserved for and received the assent of the President.\nWhich of the above statements is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only Statement II is correct"
+        },
+        {
+          "id": "b",
+          "text": "Both Statements I and II are correct"
+        },
+        {
+          "id": "c",
+          "text": "Only Statement I is correct"
+        },
+        {
+          "id": "d",
+          "text": "Neither Statement I nor II is correct"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q104",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 104,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "The Second Five Year Plan (1956-1961), often associated with the Mahalanobis Model, marked a significant shift in India's development strategy. What was the primary focus of this plan?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Maximizing the role of the private sector in the 'commanding heights' of the economy."
+        },
+        {
+          "id": "b",
+          "text": "Achieving immediate self-sufficiency in food grain production through the Green Revolution."
+        },
+        {
+          "id": "c",
+          "text": "Establishing an export-oriented economy to integrate rapidly with global trade markets."
+        },
+        {
+          "id": "d",
+          "text": "Rapid industrialization with a particular emphasis on the development of basic and heavy industries."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q105",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 105,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "The 'Fortaleza Declaration' of 2014 is most famous in BRICS history for the creation of which of the following?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The BRICS Space Agency"
+        },
+        {
+          "id": "b",
+          "text": "A common BRICS currency called 'R5'"
+        },
+        {
+          "id": "c",
+          "text": "The Contingent Reserve Arrangement (CRA)"
+        },
+        {
+          "id": "d",
+          "text": "A permanent BRICS Secretariat in Brazil"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q106",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 106,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "Which of the following was a primary objective of Alauddin Khilji's 'Market Control' (Zawabit) regulations?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To expand treasury revenue by encouraging unrestricted trade with neighboring regions."
+        },
+        {
+          "id": "b",
+          "text": "To replace religious taxation with a uniform system of commercial levies across markets."
+        },
+        {
+          "id": "c",
+          "text": "To keep essential commodity prices low so soldiers could be maintained on fixed salaries."
+        },
+        {
+          "id": "d",
+          "text": "To promote overseas trade by encouraging Indian textile exports to foreign empires."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q107",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 107,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "From a macroeconomic perspective, which indicator best captures the government's borrowing requirement excluding interest payments on past debt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Revenue deficit"
+        },
+        {
+          "id": "b",
+          "text": "Fiscal deficit"
+        },
+        {
+          "id": "c",
+          "text": "Primary deficit"
+        },
+        {
+          "id": "d",
+          "text": "Budget deficit"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q108",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 108,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following biological processes explains why human muscles often feel sore or 'cramped' after a sudden, intense bout of physical exercise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Accumulation of Ethyl Alcohol"
+        },
+        {
+          "id": "b",
+          "text": "Excessive release of Carbon Dioxide"
+        },
+        {
+          "id": "c",
+          "text": "Depletion of Vitamin C"
+        },
+        {
+          "id": "d",
+          "text": "Accumulation of Lactic Acid"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q109",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Read the below statements:\nStatement I: The 'Zoji La pass' serves as a very important link between the Kashmir Valley and the Ladakh region, cutting through the Great Himalayan Range.\nStatement II: The 'Shipki La pass' is located in Arunachal Pradesh and serves as a primary gateway for the river Brahmaputra to enter India from Tibet.\nWhich of the above statements is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both Statement I and II are correct"
+        },
+        {
+          "id": "b",
+          "text": "Neither Statement I nor II is correct"
+        },
+        {
+          "id": "c",
+          "text": "Only Statement I is correct"
+        },
+        {
+          "id": "d",
+          "text": "Only Statement II is correct"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q110",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Regarding the legal protection of Dugong (Sea Cow) in India, consider the following statements:\nStatement 1: The Dugong is protected under Schedule I of the Wildlife (Protection) Act, 1972.\nStatement 2: This classification provides the Dugong with the highest level of legal protection, similar to that of the Tiger.\nWhich of the statements given above is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both Statement 1 and Statement 2"
+        },
+        {
+          "id": "b",
+          "text": "Only Statement 2"
+        },
+        {
+          "id": "c",
+          "text": "Only Statement 1"
+        },
+        {
+          "id": "d",
+          "text": "Neither Statement 1 nor Statement 2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q111",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 111,
+      "sectionId": "general-awareness",
+      "topicId": "sports",
+      "language": "en",
+      "prompt": "In a standard FIBA (International) game, how many quarters are played, and how long is each quarter?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Four 10-minute quarters"
+        },
+        {
+          "id": "b",
+          "text": "Four 12-minute quarters"
+        },
+        {
+          "id": "c",
+          "text": "Two 20-minute halves"
+        },
+        {
+          "id": "d",
+          "text": "Four 8-minute quarters"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q112",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 112,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following correctly describes the NISAR mission?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ISRO-only mission for X-band radar mapping"
+        },
+        {
+          "id": "b",
+          "text": "NASA-only mission for ultraviolet astronomy"
+        },
+        {
+          "id": "c",
+          "text": "Optical imaging mission for exoplanet detection"
+        },
+        {
+          "id": "d",
+          "text": "Joint ISRO-NASA mission using L and S-band radar"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q113",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 113,
+      "sectionId": "general-awareness",
+      "topicId": "sports",
+      "language": "en",
+      "prompt": "Read the below statements regarding Aman Sehrawat's performance at the Paris 2024 Olympics:\nStatement I: Aman Sehrawat won the bronze medal in the Men's 57kg freestyle wrestling event by defeating Darian Cruz of Puerto Rico.\nStatement II: With this win, at the age of 21 years and 24 days, he surpassed PV Sindhu to become India's youngest-ever individual Olympic medalist.\nWhich of the following is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Neither statement I nor II is correct"
+        },
+        {
+          "id": "b",
+          "text": "Only statement I is correct"
+        },
+        {
+          "id": "c",
+          "text": "Only statement II is correct"
+        },
+        {
+          "id": "d",
+          "text": "Both statements I and II are correct"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q114",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 114,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "What constitutes the primary objective of the Gyan Bharatam Mission?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Promoting Indian languages globally"
+        },
+        {
+          "id": "b",
+          "text": "Developing new libraries across India"
+        },
+        {
+          "id": "c",
+          "text": "Translating classical texts into modern languages"
+        },
+        {
+          "id": "d",
+          "text": "Preserving, digitizing, and disseminating India's manuscript heritage"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q115",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 115,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which indicator is used to measure the 'Knowledge' dimension of the Human Development Index?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Adult literacy rate and primary school enrollment"
+        },
+        {
+          "id": "b",
+          "text": "Mean years of schooling and Expected years of schooling"
+        },
+        {
+          "id": "c",
+          "text": "Student-to-teacher ratio in secondary education"
+        },
+        {
+          "id": "d",
+          "text": "Number of universities and research publications"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q116",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 116,
+      "sectionId": "general-awareness",
+      "topicId": "modern-history",
+      "language": "en",
+      "prompt": "Regarding the 'Subsidiary Alliance' system introduced by Lord Wellesley (1798–1805), which of the following statements is INCORRECT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The ruler was free to employ any European (French, Portuguese, etc.) as long as they were not in active conflict with the British."
+        },
+        {
+          "id": "b",
+          "text": "If the ruler failed to make payments for the maintenance of the British force, a portion of his territory was ceded as a penalty."
+        },
+        {
+          "id": "c",
+          "text": "The Indian ruler was required to disband his own military and maintain a permanent British contingent within his territory."
+        },
+        {
+          "id": "d",
+          "text": "The British promised not to interfere in the internal administrative affairs of the allied state."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q117",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 117,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Consider the following statements regarding the current Vice President of India:\nStatement 1: Chandrapuram Ponnusami (C.P.) Radhakrishnan is the Vice President of India, took charge on 12th September 2025.\nStatement 2: Unlike the Presidential election, the electoral college for the Vice President includes nominated members of both Houses of Parliament.\nWhich of the statements above is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both Statements 1 and 2 are correct"
+        },
+        {
+          "id": "b",
+          "text": "Only statement 1 is correct"
+        },
+        {
+          "id": "c",
+          "text": "Neither Statement 1 nor 2 is correct"
+        },
+        {
+          "id": "d",
+          "text": "Only statement 2 is correct"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q118",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 118,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "Which of the following was a primary objective of 'Liberalization' within the New Economic Policy (NEP) of 1991?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Strengthening the MRTP Act to restrict the expansion of large business houses."
+        },
+        {
+          "id": "b",
+          "text": "Expanding the list of industries reserved exclusively for the public sector."
+        },
+        {
+          "id": "c",
+          "text": "Increasing the peak customs duty on imports to protect domestic industries."
+        },
+        {
+          "id": "d",
+          "text": "Abolishing industrial licensing for most industries to encourage private entry."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q119",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 119,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Which of the following pairs of minerals and its leading producing state in India is correctly matched?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bauxite – Odisha"
+        },
+        {
+          "id": "b",
+          "text": "Copper – Uttar Pradesh"
+        },
+        {
+          "id": "c",
+          "text": "Mica – Rajasthan"
+        },
+        {
+          "id": "d",
+          "text": "Limestone – Jharkhand"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q120",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 120,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Match List-I (Schedules) with List-II (Provisions/Functionaries) and select the correct answer using the codes given below:\n\nList-I (Schedule) | List-II (Specific Provisions/Functionaries)\nA. Second Schedule | 1. Forms of Oaths for Union Ministers and Judges of SC/HC\nB. Third Schedule | 2. Emoluments and Privileges of the President and Governors\nC. Fourth Schedule | 3. Allocation of seats in the Council of States (Rajya Sabha)\nD. Seventh Schedule | 4. Division of legislative powers between the Union and State governments",
+      "options": [
+        {
+          "id": "a",
+          "text": "A-2, B-1, C-3, D-4"
+        },
+        {
+          "id": "b",
+          "text": "A-2, B-3, C-1, D-4"
+        },
+        {
+          "id": "c",
+          "text": "A-4, B-1, C-3, D-2"
+        },
+        {
+          "id": "d",
+          "text": "A-1, B-2, C-4, D-3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q121",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 121,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Who was awarded the 2025 Pulitzer Prize for Fiction for a novel that serves as a provocative and satirical reimagining of the life of Jim from Mark Twain's 'Adventures of Huckleberry Finn'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Percival Everett"
+        },
+        {
+          "id": "b",
+          "text": "Colson Whitehead"
+        },
+        {
+          "id": "c",
+          "text": "Paul Lynch"
+        },
+        {
+          "id": "d",
+          "text": "Hernan Diaz"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q122",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 122,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which historical process is best reflected by the evolution of temple architecture in India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Decline of indigenous art"
+        },
+        {
+          "id": "b",
+          "text": "Continuous interaction of religion and regional styles"
+        },
+        {
+          "id": "c",
+          "text": "Sudden cultural change"
+        },
+        {
+          "id": "d",
+          "text": "Foreign architectural dominance"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q123",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 123,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "India hosted the 2025 Men's FIH Hockey Junior World Cup. Which of the following correctly states the location, host city name, and timing of this event?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bhubaneswar, Odisha, from November 15 to November 30, 2025"
+        },
+        {
+          "id": "b",
+          "text": "Lucknow, Uttar Pradesh, from December 1 to December 15, 2025"
+        },
+        {
+          "id": "c",
+          "text": "Chennai and Madurai, Tamil Nadu, from November 28 to December 10, 2025"
+        },
+        {
+          "id": "d",
+          "text": "New Delhi, at Major Dhyan Chand National Stadium, from December 20 to December 31, 2025"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q124",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 124,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "Read the below statements:\n1. NASA launched a space telescope, SPHEREx, to study the universe's \"cosmic glow\".\n2. The Major Atmospheric Cherenkov Experiment (MACE) telescope was inaugurated at Hanle, Ladakh.\nWhich of the above statements is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only statement 2"
+        },
+        {
+          "id": "b",
+          "text": "Neither statement 1 nor 2"
+        },
+        {
+          "id": "c",
+          "text": "Statement 1 and 2 both"
+        },
+        {
+          "id": "d",
+          "text": "Only statement 1"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q125",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 125,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "Which of the following statements regarding 'Navroz' (Nowruz) is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is a lunar-based festival celebrated exclusively by the Buddhist community in the Himalayan belt."
+        },
+        {
+          "id": "b",
+          "text": "It marks the start of the harvest season in Southern India and is dedicated to the Sun God."
+        },
+        {
+          "id": "c",
+          "text": "It is a monsoon festival commemorating the victory of Good over Evil in the Mughal courts."
+        },
+        {
+          "id": "d",
+          "text": "It is the Persian New Year celebrated on the Spring Equinox, introduced in India by Ghiyasuddin Balban."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q126",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 126,
+      "sectionId": "general-awareness",
+      "topicId": "census-and-demography",
+      "language": "en",
+      "prompt": "Regarding 'Hit and Run' cases under Section 106(2) of the Bharatiya Nyaya Sanhita, 2023 (BNS), what is the maximum punishment if an offender causes death by rash and negligent driving and fails to inform a 'police officer' or 'Magistrate'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Imprisonment up to 10 years and a fine"
+        },
+        {
+          "id": "b",
+          "text": "Life imprisonment"
+        },
+        {
+          "id": "c",
+          "text": "Imprisonment up to 7 years and a fine"
+        },
+        {
+          "id": "d",
+          "text": "Imprisonment up to 5 years and a fine"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q127",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 127,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Dr. Bhupen Hazarika is famously known by which of the following titles, reflecting his deep connection to the geography and spirit of Assam?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bard of Brahmaputra"
+        },
+        {
+          "id": "b",
+          "text": "Son of Brahmaputra"
+        },
+        {
+          "id": "c",
+          "text": "Kala Guru of Assam"
+        },
+        {
+          "id": "d",
+          "text": "Voice of Brahmaputra"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q128",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 128,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which mechanism handles the \"Object Linking\" in OLE by maintaining a persistent connection to a remote server's CLSID?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Binary Large Object (BLOB) indexing"
+        },
+        {
+          "id": "b",
+          "text": "Abstract Window Toolkit (AWT)"
+        },
+        {
+          "id": "c",
+          "text": "Simple Mail Transfer Protocol (SMTP)"
+        },
+        {
+          "id": "d",
+          "text": "Component Object Model (COM)"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q129",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 129,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "In Windows 10/11, which shortcut key combination allows a user to cycle through apps on the Taskbar in the order they are pinned?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Windows Key + T"
+        },
+        {
+          "id": "b",
+          "text": "Alt + Tab"
+        },
+        {
+          "id": "c",
+          "text": "Windows Key + Tab"
+        },
+        {
+          "id": "d",
+          "text": "Ctrl + Alt + Tab"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q130",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 130,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "In the OSI model, which layer is responsible for routing packets across different networks using logical addressing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data Link Layer"
+        },
+        {
+          "id": "b",
+          "text": "Session Layer"
+        },
+        {
+          "id": "c",
+          "text": "Network Layer"
+        },
+        {
+          "id": "d",
+          "text": "Transport Layer"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q131",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 131,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "In Excel, which function would you use to count the number of cells in a range that meet a specific condition?",
+      "options": [
+        {
+          "id": "a",
+          "text": "=COUNTIF(A1:A10, \">10\")"
+        },
+        {
+          "id": "b",
+          "text": "=COUNTBLANK(A1:A10)"
+        },
+        {
+          "id": "c",
+          "text": "=COUNT(A1:A10)"
+        },
+        {
+          "id": "d",
+          "text": "=SUMIF(A1:A10, \">10\")"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q132",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 132,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which of the following is a secure method for encrypting emails to protect the content from unauthorized access?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S/MIME"
+        },
+        {
+          "id": "b",
+          "text": "IMAP"
+        },
+        {
+          "id": "c",
+          "text": "SSL"
+        },
+        {
+          "id": "d",
+          "text": "SMTP"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q133",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 133,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "During the Instruction Cycle, which specific register holds the instruction that is currently being decoded and executed by the CPU?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Memory Address Register (MAR)"
+        },
+        {
+          "id": "b",
+          "text": "Program Counter (PC)"
+        },
+        {
+          "id": "c",
+          "text": "Instruction Register (IR)"
+        },
+        {
+          "id": "d",
+          "text": "Accumulator (AC)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q134",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 134,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-powerpoint",
+      "language": "en",
+      "prompt": "A text box moves out of place when content is edited during a presentation. Which design mistake MOST likely caused this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Using default layout"
+        },
+        {
+          "id": "b",
+          "text": "Not using placeholders"
+        },
+        {
+          "id": "c",
+          "text": "Using placeholders instead of text boxes"
+        },
+        {
+          "id": "d",
+          "text": "Slide Master modification"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q135",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 135,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "What is the primary architectural advantage of a Microprogrammed Control Unit over a Hardwired one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lower power consumption"
+        },
+        {
+          "id": "b",
+          "text": "Ease of instruction set updates"
+        },
+        {
+          "id": "c",
+          "text": "Faster execution speed"
+        },
+        {
+          "id": "d",
+          "text": "Reduced physical gate count"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q136",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 136,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "A teacher wants to view only students who scored above 75 marks without deleting other records. Which Excel tool is best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remove Duplicates"
+        },
+        {
+          "id": "b",
+          "text": "Freeze Panes"
+        },
+        {
+          "id": "c",
+          "text": "Sort"
+        },
+        {
+          "id": "d",
+          "text": "Filter"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q137",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 137,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "In Excel's \"Edit Mode,\" which keyboard shortcut allows you to insert a manual line break within a single cell to manage long text strings or multi-line formulas?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ctrl + Enter"
+        },
+        {
+          "id": "b",
+          "text": "Shift + Enter"
+        },
+        {
+          "id": "c",
+          "text": "Alt + Enter"
+        },
+        {
+          "id": "d",
+          "text": "Tab + Enter"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q138",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 138,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "What is the main purpose of a Trojan horse in network and information security?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To steal or delete files and create a backdoor for hackers"
+        },
+        {
+          "id": "b",
+          "text": "To intercept network traffic by flooding communication channels"
+        },
+        {
+          "id": "c",
+          "text": "To block network traffic by overwhelming servers"
+        },
+        {
+          "id": "d",
+          "text": "To silently copy itself to other systems using network vulnerabilities"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q139",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 139,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "In asynchronous serial communication, what is the role of \"Hardware Handshaking\" (e.g., using RTS/CTS lines)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To synchronize the internal clocks of both devices"
+        },
+        {
+          "id": "b",
+          "text": "To encrypt data before transmission"
+        },
+        {
+          "id": "c",
+          "text": "To provide error detection using parity bits"
+        },
+        {
+          "id": "d",
+          "text": "To prevent data loss by managing buffer overflow"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q140",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 140,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "What is the main purpose of using a file compression technique before uploading to cloud storage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To convert the file into a secure format"
+        },
+        {
+          "id": "b",
+          "text": "To reduce the file size and save storage space"
+        },
+        {
+          "id": "c",
+          "text": "To encrypt the file"
+        },
+        {
+          "id": "d",
+          "text": "To make the file readable across different devices"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q141",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 141,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "When a user creates a 'Section Break (Next Page)' in a long document, which of the following attributes can be uniquely modified for the new section without affecting the previous one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 'AutoCorrect' replacement list"
+        },
+        {
+          "id": "b",
+          "text": "Page orientation and margin settings"
+        },
+        {
+          "id": "c",
+          "text": "The font face of the 'Normal' style"
+        },
+        {
+          "id": "d",
+          "text": "The document's 'Properties' metadata"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q142",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 142,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "What is the primary benefit of enabling encryption for data in transit on a network?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It ensures that data is unreadable to attackers during transmission"
+        },
+        {
+          "id": "b",
+          "text": "It protects against physical theft of devices"
+        },
+        {
+          "id": "c",
+          "text": "It improves the overall speed of data transfer"
+        },
+        {
+          "id": "d",
+          "text": "It prevents unauthorized users from accessing the network"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q143",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 143,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "You are editing a 50-page thesis. The heading font size changes automatically whenever you modify one heading. You want only the selected heading to change, not all similar headings. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply Direct Formatting"
+        },
+        {
+          "id": "b",
+          "text": "Use Format Painter"
+        },
+        {
+          "id": "c",
+          "text": "Modify the Style"
+        },
+        {
+          "id": "d",
+          "text": "Change the Theme"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q144",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 144,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "When comparing HDMI and DisplayPort, which feature is unique to the DisplayPort architecture?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Daisy Chaining (MST)"
+        },
+        {
+          "id": "b",
+          "text": "Ethernet over cable"
+        },
+        {
+          "id": "c",
+          "text": "TMDS signaling"
+        },
+        {
+          "id": "d",
+          "text": "Uncompressed audio"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q145",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 145,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "A computer system has a memory capacity of 4K x 8 bits. How many address lines are required on the address bus to identify every byte in this memory uniquely?",
+      "options": [
+        {
+          "id": "a",
+          "text": "12 lines"
+        },
+        {
+          "id": "b",
+          "text": "8 lines"
+        },
+        {
+          "id": "c",
+          "text": "10 lines"
+        },
+        {
+          "id": "d",
+          "text": "16 lines"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q146",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 146,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "In enterprise storage, how does a \"Copy-on-Write\" (CoW) snapshot differ from a traditional backup?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It only stores pointers to data blocks until those blocks are modified."
+        },
+        {
+          "id": "b",
+          "text": "It is stored on a physically separate secondary device."
+        },
+        {
+          "id": "c",
+          "text": "It requires the system to be offline during the process."
+        },
+        {
+          "id": "d",
+          "text": "It creates a full bit-by-bit clone of the data immediately."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2025-t2-p1-20260119-q147",
+      "sourcePaperId": "ssc-cgl-2025-t2-p1-20260119",
+      "sourceQuestionNumber": 147,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "Which of the following is a limitation of using symmetric encryption for securing communications?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It requires more computational resources than asymmetric encryption"
+        },
+        {
+          "id": "b",
+          "text": "The encryption and decryption process is too slow"
+        },
+        {
+          "id": "c",
+          "text": "Key distribution and management become challenging"
+        },
+        {
+          "id": "d",
+          "text": "It cannot be used for data at rest"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    }
+  ]
+}

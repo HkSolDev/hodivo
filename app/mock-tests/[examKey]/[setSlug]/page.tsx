@@ -48,7 +48,9 @@ export async function generateMetadata(props: {
   }
   return {
     title: set.title,
-    description: `${set.examName} ${set.examCycleYear} ${set.stageLabel} ${set.paperTypeLabel} untimed practice set.`,
+    description: set.isTimed
+      ? `${set.examName} ${set.examCycleYear} ${set.stageLabel} ${set.paperTypeLabel} timed mock paper.`
+      : `${set.examName} ${set.examCycleYear} ${set.stageLabel} ${set.paperTypeLabel} untimed practice set.`,
     robots: { index: false, follow: false },
   };
 }

@@ -25,8 +25,8 @@ export default async function MockTestsCataloguePage() {
       <header className={paperStyles.indexHeader}>
         <h1>Mock tests</h1>
         <p className="muted">
-          Choose your exam to practice previous-year sets, sections, or topics ·
-          Untimed practice
+          Choose your exam to practice timed previous-year papers or untimed
+          sections and topics
         </p>
       </header>
 
@@ -36,7 +36,9 @@ export default async function MockTestsCataloguePage() {
             <div className={styles.setCardHeader}>
               <span className="badge">{exam.groupLabel}</span>
               <span className={paperStyles.badge}>
-                Untimed practice · Derived answers
+                {exam.isTimed
+                  ? 'Timed papers · Official keys'
+                  : 'Untimed practice · Derived answers'}
               </span>
             </div>
 

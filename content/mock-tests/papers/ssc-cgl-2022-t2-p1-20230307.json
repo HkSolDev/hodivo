@@ -1,0 +1,4428 @@
+{
+  "exam": {
+    "groupId": "ssc",
+    "groupLabel": "SSC",
+    "examKey": "ssc-cgl",
+    "examName": "SSC CGL",
+    "examFullName": "Staff Selection Commission Combined Graduate Level Examination"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+    "setSlug": "2022-tier-2-paper-1-2023-03-07",
+    "title": "SSC CGL 2022 Tier-II Paper 1 · 07 Mar 2023 (142 questions)",
+    "examCycleYear": 2022,
+    "stageId": "tier-2",
+    "stageLabel": "Tier II",
+    "paperTypeId": "paper-1",
+    "paperTypeLabel": "Paper 1",
+    "sittingDate": "2023-03-07",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "ssc-cgl-2022-t2-p1-20230307-q1",
+    "ssc-cgl-2022-t2-p1-20230307-q2",
+    "ssc-cgl-2022-t2-p1-20230307-q3",
+    "ssc-cgl-2022-t2-p1-20230307-q4",
+    "ssc-cgl-2022-t2-p1-20230307-q5",
+    "ssc-cgl-2022-t2-p1-20230307-q6",
+    "ssc-cgl-2022-t2-p1-20230307-q7",
+    "ssc-cgl-2022-t2-p1-20230307-q8",
+    "ssc-cgl-2022-t2-p1-20230307-q9",
+    "ssc-cgl-2022-t2-p1-20230307-q10",
+    "ssc-cgl-2022-t2-p1-20230307-q11",
+    "ssc-cgl-2022-t2-p1-20230307-q12",
+    "ssc-cgl-2022-t2-p1-20230307-q13",
+    "ssc-cgl-2022-t2-p1-20230307-q14",
+    "ssc-cgl-2022-t2-p1-20230307-q15",
+    "ssc-cgl-2022-t2-p1-20230307-q16",
+    "ssc-cgl-2022-t2-p1-20230307-q17",
+    "ssc-cgl-2022-t2-p1-20230307-q18",
+    "ssc-cgl-2022-t2-p1-20230307-q19",
+    "ssc-cgl-2022-t2-p1-20230307-q20",
+    "ssc-cgl-2022-t2-p1-20230307-q21",
+    "ssc-cgl-2022-t2-p1-20230307-q22",
+    "ssc-cgl-2022-t2-p1-20230307-q23",
+    "ssc-cgl-2022-t2-p1-20230307-q24",
+    "ssc-cgl-2022-t2-p1-20230307-q25",
+    "ssc-cgl-2022-t2-p1-20230307-q26",
+    "ssc-cgl-2022-t2-p1-20230307-q27",
+    "ssc-cgl-2022-t2-p1-20230307-q28",
+    "ssc-cgl-2022-t2-p1-20230307-q29",
+    "ssc-cgl-2022-t2-p1-20230307-q30",
+    "ssc-cgl-2022-t2-p1-20230307-q31",
+    "ssc-cgl-2022-t2-p1-20230307-q32",
+    "ssc-cgl-2022-t2-p1-20230307-q33",
+    "ssc-cgl-2022-t2-p1-20230307-q35",
+    "ssc-cgl-2022-t2-p1-20230307-q37",
+    "ssc-cgl-2022-t2-p1-20230307-q38",
+    "ssc-cgl-2022-t2-p1-20230307-q40",
+    "ssc-cgl-2022-t2-p1-20230307-q42",
+    "ssc-cgl-2022-t2-p1-20230307-q44",
+    "ssc-cgl-2022-t2-p1-20230307-q45",
+    "ssc-cgl-2022-t2-p1-20230307-q46",
+    "ssc-cgl-2022-t2-p1-20230307-q47",
+    "ssc-cgl-2022-t2-p1-20230307-q49",
+    "ssc-cgl-2022-t2-p1-20230307-q50",
+    "ssc-cgl-2022-t2-p1-20230307-q51",
+    "ssc-cgl-2022-t2-p1-20230307-q53",
+    "ssc-cgl-2022-t2-p1-20230307-q54",
+    "ssc-cgl-2022-t2-p1-20230307-q55",
+    "ssc-cgl-2022-t2-p1-20230307-q56",
+    "ssc-cgl-2022-t2-p1-20230307-q57",
+    "ssc-cgl-2022-t2-p1-20230307-q58",
+    "ssc-cgl-2022-t2-p1-20230307-q59",
+    "ssc-cgl-2022-t2-p1-20230307-q61",
+    "ssc-cgl-2022-t2-p1-20230307-q62",
+    "ssc-cgl-2022-t2-p1-20230307-q63",
+    "ssc-cgl-2022-t2-p1-20230307-q64",
+    "ssc-cgl-2022-t2-p1-20230307-q65",
+    "ssc-cgl-2022-t2-p1-20230307-q66",
+    "ssc-cgl-2022-t2-p1-20230307-q67",
+    "ssc-cgl-2022-t2-p1-20230307-q68",
+    "ssc-cgl-2022-t2-p1-20230307-q69",
+    "ssc-cgl-2022-t2-p1-20230307-q70",
+    "ssc-cgl-2022-t2-p1-20230307-q71",
+    "ssc-cgl-2022-t2-p1-20230307-q72",
+    "ssc-cgl-2022-t2-p1-20230307-q73",
+    "ssc-cgl-2022-t2-p1-20230307-q74",
+    "ssc-cgl-2022-t2-p1-20230307-q75",
+    "ssc-cgl-2022-t2-p1-20230307-q76",
+    "ssc-cgl-2022-t2-p1-20230307-q77",
+    "ssc-cgl-2022-t2-p1-20230307-q78",
+    "ssc-cgl-2022-t2-p1-20230307-q79",
+    "ssc-cgl-2022-t2-p1-20230307-q80",
+    "ssc-cgl-2022-t2-p1-20230307-q81",
+    "ssc-cgl-2022-t2-p1-20230307-q82",
+    "ssc-cgl-2022-t2-p1-20230307-q83",
+    "ssc-cgl-2022-t2-p1-20230307-q84",
+    "ssc-cgl-2022-t2-p1-20230307-q85",
+    "ssc-cgl-2022-t2-p1-20230307-q86",
+    "ssc-cgl-2022-t2-p1-20230307-q87",
+    "ssc-cgl-2022-t2-p1-20230307-q88",
+    "ssc-cgl-2022-t2-p1-20230307-q89",
+    "ssc-cgl-2022-t2-p1-20230307-q90",
+    "ssc-cgl-2022-t2-p1-20230307-q91",
+    "ssc-cgl-2022-t2-p1-20230307-q92",
+    "ssc-cgl-2022-t2-p1-20230307-q93",
+    "ssc-cgl-2022-t2-p1-20230307-q94",
+    "ssc-cgl-2022-t2-p1-20230307-q95",
+    "ssc-cgl-2022-t2-p1-20230307-q96",
+    "ssc-cgl-2022-t2-p1-20230307-q97",
+    "ssc-cgl-2022-t2-p1-20230307-q98",
+    "ssc-cgl-2022-t2-p1-20230307-q99",
+    "ssc-cgl-2022-t2-p1-20230307-q100",
+    "ssc-cgl-2022-t2-p1-20230307-q101",
+    "ssc-cgl-2022-t2-p1-20230307-q102",
+    "ssc-cgl-2022-t2-p1-20230307-q103",
+    "ssc-cgl-2022-t2-p1-20230307-q104",
+    "ssc-cgl-2022-t2-p1-20230307-q105",
+    "ssc-cgl-2022-t2-p1-20230307-q106",
+    "ssc-cgl-2022-t2-p1-20230307-q107",
+    "ssc-cgl-2022-t2-p1-20230307-q108",
+    "ssc-cgl-2022-t2-p1-20230307-q109",
+    "ssc-cgl-2022-t2-p1-20230307-q110",
+    "ssc-cgl-2022-t2-p1-20230307-q111",
+    "ssc-cgl-2022-t2-p1-20230307-q112",
+    "ssc-cgl-2022-t2-p1-20230307-q113",
+    "ssc-cgl-2022-t2-p1-20230307-q114",
+    "ssc-cgl-2022-t2-p1-20230307-q115",
+    "ssc-cgl-2022-t2-p1-20230307-q116",
+    "ssc-cgl-2022-t2-p1-20230307-q117",
+    "ssc-cgl-2022-t2-p1-20230307-q118",
+    "ssc-cgl-2022-t2-p1-20230307-q119",
+    "ssc-cgl-2022-t2-p1-20230307-q120",
+    "ssc-cgl-2022-t2-p1-20230307-q121",
+    "ssc-cgl-2022-t2-p1-20230307-q122",
+    "ssc-cgl-2022-t2-p1-20230307-q123",
+    "ssc-cgl-2022-t2-p1-20230307-q124",
+    "ssc-cgl-2022-t2-p1-20230307-q125",
+    "ssc-cgl-2022-t2-p1-20230307-q126",
+    "ssc-cgl-2022-t2-p1-20230307-q127",
+    "ssc-cgl-2022-t2-p1-20230307-q128",
+    "ssc-cgl-2022-t2-p1-20230307-q129",
+    "ssc-cgl-2022-t2-p1-20230307-q130",
+    "ssc-cgl-2022-t2-p1-20230307-q131",
+    "ssc-cgl-2022-t2-p1-20230307-q132",
+    "ssc-cgl-2022-t2-p1-20230307-q133",
+    "ssc-cgl-2022-t2-p1-20230307-q134",
+    "ssc-cgl-2022-t2-p1-20230307-q135",
+    "ssc-cgl-2022-t2-p1-20230307-q136",
+    "ssc-cgl-2022-t2-p1-20230307-q137",
+    "ssc-cgl-2022-t2-p1-20230307-q138",
+    "ssc-cgl-2022-t2-p1-20230307-q139",
+    "ssc-cgl-2022-t2-p1-20230307-q140",
+    "ssc-cgl-2022-t2-p1-20230307-q141",
+    "ssc-cgl-2022-t2-p1-20230307-q142",
+    "ssc-cgl-2022-t2-p1-20230307-q143",
+    "ssc-cgl-2022-t2-p1-20230307-q144",
+    "ssc-cgl-2022-t2-p1-20230307-q145",
+    "ssc-cgl-2022-t2-p1-20230307-q146",
+    "ssc-cgl-2022-t2-p1-20230307-q147",
+    "ssc-cgl-2022-t2-p1-20230307-q148",
+    "ssc-cgl-2022-t2-p1-20230307-q149",
+    "ssc-cgl-2022-t2-p1-20230307-q150"
+  ],
+  "questions": [
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q1",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 1,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "Find the average of the following sets of numbers.\n693, 456, 876, 532, 934, 691, 596, 398, 682",
+      "options": [
+        {
+          "id": "a",
+          "text": "550.50"
+        },
+        {
+          "id": "b",
+          "text": "750.80"
+        },
+        {
+          "id": "c",
+          "text": "650.89"
+        },
+        {
+          "id": "d",
+          "text": "725.90"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q2",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 2,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "divisibility-and-remainders",
+      "language": "en",
+      "prompt": "The largest three-digit number that gives the same remainder 2 when divided by 3, 5\nand 9 is ________.",
+      "options": [
+        {
+          "id": "a",
+          "text": "999"
+        },
+        {
+          "id": "b",
+          "text": "984"
+        },
+        {
+          "id": "c",
+          "text": "998"
+        },
+        {
+          "id": "d",
+          "text": "992"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q3",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 3,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "probability",
+      "language": "en",
+      "prompt": "A person can hit a target 5 times out of 8 shots. If he fires 10 shots, what is the probability that he will hit the target twice?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(1135 × 3^8)/8^10"
+        },
+        {
+          "id": "b",
+          "text": "(1165 × 3^8)/8^10"
+        },
+        {
+          "id": "c",
+          "text": "(1175 × 3^8)/8^10"
+        },
+        {
+          "id": "d",
+          "text": "(1125 × 3^8)/8^10"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q4",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 4,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "heights-and-distances",
+      "language": "en",
+      "prompt": "The angle of elevation of the top of a tower from the top of a building whose height is\n680 m is 45° and the angle of elevation of the top of same tower from the foot of the\nsame building is 60°. What is the height (in m) of the tower?",
+      "options": [
+        {
+          "id": "a",
+          "text": "340(3 + √3)"
+        },
+        {
+          "id": "b",
+          "text": "310(3 - √3)"
+        },
+        {
+          "id": "c",
+          "text": "310(3 + √3)"
+        },
+        {
+          "id": "d",
+          "text": "340(3 - √3)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q5",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 5,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "The median of a set of 11 distinct observations is 73.2. If each of the largest five\nobservations of the set is increased by 3, then the median of the new set:",
+      "options": [
+        {
+          "id": "a",
+          "text": "is 3 times that of the original set"
+        },
+        {
+          "id": "b",
+          "text": "is increased by 3"
+        },
+        {
+          "id": "c",
+          "text": "remains the same as that of the original set"
+        },
+        {
+          "id": "d",
+          "text": "is decreased by 3"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q6",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 6,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "quadrilaterals-and-polygons",
+      "language": "en",
+      "prompt": "In a trapezium ABCD, AB and DC are parallel to each other with a perpendicular distance of 8 m between them. Also, (AD) = (BC) = 10 m, and (AB) = 15 m < (DC). What is the perimeter (in m) of the trapezium ABCD?",
+      "options": [
+        {
+          "id": "a",
+          "text": "50"
+        },
+        {
+          "id": "b",
+          "text": "66"
+        },
+        {
+          "id": "c",
+          "text": "62"
+        },
+        {
+          "id": "d",
+          "text": "58"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q7",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 7,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "prism-and-pyramid",
+      "language": "en",
+      "prompt": "A prism and a pyramid have the same base and the same height. Find the ratio of the\nvolumes of the prism and the pyramid.",
+      "options": [
+        {
+          "id": "a",
+          "text": "2∶3"
+        },
+        {
+          "id": "b",
+          "text": "3∶1"
+        },
+        {
+          "id": "c",
+          "text": "1∶3"
+        },
+        {
+          "id": "d",
+          "text": "3∶2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q8",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 8,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "If x = √64 + √121 − √169, then find the value of x².",
+      "options": [
+        {
+          "id": "a",
+          "text": "16"
+        },
+        {
+          "id": "b",
+          "text": "25"
+        },
+        {
+          "id": "c",
+          "text": "36"
+        },
+        {
+          "id": "d",
+          "text": "49"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q9",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 9,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "If two LED TVs and one mobile phone cost ₹31,000, while two mobile phones and one LED TV cost ₹35,000, then the value of one mobile phone is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹13,500"
+        },
+        {
+          "id": "b",
+          "text": "₹12,500"
+        },
+        {
+          "id": "c",
+          "text": "₹13,000"
+        },
+        {
+          "id": "d",
+          "text": "₹12,000"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q10",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 10,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "cylinder",
+      "language": "en",
+      "prompt": "What is the volume of a cylinder if the radius of the cylinder is 10 cm and height is 20\ncm? (Take π = 3.14)",
+      "options": [
+        {
+          "id": "a",
+          "text": "6280 cm3"
+        },
+        {
+          "id": "b",
+          "text": "5306 cm3"
+        },
+        {
+          "id": "c",
+          "text": "6260 cm3"
+        },
+        {
+          "id": "d",
+          "text": "5280 cm3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q11",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 11,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "time-and-work",
+      "language": "en",
+      "prompt": "P, Q and R can finish a work in 5 days, 10 days, and 15 days, respectively, working alone. P and Q works on first day, P and R works on second day and P and Q works on third day and son on till the work is completed. In how many days the work will be completed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "13/2"
+        },
+        {
+          "id": "b",
+          "text": "9/2"
+        },
+        {
+          "id": "c",
+          "text": "7/2"
+        },
+        {
+          "id": "d",
+          "text": "5/2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q12",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 12,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trains",
+      "language": "en",
+      "prompt": "A goods train 350 m long passes through a tunnel of length 1250 m in 80 seconds.\nWhat is the speed of the train?",
+      "options": [
+        {
+          "id": "a",
+          "text": "64 km/h"
+        },
+        {
+          "id": "b",
+          "text": "56 km/h"
+        },
+        {
+          "id": "c",
+          "text": "78 km/h"
+        },
+        {
+          "id": "d",
+          "text": "72 km/h"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q13",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 13,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "quadrilaterals-and-polygons",
+      "language": "en",
+      "prompt": "If one of the interior angles of a regular polygon is 15/8 times of one of the interior angles of a regular decagon, then find the number of diagonals of the polygon.",
+      "options": [
+        {
+          "id": "a",
+          "text": "20"
+        },
+        {
+          "id": "b",
+          "text": "14"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "35"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q14",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 14,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "divisibility-and-remainders",
+      "language": "en",
+      "prompt": "If the four-digit number 463y is divisible by 7, then what is the value of y?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "5"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q15",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 15,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "If a cotθ = b cosecθ = p and b cotθ + a cosecθ = q then p² - q² is equal to ____.",
+      "options": [
+        {
+          "id": "a",
+          "text": "b² - a²"
+        },
+        {
+          "id": "b",
+          "text": "a² - b²"
+        },
+        {
+          "id": "c",
+          "text": "b - a"
+        },
+        {
+          "id": "d",
+          "text": "a² + b²"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q16",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 16,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "quadrilaterals-and-polygons",
+      "language": "en",
+      "prompt": "PQRS is a cyclic quadrilateral. If ∠P is three times of ∠R and ∠S is four times of ∠Q,\nthen the sum of ∠S + ∠R will be:",
+      "options": [
+        {
+          "id": "a",
+          "text": "169°"
+        },
+        {
+          "id": "b",
+          "text": "171°"
+        },
+        {
+          "id": "c",
+          "text": "187°"
+        },
+        {
+          "id": "d",
+          "text": "189°"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q17",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 17,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "time-and-work",
+      "language": "en",
+      "prompt": "Working for 10 hours per day, 6 men can build a wall in a certain number of days. By\nworking for how many hours/minutes per day can 12 men build the wall in the same\ndays?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7 hours 30 minutes"
+        },
+        {
+          "id": "b",
+          "text": "5 hours"
+        },
+        {
+          "id": "c",
+          "text": "20 hours"
+        },
+        {
+          "id": "d",
+          "text": "10 hours"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q18",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 18,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "If 2ˣ + 3ʸ = 17 and 2ˣ⁺² − 3ʸ⁺¹ = 5, then:",
+      "options": [
+        {
+          "id": "a",
+          "text": "x = 1, y = 3"
+        },
+        {
+          "id": "b",
+          "text": "x = 3, y = 3"
+        },
+        {
+          "id": "c",
+          "text": "x = 3, y = 2"
+        },
+        {
+          "id": "d",
+          "text": "x = 1, y = 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q19",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 19,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "What is the mode of the given data?\n5, 7, 9, 7, 3, 7, 5, 7, 8, 6, 7",
+      "options": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "5"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q20",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 20,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "divisibility-and-remainders",
+      "language": "en",
+      "prompt": "Which of the following numbers is divisible by 11?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5214341"
+        },
+        {
+          "id": "b",
+          "text": "5648741"
+        },
+        {
+          "id": "c",
+          "text": "6598321"
+        },
+        {
+          "id": "d",
+          "text": "2378965"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q21",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 21,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "triangles-and-centres",
+      "language": "en",
+      "prompt": "It is given that △ ABC ≅ △ PQR, AB = 5 cm, ∠ B = 40°, and ∠ A = 80°. Which of the following options is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PQ = 5 cm and ∠ R = 60°"
+        },
+        {
+          "id": "b",
+          "text": "QR = 5 cm and ∠ R = 60°"
+        },
+        {
+          "id": "c",
+          "text": "QR = 5 cm and ∠ Q = 60°"
+        },
+        {
+          "id": "d",
+          "text": "PQ = 5 cm and ∠ P = 60°"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q22",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 22,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "mixtures-and-alligation",
+      "language": "en",
+      "prompt": "How many kilogram of rice costing Rs.60 per kg must be mixed with 24 kg of rice\ncosting Rs.42 per kg so that there may be a gain of 12% by selling the mixture at Rs.56\nper kg?",
+      "options": [
+        {
+          "id": "a",
+          "text": "22 kg"
+        },
+        {
+          "id": "b",
+          "text": "20 kg"
+        },
+        {
+          "id": "c",
+          "text": "19.2 kg"
+        },
+        {
+          "id": "d",
+          "text": "21.2 kg"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q23",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 23,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "discount-and-marked-price",
+      "language": "en",
+      "prompt": "At a clearance sale, a shopkeeper gives 45% discount. If a customer paid ₹330 during\nthe sale, then what is the marked price of that shirt ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹550"
+        },
+        {
+          "id": "b",
+          "text": "₹600"
+        },
+        {
+          "id": "c",
+          "text": "₹500"
+        },
+        {
+          "id": "d",
+          "text": "₹650"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q24",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 24,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "If 20% of (A + B) = 30% of (A − B), then what percentage of B is equal to A?",
+      "options": [
+        {
+          "id": "a",
+          "text": "400%"
+        },
+        {
+          "id": "b",
+          "text": "300%"
+        },
+        {
+          "id": "c",
+          "text": "500%"
+        },
+        {
+          "id": "d",
+          "text": "100%"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q25",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 25,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "Find the coordinates of the points where the graph 57x-19y=399 cuts the coordinate\naxes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "x-axis at(-7,0) and y-axis at (0,-21)"
+        },
+        {
+          "id": "b",
+          "text": "x-axis at(-7,0) and y-axis at (0,21)"
+        },
+        {
+          "id": "c",
+          "text": "x-axis at (7,0) and y-axis at (0,-21)"
+        },
+        {
+          "id": "d",
+          "text": "x-axis at (7,0) and y-axis at (0,21)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q26",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 26,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "compound-interest",
+      "language": "en",
+      "prompt": "Rajnish borrowed ₹1,500 from a bank and repaid the entire amount with interest in two\nequal annual instalments, the first instalment being paid a year after Rajnish borrowed\nfrom the bank. If the rate of interest was 40% per annum, compounded annually, then\nwhat was the value (in ₹) of each instalment paid by Rajnish?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1125"
+        },
+        {
+          "id": "b",
+          "text": "1470"
+        },
+        {
+          "id": "c",
+          "text": "1225"
+        },
+        {
+          "id": "d",
+          "text": "1350"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q27",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 27,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simple-interest",
+      "language": "en",
+      "prompt": "A sum triple itself in 9 years at simple interest. Find the rate of interest per annum is.",
+      "options": [
+        {
+          "id": "a",
+          "text": "382/9\\%"
+        },
+        {
+          "id": "b",
+          "text": "331/3\\%"
+        },
+        {
+          "id": "c",
+          "text": "271/9\\%"
+        },
+        {
+          "id": "d",
+          "text": "222/9\\%"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q28",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 28,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "partnership",
+      "language": "en",
+      "prompt": "A starts a business with ₹75,000 and B joins the business 5 months later with an\ninvestment of ₹80,000. After 1 year, they earn a profit of ₹4,08,800. Find the share of A\nand B (in ₹).",
+      "options": [
+        {
+          "id": "a",
+          "text": "2,52,000 and 1,56,800"
+        },
+        {
+          "id": "b",
+          "text": "2,50,000 and 1,58,800"
+        },
+        {
+          "id": "c",
+          "text": "2,48,000 and 1,60,800"
+        },
+        {
+          "id": "d",
+          "text": "2,49,500 and 1,59,300"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q29",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 29,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "(sinθ + cosecθ)² + (cosθ + secθ)² = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 + tan²θ + cot²θ"
+        },
+        {
+          "id": "b",
+          "text": "7 + tan²θ - cot²θ"
+        },
+        {
+          "id": "c",
+          "text": "7 + tan²θ + cot²θ"
+        },
+        {
+          "id": "d",
+          "text": "5 + tan²θ - cot²θ"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q30",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 30,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "The value of (0.7 × 0.7 × 0.7 + 0.3 × 0.3 × 0.3)/(0.7 × 0.7 - 0.7 × 0.3 + 0.3 × 0.3) is ______.",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "-1"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q31",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 31,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "Information given below represents the number codes for the given letters. Select the\ncombination of numbers so that the letters arranged accordingly will form a\nmeaningful word.\nR = 1, E = 2, A = 3, C = 4, T = 5, I = 6, V = 7, E = 8",
+      "options": [
+        {
+          "id": "a",
+          "text": "4,1,2,3,5,8,7,6"
+        },
+        {
+          "id": "b",
+          "text": "4,1,2,3,5,6,7,8"
+        },
+        {
+          "id": "c",
+          "text": "7,2,1,3,8,4,5,6"
+        },
+        {
+          "id": "d",
+          "text": "4,3,1,5,6,7,8,2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q32",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 32,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a code language, 'SLAIN' is written as ‘PKCNU’ and 'DENT' is written as 'VPGF'. How\nwill 'CUBOID' be written in that language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FKQDWE"
+        },
+        {
+          "id": "b",
+          "text": "FJQDWE"
+        },
+        {
+          "id": "c",
+          "text": "FKQDVF"
+        },
+        {
+          "id": "d",
+          "text": "EWDPKE"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q33",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 33,
+      "sectionId": "reasoning",
+      "topicId": "odd-one-out",
+      "language": "en",
+      "prompt": "Three of the following four triads are alike in a certain way as they are formed by\nperforming same mathematical operations among themselves and thus form a group.\nWhich triad does NOT belong to that group?",
+      "options": [
+        {
+          "id": "a",
+          "text": "11 : 21 : 121"
+        },
+        {
+          "id": "b",
+          "text": "7 : 15 : 49"
+        },
+        {
+          "id": "c",
+          "text": "2 : 3 : 4"
+        },
+        {
+          "id": "d",
+          "text": "9 : 17 : 81"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q35",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 35,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "Select the correct combination of mathematical signs to sequentially replace the *\nsigns and balance the given equation.\n11 * 7 * 345 * 5 * 31 = 115",
+      "options": [
+        {
+          "id": "a",
+          "text": "+ × ÷ −"
+        },
+        {
+          "id": "b",
+          "text": "× + ÷ −"
+        },
+        {
+          "id": "c",
+          "text": "÷ × + −"
+        },
+        {
+          "id": "d",
+          "text": "÷ − + ×"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q37",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 37,
+      "sectionId": "reasoning",
+      "topicId": "seating-arrangements",
+      "language": "en",
+      "prompt": "Seven persons are sitting around a circular dining table facing the towards the centre.\nS is sitting to the immediate left of Y and third to the right of R. R is sitting to the\nimmediate left of A and immediate right of P. A is sitting to the immediate left of D. Q is\nsitting to the immediate left of P. If D exchanges seat with Y and P with Q, then who is\nsitting to the immediate right of D?",
+      "options": [
+        {
+          "id": "a",
+          "text": "P"
+        },
+        {
+          "id": "b",
+          "text": "S"
+        },
+        {
+          "id": "c",
+          "text": "Q"
+        },
+        {
+          "id": "d",
+          "text": "R"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q38",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 38,
+      "sectionId": "reasoning",
+      "topicId": "cause-and-effect",
+      "language": "en",
+      "prompt": "In this question, two statements I and II have been given. These statements may be\nindependent causes or effects of independent causes or a common cause. One of the\nstatements may be the effect of the other statement. Read both statements and select\nthe correct answer.\nI.Over the last two years 22% of the Company P’s manpower was laid off.\nII.Over the past two years Company P has sold off many of their major assets.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both I and II are effects of a common cause."
+        },
+        {
+          "id": "b",
+          "text": "I is the cause and II is its possible effect."
+        },
+        {
+          "id": "c",
+          "text": "II is the cause and I is its possible effect."
+        },
+        {
+          "id": "d",
+          "text": "Both I and II are independent causes."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q40",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 40,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Which of the following letter-clusters should replace # and % so that the pattern and\nrelationship followed between the letter-cluster pair on the left side of :: is the same as\nthat on the right side of ::?\n# : KNE :: PQV : %",
+      "options": [
+        {
+          "id": "a",
+          "text": "# = NOB, % = SRY"
+        },
+        {
+          "id": "b",
+          "text": "# = NKF, % = MTU"
+        },
+        {
+          "id": "c",
+          "text": "# = MOB, % = RTT"
+        },
+        {
+          "id": "d",
+          "text": "# = HQD, % = MTV"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q42",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 42,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "Given below is a question followed by two statements I and II. Read both statements\ncarefully to decide which one of them is sufficient to answer the question\nSix people - K, M, N, P, Q and R are sitting around a circular table facing the centre.\nWho sits second to the left of P?\n(I) K sits to the immediate right of P. Only two people sit between P and Q. R sits\nsecond to the right of M.\n(II) Only two people sit between N and M. Q is an immediate neighbour of M. Only one\nperson sits between Q and K.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in statement II alone is sufficient to answer the question while data in statement\nI is not."
+        },
+        {
+          "id": "b",
+          "text": "Data in statement I alone is sufficient to answer the question while data in statement\nII is not."
+        },
+        {
+          "id": "c",
+          "text": "Data in statements I and II together are NOT sufficient to answer the question."
+        },
+        {
+          "id": "d",
+          "text": "Data in statements I and II together are sufficient to answer the question."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q44",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 44,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "Three statements are given, followed by three conclusions numbered I, II and III.\nAssuming the statements to be true, even if they seem to be at variance with\ncommonly known facts, decide which of the conclusions logically follow(s) from the\nstatements.\nStatement:\nSome Bangles are Bracelets.\nAll chains are Rings.\nSome Bracelets are Chains.\nConclusions:\n(I) Some Bangles are Rings.\n(II) Some Chains are Bangles.\n(III) Some Rings are Bracelets.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only Conclusion III follows."
+        },
+        {
+          "id": "b",
+          "text": "Both Conclusions I and II follow."
+        },
+        {
+          "id": "c",
+          "text": "Both Conclusions I and III follow."
+        },
+        {
+          "id": "d",
+          "text": "Only Conclusion I follows."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q45",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 45,
+      "sectionId": "reasoning",
+      "topicId": "ranking-and-order",
+      "language": "en",
+      "prompt": "Amit ranked 7th from the top and 26th from the bottom in his class. How many\nstudents are there in the class?",
+      "options": [
+        {
+          "id": "a",
+          "text": "31"
+        },
+        {
+          "id": "b",
+          "text": "33"
+        },
+        {
+          "id": "c",
+          "text": "27"
+        },
+        {
+          "id": "d",
+          "text": "32"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q46",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 46,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the number from among the given options that can replace the question mark\n(?) in the following series.\n242, 288, ?, 392, 450",
+      "options": [
+        {
+          "id": "a",
+          "text": "338"
+        },
+        {
+          "id": "b",
+          "text": "375"
+        },
+        {
+          "id": "c",
+          "text": "316"
+        },
+        {
+          "id": "d",
+          "text": "324"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q47",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 47,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-inferences",
+      "language": "en",
+      "prompt": "Directions: A statement is followed by two inferences I and II. Assume the statement is true, even if it differs from commonly known facts. Decide which inference or inferences logically follow.\n\nStatement: In a football match between Team X and Team Y, Team Y scored a total of 5 goals, of which 3 were scored by a left-footed player.\n\nInferences:\nI. The left-footed player was an expert at scoring goals.\nII. 60% of the players in Team Y are left-footed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both I and II follow"
+        },
+        {
+          "id": "b",
+          "text": "Only II follows"
+        },
+        {
+          "id": "c",
+          "text": "Neither I nor II follows"
+        },
+        {
+          "id": "d",
+          "text": "Only I follows"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q49",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 49,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the option that represents the letters that, when placed from left to right in the\nfollowing blanks, will complete the letter-series.\nS C R _ W S _ R _ W _ C _ G W S _ R H _",
+      "options": [
+        {
+          "id": "a",
+          "text": "G D F S R C W"
+        },
+        {
+          "id": "b",
+          "text": "H D F S R C W"
+        },
+        {
+          "id": "c",
+          "text": "E C F S R C W"
+        },
+        {
+          "id": "d",
+          "text": "E D F S R D W"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q50",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 50,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "If + means −, − means ×, × means ÷, and ÷ means +, what will be the value of the\nfollowing expression?\n3 ÷ 6 + 3 – 4 × 4 = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "6"
+        },
+        {
+          "id": "d",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q51",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 51,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-courses-of-action",
+      "language": "en",
+      "prompt": "In this question, a statement is followed by two courses of actions, numbered I and II.\nYou must assume everything in the statement to be true and on the basis of the\ninformation given in the statement, decide which of the course of action/s logically\nfollow for pursuing.\nStatement: Some serious mistakes were found in the technical section of a company.\nCourse of Action:\nI. An efficient technical team should be appointed to check the technical errors.\nII. A reason explanation notice should be issued to all the employees involved in the\nirregularities.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Neither I nor II follows"
+        },
+        {
+          "id": "b",
+          "text": "Only I follows"
+        },
+        {
+          "id": "c",
+          "text": "Only II follows"
+        },
+        {
+          "id": "d",
+          "text": "Both I and II follow"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q53",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 53,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘POLISH’ is written as ‘89’ and ‘CLIP’ is written as ‘72’. How\nwill ‘CONTROL’ be written in that language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "89"
+        },
+        {
+          "id": "b",
+          "text": "92"
+        },
+        {
+          "id": "c",
+          "text": "106"
+        },
+        {
+          "id": "d",
+          "text": "99"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q54",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 54,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "Three of the following words are alike in some manner and hence form a group. Which\nword does NOT belong to that group? (The words must be considered as meaningful\nEnglish words and must not be grouped based on the number of letters/number of\nconsonants/vowels in the word)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Engineer"
+        },
+        {
+          "id": "b",
+          "text": "Doctor"
+        },
+        {
+          "id": "c",
+          "text": "Carpenter"
+        },
+        {
+          "id": "d",
+          "text": "Teacher"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q55",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 55,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "Select the set in which the numbers are related in the same way as are the numbers of\nthe following sets.\n(NOTE : Operations should be performed on the whole numbers, without breaking\ndown the numbers into its constituent digits. E.g. 13 – Operations on 13 such as\nadding /deleting /multiplying etc. to 13 can be performed. Breaking down 13 into 1 and\n3 and then performing mathematical operations on 1 and 3 is NOT allowed)\n(18, 39, 60), (27, 48, 69)",
+      "options": [
+        {
+          "id": "a",
+          "text": "(24, 64,96)"
+        },
+        {
+          "id": "b",
+          "text": "(35, 56, 77)"
+        },
+        {
+          "id": "c",
+          "text": "(31, 52, 84)"
+        },
+        {
+          "id": "d",
+          "text": "(17, 28, 49)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q56",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 56,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "‘A # B’ means ‘A is the brother of B’.\n‘A @ B’ means ‘A is the daughter of B’.\n‘A & B’ means ‘A is the husband of B’.\n‘A % B’ means ‘A is the wife of B’.\nIf Z % X # C @ V & B @ N, then how is Z related to B?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Son’s wife"
+        },
+        {
+          "id": "b",
+          "text": "Daughter"
+        },
+        {
+          "id": "c",
+          "text": "Husband’s mother"
+        },
+        {
+          "id": "d",
+          "text": "Mother"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q57",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 57,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "‘A # B’ means ‘A is the brother of B’.\n‘A @ B’ means ‘A is the daughter of B’.\n‘A & B’ means ‘A is the husband of B’.\n‘A % B’ means ‘A is the wife of B’.\nIf D @ N @ H & Y @ F % V, then how is Y related to D?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mother’s mother"
+        },
+        {
+          "id": "b",
+          "text": "Sister’s daughter"
+        },
+        {
+          "id": "c",
+          "text": "Mother"
+        },
+        {
+          "id": "d",
+          "text": "Daughter’s daughter"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q58",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 58,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "In the given question, the statement is followed by two conclusions. Which of the two\nconclusions is/are true?\nStatement: Z = E ≥ R > G < Y > Q = F\nConclusions:\nI. R < F\nII. R ≥ Z",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both conclusions I and II are true"
+        },
+        {
+          "id": "b",
+          "text": "Only conclusion II is true"
+        },
+        {
+          "id": "c",
+          "text": "Only conclusion I is true"
+        },
+        {
+          "id": "d",
+          "text": "Neither conclusion I nor II is true"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q59",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 59,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "A question is given, followed by two statements numbered (I) and (II). You have to\ndecide whether the data provided in the statements is sufficient to answer the\nquestion. Read both the statements and select the appropriate answer.\nQuestion: Four people, A, B, C and D, are sitting in a straight line, facing south. Who is\nsitting at the right end?\nStatements:\n(I) Only two people sit between B and D; A sits to the immediate left of B.\n(II) Only one person sits between B and C; A sits to the immediate right of C.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in statement I alone is sufficient to answer the question while data in statement\nII is not"
+        },
+        {
+          "id": "b",
+          "text": "Data in statement II alone is sufficient to answer the question while data in statement\nI is not"
+        },
+        {
+          "id": "c",
+          "text": "Data in either statement I alone or statement II alone is sufficient to answer the\nquestion"
+        },
+        {
+          "id": "d",
+          "text": "Data in statements I and II together is sufficient to answer the question"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q61",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 61,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the correct homonym from the given options to fill in the blank.\nThe athlete’s________ was badly injured due to a fall on the track.",
+      "options": [
+        {
+          "id": "a",
+          "text": "toad"
+        },
+        {
+          "id": "b",
+          "text": "toe"
+        },
+        {
+          "id": "c",
+          "text": "tow"
+        },
+        {
+          "id": "d",
+          "text": "to"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q62",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 62,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in direct speech.\nHarry said that he would not be in town on Friday.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Harry saying, “I will not be in town on Friday”."
+        },
+        {
+          "id": "b",
+          "text": "Harry said, “I will not be in town on Friday”."
+        },
+        {
+          "id": "c",
+          "text": "Harry said, “I can’t be in town on Friday”."
+        },
+        {
+          "id": "d",
+          "text": "Harry said, “I must not be in town on Friday”."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q63",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 63,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in active voice.\nThe story of his uncle’s mysterious disappearance was first heard by Rajat in his\nchildhood",
+      "options": [
+        {
+          "id": "a",
+          "text": "The story uncle heard first time was about Rajat’s mysterious disappearance in his\nchildhood."
+        },
+        {
+          "id": "b",
+          "text": "Rajat first heard the story of his uncle’s mysterious disappearance in his childhood."
+        },
+        {
+          "id": "c",
+          "text": "The story Rajat first heard in his childhood was about his uncle’s mysterious\ndisappearance."
+        },
+        {
+          "id": "d",
+          "text": "Rajat’s first story that uncle heard in his childhood was about his mysterious\ndisappearance."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q64",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 64,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the underlined word.\nThe audience sneered at the monologue uttered by the veteran actor.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Waved"
+        },
+        {
+          "id": "b",
+          "text": "Lauded"
+        },
+        {
+          "id": "c",
+          "text": "Unleashed"
+        },
+        {
+          "id": "d",
+          "text": "Ascribed"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q65",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 65,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nNowadays, online shopping is easier ________ shopping in a market.",
+      "options": [
+        {
+          "id": "a",
+          "text": "like"
+        },
+        {
+          "id": "b",
+          "text": "than"
+        },
+        {
+          "id": "c",
+          "text": "then"
+        },
+        {
+          "id": "d",
+          "text": "as"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q66",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 66,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA) The Sustainable Development Goals (SDGs) were adopted by all United Nations\nMember States in 2015 to end poverty, reduce inequality and build more peaceful,\nprosperous societies by 2030.\nB) The SDGs cannot be achieved without the realisation of child rights.\nC) Also known as the Global Goals, the SDGs are a call to action to create a world\nwhere no one is left behind.\nD) As world leaders work to deliver on the 2030 promise, children around the globe are\nstanding up to secure their right to good health, quality education, a clean planet and\nmore.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ABDC"
+        },
+        {
+          "id": "b",
+          "text": "ADCB"
+        },
+        {
+          "id": "c",
+          "text": "ACBD"
+        },
+        {
+          "id": "d",
+          "text": "ADBC"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q67",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 67,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nP. The prices of cooking gas, pulses and vegetables have registered a sharp rise.\nQ. In recent years the prices of essential commodities have gone up sharply.\nR. The low-income groups and the salaried classes are the worst sufferers.\nS. Living has become quite a costly affair these days.",
+      "options": [
+        {
+          "id": "a",
+          "text": "RPSQ"
+        },
+        {
+          "id": "b",
+          "text": "QSRP"
+        },
+        {
+          "id": "c",
+          "text": "SRQP"
+        },
+        {
+          "id": "d",
+          "text": "PQRS"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q68",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 68,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the highlighted idiom.\nThe employee took the manager’s remark with a pinch of salt",
+      "options": [
+        {
+          "id": "a",
+          "text": "Going for the truth"
+        },
+        {
+          "id": "b",
+          "text": "Distasteful and boring"
+        },
+        {
+          "id": "c",
+          "text": "Doubt the truth or value of something"
+        },
+        {
+          "id": "d",
+          "text": "Ever ready to condemn someone"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q69",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 69,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Identify the INCORRECTLY spelt word in the given sentence.\nIf she had begun earlier, she might have suceeded in finishing the extremely intricate\nproject before the deadline.",
+      "options": [
+        {
+          "id": "a",
+          "text": "deadline"
+        },
+        {
+          "id": "b",
+          "text": "intricate"
+        },
+        {
+          "id": "c",
+          "text": "suceeded"
+        },
+        {
+          "id": "d",
+          "text": "earlier"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q70",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 70,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been split into four segments. Identify the segment that\ncontains a grammatical error.\nEverybody stared / when me / entered the / drawing room.",
+      "options": [
+        {
+          "id": "a",
+          "text": "when me"
+        },
+        {
+          "id": "b",
+          "text": "Everybody stared"
+        },
+        {
+          "id": "c",
+          "text": "drawing room"
+        },
+        {
+          "id": "d",
+          "text": "entered the"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q71",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 71,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA. I was almost drowned a dozen times; was nearly boiled alive and just missed being\ncremated.\nB. Now, my well-being is simply the result of a careful and measured mode of living\nand perhaps the most astonishing thing is that three times in my youth I was rendered\nby illness a hopeless physical wreck and given up by physicians.\nC. More than this, through ignorance, and light-heartedness, I got into all sorts of\ndifficulties, dangers and scrapes from which I extricated myself as by enchantment.\nD. But as I recall these incidents to my mind I feel convinced that my preservation was\nnot altogether accidental.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CADB"
+        },
+        {
+          "id": "b",
+          "text": "BADC"
+        },
+        {
+          "id": "c",
+          "text": "BCAD"
+        },
+        {
+          "id": "d",
+          "text": "DCAB"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q72",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 72,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the most appropriate option that can substitute the underlined segment in the\ngiven sentence. If there is no need to substitute it, select ‘No substitution required’.\nBloomberg Businessweek is not more popular than some other business magazines in\nthe US.",
+      "options": [
+        {
+          "id": "a",
+          "text": "No substitution required"
+        },
+        {
+          "id": "b",
+          "text": "the most popular than"
+        },
+        {
+          "id": "c",
+          "text": "as more popular than"
+        },
+        {
+          "id": "d",
+          "text": "so popular than"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q73",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 73,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given group of\nwords.\nThe one who loves mankind",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pessimist"
+        },
+        {
+          "id": "b",
+          "text": "Misogynist"
+        },
+        {
+          "id": "c",
+          "text": "Optimist"
+        },
+        {
+          "id": "d",
+          "text": "Philanthropist"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q74",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 74,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the underlined word in a sentence.\nEven though James won the election, he has not brought any of his campaign\npromises to fruition.",
+      "options": [
+        {
+          "id": "a",
+          "text": "concealment"
+        },
+        {
+          "id": "b",
+          "text": "nourishment"
+        },
+        {
+          "id": "c",
+          "text": "disappointment"
+        },
+        {
+          "id": "d",
+          "text": "accomplishment"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q75",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 75,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe committee will ________________ a survey on the government schemes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "conduct"
+        },
+        {
+          "id": "b",
+          "text": "fight"
+        },
+        {
+          "id": "c",
+          "text": "hold"
+        },
+        {
+          "id": "d",
+          "text": "originate"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q76",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 76,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given group of\nwords.\nAn arched structure in a garden having climbing plants",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shelter"
+        },
+        {
+          "id": "b",
+          "text": "Pergola"
+        },
+        {
+          "id": "c",
+          "text": "Path"
+        },
+        {
+          "id": "d",
+          "text": "Shed"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q77",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 77,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe security guard needs a _______ of shoes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "pare"
+        },
+        {
+          "id": "b",
+          "text": "pear"
+        },
+        {
+          "id": "c",
+          "text": "payor"
+        },
+        {
+          "id": "d",
+          "text": "pair"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q78",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 78,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in active voice.\nA new invention has been made by him.",
+      "options": [
+        {
+          "id": "a",
+          "text": "He was making a new invention."
+        },
+        {
+          "id": "b",
+          "text": "He has made a new invention."
+        },
+        {
+          "id": "c",
+          "text": "He had been making a new invention."
+        },
+        {
+          "id": "d",
+          "text": "He were making a new invention."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q79",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 79,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the underlined word.\nAunt May thought that Uncle Ken’s job as a manager at Firpo’s hotel in Shimla was a\nstable one.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lucrative"
+        },
+        {
+          "id": "b",
+          "text": "Permanent"
+        },
+        {
+          "id": "c",
+          "text": "Durable"
+        },
+        {
+          "id": "d",
+          "text": "Mutable"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q80",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 80,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given in jumbled order. Arrange the sentences in the\ncorrect order to form a meaningful and coherent paragraph.\nA. Instead, they are constrictors, meaning they squeeze their prey to death before\nswallowing it whole.\nB. Agile on water but awkward on land, the green anaconda is one of the largest\nsnakes in the world.\nC. Most people assume that anacondas are very poisonous, but they are actually non-\nvenomous.\nD. At 29 feet long and 550 pounds, these snakes are huge!",
+      "options": [
+        {
+          "id": "a",
+          "text": "BACD"
+        },
+        {
+          "id": "b",
+          "text": "BDCA"
+        },
+        {
+          "id": "c",
+          "text": "BCAD"
+        },
+        {
+          "id": "d",
+          "text": "DABC"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q81",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 81,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been split into four segments. Identify the segment that\ncontains a grammatical error.\nDaniel sat on / his new bike / and went afar / a ride.",
+      "options": [
+        {
+          "id": "a",
+          "text": "a ride"
+        },
+        {
+          "id": "b",
+          "text": "his new bike"
+        },
+        {
+          "id": "c",
+          "text": "and went afar"
+        },
+        {
+          "id": "d",
+          "text": "Daniel sat on"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q82",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 82,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nWhen the victim narrated his version of the incident, the jury was _________ .",
+      "options": [
+        {
+          "id": "a",
+          "text": "honestly satisfied"
+        },
+        {
+          "id": "b",
+          "text": "perfectly satisfied"
+        },
+        {
+          "id": "c",
+          "text": "completely satisfied"
+        },
+        {
+          "id": "d",
+          "text": "excruciatingly satisfied"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q83",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 83,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in indirect speech.\nShe said impatiently, “I don’t need any help.”",
+      "options": [
+        {
+          "id": "a",
+          "text": "She said impatiently that I don’t need any help."
+        },
+        {
+          "id": "b",
+          "text": "She said impatiently that she didn’t need any help."
+        },
+        {
+          "id": "c",
+          "text": "She said impatiently she don’t need any help."
+        },
+        {
+          "id": "d",
+          "text": "She said impatiently that she doesn’t need any help."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q84",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 84,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in direct speech.\nThe mother said that the kids were playing.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The mother said, “The kids have been playing”."
+        },
+        {
+          "id": "b",
+          "text": "The mother has said, “The kids were playing”."
+        },
+        {
+          "id": "c",
+          "text": "The mother told, “The kids had been playing”."
+        },
+        {
+          "id": "d",
+          "text": "The mother said, “The kids are playing”."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q85",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 85,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below. While the first and the last sentences (S1\nand S6) are in the correct order, the sentences in between are jumbled up. Arrange the\nsentences in the correct order to form a meaningful and coherent paragraph.\nS1. In Dr. Babasaheb Ambedkar\nA. but also an elder statesman and national leader\nB. we have not only a crusader against the caste system,\nC. a valiant fighter for the cause of the downtrodden in India\nD. whose contribution in the form of the Constitution of India\nS6. will be cherished forever by posterity.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DABC"
+        },
+        {
+          "id": "b",
+          "text": "CABD"
+        },
+        {
+          "id": "c",
+          "text": "BACD"
+        },
+        {
+          "id": "d",
+          "text": "ABCD"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q86",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 86,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the given idiom.\nWater under the bridge",
+      "options": [
+        {
+          "id": "a",
+          "text": "Past events that are not important anymore"
+        },
+        {
+          "id": "b",
+          "text": "Difficult situations in one’s life"
+        },
+        {
+          "id": "c",
+          "text": "Promises that are made to someone and never fulfilled"
+        },
+        {
+          "id": "d",
+          "text": "A seasoned crop with a heavy demand"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q87",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 87,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nThe courier boy did not deliver the parcel.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The parcel did not deliver by the courier boy."
+        },
+        {
+          "id": "b",
+          "text": "The parcel had not been delivered by the courier boy."
+        },
+        {
+          "id": "c",
+          "text": "The parcel had not delivered by the courier boy."
+        },
+        {
+          "id": "d",
+          "text": "The parcel was not delivered by the courier boy."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q88",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 88,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA. No country has yet achieved the combination of very high human development with\na light ecological footprint and the impacts of climate change and biodiversity loss are\ngrowing.\nB. Compounded by a climate emergency, political polarization and challenged\nmultilateralism, continued conflicts, and forced displacement, the number of people\nliving in poverty rose in 2020 for the first time since 1998 by an estimated 119-124\nmillion and inequalities are growing, and the traditional social contract is no longer\nworking for many.\nC. The challenge of reaching Agenda 2030 was already significant, even before the\nCOVID-19 pandemic hit.\nD. Today’s development challenges are dynamic, interconnected puzzles of\nmultidimensional risk that require systemic solutions and multilateral cooperation is\nvital in addressing these shared challenges that cross boundaries of geography and\ntime.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DBAC"
+        },
+        {
+          "id": "b",
+          "text": "ABDC"
+        },
+        {
+          "id": "c",
+          "text": "BCDA"
+        },
+        {
+          "id": "d",
+          "text": "CBDA"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q89",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 89,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Identify the INCORRECTLY spelt word in the given sentence.\nThe board reviewing the courses offered by the afiliated college found that the quality\nof academic programs was usually good but somewhat irregular.",
+      "options": [
+        {
+          "id": "a",
+          "text": "irregular"
+        },
+        {
+          "id": "b",
+          "text": "academic"
+        },
+        {
+          "id": "c",
+          "text": "review"
+        },
+        {
+          "id": "d",
+          "text": "afiliated"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q90",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 90,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Sun is the star at the center of (1) __________ Solar System. It is a nearly perfect ball of\nhot plasma. The Sun has inspired us since ancient times. It’s central to mythology and religion\nin (2) ____________ around the world. It keeps our planet warm enough for living things to\ngrow. It gives us light so we can see. It is by far the most important (3) _________of energy\nfor life on Earth. It is about a hundred times as wide (4)________ the Earth. If there were no\nsun, many things wouldn’t occur like photosynthesis or the presence of oxygen, which would\nhave caused no existence of life.\nSubQuestion No : 30\n\nSelect the most appropriate option to fill in blank number 1.",
+      "options": [
+        {
+          "id": "a",
+          "text": "huge"
+        },
+        {
+          "id": "b",
+          "text": "typical"
+        },
+        {
+          "id": "c",
+          "text": "a"
+        },
+        {
+          "id": "d",
+          "text": "the"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q91",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 91,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Sun is the star at the center of (1) __________ Solar System. It is a nearly perfect ball of\nhot plasma. The Sun has inspired us since ancient times. It’s central to mythology and religion\nin (2) ____________ around the world. It keeps our planet warm enough for living things to\ngrow. It gives us light so we can see. It is by far the most important (3) _________of energy\nfor life on Earth. It is about a hundred times as wide (4)________ the Earth. If there were no\nsun, many things wouldn’t occur like photosynthesis or the presence of oxygen, which would\nhave caused no existence of life.\nSubQuestion No : 31\n\nSelect the most appropriate option to fill in blank number 2.",
+      "options": [
+        {
+          "id": "a",
+          "text": "scenes"
+        },
+        {
+          "id": "b",
+          "text": "processes"
+        },
+        {
+          "id": "c",
+          "text": "cultures"
+        },
+        {
+          "id": "d",
+          "text": "types"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q92",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 92,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Sun is the star at the center of (1) __________ Solar System. It is a nearly perfect ball of\nhot plasma. The Sun has inspired us since ancient times. It’s central to mythology and religion\nin (2) ____________ around the world. It keeps our planet warm enough for living things to\ngrow. It gives us light so we can see. It is by far the most important (3) _________of energy\nfor life on Earth. It is about a hundred times as wide (4)________ the Earth. If there were no\nsun, many things wouldn’t occur like photosynthesis or the presence of oxygen, which would\nhave caused no existence of life.\nSubQuestion No : 32\n\nSelect the most appropriate option to fill in blank number 3.",
+      "options": [
+        {
+          "id": "a",
+          "text": "control"
+        },
+        {
+          "id": "b",
+          "text": "gesture"
+        },
+        {
+          "id": "c",
+          "text": "source"
+        },
+        {
+          "id": "d",
+          "text": "symbol"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q93",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 93,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Sun is the star at the center of (1) __________ Solar System. It is a nearly perfect ball of\nhot plasma. The Sun has inspired us since ancient times. It’s central to mythology and religion\nin (2) ____________ around the world. It keeps our planet warm enough for living things to\ngrow. It gives us light so we can see. It is by far the most important (3) _________of energy\nfor life on Earth. It is about a hundred times as wide (4)________ the Earth. If there were no\nsun, many things wouldn’t occur like photosynthesis or the presence of oxygen, which would\nhave caused no existence of life.\nSubQuestion No : 33\n\nSelect the most appropriate option to fill in blank number 4.",
+      "options": [
+        {
+          "id": "a",
+          "text": "like"
+        },
+        {
+          "id": "b",
+          "text": "as"
+        },
+        {
+          "id": "c",
+          "text": "than"
+        },
+        {
+          "id": "d",
+          "text": "about"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q94",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 94,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nNotwithstanding logistical challenges posed by COVID19 pandemic, India continues to\nexpand its rice exports footprint in the African, Asian and European Union markets, thus\nhaving the largest share in global rice trade. The robust global demand also helped India’s\ngrowth in rice exports.\nIn 2020-21, India’s rice exports (Basmati and Non-Basmati) rose by a huge 87 per cent to\n17.72 Million Tonne (MT) from 9.49 MT achieved in 2019-20.\nIn terms of value realisation, India’s rice exports rose by 38 per cent to USD 8815 million in\n2020-21 from USD 6397 million reported in 2019-20. In terms of Rupees, India’s rice export\ngrew by 44 per cent to Rs 65298 crore in 2020-21 from Rs 45379 crore in the previous year.\nIn the first seven months of the current financial year (2021-22), India’s rice exports rose by\nmore than 33 per cent to 11.79 MT from 8.91 MT achieved during April-October, 2020-21. It is\nanticipated that India’s rice exports in 2021-22 would likely surpass the record feet of 17.72\nMT achieved in 2020-21.\nIn 2020-21, India shipped non-basmati rice to nine countries - Timor-Leste, Puerto Rico,\nBrazil, Papua New Guinea, Zimbabwe, Burundi, Eswatini, Myanmar and Nicaragua, where\nexports were carried out for the first time or earlier the shipment was smaller in volume.\nIndia’s Non-Basmati rice exports was valued at USD 4796 million (Rs 35448crore) in 2020-\n21, with Basmati Rice exports a close second at USD 4018 million (Rs 29,849 crore).\nIn terms of volume of Basmati rice exports in 2020-21, top ten countries – Saudi Arabia, Iran,\nIraq, Yemen, United Arab Emirates, United States of America, Kuwait, United Kingdom, Qatar\nand Oman have a share of close to 80 per cent in total shipments of aromatic long grained\nrice from India.\nTop ten countries – Nepal, Benin, Bangladesh, Senegal, Togo, Cote D Ivoire, Guinea,\nMalaysia, Iraq, United Arab Emirates – have a share of 57 per cent in India’s total exports of\nnon-Basmati rice in 2020-21 in terms of volume.\nSubQuestion No : 34\n\nWhat is the estimate of rice export in the year 2021-22?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It will remain the same as the 17.72 MT rice export achieved in 2020-21."
+        },
+        {
+          "id": "b",
+          "text": "It may fall below the 17.72 MT rice export achieved in 2020-21."
+        },
+        {
+          "id": "c",
+          "text": "It will exceed the 17.72 MT rice export achieved in 2020-21."
+        },
+        {
+          "id": "d",
+          "text": "It will not pass beyond the 17.72 MT rice export achieved in 2020-21."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q95",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 95,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nNotwithstanding logistical challenges posed by COVID19 pandemic, India continues to\nexpand its rice exports footprint in the African, Asian and European Union markets, thus\nhaving the largest share in global rice trade. The robust global demand also helped India’s\ngrowth in rice exports.\nIn 2020-21, India’s rice exports (Basmati and Non-Basmati) rose by a huge 87 per cent to\n17.72 Million Tonne (MT) from 9.49 MT achieved in 2019-20.\nIn terms of value realisation, India’s rice exports rose by 38 per cent to USD 8815 million in\n2020-21 from USD 6397 million reported in 2019-20. In terms of Rupees, India’s rice export\ngrew by 44 per cent to Rs 65298 crore in 2020-21 from Rs 45379 crore in the previous year.\nIn the first seven months of the current financial year (2021-22), India’s rice exports rose by\nmore than 33 per cent to 11.79 MT from 8.91 MT achieved during April-October, 2020-21. It is\nanticipated that India’s rice exports in 2021-22 would likely surpass the record feet of 17.72\nMT achieved in 2020-21.\nIn 2020-21, India shipped non-basmati rice to nine countries - Timor-Leste, Puerto Rico,\nBrazil, Papua New Guinea, Zimbabwe, Burundi, Eswatini, Myanmar and Nicaragua, where\nexports were carried out for the first time or earlier the shipment was smaller in volume.\nIndia’s Non-Basmati rice exports was valued at USD 4796 million (Rs 35448crore) in 2020-\n21, with Basmati Rice exports a close second at USD 4018 million (Rs 29,849 crore).\nIn terms of volume of Basmati rice exports in 2020-21, top ten countries – Saudi Arabia, Iran,\nIraq, Yemen, United Arab Emirates, United States of America, Kuwait, United Kingdom, Qatar\nand Oman have a share of close to 80 per cent in total shipments of aromatic long grained\nrice from India.\nTop ten countries – Nepal, Benin, Bangladesh, Senegal, Togo, Cote D Ivoire, Guinea,\nMalaysia, Iraq, United Arab Emirates – have a share of 57 per cent in India’s total exports of\nnon-Basmati rice in 2020-21 in terms of volume.\nSubQuestion No : 35\n\nWhich of the following questions cannot be answered on the basis of the above\npassage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "How much Basmati rice was exported by India in 2020-21?"
+        },
+        {
+          "id": "b",
+          "text": "How much rice (Basmati and Non Basmati) was exported by India in 2020-21?"
+        },
+        {
+          "id": "c",
+          "text": "Which top 10 countries buy Non -Basmati rice from India?"
+        },
+        {
+          "id": "d",
+          "text": "What was the value of Basmati rice export from India?"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q96",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 96,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nNotwithstanding logistical challenges posed by COVID19 pandemic, India continues to\nexpand its rice exports footprint in the African, Asian and European Union markets, thus\nhaving the largest share in global rice trade. The robust global demand also helped India’s\ngrowth in rice exports.\nIn 2020-21, India’s rice exports (Basmati and Non-Basmati) rose by a huge 87 per cent to\n17.72 Million Tonne (MT) from 9.49 MT achieved in 2019-20.\nIn terms of value realisation, India’s rice exports rose by 38 per cent to USD 8815 million in\n2020-21 from USD 6397 million reported in 2019-20. In terms of Rupees, India’s rice export\ngrew by 44 per cent to Rs 65298 crore in 2020-21 from Rs 45379 crore in the previous year.\nIn the first seven months of the current financial year (2021-22), India’s rice exports rose by\nmore than 33 per cent to 11.79 MT from 8.91 MT achieved during April-October, 2020-21. It is\nanticipated that India’s rice exports in 2021-22 would likely surpass the record feet of 17.72\nMT achieved in 2020-21.\nIn 2020-21, India shipped non-basmati rice to nine countries - Timor-Leste, Puerto Rico,\nBrazil, Papua New Guinea, Zimbabwe, Burundi, Eswatini, Myanmar and Nicaragua, where\nexports were carried out for the first time or earlier the shipment was smaller in volume.\nIndia’s Non-Basmati rice exports was valued at USD 4796 million (Rs 35448crore) in 2020-\n21, with Basmati Rice exports a close second at USD 4018 million (Rs 29,849 crore).\nIn terms of volume of Basmati rice exports in 2020-21, top ten countries – Saudi Arabia, Iran,\nIraq, Yemen, United Arab Emirates, United States of America, Kuwait, United Kingdom, Qatar\nand Oman have a share of close to 80 per cent in total shipments of aromatic long grained\nrice from India.\nTop ten countries – Nepal, Benin, Bangladesh, Senegal, Togo, Cote D Ivoire, Guinea,\nMalaysia, Iraq, United Arab Emirates – have a share of 57 per cent in India’s total exports of\nnon-Basmati rice in 2020-21 in terms of volume.\nSubQuestion No : 36\n\nWhich of the following countries imported rice from India for the first time?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Iraq"
+        },
+        {
+          "id": "b",
+          "text": "Bangladesh"
+        },
+        {
+          "id": "c",
+          "text": "Brazil"
+        },
+        {
+          "id": "d",
+          "text": "United Arab Emirates"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q97",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 97,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nNotwithstanding logistical challenges posed by COVID19 pandemic, India continues to\nexpand its rice exports footprint in the African, Asian and European Union markets, thus\nhaving the largest share in global rice trade. The robust global demand also helped India’s\ngrowth in rice exports.\nIn 2020-21, India’s rice exports (Basmati and Non-Basmati) rose by a huge 87 per cent to\n17.72 Million Tonne (MT) from 9.49 MT achieved in 2019-20.\nIn terms of value realisation, India’s rice exports rose by 38 per cent to USD 8815 million in\n2020-21 from USD 6397 million reported in 2019-20. In terms of Rupees, India’s rice export\ngrew by 44 per cent to Rs 65298 crore in 2020-21 from Rs 45379 crore in the previous year.\nIn the first seven months of the current financial year (2021-22), India’s rice exports rose by\nmore than 33 per cent to 11.79 MT from 8.91 MT achieved during April-October, 2020-21. It is\nanticipated that India’s rice exports in 2021-22 would likely surpass the record feet of 17.72\nMT achieved in 2020-21.\nIn 2020-21, India shipped non-basmati rice to nine countries - Timor-Leste, Puerto Rico,\nBrazil, Papua New Guinea, Zimbabwe, Burundi, Eswatini, Myanmar and Nicaragua, where\nexports were carried out for the first time or earlier the shipment was smaller in volume.\nIndia’s Non-Basmati rice exports was valued at USD 4796 million (Rs 35448crore) in 2020-\n21, with Basmati Rice exports a close second at USD 4018 million (Rs 29,849 crore).\nIn terms of volume of Basmati rice exports in 2020-21, top ten countries – Saudi Arabia, Iran,\nIraq, Yemen, United Arab Emirates, United States of America, Kuwait, United Kingdom, Qatar\nand Oman have a share of close to 80 per cent in total shipments of aromatic long grained\nrice from India.\nTop ten countries – Nepal, Benin, Bangladesh, Senegal, Togo, Cote D Ivoire, Guinea,\nMalaysia, Iraq, United Arab Emirates – have a share of 57 per cent in India’s total exports of\nnon-Basmati rice in 2020-21 in terms of volume.\nSubQuestion No : 37\n\nWhich of the following countries imports Basmati rice from India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Malaysia"
+        },
+        {
+          "id": "b",
+          "text": "Nepal"
+        },
+        {
+          "id": "c",
+          "text": "Bangladesh"
+        },
+        {
+          "id": "d",
+          "text": "Kuwait"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q98",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 98,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAs the Sun inches closer to its peak activity in its solar cycle, an explosion has been picked\nup behind the north-eastern limb of the star in our solar system. Solar observatories saw bits\nand pieces of the explosion, which remain obscured in view from Earth's orbit.\nThe explosion was spotted on 31 July at around 2309 UT and Earth-orbiting satellites\nregistered a long-lasting C9.3-class solar flare. \"The intensity is probably an underestimate\nbecause it was partially eclipsed by the edge of the sun. Nasa's Solar Dynamics Observatory\n(SDO) saw hot debris flying away from the blast site,\" space weather, which tracks the solar\nactivity, reported.\nWhile the explosion was powerful, experts have predicted that Earth is not in the line of fire\nfrom the Sun. Scientists are expected to get a view of the active region later this week as it\ncomes to sight. Earth is not in the line of fire. The explosion is significant because it may\nherald an active region set to emerge over the sun's north-eastern limb later this week. A new\nsunspot group could bring an end to weeks of relative quiet,\" space weather said in its report.\nSubQuestion No : 38\n\nSelect the most appropriate synonym of the given word from the passage.\nPartially",
+      "options": [
+        {
+          "id": "a",
+          "text": "Supportively"
+        },
+        {
+          "id": "b",
+          "text": "Partly"
+        },
+        {
+          "id": "c",
+          "text": "Frankly"
+        },
+        {
+          "id": "d",
+          "text": "Completely"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q99",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 99,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAs the Sun inches closer to its peak activity in its solar cycle, an explosion has been picked\nup behind the north-eastern limb of the star in our solar system. Solar observatories saw bits\nand pieces of the explosion, which remain obscured in view from Earth's orbit.\nThe explosion was spotted on 31 July at around 2309 UT and Earth-orbiting satellites\nregistered a long-lasting C9.3-class solar flare. \"The intensity is probably an underestimate\nbecause it was partially eclipsed by the edge of the sun. Nasa's Solar Dynamics Observatory\n(SDO) saw hot debris flying away from the blast site,\" space weather, which tracks the solar\nactivity, reported.\nWhile the explosion was powerful, experts have predicted that Earth is not in the line of fire\nfrom the Sun. Scientists are expected to get a view of the active region later this week as it\ncomes to sight. Earth is not in the line of fire. The explosion is significant because it may\nherald an active region set to emerge over the sun's north-eastern limb later this week. A new\nsunspot group could bring an end to weeks of relative quiet,\" space weather said in its report.\nSubQuestion No : 39\n\nSelect the most appropriate synonym of the given word from the passage.\nDebris",
+      "options": [
+        {
+          "id": "a",
+          "text": "Detritus"
+        },
+        {
+          "id": "b",
+          "text": "Rays"
+        },
+        {
+          "id": "c",
+          "text": "Specks"
+        },
+        {
+          "id": "d",
+          "text": "Liquid"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q100",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 100,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAs the Sun inches closer to its peak activity in its solar cycle, an explosion has been picked\nup behind the north-eastern limb of the star in our solar system. Solar observatories saw bits\nand pieces of the explosion, which remain obscured in view from Earth's orbit.\nThe explosion was spotted on 31 July at around 2309 UT and Earth-orbiting satellites\nregistered a long-lasting C9.3-class solar flare. \"The intensity is probably an underestimate\nbecause it was partially eclipsed by the edge of the sun. Nasa's Solar Dynamics Observatory\n(SDO) saw hot debris flying away from the blast site,\" space weather, which tracks the solar\nactivity, reported.\nWhile the explosion was powerful, experts have predicted that Earth is not in the line of fire\nfrom the Sun. Scientists are expected to get a view of the active region later this week as it\ncomes to sight. Earth is not in the line of fire. The explosion is significant because it may\nherald an active region set to emerge over the sun's north-eastern limb later this week. A new\nsunspot group could bring an end to weeks of relative quiet,\" space weather said in its report.\nSubQuestion No : 40\n\nSelect the most appropriate synonym of the given word from the passage.\nSpotted",
+      "options": [
+        {
+          "id": "a",
+          "text": "Witnessed"
+        },
+        {
+          "id": "b",
+          "text": "Speckled"
+        },
+        {
+          "id": "c",
+          "text": "Splotchy"
+        },
+        {
+          "id": "d",
+          "text": "Placed"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q101",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 101,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAs the Sun inches closer to its peak activity in its solar cycle, an explosion has been picked\nup behind the north-eastern limb of the star in our solar system. Solar observatories saw bits\nand pieces of the explosion, which remain obscured in view from Earth's orbit.\nThe explosion was spotted on 31 July at around 2309 UT and Earth-orbiting satellites\nregistered a long-lasting C9.3-class solar flare. \"The intensity is probably an underestimate\nbecause it was partially eclipsed by the edge of the sun. Nasa's Solar Dynamics Observatory\n(SDO) saw hot debris flying away from the blast site,\" space weather, which tracks the solar\nactivity, reported.\nWhile the explosion was powerful, experts have predicted that Earth is not in the line of fire\nfrom the Sun. Scientists are expected to get a view of the active region later this week as it\ncomes to sight. Earth is not in the line of fire. The explosion is significant because it may\nherald an active region set to emerge over the sun's north-eastern limb later this week. A new\nsunspot group could bring an end to weeks of relative quiet,\" space weather said in its report.\nSubQuestion No : 41\n\nSelect the most appropriate synonym of the given word from the passage.\nPeak",
+      "options": [
+        {
+          "id": "a",
+          "text": "Glance"
+        },
+        {
+          "id": "b",
+          "text": "Point"
+        },
+        {
+          "id": "c",
+          "text": "Bottom"
+        },
+        {
+          "id": "d",
+          "text": "Zenith"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q102",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 102,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTens of thousands of people who lost their homes in a catastrophic earthquake huddled\naround campfires in the bitter cold and clamoured for food and water on Thursday, three days\nafter the temblor hit Turkey and Syria and killed more than 19,300 on Monday, 6th February,\n2023.\nEmergency crews used pick axes, shovels and jackhammers to dig through twisted metal and\nconcrete - and occasionally still pulled out survivors.\nIn the Turkish city of Antakya, dozens scrambled for aid in front of a truck distributing\nchildren's coats and other supplies. Many of those who lost their homes found shelter in tents,\nstadiums and other temporary accommodation, but others slept outdoors.\nIn Antakya, over 100 bodies were awaiting identification in a makeshift morgue outside a\nhospital.\nAuthorities called off search-and-rescue operations in the cities of Kilis and Sanliurfa, where\ndestruction was not as severe as in other impacted regions.\nThe U.N. is authorised to deliver aid through only one border crossing, and road damage has\nprevented that thus far. U.N. Officials pleaded for humanitarian concerns to take precedence\nover wartime politics.\nThe scale of loss and suffering remained massive. Turkish authorities said on Thursday that\nthe death toll had risen to more than 16,100 in the country, with more than 64,000 injured.\nIn Syria, which includes government-held and rebel-held areas, more than 3,100 have been\nreported dead and more than 5,000 injured.\nRescue teams urged quiet in the hope of hearing stifled pleas for help, and the Syrian\nparamedic group known as the White Helmets noted that every second could mean saving a\nlife. But more and more often, the teams pulled out dead bodies.\nIt was not clear how many people were still unaccounted for in both countries.\nTurkey's disaster-management agency said more than 110,000 rescue personnel were now\ntaking part in the effort and more than 5,500 vehicles, including tractors, cranes, bulldozers\nand excavators had been shipped.\nThe Foreign Ministry said 95 countries have offered help. More than half of that number have\nsent a total of nearly 6,500 rescuers. Another 2,400 more are still expected to arrive.\nInternational aid for Syria was far more sparse.\nEfforts there have been hampered by the civil war and the isolation of the rebel-held region\nalong the border that is surrounded by Russia-backed government forces.\nSubQuestion No : 42\n\nHow many foreign rescue workers are engaged in the rescue work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2400 rescue workers"
+        },
+        {
+          "id": "b",
+          "text": "110,000 rescue workers"
+        },
+        {
+          "id": "c",
+          "text": "5000 rescue workers"
+        },
+        {
+          "id": "d",
+          "text": "6500 rescue workers"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q103",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 103,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTens of thousands of people who lost their homes in a catastrophic earthquake huddled\naround campfires in the bitter cold and clamoured for food and water on Thursday, three days\nafter the temblor hit Turkey and Syria and killed more than 19,300 on Monday, 6th February,\n2023.\nEmergency crews used pick axes, shovels and jackhammers to dig through twisted metal and\nconcrete - and occasionally still pulled out survivors.\nIn the Turkish city of Antakya, dozens scrambled for aid in front of a truck distributing\nchildren's coats and other supplies. Many of those who lost their homes found shelter in tents,\nstadiums and other temporary accommodation, but others slept outdoors.\nIn Antakya, over 100 bodies were awaiting identification in a makeshift morgue outside a\nhospital.\nAuthorities called off search-and-rescue operations in the cities of Kilis and Sanliurfa, where\ndestruction was not as severe as in other impacted regions.\nThe U.N. is authorised to deliver aid through only one border crossing, and road damage has\nprevented that thus far. U.N. Officials pleaded for humanitarian concerns to take precedence\nover wartime politics.\nThe scale of loss and suffering remained massive. Turkish authorities said on Thursday that\nthe death toll had risen to more than 16,100 in the country, with more than 64,000 injured.\nIn Syria, which includes government-held and rebel-held areas, more than 3,100 have been\nreported dead and more than 5,000 injured.\nRescue teams urged quiet in the hope of hearing stifled pleas for help, and the Syrian\nparamedic group known as the White Helmets noted that every second could mean saving a\nlife. But more and more often, the teams pulled out dead bodies.\nIt was not clear how many people were still unaccounted for in both countries.\nTurkey's disaster-management agency said more than 110,000 rescue personnel were now\ntaking part in the effort and more than 5,500 vehicles, including tractors, cranes, bulldozers\nand excavators had been shipped.\nThe Foreign Ministry said 95 countries have offered help. More than half of that number have\nsent a total of nearly 6,500 rescuers. Another 2,400 more are still expected to arrive.\nInternational aid for Syria was far more sparse.\nEfforts there have been hampered by the civil war and the isolation of the rebel-held region\nalong the border that is surrounded by Russia-backed government forces.\nSubQuestion No : 43\n\nMatch the words with their meaning.\nWords meanings\na. clamoured 1. checked\nb. scrambled 2. screamed\nc. hampered 3. jostled",
+      "options": [
+        {
+          "id": "a",
+          "text": "a-2, b-3, c-1"
+        },
+        {
+          "id": "b",
+          "text": "a-2, b-1, c-3"
+        },
+        {
+          "id": "c",
+          "text": "a -3, b -1, c-2"
+        },
+        {
+          "id": "d",
+          "text": "a-1, b- 3, c-2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q104",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 104,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTens of thousands of people who lost their homes in a catastrophic earthquake huddled\naround campfires in the bitter cold and clamoured for food and water on Thursday, three days\nafter the temblor hit Turkey and Syria and killed more than 19,300 on Monday, 6th February,\n2023.\nEmergency crews used pick axes, shovels and jackhammers to dig through twisted metal and\nconcrete - and occasionally still pulled out survivors.\nIn the Turkish city of Antakya, dozens scrambled for aid in front of a truck distributing\nchildren's coats and other supplies. Many of those who lost their homes found shelter in tents,\nstadiums and other temporary accommodation, but others slept outdoors.\nIn Antakya, over 100 bodies were awaiting identification in a makeshift morgue outside a\nhospital.\nAuthorities called off search-and-rescue operations in the cities of Kilis and Sanliurfa, where\ndestruction was not as severe as in other impacted regions.\nThe U.N. is authorised to deliver aid through only one border crossing, and road damage has\nprevented that thus far. U.N. Officials pleaded for humanitarian concerns to take precedence\nover wartime politics.\nThe scale of loss and suffering remained massive. Turkish authorities said on Thursday that\nthe death toll had risen to more than 16,100 in the country, with more than 64,000 injured.\nIn Syria, which includes government-held and rebel-held areas, more than 3,100 have been\nreported dead and more than 5,000 injured.\nRescue teams urged quiet in the hope of hearing stifled pleas for help, and the Syrian\nparamedic group known as the White Helmets noted that every second could mean saving a\nlife. But more and more often, the teams pulled out dead bodies.\nIt was not clear how many people were still unaccounted for in both countries.\nTurkey's disaster-management agency said more than 110,000 rescue personnel were now\ntaking part in the effort and more than 5,500 vehicles, including tractors, cranes, bulldozers\nand excavators had been shipped.\nThe Foreign Ministry said 95 countries have offered help. More than half of that number have\nsent a total of nearly 6,500 rescuers. Another 2,400 more are still expected to arrive.\nInternational aid for Syria was far more sparse.\nEfforts there have been hampered by the civil war and the isolation of the rebel-held region\nalong the border that is surrounded by Russia-backed government forces.\nSubQuestion No : 44\n\nThe passage highlights all the following except",
+      "options": [
+        {
+          "id": "a",
+          "text": "Syria’s rebel-held areas and the Civil war going on there"
+        },
+        {
+          "id": "b",
+          "text": "the foreign aid being offered to Turkey and Syria"
+        },
+        {
+          "id": "c",
+          "text": "the suffering of people in the earthquake hit areas of Turkey and Syria"
+        },
+        {
+          "id": "d",
+          "text": "the rescue work being carried out in Turkey and Syria"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q105",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 105,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nTens of thousands of people who lost their homes in a catastrophic earthquake huddled\naround campfires in the bitter cold and clamoured for food and water on Thursday, three days\nafter the temblor hit Turkey and Syria and killed more than 19,300 on Monday, 6th February,\n2023.\nEmergency crews used pick axes, shovels and jackhammers to dig through twisted metal and\nconcrete - and occasionally still pulled out survivors.\nIn the Turkish city of Antakya, dozens scrambled for aid in front of a truck distributing\nchildren's coats and other supplies. Many of those who lost their homes found shelter in tents,\nstadiums and other temporary accommodation, but others slept outdoors.\nIn Antakya, over 100 bodies were awaiting identification in a makeshift morgue outside a\nhospital.\nAuthorities called off search-and-rescue operations in the cities of Kilis and Sanliurfa, where\ndestruction was not as severe as in other impacted regions.\nThe U.N. is authorised to deliver aid through only one border crossing, and road damage has\nprevented that thus far. U.N. Officials pleaded for humanitarian concerns to take precedence\nover wartime politics.\nThe scale of loss and suffering remained massive. Turkish authorities said on Thursday that\nthe death toll had risen to more than 16,100 in the country, with more than 64,000 injured.\nIn Syria, which includes government-held and rebel-held areas, more than 3,100 have been\nreported dead and more than 5,000 injured.\nRescue teams urged quiet in the hope of hearing stifled pleas for help, and the Syrian\nparamedic group known as the White Helmets noted that every second could mean saving a\nlife. But more and more often, the teams pulled out dead bodies.\nIt was not clear how many people were still unaccounted for in both countries.\nTurkey's disaster-management agency said more than 110,000 rescue personnel were now\ntaking part in the effort and more than 5,500 vehicles, including tractors, cranes, bulldozers\nand excavators had been shipped.\nThe Foreign Ministry said 95 countries have offered help. More than half of that number have\nsent a total of nearly 6,500 rescuers. Another 2,400 more are still expected to arrive.\nInternational aid for Syria was far more sparse.\nEfforts there have been hampered by the civil war and the isolation of the rebel-held region\nalong the border that is surrounded by Russia-backed government forces.\nSubQuestion No : 45\n\nWhy is the International aid much lesser in Syria than in Turkey?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Because Syria is a war –torn country and there are areas under rebels."
+        },
+        {
+          "id": "b",
+          "text": "Because the destruction was not as severe in Syria as in Turkey."
+        },
+        {
+          "id": "c",
+          "text": "Because the UN is allowed only one border crossing and Syria is not allowing that."
+        },
+        {
+          "id": "d",
+          "text": "Because the roads have been damaged there"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q106",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 106,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Match the columns.\n\nNutrients | Examples\na. Protein | i. Calcium, Phosphorous\nb. Carbohydrates | ii. Cholesterol\nc. Fat | iii. Glucose\nd. Minerals | iv. Myosin",
+      "options": [
+        {
+          "id": "a",
+          "text": "a-i, b-ii, c-ii, d-iv"
+        },
+        {
+          "id": "b",
+          "text": "a-iii, b-iv, c-ii, d-i"
+        },
+        {
+          "id": "c",
+          "text": "a-i, b-ii, c-iii, d-iv"
+        },
+        {
+          "id": "d",
+          "text": "a-iv, b-iii, c-ii, d-i"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q107",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 107,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "In India, who appoints the Advocate General of a State?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Governor of the State"
+        },
+        {
+          "id": "b",
+          "text": "Prime Minister of India"
+        },
+        {
+          "id": "c",
+          "text": "President of India"
+        },
+        {
+          "id": "d",
+          "text": "Chief Minister of the State"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q108",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 108,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "When did the Constitution of WHO come into force - a date which we now celebrate as\nWorld Health Day every year?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 April 1948"
+        },
+        {
+          "id": "b",
+          "text": "7 April 1948"
+        },
+        {
+          "id": "c",
+          "text": "6 April 1948"
+        },
+        {
+          "id": "d",
+          "text": "8 April 1948"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q109",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "India was named ‘Bharat’ after the name of the Bharat tribe. In which of the following\nVedas is this tribe first mentioned?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rigveda"
+        },
+        {
+          "id": "b",
+          "text": "Samaveda"
+        },
+        {
+          "id": "c",
+          "text": "Atharvaveda"
+        },
+        {
+          "id": "d",
+          "text": "Yajurveda"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q110",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "What do you call the drugs that bind to the receptor site and inhibit its natural\nfunction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Antidepressants"
+        },
+        {
+          "id": "b",
+          "text": "Agonist"
+        },
+        {
+          "id": "c",
+          "text": "Antagonists"
+        },
+        {
+          "id": "d",
+          "text": "Depressants"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q111",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 111,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following statements is/are CORRECT with respect to Draft Information\nTechnology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021,\nproposed in 2022?\nA. Online games will have to register with a self-regulatory body, and only games\ncleared by the body will be allowed to legally operate in India.\nB. Online gaming companies will not be allowed to engage in betting on the outcome\nof games, the proposed rules say.\nC. According to the rules, there could be more than one self-regulatory body.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A and B only"
+        },
+        {
+          "id": "b",
+          "text": "A, B and C"
+        },
+        {
+          "id": "c",
+          "text": "B and C only"
+        },
+        {
+          "id": "d",
+          "text": "A and C only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q112",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 112,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "When was the None of the Above (NOTA) ballot option first implemented in India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2015"
+        },
+        {
+          "id": "b",
+          "text": "2004"
+        },
+        {
+          "id": "c",
+          "text": "2013"
+        },
+        {
+          "id": "d",
+          "text": "2010"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q113",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 113,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following is/are one of the United Nations Sustainable Development\nGoals?\n(A) Zero Hunger\n(B) Climate Action\n(C) Life Below Water\n(D) Quality Education",
+      "options": [
+        {
+          "id": "a",
+          "text": "A, B, C and D"
+        },
+        {
+          "id": "b",
+          "text": "A and B"
+        },
+        {
+          "id": "c",
+          "text": "B and C"
+        },
+        {
+          "id": "d",
+          "text": "A, C and D"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q114",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 114,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "Match the columns.\n\nColumn-A | Column-B\ni. Electric current | a. Henry\nii. Potential difference | b. Farad\niii. Capacitance | c. Volt\niv. Inductance | d. Ampere",
+      "options": [
+        {
+          "id": "a",
+          "text": "i-a, ii-b, iii-c, iv-d"
+        },
+        {
+          "id": "b",
+          "text": "i-b, ii-a, iii-c, iv-d"
+        },
+        {
+          "id": "c",
+          "text": "i-d, ii-c, iii-b, iv-a"
+        },
+        {
+          "id": "d",
+          "text": "i-a, ii-c, iii-b, iv-d"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q115",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 115,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "The Supreme Court of India rejected the plea of ___________ to quash the summons\nissued by the Delhi Legislative Assembly’s Committee on Peace and Harmony for\ninquiry related to the Delhi riots in February 2020.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Instagram"
+        },
+        {
+          "id": "b",
+          "text": "Snapchat"
+        },
+        {
+          "id": "c",
+          "text": "Facebook"
+        },
+        {
+          "id": "d",
+          "text": "Twitter"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q116",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 116,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Which crops are benefitted from the temperate cyclones arising from the\nMediterranean Sea that cause rainfall in Punjab?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rabi crops"
+        },
+        {
+          "id": "b",
+          "text": "Zaid crops"
+        },
+        {
+          "id": "c",
+          "text": "Cash crops"
+        },
+        {
+          "id": "d",
+          "text": "Kharif crops"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q117",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 117,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "The population of India is _____ according to Census 2011.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.4 billion"
+        },
+        {
+          "id": "b",
+          "text": "1.21 billion"
+        },
+        {
+          "id": "c",
+          "text": "1.5 billion"
+        },
+        {
+          "id": "d",
+          "text": "1.11 billion"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q118",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 118,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following statements are correct regarding the Supreme Court judgement\non validity of 103rd Constitutional Amendment Act?\nA. The Supreme Court of India’s Constitutional Bench for this case consisted of 5\njudges.\nB. The Constitutional Bench upholds the 10% of EWS reservation with 3-2 majority.\nC. As per the Supreme Court judgement, the 103rd Constitutional Amendment is valid\nalthough it is violating the Basic Structure of the Indian Constitution.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A, B and C"
+        },
+        {
+          "id": "b",
+          "text": "A and C only"
+        },
+        {
+          "id": "c",
+          "text": "B and C only"
+        },
+        {
+          "id": "d",
+          "text": "A and B only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q119",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 119,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "Who found an empirical relationship between the half-life of α decay and the\nenergy of the emitted α particles in 1911?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fermi and Meitner"
+        },
+        {
+          "id": "b",
+          "text": "Geiger and Nuttall"
+        },
+        {
+          "id": "c",
+          "text": "Chadwick and Lawrence"
+        },
+        {
+          "id": "d",
+          "text": "Soddy and Aston"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q120",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 120,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Nutritional care during illness is an organised group of activities which consists of all\nof the following,\nEXCEPT:",
+      "options": [
+        {
+          "id": "a",
+          "text": "assessing psychological stress"
+        },
+        {
+          "id": "b",
+          "text": "assessing nutritional status"
+        },
+        {
+          "id": "c",
+          "text": "planning and prioritising nutrition intervention(s) to meet nutritional needs"
+        },
+        {
+          "id": "d",
+          "text": "diagnosis of nutritional problems"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q121",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 121,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "Which of the following Articles mentions about a Uniform Civil Code throughout the\nterritory of India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Article 44"
+        },
+        {
+          "id": "b",
+          "text": "Article 39"
+        },
+        {
+          "id": "c",
+          "text": "Article 40"
+        },
+        {
+          "id": "d",
+          "text": "Article 50"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q122",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 122,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "Identify the correct statement.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Newton is a unit of force."
+        },
+        {
+          "id": "b",
+          "text": "Newton is a unit of power."
+        },
+        {
+          "id": "c",
+          "text": "Joule is a unit of force."
+        },
+        {
+          "id": "d",
+          "text": "Joule is a unit of power."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q123",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 123,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following statements is/are correct regarding Government of India’s New\nIntegrated Food Security Scheme?\nA. This New Integrated Food Security Scheme has been started from 1 January 2023.\nB. The Government of India targeted to supply food grains to more than 80 crores\nbeneficiaries under the National Food Security Act.\nC. First time this food grains supply programme was brought under the Ministry of\nSocial Justice for effective implementation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "B and C only"
+        },
+        {
+          "id": "b",
+          "text": "A and C only"
+        },
+        {
+          "id": "c",
+          "text": "A, B and C"
+        },
+        {
+          "id": "d",
+          "text": "A and B only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q124",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 124,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Match the columns.\n\nSlash and burn agriculture | Associated State\n(A) Dahiya | (I) Jharkhand\n(B) Kuruwa | (II) Odisha\n(C) Bringa | (III) Andhra Pradesh\n(D) Penda | (IV) Madhya Pradesh",
+      "options": [
+        {
+          "id": "a",
+          "text": "A-IV, B-II, C-I, D-III"
+        },
+        {
+          "id": "b",
+          "text": "A-IV, B-III, C-I, D-II"
+        },
+        {
+          "id": "c",
+          "text": "A-IV, B-I, C-II, D-III"
+        },
+        {
+          "id": "d",
+          "text": "A-III, B-I, C-II, D-IV"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q125",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 125,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "The intervention of the government whether to expand demand or reduce it\nconstitutes the ___________.",
+      "options": [
+        {
+          "id": "a",
+          "text": "speculative function"
+        },
+        {
+          "id": "b",
+          "text": "redistribution function"
+        },
+        {
+          "id": "c",
+          "text": "stabilisation function"
+        },
+        {
+          "id": "d",
+          "text": "transaction function"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q126",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 126,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "Who had assumed the title of Balban?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kabir Khan"
+        },
+        {
+          "id": "b",
+          "text": "Farid Khan"
+        },
+        {
+          "id": "c",
+          "text": "Ulugh Khan"
+        },
+        {
+          "id": "d",
+          "text": "Ayaz Khan"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q127",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 127,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "In 1845, which German chemist published a method for the synthesis of acetic acid, a\nnatural product containing two carbon atoms?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Friedrich Wohler"
+        },
+        {
+          "id": "b",
+          "text": "Marcellin Berthelot"
+        },
+        {
+          "id": "c",
+          "text": "Joseph Gay-Lussac"
+        },
+        {
+          "id": "d",
+          "text": "Hermann Kolbe"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q128",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 128,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "Assume that exchange rate between the US Dollar and Indian Rupee is $1= ₹55. Now if\nthis exchange rate increases to $1 = ₹60, then in this case the Indian Rupee has ____\nin comparison to the US dollar.",
+      "options": [
+        {
+          "id": "a",
+          "text": "depreciated"
+        },
+        {
+          "id": "b",
+          "text": "appreciated"
+        },
+        {
+          "id": "c",
+          "text": "Demonetised"
+        },
+        {
+          "id": "d",
+          "text": "overvalued"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q129",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 129,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Consider the following statements about the main reasons for the excessive cold in\nnorth India during the cold weather season and identify which of the statements are\ncorrect.\n1.States like Punjab, Haryana and Rajasthan, being far away from the moderating\ninfluence of sea, experience continental climate.\n2.The snowfall in the nearby Himalayan ranges creates a cold wave situation.\n3.Around February, the cold winds coming from the Caspian Sea and Turkmenistan\nbring a cold wave along with frost and fog over the northwestern parts of India.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "d",
+          "text": "1 and 3 only"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q130",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 130,
+      "sectionId": "general-awareness",
+      "topicId": "modern-history",
+      "language": "en",
+      "prompt": "In which year, the Koya rebellion took place in the eastern Godavari tract?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1882-1883"
+        },
+        {
+          "id": "b",
+          "text": "1874-1875"
+        },
+        {
+          "id": "c",
+          "text": "1879-1880"
+        },
+        {
+          "id": "d",
+          "text": "1887-1888"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q131",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 131,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "A ______ is a networking device that filters network traffic while connecting multiple computers or communicating devices.",
+      "options": [
+        {
+          "id": "a",
+          "text": "router"
+        },
+        {
+          "id": "b",
+          "text": "gateway"
+        },
+        {
+          "id": "c",
+          "text": "switch"
+        },
+        {
+          "id": "d",
+          "text": "repeater"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q132",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 132,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "Which of the following is not a LibreOffice Software Suite program?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LibreOffice Writer"
+        },
+        {
+          "id": "b",
+          "text": "LibreOffice Excel"
+        },
+        {
+          "id": "c",
+          "text": "LibreOffice Calc"
+        },
+        {
+          "id": "d",
+          "text": "LibreOffice Impress"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q133",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 133,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Which among the following is not a magnetic storage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Winchester disk"
+        },
+        {
+          "id": "b",
+          "text": "Floppy Drive"
+        },
+        {
+          "id": "c",
+          "text": "Memory Card"
+        },
+        {
+          "id": "d",
+          "text": "Magnetic Tape"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q134",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 134,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Which among the following type of computer is also known as notebook?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Micro Computer"
+        },
+        {
+          "id": "b",
+          "text": "Multi Core"
+        },
+        {
+          "id": "c",
+          "text": "Work Station"
+        },
+        {
+          "id": "d",
+          "text": "Laptop Computer"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q135",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 135,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "______ is the bit-rate of available or consumed information capacity expressed typically in metric multiples of bits per second.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Frequency"
+        },
+        {
+          "id": "b",
+          "text": "Protocol"
+        },
+        {
+          "id": "c",
+          "text": "Speed"
+        },
+        {
+          "id": "d",
+          "text": "Bandwidth"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q136",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 136,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "______ holds address of the active memory location.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stack pointer"
+        },
+        {
+          "id": "b",
+          "text": "Program Counter"
+        },
+        {
+          "id": "c",
+          "text": "Memory Address Register"
+        },
+        {
+          "id": "d",
+          "text": "Instruction Register"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q137",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 137,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "Which of the following shortcut key is used to select all cells of the current row in MS-Excel 2010 worksheet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shift+Page down"
+        },
+        {
+          "id": "b",
+          "text": "Ctrl+Spacebar"
+        },
+        {
+          "id": "c",
+          "text": "Shift+Page up"
+        },
+        {
+          "id": "d",
+          "text": "Shift+Spacebar"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q138",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 138,
+      "sectionId": "computer-knowledge",
+      "topicId": "encryption-and-data-integrity",
+      "language": "en",
+      "prompt": "______ records everything you type on your PC in order to obtain your log-in name, passwords and other sensitive information.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Virus"
+        },
+        {
+          "id": "b",
+          "text": "Keyloggers"
+        },
+        {
+          "id": "c",
+          "text": "Worms"
+        },
+        {
+          "id": "d",
+          "text": "Ransomware"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q139",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 139,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "Crypto Locker is a form of which of the following?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ransomware"
+        },
+        {
+          "id": "b",
+          "text": "Adware"
+        },
+        {
+          "id": "c",
+          "text": "Spyware"
+        },
+        {
+          "id": "d",
+          "text": "Worms"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q140",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 140,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which of the following is a web browser created and developed by Microsoft?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Opera"
+        },
+        {
+          "id": "b",
+          "text": "Chrome"
+        },
+        {
+          "id": "c",
+          "text": "Edge"
+        },
+        {
+          "id": "d",
+          "text": "Brave"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q141",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 141,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "In MS-Word 365, Ctrl + E is the keyboard shortcut to ______.",
+      "options": [
+        {
+          "id": "a",
+          "text": "justify the selected text"
+        },
+        {
+          "id": "b",
+          "text": "centre align the selected text"
+        },
+        {
+          "id": "c",
+          "text": "right align the selected text"
+        },
+        {
+          "id": "d",
+          "text": "display the file menu options"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q142",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 142,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Consider the following statements regarding line spacing of a paragraph in MS-Word 2010:\n\nP: Line spacing determines the amount of vertical space between lines of text in a paragraph.\nQ: Line spacing determines the amount of diagonal space between lines of text in a paragraph.\n\nWhich of the following statement(s) is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only P"
+        },
+        {
+          "id": "b",
+          "text": "Both P and Q"
+        },
+        {
+          "id": "c",
+          "text": "Neither P nor Q"
+        },
+        {
+          "id": "d",
+          "text": "Only Q"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q143",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 143,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which one of the following folders is used to store deleted emails?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trash"
+        },
+        {
+          "id": "b",
+          "text": "Spam"
+        },
+        {
+          "id": "c",
+          "text": "Inbox"
+        },
+        {
+          "id": "d",
+          "text": "Drafts"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q144",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 144,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Which among the following ports is also called as mouse port?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Video Graphic Array"
+        },
+        {
+          "id": "b",
+          "text": "High Definition Media Interface"
+        },
+        {
+          "id": "c",
+          "text": "Firewire"
+        },
+        {
+          "id": "d",
+          "text": "PS/2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q145",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 145,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "______ displays a list of utilities to configure the computer system and install software and hardware.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run"
+        },
+        {
+          "id": "b",
+          "text": "Control Panel"
+        },
+        {
+          "id": "c",
+          "text": "Taskbar"
+        },
+        {
+          "id": "d",
+          "text": "Help and Support"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q146",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 146,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "______ was the first browser to display images inline with text instead of displaying images in a separate window.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mozilla"
+        },
+        {
+          "id": "b",
+          "text": "Mosaic"
+        },
+        {
+          "id": "c",
+          "text": "Lynx"
+        },
+        {
+          "id": "d",
+          "text": "Opera"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q147",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 147,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "______ are a set of wires, which carries a group of bits in parallel and has an associated control scheme. It provides a communication path between two or more devices of a computer system.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buses"
+        },
+        {
+          "id": "b",
+          "text": "Control Unit"
+        },
+        {
+          "id": "c",
+          "text": "Register"
+        },
+        {
+          "id": "d",
+          "text": "Cache"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q148",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 148,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "What will the function given below return in MS-Excel 2010?\n\n=MATCH(12,{10,13,30,40,60},1)",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "#N/A"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q149",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 149,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Which among the following statements is incorrect for input devices?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Input devices are also called as peripheral device."
+        },
+        {
+          "id": "b",
+          "text": "Input devices accepts user data."
+        },
+        {
+          "id": "c",
+          "text": "Input devices helps computer in receiving data."
+        },
+        {
+          "id": "d",
+          "text": "Optical Mark Reader is an input device."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230307-q150",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230307",
+      "sourceQuestionNumber": 150,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Which among the following statements is incorrect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A magnetic tape consists of vertical columns called frames."
+        },
+        {
+          "id": "b",
+          "text": "Magnetic tape consists of horizontal rows called channels or tracks."
+        },
+        {
+          "id": "c",
+          "text": "Magnetic tape drivers are not suitable for storage of data that need to be accessed randomly."
+        },
+        {
+          "id": "d",
+          "text": "There is no addressing in the magnetic tapes."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    }
+  ]
+}
