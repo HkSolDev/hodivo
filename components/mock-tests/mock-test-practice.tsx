@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type {
   ClientMockQuestion,
@@ -61,6 +61,35 @@ export function MockTestPractice({
   const [missedFirst, setMissedFirst] = useState(true);
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(() => {
+    if (attemptId) return;
+    let cancelled = false;
+    fetch(
+      `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/start`,
+      { method: 'POST' },
+    )
+      .then(async (response) => {
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          attemptId?: string;
+          questionIds?: string[];
+        };
+        if (cancelled) return;
+        if (typeof data.attemptId === 'string') {
+          setAttemptId(data.attemptId);
+        }
+        if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
+          setActiveIds(data.questionIds);
+        }
+      })
+      .catch(() => {
+        // Keep UI responsive; submitAttempt will report if attemptId is missing.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attemptId, set.examKey, set.setSlug]);
 
   const activeQuestions = activeIds
     .map((id) => set.questions.find((q) => q.id === id))
@@ -239,7 +268,7 @@ export function MockTestPractice({
       <div className={styles.previewBanner}>
         <span>
           <strong>{set.title}</strong>
-          {isRetryAttempt ? ' · Retry missed & skipped' : ''} · Local preview
+          {isRetryAttempt ? ' · Retry missed & skipped' : ''} · Untimed practice
           (derived answers)
         </span>
         <span>
@@ -493,9 +522,9 @@ export function MockTestResultsView({
 
       {!hasMarks ? (
         <p className="notice">
-          <strong>Local preview with derived answers.</strong> Sitting date and
-          paper attribution are draft metadata pending source verification. Only
-          correct, incorrect, and skipped counts are shown; marks and
+          <strong>Untimed practice with derived answers.</strong> Sitting date
+          and paper attribution are draft metadata pending source verification.
+          Only correct, incorrect, and skipped counts are shown; marks and
           negative-marking rules are excluded until officially verified.
         </p>
       ) : null}

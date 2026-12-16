@@ -8,7 +8,9 @@ import {
   isPaperModeActive,
   resolveActiveNavHref,
 } from '../components/layout/primary-navigation.js';
+import Fastify from 'fastify';
 import { MockTestPractice } from '../components/mock-tests/mock-test-practice.js';
+import { MockTestExamView } from '../components/mock-tests/mock-test-exam-view.js';
 import {
   canEnableTimedMock,
   getMockTestCatalogue,
@@ -22,7 +24,8 @@ import {
   type StoredQuestionRecord,
 } from '../src/lib/mock-tests.js';
 import { localMockTestAttemptStore } from '../src/lib/mock-test-rules.js';
-import { POST as submitMockTest } from '../app/mock-tests/[examKey]/[setSlug]/submit/route.js';
+import { registerMockTestRoutes } from '../src/routes/mock-tests.js';
+import { prisma } from '../src/db.js';
 
 test('Papers and Typing navigation expose disclosure buttons and active route matching', () => {
   assert.deepEqual(
@@ -194,34 +197,57 @@ test('Stage 2: MockTestPractice renders Question 1 of 7 one-at-a-time with no du
   assert.doesNotMatch(html, /If x = 4 \+ √6 and y = 4 - √6/);
 });
 
-test('Stage 2: POST /mock-tests/[examKey]/[setSlug]/submit requires server attemptId and validates payloads', async () => {
-  const missingAttemptId = await submitMockTest(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers: {} }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
-      }),
-    },
+test('Stage 2: Topic set renders Question 1 of 1 and exam page groups topics under sections', async () => {
+  const topicSet = getMockTestSetForClient(
+    'ssc-cgl',
+    'topic-quantitative-aptitude--ratio-and-proportion',
   );
-  assert.equal(missingAttemptId.status, 400);
+  assert.ok(topicSet);
+  assert.equal(topicSet.questionCount, 1);
+  const topicHtml = renderToStaticMarkup(
+    React.createElement(MockTestPractice, { set: topicSet }),
+  );
+  assert.match(topicHtml, /Question 1 of 1/);
+  assert.match(topicHtml, /Untimed practice/);
 
-  const notFound = await submitMockTest(
-    new Request('http://localhost:8080/mock-tests/ssc-cgl/missing/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ attemptId: 'unknown-id', answers: {} }),
-    }),
-    { params: Promise.resolve({ examKey: 'ssc-cgl', setSlug: 'missing' }) },
+  const examData = getMockTestExamPage('ssc-cgl');
+  assert.ok(examData);
+  const pageHtml = renderToStaticMarkup(
+    React.createElement(MockTestExamView, { data: examData }),
   );
-  assert.equal(notFound.status, 404);
+  assert.match(pageHtml, /Practice by section &amp; topic/);
+  assert.match(pageHtml, /Quantitative Aptitude/);
+  assert.match(pageHtml, /Ratio And Proportion/);
+  assert.match(pageHtml, /Ranking And Order/);
+  assert.match(pageHtml, /One Word Substitution/);
+  assert.match(pageHtml, /Untimed practice · Derived answers/);
+});
+
+test('Stage 2: Fastify /api/mock-tests/:examKey/:setSlug/submit validates payloads and local store grades full attempt', async () => {
+  const app = Fastify();
+  registerMockTestRoutes(app, prisma, prisma);
+
+  const missingAttemptId = await app.inject({
+    method: 'POST',
+    url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
+    payload: { answers: {} },
+  });
+  assert.equal(missingAttemptId.statusCode, 400);
+
+  const missingOwnerCookie = await app.inject({
+    method: 'POST',
+    url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
+    payload: { attemptId: 'unknown-id', answers: {} },
+  });
+  assert.equal(missingOwnerCookie.statusCode, 404);
+
+  const notFound = await app.inject({
+    method: 'POST',
+    url: '/api/mock-tests/ssc-cgl/Invalid_Slug/submit',
+    payload: { attemptId: 'unknown-id', answers: {} },
+  });
+  assert.equal(notFound.statusCode, 404);
+  await app.close();
 
   const stored = getStoredQuestionsForSet('ssc-cgl', '2024-tier-2-paper-1');
   assert.ok(stored);
@@ -233,78 +259,25 @@ test('Stage 2: POST /mock-tests/[examKey]/[setSlug]/submit requires server attem
     rule: null,
   });
 
-  // Rejects an answer referencing an unknown question ID
-  const unknownQuestionRes = await submitMockTest(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: attempt.attemptId,
-          answers: { 'non-existent-q999': 'a' },
-        }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
+  assert.throws(
+    () =>
+      localMockTestAttemptStore.submitAttempt(attempt.attemptId, {
+        'non-existent-q999': 'a',
       }),
-    },
+    /Question/i,
   );
-  assert.equal(unknownQuestionRes.status, 400);
+  assert.throws(
+    () =>
+      localMockTestAttemptStore.submitAttempt(attempt.attemptId, {
+        'ssc-cgl-2024-t2-p1-q3': 'z',
+      }),
+    /option/i,
+  );
 
-  // Rejects an answer referencing an option that does not exist on that question
-  const invalidOptionRes = await submitMockTest(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: attempt.attemptId,
-          answers: { 'ssc-cgl-2024-t2-p1-q3': 'z' },
-        }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
-      }),
-    },
-  );
-  assert.equal(invalidOptionRes.status, 400);
-
-  const ok = await submitMockTest(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: attempt.attemptId,
-          answers: {
-            'ssc-cgl-2024-t2-p1-q3': 'c',
-            'ssc-cgl-2024-t2-p1-q5': 'a',
-          },
-        }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
-      }),
-    },
-  );
-  assert.equal(ok.status, 200);
-  const payload = (await ok.json()) as {
-    counts: { correct: number; incorrect: number; skipped: number };
-    review: Array<{ id: string; derivedAnswerOptionId: string }>;
-    retryQuestionIds: string[];
-  };
+  const payload = localMockTestAttemptStore.submitAttempt(attempt.attemptId, {
+    'ssc-cgl-2024-t2-p1-q3': 'c',
+    'ssc-cgl-2024-t2-p1-q5': 'a',
+  });
   assert.deepEqual(payload.counts, { correct: 1, incorrect: 1, skipped: 5 });
   assert.equal(
     payload.review.find((r) => r.id === 'ssc-cgl-2024-t2-p1-q5')

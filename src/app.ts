@@ -8,6 +8,7 @@ import { createPublicJobsCache } from './lib/public-jobs-cache.js';
 import { createPublicPapersCache } from './lib/public-papers-cache.js';
 import { registerPublicRoutes } from './routes/public.js';
 import { registerPublicPapersRoutes } from './routes/papers.js';
+import { registerMockTestRoutes } from './routes/mock-tests.js';
 import { handleMatch } from './routes/match.js';
 import { handleExplain } from './routes/explain.js';
 import { handleIngest } from './routes/ingest.js';
@@ -114,6 +115,7 @@ export function buildApp(
     publicJobsCache?.readVisitorCounts,
   );
   registerPublicPapersRoutes(app, database, publicPapersCache);
+  registerMockTestRoutes(app, undefined, database, env);
   registerTypingPracticeRoutes(app, typingDatabase);
   registerTypingExamRoutes(app, examCatalogue);
   const config = auth ? null : readAuthConfig(env);

@@ -1,19 +1,24 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getMockTestCatalogue } from '../../src/lib/mock-tests';
+import { connection } from 'next/server';
+import { fetchMockTestCatalogue } from '../../components/mock-tests/mock-test-data';
 import paperStyles from '../../components/papers/papers.module.css';
 import styles from '../../components/mock-tests/mock-tests.module.css';
 
 export const metadata: Metadata = {
-  title: 'Mock Tests | Local Practice Preview',
+  title: 'Mock Tests | Untimed Practice',
   description:
-    'Interactive previous-year question bank and mock practice sets on Hodivo.',
+    'Interactive previous-year question bank and untimed topic practice on Hodivo.',
   robots: { index: false, follow: false },
 };
 
 export default async function MockTestsCataloguePage() {
-  const exams = getMockTestCatalogue();
+  await connection();
+  const { exams, unavailable } = await fetchMockTestCatalogue();
+  if (unavailable) {
+    throw new Error('Mock tests are temporarily unavailable');
+  }
 
   return (
     <div className={paperStyles.page}>
@@ -21,7 +26,7 @@ export default async function MockTestsCataloguePage() {
         <h1>Mock tests</h1>
         <p className="muted">
           Choose your exam to practice previous-year sets, sections, or topics ·
-          Local V0 preview
+          Untimed practice
         </p>
       </header>
 
@@ -31,7 +36,7 @@ export default async function MockTestsCataloguePage() {
             <div className={styles.setCardHeader}>
               <span className="badge">{exam.groupLabel}</span>
               <span className={paperStyles.badge}>
-                Local preview · Derived answers
+                Untimed practice · Derived answers
               </span>
             </div>
 

@@ -22,8 +22,6 @@ import {
   gradeMockTestSubmission,
   type StoredQuestionRecord,
 } from '../src/lib/mock-tests.js';
-import { POST as submitRoute } from '../app/mock-tests/[examKey]/[setSlug]/submit/route.js';
-import { POST as retryRoute } from '../app/mock-tests/[examKey]/[setSlug]/retry/route.js';
 
 function makeIllustrativeRule(
   overrides: Partial<ExamRuleVersion> = {},
@@ -449,7 +447,7 @@ test('9. Marking breakdown includes nonzero blank award term in the equation', (
   );
 });
 
-test('10. Live submit and retry routes use server-owned attemptId and derive 6-question retry', async () => {
+test('10. Server-owned attempt store derives 6-question retry and grades only retry questions', () => {
   const stored = getStoredQuestionsForSet('ssc-cgl', '2024-tier-2-paper-1');
   assert.ok(stored);
   const attempt = localMockTestAttemptStore.startAttempt({
@@ -460,85 +458,23 @@ test('10. Live submit and retry routes use server-owned attemptId and derive 6-q
     rule: null,
   });
 
-  const submitRes = await submitRoute(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: attempt.attemptId,
-          answers: {
-            'ssc-cgl-2024-t2-p1-q3': 'c',
-            'ssc-cgl-2024-t2-p1-q5': 'a',
-          },
-        }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
-      }),
-    },
-  );
-  assert.equal(submitRes.status, 200);
-  const submitted = (await submitRes.json()) as {
-    attemptId: string;
-    counts: { correct: number; incorrect: number; skipped: number };
-    retryQuestionIds: string[];
-  };
-  assert.equal(submitted.attemptId, attempt.attemptId);
+  const submitted = localMockTestAttemptStore.submitAttempt(attempt.attemptId, {
+    'ssc-cgl-2024-t2-p1-q3': 'c',
+    'ssc-cgl-2024-t2-p1-q5': 'a',
+  });
   assert.deepEqual(submitted.counts, { correct: 1, incorrect: 1, skipped: 5 });
   assert.equal(submitted.retryQuestionIds.length, 6);
 
-  const retryRes = await retryRoute(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/retry',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ priorAttemptId: attempt.attemptId }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
-      }),
-    },
+  const retryAttempt = localMockTestAttemptStore.startRetryFromAttempt(
+    attempt.attemptId,
   );
-  assert.equal(retryRes.status, 200);
-  const retryData = (await retryRes.json()) as {
-    attemptId: string;
-    questionIds: string[];
-  };
-  assert.equal(retryData.questionIds.length, 6);
-  assert.ok(!retryData.questionIds.includes('ssc-cgl-2024-t2-p1-q3'));
+  assert.equal(retryAttempt.questionIds.length, 6);
+  assert.ok(!retryAttempt.questionIds.includes('ssc-cgl-2024-t2-p1-q3'));
 
-  const retrySubmitRes = await submitRoute(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: retryData.attemptId,
-          answers: { 'ssc-cgl-2024-t2-p1-q5': 'c' },
-        }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
-      }),
-    },
+  const retryGraded = localMockTestAttemptStore.submitAttempt(
+    retryAttempt.attemptId,
+    { 'ssc-cgl-2024-t2-p1-q5': 'c' },
   );
-  assert.equal(retrySubmitRes.status, 200);
-  const retryGraded = (await retrySubmitRes.json()) as {
-    counts: { correct: number; incorrect: number; skipped: number };
-  };
   assert.deepEqual(retryGraded.counts, {
     correct: 1,
     incorrect: 0,
@@ -613,32 +549,7 @@ test('11. Verified SSC CGL 2024 Tier II Paper I rule enforces 150 MCQs, 450 raw 
     'sim-quantitative-aptitude-2',
     'b',
   );
-  const res = await submitRoute(
-    new Request(
-      'http://localhost:8080/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          attemptId: scoredAttempt.attemptId,
-          answers: {},
-        }),
-      },
-    ),
-    {
-      params: Promise.resolve({
-        examKey: 'ssc-cgl',
-        setSlug: '2024-tier-2-paper-1',
-      }),
-    },
-  );
-  assert.equal(res.status, 200);
-  const body = (await res.json()) as {
-    overallMarksScaled: number;
-    maxMarksScaled: number;
-    rawMaxMarksScaled: number;
-    sectionScores: Array<{ sectionId: string; marksScaled: number }>;
-  };
+  const body = localMockTestAttemptStore.submitAttempt(scoredAttempt.attemptId, {});
   assert.equal(body.overallMarksScaled, 200);
   assert.equal(body.maxMarksScaled, 39000);
   assert.equal(body.rawMaxMarksScaled, 45000);
