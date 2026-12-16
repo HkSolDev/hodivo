@@ -1,0 +1,629 @@
+'use client';
+
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
+import type {
+  ClientMockQuestion,
+  ClientMockTestSet,
+  MockTestGradeResult,
+} from '../../src/lib/mock-tests';
+import type { SectionScoreSummary } from '../../src/lib/mock-test-rules';
+import styles from './mock-tests.module.css';
+
+export interface ScoredDisplayFields {
+  readonly attemptId?: string | null;
+  readonly ruleLabel?: string | null;
+  readonly markingScale?: number | null;
+  readonly overallMarksScaled?: number | null;
+  readonly maxMarksScaled?: number | null;
+  readonly markingBreakdown?: string | null;
+  readonly sectionScores?: readonly SectionScoreSummary[];
+}
+
+export type MockTestDisplayResult = MockTestGradeResult & ScoredDisplayFields;
+
+function formatMarks(scaled: number, scale: number): string {
+  const value = scaled / scale;
+  return Number.isInteger(value)
+    ? String(value)
+    : value.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function optionLabel(
+  question: ClientMockQuestion,
+  optionId: string | null,
+): string {
+  if (!optionId) return 'Skipped';
+  const found = question.options.find((opt) => opt.id === optionId);
+  return found ? `${found.id.toUpperCase()}. ${found.text}` : optionId;
+}
+
+export function MockTestPractice({
+  set,
+  initialAttemptId,
+}: {
+  set: ClientMockTestSet;
+  initialAttemptId?: string | null;
+}) {
+  const [attemptId, setAttemptId] = useState<string | null>(
+    initialAttemptId ?? null,
+  );
+  const [activeIds, setActiveIds] = useState<string[]>(() =>
+    set.questions.map((q) => q.id),
+  );
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string | null>>({});
+  const [confirmingSkip, setConfirmingSkip] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryError, setRetryError] = useState<string | null>(null);
+  const [result, setResult] = useState<MockTestDisplayResult | null>(null);
+  const [missedFirst, setMissedFirst] = useState(true);
+  const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
+
+  const activeQuestions = activeIds
+    .map((id) => set.questions.find((q) => q.id === id))
+    .filter((q): q is ClientMockQuestion => Boolean(q));
+
+  const currentQuestion = activeQuestions[currentIndex] ?? activeQuestions[0];
+  const answeredCount = activeQuestions.filter(
+    (q) => typeof answers[q.id] === 'string' && answers[q.id] !== null,
+  ).length;
+  const blankCount = activeQuestions.length - answeredCount;
+  const isRetryAttempt = activeQuestions.length < set.questions.length;
+
+  const jumpToQuestion = (nextIndex: number) => {
+    if (nextIndex < 0 || nextIndex >= activeQuestions.length) return;
+    setCurrentIndex(nextIndex);
+    setConfirmingSkip(false);
+    requestAnimationFrame(() => {
+      questionHeadingRef.current?.focus();
+    });
+  };
+
+  const selectOption = (questionId: string, optionId: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+    setConfirmingSkip(false);
+  };
+
+  const clearOption = (questionId: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: null }));
+    setConfirmingSkip(false);
+  };
+
+  const submitAttempt = async () => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      const response = await fetch(
+        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/submit`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            attemptId,
+            answers,
+          }),
+        },
+      );
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(body.error ?? 'Could not grade this practice set.');
+      }
+      const graded = (await response.json()) as MockTestDisplayResult;
+      setResult(graded);
+      setConfirmingSkip(false);
+      requestAnimationFrame(() => {
+        resultHeadingRef.current?.scrollIntoView({
+          block: 'start',
+          behavior: 'smooth',
+        });
+        resultHeadingRef.current?.focus();
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not grade this practice set.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (blankCount > 0 && !confirmingSkip) {
+      setConfirmingSkip(true);
+      return;
+    }
+    await submitAttempt();
+  };
+
+  const startFreshAttempt = (questionIds: string[], nextAttemptId: string) => {
+    setAttemptId(nextAttemptId);
+    setActiveIds(questionIds);
+    setCurrentIndex(0);
+    setAnswers({});
+    setConfirmingSkip(false);
+    setResult(null);
+    setError(null);
+    setRetryError(null);
+  };
+
+  const handleRetryMissed = async () => {
+    const priorId = result?.attemptId ?? attemptId;
+    if (!priorId) {
+      setRetryError('Cannot start retry: missing server attempt ID.');
+      return;
+    }
+    setRetryError(null);
+    try {
+      const response = await fetch(
+        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/retry`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ priorAttemptId: priorId }),
+        },
+      );
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(body.error ?? 'Could not start retry attempt.');
+      }
+      const data = (await response.json()) as {
+        attemptId: string;
+        questionIds: string[];
+      };
+      startFreshAttempt(data.questionIds, data.attemptId);
+    } catch (err) {
+      setRetryError(
+        err instanceof Error ? err.message : 'Could not start retry attempt.',
+      );
+    }
+  };
+
+  const handlePracticeAgain = async () => {
+    setRetryError(null);
+    try {
+      const response = await fetch(
+        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/start`,
+        { method: 'POST' },
+      );
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(body.error ?? 'Could not start a new practice set.');
+      }
+      const data = (await response.json()) as {
+        attemptId: string;
+        questionIds: string[];
+      };
+      startFreshAttempt(data.questionIds, data.attemptId);
+    } catch (err) {
+      setRetryError(
+        err instanceof Error
+          ? err.message
+          : 'Could not start a new practice set.',
+      );
+    }
+  };
+
+  if (result) {
+    return (
+      <MockTestResultsView
+        set={set}
+        result={result}
+        resultHeadingRef={resultHeadingRef}
+        missedFirst={missedFirst}
+        retryError={retryError}
+        onChangeMissedFirst={setMissedFirst}
+        onRetryMissed={() => void handleRetryMissed()}
+        onPracticeAgain={() => void handlePracticeAgain()}
+      />
+    );
+  }
+
+  if (!currentQuestion) return null;
+
+  const selected = answers[currentQuestion.id] ?? null;
+
+  return (
+    <form onSubmit={handleSubmit} aria-label={set.title}>
+      <div className={styles.previewBanner}>
+        <span>
+          <strong>{set.title}</strong>
+          {isRetryAttempt ? ' · Retry missed & skipped' : ''} · Local preview
+          (derived answers)
+        </span>
+        <span>
+          {answeredCount} of {activeQuestions.length} answered
+        </span>
+      </div>
+
+      <nav className={styles.navigator} aria-label="Question navigator">
+        {activeQuestions.map((question, idx) => {
+          const isCurrent = idx === currentIndex;
+          const isAnswered =
+            typeof answers[question.id] === 'string' &&
+            answers[question.id] !== null;
+          return (
+            <button
+              key={question.id}
+              type="button"
+              className={styles.navPill}
+              aria-current={isCurrent ? 'step' : undefined}
+              data-answered={isAnswered ? 'true' : undefined}
+              aria-label={`Question ${idx + 1}${isAnswered ? ', answered' : ', unanswered'}`}
+              onClick={() => jumpToQuestion(idx)}
+            >
+              {idx + 1}
+            </button>
+          );
+        })}
+      </nav>
+
+      {error ? (
+        <p className="notice notice-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <article className={styles.questionCard}>
+        <div className={styles.questionTop}>
+          <div className={styles.questionMeta}>
+            <h1
+              ref={questionHeadingRef}
+              tabIndex={-1}
+              className={styles.attemptHeading}
+            >
+              Question {currentIndex + 1} of {activeQuestions.length}
+            </h1>
+            <span>· {currentQuestion.sectionLabel}</span>
+            <span>· {currentQuestion.topicLabel}</span>
+          </div>
+          {selected ? (
+            <button
+              type="button"
+              className={styles.clearButton}
+              onClick={() => clearOption(currentQuestion.id)}
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+
+        <p className={styles.prompt}>{currentQuestion.prompt}</p>
+
+        <fieldset
+          className={styles.optionsList}
+          aria-label={`Question ${currentIndex + 1} options`}
+        >
+          {currentQuestion.options.map((option) => {
+            const isSelected = selected === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={styles.optionButton}
+                aria-pressed={isSelected}
+                onClick={() => selectOption(currentQuestion.id, option.id)}
+              >
+                <span className={styles.optionKey} aria-hidden="true">
+                  {option.id.toUpperCase()}
+                </span>
+                <span>{option.text}</span>
+              </button>
+            );
+          })}
+        </fieldset>
+
+        <div className={styles.pagerRow}>
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={currentIndex === 0}
+            onClick={() => jumpToQuestion(currentIndex - 1)}
+          >
+            ← Previous
+          </button>
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={currentIndex === activeQuestions.length - 1}
+            onClick={() => jumpToQuestion(currentIndex + 1)}
+          >
+            Next →
+          </button>
+        </div>
+      </article>
+
+      {confirmingSkip && blankCount > 0 ? (
+        <p className="notice" role="status">
+          <strong>
+            {blankCount} {blankCount === 1 ? 'question is' : 'questions are'}{' '}
+            blank
+          </strong>{' '}
+          and will be counted as skipped. Click{' '}
+          <strong>Confirm &amp; submit</strong> to finish, or use the navigator
+          to answer them.
+        </p>
+      ) : null}
+
+      <div className={styles.submitBar}>
+        <span className="small muted">
+          {answeredCount} of {activeQuestions.length} answered · Untimed
+          practice
+        </span>
+        <button
+          type="submit"
+          className={`button button-primary ${styles.submitAction}`}
+          disabled={submitting}
+        >
+          <span>
+            {submitting
+              ? 'Checking answers…'
+              : confirmingSkip && blankCount > 0
+                ? 'Confirm & submit'
+                : 'Submit answers'}
+          </span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function MockTestResultsView({
+  set,
+  result,
+  resultHeadingRef,
+  missedFirst = true,
+  retryError = null,
+  onChangeMissedFirst,
+  onRetryMissed,
+  onPracticeAgain,
+}: {
+  set: ClientMockTestSet;
+  result: MockTestDisplayResult;
+  resultHeadingRef?: React.RefObject<HTMLHeadingElement | null>;
+  missedFirst?: boolean;
+  retryError?: string | null;
+  onChangeMissedFirst?: (value: boolean) => void;
+  onRetryMissed?: () => void;
+  onPracticeAgain?: () => void;
+}) {
+  const questionById = new Map(set.questions.map((q) => [q.id, q]));
+  const missedOrSkippedIds = [...result.retryQuestionIds];
+  const orderedReview = missedFirst
+    ? [
+        ...result.review.filter((item) => item.status !== 'correct'),
+        ...result.review.filter((item) => item.status === 'correct'),
+      ]
+    : result.review;
+  const showOrderToggle =
+    result.counts.correct > 0 && missedOrSkippedIds.length > 0;
+  const hasMarks =
+    typeof result.overallMarksScaled === 'number' &&
+    typeof result.maxMarksScaled === 'number' &&
+    typeof result.markingScale === 'number';
+
+  return (
+    <section aria-label="Practice results">
+      <h1
+        ref={resultHeadingRef}
+        tabIndex={-1}
+        className={styles.attemptHeading}
+        style={{ marginBottom: 'var(--space-3)', fontSize: '1.35rem' }}
+      >
+        Practice results
+      </h1>
+
+      {hasMarks ? (
+        <div
+          className={styles.questionCard}
+          style={{ marginBottom: 'var(--space-4)' }}
+        >
+          <div className={styles.questionTop}>
+            <span className={styles.summaryLabel}>Total marks</span>
+            {result.ruleLabel ? (
+              <span className="small muted">Rule {result.ruleLabel}</span>
+            ) : null}
+          </div>
+          <div className={styles.summaryValue}>
+            {formatMarks(result.overallMarksScaled!, result.markingScale!)} /{' '}
+            {formatMarks(result.maxMarksScaled!, result.markingScale!)} marks
+          </div>
+          {result.markingBreakdown ? (
+            <p className="small muted" style={{ margin: 0 }}>
+              {result.markingBreakdown}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className={styles.summaryGrid} role="status">
+        <div className={styles.summaryCard}>
+          <span className={styles.summaryLabel}>Correct</span>
+          <span className={styles.summaryValue}>{result.counts.correct}</span>
+        </div>
+        <div className={styles.summaryCard}>
+          <span className={styles.summaryLabel}>Incorrect</span>
+          <span className={styles.summaryValue}>{result.counts.incorrect}</span>
+        </div>
+        <div className={styles.summaryCard}>
+          <span className={styles.summaryLabel}>Skipped</span>
+          <span className={styles.summaryValue}>{result.counts.skipped}</span>
+        </div>
+      </div>
+
+      {hasMarks && result.sectionScores && result.sectionScores.length > 0 ? (
+        <div
+          className={styles.questionStack}
+          style={{ marginBottom: 'var(--space-4)' }}
+          aria-label="Section scores"
+        >
+          {result.sectionScores.map((sec) => (
+            <div key={sec.sectionId} className={styles.topicCard}>
+              <div>
+                <div className={styles.topicTitle}>{sec.label}</div>
+                <div className="small muted">
+                  {sec.qualifyingOnly
+                    ? 'Qualifying only (excluded from overall score)'
+                    : 'Counts toward overall score'}
+                  {sec.qualifyingStatus
+                    ? ` · ${sec.qualifyingStatus === 'qualified' ? 'Qualified' : 'Not qualified'}`
+                    : ''}
+                </div>
+              </div>
+              <strong>
+                {formatMarks(sec.marksScaled, result.markingScale!)} /{' '}
+                {formatMarks(sec.maxMarksScaled, result.markingScale!)}
+              </strong>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {!hasMarks ? (
+        <p className="notice">
+          <strong>Local preview with derived answers.</strong> Sitting date and
+          paper attribution are draft metadata pending source verification. Only
+          correct, incorrect, and skipped counts are shown; marks and
+          negative-marking rules are excluded until officially verified.
+        </p>
+      ) : null}
+
+      {retryError ? (
+        <p className="notice notice-error" role="alert">
+          {retryError}
+        </p>
+      ) : null}
+
+      <div className={styles.reviewControls}>
+        {showOrderToggle && onChangeMissedFirst ? (
+          <div
+            className={styles.reviewOrderToggle}
+            role="group"
+            aria-label="Review order"
+          >
+            <button
+              type="button"
+              className="control-pill"
+              aria-pressed={missedFirst}
+              onClick={() => onChangeMissedFirst(true)}
+            >
+              Missed &amp; skipped first
+            </button>
+            <button
+              type="button"
+              className="control-pill"
+              aria-pressed={!missedFirst}
+              onClick={() => onChangeMissedFirst(false)}
+            >
+              Original order
+            </button>
+          </div>
+        ) : null}
+        {missedOrSkippedIds.length > 0 && onRetryMissed ? (
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={onRetryMissed}
+          >
+            Retry {missedOrSkippedIds.length} missed &amp; skipped
+          </button>
+        ) : null}
+      </div>
+
+      <div className={styles.questionStack}>
+        {orderedReview.map((item) => {
+          const question = questionById.get(item.id);
+          const statusClass =
+            item.status === 'correct'
+              ? styles.statusCorrect
+              : item.status === 'incorrect'
+                ? styles.statusIncorrect
+                : styles.statusSkipped;
+          const statusText =
+            item.status === 'correct'
+              ? 'Correct'
+              : item.status === 'incorrect'
+                ? 'Incorrect'
+                : 'Skipped';
+
+          return (
+            <article key={item.id} className={styles.questionCard}>
+              <div className={styles.questionTop}>
+                <div className={styles.questionMeta}>
+                  <span className={styles.questionNumber}>
+                    Source Q{item.sourceQuestionNumber}
+                  </span>
+                  <span>{item.sectionLabel}</span>
+                  <span>· {item.topicLabel}</span>
+                </div>
+                <span className={`${styles.statusBadge} ${statusClass}`}>
+                  {statusText}
+                </span>
+              </div>
+
+              {question ? (
+                <p className={styles.prompt}>{question.prompt}</p>
+              ) : null}
+
+              <div className={styles.reviewDetails}>
+                <div className={styles.reviewRow}>
+                  <span className={styles.reviewLabel}>Your answer:</span>
+                  <span>
+                    {question
+                      ? optionLabel(question, item.selectedOptionId)
+                      : (item.selectedOptionId ?? 'Skipped')}
+                  </span>
+                </div>
+                <div className={styles.reviewRow}>
+                  <span className={styles.reviewLabel}>Derived answer:</span>
+                  <strong>
+                    {question
+                      ? optionLabel(question, item.derivedAnswerOptionId)
+                      : item.derivedAnswerOptionId}
+                  </strong>
+                </div>
+                {item.explanation ? (
+                  <div className={styles.reviewRow}>
+                    <span className={styles.reviewLabel}>Explanation:</span>
+                    <span>{item.explanation}</span>
+                  </div>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className={styles.submitBar}>
+        <Link
+          href={`/mock-tests/${set.examKey}`}
+          className="button button-secondary"
+        >
+          Back to {set.examName}
+        </Link>
+        {onPracticeAgain ? (
+          <button
+            type="button"
+            className={`button button-primary ${styles.submitAction}`}
+            onClick={onPracticeAgain}
+          >
+            <span>Practice full set again</span>
+            <span aria-hidden="true">↺</span>
+          </button>
+        ) : null}
+      </div>
+    </section>
+  );
+}

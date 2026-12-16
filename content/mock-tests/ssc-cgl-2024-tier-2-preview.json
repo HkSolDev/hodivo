@@ -1,0 +1,169 @@
+{
+  "exam": {
+    "groupId": "ssc",
+    "groupLabel": "SSC",
+    "examKey": "ssc-cgl",
+    "examName": "SSC CGL",
+    "examFullName": "Staff Selection Commission Combined Graduate Level Examination"
+  },
+  "sourcePaper": {
+    "id": "ssc-cgl-2024-t2-p1",
+    "setSlug": "2024-tier-2-paper-1",
+    "examKey": "ssc-cgl",
+    "examCycleYear": 2024,
+    "stageId": "tier-2",
+    "stageLabel": "Tier II",
+    "paperTypeId": "paper-1",
+    "paperTypeLabel": "Paper 1",
+    "title": "SSC CGL 2024 Tier-II · 7-question practice set",
+    "sittingDate": "2025-01-20",
+    "shift": null,
+    "language": "en",
+    "verificationStatus": "pending",
+    "examPaperId": null,
+    "questionPaperRef": null,
+    "answerKeyRef": null
+  },
+  "questions": [
+    {
+      "id": "ssc-cgl-2024-t2-p1-q3",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1",
+      "sourceQuestionNumber": 3,
+      "officialQuestionId": null,
+      "language": "en",
+      "questionType": "single-choice",
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ratio-and-proportion",
+      "prompt": "If a:b = 2:3, b:c = 5:7, then find the ratio c:a.",
+      "options": [
+        { "id": "a", "text": "15:21" },
+        { "id": "b", "text": "20:21" },
+        { "id": "c", "text": "21:10" },
+        { "id": "d", "text": "10:21" }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Make b equal to 15 in both ratios. Then a:b:c = 10:15:21, so c:a = 21:10."
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-q5",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1",
+      "sourceQuestionNumber": 5,
+      "officialQuestionId": null,
+      "language": "en",
+      "questionType": "single-choice",
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "prompt": "If x = 4 + √6 and y = 4 - √6, then the value of x² + y² is:",
+      "options": [
+        { "id": "a", "text": "51" },
+        { "id": "b", "text": "42" },
+        { "id": "c", "text": "44" },
+        { "id": "d", "text": "43" }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "When you add the squares, the +8√6 and −8√6 terms cancel. The remaining sum is 2 × (16 + 6) = 44."
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-q7",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1",
+      "sourceQuestionNumber": 7,
+      "officialQuestionId": null,
+      "language": "en",
+      "questionType": "single-choice",
+      "sectionId": "quantitative-aptitude",
+      "topicId": "averages",
+      "prompt": "The average of first 92 even numbers is",
+      "options": [
+        { "id": "a", "text": "94" },
+        { "id": "b", "text": "92" },
+        { "id": "c", "text": "93" },
+        { "id": "d", "text": "91" }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Taking the first 92 positive even numbers, the first is 2 and the last is 184. Their average is (2 + 184) ÷ 2 = 93."
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-q45",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1",
+      "sourceQuestionNumber": 45,
+      "officialQuestionId": null,
+      "language": "en",
+      "questionType": "single-choice",
+      "sectionId": "reasoning",
+      "topicId": "ranking-and-order",
+      "prompt": "Paras ranked 5th from the top and 24th from the bottom in his class. How many students are there in his class?",
+      "options": [
+        { "id": "a", "text": "27" },
+        { "id": "b", "text": "26" },
+        { "id": "c", "text": "29" },
+        { "id": "d", "text": "28" }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "Both ranks count Paras. Subtract one after adding them to get 5 + 24 − 1 = 28."
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-q64",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1",
+      "sourceQuestionNumber": 64,
+      "officialQuestionId": null,
+      "language": "en",
+      "questionType": "single-choice",
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "prompt": "Select the most appropriate ANTONYM of the given word: Thrifty",
+      "options": [
+        { "id": "a", "text": "Extravagant" },
+        { "id": "b", "text": "Thankful" },
+        { "id": "c", "text": "Intolerant" },
+        { "id": "d", "text": "Indifferent" }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Thrifty means careful about spending. Extravagant means spending excessively."
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-q72",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1",
+      "sourceQuestionNumber": 72,
+      "officialQuestionId": null,
+      "language": "en",
+      "questionType": "single-choice",
+      "sectionId": "english",
+      "topicId": "spelling",
+      "prompt": "Select the INCORRECTLY spelt word.",
+      "options": [
+        { "id": "a", "text": "Apparent" },
+        { "id": "b", "text": "Practitionaire" },
+        { "id": "c", "text": "Recommend" },
+        { "id": "d", "text": "Memento" }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "The correct spelling is practitioner."
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-q76",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1",
+      "sourceQuestionNumber": 76,
+      "officialQuestionId": null,
+      "language": "en",
+      "questionType": "single-choice",
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "prompt": "Speaking disrespectfully about sacred or religious things",
+      "options": [
+        { "id": "a", "text": "Biped" },
+        { "id": "b", "text": "Belligerent" },
+        { "id": "c", "text": "Bigamy" },
+        { "id": "d", "text": "Blasphemy" }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "Blasphemy refers to speech that shows disrespect toward God or sacred things."
+    }
+  ]
+}

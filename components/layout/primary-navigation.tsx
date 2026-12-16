@@ -2,15 +2,22 @@
 
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
+import React, {
   useEffect,
   useRef,
   useState,
   type FocusEvent,
+  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 
-const TYPING_MODES = [
+interface NavModeItem {
+  readonly href: string;
+  readonly label: string;
+  readonly description: string;
+}
+
+const TYPING_MODES: readonly NavModeItem[] = [
   {
     href: '/typing',
     label: 'Practice Mode',
@@ -31,7 +38,20 @@ const TYPING_MODES = [
     label: 'Progress',
     description: 'Your past passages, speeds, and exam validity',
   },
-] as const;
+];
+
+export const PAPER_MODES: readonly NavModeItem[] = [
+  {
+    href: '/papers',
+    label: 'Previous Year Papers',
+    description: 'Official question papers & answer keys',
+  },
+  {
+    href: '/mock-tests',
+    label: 'Mock Tests',
+    description: 'Interactive practice sets with instant review',
+  },
+];
 
 function isTypingModeActive(pathname: string, modeHref: string): boolean {
   if (modeHref === '/typing/exam') return pathname.startsWith('/typing/exam');
@@ -48,6 +68,13 @@ function isTypingModeActive(pathname: string, modeHref: string): boolean {
       !pathname.startsWith('/typing/leaderboard') &&
       !pathname.startsWith('/typing/progress'))
   );
+}
+
+export function isPaperModeActive(pathname: string, modeHref: string): boolean {
+  if (modeHref === '/mock-tests') {
+    return pathname === '/mock-tests' || pathname.startsWith('/mock-tests/');
+  }
+  return pathname === '/papers' || pathname.startsWith('/papers/');
 }
 
 const destinations = [
@@ -162,19 +189,61 @@ function NavLinkContent({
   );
 }
 
+export function resolveActiveNavHref(
+  pathname: string | null | undefined,
+): string | undefined {
+  const safePath = pathname ?? '';
+  if (
+    safePath === '/' ||
+    safePath === '/jobs' ||
+    safePath.startsWith('/jobs/') ||
+    safePath === '/results'
+  ) {
+    return '/';
+  }
+  if (safePath === '/mock-tests' || safePath.startsWith('/mock-tests/')) {
+    return '/papers';
+  }
+  return destinations.find(
+    ({ href }) => safePath === href || safePath.startsWith(`${href}/`),
+  )?.href;
+}
+
 export function HeaderModeBreadcrumb() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   const isTypingRoute =
     pathname === '/typing' || pathname.startsWith('/typing/');
-  if (!isTypingRoute) return null;
+  const isPapersRoute =
+    pathname === '/papers' ||
+    pathname.startsWith('/papers/') ||
+    pathname === '/mock-tests' ||
+    pathname.startsWith('/mock-tests/');
 
-  const isExamMode = pathname.startsWith('/typing/exam');
-  const currentLabel = isExamMode ? 'Exam Mode' : 'Practice Mode';
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  if (!isTypingRoute && !isPapersRoute) return null;
+
+  const modes = isTypingRoute ? TYPING_MODES : PAPER_MODES;
+  const isActive = isTypingRoute ? isTypingModeActive : isPaperModeActive;
+  const menuLabel = isTypingRoute
+    ? 'Switch typing mode'
+    : 'Switch papers section';
+  const currentLabel =
+    modes.find((mode) => isActive(pathname, mode.href))?.label ??
+    modes[0].label;
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
+      setOpen(false);
+    }
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
       setOpen(false);
     }
   };
@@ -186,6 +255,7 @@ export function HeaderModeBreadcrumb() {
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
       >
         <button
           type="button"
@@ -211,9 +281,9 @@ export function HeaderModeBreadcrumb() {
         </button>
 
         {open && (
-          <div className="mode-switcher-menu" aria-label="Switch typing mode">
-            {TYPING_MODES.map((mode) => {
-              const selected = isTypingModeActive(pathname, mode.href);
+          <div className="mode-switcher-menu" aria-label={menuLabel}>
+            {modes.map((mode) => {
+              const selected = isActive(pathname, mode.href);
               return (
                 <Link
                   key={mode.href}
@@ -242,33 +312,30 @@ export function HeaderModeBreadcrumb() {
   );
 }
 
-export function PrimaryNavigation() {
-  const pathname = usePathname();
-  const [typingDropdownOpen, setTypingDropdownOpen] = useState(false);
+function NavDisclosureMenu({
+  id,
+  ariaLabel,
+  menuLabel,
+  label,
+  icon,
+  pathname,
+  active,
+  modes,
+  isModeActive,
+}: {
+  id: string;
+  ariaLabel: string;
+  menuLabel: string;
+  label: ReactNode;
+  icon: ReactNode;
+  pathname: string;
+  active: boolean;
+  modes: readonly NavModeItem[];
+  isModeActive: (pathname: string, modeHref: string) => boolean;
+}) {
+  const [open, setOpen] = useState(false);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (hoverTimerRef.current !== null) {
-      clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-    setTypingDropdownOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    return () => {
-      if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
-    };
-  }, []);
-  const active =
-    pathname === '/' ||
-    pathname === '/jobs' ||
-    pathname.startsWith('/jobs/') ||
-    pathname === '/results'
-      ? '/'
-      : destinations.find(
-          ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
-        )?.href;
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const clearHoverTimer = () => {
     if (hoverTimerRef.current !== null) {
@@ -277,100 +344,149 @@ export function PrimaryNavigation() {
     }
   };
 
-  const openTypingDropdownDesktop = () => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 760) {
-      setTypingDropdownOpen(true);
-    }
-  };
+  useEffect(() => {
+    clearHoverTimer();
+    setOpen(false);
+  }, [pathname]);
 
-  const handleTypingMouseEnter = () => {
+  useEffect(() => () => clearHoverTimer(), []);
+
+  const handleMouseEnter = () => {
     clearHoverTimer();
     if (typeof window !== 'undefined' && window.innerWidth >= 760) {
       hoverTimerRef.current = setTimeout(() => {
         hoverTimerRef.current = null;
-        setTypingDropdownOpen(true);
+        setOpen(true);
       }, 120);
     }
   };
 
-  const handleTypingMouseLeave = () => {
+  const handleMouseLeave = () => {
     clearHoverTimer();
-    setTypingDropdownOpen(false);
+    setOpen(false);
   };
 
-  const handleTypingBlur = (event: FocusEvent<HTMLDivElement>) => {
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       clearHoverTimer();
-      setTypingDropdownOpen(false);
+      setOpen(false);
     }
   };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      clearHoverTimer();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+  };
+
+  return (
+    <div
+      className="nav-typing-group nav-disclosure-group"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        className="nav-disclosure-trigger"
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls={id}
+        aria-label={ariaLabel}
+        data-active={active ? 'true' : undefined}
+        onClick={() => {
+          clearHoverTimer();
+          setOpen((prev) => !prev);
+        }}
+      >
+        <NavLinkContent label={label} icon={icon} hasDropdown />
+      </button>
+      {open && (
+        <div
+          id={id}
+          className="nav-typing-dropdown nav-disclosure-dropdown"
+          aria-label={menuLabel}
+        >
+          {modes.map((mode) => {
+            const isCurrentMode = isModeActive(pathname, mode.href);
+            return (
+              <Link
+                key={mode.href}
+                href={mode.href}
+                className={`nav-typing-dropdown-item${isCurrentMode ? ' nav-typing-dropdown-item-active' : ''}`}
+                onClick={() => setOpen(false)}
+              >
+                <div className="mode-switcher-option-top">
+                  <span className="mode-switcher-option-title">
+                    {mode.label}
+                  </span>
+                  {isCurrentMode && (
+                    <span className="mode-switcher-active-tag">Active</span>
+                  )}
+                </div>
+                <span className="mode-switcher-option-desc">
+                  {mode.description}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function PrimaryNavigation() {
+  const pathname = usePathname() ?? '';
+  const active = resolveActiveNavHref(pathname);
 
   return (
     <nav className="primary-navigation" aria-label="Main navigation">
       {destinations.map(({ href, label, wideSuffix, icon }) => {
         if (href === '/typing') {
           return (
-            <div
+            <NavDisclosureMenu
               key={href}
-              className="nav-typing-group"
-              onMouseEnter={handleTypingMouseEnter}
-              onMouseLeave={handleTypingMouseLeave}
-              onFocus={openTypingDropdownDesktop}
-              onBlur={handleTypingBlur}
-            >
-              <Link
-                href={href}
-                aria-current={active === href ? 'page' : undefined}
-              >
-                <NavLinkContent
-                  label={
-                    <>
-                      <span className="desktop-label">
-                        {label}
-                        <span className="navigation-wide-label">
-                          {wideSuffix}
-                        </span>
-                      </span>
-                      <span className="mobile-label">Practice</span>
-                    </>
-                  }
-                  icon={icon}
-                  hasDropdown
-                />
-              </Link>
-              {typingDropdownOpen && (
-                <div className="nav-typing-dropdown" aria-label="Typing modes">
-                  {TYPING_MODES.map((mode) => {
-                    const isCurrentMode = isTypingModeActive(
-                      pathname,
-                      mode.href,
-                    );
-                    return (
-                      <Link
-                        key={mode.href}
-                        href={mode.href}
-                        className={`nav-typing-dropdown-item${isCurrentMode ? ' nav-typing-dropdown-item-active' : ''}`}
-                        onClick={() => setTypingDropdownOpen(false)}
-                      >
-                        <div className="mode-switcher-option-top">
-                          <span className="mode-switcher-option-title">
-                            {mode.label}
-                          </span>
-                          {isCurrentMode && (
-                            <span className="mode-switcher-active-tag">
-                              Active
-                            </span>
-                          )}
-                        </div>
-                        <span className="mode-switcher-option-desc">
-                          {mode.description}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+              id="nav-typing-menu"
+              ariaLabel="Typing menu"
+              menuLabel="Typing modes"
+              pathname={pathname}
+              active={active === href}
+              modes={TYPING_MODES}
+              isModeActive={isTypingModeActive}
+              icon={icon}
+              label={
+                <>
+                  <span className="desktop-label">
+                    {label}
+                    <span className="navigation-wide-label">{wideSuffix}</span>
+                  </span>
+                  <span className="mobile-label">Practice</span>
+                </>
+              }
+            />
+          );
+        }
+
+        if (href === '/papers') {
+          return (
+            <NavDisclosureMenu
+              key={href}
+              id="nav-papers-menu"
+              ariaLabel="Papers menu"
+              menuLabel="Papers and mock tests"
+              pathname={pathname}
+              active={active === href}
+              modes={PAPER_MODES}
+              isModeActive={isPaperModeActive}
+              icon={icon}
+              label={label}
+            />
           );
         }
 
