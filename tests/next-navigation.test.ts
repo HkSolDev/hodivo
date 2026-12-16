@@ -467,17 +467,25 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(
           navigation.getByRole('link', { name: 'Home', exact: true }),
         ).toHaveAttribute('aria-current', 'page');
-        await expect(navigation.locator('a[href="/papers"]')).toBeVisible();
+        await expect(
+          navigation.getByRole('button', { name: 'Papers menu', exact: true }),
+        ).toBeVisible();
         await expect(
           navigation.locator('a[href="/sign-in"], a[href="/profile"]'),
         ).toHaveCount(0);
         if (width < 760) {
           await expect(
-            navigation.getByRole('link', { name: 'Papers' }),
+            navigation.getByRole('button', {
+              name: 'Papers menu',
+              exact: true,
+            }),
           ).toBeVisible();
           await expect(
-            navigation.getByRole('link', { name: 'Practice', exact: true }),
-          ).toHaveAttribute('href', '/typing');
+            navigation.getByRole('button', {
+              name: 'Typing menu',
+              exact: true,
+            }),
+          ).toBeVisible();
         }
         await expect(page.locator('.header-signin')).toHaveCount(1);
         const metrics = await navigation.evaluate((element) => {
@@ -526,7 +534,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           );
           if (width >= 820) {
             await expect(
-              navigation.getByRole('link', { name: 'Typing Practice' }),
+              navigation.getByRole('button', {
+                name: 'Typing menu',
+                exact: true,
+              }),
             ).toBeVisible();
             await expect(
               navigation.getByRole('link', {
@@ -648,7 +659,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         assert.equal(metrics.position === 'fixed', width < 760);
         assert.equal(metrics.headerHeight, width < 760 ? 68 : 76);
         if (width >= 760) {
-          const typing = navigation.locator('a[href="/typing"]').first();
+          const typing = navigation.getByRole('button', {
+            name: 'Typing menu',
+            exact: true,
+          });
           await typing.hover();
           await expect(navigation.getByLabel('Typing modes')).toBeVisible();
           await navigation.locator('a[href="/exam-updates"]').hover();
