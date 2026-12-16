@@ -10,7 +10,10 @@ import {
 
 const SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
 
-function isSecureRequest(request: FastifyRequest, env: NodeJS.ProcessEnv): boolean {
+function isSecureRequest(
+  request: FastifyRequest,
+  env: NodeJS.ProcessEnv,
+): boolean {
   const proto = request.headers['x-forwarded-proto'];
   if (typeof proto === 'string' && proto.split(',')[0]?.trim() === 'https') {
     return true;
@@ -43,11 +46,17 @@ function parseSubmitBody(body: unknown): {
     return null;
   }
   const rawAnswers = record.answers;
-  if (!rawAnswers || typeof rawAnswers !== 'object' || Array.isArray(rawAnswers)) {
+  if (
+    !rawAnswers ||
+    typeof rawAnswers !== 'object' ||
+    Array.isArray(rawAnswers)
+  ) {
     return null;
   }
   const answers: Record<string, string | null> = {};
-  for (const [key, value] of Object.entries(rawAnswers as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(
+    rawAnswers as Record<string, unknown>,
+  )) {
     if (value === null) {
       answers[key] = null;
     } else if (typeof value === 'string' && value.length <= 32) {
@@ -68,7 +77,10 @@ function toWebRequest(request: FastifyRequest): Request {
 }
 
 function methodNotAllowed(reply: FastifyReply, allowed: string) {
-  return reply.header('Allow', allowed).code(405).send({ error: 'Method Not Allowed' });
+  return reply
+    .header('Allow', allowed)
+    .code(405)
+    .send({ error: 'Method Not Allowed' });
 }
 
 export function registerMockTestRoutes(
@@ -87,7 +99,9 @@ export function registerMockTestRoutes(
       const exams = await readStore.getCatalogue();
       return reply.code(200).send({ exams });
     } catch {
-      return reply.code(503).send({ error: 'Mock tests are temporarily unavailable.' });
+      return reply
+        .code(503)
+        .send({ error: 'Mock tests are temporarily unavailable.' });
     }
   });
 
@@ -102,10 +116,13 @@ export function registerMockTestRoutes(
       }
       try {
         const examPage = await readStore.getExamPage(examKey);
-        if (!examPage) return reply.code(404).send({ error: 'Exam not found.' });
+        if (!examPage)
+          return reply.code(404).send({ error: 'Exam not found.' });
         return reply.code(200).send(examPage);
       } catch {
-        return reply.code(503).send({ error: 'Mock tests are temporarily unavailable.' });
+        return reply
+          .code(503)
+          .send({ error: 'Mock tests are temporarily unavailable.' });
       }
     },
   );
@@ -121,10 +138,13 @@ export function registerMockTestRoutes(
       }
       try {
         const set = await readStore.getSetForClient(examKey, setSlug);
-        if (!set) return reply.code(404).send({ error: 'Mock test not found.' });
+        if (!set)
+          return reply.code(404).send({ error: 'Mock test not found.' });
         return reply.code(200).send(set);
       } catch {
-        return reply.code(503).send({ error: 'Mock tests are temporarily unavailable.' });
+        return reply
+          .code(503)
+          .send({ error: 'Mock tests are temporarily unavailable.' });
       }
     },
   );
@@ -187,7 +207,8 @@ export function registerMockTestRoutes(
         ownerToken,
         examKey,
       });
-      if (!attempt) return reply.code(404).send({ error: 'Attempt not found.' });
+      if (!attempt)
+        return reply.code(404).send({ error: 'Attempt not found.' });
       return reply.code(200).send(attempt);
     } catch {
       return reply.code(503).send({ error: 'Could not load attempt.' });
@@ -239,7 +260,9 @@ export function registerMockTestRoutes(
         if (error instanceof MockTestValidationError) {
           return reply.code(400).send({ error: error.message });
         }
-        return reply.code(503).send({ error: 'Could not grade this practice set.' });
+        return reply
+          .code(503)
+          .send({ error: 'Could not grade this practice set.' });
       }
     },
   );
@@ -283,7 +306,9 @@ export function registerMockTestRoutes(
         if (error instanceof MockTestValidationError) {
           return reply.code(400).send({ error: error.message });
         }
-        return reply.code(503).send({ error: 'Could not start retry attempt.' });
+        return reply
+          .code(503)
+          .send({ error: 'Could not start retry attempt.' });
       }
     },
   );

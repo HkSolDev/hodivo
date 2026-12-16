@@ -344,6 +344,9 @@ test('public typing practice works in an isolated browser session', async (t) =>
       await page.getByRole('link', { name: 'Sign in', exact: true }).click();
       await expect(page).toHaveURL(`${origin}/sign-in`);
       await page
+        .getByRole('button', { name: 'Typing menu', exact: true })
+        .click();
+      await page
         .getByRole('link', { name: 'Typing Practice', exact: true })
         .first()
         .click();

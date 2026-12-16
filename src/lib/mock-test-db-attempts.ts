@@ -343,7 +343,7 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
       }
 
       if (attempt.status === 'finalized' && attempt.result) {
-        return attempt.result as MockTestGradeResult;
+        return attempt.result as unknown as MockTestGradeResult;
       }
 
       const snapshots =
@@ -374,7 +374,7 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
           where: { id: attempt.id },
         });
         if (refetched?.result) {
-          return refetched.result as MockTestGradeResult;
+          return refetched.result as unknown as MockTestGradeResult;
         }
       }
 
@@ -537,7 +537,10 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
       >();
 
       for (const q of orderedQuestions) {
-        sectionCounts.set(q.sectionId, (sectionCounts.get(q.sectionId) ?? 0) + 1);
+        sectionCounts.set(
+          q.sectionId,
+          (sectionCounts.get(q.sectionId) ?? 0) + 1,
+        );
         if (q.topicId) {
           const key = `${q.sectionId}--${q.topicId}`;
           const prev = topicCounts.get(key);
@@ -627,7 +630,9 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
         verificationStatus: 'pending' as const,
       };
       const setMeta =
-        SET_SOURCE_METADATA[`${resolved.baseSet.examKey}:${resolved.baseSet.setSlug}`];
+        SET_SOURCE_METADATA[
+          `${resolved.baseSet.examKey}:${resolved.baseSet.setSlug}`
+        ];
 
       let kind: ClientMockTestSet['kind'] = 'source-paper';
       let title = resolved.baseSet.title;

@@ -549,7 +549,10 @@ test('11. Verified SSC CGL 2024 Tier II Paper I rule enforces 150 MCQs, 450 raw 
     'sim-quantitative-aptitude-2',
     'b',
   );
-  const body = localMockTestAttemptStore.submitAttempt(scoredAttempt.attemptId, {});
+  const body = localMockTestAttemptStore.submitAttempt(
+    scoredAttempt.attemptId,
+    {},
+  );
   assert.equal(body.overallMarksScaled, 200);
   assert.equal(body.maxMarksScaled, 39000);
   assert.equal(body.rawMaxMarksScaled, 45000);

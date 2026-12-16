@@ -10,13 +10,13 @@ All future exam research, extraction, and import batches must follow these rules
 
 Never overload one identifier for multiple concepts:
 
-| Identifier | Purpose | Existing SSC CGL Example |
-|---|---|---|
-| `examKey` | Exam family / catalogue key | `ssc-cgl` |
-| `sourcePaperId` | Exact source paper or sitting | `ssc-cgl-2024-t2-p1` |
-| `setSlug` | Practice set / route slug | `2024-tier-2-paper-1` |
-| `questionId` (`id`) | Globally unique question record | `ssc-cgl-2024-t2-p1-q3` |
-| `ruleVersionId` | Versioned exam scheme in the rule registry | `ssc-cgl-tier-2-paper-1-2024-v1` |
+| Identifier          | Purpose                                    | Existing SSC CGL Example         |
+| ------------------- | ------------------------------------------ | -------------------------------- |
+| `examKey`           | Exam family / catalogue key                | `ssc-cgl`                        |
+| `sourcePaperId`     | Exact source paper or sitting              | `ssc-cgl-2024-t2-p1`             |
+| `setSlug`           | Practice set / route slug                  | `2024-tier-2-paper-1`            |
+| `questionId` (`id`) | Globally unique question record            | `ssc-cgl-2024-t2-p1-q3`          |
+| `ruleVersionId`     | Versioned exam scheme in the rule registry | `ssc-cgl-tier-2-paper-1-2024-v1` |
 
 - Keep `sourceQuestionNumber` (the original printed question number) separate from `questionId`.
 - Preserve existing IDs (`ssc-cgl-2024-t2-p1`, `2024-tier-2-paper-1`, `ssc-cgl-2024-t2-p1-q3`, `ssc-cgl-tier-2-paper-1-2024-v1`).
@@ -49,6 +49,7 @@ Track **paper origin** and **answer provenance** (`answerSource`) independently:
 - A coaching mock can have a publisher-supplied answer.
 
 Supported `AnswerSource` values in `src/lib/mock-tests.ts`:
+
 - `official_final` — use **only** when the answer is matched to the official final answer key for that exact paper and question.
 - `official_provisional` — use when matched only to an official provisional/tentative key.
 - `derived` — use for coaching solutions, independently solved answers, or unverified keys.

@@ -467,17 +467,25 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(
           navigation.getByRole('link', { name: 'Home', exact: true }),
         ).toHaveAttribute('aria-current', 'page');
-        await expect(navigation.locator('a[href="/papers"]')).toBeVisible();
+        await expect(
+          navigation.getByRole('button', { name: 'Papers menu', exact: true }),
+        ).toBeVisible();
         await expect(
           navigation.locator('a[href="/sign-in"], a[href="/profile"]'),
         ).toHaveCount(0);
         if (width < 760) {
           await expect(
-            navigation.getByRole('link', { name: 'Papers' }),
+            navigation.getByRole('button', {
+              name: 'Papers menu',
+              exact: true,
+            }),
           ).toBeVisible();
           await expect(
-            navigation.getByRole('link', { name: 'Practice', exact: true }),
-          ).toHaveAttribute('href', '/typing');
+            navigation.getByRole('button', {
+              name: 'Typing menu',
+              exact: true,
+            }),
+          ).toBeVisible();
         }
         await expect(page.locator('.header-signin')).toHaveCount(1);
         const metrics = await navigation.evaluate((element) => {

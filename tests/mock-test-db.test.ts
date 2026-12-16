@@ -188,7 +188,10 @@ test('5. Unknown or unauthorized attempt is rejected, and initial client payload
     });
     assert.equal(unknownSubmit, null);
 
-    const clientSet = await store.getSetForClient('ssc-cgl', '2024-tier-2-paper-1');
+    const clientSet = await store.getSetForClient(
+      'ssc-cgl',
+      '2024-tier-2-paper-1',
+    );
     assert.ok(clientSet);
     for (const q of clientSet.questions) {
       assert.equal('correctOptionId' in q, false);
@@ -209,16 +212,25 @@ test('6. Fastify /api/mock-tests routes with guest cookie: catalogue, topic coun
     // 0. Catalogue and exam page counts come from the same approved DB bank
     const catRes = await app.inject({ method: 'GET', url: '/api/mock-tests' });
     assert.equal(catRes.statusCode, 200);
-    const catBody = catRes.json() as { exams: Array<{ examKey: string; questionCount: number }> };
+    const catBody = catRes.json() as {
+      exams: Array<{ examKey: string; questionCount: number }>;
+    };
     assert.equal(catBody.exams.length, 1);
     assert.equal(catBody.exams[0]?.questionCount, 7);
 
-    const examRes = await app.inject({ method: 'GET', url: '/api/mock-tests/ssc-cgl' });
+    const examRes = await app.inject({
+      method: 'GET',
+      url: '/api/mock-tests/ssc-cgl',
+    });
     assert.equal(examRes.statusCode, 200);
     const examBody = examRes.json() as {
       totalQuestions: number;
       sections: Array<{ sectionId: string; questionCount: number }>;
-      topics: Array<{ sectionId: string; topicId: string; questionCount: number }>;
+      topics: Array<{
+        sectionId: string;
+        topicId: string;
+        questionCount: number;
+      }>;
     };
     assert.equal(examBody.totalQuestions, 7);
     assert.equal(examBody.topics.length, 7);
@@ -230,7 +242,9 @@ test('6. Fastify /api/mock-tests routes with guest cookie: catalogue, topic coun
     });
     assert.equal(sectionStart.statusCode, 200);
     const setCookie = sectionStart.headers['set-cookie'];
-    const cookieStr = Array.isArray(setCookie) ? setCookie.join('; ') : String(setCookie ?? '');
+    const cookieStr = Array.isArray(setCookie)
+      ? setCookie.join('; ')
+      : String(setCookie ?? '');
     const match = cookieStr.match(/hodivo_mock_owner=[^;]+/);
     const cookie = match ? match[0] : '';
     assert.ok(cookie.startsWith('hodivo_mock_owner='));

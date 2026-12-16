@@ -1,5 +1,5 @@
-import { prisma } from '../src/db';
-import { importMockTestsV0 } from '../src/lib/mock-test-importer';
+import { prisma } from '../src/db.js';
+import { importMockTestsV0 } from '../src/lib/mock-test-importer.js';
 
 async function main() {
   const summary = await importMockTestsV0(prisma);
