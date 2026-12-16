@@ -346,10 +346,7 @@ test('public typing practice works in an isolated browser session', async (t) =>
       await page
         .getByRole('button', { name: 'Typing menu', exact: true })
         .click();
-      await page
-        .getByRole('link', { name: 'Typing Practice', exact: true })
-        .first()
-        .click();
+      await page.locator('a[href="/typing"]').first().click();
       await expect(page).toHaveURL(`${origin}/typing`);
       await expect(input).toHaveValue('');
     },

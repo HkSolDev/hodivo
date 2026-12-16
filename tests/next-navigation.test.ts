@@ -534,7 +534,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           );
           if (width >= 820) {
             await expect(
-              navigation.getByRole('link', { name: 'Typing Practice' }),
+              navigation.getByRole('button', {
+                name: 'Typing menu',
+                exact: true,
+              }),
             ).toBeVisible();
             await expect(
               navigation.getByRole('link', {
@@ -656,7 +659,10 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         assert.equal(metrics.position === 'fixed', width < 760);
         assert.equal(metrics.headerHeight, width < 760 ? 68 : 76);
         if (width >= 760) {
-          const typing = navigation.locator('a[href="/typing"]').first();
+          const typing = navigation.getByRole('button', {
+            name: 'Typing menu',
+            exact: true,
+          });
           await typing.hover();
           await expect(navigation.getByLabel('Typing modes')).toBeVisible();
           await navigation.locator('a[href="/exam-updates"]').hover();
