@@ -1,36 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { AppAuth } from '../auth/auth.js';
+import { requireSession } from '../auth/require-session.js';
 import { prisma, prismaRead } from '../db.js';
 import { MockTestValidationError } from '../lib/mock-tests.js';
-import {
-  createMockTestDbAttemptStore,
-  createMockTestOwnerToken,
-  MOCK_TEST_OWNER_COOKIE,
-  readMockTestOwnerToken,
-} from '../lib/mock-test-db-attempts.js';
+import { createMockTestDbAttemptStore } from '../lib/mock-test-db-attempts.js';
 
 const SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
-
-function isSecureRequest(
-  request: FastifyRequest,
-  env: NodeJS.ProcessEnv,
-): boolean {
-  const proto = request.headers['x-forwarded-proto'];
-  if (typeof proto === 'string' && proto.split(',')[0]?.trim() === 'https') {
-    return true;
-  }
-  return Boolean(env.SITE_URL?.startsWith('https://'));
-}
-
-function formatOwnerCookieHeader(token: string, secure: boolean): string {
-  const parts = [
-    `${MOCK_TEST_OWNER_COOKIE}=${encodeURIComponent(token)}`,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Lax',
-  ];
-  if (secure) parts.push('Secure');
-  return parts.join('; ');
-}
 
 function parseSubmitBody(body: unknown): {
   attemptId: string;
@@ -68,14 +43,6 @@ function parseSubmitBody(body: unknown): {
   return { attemptId: record.attemptId, answers };
 }
 
-function toWebRequest(request: FastifyRequest): Request {
-  const headers = new Headers();
-  if (typeof request.headers.cookie === 'string') {
-    headers.set('cookie', request.headers.cookie);
-  }
-  return new Request('http://localhost', { headers });
-}
-
 function methodNotAllowed(reply: FastifyReply, allowed: string) {
   return reply
     .header('Allow', allowed)
@@ -85,12 +52,18 @@ function methodNotAllowed(reply: FastifyReply, allowed: string) {
 
 export function registerMockTestRoutes(
   app: FastifyInstance,
+  auth: AppAuth | null = null,
   database: typeof prisma = prisma,
   readDatabase: typeof prismaRead = database,
-  env: NodeJS.ProcessEnv = process.env,
 ) {
   const readStore = createMockTestDbAttemptStore(readDatabase);
   const writeStore = createMockTestDbAttemptStore(database);
+  const sessionGuard = auth
+    ? requireSession(auth)
+    : async (_request: FastifyRequest, reply: FastifyReply) =>
+        reply.code(503).send({
+          error: 'Sign-in is temporarily unavailable. Please try again later.',
+        });
 
   app.all('/api/mock-tests', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -151,15 +124,21 @@ export function registerMockTestRoutes(
 
   app.all<{ Params: { examKey: string; setSlug: string } }>(
     '/api/mock-tests/:examKey/:setSlug/start',
+    { preHandler: sessionGuard },
     async (request, reply) => {
       reply.header('Cache-Control', 'no-store');
       if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
+      const authUserId = request.authUserId;
+      if (!authUserId) {
+        return reply
+          .code(401)
+          .send({ error: 'Please sign in to start this test.' });
+      }
       const { examKey, setSlug } = request.params;
       if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
         return reply.code(404).send({ error: 'Mock test not found.' });
       }
-      const existingOwnerToken = readMockTestOwnerToken(toWebRequest(request));
-      const ownerToken = existingOwnerToken ?? createMockTestOwnerToken();
+      const ownerToken = `user:${authUserId}`;
       try {
         const attempt = await writeStore.startAttempt({
           examKey,
@@ -168,12 +147,6 @@ export function registerMockTestRoutes(
         });
         if (!attempt) {
           return reply.code(404).send({ error: 'Mock test not found.' });
-        }
-        if (!existingOwnerToken) {
-          reply.header(
-            'Set-Cookie',
-            formatOwnerCookieHeader(ownerToken, isSecureRequest(request, env)),
-          );
         }
         return reply.code(200).send({
           attemptId: attempt.attemptId,
@@ -189,37 +162,49 @@ export function registerMockTestRoutes(
   app.all<{
     Params: { examKey: string; setSlug: string };
     Querystring: { attemptId?: string };
-  }>('/api/mock-tests/:examKey/:setSlug/attempt', async (request, reply) => {
-    reply.header('Cache-Control', 'no-store');
-    if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
-    const { examKey, setSlug } = request.params;
-    if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
-      return reply.code(404).send({ error: 'Mock test not found.' });
-    }
-    const attemptId = request.query?.attemptId;
-    const ownerToken = readMockTestOwnerToken(toWebRequest(request));
-    if (!attemptId || !ownerToken) {
-      return reply.code(404).send({ error: 'Attempt not found.' });
-    }
-    try {
-      const attempt = await readStore.resumeAttempt({
-        attemptId,
-        ownerToken,
-        examKey,
-      });
-      if (!attempt)
+  }>(
+    '/api/mock-tests/:examKey/:setSlug/attempt',
+    { preHandler: sessionGuard },
+    async (request, reply) => {
+      reply.header('Cache-Control', 'no-store');
+      if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
+      const authUserId = request.authUserId;
+      if (!authUserId) {
+        return reply.code(401).send({ error: 'Please sign in again.' });
+      }
+      const { examKey, setSlug } = request.params;
+      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
+        return reply.code(404).send({ error: 'Mock test not found.' });
+      }
+      const attemptId = request.query?.attemptId;
+      if (!attemptId) {
         return reply.code(404).send({ error: 'Attempt not found.' });
-      return reply.code(200).send(attempt);
-    } catch {
-      return reply.code(503).send({ error: 'Could not load attempt.' });
-    }
-  });
+      }
+      try {
+        const attempt = await readStore.resumeAttempt({
+          attemptId,
+          ownerToken: `user:${authUserId}`,
+          examKey,
+        });
+        if (!attempt)
+          return reply.code(404).send({ error: 'Attempt not found.' });
+        return reply.code(200).send(attempt);
+      } catch {
+        return reply.code(503).send({ error: 'Could not load attempt.' });
+      }
+    },
+  );
 
   app.all<{ Params: { examKey: string; setSlug: string } }>(
     '/api/mock-tests/:examKey/:setSlug/submit',
+    { preHandler: sessionGuard },
     async (request, reply) => {
       reply.header('Cache-Control', 'no-store');
       if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
+      const authUserId = request.authUserId;
+      if (!authUserId) {
+        return reply.code(401).send({ error: 'Please sign in again.' });
+      }
       const { examKey, setSlug } = request.params;
       if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
         return reply.code(404).send({ error: 'Mock test not found.' });
@@ -231,17 +216,10 @@ export function registerMockTestRoutes(
             'Expected a valid attemptId and an answers object mapping question IDs to options.',
         });
       }
-      const ownerToken = readMockTestOwnerToken(toWebRequest(request));
-      if (!ownerToken) {
-        return reply.code(404).send({
-          error:
-            'Attempt not found or expired for this practice set. Reload or start a fresh attempt.',
-        });
-      }
       try {
         const scored = await writeStore.submitAttempt({
           attemptId: parsed.attemptId,
-          ownerToken,
+          ownerToken: `user:${authUserId}`,
           examKey,
           setSlug,
           answers: parsed.answers,
@@ -269,9 +247,14 @@ export function registerMockTestRoutes(
 
   app.all<{ Params: { examKey: string; setSlug: string } }>(
     '/api/mock-tests/:examKey/:setSlug/retry',
+    { preHandler: sessionGuard },
     async (request, reply) => {
       reply.header('Cache-Control', 'no-store');
       if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
+      const authUserId = request.authUserId;
+      if (!authUserId) {
+        return reply.code(401).send({ error: 'Please sign in again.' });
+      }
       const { examKey, setSlug } = request.params;
       if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
         return reply.code(404).send({ error: 'Mock test not found.' });
@@ -284,14 +267,10 @@ export function registerMockTestRoutes(
       if (typeof priorAttemptId !== 'string' || priorAttemptId.length === 0) {
         return reply.code(400).send({ error: 'Expected priorAttemptId.' });
       }
-      const ownerToken = readMockTestOwnerToken(toWebRequest(request));
-      if (!ownerToken) {
-        return reply.code(404).send({ error: 'Prior attempt not found.' });
-      }
       try {
         const retry = await writeStore.startRetryFromAttempt({
           priorAttemptId,
-          ownerToken,
+          ownerToken: `user:${authUserId}`,
           examKey,
           setSlug,
         });

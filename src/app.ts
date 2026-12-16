@@ -115,7 +115,6 @@ export function buildApp(
     publicJobsCache?.readVisitorCounts,
   );
   registerPublicPapersRoutes(app, database, publicPapersCache);
-  registerMockTestRoutes(app, undefined, database, env);
   registerTypingPracticeRoutes(app, typingDatabase);
   registerTypingExamRoutes(app, examCatalogue);
   const config = auth ? null : readAuthConfig(env);
@@ -141,6 +140,7 @@ export function buildApp(
   registerAppliedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);
   registerTypingLeaderboardRoutes(app, appAuth);
+  registerMockTestRoutes(app, appAuth, undefined, database);
   const options = { schema: { body: { type: 'object' } } };
   const protectedOptions = {
     ...options,

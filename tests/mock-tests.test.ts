@@ -223,27 +223,49 @@ test('Stage 2: Topic set renders Question 1 of 1 and exam page groups topics und
   assert.match(pageHtml, /Untimed practice · Derived answers/);
 });
 
-test('Stage 2: Fastify /api/mock-tests/:examKey/:setSlug/submit validates payloads and local store grades full attempt', async () => {
+test('Stage 2: Fastify /api/mock-tests/:examKey/:setSlug/submit requires sign-in, validates payloads, and local store grades full attempt', async () => {
   const app = Fastify();
-  registerMockTestRoutes(app, prisma, prisma);
+  const fakeAuth = {
+    api: {
+      getSession: async ({ headers }: { headers: Headers }) =>
+        headers.get('cookie')?.includes('session=valid')
+          ? {
+              user: { id: 'user-1', email: 'student@example.com' },
+              session: {
+                id: 'sess-1',
+                expiresAt: new Date(Date.now() + 60_000),
+              },
+            }
+          : null,
+    },
+  } as unknown as Parameters<typeof registerMockTestRoutes>[1];
+  registerMockTestRoutes(app, fakeAuth, prisma, prisma);
 
-  const missingAttemptId = await app.inject({
+  const unauthenticatedStart = await app.inject({
     method: 'POST',
-    url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
-    payload: { answers: {} },
+    url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/start',
   });
-  assert.equal(missingAttemptId.statusCode, 400);
+  assert.equal(unauthenticatedStart.statusCode, 401);
 
-  const missingOwnerCookie = await app.inject({
+  const unauthenticatedSubmit = await app.inject({
     method: 'POST',
     url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
     payload: { attemptId: 'unknown-id', answers: {} },
   });
-  assert.equal(missingOwnerCookie.statusCode, 404);
+  assert.equal(unauthenticatedSubmit.statusCode, 401);
+
+  const missingAttemptId = await app.inject({
+    method: 'POST',
+    url: '/api/mock-tests/ssc-cgl/2024-tier-2-paper-1/submit',
+    headers: { cookie: 'session=valid' },
+    payload: { answers: {} },
+  });
+  assert.equal(missingAttemptId.statusCode, 400);
 
   const notFound = await app.inject({
     method: 'POST',
     url: '/api/mock-tests/ssc-cgl/Invalid_Slug/submit',
+    headers: { cookie: 'session=valid' },
     payload: { attemptId: 'unknown-id', answers: {} },
   });
   assert.equal(notFound.statusCode, 404);
