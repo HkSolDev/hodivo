@@ -15,6 +15,9 @@ COPY lib/prepare-file ./lib/prepare-file
 COPY lib/markdown-negotiation.ts ./lib/markdown-negotiation.ts
 COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
 COPY src/lib/affiliate-recommendations.ts ./src/lib/affiliate-recommendations.ts
+COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts
+COPY src/lib/mock-test-rules.ts ./src/lib/mock-test-rules.ts
+COPY src/lib/mock-test-timed-demo.ts ./src/lib/mock-test-timed-demo.ts
 COPY content/affiliates ./content/affiliates
 COPY proxy.ts ./proxy.ts
 COPY frontend ./frontend
