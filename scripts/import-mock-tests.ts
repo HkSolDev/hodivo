@@ -4,16 +4,21 @@ import { prisma } from '../src/db.js';
 import {
   importMockTestPapers,
   importMockTestsV0,
+  loadCuratedPaperFixtures,
+  loadVerifiedSscRuleFromDisk,
 } from '../src/lib/mock-test-importer.js';
 
 function parseCliArgs(argv: readonly string[]): {
   v0Only: boolean;
   paperIds: string[];
+  httpBaseUrl: string | null;
 } {
   let v0Only = false;
   const paperIds: string[] = [];
+  let httpBaseUrl: string | null = null;
 
-  for (const arg of argv) {
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i]!;
     if (arg === '--v0-only') {
       v0Only = true;
     } else if (arg.startsWith('--paper=')) {
@@ -22,10 +27,69 @@ function parseCliArgs(argv: readonly string[]): {
         const trimmed = id.trim();
         if (trimmed) paperIds.push(trimmed);
       }
+    } else if (arg === '--http') {
+      httpBaseUrl = argv[i + 1]?.trim().replace(/\/+$/, '') ?? null;
+      i += 1;
+    } else if (arg.startsWith('--http=')) {
+      httpBaseUrl = arg.slice('--http='.length).trim().replace(/\/+$/, '');
     }
   }
 
-  return { v0Only, paperIds };
+  return { v0Only, paperIds, httpBaseUrl };
+}
+
+async function importViaHttp(
+  baseUrl: string,
+  paperIds: readonly string[],
+): Promise<void> {
+  const token = process.env.INGEST_TOKEN?.trim();
+  if (!token) {
+    throw new Error('INGEST_TOKEN is required when using --http.');
+  }
+
+  const rule = loadVerifiedSscRuleFromDisk();
+  const allFixtures = loadCuratedPaperFixtures();
+  let selected = allFixtures;
+  if (paperIds.length > 0) {
+    const byId = new Map(
+      allFixtures.map((f) => [f.sourcePaper.sourcePaperId, f]),
+    );
+    selected = paperIds.map((id) => {
+      const match = byId.get(id);
+      if (!match) throw new Error(`Curated paper fixture "${id}" not found.`);
+      return match;
+    });
+  }
+
+  const endpoint = `${baseUrl}/api/admin/import-mock-tests`;
+  const results = [];
+  let sentSharedRule = false;
+  for (const paper of selected) {
+    const matchesSharedRule = paper.exam.examKey === rule.examKey;
+    const includeRule = matchesSharedRule && !sentSharedRule;
+    if (includeRule) sentSharedRule = true;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        ...(includeRule ? { rule } : {}),
+        paper,
+        mode: matchesSharedRule ? 'rule-bound' : 'count-only',
+        ruleVersionId: matchesSharedRule ? rule.id : null,
+      }),
+    });
+    const text = await response.text();
+    if (!response.ok) {
+      throw new Error(
+        `HTTP ${response.status} importing ${paper.sourcePaper.sourcePaperId}: ${text}`,
+      );
+    }
+    results.push(JSON.parse(text));
+  }
+  console.log(JSON.stringify({ status: 'ok', mode: 'http', results }));
 }
 
 function createSlavePrismaIfConfigured(): PrismaClient | null {
@@ -75,6 +139,11 @@ async function importIntoTarget(
 
 async function main() {
   const options = parseCliArgs(process.argv.slice(2));
+  if (options.httpBaseUrl) {
+    await importViaHttp(options.httpBaseUrl, options.paperIds);
+    return;
+  }
+
   const slave = createSlavePrismaIfConfigured();
 
   try {

@@ -63,7 +63,7 @@ export interface MultiPaperImportSummary {
   }[];
 }
 
-interface RawExamRuleJson {
+export interface RawExamRuleJson {
   id: string;
   examKey: string;
   stageId: string;
@@ -76,9 +76,38 @@ interface RawExamRuleJson {
   [key: string]: unknown;
 }
 
+export interface CuratedPaperImportPayload {
+  rule?: RawExamRuleJson;
+  paper: CuratedPaperFixture;
+  mode?: 'rule-bound' | 'count-only';
+  ruleVersionId?: string | null;
+}
+
+export interface CuratedPaperImportResult {
+  ruleId: string | null;
+  sourcePaperId: string;
+  setId: string;
+  questionCount: number;
+  isCountOnly: boolean;
+}
+
+const SLUG_RE = /^[a-z0-9-]{1,120}$/;
+const VALID_ANSWER_SOURCES = new Set([
+  'derived',
+  'official_provisional',
+  'official_final',
+]);
+
+export class MockTestImportValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MockTestImportValidationError';
+  }
+}
+
 type PrismaTx = Prisma.TransactionClient;
 
-function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
+export function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
   const rulePath = path.join(
     process.cwd(),
     'content/mock-tests/rules/ssc-cgl-tier-2-paper-1-2024-v1.json',
@@ -222,10 +251,11 @@ async function upsertRuleBoundMockTestSet(
     setSlug: string;
     title: string;
     questionIds: string[];
-    ruleVersionId: string;
+    ruleVersionId: string | null;
   },
 ): Promise<string> {
   const setId = `${input.examKey}:${input.setSlug}`;
+  const isCountOnly = !input.ruleVersionId;
   await tx.mockTestSet.upsert({
     where: { id: setId },
     create: {
@@ -235,7 +265,7 @@ async function upsertRuleBoundMockTestSet(
       title: input.title,
       questionIds: input.questionIds,
       ruleVersionId: input.ruleVersionId,
-      isCountOnly: false,
+      isCountOnly,
     },
     update: {
       examKey: input.examKey,
@@ -243,7 +273,7 @@ async function upsertRuleBoundMockTestSet(
       title: input.title,
       questionIds: input.questionIds,
       ruleVersionId: input.ruleVersionId,
-      isCountOnly: false,
+      isCountOnly,
     },
   });
   return setId;
@@ -366,45 +396,19 @@ export async function importMockTestPapers(
   let importedQuestions = 0;
 
   for (const fixture of selected) {
-    const ownIds = new Set(fixture.questions.map((q) => q.id));
-    const referencedSharedIds = fixture.questionIds.filter(
-      (id) => !ownIds.has(id),
-    );
-    if (referencedSharedIds.length > 0) {
-      const existingShared = await database.mockQuestion.findMany({
-        where: { id: { in: referencedSharedIds } },
-        select: { id: true },
-      });
-      if (existingShared.length !== referencedSharedIds.length) {
-        const foundSet = new Set(existingShared.map((r) => r.id));
-        const missing = referencedSharedIds.filter((id) => !foundSet.has(id));
-        throw new Error(
-          `Shared question IDs missing before importing ${fixture.sourcePaper.sourcePaperId}: ${missing.join(', ')}. Run importMockTestsV0 first.`,
-        );
-      }
-    }
-
-    const setId = await database.$transaction(
-      async (tx) => {
-        for (const question of fixture.questions) {
-          await upsertMockQuestion(tx, question);
-        }
-        return upsertRuleBoundMockTestSet(tx, {
-          examKey: fixture.exam.examKey,
-          setSlug: fixture.sourcePaper.setSlug,
-          title: fixture.sourcePaper.title,
-          questionIds: fixture.questionIds,
-          ruleVersionId: rule.id,
-        });
-      },
-      { maxWait: 15_000, timeout: 60_000 },
+    const matchesSscRule = fixture.exam.examKey === rule.examKey;
+    const result = await importCuratedPaperPayload(
+      database,
+      matchesSscRule
+        ? { paper: fixture, mode: 'rule-bound', ruleVersionId: rule.id }
+        : { paper: fixture, mode: 'count-only' },
     );
 
     importedQuestions += fixture.questions.length;
     paperSummaries.push({
-      sourcePaperId: fixture.sourcePaper.sourcePaperId,
-      setId,
-      questionCount: fixture.questionIds.length,
+      sourcePaperId: result.sourcePaperId,
+      setId: result.setId,
+      questionCount: result.questionCount,
     });
   }
 
@@ -413,5 +417,246 @@ export async function importMockTestPapers(
     importedSets: paperSummaries.length,
     importedQuestions,
     paperSummaries,
+  };
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function validateCuratedPaperImportPayload(
+  raw: unknown,
+): CuratedPaperImportPayload {
+  if (!isPlainObject(raw)) {
+    throw new MockTestImportValidationError(
+      'Request body must be a JSON object.',
+    );
+  }
+
+  let rule: RawExamRuleJson | undefined;
+  if (raw.rule !== undefined) {
+    if (!isPlainObject(raw.rule)) {
+      throw new MockTestImportValidationError('rule must be a JSON object.');
+    }
+    const r = raw.rule;
+    if (
+      typeof r.id !== 'string' ||
+      !SLUG_RE.test(r.id) ||
+      typeof r.examKey !== 'string' ||
+      !SLUG_RE.test(r.examKey) ||
+      typeof r.stageId !== 'string' ||
+      !r.stageId.trim() ||
+      typeof r.paperTypeId !== 'string' ||
+      !r.paperTypeId.trim() ||
+      typeof r.version !== 'string' ||
+      !r.version.trim() ||
+      !Array.isArray(r.sections) ||
+      r.sections.length === 0
+    ) {
+      throw new MockTestImportValidationError(
+        'Invalid exam rule configuration.',
+      );
+    }
+    rule = raw.rule as RawExamRuleJson;
+  }
+
+  if (!isPlainObject(raw.paper)) {
+    throw new MockTestImportValidationError('paper must be a JSON object.');
+  }
+  const p = raw.paper;
+  if (
+    !isPlainObject(p.exam) ||
+    typeof p.exam.examKey !== 'string' ||
+    !SLUG_RE.test(p.exam.examKey) ||
+    !isPlainObject(p.sourcePaper) ||
+    typeof p.sourcePaper.sourcePaperId !== 'string' ||
+    !p.sourcePaper.sourcePaperId.trim() ||
+    typeof p.sourcePaper.setSlug !== 'string' ||
+    !SLUG_RE.test(p.sourcePaper.setSlug) ||
+    typeof p.sourcePaper.title !== 'string' ||
+    !p.sourcePaper.title.trim() ||
+    !Array.isArray(p.questionIds) ||
+    p.questionIds.length === 0 ||
+    !Array.isArray(p.questions) ||
+    p.questions.length === 0
+  ) {
+    throw new MockTestImportValidationError(
+      'paper must include valid exam, sourcePaper, questionIds, and questions.',
+    );
+  }
+
+  for (const id of p.questionIds) {
+    if (typeof id !== 'string' || !id.trim()) {
+      throw new MockTestImportValidationError(
+        'questionIds must contain non-empty strings.',
+      );
+    }
+  }
+
+  for (const q of p.questions) {
+    if (
+      !isPlainObject(q) ||
+      typeof q.id !== 'string' ||
+      !q.id.trim() ||
+      typeof q.sourcePaperId !== 'string' ||
+      !q.sourcePaperId.trim() ||
+      typeof q.sourceQuestionNumber !== 'number' ||
+      !Number.isInteger(q.sourceQuestionNumber) ||
+      typeof q.sectionId !== 'string' ||
+      !q.sectionId.trim() ||
+      typeof q.language !== 'string' ||
+      !q.language.trim() ||
+      typeof q.prompt !== 'string' ||
+      !q.prompt.trim() ||
+      !Array.isArray(q.options) ||
+      typeof q.correctOptionId !== 'string' ||
+      typeof q.answerSource !== 'string' ||
+      !VALID_ANSWER_SOURCES.has(q.answerSource)
+    ) {
+      throw new MockTestImportValidationError(
+        'Each question must include valid id, sourcePaperId, sourceQuestionNumber, sectionId, language, prompt, options, correctOptionId, and answerSource.',
+      );
+    }
+    for (const opt of q.options) {
+      if (
+        !isPlainObject(opt) ||
+        typeof opt.id !== 'string' ||
+        !opt.id.trim() ||
+        typeof opt.text !== 'string'
+      ) {
+        throw new MockTestImportValidationError(
+          `Invalid option entry on question ${q.id}.`,
+        );
+      }
+    }
+  }
+
+  const mode =
+    raw.mode === undefined
+      ? undefined
+      : raw.mode === 'rule-bound' || raw.mode === 'count-only'
+        ? raw.mode
+        : (() => {
+            throw new MockTestImportValidationError(
+              'mode must be either "rule-bound" or "count-only".',
+            );
+          })();
+
+  let ruleVersionId: string | null | undefined;
+  if (raw.ruleVersionId !== undefined) {
+    if (
+      raw.ruleVersionId !== null &&
+      (typeof raw.ruleVersionId !== 'string' ||
+        !SLUG_RE.test(raw.ruleVersionId))
+    ) {
+      throw new MockTestImportValidationError('Invalid ruleVersionId.');
+    }
+    ruleVersionId = raw.ruleVersionId;
+  }
+
+  const paper = raw.paper as unknown as CuratedPaperFixture;
+  try {
+    validateQuestionList(
+      paper.questionIds,
+      paper.questions,
+      paper.sourcePaper.sourcePaperId,
+    );
+  } catch (error) {
+    throw new MockTestImportValidationError(
+      error instanceof Error ? error.message : 'Invalid question list.',
+    );
+  }
+
+  return { rule, paper, mode, ruleVersionId };
+}
+
+/**
+ * Idempotently imports one curated mock-test paper payload (with optional rule)
+ * into a single PostgreSQL target.
+ */
+export async function importCuratedPaperPayload(
+  database: PrismaClient,
+  payload: CuratedPaperImportPayload,
+): Promise<CuratedPaperImportResult> {
+  const { paper } = payload;
+  validateQuestionList(
+    paper.questionIds,
+    paper.questions,
+    paper.sourcePaper.sourcePaperId,
+  );
+
+  const ownIds = new Set(paper.questions.map((q) => q.id));
+  const referencedSharedIds = paper.questionIds.filter((id) => !ownIds.has(id));
+  if (referencedSharedIds.length > 0) {
+    const existingShared = await database.mockQuestion.findMany({
+      where: { id: { in: referencedSharedIds } },
+      select: { id: true },
+    });
+    if (existingShared.length !== referencedSharedIds.length) {
+      const foundSet = new Set(existingShared.map((r) => r.id));
+      const missing = referencedSharedIds.filter((id) => !foundSet.has(id));
+      throw new MockTestImportValidationError(
+        `Shared question IDs missing before importing ${paper.sourcePaper.sourcePaperId}: ${missing.join(', ')}.`,
+      );
+    }
+  }
+
+  const isCountOnly = payload.mode === 'count-only';
+  const targetRuleId = isCountOnly
+    ? null
+    : (payload.ruleVersionId ?? payload.rule?.id ?? null);
+
+  if (
+    targetRuleId &&
+    payload.rule &&
+    payload.rule.examKey !== paper.exam.examKey
+  ) {
+    throw new MockTestImportValidationError(
+      `ExamRuleVersion "${targetRuleId}" belongs to "${payload.rule.examKey}", not "${paper.exam.examKey}".`,
+    );
+  }
+
+  if (targetRuleId && !payload.rule) {
+    const existingRule = await database.examRuleVersion.findUnique({
+      where: { id: targetRuleId },
+      select: { id: true, examKey: true },
+    });
+    if (!existingRule) {
+      throw new MockTestImportValidationError(
+        `ExamRuleVersion "${targetRuleId}" not found.`,
+      );
+    }
+    if (existingRule.examKey !== paper.exam.examKey) {
+      throw new MockTestImportValidationError(
+        `ExamRuleVersion "${targetRuleId}" belongs to "${existingRule.examKey}", not "${paper.exam.examKey}".`,
+      );
+    }
+  }
+
+  const setId = await database.$transaction(
+    async (tx) => {
+      if (payload.rule) {
+        await ensureVerifiedSscRule(tx, payload.rule);
+      }
+      for (const question of paper.questions) {
+        await upsertMockQuestion(tx, question);
+      }
+      return upsertRuleBoundMockTestSet(tx, {
+        examKey: paper.exam.examKey,
+        setSlug: paper.sourcePaper.setSlug,
+        title: paper.sourcePaper.title,
+        questionIds: paper.questionIds,
+        ruleVersionId: targetRuleId,
+      });
+    },
+    { maxWait: 15_000, timeout: 60_000 },
+  );
+
+  return {
+    ruleId: targetRuleId,
+    sourcePaperId: paper.sourcePaper.sourcePaperId,
+    setId,
+    questionCount: paper.questionIds.length,
+    isCountOnly: !targetRuleId,
   };
 }

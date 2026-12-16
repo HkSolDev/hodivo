@@ -6,6 +6,7 @@ import { PrismaClient } from '../generated/prisma/index.js';
 import { importMockTestsV0 } from '../src/lib/mock-test-importer';
 import { createMockTestDbAttemptStore } from '../src/lib/mock-test-db-attempts';
 import { registerMockTestRoutes } from '../src/routes/mock-tests';
+import { registerImportMockTestsRoutes } from '../src/routes/import-mock-tests';
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
@@ -496,6 +497,106 @@ test('7. Full paper enforces server timed groups, rejects locked-group answers, 
     assert.equal(graded.maxMarksScaled, 2100);
     assert.match(graded.markingBreakdown ?? '', /= 2 marks\./);
   } finally {
+    await app.close();
+    await db.$disconnect();
+  }
+});
+
+test('8. POST /api/admin/import-mock-tests writes rule, questions, and rule-bound set to primary and slave DBs', async () => {
+  const db = createTestPrisma();
+  const app = Fastify();
+  const token = 'test-ingest-token-1234567890abcdef';
+  registerImportMockTestsRoutes(
+    app,
+    { ...process.env, INGEST_TOKEN: token },
+    { database: db, slaveDatabase: db },
+  );
+
+  try {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/admin/import-mock-tests',
+      headers: { authorization: `Bearer ${token}` },
+      payload: {
+        rule: {
+          id: 'ssc-cgl-tier-2-paper-1-2024-v1',
+          examKey: 'ssc-cgl',
+          stageId: 'tier-2',
+          paperTypeId: 'paper-1',
+          version: '2024.1',
+          coveredCycles: [2024],
+          verificationStatus: 'verified',
+          sources: [],
+          sections: [{ sectionId: 'quantitative-aptitude', questionQuota: 30 }],
+        },
+        paper: {
+          exam: {
+            groupId: 'ssc',
+            groupLabel: 'SSC',
+            examKey: 'ssc-cgl',
+            examName: 'SSC CGL',
+          },
+          sourcePaper: {
+            sourcePaperId: 'ssc-cgl-2026-t2-p1-http-test',
+            setSlug: '2026-tier-2-paper-1-http-test',
+            title: 'SSC CGL 2026 Tier-II · HTTP Import Test',
+            examCycleYear: 2026,
+            stageId: 'tier-2',
+            stageLabel: 'Tier II',
+            paperTypeId: 'paper-1',
+            paperTypeLabel: 'Paper 1',
+            sittingDate: '2026-02-01',
+            shift: '09:00-12:00',
+            verificationStatus: 'verified',
+          },
+          questionIds: ['ssc-cgl-2026-t2-p1-http-test-q1'],
+          questions: [
+            {
+              id: 'ssc-cgl-2026-t2-p1-http-test-q1',
+              sourcePaperId: 'ssc-cgl-2026-t2-p1-http-test',
+              sourceQuestionNumber: 1,
+              sectionId: 'quantitative-aptitude',
+              topicId: 'algebra',
+              language: 'en',
+              prompt: 'Solve x + 1 = 3.',
+              options: [
+                { id: 'a', text: '1' },
+                { id: 'b', text: '2' },
+              ],
+              correctOptionId: 'b',
+              answerSource: 'official_final',
+              explanation: 'x = 2.',
+            },
+          ],
+        },
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    const body = res.json() as {
+      status: string;
+      results: Array<{ target: string; setId: string; isCountOnly: boolean }>;
+    };
+    assert.equal(body.status, 'ok');
+    assert.equal(body.results.length, 2);
+    assert.equal(
+      body.results[0]?.setId,
+      'ssc-cgl:2026-tier-2-paper-1-http-test',
+    );
+    assert.equal(body.results[0]?.isCountOnly, false);
+
+    const createdSet = await db.mockTestSet.findUnique({
+      where: { id: 'ssc-cgl:2026-tier-2-paper-1-http-test' },
+    });
+    assert.ok(createdSet);
+    assert.equal(createdSet.isCountOnly, false);
+    assert.equal(createdSet.ruleVersionId, 'ssc-cgl-tier-2-paper-1-2024-v1');
+  } finally {
+    await db.mockTestSet.deleteMany({
+      where: { id: 'ssc-cgl:2026-tier-2-paper-1-http-test' },
+    });
+    await db.mockQuestion.deleteMany({
+      where: { sourcePaperId: 'ssc-cgl-2026-t2-p1-http-test' },
+    });
     await app.close();
     await db.$disconnect();
   }
