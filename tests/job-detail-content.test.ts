@@ -156,7 +156,12 @@ test('renders complete job details with linked requirements and application acti
   assert.doesNotMatch(markup, /example\.invalid/);
 });
 
-test('renders published reviewedDetails fields including pay, experience, fees, steps, and documents', () => {
+test('renders published reviewedDetails fields including pay, experience, fees, steps, and documents', (t) => {
+  // Freeze the clock before the fixture's 15 Dec 2026 deadline so the open-application UI renders.
+  t.mock.timers.enable({
+    apis: ['Date'],
+    now: new Date('2026-12-09T06:00:00Z'),
+  });
   const markup = renderToStaticMarkup(
     createElement(JobDetailContent, { job: jobWithReviewedDetails }),
   );
