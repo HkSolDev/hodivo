@@ -5,6 +5,7 @@ import paperStyles from '../papers/papers.module.css';
 import styles from './mock-tests.module.css';
 
 export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
+  const hasTimedPapers = data.sourcePapers.some((paper) => paper.isTimed);
   return (
     <div className={paperStyles.page}>
       <nav
@@ -22,9 +23,10 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
         <h1>{data.exam.examName} practice sets</h1>
         <p className="muted">
           {data.exam.examFullName} · {data.totalQuestions}{' '}
-          {data.totalQuestions === 1 ? 'question' : 'questions'} available ·
-          Untimed practice with derived answers (official timed mocks
-          unavailable pending verified final keys)
+          {data.totalQuestions === 1 ? 'question' : 'questions'} available ·{' '}
+          {hasTimedPapers
+            ? 'Full papers use official section timers (+3 / −1); section & topic practice is untimed'
+            : 'Untimed practice with derived answers (official timed mocks unavailable pending verified final keys)'}
         </p>
       </header>
 
@@ -40,7 +42,9 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                   {paper.stageLabel} · {paper.paperTypeLabel}
                 </span>
                 <span className={paperStyles.badge}>
-                  Untimed practice · Derived answers
+                  {paper.isTimed
+                    ? `Timed · ${Math.round((paper.durationSeconds ?? 8100) / 60)} min · +3/−1`
+                    : 'Untimed practice · Derived answers'}
                 </span>
               </div>
 
@@ -62,7 +66,9 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                   href={`/mock-tests/${data.exam.examKey}/${paper.setSlug}`}
                   className={`button button-primary ${styles.startButton}`}
                 >
-                  <span>Start practice</span>
+                  <span>
+                    {paper.isTimed ? 'Start timed paper' : 'Start practice'}
+                  </span>
                   <span aria-hidden="true">→</span>
                 </Link>
               </div>

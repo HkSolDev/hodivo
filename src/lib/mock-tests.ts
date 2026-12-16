@@ -77,6 +77,7 @@ export interface MockTestExamCatalogueItem {
   readonly questionCount: number;
   readonly setCount: number;
   readonly verificationStatus: VerificationStatus;
+  readonly isTimed?: boolean;
 }
 
 export interface MockTestSectionSummary {
@@ -106,6 +107,9 @@ export interface MockTestSourcePaperSummary {
   readonly shift: string | null;
   readonly verificationStatus: VerificationStatus;
   readonly questionCount: number;
+  readonly isTimed?: boolean;
+  readonly durationSeconds?: number | null;
+  readonly ruleLabel?: string | null;
 }
 
 export interface MockTestExamPageData {
@@ -143,6 +147,17 @@ export interface ClientMockTestSet {
   readonly previewNote: string;
   readonly questionCount: number;
   readonly questions: readonly ClientMockQuestion[];
+  readonly isTimed?: boolean;
+  readonly ruleVersionId?: string | null;
+  readonly ruleLabel?: string | null;
+  readonly overallDurationSeconds?: number | null;
+  readonly timedGroups?: readonly {
+    readonly groupId: string;
+    readonly label: string;
+    readonly order: number;
+    readonly durationSeconds: number;
+    readonly sectionIds: readonly string[];
+  }[];
 }
 
 export interface MockQuestionReview {

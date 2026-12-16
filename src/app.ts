@@ -26,6 +26,10 @@ import {
   type ImportPapersRouteDeps,
 } from './routes/import-papers.js';
 import {
+  registerImportMockTestsRoutes,
+  type ImportMockTestsRouteDeps,
+} from './routes/import-mock-tests.js';
+import {
   registerExamUpdatesRoutes,
   type ExamUpdatesRouteDeps,
 } from './routes/exam-updates.js';
@@ -54,6 +58,7 @@ export function buildApp(
   adminDeps?: SyncRetryRouteDeps &
     ImportJobsRouteDeps &
     ImportPapersRouteDeps &
+    ImportMockTestsRouteDeps &
     ExamUpdatesRouteDeps,
 ) {
   const app = Fastify({
@@ -134,6 +139,7 @@ export function buildApp(
   registerSyncRetryRoutes(app, env, adminDeps);
   registerImportJobsRoutes(app, env, adminDeps);
   registerImportPapersRoutes(app, env, adminDeps);
+  registerImportMockTestsRoutes(app, env, adminDeps);
   registerExamUpdatesRoutes(app, env, database, adminDeps);
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);

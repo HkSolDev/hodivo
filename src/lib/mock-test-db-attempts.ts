@@ -2,6 +2,12 @@ import crypto from 'node:crypto';
 import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import { prisma } from '../db.js';
 import {
+  buildGroupWindows,
+  scoreQuestionsWithRule,
+  type ExamRuleVersion,
+  type TimedGroupWindow,
+} from './mock-test-rules.js';
+import {
   formatMockTestLabel,
   gradeQuestionList,
   MockTestValidationError,
@@ -60,8 +66,8 @@ const EXAM_CATALOGUE_METADATA: Readonly<
       'Staff Selection Commission Combined Graduate Level Examination',
     stageLabel: 'Tier II',
     paperTypeLabel: 'Paper 1',
-    latestCycleYear: 2024,
-    verificationStatus: 'pending',
+    latestCycleYear: 2025,
+    verificationStatus: 'verified',
   },
 };
 
@@ -84,7 +90,71 @@ const SET_SOURCE_METADATA: Readonly<
     paperTypeLabel: 'Paper 1',
     sittingDate: '2025-01-20',
     shift: null,
-    verificationStatus: 'pending',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2022-tier-2-paper-1-2023-03-02': {
+    examCycleYear: 2022,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2023-03-02',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2022-tier-2-paper-1-2023-03-03': {
+    examCycleYear: 2022,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2023-03-03',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2022-tier-2-paper-1-2023-03-06': {
+    examCycleYear: 2022,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2023-03-06',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2022-tier-2-paper-1-2023-03-07': {
+    examCycleYear: 2022,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2023-03-07',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2023-tier-2-paper-1-2023-10-26': {
+    examCycleYear: 2023,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2023-10-26',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2024-tier-2-paper-1-2025-01-18': {
+    examCycleYear: 2024,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2025-01-18',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2024-tier-2-paper-1-2025-01-20': {
+    examCycleYear: 2024,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2025-01-20',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
+  },
+  'ssc-cgl:2025-tier-2-paper-1-2026-01-19': {
+    examCycleYear: 2025,
+    stageLabel: 'Tier II',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2026-01-19',
+    shift: '09:00-12:00',
+    verificationStatus: 'verified',
   },
 };
 
@@ -179,36 +249,51 @@ export async function resolveDbSetQuestions(
     },
   });
 
-  const baseSet =
-    exactSet ??
-    (await database.mockTestSet.findFirst({
-      where: { examKey },
-      orderBy: { createdAt: 'asc' },
-    }));
-
-  if (!baseSet) return null;
-
-  const baseQuestionIds = baseSet.questionIds as string[];
-  const rows = await database.mockQuestion.findMany({
-    where: { id: { in: baseQuestionIds } },
-  });
-  const byId = new Map(rows.map((row) => [row.id, toStoredQuestion(row)]));
-  const orderedBaseQuestions = baseQuestionIds
-    .map((id) => byId.get(id))
-    .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
-
   if (exactSet) {
-    return orderedBaseQuestions.length > 0
-      ? { baseSet, questions: orderedBaseQuestions }
+    const setQuestionIds = exactSet.questionIds as string[];
+    const rows = await database.mockQuestion.findMany({
+      where: { id: { in: setQuestionIds } },
+    });
+    const byId = new Map(rows.map((row) => [row.id, toStoredQuestion(row)]));
+    const ordered = setQuestionIds
+      .map((id) => byId.get(id))
+      .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
+    return ordered.length > 0
+      ? {
+          baseSet: exactSet,
+          questions: ordered,
+          isTimedSet: Boolean(!exactSet.isCountOnly && exactSet.ruleVersionId),
+        }
       : null;
   }
 
+  const allSets = await database.mockTestSet.findMany({
+    where: { examKey },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+  const baseSet = allSets[0];
+  if (!baseSet) return null;
+
+  // Aggregate across every set for this exam so section/topic counts and attempts stay 1:1.
+  const allIds = Array.from(
+    new Set(allSets.flatMap((s) => s.questionIds as string[])),
+  );
+  const rows = await database.mockQuestion.findMany({
+    where: { id: { in: allIds } },
+  });
+  const byId = new Map(rows.map((row) => [row.id, toStoredQuestion(row)]));
+  const orderedAllQuestions = allIds
+    .map((id) => byId.get(id))
+    .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
+
   if (setSlug.startsWith('section-')) {
     const sectionId = setSlug.slice('section-'.length);
-    const filtered = orderedBaseQuestions.filter(
+    const filtered = orderedAllQuestions.filter(
       (q) => q.sectionId === sectionId,
     );
-    return filtered.length > 0 ? { baseSet, questions: filtered } : null;
+    return filtered.length > 0
+      ? { baseSet, questions: filtered, isTimedSet: false }
+      : null;
   }
 
   if (setSlug.startsWith('topic-')) {
@@ -218,16 +303,54 @@ export async function resolveDbSetQuestions(
     const sectionId = rest.slice(0, sepIndex);
     const topicId = rest.slice(sepIndex + 2);
     if (!topicId) return null;
-    const filtered = orderedBaseQuestions.filter(
+    const filtered = orderedAllQuestions.filter(
       (q) => q.sectionId === sectionId && q.topicId === topicId,
     );
-    return filtered.length > 0 ? { baseSet, questions: filtered } : null;
+    return filtered.length > 0
+      ? { baseSet, questions: filtered, isTimedSet: false }
+      : null;
   }
 
   return null;
 }
 
-export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
+function parseExamRule(
+  row: { config: unknown } | null | undefined,
+): ExamRuleVersion | null {
+  if (!row || !row.config || typeof row.config !== 'object') return null;
+  const cfg = row.config as ExamRuleVersion;
+  if (!cfg.id || !Array.isArray(cfg.sections)) return null;
+  return cfg;
+}
+
+function filterOpenAnswers(
+  snapshots: readonly DbMockTestStoredQuestion[],
+  incoming: Readonly<Record<string, string | null>>,
+  groupWindows: readonly TimedGroupWindow[],
+  atMs: number,
+): Record<string, string | null> {
+  if (groupWindows.length === 0) return { ...incoming };
+  const sectionByQuestionId = new Map(
+    snapshots.map((q) => [q.id, q.sectionId]),
+  );
+  const filtered: Record<string, string | null> = {};
+  for (const [questionId, optionId] of Object.entries(incoming)) {
+    const sectionId = sectionByQuestionId.get(questionId);
+    if (!sectionId) continue;
+    const win = groupWindows.find((g) => g.sectionIds.includes(sectionId));
+    if (!win || (atMs >= win.opensAtMs && atMs < win.closesAtMs)) {
+      filtered[questionId] = optionId;
+    }
+  }
+  return filtered;
+}
+
+export function createMockTestDbAttemptStore(
+  database: PrismaClient = prisma,
+  options?: { now?: () => number },
+) {
+  const now = options?.now ?? (() => Date.now());
+
   return {
     async startAttempt(input: {
       examKey: string;
@@ -238,6 +361,10 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
       attemptId: string;
       questionIds: string[];
       questions: SanitizedMockQuestion[];
+      groupWindows: TimedGroupWindow[];
+      serverNowMs: number;
+      ruleLabel: string | null;
+      overallDurationSeconds: number | null;
     } | null> {
       const resolved = await resolveDbSetQuestions(
         database,
@@ -262,6 +389,16 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
       }
 
       const targetQuestionIds = orderedQuestions.map((q) => q.id);
+      const ruleRow =
+        resolved.isTimedSet && resolved.baseSet.ruleVersionId
+          ? await database.examRuleVersion.findUnique({
+              where: { id: resolved.baseSet.ruleVersionId },
+              select: { config: true },
+            })
+          : null;
+      const rule = parseExamRule(ruleRow);
+      const startedAtMs = now();
+      const groupWindows = buildGroupWindows(rule, startedAtMs);
 
       const created = await database.mockTestAttempt.create({
         data: {
@@ -270,9 +407,10 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
           questionIds: targetQuestionIds,
           questionSnapshots:
             orderedQuestions as unknown as Prisma.InputJsonValue,
-          ruleVersionId: resolved.baseSet.ruleVersionId,
+          ruleVersionId: rule?.id ?? null,
           selections: {},
           status: 'in_progress',
+          createdAt: new Date(startedAtMs),
         },
       });
 
@@ -280,7 +418,100 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
         attemptId: created.id,
         questionIds: targetQuestionIds,
         questions: orderedQuestions.map(toSanitizedQuestion),
+        groupWindows,
+        serverNowMs: startedAtMs,
+        ruleLabel: rule?.version ?? null,
+        overallDurationSeconds: rule?.overallDurationSeconds ?? null,
       };
+    },
+
+    async saveAnswer(input: {
+      attemptId: string;
+      ownerToken: string;
+      examKey: string;
+      questionId: string;
+      optionId: string | null;
+    }): Promise<{
+      acceptedAnswers: Record<string, string | null>;
+      serverNowMs: number;
+    } | null> {
+      const atMs = now();
+      return database.$transaction(async (tx) => {
+        const attempt = await tx.mockTestAttempt.findUnique({
+          where: { id: input.attemptId },
+          include: { set: true, ruleVersion: true },
+        });
+        if (
+          !attempt ||
+          attempt.ownerToken !== input.ownerToken ||
+          attempt.set.examKey !== input.examKey
+        ) {
+          return null;
+        }
+        if (attempt.status !== 'in_progress') {
+          throw new MockTestValidationError(
+            `Attempt "${attempt.id}" has already been finalized.`,
+          );
+        }
+        const snapshots =
+          attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
+        const question = snapshots.find((q) => q.id === input.questionId);
+        if (!question) {
+          throw new MockTestValidationError(
+            `Question "${input.questionId}" does not belong to this attempt.`,
+          );
+        }
+        if (
+          input.optionId !== null &&
+          !question.options.some((opt) => opt.id === input.optionId)
+        ) {
+          throw new MockTestValidationError(
+            `Option "${input.optionId}" does not exist on question "${input.questionId}".`,
+          );
+        }
+
+        const rule =
+          attempt.priorAttemptId === null
+            ? parseExamRule(attempt.ruleVersion)
+            : null;
+        const startedAtMs = attempt.createdAt.getTime();
+        const groupWindows = buildGroupWindows(rule, startedAtMs);
+        if (groupWindows.length > 0) {
+          const win = groupWindows.find((g) =>
+            g.sectionIds.includes(question.sectionId),
+          );
+          if (win) {
+            if (atMs < win.opensAtMs) {
+              throw new MockTestValidationError(
+                `Timed group "${win.groupId}" is not open yet.`,
+              );
+            }
+            if (atMs >= win.closesAtMs) {
+              throw new MockTestValidationError(
+                `Timed group "${win.groupId}" is locked after its deadline.`,
+              );
+            }
+          }
+        } else if (
+          rule &&
+          rule.overallDurationSeconds > 0 &&
+          atMs > startedAtMs + rule.overallDurationSeconds * 1000
+        ) {
+          throw new MockTestValidationError(
+            'Submission deadline for this timed attempt has passed.',
+          );
+        }
+
+        const acceptedAnswers: Record<string, string | null> = {
+          ...(attempt.selections as Record<string, string | null>),
+          [input.questionId]: input.optionId,
+        };
+        await tx.mockTestAttempt.updateMany({
+          where: { id: attempt.id, status: 'in_progress' },
+          data: { selections: acceptedAnswers },
+        });
+        return { acceptedAnswers, serverNowMs: atMs };
+      });
     },
 
     async resumeAttempt(input: {
@@ -290,7 +521,7 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
     }) {
       const attempt = await database.mockTestAttempt.findUnique({
         where: { id: input.attemptId },
-        include: { set: true },
+        include: { set: true, ruleVersion: true },
       });
       if (
         !attempt ||
@@ -301,6 +532,11 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
       }
       const snapshots =
         attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
+      const rule =
+        attempt.priorAttemptId === null
+          ? parseExamRule(attempt.ruleVersion)
+          : null;
+      const groupWindows = buildGroupWindows(rule, attempt.createdAt.getTime());
       return {
         attemptId: attempt.id,
         questionIds: attempt.questionIds as string[],
@@ -308,6 +544,8 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
         selections: attempt.selections as Record<string, string | null>,
         status: attempt.status,
         result: attempt.result as MockTestGradeResult | null,
+        groupWindows,
+        serverNowMs: now(),
       };
     },
 
@@ -331,7 +569,7 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
     }): Promise<MockTestGradeResult | null> {
       const attempt = await database.mockTestAttempt.findUnique({
         where: { id: input.attemptId },
-        include: { set: true },
+        include: { set: true, ruleVersion: true },
       });
 
       if (
@@ -348,7 +586,27 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
 
       const snapshots =
         attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
-      const graded = gradeQuestionList(snapshots, input.answers);
+      const rule =
+        attempt.priorAttemptId === null
+          ? parseExamRule(attempt.ruleVersion)
+          : null;
+      const groupWindows = buildGroupWindows(rule, attempt.createdAt.getTime());
+      const storedSelections =
+        (attempt.selections as Record<string, string | null>) ?? {};
+      const openIncoming = filterOpenAnswers(
+        snapshots,
+        input.answers,
+        groupWindows,
+        now(),
+      );
+      const finalAnswers: Record<string, string | null> = {
+        ...storedSelections,
+        ...openIncoming,
+      };
+
+      const graded = rule
+        ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
+        : gradeQuestionList(snapshots, finalAnswers);
       const result: MockTestGradeResult = {
         examKey: attempt.set.examKey,
         setSlug: attempt.set.setSlug,
@@ -363,7 +621,7 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
         },
         data: {
           status: 'finalized',
-          selections: input.answers,
+          selections: finalAnswers,
           result: result as unknown as Prisma.InputJsonValue,
           finalizedAt: new Date(),
         },
@@ -447,7 +705,7 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
 
     async getCatalogue(): Promise<MockTestExamCatalogueItem[]> {
       const sets = await database.mockTestSet.findMany({
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
       if (sets.length === 0) return [];
 
@@ -481,6 +739,14 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
           where: { id: { in: Array.from(uniqueQuestionIds) } },
         });
         if (questionCount === 0) continue;
+        const latestCycleYear = Math.max(
+          meta.latestCycleYear,
+          ...examSets.map(
+            (s) =>
+              SET_SOURCE_METADATA[`${s.examKey}:${s.setSlug}`]?.examCycleYear ??
+              meta.latestCycleYear,
+          ),
+        );
         items.push({
           groupId: meta.groupId,
           groupLabel: meta.groupLabel,
@@ -489,10 +755,13 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
           examFullName: meta.examFullName,
           stageLabel: meta.stageLabel,
           paperTypeLabel: meta.paperTypeLabel,
-          latestCycleYear: meta.latestCycleYear,
+          latestCycleYear,
           questionCount,
           setCount: examSets.length,
           verificationStatus: meta.verificationStatus,
+          isTimed: examSets.some(
+            (s) => !s.isCountOnly && Boolean(s.ruleVersionId),
+          ),
         });
       }
       return items;
@@ -501,7 +770,8 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
     async getExamPage(examKey: string): Promise<MockTestExamPageData | null> {
       const sets = await database.mockTestSet.findMany({
         where: { examKey },
-        orderBy: { createdAt: 'asc' },
+        include: { ruleVersion: true },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
       if (sets.length === 0) return null;
 
@@ -560,6 +830,7 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
         .map((s) => {
           const ids = (s.questionIds as string[]).filter((id) => byId.has(id));
           const setMeta = SET_SOURCE_METADATA[`${s.examKey}:${s.setSlug}`];
+          const rule = !s.isCountOnly ? parseExamRule(s.ruleVersion) : null;
           return {
             id: s.id,
             setSlug: s.setSlug,
@@ -572,6 +843,9 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
             verificationStatus:
               setMeta?.verificationStatus ?? meta.verificationStatus,
             questionCount: ids.length,
+            isTimed: Boolean(rule),
+            durationSeconds: rule?.overallDurationSeconds ?? null,
+            ruleLabel: rule?.version ?? null,
           };
         })
         .filter((p) => p.questionCount > 0);
@@ -634,6 +908,15 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
           `${resolved.baseSet.examKey}:${resolved.baseSet.setSlug}`
         ];
 
+      const ruleRow =
+        resolved.isTimedSet && resolved.baseSet.ruleVersionId
+          ? await database.examRuleVersion.findUnique({
+              where: { id: resolved.baseSet.ruleVersionId },
+              select: { config: true },
+            })
+          : null;
+      const rule = parseExamRule(ruleRow);
+
       let kind: ClientMockTestSet['kind'] = 'source-paper';
       let title = resolved.baseSet.title;
       if (setSlug.startsWith('section-')) {
@@ -652,6 +935,14 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
         title = `${meta.examName} · ${topicLabel} (${resolved.questions.length} ${resolved.questions.length === 1 ? 'question' : 'questions'})`;
       }
 
+      const timedGroups = rule?.timedGroups?.map((g) => ({
+        groupId: g.groupId,
+        label: g.label,
+        order: g.order,
+        durationSeconds: g.durationSeconds,
+        sectionIds: [...g.sectionIds],
+      }));
+
       return {
         examKey,
         examName: meta.examName,
@@ -665,8 +956,9 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
         shift: setMeta?.shift ?? null,
         verificationStatus:
           setMeta?.verificationStatus ?? meta.verificationStatus,
-        previewNote:
-          'Untimed practice with derived answers. Sitting date and paper attribution are draft metadata pending source verification.',
+        previewNote: rule
+          ? 'Timed paper with official marking rules and server-enforced section timers.'
+          : 'Untimed practice with official final keys.',
         questionCount: resolved.questions.length,
         questions: resolved.questions.map((q) => ({
           id: q.id,
@@ -679,6 +971,11 @@ export function createMockTestDbAttemptStore(database: PrismaClient = prisma) {
           prompt: q.prompt,
           options: q.options,
         })),
+        isTimed: Boolean(rule),
+        ruleVersionId: rule?.id ?? null,
+        ruleLabel: rule?.version ?? null,
+        overallDurationSeconds: rule?.overallDurationSeconds ?? null,
+        timedGroups,
       };
     },
   };

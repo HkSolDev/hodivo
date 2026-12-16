@@ -555,7 +555,7 @@ export function scoreQuestionsWithRule(
   };
 }
 
-function buildGroupWindows(
+export function buildGroupWindows(
   rule: ExamRuleVersion | null,
   startedAtMs: number,
 ): TimedGroupWindow[] {

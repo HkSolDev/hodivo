@@ -1,0 +1,4335 @@
+{
+  "exam": {
+    "groupId": "ssc",
+    "groupLabel": "SSC",
+    "examKey": "ssc-cgl",
+    "examName": "SSC CGL",
+    "examFullName": "Staff Selection Commission Combined Graduate Level Examination"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+    "setSlug": "2022-tier-2-paper-1-2023-03-02",
+    "title": "SSC CGL 2022 Tier-II Paper 1 · 02 Mar 2023 (139 questions)",
+    "examCycleYear": 2022,
+    "stageId": "tier-2",
+    "stageLabel": "Tier II",
+    "paperTypeId": "paper-1",
+    "paperTypeLabel": "Paper 1",
+    "sittingDate": "2023-03-02",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "ssc-cgl-2022-t2-p1-20230302-q1",
+    "ssc-cgl-2022-t2-p1-20230302-q2",
+    "ssc-cgl-2022-t2-p1-20230302-q3",
+    "ssc-cgl-2022-t2-p1-20230302-q4",
+    "ssc-cgl-2022-t2-p1-20230302-q5",
+    "ssc-cgl-2022-t2-p1-20230302-q6",
+    "ssc-cgl-2022-t2-p1-20230302-q7",
+    "ssc-cgl-2022-t2-p1-20230302-q8",
+    "ssc-cgl-2022-t2-p1-20230302-q9",
+    "ssc-cgl-2022-t2-p1-20230302-q10",
+    "ssc-cgl-2022-t2-p1-20230302-q11",
+    "ssc-cgl-2022-t2-p1-20230302-q12",
+    "ssc-cgl-2022-t2-p1-20230302-q13",
+    "ssc-cgl-2022-t2-p1-20230302-q14",
+    "ssc-cgl-2022-t2-p1-20230302-q15",
+    "ssc-cgl-2022-t2-p1-20230302-q16",
+    "ssc-cgl-2022-t2-p1-20230302-q17",
+    "ssc-cgl-2022-t2-p1-20230302-q18",
+    "ssc-cgl-2022-t2-p1-20230302-q19",
+    "ssc-cgl-2022-t2-p1-20230302-q20",
+    "ssc-cgl-2022-t2-p1-20230302-q21",
+    "ssc-cgl-2022-t2-p1-20230302-q22",
+    "ssc-cgl-2022-t2-p1-20230302-q23",
+    "ssc-cgl-2022-t2-p1-20230302-q24",
+    "ssc-cgl-2022-t2-p1-20230302-q25",
+    "ssc-cgl-2022-t2-p1-20230302-q26",
+    "ssc-cgl-2022-t2-p1-20230302-q27",
+    "ssc-cgl-2022-t2-p1-20230302-q28",
+    "ssc-cgl-2022-t2-p1-20230302-q29",
+    "ssc-cgl-2022-t2-p1-20230302-q30",
+    "ssc-cgl-2022-t2-p1-20230302-q31",
+    "ssc-cgl-2022-t2-p1-20230302-q32",
+    "ssc-cgl-2022-t2-p1-20230302-q33",
+    "ssc-cgl-2022-t2-p1-20230302-q35",
+    "ssc-cgl-2022-t2-p1-20230302-q36",
+    "ssc-cgl-2022-t2-p1-20230302-q37",
+    "ssc-cgl-2022-t2-p1-20230302-q38",
+    "ssc-cgl-2022-t2-p1-20230302-q39",
+    "ssc-cgl-2022-t2-p1-20230302-q40",
+    "ssc-cgl-2022-t2-p1-20230302-q41",
+    "ssc-cgl-2022-t2-p1-20230302-q42",
+    "ssc-cgl-2022-t2-p1-20230302-q44",
+    "ssc-cgl-2022-t2-p1-20230302-q45",
+    "ssc-cgl-2022-t2-p1-20230302-q47",
+    "ssc-cgl-2022-t2-p1-20230302-q48",
+    "ssc-cgl-2022-t2-p1-20230302-q50",
+    "ssc-cgl-2022-t2-p1-20230302-q51",
+    "ssc-cgl-2022-t2-p1-20230302-q52",
+    "ssc-cgl-2022-t2-p1-20230302-q54",
+    "ssc-cgl-2022-t2-p1-20230302-q57",
+    "ssc-cgl-2022-t2-p1-20230302-q58",
+    "ssc-cgl-2022-t2-p1-20230302-q60",
+    "ssc-cgl-2022-t2-p1-20230302-q61",
+    "ssc-cgl-2022-t2-p1-20230302-q62",
+    "ssc-cgl-2022-t2-p1-20230302-q63",
+    "ssc-cgl-2022-t2-p1-20230302-q64",
+    "ssc-cgl-2022-t2-p1-20230302-q65",
+    "ssc-cgl-2022-t2-p1-20230302-q66",
+    "ssc-cgl-2022-t2-p1-20230302-q67",
+    "ssc-cgl-2022-t2-p1-20230302-q68",
+    "ssc-cgl-2022-t2-p1-20230302-q69",
+    "ssc-cgl-2022-t2-p1-20230302-q70",
+    "ssc-cgl-2022-t2-p1-20230302-q71",
+    "ssc-cgl-2022-t2-p1-20230302-q72",
+    "ssc-cgl-2022-t2-p1-20230302-q73",
+    "ssc-cgl-2022-t2-p1-20230302-q74",
+    "ssc-cgl-2022-t2-p1-20230302-q75",
+    "ssc-cgl-2022-t2-p1-20230302-q76",
+    "ssc-cgl-2022-t2-p1-20230302-q77",
+    "ssc-cgl-2022-t2-p1-20230302-q78",
+    "ssc-cgl-2022-t2-p1-20230302-q79",
+    "ssc-cgl-2022-t2-p1-20230302-q80",
+    "ssc-cgl-2022-t2-p1-20230302-q81",
+    "ssc-cgl-2022-t2-p1-20230302-q82",
+    "ssc-cgl-2022-t2-p1-20230302-q83",
+    "ssc-cgl-2022-t2-p1-20230302-q84",
+    "ssc-cgl-2022-t2-p1-20230302-q85",
+    "ssc-cgl-2022-t2-p1-20230302-q86",
+    "ssc-cgl-2022-t2-p1-20230302-q87",
+    "ssc-cgl-2022-t2-p1-20230302-q88",
+    "ssc-cgl-2022-t2-p1-20230302-q89",
+    "ssc-cgl-2022-t2-p1-20230302-q90",
+    "ssc-cgl-2022-t2-p1-20230302-q91",
+    "ssc-cgl-2022-t2-p1-20230302-q92",
+    "ssc-cgl-2022-t2-p1-20230302-q93",
+    "ssc-cgl-2022-t2-p1-20230302-q94",
+    "ssc-cgl-2022-t2-p1-20230302-q95",
+    "ssc-cgl-2022-t2-p1-20230302-q96",
+    "ssc-cgl-2022-t2-p1-20230302-q97",
+    "ssc-cgl-2022-t2-p1-20230302-q98",
+    "ssc-cgl-2022-t2-p1-20230302-q99",
+    "ssc-cgl-2022-t2-p1-20230302-q100",
+    "ssc-cgl-2022-t2-p1-20230302-q101",
+    "ssc-cgl-2022-t2-p1-20230302-q102",
+    "ssc-cgl-2022-t2-p1-20230302-q103",
+    "ssc-cgl-2022-t2-p1-20230302-q104",
+    "ssc-cgl-2022-t2-p1-20230302-q105",
+    "ssc-cgl-2022-t2-p1-20230302-q106",
+    "ssc-cgl-2022-t2-p1-20230302-q107",
+    "ssc-cgl-2022-t2-p1-20230302-q108",
+    "ssc-cgl-2022-t2-p1-20230302-q109",
+    "ssc-cgl-2022-t2-p1-20230302-q110",
+    "ssc-cgl-2022-t2-p1-20230302-q111",
+    "ssc-cgl-2022-t2-p1-20230302-q112",
+    "ssc-cgl-2022-t2-p1-20230302-q113",
+    "ssc-cgl-2022-t2-p1-20230302-q114",
+    "ssc-cgl-2022-t2-p1-20230302-q115",
+    "ssc-cgl-2022-t2-p1-20230302-q116",
+    "ssc-cgl-2022-t2-p1-20230302-q117",
+    "ssc-cgl-2022-t2-p1-20230302-q118",
+    "ssc-cgl-2022-t2-p1-20230302-q119",
+    "ssc-cgl-2022-t2-p1-20230302-q120",
+    "ssc-cgl-2022-t2-p1-20230302-q121",
+    "ssc-cgl-2022-t2-p1-20230302-q122",
+    "ssc-cgl-2022-t2-p1-20230302-q123",
+    "ssc-cgl-2022-t2-p1-20230302-q124",
+    "ssc-cgl-2022-t2-p1-20230302-q125",
+    "ssc-cgl-2022-t2-p1-20230302-q126",
+    "ssc-cgl-2022-t2-p1-20230302-q127",
+    "ssc-cgl-2022-t2-p1-20230302-q128",
+    "ssc-cgl-2022-t2-p1-20230302-q129",
+    "ssc-cgl-2022-t2-p1-20230302-q130",
+    "ssc-cgl-2022-t2-p1-20230302-q131",
+    "ssc-cgl-2022-t2-p1-20230302-q132",
+    "ssc-cgl-2022-t2-p1-20230302-q133",
+    "ssc-cgl-2022-t2-p1-20230302-q134",
+    "ssc-cgl-2022-t2-p1-20230302-q135",
+    "ssc-cgl-2022-t2-p1-20230302-q136",
+    "ssc-cgl-2022-t2-p1-20230302-q137",
+    "ssc-cgl-2022-t2-p1-20230302-q138",
+    "ssc-cgl-2022-t2-p1-20230302-q139",
+    "ssc-cgl-2022-t2-p1-20230302-q140",
+    "ssc-cgl-2022-t2-p1-20230302-q141",
+    "ssc-cgl-2022-t2-p1-20230302-q142",
+    "ssc-cgl-2022-t2-p1-20230302-q143",
+    "ssc-cgl-2022-t2-p1-20230302-q144",
+    "ssc-cgl-2022-t2-p1-20230302-q145",
+    "ssc-cgl-2022-t2-p1-20230302-q146",
+    "ssc-cgl-2022-t2-p1-20230302-q147"
+  ],
+  "questions": [
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q1",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 1,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "pipes-and-cisterns",
+      "language": "en",
+      "prompt": "There are three taps of diameter 2 cm, 3 cm and 4 cm, respectively. The ratio of the water flowing through them is equal to the ratio of the square of their diameters. The biggest tap can fill an empty tank alone in 81 min. If all the taps are opened simultaneously, then how long will the tank take (in min) to be filled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3420/29"
+        },
+        {
+          "id": "b",
+          "text": "6420/29"
+        },
+        {
+          "id": "c",
+          "text": "5420/29"
+        },
+        {
+          "id": "d",
+          "text": "4420/29"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q2",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 2,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "percentages",
+      "language": "en",
+      "prompt": "Two numbers are, respectively, 10% and 25% more than the third number. The ratio of\nthe two numbers is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "22 : 25"
+        },
+        {
+          "id": "b",
+          "text": "19 : 25"
+        },
+        {
+          "id": "c",
+          "text": "23 : 25"
+        },
+        {
+          "id": "d",
+          "text": "18 : 25"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q3",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 3,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "partnership",
+      "language": "en",
+      "prompt": "A, B and C did certain investments and the ratio of their time periods is 3 : 2 : 7\nrespectively. Ratio of the profits of A, B and C is 4 : 3 : 14 respectively. What is the\nratio of the investments of A, B and C?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1:3:4"
+        },
+        {
+          "id": "b",
+          "text": "7:9:11"
+        },
+        {
+          "id": "c",
+          "text": "8:9:12"
+        },
+        {
+          "id": "d",
+          "text": "2:3:11"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q4",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 4,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "discount-and-marked-price",
+      "language": "en",
+      "prompt": "A bike is sold for ₹87,500 by allowing a discount of 44% on its marked price. The\nmarked price (in ₹) of the bike is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "1,56,100"
+        },
+        {
+          "id": "b",
+          "text": "1,58,225"
+        },
+        {
+          "id": "c",
+          "text": "1,56,250"
+        },
+        {
+          "id": "d",
+          "text": "1,55,500"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q5",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 5,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "A,B, C are three points such that AB = 9 cm, BC = 11 cm and AC = 20 cm. The number\nof circles passing through points A,B,C is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "1"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q6",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 6,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "probability",
+      "language": "en",
+      "prompt": "A glass jar contains 6 white, 8 black, 4 red and 3 blue marbles. If a single marble is chosen at random from the jar, what is the probability that it is black or blue?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8/21"
+        },
+        {
+          "id": "b",
+          "text": "11/21"
+        },
+        {
+          "id": "c",
+          "text": "5/21"
+        },
+        {
+          "id": "d",
+          "text": "1/7"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q7",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 7,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "Find the mode for the given distribution (rounded off to two decimal places).\n\nClass Interval | 5 – 10 | 10 – 15 | 15 – 20 | 20 – 25 | 25 – 30 | 30 – 35\nFrequency | 8 | 7 | 6 | 9 | 11 | 10",
+      "options": [
+        {
+          "id": "a",
+          "text": "35.25"
+        },
+        {
+          "id": "b",
+          "text": "40.25"
+        },
+        {
+          "id": "c",
+          "text": "30.33"
+        },
+        {
+          "id": "d",
+          "text": "28.33"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q8",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 8,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "compound-interest",
+      "language": "en",
+      "prompt": "If interest be compounded half-yearly, then find the compound interest on ₹8,000 at the\nrate of 20% per annum for 1 year.",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹1,675"
+        },
+        {
+          "id": "b",
+          "text": "₹1,690"
+        },
+        {
+          "id": "c",
+          "text": "₹1,685"
+        },
+        {
+          "id": "d",
+          "text": "₹1,680"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q9",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 9,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "profit-and-loss",
+      "language": "en",
+      "prompt": "A basket contains 350 eggs. If 12% of the eggs are rotten, how many eggs are good\nenough to be sold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "408"
+        },
+        {
+          "id": "b",
+          "text": "310"
+        },
+        {
+          "id": "c",
+          "text": "308"
+        },
+        {
+          "id": "d",
+          "text": "410"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q10",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 10,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "A circle touches all four sides of a quadrilateral ABCD. If AB = 18 cm, BC = 21 cm and\nAD = 15 cm, then length CD is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "16 cm"
+        },
+        {
+          "id": "b",
+          "text": "14 cm"
+        },
+        {
+          "id": "c",
+          "text": "12 cm"
+        },
+        {
+          "id": "d",
+          "text": "18 cm"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q11",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 11,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "sphere-and-hemisphere",
+      "language": "en",
+      "prompt": "What is the volume of the largest sphere that can be carved out of a wooden cube of sides 21 cm? (π = 22/7)",
+      "options": [
+        {
+          "id": "a",
+          "text": "3851 cm³"
+        },
+        {
+          "id": "b",
+          "text": "6858 cm³"
+        },
+        {
+          "id": "c",
+          "text": "4851 cm³"
+        },
+        {
+          "id": "d",
+          "text": "5821 cm³"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q12",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 12,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "Find the value of the given expression.",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q13",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 13,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "Find the value of given expression.\n30 – [40 – {56 – (25 – 13 – 12)}]",
+      "options": [
+        {
+          "id": "a",
+          "text": "38"
+        },
+        {
+          "id": "b",
+          "text": "22"
+        },
+        {
+          "id": "c",
+          "text": "14"
+        },
+        {
+          "id": "d",
+          "text": "46"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q14",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 14,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "The ratio of the incomes of two employees is 7 : 4, and the ratio of their expenditures is 3 : 1. If each of them manages to save ₹4,800 per month, find the sum of their monthly incomes (in ₹).",
+      "options": [
+        {
+          "id": "a",
+          "text": "21120"
+        },
+        {
+          "id": "b",
+          "text": "20120"
+        },
+        {
+          "id": "c",
+          "text": "21150"
+        },
+        {
+          "id": "d",
+          "text": "18150"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q15",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 15,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "sphere-and-hemisphere",
+      "language": "en",
+      "prompt": "If radius of a sphere is decreased by 48%, then by what percent does its surface area\ndecrease?",
+      "options": [
+        {
+          "id": "a",
+          "text": "82.91%"
+        },
+        {
+          "id": "b",
+          "text": "72.96%"
+        },
+        {
+          "id": "c",
+          "text": "78.98%"
+        },
+        {
+          "id": "d",
+          "text": "86.26%"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q16",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 16,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "hcf-and-lcm",
+      "language": "en",
+      "prompt": "The product of the two numbers is 1500 and their HCF is 10. The number of such\npossible pairs is/are:",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q17",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 17,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "profit-and-loss",
+      "language": "en",
+      "prompt": "A man buys a machine for Rs.5,000. After one year, he sells it for Rs.6000. After two years, again he buys the same machine at Rs.8,000 and sells it for Rs.10,000. Find his overall profit percentage for both the transactions.",
+      "options": [
+        {
+          "id": "a",
+          "text": "20.23%"
+        },
+        {
+          "id": "b",
+          "text": "23.08%"
+        },
+        {
+          "id": "c",
+          "text": "18.75%"
+        },
+        {
+          "id": "d",
+          "text": "15.23%"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q18",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 18,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "Evaluate the following.\nsin 25° sin 65° – cos 25° cos 65°.",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "0"
+        },
+        {
+          "id": "d",
+          "text": "40"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q19",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 19,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "triangles-and-centres",
+      "language": "en",
+      "prompt": "In ΔPQR,PQ=QR and O is an interior point of ΔPQR such that ∠OPR=∠ORP.\nConsider the following statements:\n(i) ΔPOR is an isosceles triangle.\n(ii) O is the centroid of ΔPQR.\n(iii) ΔPQO is congruent to ΔRQO.\nWhich of the above statements are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only (i) and (ii)"
+        },
+        {
+          "id": "b",
+          "text": "Only (i) and (iii)"
+        },
+        {
+          "id": "c",
+          "text": "Only (ii) and (iii)"
+        },
+        {
+          "id": "d",
+          "text": "Only (ii)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q20",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 20,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "speed-time-and-distance",
+      "language": "en",
+      "prompt": "A man can row 10 km/h in still water. When the river is running at a speed of 4.5 km/h, then it takes him 2 h to row to a place and comes back to the initial point. How far is the place (in km) (rounded off to two decimal places)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5.50"
+        },
+        {
+          "id": "b",
+          "text": "8.98"
+        },
+        {
+          "id": "c",
+          "text": "7.98"
+        },
+        {
+          "id": "d",
+          "text": "6.25"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q21",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 21,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "Find the average of the cubes of the first five natural numbers.",
+      "options": [
+        {
+          "id": "a",
+          "text": "35"
+        },
+        {
+          "id": "b",
+          "text": "40"
+        },
+        {
+          "id": "c",
+          "text": "45"
+        },
+        {
+          "id": "d",
+          "text": "50"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q22",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 22,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "For what value of m will the system of equations 17x+my+102=0 and 23x+299y+138=0\nhave infinite number of solutions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "221"
+        },
+        {
+          "id": "b",
+          "text": "223"
+        },
+        {
+          "id": "c",
+          "text": "220"
+        },
+        {
+          "id": "d",
+          "text": "219"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q23",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 23,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "quadrilaterals-and-polygons",
+      "language": "en",
+      "prompt": "A rectangular park is 120 m long and 104 m wide. A 1-m wide path runs along the\nboundary of the park, remaining completely inside the park area. Thus, the outside\nedges of the path run along the boundary wall of the park. The inside edges of the\npath are marked with a white line of negligible thickness. If it costs ₹2.50 to mark each\nmetre with the white line, then how much would it cost (in ₹) to fully mark the inside\nedges of the path?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1090"
+        },
+        {
+          "id": "b",
+          "text": "1080"
+        },
+        {
+          "id": "c",
+          "text": "1120"
+        },
+        {
+          "id": "d",
+          "text": "1100"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q24",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 24,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "mixtures-and-alligation",
+      "language": "en",
+      "prompt": "40 litres of milk are kept in a container. 4 litres of milk were removed from this\ncontainer and replaced with water. This procedure was performed two more times.\nHow much milk does the container now hold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "30 litres"
+        },
+        {
+          "id": "b",
+          "text": "34.23 litres"
+        },
+        {
+          "id": "c",
+          "text": "29.16 litres"
+        },
+        {
+          "id": "d",
+          "text": "32 litres"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q25",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 25,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simple-interest",
+      "language": "en",
+      "prompt": "The difference of simple interest from two banks on ₹8,000 in 3 years is ₹800. If the rate of interest per annum in two banks are R1 and R2, then what is the value of R1 - R2? (Where R1 > R2)",
+      "options": [
+        {
+          "id": "a",
+          "text": "51/3%"
+        },
+        {
+          "id": "b",
+          "text": "31/3%"
+        },
+        {
+          "id": "c",
+          "text": "11/3%"
+        },
+        {
+          "id": "d",
+          "text": "21/3%"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q26",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 26,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "If tan(A + B) = √3 and tan(A - B) = 1/√3, 0° < (A + B) < 90°, A > B, then the values of A and B are __________ respectively.",
+      "options": [
+        {
+          "id": "a",
+          "text": "45° and 15°"
+        },
+        {
+          "id": "b",
+          "text": "15° and 45°"
+        },
+        {
+          "id": "c",
+          "text": "30° and 30°"
+        },
+        {
+          "id": "d",
+          "text": "60° and 30°"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q27",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 27,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "heights-and-distances",
+      "language": "en",
+      "prompt": "Two ships are on the opposite of a light house such that all three of them are collinear. The angles of depression of the two ships from the top of the light house are 30° and 60°. If the ships are 230√3 m apart, then find the height of the light house (in m).",
+      "options": [
+        {
+          "id": "a",
+          "text": "175.4"
+        },
+        {
+          "id": "b",
+          "text": "165.2"
+        },
+        {
+          "id": "c",
+          "text": "172.5"
+        },
+        {
+          "id": "d",
+          "text": "180.5"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q28",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 28,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "averages",
+      "language": "en",
+      "prompt": "The arithmetic mean of the following data is\n.\n23, 17,20,19,21",
+      "options": [
+        {
+          "id": "a",
+          "text": "20"
+        },
+        {
+          "id": "b",
+          "text": "19"
+        },
+        {
+          "id": "c",
+          "text": "23"
+        },
+        {
+          "id": "d",
+          "text": "21"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q29",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 29,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "divisibility-and-remainders",
+      "language": "en",
+      "prompt": "The number 5769116 is divisible by which of the following numbers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "12"
+        },
+        {
+          "id": "d",
+          "text": "8"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q30",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 30,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "If 1/x + x = 4, then find 1/x² + x².",
+      "options": [
+        {
+          "id": "a",
+          "text": "14"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        },
+        {
+          "id": "d",
+          "text": "15"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q31",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 31,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "'A # B' means 'A is the brother of B'. 'A @ B' means 'A is the daughter of B'. 'A & B' means 'A is the husband of B'. 'A % B' means 'A is the wife of B'. If D @ N @ H & Y @ F % V, then how is N related to F?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Son's wife"
+        },
+        {
+          "id": "b",
+          "text": "Daughter"
+        },
+        {
+          "id": "c",
+          "text": "Daughter's daughter"
+        },
+        {
+          "id": "d",
+          "text": "Sister's daughter"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q32",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 32,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "The second number in the given number-pairs is obtained by performing certain\nmathematical operation(s) on the first number. The same operation(s) is/are followed\nin all the number-pairs except one. Find that odd number-pair.",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 : 128"
+        },
+        {
+          "id": "b",
+          "text": "3 : 30"
+        },
+        {
+          "id": "c",
+          "text": "7 : 352"
+        },
+        {
+          "id": "d",
+          "text": "1 : 4"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q33",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 33,
+      "sectionId": "reasoning",
+      "topicId": "seating-arrangements",
+      "language": "en",
+      "prompt": "Six friends A, B, C, D, E and F are standing in a circle facing the centre. B is between F\nand C, A is between E and D, and F is to the immediate left of D. Who is between A and\nF?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D"
+        },
+        {
+          "id": "b",
+          "text": "E"
+        },
+        {
+          "id": "c",
+          "text": "C"
+        },
+        {
+          "id": "d",
+          "text": "B"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q35",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 35,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-courses-of-action",
+      "language": "en",
+      "prompt": "In this question, a statement is followed by two courses of action, numbered I and II.\nYou must assume everything in the statement to be true and on the basis of the\ninformation given in the statement, decide which course of action/s logically follows\nfor pursuing.\nStatement: A large number of the people of the city are diagnosed to be suffering from\nMalaria disease.\nCourse of Action:\nI. The city municipal authorities should take immediate steps to carry out extensive\nfumigation in the city.\nII. The people in the area should be advised to take steps to avoid mosquito bites.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both I and II follow"
+        },
+        {
+          "id": "b",
+          "text": "Only II follows"
+        },
+        {
+          "id": "c",
+          "text": "Only I follows"
+        },
+        {
+          "id": "d",
+          "text": "Neither I nor II follows"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q36",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 36,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "Given below is a question followed by two statements I and II. Read both the\nstatements carefully to decide which one of them is sufficient to answer the question.\nSix people - K, M, N, P, Q and R are sitting around a circular table facing the centre.\nWho sits to the immediate right of K?\n(I) K sits third to the left of M. Only one person sits between K and N. R sits to the\nimmediate left of N.\n(II) K sits second to the right of Q. Only two people sit between K and M. P sits second\nto the left of R.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in statement I alone is sufficient to answer the question while data in\nstatementII is not."
+        },
+        {
+          "id": "b",
+          "text": "Either data in statement I or statement II is sufficient to answer the question."
+        },
+        {
+          "id": "c",
+          "text": "Data in statements I and II together are sufficient to answer the question."
+        },
+        {
+          "id": "d",
+          "text": "Data in statement II alone is sufficient to answer the question while data in\nstatementI is not."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q37",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 37,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "If + means −, −means ×, × means ÷, and ÷ means +, what will be the value of the\nfollowing expression?\n5 ÷ 5 + 5 – 10 × 10 = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "15"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "5"
+        },
+        {
+          "id": "d",
+          "text": "10"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q38",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 38,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "A question is given, followed by two statements numbered (I) and (II). You have to\ndecide whether the data provided in the statements is sufficient to answer the\nquestion. Read both the statements and select the appropriate answer.\nQuestion: Six people sit in two parallel rows. In Row 1 - J, K and L sit facing towards\nnorth, and in Row 2 - F, G and H sit facing towards south. Each person in a row faces a\nperson in the other row. Who faces G?\nStatements:\n(I) H faces K; L faces an immediate neighbour of H.\n(II) G sits at one of the extreme ends of the row; J sits to the immediate left of L.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in statements I and II together is sufficient to answer the question"
+        },
+        {
+          "id": "b",
+          "text": "Data in statement II alone is sufficient to answer the question while data in\nstatementI is not"
+        },
+        {
+          "id": "c",
+          "text": "Data in statement I alone is sufficient to answer the question while data in\nstatementII is not"
+        },
+        {
+          "id": "d",
+          "text": "Data in either statement I alone or statement II alone is sufficient to answer the\nquestion"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q39",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 39,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the number from among the given options that can replace the question mark\n(?) in the following series.\n58, 179, ?, 492, 688",
+      "options": [
+        {
+          "id": "a",
+          "text": "300"
+        },
+        {
+          "id": "b",
+          "text": "269"
+        },
+        {
+          "id": "c",
+          "text": "313"
+        },
+        {
+          "id": "d",
+          "text": "323"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q40",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 40,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "Three of the following words are alike in some manner and hence form a group. Which\nword does NOT belong to that group? (The words must be considered as meaningful\nEnglish words and must not be grouped based on the number of letters/number of\nconsonants/vowels in the word)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Excel"
+        },
+        {
+          "id": "b",
+          "text": "Keynote"
+        },
+        {
+          "id": "c",
+          "text": "PowerPoint"
+        },
+        {
+          "id": "d",
+          "text": "Word"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q41",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 41,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘PAINT’ is written as ‘80’ and ‘DROP’ is written as ‘59’. How\nwill ‘MARKET’ be written in that language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "100"
+        },
+        {
+          "id": "b",
+          "text": "85"
+        },
+        {
+          "id": "c",
+          "text": "95"
+        },
+        {
+          "id": "d",
+          "text": "90"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q42",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 42,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "A number has been denoted to each of the given letters. Select the option from the\nfollowing four possible arrangements of these numbers that forms a meaningful word.\nE = 1, Z = 2, L = 3, P = 4, U = 5, Z = 6",
+      "options": [
+        {
+          "id": "a",
+          "text": "4,5,1,6,2,3"
+        },
+        {
+          "id": "b",
+          "text": "6,1,4,3,5,2"
+        },
+        {
+          "id": "c",
+          "text": "1,5,3,4,2,6"
+        },
+        {
+          "id": "d",
+          "text": "4,5,6,2,3,1"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q44",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 44,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the option that represents the letters that, when placed from left to right in the\nfollowing blanks, will complete the letter-series.\nQ W _ R T Q _ F R _ Q W _ _ T _ _ H R T",
+      "options": [
+        {
+          "id": "a",
+          "text": "F W T G R Q X"
+        },
+        {
+          "id": "b",
+          "text": "E X T G R Q X"
+        },
+        {
+          "id": "c",
+          "text": "E W T G R Q W"
+        },
+        {
+          "id": "d",
+          "text": "E W T H S Q W"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q45",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 45,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "Select the correct combination of mathematical signs to sequentially replace the *\nsigns and balance the given equation.\n21 * 3 * 36 * 2 * 23 = 68",
+      "options": [
+        {
+          "id": "a",
+          "text": "÷ −× +"
+        },
+        {
+          "id": "b",
+          "text": "÷ × + −"
+        },
+        {
+          "id": "c",
+          "text": "+ × −÷"
+        },
+        {
+          "id": "d",
+          "text": "× −÷ +"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q47",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 47,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Which of the following letter-clusters should replace # and % so that the pattern and\nrelationship followed between the letter-cluster pair on the left side of :: is the same as\nthat on the right side of ::?\n# : DKR :: PCL: %",
+      "options": [
+        {
+          "id": "a",
+          "text": "# = BNQ, % = NFM"
+        },
+        {
+          "id": "b",
+          "text": "# = FHT, % = NFJ"
+        },
+        {
+          "id": "c",
+          "text": "# = COQ, % = OGH"
+        },
+        {
+          "id": "d",
+          "text": "# = BNP, % = NFJ"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q48",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 48,
+      "sectionId": "reasoning",
+      "topicId": "direction-sense",
+      "language": "en",
+      "prompt": "All 32 students in a class are standing in a row facing north. Akash is 12th from the\nright end while Priya is 18th from the left end. How many people are standing between\nAkash and Priya?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two"
+        },
+        {
+          "id": "b",
+          "text": "Four"
+        },
+        {
+          "id": "c",
+          "text": "Three"
+        },
+        {
+          "id": "d",
+          "text": "Five"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q50",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 50,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "Three Statements are given followed by four conclusions numbered 1, 2, 3,and 4.\nAssuming the statements to be true, even if they seem to be at variance with\ncommonly known facts, decide which of the conclusions logically does NOT follow(s)\nfrom the statements.\nStatements:\nAll P are G.\nSome G are B.\nAll B are C.\nConclusions:\n1) All P being C is a possibility.\n2) Some P are B.\n3) Some C are G.\n4) Some G are P.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only 3 does not follow."
+        },
+        {
+          "id": "b",
+          "text": "Only 4 does not follow."
+        },
+        {
+          "id": "c",
+          "text": "Only 2 does not follow."
+        },
+        {
+          "id": "d",
+          "text": "Only 1 does not follow."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q51",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 51,
+      "sectionId": "reasoning",
+      "topicId": "cause-and-effect",
+      "language": "en",
+      "prompt": "In this question, two statements I and II have been given. These statements may be\nindependent causes or effects of independent causes or a common cause. One of the\nstatements maybe the effect of the other statement. Read both statements and select\nthe correct answer.\nI. This year College X reduced the cut-off marks to 50 from 60 for the entrance exam.\nII. In the last two years, the Students Union in College X has been actively negotiating\nwith the college administration regarding the Quality of food and Health and Hygiene\nstandards at the College Canteen.",
+      "options": [
+        {
+          "id": "a",
+          "text": "II is the cause and I is its possible effect"
+        },
+        {
+          "id": "b",
+          "text": "I is the cause and II is its possible effect"
+        },
+        {
+          "id": "c",
+          "text": "Both I and II are effects of independent causes"
+        },
+        {
+          "id": "d",
+          "text": "Both I and II are independent causes"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q52",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 52,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "‘A # B’ means ‘A is the brother of B’.\n‘A @ B’ means ‘A is the daughter of B’.\n‘A & B’ means ‘A is the husband of B’.\n‘A % B’ means ‘A is the wife of B’.\nIf W % D # G @ B & M @ I, then how is D related to M?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Father’s father"
+        },
+        {
+          "id": "b",
+          "text": "Father"
+        },
+        {
+          "id": "c",
+          "text": "Grandson"
+        },
+        {
+          "id": "d",
+          "text": "Son"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q54",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 54,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "Select the set in which the numbers are related in the same way as are the numbers of the following sets.\n(NOTE : Operations should be performed on the whole numbers, without breaking down the numbers into its constituent digits. E.g. 13 – Operations on 13 such as adding /deleting /multiplying etc. to 13 can be performed. Breaking down 13 into 1 and 3 and then performing mathematical operations on 1 and 3 is NOT allowed)\n(11, 33, 17), (18, 44, 21)",
+      "options": [
+        {
+          "id": "a",
+          "text": "(12, 40, 18)"
+        },
+        {
+          "id": "b",
+          "text": "(7, 32, 9)"
+        },
+        {
+          "id": "c",
+          "text": "(16, 43, 22)"
+        },
+        {
+          "id": "d",
+          "text": "(15, 34, 19)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q57",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 57,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain language, the word CLOCK is written as 4 – 13 – 17 – 4 – 12. How will you\nwrite PHONE in the same language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "17 – 10 – 16 – 15 – 6"
+        },
+        {
+          "id": "b",
+          "text": "17 – 9 – 16 – 17 – 6"
+        },
+        {
+          "id": "c",
+          "text": "17 – 9 – 17 – 15 – 6"
+        },
+        {
+          "id": "d",
+          "text": "16 – 9 – 15 – 16 – 5"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q58",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 58,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "In the following question, the statement is followed by two conclusions. Which of the\ntwo conclusions is/are true?\nStatement: M < K > I < J > H = G ≤F\nConclusions: I. H= F\nII. J > G",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only conclusion I is true"
+        },
+        {
+          "id": "b",
+          "text": "Both conclusions I and II are true"
+        },
+        {
+          "id": "c",
+          "text": "Only conclusion II is true"
+        },
+        {
+          "id": "d",
+          "text": "Neither conclusion I nor II is true"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q60",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 60,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-inferences",
+      "language": "en",
+      "prompt": "Directions: A statement is given followed by two inferences I and II. You have to consider the statement to be true even if it seems to be at variance with commonly known facts. You have to decide which of the given inferences, if any, follow from the given statement.\n\nStatement:\n\nNational Expressway-A is the widest expressway and is used by few people. When people find an empty and wide road, people drive at high speed, which leads to accidents.\n\nInference:\n\nI. All accidents happen due to over speeding.\n\nII. High speed increases the risk of accident.",
+      "options": [
+        {
+          "id": "a",
+          "text": "If only I follows"
+        },
+        {
+          "id": "b",
+          "text": "If both I and II follow"
+        },
+        {
+          "id": "c",
+          "text": "If only II follows"
+        },
+        {
+          "id": "d",
+          "text": "If neither I nor II follows"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q61",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 61,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the underlined word.\nThe colossal building stood amidst the ruins bearing signs of Victorian architecture.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enormous"
+        },
+        {
+          "id": "b",
+          "text": "Extraordinary"
+        },
+        {
+          "id": "c",
+          "text": "Quaint"
+        },
+        {
+          "id": "d",
+          "text": "Tiny"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q62",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 62,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given group of\nwords.\nWillful destruction",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disaster"
+        },
+        {
+          "id": "b",
+          "text": "Combustion"
+        },
+        {
+          "id": "c",
+          "text": "Calamity"
+        },
+        {
+          "id": "d",
+          "text": "Sabotage"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q63",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 63,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA. Tigers are the largest members of the cat family. They are found in many parts of\nAsia.\nB. They mostly live in dark forests and sleep during the day. They come out for\nhunting pigs and deer by night.\nC. It is assumed that, probably, around 3,000 tigers live in the wild. This species looks\nspectacular and grand and they are very graceful in their movements.\nD. It is almost impossible for us to see them against a jungle background, especially\nwhen they are standing still, because of their striped coats. Unlike, most cats, the tiger\nlikes bathing very much.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ABCD"
+        },
+        {
+          "id": "b",
+          "text": "CDBA"
+        },
+        {
+          "id": "c",
+          "text": "ACBD"
+        },
+        {
+          "id": "d",
+          "text": "ADBC"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q64",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 64,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nA good leader should be ready to\ncriticism.",
+      "options": [
+        {
+          "id": "a",
+          "text": "settle"
+        },
+        {
+          "id": "b",
+          "text": "meet"
+        },
+        {
+          "id": "c",
+          "text": "face"
+        },
+        {
+          "id": "d",
+          "text": "carry"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q65",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 65,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the highlighted idiom.\nThe youth involved in the accident escaped by the skin of his teeth.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Barely managed to escape"
+        },
+        {
+          "id": "b",
+          "text": "Very arrogant"
+        },
+        {
+          "id": "c",
+          "text": "Always taking calculated decisions"
+        },
+        {
+          "id": "d",
+          "text": "Deficiency of funds"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q66",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 66,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the correct homonym from the given options to fill in the blank.\n\nWhich________does the minister take to reach the Assembly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "root"
+        },
+        {
+          "id": "b",
+          "text": "rot"
+        },
+        {
+          "id": "c",
+          "text": "route"
+        },
+        {
+          "id": "d",
+          "text": "riot"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q67",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 67,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "For the four-sentence (S1 to S4) paragraph below, sentences S1 and S4 are given.\nFrom the options P, Q, R and S select the appropriate sentences for S2 and S3,\nrespectively.\n(S1) The men and women took their places after the initial mingling, and immediately a\nsurge of conversation filled the room.\n(S2)\n(S3)\n(S4) One or two of the women were actually bouncing up and down on the sofa\ncushions.\n(P) So, the two parties had to lean forward, their elbows on their knees.\n(Q) At the beginning they mingled awkwardly, clutching their drinks, and walking here\nand there.\n(R) Several people made a last-minute dash to the bathroom before the conversation\ncould start.\n(S) The men’s chairs were far enough away from the women’s couches.",
+      "options": [
+        {
+          "id": "a",
+          "text": "P, R"
+        },
+        {
+          "id": "b",
+          "text": "R, Q"
+        },
+        {
+          "id": "c",
+          "text": "Q, S"
+        },
+        {
+          "id": "d",
+          "text": "S, P"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q68",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 68,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been divided into parts. One of them may contain an error.\nSelect the part that contains the error from the given options. If you don’t find any\nerror, mark ‘No error’ as your answer.\nHe lived close to / the train station, / yet travelled by bus.",
+      "options": [
+        {
+          "id": "a",
+          "text": "yet travelled by bus"
+        },
+        {
+          "id": "b",
+          "text": "No error"
+        },
+        {
+          "id": "c",
+          "text": "He lived close to"
+        },
+        {
+          "id": "d",
+          "text": "the train station"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q69",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 69,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nVishal is going to read the story\n.",
+      "options": [
+        {
+          "id": "a",
+          "text": "load"
+        },
+        {
+          "id": "b",
+          "text": "allow"
+        },
+        {
+          "id": "c",
+          "text": "aloud"
+        },
+        {
+          "id": "d",
+          "text": "allowed"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q70",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 70,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been split into four segments. Identify the segment that\ncontains a grammatical error.\nMy father give up / smoking when / I was twelve / years old.",
+      "options": [
+        {
+          "id": "a",
+          "text": "My father give up"
+        },
+        {
+          "id": "b",
+          "text": "smoking when"
+        },
+        {
+          "id": "c",
+          "text": "I was twelve"
+        },
+        {
+          "id": "d",
+          "text": "years old"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q71",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 71,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Select the INCORRECTLY spelt word.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Descendant"
+        },
+        {
+          "id": "b",
+          "text": "Deceased"
+        },
+        {
+          "id": "c",
+          "text": "Decimate"
+        },
+        {
+          "id": "d",
+          "text": "Desedent"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q72",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 72,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in reported speech.\nRaghav said to Meera, “Are you upset with me?”",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raghav asked Meera if she was upset with her."
+        },
+        {
+          "id": "b",
+          "text": "Raghav asked Meera if she was upset with him."
+        },
+        {
+          "id": "c",
+          "text": "Raghav asked Meera if she was upset with me."
+        },
+        {
+          "id": "d",
+          "text": "Raghav asked Meera why she was upset with him."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q73",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 73,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in active voice.\nThe task has been completed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Someone has completed the task."
+        },
+        {
+          "id": "b",
+          "text": "Someone has been completing the task."
+        },
+        {
+          "id": "c",
+          "text": "Someone will be completing the task."
+        },
+        {
+          "id": "d",
+          "text": "Someone completes the task."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q74",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 74,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nWe can buy books online from Amazon.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Books were to be bought online from Amazon."
+        },
+        {
+          "id": "b",
+          "text": "Books are bought online from Amazon."
+        },
+        {
+          "id": "c",
+          "text": "Books can be bought online from Amazon."
+        },
+        {
+          "id": "d",
+          "text": "Books could be bought online from Amazon."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q75",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 75,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the most appropriate option that can substitute the underlined segment in the\ngiven sentence. If there is no need to substitute it, select ‘No substitution required’.\nEdward II is tragic than some other plays by the dramatist.",
+      "options": [
+        {
+          "id": "a",
+          "text": "as least tragic as"
+        },
+        {
+          "id": "b",
+          "text": "No substitution required"
+        },
+        {
+          "id": "c",
+          "text": "the most tragic"
+        },
+        {
+          "id": "d",
+          "text": "less tragic than"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q76",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 76,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\na. Many fitness trainers encourage their clients to include these foods in their diet to\nbuild muscle.\nb. Power foods can be included in your everyday diet in a variety of ways.\nc. The secret to getting the most out of power foods is, of course, knowing how to\ncook them properly, buying seasonal produce and recognising your preferred flavour\nprofile.\nd. Power foods are high in nutrients such as fibre, potassium and minerals.",
+      "options": [
+        {
+          "id": "a",
+          "text": "d, b, c, a"
+        },
+        {
+          "id": "b",
+          "text": "d, a, b, c"
+        },
+        {
+          "id": "c",
+          "text": "b, c, a, d"
+        },
+        {
+          "id": "d",
+          "text": "a, d, b, c"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q77",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 77,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the underlined word.\nThe new Principal of the school is stern, yet he understands the needs of his\nsubordinates.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Flippant"
+        },
+        {
+          "id": "b",
+          "text": "Lenient"
+        },
+        {
+          "id": "c",
+          "text": "Desolate"
+        },
+        {
+          "id": "d",
+          "text": "Noxious"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q78",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 78,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe friends decided to play cards to\ntime while waiting for the cab.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ignore"
+        },
+        {
+          "id": "b",
+          "text": "kill"
+        },
+        {
+          "id": "c",
+          "text": "move"
+        },
+        {
+          "id": "d",
+          "text": "ease"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q79",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 79,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in\nthe correct order to form a meaningful and coherent paragraph.\nA) Healthy, strong trees act as carbon sinks, offsetting carbon and reducing the effects\nof climate change.\nB) Trees help to clean the air we breathe. Through their leaves and bark, they absorb\nharmful pollutants and release clean oxygen for us to breathe.\nC) Increasing levels of carbon dioxide caused by deforestation and fossil fuel\ncombustion trap heat in the atmosphere.\nD) In urban environments, trees absorb pollutant gases like nitrogen oxides, ozone,\nand carbon monoxide, and sweep up particles like dust and smoke.",
+      "options": [
+        {
+          "id": "a",
+          "text": "BDCA"
+        },
+        {
+          "id": "b",
+          "text": "DBAC"
+        },
+        {
+          "id": "c",
+          "text": "CDAB"
+        },
+        {
+          "id": "d",
+          "text": "ABCD"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q80",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 80,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in reported speech.\nShikha said, “The heavy rain this week has spoiled all my travel plans.”",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shikha said that the heavy rain that week had spoiled all her travel plans."
+        },
+        {
+          "id": "b",
+          "text": "Shikha told me that the heavy rain that week had spoiled all her travel plans."
+        },
+        {
+          "id": "c",
+          "text": "Shikha said that the heavy rain that week has spoiled all her travel plans."
+        },
+        {
+          "id": "d",
+          "text": "Shikha said that the heavy rain this week had spoiled all her travel plans."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q81",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 81,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given group of\nwords.\nA person who admires himself or herself too much, especially their appearance",
+      "options": [
+        {
+          "id": "a",
+          "text": "Narcissist"
+        },
+        {
+          "id": "b",
+          "text": "Egoist"
+        },
+        {
+          "id": "c",
+          "text": "Selfish"
+        },
+        {
+          "id": "d",
+          "text": "Dictator"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q82",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 82,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Identify the INCORRECTLY spelt word in the given sentence.\nOne part of the philosophy of life’s meaning consists of the systemetic attempt to\nidentify what people have in mind when they think about the topic.",
+      "options": [
+        {
+          "id": "a",
+          "text": "attempt"
+        },
+        {
+          "id": "b",
+          "text": "philosophy"
+        },
+        {
+          "id": "c",
+          "text": "think"
+        },
+        {
+          "id": "d",
+          "text": "systemetic"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q83",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 83,
+      "sectionId": "english",
+      "topicId": "synonyms",
+      "language": "en",
+      "prompt": "Replace the underlined word with its synonym to make the sentence more meaningful.\nNarcotic drug addiction is in vogue these days, as it is the most popular form of\nsubstance abuse.",
+      "options": [
+        {
+          "id": "a",
+          "text": "demand"
+        },
+        {
+          "id": "b",
+          "text": "obscurity"
+        },
+        {
+          "id": "c",
+          "text": "standard"
+        },
+        {
+          "id": "d",
+          "text": "fashion"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q84",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 84,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Select the appropriate idiom that can replace the underlined phrase in the following\nsentence.\nMy father’s office is at a close distance from home.",
+      "options": [
+        {
+          "id": "a",
+          "text": "from hand to mouth"
+        },
+        {
+          "id": "b",
+          "text": "a part and parcel"
+        },
+        {
+          "id": "c",
+          "text": "at a stone’s throw"
+        },
+        {
+          "id": "d",
+          "text": "at sixes and sevens"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q85",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 85,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Given below are four jumbled sentences. Select the option that gives their correct\nlogical sequence.\nA. They stand undefeated in the realms of Shakespeare and Homer.\nB. India is a country where people are full of immense prolixity and exemplary\nstorytelling.\nC. Additionally, the philosophical discourse and discussions on various dilemmas of\nlife associated with the Bhagavad Gita are highly appreciated by scholars from all over\nthe world.\nD. Mahabharata and Ramayana are two great examples of colossal works that\nunquestionably enjoy the virtue of being peak sources for the cultural ethos of the\ncountry.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DACB"
+        },
+        {
+          "id": "b",
+          "text": "BDAC"
+        },
+        {
+          "id": "c",
+          "text": "ACBD"
+        },
+        {
+          "id": "d",
+          "text": "BACD"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q86",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 86,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe house they bought was\nspacious than their previous house.",
+      "options": [
+        {
+          "id": "a",
+          "text": "mostly"
+        },
+        {
+          "id": "b",
+          "text": "most"
+        },
+        {
+          "id": "c",
+          "text": "as"
+        },
+        {
+          "id": "d",
+          "text": "more"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q87",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 87,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the sentences in the correct order to form a meaningful and coherent paragraph.\n\nA. The principles that emerged from those trials, known as the Nuremberg Code, are broadly applicable to many types of health-related research involving human participants, including clinical trials.\nB. The growing breadth and complexity of contemporary health challenges have produced a range of difficult questions that cannot always be adequately addressed by relying exclusively on existing policies, guidelines or codes of conduct.\nC. Recent formal efforts to articulate international standards of ethics applicable to health and health care can be traced to the Nuremberg trials of 1947, during which the horrors of Nazi medical experiments came to light.\nD. Ethical questions related to health, health care and public health cover topics as diverse as moral issues around reproduction, state obligations in the provision of health care services and appropriate measures to control infectious disease.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DCAB"
+        },
+        {
+          "id": "b",
+          "text": "ACDB"
+        },
+        {
+          "id": "c",
+          "text": "DACB"
+        },
+        {
+          "id": "d",
+          "text": "DABC"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q88",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 88,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in active voice.\nMy request should be considered.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Please have consider my request."
+        },
+        {
+          "id": "b",
+          "text": "Please do consider mine request."
+        },
+        {
+          "id": "c",
+          "text": "Consider my request."
+        },
+        {
+          "id": "d",
+          "text": "Please consider my request."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q89",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 89,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in indirect speech.\nMy brother said to me, “Don’t play in the rain.”",
+      "options": [
+        {
+          "id": "a",
+          "text": "My brother said to me don’t play in the\nrain."
+        },
+        {
+          "id": "b",
+          "text": "My brother forbade me to play in the rain."
+        },
+        {
+          "id": "c",
+          "text": "My brother assured me not to play in the rain."
+        },
+        {
+          "id": "d",
+          "text": "My brother refused me to not play in the rain."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q90",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 90,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Maasais live in (1)\nvery beautiful part of Africa. They live on the wide plains in\nsouthern and northern Kenya and northern Tanzania. The area (2)\nof miles of rolling\ngrass land, on which you can find thorny bushes and rocky hills. The people move from one\nplace to another according to the seasons, looking for grasses and other plants (3)\nwhich their cattle can graze. They have no permanent home. When they want to settle in a\nplace for some time, they build a kind of camp called a ‘Manyatta’, where a few families\nlivefor a (4)\nweeks or months. Then they move on again, taking their few belongings with\nthem, and burning the old ‘Manyatta’ to the ground.\nSubQuestion No : 30\n\nSelect the most appropriate option to fill in blank number 1.",
+      "options": [
+        {
+          "id": "a",
+          "text": "that"
+        },
+        {
+          "id": "b",
+          "text": "a"
+        },
+        {
+          "id": "c",
+          "text": "their"
+        },
+        {
+          "id": "d",
+          "text": "some"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q91",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 91,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Maasais live in (1)\nvery beautiful part of Africa. They live on the wide plains in\nsouthern and northern Kenya and northern Tanzania. The area (2)\nof miles of rolling\ngrass land, on which you can find thorny bushes and rocky hills. The people move from one\nplace to another according to the seasons, looking for grasses and other plants (3)\nwhich their cattle can graze. They have no permanent home. When they want to settle in a\nplace for some time, they build a kind of camp called a ‘Manyatta’, where a few families\nlivefor a (4)\nweeks or months. Then they move on again, taking their few belongings with\nthem, and burning the old ‘Manyatta’ to the ground.\nSubQuestion No : 31\n\nSelect the most appropriate option to fill in blank number 2.",
+      "options": [
+        {
+          "id": "a",
+          "text": "consists"
+        },
+        {
+          "id": "b",
+          "text": "surrounds"
+        },
+        {
+          "id": "c",
+          "text": "measures"
+        },
+        {
+          "id": "d",
+          "text": "considers"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q92",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 92,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Maasais live in (1)\nvery beautiful part of Africa. They live on the wide plains in\nsouthern and northern Kenya and northern Tanzania. The area (2)\nof miles of rolling\ngrass land, on which you can find thorny bushes and rocky hills. The people move from one\nplace to another according to the seasons, looking for grasses and other plants (3)\nwhich their cattle can graze. They have no permanent home. When they want to settle in a\nplace for some time, they build a kind of camp called a ‘Manyatta’, where a few families\nlivefor a (4)\nweeks or months. Then they move on again, taking their few belongings with\nthem, and burning the old ‘Manyatta’ to the ground.\nSubQuestion No : 32\n\nSelect the most appropriate option to fill in blank number 3.",
+      "options": [
+        {
+          "id": "a",
+          "text": "with"
+        },
+        {
+          "id": "b",
+          "text": "at"
+        },
+        {
+          "id": "c",
+          "text": "on"
+        },
+        {
+          "id": "d",
+          "text": "by"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q93",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 93,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe Maasais live in (1)\nvery beautiful part of Africa. They live on the wide plains in\nsouthern and northern Kenya and northern Tanzania. The area (2)\nof miles of rolling\ngrass land, on which you can find thorny bushes and rocky hills. The people move from one\nplace to another according to the seasons, looking for grasses and other plants (3)\nwhich their cattle can graze. They have no permanent home. When they want to settle in a\nplace for some time, they build a kind of camp called a ‘Manyatta’, where a few families\nlivefor a (4)\nweeks or months. Then they move on again, taking their few belongings with\nthem, and burning the old ‘Manyatta’ to the ground.\nSubQuestion No : 33\n\nSelect the most appropriate option to fill in blank number 4.",
+      "options": [
+        {
+          "id": "a",
+          "text": "little"
+        },
+        {
+          "id": "b",
+          "text": "least"
+        },
+        {
+          "id": "c",
+          "text": "few"
+        },
+        {
+          "id": "d",
+          "text": "significant"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q94",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 94,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nThe number of Indian students going abroad for higher studies has increased by 68.79 per cent in the past year, according to data provided by the Minister of State in the Ministry of Education, Subhas Sarkar. As per the data provided by him in the Lok Sabha, the number of Indians enrolled in foreign varsities increased from 4.44 lakh in 2021 to 7.5 lakh in 2022.\nHe clarified that while the Bureau of Immigration and Ministry of Home Affairs maintain departure and arrival data of Indians, there is no index for capturing the category of Indians going abroad for higher education.\n\"Purpose of Indians going abroad for higher education is captured manually based either ontheir verbal disclosure or the type of visa of the destination country produced by them at the time of immigration clearance,\" Sarkar said.\nAccording to the data provided by the ministry, the number of Indian nationals increased from 4.54 lakh in 2017 to 5.17 lakh in 2018. There was a significant increase in 2019 as well, with 5.86 lakh students flying out of the country. However, during the Covid pandemic, the number of Indian nationals in foreign varsities saw a drastic dip as only 2.59 lakh students were registered. While the number continued to remain low, it saw a slight increase in 2021 with 4.44 lakh registrations. However, the number has significantly jumped to 7.5 lakh in 2022. The increase in the number of Indian nationals abroad corresponds with the latest immigration reports from some of the popular study-abroad destinations such as the US, UK, and Australia. For the UK, the Immigration Statistics Report states that 127,731 visas were granted to Indian students in September 2022, an increase of 93,470 (+273 per cent) against 34,261 in 2019. Similarly, in the US, the number of Indian students has more than doubled, and the Open Doors Report 2022 has predicted that the number of Indian students heading toAmerica is likely to surpass those from China in 2022-23.\n\nIn 2019, how many Indian students went abroad?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5.17 lakh"
+        },
+        {
+          "id": "b",
+          "text": "4.54 lakh"
+        },
+        {
+          "id": "c",
+          "text": "5.86 lakh"
+        },
+        {
+          "id": "d",
+          "text": "4.44 lakh"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q95",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 95,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nThe number of Indian students going abroad for higher studies has increased by 68.79 per cent in the past year, according to data provided by the Minister of State in the Ministry of Education, Subhas Sarkar. As per the data provided by him in the Lok Sabha, the number of Indians enrolled in foreign varsities increased from 4.44 lakh in 2021 to 7.5 lakh in 2022.\nHe clarified that while the Bureau of Immigration and Ministry of Home Affairs maintain departure and arrival data of Indians, there is no index for capturing the category of Indians going abroad for higher education.\n\"Purpose of Indians going abroad for higher education is captured manually based either ontheir verbal disclosure or the type of visa of the destination country produced by them at the time of immigration clearance,\" Sarkar said.\nAccording to the data provided by the ministry, the number of Indian nationals increased from 4.54 lakh in 2017 to 5.17 lakh in 2018. There was a significant increase in 2019 as well, with 5.86 lakh students flying out of the country. However, during the Covid pandemic, the number of Indian nationals in foreign varsities saw a drastic dip as only 2.59 lakh students were registered. While the number continued to remain low, it saw a slight increase in 2021 with 4.44 lakh registrations. However, the number has significantly jumped to 7.5 lakh in 2022. The increase in the number of Indian nationals abroad corresponds with the latest immigration reports from some of the popular study-abroad destinations such as the US, UK, and Australia. For the UK, the Immigration Statistics Report states that 127,731 visas were granted to Indian students in September 2022, an increase of 93,470 (+273 per cent) against 34,261 in 2019. Similarly, in the US, the number of Indian students has more than doubled, and the Open Doors Report 2022 has predicted that the number of Indian students heading toAmerica is likely to surpass those from China in 2022-23.\n\nWhich of the following countries is not very popular with Indian students for studies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Australia"
+        },
+        {
+          "id": "b",
+          "text": "USA"
+        },
+        {
+          "id": "c",
+          "text": "UK"
+        },
+        {
+          "id": "d",
+          "text": "China"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q96",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 96,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nThe number of Indian students going abroad for higher studies has increased by 68.79 per cent in the past year, according to data provided by the Minister of State in the Ministry of Education, Subhas Sarkar. As per the data provided by him in the Lok Sabha, the number of Indians enrolled in foreign varsities increased from 4.44 lakh in 2021 to 7.5 lakh in 2022. He clarified that while the Bureau of Immigration and Ministry of Home Affairs maintain departure and arrival data of Indians, there is no index for capturing the category of Indians going abroad for higher education.\n\"Purpose of Indians going abroad for higher education is captured manually based either ontheir verbal disclosure or the type of visa of the destination country produced by them at the time of immigration clearance,\" Sarkar said.\nAccording to the data provided by the ministry, the number of Indian nationals increased from 4.54 lakh in 2017 to 5.17 lakh in 2018. There was a significant increase in 2019 as well, with 5.86 lakh students flying out of the country. However, during the Covid pandemic, the number of Indian nationals in foreign varsities saw a drastic dip as only 2.59 lakh students were registered. While the number continued to remain low, it saw a slight increase in 2021 with 4.44 lakh registrations. However, the number has significantly jumped to 7.5 lakh in 2022. The increase in the number of Indian nationals abroad corresponds with the latest immigration reports from some of the popular study-abroad destinations such as the US, UK, and Australia. For the UK, the Immigration Statistics Report states that 127,731 visas were granted to Indian students in September 2022, an increase of 93,470 (+273 per cent) against 34,261 in 2019. Similarly, in the US, the number of Indian students has more than doubled, and the Open Doors Report 2022 has predicted that the number of Indian students heading toAmerica is likely to surpass those from China in 2022-23.\n\nHow do we know the number of students getting visas for studies in UK?",
+      "options": [
+        {
+          "id": "a",
+          "text": "from the records of Ministry of Home Affairs"
+        },
+        {
+          "id": "b",
+          "text": "from the Immigration Statistics Report"
+        },
+        {
+          "id": "c",
+          "text": "from the records of the Bureau of Immigration"
+        },
+        {
+          "id": "d",
+          "text": "from the Ministry of Education"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q97",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 97,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nThe number of Indian students going abroad for higher studies has increased by 68.79 per cent in the past year, according to data provided by the Minister of State in the Ministry of Education, Subhas Sarkar. As per the data provided by him in the Lok Sabha, the number of Indians enrolled in foreign varsities increased from 4.44 lakh in 2021 to 7.5 lakh in 2022.\nHe clarified that while the Bureau of Immigration and Ministry of Home Affairs maintain departure and arrival data of Indians, there is no index for capturing the category of Indians going abroad for higher education.\n\"Purpose of Indians going abroad for higher education is captured manually based either ontheir verbal disclosure or the type of visa of the destination country produced by them at the time of immigration clearance,\" Sarkar said.\nAccording to the data provided by the ministry, the number of Indian nationals increased from 4.54 lakh in 2017 to 5.17 lakh in 2018. There was a significant increase in 2019 as well, with 5.86 lakh students flying out of the country. However, during the Covid pandemic, the number of Indian nationals in foreign varsities saw a drastic dip as only 2.59 lakh students were registered. While the number continued to remain low, it saw a slight increase in 2021 with 4.44 lakh registrations. However, the number has significantly jumped to 7.5 lakh in 2022. The increase in the number of Indian nationals abroad corresponds with the latest immigration reports from some of the popular study-abroad destinations such as the US, UK, and Australia. For the UK, the Immigration Statistics Report states that 127,731 visas were granted to Indian students in September 2022, an increase of 93,470 (+273 per cent) against 34,261 in 2019. Similarly, in the US, the number of Indian students has more than doubled, and the Open Doors Report 2022 has predicted that the number of Indian students heading toAmerica is likely to surpass those from China in 2022-23.\n\nThe passage is mainly about",
+      "options": [
+        {
+          "id": "a",
+          "text": "immigration of Indians to UK, US, and Australia"
+        },
+        {
+          "id": "b",
+          "text": "Indians enrolled in foreign universities"
+        },
+        {
+          "id": "c",
+          "text": "Indians going to America for higher studies"
+        },
+        {
+          "id": "d",
+          "text": "Indians going abroad for higher studies"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q98",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 98,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nThe number of Indian students going abroad for higher studies has increased by 68.79 per cent in the past year, according to data provided by the Minister of State in the Ministry of Education, Subhas Sarkar. As per the data provided by him in the Lok Sabha, the number of Indians enrolled in foreign varsities increased from 4.44 lakh in 2021 to 7.5 lakh in 2022.\nHe clarified that while the Bureau of Immigration and Ministry of Home Affairs maintain departure and arrival data of Indians, there is no index for capturing the category of Indians going abroad for higher education.\n\"Purpose of Indians going abroad for higher education is captured manually based either ontheir verbal disclosure or the type of visa of the destination country produced by them at the time of immigration clearance,\" Sarkar said.\nAccording to the data provided by the ministry, the number of Indian nationals increased from 4.54 lakh in 2017 to 5.17 lakh in 2018. There was a significant increase in 2019 as well, with 5.86 lakh students flying out of the country. However, during the Covid pandemic, the number of Indian nationals in foreign varsities saw a drastic dip as only 2.59 lakh students were registered. While the number continued to remain low, it saw a slight increase in 2021 with 4.44 lakh registrations. However, the number has significantly jumped to 7.5 lakh in 2022. The increase in the number of Indian nationals abroad corresponds with the latest immigration reports from some of the popular study-abroad destinations such as the US, UK, and Australia. For the UK, the Immigration Statistics Report states that 127,731 visas were granted to Indian students in September 2022, an increase of 93,470 (+273 per cent) against 34,261 in 2019. Similarly, in the US, the number of Indian students has more than doubled, and the Open Doors Report 2022 has predicted that the number of Indian students heading toAmerica is likely to surpass those from China in 2022-23.\n\nSelect the most appropriate ANTONYM of the word 'accept' from the passage.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reject"
+        },
+        {
+          "id": "b",
+          "text": "Refuse"
+        },
+        {
+          "id": "c",
+          "text": "Decline"
+        },
+        {
+          "id": "d",
+          "text": "Turn down"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q99",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 99,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nFrom January 28 to February 4, 2023, a Chinese-operated, large white high-altitude\nballoonwas seen in North American airspace, including Alaska, western Canada, and the\ncontiguousUnited States. The American and Canadian militaries asserted that the balloon\nwas for surveillance, while the Chinese government maintained it was a civilian\nmeteorological research airship that had been blown off course. Analysts said that the\nballoon's flight path and structural characteristics made it dissimilar from those which have\ntypically been used formeteorological research. The U.S. Department of State said that the\nballoon was capable oflocating electronic communication devices, including mobile\nphones and radios, and that American U-2 reconnaissance aircraft deployed to track the\nballoon in the air revealed that the balloon carried antennas and other equipment \"clearly\nfor intelligence surveillance and inconsistent with the equipment on board weather\nballoons.\" The State Department said that the spy balloon was part of a global Chinese\nmilitary-directed surveillance effort in which Chinese spy balloons have flown over more\nthan 40 nations in five continents.\nOn February 4, the U.S. Air Force shot down the balloon over U.S. territorial waters off the\ncoast of South Carolina, on the order of U.S. President Joe Biden. Debris from the wreckage\nwas recovered and sent to the FBI Laboratory in Quantico, Virginia, for analysis.\nThe incident increased U.S.-China tensions. The incident prompted U.S. Secretary of State\nAntony Blinken to delay a diplomatic visit to Beijing, which was set to be his first since 2018.\nItalso further strained Canada–China relations, as Canada summoned the Chinese\nambassador because of the violation of Canadian airspace. On February 3, the U.S.\nDepartment of Defense announced that a second Chinese balloon was passing over Latin\nAmerica, which China also said belonged to it. On February 10, the Air Force shot down\nanother aerial object over U.S. territory at the order of President Biden.\nSubQuestion No : 42\n\nThe passage is mainly about",
+      "options": [
+        {
+          "id": "a",
+          "text": "the strained relations between US and China"
+        },
+        {
+          "id": "b",
+          "text": "a Chinese spy balloon flying over US and Canadian territories"
+        },
+        {
+          "id": "c",
+          "text": "China’s global military-directed surveillance"
+        },
+        {
+          "id": "d",
+          "text": "Chinese balloons flying all over the world"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q100",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 100,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nFrom January 28 to February 4, 2023, a Chinese-operated, large white high-altitude\nballoonwas seen in North American airspace, including Alaska, western Canada, and the\ncontiguousUnited States. The American and Canadian militaries asserted that the balloon\nwas for surveillance, while the Chinese government maintained it was a civilian\nmeteorological research airship that had been blown off course. Analysts said that the\nballoon's flight path and structural characteristics made it dissimilar from those which have\ntypically been used formeteorological research. The U.S. Department of State said that the\nballoon was capable oflocating electronic communication devices, including mobile\nphones and radios, and that American U-2 reconnaissance aircraft deployed to track the\nballoon in the air revealed that the balloon carried antennas and other equipment \"clearly\nfor intelligence surveillance and inconsistent with the equipment on board weather\nballoons.\" The State Department said that the spy balloon was part of a global Chinese\nmilitary-directed surveillance effort in which Chinese spy balloons have flown over more\nthan 40 nations in five continents.\nOn February 4, the U.S. Air Force shot down the balloon over U.S. territorial waters off the\ncoast of South Carolina, on the order of U.S. President Joe Biden. Debris from the wreckage\nwas recovered and sent to the FBI Laboratory in Quantico, Virginia, for analysis.\nThe incident increased U.S.-China tensions. The incident prompted U.S. Secretary of State\nAntony Blinken to delay a diplomatic visit to Beijing, which was set to be his first since 2018.\nItalso further strained Canada–China relations, as Canada summoned the Chinese\nambassador because of the violation of Canadian airspace. On February 3, the U.S.\nDepartment of Defense announced that a second Chinese balloon was passing over Latin\nAmerica, which China also said belonged to it. On February 10, the Air Force shot down\nanother aerial object over U.S. territory at the order of President Biden.\nSubQuestion No : 43\n\nRead the statements given below.\nA. The US Air Force shot down the Chinese balloon over US territorial waters.\nB. Tensions between China and US have increased and the visit of the U.S. Secretary\nof State to Beijing has been postponed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both A and B are true but B is not the correct reason for A."
+        },
+        {
+          "id": "b",
+          "text": "Both A and B are true and B is the correct reason for A."
+        },
+        {
+          "id": "c",
+          "text": "A is false and B is true."
+        },
+        {
+          "id": "d",
+          "text": "A is true and B is false."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q101",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 101,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nFrom January 28 to February 4, 2023, a Chinese-operated, large white high-altitude\nballoonwas seen in North American airspace, including Alaska, western Canada, and the\ncontiguousUnited States. The American and Canadian militaries asserted that the balloon\nwas for surveillance, while the Chinese government maintained it was a civilian\nmeteorological research airship that had been blown off course. Analysts said that the\nballoon's flight path and structural characteristics made it dissimilar from those which have\ntypically been used formeteorological research. The U.S. Department of State said that the\nballoon was capable oflocating electronic communication devices, including mobile\nphones and radios, and that American U-2 reconnaissance aircraft deployed to track the\nballoon in the air revealed that the balloon carried antennas and other equipment \"clearly\nfor intelligence surveillance and inconsistent with the equipment on board weather\nballoons.\" The State Department said that the spy balloon was part of a global Chinese\nmilitary-directed surveillance effort in which Chinese spy balloons have flown over more\nthan 40 nations in five continents.\nOn February 4, the U.S. Air Force shot down the balloon over U.S. territorial waters off the\ncoast of South Carolina, on the order of U.S. President Joe Biden. Debris from the wreckage\nwas recovered and sent to the FBI Laboratory in Quantico, Virginia, for analysis.\nThe incident increased U.S.-China tensions. The incident prompted U.S. Secretary of State\nAntony Blinken to delay a diplomatic visit to Beijing, which was set to be his first since 2018.\nItalso further strained Canada–China relations, as Canada summoned the Chinese\nambassador because of the violation of Canadian airspace. On February 3, the U.S.\nDepartment of Defense announced that a second Chinese balloon was passing over Latin\nAmerica, which China also said belonged to it. On February 10, the Air Force shot down\nanother aerial object over U.S. territory at the order of President Biden.\nSubQuestion No : 44\n\nHow did US make sure that the Balloon flying over its territory was a ‘spy’ balloon?",
+      "options": [
+        {
+          "id": "a",
+          "text": "the FBI lab confirmed that it was a spy balloon"
+        },
+        {
+          "id": "b",
+          "text": "the analysts studied its flight path and said so"
+        },
+        {
+          "id": "c",
+          "text": "it’s reconnaissance aircraft saw the antennas and equipment of the balloon"
+        },
+        {
+          "id": "d",
+          "text": "it got the samples of the balloon checked in a lab"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q102",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 102,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the following passage and answer the questions given after it.\nFrom January 28 to February 4, 2023, a Chinese-operated, large white high-altitude\nballoonwas seen in North American airspace, including Alaska, western Canada, and the\ncontiguousUnited States. The American and Canadian militaries asserted that the balloon\nwas for surveillance, while the Chinese government maintained it was a civilian\nmeteorological research airship that had been blown off course. Analysts said that the\nballoon's flight path and structural characteristics made it dissimilar from those which have\ntypically been used formeteorological research. The U.S. Department of State said that the\nballoon was capable oflocating electronic communication devices, including mobile\nphones and radios, and that American U-2 reconnaissance aircraft deployed to track the\nballoon in the air revealed that the balloon carried antennas and other equipment \"clearly\nfor intelligence surveillance and inconsistent with the equipment on board weather\nballoons.\" The State Department said that the spy balloon was part of a global Chinese\nmilitary-directed surveillance effort in which Chinese spy balloons have flown over more\nthan 40 nations in five continents.\nOn February 4, the U.S. Air Force shot down the balloon over U.S. territorial waters off the\ncoast of South Carolina, on the order of U.S. President Joe Biden. Debris from the wreckage\nwas recovered and sent to the FBI Laboratory in Quantico, Virginia, for analysis.\nThe incident increased U.S.-China tensions. The incident prompted U.S. Secretary of State\nAntony Blinken to delay a diplomatic visit to Beijing, which was set to be his first since 2018.\nItalso further strained Canada–China relations, as Canada summoned the Chinese\nambassador because of the violation of Canadian airspace. On February 3, the U.S.\nDepartment of Defense announced that a second Chinese balloon was passing over Latin\nAmerica, which China also said belonged to it. On February 10, the Air Force shot down\nanother aerial object over U.S. territory at the order of President Biden.\nSubQuestion No : 45\n\nThe word ‘contiguous’ means",
+      "options": [
+        {
+          "id": "a",
+          "text": "adjoining"
+        },
+        {
+          "id": "b",
+          "text": "far off"
+        },
+        {
+          "id": "c",
+          "text": "spreading"
+        },
+        {
+          "id": "d",
+          "text": "separated"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q103",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 103,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "Who composed Tabaqat-i-Nasiri in the Delhi Sultanate period?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hasan Nizami"
+        },
+        {
+          "id": "b",
+          "text": "Amir Khusrau"
+        },
+        {
+          "id": "c",
+          "text": "Minhaj-us-Siraj"
+        },
+        {
+          "id": "d",
+          "text": "Ziauddin Barani"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q104",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 104,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "Identify the correct statement.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Resistance of a wire depends on the length and density of the wire."
+        },
+        {
+          "id": "b",
+          "text": "Specific resistance is the same for all conductors."
+        },
+        {
+          "id": "c",
+          "text": "Resistance of a wire depends on the length and cross-section of the wire."
+        },
+        {
+          "id": "d",
+          "text": "Specific resistance is dependent on the cross-sectional area of the wire."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q105",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 105,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "Which scientist suggested that the magnet must also exert an equal and opposite\nforce on the current-carrying conductor?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Michael Faraday"
+        },
+        {
+          "id": "b",
+          "text": "Andre Marie Ampere"
+        },
+        {
+          "id": "c",
+          "text": "Joseph Henry"
+        },
+        {
+          "id": "d",
+          "text": "William Gilbert"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q106",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 106,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "In which year was the Estimates Committee constituted for the first time in India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1948"
+        },
+        {
+          "id": "b",
+          "text": "1950"
+        },
+        {
+          "id": "c",
+          "text": "1947"
+        },
+        {
+          "id": "d",
+          "text": "1949"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q107",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 107,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Identify which of the following statements are correct.\n1.Hindustan Copper Limited (HCL) was incorporated on 9 November 1967.\n2.The Khetri Copper Complex (KCC) is located in Rajasthan.\n3.The headquarters of Mineral Exploration Consultancy Ltd. is located in Jaipur.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1 and 3 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q108",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 108,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which part of the Constitution of India consists of the idea of a Welfare State?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Directive Principles of State Policy"
+        },
+        {
+          "id": "b",
+          "text": "Fundamental Duties"
+        },
+        {
+          "id": "c",
+          "text": "Fundamental Rights"
+        },
+        {
+          "id": "d",
+          "text": "Preamble"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q109",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following is constituted under Article 280 of the Constitution of India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Advocate General"
+        },
+        {
+          "id": "b",
+          "text": "Central Vigilance Commission"
+        },
+        {
+          "id": "c",
+          "text": "Finance Commission"
+        },
+        {
+          "id": "d",
+          "text": "National Commission for Women"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q110",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "In India, which of the following statements is true about the National Investment Fund?\nStatements:\nI. It was created in 2005.\nII. 75% of its annual income was to be used for schemes promoting health, education\nand employment.\nIII. It was dissolved in 2018.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only statement I"
+        },
+        {
+          "id": "b",
+          "text": "Only statement II"
+        },
+        {
+          "id": "c",
+          "text": "Only statements I and III"
+        },
+        {
+          "id": "d",
+          "text": "Only statements I and II"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q111",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 111,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "Bhimbetka, a noted site of the Palaeolithic period, is located in which state of India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bihar"
+        },
+        {
+          "id": "b",
+          "text": "Uttar Pradesh"
+        },
+        {
+          "id": "c",
+          "text": "Rajasthan"
+        },
+        {
+          "id": "d",
+          "text": "Madhya Pradesh"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q112",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 112,
+      "sectionId": "general-awareness",
+      "topicId": "sports",
+      "language": "en",
+      "prompt": "Match List-I and List-II regarding the National Sports awards 2022.\n\nList-I\na) Arjun Award\nb) Dronacharya Award Regular\nc) Dronacharya Award Life time\nd) Dhyanchand Award\n\nList-II\ni) Jiwanjot Singh Teja\nii) Seema Punia\niii) Ashwini Akkuuii\niv) Dinesh Jawahar Lad",
+      "options": [
+        {
+          "id": "a",
+          "text": "a-i, b-ii, c-iv, d-iii"
+        },
+        {
+          "id": "b",
+          "text": "a-ii, b-i, c-iii, d-iv"
+        },
+        {
+          "id": "c",
+          "text": "a-i, b-ii, c-iii, d-iv"
+        },
+        {
+          "id": "d",
+          "text": "a-ii, b-i, c-iv, d-iii"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q113",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 113,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "The Act that is also known as ‘Morley-Minto Reforms’ is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Government of India Act, 1935"
+        },
+        {
+          "id": "b",
+          "text": "Indian Councils Act, 1909"
+        },
+        {
+          "id": "c",
+          "text": "Rowlatt Act, 1919"
+        },
+        {
+          "id": "d",
+          "text": "Government of India Act, 1912"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q114",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 114,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "Which of the following was the first B vitamin discovered in 1897?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Folate"
+        },
+        {
+          "id": "b",
+          "text": "Biotin"
+        },
+        {
+          "id": "c",
+          "text": "Riboflavin"
+        },
+        {
+          "id": "d",
+          "text": "Thiamine"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q115",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 115,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "In which year did Albert Einstein predict a new state of matter, the Bose-Einstein\ncondensate (BEC), based on a quantum formulation by the Indian physicist Satyendra\nNath Bose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1935"
+        },
+        {
+          "id": "b",
+          "text": "1924"
+        },
+        {
+          "id": "c",
+          "text": "1930"
+        },
+        {
+          "id": "d",
+          "text": "1919"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q116",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 116,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "What was India's rank in the Asia-Pacific Personalised Health Index released by the\nEconomist Intelligence Unit in January 2021?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10th"
+        },
+        {
+          "id": "b",
+          "text": "9th"
+        },
+        {
+          "id": "c",
+          "text": "11th"
+        },
+        {
+          "id": "d",
+          "text": "12th"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q117",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 117,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "Which of the following options is correct regarding sexually transmitted disease\n(STD)?\nStatement A: Sexually transmitted diseases (STDs) are infections transmitted from an\ninfected person to an uninfected person through sexual contact.\nStatement B: HIV, HPV and Hepatitis B virus is responsible for STD.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both Statements A and B incorrect"
+        },
+        {
+          "id": "b",
+          "text": "Only Statement B is correct"
+        },
+        {
+          "id": "c",
+          "text": "Both Statements A and B correct"
+        },
+        {
+          "id": "d",
+          "text": "Only Statement A is correct"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q118",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 118,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "What do you call the type of drugs that mimic the natural messenger by switching on\nthe receptor?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Antidepressants"
+        },
+        {
+          "id": "b",
+          "text": "Depressants"
+        },
+        {
+          "id": "c",
+          "text": "Agonist"
+        },
+        {
+          "id": "d",
+          "text": "Antagonists"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q119",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 119,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Identify a type of season that is NOT a part of the four seasons of India.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The cold weather season"
+        },
+        {
+          "id": "b",
+          "text": "The hot weather season"
+        },
+        {
+          "id": "c",
+          "text": "The southwest monsoon season"
+        },
+        {
+          "id": "d",
+          "text": "The southeast monsoon season"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q120",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 120,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following statements are correct regarding the benefits of the retired\nPresident of India?\nA. The former President of India will also be entitled to a monthly pension of ₹2.5 lakh.\nB. He/She is entitled to a secretarial staff comprising a private secretary, a personal\nassistant, an additional private secretary, two peons, and office expenses up to ₹1 lakh\nper annum.\nC. He/She is also entitled to free highest-class travel anywhere in India, accompanied\nby one person, by rail, air, or steamer.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A and B only"
+        },
+        {
+          "id": "b",
+          "text": "B and C only"
+        },
+        {
+          "id": "c",
+          "text": "A and C only"
+        },
+        {
+          "id": "d",
+          "text": "A, B and C"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q121",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 121,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which option correctly represents the countries in decreasing order of HDI, as\nreleased in September 2022?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Switzerland – Denmark – Japan - Niger"
+        },
+        {
+          "id": "b",
+          "text": "Japan – Switzerland – Denmark - Niger"
+        },
+        {
+          "id": "c",
+          "text": "Niger – Japan – Denmark – Switzerland"
+        },
+        {
+          "id": "d",
+          "text": "Denmark – Japan – Switzerland – Niger"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q122",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 122,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Identify which of the following statements about agriculture in India are correct.\n1. Rabi crops are sown in India from October to December and harvested from April to\nJune.\n2. Important crops grown during Rabi in India are paddy, maize, gram, soyabean and\nmustard.\n3. Aus, Aman and Boro are three crops of paddy in Assam, West Bengal and Odisha.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1 and 2 only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q123",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 123,
+      "sectionId": "general-awareness",
+      "topicId": "census-and-demography",
+      "language": "en",
+      "prompt": "Which state recorded the lowest literacy rate in the 2011 census?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bihar"
+        },
+        {
+          "id": "b",
+          "text": "Maharashtra"
+        },
+        {
+          "id": "c",
+          "text": "Arunachal Pradesh"
+        },
+        {
+          "id": "d",
+          "text": "Kerala"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q124",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 124,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "Deficiency of which of the following vitamins causes excessive bleeding from\nwounds?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vitamin D"
+        },
+        {
+          "id": "b",
+          "text": "Vitamin E"
+        },
+        {
+          "id": "c",
+          "text": "Vitamin A"
+        },
+        {
+          "id": "d",
+          "text": "Vitamin K"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q125",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 125,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following statements is/are correct regarding changes to Atal Pension\nYojana Scheme (APY) done in 2022?\nA. According to the new criteria, any citizen who is or has been an income-tax payer,\nshall not be eligible to join APY after 1 October 2022.\nB. Subscribers would receive the guaranteed minimum monthly pension of ₹1,000 or\n₹2,000 or ₹3,000 or ₹4,000 or ₹5,000 at the age of 80 years.\nC. As per the new rules, subscribers can make contributions to APY on a monthly\nbasis only.",
+      "options": [
+        {
+          "id": "a",
+          "text": "B and C only"
+        },
+        {
+          "id": "b",
+          "text": "A, B and C"
+        },
+        {
+          "id": "c",
+          "text": "A and C only"
+        },
+        {
+          "id": "d",
+          "text": "A only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q126",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 126,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "Which of the following is considered a capital expense?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pension"
+        },
+        {
+          "id": "b",
+          "text": "Payment of salaries"
+        },
+        {
+          "id": "c",
+          "text": "Subsidies"
+        },
+        {
+          "id": "d",
+          "text": "Construction of school buildings"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q127",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 127,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "A light bulb working on a 18 V battery draws a current of 3 A. What will be the\nresistance of the bulb?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6 Ω"
+        },
+        {
+          "id": "b",
+          "text": "2 Ω"
+        },
+        {
+          "id": "c",
+          "text": "4 Ω"
+        },
+        {
+          "id": "d",
+          "text": "3 Ω"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q128",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 128,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "______ is a type of malware that is often disguised as legitimate software.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trojan"
+        },
+        {
+          "id": "b",
+          "text": "Ransomware"
+        },
+        {
+          "id": "c",
+          "text": "Rootkit"
+        },
+        {
+          "id": "d",
+          "text": "Keylogger"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q129",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 129,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "In MS-Excel 365 which of the following appears across the top of the screen and below the title bar and contains all the commands, formulas and features needed to create data-intense spreadsheets?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scroll bars"
+        },
+        {
+          "id": "b",
+          "text": "Status bar"
+        },
+        {
+          "id": "c",
+          "text": "Ruler"
+        },
+        {
+          "id": "d",
+          "text": "Ribbon"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q130",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 130,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "__________ is also known as electronic disk.",
+      "options": [
+        {
+          "id": "a",
+          "text": "USB Sticks"
+        },
+        {
+          "id": "b",
+          "text": "Network Storage Servers"
+        },
+        {
+          "id": "c",
+          "text": "Solid-State Drive"
+        },
+        {
+          "id": "d",
+          "text": "USB Hard Drives"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q131",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 131,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "______ is a high-speed device used in CPU that is utilised to store data temporarily during processing.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Arithmetic and Logic Unit (ALU)"
+        },
+        {
+          "id": "b",
+          "text": "Auxiliary Memory"
+        },
+        {
+          "id": "c",
+          "text": "Control Unit"
+        },
+        {
+          "id": "d",
+          "text": "Registers"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q132",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 132,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Which among the following statements is incorrect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cache memory keeps the programs that can be run in a short amount of time."
+        },
+        {
+          "id": "b",
+          "text": "Cache memory stores data in permanent use."
+        },
+        {
+          "id": "c",
+          "text": "Cache memory is faster than main memory."
+        },
+        {
+          "id": "d",
+          "text": "The size of cache is usually small."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q133",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 133,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which of the following option of print settings is used to choose only specific pages in MS-Word 365?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Print All Pages"
+        },
+        {
+          "id": "b",
+          "text": "Print Current Page"
+        },
+        {
+          "id": "c",
+          "text": "Print Selection"
+        },
+        {
+          "id": "d",
+          "text": "Custom Print"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q134",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 134,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "______ displays a list of utilities to configure the computer system and install software and hardware.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Control Panel"
+        },
+        {
+          "id": "b",
+          "text": "Help and Support"
+        },
+        {
+          "id": "c",
+          "text": "Taskbar"
+        },
+        {
+          "id": "d",
+          "text": "Run"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q135",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 135,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "Which of the following is correct option in MS-Excel 365, if a value in a cell of column A and row 10 is to be referred in a function or formula?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A -10"
+        },
+        {
+          "id": "b",
+          "text": "10A"
+        },
+        {
+          "id": "c",
+          "text": "A10"
+        },
+        {
+          "id": "d",
+          "text": "A :10"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q136",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 136,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "While ______, data transfers from the customers' machine to the server.",
+      "options": [
+        {
+          "id": "a",
+          "text": "browsing"
+        },
+        {
+          "id": "b",
+          "text": "uploading"
+        },
+        {
+          "id": "c",
+          "text": "forwarding"
+        },
+        {
+          "id": "d",
+          "text": "downloading"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q137",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 137,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Which among the following is incorrect about Laser Printers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Uses laser lights for producing dots to form characters on a page"
+        },
+        {
+          "id": "b",
+          "text": "Can print multiple copies at a time"
+        },
+        {
+          "id": "c",
+          "text": "Fast speed"
+        },
+        {
+          "id": "d",
+          "text": "Supports multiple fonts and sizes"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q138",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 138,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Shading option in MS-Word 365 is used for _______.",
+      "options": [
+        {
+          "id": "a",
+          "text": "changing the color around the selected text"
+        },
+        {
+          "id": "b",
+          "text": "changing the color behind the selected text"
+        },
+        {
+          "id": "c",
+          "text": "changing the color of the selected text"
+        },
+        {
+          "id": "d",
+          "text": "making the text pop by highlighting it"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q139",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 139,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which of the following is NOT an example of e-mail service provider?\n\nI. Outlook\n\nII. Gmail\n\nIII. Yandex",
+      "options": [
+        {
+          "id": "a",
+          "text": "I and III"
+        },
+        {
+          "id": "b",
+          "text": "Only III"
+        },
+        {
+          "id": "c",
+          "text": "All are e-mail service providers"
+        },
+        {
+          "id": "d",
+          "text": "Only I"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q140",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 140,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "Which among the following statements is incorrect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trojan looks like a legitimate software."
+        },
+        {
+          "id": "b",
+          "text": "Some Trojans create backdoors to give malicious users access to the system."
+        },
+        {
+          "id": "c",
+          "text": "Trojan self-replicate and infects other files."
+        },
+        {
+          "id": "d",
+          "text": "Trojan spreads through user interaction such as opening an email attachment or downloading and executing a file from the Internet."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q141",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 141,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "The memory unit that communicates directly with the CPU is called ______ memory.",
+      "options": [
+        {
+          "id": "a",
+          "text": "cache"
+        },
+        {
+          "id": "b",
+          "text": "backup"
+        },
+        {
+          "id": "c",
+          "text": "main"
+        },
+        {
+          "id": "d",
+          "text": "auxiliary"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q142",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 142,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "The instruction that is not to be executed immediately is placed in the ______.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Current Instruction Register (CIR)"
+        },
+        {
+          "id": "b",
+          "text": "Memory Address Register (MAR)"
+        },
+        {
+          "id": "c",
+          "text": "Program Counter (PC)"
+        },
+        {
+          "id": "d",
+          "text": "Instruction Buffer Register (IBR)"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q143",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 143,
+      "sectionId": "computer-knowledge",
+      "topicId": "computer-hardware",
+      "language": "en",
+      "prompt": "Video Graphics Array connectors are those which connect the monitor to a computer's video card and has ______ holes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "10"
+        },
+        {
+          "id": "b",
+          "text": "12"
+        },
+        {
+          "id": "c",
+          "text": "18"
+        },
+        {
+          "id": "d",
+          "text": "15"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q144",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 144,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "Which of the following is keyboard shortcut to reload the current page in Google search engine?",
+      "options": [
+        {
+          "id": "a",
+          "text": "F7"
+        },
+        {
+          "id": "b",
+          "text": "F5"
+        },
+        {
+          "id": "c",
+          "text": "F1"
+        },
+        {
+          "id": "d",
+          "text": "F3"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q145",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 145,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "Which among the following keyboard shortcuts is used to insert a hyperlink for the selected text in Microsoft Word?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ctrl + K"
+        },
+        {
+          "id": "b",
+          "text": "Ctrl + M"
+        },
+        {
+          "id": "c",
+          "text": "Ctrl + H"
+        },
+        {
+          "id": "d",
+          "text": "Ctrl + Z"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q146",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 146,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "______ is a passage to connect two networks that may work on different networking models.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Router"
+        },
+        {
+          "id": "b",
+          "text": "Switch"
+        },
+        {
+          "id": "c",
+          "text": "Gateway"
+        },
+        {
+          "id": "d",
+          "text": "Hub"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2022-t2-p1-20230302-q147",
+      "sourcePaperId": "ssc-cgl-2022-t2-p1-20230302",
+      "sourceQuestionNumber": 147,
+      "sectionId": "computer-knowledge",
+      "topicId": "web-cookies-and-privacy",
+      "language": "en",
+      "prompt": "________ cookies track you and expose your privacy.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Persistent"
+        },
+        {
+          "id": "b",
+          "text": "Third-party"
+        },
+        {
+          "id": "c",
+          "text": "Zombi"
+        },
+        {
+          "id": "d",
+          "text": "Session"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    }
+  ]
+}

@@ -73,6 +73,15 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 - A historical paper references its historical rule. A generated mock uses the rule selected at start.
 - Persist `ruleVersionId` and the exact ordered `questionIds` snapshot on `MockTestAttempt` at start.
 
+### Which rule applies (decided 2026-12-16)
+
+- **One exam key per exam.** All cycles of an exam live under one `examKey` (e.g. `ssc-cgl`). Each question keeps its own cycle and `sourcePaperId`, so section and topic practice can mix years.
+- **Untimed practice needs no rule.** It is count-only (correct / incorrect / skipped).
+- **Generated mocks and marks use the latest verified rule** for that exam/tier/paper (today `ssc-cgl-tier-2-paper-1-2024-v1`). Older questions keep their source and answer key but earn marks under that rule.
+- **Never apply the latest rule to an older cycle without checking the official notice.** `coveredCycles` lists only cycles verified to match. If SSC changes the scheme, add a new version (e.g. `...-2025-v2`) and leave earlier IDs untouched.
+- **Different tier or paper type** (Tier I, Paper II) always gets its own rule.
+- **Per-cycle historical rules** are only needed if exact historical papers are scored "as originally set". This is optional and not planned for V0.
+
 ---
 
 ## 7. Current Schema & Importer Gaps (Important for Researchers)

@@ -7,8 +7,18 @@ import type {
   ClientMockTestSet,
   MockTestGradeResult,
 } from '../../src/lib/mock-tests';
-import type { SectionScoreSummary } from '../../src/lib/mock-test-rules';
+import type {
+  SectionScoreSummary,
+  TimedGroupWindow,
+} from '../../src/lib/mock-test-rules';
 import styles from './mock-tests.module.css';
+
+function formatCountdown(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
 
 export interface ScoredDisplayFields {
   readonly attemptId?: string | null;
@@ -59,12 +69,73 @@ export function MockTestPractice({
   const [retryError, setRetryError] = useState<string | null>(null);
   const [result, setResult] = useState<MockTestDisplayResult | null>(null);
   const [missedFirst, setMissedFirst] = useState(true);
+  const [groupWindows, setGroupWindows] = useState<readonly TimedGroupWindow[]>(
+    [],
+  );
+  const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const pendingSaveRef = useRef<Promise<boolean> | null>(null);
+  const autoSubmittedRef = useRef(false);
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const [isRetryAttempt, setIsRetryAttempt] = useState(false);
+
+  const isTimedMode = Boolean(set.isTimed) && !isRetryAttempt;
 
   useEffect(() => {
-    if (attemptId) return;
     let cancelled = false;
+    const resumeId =
+      initialAttemptId ??
+      (typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('attemptId')
+        : null);
+
+    if (resumeId) {
+      fetch(
+        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/attempt?attemptId=${encodeURIComponent(resumeId)}`,
+      )
+        .then(async (response) => {
+          if (!response.ok) return null;
+          return (await response.json()) as {
+            attemptId?: string;
+            questionIds?: string[];
+            selections?: Record<string, string | null>;
+            result?: MockTestDisplayResult | null;
+            groupWindows?: TimedGroupWindow[];
+            serverNowMs?: number;
+          };
+        })
+        .then((data) => {
+          if (cancelled || !data) return;
+          if (typeof data.attemptId === 'string') {
+            setAttemptId(data.attemptId);
+          }
+          if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
+            setActiveIds(data.questionIds);
+            setIsRetryAttempt(data.questionIds.length < set.questions.length);
+          }
+          if (data.selections) {
+            setAnswers(data.selections);
+          }
+          if (Array.isArray(data.groupWindows)) {
+            setGroupWindows(data.groupWindows);
+          }
+          if (typeof data.serverNowMs === 'number') {
+            setClockOffsetMs(data.serverNowMs - Date.now());
+            setNowMs(Date.now());
+          }
+          if (data.result) {
+            setResult(data.result);
+          }
+        })
+        .catch(() => {
+          // Keep UI responsive; user can start a fresh attempt if resume fails.
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     fetch(
       `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/start`,
       { method: 'POST' },
@@ -74,13 +145,27 @@ export function MockTestPractice({
         const data = (await response.json()) as {
           attemptId?: string;
           questionIds?: string[];
+          groupWindows?: TimedGroupWindow[];
+          serverNowMs?: number;
         };
         if (cancelled) return;
         if (typeof data.attemptId === 'string') {
           setAttemptId(data.attemptId);
+          if (typeof window !== 'undefined') {
+            const url = new URL(window.location.href);
+            url.searchParams.set('attemptId', data.attemptId);
+            window.history.replaceState({}, '', url.toString());
+          }
         }
         if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
           setActiveIds(data.questionIds);
+        }
+        if (Array.isArray(data.groupWindows)) {
+          setGroupWindows(data.groupWindows);
+        }
+        if (typeof data.serverNowMs === 'number') {
+          setClockOffsetMs(data.serverNowMs - Date.now());
+          setNowMs(Date.now());
         }
       })
       .catch(() => {
@@ -89,18 +174,52 @@ export function MockTestPractice({
     return () => {
       cancelled = true;
     };
-  }, [attemptId, set.examKey, set.setSlug]);
+  }, [initialAttemptId, set.examKey, set.setSlug, set.questions.length]);
 
-  const activeQuestions = activeIds
+  useEffect(() => {
+    if (!isTimedMode || !attemptId || result || groupWindows.length === 0) {
+      return;
+    }
+    const timer = setInterval(() => setNowMs(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [isTimedMode, attemptId, result, groupWindows.length]);
+
+  const serverNow = nowMs + clockOffsetMs;
+  const activeGroup =
+    isTimedMode && groupWindows.length > 0
+      ? (groupWindows.find(
+          (g) => serverNow >= g.opensAtMs && serverNow < g.closesAtMs,
+        ) ?? null)
+      : null;
+  const finalDeadlineMs =
+    isTimedMode && groupWindows.length > 0
+      ? groupWindows[groupWindows.length - 1]!.closesAtMs
+      : null;
+
+  useEffect(() => {
+    setCurrentIndex(0);
+    setConfirmingSkip(false);
+  }, [activeGroup?.groupId]);
+
+  const allAttemptQuestions = activeIds
     .map((id) => set.questions.find((q) => q.id === id))
     .filter((q): q is ClientMockQuestion => Boolean(q));
+  const activeQuestions =
+    isTimedMode && activeGroup
+      ? allAttemptQuestions.filter((q) =>
+          activeGroup.sectionIds.includes(q.sectionId),
+        )
+      : allAttemptQuestions;
 
-  const currentQuestion = activeQuestions[currentIndex] ?? activeQuestions[0];
+  const safeIndex = Math.min(
+    currentIndex,
+    Math.max(0, activeQuestions.length - 1),
+  );
+  const currentQuestion = activeQuestions[safeIndex] ?? activeQuestions[0];
   const answeredCount = activeQuestions.filter(
     (q) => typeof answers[q.id] === 'string' && answers[q.id] !== null,
   ).length;
   const blankCount = activeQuestions.length - answeredCount;
-  const isRetryAttempt = activeQuestions.length < set.questions.length;
 
   const jumpToQuestion = (nextIndex: number) => {
     if (nextIndex < 0 || nextIndex >= activeQuestions.length) return;
@@ -111,20 +230,66 @@ export function MockTestPractice({
     });
   };
 
+  const persistAnswer = (questionId: string, optionId: string | null) => {
+    if (!attemptId) return;
+    const savePromise = (async (): Promise<boolean> => {
+      try {
+        const response = await fetch(
+          `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/answer`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ attemptId, questionId, optionId }),
+          },
+        );
+        const data = (await response.json().catch(() => ({}))) as {
+          acceptedAnswers?: Record<string, string | null>;
+          serverNowMs?: number;
+          error?: string;
+        };
+        if (typeof data.serverNowMs === 'number') {
+          setClockOffsetMs(data.serverNowMs - Date.now());
+        }
+        if (!response.ok) {
+          if (data.error) setError(data.error);
+          return false;
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    pendingSaveRef.current = savePromise;
+    void savePromise.finally(() => {
+      if (pendingSaveRef.current === savePromise) {
+        pendingSaveRef.current = null;
+      }
+    });
+  };
+
   const selectOption = (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
     setConfirmingSkip(false);
+    if (isTimedMode) {
+      persistAnswer(questionId, optionId);
+    }
   };
 
   const clearOption = (questionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: null }));
     setConfirmingSkip(false);
+    if (isTimedMode) {
+      persistAnswer(questionId, null);
+    }
   };
 
   const submitAttempt = async () => {
     setSubmitting(true);
     setError(null);
     try {
+      if (pendingSaveRef.current) {
+        await pendingSaveRef.current;
+      }
       const response = await fetch(
         `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/submit`,
         {
@@ -172,7 +337,32 @@ export function MockTestPractice({
     await submitAttempt();
   };
 
-  const startFreshAttempt = (questionIds: string[], nextAttemptId: string) => {
+  useEffect(() => {
+    if (
+      !isTimedMode ||
+      !attemptId ||
+      result ||
+      finalDeadlineMs === null ||
+      autoSubmittedRef.current
+    ) {
+      return;
+    }
+    if (serverNow >= finalDeadlineMs) {
+      autoSubmittedRef.current = true;
+      void submitAttempt();
+    }
+  });
+
+  const startFreshAttempt = (
+    questionIds: string[],
+    nextAttemptId: string,
+    options?: {
+      isRetry?: boolean;
+      nextGroupWindows?: TimedGroupWindow[];
+      serverNowMs?: number;
+    },
+  ) => {
+    autoSubmittedRef.current = false;
     setAttemptId(nextAttemptId);
     setActiveIds(questionIds);
     setCurrentIndex(0);
@@ -181,6 +371,17 @@ export function MockTestPractice({
     setResult(null);
     setError(null);
     setRetryError(null);
+    setIsRetryAttempt(Boolean(options?.isRetry));
+    setGroupWindows(options?.nextGroupWindows ?? []);
+    if (typeof options?.serverNowMs === 'number') {
+      setClockOffsetMs(options.serverNowMs - Date.now());
+      setNowMs(Date.now());
+    }
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('attemptId', nextAttemptId);
+      window.history.replaceState({}, '', url.toString());
+    }
   };
 
   const handleRetryMissed = async () => {
@@ -209,7 +410,7 @@ export function MockTestPractice({
         attemptId: string;
         questionIds: string[];
       };
-      startFreshAttempt(data.questionIds, data.attemptId);
+      startFreshAttempt(data.questionIds, data.attemptId, { isRetry: true });
     } catch (err) {
       setRetryError(
         err instanceof Error ? err.message : 'Could not start retry attempt.',
@@ -233,8 +434,14 @@ export function MockTestPractice({
       const data = (await response.json()) as {
         attemptId: string;
         questionIds: string[];
+        groupWindows?: TimedGroupWindow[];
+        serverNowMs?: number;
       };
-      startFreshAttempt(data.questionIds, data.attemptId);
+      startFreshAttempt(data.questionIds, data.attemptId, {
+        isRetry: false,
+        nextGroupWindows: data.groupWindows ?? [],
+        serverNowMs: data.serverNowMs,
+      });
     } catch (err) {
       setRetryError(
         err instanceof Error
@@ -263,18 +470,60 @@ export function MockTestPractice({
 
   const selected = answers[currentQuestion.id] ?? null;
 
+  const activeGroupMeta =
+    isTimedMode && activeGroup
+      ? set.timedGroups?.find((g) => g.groupId === activeGroup.groupId)
+      : undefined;
+  const answerProvenanceLabel =
+    set.verificationStatus === 'verified' ? 'official keys' : 'derived answers';
+
   return (
     <form onSubmit={handleSubmit} aria-label={set.title}>
       <div className={styles.previewBanner}>
         <span>
           <strong>{set.title}</strong>
-          {isRetryAttempt ? ' · Retry missed & skipped' : ''} · Untimed practice
-          (derived answers)
+          {isRetryAttempt ? ' · Retry missed & skipped' : ''}
+          {isTimedMode
+            ? ` · ${activeGroupMeta?.label ?? 'Timed exam'}`
+            : ` · Untimed practice (${answerProvenanceLabel})`}
         </span>
-        <span>
-          {answeredCount} of {activeQuestions.length} answered
-        </span>
+        {isTimedMode && activeGroup ? (
+          <span role="timer">
+            Remaining: {formatCountdown(activeGroup.closesAtMs - serverNow)} ·{' '}
+            {answeredCount} of {activeQuestions.length} answered
+          </span>
+        ) : (
+          <span>
+            {answeredCount} of {activeQuestions.length} answered
+          </span>
+        )}
       </div>
+
+      {isTimedMode && groupWindows.length > 0 ? (
+        <div
+          className={styles.navigator}
+          role="status"
+          aria-label="Timed section schedule"
+        >
+          {groupWindows.map((win) => {
+            const groupMeta = set.timedGroups?.find(
+              (g) => g.groupId === win.groupId,
+            );
+            const isCurrent = activeGroup?.groupId === win.groupId;
+            const isClosed = serverNow >= win.closesAtMs;
+            const statusText = isCurrent
+              ? 'Active'
+              : isClosed
+                ? 'Locked'
+                : 'Upcoming';
+            return (
+              <span key={win.groupId} className="badge">
+                {groupMeta?.label ?? `Group ${win.order}`}: {statusText}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
 
       <nav className={styles.navigator} aria-label="Question navigator">
         {activeQuestions.map((question, idx) => {
@@ -387,8 +636,10 @@ export function MockTestPractice({
 
       <div className={styles.submitBar}>
         <span className="small muted">
-          {answeredCount} of {activeQuestions.length} answered · Untimed
-          practice
+          {answeredCount} of {activeQuestions.length} answered ·{' '}
+          {isTimedMode
+            ? `Timed (+3 / −1)${activeGroup ? ` · ${formatCountdown(activeGroup.closesAtMs - serverNow)}` : ''}`
+            : 'Untimed practice'}
         </span>
         <button
           type="submit"
@@ -522,10 +773,15 @@ export function MockTestResultsView({
 
       {!hasMarks ? (
         <p className="notice">
-          <strong>Untimed practice with derived answers.</strong> Sitting date
-          and paper attribution are draft metadata pending source verification.
-          Only correct, incorrect, and skipped counts are shown; marks and
-          negative-marking rules are excluded until officially verified.
+          <strong>
+            Untimed practice with{' '}
+            {set.verificationStatus === 'verified'
+              ? 'official keys'
+              : 'derived answers'}
+            .
+          </strong>{' '}
+          Only correct, incorrect, and skipped counts are shown for untimed
+          section and topic practice.
         </p>
       ) : null}
 

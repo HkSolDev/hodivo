@@ -24,6 +24,7 @@ COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/generated ./generated
 COPY --from=build --chown=node:node /app/src ./src
 COPY --from=build --chown=node:node /app/content/affiliates ./content/affiliates
+COPY --chown=node:node content/mock-tests/rules ./content/mock-tests/rules
 COPY --from=build --chown=node:node /app/lib/typing/exam-contract.ts ./lib/typing/exam-contract.ts
 COPY --from=build --chown=node:node /app/scripts ./scripts
 COPY --from=build --chown=node:node /app/services/ai/candidate-storage.schema.json ./services/ai/candidate-storage.schema.json
