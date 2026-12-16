@@ -202,10 +202,24 @@ test('5. Unknown or unauthorized attempt is rejected, and initial client payload
   }
 });
 
-test('6. Fastify /api/mock-tests routes with guest cookie: catalogue, topic counts, section, 1-question topic, empty topic 404, and resume', async () => {
+test('6. Fastify /api/mock-tests routes with signed-in session: catalogue, topic counts, section, 1-question topic, empty topic 404, and resume', async () => {
   const db = createTestPrisma();
   const app = Fastify();
-  registerMockTestRoutes(app, db, db);
+  const fakeAuth = {
+    api: {
+      getSession: async ({ headers }: { headers: Headers }) =>
+        headers.get('cookie')?.includes('session=valid')
+          ? {
+              user: { id: 'db-test-user', email: 'student@example.com' },
+              session: {
+                id: 'db-sess-1',
+                expiresAt: new Date(Date.now() + 60_000),
+              },
+            }
+          : null,
+    },
+  } as unknown as Parameters<typeof registerMockTestRoutes>[1];
+  registerMockTestRoutes(app, fakeAuth, db, db);
   try {
     await importMockTestsV0(db);
 
@@ -235,19 +249,22 @@ test('6. Fastify /api/mock-tests routes with guest cookie: catalogue, topic coun
     assert.equal(examBody.totalQuestions, 7);
     assert.equal(examBody.topics.length, 7);
 
+    // Unauthenticated start is rejected with 401
+    const unauthStart = await app.inject({
+      method: 'POST',
+      url: '/api/mock-tests/ssc-cgl/section-quantitative-aptitude/start',
+    });
+    assert.equal(unauthStart.statusCode, 401);
+
+    const cookie = 'session=valid';
+
     // 1. Quantitative Aptitude section -> 3 questions
     const sectionStart = await app.inject({
       method: 'POST',
       url: '/api/mock-tests/ssc-cgl/section-quantitative-aptitude/start',
+      headers: { cookie },
     });
     assert.equal(sectionStart.statusCode, 200);
-    const setCookie = sectionStart.headers['set-cookie'];
-    const cookieStr = Array.isArray(setCookie)
-      ? setCookie.join('; ')
-      : String(setCookie ?? '');
-    const match = cookieStr.match(/hodivo_mock_owner=[^;]+/);
-    const cookie = match ? match[0] : '';
-    assert.ok(cookie.startsWith('hodivo_mock_owner='));
     const sectionBody = sectionStart.json() as {
       attemptId: string;
       questionIds: string[];
