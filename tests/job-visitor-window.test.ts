@@ -8,18 +8,17 @@ import {
 test('reads a historical window by canonical job path', async () => {
   const since = new Date('2026-11-27T18:30:00Z');
   const until = new Date('2026-11-28T18:30:00Z');
-  const request: typeof fetch = async (input) => {
-    const query = new URL(String(input)).searchParams;
-    assert.equal(query.get('since'), since.toISOString());
-    assert.equal(query.get('until'), until.toISOString());
-    assert.equal(query.get('by'), 'requestPath');
-    return Response.json({
-      data: [{ requestPath: '/jobs/railway-technician', visitors: 12 }],
-    });
+  const request: typeof fetch = async (_input, options) => {
+    const {
+      variables: { filter },
+    } = JSON.parse(String(options?.body));
+    assert.equal(filter.datetime_geq, since.toISOString());
+    assert.equal(filter.datetime_lt, until.toISOString());
+    return cloudflareResponse([['railway-technician', 12]]);
   };
 
   const counts = await fetchJobVisitorCounts(
-    { token: 'fixture', projectId: 'fixture', teamId: 'fixture' },
+    { token: 'fixture', accountId: 'fixture', hostname: 'hodivo.app' },
     since,
     until,
     request,
@@ -37,14 +36,12 @@ test('the refresh stores a canonical URL count under the database job ID', async
         return 1;
       },
     },
-    { token: 'fixture', projectId: 'fixture', teamId: 'fixture' },
+    { token: 'fixture', accountId: 'fixture', hostname: 'hodivo.app' },
     async () =>
-      Response.json({
-        data: [
-          { requestPath: '/jobs/railway-technician', visitors: 30 },
-          { requestPath: '/jobs/job-123', visitors: 8 },
-        ],
-      }),
+      cloudflareResponse([
+        ['railway-technician', 30],
+        ['job-123', 8],
+      ]),
     async () => [{ id: 'job-123', slug: 'railway-technician' }],
   );
 
@@ -54,16 +51,15 @@ test('the refresh stores a canonical URL count under the database job ID', async
 test('refreshes a rolling 24-hour snapshot under job IDs and clears absent counts', async () => {
   const snapshots = new Map<string, Record<string, string>>();
   let hasTraffic = true;
-  const request: typeof fetch = async (input) => {
-    const query = new URL(String(input)).searchParams;
-    const since = Date.parse(query.get('since') ?? '');
-    const until = Date.parse(query.get('until') ?? '');
-    assert.equal(until - since, 86_400_000);
-    return Response.json({
-      data: hasTraffic
-        ? [{ requestPath: '/jobs/railway-technician', visitors: 30 }]
-        : [],
-    });
+  const request: typeof fetch = async (_input, options) => {
+    const {
+      variables: { filter },
+    } = JSON.parse(String(options?.body));
+    assert.equal(
+      Date.parse(filter.datetime_lt) - Date.parse(filter.datetime_geq),
+      86_400_000,
+    );
+    return cloudflareResponse(hasTraffic ? [['railway-technician', 30]] : []);
   };
   async function refresh() {
     await refreshJobVisitors(
@@ -73,50 +69,35 @@ test('refreshes a rolling 24-hour snapshot under job IDs and clears absent count
           return 1;
         },
       },
-      { token: 'fixture', projectId: 'fixture', teamId: 'fixture' },
+      { token: 'fixture', accountId: 'fixture', hostname: 'hodivo.app' },
       request,
       async () => [{ id: 'job-123', slug: 'railway-technician' }],
     );
   }
 
   await refresh();
-  assert.deepEqual(snapshots.get('hodivo:jobs:visitors:24h:v1'), {
+  assert.deepEqual(snapshots.get('hodivo:jobs:views:24h:v1'), {
     'job-123': '30',
   });
 
   hasTraffic = false;
   await refresh();
-  assert.deepEqual(snapshots.get('hodivo:jobs:visitors:24h:v1'), {});
+  assert.deepEqual(snapshots.get('hodivo:jobs:views:24h:v1'), {});
 });
 
-test('recovers omitted job paths when the aggregate has an Others bucket', async () => {
-  const config = { token: 'fixture', projectId: 'fixture', teamId: 'fixture' };
-  const counts = await fetchJobVisitorCounts(
-    config,
-    new Date('2026-11-30T18:30:00Z'),
-    new Date('2026-12-01T04:00:00Z'),
-    async (input) => {
-      const filter = new URL(String(input)).searchParams.get('filter');
-      if (filter === "startswith(requestPath,'/jobs/')") {
-        return Response.json({
-          data: [
-            { requestPath: '/jobs/job-a', visitors: 3 },
-            { requestPath: 'Others', visitors: 1 },
-          ],
-        });
-      }
-      assert.equal(filter, "requestPath eq '/jobs/job-b'");
-      return Response.json({
-        data: [{ requestPath: '/jobs/job-b', visitors: 1 }],
-      });
+function cloudflareResponse(paths: Array<[string, number]>) {
+  return Response.json({
+    data: {
+      viewer: {
+        accounts: [
+          {
+            rumPageloadEventsAdaptiveGroups: paths.map(([id, count]) => ({
+              dimensions: { requestPath: '/jobs/' + id },
+              count,
+            })),
+          },
+        ],
+      },
     },
-    () => Promise.resolve(['job-a', 'job-b']),
-  );
-  assert.deepEqual(
-    [...counts],
-    [
-      ['job-a', 3],
-      ['job-b', 1],
-    ],
-  );
-});
+  });
+}

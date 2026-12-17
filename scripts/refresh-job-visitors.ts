@@ -1,33 +1,38 @@
 import { createClient } from 'redis';
 import { prismaRead } from '../src/db.js';
 import { activeApplicationWhere } from '../src/lib/application-deadline.js';
+import { refreshCloudflareJobViews } from '../src/lib/job-cloudflare-refresh.js';
 import { refreshJobTrending } from '../src/lib/job-trending-refresh.js';
-import {
-  backfillDailyJobVisitors,
-  refreshDailyJobVisitors,
-} from '../src/lib/job-visitor-daily-refresh.js';
-import { refreshJobVisitors } from '../src/lib/job-visitors.js';
+import { backfillDailyJobVisitors } from '../src/lib/job-visitor-daily-refresh.js';
 
 async function main() {
   const args = process.argv.slice(2);
   const backfill = args[0] === '--backfill' && args.length === 3;
-  if (args.length && !backfill) {
-    throw new Error('Invalid arguments: use --backfill FROM THROUGH');
+  const dryRun = args[0] === '--dry-run' && args.length === 1;
+  if (args.length && !backfill && !dryRun) {
+    throw new Error(
+      'Invalid arguments: use --dry-run or --backfill FROM THROUGH',
+    );
   }
   const {
     JOBS_REDIS_URL,
-    VERCEL_ANALYTICS_TOKEN,
-    VERCEL_PROJECT_ID,
-    VERCEL_TEAM_ID,
+    CLOUDFLARE_ANALYTICS_TOKEN,
+    CLOUDFLARE_ACCOUNT_ID,
+    CLOUDFLARE_ANALYTICS_HOSTNAME,
   } = process.env;
   if (
-    !JOBS_REDIS_URL ||
-    !VERCEL_ANALYTICS_TOKEN ||
-    !VERCEL_PROJECT_ID ||
-    !VERCEL_TEAM_ID
+    !CLOUDFLARE_ANALYTICS_TOKEN ||
+    !CLOUDFLARE_ACCOUNT_ID ||
+    !CLOUDFLARE_ANALYTICS_HOSTNAME
   ) {
-    throw new Error('Missing Redis or Vercel Analytics configuration');
+    throw new Error('Missing Cloudflare Analytics configuration');
   }
+  if (!JOBS_REDIS_URL) throw new Error('Missing Redis configuration');
+  const config = {
+    token: CLOUDFLARE_ANALYTICS_TOKEN,
+    accountId: CLOUDFLARE_ACCOUNT_ID,
+    hostname: CLOUDFLARE_ANALYTICS_HOSTNAME,
+  };
 
   if (
     !process.env.SLAVE_DATABASE_URL?.trim() &&
@@ -49,11 +54,6 @@ async function main() {
       }, 30_000);
   try {
     await redis.connect();
-    const config = {
-      token: VERCEL_ANALYTICS_TOKEN,
-      projectId: VERCEL_PROJECT_ID,
-      teamId: VERCEL_TEAM_ID,
-    };
     const findJobs = (paths: string[]) =>
       prismaRead.post.findMany({
         where: { OR: [{ id: { in: paths } }, { slug: { in: paths } }] },
@@ -64,57 +64,43 @@ async function main() {
           applicationLastDate: true,
         },
       });
-    const knownPaths = async (until: Date) => {
-      const jobs = await prismaRead.post.findMany({
-        where: { publishedAt: { lt: until } },
-        select: { id: true, slug: true },
+    const findOpenJobs = (now: Date) =>
+      prismaRead.post.findMany({
+        where: {
+          AND: [activeApplicationWhere(now), { publishedAt: { lte: now } }],
+        },
+        select: { id: true, publishedAt: true },
       });
-      return jobs.flatMap(({ id, slug }) => (slug ? [id, slug] : [id]));
-    };
 
     const now = new Date();
-    if (backfill) {
-      await backfillDailyJobVisitors(
+    if (!backfill) {
+      const result = await refreshCloudflareJobViews(
         redis,
         config,
         findJobs,
-        args[1],
-        args[2],
+        await findOpenJobs(now),
         now,
-        fetch,
-        knownPaths,
+        dryRun,
       );
-      console.log(
-        `Backfilled visitor counts from ${args[1]} through ${args[2]}`,
-      );
-    } else {
-      const results = await Promise.allSettled([
-        refreshJobVisitors(redis, config, fetch, findJobs, knownPaths),
-        refreshDailyJobVisitors(
-          redis,
-          config,
-          findJobs,
-          now,
-          fetch,
-          knownPaths,
-        ),
-      ]);
-      for (const result of results) {
-        if (result.status === 'rejected') throw result.reason;
-      }
+      console.log(JSON.stringify(result, null, dryRun ? 2 : undefined));
+      return;
     }
+    await backfillDailyJobVisitors(
+      redis,
+      config,
+      findJobs,
+      args[1],
+      args[2],
+      now,
+    );
+    console.log(`Backfilled view counts from ${args[1]} through ${args[2]}`);
 
     const scoreTime = new Date();
-    const openJobs = await prismaRead.post.findMany({
-      where: {
-        AND: [
-          activeApplicationWhere(scoreTime),
-          { publishedAt: { lte: scoreTime } },
-        ],
-      },
-      select: { id: true, publishedAt: true },
-    });
-    const changed = await refreshJobTrending(redis, openJobs, scoreTime);
+    const changed = await refreshJobTrending(
+      redis,
+      await findOpenJobs(scoreTime),
+      scoreTime,
+    );
     console.log(
       changed === null
         ? 'Skipped outdated Trending refresh'
@@ -130,7 +116,7 @@ async function main() {
 void main().catch((error: unknown) => {
   console.error(
     error instanceof Error &&
-      /^(Missing Redis|Missing database|Vercel Analytics returned|Invalid )/.test(
+      /^(Missing (Redis|database|Cloudflare)|Cloudflare Analytics returned|Invalid )/.test(
         error.message,
       )
       ? error.message

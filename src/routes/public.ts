@@ -29,6 +29,7 @@ export function registerPublicRoutes(
     reply.header('Cache-Control', 'no-store');
     const counts = await readVisitorCounts?.([...new Set(ids)]);
     return {
+      metric: 'views',
       counts: Object.fromEntries(
         ids.map((id) => [
           id,
