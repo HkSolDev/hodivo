@@ -18,12 +18,14 @@ export type OutboxEntityType =
   | 'EXAM_PAPER'
   | 'RECRUITMENT_UPDATE'
   | 'MOCK_TEST_SET'
+  | 'MOCK_TEST_ATTEMPT'
   | 'USER_JOB_TRACKING';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
   'EXAM_PAPER',
   'RECRUITMENT_UPDATE',
   'MOCK_TEST_SET',
+  'MOCK_TEST_ATTEMPT',
   'USER_JOB_TRACKING',
 ];
 
@@ -102,6 +104,7 @@ function toOutboxSyncEvent(
   if (entityType === 'RECRUITMENT_UPDATE') {
     return recruitmentUpdateSyncEvent(entityId);
   }
+  if (entityType === 'MOCK_TEST_ATTEMPT') return { entityType, entityId };
   if (entityType === 'MOCK_TEST_SET') {
     return mockTestSetSyncEvent(entityId);
   }
@@ -116,6 +119,7 @@ function toOutboxEntityType(value: string): OutboxEntityType {
     value === 'EXAM_PAPER' ||
     value === 'RECRUITMENT_UPDATE' ||
     value === 'MOCK_TEST_SET' ||
+    value === 'MOCK_TEST_ATTEMPT' ||
     value === 'USER_JOB_TRACKING'
   ) {
     return value;

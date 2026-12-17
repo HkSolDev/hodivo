@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import { prisma } from '../db.js';
+import { publishPendingOutbox, recordSyncOutbox } from './sync-outbox.js';
 import {
   buildGroupWindows,
   formatScaledMarks,
@@ -477,7 +478,27 @@ export function createMockTestDbAttemptStore(
 ) {
   const now = options?.now ?? (() => Date.now());
 
+  const publishAttempts = () =>
+    publishPendingOutbox({
+      database,
+      entityTypes: ['MOCK_TEST_ATTEMPT'],
+    }).catch(() => undefined);
+
   return {
+    async listAttempts(ownerToken: string) {
+      return database.mockTestAttempt.findMany({
+        where: { ownerToken },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        take: 50,
+        select: {
+          id: true,
+          status: true,
+          updatedAt: true,
+          set: { select: { examKey: true, setSlug: true, title: true } },
+        },
+      });
+    },
+
     async startAttempt(input: {
       examKey: string;
       setSlug: string;
@@ -528,19 +549,24 @@ export function createMockTestDbAttemptStore(
       const groupWindows = buildGroupWindows(rule, startedAtMs);
       const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
 
-      const created = await database.mockTestAttempt.create({
-        data: {
-          setId: resolved.baseSet.id,
-          ownerToken: input.ownerToken,
-          questionIds: targetQuestionIds,
-          questionSnapshots:
-            orderedQuestions as unknown as Prisma.InputJsonValue,
-          ruleVersionId: rule?.id ?? null,
-          selections: {},
-          status: 'in_progress',
-          createdAt: new Date(startedAtMs),
-        },
+      const created = await database.$transaction(async (tx) => {
+        const attempt = await tx.mockTestAttempt.create({
+          data: {
+            setId: resolved.baseSet.id,
+            ownerToken: input.ownerToken,
+            questionIds: targetQuestionIds,
+            questionSnapshots:
+              orderedQuestions as unknown as Prisma.InputJsonValue,
+            ruleVersionId: rule?.id ?? null,
+            selections: {},
+            status: 'in_progress',
+            createdAt: new Date(startedAtMs),
+          },
+        });
+        await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
+        return attempt;
       });
+      await publishAttempts();
 
       return {
         attemptId: created.id,
@@ -565,7 +591,7 @@ export function createMockTestDbAttemptStore(
       serverNowMs: number;
     } | null> {
       const atMs = now();
-      return database.$transaction(async (tx) => {
+      const result = await database.$transaction(async (tx) => {
         const attempt = await tx.mockTestAttempt.findUnique({
           where: { id: input.attemptId },
           include: { set: true, ruleVersion: true },
@@ -635,12 +661,16 @@ export function createMockTestDbAttemptStore(
           ...(attempt.selections as Record<string, string | null>),
           [input.questionId]: input.optionId,
         };
-        await tx.mockTestAttempt.updateMany({
+        const updated = await tx.mockTestAttempt.updateMany({
           where: { id: attempt.id, status: 'in_progress' },
           data: { selections: acceptedAnswers },
         });
+        if (!updated.count) return null;
+        await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
         return { acceptedAnswers, serverNowMs: atMs };
       });
+      if (result) await publishAttempts();
+      return result;
     },
 
     async resumeAttempt(input: {
@@ -751,18 +781,25 @@ export function createMockTestDbAttemptStore(
         ...graded,
       };
 
-      const updated = await database.mockTestAttempt.updateMany({
-        where: {
-          id: attempt.id,
-          status: 'in_progress',
-        },
-        data: {
-          status: 'finalized',
-          selections: finalAnswers,
-          result: result as unknown as Prisma.InputJsonValue,
-          finalizedAt: new Date(),
-        },
+      const updated = await database.$transaction(async (tx) => {
+        const mutation = await tx.mockTestAttempt.updateMany({
+          where: {
+            id: attempt.id,
+            status: 'in_progress',
+          },
+          data: {
+            status: 'finalized',
+            selections: finalAnswers,
+            result: result as unknown as Prisma.InputJsonValue,
+            finalizedAt: new Date(),
+          },
+        });
+
+        if (mutation.count)
+          await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
+        return mutation;
       });
+      if (updated.count) await publishAttempts();
 
       if (updated.count === 0) {
         const refetched = await database.mockTestAttempt.findUnique({
@@ -821,18 +858,24 @@ export function createMockTestDbAttemptStore(
         .map((id) => snapshotById.get(id))
         .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
 
-      const created = await database.mockTestAttempt.create({
-        data: {
-          setId: prior.setId,
-          ownerToken: input.ownerToken,
-          questionIds: retryQuestionIds,
-          questionSnapshots: retrySnapshots as unknown as Prisma.InputJsonValue,
-          ruleVersionId: prior.ruleVersionId,
-          selections: {},
-          status: 'in_progress',
-          priorAttemptId: prior.id,
-        },
+      const created = await database.$transaction(async (tx) => {
+        const attempt = await tx.mockTestAttempt.create({
+          data: {
+            setId: prior.setId,
+            ownerToken: input.ownerToken,
+            questionIds: retryQuestionIds,
+            questionSnapshots:
+              retrySnapshots as unknown as Prisma.InputJsonValue,
+            ruleVersionId: prior.ruleVersionId,
+            selections: {},
+            status: 'in_progress',
+            priorAttemptId: prior.id,
+          },
+        });
+        await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
+        return attempt;
       });
+      await publishAttempts();
 
       return {
         attemptId: created.id,

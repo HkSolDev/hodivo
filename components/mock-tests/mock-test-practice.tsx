@@ -61,6 +61,11 @@ export function MockTestPractice({
   const [activeIds, setActiveIds] = useState<string[]>(() =>
     set.questions.map((q) => q.id),
   );
+  const [attemptQuestions, setAttemptQuestions] = useState<
+    readonly ClientMockQuestion[] | null
+  >(null);
+  const [resuming, setResuming] = useState(false);
+  const [resumeError, setResumeError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | null>>({});
   const [confirmingSkip, setConfirmingSkip] = useState(false);
@@ -92,14 +97,18 @@ export function MockTestPractice({
         : null);
 
     if (resumeId) {
+      setResuming(true);
+      const controller = new AbortController();
       fetch(
         `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/attempt?attemptId=${encodeURIComponent(resumeId)}`,
+        { signal: controller.signal },
       )
         .then(async (response) => {
-          if (!response.ok) return null;
+          if (!response.ok) throw new Error('Attempt unavailable');
           return (await response.json()) as {
             attemptId?: string;
             questionIds?: string[];
+            questions?: ClientMockQuestion[];
             selections?: Record<string, string | null>;
             result?: MockTestDisplayResult | null;
             groupWindows?: TimedGroupWindow[];
@@ -114,8 +123,9 @@ export function MockTestPractice({
           }
           if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
             setActiveIds(data.questionIds);
-            setIsRetryAttempt(data.questionIds.length < set.questions.length);
+            setIsRetryAttempt(data.deadlineAtMs === null);
           }
+          if (data.questions) setAttemptQuestions(data.questions);
           if (data.selections) {
             setAnswers(data.selections);
           }
@@ -136,10 +146,14 @@ export function MockTestPractice({
           }
         })
         .catch(() => {
-          // Keep UI responsive; user can start a fresh attempt if resume fails.
+          if (!cancelled) setResumeError(true);
+        })
+        .finally(() => {
+          if (!cancelled) setResuming(false);
         });
       return () => {
         cancelled = true;
+        controller.abort();
       };
     }
 
@@ -221,7 +235,7 @@ export function MockTestPractice({
   }, [activeGroup?.groupId]);
 
   const allAttemptQuestions = activeIds
-    .map((id) => set.questions.find((q) => q.id === id))
+    .map((id) => (attemptQuestions ?? set.questions).find((q) => q.id === id))
     .filter((q): q is ClientMockQuestion => Boolean(q));
   const activeQuestions =
     isTimedMode && activeGroup
@@ -252,6 +266,7 @@ export function MockTestPractice({
   const persistAnswer = (questionId: string, optionId: string | null) => {
     if (!attemptId) return;
     const savePromise = (async (): Promise<boolean> => {
+      await pendingSaveRef.current;
       try {
         const response = await fetch(
           `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/answer`,
@@ -289,17 +304,13 @@ export function MockTestPractice({
   const selectOption = (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
     setConfirmingSkip(false);
-    if (isTimedMode) {
-      persistAnswer(questionId, optionId);
-    }
+    persistAnswer(questionId, optionId);
   };
 
   const clearOption = (questionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: null }));
     setConfirmingSkip(false);
-    if (isTimedMode) {
-      persistAnswer(questionId, null);
-    }
+    persistAnswer(questionId, null);
   };
 
   const submitAttempt = async () => {
@@ -459,6 +470,7 @@ export function MockTestPractice({
         deadlineAtMs?: number | null;
         serverNowMs?: number;
       };
+      setAttemptQuestions(null);
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: false,
         nextGroupWindows: data.groupWindows ?? [],
@@ -474,10 +486,19 @@ export function MockTestPractice({
     }
   };
 
+  if (resuming) return <p role="status">Loading your attempt…</p>;
+  if (resumeError) {
+    return (
+      <p role="alert">
+        This attempt is unavailable. If you just saved it, refresh in a moment.
+      </p>
+    );
+  }
+
   if (result) {
     return (
       <MockTestResultsView
-        set={set}
+        set={attemptQuestions ? { ...set, questions: attemptQuestions } : set}
         result={result}
         resultHeadingRef={resultHeadingRef}
         missedFirst={missedFirst}
