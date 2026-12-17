@@ -86,12 +86,14 @@ function methodNotAllowed(reply: FastifyReply, allowed: string) {
 export function registerMockTestRoutes(
   app: FastifyInstance,
   auth: AppAuth | null = null,
-  database: typeof prisma = prisma,
-  readDatabase: typeof prismaRead = database,
+  database?: typeof prisma,
+  readDatabase?: typeof prismaRead,
   storeOverride?: ReturnType<typeof createMockTestDbAttemptStore>,
 ) {
-  const readStore = storeOverride ?? createMockTestDbAttemptStore(readDatabase);
-  const writeStore = storeOverride ?? createMockTestDbAttemptStore(database);
+  const writeDb = database ?? prisma;
+  const readDb = readDatabase ?? database ?? prismaRead;
+  const readStore = storeOverride ?? createMockTestDbAttemptStore(readDb);
+  const writeStore = storeOverride ?? createMockTestDbAttemptStore(writeDb);
   const sessionGuard = auth
     ? requireSession(auth)
     : async (_request: FastifyRequest, reply: FastifyReply) =>

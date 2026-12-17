@@ -1,4 +1,5 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
+import { prismaRead } from './db.js';
 import { registerTypingPracticeRoutes } from './routes/typing-practice.js';
 import { registerTypingAttemptsRoutes } from './routes/typing-attempts.js';
 import { registerTypingLeaderboardRoutes } from './routes/typing-leaderboard.js';
@@ -146,7 +147,7 @@ export function buildApp(
   registerAppliedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);
   registerTypingLeaderboardRoutes(app, appAuth);
-  registerMockTestRoutes(app, appAuth, undefined, database);
+  registerMockTestRoutes(app, appAuth, undefined, database ?? prismaRead);
   const options = { schema: { body: { type: 'object' } } };
   const protectedOptions = {
     ...options,

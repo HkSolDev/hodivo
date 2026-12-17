@@ -24,7 +24,7 @@ Every new valuable public Hodivo feature must be designed for organic search dis
 
 ## Environment Variables
 
-Set these in **frontend (`hodivo.app` / Vercel)**, **`aptus-api` (Coolify)**, and **`hodivo-sync-worker` (Coolify)**:
+Set these in **primary frontend (`hodivo.app` — Cloud Run `hodivo-frontend-preview` & Vercel `hodivo-main` Production)**, **`aptus-api` (Coolify)**, and **`hodivo-sync-worker` (Coolify)** (keep `INDEXNOW_ENABLED=false` on Vercel Preview/Development, Coolify fallback `aptus-frontend`, and non-production API previews):
 
 - `INDEXNOW_KEY`: 8–128 character alphanumeric/hyphen key (e.g. `openssl rand -hex 16`). Public by design; must match across frontend, API, and worker so `https://hodivo.app/indexnow-key.txt` matches every IndexNow payload.
 - `INDEXNOW_ENABLED`: Set to `true` **after** deploying and verifying `https://hodivo.app/indexnow-key.txt` returns `200` (defaults to skipped in test/preview or when unset).

@@ -84,14 +84,14 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 
 ---
 
-## 7. Current Schema & Importer Gaps (Important for Researchers)
+## 7. Current Schema & Importer Status (Important for Researchers)
 
-The current Prisma schema (`prisma/schema.prisma`) and importer (`src/lib/mock-test-importer.ts`) are scoped to the V0 preview. Researchers must account for these gaps rather than emitting unsupported fields directly into DB imports:
+`importAllCuratedPapers` (`src/lib/mock-test-importer.ts`), `POST /api/admin/import-mock-tests`, and `scripts/import-mock-tests.ts --http` import curated question banks across multiple exams (`ssc-cgl`, `upsc-epfo`, `gate-ee`, `ssc-gd`, `rrb-ntpc-graduate`, etc.), commit `SyncOutbox(MOCK_TEST_SET)` atomically on Neon, sync via `src/worker/sync-worker.ts` to `SLAVE_DATABASE_URL` (`hodivo-slave-db`), and trigger ISR revalidation + IndexNow. Researchers must still account for these schema limits rather than emitting unsupported columns directly into DB imports:
 
 1. **`MockQuestion` missing metadata columns:** `prisma/schema.prisma` currently stores `id`, `sourcePaperId`, `examPaperId`, `sourceQuestionNumber`, `section`, `topic`, `language`, `prompt`, `options`, `correctOptionId`, `explanation`, `answerSource`, and `revision`. It does **not** yet have columns for `officialQuestionId`, `questionType`, `passageRef`, `diagramRef`, or `translationGroupId` (though these exist in `StoredQuestionRecord` in `src/lib/mock-tests.ts`).
-2. **No `MockSourcePaper` table in Prisma:** Source paper metadata (`examCycleYear`, `sittingDate`, `shift`, `verificationStatus`, `questionPaperRef`, `answerKeyRef`, provider/manifest links) lives in JSON fixtures (`StoredSourcePaperRecord`) and is not yet persisted in its own Prisma model.
+2. **No `MockSourcePaper` table in Prisma:** Source paper metadata (`examCycleYear`, `sittingDate`, `shift`, `verificationStatus`, `questionPaperRef`, `answerKeyRef`, provider/manifest links) lives in JSON fixtures / `SET_SOURCE_METADATA` (`src/lib/mock-test-db-attempts.ts`) and is not yet persisted in its own Prisma model.
 3. **No `official_provisional` / coaching-provider distinction in DB:** `AnswerSource` supports `official_final`, `official_provisional`, and `derived`, but `MockQuestion` has no separate `paperOrigin` or `provider` column; keep those in the import manifest until added.
-4. **Importer scope:** `importMockTestsV0` in `src/lib/mock-test-importer.ts` currently hardcodes `ssc-cgl` / `2024-tier-2-paper-1` from `getStoredQuestionsForSet`. Importing additional papers or cycles requires extending the importer to accept arbitrary source-paper manifests.
+4. **Rule binding on import (`src/lib/mock-test-importer.ts`):** Only papers with `answerSource === 'official_final'` auto-bind an `ExamRuleVersion` unless configured otherwise; `official_provisional` / `derived` sets stay `isCountOnly: true` (`ruleVersionId: null`), and new exams/sets require `EXAM_CATALOGUE_METADATA` / `SET_SOURCE_METADATA` entries in `src/lib/mock-test-db-attempts.ts` plus API deployment before `POST /api/admin/import-mock-tests`.
 
 ---
 

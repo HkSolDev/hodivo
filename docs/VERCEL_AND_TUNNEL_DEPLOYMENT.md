@@ -1,16 +1,18 @@
-# Production Deployment: Vercel Frontend + Self-Hosted API (Cloudflare Tunnel)
+# Production Deployment: Cloud Run / Vercel Frontends + Self-Hosted API (Cloudflare Tunnel)
 
-Last verified: 2026-11-18 / 2026-11-19
+Last verified: 2026-12-17
 
 ## 1. Current Topology
 
-Hodivo/Aptus runs a split production architecture: **Vercel** serves the public Next.js frontend (`https://hodivo.app`), while **Coolify on `akash9568` (`ghost_server`)** runs the Fastify API (`aptus-api`), PostgreSQL, Python worker, and a backup Coolify frontend (`https://aptus.novaraorigin.com`).
+Hodivo/Aptus runs a split production architecture: **Google Cloud Run (`hodivo-frontend-preview`, `asia-south1`, project `learning-n8n-470616`)** currently serves live `https://hodivo.app` traffic behind Cloudflare, **Vercel (`hodivo-main`)** acts as a mirrored frontend deployment, and **Coolify on `akash9568` (`ghost_server`)** runs the Fastify API (`aptus-api`), `hodivo-sync-worker`, `hodivo-slave-db` (PostgreSQL 18 read-copy), `hodivo-redis-public`, and a fallback Coolify frontend (`https://aptus.novaraorigin.com`), with **Neon PostgreSQL** as the primary write DB.
 
-| Surface                | Public URL                                                    | Host / Runtime                                                             | Upstream / Notes                                         |
-| ---------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Primary Frontend       | `https://hodivo.app` (alias `https://hodivo-main.vercel.app`) | Vercel (`hodivo-main`)                                                     | Calls `BACKEND_INTERNAL_URL=https://api.hodivo.app`      |
-| Backend API            | `https://api.hodivo.app`                                      | `akash9568` → `cloudflared` → `coolify-proxy` → `aptus-api` (`:8080`)      | Fastify + Prisma + PostgreSQL                            |
-| Backup Server Frontend | `https://aptus.novaraorigin.com`                              | `akash9568` → `cloudflared` → `coolify-proxy` → `aptus-frontend` (`:3000`) | Calls `http://aptus-api:8080` on internal Docker network |
+| Surface                | Public URL                       | Host / Runtime                                                             | Upstream / Notes                                                   |
+| ---------------------- | -------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Primary Frontend       | `https://hodivo.app`             | Cloudflare → Cloud Run (`hodivo-frontend-preview`, `asia-south1`)          | `deployment/frontend.Dockerfile`; calls `https://api.hodivo.app`   |
+| Mirror Frontend        | `https://hodivo-main.vercel.app` | Vercel (`hodivo-main`, `bom1`)                                             | `BACKEND_INTERNAL_URL=https://api.hodivo.app`                      |
+| Backend API            | `https://api.hodivo.app`         | `akash9568` → `cloudflared` → `coolify-proxy` → `aptus-api` (`:8080`)      | Fastify + Prisma; reads `hodivo-slave-db` + Redis, writes Neon     |
+| Sync Worker            | _(internal)_                     | `akash9568` Coolify (`hodivo-sync-worker`, `api.Dockerfile` image)         | Reads Neon `SyncOutbox` / Redis `hodivo:sync:v1`, syncs `slave-db` |
+| Backup Server Frontend | `https://aptus.novaraorigin.com` | `akash9568` → `cloudflared` → `coolify-proxy` → `aptus-frontend` (`:3000`) | Calls `http://aptus-api:8080`; keep `INDEXNOW_ENABLED=false`       |
 
 ## 2. Request Flow
 
@@ -48,15 +50,19 @@ Vercel Next.js (hodivo-main)
 - **Build Command:** `pnpm next:build` (`next build --webpack`, required by [next.config.ts](../next.config.ts#L98-L104))
 - **Output Directory:** default (`.next`)
 
-### Environment Variables (Vercel Production)
+### Environment Variables (Cloud Run & Vercel Production)
 
-| Variable                    | Value                      | Purpose                                                                                      |
-| --------------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
-| `BACKEND_INTERNAL_URL`      | `https://api.hodivo.app`   | Baked into `next.config.ts` `/api/:path*` rewrites at build time and used by SSR loaders     |
-| `SITE_URL`                  | `https://hodivo.app`       | Canonical `<link rel="canonical">`, `robots.txt`, `sitemap.xml`, OpenGraph metadata          |
-| `INGEST_TOKEN` _(optional)_ | Same secret as `aptus-api` | Only needed if `aptus-api` `FRONTEND_REVALIDATE_URL` points to Vercel `/api/revalidate-jobs` |
+| Variable               | Value                                                 | Purpose                                                                                          |
+| ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `BACKEND_INTERNAL_URL` | `https://api.hodivo.app`                              | Baked into `next.config.ts` `/api/:path*` rewrites at build time and used by SSR loaders         |
+| `SITE_URL`             | `https://hodivo.app`                                  | Canonical `<link rel="canonical">`, `robots.txt`, `sitemap.xml`, OpenGraph metadata              |
+| `INGEST_TOKEN`         | Same secret as `aptus-api`                            | Authorizes `POST /api/revalidate-jobs` called by `hodivo-sync-worker`                            |
+| `INDEXNOW_KEY`         | Matches `aptus-api`/worker                            | Served publicly at `https://hodivo.app/indexnow-key.txt` (`app/indexnow-key.txt/route.ts`)       |
+| `INDEXNOW_ENABLED`     | `true` (Prod), `false` (Preview/Dev/Coolify fallback) | Enables `submitIndexNowUrls` only on Production frontends, `aptus-api`, and `hodivo-sync-worker` |
 
-> **Auth note:** Do **not** add `DATABASE_URL`, `BETTER_AUTH_SECRET`, or `GOOGLE_CLIENT_SECRET` to Vercel. All `/api/auth/*` routes proxy to `aptus-api`, which owns authentication and `BETTER_AUTH_URL`.
+> **Verification files & Dockerfile parity:** Keep `public/ads.txt` (`google.com, pub-5030362193091967, DIRECT, f08c47fec0942fa0`) and `app/indexnow-key.txt/route.ts` intact, and add any new `lib/`, `src/lib/`, or `content/` imports to `deployment/frontend.Dockerfile` (`Cloud Build` and `frontend-image` CI both build from it).
+
+> **Auth note:** Do **not** add `DATABASE_URL`, `BETTER_AUTH_SECRET`, or `GOOGLE_CLIENT_SECRET` to Cloud Run/Vercel frontends. All `/api/auth/*` routes proxy to `aptus-api`, which owns authentication and `BETTER_AUTH_URL`.
 
 ## 4. Cloudflare & Tunnel Configuration (`akash9568`)
 

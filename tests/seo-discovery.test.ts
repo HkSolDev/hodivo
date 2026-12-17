@@ -299,7 +299,7 @@ test('mockTestSetSyncEvent creates durable MOCK_TEST_SET sync event and app.ts r
   );
   assert.match(
     appSource,
-    /registerMockTestRoutes\(\s*app,\s*appAuth,\s*undefined,\s*database\s*\)/,
+    /registerMockTestRoutes\(\s*app,\s*appAuth,\s*undefined,\s*database\s*\?\?\s*prismaRead\s*\)/,
   );
 });
 

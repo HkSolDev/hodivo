@@ -34,6 +34,14 @@ alwaysApply: true
 - Explain every new dependency and its maintenance/security rationale.
 - Return a compact plan, diff summary, test results, and remaining risks.
 
+## Production Architecture, SEO & Sync Invariants
+- **Hosting & read split:** `https://hodivo.app` routes through Cloudflare to Google Cloud Run `hodivo-frontend-preview` (`asia-south1`), with Vercel `hodivo-main` as mirror and Coolify `aptus-frontend` as fallback. Coolify on `akash9568` runs `aptus-api` (`api.hodivo.app`), `hodivo-sync-worker`, `hodivo-slave-db`, and `hodivo-redis-public`. Public GET routes (`/api/jobs*`, `/api/papers*`, `/api/exam-updates*`, `/api/mock-tests*`, `/api/typing/*`) read from `SLAVE_DATABASE_URL` (`prismaRead`) + Redis, never Neon directly.
+- **API-first ingestion & outbox sync:** Add or update public content only through backend HTTP APIs (`/api/internal/ingest`, `/api/admin/import-jobs`, `/api/admin/import-papers`, `/api/admin/import-exam-updates`, `/api/admin/import-mock-tests`). Never bypass them with direct Neon SQL/DB writes, so `SyncOutbox` → `sync-worker.ts` → `slave-db` → `/api/revalidate-jobs` → IndexNow runs on every mutation.
+- **SEO, `ads.txt` & IndexNow:** Preserve `lib/seo-registry.ts`, `app/robots.ts`, `app/sitemap.ts`, `app/indexnow-key.txt/route.ts`, and `public/ads.txt`. Never set `metadataBase` on `app/layout.tsx` (Next.js strips the trailing `/` from `https://hodivo.app/` and breaks canonical tests). Keep `INDEXNOW_ENABLED=false` on preview, development, and fallback environments; never submit non-`JobPosting` educational routes to Google's Indexing API.
+- **Caching boundary:** Keep public catalogues (`/mock-tests`, `/mock-tests/[examKey]`, `/papers`, `/papers/[examKey]`, `/papers/[examKey]/[paperSlug]`, `/jobs/[id]`) cacheable with explicit ISR revalidation; keep `[setSlug]` interactive attempts, `/profile`, `/results`, `/saved`, and `/api/auth/*` dynamic and `no-store`.
+- **Docker build parity:** Whenever Next.js (`app/`, `components/`, `proxy.ts`) imports a new file from `lib/`, `src/lib/`, or `content/`, add its `COPY` line to `deployment/frontend.Dockerfile`.
+- **Locked contract boundary:** Never modify files listed in `contracts/lock.json` (`docs/contracts/**`, `contracts/**`, `scripts/contracts/**`) without an approved contract revision (`pnpm check:contracts`).
+
 ## Hodivo change checklist
 
 ### Scope
