@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEO_ROUTE_REGISTRY, isPublicIndexablePath } from '../lib/seo-registry';
 import { formatRobotsTxt } from '../app/robots';
-import { buildSitemapEntries } from '../app/sitemap';
+import { buildSitemapEntries, generateSitemap } from '../app/sitemap';
 import {
   INDEXNOW_ENDPOINT,
   normalizeIndexNowUrls,
@@ -300,5 +300,74 @@ test('mockTestSetSyncEvent creates durable MOCK_TEST_SET sync event and app.ts r
   assert.match(
     appSource,
     /registerMockTestRoutes\(\s*app,\s*appAuth,\s*undefined,\s*database\s*\)/,
+  );
+});
+
+test('generateSitemap reads sourcePapers, sections, and topics from /api/mock-tests/[examKey]', async () => {
+  const fetchImpl = (async (input: string | URL | Request) => {
+    const url = String(input);
+    if (url.includes('/api/jobs?')) {
+      return new Response(
+        JSON.stringify({ data: [], pagination: { totalPages: 1 } }),
+        { status: 200 },
+      );
+    }
+    if (url.endsWith('/api/mock-tests')) {
+      return new Response(
+        JSON.stringify({
+          exams: [{ examKey: 'ssc-cgl', questionCount: 150 }],
+        }),
+        { status: 200 },
+      );
+    }
+    if (url.endsWith('/api/mock-tests/ssc-cgl')) {
+      return new Response(
+        JSON.stringify({
+          sourcePapers: [
+            { setSlug: '2022-tier-2-paper-1-2023-03-02', questionCount: 141 },
+          ],
+          sections: [
+            { setSlug: 'section-quantitative-aptitude', questionCount: 40 },
+          ],
+          topics: [
+            {
+              setSlug: 'topic-quantitative-aptitude--percentage',
+              questionCount: 8,
+            },
+            { setSlug: 'topic-quantitative-aptitude--tiny', questionCount: 2 },
+          ],
+        }),
+        { status: 200 },
+      );
+    }
+    return new Response(JSON.stringify({}), { status: 404 });
+  }) as typeof fetch;
+
+  const entries = await generateSitemap({
+    origin: 'https://hodivo.app',
+    backendUrl: 'http://backend.internal',
+    fetchImpl,
+  });
+  const urls = entries.map((e) => e.url);
+  assert.ok(urls.includes('https://hodivo.app/mock-tests/ssc-cgl'));
+  assert.ok(
+    urls.includes(
+      'https://hodivo.app/mock-tests/ssc-cgl/2022-tier-2-paper-1-2023-03-02',
+    ),
+  );
+  assert.ok(
+    urls.includes(
+      'https://hodivo.app/mock-tests/ssc-cgl/section-quantitative-aptitude',
+    ),
+  );
+  assert.ok(
+    urls.includes(
+      'https://hodivo.app/mock-tests/ssc-cgl/topic-quantitative-aptitude--percentage',
+    ),
+  );
+  assert.ok(
+    !urls.includes(
+      'https://hodivo.app/mock-tests/ssc-cgl/topic-quantitative-aptitude--tiny',
+    ),
   );
 });

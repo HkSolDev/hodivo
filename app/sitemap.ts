@@ -334,11 +334,22 @@ export async function generateSitemap(
             );
             if (!examRes.ok) continue;
             const examBody = (await examRes.json()) as {
+              sourcePapers?: Array<{
+                setSlug?: string;
+                questionCount?: number;
+              }>;
+              sections?: Array<{ setSlug?: string; questionCount?: number }>;
+              topics?: Array<{ setSlug?: string; questionCount?: number }>;
               paperSets?: Array<{ setSlug?: string; questionCount?: number }>;
               sectionSets?: Array<{ setSlug?: string; questionCount?: number }>;
               topicSets?: Array<{ setSlug?: string; questionCount?: number }>;
             };
-            for (const set of examBody.paperSets ?? []) {
+            const paperItems =
+              examBody.sourcePapers ?? examBody.paperSets ?? [];
+            const sectionItems =
+              examBody.sections ?? examBody.sectionSets ?? [];
+            const topicItems = examBody.topics ?? examBody.topicSets ?? [];
+            for (const set of paperItems) {
               if (
                 typeof set.setSlug === 'string' &&
                 set.setSlug.trim() &&
@@ -353,10 +364,22 @@ export async function generateSitemap(
                 );
               }
             }
-            for (const set of [
-              ...(examBody.sectionSets ?? []),
-              ...(examBody.topicSets ?? []),
-            ]) {
+            for (const set of sectionItems) {
+              if (
+                typeof set.setSlug === 'string' &&
+                set.setSlug.trim() &&
+                evaluateMockTestSetEligibility({
+                  kind: 'section',
+                  questionCount: set.questionCount ?? 0,
+                  setSlug: set.setSlug.trim(),
+                }).inSitemap
+              ) {
+                mockTestSetPaths.push(
+                  `/mock-tests/${examKey}/${set.setSlug.trim()}`,
+                );
+              }
+            }
+            for (const set of topicItems) {
               if (
                 typeof set.setSlug === 'string' &&
                 set.setSlug.trim() &&
