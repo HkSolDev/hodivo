@@ -6,14 +6,14 @@ Public job and typing reads are offloaded from Neon (Master) to a self-hosted Po
 
 ## 1. How Reads & Writes Flow
 
-- **Public Reads (`GET /api/jobs`, `GET /api/jobs/:id`, `GET /api/typing/*`, leaderboard):**
+- **Public Reads (`GET /api/jobs`, `GET /api/jobs/:id`, `GET /api/mock-tests*`, `GET /api/typing/*`, leaderboard):**
   1. `aptus-api` checks **`redis-public`** first (~1–5ms hit).
   2. Cache misses and version checks (`xmin`, `JobsListingRevision`, `TypingCacheRevision`, `TypingAttemptCacheRevision`) query **`prismaRead`** (`SLAVE_DATABASE_URL` → `slave-db`), **never Neon**.
   3. If `SLAVE_DATABASE_URL` is unset (or matches `DATABASE_URL`), `prismaRead` falls back to `prisma` (`DATABASE_URL`).
-- **Writes (Ingest, Reviewed Publish, Batch Import, Typing Imports, Typing Attempts):**
-  1. Code writes to **Neon (`prisma`)** first. Job write paths also insert a `PENDING` `SyncOutbox` row (`entityType: 'SOURCE'`, `entityId: sourceId`) inside the **same Neon transaction**, independent of Redis.
-  2. After commit, `publishPendingSourceOutbox` (`src/lib/sync-outbox.ts`) / `publishConfirmedSyncEvents` (`src/lib/sync-queue.ts`) publishes deduplicated `{ entityType, entityId }` events onto the Redis Stream **`hodivo:sync:v1`** and marks only explicitly Redis-confirmed selected outbox rows as `SENT` (leaving unconfirmed entries `PENDING` for on-demand retry, with zero scheduled Neon polling).
-  3. **`sync-worker`** (`src/worker/sync-worker.ts`) blocks on `XREADGROUP` (zero polling against Neon), fetches the updated row(s) from Neon, upserts/deletes them in `slave-db`, and notifies Next.js (`/api/revalidate-jobs`) for job updates.
+- **Writes (Ingest, Reviewed Publish, Batch Import, Mock Test Imports, Typing Imports, Typing Attempts):**
+  1. Code writes to **Neon (`prisma`)** first. Job, paper, exam-update, and mock-test write paths also insert a `PENDING` `SyncOutbox` row (`entityType: 'SOURCE' | 'EXAM_PAPER' | 'RECRUITMENT_UPDATE' | 'MOCK_TEST_SET'`, `entityId`) inside the **same Neon transaction**, independent of Redis.
+  2. After commit, `publishPendingOutbox` / `publishPendingSourceOutbox` (`src/lib/sync-outbox.ts`) / `publishConfirmedSyncEvents` (`src/lib/sync-queue.ts`) publishes deduplicated `{ entityType, entityId }` events onto the Redis Stream **`hodivo:sync:v1`** and marks only explicitly Redis-confirmed selected outbox rows as `SENT` (leaving unconfirmed entries `PENDING` for on-demand retry, with zero scheduled Neon polling).
+  3. **`sync-worker`** (`src/worker/sync-worker.ts`) blocks on `XREADGROUP` (zero polling against Neon), fetches the updated row(s) from Neon, upserts/deletes them in `slave-db` (`syncSource`, `syncExamPaper`, `syncRecruitmentUpdate`, `syncMockTestSet`), and notifies Next.js (`/api/revalidate-jobs`) for ISR + IndexNow updates.
   4. Postgres triggers in `slave-db` automatically bump `JobsListingRevision`, `TypingCacheRevision`, and `TypingAttemptCacheRevision` so affected Redis keys refresh without wiping unrelated cache entries.
 
 ---

@@ -10,6 +10,7 @@ import {
   type CuratedPaperImportResult,
 } from '../lib/mock-test-importer.js';
 import { notifyMockTestsRevalidated } from '../lib/notify-jobs-revalidation.js';
+import { publishPendingOutbox } from '../lib/sync-outbox.js';
 
 export interface ImportMockTestsRouteDeps {
   database?: PrismaClient;
@@ -63,6 +64,11 @@ export function registerImportMockTestsRoutes(
           const slaveResult = await runImport('slave', slaveDb, payload);
           results.push({ target: 'slave', ...slaveResult });
         }
+        await publishPendingOutbox({
+          database: primaryDb,
+          env,
+          entityTypes: ['MOCK_TEST_SET'],
+        }).catch(() => undefined);
         await notifyMockTestsRevalidated(env, {
           examKey: payload.paper.exam.examKey,
         });

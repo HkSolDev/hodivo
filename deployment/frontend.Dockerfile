@@ -14,6 +14,8 @@ COPY lib/jobs ./lib/jobs
 COPY lib/prepare-file ./lib/prepare-file
 COPY lib/markdown-negotiation.ts ./lib/markdown-negotiation.ts
 COPY lib/build-prerender-fallback.ts ./lib/build-prerender-fallback.ts
+COPY lib/seo-registry.ts ./lib/seo-registry.ts
+COPY src/lib/indexnow.ts ./src/lib/indexnow.ts
 COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
 COPY src/lib/affiliate-recommendations.ts ./src/lib/affiliate-recommendations.ts
 COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts

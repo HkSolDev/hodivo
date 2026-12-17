@@ -132,6 +132,16 @@ For bug fixes and behavior changes, work test-first:
 4. **Re-run the full relevant test suite and focused ESLint**, report the
    before-and-after results concisely, and pause at the agreed step boundary.
 
+## SEO & Public Feature Discovery Rule
+
+Every new public Hodivo feature must follow `docs/SEO_DISCOVERY_ARCHITECTURE.md`:
+
+- **API-First Data Ingestion & Indexing Rule:** Whenever adding or updating public data (jobs, exam updates, previous-year papers, or mock tests), always call the backend/admin HTTP API (`/api/internal/ingest`, `/api/admin/import-mock-tests`, etc.) thoroughly rather than bypassing it with direct DB/SQL writes. That ensures `SyncOutbox` → `src/worker/sync-worker.ts` → `slave-db` → `src/lib/notify-jobs-revalidation.ts` (Next.js ISR + `/sitemap.xml`) → `submitIndexNowUrls` (`src/lib/indexnow.ts`) runs automatically on every change.
+- Declare its route family, indexability, sitemap, IndexNow, and Google Indexing API eligibility in `lib/seo-registry.ts`.
+- Provide unique metadata, canonical URL (`https://hodivo.app/...`), and crawlable server-rendered HTML without login gates (keep private execution/attempts session-gated).
+- Wire content mutations through `SyncOutbox` → `src/worker/sync-worker.ts` → `src/lib/notify-jobs-revalidation.ts` for ISR + `/sitemap.xml` + IndexNow.
+- Never submit non-`JobPosting` educational pages (mock tests, papers, exam updates, typing) to Google's Indexing API.
+
 ## Learning continuity
 
 - For missed recruitments, failed worker runs, or job publication, follow
