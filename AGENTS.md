@@ -15,6 +15,43 @@ Follow the project-wide, always-on rules in
 and the required checklist. Keep this file's Hodivo-specific architecture and
 learning guidance in force as well.
 
+## Production database routing contract
+
+Before changing an API route, data loader, import, worker, cache, or deployment,
+read [Slave DB Read Split & Event-Driven Sync](docs/SLAVE_DB_AND_SYNC.md).
+
+- User-facing application data reads use the local `prismaRead` client or a
+  cache backed by it. This includes private mock-test history and resume.
+  Keep authentication, mutation validation and transactions on their existing
+  primary paths. Require a distinct `SLAVE_DATABASE_URL` in production.
+- Write through the backend API to Neon using `prisma`. Commit a durable outbox
+  event with any mutation that feeds replica reads. The Redis-driven sync worker
+  applies it to `slave-db`. Preserve this event-driven flow.
+- Trace wiring from `src/server.ts` → `buildApp()` → route registration →
+  store. Check what passing `undefined` does. Exercise the normal startup path
+  with an unreachable primary and a separate populated replica for public
+  reads. For private reads, test the replica query and owner isolation separately
+  from session verification.
+- For a new replica-backed dataset, ship the writer/outbox and worker path,
+  backfill existing rows, and verify readback before completing the rollout.
+  Report committed code, local verification and live deployment separately.
+
+## Public content discovery
+
+Before changing public routes, publishing flows, metadata, the sitemap, or
+revalidation, read [SEO Discovery Architecture](docs/SEO_DISCOVERY_ARCHITECTURE.md).
+Use the admin API for publication so the outbox and worker can sync the data,
+revalidate the public pages and sitemap, and submit eligible URLs to IndexNow.
+Keep account pages and practice attempts outside that public submission flow.
+
+Preserve existing SEO behavior during unrelated work, including public URLs and
+redirects, canonical URLs, robots rules, sitemap coverage, metadata, structured
+data, crawlable page content, internal links, and IndexNow submission. If a
+requested change would alter any of these, identify the affected URLs and the
+expected effect, and get approval for any SEO change outside the requested
+scope. Before handoff, run the focused SEO checks and verify the affected
+routes. Report live indexing separately from local checks and URL submission.
+
 ## What this is
 
 An eligibility-matching tool for Indian government job notifications (SSC, PSU,

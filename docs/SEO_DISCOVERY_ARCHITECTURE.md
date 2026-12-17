@@ -52,6 +52,16 @@ pnpm exec tsx scripts/submit-indexnow-backfill.ts
 INDEXNOW_ENABLED=true INDEXNOW_KEY="<your-key>" pnpm exec tsx scripts/submit-indexnow-backfill.ts --execute
 ```
 
+## What an admin publication request triggers
+
+The admin HTTP request writes the changed public data and its outbox event to Neon. The worker consumes the Redis event, applies the data to the local read database, and requests Next.js cache and sitemap revalidation. After a successful revalidation response, the notifier submits the configured, eligible URLs for that change to IndexNow when enabled in production. Normal page visits do not trigger submission.
+
+The sitemap lists discoverable URLs. The publish hook submits targeted URLs, such as a mock-test set and its parent pages. It does not resubmit every URL discovered in the sitemap, such as every related mock-test section or topic. The backfill command submits eligible sitemap URLs explicitly.
+
+An IndexNow success response confirms submission was accepted. Crawl and indexing decisions remain with the search engines. Verify actual indexing in Google Search Console or Bing Webmaster Tools. Google discovers general public content through sitemaps and links. Google Indexing API eligibility for active job postings is a separate policy.
+
+Private mock-test attempts copy to the replica for signed-in history and resume. Attempt events do not revalidate public pages or submit URLs to IndexNow. See [Slave DB Read Split & Event-Driven Sync](SLAVE_DB_AND_SYNC.md).
+
 ## Stage 2 & Stage 3 — Durable Event Coverage, Slave-DB Sync & Individual Mock-Test Discovery
 
 ### Durable Event-Driven Lifecycle (Actual Implementation)
@@ -71,7 +81,7 @@ INDEXNOW_ENABLED=true INDEXNOW_KEY="<your-key>" pnpm exec tsx scripts/submit-ind
 
 ### Mandatory Engineering Rule for Future Public Features
 
-1. **API-First Data Ingestion & Indexing:** Whenever adding or updating public data (jobs, exam updates, previous-year papers, mock tests), always use the backend/admin HTTP APIs (`/api/internal/ingest`, `/api/admin/import-mock-tests`, etc.) rather than bypassing the API with direct DB writes. Routing writes through the API ensures `SyncOutbox` → `sync-worker.ts` → `slave-db` → `notify*Revalidated` (Next.js ISR + `/sitemap.xml`) → `submitIndexNowUrls` triggers reliably on every publish/update.
+1. **API-First Data Ingestion & Indexing:** Whenever adding or updating public data (jobs, exam updates, previous-year papers, mock tests), always use the backend/admin HTTP APIs (`/api/internal/ingest`, `/api/admin/import-mock-tests`, etc.) rather than bypassing the API with direct DB writes. Routing writes through the API ensures `SyncOutbox` → `sync-worker.ts` → `slave-db` → `notify*Revalidated` (Next.js ISR + `/sitemap.xml`) → `submitIndexNowUrls` is triggered by supported publish and update paths. See the retry limits below.
 2. Every new public content feature MUST explicitly declare in `lib/seo-registry.ts`:
    - Canonical URL & metadata (`generateMetadata`)
    - Indexability policy (`indexable`, `inSitemap`, `indexNowEligible`, `googleIndexingApiEligible`)
@@ -95,7 +105,7 @@ INDEXNOW_ENABLED=true INDEXNOW_KEY="<your-key>" pnpm exec tsx scripts/submit-ind
   - **Backend API & Sync Worker (`akash9568`):** Coolify `aptus-api` (`3921775ac70de1ad07d4633b35b1ce3ff70b3237`) and `hodivo-sync-worker` (`3921775ac70de1ad07d4633b35b1ce3ff70b3237`), both configured with `INDEXNOW_KEY`, `INDEXNOW_ENABLED=true` (production only; preview `false`), `SITE_URL=https://hodivo.app`, and `FRONTEND_REVALIDATE_URL=https://hodivo.app/api/revalidate-jobs`.
 - **Live Endpoint & End-to-End Publish Checks:**
   - `https://hodivo.app/indexnow-key.txt` verified `HTTP 200` matching the configured key across Cloud Run, Vercel, and `hodivo.app`.
-  - `https://api.hodivo.app/api/mock-tests` verified reading from `hodivo-slave-db` across `ssc-cgl` (9/1134), `upsc-epfo` (3/360), `gate-ee` (4/87), `ssc-gd` (1/75), and newly published `rrb-ntpc-graduate` (1/98).
+  - `https://api.hodivo.app/api/mock-tests` returned catalogue entries across `ssc-cgl` (9/1134), `upsc-epfo` (3/360), `gate-ee` (4/87), `ssc-gd` (1/75), and newly published `rrb-ntpc-graduate` (1/98). The catalogue response alone did not establish which database the API queried. Public mock-test routing was corrected separately in `3e3c48b`.
   - Live publication test (`POST https://api.hodivo.app/api/admin/import-mock-tests` for `rrb-ntpc-graduate-2025-cbt1-shift1`) recorded `SyncOutbox(MOCK_TEST_SET)` `SENT`, updated `hodivo-slave-db`, returned `HTTP 200` on `https://hodivo.app/mock-tests/rrb-ntpc-graduate/2025-cbt1-16mar-9am` and `POST /api/revalidate-jobs`, appeared in `/sitemap.xml`, and received IndexNow `HTTP 202` acknowledgement.
 - **Sitemap & Historical IndexNow Backfill Counts (`https://hodivo.app/sitemap.xml`):**
   - Total eligible URLs: **634** (`0` rejected) — `/jobs`: 225, `/papers`: 194, `/mock-tests`: 140 (6 hubs, 18 papers, 27 sections, 89 topics), `/exam-updates`: 68, `/typing`: 2, `/tools`: 1, static pages (`/`, `/how-it-works`, `/privacy`, `/terms`): 4.

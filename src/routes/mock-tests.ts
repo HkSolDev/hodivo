@@ -90,10 +90,11 @@ export function registerMockTestRoutes(
   readDatabase?: typeof prismaRead,
   storeOverride?: ReturnType<typeof createMockTestDbAttemptStore>,
 ) {
-  const writeDb = database ?? prisma;
-  const readDb = readDatabase ?? database ?? prismaRead;
-  const readStore = storeOverride ?? createMockTestDbAttemptStore(readDb);
-  const writeStore = storeOverride ?? createMockTestDbAttemptStore(writeDb);
+  const readStore =
+    storeOverride ??
+    createMockTestDbAttemptStore(readDatabase ?? database ?? prismaRead);
+  const writeStore =
+    storeOverride ?? createMockTestDbAttemptStore(database ?? prisma);
   const sessionGuard = auth
     ? requireSession(auth)
     : async (_request: FastifyRequest, reply: FastifyReply) =>
@@ -113,6 +114,26 @@ export function registerMockTestRoutes(
         .send({ error: 'Mock tests are temporarily unavailable.' });
     }
   });
+
+  app.get(
+    '/api/mock-tests/attempts',
+    { preHandler: sessionGuard },
+    async (request, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      if (!request.authUserId)
+        return reply.code(401).send({ error: 'Please sign in again.' });
+      try {
+        const attempts = await readStore.listAttempts(
+          `user:${request.authUserId}`,
+        );
+        return reply.send({ attempts });
+      } catch {
+        return reply
+          .code(503)
+          .send({ error: 'Could not load mock test attempts.' });
+      }
+    },
+  );
 
   app.all<{ Params: { examKey: string } }>(
     '/api/mock-tests/:examKey',

@@ -30,6 +30,7 @@ const VALID_ENTITY_TYPES = new Set<SyncEntityType>([
   'EXAM_PAPER',
   'RECRUITMENT_UPDATE',
   'MOCK_TEST_SET',
+  'MOCK_TEST_ATTEMPT',
   'USER_JOB_TRACKING',
   'TYPING_EXAM_VERSION',
   'TYPING_PASSAGE',
@@ -745,6 +746,64 @@ export async function syncMockTestSet(
   return { examKey: set.examKey, setSlug: set.setSlug };
 }
 
+export async function syncMockTestAttempt(
+  attemptId: string,
+  master: PrismaClient = prisma,
+  slave: PrismaClient = prismaRead,
+): Promise<void> {
+  if (master === slave) {
+    throw new Error('SLAVE_DATABASE_URL must differ from DATABASE_URL.');
+  }
+  await slave.$transaction(
+    async (tx) => {
+      // Concurrent deliveries and backfill must read Neon in replica write order.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${attemptId}, 0))`;
+      const attempt = await master.mockTestAttempt.findUnique({
+        where: { id: attemptId },
+        include: { ruleVersion: true },
+      });
+      if (!attempt) {
+        await tx.mockTestAttempt.deleteMany({ where: { id: attemptId } });
+        return;
+      }
+      if (
+        !(await tx.mockTestSet.findUnique({
+          where: { id: attempt.setId },
+          select: { id: true },
+        }))
+      ) {
+        await syncMockTestSet(attempt.setId, master, slave);
+      }
+      const { ruleVersion, ...data } = attempt;
+      if (ruleVersion) {
+        await tx.examRuleVersion.createMany({
+          data: {
+            ...ruleVersion,
+            coveredCycles: ruleVersion.coveredCycles as Prisma.InputJsonValue,
+            officialSources:
+              ruleVersion.officialSources as Prisma.InputJsonValue,
+            config: ruleVersion.config as Prisma.InputJsonValue,
+          },
+          skipDuplicates: true,
+        });
+      }
+      const row = {
+        ...data,
+        questionIds: data.questionIds as Prisma.InputJsonValue,
+        questionSnapshots: data.questionSnapshots as Prisma.InputJsonValue,
+        selections: data.selections as Prisma.InputJsonValue,
+        result: toJsonInput(data.result),
+      };
+      await tx.mockTestAttempt.upsert({
+        where: { id: attemptId },
+        create: row,
+        update: row,
+      });
+    },
+    { timeout: 30_000 },
+  );
+}
+
 export async function syncUserJobTracking(
   authUserId: string,
   master: PrismaClient = prisma,
@@ -974,6 +1033,9 @@ export async function applySyncEvent(
       });
       return;
     }
+    case 'MOCK_TEST_ATTEMPT':
+      await syncMockTestAttempt(event.entityId, master, slave);
+      return;
     case 'USER_JOB_TRACKING':
       await syncUserJobTracking(event.entityId, master, slave);
       return;

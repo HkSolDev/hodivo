@@ -601,3 +601,113 @@ test('8. POST /api/admin/import-mock-tests writes rule, questions, and rule-boun
     await db.$disconnect();
   }
 });
+
+test(
+  'mock-test attempt writes sync to the replica for owner-only history and resume',
+  {
+    skip: !process.env.TEST_MOCK_ATTEMPT_REPLICA_URL,
+  },
+  async () => {
+    const master = createTestPrisma();
+    const replica = new PrismaClient({
+      adapter: new PrismaPg({
+        connectionString: process.env.TEST_MOCK_ATTEMPT_REPLICA_URL,
+      }),
+    });
+    const { applySyncEvent } = await import('../src/worker/sync-worker.js');
+    const { publishPendingOutbox } = await import('../src/lib/sync-outbox.js');
+    const writes = createMockTestDbAttemptStore(master);
+    const reads = createMockTestDbAttemptStore(replica);
+    const ownerToken = 'user:mock-attempt-replication-test';
+    const examKey = 'ssc-cgl';
+    const setSlug = '2024-tier-2-paper-1';
+    try {
+      await importMockTestsV0(master);
+      const attempt = await writes.startAttempt({
+        ownerToken,
+        examKey,
+        setSlug,
+      });
+      assert.ok(attempt);
+      const sync = () =>
+        applySyncEvent(
+          {
+            entityType: 'MOCK_TEST_ATTEMPT',
+            entityId: attempt.attemptId,
+          },
+          master,
+          replica,
+        );
+      assert.equal(
+        await replica.mockTestAttempt.count({
+          where: { id: attempt.attemptId },
+        }),
+        0,
+      );
+      const question = attempt.questions[0]!;
+      const option = question.options[0]!;
+      await writes.saveAnswer({
+        ownerToken,
+        examKey,
+        attemptId: attempt.attemptId,
+        questionId: question.id,
+        optionId: option.id,
+      });
+      assert.equal(
+        await master.syncOutbox.count({
+          where: {
+            entityType: 'MOCK_TEST_ATTEMPT',
+            entityId: attempt.attemptId,
+          },
+        }),
+        2,
+      );
+
+      const publication = await publishPendingOutbox({
+        database: master,
+        entityTypes: ['MOCK_TEST_ATTEMPT'],
+        async publishEvents(events) {
+          const event = events.find(
+            ({ entityId }) => entityId === attempt.attemptId,
+          );
+          if (!event || event.entityType !== 'MOCK_TEST_ATTEMPT')
+            return new Set();
+          await applySyncEvent(event, master, replica);
+          return new Set([`${event.entityType}:${event.entityId}`]);
+        },
+      });
+      assert.equal(publication.markedSent, 2);
+      await Promise.all([sync(), sync()]);
+      const resume = { ownerToken, examKey, attemptId: attempt.attemptId };
+      assert.equal(
+        (await reads.resumeAttempt(resume))?.selections[question.id],
+        option.id,
+      );
+      assert.equal(
+        await reads.resumeAttempt({
+          ...resume,
+          ownerToken: 'user:someone-else',
+        }),
+        null,
+      );
+      assert.deepEqual(await reads.listAttempts('user:someone-else'), []);
+      assert.equal(
+        (await reads.listAttempts(ownerToken))[0]?.id,
+        attempt.attemptId,
+      );
+
+      const result = await writes.submitAttempt({
+        ...resume,
+        setSlug,
+        answers: { [question.id]: option.id },
+      });
+      assert.ok(result);
+      await sync();
+      const finalized = await reads.resumeAttempt(resume);
+      assert.equal(finalized?.status, 'finalized');
+      assert.deepEqual(finalized.result, result);
+    } finally {
+      await Promise.all([master.$disconnect(), replica.$disconnect()]);
+    }
+  },
+);

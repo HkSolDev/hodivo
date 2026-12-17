@@ -26,6 +26,7 @@ alwaysApply: true
 - Do not include sensitive values in URLs, logs, client errors, or telemetry.
 
 ## Quality
+- Follow the production database routing and public content discovery rules in `AGENTS.md` before changing database reads, sync, public routes, or indexing.
 - Follow `docs/CODING_STANDARD.md` for naming, focused modules, sparse comments,
   skill/version checks, review ownership and context-reset continuity.
 - Add or update tests for behaviour changes.
