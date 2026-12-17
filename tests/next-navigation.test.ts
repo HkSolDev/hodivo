@@ -47,6 +47,11 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
     }
     const params = new URL(request.url ?? '/', 'http://localhost').searchParams;
     const path = request.url?.split('?')[0];
+    if (path === '/api/papers') {
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify({ hubs: [] }));
+      return;
+    }
     if (
       archiveFixture &&
       path === '/api/jobs' &&
@@ -373,10 +378,43 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
     },
   );
   const page = await browser.newPage();
+  const prefetchedPaths = new Set<string>();
+  const fullyPrefetchedPaths = new Set<string>();
+  page.on('response', (response) => {
+    const headers = response.request().headers();
+    if (response.ok() && headers.rsc === '1') {
+      const path = new URL(response.url()).pathname;
+      prefetchedPaths.add(path);
+      if (!headers['next-router-prefetch']) fullyPrefetchedPaths.add(path);
+    }
+  });
   await page.route('**/api/auth/**', (route) =>
     route.fulfill({ json: { user: null, enabled: false } }),
   );
+  const homePrefetch = page.waitForResponse((response) => {
+    const headers = response.request().headers();
+    return (
+      new URL(response.url()).pathname === '/' &&
+      response.ok() &&
+      headers.rsc === '1' &&
+      !headers['next-router-prefetch']
+    );
+  });
+  await page.goto(`${origin}/papers`);
+  await homePrefetch;
   await page.goto(origin);
+  await expect
+    .poll(() =>
+      ['/exam-updates', '/tools/prepare-file'].filter(
+        (path) => !prefetchedPaths.has(path),
+      ),
+    )
+    .toEqual([]);
+  await page.getByRole('button', { name: 'Papers menu' }).hover();
+  await expect.poll(() => fullyPrefetchedPaths.has('/papers')).toBe(true);
+  await page.getByRole('button', { name: 'Typing menu' }).hover();
+  await expect.poll(() => prefetchedPaths.has('/typing')).toBe(true);
+  await page.mouse.move(0, 0);
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveText('Skip to content');
   await page.keyboard.press('Enter');

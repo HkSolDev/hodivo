@@ -418,6 +418,11 @@ function NavDisclosureMenu({
               <Link
                 key={mode.href}
                 href={mode.href}
+                prefetch={
+                  mode.href === '/papers' || mode.href === '/typing'
+                    ? true
+                    : undefined
+                }
                 className={`nav-typing-dropdown-item${isCurrentMode ? ' nav-typing-dropdown-item-active' : ''}`}
                 onClick={() => setOpen(false)}
               >
@@ -444,6 +449,7 @@ function NavDisclosureMenu({
 export function PrimaryNavigation() {
   const pathname = usePathname() ?? '';
   const active = resolveActiveNavHref(pathname);
+  const isPapersPage = isPaperModeActive(pathname, '/papers');
 
   return (
     <nav className="primary-navigation" aria-label="Main navigation">
@@ -494,7 +500,11 @@ export function PrimaryNavigation() {
           <Link
             key={href}
             href={href}
-            prefetch={href === '/tools/prepare-file' ? false : undefined}
+            prefetch={
+              href === '/exam-updates' || (href === '/' && isPapersPage)
+                ? true
+                : undefined
+            }
             aria-current={active === href ? 'page' : undefined}
           >
             <NavLinkContent
