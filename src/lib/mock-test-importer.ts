@@ -107,6 +107,35 @@ export class MockTestImportValidationError extends Error {
 
 type PrismaTx = Prisma.TransactionClient;
 
+export function loadVerifiedRulesFromDisk(
+  rulesDir: string = path.join(process.cwd(), 'content/mock-tests/rules'),
+): RawExamRuleJson[] {
+  if (!fs.existsSync(rulesDir)) return [];
+  const files = fs
+    .readdirSync(rulesDir)
+    .filter((name) => name.endsWith('.json'))
+    .sort();
+
+  return files.map((file) => {
+    const rulePath = path.join(rulesDir, file);
+    const raw = JSON.parse(
+      fs.readFileSync(rulePath, 'utf8'),
+    ) as RawExamRuleJson;
+    if (
+      !raw.id ||
+      !raw.examKey ||
+      !raw.stageId ||
+      !raw.paperTypeId ||
+      !raw.version ||
+      !Array.isArray(raw.sections) ||
+      raw.sections.length === 0
+    ) {
+      throw new Error(`Invalid exam rule configuration at ${rulePath}`);
+    }
+    return raw;
+  });
+}
+
 export function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
   const rulePath = path.join(
     process.cwd(),
@@ -359,7 +388,15 @@ export async function importMockTestPapers(
   database: PrismaClient,
   options?: { paperIds?: readonly string[]; papersDir?: string },
 ): Promise<MultiPaperImportSummary> {
-  const rule = loadVerifiedSscRuleFromDisk();
+  const rules = loadVerifiedRulesFromDisk();
+  const sscRule =
+    rules.find((r) => r.examKey === 'ssc-cgl') ?? loadVerifiedSscRuleFromDisk();
+  const rulesByExamKey = new Map<string, RawExamRuleJson>();
+  for (const rule of rules) {
+    if (!rulesByExamKey.has(rule.examKey)) {
+      rulesByExamKey.set(rule.examKey, rule);
+    }
+  }
   const allFixtures = loadCuratedPaperFixtures(options?.papersDir);
 
   let selected = allFixtures;
@@ -384,10 +421,13 @@ export async function importMockTestPapers(
     );
   }
 
-  // Ensure shared rule exists before per-paper transactions.
+  // Ensure shared rules exist before per-paper transactions.
   await database.$transaction(
     async (tx) => {
-      await ensureVerifiedSscRule(tx, rule);
+      const toEnsure = rules.length > 0 ? rules : [sscRule];
+      for (const rule of toEnsure) {
+        await ensureVerifiedSscRule(tx, rule);
+      }
     },
     { maxWait: 15_000 },
   );
@@ -396,11 +436,18 @@ export async function importMockTestPapers(
   let importedQuestions = 0;
 
   for (const fixture of selected) {
-    const matchesSscRule = fixture.exam.examKey === rule.examKey;
+    const matchingRule = rulesByExamKey.get(fixture.exam.examKey);
+    const allOfficialFinal =
+      fixture.questions.length > 0 &&
+      fixture.questions.every((q) => q.answerSource === 'official_final');
     const result = await importCuratedPaperPayload(
       database,
-      matchesSscRule
-        ? { paper: fixture, mode: 'rule-bound', ruleVersionId: rule.id }
+      matchingRule && allOfficialFinal
+        ? {
+            paper: fixture,
+            mode: 'rule-bound',
+            ruleVersionId: matchingRule.id,
+          }
         : { paper: fixture, mode: 'count-only' },
     );
 
@@ -413,7 +460,7 @@ export async function importMockTestPapers(
   }
 
   return {
-    ruleId: rule.id,
+    ruleId: sscRule.id,
     importedSets: paperSummaries.length,
     importedQuestions,
     paperSummaries,

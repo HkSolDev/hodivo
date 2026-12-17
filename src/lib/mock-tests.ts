@@ -110,6 +110,7 @@ export interface MockTestSourcePaperSummary {
   readonly isTimed?: boolean;
   readonly durationSeconds?: number | null;
   readonly ruleLabel?: string | null;
+  readonly markingLabel?: string | null;
 }
 
 export interface MockTestExamPageData {
@@ -150,6 +151,7 @@ export interface ClientMockTestSet {
   readonly isTimed?: boolean;
   readonly ruleVersionId?: string | null;
   readonly ruleLabel?: string | null;
+  readonly markingLabel?: string | null;
   readonly overallDurationSeconds?: number | null;
   readonly timedGroups?: readonly {
     readonly groupId: string;

@@ -5,7 +5,8 @@ import {
   importMockTestPapers,
   importMockTestsV0,
   loadCuratedPaperFixtures,
-  loadVerifiedSscRuleFromDisk,
+  loadVerifiedRulesFromDisk,
+  type RawExamRuleJson,
 } from '../src/lib/mock-test-importer.js';
 
 function parseCliArgs(argv: readonly string[]): {
@@ -47,7 +48,13 @@ async function importViaHttp(
     throw new Error('INGEST_TOKEN is required when using --http.');
   }
 
-  const rule = loadVerifiedSscRuleFromDisk();
+  const rules = loadVerifiedRulesFromDisk();
+  const rulesByExamKey = new Map<string, RawExamRuleJson>();
+  for (const rule of rules) {
+    if (!rulesByExamKey.has(rule.examKey)) {
+      rulesByExamKey.set(rule.examKey, rule);
+    }
+  }
   const allFixtures = loadCuratedPaperFixtures();
   let selected = allFixtures;
   if (paperIds.length > 0) {
@@ -63,11 +70,16 @@ async function importViaHttp(
 
   const endpoint = `${baseUrl}/api/admin/import-mock-tests`;
   const results = [];
-  let sentSharedRule = false;
+  const sentRules = new Set<string>();
   for (const paper of selected) {
-    const matchesSharedRule = paper.exam.examKey === rule.examKey;
-    const includeRule = matchesSharedRule && !sentSharedRule;
-    if (includeRule) sentSharedRule = true;
+    const matchingRule = rulesByExamKey.get(paper.exam.examKey);
+    const allOfficialFinal =
+      paper.questions.length > 0 &&
+      paper.questions.every((q) => q.answerSource === 'official_final');
+    const ruleBound = Boolean(matchingRule && allOfficialFinal);
+    const includeRule =
+      ruleBound && matchingRule && !sentRules.has(matchingRule.id);
+    if (includeRule && matchingRule) sentRules.add(matchingRule.id);
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -75,10 +87,10 @@ async function importViaHttp(
         'content-type': 'application/json',
       },
       body: JSON.stringify({
-        ...(includeRule ? { rule } : {}),
+        ...(includeRule ? { rule: matchingRule } : {}),
         paper,
-        mode: matchesSharedRule ? 'rule-bound' : 'count-only',
-        ruleVersionId: matchesSharedRule ? rule.id : null,
+        mode: ruleBound ? 'rule-bound' : 'count-only',
+        ruleVersionId: ruleBound && matchingRule ? matchingRule.id : null,
       }),
     });
     const text = await response.text();

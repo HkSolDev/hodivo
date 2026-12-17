@@ -1,0 +1,769 @@
+{
+  "exam": {
+    "groupId": "gate",
+    "groupLabel": "GATE",
+    "examKey": "gate-ee",
+    "examName": "GATE Electrical (EE)"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "gate-ee-2025",
+    "setSlug": "2025",
+    "title": "GATE Electrical Engineering 2025 (24 MCQs)",
+    "examCycleYear": 2025,
+    "stageId": "gate-ee",
+    "stageLabel": "GATE EE",
+    "paperTypeId": "ee",
+    "paperTypeLabel": "Electrical Engineering",
+    "sittingDate": "2025-02-02",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "gate-ee-2025-q1",
+    "gate-ee-2025-q2",
+    "gate-ee-2025-q3",
+    "gate-ee-2025-q4",
+    "gate-ee-2025-q5",
+    "gate-ee-2025-q6",
+    "gate-ee-2025-q9",
+    "gate-ee-2025-q10",
+    "gate-ee-2025-q11",
+    "gate-ee-2025-q12",
+    "gate-ee-2025-q14",
+    "gate-ee-2025-q17",
+    "gate-ee-2025-q26",
+    "gate-ee-2025-q30",
+    "gate-ee-2025-q32",
+    "gate-ee-2025-q34",
+    "gate-ee-2025-q35",
+    "gate-ee-2025-q36",
+    "gate-ee-2025-q56",
+    "gate-ee-2025-q57",
+    "gate-ee-2025-q60",
+    "gate-ee-2025-q61",
+    "gate-ee-2025-q63",
+    "gate-ee-2025-q64"
+  ],
+  "questions": [
+    {
+      "id": "gate-ee-2025-q1",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 1,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "Consider the set S of points (x, y) ∈  ℝ² which minimize the real-valued function\n\nf(x, y) = (x + y - 1)² + (x + y)²\n\nWhich of the following statements is true about the set S?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The number of elements in the set S is finite and more than one."
+        },
+        {
+          "id": "b",
+          "text": "The number of elements in the set S is infinite."
+        },
+        {
+          "id": "c",
+          "text": "The set S is empty."
+        },
+        {
+          "id": "d",
+          "text": "The number of elements in the set S is exactly one."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "We are given:\n\nf(x, y) = (x + y - 1)² + (x + y)²\n\nStep 1: Substitute a single variable\n\nLet u = x + y\n\nThen, the function becomes:\n\nf(x, y) = (u - 1)² + u² = u² - 2u + 1 + u² = 2u² - 2u + 1\n\nStep 2: Minimize f(u) = 2u² - 2u + 1\n\nThis is a quadratic function in u with a positive coefficient, so it has a unique minimum.\n\nThe minimum occurs at:\n\nu = (-(-2))/(2 · 2) = 2/4 = 1/2\n\nSo, the function is minimized when x + y = 1/2\n\nStep 3: Analyze the set S\n\nAll points (x, y) satisfying x + y = 1/2 will minimize f(x, y).\n\nThere are infinitely many such points in ℝ².\n\nFinal Answer:\n\n\\boxed{The number of elements in the set  S  is infinite}\n\nCorrect Option: (B)"
+    },
+    {
+      "id": "gate-ee-2025-q2",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 2,
+      "sectionId": "engineering-mathematics",
+      "topicId": "linear-algebra",
+      "language": "en",
+      "prompt": "Let v₁ and v₂ be the two eigenvectors corresponding to distinct eigenvalues of a 3 × 3 real symmetric matrix. Which one of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "v₁ᵀ v₂ ≠ 0"
+        },
+        {
+          "id": "b",
+          "text": "v₁ᵀ v₂=0"
+        },
+        {
+          "id": "c",
+          "text": "v₁+v₂=0"
+        },
+        {
+          "id": "d",
+          "text": "v₁-v₂=0"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Step 1: Given that the matrix is a real symmetric matrix.\n\nStep 2: A well-known property of real symmetric matrices is that eigenvectors corresponding to distinct eigenvalues are orthogonal.\n\nStep 3: If  v₁  and  v₂  are eigenvectors corresponding to distinct eigenvalues of a real symmetric matrix, then:\n\n v₁ᵀ v₂ = 0 \n\nThis means they are orthogonal.\n\nStep 4: Among the given options, option (B) matches this condition.\n\nFinal Answer: (B)  v₁ᵀ v₂ = 0"
+    },
+    {
+      "id": "gate-ee-2025-q3",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 3,
+      "sectionId": "engineering-mathematics",
+      "topicId": "linear-algebra",
+      "language": "en",
+      "prompt": "Let A=[1  1  1\n-1  -1  -1\n0  1  -1], and b=[1 / 3\n-1 / 3\n0]. Then, the system of linear equations Ax=b has",
+      "options": [
+        {
+          "id": "a",
+          "text": "a unique solution."
+        },
+        {
+          "id": "b",
+          "text": "infinitely many solutions."
+        },
+        {
+          "id": "c",
+          "text": "a finite number of solutions."
+        },
+        {
+          "id": "d",
+          "text": "no solution."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "(A \\mid B)=[1  1  1  1 / 3\n-1  -1  -1  -1 / 3\n0  1  -1  0]\n\nR₂ → R₂+R₁\n\n⇒(A \\mid B) ~[1  1  1  1 / 3\n0  0  0  0\n0  1  -1  0] R₂ rightarrows R₃\n\n⇒(A \\mid B) ~[1  1  1  1 / 3\n0  1  -1  0\n0  0  0  0]\n\n⇒ ρ(A)=2=ρ(A \\mid B) < n=3 (no. of variables)\n\n⇒ Ax=b will have an infinite no. of solutions"
+    },
+    {
+      "id": "gate-ee-2025-q4",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 4,
+      "sectionId": "engineering-mathematics",
+      "topicId": "linear-algebra",
+      "language": "en",
+      "prompt": "Let P=[2  1  0\n-1  0  0\n0  0  1] and let  I  be the identity matrix. Then P²  is equal to",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 P-I"
+        },
+        {
+          "id": "b",
+          "text": "P"
+        },
+        {
+          "id": "c",
+          "text": "I"
+        },
+        {
+          "id": "d",
+          "text": "P+I"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Given that P=[2  1  0\n-1  0  0\n0  0  1]\n\n⇒ P²=P . P=[2  1  0\n-1  0  0\n0  0  1][2  1  0\n-1  0  0\n0  0  1]\n\n⇒ P²=[3  2  0\n-2  -1  0\n0  0  1]\n\n⇒ P² ≠ P, P² ≠ I and P² ≠ P+I=[3  1  0\n-1  1  0\n0  0  2]\n\n⇒ P²=2 P-I"
+    },
+    {
+      "id": "gate-ee-2025-q5",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 5,
+      "sectionId": "engineering-mathematics",
+      "topicId": "probability-and-statistics",
+      "language": "en",
+      "prompt": "Consider discrete random variables X and Y with probabilities as follows:\n\nP(X=0 and Y=0)=1/4,\n\nP(X=1 and Y=0)=1/8\n\nP(X=0 and Y=1)=1/2\n\nP(X=1 and Y=1)=1/8\n\nGiven X=1, the expected value of Y is",
+      "options": [
+        {
+          "id": "a",
+          "text": "1/4"
+        },
+        {
+          "id": "b",
+          "text": "1/2"
+        },
+        {
+          "id": "c",
+          "text": "1/8"
+        },
+        {
+          "id": "d",
+          "text": "1/3"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Step 1: Identify the conditional probabilities of  Y  given  X = 1 .\n\nFrom the given:\n\n P(X=1, Y=0) = 1/8,  P(X=1, Y=1) = 1/8 \n\nSo, total probability  P(X=1) = 1/8 + 1/8 = 1/4 \n\nStep 2: Compute the conditional probabilities:\n\n P(Y=0 \\mid X=1) = (P(X=1, Y=0))/P(X=1) = 1/8/1/4 = 1/2 \n\n P(Y=1 \\mid X=1) = (P(X=1, Y=1))/P(X=1) = 1/8/1/4 = 1/2 \n\nStep 3: Compute the expected value:\n\n E[Y \\mid X=1] = 0 · P(Y=0 \\mid X=1) + 1 · P(Y=1 \\mid X=1) = 0 · 1/2 + 1 · 1/2 = 1/2 \n\nFinal Answer: (B)  1/2"
+    },
+    {
+      "id": "gate-ee-2025-q6",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 6,
+      "sectionId": "analog-electronics",
+      "topicId": "small-signal-analysis",
+      "language": "en",
+      "prompt": "Which one of the following statement is true about the small signal voltage gain of a MOSFET based single stage amplifier?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Common source and common gate amplifiers are both inverting amplifiers"
+        },
+        {
+          "id": "b",
+          "text": "Common source and common gate amplifiers are both non-inverting amplifiers"
+        },
+        {
+          "id": "c",
+          "text": "Common source amplifier is inverting and common gate amplifier is non-inverting amplifier"
+        },
+        {
+          "id": "d",
+          "text": "Common source amplifier is non-inverting and common gate amplifier is inverting amplifier"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Step 1: Understand the characteristics of MOSFET amplifiers:\n\nA Common Source (CS) amplifier produces a 180° phase shift between the input and output. Hence, it is an inverting amplifier.\n\nA Common Gate (CG) amplifier does not produce a phase shift between input and output, so it is a non-inverting amplifier.\n\nStep 2: Match this with the options:\n\nOption (C): \"Common source amplifier is inverting and common gate amplifier is non-inverting amplifier\" is correct."
+    },
+    {
+      "id": "gate-ee-2025-q9",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 9,
+      "sectionId": "analog-electronics",
+      "topicId": "miscellaneous",
+      "language": "en",
+      "prompt": "A nullator is defined as a circuit element where the voltage across the device and the current through the device are both zero. A series combination of a nullator and a resistor of value R, will behave as a",
+      "options": [
+        {
+          "id": "a",
+          "text": "resistor of value R"
+        },
+        {
+          "id": "b",
+          "text": "nullator."
+        },
+        {
+          "id": "c",
+          "text": "open circuit."
+        },
+        {
+          "id": "d",
+          "text": "short circuit."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Nullator circuit symbol \n\n \n\n Nullator have the property of V=0 [short circuit] and I=0 [Open circuit]\n\nWhen a resistor is connected in series to a nullator then\n\n\n& Vₓ=0 \n\n& Iₓ=0\n\n\nOverall circuit again behaves as nullator."
+    },
+    {
+      "id": "gate-ee-2025-q10",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 10,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "Consider a discrete-time linear time-invariant (LTI) system S , where \n\ny[n]=S{x[n]}\n \n\nLet\n  Sδ[n]= 1,  n ∈0,1,2\n0,  otherwise\n\nWhere δ[n] is the discrete-time unit impulse function. For an input signal x[n], the output y[n] is",
+      "options": [
+        {
+          "id": "a",
+          "text": "x[n]+x[n-1]+x[n-2]"
+        },
+        {
+          "id": "b",
+          "text": "x[n-1]+x[n]+x[n+1]"
+        },
+        {
+          "id": "c",
+          "text": "x[n]+x[n+1]+x[n+2]"
+        },
+        {
+          "id": "d",
+          "text": "x[n+1]+x[n+2]+x[n+3]"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "The impulse response of discrete-time LTI system is given as h(n)=δ(n)+δ(n-1)+δ(n-2)\n\nFor an input x(n), the output y(n) is given by\n\n\ny(n) & =x(n) * ~h(n) \n\n& =x(n) *[δ(n)+δ(n-1)+δ(n-2)] \n\n& =x(n)+x(n-1)+x(n-2)"
+    },
+    {
+      "id": "gate-ee-2025-q11",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 11,
+      "sectionId": "signals-and-systems",
+      "topicId": "introduction-of-c-t-and-d-t-signals",
+      "language": "en",
+      "prompt": "Consider a continuous-time signal\n\nx(t)=-t²u(t+4)-u(t-4)\n\nWhere u(t) is the continuous-time unit step function. Let δ(t) be the continuous-time unit impulse function. The value of \n\n∫_(-∞)^∞ x(t) δ(t+3) dt \n\nis",
+      "options": [
+        {
+          "id": "a",
+          "text": "-9"
+        },
+        {
+          "id": "b",
+          "text": "9"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "-3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Given:\n\nx(t) = -t² {u(t+4) - u(t-4)}\n\nThis represents a time-limited signal that exists only between t = -4 and t = 4. Outside this interval, x(t) = 0.\n\nAlso given:\n\nWe are to compute the value of the integral:\n\n∫_(-∞)^∞ x(t) δ(t+3) , dt\n\nStep 1: Use the sifting property of the delta function:\n\n∫_(-∞)^∞ f(t) δ(t - t₀) , dt = f(t₀)\n\nSimilarly,\n\n∫_(-∞)^∞ f(t) δ(t + 3) , dt = f(-3)\n\nStep 2: Evaluate x(-3)\n\nx(t) = -t² {u(t+4) - u(t-4)}\n\nAt t = -3,\n\nu(-3 + 4) = u(1) = 1 and u(-3 - 4) = u(-7) = 0\n\nSo,\n\nx(-3) = -(-3)² (1 - 0) = -9\n\nFinal Answer:\n\n∫_(-∞)^∞ x(t) δ(t+3) , dt = x(-3) = -9"
+    },
+    {
+      "id": "gate-ee-2025-q12",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 12,
+      "sectionId": "control-systems",
+      "topicId": "time-response-analysis",
+      "language": "en",
+      "prompt": "Selected data points of the step response of a stable first-order linear time-invariant (LTI) system are given below. The closest value of the time-constant, in sec, of the system is\n\nTime(sec)  0.6  1.6  2.6  10  ∞\nOutput  0.78  1.65  2.18  2.98  3",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Step 1: Analyze the step response of a first-order LTI system\n\nFor a first-order LTI system, the step response is given by:\n\ny(t) = K (1 - e^(-t/τ))\n\nWhere K is the steady-state value (final output), and τ is the time constant.\n\nStep 2: Use the steady-state value\n\nThe output approaches the steady-state value as t → ∞.\n\nAt t = ∞, the output is 3, which is the steady-state value (K).\n\nThus, K = 3.\n\nStep 3: Relating time and output\n\nFor a first-order system, the time at which the output reaches 63% of the final value is equal to the time constant τ.\n\nSo, y(τ) = K (1 - e⁻¹) = 3 × (1 - e⁻¹) ≈ 3 × 0.632 = 1.896.\n\nStep 4: Find the closest data point to 1.896\n\nLooking at the given data points, at t = 1.6  sec, y(t) = 1.65, which is the closest to 1.896.\n\nThus, the time constant τ ≈ 2  sec.\n\nFinal Answer:\n\nThe closest value of the time constant is 2  sec."
+    },
+    {
+      "id": "gate-ee-2025-q14",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 14,
+      "sectionId": "power-systems",
+      "topicId": "load-flow-studies",
+      "language": "en",
+      "prompt": "During a power failure, a domestic household uninterruptible power supply (UPS) supplies AC power to a limited number of lights and fans in various rooms. As per a Newton-Raphson loadflow formulation, the UPS would be represented as a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Slack bus"
+        },
+        {
+          "id": "b",
+          "text": "PV bus"
+        },
+        {
+          "id": "c",
+          "text": "PQ bus"
+        },
+        {
+          "id": "d",
+          "text": "PQV bus"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "In a power system load-flow analysis: \n\nA Slack bus (swing bus) is defined with specified voltage magnitude and angle. It balances the active and reactive power in the network. \n\nA PV bus has specified real power P and voltage magnitude V, while Q is calculated. \n\nA PQ bus has specified real power P and reactive power Q, and V and angle θ are calculated. \n\nA PQV bus is not a standard term in load-flow analysis. \n\nIn this case, the UPS supplies power and maintains the system voltage, effectively acting as the reference. Hence, it is modeled as a Slack bus in Newton-Raphson load-flow formulation."
+    },
+    {
+      "id": "gate-ee-2025-q17",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 17,
+      "sectionId": "power-electronics",
+      "topicId": "phase-controlled-rectifiers",
+      "language": "en",
+      "prompt": "The input voltage v(t) and current i(t) of a converter are given by,\n\nv(t)=300 sin (ω t)\n\ni(t)=10 sin (ω t-π/6)+2 sin (3 ω t+π/6)+sin (5 ω t+π/2) A\n\nWhere, ω=2 π × 50 rad / s. The input power factor of the converter is closest to",
+      "options": [
+        {
+          "id": "a",
+          "text": "0.845"
+        },
+        {
+          "id": "b",
+          "text": "0.867"
+        },
+        {
+          "id": "c",
+          "text": "0.887"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "V(t)=300 sin (ω t)\n\ni(t)=10 sin (ω t-π/6)+2 sin (3 ω t+π/6)+sin (5 ω t+π/2)\n\nω=2 π × 50 rad / sec, I.P.F = ?\n\nSupply voltage is pure sinusoidal\n\n∴ V(t)=V₁(t)=300 sin (ω t)\n\nSupply current has fundamental, third harmonic and fifth harmonic component\n\ni₁(t)=10 sin (ω t-π/6)\n\ni₃(t)=2 sin (3 ω t+π/6)\n\ni₅(t)=sin (5 ω t+π/2)\n\n\n& i_(RMS)=√(i₁{ }²{ }_(RMS)+i₃{ }²{ }_(RMS)+i_(5 RMS)²)\n\n&=√((10/√2)²+(2/√2)²+(1/√2)²) \n\n& \n∴ i_(RMS) & =7.2457 ~A\n \n\n& \nDistortion factor & =(i_(1 RMS))/i_(RMS)=(10/√2)/7.2457 \n\n& =0.976\n \n\n& \nDisplacement power factor & =cos (π/6)\n \n\n& Input power factor=\\binomDistortionfactor ×\\binomDisplacement{power factor} \n\n&=0.976 × 0.866 \n\n&=0.845"
+    },
+    {
+      "id": "gate-ee-2025-q26",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 26,
+      "sectionId": "engineering-mathematics",
+      "topicId": "probability-and-statistics",
+      "language": "en",
+      "prompt": "Let  X  and  Y  be continuous random variables with probability density functions P_X(x) and P_Y(y), respectively. Further, let Y=X² and\n\nP_X(x)= 1,  x ∈ (0,1]\n0,  otherwise\n\nWhich one of the following options is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "P_Y(y)=1/(2 √y),  y ∈ (0,1]\n0,  otherwise"
+        },
+        {
+          "id": "b",
+          "text": "P_Y(y)= 1,  y ∈(0,1]\n0,  otherwise"
+        },
+        {
+          "id": "c",
+          "text": "P_Y(y)=1.5 √y,  y ∈ (0,1]\n0,  otherwise"
+        },
+        {
+          "id": "d",
+          "text": "P_Y(y)= 2 y,  y ∈ (0,1]\n0,  otherwise"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Step 1: Given:  Y = X² , and  X ∈ (0, 1]  with uniform distribution:\n\n P_X(x) = 1  for  x ∈ (0, 1] \n\nStep 2: Use the change of variable technique for continuous random variables.\n\nIf  Y = g(X) = X² , then  X = √Y  (since  X > 0 ), and the PDF of  Y  is:\n\n P_Y(y) = P_X(x) · | dx/dy | \n\nWe know  x = √y , so:\n\n dx/dy = 1/2√y \n\nTherefore:\n\n P_Y(y) = P_X(√y) · | 1/2√y | = 1 · 1/2√y = 1/2√y , for  y ∈ (0, 1] \n\nStep 3: So the correct PDF of  Y  is:\n\n P_Y(y) = 1/2√y,  y ∈ (0, 1] \\ 0,  otherwise \n\nFinal Answer: (A)  1/2√y , for  y ∈ (0, 1]"
+    },
+    {
+      "id": "gate-ee-2025-q30",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 30,
+      "sectionId": "signals-and-systems",
+      "topicId": "introduction-of-c-t-and-d-t-signals",
+      "language": "en",
+      "prompt": "Let continuous-time signals x₁(t) and x₂(t) be\n\nx₁(t)= 1,  t ∈[0,1]\n2-t,  t ∈[1,2] and\n0,  otherwise\n\nx₂(t)= t,  t ∈[0,1]\n2-t,  t ∈[1,2]\n0,  otherwise\n\nConsider the convolution y(t)=x₁(t)* x₂(t). Then ∫_(-∞)^∞ y(t) d t is",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.5"
+        },
+        {
+          "id": "b",
+          "text": "2.5"
+        },
+        {
+          "id": "c",
+          "text": "3.5"
+        },
+        {
+          "id": "d",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "From the area property of convolution\n\n\n∫_(-∞)^∞ y(t) d t & =(∫_(-∞)^∞ x₁(t) d t)(∫_(-∞)^∞ x₂(t) d t) \n\n& =(1(1)+1/2(1)(1))(1/2(2)(1))=1.5"
+    },
+    {
+      "id": "gate-ee-2025-q32",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 32,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "The continuous-time unit impulse signal is applied as an input to a continuous-time linear timeinvariant system S. The output is observed to be the continuous-time unit step signal u(t). Which one of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "very bounded input signal applied to S results in a bounded output signal."
+        },
+        {
+          "id": "b",
+          "text": "It is possible to find a bounded input signal which when applied to S results in an unbounded output signal."
+        },
+        {
+          "id": "c",
+          "text": "On applying any input signal to S, the output signal is always bounded."
+        },
+        {
+          "id": "d",
+          "text": "On applying any input signal to S the output signal is always unbounded."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Step 1: Given that the output of system  S  for an input  δ(t)  (unit impulse) is  u(t)  (unit step),\n\nSo, the impulse response of the system is:\n\n h(t) = u(t) \n\nStep 2: A system is Bounded Input Bounded Output (BIBO) stable if its impulse response is absolutely integrable:\n\n ∫_(-∞)^∞ |h(t)| dt < ∞ \n\nHere,  h(t) = u(t) , so:\n\n ∫_(-∞)^∞ |u(t)| dt = ∫₀^∞ 1 , dt = ∞ \n\nHence, the system is not BIBO stable.\n\nStep 3: If a system is not BIBO stable, then there exists at least one bounded input that will produce an unbounded output.\n\nFinal Answer: (B) It is possible to find a bounded input signal which when applied to S results in an unbounded output signal."
+    },
+    {
+      "id": "gate-ee-2025-q34",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 34,
+      "sectionId": "electrical-machines",
+      "topicId": "dc-machines",
+      "language": "en",
+      "prompt": "A DC series motor with negligible series resistance is running at a certain speed driving a load, where the load torque varies as cube of the speed. The motor is fed from a 400 V DC source and draws 40 A armature current. Assume linear magnetic circuit. The external resistance, in Ω, that must be connected in series with the armature to reduce the speed of the motor by half, is closest to",
+      "options": [
+        {
+          "id": "a",
+          "text": "23.28"
+        },
+        {
+          "id": "b",
+          "text": "4.82"
+        },
+        {
+          "id": "c",
+          "text": "46.7"
+        },
+        {
+          "id": "d",
+          "text": "0"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "T_(e m) ∝ Iₐ{ }²\n\nT_L ∝ N³\n\n⇒ Iₐ{ }² ∝ ~N³\n\n((I_(a 2))/(I_(a 1)))²=(N₂/~N₁)³\n\n⇒ I_(a 2)²=40² × 1/8\n\n⇒ I_(a 2)=14.142 ~A\n\nE_(b 2)=400-14.14(Rₑₓ)\n\n∴ N₂/N₁=(E_(b 2))/(E_(b 1)) × φ₁/φ₂\n\n⇒ 1/2=(400-14.14(Rₑₓ))/400 × 40/14.142\n\n⇒ Rₑₓ=23.28 Ω"
+    },
+    {
+      "id": "gate-ee-2025-q35",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 35,
+      "sectionId": "electrical-machines",
+      "topicId": "three-phase-induction-machines",
+      "language": "en",
+      "prompt": "A 3-phase, 400 ~V, 4 pole, 50 Hz star connected induction motor has the following parameters referred to the stator:\n\nR_r^(′)=1 Ω, Xₛ=X_r^(′)=2 Ω\n\nStator resistance, magnetizing reactance and core loss of the motor are neglected. The motor is run with constant  V/f control from a drive. For maximum starting torque, the voltage and frequency output, respectively, from the drive, is closest to,",
+      "options": [
+        {
+          "id": "a",
+          "text": "400 V and 50 Hz"
+        },
+        {
+          "id": "b",
+          "text": "200 V and 25 Hz"
+        },
+        {
+          "id": "c",
+          "text": "100 V and 12.5 Hz"
+        },
+        {
+          "id": "d",
+          "text": "300 V and 37.5 Hz"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "V₁=400 ~V ; f₁=50 ~Hz\n\nS_(m T)=(R₂{ }¹)/(√(R₁²+(X₁+X₂¹)²))\n\n\nR₁=0 ; S_(mT) & =R₂¹/(X₁+X₂¹) \n\n& =1/(2+2)=1/4\n\n\nWe know, V/f= constant\n\nS_(mT) ∝ 1/f\n\nFor Tₛₜ=Tₘₐₓ ; S_{m T₂}=1\n\n\n& S_mT₁ f₁=S_{m ~m₂} f₂ \n\n& 1/4 × 50=1 × f₂, \n\n& f₂=12.5 ~Hz \n\n& ~V₁/f₁=V₂/f₂ ; V₂=100 ~V"
+    },
+    {
+      "id": "gate-ee-2025-q36",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 36,
+      "sectionId": "power-electronics",
+      "topicId": "inverters",
+      "language": "en",
+      "prompt": "The 3-phase modulating waveforms (v_{a}(t), v_{b}(t)  and v_{c}(t) ), used in sinusoidal PWM in a Voltage Source Inverter (VSI) are\n\nv_{a}(t)=0.8 sin (ωt) V\n\nv_{b}(t)=0.8 sin (ωt-(2 π)/3) V\n\nV_{c}(t)=0.8 sin (ωt+(2 π)/3) V\n\nWhere ω=2 π × 40 rad / s is the fundamental frequency. The modulating waveforms are compared with a 10 kHz triangular carrier whose magnitude varies between +1 and -1 . The VSI has a DC link voltage of 600 V and feeds a star connected motor. The per phase fundamental RMS motor voltage, in volts, is closest to",
+      "options": [
+        {
+          "id": "a",
+          "text": "169.71"
+        },
+        {
+          "id": "b",
+          "text": "300"
+        },
+        {
+          "id": "c",
+          "text": "424.26"
+        },
+        {
+          "id": "d",
+          "text": "212.13"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Step 1: The modulation index  m_a  is defined as:\n\n m_a = V_m/V_(tri) , where  V_m = 0.8  (peak of sine) and  V_(tri) = 1  (peak of carrier)\n\nSo:\n\n m_a = 0.8 \n\nStep 2: In sinusoidal PWM for a 3-phase VSI, the peak value of fundamental line-to-neutral voltage is:\n\n Vₐₙ^(peak) = m_a · V_(dc)/2 = 0.8 · 600/2 = 240, V \n\nStep 3: Convert peak to RMS for a sine wave:\n\n Vₐₙ^(rms) = Vₐₙ^(peak)/√2 = 240/√2 ≈ 169.71, V"
+    },
+    {
+      "id": "gate-ee-2025-q56",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 56,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Kavya _________ go to work yesterday as she __________ feeling well.\n \n\nSelect the most appropriate option to complete the above sentence.",
+      "options": [
+        {
+          "id": "a",
+          "text": "didn't; isn't"
+        },
+        {
+          "id": "b",
+          "text": "wouldn't; wasn't"
+        },
+        {
+          "id": "c",
+          "text": "wasn't; wasn't"
+        },
+        {
+          "id": "d",
+          "text": "couldn't; wasn't"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2025-q57",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 57,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Good : Evil :: Genuine : _______ \n\nSelect the most appropriate option to complete the analogy.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Counterfeit"
+        },
+        {
+          "id": "b",
+          "text": "Contraband"
+        },
+        {
+          "id": "c",
+          "text": "Counterfoil"
+        },
+        {
+          "id": "d",
+          "text": "Counterpart"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2025-q60",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 60,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "What is the value of (3⁸¹/27⁴)^(1/3) ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3¹³"
+        },
+        {
+          "id": "b",
+          "text": "3⁹⁶"
+        },
+        {
+          "id": "c",
+          "text": "3²³"
+        },
+        {
+          "id": "d",
+          "text": "3⁶⁹"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "[3⁸¹/(3³)⁴]^(1 / 3)\n\n=(3⁸¹⁻¹²)^(1 / 3)\n\n=(3⁶⁹)^(1 / 3)=3²³"
+    },
+    {
+      "id": "gate-ee-2025-q61",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 61,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Identify the option that has the most appropriate sequence such that a coherent paragraph is formed:\n\nP. It is because deer, like most of the animals that tigers normally prey on, run much faster! It simply means, another day of empty stomach for the big cats.\n\nQ. Tigers spend most of their life searching for food.\n\nR. If they trace the scent of deer, tigers follow the trail, chase the deer for a mile or two in the dark, and yet may not catch them.\n\nS. For several nights, they relentlessly prowl through the forest, hunting for a trail that may lead to their prey.",
+      "options": [
+        {
+          "id": "a",
+          "text": "S → P → R → Q"
+        },
+        {
+          "id": "b",
+          "text": "R → P → S → Q"
+        },
+        {
+          "id": "c",
+          "text": "Q → S → R → P"
+        },
+        {
+          "id": "d",
+          "text": "P → Q → S → R"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Let's analyze the logical flow of ideas:\n\nQ: Introduces the main idea that tigers spend most of their life searching for food. This is the best opening.\n\nS: Explains how tigers prowl through forests for several nights hunting. Follows logically from Q.\n\nR: Describes how tigers follow the scent and chase deer but may not catch them. This naturally follows S.\n\nP: Explains why tigers often fail-deer run much faster. This conclusion makes sense after R. Thus, the correct sequence is:\n\nQ → S → R → P"
+    },
+    {
+      "id": "gate-ee-2025-q63",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 63,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "Scores obtained by two students P and Q in seven courses are given in the table below. Based on the information given in the table, which one of the following statements is INCORRECT?\n\nP  22  89  50  45  78  60  39\nQ  35  65  60  56  81  45  50",
+      "options": [
+        {
+          "id": "a",
+          "text": "Average score of P is less than the average score of Q."
+        },
+        {
+          "id": "b",
+          "text": "Median score of P is same as the median score of Q ."
+        },
+        {
+          "id": "c",
+          "text": "Difference between the maximum and minimum scores of P is greater than the difference between the maximum and minimum scores of Q ."
+        },
+        {
+          "id": "d",
+          "text": "Median score and the average score of Q are same."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Step 1: Calculate average score of P and Q\n\nP total = 22 + 89 + 50 + 45 + 78 + 60 + 39 = 383\n\nAverage of P = 383/7 ≈ 54.71\n\nQ total = 35 + 65 + 60 + 56 + 81 + 45 + 50 = 392\n\nAverage of Q = 392/7 = 56\n\nSo, average of P is less than average of Q ->(A) is correct.\n\nStep 2: Calculate median score\n\nSorted scores:\n\nP: 22, 39, 45, 50, 60, 78, 89 → Median = 50\n\nQ: 35, 45, 50, 56, 60, 65, 81 → Median = 56\n\nSo, (B) is incorrect (they are not the same).\n\nStep 3: Difference between max and min\n\nP: Max = 89, Min = 22 → Difference = 89 - 22 = 67\n\nQ: Max = 81, Min = 35 → Difference = 81 - 35 = 46\n\n67 > 46 → (C) is correct.\n\nStep 4: Check if average and median of Q are same\n\nAverage of Q = 56, Median of Q = 56 → (D) is correct.\n\nFinal Answer:\n\nThe INCORRECT statement is: (B)"
+    },
+    {
+      "id": "gate-ee-2025-q64",
+      "sourcePaperId": "gate-ee-2025",
+      "sourceQuestionNumber": 64,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "Spheres of unit diameter are centered at ( l, m, n ) where l, m, and n  take every possible integer values.\n\nThe distance between two spheres is computed from the center of one sphere to the center of the other sphere. For a given sphere, x  is the distance to its nearest sphere and y  is the distance to its next nearest sphere. The value of y/x is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 √2"
+        },
+        {
+          "id": "b",
+          "text": "1/√2"
+        },
+        {
+          "id": "c",
+          "text": "√2"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Spheres are centered at all points (l, m, n) where l, m, n ∈ Z (i.e., all integer coordinates).\n\nThat means the spheres are placed in a cubic lattice with unit spacing between centers.\n\nStep 1: Nearest sphere distance x\n\nEach sphere has 6 immediate neighbors at a distance of 1 unit along the directions ± x, ± y, and ± z.\n\nSo, x = 1\n\nStep 2: Next nearest sphere distance y\n The next nearest neighbors are along the diagonals of the faces (e.g., from (0,0,0) to (1,1,0)).  \n\nTheir distance is:\n\ny = √((1)² + (1)²) = √2\n\nStep 3: Compute y/x\n\ny/x = √2/1 = √2\n\nFinal Answer:\n\n\\boxed√2"
+    }
+  ]
+}

@@ -1,0 +1,3745 @@
+{
+  "exam": {
+    "groupId": "upsc",
+    "groupLabel": "UPSC",
+    "examKey": "upsc-epfo",
+    "examName": "UPSC EPFO"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "upsc-epfo-2023-eo-ao",
+    "setSlug": "2023-eo-ao",
+    "title": "UPSC EPFO EO/AO 2023 · 02 Jul 2023 (120 questions)",
+    "examCycleYear": 2023,
+    "stageId": "recruitment-test",
+    "stageLabel": "Recruitment Test",
+    "paperTypeId": "eo-ao",
+    "paperTypeLabel": "EO / AO",
+    "sittingDate": "2023-07-02",
+    "shift": "Series A",
+    "verificationStatus": "verified"
+  },
+  "questionIds": [
+    "upsc-epfo-2023-eo-ao-q1",
+    "upsc-epfo-2023-eo-ao-q2",
+    "upsc-epfo-2023-eo-ao-q3",
+    "upsc-epfo-2023-eo-ao-q4",
+    "upsc-epfo-2023-eo-ao-q5",
+    "upsc-epfo-2023-eo-ao-q6",
+    "upsc-epfo-2023-eo-ao-q7",
+    "upsc-epfo-2023-eo-ao-q8",
+    "upsc-epfo-2023-eo-ao-q9",
+    "upsc-epfo-2023-eo-ao-q10",
+    "upsc-epfo-2023-eo-ao-q11",
+    "upsc-epfo-2023-eo-ao-q12",
+    "upsc-epfo-2023-eo-ao-q13",
+    "upsc-epfo-2023-eo-ao-q14",
+    "upsc-epfo-2023-eo-ao-q15",
+    "upsc-epfo-2023-eo-ao-q16",
+    "upsc-epfo-2023-eo-ao-q17",
+    "upsc-epfo-2023-eo-ao-q18",
+    "upsc-epfo-2023-eo-ao-q19",
+    "upsc-epfo-2023-eo-ao-q20",
+    "upsc-epfo-2023-eo-ao-q21",
+    "upsc-epfo-2023-eo-ao-q22",
+    "upsc-epfo-2023-eo-ao-q23",
+    "upsc-epfo-2023-eo-ao-q24",
+    "upsc-epfo-2023-eo-ao-q25",
+    "upsc-epfo-2023-eo-ao-q26",
+    "upsc-epfo-2023-eo-ao-q27",
+    "upsc-epfo-2023-eo-ao-q28",
+    "upsc-epfo-2023-eo-ao-q29",
+    "upsc-epfo-2023-eo-ao-q30",
+    "upsc-epfo-2023-eo-ao-q31",
+    "upsc-epfo-2023-eo-ao-q32",
+    "upsc-epfo-2023-eo-ao-q33",
+    "upsc-epfo-2023-eo-ao-q34",
+    "upsc-epfo-2023-eo-ao-q35",
+    "upsc-epfo-2023-eo-ao-q36",
+    "upsc-epfo-2023-eo-ao-q37",
+    "upsc-epfo-2023-eo-ao-q38",
+    "upsc-epfo-2023-eo-ao-q39",
+    "upsc-epfo-2023-eo-ao-q40",
+    "upsc-epfo-2023-eo-ao-q41",
+    "upsc-epfo-2023-eo-ao-q42",
+    "upsc-epfo-2023-eo-ao-q43",
+    "upsc-epfo-2023-eo-ao-q44",
+    "upsc-epfo-2023-eo-ao-q45",
+    "upsc-epfo-2023-eo-ao-q46",
+    "upsc-epfo-2023-eo-ao-q47",
+    "upsc-epfo-2023-eo-ao-q48",
+    "upsc-epfo-2023-eo-ao-q49",
+    "upsc-epfo-2023-eo-ao-q50",
+    "upsc-epfo-2023-eo-ao-q51",
+    "upsc-epfo-2023-eo-ao-q52",
+    "upsc-epfo-2023-eo-ao-q53",
+    "upsc-epfo-2023-eo-ao-q54",
+    "upsc-epfo-2023-eo-ao-q55",
+    "upsc-epfo-2023-eo-ao-q56",
+    "upsc-epfo-2023-eo-ao-q57",
+    "upsc-epfo-2023-eo-ao-q58",
+    "upsc-epfo-2023-eo-ao-q59",
+    "upsc-epfo-2023-eo-ao-q60",
+    "upsc-epfo-2023-eo-ao-q61",
+    "upsc-epfo-2023-eo-ao-q62",
+    "upsc-epfo-2023-eo-ao-q63",
+    "upsc-epfo-2023-eo-ao-q64",
+    "upsc-epfo-2023-eo-ao-q65",
+    "upsc-epfo-2023-eo-ao-q66",
+    "upsc-epfo-2023-eo-ao-q67",
+    "upsc-epfo-2023-eo-ao-q68",
+    "upsc-epfo-2023-eo-ao-q69",
+    "upsc-epfo-2023-eo-ao-q70",
+    "upsc-epfo-2023-eo-ao-q71",
+    "upsc-epfo-2023-eo-ao-q72",
+    "upsc-epfo-2023-eo-ao-q73",
+    "upsc-epfo-2023-eo-ao-q74",
+    "upsc-epfo-2023-eo-ao-q75",
+    "upsc-epfo-2023-eo-ao-q76",
+    "upsc-epfo-2023-eo-ao-q77",
+    "upsc-epfo-2023-eo-ao-q78",
+    "upsc-epfo-2023-eo-ao-q79",
+    "upsc-epfo-2023-eo-ao-q80",
+    "upsc-epfo-2023-eo-ao-q81",
+    "upsc-epfo-2023-eo-ao-q82",
+    "upsc-epfo-2023-eo-ao-q83",
+    "upsc-epfo-2023-eo-ao-q84",
+    "upsc-epfo-2023-eo-ao-q85",
+    "upsc-epfo-2023-eo-ao-q86",
+    "upsc-epfo-2023-eo-ao-q87",
+    "upsc-epfo-2023-eo-ao-q88",
+    "upsc-epfo-2023-eo-ao-q89",
+    "upsc-epfo-2023-eo-ao-q90",
+    "upsc-epfo-2023-eo-ao-q91",
+    "upsc-epfo-2023-eo-ao-q92",
+    "upsc-epfo-2023-eo-ao-q93",
+    "upsc-epfo-2023-eo-ao-q94",
+    "upsc-epfo-2023-eo-ao-q95",
+    "upsc-epfo-2023-eo-ao-q96",
+    "upsc-epfo-2023-eo-ao-q97",
+    "upsc-epfo-2023-eo-ao-q98",
+    "upsc-epfo-2023-eo-ao-q99",
+    "upsc-epfo-2023-eo-ao-q100",
+    "upsc-epfo-2023-eo-ao-q101",
+    "upsc-epfo-2023-eo-ao-q102",
+    "upsc-epfo-2023-eo-ao-q103",
+    "upsc-epfo-2023-eo-ao-q104",
+    "upsc-epfo-2023-eo-ao-q105",
+    "upsc-epfo-2023-eo-ao-q106",
+    "upsc-epfo-2023-eo-ao-q107",
+    "upsc-epfo-2023-eo-ao-q108",
+    "upsc-epfo-2023-eo-ao-q109",
+    "upsc-epfo-2023-eo-ao-q110",
+    "upsc-epfo-2023-eo-ao-q111",
+    "upsc-epfo-2023-eo-ao-q112",
+    "upsc-epfo-2023-eo-ao-q113",
+    "upsc-epfo-2023-eo-ao-q114",
+    "upsc-epfo-2023-eo-ao-q115",
+    "upsc-epfo-2023-eo-ao-q116",
+    "upsc-epfo-2023-eo-ao-q117",
+    "upsc-epfo-2023-eo-ao-q118",
+    "upsc-epfo-2023-eo-ao-q119",
+    "upsc-epfo-2023-eo-ao-q120"
+  ],
+  "questions": [
+    {
+      "id": "upsc-epfo-2023-eo-ao-q1",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 1,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Directions : In the following five items, each item consists of six sentences of a passage. The first and sixth sentences are given at the beginning as S1 and S6. The four sentences in between S1 and S6 in each question have been jumbled up and labelled as P, Q, R, and S. You are required to find the proper sequence of the four sentences and mark your response accordingly on the Answer Sheet.\nS1 : Geological mapping, when properly done, demands skill and judgment.\nS6 : Nothing is more naive than to believe that a field geologist should gather only ‘facts’, the interpretation of which is to be made at a later date.\nP : While the field work progresses he should conceive as many interpretations as are consistent with the known facts.\nQ : As the field work progresses and the larger geological picture begins to unfold, experience and judgment are essential if the geologist is to evaluate properly the vast number of facts gathered from thousands of outcrops.\nR : Such mapping requires keen observation and a knowledge of what data are significant.\nS : Above all, the field geologist must use the method of “working multiple hypotheses” to deduce the geological structure.",
+      "options": [
+        {
+          "id": "a",
+          "text": "SRQP"
+        },
+        {
+          "id": "b",
+          "text": "RQSP"
+        },
+        {
+          "id": "c",
+          "text": "PSQR"
+        },
+        {
+          "id": "d",
+          "text": "SRPQ"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. RQSP. Work the two fixed ends first, because a rearrangement item is decided at its joints, not in the middle. The opening joint is settled by a demonstrative. S1 says geological mapping demands skill and judgment; R begins ‘Such mapping requires keen observation and a knowledge of what data are significant.’ ‘Such mapping’ has exactly one antecedent in the whole set (the mapping named in S1) so R can only sit at position 2. That alone eliminates two of the four options."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q2",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 2,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "S1 : Under the colonial regime, basic infrastructure such as railways, ports, water transport, posts and telegraphs did develop.\nS6 : Naturally, therefore, these areas remained inaccessible to the people.\nP : There always remained an acute shortage of all-weather roads to reach out to the rural areas during the rainy season.\nQ : Roads constructed in India prior to the advent of British rule were not fit for modern transport.\nR : However, the real motive behind this development was not necessarily to provide basic amenities to the people but to subserve various colonial interests.\nS : The roads that were built primarily served the purposes of mobilizing the army within India and drawing out raw materials from the countryside to the nearest railway station.",
+      "options": [
+        {
+          "id": "a",
+          "text": "SPQR"
+        },
+        {
+          "id": "b",
+          "text": "PQSR"
+        },
+        {
+          "id": "c",
+          "text": "QPRS"
+        },
+        {
+          "id": "d",
+          "text": "RQSP"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. RQSP. Both ends are decided by pointing words, and between them they eliminate all three wrong options without any need to read the middle. At the front, R opens ‘However, the real motive behind this development was not necessarily to provide basic amenities to the people but to subserve various colonial interests.’ Two signals fix it at position 2."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q3",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 3,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "S1 : Contemporary history is necessary, but it is at best a tentative record.\nS6 : Some portentous events can be seen to be so from the moment of their occurrence, like the discovery of the New World; others of comparable momentousness are hidden in obscurity.\nP : The relevance of the issue of proportion is significant.\nQ : It possesses, indeed, a massive supply of public record, but it necessarily lacks the inner knowledge of politicians’ minds, of planners’ proposals, of scientists’ discoveries, of technicians’ break-throughs.\nR : It also lacks perspective since it is bereft of a sense of proportion.\nS : It is impossible, over just a few years of observation, to estimate accurately the significance of various events.",
+      "options": [
+        {
+          "id": "a",
+          "text": "QPSR"
+        },
+        {
+          "id": "b",
+          "text": "SRPQ"
+        },
+        {
+          "id": "c",
+          "text": "QSRP"
+        },
+        {
+          "id": "d",
+          "text": "PRSQ"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. QSRP. Three tests decide this item, and each one kills at least one option. First test, the definite phrase. R introduces the idea of proportion (‘It also lacks perspective since it is bereft of a sense of proportion’) using the indefinite ‘a sense of proportion’, the form English uses when something is being mentioned for the first time."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q4",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 4,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "S1 : Income inequality in less-developed countries is worse than most estimates.\nS6 : The tax regime in these countries needs to be progressive and futuristic.\nP : There is a staggering level of difference between the income metrics and the actual income of the prosperous in such countries.\nQ : The effective tax rates are not really progressive with regard to income.\nR : They need to be reengineered to bring into the tax net the enormous sums of ‘missing’ income.\nS : They are even less so with regard to wealth.",
+      "options": [
+        {
+          "id": "a",
+          "text": "PQSR"
+        },
+        {
+          "id": "b",
+          "text": "QSPR"
+        },
+        {
+          "id": "c",
+          "text": "QSRP"
+        },
+        {
+          "id": "d",
+          "text": "SRPQ"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. QSPR. This item is decided by two welded pairs and by which sentence is allowed to touch S6. The first pair is Q and S. Q says the effective tax rates are not really progressive with regard to income; S says ‘They are even less so with regard to wealth.’ ‘Even less so’ is a comparative with its adjective left out (less progressive) and an ellipsis of that kind can only be filled from the sentence immediately before."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q5",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 5,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "S1 : The history of English literature is usually divided into different periods.\nS6 : This is the real danger of periodization, which tends to give the impression of distinct categories where there are none.\nP : However there are important discontinuities to be kept in mind.\nQ : Each period has unique features that produce certain family resemblances between the writers of a particular period.\nR : Scholars often specialize in periods such as Medieval, Renaissance, Romantic, Victorian, and Modern literature.\nS : Failure to detect these discontinuities often produce a false sense of uniformity and consensus within a period.",
+      "options": [
+        {
+          "id": "a",
+          "text": "PQRS"
+        },
+        {
+          "id": "b",
+          "text": "RQPS"
+        },
+        {
+          "id": "c",
+          "text": "PSQR"
+        },
+        {
+          "id": "d",
+          "text": "RSPQ"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. RQPS. Start at the closed end. S6 opens ‘This is the real danger of periodization…’, and ‘this’ has to name a danger stated in the sentence just before. Only S states one: failure to detect the discontinuities gives a false sense of uniformity and consensus within a period. So S occupies position 5. S in turn cannot stand alone."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q6",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 6,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "Directions : In the following five items, each item has a sentence with three underlined parts labelled as (a), (b), and (c). Read each sentence and identify any error in any underlined part, and indicate your response on the Answer Sheet against the corresponding letter, i.e. (a) (b) or (c). If you find no error, your response should be indicated as (d).\nRamesh liked (a) | his friend’s music player (b) | to his own. (c) | No error (d)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ramesh liked"
+        },
+        {
+          "id": "b",
+          "text": "his friend’s music player"
+        },
+        {
+          "id": "c",
+          "text": "to his own."
+        },
+        {
+          "id": "d",
+          "text": "No error"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Ramesh liked. Read the tail of the sentence first, because it announces what the verb has to be. The sentence ends ‘…to his own’, and that little ‘to’ is not the ordinary preposition of direction. It is the comparative ‘to’, and English licenses it after only a small closed set of words taken over from Latin comparatives: prefer, preferable, senior, junior, superior, inferior, prior. Every one of them compares with ‘to’ and refuses ‘than’: senior to me, superior to the old model, prefer coffee to tea."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q7",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 7,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "Given the complex of the problem (a) | the committee is not expected (b) | to arrive at a decision any time soon. (c) | No error (d)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Given the complex of the problem"
+        },
+        {
+          "id": "b",
+          "text": "the committee is not expected"
+        },
+        {
+          "id": "c",
+          "text": "to arrive at a decision any time soon."
+        },
+        {
+          "id": "d",
+          "text": "No error"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Given the complex of the problem. The fault is a word-form error: the sentence needs the abstract noun ‘complexity’ and prints ‘complex’. ‘Complex’ does exist as a noun, which is what makes the slip easy to read past. As a noun it means a group of connected buildings (a sports complex, a housing complex) or a related set of things taken together, or, from psychology, a fixed emotional pattern such as an inferiority complex. What it never means is the quality of being complicated."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q8",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 8,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The group of students (a) | on a visit to Srinagar (b) | circumnavigated around the Dal Lake. (c) | No error (d)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The group of students"
+        },
+        {
+          "id": "b",
+          "text": "on a visit to Srinagar"
+        },
+        {
+          "id": "c",
+          "text": "circumnavigated around the Dal Lake."
+        },
+        {
+          "id": "d",
+          "text": "No error"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. circumnavigated around the Dal Lake. ‘Circumnavigate’ is built from the Latin circum, meaning around, and navigare, to sail or travel: the verb already says ‘go all the way around’. Adding ‘around’ after it says the same thing twice, in the way that ‘return back’, ‘revert back’, ‘ascend up’ and ‘repeat again’ do."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q9",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 9,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "Jitender was the smartest (a) | of the two (b) | children in the room. (c) | No error (d)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jitender was the smartest"
+        },
+        {
+          "id": "b",
+          "text": "of the two"
+        },
+        {
+          "id": "c",
+          "text": "children in the room."
+        },
+        {
+          "id": "d",
+          "text": "No error"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Jitender was the smartest. The error is one of degree. English has three degrees of comparison (positive (smart), comparative (smarter) and superlative (smartest)) and the choice between the last two is not stylistic. The comparative is used when exactly two things are compared; the superlative when the field is three or more. This sentence says ‘of the two’, so the field is two, and the adjective must be comparative: ‘Jitender was the smarter of the two children in the room.’ Notice the article."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q10",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 10,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "He asked me if I would be (a) | interested in signing up (b) | as a member of the group. (c) | No error (d)",
+      "options": [
+        {
+          "id": "a",
+          "text": "He asked me if I would be"
+        },
+        {
+          "id": "b",
+          "text": "interested in signing up"
+        },
+        {
+          "id": "c",
+          "text": "as a member of the group."
+        },
+        {
+          "id": "d",
+          "text": "No error"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. No error. The sentence is a reported yes/no question and every part of it is correctly built. Take the segments in turn, because on a ‘No error’ item the answer is only earned by clearing all three. Segment (a), ‘He asked me if I would be’. Reporting a yes/no question in English requires three things and this has all three. The reporting verb ‘ask’ takes a direct object for the person addressed (asked me) with no preposition, so ‘asked to me’ would be wrong and ‘asked me’ is right."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q11",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 11,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions : In the following five items, each sentence has a blank space and four options have been given after the sentence. Select the most appropriate option for the blank space and indicate your response on the Answer Sheet accordingly.\nI ________ walking past this particular shop for the past three years.",
+      "options": [
+        {
+          "id": "a",
+          "text": "was"
+        },
+        {
+          "id": "b",
+          "text": "have"
+        },
+        {
+          "id": "c",
+          "text": "have been"
+        },
+        {
+          "id": "d",
+          "text": "had been"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. have been. The blank is decided by the phrase at the end of the sentence. ‘For the past three years’ names a stretch of time that begins in the past and runs up to the present moment, that is what ‘the past’ means, measured backwards from now. A tense chosen for that phrase must therefore connect the past to the present, and only the present perfect does that in English."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q12",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 12,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "All effects can be connected with immediate causes, but it ________ whether they provide the whole explanation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "is doubted"
+        },
+        {
+          "id": "b",
+          "text": "is a doubt"
+        },
+        {
+          "id": "c",
+          "text": "may be a doubt"
+        },
+        {
+          "id": "d",
+          "text": "may be doubted"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. may be doubted. Two things have to be settled here: whether the blank takes a verb or a noun, and, once that is decided, which of the two verb options fits the sentence the author is writing. The first is settled by the subject. The sentence begins the second clause with ‘it’, and this ‘it’ is the anticipatory subject: a placeholder that stands in for the ‘whether’ clause coming later."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q13",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 13,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "A bird ________ is better than two in the bush.",
+      "options": [
+        {
+          "id": "a",
+          "text": "in hand"
+        },
+        {
+          "id": "b",
+          "text": "to hand"
+        },
+        {
+          "id": "c",
+          "text": "handy"
+        },
+        {
+          "id": "d",
+          "text": "in one’s hands"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. in hand. This item is not really about grammar. The sentence is a proverb, and a proverb is a fixed form of words: the blank is asking whether you know how it goes, not which filler you would choose if you were composing the sentence yourself. The saying is ‘A bird in hand is better than two in the bush’: most often quoted as ‘A bird in the hand is worth two in the bush’, with the same first half, and the meaning is that a small certain gain is preferable to a larger uncertain one."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q14",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 14,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Human history is ample proof that human ambition ________ no limits.",
+      "options": [
+        {
+          "id": "a",
+          "text": "knows"
+        },
+        {
+          "id": "b",
+          "text": "keeps"
+        },
+        {
+          "id": "c",
+          "text": "crosses"
+        },
+        {
+          "id": "d",
+          "text": "marks"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. knows. The blank is a collocation slot. English has a fixed way of saying that something is without limit: it ‘knows no limits’, or, more often still, it ‘knows no bounds’. Her enthusiasm knew no bounds; his ambition knows no limits. The verb ‘know’ is doing nothing like its ordinary work of having information; in this frame it means recognises or acknowledges, so that ambition ‘knows no limits’ is ambition that acknowledges no boundary to itself. Meaning confirms what the collocation proposes."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q15",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 15,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Good history presents several perspectives on a period but these divergent views must ________ into an integrated whole.",
+      "options": [
+        {
+          "id": "a",
+          "text": "be made"
+        },
+        {
+          "id": "b",
+          "text": "be fused"
+        },
+        {
+          "id": "c",
+          "text": "fit"
+        },
+        {
+          "id": "d",
+          "text": "be balanced"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. be fused. The words on either side of the blank decide this. Before it stand ‘these divergent views’; after it stands ‘into an integrated whole’. The sentence therefore needs a verb that takes several distinct things and combines them into one, and that takes the preposition ‘into’ when it does so. ‘Fuse’ is that verb."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q16",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 16,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and opinion of the author only.\n\nThe world's life-supporting resources are being depleted at a faster rate than ever before! We have to change our practices and those of the world as a whole towards a more sustainable future. To give us an idea about the dimensions of change, the General Assembly of the United Nations has announced its ‘Agenda 2030’. The 17 Sustainable Development Goals describe the framework of our common global efforts. Within each goal, education holds a key position.\n\nOf course education and learning do not function in isolation. In a traditional sense they help to understand the world one lives in and prepare all for a job market with both intrinsic and instrumental values. What are the many roles of education in sustainable development ? Its purpose is transformative in nature, in the sense that it should widen one’s worldview, make one question ‘unsustainability’, and help one build competencies to address global challenges and be accommodated into a global system. Beyond this, education for sustainable development means integrating the ‘future’ as a specific dimension of our learning activities and teaching. How to build a sustainable future must play a central role in educational processes. Globalization, which is sometimes merely seen as global capitalism, has an inevitability about it. Whether we like it or not, we live in a highly interconnected and interdependent world. It is now well recognized that 21st century challenges are global in nature and require cooperation beyond national boundaries. In a sustainable development sense we have to see ourselves as ‘citizens’ of the world and respond accordingly to the global challenges in the present century. In fact, global challenges have expanded the very notion of citizenship itself. There is an increasing recognition of the importance of global citizenship.\n\nWhich one of the following areas holds a common key position in United Nations ‘Agenda 2030’ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Environment"
+        },
+        {
+          "id": "b",
+          "text": "Gender"
+        },
+        {
+          "id": "c",
+          "text": "Globalization"
+        },
+        {
+          "id": "d",
+          "text": "Education"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Education. The answer is stated outright in the passage, and it is stated in the sentence that closes the first paragraph. Having described the General Assembly’s ‘Agenda 2030’ and said that the 17 Sustainable Development Goals describe the framework of our common global efforts, the author writes: within each goal, education holds a key position. Match that against the question and every word of the stem is accounted for. ‘Key position’ is the passage’s own phrase."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q17",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 17,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and opinion of the author only.\n\nThe world's life-supporting resources are being depleted at a faster rate than ever before! We have to change our practices and those of the world as a whole towards a more sustainable future. To give us an idea about the dimensions of change, the General Assembly of the United Nations has announced its ‘Agenda 2030’. The 17 Sustainable Development Goals describe the framework of our common global efforts. Within each goal, education holds a key position.\n\nOf course education and learning do not function in isolation. In a traditional sense they help to understand the world one lives in and prepare all for a job market with both intrinsic and instrumental values. What are the many roles of education in sustainable development ? Its purpose is transformative in nature, in the sense that it should widen one’s worldview, make one question ‘unsustainability’, and help one build competencies to address global challenges and be accommodated into a global system. Beyond this, education for sustainable development means integrating the ‘future’ as a specific dimension of our learning activities and teaching. How to build a sustainable future must play a central role in educational processes. Globalization, which is sometimes merely seen as global capitalism, has an inevitability about it. Whether we like it or not, we live in a highly interconnected and interdependent world. It is now well recognized that 21st century challenges are global in nature and require cooperation beyond national boundaries. In a sustainable development sense we have to see ourselves as ‘citizens’ of the world and respond accordingly to the global challenges in the present century. In fact, global challenges have expanded the very notion of citizenship itself. There is an increasing recognition of the importance of global citizenship.\n\nWhat is the role of Education in sustainable development ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Education will develop multiple competencies for sustainable development among people all over the world"
+        },
+        {
+          "id": "b",
+          "text": "Education will provide books to read on sustainable development"
+        },
+        {
+          "id": "c",
+          "text": "Education will increase the global capital"
+        },
+        {
+          "id": "d",
+          "text": "Education will reduce interdependence of the people"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Education will develop multiple competencies for sustainable development among people all over the world. Start with the fact that decides how this item has to be read at all: its printed stem is a single line, and it names no passage. The Directions and the comprehension passage were printed once, above the first item of this set, and they govern this question too. Answered without them, the question has no answer; answered with them, it has an easy one."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q18",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 18,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and opinion of the author only.\n\nThe world's life-supporting resources are being depleted at a faster rate than ever before! We have to change our practices and those of the world as a whole towards a more sustainable future. To give us an idea about the dimensions of change, the General Assembly of the United Nations has announced its ‘Agenda 2030’. The 17 Sustainable Development Goals describe the framework of our common global efforts. Within each goal, education holds a key position.\n\nOf course education and learning do not function in isolation. In a traditional sense they help to understand the world one lives in and prepare all for a job market with both intrinsic and instrumental values. What are the many roles of education in sustainable development ? Its purpose is transformative in nature, in the sense that it should widen one’s worldview, make one question ‘unsustainability’, and help one build competencies to address global challenges and be accommodated into a global system. Beyond this, education for sustainable development means integrating the ‘future’ as a specific dimension of our learning activities and teaching. How to build a sustainable future must play a central role in educational processes. Globalization, which is sometimes merely seen as global capitalism, has an inevitability about it. Whether we like it or not, we live in a highly interconnected and interdependent world. It is now well recognized that 21st century challenges are global in nature and require cooperation beyond national boundaries. In a sustainable development sense we have to see ourselves as ‘citizens’ of the world and respond accordingly to the global challenges in the present century. In fact, global challenges have expanded the very notion of citizenship itself. There is an increasing recognition of the importance of global citizenship.\n\n‘We live in a highly interconnected and interdependent world’. What does this phrase mean in the passage ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "We are now more connected and dependent upon each other for our survival"
+        },
+        {
+          "id": "b",
+          "text": "The means of transport have become faster"
+        },
+        {
+          "id": "c",
+          "text": "We have become dependent on other countries"
+        },
+        {
+          "id": "d",
+          "text": "We are facing challenges from globalization"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. We are now more connected and dependent upon each other for our survival. A paraphrase question asks you to render a quoted phrase in other words, and the test of a rendering is that every part of the original is accounted for and nothing has been added that the passage does not carry. The quoted phrase has two adjectives, and option (a) renders both. ‘Interconnected’ becomes ‘connected’; ‘interdependent’ becomes ‘dependent upon each other’."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q19",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 19,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and opinion of the author only.\n\nThe world's life-supporting resources are being depleted at a faster rate than ever before! We have to change our practices and those of the world as a whole towards a more sustainable future. To give us an idea about the dimensions of change, the General Assembly of the United Nations has announced its ‘Agenda 2030’. The 17 Sustainable Development Goals describe the framework of our common global efforts. Within each goal, education holds a key position.\n\nOf course education and learning do not function in isolation. In a traditional sense they help to understand the world one lives in and prepare all for a job market with both intrinsic and instrumental values. What are the many roles of education in sustainable development ? Its purpose is transformative in nature, in the sense that it should widen one’s worldview, make one question ‘unsustainability’, and help one build competencies to address global challenges and be accommodated into a global system. Beyond this, education for sustainable development means integrating the ‘future’ as a specific dimension of our learning activities and teaching. How to build a sustainable future must play a central role in educational processes. Globalization, which is sometimes merely seen as global capitalism, has an inevitability about it. Whether we like it or not, we live in a highly interconnected and interdependent world. It is now well recognized that 21st century challenges are global in nature and require cooperation beyond national boundaries. In a sustainable development sense we have to see ourselves as ‘citizens’ of the world and respond accordingly to the global challenges in the present century. In fact, global challenges have expanded the very notion of citizenship itself. There is an increasing recognition of the importance of global citizenship.\n\n‘The world's life-supporting resources are being depleted at a faster rate than ever before!’ What does this phrase mean in the passage ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Today we are facing an acute shortage of food products"
+        },
+        {
+          "id": "b",
+          "text": "Medical health systems are deteriorating at a fast pace"
+        },
+        {
+          "id": "c",
+          "text": "The natural resources necessary to sustain life are reducing drastically"
+        },
+        {
+          "id": "d",
+          "text": "Human life is becoming more dependent on the support of technology"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The natural resources necessary to sustain life are reducing drastically. Take the quoted phrase to pieces and translate each piece. ‘The world’s life-supporting resources’ means the resources of the earth that sustain life, which is what option (c) says in the words ‘the natural resources necessary to sustain life’. ‘Are being depleted’ means are being used up or run down, which is ‘are reducing’. ‘At a faster rate than ever before’, with the exclamation mark the author puts on it, marks the loss as steep and accelerating, which is ‘drastically’."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q20",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 20,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and opinion of the author only.\n\nThe world's life-supporting resources are being depleted at a faster rate than ever before! We have to change our practices and those of the world as a whole towards a more sustainable future. To give us an idea about the dimensions of change, the General Assembly of the United Nations has announced its ‘Agenda 2030’. The 17 Sustainable Development Goals describe the framework of our common global efforts. Within each goal, education holds a key position.\n\nOf course education and learning do not function in isolation. In a traditional sense they help to understand the world one lives in and prepare all for a job market with both intrinsic and instrumental values. What are the many roles of education in sustainable development ? Its purpose is transformative in nature, in the sense that it should widen one’s worldview, make one question ‘unsustainability’, and help one build competencies to address global challenges and be accommodated into a global system. Beyond this, education for sustainable development means integrating the ‘future’ as a specific dimension of our learning activities and teaching. How to build a sustainable future must play a central role in educational processes. Globalization, which is sometimes merely seen as global capitalism, has an inevitability about it. Whether we like it or not, we live in a highly interconnected and interdependent world. It is now well recognized that 21st century challenges are global in nature and require cooperation beyond national boundaries. In a sustainable development sense we have to see ourselves as ‘citizens’ of the world and respond accordingly to the global challenges in the present century. In fact, global challenges have expanded the very notion of citizenship itself. There is an increasing recognition of the importance of global citizenship.\n\n‘There is an increasing recognition of the importance of global citizenship’ because :",
+      "options": [
+        {
+          "id": "a",
+          "text": "People want to travel more and live in different parts of the world"
+        },
+        {
+          "id": "b",
+          "text": "It will unite people from all over the world to face the challenges of the 21st century"
+        },
+        {
+          "id": "c",
+          "text": "People believe that there is a future in foreign countries"
+        },
+        {
+          "id": "d",
+          "text": "People will cooperate with each other to save themselves from natural disasters"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. It will unite people from all over the world to face the challenges of the 21st century. The stem quotes the last sentence of the passage and asks for the reason behind it, so the answer lies in the sentences that lead up to it. There are three, and together they are the author’s whole argument for global citizenship. He says first that it is now well recognized that 21st century challenges are global in nature and require cooperation beyond national boundaries."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q21",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 21,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which one of the following was not provided in the Regulating Act of 1773 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It made the Presidency of Bengal supreme over those of Bombay and Madras in matters relating to war and peace."
+        },
+        {
+          "id": "b",
+          "text": "The tenure of the Governor-General and his Councillors was fixed as five years."
+        },
+        {
+          "id": "c",
+          "text": "The Supreme Court of Justice was established at Calcutta."
+        },
+        {
+          "id": "d",
+          "text": "The Governor-General-in-Council was authorized to appoint successors to Bombay and Madras Presidencies."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. The Governor-General-in-Council was authorized to appoint successors to Bombay and Madras Presidencies. The 'not' is printed in bold italic, so the item asks for the one thing the Regulating Act, 1773 did not do. The Act itself named the first Governor-General (Warren Hastings) and his four Councillors. Every later appointment, to Bengal and to the subordinate presidencies alike, stayed with the Court of Directors of the East India Company, whose choices the Crown could disapprove. What Calcutta gained over Bombay and Madras was superintendence and control in war and peace, not patronage."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q22",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 22,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Which one of the following statements about the Government of India Act of 1935 is not correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It was an outcome of the Round Table Conferences."
+        },
+        {
+          "id": "b",
+          "text": "It provided for the establishment of an All India Federation."
+        },
+        {
+          "id": "c",
+          "text": "It retained the authority of the Secretary of State over the Government of India."
+        },
+        {
+          "id": "d",
+          "text": "It introduced the provision of Provincial Autonomy."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. It retained the authority of the Secretary of State over the Government of India. The 'not' is in bold italic, so the item wants the statement that misdescribes the Act. Statements (a), (b) and (d) are its three standard features; (c) reverses the direction of change. The 1935 Act abolished the Council of India, the statutory body that had advised and constrained the Secretary of State since the Government of India Act, 1858, and gave him advisers instead, whose counsel did not bind him in the same statutory way."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q23",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 23,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Match List I with List II and select the correct answer using the code given below the Lists :\nList I\n(Congress Session)\nA. Lahore Session, 1909\nB. Calcutta Session, 1911\nC. Bankipore Session, 1912\nD. Madras Session, 1914\nList II\n(President)\n1. Madan Mohan Malaviya\n2. Raghunath Narasinha Mudholkar\n3. Bishan Narayan Dar\n4. Bhupendra Nath Bose\nCode :",
+      "options": [
+        {
+          "id": "a",
+          "text": "A-1, B-3, C-2, D-4"
+        },
+        {
+          "id": "b",
+          "text": "A-1, B-2, C-3, D-4"
+        },
+        {
+          "id": "c",
+          "text": "A-4, B-2, C-3, D-1"
+        },
+        {
+          "id": "d",
+          "text": "A-4, B-3, C-2, D-1"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. A-1, B-3, C-2, D-4. The pairs: A. Lahore, 1909 → 1. Madan Mohan Malaviya, in his first term as President, the year of the Morley-Minto reforms (Indian Councils Act, 1909) and two years after the Surat split. B. Calcutta, 1911 → 3. Bishan Narayan Dar, the Lucknow lawyer, at the session where 'Jana Gana Mana' was first sung in public, the same December as the Delhi Durbar and the annulment of the 1905 partition of Bengal. C. Bankipore (near Patna), 1912 → 2. Raghunath Narasinha Mudholkar, a Moderate from Berar. D."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q24",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 24,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Who among the following started the Bhonsala Military School at Nashik ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "V.D. Savarkar"
+        },
+        {
+          "id": "b",
+          "text": "M.R. Jayakar"
+        },
+        {
+          "id": "c",
+          "text": "N.C. Kelkar"
+        },
+        {
+          "id": "d",
+          "text": "B.S. Moonje"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. B.S. Moonje. Moonje. Dr. Balkrishna Shivram Moonje, the Nagpur physician who became a leading figure of the Hindu Mahasabha, set up the Central Hindu Military Education Society and, under it, the Bhonsala Military School at Nashik in 1937. His aim was formal military training for Indian, and specifically Hindu, boys at a time when the Indian Army's officer corps was only slowly being Indianised and access to military education was narrow."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q25",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 25,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Arrange the following events associated with Pandit Madan Mohan Malaviya in chronological order, starting with the earliest :\n1. Founding of the Banaras Hindu University\n2. Formation of the Congress Nationalist Party\n3. Founding of the English newspaper ‘The Leader’\n4. Founding of the Hindu Boarding House at Allahabad\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "3-4-1-2"
+        },
+        {
+          "id": "b",
+          "text": "4-3-1-2"
+        },
+        {
+          "id": "c",
+          "text": "4-3-2-1"
+        },
+        {
+          "id": "d",
+          "text": "3-4-2-1"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 4-3-1-2. In date order: 4. Hindu Boarding House, Allahabad: 1901. A hostel for Hindu students in the city where Malaviya practised law; it grew into what is today the largest hostel of the University of Allahabad. 3. 'The Leader': 1909. He started this English daily at Allahabad and edited it in its first years, giving the moderate nationalism of the United Provinces its own paper. 1. Banaras Hindu University: 1916, under the Banaras Hindu University Act of 1915."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q26",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 26,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "An employee shall be covered under the provisions of the Payment of Wages Act, 1936, should the employee be drawing a maximum monthly wage of :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rupees fifteen thousand"
+        },
+        {
+          "id": "b",
+          "text": "Rupees eighteen thousand"
+        },
+        {
+          "id": "c",
+          "text": "Rupees twenty-one thousand"
+        },
+        {
+          "id": "d",
+          "text": "Rupees twenty-four thousand"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Rupees twenty-four thousand. The coverage ceiling sits in section 1(6) of the Payment of Wages Act, 1936: the Act applies where wages for a wage period average less than a notified sum per month. That sum is not fixed in the Act. The Payment of Wages (Amendment) Act, 2005 set it at Rs. 6,500 and let the Central Government raise it by notification every five years, using Consumer Expenditure Survey figures published by the National Sample Survey Organisation. The ceiling went to Rs."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q27",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 27,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "A minimum rate of remuneration which shall be applied to an employee working on piece work for the purpose of securing to such employees a minimum rate of wages on a time work basis under the Minimum Wages Act, 1948 is known as :",
+      "options": [
+        {
+          "id": "a",
+          "text": "A minimum piece rate"
+        },
+        {
+          "id": "b",
+          "text": "A guaranteed time rate"
+        },
+        {
+          "id": "c",
+          "text": "A minimum time rate"
+        },
+        {
+          "id": "d",
+          "text": "A guaranteed piece rate"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. A guaranteed time rate. The stem is almost a verbatim lift of section 3(2)(c) of the Minimum Wages Act, 1948, which lets the appropriate Government fix a minimum rate for piece workers 'for the purpose of securing to such employees a minimum rate of wages on a time work basis', and names it 'a guaranteed time rate'. A piece-rate worker is paid by output, so when material runs short or machines fail his earnings can collapse through no fault of his own."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q28",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 28,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Match List I with List II and select the correct answer using the code given below the Lists :\nList I\n(Provision)\nA. Recovery Officer\nB. Compulsory Insurance\nC. Scheduled Employment\nD. Subsistence Allowance\nList II\n(Legislation)\n1. The Industrial Employment (Standing Orders) Act, 1946\n2. The Minimum Wages Act, 1948\n3. The Payment of Gratuity Act, 1972\n4. The Employees’ Provident Fund and Miscellaneous Provisions Act, 1952\nCode :",
+      "options": [
+        {
+          "id": "a",
+          "text": "A-4, B-3, C-2, D-1"
+        },
+        {
+          "id": "b",
+          "text": "A-4, B-2, C-3, D-1"
+        },
+        {
+          "id": "c",
+          "text": "A-1, B-2, C-3, D-4"
+        },
+        {
+          "id": "d",
+          "text": "A-1, B-3, C-2, D-4"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. A-4, B-3, C-2, D-1. A. Recovery Officer → 4. EPF Act, 1952. Defined in section 2(ee); sections 8B to 8G are the recovery machinery. The authorised officer certifies the arrears under section 8B, and the Recovery Officer recovers them by attachment and sale of property, arrest and detention, or by appointing a receiver. B. Compulsory Insurance → 3. Payment of Gratuity Act, 1972."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q29",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 29,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "An adult worker who has joined on 1st January, 2022 in a factory and worked for 220 days during the year has been laid off for 25 days as per Standing Orders during the year. How many days of leave with wages shall he be entitled to during the calendar year 2023 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nil"
+        },
+        {
+          "id": "b",
+          "text": "10"
+        },
+        {
+          "id": "c",
+          "text": "12"
+        },
+        {
+          "id": "d",
+          "text": "11"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 11. This is section 79 of the Factories Act, 1948 applied in two steps that use different day-counts. First, does he qualify? Section 79(1) gives leave in the next calendar year to a worker who worked 240 days or more. He worked 220. But Explanation 1 deems days of lay-off, including lay-off permissible under the standing orders, to be days worked for the 240-day count: 220 + 25 = 245, so he qualifies for 2023. Second, how much leave?"
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q30",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 30,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "As per the provisions of the Industrial Employment (Standing Orders) Act, 1946, standing orders shall come into operation after the expiry of how many days from the date on which copies of the order of the Appellate Authority are sent to the employer and to the trade unions ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Seven days"
+        },
+        {
+          "id": "b",
+          "text": "Ten days"
+        },
+        {
+          "id": "c",
+          "text": "Fifteen days"
+        },
+        {
+          "id": "d",
+          "text": "Thirty days"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Seven days. Section 7 of the Industrial Employment (Standing Orders) Act, 1946, 'Date of operation of standing orders', sets two clocks: • No appeal preferred under section 6: the orders operate on the expiry of thirty days from the date the Certifying Officer sends authenticated copies under section 5(3)."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q31",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 31,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "How many members are to be nominated by the Central Government to the National Social Security Board as per the provisions of the Unorganised Workers’ Social Security Act, 2008 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Eighteen"
+        },
+        {
+          "id": "b",
+          "text": "Twenty"
+        },
+        {
+          "id": "c",
+          "text": "Twenty-six"
+        },
+        {
+          "id": "d",
+          "text": "Thirty-four"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Thirty-four. Section 5 of the Unorganised Workers' Social Security Act, 2008 constitutes the National Social Security Board: the Union Minister for Labour and Employment as Chairperson ex officio, the Director General (Labour Welfare) as Member-Secretary ex officio, and thirty-four members nominated by the Central Government."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q32",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 32,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which one of the following schemes is not a Social Security Scheme under the Unorganised Workers’ Social Security Act, 2008 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "National Family Benefit Scheme"
+        },
+        {
+          "id": "b",
+          "text": "Janshree Bima Yojana"
+        },
+        {
+          "id": "c",
+          "text": "Employees’ Pension Scheme"
+        },
+        {
+          "id": "d",
+          "text": "Rashtriya Swasthya Bima Yojana"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Employees’ Pension Scheme. The 'not' is in bold italic, so the item wants the scheme that does not belong. Schedule I to the Unorganised Workers' Social Security Act, 2008 lists the Act's social security schemes, and the other three options are on it. The Employees' Pension Scheme is not, for a structural reason. The Employees' Pension Scheme, 1995 is framed under section 6A of the EPF & MP Act, 1952 and serves provident fund members in the organised sector. The 2008 Act is built for everyone those statutes leave out."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q33",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 33,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which one of the following authorities constituted by the Central Government shall be the Appellate Authority under the Employees’ Provident Fund and Miscellaneous Provisions Act, 1952 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Employees Provident Funds Appellate Tribunal"
+        },
+        {
+          "id": "b",
+          "text": "National Tribunal"
+        },
+        {
+          "id": "c",
+          "text": "Labour Appellate Tribunal"
+        },
+        {
+          "id": "d",
+          "text": "Industrial Tribunal"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Industrial Tribunal. Section 7D of the EPF & MP Act, 1952, as substituted by the Finance Act, 2017 with effect from 26 May 2017, makes the Industrial Tribunal constituted by the Central Government under section 7A(1) of the Industrial Disputes Act, 1947 the Tribunal for the EPF Act. The change was part of the tribunal rationalisation in Part XIV of Chapter VI of that Finance Act."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q34",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 34,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "As per the provisions of the Maternity Benefit Act, 1961, the maximum period for which a female employee shall be entitled to leave with wages as maternity benefit for giving birth to the third child is :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Eight weeks"
+        },
+        {
+          "id": "b",
+          "text": "Twelve weeks"
+        },
+        {
+          "id": "c",
+          "text": "Sixteen weeks"
+        },
+        {
+          "id": "d",
+          "text": "Twenty-six weeks"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Twelve weeks. Section 5(3) of the Maternity Benefit Act, 1961 fixes the maximum at twenty-six weeks, of which no more than eight may precede the expected delivery. Its proviso sets a different rule: for a woman with two or more surviving children the maximum is twelve weeks, of which no more than six may precede delivery. A woman having her third child already has two surviving children, so twelve weeks applies."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q35",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 35,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which one of the following statements under the Employees' Provident Fund and Miscellaneous Provisions Act, 1952, is not correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It makes provision for pension scheme including family pension."
+        },
+        {
+          "id": "b",
+          "text": "It makes provision for Employees' Deposit Linked Insurance Scheme."
+        },
+        {
+          "id": "c",
+          "text": "The provisions of the Act shall not be applicable to Cooperative Societies employing fifty or more persons working without the aid of power."
+        },
+        {
+          "id": "d",
+          "text": "The contribution by the employer to the Fund shall be on the basis of the basic wage, dearness allowance and retaining allowance (if any) of the employee."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The provisions of the Act shall not be applicable to Cooperative Societies employing fifty or more persons working without the aid of power. The 'not' is in bold italic, so the item wants the misstatement; this one inverts the statutory threshold. Section 16(1)(a) of the EPF & MP Act, 1952 excludes an establishment registered under the Co-operative Societies Act, 1912 or a State co-operative law, employing less than fifty persons and working without the aid of power. Option (c) says 'fifty or more', the opposite: a society of fifty or more is not excluded at all."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q36",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 36,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "In a desert, X and Y are two spots that are separated by 100 km. At point X, are placed two pillars, one black and one white. Along the line joining X and Y, a white pillar is placed for every 180 m and a black pillar is placed for every 350 m. How many times can one find black and white pillars together while traveling from X to Y ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "14"
+        },
+        {
+          "id": "b",
+          "text": "15"
+        },
+        {
+          "id": "c",
+          "text": "16"
+        },
+        {
+          "id": "d",
+          "text": "17"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 16. A black and a white pillar stand together only where a multiple of 180 m coincides with a multiple of 350 m, so the coincidences occur at the common multiples of the two spacings, that is, at multiples of their LCM. Step 1, the LCM. 180 = 2² × 3² × 5 and 350 = 2 × 5² × 7, so LCM(180, 350) = 2² × 3² × 5² × 7 = 4 × 9 × 25 × 7 = 6300 m. The two kinds of pillar meet every 6300 metres, and nowhere else. Step 2, how many such points lie on the journey. The distance is 100 km = 1,00,000 m."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q37",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 37,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "P, Q, R, S, T and U are six friends. Which of the following is/are sufficient to compare heights of S and T ?\n1. R is shorter than P but taller than other friends.\n2. U is taller than Q but shorter than S although Q is not the shortest among the friends.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 alone is sufficient"
+        },
+        {
+          "id": "b",
+          "text": "2 alone is sufficient"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2 are not sufficient"
+        },
+        {
+          "id": "d",
+          "text": "1 and 2 together are sufficient"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1 and 2 together are sufficient. Test each statement alone first, then together, that is the whole discipline of a data-sufficiency item, and skipping the first half is how candidates lose them. Statement 1 alone. 'R is shorter than P but taller than other friends' gives P > R > each of Q, S, T and U. It fixes the top two places and says nothing whatever about how the remaining four rank among themselves. S and T are both merely somewhere below R. Not sufficient. Statement 2 alone."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q38",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 38,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Eight chairs are placed at a uniform distance from each other around a round table. C and D are equal distance away from both A and B; E sits between A and C; G and F sit opposite each other. Where does H sit ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Adjacent to D"
+        },
+        {
+          "id": "b",
+          "text": "Adjacent to A"
+        },
+        {
+          "id": "c",
+          "text": "Adjacent to F"
+        },
+        {
+          "id": "d",
+          "text": "Adjacent to G"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Adjacent to D. Number the eight chairs 1 to 8 around the table. Because the chairs are uniformly spaced, chair n and chair n+4 face each other across the table, and 'equal distance from A and B' means a chair sits on the perpendicular bisector of the line joining A and B. Start with the clue that fixes the geometry. 'E sits between A and C' means there is exactly one chair between A and C, with E in it, so C is two places from A."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q39",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 39,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "A, B and C can individually finish a job in 10, 15 and 6 days, respectively. If all of them work together, in how many days will they finish the job ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 days"
+        },
+        {
+          "id": "b",
+          "text": "3 days"
+        },
+        {
+          "id": "c",
+          "text": "4 days"
+        },
+        {
+          "id": "d",
+          "text": "5 days"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 3 days. The reliable method is to give the job a convenient size instead of working in fractions. Take the total work as the LCM of 10, 15 and 6, which is 30 units. Then: • A finishes 30 units in 10 days, so A does 3 units a day. • B finishes 30 units in 15 days, so B does 2 units a day. • C finishes 30 units in 6 days, so C does 5 units a day. Working together they do 3 + 2 + 5 = 10 units a day, and 30 ÷ 10 = 3 days."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q40",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 40,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "A dice is thrown two times. The number of ways that the number appearing on the first throw is not less than that on the second throw is :",
+      "options": [
+        {
+          "id": "a",
+          "text": "15"
+        },
+        {
+          "id": "b",
+          "text": "20"
+        },
+        {
+          "id": "c",
+          "text": "21"
+        },
+        {
+          "id": "d",
+          "text": "36"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 21. Start with the phrase the booklet emphasises. 'Not less than' means greater than OR EQUAL TO: the relation ≥, not the strict inequality >. The bold italic on 'not' is there to stop the eye sliding over it, because the whole difference between the right answer and option (a) is whether the cases where the two throws are equal are counted. Note that this is a relation inside the condition, not a question asking which option is false. Now count. Two throws of a die give 6 × 6 = 36 ordered outcomes."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q41",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 41,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Overhauling expenses of ₹ 25,000 for the engine of a motor car to get better fuel efficiency is :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deferred revenue expenditure"
+        },
+        {
+          "id": "b",
+          "text": "Revenue receipt"
+        },
+        {
+          "id": "c",
+          "text": "Capital expenditure"
+        },
+        {
+          "id": "d",
+          "text": "Revenue expenditure"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Capital expenditure. The classification turns neither on the amount nor on the word 'expenses'. It turns on the purpose clause: the engine was overhauled 'to get better fuel efficiency'. Spending is capital when it acquires a fixed asset, adds to the earning capacity or working life of one already owned, or permanently reduces the cost of running it. An overhaul that makes the same car burn less fuel does the third, and arguably the second as well: every later kilometre costs the business less."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q42",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 42,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following statements is not correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Depreciation is a non-cash expense."
+        },
+        {
+          "id": "b",
+          "text": "Depreciation is the process of valuation of assets."
+        },
+        {
+          "id": "c",
+          "text": "The main cause of depreciation is wear and tear caused by usage."
+        },
+        {
+          "id": "d",
+          "text": "Depreciation must be charged so as to ascertain true profit or loss of a business."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Depreciation is the process of valuation of assets. The 'not' is in bold italic, so the item asks for the false statement; the other three are sound. Depreciation is a process of allocation, not valuation. A business buying an asset pays once for service potential that is used up over several years. Depreciation spreads that cost (strictly the depreciable amount: cost less estimated residual value) systematically over the useful life, so each year bears the share it consumed."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q43",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 43,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "A credit purchase of machinery recorded in Purchase Book instead of Journal Proper is an example of :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compensating errors"
+        },
+        {
+          "id": "b",
+          "text": "Errors of commission"
+        },
+        {
+          "id": "c",
+          "text": "Errors of principle"
+        },
+        {
+          "id": "d",
+          "text": "Errors of omission"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Errors of principle. What makes this an error of principle, rather than a slip about which book to open, is the class of account that ends up debited. The Purchases Book records credit purchases of goods, the items the business deals in and resells, and its total is debited to the Purchases account, a revenue item. Machinery is a fixed asset, bought to be used; a credit purchase of one belongs in the Journal Proper, because no subsidiary book exists for it. A revenue account was debited instead of an asset account."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q44",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 44,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "The practice of appending notes regarding contingent liability in accounting statements is pursuant to :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Convention of consistency"
+        },
+        {
+          "id": "b",
+          "text": "Money measurement concept"
+        },
+        {
+          "id": "c",
+          "text": "Convention of conservatism"
+        },
+        {
+          "id": "d",
+          "text": "Convention of full disclosure"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Convention of full disclosure. The give-away is the stem's verb, 'appending notes': the question asks which convention requires that the reader be told. A contingent liability is not a liability. It is a possible obligation confirmed only by an uncertain future event outside the business's control: a pending suit, a bill discounted with the bank, a guarantee, a disputed tax demand. It cannot go in the body of the Balance Sheet, which would assert an obligation the accountant does not know exists."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q45",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 45,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "'Outstanding rent' may be classified as :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Natural personal account"
+        },
+        {
+          "id": "b",
+          "text": "Representative personal account"
+        },
+        {
+          "id": "c",
+          "text": "Real account"
+        },
+        {
+          "id": "d",
+          "text": "Nominal account"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Representative personal account. The quotation marks are a hint: the question is about the account called 'Outstanding rent', not about rent. Personal accounts come in three kinds. Natural ones belong to human beings, such as the landlord's account; artificial ones to legal persons such as a company, bank, club or firm; representative ones name nobody but stand in the books for a person or group. Outstanding rent is the classic case: money owed to the landlord for a period already enjoyed. It represents the landlord."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q46",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 46,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which of the following tag is used to insert comments in the HTML source code ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "</-- -->"
+        },
+        {
+          "id": "b",
+          "text": "<!-- -->"
+        },
+        {
+          "id": "c",
+          "text": "<-- ! -->"
+        },
+        {
+          "id": "d",
+          "text": "</-- --/>"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. An HTML comment opens with a left angle bracket, an exclamation mark and two hyphens, and closes with two hyphens and a right angle bracket. The browser ignores everything between them when it renders the page. The options print two fragments with a gap because a comment is a container: the author's text goes in the gap."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q47",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 47,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Which one among the following is used to create an e-mail hyperlink to a webpage ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "mail:"
+        },
+        {
+          "id": "b",
+          "text": "mailto:"
+        },
+        {
+          "id": "c",
+          "text": "tomail:"
+        },
+        {
+          "id": "d",
+          "text": "to_mail:"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. mailto:. A hyperlink is an anchor element whose href attribute holds a uniform resource identifier. The part before the colon is the scheme, which tells the browser what kind of resource it is dealing with and what to do when the link is clicked. For a web page it is http or https; for an e-mail address it is mailto, followed directly by the address with no slashes. Clicking such a link fetches nothing over the network."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q48",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 48,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "In the context of a buffer in memory area or disk, spool refers to :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Simple peripheral operation on-line"
+        },
+        {
+          "id": "b",
+          "text": "Simple peripheral operation off-line"
+        },
+        {
+          "id": "c",
+          "text": "Simultaneous peripheral operation on-line"
+        },
+        {
+          "id": "d",
+          "text": "Simultaneous peripheral operation off-line"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Simultaneous peripheral operation on-line. The two deciding words are the first and the last. Simultaneous is the idea. A processor works in millionths of a second and a printer in seconds, so a processor that waited for the printer would sit idle. Spooling interposes the buffer the stem mentions: output is written to a store at processor speed and the program moves on, while a system process drains the store to the device at the device's own speed."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q49",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 49,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Which one of the following is not a commutative law ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A * b = b * A"
+        },
+        {
+          "id": "b",
+          "text": "A + b = b + A"
+        },
+        {
+          "id": "c",
+          "text": "A – b = b – A"
+        },
+        {
+          "id": "d",
+          "text": "A * B = B * A"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. A – b = b – A. The 'not' is in bold italic, so the item asks for the statement that is not a law, and subtraction is the operation that fails. An operation is commutative when swapping the operands leaves the result unchanged. Addition and multiplication qualify; subtraction does not. One counterexample settles it: five minus three is two, while three minus five is minus two. The two sides are equal only when A equals b (rearranging gives twice A equals twice b)."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q50",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 50,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which OSI layer is responsible for managing the communication between computers in the network ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network layer"
+        },
+        {
+          "id": "b",
+          "text": "Transport layer"
+        },
+        {
+          "id": "c",
+          "text": "Session layer"
+        },
+        {
+          "id": "d",
+          "text": "Data link layer"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Session layer. The key word is 'managing'. Several layers carry data between two computers; only one manages the conversation. The session layer, the fifth of the seven OSI layers, between transport and presentation, is the network dialogue controller: it establishes, maintains and synchronises the interaction between two systems, and closes it down in an orderly way."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q51",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 51,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Consider the following statements about DNA :\n1. DNA refers to Deoxyribonucleic Acid.\n2. It is located in the ribosomes.\n3. It is composed of Ribonucleic Acid.\n4. It can make a copy of itself.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 4"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3"
+        },
+        {
+          "id": "c",
+          "text": "4 only"
+        },
+        {
+          "id": "d",
+          "text": "2 and 3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 1 and 4. Statements 1 and 4 are true. Statement 1 simply expands the abbreviation: DNA is deoxyribonucleic acid. That makes it the anchor, since any option leaving it out falls before the biology begins, which removes (c) and (d). Statement 4 is the property that makes DNA the hereditary material. In replication the double helix unwinds, each strand serves as a template, and base pairing (adenine with thymine, guanine with cytosine) dictates the new strand that DNA polymerase assembles."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q52",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 52,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Velamen, a spongy tissue, is formed in :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tap root"
+        },
+        {
+          "id": "b",
+          "text": "Epiphytic root"
+        },
+        {
+          "id": "c",
+          "text": "Fibrous root"
+        },
+        {
+          "id": "d",
+          "text": "Respiratory root"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Epiphytic root. Velamen is the spongy sheath covering the hanging aerial roots of epiphytic orchids. An epiphyte perches on a tree for support only and takes nothing from it, which is what separates it from a parasite. It gains light in a shaded forest but loses access to soil. Its roots hang in the air, where the only water is rain, drip from the canopy and dew, arriving suddenly and draining away just as fast."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q53",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 53,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following statements is not correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hydrogen ions cannot exist alone."
+        },
+        {
+          "id": "b",
+          "text": "All compounds containing hydrogen are acidic."
+        },
+        {
+          "id": "c",
+          "text": "Separation of H+ ions from HCl molecules cannot occur in the absence of water."
+        },
+        {
+          "id": "d",
+          "text": "Water soluble bases are known as alkalis."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. All compounds containing hydrogen are acidic. The 'not' is in bold italic, so the item asks for the false statement, and this universal claim fails on the first counterexample. Containing hydrogen does not make a compound an acid. An acid releases hydrogen ions in aqueous solution, which happens only where hydrogen is bonded to an atom electronegative enough to keep the shared electrons and let the hydrogen leave as a bare proton. Otherwise the compound behaves differently. Methane and the hydrocarbons generally are neutral."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q54",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 54,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Which one of the following elements has the highest boiling point ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lithium"
+        },
+        {
+          "id": "b",
+          "text": "Sodium"
+        },
+        {
+          "id": "c",
+          "text": "Potassium"
+        },
+        {
+          "id": "d",
+          "text": "Rubidium"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Lithium. All four options are alkali metals, listed in order down group one, so the question asks which way the boiling point trend runs. It falls down the group: about 1342 degrees Celsius for lithium, 883 for sodium, 759 for potassium and 688 for rubidium, with caesium lower still at about 671. Lithium boils at roughly twice the temperature of rubidium, three places below it. The reason is the metallic bond."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q55",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 55,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "An ice cube with 10 cm side is divided into eight smaller cubes, each with same side. Which one of the following statements is correct in this context ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Total volume will increase and total surface area will decrease."
+        },
+        {
+          "id": "b",
+          "text": "Total volume will decrease and total surface area will increase."
+        },
+        {
+          "id": "c",
+          "text": "Total volume will remain the same and total surface area will increase."
+        },
+        {
+          "id": "d",
+          "text": "Total volume will increase and total surface area will remain the same."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Total volume will remain the same and total surface area will increase. The whole item can be settled with arithmetic, and the arithmetic is worth doing in full because it shows exactly how much the surface area increases. First, read the stem carefully: the eight smaller cubes each have the same side AS EACH OTHER, not the same side as the original. Eight is two cubed, so the parent cube of side ten centimetres is halved in each of its three directions and each small cube has a side of five centimetres. Volume."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q56",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 56,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements regarding the attendance of retired judges at sittings of the Supreme Court of India is/are correct ?\n1. Article 128 permits the attendance of retired judges at the sittings of the Supreme Court.\n2. The Chief Justice of India may at any time request anyone who has held office as a Judge of the Supreme Court or of a High Court to sit and act as a Judge of the Supreme Court.\n3. The Chief Justice of India may at any time, with the previous consent of the President of India, request any person who has held the office of Chief Justice of a High Court to sit and act as a Judge of the Supreme Court.\n4. The Chief Justice of India may at any time, with the previous consent of the President of India, request any person who has held the office of a Judge of the Supreme Court to sit and act as a Judge of the Supreme Court.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 4"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3"
+        },
+        {
+          "id": "c",
+          "text": "2 and 4"
+        },
+        {
+          "id": "d",
+          "text": "4 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 1 and 4. The item tests the exact words of Article 128. The Chief Justice of India may at any time, with the previous consent of the President, request a person who has held office as a Judge of the Supreme Court or of the Federal Court, or as a Judge of a High Court and is duly qualified for appointment to the Supreme Court, to sit and act as a Judge of the Supreme Court. Statement 1 is right: Article 128 is headed 'Attendance of retired Judges at sittings of the Supreme Court'."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q57",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 57,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "The board of a cooperative society can be superseded or kept under suspension if :\n1. There is negligence in the performance of duties.\n2. There is any act prejudicial to the interest of the co-operative society or its members.\n3. The body has failed to conduct elections in accordance with the provisions of the State Act.\n4. There is no Government shareholdings or loan or financial assistance or any guarantee by the Government.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "3 and 4 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2 and 3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1, 2 and 3. The provision is Article 243ZL of the Constitution, inserted into Part IXB by the Ninety-seventh Amendment. The general rule is that no board of a co-operative society shall be superseded or kept under suspension for a period exceeding six months."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q58",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 58,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements regarding the Member of Parliament Local Area Development Scheme are correct ?\n1. The nodal ministry for the scheme is the Ministry of Statistics and Programme Implementation.\n2. Funds released under the scheme are non-lapsable.\n3. The role of the Member of Parliament is limited to recommending works.\n4. The scheme is confined to the State from which the Member of Parliament is elected (Lok Sabha). However, a Member of Parliament from Rajya Sabha can recommend works anywhere in the country.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 4 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "2, 3 and 4 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2, 3 and 4"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 1, 2 and 3 only. Three statements are accurate; the fourth swaps two of the scheme's rules. Statement 1: the scheme was launched in December 1993 and has been run by the Ministry of Statistics and Programme Implementation since shortly after its launch. Statement 2: funds are non-lapsable. An entitlement not released or spent in a year is carried forward instead of lapsing. That is unusual in government finance, and it means delay in identifying or executing works does not cost a constituency its allocation."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q59",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 59,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "The Global Multidimensional Poverty Index developed by the United Nations Development Programme is a measurement of :\n1. Nutrition\n2. Cooking fuel\n3. Assets\n4. School attendance\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2, 3 and 4"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "2, 3 and 4 only"
+        },
+        {
+          "id": "d",
+          "text": "1 and 4 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 1, 2, 3 and 4. All four items are indicators of the Global Multidimensional Poverty Index, so nothing has to be excluded. The index measures poverty as a bundle of deprivations rather than a shortfall of income. Its three dimensions carry one-third each and hold ten indicators between them. Health has nutrition and child mortality, one-sixth each. Education has years of schooling and school attendance, one-sixth each."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q60",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 60,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which one of the following was not recommended by the Dinesh Goswami Committee (1990) ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The appointment of the Chief Election Commissioner should be made by the President of India in consultation with the Chief Justice of India and the Leader of the Opposition."
+        },
+        {
+          "id": "b",
+          "text": "The members of the Election Commission should be appointed by the President of India on the advice of a Committee, consisting of the Prime Minister and the Leader of the Opposition."
+        },
+        {
+          "id": "c",
+          "text": "The consultation process should have a statutory backing."
+        },
+        {
+          "id": "d",
+          "text": "The appointment of the other Election Commissioners should be made in consultation with the Chief Election Commissioner, the Chief Justice of India and the Leader of the Opposition."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. The members of the Election Commission should be appointed by the President of India on the advice of a Committee, consisting of the Prime Minister and the Leader of the Opposition. (b) The members of the Election Commission should be appointed by the President of India on the advice of a Committee, consisting of the Prime Minister and the Leader of the Opposition. The Goswami Committee's scheme rested on consultation."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q61",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 61,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Who among the following was a companion of freedom fighter Rani Chennamma of Kittur and continued the fight against the British after the Rani's capture by the British in 1824 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rayanna"
+        },
+        {
+          "id": "b",
+          "text": "Tipu Garo"
+        },
+        {
+          "id": "c",
+          "text": "Jagbandhu"
+        },
+        {
+          "id": "d",
+          "text": "Dukaribala Devi"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Rayanna. Sangolli Rayanna (1798–1831), named after his village in the present Belagavi district of Karnataka, rose to be a senior commander in the army of the small state of Kittur. Chennamma's husband Raja Mallasarja died in 1816 and her son in 1824, and she adopted Shivalingappa as heir. The East India Company refused the adoption and ordered his expulsion. Kittur beat off the first assault, in which the Collector St John Thackeray was killed, but a much larger force took the fort at the end of 1824."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q62",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 62,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "The First Indian Factories Act, passed in 1881, dealt primarily with :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Women labour"
+        },
+        {
+          "id": "b",
+          "text": "Living conditions of factory workers"
+        },
+        {
+          "id": "c",
+          "text": "Child labour"
+        },
+        {
+          "id": "d",
+          "text": "Textile workers"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Child labour. The Indian Factories Act of 1881 was India's first factory legislation, and it is remembered as a child-labour statute because every substantive protection in it was written for children. It prohibited employing children under seven, capped the working day of children under twelve at nine hours, gave them four holidays a month and rest intervals, and required dangerous machinery to be fenced and accidents reported."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q63",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 63,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Where was Azad Hind Fauj (INA) formed ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Singapore"
+        },
+        {
+          "id": "b",
+          "text": "Tokyo"
+        },
+        {
+          "id": "c",
+          "text": "Berlin"
+        },
+        {
+          "id": "d",
+          "text": "Rangoon"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Singapore. The Azad Hind Fauj was raised in Singapore in 1942, because that is where the men were. Some 70,000 Indian troops were stationed in Malaya when the war reached South-East Asia, and the Japanese took very large numbers prisoner, nearly 45,000 after the fall of Singapore alone. From them the first INA was formed under Mohan Singh, a captured British Indian Army officer, with Japanese support through Major Iwaichi Fujiwara's F Kikan."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q64",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 64,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "In 1927, Lord Birkenhead, Secretary of State for India, appointed a Committee of three members to enquire into the relationship between the Indian States and the British Government and to make suggestions for more satisfactory adjustment of the existing economic relations between the Indian States and British India. Who among the following was not a member of the Committee ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Harcourt Butler"
+        },
+        {
+          "id": "b",
+          "text": "A.J. Wilson"
+        },
+        {
+          "id": "c",
+          "text": "W.S. Holdsworth"
+        },
+        {
+          "id": "d",
+          "text": "S.C. Peel"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. A.J. Wilson. Wilson. The 'not' is in bold italic, so three options are members and only the odd one out can be marked. The stem describes the Indian States Committee, the Butler Committee. Lord Birkenhead appointed it in 1927 to report on the relationship between the States and the paramount power, and on economic relations between the States and British India. It had exactly three members, all on this list: Sir Harcourt Butler as chairman, William Searle Holdsworth and Sidney Peel, printed here as S.C."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q65",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 65,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements are correct ?\n1. Under the Cornwallis System, the districts were divided into thanas or police jurisdictions of 20 – 30 miles square.\n2. Each of them was placed under an officer of government, under the denomination of daroga.\n3. The daroga system was introduced in Madras in 1812.\n4. The daroga was nominated by the district magistrate.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "2, 3 and 4"
+        },
+        {
+          "id": "c",
+          "text": "1, 3 and 4"
+        },
+        {
+          "id": "d",
+          "text": "1, 2 and 4"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1, 2 and 4. Statement 1: on 7 December 1792 Cornwallis imposed police regulations on the Bengal collectorate areas, ending policing through the zamindars. Each district was cut into thanas. '20 – 30 miles square' means a square of side twenty to thirty miles, and twenty miles square is 400 square miles, the standard figure for a Cornwallis thana."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q66",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 66,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Model Standing Orders formed under the Industrial Employment (Standing Orders) Act, 1946 shall not apply to an establishment in respect of which the Appropriate Government is that of the State of :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Madhya Pradesh"
+        },
+        {
+          "id": "b",
+          "text": "Gujarat"
+        },
+        {
+          "id": "c",
+          "text": "Kerala"
+        },
+        {
+          "id": "d",
+          "text": "West Bengal"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Gujarat. The stem quotes section 12A(2) of the Industrial Employment (Standing Orders) Act, 1946, headed 'Temporary application of model standing orders'. The bold-italic 'not' asks where model standing orders do not apply. Section 12A(1) fills a gap. Certification takes time: drafts under section 3, the Certifying Officer's work under section 4 and section 5, a possible appeal under section 6, and commencement under section 7."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q67",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 67,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "An 'out-worker' is expressly excluded from the definition of 'workman' under which one of the following legislations ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Factories Act, 1948"
+        },
+        {
+          "id": "b",
+          "text": "The Plantations Labour Act, 1951"
+        },
+        {
+          "id": "c",
+          "text": "The Contract Labour (Regulation and Abolition) Act, 1970"
+        },
+        {
+          "id": "d",
+          "text": "The Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Act, 1979"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Contract Labour (Regulation and Abolition) Act, 1970. The out-worker exclusion is clause (C) of section 2(1)(i) of that Act; no other option carries it. Section 2(1)(i) defines 'workman' as any person employed in or in connection with the work of any establishment to do skilled, semi-skilled or unskilled manual, supervisory, technical or clerical work for hire or reward. It then excludes three classes: managerial or administrative staff, supervisors earning over five hundred rupees a month or doing mainly managerial work, and (C) the out-worker."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q68",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 68,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which one of the following nature of work shall not be taken into account while the Appropriate Government considers prohibiting employment of contract labour in an establishment under the Contract Labour (Regulation and Abolition) Act, 1970 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The process, operation or other work is incidental to or necessary for the industry"
+        },
+        {
+          "id": "b",
+          "text": "The work is of a permanent nature"
+        },
+        {
+          "id": "c",
+          "text": "The work is done ordinarily through regular workmen"
+        },
+        {
+          "id": "d",
+          "text": "The work is of intermittent nature"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. The work is of intermittent nature. The provision is section 10 of the Contract Labour (Regulation and Abolition) Act, 1970. Section 10(1) lets the appropriate Government, after consulting the Central Board or a State Board, prohibit contract labour in any process, operation or other work in an establishment by notification."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q69",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 69,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which of the statements relating to the Grievance Redressal Committee under the Industrial Disputes Act, 1947 is not correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It shall consist of equal number of members from among employer and workmen."
+        },
+        {
+          "id": "b",
+          "text": "It shall be constituted in an industrial establishment employing twenty or more workmen."
+        },
+        {
+          "id": "c",
+          "text": "The Chairperson of the Committee shall be nominated by the Appropriate Government."
+        },
+        {
+          "id": "d",
+          "text": "The total members of the Committee shall not be more than six."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Chairperson of the Committee shall be nominated by the Appropriate Government. The provision is section 9C of the Industrial Disputes Act, 1947, 'Setting up of Grievance Redressal Machinery'. Section 9C(3) says: 'The chairperson of the Grievance Redressal Committee shall be selected from the employer and from among the workmen alternatively on rotation basis every year.' So the chair alternates annually between the two sides, and the appropriate Government plays no part in constituting the Committee: no nomination, approval or notification. That is deliberate."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q70",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 70,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Under the provisions of the Factories Act, 1948, a Safety Committee is to be constituted in a factory where :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1000 or more workers are employed"
+        },
+        {
+          "id": "b",
+          "text": "Hazardous substances are used or handled"
+        },
+        {
+          "id": "c",
+          "text": "Heavy machinery is utilized"
+        },
+        {
+          "id": "d",
+          "text": "500 or more workers are employed"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Hazardous substances are used or handled. Section 41G of the Factories Act, 1948, 'Workers' participation in safety management', triggers the Safety Committee by the nature of the work, not the size of the workforce. Under section 41G(1) the occupier of every factory where a hazardous process takes place, or where hazardous substances are used or handled, must set up a Safety Committee with equal numbers of workers' and management representatives, to promote co-operation on safety and health at work and to review the measures…"
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q71",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 71,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The eight-digit number 789459xy is divisible by 88, where x and y are digits. What are the possible values of x and y ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "x = 1, y = 2"
+        },
+        {
+          "id": "b",
+          "text": "x = 2, y = 2"
+        },
+        {
+          "id": "c",
+          "text": "x = 3, y = 6"
+        },
+        {
+          "id": "d",
+          "text": "x = 4, y = 4"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. x = 4, y = 4. Take 88 apart first: 88 = 8 × 11, and 8 and 11 are coprime, so a number is divisible by 88 exactly when it is divisible by both 8 and by 11. Those two tests can be applied independently, and between them they pin x and y down completely without any trial of the options. The test for 11. Alternate the signs of the digits and add. For 7 8 9 4 5 9 x y that is 7 − 8 + 9 − 4 + 5 − 9 + x − y. The six known digits cancel exactly: 7 − 8 = −1, +9 = 8, −4 = 4, +5 = 9, −9 = 0."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q72",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 72,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "If x is the smallest natural number that is divisible by both 24 and 30, whereas y is the largest natural number that divides both 36 and 100, then what is the value of x – y ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "116"
+        },
+        {
+          "id": "b",
+          "text": "124"
+        },
+        {
+          "id": "c",
+          "text": "128"
+        },
+        {
+          "id": "d",
+          "text": "132"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 116. The question is two definitions dressed as a puzzle. 'The smallest natural number that is divisible by both 24 and 30' is the definition of the least common multiple, and 'the largest natural number that divides both 36 and 100' is the definition of the highest common factor. So x = LCM(24, 30) and y = HCF(36, 100). Take the prime factorisations. 24 = 2³ × 3 and 30 = 2 × 3 × 5. The LCM takes the highest power of each prime that appears in either: 2³ × 3 × 5 = 120. So x = 120."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q73",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 73,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "What is the digit in the unit place of 2^(2^100) ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "6"
+        },
+        {
+          "id": "d",
+          "text": "8"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 6. The booklet prints this as a power tower (a base 2 carrying the superscript 2, which itself carries the superscript 100) and it is reproduced here as 2^(2^100). Nothing in the question is to be computed. 2^100 alone is a thirty-one digit number, and 2^(2^100) has roughly 3.8 × 10²⁹ digits. The whole item is about cyclicity. Step one: the unit digits of the powers of 2 repeat with period 4."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q74",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 74,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "A runner completed a 40 km race in 3 hours. She changed her speed after completing each quarter of the distance such that the proportion of the speeds in the first, second, third and the fourth quarter, is given by 2 : 3 : 4 : 5 respectively. In how much time then (approximately) did she complete the last quarter of the race ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "32 minutes"
+        },
+        {
+          "id": "b",
+          "text": "31 minutes"
+        },
+        {
+          "id": "c",
+          "text": "29 minutes"
+        },
+        {
+          "id": "d",
+          "text": "28 minutes"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 28 minutes. The key idea is that the four legs are of equal length (a quarter of 40 km is 10 km each) and over equal distances the times taken are inversely proportional to the speeds. So if the speeds are in the ratio 2 : 3 : 4 : 5, the times are in the ratio 1/2 : 1/3 : 1/4 : 1/5. Clear the fractions by multiplying every term by 60: the times are in the ratio 30 : 20 : 15 : 12. Those parts add to 77, and the whole race took 3 hours, which is 180 minutes."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q75",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 75,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "If there are enough coins of denomination ₹ 1, ₹ 2 and ₹ 5, then in how many ways can one pay ₹ 10 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8"
+        },
+        {
+          "id": "b",
+          "text": "9"
+        },
+        {
+          "id": "c",
+          "text": "10"
+        },
+        {
+          "id": "d",
+          "text": "11"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 10. What is being counted is the number of different collections of coins that add to ₹ 10, using ₹ 1, ₹ 2 and ₹ 5 coins with no limit on how many of each. The order in which the coins are handed over does not make a new way of paying, so this is a counting of combinations, not arrangements. The reliable method is to fix the largest coin first, because it has the fewest possible counts, and then let the rest follow."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q76",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 76,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which of the following is included in the ‘Cost of Inventory’ according to Accounting Standard-2 (Inventory Valuation) :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Administrative overheads that do not contribute to bringing the inventories to their present location and condition"
+        },
+        {
+          "id": "b",
+          "text": "Storage costs which are necessary in the production process prior to a further production stage"
+        },
+        {
+          "id": "c",
+          "text": "Selling and distribution costs"
+        },
+        {
+          "id": "d",
+          "text": "Duties and taxes paid on purchases, subsequently recoverable by the enterprise from the Tax Authorities"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Storage costs which are necessary in the production process prior to a further production stage. Three options are lifted from paragraph 13 of Accounting Standard 2, which lists costs kept out of inventory; the answer is the exception hidden inside that list. Paragraph 6 sets the rule: cost comprises costs of purchase, costs of conversion and other costs incurred in bringing the inventories to their present location and condition."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q77",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 77,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Following is the trial balance of a firm as on 31.03.2022 :\nTrade receivables | ₹ 2,50,000 | \nProvision for discount to debtors |  | ₹ 14,000\nDiscount to debtors | ₹ 4,000 | \nAdditional discount allowed to debtors during the year is ₹ 20,000. The firm has a policy of maintaining a provision for discount to debtors equal to 10% of the Trade Receivables’ balances. Total amount to be charged to Profit and Loss Account (for the year ending 31.03.2022) for discount allowed and provision for discount created will be:",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 25,000"
+        },
+        {
+          "id": "b",
+          "text": "₹ 13,000"
+        },
+        {
+          "id": "c",
+          "text": "₹ 9,000"
+        },
+        {
+          "id": "d",
+          "text": "₹ 33,000"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. ₹ 33,000. The trial-balance extract has two unheaded money columns, debit then credit. Trade receivables ₹ 2,50,000 and discount ₹ 4,000 are debits; the provision of ₹ 14,000 is a credit, so it is last year's provision brought forward. Step 1: record the further discount. The ₹ 20,000 is debited to discount allowed and credited to trade receivables, which fall to ₹ 2,30,000. Discount for the year is ₹ 4,000 + ₹ 20,000 = ₹ 24,000."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q78",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 78,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Consider the following information :\nDate | Particulars | Units | Rate per unit (₹)\nJanuary 1 | Inventory in hand | 200 | 7\nJanuary 8 | Purchases | 1100 | 8\nJanuary 25 | Purchases | 300 | 9\nJanuary 6 | Issued for sale | 100 | –\nJanuary 9 | Issued for sale | 200 | –\nWhich one of the following is the value of inventory on January 31 under perpetual inventory system using First-In-First-Out (FIFO) method ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 6,700"
+        },
+        {
+          "id": "b",
+          "text": "₹ 8,700"
+        },
+        {
+          "id": "c",
+          "text": "₹ 10,700"
+        },
+        {
+          "id": "d",
+          "text": "₹ 12,000"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. ₹ 10,700. First put the rows in date order, then count the units. The table prints January 1, 8, 25, 6, 9, with the last two rows out of order. In date order: 1 January, opening 200 at ₹ 7; 6 January, issue 100; 8 January, buy 1,100 at ₹ 8; 9 January, issue 200; 25 January, buy 300 at ₹ 9. Under FIFO each issue comes from the oldest layer. The 6 January issue takes 100 of the ₹ 7 units, leaving 100 at ₹ 7 (₹ 700). The 9 January issue takes those 100 and then 100 at ₹ 8, leaving 1,000 at ₹ 8 = ₹ 8,000."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q79",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 79,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Following is the information relating to a club for the year ending 31.03.2022 :\nSubscription outstanding as on 31.03.2021    ₹ 16,000\nSubscription outstanding as on 31.03.2022    ₹ 18,000\nSubscription received in advance as on 31.03.2021    ₹ 12,000\nSubscription received in advance as on 31.03.2022    ₹ 11,000\nThere are 70 members each paying an annual subscription of ₹ 1,000. Total subscription received during the year 2021 – 22 will be :",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 67,000"
+        },
+        {
+          "id": "b",
+          "text": "₹ 71,000"
+        },
+        {
+          "id": "c",
+          "text": "₹ 69,000"
+        },
+        {
+          "id": "d",
+          "text": "₹ 77,000"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. ₹ 67,000. Start from what the club earned: 70 members at ₹ 1,000 each gives income of ₹ 70,000 for 2021–22. The question asks what it received in cash, and the four balances convert one into the other. Opening outstanding of ₹ 16,000 is last year's income collected now, so add it. Closing outstanding of ₹ 18,000 is this year's income not yet collected, so deduct it. Closing advance of ₹ 11,000 is cash received now for next year, so add it."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q80",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 80,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Reporting on fraud is to be made by an auditor to the Central Government when the sums involved in the fraud :",
+      "options": [
+        {
+          "id": "a",
+          "text": "exceed ₹ 20 lakh"
+        },
+        {
+          "id": "b",
+          "text": "exceed ₹ 50 lakh"
+        },
+        {
+          "id": "c",
+          "text": "exceed ₹ 75 lakh"
+        },
+        {
+          "id": "d",
+          "text": "are ₹ 1 crore or above"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. are ₹ 1 crore or above. The duty comes from section 143(12) of the Companies Act, 2013, quantified by rule 13 of the Companies (Audit and Auditors) Rules, 2014. Under section 143(12), an auditor who, in the course of his duties, has reason to believe that an offence of fraud involving the prescribed amount is being or has been committed in the company by its officers or employees must report it to the Central Government."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q81",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 81,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following is not a security protocol ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TLS"
+        },
+        {
+          "id": "b",
+          "text": "SSL"
+        },
+        {
+          "id": "c",
+          "text": "IPsec"
+        },
+        {
+          "id": "d",
+          "text": "MIME"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. MIME. MIME, Multipurpose Internet Mail Extensions, is a content-formatting standard, not a security protocol. Original Internet mail carried only plain seven-bit ASCII text, so attachments, images, Devanagari or accented names could not travel. MIME adds header fields (Content-Type, Content-Transfer-Encoding and multipart boundaries) that tell the receiving program what each part is and how it was encoded. It encrypts nothing, authenticates nobody and detects no tampering."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q82",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 82,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "LaTeX document does not contain :",
+      "options": [
+        {
+          "id": "a",
+          "text": "\\documentclass{article}"
+        },
+        {
+          "id": "b",
+          "text": "\\begin{document}"
+        },
+        {
+          "id": "c",
+          "text": "\\end{document}"
+        },
+        {
+          "id": "d",
+          "text": "\\documentstyle{article}"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. \\documentstyle{article}. The documentstyle command belongs to LaTeX 2.09, a version replaced more than thirty years ago. LaTeX, Leslie Lamport's document preparation system built on Donald Knuth's TeX engine, changed generation in 1994: in LaTeX 2.09 every file opened with documentstyle, with options such as font size or two-column layout in square brackets."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q83",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 83,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The decimal equivalent of (·1101)₂ is :",
+      "options": [
+        {
+          "id": "a",
+          "text": "0·8122"
+        },
+        {
+          "id": "b",
+          "text": "0·8123"
+        },
+        {
+          "id": "c",
+          "text": "0·8124"
+        },
+        {
+          "id": "d",
+          "text": "0·8125"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 0·8125. The item prints its decimal point as a raised middle dot throughout, which is this booklet's convention and not a separate symbol; read (·1101) with a subscript two as the binary fraction point one one zero one. The positional method. To the right of the binary point the place values are successive negative powers of two: one half, one quarter, one eighth, one sixteenth, and so on. The digits are 1, 1, 0, 1, so the value is one half plus one quarter plus nothing plus one sixteenth."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q84",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 84,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "In a worksheet, which one of the following is not a cell referencing style ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Relative referencing"
+        },
+        {
+          "id": "b",
+          "text": "Real-time referencing"
+        },
+        {
+          "id": "c",
+          "text": "Absolute referencing"
+        },
+        {
+          "id": "d",
+          "text": "Mixed referencing"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Real-time referencing. A worksheet has exactly three kinds of cell reference: relative, absolute and mixed. 'Real-time referencing' is not a spreadsheet term at all; it borrows a phrase from live data feeds. The 'not' is in bold italics, so the ask is which of the four does not exist. The kinds differ in what happens when a formula is copied."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q85",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 85,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following is used to combine several object modules and libraries to a single executable program ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Interpreter"
+        },
+        {
+          "id": "b",
+          "text": "Compiler"
+        },
+        {
+          "id": "c",
+          "text": "Linker"
+        },
+        {
+          "id": "d",
+          "text": "Loader"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Linker. Combining object modules and libraries into one executable file is the definition of what a linker does, and no other program in the chain does it. Follow a program from source to running process and each option finds its own place. A programmer writes several source files."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q86",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 86,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "An incandescent bulb rated as 100 W at 110 V is connected to a 220 V power supply. The power that dissipates in the bulb would be :",
+      "options": [
+        {
+          "id": "a",
+          "text": "50 W"
+        },
+        {
+          "id": "b",
+          "text": "100 W"
+        },
+        {
+          "id": "c",
+          "text": "200 W"
+        },
+        {
+          "id": "d",
+          "text": "400 W"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 400 W. What stays with the bulb is its resistance, not its wattage. A rating of 100 W at 110 V describes the filament at its intended voltage. From the rating, resistance is voltage squared divided by power: 110 × 110 = 12,100, and dividing by 100 gives 121 ohms. Across 220 V, power is 220 × 220 = 48,400 divided by 121, which is 400 W. The one-line form: for a fixed resistance, power varies as the square of the voltage. Doubling the voltage multiplies the power by four, so 100 W becomes 400 W."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q87",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 87,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "If the length of a current carrying wire is halved, for a given potential difference, the current in the wire would :",
+      "options": [
+        {
+          "id": "a",
+          "text": "be doubled"
+        },
+        {
+          "id": "b",
+          "text": "be halved"
+        },
+        {
+          "id": "c",
+          "text": "remain unchanged"
+        },
+        {
+          "id": "d",
+          "text": "become zero"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. be doubled. Two relations are chained here, and the item tests which quantity is held fixed. Resistance equals resistivity times length divided by area of cross-section. Cutting a wire changes neither the material's resistivity nor its cross-section, so resistance is proportional to length: halve the length, halve the resistance. By Ohm's law, current equals potential difference divided by resistance. The stem fixes the potential difference, so current is inversely proportional to resistance."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q88",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 88,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Crystals of copper sulphate pentahydrate, on heating, form :",
+      "options": [
+        {
+          "id": "a",
+          "text": "blue colour salt"
+        },
+        {
+          "id": "b",
+          "text": "white colour salt"
+        },
+        {
+          "id": "c",
+          "text": "green colour salt"
+        },
+        {
+          "id": "d",
+          "text": "brown colour salt"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. white colour salt. Copper sulphate pentahydrate is the familiar blue crystal, blue vitriol, with five molecules of water for each unit of copper sulphate. That water of crystallisation is part of the crystal's own structure, not moisture clinging to the surface, and it is why the salt is blue. Heating drives the water off in stages: the clear blue crystals crumble to a dull powder, and droplets condense on the cooler upper part of the tube. What remains is anhydrous copper sulphate, which is white."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q89",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 89,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Tartaric acid is found in :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tamarind"
+        },
+        {
+          "id": "b",
+          "text": "Tomato"
+        },
+        {
+          "id": "c",
+          "text": "Orange"
+        },
+        {
+          "id": "d",
+          "text": "Vinegar"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Tamarind. Tartaric acid gives tamarind its sharp sourness, and tamarind pulp is one of its richest natural sources; grapes are the other. The acid takes its name from the tartar deposited in wine casks, from which it was first obtained. The item rests on one small table pairing foods with their acids, and every other option is a real pairing that points to a different acid: tomato with oxalic, orange with citric, vinegar with acetic. Two facts help it stick."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q90",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 90,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following is an example of chemical change ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Melting of wax"
+        },
+        {
+          "id": "b",
+          "text": "Heating of iron"
+        },
+        {
+          "id": "c",
+          "text": "Dissolution of sugar in water"
+        },
+        {
+          "id": "d",
+          "text": "Burning of magnesium in air"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Burning of magnesium in air. A chemical change produces a new substance with new properties, and burning magnesium is the clearest school example. Magnesium ribbon is a flexible, silvery metal that conducts electricity. In a flame it burns with a dazzling white light, leaving a light white powder that is brittle and does not conduct: magnesium oxide, formed by the metal combining with oxygen from the air. Dissolved in water it gives magnesium hydroxide, which is basic and turns red litmus blue; the metal does no such thing."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q91",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 91,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which one of the following is not a constitutional body in India ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "National Human Rights Commission"
+        },
+        {
+          "id": "b",
+          "text": "National Commission for Scheduled Tribes"
+        },
+        {
+          "id": "c",
+          "text": "National Commission for Backward Classes"
+        },
+        {
+          "id": "d",
+          "text": "National Commission for Scheduled Castes"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. National Human Rights Commission. The NHRC is a statutory body, created by the Protection of Human Rights Act, 1993, not by any article of the Constitution. Parliament can reshape it by ordinary law, and did so in 2019, widening the chairperson's qualification from a former Chief Justice of India to include a former Judge of the Supreme Court."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q92",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 92,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following is/are elements of India’s ‘Panchamrit’ view on climate change ?\n1. India will reach its non-fossil energy capacity of 500 GW by 2030.\n2. India will meet 50% of its energy requirements from renewable energy by 2030.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Both statements are elements of the Panchamrit, 'five nectars', the name the Prime Minister gave to five climate commitments in India's national statement at COP26 in Glasgow, November 2021: • non-fossil energy capacity of 500 gigawatts by 2030; • meeting 50 per cent of energy requirements from renewable energy by 2030; • cutting total projected carbon emissions by one billion tonnes by 2030; • cutting the carbon intensity of the economy by 45 per cent by 2030; • net zero emissions by 2070."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q93",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 93,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "What are the prerequisites for declaring any area as a ‘Scheduled Area’ under the Fifth Schedule of the Constitution of India ?\n1. Preponderance of Tribal Population\n2. Compactness and reasonable size of the area\n3. Economic backwardness of the area\n4. The notification must be issued by the Governor of the concerned State\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 and 4 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2, 3 and 4"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 1, 2 and 3 only. Statements 1, 2 and 3 are recognised criteria; statement 4 names the wrong authority. The Constitution lays down no test. Paragraph 6 of the Fifth Schedule says only that Scheduled Areas are such areas as the President may by order declare. The working criteria come from the report of the first Scheduled Areas and Scheduled Tribes Commission, chaired by U. N."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q94",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 94,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The Railway Budget was separated from General Budget owing to :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Distributive Convention of 1925"
+        },
+        {
+          "id": "b",
+          "text": "Separation Convention of 1924"
+        },
+        {
+          "id": "c",
+          "text": "Bifurcation of Estimates of 1924"
+        },
+        {
+          "id": "d",
+          "text": "Equalising Convention of 1925"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Separation Convention of 1924. The Railway Budget was taken out of the General Budget by a 1924 resolution of the Central Legislative Assembly, known as the Separation Convention. It followed the Acworth Committee, appointed in 1920 under Sir William Mitchell Acworth. Its 1921 report recommended State management instead of company management, unified administration, and separation of railway finances from general finances. The reasoning was commercial."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q95",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 95,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following statements regarding the non-electric cooling cabinet, for which the Bureau of Indian Standards (BIS) has recently developed an Indian Standard (IS 17693 : 2022), is/are correct ?\n1. It is a natural refrigerator made primarily to store vegetables, fruits, milk and also for cooling water.\n2. This standard helps BIS in fulfilling 6 out of 17 United Nations Sustainable Development Goals.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Each statement reproduces a claim made in the official announcement of the standard. IS 17693 : 2022 is the Bureau of Indian Standards' standard for a non-electric clay cooling cabinet, the product known as Mitticool, devised by Mansukhbhai Prajapati of Gujarat. It works by evaporative cooling: water held in the porous clay evaporates through the walls, drawing heat from inside, so the interior settles several degrees below the surrounding air."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q96",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 96,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which of the following facilities are to be provided by the contractor to Inter-State migrant workers in connection with the work of an establishment to which the Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Act, 1979 is applicable ?\n1. Equal pay for equal work irrespective of sex\n2. Provision for suitable residential accommodation\n3. Provision for protective clothing\n4. Provision for old age benefit scheme\n5. Prescribed medical facilities\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "2, 3 and 5 only"
+        },
+        {
+          "id": "b",
+          "text": "2, 4 and 5 only"
+        },
+        {
+          "id": "c",
+          "text": "1, 2, 3 and 5"
+        },
+        {
+          "id": "d",
+          "text": "1, 3 and 4 only"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 1, 2, 3 and 5. The provision is section 16 of the Inter-State Migrant Workmen Act, 1979, headed 'Other facilities', which sets the duties of every contractor employing inter-State migrant workmen. He must ensure regular payment of wages, equal pay for equal work irrespective of sex, and suitable conditions of work."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q97",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 97,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "A dispute relating to the age of an adolescent employed by an employer which arises due to the absence of any authentic document can be referred to which one of the following authorities for a decision under the Child and Adolescent Labour (Prohibition and Regulation) Act, 1986 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Prescribed Medical Authority"
+        },
+        {
+          "id": "b",
+          "text": "The Labour Court"
+        },
+        {
+          "id": "c",
+          "text": "The Inspector appointed under the Act"
+        },
+        {
+          "id": "d",
+          "text": "The Appropriate Government"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. The Prescribed Medical Authority. Section 10 of the Child and Adolescent Labour (Prohibition and Regulation) Act, 1986 is headed 'Disputes as to age'. If a question arises between an Inspector and an occupier about the age of a child or adolescent working in an establishment, it shall, in the absence of an age certificate from the prescribed medical authority, be referred by the Inspector to the prescribed medical authority for decision."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q98",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 98,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Under the provisions of the Factories Act, 1948, which one of the following statements relating to the appointment of the Chairman of the Site Appraisal Committee is correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Labour Commissioner of the State is the Chairman."
+        },
+        {
+          "id": "b",
+          "text": "An independent person is appointed as the Chairman."
+        },
+        {
+          "id": "c",
+          "text": "The Labour Minister of the State is the ex-officio Chairman."
+        },
+        {
+          "id": "d",
+          "text": "The Chief Inspector of the State is the Chairman."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. The Chief Inspector of the State is the Chairman. Section 41A of the Factories Act, 1948, 'Constitution of Site Appraisal Committees', lets the State Government appoint a Site Appraisal Committee to advise it on applications to locate or expand a factory involving a hazardous process. The first clause of the membership list reads: the Chief Inspector of the State, who shall be its Chairman. The chair is fixed by office, with no discretion left."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q99",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 99,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Match List I with List II and select the correct answer using the code given below the Lists :\nList I\n(Provision)\nA. Displacement Allowance\nB. Certifying Surgeon\nC. Half-monthly payment\nD. Piece work\nList II\n(Act)\n1. The Factories Act, 1948\n2. The Minimum Wages Act, 1948\n3. The Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Act, 1979\n4. The Employees’ Compensation Act, 1923\nCode :\n     A   B   C   D",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 1 4 3"
+        },
+        {
+          "id": "b",
+          "text": "3 1 4 2"
+        },
+        {
+          "id": "c",
+          "text": "2 4 1 3"
+        },
+        {
+          "id": "d",
+          "text": "3 4 1 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 3 1 4 2. A. Displacement Allowance → 3, the Inter-State Migrant Workmen Act, 1979. Section 14 requires the contractor to pay it at recruitment: fifty per cent of monthly wages or seventy-five rupees, whichever is higher, non-refundable and additional to wages. B. Certifying Surgeon → 1, the Factories Act, 1948. Section 10 lets the State Government appoint qualified medical practitioners as certifying surgeons, who certify the fitness of young persons. C."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q100",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 100,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Under the provisions of the Industrial Disputes Act, 1947, right of legal representation before a Labour Court, or Industrial Tribunal or National Industrial Tribunal is :",
+      "options": [
+        {
+          "id": "a",
+          "text": "A statutory right"
+        },
+        {
+          "id": "b",
+          "text": "Not at all permissible"
+        },
+        {
+          "id": "c",
+          "text": "Can be permitted by the forum if the other party does not object or gives consent"
+        },
+        {
+          "id": "d",
+          "text": "May be permitted if such permission is granted by the High Court of the State/Union Territory"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Can be permitted by the forum if the other party does not object or gives consent. Section 36(4) of the Industrial Disputes Act, 1947 provides that in proceedings before a Labour Court, Tribunal or National Tribunal, a party may be represented by a legal practitioner with the consent of the other parties and with the leave of the forum. So representation is possible but not for the asking. Both conditions must hold: consent alone is not enough, and leave cannot cure its absence."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q101",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 101,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "A train of length 400 m takes 15 seconds to cross a train of length 300 m travelling at 60 km per hour from the opposite direction along a parallel track. What is the speed of the longer train, in km per hour ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "108"
+        },
+        {
+          "id": "b",
+          "text": "102"
+        },
+        {
+          "id": "c",
+          "text": "98"
+        },
+        {
+          "id": "d",
+          "text": "96"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 108. Two trains moving towards each other on parallel tracks cross when the front of one reaches the rear of the other, so the distance covered relative to each other is the sum of the two lengths: 400 + 300 = 700 m. Because the trains travel in opposite directions, the speed at which that gap closes is the sum of the two speeds. The whole 700 m is covered in 15 seconds, so the relative speed is 700 / 15 m per second, which is 46 and two-thirds m per second."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q102",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 102,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "There is a water tank in the form of a rectangular parallelepiped of height 1·1 m and a square base of side 2 m. If a full tank of water is drained out completely in a long pipe of circular cross-sectional area of radius 1 cm, what should be the minimum length of the pipe, in km, to hold the entire water in it ?\n(Take π = 22/7)",
+      "options": [
+        {
+          "id": "a",
+          "text": "12"
+        },
+        {
+          "id": "b",
+          "text": "13"
+        },
+        {
+          "id": "c",
+          "text": "14"
+        },
+        {
+          "id": "d",
+          "text": "15"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 14. The water is simply moved from one container to another, so its volume does not change. Find the volume of the tank, then ask how long a cylinder of the given cross-section must be to hold that same volume. The arithmetic is cleanest in centimetres, because the pipe's radius is given in centimetres. A rectangular parallelepiped is a cuboid, so the tank measures 200 cm x 200 cm x 110 cm and its volume is 200 x 200 x 110 = 44,00,000 cubic centimetres."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q103",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 103,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "A person buys ten pens and eight pencils for ₹ 200. Price of each pen is same and price of each pencil is same. If he could have bought five pens and twenty-four pencils of same types using the same amount, then what is the price of each pen in rupees ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 16"
+        },
+        {
+          "id": "b",
+          "text": "₹ 15"
+        },
+        {
+          "id": "c",
+          "text": "₹ 14"
+        },
+        {
+          "id": "d",
+          "text": "₹ 13"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. ₹ 16. The quickest route does not solve the pair of equations at all; it reads what changes between the two baskets. The first basket is ten pens and eight pencils for ₹ 200. The second basket is five pens and twenty-four pencils for the same ₹ 200. Going from the first to the second, the buyer gives up five pens and takes on sixteen extra pencils, and the bill does not move. So the five pens surrendered are worth exactly the sixteen pencils gained: 5 x (price of a pen) = 16 x (price of a pencil)."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q104",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 104,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "A school has 100 students and every student plays either cricket or football or both. The number of students who play cricket is twice the number of students who play football. Also, the number of students who play only cricket is three times the number of students who play only football. The number of students who play both cricket and football is, therefore :",
+      "options": [
+        {
+          "id": "a",
+          "text": "30"
+        },
+        {
+          "id": "b",
+          "text": "28"
+        },
+        {
+          "id": "c",
+          "text": "25"
+        },
+        {
+          "id": "d",
+          "text": "20"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 20. Work in the three disjoint groups the school actually splits into rather than in the two overlapping ones, and the problem solves itself in two lines. Every student plays at least one game, so there are only three kinds of student: those who play only cricket, those who play only football, and those who play both. Let the number who play only football be f and the number who play both be b."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q105",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 105,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "A man walks in a certain direction for 5 km and then walks in the south direction for 4 km. If he ends up in the east direction with respect to the starting position, how far is he from the starting position ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 km"
+        },
+        {
+          "id": "b",
+          "text": "3 km"
+        },
+        {
+          "id": "c",
+          "text": "4 km"
+        },
+        {
+          "id": "d",
+          "text": "5 km"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 3 km. The stem deliberately refuses to name the first direction. It is the closing condition, that he ends up east of where he started, which pins it down. Treat the walk as two displacements added together. The second leg is 4 km due south, so it moves him 4 km southward and not at all east or west."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q106",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 106,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The beneficiaries under the Integrated Child Development Services (ICDS) Scheme are children in the age group of :",
+      "options": [
+        {
+          "id": "a",
+          "text": "0 - 6 years"
+        },
+        {
+          "id": "b",
+          "text": "0 - 3 years"
+        },
+        {
+          "id": "c",
+          "text": "3 - 6 years"
+        },
+        {
+          "id": "d",
+          "text": "6 - 15 years"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 0 - 6 years. ICDS defines its child beneficiaries as children below six years of age, from birth to the sixth birthday. The band stops at six because the scheme covers the years before formal schooling. Its six services, delivered at the anganwadi centre, are supplementary nutrition, pre-school non-formal education, nutrition and health education, immunisation, health check-up and referral services."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q107",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 107,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which of the following statements about 'Truck farming' is/are correct ?\n1. Growing vegetables around urban centres to meet the daily demand of people is known as Truck Farming.\n2. It is governed by the distance a truck can cover overnight between the farm and the market.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Both statements reproduce the standard textbook account, and the second explains the name. Statement 1 is correct. Truck farming is the specialised growing of vegetables for nearby urban markets, the vegetable-only branch of market gardening and horticulture. Farms are small and both labour- and capital-intensive, using irrigation, high-yielding seeds, fertilisers, insecticides and, in colder regions, greenhouses and artificial heating."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q108",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 108,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following statements with reference to the service sector is/are correct ?\n1. Retail trade falls under tertiary activity.\n2. Research and Development based activity comes under quaternary activity.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Both statements place an activity in the right tier. Statement 1: retail trade is tertiary. Tertiary activities are services that support production and distribution without producing or processing a material good: transport, communication, trade, banking, insurance, advertising, health, education, entertainment and public administration. Retail is the last link from producer to consumer, adding value through availability rather than manufacture."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q109",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 109,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which of the following statements about the National Skill Development Corporation is/are not correct ?\n1. It is a not-for-profit Public Limited Company set up by the Ministry of Skill Development and Entrepreneurship.\n2. It promotes skill development by catalysing the creation of only large, quality and non-profit vocational institutions.\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 2 only. The ask is inverted: which statements are not correct, with 'not' in bold italics. So (a) means statement 1 alone is faulty, (b) statement 2 alone, (c) both, and (d) neither. Statement 2 is faulty. NSDC's mandate is to promote skill development by catalysing the creation of large, quality and for-profit vocational institutions."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q110",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 110,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which of the following statements with reference to the Atal Vayo Abhyuday Yojana (AVYAY) is/are correct ?\n1. Fulfil basic needs of destitute elderly citizens\n2. Build and strengthen intergenerational relationships through Regional Resource and Training Centres\n3. Provide guaranteed monthly pension to elderly citizens\n4. Establish Atal Incubation centres for elderly citizens\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2, and 4"
+        },
+        {
+          "id": "b",
+          "text": "3 and 4 only"
+        },
+        {
+          "id": "c",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "d",
+          "text": "1 only"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 1 and 2 only. Atal Vayo Abhyuday Yojana is the Ministry of Social Justice and Empowerment's umbrella scheme for senior citizens, the renamed and revised National Action Plan for Senior Citizens. Item 1 is correct: meeting the basic needs of destitute elderly citizens is the core of its largest component, the Integrated Programme for Senior Citizens, which funds State Governments and voluntary organisations to run senior citizens' homes, continuous care homes, mobile medicare units and physiotherapy clinics."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q111",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 111,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Consider the following statements :\nStatement I :\nIn India, Central Government determines the inflation target, in consultation with Reserve Bank of India, in terms of Consumer Price Index once in five years.\nStatement II :\nAt present, the Monetary Policy framework in India is operated by Central Government.\nWhich of the following is correct in respect of the above statements ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both statement I and statement II are correct and statement II is the correct explanation for statement I"
+        },
+        {
+          "id": "b",
+          "text": "Both statement I and statement II are correct and statement II is not the correct explanation for statement I"
+        },
+        {
+          "id": "c",
+          "text": "Statement I is correct but statement II is incorrect"
+        },
+        {
+          "id": "d",
+          "text": "Statement I is incorrect but statement II is correct"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Statement I is correct but statement II is incorrect. Test each statement for truth first; the explanation limb arises only if both are true. Statement I is correct. Section 45ZA of the Reserve Bank of India Act, 1934, inserted by the Finance Act, 2016, has the Central Government, in consultation with the Bank, set the inflation target in Consumer Price Index terms once every five years."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q112",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 112,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Consider the following statements :\nStatement I :\nIn India, the RTGS and NEFT payment systems are owned and operated by National Payment Corporation of India.\nStatement II :\nNational Payment Corporation of India is an entity promoted by banks.\nWhich of the following is correct in respect of the above statements ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both statement I and statement II are correct and statement II is the correct explanation for statement I"
+        },
+        {
+          "id": "b",
+          "text": "Both statement I and statement II are correct and statement II is not the correct explanation for statement I"
+        },
+        {
+          "id": "c",
+          "text": "Statement I is correct but statement II is incorrect"
+        },
+        {
+          "id": "d",
+          "text": "Statement I is incorrect but statement II is correct"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Statement I is incorrect but statement II is correct. Score each statement for truth first. Statement I is incorrect. RTGS and NEFT are owned and operated by the Reserve Bank of India. RTGS, Real Time Gross Settlement, settles each transfer individually and continuously, without netting, on the Reserve Bank's books, so settlements are final and irrevocable. NEFT settles in half-hourly batches; both run round the clock. Statement II is correct."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q113",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 113,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Consider the following statements :\nStatement I :\nA very strong US Dollar squeezes global credit.\nStatement II :\nMany countries and companies outside America borrow in Dollars.\nWhich of the following is correct in respect of the above statements ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both statement I and statement II are correct and statement II is the correct explanation for statement I"
+        },
+        {
+          "id": "b",
+          "text": "Both statement I and statement II are correct and statement II is not the correct explanation for statement I"
+        },
+        {
+          "id": "c",
+          "text": "Statement I is correct but statement II is incorrect"
+        },
+        {
+          "id": "d",
+          "text": "Statement I is incorrect but statement II is correct"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Both statement I and statement II are correct and statement II is the correct explanation for statement I. Test truth first, then the explanation. Statement I is correct. When the dollar appreciates sharply, dollar funding becomes scarcer and dearer worldwide, banks lending across borders in dollars pull back, and financial conditions tighten well beyond the United States. Statement II is correct. Governments, banks and companies in many countries, emerging economies especially, raise dollar loans and issue dollar bonds. And II explains I, through balance sheets."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q114",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 114,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Consider the following statements :\nStatement I :\nThe Government of India mandates the packaging of 100% sugar and food grains in diversified jute bags.\nStatement II :\nThe Government of India enacted the Jute Packaging Materials (Compulsory Use in Packing Commodities) Act, 1987.\nWhich of the following is correct in respect of the above statements ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both statement I and statement II are correct and statement II is the correct explanation for statement I"
+        },
+        {
+          "id": "b",
+          "text": "Both statement I and statement II are correct and statement II is not the correct explanation for statement I"
+        },
+        {
+          "id": "c",
+          "text": "Statement I is correct but statement II is incorrect"
+        },
+        {
+          "id": "d",
+          "text": "Statement I is incorrect but statement II is correct"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Statement I is incorrect but statement II is correct. Score truth first. Statement I is incorrect on one number. The Government mandates packing 100 per cent of food grains in jute bags, but the reservation for sugar is 20 per cent, not 100. The Cabinet Committee on Economic Affairs approves the norms for each jute year, running from 1 July to 30 June, and those around this paper were 100 per cent for food grains and 20 per cent for sugar. Statement II is correct."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q115",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 115,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Recently which one among the following committed up to $ 25 billion for the next five years to fund India's infrastructure creation under the Prime Minister Gati Shakti initiative as well as social development and climate action, thus aiding India's aspirations for green growth ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Asian Development Bank"
+        },
+        {
+          "id": "b",
+          "text": "International Finance Corporation"
+        },
+        {
+          "id": "c",
+          "text": "New Development Bank"
+        },
+        {
+          "id": "d",
+          "text": "World Bank"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Asian Development Bank. The commitment was the Asian Development Bank's. Its President, Masatsugu Asakawa, who held the office when this paper was set, indicated up to 25 billion dollars for India over the next five years, for infrastructure under the PM Gati Shakti National Master Plan, social development, climate action and green growth. It came as the Bank finalised a new country partnership strategy for India for 2023 to 2027. Three features point to a regional development bank."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q116",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 116,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "'Large Language Models', sometimes described in news, can be used in which of the following ?\n1. Creation of reimagined search engines\n2. Health care\n3. Software development\n4. Translating a language\nSelect the correct answer using the code given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 4 only"
+        },
+        {
+          "id": "c",
+          "text": "2, 3 and 4 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2, 3 and 4"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1, 2, 3 and 4. All four are real applications of large language models. A large language model is a neural network, almost always built on the transformer architecture, trained on very large quantities of text to predict what comes next. So it can take on any task expressible as text in and text out, adapted by prompting or by further training on task data. Item 1: conversational search puts a model in front of a search index so it answers in prose."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q117",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 117,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "With reference to the three types of carbon emissions from companies, consider the following pairs :\nEmission\t\tExample\n1. Scope 1 emissions : Emissions as a result of employee commuting, business travel and waste produced\n2. Scope 2 emissions : Emissions as a result of purchase of electricity, steam, heating and cooling for own use\n3. Scope 3 emissions : Emissions from fuels consumed by company vehicles, owned and leased\nWhich of the above pairs is/are correctly matched ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 2 only. The three scopes come from the Greenhouse Gas Protocol, and the paper keeps one pair right while swapping the other two with each other. Scope 1 is direct emissions from sources the company owns or controls: its boilers, furnaces and process equipment, the vehicles it owns or operates, and fugitive releases such as refrigerant leaks. Scope 2 is indirect emissions from generating the electricity, steam, heating and cooling it buys and consumes."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q118",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 118,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "'Quantified Domestic Minimum Top-up Tax' is generally talked about in the context of :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Global Anti-Base Erosion Rules"
+        },
+        {
+          "id": "b",
+          "text": "Prevention of Money Laundering"
+        },
+        {
+          "id": "c",
+          "text": "Regulation of Crypto-currency"
+        },
+        {
+          "id": "d",
+          "text": "Virtual Digital Asset Transactions"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Global Anti-Base Erosion Rules. A domestic minimum top-up tax belongs to the OECD's Pillar Two, the Global Anti-Base Erosion (GloBE) Rules. Pillar Two sets a floor: multinational groups with annual consolidated revenue above 750 million euros must pay an effective tax rate of at least 15 per cent in every jurisdiction, and any shortfall is collected as a top-up tax."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q119",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 119,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following statements best describes the term 'Prowessdx' sometimes seen in news ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A special-purpose supercomputer with a hardware architecture dedicated to a single problem"
+        },
+        {
+          "id": "b",
+          "text": "A database of the financial performance of companies that is specially designed for academia"
+        },
+        {
+          "id": "c",
+          "text": "A computing machine that uses the properties of quantum physics to store data and perform computation"
+        },
+        {
+          "id": "d",
+          "text": "A database in which collection and storing of data is done on user's system and this is basically designed for a single user"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. A database of the financial performance of companies that is specially designed for academia. The term names a product of the Centre for Monitoring Indian Economy, and the option reproduces the product's own description almost word for word. Prowess is that organisation's database of the financial performance of Indian companies, and the version here is its academic interface, described by the publisher as the Prowess data extraction interface for academia."
+    },
+    {
+      "id": "upsc-epfo-2023-eo-ao-q120",
+      "sourcePaperId": "upsc-epfo-2023-eo-ao",
+      "sourceQuestionNumber": 120,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "'NSE Prime', sometimes mentioned in news, denotes :",
+      "options": [
+        {
+          "id": "a",
+          "text": "A high standard corporate governance initiative"
+        },
+        {
+          "id": "b",
+          "text": "Long-duration Sovereign Green Bonds"
+        },
+        {
+          "id": "c",
+          "text": "Concessions and tax-holidays for hi-tech startup companies"
+        },
+        {
+          "id": "d",
+          "text": "Special privileges for certain categories of Non-Banking Financial Institutions"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. A high standard corporate governance initiative. NSE Prime is a National Stock Exchange framework under which a listed company may voluntarily undertake governance standards higher than the regulations require. It is voluntary: the regulatory floor applies to every listed company regardless. It is continuing: a company that joins must comply with the norms on an ongoing basis, and the exchange monitors compliance, so it is not a one-off certification. And it adds disclosure requirements beyond governance in the narrow sense."
+    }
+  ]
+}

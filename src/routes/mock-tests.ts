@@ -187,6 +187,7 @@ export function registerMockTestRoutes(
           questionIds: attempt.questionIds,
           questions: attempt.questions,
           groupWindows: attempt.groupWindows,
+          deadlineAtMs: attempt.deadlineAtMs,
           serverNowMs: attempt.serverNowMs,
           ruleLabel: attempt.ruleLabel,
           overallDurationSeconds: attempt.overallDurationSeconds,
