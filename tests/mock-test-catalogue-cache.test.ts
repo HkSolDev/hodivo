@@ -295,13 +295,13 @@ test('public catalogue routes declare ISR revalidation without await connection(
     notifyMod.parseMockTestRevalidationQuery(
       new URLSearchParams('scope=mock-tests'),
     ),
-    ['/mock-tests'],
+    ['/mock-tests', '/sitemap.xml'],
   );
   assert.deepEqual(
     notifyMod.parseMockTestRevalidationQuery(
       new URLSearchParams('scope=mock-tests&examKey=ssc-cgl'),
     ),
-    ['/mock-tests', '/mock-tests/ssc-cgl'],
+    ['/mock-tests', '/mock-tests/ssc-cgl', '/sitemap.xml'],
   );
   assert.equal(
     notifyMod.parseMockTestRevalidationQuery(

@@ -9,10 +9,19 @@ import styles from '../../components/mock-tests/mock-tests.module.css';
 export const revalidate = 21600;
 
 export const metadata: Metadata = {
-  title: 'Mock Tests | Untimed Practice',
+  title: 'Free Mock Tests & Previous Year Question Practice',
   description:
-    'Interactive previous-year question bank and untimed topic practice on Hodivo.',
-  robots: { index: false, follow: false },
+    'Practice timed previous-year exam papers, sectional mock tests, and topic-wise question banks for SSC CGL, UPSC EPFO, GATE, and Indian government exams on Hodivo.',
+  alternates: {
+    canonical: 'https://hodivo.app/mock-tests',
+  },
+  openGraph: {
+    title: 'Free Mock Tests & Previous Year Question Practice | Hodivo',
+    description:
+      'Practice timed previous-year exam papers, sectional mock tests, and topic-wise question banks for Indian government exams.',
+    url: 'https://hodivo.app/mock-tests',
+    type: 'website',
+  },
 };
 
 export default async function MockTestsCataloguePage() {
@@ -23,8 +32,31 @@ export default async function MockTestsCataloguePage() {
     );
   }
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Free Mock Tests & Previous Year Question Practice',
+    url: 'https://hodivo.app/mock-tests',
+    description:
+      'Timed previous-year exam papers and topic-wise practice sets for Indian government exams.',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: exams.length,
+      itemListElement: exams.map((exam, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: exam.examName,
+        url: `https://hodivo.app/mock-tests/${exam.examKey}`,
+      })),
+    },
+  };
+
   return (
     <div className={paperStyles.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <header className={paperStyles.indexHeader}>
         <h1>Mock tests</h1>
         <p className="muted">

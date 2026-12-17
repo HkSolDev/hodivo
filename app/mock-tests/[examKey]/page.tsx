@@ -21,10 +21,19 @@ export async function generateMetadata(props: {
       robots: { index: false, follow: false },
     };
   }
+  const canonical = `https://hodivo.app/mock-tests/${data.exam.examKey}`;
+  const title = `${data.exam.examName} Free Mock Tests & PYQ Practice`;
+  const description = `Practice ${data.exam.examFullName} previous-year papers, sectional tests, and topic-wise question bank on Hodivo.`;
   return {
-    title: `${data.exam.examName} Topic Practice & Question Bank`,
-    description: `${data.exam.examFullName} untimed practice sets by paper, section, and topic.`,
-    robots: { index: false, follow: false },
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: `${title} | Hodivo`,
+      description,
+      url: canonical,
+      type: 'website',
+    },
   };
 }
 
@@ -40,5 +49,49 @@ export default async function MockTestExamPage(props: {
     notFound();
   }
 
-  return <MockTestExamView data={data} />;
+  const canonical = `https://hodivo.app/mock-tests/${data.exam.examKey}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://hodivo.app/',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Mock Tests',
+            item: 'https://hodivo.app/mock-tests',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: data.exam.examName,
+            item: canonical,
+          },
+        ],
+      },
+      {
+        '@type': 'CollectionPage',
+        name: `${data.exam.examName} Free Mock Tests & PYQ Practice`,
+        url: canonical,
+        description: `${data.exam.examFullName} previous-year papers and topic-wise practice on Hodivo.`,
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <MockTestExamView data={data} />
+    </>
+  );
 }

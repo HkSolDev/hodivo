@@ -1,4 +1,5 @@
 import { RESIZE_PATH } from '../lib/prepare-file/seo';
+import { evaluateMockTestSetEligibility } from '../lib/seo-registry';
 import { connection } from 'next/server';
 import type { MetadataRoute } from 'next';
 import type { JobsApiResponse } from '../components/jobs/catalogue-grid';
@@ -72,6 +73,8 @@ export function buildSitemapEntries(
     paperHubs?: PaperHubSummaryItem[];
     paperPaths?: string[];
     examUpdatePaths?: string[];
+    mockTestExamKeys?: string[];
+    mockTestSetPaths?: string[];
   } = {},
 ): MetadataRoute.Sitemap {
   const baseOrigin =
@@ -86,6 +89,7 @@ export function buildSitemapEntries(
     { url: new URL('/jobs', baseOrigin).href },
     { url: new URL('/jobs/closed', baseOrigin).href },
     { url: new URL('/papers', baseOrigin).href },
+    { url: new URL('/mock-tests', baseOrigin).href },
     { url: new URL('/how-it-works', baseOrigin).href },
     { url: new URL('/privacy', baseOrigin).href },
     { url: new URL('/terms', baseOrigin).href },
@@ -155,9 +159,29 @@ export function buildSitemapEntries(
   }
   examUpdateUrls.sort((a, b) => a.localeCompare(b));
 
+  const mockTestUrls: string[] = [];
+  for (const examKey of options.mockTestExamKeys ?? []) {
+    if (!examKey || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(examKey)) continue;
+    const url = new URL(`/mock-tests/${examKey}`, baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      mockTestUrls.push(url);
+    }
+  }
+  for (const path of options.mockTestSetPaths ?? []) {
+    if (!path.startsWith('/mock-tests/')) continue;
+    const url = new URL(path, baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      mockTestUrls.push(url);
+    }
+  }
+  mockTestUrls.sort((a, b) => a.localeCompare(b));
+
   return [
     ...staticEntries,
     ...hubUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...mockTestUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...paperUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...examUpdateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
@@ -285,12 +309,86 @@ export async function generateSitemap(
     // Papers API may not be deployed yet; keep jobs sitemap healthy.
   }
 
+  const mockTestExamKeys: string[] = [];
+  const mockTestSetPaths: string[] = [];
+  try {
+    const mockRes = await fetchImpl(`${backendUrl}/api/mock-tests`, {
+      next: { revalidate: 3600 },
+    });
+    if (mockRes.ok) {
+      const mockBody = (await mockRes.json()) as {
+        exams?: Array<{ examKey?: string; questionCount?: number }>;
+      };
+      for (const exam of mockBody.exams ?? []) {
+        if (
+          typeof exam.examKey === 'string' &&
+          exam.examKey.trim() &&
+          (typeof exam.questionCount !== 'number' || exam.questionCount > 0)
+        ) {
+          const examKey = exam.examKey.trim();
+          mockTestExamKeys.push(examKey);
+          try {
+            const examRes = await fetchImpl(
+              `${backendUrl}/api/mock-tests/${encodeURIComponent(examKey)}`,
+              { next: { revalidate: 3600 } },
+            );
+            if (!examRes.ok) continue;
+            const examBody = (await examRes.json()) as {
+              paperSets?: Array<{ setSlug?: string; questionCount?: number }>;
+              sectionSets?: Array<{ setSlug?: string; questionCount?: number }>;
+              topicSets?: Array<{ setSlug?: string; questionCount?: number }>;
+            };
+            for (const set of examBody.paperSets ?? []) {
+              if (
+                typeof set.setSlug === 'string' &&
+                set.setSlug.trim() &&
+                evaluateMockTestSetEligibility({
+                  kind: 'paper',
+                  questionCount: set.questionCount ?? 1,
+                  setSlug: set.setSlug.trim(),
+                }).inSitemap
+              ) {
+                mockTestSetPaths.push(
+                  `/mock-tests/${examKey}/${set.setSlug.trim()}`,
+                );
+              }
+            }
+            for (const set of [
+              ...(examBody.sectionSets ?? []),
+              ...(examBody.topicSets ?? []),
+            ]) {
+              if (
+                typeof set.setSlug === 'string' &&
+                set.setSlug.trim() &&
+                evaluateMockTestSetEligibility({
+                  kind: 'topic',
+                  questionCount: set.questionCount ?? 0,
+                  setSlug: set.setSlug.trim(),
+                }).inSitemap
+              ) {
+                mockTestSetPaths.push(
+                  `/mock-tests/${examKey}/${set.setSlug.trim()}`,
+                );
+              }
+            }
+          } catch {
+            // Keep exam hub in sitemap even if detail fetch fails.
+          }
+        }
+      }
+    }
+  } catch {
+    // Mock tests API may be temporarily unavailable; keep sitemap healthy.
+  }
+
   return buildSitemapEntries(allJobs, {
     origin: options.origin,
     now: options.now,
     paperHubs,
     paperPaths,
     examUpdatePaths: await collectExamUpdatePaths(backendUrl, fetchImpl),
+    mockTestExamKeys,
+    mockTestSetPaths,
   });
 }
 

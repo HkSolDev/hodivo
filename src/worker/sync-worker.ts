@@ -11,7 +11,9 @@ import {
   publishPendingNotificationOutbox,
 } from '../lib/notification-outbox.js';
 import {
+  notifyExamUpdatesRevalidated,
   notifyJobsRevalidated,
+  notifyMockTestsRevalidated,
   notifyPapersRevalidated,
 } from '../lib/notify-jobs-revalidation.js';
 import {
@@ -27,6 +29,7 @@ const VALID_ENTITY_TYPES = new Set<SyncEntityType>([
   'SOURCE',
   'EXAM_PAPER',
   'RECRUITMENT_UPDATE',
+  'MOCK_TEST_SET',
   'USER_JOB_TRACKING',
   'TYPING_EXAM_VERSION',
   'TYPING_PASSAGE',
@@ -47,6 +50,9 @@ type MasterSnapshotClient = Pick<
   | 'recruitment'
   | 'examPaper'
   | 'recruitmentUpdate'
+  | 'mockTestSet'
+  | 'examRuleVersion'
+  | 'mockQuestion'
   | 'authUser'
   | 'savedJob'
   | 'appliedJob'
@@ -547,7 +553,7 @@ export async function syncRecruitmentUpdate(
   updateId: string,
   master: PrismaClient = prisma,
   slave: PrismaClient = prismaRead,
-): Promise<void> {
+): Promise<{ slug: string | null; postIds: string[] }> {
   const { update, corrections, masterEvents } = await readMasterSnapshot(
     master,
     async (tx) => {
@@ -588,11 +594,15 @@ export async function syncRecruitmentUpdate(
   );
 
   if (!update) {
+    const existing = await slave.recruitmentUpdate.findUnique({
+      where: { id: updateId },
+      select: { slug: true },
+    });
     await slave.$transaction([
       slave.recruitmentUpdatePost.deleteMany({ where: { updateId } }),
       slave.recruitmentUpdate.deleteMany({ where: { id: updateId } }),
     ]);
-    return;
+    return { slug: existing?.slug ?? null, postIds: [] };
   }
 
   // Linked posts must exist in slave-db before the link trigger accepts them.
@@ -651,6 +661,88 @@ export async function syncRecruitmentUpdate(
   });
 
   await handoffNotificationEvents(master, slave, masterEvents);
+  return { slug: update.slug, postIds };
+}
+
+export async function syncMockTestSet(
+  setId: string,
+  master: PrismaClient = prisma,
+  slave: PrismaClient = prismaRead,
+): Promise<{ examKey: string | null; setSlug: string | null }> {
+  const { set, rule, questions } = await readMasterSnapshot(
+    master,
+    async (tx) => {
+      const set = await tx.mockTestSet.findUnique({ where: { id: setId } });
+      if (!set) {
+        return { set: null, rule: null, questions: [] };
+      }
+      const rule = set.ruleVersionId
+        ? await tx.examRuleVersion.findUnique({
+            where: { id: set.ruleVersionId },
+          })
+        : null;
+      const questionIds = Array.isArray(set.questionIds)
+        ? set.questionIds.filter((id): id is string => typeof id === 'string')
+        : [];
+      const questions =
+        questionIds.length > 0
+          ? await tx.mockQuestion.findMany({
+              where: { id: { in: questionIds } },
+            })
+          : [];
+      return { set, rule, questions };
+    },
+  );
+
+  if (!set) {
+    const existing = await slave.mockTestSet.findUnique({
+      where: { id: setId },
+      select: { examKey: true, setSlug: true },
+    });
+    await slave.mockTestSet.deleteMany({ where: { id: setId } });
+    return {
+      examKey: existing?.examKey ?? null,
+      setSlug: existing?.setSlug ?? null,
+    };
+  }
+
+  await slave.$transaction(async (tx) => {
+    if (rule) {
+      const ruleRow = {
+        ...rule,
+        coveredCycles: rule.coveredCycles as Prisma.InputJsonValue,
+        officialSources: rule.officialSources as Prisma.InputJsonValue,
+        config: rule.config as Prisma.InputJsonValue,
+      };
+      await tx.examRuleVersion.upsert({
+        where: { id: rule.id },
+        create: ruleRow,
+        update: ruleRow,
+      });
+    }
+    for (const q of questions) {
+      const qRow = {
+        ...q,
+        options: q.options as Prisma.InputJsonValue,
+      };
+      await tx.mockQuestion.upsert({
+        where: { id: q.id },
+        create: qRow,
+        update: qRow,
+      });
+    }
+    const setRow = {
+      ...set,
+      questionIds: set.questionIds as Prisma.InputJsonValue,
+    };
+    await tx.mockTestSet.upsert({
+      where: { id: set.id },
+      create: setRow,
+      update: setRow,
+    });
+  });
+
+  return { examKey: set.examKey, setSlug: set.setSlug };
 }
 
 export async function syncUserJobTracking(
@@ -859,12 +951,29 @@ export async function applySyncEvent(
       });
       return;
     }
-    case 'RECRUITMENT_UPDATE':
-      await syncRecruitmentUpdate(event.entityId, master, slave);
+    case 'RECRUITMENT_UPDATE': {
+      const synced = await syncRecruitmentUpdate(event.entityId, master, slave);
       await publishPendingNotificationOutbox({ database: slave, env }).catch(
         () => undefined,
       );
+      if (synced.postIds.length > 0) {
+        await Promise.all(
+          synced.postIds.map((postId) => notifyJobsRevalidated(env, postId)),
+        );
+      }
+      await notifyExamUpdatesRevalidated(env, {
+        slug: synced.slug ?? undefined,
+      });
       return;
+    }
+    case 'MOCK_TEST_SET': {
+      const synced = await syncMockTestSet(event.entityId, master, slave);
+      await notifyMockTestsRevalidated(env, {
+        examKey: synced.examKey ?? undefined,
+        setSlug: synced.setSlug ?? undefined,
+      });
+      return;
+    }
     case 'USER_JOB_TRACKING':
       await syncUserJobTracking(event.entityId, master, slave);
       return;

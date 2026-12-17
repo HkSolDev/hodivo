@@ -1,0 +1,87 @@
+# Hodivo SEO, Search Discovery & Automatic Indexing Architecture
+
+## Permanent Engineering Policy
+
+Every new valuable public Hodivo feature must be designed for organic search discovery from the start:
+
+1. Register the route family in `lib/seo-registry.ts` with explicit `indexable`, `inSitemap`, `indexNowEligible`, and `googleIndexingApiEligible` flags.
+2. Provide unique title, description, canonical URL (`https://hodivo.app/...`), Open Graph metadata, and valid schema.org JSON-LD where appropriate.
+3. Ensure meaningful server-rendered HTML without requiring login or client-side interaction.
+4. Wire publication/update hooks through `src/lib/notify-jobs-revalidation.ts` so Next.js ISR, `/sitemap.xml`, and IndexNow update automatically after commit.
+5. **Google Indexing API restriction rule:** Only active `JobPosting` detail pages (`/jobs/[id]`) qualify for Google's Indexing API. Never add fake `JobPosting` markup to educational pages, and never exclude educational pages (mock tests, papers, exam updates, typing) from Google Search, `sitemap.xml`, or IndexNow.
+
+## Architecture Overview
+
+| Component                | File                                  | Responsibility                                                                                                                                                            |
+| ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Central SEO Registry     | `lib/seo-registry.ts`                 | Single source of truth for route indexability, sitemap, IndexNow, and Google Indexing API eligibility.                                                                    |
+| Robots Policy            | `app/robots.ts`                       | Allows all public job & educational routes; disallows private/admin/API/demo paths; points to `https://hodivo.app/sitemap.xml`.                                           |
+| XML Sitemap              | `app/sitemap.ts`                      | Publishes active jobs, job hubs, `/mock-tests` + exam hubs, `/papers` + exam hubs + paper pages, `/exam-updates`, `/typing`, and `/tools/prepare-file`.                   |
+| IndexNow Key File        | `app/indexnow-key.txt/route.ts`       | Serves `INDEXNOW_KEY` at `https://hodivo.app/indexnow-key.txt` (`404` when unset).                                                                                        |
+| IndexNow Client          | `src/lib/indexnow.ts`                 | Direct `POST https://api.indexnow.org/indexnow` with canonical host allowlist, private path filtering, deduplication, batching, and `429`/`5xx` retry with `Retry-After`. |
+| Automatic Lifecycle Hook | `src/lib/notify-jobs-revalidation.ts` | Revalidates Next.js ISR + `/sitemap.xml` and dispatches IndexNow URLs automatically after job, paper, and mock-test mutations.                                            |
+| Controlled Backfill CLI  | `scripts/submit-indexnow-backfill.ts` | Dry-run by default; `--execute` submits all eligible URLs from `https://hodivo.app/sitemap.xml` to IndexNow.                                                              |
+
+## Environment Variables
+
+Set these in **frontend (`hodivo.app` / Vercel)**, **`aptus-api` (Coolify)**, and **`hodivo-sync-worker` (Coolify)**:
+
+- `INDEXNOW_KEY`: 8–128 character alphanumeric/hyphen key (e.g. `openssl rand -hex 16`). Public by design; must match across frontend, API, and worker so `https://hodivo.app/indexnow-key.txt` matches every IndexNow payload.
+- `INDEXNOW_ENABLED`: Set to `true` **after** deploying and verifying `https://hodivo.app/indexnow-key.txt` returns `200` (defaults to skipped in test/preview or when unset).
+- `SITE_URL`: `https://hodivo.app`
+- `FRONTEND_REVALIDATE_URL` & `INGEST_TOKEN`: Must remain set on `aptus-api` and `hodivo-sync-worker` so `sync-worker.ts` can trigger `/api/revalidate-jobs` + IndexNow.
+
+## Post-Deployment Verification & Backfill Sequence
+
+Run in this exact order after deploying frontend, `aptus-api`, and `hodivo-sync-worker`:
+
+```bash
+# 1. Verify robots.txt, sitemap.xml, public mock-test HTML, and IndexNow key file
+curl -i https://hodivo.app/indexnow-key.txt
+curl -s https://hodivo.app/robots.txt
+curl -s https://hodivo.app/sitemap.xml | grep -E "mock-tests|papers|exam-updates" | head -n 20
+curl -s https://hodivo.app/mock-tests/ssc-cgl/2022-tier-2-paper-1-2023-03-02 | grep -o "<title>.*</title>"
+
+# 2. Enable INDEXNOW_ENABLED=true on API + worker, then test one live API update/import
+#    and confirm sync-worker logs + /sitemap.xml update + IndexNow 200/202 acceptance.
+
+# 3. Dry-run historical IndexNow backfill (safe, no network POST)
+pnpm exec tsx scripts/submit-indexnow-backfill.ts
+
+# 4. Execute one-time live IndexNow backfill (only after steps 1 & 2 pass)
+INDEXNOW_ENABLED=true INDEXNOW_KEY="<your-key>" pnpm exec tsx scripts/submit-indexnow-backfill.ts --execute
+```
+
+## Stage 2 & Stage 3 — Durable Event Coverage, Slave-DB Sync & Individual Mock-Test Discovery
+
+### Durable Event-Driven Lifecycle (Actual Implementation)
+
+1. **Jobs (`SOURCE`)**: Admin/ingest writes commit `Post` + `SyncOutbox(SOURCE)` atomically → Redis Stream (`hodivo:sync:v1`) → `src/worker/sync-worker.ts` (`syncSource` to `slave-db`) → `notifyJobsRevalidated` → Next.js ISR (`/jobs`, `/jobs/[id]`, `/sitemap.xml`) → `submitIndexNowUrls`.
+2. **Previous-Year Papers (`EXAM_PAPER`)**: `src/lib/exam-papers-importer.ts` commits `ExamPaper` + `SyncOutbox(EXAM_PAPER)` atomically → `sync-worker.ts` (`syncExamPaper` to `slave-db`) → `notifyPapersRevalidated` → Next.js ISR (`/papers`, `/papers/[examKey]`, `/papers/[examKey]/[slug]`, `/sitemap.xml`) → `submitIndexNowUrls`.
+3. **Exam Updates — Results, Admit Cards, Answer Keys, City Slips, Cutoffs (`RECRUITMENT_UPDATE`)**: `src/lib/exam-update-importer.ts` commits `RecruitmentUpdate` + `SyncOutbox(RECRUITMENT_UPDATE)` atomically → `sync-worker.ts` (`syncRecruitmentUpdate` to `slave-db`, preserving deleted slug before deletion) → `notifyExamUpdatesRevalidated` + linked `notifyJobsRevalidated` → Next.js ISR (`/exam-updates`, `/exam-updates/[slug]`, `/sitemap.xml`) → `submitIndexNowUrls`.
+4. **Mock Tests (`MOCK_TEST_SET`)**: `upsertRuleBoundMockTestSet` (`src/lib/mock-test-importer.ts`) records `SyncOutbox(MOCK_TEST_SET)` atomically inside the Neon transaction (`recordMockTestSetSyncOutbox` in `src/lib/sync-outbox.ts`) → `src/routes/import-mock-tests.ts` publishes pending `MOCK_TEST_SET` outbox rows (`publishPendingOutbox`) → `sync-worker.ts` (`syncMockTestSet` copying `ExamRuleVersion`, `MockQuestion`s, and `MockTestSet` to `slave-db`) → `notifyMockTestsRevalidated(env, { examKey, setSlug })` → Next.js ISR (`/mock-tests`, `/mock-tests/[examKey]`, `/mock-tests/[examKey]/[setSlug]`, `/sitemap.xml`) → `submitIndexNowUrls`.
+5. **Read-Split Guarantee**: Public mock-test GET routes read from `SLAVE_DATABASE_URL` (`prismaRead` passed as `readDatabase` in `src/app.ts`), not Neon (`prisma`).
+6. **Production-Only IndexNow Dispatch**: `submitIndexNowUrls` (`src/lib/indexnow.ts`) skips when `NODE_ENV !== 'production'` or `INDEXNOW_ENABLED !== 'true'`, enforces the `https://hodivo.app` allowlist and `keyLocation: https://hodivo.app/indexnow-key.txt`, and retries `429` (`Retry-After`) / `5xx` responses up to 3 attempts. `deployment/frontend.Dockerfile` copies `lib/seo-registry.ts` and `src/lib/indexnow.ts` into the frontend build image.
+
+### Individual Mock-Test Public Discovery vs Private Execution
+
+- `/mock-tests/[examKey]/[setSlug]` renders a **public, server-rendered landing page** for anonymous visitors and search crawlers (exam name, title, year, stage, question count, duration, marking scheme, sections, key topics, `BreadcrumbList` + `LearningResource` JSON-LD, and links to `/mock-tests/[examKey]` and `/papers/[examKey]`).
+- `evaluateMockTestSetEligibility()` in `lib/seo-registry.ts` (`MIN_SUBSTANTIAL_PRACTICE_QUESTIONS = 5`) is the single source of truth shared by `generateMetadata` and `app/sitemap.ts`: published paper sets (`kind === 'paper'`, `questionCount > 0`) and substantial section/topic sets (`questionCount >= 5`) are `index, follow` and included in `/sitemap.xml` and IndexNow; thin/empty sets use `noindex, follow`.
+- Interactive test execution (`MockTestPractice`), attempts, and personal reviews remain **session-gated** behind authentication, and deep session subpaths (`/mock-tests/[examKey]/[setSlug]/...`) are blocked from IndexNow and indexing.
+
+### Mandatory Engineering Rule for Future Public Features
+
+1. **API-First Data Ingestion & Indexing:** Whenever adding or updating public data (jobs, exam updates, previous-year papers, mock tests), always use the backend/admin HTTP APIs (`/api/internal/ingest`, `/api/admin/import-mock-tests`, etc.) rather than bypassing the API with direct DB writes. Routing writes through the API ensures `SyncOutbox` → `sync-worker.ts` → `slave-db` → `notify*Revalidated` (Next.js ISR + `/sitemap.xml`) → `submitIndexNowUrls` triggers reliably on every publish/update.
+2. Every new public content feature MUST explicitly declare in `lib/seo-registry.ts`:
+   - Canonical URL & metadata (`generateMetadata`)
+   - Indexability policy (`indexable`, `inSitemap`, `indexNowEligible`, `googleIndexingApiEligible`)
+   - Sitemap participation (`app/sitemap.ts`)
+   - Durable revalidation + IndexNow trigger (`src/lib/notify-jobs-revalidation.ts` / `SyncOutbox`)
+   - Contextual internal links to related exams, papers, jobs, and mock tests.
+
+### Known Non-Critical Limitations (Acceptable at Current Scale)
+
+- **Inline revalidation/IndexNow retries only:** After `sync-worker.ts` applies a `SyncOutbox` event to `slave-db`, Next.js revalidation retries twice and `submitIndexNowUrls` retries `429`/`5xx` responses up to 3 times inline; there is no separate persistent IndexNow retry queue table. Any missed submission can be recovered cleanly with `scripts/submit-indexnow-backfill.ts --execute`.
+- **Outbox stream handoff on temporary Redis outage:** If Redis is unreachable during `publishPendingOutbox()`, `SyncOutbox` rows stay `PENDING` in Neon (zero data loss) until a subsequent publish/outbox sweep runs, rather than running an aggressive polling loop.
+- **`sync-worker --backfill` mock-test scope:** `runBackfill()` (`src/worker/sync-worker.ts`) reconciles `SOURCE`, `EXAM_PAPER`, `RECRUITMENT_UPDATE`, typing, and user job tracking, whereas `MockTestSet` relies on `MOCK_TEST_SET` outbox events or `POST /api/admin/import-mock-tests`.
+- **Deferred automation:** A scheduled outbox/IndexNow reconciliation cron and Search Console API reporting dashboard are deferred until post-deployment Search Console & IndexNow data confirms a need.

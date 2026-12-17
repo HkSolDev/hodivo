@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import { getStoredQuestionsForSet } from './mock-tests.js';
+import { recordMockTestSetSyncOutbox } from './sync-outbox.js';
 
 export interface MockTestImportSummary {
   ruleId: string;
@@ -305,6 +306,9 @@ async function upsertRuleBoundMockTestSet(
       isCountOnly,
     },
   });
+  if (tx.syncOutbox) {
+    await recordMockTestSetSyncOutbox(tx, setId);
+  }
   return setId;
 }
 
