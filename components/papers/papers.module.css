@@ -291,6 +291,50 @@
   min-height: 5rem;
 }
 
+.paperBannerPlaceholder {
+  height: 3.5rem;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-lg, 14px);
+}
+
+.paperControlsPlaceholder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.paperSearchPlaceholder {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+  height: 2.75rem;
+  border-radius: 999px;
+}
+
+.paperSortPlaceholder {
+  width: 7.75rem;
+  height: 2.75rem;
+  border-radius: 10px;
+}
+
+.hubGrid > .paperPlaceholderTabletUp,
+.hubGrid > .paperPlaceholderDesktopOnly {
+  display: none;
+}
+
+@media (min-width: 580px) {
+  .hubGrid > .paperPlaceholderTabletUp {
+    display: flex;
+  }
+}
+
+@media (min-width: 860px) {
+  .hubGrid > .paperPlaceholderDesktopOnly {
+    display: flex;
+  }
+}
+
 .paperFilters {
   display: flex;
   flex-wrap: wrap;

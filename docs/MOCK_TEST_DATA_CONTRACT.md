@@ -92,3 +92,12 @@ The current Prisma schema (`prisma/schema.prisma`) and importer (`src/lib/mock-t
 2. **No `MockSourcePaper` table in Prisma:** Source paper metadata (`examCycleYear`, `sittingDate`, `shift`, `verificationStatus`, `questionPaperRef`, `answerKeyRef`, provider/manifest links) lives in JSON fixtures (`StoredSourcePaperRecord`) and is not yet persisted in its own Prisma model.
 3. **No `official_provisional` / coaching-provider distinction in DB:** `AnswerSource` supports `official_final`, `official_provisional`, and `derived`, but `MockQuestion` has no separate `paperOrigin` or `provider` column; keep those in the import manifest until added.
 4. **Importer scope:** `importMockTestsV0` in `src/lib/mock-test-importer.ts` currently hardcodes `ssc-cgl` / `2024-tier-2-paper-1` from `getStoredQuestionsForSet`. Importing additional papers or cycles requires extending the importer to accept arbitrary source-paper manifests.
+
+---
+
+## 8. Caching & Revalidation Policy
+
+- **Public catalogues (`/mock-tests` and `/mock-tests/[examKey]`):** Response data contains no user/session state and uses 6-hour ISR (`export const revalidate = 21600` + `next: { revalidate: 21600 }`). After `POST /api/admin/import-mock-tests` or `scripts/import-mock-tests.ts` commits a set change, `notifyMockTestsRevalidated()` triggers `POST /api/revalidate-jobs?scope=mock-tests[&examKey=...]`, which calls `revalidatePath('/mock-tests')` and `revalidatePath('/mock-tests/<examKey>')`.
+- **Origin query projection:** `getExamPage()` selects only `{ id, section, topic }` from `MockQuestion`, and `resolveDbSetQuestions()` filters `section-*` and `topic-*` sets directly in PostgreSQL using the same `allIds` eligibility criteria so displayed counts and started attempts match 1:1.
+- **Session-gated practice (`/mock-tests/[examKey]/[setSlug]` and attempt APIs):** Remains dynamic (`await connection()`, `cache: 'no-store'`, `Cache-Control: no-store`) and must never be cached at CDN/Cloudflare.
+- See [the shared deployment & caching guide](VERCEL_AND_TUNNEL_DEPLOYMENT.md#7-caching-rules-route-inventory--skeleton-sizing) for the full route table, Cloudflare scoping rules, and first-viewport skeleton guidelines.

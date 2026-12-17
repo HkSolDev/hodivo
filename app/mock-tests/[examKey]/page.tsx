@@ -1,9 +1,14 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { connection } from 'next/server';
 import { fetchMockTestExamPage } from '../../../components/mock-tests/mock-test-data';
 import { MockTestExamView } from '../../../components/mock-tests/mock-test-exam-view';
+
+export const revalidate = 21600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata(props: {
   params: Promise<{ examKey: string }>;
@@ -27,7 +32,6 @@ export default async function MockTestExamPage(props: {
   params: Promise<{ examKey: string }>;
 }) {
   const { examKey } = await props.params;
-  await connection();
   const { data, unavailable } = await fetchMockTestExamPage(examKey);
   if (unavailable) {
     throw new Error('Mock tests are temporarily unavailable');

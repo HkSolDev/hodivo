@@ -8,6 +8,7 @@ import {
   loadVerifiedRulesFromDisk,
   type RawExamRuleJson,
 } from '../src/lib/mock-test-importer.js';
+import { notifyMockTestsRevalidated } from '../src/lib/notify-jobs-revalidation.js';
 
 function parseCliArgs(argv: readonly string[]): {
   v0Only: boolean;
@@ -162,6 +163,22 @@ async function main() {
     const results = [await importIntoTarget('primary', prisma, options)];
     if (slave) {
       results.push(await importIntoTarget('slave', slave, options));
+    }
+    const examKeys = options.v0Only
+      ? ['ssc-cgl']
+      : Array.from(
+          new Set(
+            loadCuratedPaperFixtures()
+              .filter(
+                (f) =>
+                  options.paperIds.length === 0 ||
+                  options.paperIds.includes(f.sourcePaper.sourcePaperId),
+              )
+              .map((f) => f.exam.examKey),
+          ),
+        );
+    for (const examKey of examKeys) {
+      await notifyMockTestsRevalidated(process.env, { examKey });
     }
     console.log(JSON.stringify({ status: 'ok', results }));
   } finally {

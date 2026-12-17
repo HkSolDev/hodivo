@@ -4,6 +4,8 @@ import type {
   MockTestExamPageData,
 } from '../../src/lib/mock-tests';
 
+export const MOCK_TESTS_REVALIDATE_SECONDS = 21600;
+
 function backendBaseUrl(): string {
   return process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
 }
@@ -14,7 +16,7 @@ export async function fetchMockTestCatalogue(): Promise<{
 }> {
   try {
     const res = await fetch(`${backendBaseUrl()}/api/mock-tests`, {
-      cache: 'no-store',
+      next: { revalidate: MOCK_TESTS_REVALIDATE_SECONDS },
     });
     if (!res.ok) return { exams: [], unavailable: true };
     const body = (await res.json()) as { exams?: MockTestExamCatalogueItem[] };
@@ -32,7 +34,7 @@ export async function fetchMockTestExamPage(examKey: string): Promise<{
   try {
     const res = await fetch(
       `${backendBaseUrl()}/api/mock-tests/${encodeURIComponent(examKey)}`,
-      { cache: 'no-store' },
+      { next: { revalidate: MOCK_TESTS_REVALIDATE_SECONDS } },
     );
     if (res.status === 404) return { data: null };
     if (!res.ok) return { data: null, unavailable: true };

@@ -107,7 +107,39 @@ sudo systemctl status cloudflared --no-pager
   - `next.config.ts` sets `Cache-Control: public, max-age=0, s-maxage=86400, stale-while-revalidate=604800, stale-if-error=604800` on `/tools/:path*`, `/typing`, and `/typing/:path*` so CDN edges cache the HTML shells for 24h (and serve stale for up to 7 days during revalidation or origin outages), while browsers always revalidate (`max-age=0`) and `/api/typing/*` passage endpoints remain `no-store`.
 - **Scaling bottleneck:** Dynamic API/DB endpoints (`/api/match`, `/api/auth/*`, uncached `/jobs/[id]`) still funnel through one `cloudflared` tunnel, one `aptus-api` container, and one PostgreSQL instance. To handle viral spikes, add a Cloudflare Cache Rule for public `GET /api/jobs*` and/or move `aptus-api` + Neon Postgres to an always-on cloud VM.
 
-## 7. Verification Commands
+## 7. Caching Rules, Route Inventory & Skeleton Sizing
+
+### Rule for public shareable routes
+
+- **Public, shareable catalogues must declare an explicit cache lifetime** (`export const revalidate = <seconds>` + `fetch(..., { next: { revalidate: <seconds> } })`, plus `generateStaticParams() { return []; }` on dynamic segments).
+- **Justify every dynamic opt-out:** Before adding `await connection()`, `cache: 'no-store'`, or `export const dynamic = 'force-dynamic'`, verify whether the rendered HTML actually differs per request or per user and what freshness SLA the page needs (e.g., query-string archives, real-time attempt deadlines, or cookie-gated responses). Never opt a shared public catalogue out of ISR just to read unpersonalized backend JSON.
+
+### Public vs. private route inventory
+
+| Route / Endpoint                                                   | Response scope                                   | Cache policy                                                                                                               | What invalidates it                                                                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/mock-tests`, `/mock-tests/[examKey]`                             | Public shareable HTML                            | ISR `revalidate = 21600` (6h); `next: { revalidate: 21600 }`                                                               | `POST /api/revalidate-jobs?scope=mock-tests[&examKey=...]` (called after commit by `POST /api/admin/import-mock-tests` and `scripts/import-mock-tests.ts`) |
+| `/papers`, `/papers/[examKey]`, `/papers/[examKey]/[paperSlug]`    | Public shareable HTML                            | ISR `revalidate = 28800` (8h); `next: { revalidate: 28800 }`; Redis (`public-papers-cache.ts`) on API                      | `POST /api/revalidate-jobs?scope=papers[&examKey=...][&paperSlug=...]` (from `sync-worker.ts`)                                                             |
+| `/jobs/[id]`                                                       | Public shareable HTML                            | ISR `revalidate = 3600` (1h); `next: { revalidate: 3600 }`                                                                 | `POST /api/revalidate-jobs?jobId=<id>`                                                                                                                     |
+| `/exam-updates/[slug]`                                             | Public shareable HTML                            | ISR `revalidate = 28800` (8h)                                                                                              | Expiry (`28800`s)                                                                                                                                          |
+| `/tools/:path*`, `/typing`, `/typing/:path*`, `/privacy`, `/terms` | Public HTML shells                               | `next.config.ts` `s-maxage=86400` (`stale-while-revalidate=604800`)                                                        | Next deployment / TTL expiry                                                                                                                               |
+| `/`, `/jobs`, `/jobs/hub/[slug]`, `/exam-updates`                  | Query-parameterized public listings              | Dynamic route (`force-dynamic` / `searchParams`) with server cache (`jobs-server-cache.ts`, `7200`s default) for job pages | `POST /api/revalidate-jobs` bulk invalidation + warming                                                                                                    |
+| `/mock-tests/[examKey]/[setSlug]`                                  | Session-gated HTML (`isSignedIn()` cookie check) | Dynamic `await connection()` + `cache: 'no-store'` (uncached)                                                              | Live per request                                                                                                                                           |
+| `/profile`, `/results`, `/saved`, `/admin/*`                       | Private / workspace UI                           | `force-dynamic` / `revalidate = 0` + `Cache-Control: private, no-store` (`next.config.ts`)                                 | Live per request                                                                                                                                           |
+| `/api/auth/*`, `/api/mock-tests/_/_/start                          | answer                                           | attempt                                                                                                                    | submit                                                                                                                                                     | retry`, `/api/admin/*` | Auth & user attempt endpoints | `Cache-Control: no-store` (`requireSession` / `requireIngestToken`) | Live per request |
+
+### Cloudflare edge rule scope for `/mock-tests`
+
+- Scope any Cloudflare Cache Rule strictly to **HTML document navigations** on `/mock-tests` and single-segment `/mock-tests/<examKey>` (for example matching `/mock-tests` or `/^\/mock-tests\/[a-z0-9-]+$/`, NOT `/mock-tests/<examKey>/<setSlug>` and NOT `/api/*`).
+- Bypass or separate cache keys when Next.js client-navigation headers or query parameters are present (`rsc` header or `_rsc` query param) so App Router `<Link>` transitions never receive cached HTML instead of an RSC payload.
+- Do **not** cache `/mock-tests/<examKey>/<setSlug>` or `/api/mock-tests/*/*/start|answer|attempt|submit|retry` at Cloudflare.
+
+### First-viewport loading skeletons
+
+- Size `loading.tsx` skeletons to match **roughly one first viewport** at both mobile and desktop breakpoints without vertical bloat or layout jump.
+- Reuse shared `job-list-skeleton.module.css` bar styles alongside the route's own grid/card classes (`setGrid`/`setCard`, `hubGrid`/`card` + `paperPlaceholder`, `topicGrid`/`topicCard`), matching loaded card heights (`min-height: 11rem` for `.skeletonCard`, `min-height: 5rem` for `.paperPlaceholder`) and hiding extra cards below breakpoints with higher-specificity grid child selectors so desktop fills 2–3 columns while mobile shows 2–3 stacked items.
+
+## 8. Verification Commands
 
 ```bash
 # 1. Backend API through Cloudflare Tunnel
