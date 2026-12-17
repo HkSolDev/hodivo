@@ -925,7 +925,7 @@ test(
     const { buildApp } = await import('../src/app.js');
     const {
       refreshJobVisitors,
-      JOB_VISITORS_24H_KEY,
+      JOB_VIEWS_24H_KEY,
       JOB_TRENDING_KEY,
       saveJobVisitorSnapshot,
     } = await import('../src/lib/job-visitors.js');
@@ -937,7 +937,7 @@ test(
     t.after(() => redis.destroy());
     t.after(() => prisma.$disconnect());
     assert.equal(await prisma.post.count(), 0);
-    assert.equal(await redis.exists(JOB_VISITORS_24H_KEY), 0);
+    assert.equal(await redis.exists(JOB_VIEWS_24H_KEY), 0);
 
     const source = await prisma.source.create({
       data: {
@@ -965,8 +965,8 @@ test(
     });
 
     const config = {
-      teamId: 'fixture-team',
-      projectId: 'fixture-project',
+      accountId: 'fixture-account',
+      hostname: 'hodivo.app',
       token: 'fixture',
     };
     const rows = Array.from({ length: 11 }, (_, index) => ({
@@ -974,31 +974,48 @@ test(
       visitors: [6, 3, 3][index] ?? 0,
       pageviews: [6, 7, 3][index] ?? 1,
     }));
+    const analyticsResponse = (data: typeof rows) =>
+      Response.json({
+        data: {
+          viewer: {
+            accounts: [
+              {
+                rumPageloadEventsAdaptiveGroups: data.map(
+                  ({ requestPath, visitors }) => ({
+                    dimensions: { requestPath },
+                    count: visitors,
+                  }),
+                ),
+              },
+            ],
+          },
+        },
+      });
     const fixture =
       (data = rows): typeof fetch =>
-      async (input) => {
-        const url = new URL(String(input));
-        assert.equal(url.pathname, '/v1/query/web-analytics/visits/aggregate');
-        assert.equal(url.searchParams.get('by'), 'requestPath');
+      async (input, options) => {
         assert.equal(
-          url.searchParams.get('filter'),
-          "startswith(requestPath,'/jobs/')",
+          String(input),
+          'https://api.cloudflare.com/client/v4/graphql',
         );
+        const {
+          variables: { filter },
+        } = JSON.parse(String(options?.body));
+        assert.equal(filter.requestPath_like, '/jobs/%');
         assert.equal(
-          Date.parse(url.searchParams.get('until')!) -
-            Date.parse(url.searchParams.get('since')!),
+          Date.parse(filter.datetime_lt) - Date.parse(filter.datetime_geq),
           86_400_000,
         );
-        return Response.json({ data });
+        return analyticsResponse(data);
       };
     assert.equal(await refreshJobVisitors(redis, config, fixture()), 11);
-    const first = await redis.hGetAll(JOB_VISITORS_24H_KEY);
+    const first = await redis.hGetAll(JOB_VIEWS_24H_KEY);
     assert.equal(await refreshJobVisitors(redis, config, fixture()), 0);
     assert.equal(
-      await redis.hGet(JOB_VISITORS_24H_KEY, '_revision'),
+      await redis.hGet(JOB_VIEWS_24H_KEY, '_revision'),
       first._revision,
     );
-    assert.ok((await redis.pTTL(JOB_VISITORS_24H_KEY)) > 3_590_000);
+    assert.ok((await redis.pTTL(JOB_VIEWS_24H_KEY)) > 3_590_000);
 
     async function publishTraffic(
       data: typeof rows,
@@ -1028,7 +1045,7 @@ test(
       }
       await saveJobVisitorSnapshot(
         redis,
-        JOB_VISITORS_24H_KEY,
+        JOB_VIEWS_24H_KEY,
         recent,
         now.getTime(),
       );
@@ -1152,7 +1169,7 @@ test(
     assert.equal(await refreshJobVisitors(redis, config, fixture(changed)), 2);
     await publishTraffic(changed);
     assert.notEqual(
-      await redis.hGet(JOB_VISITORS_24H_KEY, '_revision'),
+      await redis.hGet(JOB_VIEWS_24H_KEY, '_revision'),
       first._revision,
     );
     assert.deepEqual(
@@ -1177,7 +1194,7 @@ test(
             const card = page.locator('[data-job-card]').filter({
               has: page.getByRole('heading', { name: 'Technical Fixture 0' }),
             });
-            const label = card.getByText('7 visitors', {
+            const label = card.getByText('7 views', {
               exact: true,
             });
             await expect(label).toBeVisible();
@@ -1208,7 +1225,7 @@ test(
       /Updated Technical Fixture 1/,
     );
 
-    const stored = await redis.hGetAll(JOB_VISITORS_24H_KEY);
+    const stored = await redis.hGetAll(JOB_VIEWS_24H_KEY);
     for (const request of [
       async () => new Response(null, { status: 429 }),
       async () => {
@@ -1218,7 +1235,7 @@ test(
       fixture([{ ...rows[0], visitors: -1 }]),
     ]) {
       await assert.rejects(refreshJobVisitors(redis, config, request));
-      assert.deepEqual(await redis.hGetAll(JOB_VISITORS_24H_KEY), stored);
+      assert.deepEqual(await redis.hGetAll(JOB_VIEWS_24H_KEY), stored);
     }
 
     const { promise, resolve } = Promise.withResolvers<Response>();
@@ -1227,10 +1244,10 @@ test(
     changed[1].visitors = 2;
     changed.splice(2, 1);
     assert.equal(await refreshJobVisitors(redis, config, fixture(changed)), 2);
-    resolve(Response.json({ data: rows }));
+    resolve(analyticsResponse(rows));
     assert.equal(await older, null);
-    assert.equal(await redis.hGet(JOB_VISITORS_24H_KEY, 'popular-01'), '2');
-    assert.equal(await redis.hGet(JOB_VISITORS_24H_KEY, 'popular-02'), null);
+    assert.equal(await redis.hGet(JOB_VIEWS_24H_KEY, 'popular-01'), '2');
+    assert.equal(await redis.hGet(JOB_VIEWS_24H_KEY, 'popular-02'), null);
 
     await publishTraffic(
       [
@@ -1246,6 +1263,7 @@ test(
     const counts = await api.inject(
       '/api/jobs/visitors/counts?id=popular-00&id=popular-11',
     );
+    assert.equal(counts.json().metric, 'views');
     assert.deepEqual(counts.json().counts, {
       'popular-00': 80,
       'popular-11': 35,

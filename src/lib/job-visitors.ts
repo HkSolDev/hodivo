@@ -1,7 +1,11 @@
 import type { createClient } from 'redis';
-import { isSafeJobId } from '../../frontend/job-id.js';
 
-export const JOB_VISITORS_24H_KEY = 'hodivo:jobs:visitors:24h:v1';
+import {
+  fetchCloudflareJobViews,
+  type CloudflareAnalyticsConfig,
+} from './job-cloudflare-views.js';
+
+export const JOB_VIEWS_24H_KEY = 'hodivo:jobs:views:24h:v1';
 export const JOB_TRENDING_KEY = 'hodivo:jobs:trending:v1';
 const DAY_MS = 86_400_000;
 const MAX_AGE_MS = 3_600_000;
@@ -36,112 +40,29 @@ return changed
 
 type VisitorRedis = Pick<ReturnType<typeof createClient>, 'eval'>;
 
-type AnalyticsConfig = { token: string; teamId: string; projectId: string };
-type KnownJobPaths = (until: Date) => Promise<readonly string[]>;
-const DEFAULT_FILTER = "startswith(requestPath,'/jobs/')";
-const PATH_LIMIT = 100;
-
 export async function fetchJobVisitorCounts(
-  config: AnalyticsConfig,
+  config: CloudflareAnalyticsConfig,
   since: Date,
   until: Date,
   request = fetch,
-  knownPaths?: KnownJobPaths,
 ) {
-  const { counts, incomplete } = await fetchVisitorRows(
-    config,
-    since,
-    until,
-    request,
-    DEFAULT_FILTER,
+  return cloudflarePathIds(
+    await fetchCloudflareJobViews(config, since, until, request),
   );
-  if (!incomplete) return counts;
-  if (!knownPaths) throw new Error('Invalid or incomplete Analytics response');
-
-  const missing = [...new Set(await knownPaths(until))].filter(
-    (path) => isSafeJobId(path) && !counts.has(path),
-  );
-  for (let offset = 0; offset < missing.length; offset += 20) {
-    const filter = missing
-      .slice(offset, offset + 20)
-      .map((path) => `requestPath eq '/jobs/${path.replaceAll("'", "''")}'`)
-      .join(' or ');
-    const batch = await fetchVisitorRows(config, since, until, request, filter);
-    if (batch.incomplete)
-      throw new Error('Invalid or incomplete Analytics response');
-    for (const [path, count] of batch.counts) counts.set(path, count);
-  }
-  return counts;
 }
 
-async function fetchVisitorRows(
-  config: AnalyticsConfig,
-  since: Date,
-  until: Date,
-  request: typeof fetch,
-  filter: string,
-) {
-  const query = new URLSearchParams({
-    teamId: config.teamId,
-    projectId: config.projectId,
-    by: 'requestPath',
-    since: since.toISOString(),
-    until: until.toISOString(),
-    filter,
-    limit: String(PATH_LIMIT),
-  });
-  const response = await request(
-    `https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${query}`,
-    {
-      headers: { Authorization: `Bearer ${config.token}` },
-      redirect: 'error',
-      signal: AbortSignal.timeout(10_000),
-    },
-  );
-  if (!response.ok)
-    throw new Error(`Vercel Analytics returned HTTP ${response.status}`);
-  const result: unknown = await response.json();
-  if (
-    !result ||
-    typeof result !== 'object' ||
-    !('data' in result) ||
-    !Array.isArray(result.data)
-  ) {
-    throw new Error('Invalid Analytics response');
-  }
-
-  const counts = new Map<string, number>();
-  const rows: unknown[] = result.data;
-  let incomplete = rows.length >= PATH_LIMIT;
-  for (const row of rows) {
+export function cloudflarePathIds(counts: ReadonlyMap<string, number>) {
+  const byPath = new Map<string, number>();
+  for (const [path, count] of counts) {
+    const id = path.slice('/jobs/'.length);
     if (
-      !row ||
-      typeof row !== 'object' ||
-      !('requestPath' in row) ||
-      typeof row.requestPath !== 'string'
-    ) {
-      throw new Error('Invalid or incomplete Analytics response');
-    }
-    if (/^others$/i.test(row.requestPath)) {
-      incomplete = true;
-      continue;
-    }
-    const id = /^\/jobs\/([^/]+)$/.exec(row.requestPath)?.[1];
-    if (!id || id !== id.trim() || !isSafeJobId(id)) continue;
-    if (
-      ['_startedAt', '_refreshedAt', '_revision'].includes(id) ||
-      !('visitors' in row) ||
-      typeof row.visitors !== 'number' ||
-      !Number.isSafeInteger(row.visitors) ||
-      row.visitors < 0 ||
-      counts.has(id)
-    ) {
-      throw new Error('Invalid visitor count or duplicate job path');
-    }
-    counts.set(id, row.visitors);
+      path.startsWith('/jobs/') &&
+      /^[a-zA-Z0-9_-]{1,128}$/.test(id) &&
+      !['_startedAt', '_refreshedAt', '_revision'].includes(id)
+    )
+      byPath.set(id, count);
   }
-
-  return { counts, incomplete };
+  return byPath;
 }
 
 type FindVisitorJobs = (
@@ -159,7 +80,7 @@ export async function resolveJobVisitorCounts(
   const resolved = new Map<string, number>();
   for (const { id, slug } of jobs) {
     // The detail route resolves IDs before slugs. Prefer one path per job to
-    // avoid double-counting visitors who opened both URLs.
+    // keep the canonical job path as the ranking input.
     const canonical = slug && !jobIds.has(slug) ? counts.get(slug) : undefined;
     const visitors = canonical ?? counts.get(id);
     if (visitors !== undefined) resolved.set(id, visitors);
@@ -169,10 +90,9 @@ export async function resolveJobVisitorCounts(
 
 export async function refreshJobVisitors(
   redis: VisitorRedis,
-  config: AnalyticsConfig,
+  config: CloudflareAnalyticsConfig,
   request = fetch,
   findJobs?: FindVisitorJobs,
-  knownPaths?: KnownJobPaths,
 ) {
   const startedAt = Date.now();
   const counts = await fetchJobVisitorCounts(
@@ -180,12 +100,11 @@ export async function refreshJobVisitors(
     new Date(startedAt - DAY_MS),
     new Date(startedAt),
     request,
-    knownPaths,
   );
   const byJob = findJobs
     ? await resolveJobVisitorCounts(counts, findJobs)
     : counts;
-  return saveJobVisitorSnapshot(redis, JOB_VISITORS_24H_KEY, byJob, startedAt);
+  return saveJobVisitorSnapshot(redis, JOB_VIEWS_24H_KEY, byJob, startedAt);
 }
 
 export function saveJobVisitorSnapshot(

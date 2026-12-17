@@ -4,7 +4,7 @@ import { readDailyJobVisitors } from './job-visitor-history.js';
 import { summarizeJobVisitors } from './job-visitor-summary.js';
 import {
   JOB_TRENDING_KEY,
-  JOB_VISITORS_24H_KEY,
+  JOB_VIEWS_24H_KEY,
   readJobVisitors,
   saveJobVisitorSnapshot,
 } from './job-visitors.js';
@@ -18,12 +18,24 @@ export async function refreshJobTrending(
   openJobs: readonly TrendingJobInput[],
   now = new Date(),
 ) {
+  const recent = readJobVisitors(
+    await redis.hGetAll(JOB_VIEWS_24H_KEY),
+    now.getTime(),
+  )?.counts;
+  const scores = await scoreJobTrending(openJobs, now, recent, (id) =>
+    readDailyJobVisitors(redis, id),
+  );
+  return saveJobVisitorSnapshot(redis, JOB_TRENDING_KEY, scores, now.getTime());
+}
+
+export async function scoreJobTrending(
+  openJobs: readonly TrendingJobInput[],
+  now: Date,
+  recent: ReadonlyMap<string, number> | undefined,
+  readDays: (id: string) => Promise<Record<string, number>>,
+) {
   const today = indiaDateKey(now);
   const nowMs = now.getTime();
-  const recent = readJobVisitors(
-    await redis.hGetAll(JOB_VISITORS_24H_KEY),
-    nowMs,
-  )?.counts;
   const scores = new Map<string, number>();
 
   for (let offset = 0; offset < openJobs.length; offset += 100) {
@@ -35,7 +47,7 @@ export async function refreshJobTrending(
         const rawAgeDays = jobAgeDays(publishedAt, nowMs);
         const ageDays =
           rawAgeDays === undefined ? undefined : Math.max(0, rawAgeDays);
-        const days = await readDailyJobVisitors(redis, id);
+        const days = await readDays(id);
         const { score } = summarizeJobVisitors(
           days,
           today,
@@ -47,5 +59,5 @@ export async function refreshJobTrending(
     );
   }
 
-  return saveJobVisitorSnapshot(redis, JOB_TRENDING_KEY, scores, nowMs);
+  return scores;
 }
