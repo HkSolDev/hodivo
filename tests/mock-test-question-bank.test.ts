@@ -22,8 +22,15 @@ function createTestPrisma(): PrismaClient {
 async function cleanupCuratedPapers(db: PrismaClient, paperIds: string[]) {
   await db.mockTestSet.deleteMany({
     where: {
-      examKey: 'ssc-cgl',
-      setSlug: { not: '2024-tier-2-paper-1' },
+      OR: [
+        {
+          examKey: 'ssc-cgl',
+          setSlug: { not: '2024-tier-2-paper-1' },
+        },
+        {
+          examKey: { not: 'ssc-cgl' },
+        },
+      ],
     },
   });
   await db.mockQuestion.deleteMany({
@@ -33,10 +40,10 @@ async function cleanupCuratedPapers(db: PrismaClient, paperIds: string[]) {
   });
 }
 
-test('1. Single-paper import is idempotent and full 8-paper import yields 1,134 unique questions with section/topic parity', async () => {
+test('1. Single-paper import is idempotent and full 16-paper import yields SSC CGL (1,134 Qs) + UPSC EPFO (360 Qs) + GATE EE (87 MCQs) + RRB NTPC Graduate (98 Qs) with parity', async () => {
   const db = createTestPrisma();
   const fixtures = loadCuratedPaperFixtures();
-  assert.equal(fixtures.length, 8);
+  assert.equal(fixtures.length, 16);
   const paperIds = fixtures.map((f) => f.sourcePaper.sourcePaperId);
 
   try {
@@ -57,16 +64,155 @@ test('1. Single-paper import is idempotent and full 8-paper import yields 1,134 
     });
     assert.equal(jan18Count, 142);
 
-    // 2. Full 8-paper import yields 1,134 unique questions across 9 sets.
+    // 2. Full 16-paper import yields 1,134 SSC CGL + 360 UPSC EPFO + 87 GATE EE MCQs + 98 RRB NTPC Graduate MCQs.
     const fullRes = await importMockTestPapers(db);
-    assert.equal(fullRes.importedSets, 8);
-    assert.equal(fullRes.importedQuestions, 1127);
+    assert.equal(fullRes.importedSets, 16);
+    assert.equal(fullRes.importedQuestions, 1672);
 
     const store = createMockTestDbAttemptStore(db);
     const catalogue = await store.getCatalogue();
-    assert.equal(catalogue.length, 1);
-    assert.equal(catalogue[0]?.questionCount, 1134);
-    assert.equal(catalogue[0]?.setCount, 9);
+    assert.equal(catalogue.length, 4);
+    const sscCat = catalogue.find((c) => c.examKey === 'ssc-cgl');
+    const epfoCat = catalogue.find((c) => c.examKey === 'upsc-epfo');
+    const gateCat = catalogue.find((c) => c.examKey === 'gate-ee');
+    const rrbCat = catalogue.find((c) => c.examKey === 'rrb-ntpc-graduate');
+    assert.ok(sscCat);
+    assert.equal(sscCat.questionCount, 1134);
+    assert.equal(sscCat.setCount, 9);
+    assert.ok(epfoCat);
+    assert.equal(epfoCat.questionCount, 360);
+    assert.equal(epfoCat.setCount, 3);
+    assert.equal(epfoCat.latestCycleYear, 2025);
+    assert.ok(gateCat);
+    assert.equal(gateCat.questionCount, 87);
+    assert.equal(gateCat.setCount, 4);
+    assert.equal(gateCat.latestCycleYear, 2026);
+    assert.ok(rrbCat);
+    assert.equal(rrbCat.questionCount, 98);
+    assert.equal(rrbCat.setCount, 1);
+    assert.equal(rrbCat.latestCycleYear, 2025);
+    assert.equal(rrbCat.isTimed, false);
+
+    // RRB NTPC Graduate CBT-1 relies on the provisional response-sheet key,
+    // so the full paper is deliberately imported count-only (untimed) until an
+    // official final key is available for rule-bound timing.
+    const rrbPage = await store.getExamPage('rrb-ntpc-graduate');
+    assert.ok(rrbPage);
+    assert.equal(rrbPage.totalQuestions, 98);
+    assert.equal(rrbPage.sourcePapers.length, 1);
+    const rrbPaper = rrbPage.sourcePapers[0];
+    assert.equal(rrbPaper.setSlug, '2025-cbt1-16mar-9am');
+    assert.equal(rrbPaper.examCycleYear, 2025);
+    assert.equal(rrbPaper.sittingDate, '2026-03-16');
+    assert.equal(rrbPaper.shift, '09:00-10:30');
+    assert.equal(rrbPaper.verificationStatus, 'pending');
+    assert.equal(rrbPaper.isTimed, false);
+    assert.equal(rrbPaper.durationSeconds, null);
+    assert.equal(rrbPaper.questionCount, 98);
+
+    const rrbSet = await store.getSetForClient(
+      'rrb-ntpc-graduate',
+      '2025-cbt1-16mar-9am',
+    );
+    assert.ok(rrbSet);
+    assert.equal(rrbSet.isTimed, false);
+    assert.equal(rrbSet.overallDurationSeconds, null);
+    assert.equal(rrbSet.questionCount, 98);
+    assert.equal(rrbSet.questions[0].sourceQuestionNumber, 1);
+    assert.equal(rrbSet.questions[0].sectionId, 'mathematics');
+    assert.equal(rrbSet.questions[0].topicId, 'average');
+    assert.equal(
+      rrbSet.questions.some((q) => q.sourceQuestionNumber === 41),
+      false,
+    );
+    assert.equal(
+      rrbSet.questions.some((q) => q.sourceQuestionNumber === 84),
+      false,
+    );
+
+    const rrbMaths = rrbPage.sections.find(
+      (s) => s.sectionId === 'mathematics',
+    );
+    assert.ok(rrbMaths);
+    assert.equal(rrbMaths.questionCount, 28);
+    const rrbReasoning = rrbPage.sections.find(
+      (s) => s.sectionId === 'general-intelligence-reasoning',
+    );
+    assert.ok(rrbReasoning);
+    assert.equal(rrbReasoning.questionCount, 30);
+    const rrbGa = rrbPage.sections.find(
+      (s) => s.sectionId === 'general-awareness',
+    );
+    assert.ok(rrbGa);
+    assert.equal(rrbGa.questionCount, 40);
+
+    const gatePage = await store.getExamPage('gate-ee');
+    assert.ok(gatePage);
+    assert.equal(gatePage.totalQuestions, 87);
+    assert.equal(gatePage.sourcePapers.length, 4);
+    const gate2026Set = await store.getSetForClient('gate-ee', '2026');
+    assert.ok(gate2026Set);
+    assert.equal(gate2026Set.isTimed, false);
+    assert.equal(gate2026Set.questionCount, 24);
+
+    const epfoPage = await store.getExamPage('upsc-epfo');
+    assert.ok(epfoPage);
+    assert.equal(epfoPage.totalQuestions, 360);
+    assert.equal(epfoPage.sourcePapers.length, 3);
+    const epfoEoao = epfoPage.sourcePapers.find(
+      (p) => p.setSlug === '2023-eo-ao',
+    );
+    assert.ok(epfoEoao);
+    assert.equal(epfoEoao.sittingDate, '2023-07-02');
+    assert.equal(epfoEoao.verificationStatus, 'verified');
+    assert.equal(epfoEoao.questionCount, 120);
+    assert.equal(epfoEoao.isTimed, true);
+    assert.equal(epfoEoao.durationSeconds, 7200);
+    assert.equal(epfoEoao.markingLabel, '+2.5/−0.83');
+
+    const epfo2023Set = await store.getSetForClient('upsc-epfo', '2023-eo-ao');
+    assert.ok(epfo2023Set);
+    assert.equal(epfo2023Set.isTimed, true);
+    assert.equal(epfo2023Set.overallDurationSeconds, 7200);
+    assert.equal(epfo2023Set.timedGroups?.length, 0);
+    assert.equal(epfo2023Set.markingLabel, '+2.5/−0.83');
+
+    const startedEoao = await store.startAttempt({
+      examKey: 'upsc-epfo',
+      setSlug: '2023-eo-ao',
+      ownerToken: 'qb-owner-epfo-1',
+    });
+    assert.ok(startedEoao);
+    assert.equal(startedEoao.overallDurationSeconds, 7200);
+    assert.equal(startedEoao.groupWindows.length, 0);
+    assert.equal(
+      startedEoao.deadlineAtMs,
+      startedEoao.serverNowMs + 7200 * 1000,
+    );
+
+    // UPSC EPFO 2025 passage-dependent Q2 carries its passage and starts cleanly as untimed.
+    const epfo2025Set = await store.getSetForClient(
+      'upsc-epfo',
+      '2025-eo-ao-apfc',
+    );
+    assert.ok(epfo2025Set);
+    assert.equal(epfo2025Set.isTimed, false);
+    assert.equal(epfo2025Set.questionCount, 120);
+    const q2 = epfo2025Set.questions.find((q) => q.sourceQuestionNumber === 2);
+    assert.ok(q2?.prompt.includes('Africa'));
+
+    // UPSC EPFO section & topic parity across all 3 papers.
+    const ssTopic = epfoPage.topics.find(
+      (t) => t.sectionId === 'social-security',
+    );
+    assert.ok(ssTopic);
+    const startedSs = await store.startAttempt({
+      examKey: 'upsc-epfo',
+      setSlug: ssTopic.setSlug,
+      ownerToken: 'qb-owner-1',
+    });
+    assert.ok(startedSs);
+    assert.equal(startedSs.questionIds.length, ssTopic.questionCount);
 
     const examPage = await store.getExamPage('ssc-cgl');
     assert.ok(examPage);

@@ -72,6 +72,7 @@ export function MockTestPractice({
   const [groupWindows, setGroupWindows] = useState<readonly TimedGroupWindow[]>(
     [],
   );
+  const [serverDeadlineMs, setServerDeadlineMs] = useState<number | null>(null);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const pendingSaveRef = useRef<Promise<boolean> | null>(null);
@@ -102,6 +103,7 @@ export function MockTestPractice({
             selections?: Record<string, string | null>;
             result?: MockTestDisplayResult | null;
             groupWindows?: TimedGroupWindow[];
+            deadlineAtMs?: number | null;
             serverNowMs?: number;
           };
         })
@@ -119,6 +121,11 @@ export function MockTestPractice({
           }
           if (Array.isArray(data.groupWindows)) {
             setGroupWindows(data.groupWindows);
+          }
+          if (typeof data.deadlineAtMs === 'number') {
+            setServerDeadlineMs(data.deadlineAtMs);
+          } else if (data.deadlineAtMs === null) {
+            setServerDeadlineMs(null);
           }
           if (typeof data.serverNowMs === 'number') {
             setClockOffsetMs(data.serverNowMs - Date.now());
@@ -146,6 +153,7 @@ export function MockTestPractice({
           attemptId?: string;
           questionIds?: string[];
           groupWindows?: TimedGroupWindow[];
+          deadlineAtMs?: number | null;
           serverNowMs?: number;
         };
         if (cancelled) return;
@@ -163,6 +171,11 @@ export function MockTestPractice({
         if (Array.isArray(data.groupWindows)) {
           setGroupWindows(data.groupWindows);
         }
+        if (typeof data.deadlineAtMs === 'number') {
+          setServerDeadlineMs(data.deadlineAtMs);
+        } else if (data.deadlineAtMs === null) {
+          setServerDeadlineMs(null);
+        }
         if (typeof data.serverNowMs === 'number') {
           setClockOffsetMs(data.serverNowMs - Date.now());
           setNowMs(Date.now());
@@ -177,12 +190,17 @@ export function MockTestPractice({
   }, [initialAttemptId, set.examKey, set.setSlug, set.questions.length]);
 
   useEffect(() => {
-    if (!isTimedMode || !attemptId || result || groupWindows.length === 0) {
+    if (
+      !isTimedMode ||
+      !attemptId ||
+      result ||
+      (groupWindows.length === 0 && serverDeadlineMs === null)
+    ) {
       return;
     }
     const timer = setInterval(() => setNowMs(Date.now()), 500);
     return () => clearInterval(timer);
-  }, [isTimedMode, attemptId, result, groupWindows.length]);
+  }, [isTimedMode, attemptId, result, groupWindows.length, serverDeadlineMs]);
 
   const serverNow = nowMs + clockOffsetMs;
   const activeGroup =
@@ -191,10 +209,11 @@ export function MockTestPractice({
           (g) => serverNow >= g.opensAtMs && serverNow < g.closesAtMs,
         ) ?? null)
       : null;
-  const finalDeadlineMs =
-    isTimedMode && groupWindows.length > 0
+  const finalDeadlineMs = isTimedMode
+    ? groupWindows.length > 0
       ? groupWindows[groupWindows.length - 1]!.closesAtMs
-      : null;
+      : serverDeadlineMs
+    : null;
 
   useEffect(() => {
     setCurrentIndex(0);
@@ -359,6 +378,7 @@ export function MockTestPractice({
     options?: {
       isRetry?: boolean;
       nextGroupWindows?: TimedGroupWindow[];
+      nextDeadlineAtMs?: number | null;
       serverNowMs?: number;
     },
   ) => {
@@ -373,6 +393,7 @@ export function MockTestPractice({
     setRetryError(null);
     setIsRetryAttempt(Boolean(options?.isRetry));
     setGroupWindows(options?.nextGroupWindows ?? []);
+    setServerDeadlineMs(options?.nextDeadlineAtMs ?? null);
     if (typeof options?.serverNowMs === 'number') {
       setClockOffsetMs(options.serverNowMs - Date.now());
       setNowMs(Date.now());
@@ -435,11 +456,13 @@ export function MockTestPractice({
         attemptId: string;
         questionIds: string[];
         groupWindows?: TimedGroupWindow[];
+        deadlineAtMs?: number | null;
         serverNowMs?: number;
       };
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: false,
         nextGroupWindows: data.groupWindows ?? [],
+        nextDeadlineAtMs: data.deadlineAtMs ?? null,
         serverNowMs: data.serverNowMs,
       });
     } catch (err) {
@@ -477,6 +500,18 @@ export function MockTestPractice({
   const answerProvenanceLabel =
     set.verificationStatus === 'verified' ? 'official keys' : 'derived answers';
 
+  const activeDeadlineMs = activeGroup?.closesAtMs ?? finalDeadlineMs;
+  const fallbackDurationMs =
+    isTimedMode && activeDeadlineMs === null && set.overallDurationSeconds
+      ? (set.timedGroups?.[0]?.durationSeconds ?? set.overallDurationSeconds) *
+        1000
+      : null;
+  const remainingMs =
+    activeDeadlineMs !== null
+      ? activeDeadlineMs - serverNow
+      : fallbackDurationMs;
+  const markingLabel = set.markingLabel ?? '+3/−1';
+
   return (
     <form onSubmit={handleSubmit} aria-label={set.title}>
       <div className={styles.previewBanner}>
@@ -484,13 +519,13 @@ export function MockTestPractice({
           <strong>{set.title}</strong>
           {isRetryAttempt ? ' · Retry missed & skipped' : ''}
           {isTimedMode
-            ? ` · ${activeGroupMeta?.label ?? 'Timed exam'}`
+            ? ` · ${activeGroupMeta?.label ?? `Timed (${markingLabel})`}`
             : ` · Untimed practice (${answerProvenanceLabel})`}
         </span>
-        {isTimedMode && activeGroup ? (
+        {isTimedMode && remainingMs !== null ? (
           <span role="timer">
-            Remaining: {formatCountdown(activeGroup.closesAtMs - serverNow)} ·{' '}
-            {answeredCount} of {activeQuestions.length} answered
+            Remaining: {formatCountdown(remainingMs)} · {answeredCount} of{' '}
+            {activeQuestions.length} answered
           </span>
         ) : (
           <span>
@@ -638,7 +673,7 @@ export function MockTestPractice({
         <span className="small muted">
           {answeredCount} of {activeQuestions.length} answered ·{' '}
           {isTimedMode
-            ? `Timed (+3 / −1)${activeGroup ? ` · ${formatCountdown(activeGroup.closesAtMs - serverNow)}` : ''}`
+            ? `Timed (${markingLabel})${remainingMs !== null ? ` · ${formatCountdown(remainingMs)}` : ''}`
             : 'Untimed practice'}
         </span>
         <button

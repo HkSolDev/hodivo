@@ -1,0 +1,114 @@
+{
+  "id": "upsc-epfo-rt-2023-v1",
+  "examKey": "upsc-epfo",
+  "stageId": "recruitment-test",
+  "paperTypeId": "rt",
+  "version": "2023.1",
+  "coveredCycles": [2023],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://upsc.gov.in",
+  "sourceReference": "UPSC Special Advertisement No. 51/2023 — Scheme of Recruitment Test (EO/AO & APFC)",
+  "sources": [
+    {
+      "url": "https://upsc.gov.in",
+      "reference": "UPSC Special Advertisement No. 51/2023 — Recruitment Test Scheme",
+      "supports": [
+        "120 objective multiple-choice questions",
+        "2 hours (120 minutes) overall exam duration",
+        "300 maximum marks (+2.5 marks per correct answer)",
+        "One-third (-1/3 of assigned marks = -0.833... marks) negative marking for wrong answers"
+      ]
+    }
+  ],
+  "overallDurationSeconds": 7200,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "english",
+      "label": "General English",
+      "questionQuota": 20,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "indian-polity",
+      "label": "Indian Polity",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "history-and-freedom-struggle",
+      "label": "Indian Freedom Struggle",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "science-and-computer",
+      "label": "General Science & Computer Applications",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "label": "Quantitative Aptitude & Reasoning",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "industrial-relations-and-labour-laws",
+      "label": "Industrial Relations & Labour Laws",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "social-security",
+      "label": "Social Security in India",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "current-events-and-general-knowledge",
+      "label": "Current Events & General Knowledge",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "general-accounting-principles",
+      "label": "General Accounting Principles",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "indian-economy",
+      "label": "Indian Economy & Developmental Issues",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 6,
+  "correctAwardScaled": 15,
+  "incorrectPenaltyScaled": 5,
+  "blankAwardScaled": 0,
+  "unresolvedDetails": [
+    "UPSC EPFO RT uses an overall 2-hour duration with no separate sectional timers"
+  ]
+}

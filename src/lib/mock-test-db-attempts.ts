@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import { prisma } from '../db.js';
 import {
   buildGroupWindows,
+  formatScaledMarks,
   scoreQuestionsWithRule,
   type ExamRuleVersion,
   type TimedGroupWindow,
@@ -68,6 +69,42 @@ const EXAM_CATALOGUE_METADATA: Readonly<
     paperTypeLabel: 'Paper 1',
     latestCycleYear: 2025,
     verificationStatus: 'verified',
+  },
+  'upsc-epfo': {
+    groupId: 'upsc',
+    groupLabel: 'UPSC',
+    examKey: 'upsc-epfo',
+    examName: 'UPSC EPFO',
+    examFullName:
+      'UPSC EPFO Enforcement Officer / Accounts Officer & APFC Recruitment Test',
+    stageLabel: 'Recruitment Test',
+    paperTypeLabel: 'General Ability Test',
+    latestCycleYear: 2025,
+    verificationStatus: 'verified',
+  },
+  'gate-ee': {
+    groupId: 'gate',
+    groupLabel: 'GATE',
+    examKey: 'gate-ee',
+    examName: 'GATE Electrical (EE)',
+    examFullName:
+      'Graduate Aptitude Test in Engineering — Electrical Engineering (EE)',
+    stageLabel: 'GATE EE',
+    paperTypeLabel: 'Electrical Engineering',
+    latestCycleYear: 2026,
+    verificationStatus: 'pending',
+  },
+  'rrb-ntpc-graduate': {
+    groupId: 'rrb',
+    groupLabel: 'RRB',
+    examKey: 'rrb-ntpc-graduate',
+    examName: 'RRB NTPC Graduate',
+    examFullName:
+      'Railway Recruitment Board Non-Technical Popular Categories — Graduate Level (CEN 06/2025)',
+    stageLabel: 'CBT-1',
+    paperTypeLabel: 'CBT-1',
+    latestCycleYear: 2025,
+    verificationStatus: 'pending',
   },
 };
 
@@ -155,6 +192,70 @@ const SET_SOURCE_METADATA: Readonly<
     sittingDate: '2026-01-19',
     shift: '09:00-12:00',
     verificationStatus: 'verified',
+  },
+  'upsc-epfo:2023-eo-ao': {
+    examCycleYear: 2023,
+    stageLabel: 'Recruitment Test',
+    paperTypeLabel: 'EO / AO',
+    sittingDate: '2023-07-02',
+    shift: 'Series A',
+    verificationStatus: 'verified',
+  },
+  'upsc-epfo:2023-apfc': {
+    examCycleYear: 2023,
+    stageLabel: 'Recruitment Test',
+    paperTypeLabel: 'APFC',
+    sittingDate: '2023-07-02',
+    shift: 'Series A',
+    verificationStatus: 'verified',
+  },
+  'upsc-epfo:2025-eo-ao-apfc': {
+    examCycleYear: 2025,
+    stageLabel: 'Recruitment Test',
+    paperTypeLabel: 'Combined EO/AO & APFC',
+    sittingDate: '2025-11-30',
+    shift: 'Series A',
+    verificationStatus: 'pending',
+  },
+  'gate-ee:2026': {
+    examCycleYear: 2026,
+    stageLabel: 'GATE EE',
+    paperTypeLabel: 'Electrical Engineering',
+    sittingDate: '2026-02-07',
+    shift: null,
+    verificationStatus: 'pending',
+  },
+  'gate-ee:2025': {
+    examCycleYear: 2025,
+    stageLabel: 'GATE EE',
+    paperTypeLabel: 'Electrical Engineering',
+    sittingDate: '2025-02-02',
+    shift: null,
+    verificationStatus: 'pending',
+  },
+  'gate-ee:2024': {
+    examCycleYear: 2024,
+    stageLabel: 'GATE EE',
+    paperTypeLabel: 'Electrical Engineering',
+    sittingDate: '2024-02-11',
+    shift: null,
+    verificationStatus: 'pending',
+  },
+  'gate-ee:2023': {
+    examCycleYear: 2023,
+    stageLabel: 'GATE EE',
+    paperTypeLabel: 'Electrical Engineering',
+    sittingDate: '2023-02-05',
+    shift: null,
+    verificationStatus: 'pending',
+  },
+  'rrb-ntpc-graduate:2025-cbt1-16mar-9am': {
+    examCycleYear: 2025,
+    stageLabel: 'CBT-1',
+    paperTypeLabel: 'CBT-1',
+    sittingDate: '2026-03-16',
+    shift: '09:00-10:30',
+    verificationStatus: 'pending',
   },
 };
 
@@ -345,6 +446,31 @@ function filterOpenAnswers(
   return filtered;
 }
 
+function formatRuleMarkingLabel(rule: ExamRuleVersion | null): string | null {
+  if (!rule) return null;
+  const plus = formatScaledMarks(rule.correctAwardScaled, rule.markingScale);
+  const minus = formatScaledMarks(
+    rule.incorrectPenaltyScaled,
+    rule.markingScale,
+  );
+  return `+${plus}/−${minus}`;
+}
+
+function computeDeadlineAtMs(
+  rule: ExamRuleVersion | null,
+  groupWindows: readonly TimedGroupWindow[],
+  startedAtMs: number,
+): number | null {
+  const lastWindow = groupWindows[groupWindows.length - 1];
+  if (lastWindow) {
+    return lastWindow.closesAtMs;
+  }
+  if (rule && rule.overallDurationSeconds > 0) {
+    return startedAtMs + rule.overallDurationSeconds * 1000;
+  }
+  return null;
+}
+
 export function createMockTestDbAttemptStore(
   database: PrismaClient = prisma,
   options?: { now?: () => number },
@@ -362,6 +488,7 @@ export function createMockTestDbAttemptStore(
       questionIds: string[];
       questions: SanitizedMockQuestion[];
       groupWindows: TimedGroupWindow[];
+      deadlineAtMs: number | null;
       serverNowMs: number;
       ruleLabel: string | null;
       overallDurationSeconds: number | null;
@@ -399,6 +526,7 @@ export function createMockTestDbAttemptStore(
       const rule = parseExamRule(ruleRow);
       const startedAtMs = now();
       const groupWindows = buildGroupWindows(rule, startedAtMs);
+      const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
 
       const created = await database.mockTestAttempt.create({
         data: {
@@ -419,6 +547,7 @@ export function createMockTestDbAttemptStore(
         questionIds: targetQuestionIds,
         questions: orderedQuestions.map(toSanitizedQuestion),
         groupWindows,
+        deadlineAtMs,
         serverNowMs: startedAtMs,
         ruleLabel: rule?.version ?? null,
         overallDurationSeconds: rule?.overallDurationSeconds ?? null,
@@ -536,7 +665,9 @@ export function createMockTestDbAttemptStore(
         attempt.priorAttemptId === null
           ? parseExamRule(attempt.ruleVersion)
           : null;
-      const groupWindows = buildGroupWindows(rule, attempt.createdAt.getTime());
+      const startedAtMs = attempt.createdAt.getTime();
+      const groupWindows = buildGroupWindows(rule, startedAtMs);
+      const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
       return {
         attemptId: attempt.id,
         questionIds: attempt.questionIds as string[],
@@ -545,7 +676,9 @@ export function createMockTestDbAttemptStore(
         status: attempt.status,
         result: attempt.result as MockTestGradeResult | null,
         groupWindows,
+        deadlineAtMs,
         serverNowMs: now(),
+        overallDurationSeconds: rule?.overallDurationSeconds ?? null,
       };
     },
 
@@ -590,15 +723,19 @@ export function createMockTestDbAttemptStore(
         attempt.priorAttemptId === null
           ? parseExamRule(attempt.ruleVersion)
           : null;
-      const groupWindows = buildGroupWindows(rule, attempt.createdAt.getTime());
+      const startedAtMs = attempt.createdAt.getTime();
+      const groupWindows = buildGroupWindows(rule, startedAtMs);
+      const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
       const storedSelections =
         (attempt.selections as Record<string, string | null>) ?? {};
-      const openIncoming = filterOpenAnswers(
-        snapshots,
-        input.answers,
-        groupWindows,
-        now(),
-      );
+      const atMs = now();
+      const allowIncomingOverall =
+        groupWindows.length > 0 ||
+        deadlineAtMs === null ||
+        atMs <= deadlineAtMs + 5000;
+      const openIncoming = allowIncomingOverall
+        ? filterOpenAnswers(snapshots, input.answers, groupWindows, atMs)
+        : {};
       const finalAnswers: Record<string, string | null> = {
         ...storedSelections,
         ...openIncoming,
@@ -846,6 +983,7 @@ export function createMockTestDbAttemptStore(
             isTimed: Boolean(rule),
             durationSeconds: rule?.overallDurationSeconds ?? null,
             ruleLabel: rule?.version ?? null,
+            markingLabel: formatRuleMarkingLabel(rule),
           };
         })
         .filter((p) => p.questionCount > 0);
@@ -974,6 +1112,7 @@ export function createMockTestDbAttemptStore(
         isTimed: Boolean(rule),
         ruleVersionId: rule?.id ?? null,
         ruleLabel: rule?.version ?? null,
+        markingLabel: formatRuleMarkingLabel(rule),
         overallDurationSeconds: rule?.overallDurationSeconds ?? null,
         timedGroups,
       };

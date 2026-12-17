@@ -5,7 +5,9 @@ import paperStyles from '../papers/papers.module.css';
 import styles from './mock-tests.module.css';
 
 export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
-  const hasTimedPapers = data.sourcePapers.some((paper) => paper.isTimed);
+  const firstTimedPaper = data.sourcePapers.find((paper) => paper.isTimed);
+  const hasTimedPapers = Boolean(firstTimedPaper);
+  const timedMarkingLabel = firstTimedPaper?.markingLabel ?? '+3/−1';
   return (
     <div className={paperStyles.page}>
       <nav
@@ -25,7 +27,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
           {data.exam.examFullName} · {data.totalQuestions}{' '}
           {data.totalQuestions === 1 ? 'question' : 'questions'} available ·{' '}
           {hasTimedPapers
-            ? 'Full papers use official section timers (+3 / −1); section & topic practice is untimed'
+            ? `Verified papers use official timers (${timedMarkingLabel}); draft papers, section & topic practice are untimed`
             : 'Untimed practice with derived answers (official timed mocks unavailable pending verified final keys)'}
         </p>
       </header>
@@ -43,7 +45,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                 </span>
                 <span className={paperStyles.badge}>
                   {paper.isTimed
-                    ? `Timed · ${Math.round((paper.durationSeconds ?? 8100) / 60)} min · +3/−1`
+                    ? `Timed · ${Math.round((paper.durationSeconds ?? 8100) / 60)} min · ${paper.markingLabel ?? '+3/−1'}`
                     : 'Untimed practice · Derived answers'}
                 </span>
               </div>
