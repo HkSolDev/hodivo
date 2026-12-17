@@ -368,6 +368,23 @@ export async function resolveDbSetQuestions(
       : null;
   }
 
+  let filter: { section: string; topic?: string } | null = null;
+  if (setSlug.startsWith('section-')) {
+    const sectionId = setSlug.slice('section-'.length);
+    if (!sectionId) return null;
+    filter = { section: sectionId };
+  } else if (setSlug.startsWith('topic-')) {
+    const rest = setSlug.slice('topic-'.length);
+    const sepIndex = rest.indexOf('--');
+    if (sepIndex <= 0) return null;
+    const sectionId = rest.slice(0, sepIndex);
+    const topicId = rest.slice(sepIndex + 2);
+    if (!topicId) return null;
+    filter = { section: sectionId, topic: topicId };
+  } else {
+    return null;
+  }
+
   const allSets = await database.mockTestSet.findMany({
     where: { examKey },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -379,40 +396,23 @@ export async function resolveDbSetQuestions(
   const allIds = Array.from(
     new Set(allSets.flatMap((s) => s.questionIds as string[])),
   );
+  if (allIds.length === 0) return null;
+
   const rows = await database.mockQuestion.findMany({
-    where: { id: { in: allIds } },
+    where: {
+      id: { in: allIds },
+      section: filter.section,
+      ...(filter.topic !== undefined ? { topic: filter.topic } : {}),
+    },
   });
   const byId = new Map(rows.map((row) => [row.id, toStoredQuestion(row)]));
-  const orderedAllQuestions = allIds
+  const ordered = allIds
     .map((id) => byId.get(id))
     .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
 
-  if (setSlug.startsWith('section-')) {
-    const sectionId = setSlug.slice('section-'.length);
-    const filtered = orderedAllQuestions.filter(
-      (q) => q.sectionId === sectionId,
-    );
-    return filtered.length > 0
-      ? { baseSet, questions: filtered, isTimedSet: false }
-      : null;
-  }
-
-  if (setSlug.startsWith('topic-')) {
-    const rest = setSlug.slice('topic-'.length);
-    const sepIndex = rest.indexOf('--');
-    if (sepIndex <= 0) return null;
-    const sectionId = rest.slice(0, sepIndex);
-    const topicId = rest.slice(sepIndex + 2);
-    if (!topicId) return null;
-    const filtered = orderedAllQuestions.filter(
-      (q) => q.sectionId === sectionId && q.topicId === topicId,
-    );
-    return filtered.length > 0
-      ? { baseSet, questions: filtered, isTimedSet: false }
-      : null;
-  }
-
-  return null;
+  return ordered.length > 0
+    ? { baseSet, questions: ordered, isTimedSet: false }
+    : null;
 }
 
 function parseExamRule(
@@ -853,6 +853,18 @@ export function createMockTestDbAttemptStore(
         byExam.set(s.examKey, list);
       }
 
+      const allUniqueIds = Array.from(
+        new Set(sets.flatMap((s) => s.questionIds as string[])),
+      );
+      const existingRows =
+        allUniqueIds.length > 0
+          ? await database.mockQuestion.findMany({
+              where: { id: { in: allUniqueIds } },
+              select: { id: true },
+            })
+          : [];
+      const existingIds = new Set(existingRows.map((row) => row.id));
+
       const items: MockTestExamCatalogueItem[] = [];
       for (const [examKey, examSets] of byExam.entries()) {
         const meta = EXAM_CATALOGUE_METADATA[examKey] ?? {
@@ -869,12 +881,12 @@ export function createMockTestDbAttemptStore(
         const uniqueQuestionIds = new Set<string>();
         for (const s of examSets) {
           for (const id of s.questionIds as string[]) {
-            uniqueQuestionIds.add(id);
+            if (existingIds.has(id)) {
+              uniqueQuestionIds.add(id);
+            }
           }
         }
-        const questionCount = await database.mockQuestion.count({
-          where: { id: { in: Array.from(uniqueQuestionIds) } },
-        });
+        const questionCount = uniqueQuestionIds.size;
         if (questionCount === 0) continue;
         const latestCycleYear = Math.max(
           meta.latestCycleYear,
@@ -929,11 +941,16 @@ export function createMockTestDbAttemptStore(
       );
       const rows = await database.mockQuestion.findMany({
         where: { id: { in: allIds } },
+        select: {
+          id: true,
+          section: true,
+          topic: true,
+        },
       });
-      const byId = new Map(rows.map((r) => [r.id, toStoredQuestion(r)]));
+      const byId = new Map(rows.map((r) => [r.id, r]));
       const orderedQuestions = allIds
         .map((id) => byId.get(id))
-        .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
+        .filter((q): q is (typeof rows)[number] => Boolean(q));
 
       if (orderedQuestions.length === 0) return null;
 
@@ -944,19 +961,16 @@ export function createMockTestDbAttemptStore(
       >();
 
       for (const q of orderedQuestions) {
-        sectionCounts.set(
-          q.sectionId,
-          (sectionCounts.get(q.sectionId) ?? 0) + 1,
-        );
-        if (q.topicId) {
-          const key = `${q.sectionId}--${q.topicId}`;
+        sectionCounts.set(q.section, (sectionCounts.get(q.section) ?? 0) + 1);
+        if (q.topic) {
+          const key = `${q.section}--${q.topic}`;
           const prev = topicCounts.get(key);
           if (prev) {
             prev.count += 1;
           } else {
             topicCounts.set(key, {
-              sectionId: q.sectionId,
-              topicId: q.topicId,
+              sectionId: q.section,
+              topicId: q.topic,
               count: 1,
             });
           }

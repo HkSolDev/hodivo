@@ -9,6 +9,7 @@ import {
   type CuratedPaperImportPayload,
   type CuratedPaperImportResult,
 } from '../lib/mock-test-importer.js';
+import { notifyMockTestsRevalidated } from '../lib/notify-jobs-revalidation.js';
 
 export interface ImportMockTestsRouteDeps {
   database?: PrismaClient;
@@ -62,6 +63,9 @@ export function registerImportMockTestsRoutes(
           const slaveResult = await runImport('slave', slaveDb, payload);
           results.push({ target: 'slave', ...slaveResult });
         }
+        await notifyMockTestsRevalidated(env, {
+          examKey: payload.paper.exam.examKey,
+        });
         return reply.code(200).send({ status: 'ok', results });
       } catch (error) {
         if (error instanceof MockTestImportValidationError) {

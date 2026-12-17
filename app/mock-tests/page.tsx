@@ -1,10 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { connection } from 'next/server';
+import { deferCataloguePrerenderOnBuild } from '../../lib/build-prerender-fallback';
 import { fetchMockTestCatalogue } from '../../components/mock-tests/mock-test-data';
 import paperStyles from '../../components/papers/papers.module.css';
 import styles from '../../components/mock-tests/mock-tests.module.css';
+
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: 'Mock Tests | Untimed Practice',
@@ -14,10 +16,11 @@ export const metadata: Metadata = {
 };
 
 export default async function MockTestsCataloguePage() {
-  await connection();
   const { exams, unavailable } = await fetchMockTestCatalogue();
   if (unavailable) {
-    throw new Error('Mock tests are temporarily unavailable');
+    await deferCataloguePrerenderOnBuild(
+      'Mock tests are temporarily unavailable',
+    );
   }
 
   return (

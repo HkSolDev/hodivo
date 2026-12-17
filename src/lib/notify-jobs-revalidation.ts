@@ -1,5 +1,17 @@
 const SAFE_PAPER_SEGMENT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+function isValidSlugSegment(
+  value: string | undefined,
+  maxLength: number,
+): boolean {
+  return (
+    value !== undefined &&
+    value === value.trim() &&
+    value.length <= maxLength &&
+    SAFE_PAPER_SEGMENT_RE.test(value)
+  );
+}
+
 export function parsePaperRevalidationQuery(
   params: URLSearchParams,
 ): string[] | null {
@@ -18,20 +30,12 @@ export function parsePaperRevalidationQuery(
 
   const examKey = examKeys[0];
   const paperSlug = paperSlugs[0];
-  if (
-    examKey !== undefined &&
-    (examKey !== examKey.trim() ||
-      examKey.length > 128 ||
-      !SAFE_PAPER_SEGMENT_RE.test(examKey))
-  ) {
+  if (examKey !== undefined && !isValidSlugSegment(examKey, 128)) {
     return null;
   }
   if (
     paperSlug !== undefined &&
-    (examKey === undefined ||
-      paperSlug !== paperSlug.trim() ||
-      paperSlug.length > 200 ||
-      !SAFE_PAPER_SEGMENT_RE.test(paperSlug))
+    (examKey === undefined || !isValidSlugSegment(paperSlug, 200))
   ) {
     return null;
   }
@@ -40,6 +44,30 @@ export function parsePaperRevalidationQuery(
   if (examKey) paths.push(`/papers/${examKey}`);
   if (examKey && paperSlug) paths.push(`/papers/${examKey}/${paperSlug}`);
   paths.push('/sitemap.xml');
+  return paths;
+}
+
+export function parseMockTestRevalidationQuery(
+  params: URLSearchParams,
+): string[] | null {
+  const scopes = params.getAll('scope');
+  const examKeys = params.getAll('examKey');
+  if (
+    scopes.length !== 1 ||
+    scopes[0] !== 'mock-tests' ||
+    examKeys.length > 1 ||
+    params.size !== scopes.length + examKeys.length
+  ) {
+    return null;
+  }
+
+  const examKey = examKeys[0];
+  if (examKey !== undefined && !isValidSlugSegment(examKey, 128)) {
+    return null;
+  }
+
+  const paths = ['/mock-tests'];
+  if (examKey) paths.push(`/mock-tests/${examKey}`);
   return paths;
 }
 
@@ -105,5 +133,23 @@ export async function notifyPapersRevalidated(
     },
     3_000,
     'papers',
+  );
+}
+
+export async function notifyMockTestsRevalidated(
+  env: NodeJS.ProcessEnv = process.env,
+  options?: { examKey?: string },
+): Promise<boolean> {
+  return postRevalidation(
+    env,
+    (endpoint) => {
+      endpoint.searchParams.set('scope', 'mock-tests');
+      const examKey = options?.examKey?.trim();
+      if (examKey) {
+        endpoint.searchParams.set('examKey', examKey);
+      }
+    },
+    3_000,
+    'mock-tests',
   );
 }
