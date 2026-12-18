@@ -136,7 +136,11 @@ test('jobDetailJsonLd swaps expired jobs from JobPosting to Article + Breadcrumb
   );
 });
 
-test('JobDetailContent renders closed notice without visible breadcrumb, tools links, and similar open jobs rail', () => {
+test('JobDetailContent renders closed notice without visible breadcrumb, tools links, and similar open jobs rail', (t) => {
+  t.mock.timers.enable({
+    apis: ['Date'],
+    now: new Date('2026-11-30T10:00:00Z'),
+  });
   const markup = renderToStaticMarkup(
     createElement(JobDetailContent, {
       job: {
