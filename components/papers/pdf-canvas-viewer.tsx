@@ -15,15 +15,18 @@ export function PdfCanvasViewer({
   officialUrl: rawOfficialUrl,
   sizeBytes,
   label,
+  inlineOnly = false,
 }: {
   url: string | null | undefined;
   officialUrl?: string | null;
   sizeBytes?: number | null;
   label: string;
+  inlineOnly?: boolean;
 }) {
   const url = safePaperPdfUrl(rawUrl);
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfReader | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
@@ -93,52 +96,69 @@ export function PdfCanvasViewer({
   }, [url]);
 
   useEffect(() => {
-    if (status !== 'ready' || !docRef.current || !canvasRef.current) return;
+    const doc = docRef.current;
+    const scroll = scrollRef.current;
+    const canvas = canvasRef.current;
+    if (status !== 'ready' || !doc || (!scroll && !canvas)) return;
 
     let cancelled = false;
-    let renderTask: { cancel?: () => void } | null = null;
+    const renderTasks = new Set<{ cancel: () => void }>();
 
-    async function renderPage() {
-      const doc = docRef.current;
-      const canvas = canvasRef.current;
-      if (!doc || !canvas) return;
-
-      delete canvas.dataset.renderedPage;
-      const page = await doc.getPage(pageNumber);
+    async function renderPage(target: HTMLCanvasElement, number: number) {
+      if (!doc) return;
+      delete target.dataset.renderedPage;
+      const page = await doc.getPage(number);
       if (cancelled) return;
 
-      const containerWidth = canvas.parentElement?.clientWidth
-        ? Math.max(280, canvas.parentElement.clientWidth - 32)
-        : 760;
+      const width = target.parentElement?.clientWidth;
+      const containerWidth = width ? Math.max(280, width - 32) : 760;
       const baseViewport = page.getViewport({ scale: 1 });
       const fitScale = Math.min(1.6, containerWidth / baseViewport.width);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const viewport = page.getViewport({ scale: fitScale * zoom * dpr });
+      target.width = Math.floor(viewport.width);
+      target.height = Math.floor(viewport.height);
+      target.style.width = `${Math.floor(viewport.width / dpr)}px`;
+      target.style.height = `${Math.floor(viewport.height / dpr)}px`;
 
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
-      canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
-
-      const ctx = canvas.getContext('2d');
+      const ctx = target.getContext('2d');
       if (!ctx) return;
-
       const task = page.render({ canvasContext: ctx, viewport });
-      renderTask = task;
-      await task.promise;
-      if (!cancelled) canvas.dataset.renderedPage = String(pageNumber);
+      renderTasks.add(task);
+      try {
+        await task.promise;
+        if (!cancelled) target.dataset.renderedPage = String(number);
+      } finally {
+        renderTasks.delete(task);
+      }
     }
 
-    void renderPage().catch(() => {
-      if (!cancelled) {
+    function render(target: HTMLCanvasElement, number: number) {
+      void renderPage(target, number).catch(() => {
+        if (cancelled) return;
         setStatus('error');
         setErrorMessage('Could not render this page.');
-      }
-    });
+      });
+    }
+
+    let observer: IntersectionObserver | undefined;
+    if (scroll) {
+      observer = new IntersectionObserver((entries, currentObserver) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || !(target instanceof HTMLCanvasElement)) continue;
+          currentObserver.unobserve(target);
+          render(target, Number(target.dataset.pdfPage));
+        }
+      }, { root: scroll, rootMargin: '300px' });
+      scroll.querySelectorAll('canvas').forEach((page) => observer?.observe(page));
+    } else if (canvas) {
+      render(canvas, pageNumber);
+    }
 
     return () => {
       cancelled = true;
-      renderTask?.cancel?.();
+      observer?.disconnect();
+      renderTasks.forEach((task) => task.cancel());
     };
   }, [status, pageNumber, zoom]);
 
@@ -164,32 +184,34 @@ export function PdfCanvasViewer({
 
   return (
     <div className={styles.viewerShell} data-testid="pdf-canvas-viewer">
-      <div className={styles.viewerToolbar}>
-        <div className={styles.viewerControls}>
-          <button
-            type="button"
-            className="button button-secondary"
-            disabled={status !== 'ready' || pageNumber <= 1}
-            onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
-          >
-            Previous
-          </button>
-          <span className="small muted" data-testid="pdf-page-indicator">
-            {status === 'ready'
-              ? `Page ${pageNumber} of ${numPages}`
-              : status === 'loading'
-                ? 'Loading PDF…'
-                : 'Preview unavailable'}
-          </span>
-          <button
-            type="button"
-            className="button button-secondary"
-            disabled={status !== 'ready' || pageNumber >= numPages}
-            onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
-          >
-            Next
-          </button>
-        </div>
+      <div className={inlineOnly ? `${styles.viewerToolbar} ${styles.scrollToolbar}` : styles.viewerToolbar}>
+        {!inlineOnly && (
+          <div className={styles.viewerControls}>
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={status !== 'ready' || pageNumber <= 1}
+              onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
+            >
+              Previous
+            </button>
+            <span className="small muted" data-testid="pdf-page-indicator">
+              {status === 'ready'
+                ? `Page ${pageNumber} of ${numPages}`
+                : status === 'loading'
+                  ? 'Loading PDF…'
+                  : 'Preview unavailable'}
+            </span>
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={status !== 'ready' || pageNumber >= numPages}
+              onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
+            >
+              Next
+            </button>
+          </div>
+        )}
 
         <div className={styles.viewerControls}>
           <button
@@ -222,7 +244,7 @@ export function PdfCanvasViewer({
           >
             Download PDF{sizeLabel ? ` (${sizeLabel})` : ''}
           </a>
-          {officialUrl ? (
+          {!inlineOnly && officialUrl ? (
             <a
               href={officialUrl}
               target="_blank"
@@ -235,42 +257,62 @@ export function PdfCanvasViewer({
         </div>
       </div>
 
-      <div
-        className={styles.viewerCanvasWrap}
-        onTouchStart={(event) => {
-          const touch = event.touches[0];
-          if (touch) {
-            touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-          }
-        }}
-        onTouchEnd={(event) => {
-          const start = touchStartRef.current;
-          touchStartRef.current = null;
-          if (!start || status !== 'ready' || zoom > 1) return;
-          const touch = event.changedTouches[0];
-          if (!touch) return;
-          const dx = touch.clientX - start.x;
-          const dy = touch.clientY - start.y;
-          if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-          if (dx < 0 && pageNumber < numPages) {
-            setPageNumber((p) => Math.min(numPages, p + 1));
-          } else if (dx > 0 && pageNumber > 1) {
-            setPageNumber((p) => Math.max(1, p - 1));
-          }
-        }}
-      >
-        {status === 'error' ? (
-          <p className="muted" role="alert">
-            {errorMessage}
-          </p>
-        ) : (
-          <canvas
-            ref={canvasRef}
-            className={styles.viewerCanvas}
-            aria-label={`${label} page ${pageNumber}`}
-          />
-        )}
-      </div>
+      {inlineOnly ? (
+        <div
+          ref={scrollRef}
+          className={styles.viewerScroll}
+          role="region"
+          aria-label={label}
+          tabIndex={0}
+        >
+          {status === 'error' && <p role="alert">{errorMessage}</p>}
+          {status === 'loading' && <p role="status">Loading PDF…</p>}
+          {status === 'ready' && Array.from({ length: numPages }, (_, index) => (
+            <canvas
+              key={index}
+              data-pdf-page={index + 1}
+              aria-label={`${label} page ${index + 1}`}
+            />
+          ))}
+        </div>
+      ) : (
+        <div
+          className={styles.viewerCanvasWrap}
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            if (touch) {
+              touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+            }
+          }}
+          onTouchEnd={(event) => {
+            const start = touchStartRef.current;
+            touchStartRef.current = null;
+            if (!start || status !== 'ready' || zoom > 1) return;
+            const touch = event.changedTouches[0];
+            if (!touch) return;
+            const dx = touch.clientX - start.x;
+            const dy = touch.clientY - start.y;
+            if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            if (dx < 0 && pageNumber < numPages) {
+              setPageNumber((p) => Math.min(numPages, p + 1));
+            } else if (dx > 0 && pageNumber > 1) {
+              setPageNumber((p) => Math.max(1, p - 1));
+            }
+          }}
+        >
+          {status === 'error' ? (
+            <p className="muted" role="alert">
+              {errorMessage}
+            </p>
+          ) : (
+            <canvas
+              ref={canvasRef}
+              className={styles.viewerCanvas}
+              aria-label={`${label} page ${pageNumber}`}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
