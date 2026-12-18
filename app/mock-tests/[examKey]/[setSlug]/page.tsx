@@ -83,9 +83,12 @@ export async function generateMetadata(props: {
 }
 
 export default async function MockTestPracticePage(props: {
+  searchParams: Promise<{ attemptId?: string | string[] }>;
   params: Promise<{ examKey: string; setSlug: string }>;
 }) {
   const { examKey, setSlug } = await props.params;
+  const { attemptId } = await props.searchParams;
+  const initialAttemptId = typeof attemptId === 'string' ? attemptId : null;
   await connection();
   const { set, unavailable } = await fetchMockTestSet(examKey, setSlug);
   if (unavailable) {
@@ -98,6 +101,9 @@ export default async function MockTestPracticePage(props: {
   const signedIn = await isSignedIn();
   if (!signedIn) {
     const nextPath = `/mock-tests/${encodeURIComponent(examKey)}/${encodeURIComponent(setSlug)}`;
+    const resumePath = initialAttemptId
+      ? `${nextPath}?attemptId=${encodeURIComponent(initialAttemptId)}`
+      : nextPath;
     const canonicalUrl = `https://hodivo.app${nextPath}`;
     const durationText = formatDurationMinutes(set.overallDurationSeconds);
     const sections = Array.from(
@@ -254,7 +260,7 @@ export default async function MockTestPracticePage(props: {
 
           <div className={styles.actionRow} style={{ marginTop: '1.25rem' }}>
             <Link
-              href={`/sign-in?next=${encodeURIComponent(nextPath)}`}
+              href={`/sign-in?next=${encodeURIComponent(resumePath)}`}
               className={styles.primaryAction}
             >
               Sign in to start mock test
@@ -279,7 +285,11 @@ export default async function MockTestPracticePage(props: {
 
   return (
     <div className={paperStyles.page}>
-      <MockTestPractice set={set} />
+      <MockTestPractice
+        key={initialAttemptId ?? `${examKey}/${setSlug}`}
+        set={set}
+        initialAttemptId={initialAttemptId}
+      />
     </div>
   );
 }

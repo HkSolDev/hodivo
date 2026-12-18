@@ -71,9 +71,7 @@ export default async function MockTestsCataloguePage() {
             <div className={styles.setCardHeader}>
               <span className="badge">{exam.groupLabel}</span>
               <span className={paperStyles.badge}>
-                {exam.isTimed
-                  ? 'Timed papers · Official keys'
-                  : 'Untimed practice · Derived answers'}
+                {exam.isTimed ? 'Timed papers' : 'Untimed practice'}
               </span>
             </div>
 

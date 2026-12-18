@@ -64,13 +64,15 @@ export function MockTestPractice({
   const [attemptQuestions, setAttemptQuestions] = useState<
     readonly ClientMockQuestion[] | null
   >(null);
-  const [resuming, setResuming] = useState(false);
+  const [resuming, setResuming] = useState(Boolean(initialAttemptId));
   const [resumeError, setResumeError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | null>>({});
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [result, setResult] = useState<MockTestDisplayResult | null>(null);
   const [missedFirst, setMissedFirst] = useState(true);
@@ -89,98 +91,38 @@ export function MockTestPractice({
   const isTimedMode = Boolean(set.isTimed) && !isRetryAttempt;
 
   useEffect(() => {
+    if (!initialAttemptId) return;
     let cancelled = false;
-    const resumeId =
-      initialAttemptId ??
-      (typeof window !== 'undefined'
-        ? new URLSearchParams(window.location.search).get('attemptId')
-        : null);
-
-    if (resumeId) {
-      setResuming(true);
-      const controller = new AbortController();
-      fetch(
-        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/attempt?attemptId=${encodeURIComponent(resumeId)}`,
-        { signal: controller.signal },
-      )
-        .then(async (response) => {
-          if (!response.ok) throw new Error('Attempt unavailable');
-          return (await response.json()) as {
-            attemptId?: string;
-            questionIds?: string[];
-            questions?: ClientMockQuestion[];
-            selections?: Record<string, string | null>;
-            result?: MockTestDisplayResult | null;
-            groupWindows?: TimedGroupWindow[];
-            deadlineAtMs?: number | null;
-            serverNowMs?: number;
-          };
-        })
-        .then((data) => {
-          if (cancelled || !data) return;
-          if (typeof data.attemptId === 'string') {
-            setAttemptId(data.attemptId);
-          }
-          if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
-            setActiveIds(data.questionIds);
-            setIsRetryAttempt(data.deadlineAtMs === null);
-          }
-          if (data.questions) setAttemptQuestions(data.questions);
-          if (data.selections) {
-            setAnswers(data.selections);
-          }
-          if (Array.isArray(data.groupWindows)) {
-            setGroupWindows(data.groupWindows);
-          }
-          if (typeof data.deadlineAtMs === 'number') {
-            setServerDeadlineMs(data.deadlineAtMs);
-          } else if (data.deadlineAtMs === null) {
-            setServerDeadlineMs(null);
-          }
-          if (typeof data.serverNowMs === 'number') {
-            setClockOffsetMs(data.serverNowMs - Date.now());
-            setNowMs(Date.now());
-          }
-          if (data.result) {
-            setResult(data.result);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setResumeError(true);
-        })
-        .finally(() => {
-          if (!cancelled) setResuming(false);
-        });
-      return () => {
-        cancelled = true;
-        controller.abort();
-      };
-    }
-
+    const controller = new AbortController();
     fetch(
-      `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/start`,
-      { method: 'POST' },
+      `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/attempt?attemptId=${encodeURIComponent(initialAttemptId)}`,
+      { signal: controller.signal },
     )
       .then(async (response) => {
-        if (!response.ok) return;
-        const data = (await response.json()) as {
+        if (!response.ok) throw new Error('Attempt unavailable');
+        return (await response.json()) as {
           attemptId?: string;
           questionIds?: string[];
+          questions?: ClientMockQuestion[];
+          selections?: Record<string, string | null>;
+          result?: MockTestDisplayResult | null;
           groupWindows?: TimedGroupWindow[];
           deadlineAtMs?: number | null;
           serverNowMs?: number;
         };
-        if (cancelled) return;
+      })
+      .then((data) => {
+        if (cancelled || !data) return;
         if (typeof data.attemptId === 'string') {
           setAttemptId(data.attemptId);
-          if (typeof window !== 'undefined') {
-            const url = new URL(window.location.href);
-            url.searchParams.set('attemptId', data.attemptId);
-            window.history.replaceState({}, '', url.toString());
-          }
         }
         if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
           setActiveIds(data.questionIds);
+          setIsRetryAttempt(data.deadlineAtMs === null);
+        }
+        if (data.questions) setAttemptQuestions(data.questions);
+        if (data.selections) {
+          setAnswers(data.selections);
         }
         if (Array.isArray(data.groupWindows)) {
           setGroupWindows(data.groupWindows);
@@ -194,14 +136,21 @@ export function MockTestPractice({
           setClockOffsetMs(data.serverNowMs - Date.now());
           setNowMs(Date.now());
         }
+        if (data.result) {
+          setResult(data.result);
+        }
       })
       .catch(() => {
-        // Keep UI responsive; submitAttempt will report if attemptId is missing.
+        if (!cancelled) setResumeError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setResuming(false);
       });
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [initialAttemptId, set.examKey, set.setSlug, set.questions.length]);
+  }, [initialAttemptId, set.examKey, set.setSlug]);
 
   useEffect(() => {
     if (
@@ -451,6 +400,9 @@ export function MockTestPractice({
   };
 
   const handlePracticeAgain = async () => {
+    if (startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
     setRetryError(null);
     try {
       const response = await fetch(
@@ -483,6 +435,9 @@ export function MockTestPractice({
           ? err.message
           : 'Could not start a new practice set.',
       );
+    } finally {
+      startingRef.current = false;
+      setStarting(false);
     }
   };
 
@@ -510,6 +465,27 @@ export function MockTestPractice({
     );
   }
 
+  if (!attemptId) {
+    return (
+      <section>
+        <h1>{set.title}</h1>
+        <p>
+          {set.questionCount} {set.questionCount === 1 ? 'question' : 'questions'}
+          {isTimedMode ? ' · Timed paper' : ' · Untimed practice'}
+        </p>
+        <button
+          type="button"
+          className="button button-primary"
+          disabled={starting}
+          onClick={() => void handlePracticeAgain()}
+        >
+          {starting ? 'Starting…' : isTimedMode ? 'Start timed paper' : 'Start practice'}
+        </button>
+        {retryError && <p role="alert">{retryError}</p>}
+      </section>
+    );
+  }
+
   if (!currentQuestion) return null;
 
   const selected = answers[currentQuestion.id] ?? null;
@@ -518,8 +494,6 @@ export function MockTestPractice({
     isTimedMode && activeGroup
       ? set.timedGroups?.find((g) => g.groupId === activeGroup.groupId)
       : undefined;
-  const answerProvenanceLabel =
-    set.verificationStatus === 'verified' ? 'official keys' : 'derived answers';
 
   const activeDeadlineMs = activeGroup?.closesAtMs ?? finalDeadlineMs;
   const fallbackDurationMs =
@@ -541,7 +515,7 @@ export function MockTestPractice({
           {isRetryAttempt ? ' · Retry missed & skipped' : ''}
           {isTimedMode
             ? ` · ${activeGroupMeta?.label ?? `Timed (${markingLabel})`}`
-            : ` · Untimed practice (${answerProvenanceLabel})`}
+            : ' · Untimed practice'}
         </span>
         {isTimedMode && remainingMs !== null ? (
           <span role="timer">
@@ -829,13 +803,6 @@ export function MockTestResultsView({
 
       {!hasMarks ? (
         <p className="notice">
-          <strong>
-            Untimed practice with{' '}
-            {set.verificationStatus === 'verified'
-              ? 'official keys'
-              : 'derived answers'}
-            .
-          </strong>{' '}
           Only correct, incorrect, and skipped counts are shown for untimed
           section and topic practice.
         </p>
@@ -928,7 +895,7 @@ export function MockTestResultsView({
                   </span>
                 </div>
                 <div className={styles.reviewRow}>
-                  <span className={styles.reviewLabel}>Derived answer:</span>
+                  <span className={styles.reviewLabel}>Correct answer:</span>
                   <strong>
                     {question
                       ? optionLabel(question, item.derivedAnswerOptionId)
