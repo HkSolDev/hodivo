@@ -22,6 +22,7 @@ COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts
 COPY src/lib/mock-test-rules.ts ./src/lib/mock-test-rules.ts
 COPY src/lib/mock-test-timed-demo.ts ./src/lib/mock-test-timed-demo.ts
 COPY content/affiliates ./content/affiliates
+COPY content/exam-papers/ssc-gd-2025-02-07-shift-1.json ./content/exam-papers/
 COPY content/mock-tests/rules ./content/mock-tests/rules
 COPY proxy.ts ./proxy.ts
 COPY frontend ./frontend

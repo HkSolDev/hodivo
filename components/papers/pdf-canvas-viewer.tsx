@@ -143,14 +143,20 @@ export function PdfCanvasViewer({
 
     let observer: IntersectionObserver | undefined;
     if (scroll) {
-      observer = new IntersectionObserver((entries, currentObserver) => {
-        for (const { target, isIntersecting } of entries) {
-          if (!isIntersecting || !(target instanceof HTMLCanvasElement)) continue;
-          currentObserver.unobserve(target);
-          render(target, Number(target.dataset.pdfPage));
-        }
-      }, { root: scroll, rootMargin: '300px' });
-      scroll.querySelectorAll('canvas').forEach((page) => observer?.observe(page));
+      observer = new IntersectionObserver(
+        (entries, currentObserver) => {
+          for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting || !(target instanceof HTMLCanvasElement))
+              continue;
+            currentObserver.unobserve(target);
+            render(target, Number(target.dataset.pdfPage));
+          }
+        },
+        { root: scroll, rootMargin: '300px' },
+      );
+      scroll
+        .querySelectorAll('canvas')
+        .forEach((page) => observer?.observe(page));
     } else if (canvas) {
       render(canvas, pageNumber);
     }
@@ -184,7 +190,13 @@ export function PdfCanvasViewer({
 
   return (
     <div className={styles.viewerShell} data-testid="pdf-canvas-viewer">
-      <div className={inlineOnly ? `${styles.viewerToolbar} ${styles.scrollToolbar}` : styles.viewerToolbar}>
+      <div
+        className={
+          inlineOnly
+            ? `${styles.viewerToolbar} ${styles.scrollToolbar}`
+            : styles.viewerToolbar
+        }
+      >
         {!inlineOnly && (
           <div className={styles.viewerControls}>
             <button
@@ -267,13 +279,14 @@ export function PdfCanvasViewer({
         >
           {status === 'error' && <p role="alert">{errorMessage}</p>}
           {status === 'loading' && <p role="status">Loading PDF…</p>}
-          {status === 'ready' && Array.from({ length: numPages }, (_, index) => (
-            <canvas
-              key={index}
-              data-pdf-page={index + 1}
-              aria-label={`${label} page ${index + 1}`}
-            />
-          ))}
+          {status === 'ready' &&
+            Array.from({ length: numPages }, (_, index) => (
+              <canvas
+                key={index}
+                data-pdf-page={index + 1}
+                aria-label={`${label} page ${index + 1}`}
+              />
+            ))}
         </div>
       ) : (
         <div

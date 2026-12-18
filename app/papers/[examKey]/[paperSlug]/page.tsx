@@ -80,7 +80,8 @@ export default async function PaperDetailPage(props: {
   const isSscGdSourcePaper =
     paper.examKey === sscGdPaper.examKey && paper.slug === sscGdPaper.slug;
   const isReproducedPdf =
-    isSscGdSourcePaper && officialQuestionUrl === sscGdPaper.questionPaperOfficialUrl;
+    isSscGdSourcePaper &&
+    officialQuestionUrl === sscGdPaper.questionPaperOfficialUrl;
   const useInlineViewer = isReproducedPdf && !paper.questionPaperR2Url;
   const matchingMock = isSscGdSourcePaper
     ? (await fetchMockTestExamPage(paper.examKey)).data?.sourcePapers.find(
@@ -172,9 +173,11 @@ export default async function PaperDetailPage(props: {
           >
             Try this mock test
           </Link>
-          {paper.questionCount && matchingMock.questionCount < paper.questionCount ? (
+          {paper.questionCount &&
+          matchingMock.questionCount < paper.questionCount ? (
             <span className="muted">
-              {matchingMock.questionCount} of {paper.questionCount} questions available
+              {matchingMock.questionCount} of {paper.questionCount} questions
+              available
             </span>
           ) : null}
         </div>
@@ -188,7 +191,9 @@ export default async function PaperDetailPage(props: {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {isReproducedPdf ? 'Open question paper PDF' : 'Official question paper'}
+              {isReproducedPdf
+                ? 'Open question paper PDF'
+                : 'Official question paper'}
             </a>
           ) : null}
           {officialAnswerUrl ? (
@@ -211,9 +216,14 @@ export default async function PaperDetailPage(props: {
             inlineOnly
           />
           {paper.answerKeyR2Url || officialAnswerUrl ? (
-            <PaperReaderTabs paper={{ ...paper, questionPaperOfficialUrl: null }} />
+            <PaperReaderTabs
+              paper={{ ...paper, questionPaperOfficialUrl: null }}
+            />
           ) : (
-            <p className="muted">Question paper reproduction · Official final key pending verification</p>
+            <p className="muted">
+              Question paper reproduction · Official final key pending
+              verification
+            </p>
           )}
         </>
       ) : (

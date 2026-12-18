@@ -61,9 +61,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                 {paper.verificationStatus !== 'verified' && (
                   <span>· Answer key pending verification</span>
                 )}
-                {paper.sittingDate ? (
-                  <span>· {paper.sittingDate}</span>
-                ) : null}
+                {paper.sittingDate ? <span>· {paper.sittingDate}</span> : null}
               </div>
 
               <div className={styles.setActions}>

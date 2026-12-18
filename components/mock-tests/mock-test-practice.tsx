@@ -470,7 +470,8 @@ export function MockTestPractice({
       <section>
         <h1>{set.title}</h1>
         <p>
-          {set.questionCount} {set.questionCount === 1 ? 'question' : 'questions'}
+          {set.questionCount}{' '}
+          {set.questionCount === 1 ? 'question' : 'questions'}
           {isTimedMode ? ' · Timed paper' : ' · Untimed practice'}
         </p>
         <button
@@ -479,7 +480,11 @@ export function MockTestPractice({
           disabled={starting}
           onClick={() => void handlePracticeAgain()}
         >
-          {starting ? 'Starting…' : isTimedMode ? 'Start timed paper' : 'Start practice'}
+          {starting
+            ? 'Starting…'
+            : isTimedMode
+              ? 'Start timed paper'
+              : 'Start practice'}
         </button>
         {retryError && <p role="alert">{retryError}</p>}
       </section>

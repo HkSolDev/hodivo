@@ -228,12 +228,10 @@ await test(
             slug: '2026 NDA (I) Mathematics!!',
             questionPaperR2Url:
               'https://files.hodivo.app/papers/upsc-nda/2026-nda-1.pdf',
-            questionPaperOfficialUrl:
-              'https://cdn.testbook.com/nda-paper.pdf',
+            questionPaperOfficialUrl: 'https://cdn.testbook.com/nda-paper.pdf',
           }),
           makePaper(2, {
-            questionPaperR2Url:
-              'https://www.sarkariresult.com/nda-paper.pdf',
+            questionPaperR2Url: 'https://www.sarkariresult.com/nda-paper.pdf',
           }),
           makePaper(3, {
             answerKeyOfficialUrl: 'https://user:pass@upsc.gov.in/key.pdf',
