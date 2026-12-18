@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import { getStoredQuestionsForSet } from './mock-tests.js';
@@ -194,15 +195,28 @@ function validateQuestionList(
   }
 }
 
-async function ensureVerifiedSscRule(
+async function ensureExamRule(
   tx: PrismaTx,
   rule: RawExamRuleJson,
 ): Promise<void> {
   const existingRule = await tx.examRuleVersion.findUnique({
     where: { id: rule.id },
-    select: { id: true },
+    select: { id: true, config: true },
   });
-  if (existingRule) return;
+  if (existingRule) {
+    const stored = existingRule.config;
+    if (
+      isPlainObject(stored) &&
+      (stored.questionWeights !== undefined ||
+        rule.questionWeights !== undefined) &&
+      !isDeepStrictEqual(stored, rule)
+    ) {
+      throw new MockTestImportValidationError(
+        'Weighted rule versions are immutable. Use a new rule ID.',
+      );
+    }
+    return;
+  }
 
   await tx.examRuleVersion.create({
     data: {
@@ -362,7 +376,7 @@ export async function importMockTestsV0(
 
   await database.$transaction(
     async (tx) => {
-      await ensureVerifiedSscRule(tx, rule);
+      await ensureExamRule(tx, rule);
       for (const question of fixture.questions) {
         await upsertMockQuestion(tx, question);
       }
@@ -430,7 +444,7 @@ export async function importMockTestPapers(
     async (tx) => {
       const toEnsure = rules.length > 0 ? rules : [sscRule];
       for (const rule of toEnsure) {
-        await ensureVerifiedSscRule(tx, rule);
+        await ensureExamRule(tx, rule);
       }
     },
     { maxWait: 15_000 },
@@ -657,37 +671,64 @@ export async function importCuratedPaperPayload(
     ? null
     : (payload.ruleVersionId ?? payload.rule?.id ?? null);
 
-  if (
-    targetRuleId &&
-    payload.rule &&
-    payload.rule.examKey !== paper.exam.examKey
-  ) {
+  if (payload.rule && targetRuleId && payload.rule.id !== targetRuleId) {
     throw new MockTestImportValidationError(
-      `ExamRuleVersion "${targetRuleId}" belongs to "${payload.rule.examKey}", not "${paper.exam.examKey}".`,
+      'The supplied rule ID must match ruleVersionId.',
     );
-  }
-
-  if (targetRuleId && !payload.rule) {
-    const existingRule = await database.examRuleVersion.findUnique({
-      where: { id: targetRuleId },
-      select: { id: true, examKey: true },
-    });
-    if (!existingRule) {
-      throw new MockTestImportValidationError(
-        `ExamRuleVersion "${targetRuleId}" not found.`,
-      );
-    }
-    if (existingRule.examKey !== paper.exam.examKey) {
-      throw new MockTestImportValidationError(
-        `ExamRuleVersion "${targetRuleId}" belongs to "${existingRule.examKey}", not "${paper.exam.examKey}".`,
-      );
-    }
   }
 
   const setId = await database.$transaction(
     async (tx) => {
-      if (payload.rule) {
-        await ensureVerifiedSscRule(tx, payload.rule);
+      if (targetRuleId) {
+        if (
+          payload.rule?.examKey !== undefined &&
+          payload.rule.examKey !== paper.exam.examKey
+        ) {
+          throw new MockTestImportValidationError(
+            'The rule must belong to the same exam as the paper.',
+          );
+        }
+        if (payload.rule) await ensureExamRule(tx, payload.rule);
+        const rule = await tx.examRuleVersion.findUnique({
+          where: { id: targetRuleId },
+          select: { examKey: true, config: true },
+        });
+        if (!rule || rule.examKey !== paper.exam.examKey) {
+          throw new MockTestImportValidationError(
+            'The rule must exist and belong to the same exam as the paper.',
+          );
+        }
+        const config = rule.config;
+        if (isPlainObject(config) && config.questionWeights !== undefined) {
+          const weights = config.questionWeights;
+          const validWeight = (value: unknown) =>
+            typeof value === 'number' &&
+            Number.isSafeInteger(value) &&
+            value > 0;
+          if (
+            !isPlainObject(weights) ||
+            Object.keys(weights).length !== paper.questionIds.length ||
+            !paper.questionIds.every(
+              (id) => Object.hasOwn(weights, id) && validWeight(weights[id]),
+            ) ||
+            !validWeight(config.markingScale) ||
+            !validWeight(config.correctAwardScaled) ||
+            typeof config.incorrectPenaltyScaled !== 'number' ||
+            !Number.isSafeInteger(config.incorrectPenaltyScaled) ||
+            config.incorrectPenaltyScaled < 0 ||
+            !Number.isSafeInteger(config.blankAwardScaled) ||
+            !validWeight(config.overallDurationSeconds) ||
+            config.verificationStatus !== 'verified' ||
+            config.stageId !== paper.sourcePaper.stageId ||
+            config.paperTypeId !== paper.sourcePaper.paperTypeId ||
+            !Array.isArray(config.coveredCycles) ||
+            !config.coveredCycles.includes(paper.sourcePaper.examCycleYear)
+          ) {
+            throw new MockTestImportValidationError(
+              'Weighted rules must match the verified sitting and cover every question in the set.',
+            );
+          }
+        }
       }
       for (const question of paper.questions) {
         await upsertMockQuestion(tx, question);

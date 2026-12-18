@@ -163,6 +163,7 @@ export interface ClientMockTestSet {
 }
 
 export interface MockQuestionReview {
+  readonly marksScaled?: number;
   readonly id: string;
   readonly sourceQuestionNumber: number;
   readonly sectionId: string;

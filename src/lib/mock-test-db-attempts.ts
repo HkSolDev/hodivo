@@ -454,7 +454,8 @@ function formatRuleMarkingLabel(rule: ExamRuleVersion | null): string | null {
     rule.incorrectPenaltyScaled,
     rule.markingScale,
   );
-  return `+${plus}/−${minus}`;
+  const marks = `+${plus}/−${minus}`;
+  return rule.questionWeights ? `${marks} per mark of question weight` : marks;
 }
 
 function computeDeadlineAtMs(
@@ -1152,7 +1153,9 @@ export function createMockTestDbAttemptStore(
         verificationStatus:
           setMeta?.verificationStatus ?? meta.verificationStatus,
         previewNote: rule
-          ? 'Timed paper with official marking rules and server-enforced section timers.'
+          ? rule.questionWeights
+            ? 'Timed practice with marking weighted by question.'
+            : 'Timed paper with official marking rules and server-enforced section timers.'
           : 'Untimed practice with official final keys.',
         questionCount: resolved.questions.length,
         questions: resolved.questions.map((q) => ({

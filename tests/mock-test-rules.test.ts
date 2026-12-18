@@ -754,3 +754,66 @@ test('13. Eligibility filter requires official_final, matching exam/tier/paper/l
   assert.equal(fullResult.questions.length, 150);
   assert.equal(new Set(fullResult.questions.map((q) => q.id)).size, 150);
 });
+
+test('mixed-weight MCQs score exact thirds and show each marking decision', () => {
+  const sectionId = 'quantitative-aptitude';
+  const weights = [
+    2,
+    1,
+    2,
+    ...Array<number>(13).fill(1),
+    ...Array<number>(8).fill(2),
+  ];
+  const questions = weights.map((_, index) =>
+    makeQuestion(`q${index}`, 'gate-pilot', sectionId, 'a'),
+  );
+  const rule = makeIllustrativeRule({
+    markingScale: 3,
+    correctAwardScaled: 3,
+    incorrectPenaltyScaled: 1,
+    questionWeights: Object.fromEntries(
+      questions.map((q, index) => [q.id, weights[index]]),
+    ),
+  });
+
+  const result = scoreQuestionsWithRule(
+    questions,
+    { q0: 'a', q1: 'b', q2: 'b' },
+    rule,
+  );
+  assert.equal(result.maxMarksScaled, 102);
+  assert.equal(result.overallMarksScaled, 3);
+  assert.deepEqual(
+    result.review.slice(0, 4).map((item) => item.marksScaled),
+    [6, -1, -2, 0],
+  );
+  assert.equal(result.markingBreakdown, 'Earned 2 − deducted 1 = 1 marks.');
+  const clientSet = getMockTestSetForClient('ssc-cgl', '2024-tier-2-paper-1');
+  assert.ok(clientSet);
+  const html = renderToStaticMarkup(
+    React.createElement(MockTestResultsView, {
+      set: clientSet,
+      result: {
+        examKey: 'gate-ee',
+        setSlug: '2026-local-mcq',
+        title: 'GATE EE practice',
+        ...result,
+      },
+    }),
+  );
+  assert.match(html, /1 \/ 34 marks/);
+  assert.match(html, /Incorrect · −⅓ marks/);
+  assert.match(html, /Incorrect · −⅔ marks/);
+  assert.throws(
+    () =>
+      scoreQuestionsWithRule(
+        questions,
+        {},
+        {
+          ...rule,
+          questionWeights: { q0: 2 },
+        },
+      ),
+    /Missing or invalid weight/,
+  );
+});

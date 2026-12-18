@@ -71,6 +71,7 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 - Store shared timing, section quotas, and scaled-integer marking in `ExamRuleVersion` (`src/lib/mock-test-rules.ts` / `content/mock-tests/rules/`).
 - One `ExamRuleVersion` may cover multiple sittings or cycles whose official scheme matches.
 - A historical paper references its historical rule. A generated mock uses the rule selected at start.
+- A curated weighted MCQ set can store a complete `questionWeights` map keyed by stable question ID in its rule version. The scorer multiplies the scaled correct, incorrect, and blank amounts by each question’s weight. Weighted rule versions are immutable and scoped to the matching exam, stage, paper type, and verified cycle.
 - Persist `ruleVersionId` and the exact ordered `questionIds` snapshot on `MockTestAttempt` at start.
 
 ### Which rule applies (decided 2026-12-16)

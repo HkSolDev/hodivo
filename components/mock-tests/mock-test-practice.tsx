@@ -33,6 +33,11 @@ export interface ScoredDisplayFields {
 export type MockTestDisplayResult = MockTestGradeResult & ScoredDisplayFields;
 
 function formatMarks(scaled: number, scale: number): string {
+  if (scale === 3 && scaled % 3 !== 0) {
+    const absolute = Math.abs(scaled);
+    const whole = Math.floor(absolute / 3);
+    return `${scaled < 0 ? '−' : ''}${whole || ''}${absolute % 3 === 1 ? '⅓' : '⅔'}`;
+  }
   const value = scaled / scale;
   return Number.isInteger(value)
     ? String(value)
@@ -883,6 +888,10 @@ export function MockTestResultsView({
                 </div>
                 <span className={`${styles.statusBadge} ${statusClass}`}>
                   {statusText}
+                  {typeof item.marksScaled === 'number' &&
+                  typeof result.markingScale === 'number'
+                    ? ` · ${item.marksScaled > 0 ? '+' : ''}${formatMarks(item.marksScaled, result.markingScale)} marks`
+                    : ''}
                 </span>
               </div>
 
