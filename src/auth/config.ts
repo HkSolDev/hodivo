@@ -1,10 +1,11 @@
 export type AuthConfig = {
   origin: string;
   secret: string;
-  googleClientId: string;
-  googleClientSecret: string;
   authRedisUrl?: string;
-};
+} & (
+  | { localDummy: true }
+  | { localDummy?: never; googleClientId: string; googleClientSecret: string }
+);
 
 export function readAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
@@ -41,11 +42,26 @@ export function readAuthConfig(
       'BETTER_AUTH_SECRET must contain at least 32 random characters.',
     );
   const authRedisUrl = env.AUTH_REDIS_URL?.trim();
-  return {
+  const common = {
     origin: url.origin,
     secret,
+    ...(authRedisUrl ? { authRedisUrl } : {}),
+  };
+  if (
+    env.HODIVO_LOCAL_AUTH === '1' &&
+    env.NODE_ENV === 'development' &&
+    env.HOST === '127.0.0.1' &&
+    url.origin === 'http://localhost:8080' &&
+    env.DATABASE_URL ===
+      'postgresql://hodivo:hodivo-dev@127.0.0.1:55432/hodivo' &&
+    env.SLAVE_DATABASE_URL ===
+      'postgresql://hodivo:hodivo-dev@127.0.0.1:55433/hodivo' &&
+    authRedisUrl === 'redis://127.0.0.1:56379/1'
+  )
+    return { ...common, localDummy: true };
+  return {
+    ...common,
     googleClientId: required('GOOGLE_CLIENT_ID'),
     googleClientSecret: required('GOOGLE_CLIENT_SECRET'),
-    ...(authRedisUrl ? { authRedisUrl } : {}),
   };
 }

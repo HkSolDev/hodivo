@@ -8,6 +8,9 @@ downloads
 .next/
 *.tsbuildinfo
 .env
+.env.hodivo-dev-auth
+.hodivo-dev-token
+.hodivo-dev-auth-secret
 
 .venv
 __pycache__
