@@ -39,6 +39,16 @@ export interface SeoRoutePolicy {
 
 export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
   {
+    id: 'auth-discovery',
+    pattern: '/auth.md',
+    family: 'static-info',
+    indexable: false,
+    inSitemap: false,
+    indexNowEligible: false,
+    googleIndexingApiEligible: false,
+    notes: 'Public sign-in instructions for assistants.',
+  },
+  {
     id: 'home',
     pattern: '/',
     family: 'home',
@@ -352,6 +362,7 @@ const MOCK_TEST_DEEP_SESSION_RE = /^\/mock-tests\/[^/]+\/[^/]+\/.+/;
  */
 export function isPublicIndexablePath(pathname: string): boolean {
   if (!pathname.startsWith('/')) return false;
+  if (pathname === '/auth.md') return false;
   for (const prefix of PRIVATE_PREFIXES) {
     if (pathname === prefix || pathname.startsWith(prefix)) {
       return false;
