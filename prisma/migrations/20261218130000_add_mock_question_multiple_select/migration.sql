@@ -1,0 +1,1 @@
+ALTER TABLE "MockQuestion" ADD COLUMN "correctOptionIds" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

@@ -417,3 +417,23 @@ test('Stage 3: Draft exam rules cannot enable an official timed mock', () => {
     true,
   );
 });
+
+test('MSQ grades the full selection in any order', () => {
+  const base = getStoredQuestionsForSet('ssc-cgl', '2024-tier-2-paper-1')
+    ?.questions[0];
+  assert.ok(base);
+  const [a, b, c] = base.options;
+  const question = { ...base, correctOptionIds: [a.id, b.id] };
+  for (const [selection, expected] of [
+    [[b.id, a.id], 'correct'],
+    [[a.id], 'incorrect'],
+    [[a.id, b.id, c.id], 'incorrect'],
+    [null, 'skipped'],
+  ] as const) {
+    assert.equal(
+      gradeQuestionList([question], { [question.id]: selection }).review[0]
+        .status,
+      expected,
+    );
+  }
+});

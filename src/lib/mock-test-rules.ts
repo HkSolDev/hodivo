@@ -6,6 +6,7 @@ import {
   MockTestValidationError,
   gradeQuestionList,
   type MockQuestionReview,
+  type MockTestAnswer,
   type StoredQuestionRecord,
   type VerificationStatus,
 } from './mock-tests.js';
@@ -55,6 +56,7 @@ export interface MarkingScheme {
 }
 
 export interface ExamRuleVersion extends MarkingScheme {
+  readonly multiSelectIncorrectPenaltyScaled?: number;
   readonly questionWeights?: Readonly<Record<string, number>>;
   readonly id: string;
   readonly examKey: string;
@@ -439,7 +441,7 @@ export function resolveGeneratedMock(
 
 export function scoreQuestionsWithRule(
   questions: readonly StoredQuestionRecord[],
-  answers: Readonly<Record<string, string | null | undefined>>,
+  answers: Readonly<Record<string, MockTestAnswer | undefined>>,
   rule: ExamRuleVersion | null,
 ): ScoredMockResult {
   const graded = gradeQuestionList(questions, answers);
@@ -501,7 +503,9 @@ export function scoreQuestionsWithRule(
       (item.status === 'correct'
         ? rule.correctAwardScaled
         : item.status === 'incorrect'
-          ? -rule.incorrectPenaltyScaled
+          ? -(item.acceptedOptionIds
+              ? (rule.multiSelectIncorrectPenaltyScaled ?? 0)
+              : rule.incorrectPenaltyScaled)
           : rule.blankAwardScaled);
     entry.maxMarksScaled += weight * rule.correctAwardScaled;
     entry[item.status] += 1;
@@ -556,9 +560,10 @@ export function scoreQuestionsWithRule(
   const blankSign = rule.blankAwardScaled < 0 ? '−' : '+';
   const blankText = formatScaledMarks(Math.abs(rule.blankAwardScaled), scale);
   const totalText = formatScaledMarks(overallMarksScaled, scale);
-  const markingBreakdown = rule.questionWeights
-    ? `Earned ${formatScaledMarks(meritEarned, scale)} − deducted ${formatScaledMarks(meritDeducted, scale)} = ${totalText} marks.`
-    : `${meritCorrect} correct × ${awardText} − ${meritIncorrect} incorrect × ${penaltyText} ${blankSign} ${meritSkipped} skipped × ${blankText} = ${totalText} marks.`;
+  const markingBreakdown =
+    rule.questionWeights || review.some((item) => item.acceptedOptionIds)
+      ? `Earned ${formatScaledMarks(meritEarned, scale)} − deducted ${formatScaledMarks(meritDeducted, scale)} = ${totalText} marks.`
+      : `${meritCorrect} correct × ${awardText} − ${meritIncorrect} incorrect × ${penaltyText} ${blankSign} ${meritSkipped} skipped × ${blankText} = ${totalText} marks.`;
 
   return {
     ruleVersionId: rule.id,

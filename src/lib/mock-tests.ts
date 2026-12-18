@@ -52,6 +52,7 @@ export interface StoredQuestionRecord {
   readonly prompt: string;
   readonly options: readonly MockQuestionOption[];
   readonly correctOptionId: string;
+  readonly correctOptionIds?: readonly string[];
   readonly answerSource: AnswerSource;
   readonly explanation?: string;
   readonly passageRef?: string | null;
@@ -121,7 +122,10 @@ export interface MockTestExamPageData {
   readonly totalQuestions: number;
 }
 
+export type MockTestAnswer = string | string[] | null;
+
 export interface ClientMockQuestion {
+  readonly allowsMultiple?: boolean;
   readonly id: string;
   readonly sourcePaperId: string;
   readonly sourceQuestionNumber: number;
@@ -171,6 +175,8 @@ export interface MockQuestionReview {
   readonly topicId: string | null;
   readonly topicLabel: string;
   readonly selectedOptionId: string | null;
+  readonly selectedOptionIds?: readonly string[];
+  readonly acceptedOptionIds?: readonly string[];
   readonly derivedAnswerOptionId: string;
   readonly answerSource: AnswerSource;
   readonly explanation: string | null;
@@ -564,9 +570,26 @@ export function getMockTestSetForClient(
   };
 }
 
+export function validateMockTestAnswer(
+  question: StoredQuestionRecord,
+  answer: MockTestAnswer | undefined,
+): void {
+  if (answer == null) return;
+  const optionIds = Array.isArray(answer) ? answer : [answer];
+  if (
+    Array.isArray(answer) !== Boolean(question.correctOptionIds?.length) ||
+    new Set(optionIds).size !== optionIds.length ||
+    optionIds.some((id) => !question.options.some((option) => option.id === id))
+  ) {
+    throw new MockTestValidationError(
+      `Option "${optionIds.join(', ')}" does not exist on question "${question.id}" or the selection type is invalid.`,
+    );
+  }
+}
+
 export function gradeQuestionList(
   targetQuestions: readonly StoredQuestionRecord[],
-  answers: Readonly<Record<string, string | null | undefined>>,
+  answers: Readonly<Record<string, MockTestAnswer | undefined>>,
 ): {
   counts: { correct: number; incorrect: number; skipped: number };
   review: readonly MockQuestionReview[];
@@ -581,14 +604,7 @@ export function gradeQuestionList(
         `Question "${questionId}" does not belong to this attempt.`,
       );
     }
-    if (rawChoice !== null && rawChoice !== undefined) {
-      const validOptionIds = new Set(question.options.map((opt) => opt.id));
-      if (!validOptionIds.has(rawChoice)) {
-        throw new MockTestValidationError(
-          `Option "${rawChoice}" does not exist on question "${questionId}".`,
-        );
-      }
-    }
+    validateMockTestAnswer(question, rawChoice);
   }
 
   let correct = 0;
@@ -601,12 +617,19 @@ export function gradeQuestionList(
     const selectedOptionId =
       typeof rawChoice === 'string' && rawChoice.length > 0 ? rawChoice : null;
 
+    const selectedOptionIds = Array.isArray(rawChoice) ? rawChoice : [];
+    const acceptedOptionIds = question.correctOptionIds;
     let status: MockQuestionStatus;
-    if (selectedOptionId === null) {
+    if (selectedOptionId === null && selectedOptionIds.length === 0) {
       status = 'skipped';
       skipped += 1;
       retryQuestionIds.push(question.id);
-    } else if (selectedOptionId === question.correctOptionId) {
+    } else if (
+      acceptedOptionIds?.length
+        ? selectedOptionIds.length === acceptedOptionIds.length &&
+          selectedOptionIds.every((id) => acceptedOptionIds.includes(id))
+        : selectedOptionId === question.correctOptionId
+    ) {
       status = 'correct';
       correct += 1;
     } else {
@@ -623,6 +646,9 @@ export function gradeQuestionList(
       topicId: question.topicId,
       topicLabel: formatMockTestLabel(question.topicId),
       selectedOptionId,
+      ...(acceptedOptionIds?.length
+        ? { selectedOptionIds, acceptedOptionIds }
+        : {}),
       derivedAnswerOptionId: question.correctOptionId,
       answerSource: question.answerSource,
       explanation: question.explanation ?? null,
@@ -640,7 +666,7 @@ export function gradeQuestionList(
 export function gradeMockTestSubmission(
   examKey: string,
   setSlug: string,
-  answers: Readonly<Record<string, string | null | undefined>>,
+  answers: Readonly<Record<string, MockTestAnswer | undefined>>,
   questionIds?: readonly string[],
 ): MockTestGradeResult | null {
   const resolved = resolveSetQuestions(examKey, setSlug);

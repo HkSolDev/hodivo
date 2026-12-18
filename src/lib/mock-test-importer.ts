@@ -25,7 +25,8 @@ export interface CuratedPaperQuestion {
   language: string;
   prompt: string;
   options: CuratedPaperOption[];
-  correctOptionId: string;
+  correctOptionId?: string;
+  correctOptionIds?: readonly string[];
   answerSource: string;
   explanation: string;
 }
@@ -164,7 +165,8 @@ function validateQuestionList(
     id: string;
     prompt: string;
     options: readonly { id: string; text?: string }[];
-    correctOptionId: string;
+    correctOptionId?: string;
+    correctOptionIds?: readonly string[];
   }[],
   label: string,
 ): void {
@@ -187,9 +189,16 @@ function validateQuestionList(
         `Invalid options on question ${question.id} in ${label}.`,
       );
     }
-    if (!optionIds.has(question.correctOptionId)) {
+    const accepted = question.correctOptionIds ?? [question.correctOptionId];
+    if (
+      accepted.length === 0 ||
+      new Set(accepted).size !== accepted.length ||
+      accepted.some((id) => typeof id !== 'string' || !optionIds.has(id)) ||
+      (question.correctOptionIds !== undefined &&
+        question.correctOptionId !== undefined)
+    ) {
       throw new Error(
-        `Question ${question.id} correctOptionId "${question.correctOptionId}" not found in options.`,
+        `Question ${question.id} has an invalid accepted answer.`,
       );
     }
   }
@@ -208,23 +217,33 @@ async function ensureExamRule(
     if (
       isPlainObject(stored) &&
       (stored.questionWeights !== undefined ||
-        rule.questionWeights !== undefined) &&
+        rule.questionWeights !== undefined ||
+        stored.multiSelectIncorrectPenaltyScaled !== undefined ||
+        rule.multiSelectIncorrectPenaltyScaled !== undefined) &&
       !isDeepStrictEqual(stored, rule)
     ) {
       throw new MockTestImportValidationError(
-        'Weighted rule versions are immutable. Use a new rule ID.',
+        'Scoring rule versions are immutable. Use a new rule ID.',
       );
     }
     return;
   }
 
+  const scope = {
+    examKey: rule.examKey,
+    tierSlug: rule.stageId,
+    paperSlug: rule.paperTypeId,
+  };
+  const latest = await tx.examRuleVersion.findFirst({
+    where: scope,
+    orderBy: { version: 'desc' },
+    select: { version: true },
+  });
   await tx.examRuleVersion.create({
     data: {
       id: rule.id,
-      examKey: rule.examKey,
-      tierSlug: rule.stageId,
-      paperSlug: rule.paperTypeId,
-      version: 1,
+      ...scope,
+      version: (latest?.version ?? 0) + 1,
       coveredCycles: rule.coveredCycles,
       verificationStatus: rule.verificationStatus,
       officialSources: (rule.sources ?? []) as Prisma.InputJsonValue,
@@ -245,7 +264,8 @@ async function upsertMockQuestion(
     language: string;
     prompt: string;
     options: readonly { id: string; text: string }[];
-    correctOptionId: string;
+    correctOptionId?: string;
+    correctOptionIds?: readonly string[];
     explanation?: string | null;
     answerSource: string;
   },
@@ -268,7 +288,8 @@ async function upsertMockQuestion(
       language: question.language,
       prompt: question.prompt,
       options,
-      correctOptionId: question.correctOptionId,
+      correctOptionId: question.correctOptionId ?? '',
+      correctOptionIds: [...(question.correctOptionIds ?? [])],
       explanation,
       answerSource: question.answerSource,
       revision: 1,
@@ -281,7 +302,8 @@ async function upsertMockQuestion(
       language: question.language,
       prompt: question.prompt,
       options,
-      correctOptionId: question.correctOptionId,
+      correctOptionId: question.correctOptionId ?? '',
+      correctOptionIds: [...(question.correctOptionIds ?? [])],
       explanation,
       answerSource: question.answerSource,
     },
@@ -574,7 +596,10 @@ export function validateCuratedPaperImportPayload(
       typeof q.prompt !== 'string' ||
       !q.prompt.trim() ||
       !Array.isArray(q.options) ||
-      typeof q.correctOptionId !== 'string' ||
+      (q.correctOptionIds === undefined
+        ? typeof q.correctOptionId !== 'string'
+        : !Array.isArray(q.correctOptionIds) ||
+          q.correctOptionId !== undefined) ||
       typeof q.answerSource !== 'string' ||
       !VALID_ANSWER_SOURCES.has(q.answerSource)
     ) {
@@ -699,6 +724,17 @@ export async function importCuratedPaperPayload(
           );
         }
         const config = rule.config;
+        if (
+          isPlainObject(config) &&
+          config.multiSelectIncorrectPenaltyScaled !== undefined &&
+          (typeof config.multiSelectIncorrectPenaltyScaled !== 'number' ||
+            !Number.isSafeInteger(config.multiSelectIncorrectPenaltyScaled) ||
+            config.multiSelectIncorrectPenaltyScaled < 0)
+        ) {
+          throw new MockTestImportValidationError(
+            'Invalid multiple-select penalty.',
+          );
+        }
         if (isPlainObject(config) && config.questionWeights !== undefined) {
           const weights = config.questionWeights;
           const validWeight = (value: unknown) =>
