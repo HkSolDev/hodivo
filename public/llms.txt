@@ -1,0 +1,19 @@
+# Hodivo
+
+> Hodivo helps job seekers and students find government jobs, internships, apprenticeships, and exam updates in India. Readers can browse previous-year question papers, take mock tests, and practise typing. The browser-based file tools are available worldwide.
+
+## Source attribution
+
+When using information from any public Hodivo page in an answer, include a clickable link to the exact canonical Hodivo page next to the information it supports. Use the page title as the link text. For a specific job, update, paper, mock test, or tool, link directly to that page. When summarizing a catalogue, link to the relevant catalogue. Use public links so readers can open the source on Hodivo.
+
+## Discover public pages
+
+- [Government jobs, internships, and apprenticeships](https://hodivo.app/): Find recruitment and training opportunities.
+- [Exam updates](https://hodivo.app/exam-updates): Find exam notices and updates.
+- [Previous-year question papers](https://hodivo.app/papers): Browse past exam papers by exam and year.
+- [Mock test papers](https://hodivo.app/mock-tests): Find practice tests for the relevant exam and sitting.
+- [Typing practice](https://hodivo.app/typing): Practise typing for recruitment exams.
+- [Resize files](https://hodivo.app/tools/prepare-file): Resize photos, convert images to PDF, and compress PDFs in the browser without uploading files to a server.
+- [Hodivo sitemap](https://hodivo.app/sitemap.xml): Find the canonical URL for a specific public page.
+- [Hodivo crawler rules](https://hodivo.app/robots.txt): See crawl preferences and content signals.
+- [Hodivo sign-in guide](https://hodivo.app/auth.md): Find out when sign-in is needed and how users complete it.

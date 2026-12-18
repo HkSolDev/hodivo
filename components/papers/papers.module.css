@@ -113,6 +113,31 @@
   margin-bottom: var(--space-5);
 }
 
+.viewerScroll {
+  block-size: clamp(420px, 75vh, 900px);
+  overflow: auto;
+  scrollbar-width: none;
+  padding: var(--space-4);
+  background: var(--bg-subtle, rgba(127, 127, 127, 0.06));
+}
+
+.viewerScroll canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1 / 1.414;
+  margin: 0 auto var(--space-3);
+  background: white;
+}
+
+.mockAction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
 .viewerToolbar {
   display: flex;
   flex-wrap: wrap;
@@ -121,6 +146,14 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border);
+}
+
+.scrollToolbar {
+  background: linear-gradient(
+    to bottom,
+    var(--surface),
+    var(--bg-subtle, rgba(127, 127, 127, 0.08))
+  );
 }
 
 .viewerControls {

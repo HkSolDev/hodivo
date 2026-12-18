@@ -184,20 +184,18 @@ test('Stage 1: Client payload strips answers and explanations, and server grades
   assert.equal(retryGraded.review.length, 2);
 });
 
-test('Stage 2: MockTestPractice renders Question 1 of 7 one-at-a-time with no duplicate Start step', () => {
+test('Stage 2: MockTestPractice requires an explicit start before showing questions', () => {
   const fullSet = getMockTestSetForClient('ssc-cgl', '2024-tier-2-paper-1');
   assert.ok(fullSet);
   const html = renderToStaticMarkup(
     React.createElement(MockTestPractice, { set: fullSet }),
   );
-  assert.doesNotMatch(html, /Start practice/);
-  assert.match(html, /Question 1 of 7/);
-  assert.match(html, /If a:b = 2:3, b:c = 5:7, then find the ratio c:a\./);
-  // Only Question 1 is visible initially (Question 2 prompt is not rendered)
-  assert.doesNotMatch(html, /If x = 4 \+ √6 and y = 4 - √6/);
+  assert.match(html, /Start practice/);
+  assert.match(html, /7 questions/);
+  assert.doesNotMatch(html, /Question 1 of 7|If a:b = 2:3/);
 });
 
-test('Stage 2: Topic set renders Question 1 of 1 and exam page groups topics under sections', async () => {
+test('Stage 2: Topic preview shows its question count and exam page groups topics under sections', async () => {
   const topicSet = getMockTestSetForClient(
     'ssc-cgl',
     'topic-quantitative-aptitude--ratio-and-proportion',
@@ -207,7 +205,7 @@ test('Stage 2: Topic set renders Question 1 of 1 and exam page groups topics und
   const topicHtml = renderToStaticMarkup(
     React.createElement(MockTestPractice, { set: topicSet }),
   );
-  assert.match(topicHtml, /Question 1 of 1/);
+  assert.match(topicHtml, /1 question · Untimed practice/);
   assert.match(topicHtml, /Untimed practice/);
 
   const examData = getMockTestExamPage('ssc-cgl');
@@ -220,7 +218,7 @@ test('Stage 2: Topic set renders Question 1 of 1 and exam page groups topics und
   assert.match(pageHtml, /Ratio And Proportion/);
   assert.match(pageHtml, /Ranking And Order/);
   assert.match(pageHtml, /One Word Substitution/);
-  assert.match(pageHtml, /Untimed practice · Derived answers/);
+  assert.match(pageHtml, /Untimed practice/);
 });
 
 test('Stage 2: Fastify /api/mock-tests/:examKey/:setSlug/submit requires sign-in, validates payloads, and local store grades full attempt', async () => {

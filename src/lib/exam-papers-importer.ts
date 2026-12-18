@@ -219,9 +219,26 @@ function validateOptionalHash(
   return /^[a-f0-9]{64}$/i.test(value) ? value.toLowerCase() : value;
 }
 
+function sanitizePaperHttpUrl(trimmed: string): string | null {
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') ||
+      parsed.username ||
+      parsed.password
+    ) {
+      return null;
+    }
+    return trimmed;
+  } catch {
+    return null;
+  }
+}
+
 function validateOptionalOfficialUrl(
   raw: unknown,
   field: string,
+  allowThirdPartyHosts = false,
 ): string | null {
   if (raw === undefined || raw === null) return null;
   if (typeof raw !== 'string') {
@@ -241,13 +258,15 @@ function validateOptionalOfficialUrl(
       `${field} must be a single-line URL of at most ${MAX_URL_LENGTH} characters.`,
     );
   }
-  if (isBlockedAggregatorUrl(trimmed)) {
+  if (!allowThirdPartyHosts && isBlockedAggregatorUrl(trimmed)) {
     throw new ImportItemError(
       'blocked_aggregator_url',
       `${field} points to a blocked third-party aggregator.`,
     );
   }
-  const sanitized = sanitizeOfficialUrl(trimmed);
+  const sanitized = allowThirdPartyHosts
+    ? sanitizePaperHttpUrl(trimmed)
+    : sanitizeOfficialUrl(trimmed);
   if (!sanitized) {
     throw new ImportItemError(
       'invalid_official_url',
@@ -388,6 +407,7 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
   const questionPaperOfficialUrl = validateOptionalOfficialUrl(
     raw.questionPaperOfficialUrl,
     'questionPaperOfficialUrl',
+    true,
   );
   const questionPaperHash = validateOptionalHash(
     raw.questionPaperHash,
@@ -408,6 +428,7 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
   const answerKeyOfficialUrl = validateOptionalOfficialUrl(
     raw.answerKeyOfficialUrl,
     'answerKeyOfficialUrl',
+    true,
   );
   const answerKeyHash = validateOptionalHash(
     raw.answerKeyHash,

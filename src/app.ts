@@ -135,7 +135,7 @@ export function buildApp(
   }
   const appAuth =
     auth ?? (config ? createAuth(config, undefined, authStorage) : null);
-  if (appAuth) registerAuthRoutes(app, appAuth);
+  if (appAuth) registerAuthRoutes(app, appAuth, config?.localDummy);
   registerReviewDraftRoutes(app, appAuth, env);
   registerSyncRetryRoutes(app, env, adminDeps);
   registerImportJobsRoutes(app, env, adminDeps);

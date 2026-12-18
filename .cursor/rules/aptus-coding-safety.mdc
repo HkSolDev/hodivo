@@ -26,7 +26,9 @@ alwaysApply: true
 - Do not include sensitive values in URLs, logs, client errors, or telemetry.
 
 ## Quality
-- Follow the production database routing and public content discovery rules in `AGENTS.md` before changing database reads, sync, public routes, or indexing.
+- Follow **Local development and release verification** in `AGENTS.md`. Use the local stack for development requests and data, and verify the affected flow locally before any authorized production change.
+- Before changing a route, data store, import, worker, cache, or deployment, follow the **Production database routing contract** in `AGENTS.md` and read `docs/SLAVE_DB_AND_SYNC.md`. Verify the route through normal startup with distinct primary and replica clients.
+- Preserve public SEO behavior during unrelated changes. For work affecting public URLs, page rendering, metadata, robots, sitemaps, or indexing hooks, follow **Public content discovery** in `AGENTS.md`.
 - Follow `docs/CODING_STANDARD.md` for naming, focused modules, sparse comments,
   skill/version checks, review ownership and context-reset continuity.
 - Add or update tests for behaviour changes.
@@ -69,6 +71,8 @@ alwaysApply: true
 - [ ] Data collection has a documented product purpose.
 
 ### Quality
+- [ ] Development traffic and fixtures stayed on the local stack, and the affected flow passed locally before any authorized production change.
+- Follow **Local development and release verification** in `AGENTS.md`. Use the local stack for development requests and data, and verify the affected flow locally before any authorized production change.
 - [ ] Unit/integration tests pass.
 - [ ] Critical browser flow passes.
 - [ ] Keyboard and no-JavaScript baseline have been checked.

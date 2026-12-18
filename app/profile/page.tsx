@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProfileForm } from '@/components/profile/profile-form';
@@ -65,66 +64,8 @@ export default async function ProfilePage() {
     <ProfileAccess>
       <ProfileForm />
       <ProfileJobsSection />
-      <Suspense fallback={<p>Loading mock test attempts…</p>}>
-        <MockTestAttempts cookie={cookie} />
-      </Suspense>
+      <Link href="/profile/mock-test-history">Mock test history</Link>
       <Link href="/saved">Saved jobs</Link>
     </ProfileAccess>
-  );
-}
-
-async function MockTestAttempts({ cookie }: { cookie: string }) {
-  let attempts:
-    | {
-        id: string;
-        status: string;
-        updatedAt: string;
-        set: { examKey: string; setSlug: string; title: string };
-      }[]
-    | null = null;
-  try {
-    const backend = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-    const response = await fetch(`${backend}/api/mock-tests/attempts`, {
-      headers: { cookie },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
-    if (response.ok) {
-      const data = await response.json();
-      if (Array.isArray(data.attempts)) attempts = data.attempts;
-    }
-  } catch {
-    // The rest of the profile is available if attempt history is down.
-  }
-
-  return (
-    <section aria-labelledby="mock-test-attempts">
-      <h2 id="mock-test-attempts">Mock test attempts</h2>
-      {attempts === null ? (
-        <p>Attempt history is temporarily unavailable.</p>
-      ) : attempts.length === 0 ? (
-        <p>You don’t have any saved mock test attempts yet.</p>
-      ) : (
-        <ul>
-          {attempts.map(({ id, status, set, updatedAt }) => (
-            <li key={id}>
-              <Link
-                href={`/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}?attemptId=${encodeURIComponent(id)}`}
-              >
-                {status === 'finalized' ? 'Review' : 'Resume'} {set.title}
-              </Link>
-              {' · '}
-              <time dateTime={updatedAt}>
-                {new Intl.DateTimeFormat('en-IN', {
-                  dateStyle: 'medium',
-                  timeZone: 'Asia/Kolkata',
-                }).format(new Date(updatedAt))}
-              </time>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }

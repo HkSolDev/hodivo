@@ -27,8 +27,8 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
           {data.exam.examFullName} · {data.totalQuestions}{' '}
           {data.totalQuestions === 1 ? 'question' : 'questions'} available ·{' '}
           {hasTimedPapers
-            ? `Verified papers use official timers (${timedMarkingLabel}); draft papers, section & topic practice are untimed`
-            : 'Untimed practice with derived answers (official timed mocks unavailable pending verified final keys)'}
+            ? `Timed papers (${timedMarkingLabel}); draft papers, section & topic practice are untimed`
+            : 'Untimed practice'}
         </p>
       </header>
 
@@ -46,7 +46,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                 <span className={paperStyles.badge}>
                   {paper.isTimed
                     ? `Timed · ${Math.round((paper.durationSeconds ?? 8100) / 60)} min · ${paper.markingLabel ?? '+3/−1'}`
-                    : 'Untimed practice · Derived answers'}
+                    : 'Untimed practice'}
                 </span>
               </div>
 
@@ -58,9 +58,10 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                   · {paper.questionCount}{' '}
                   {paper.questionCount === 1 ? 'question' : 'questions'}
                 </span>
-                {paper.sittingDate ? (
-                  <span>· Draft sitting {paper.sittingDate}</span>
-                ) : null}
+                {paper.verificationStatus !== 'verified' && (
+                  <span>· Answer key pending verification</span>
+                )}
+                {paper.sittingDate ? <span>· {paper.sittingDate}</span> : null}
               </div>
 
               <div className={styles.setActions}>
@@ -69,7 +70,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                   className={`button button-primary ${styles.startButton}`}
                 >
                   <span>
-                    {paper.isTimed ? 'Start timed paper' : 'Start practice'}
+                    {paper.isTimed ? 'View timed paper' : 'View practice set'}
                   </span>
                   <span aria-hidden="true">→</span>
                 </Link>
@@ -119,7 +120,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                             ? 'question'
                             : 'questions'}
                         </span>
-                        <span>· Untimed practice · Derived answers</span>
+                        <span>· Untimed practice</span>
                       </div>
                     </div>
                     <Link

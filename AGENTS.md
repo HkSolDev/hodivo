@@ -15,6 +15,30 @@ Follow the project-wide, always-on rules in
 and the required checklist. Keep this file's Hodivo-specific architecture and
 learning guidance in force as well.
 
+## Local development and release verification
+
+Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for
+all feature work, bug reproduction, imports, and development testing. Use local
+API, PostgreSQL, Redis, worker, and auth with fixtures or synthetic data. Keep
+production endpoints and credentials out of development runs. Confirm the
+affected flow and focused tests locally before any authorized production change.
+Follow the deployment runbook and report local verification and live results
+separately.
+
+When someone asks how to sign in locally, direct them to
+[Local sign-in](http://localhost:8080/api/auth/local-sign-in) and tell them to
+select **Continue as Local Student**. Google sign-in is optional. If the local
+stack is down, point them to the [startup commands](docs/LOCAL_DEVELOPMENT.md#start-a-development-session).
+
+## Required sync-worker rollout check
+
+Before replacing the production sync worker, verify the candidate image starts
+`src/worker/sync-worker.ts` and uses a worker-specific startup command. The API's
+`/health` response only proves the HTTP server is up. Verify the running worker
+command, its Redis listener, and consumer-group progress before declaring the
+rollout complete. Follow the
+[sync-worker rollout and rollback runbook](docs/SLAVE_DB_AND_SYNC.md#production-sync-worker-rollout).
+
 ## Production database routing contract
 
 Before changing an API route, data loader, import, worker, cache, or deployment,
@@ -75,7 +99,7 @@ eligible for. Real first user: the developer's brother.
 - Matching: plain SQL / rule-based filtering. No vector DB, no embeddings,
   no LangChain/LangGraph until a real multi-step flow demands it — do not add
   these speculatively.
-- Hosting: Cloudflare → Google Cloud Run (`hodivo-frontend-preview`, `asia-south1`) as primary `hodivo.app` origin, Vercel (`hodivo-main`) as mirror + Coolify/Docker on `akash9568` (`aptus-api`, `hodivo-sync-worker`, `hodivo-slave-db`, `hodivo-redis-public`, fallback `aptus-frontend`) + Neon PostgreSQL (writes)
+- Hosting (see the [deployment runbook](docs/VERCEL_AND_TUNNEL_DEPLOYMENT.md)): Cloudflare → Google Cloud Run (`hodivo-frontend-preview`, `asia-south1`) as primary `hodivo.app` origin, Vercel (`hodivo-main`) as mirror + Coolify/Docker on `akash9568` (`aptus-api`, `hodivo-sync-worker`, `hodivo-slave-db`, `hodivo-redis-public`, fallback `aptus-frontend`) + Neon PostgreSQL (writes)
 
 ## Hard rules for extraction schema
 
@@ -118,9 +142,9 @@ Postgres: notifications → web form (edu/category/DOB) → SQL filter → match
 
 - Scraping/extraction runs on a schedule (cron), never on a user request —
   N users just read the same pre-populated Postgres table.
-- Change detection: hash the raw fetched content per source; skip LLM
-  extraction if hash is unchanged since last run. No Redis — Postgres's
-  hash column is the cache.
+- Change detection: hash the raw fetched content per source and skip LLM
+  extraction if the hash is unchanged. Postgres stores this hash. Redis serves
+  the production sync stream and application caches.
 - Before sending PDF/HTML text to the LLM: trim it. Keyword-search for
   section headers (Eligibility, Age Limit, Educational Qualification,
   Category) and slice out just that window — don't send full 100+ page

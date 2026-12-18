@@ -1,0 +1,68 @@
+# Hodivo local development
+
+## First-time setup
+
+Use Node 24, the repository’s pnpm version and Docker with Compose. Run `pnpm install --frozen-lockfile` on a fresh checkout.
+
+```sh
+pnpm dev:local setup
+```
+
+## Start a development session
+
+Open Docker Desktop if it is stopped, then run the following commands in
+separate terminals from the repository root. Leave them running while you work.
+If the database or Redis containers were stopped, run `pnpm dev:local setup`
+first. Setup is safe to rerun and keeps existing data.
+
+```sh
+pnpm dev:local api
+pnpm dev:local worker
+pnpm next:dev
+```
+
+With those running, optionally import the repository’s curated mock-test papers and open [the local catalogue](http://localhost:8080/mock-tests).
+
+```sh
+pnpm dev:local seed
+```
+
+| Service              | Local address           |
+| -------------------- | ----------------------- |
+| Next.js              | `http://localhost:8080` |
+| Fastify              | `http://127.0.0.1:8081` |
+| PostgreSQL primary   | `127.0.0.1:55432`       |
+| PostgreSQL read copy | `127.0.0.1:55433`       |
+| Redis                | `127.0.0.1:56379`       |
+
+Next.js sends API requests to the local Fastify instance. Fastify writes to the primary and serves public reads from the read copy. The sync worker consumes the local Redis stream. Setup applies the same Prisma migrations to both databases. Seed first loads the seven shared SSC preview questions into the local databases, then uses the local admin HTTP API and generated token for the curated papers. The remaining datasets start empty.
+
+The local runner clears inherited service settings, pins local addresses and keeps IndexNow disabled. Fastify, Prisma and the worker start with dotenv directed to `/dev/null`. Next.js can read its usual env files, with its backend URL, site URL, revalidation token and IndexNow flag fixed by the runner. Use the local commands for day-to-day work. Stop infrastructure with `pnpm dev:local down`. The local volumes persist across restarts.
+
+## Sign in as the dummy student
+
+Open [Local sign-in](http://localhost:8080/api/auth/local-sign-in) and select
+**Continue as Local Student**. The first sign-in creates
+`student@hodivo.test` in the local database. Later sign-ins reuse the account
+and its mock-test history. The launcher generates a local session secret during
+setup. The dummy sign-in route is limited to the isolated local stack.
+
+Leave the existing `BACKEND_INTERNAL_URL` in `.env` as it is. The local
+launcher sets it to `http://127.0.0.1:8081` every time you run `pnpm next:dev`.
+If the API is stopped, start the local API. Check
+[frontend health](http://localhost:8080/api/health) to confirm the connection.
+
+## Optional Google OAuth and passkeys
+
+For Google-specific testing, create a separate Google OAuth **Web application** client for development. Use `http://localhost:8080` as the browser origin and authorize `http://localhost:8080/api/auth/callback/google` as the redirect URI. If the Google app is in testing mode, add the account you will use as a test user.
+
+Create the gitignored `.env.hodivo-dev-auth` file with these settings and restart the local API to switch from dummy sign-in to Google. Rename the file and restart to switch back. Generate a fresh auth secret locally with `openssl rand -hex 32`.
+
+```dotenv
+AUTH_ENABLED=true
+BETTER_AUTH_SECRET=<local random secret>
+GOOGLE_CLIENT_ID=<development client ID>
+GOOGLE_CLIENT_SECRET=<development client secret>
+```
+
+Use `localhost` consistently in the browser for Google callbacks and passkeys. After sign-in, verify the local profile, start a timed mock, save an answer, refresh, submit and check history. Use a second test account to check attempt ownership.
