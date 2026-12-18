@@ -14,6 +14,8 @@ import {
   gradeQuestionList,
   MockTestValidationError,
   type ClientMockTestSet,
+  type MockTestAnswer,
+  validateMockTestAnswer,
   type MockTestExamCatalogueItem,
   type MockTestExamPageData,
   type MockTestGradeResult,
@@ -39,6 +41,7 @@ interface DbMockTestStoredQuestion {
   prompt: string;
   options: DbMockTestOption[];
   correctOptionId: string;
+  correctOptionIds?: string[];
   explanation: string;
   answerSource: 'derived' | 'official_provisional' | 'official_final';
 }
@@ -289,6 +292,7 @@ function toStoredQuestion(row: {
   prompt: string;
   options: unknown;
   correctOptionId: string;
+  correctOptionIds?: string[];
   explanation: string;
   answerSource: string;
 }): DbMockTestStoredQuestion {
@@ -304,6 +308,7 @@ function toStoredQuestion(row: {
     prompt: row.prompt,
     options: row.options as DbMockTestOption[],
     correctOptionId: row.correctOptionId,
+    correctOptionIds: row.correctOptionIds,
     explanation: row.explanation,
     answerSource: row.answerSource as DbMockTestStoredQuestion['answerSource'],
   };
@@ -332,7 +337,8 @@ function toSanitizedQuestion(
     topicId: q.topicId,
     language: q.language,
     prompt: q.prompt,
-    options: q.options,
+    options: q.options.map(({ id, text }) => ({ id, text })),
+    ...(q.correctOptionIds?.length ? { allowsMultiple: true } : {}),
     answerSource: q.answerSource,
   };
 }
@@ -427,15 +433,15 @@ function parseExamRule(
 
 function filterOpenAnswers(
   snapshots: readonly DbMockTestStoredQuestion[],
-  incoming: Readonly<Record<string, string | null>>,
+  incoming: Readonly<Record<string, MockTestAnswer>>,
   groupWindows: readonly TimedGroupWindow[],
   atMs: number,
-): Record<string, string | null> {
+): Record<string, MockTestAnswer> {
   if (groupWindows.length === 0) return { ...incoming };
   const sectionByQuestionId = new Map(
     snapshots.map((q) => [q.id, q.sectionId]),
   );
-  const filtered: Record<string, string | null> = {};
+  const filtered: Record<string, MockTestAnswer> = {};
   for (const [questionId, optionId] of Object.entries(incoming)) {
     const sectionId = sectionByQuestionId.get(questionId);
     if (!sectionId) continue;
@@ -454,7 +460,8 @@ function formatRuleMarkingLabel(rule: ExamRuleVersion | null): string | null {
     rule.incorrectPenaltyScaled,
     rule.markingScale,
   );
-  return `+${plus}/−${minus}`;
+  const marks = `+${plus}/−${minus}`;
+  return rule.questionWeights ? `${marks} per mark of question weight` : marks;
 }
 
 function computeDeadlineAtMs(
@@ -585,9 +592,9 @@ export function createMockTestDbAttemptStore(
       ownerToken: string;
       examKey: string;
       questionId: string;
-      optionId: string | null;
+      optionId: MockTestAnswer;
     }): Promise<{
-      acceptedAnswers: Record<string, string | null>;
+      acceptedAnswers: Record<string, MockTestAnswer>;
       serverNowMs: number;
     } | null> {
       const atMs = now();
@@ -616,14 +623,7 @@ export function createMockTestDbAttemptStore(
             `Question "${input.questionId}" does not belong to this attempt.`,
           );
         }
-        if (
-          input.optionId !== null &&
-          !question.options.some((opt) => opt.id === input.optionId)
-        ) {
-          throw new MockTestValidationError(
-            `Option "${input.optionId}" does not exist on question "${input.questionId}".`,
-          );
-        }
+        validateMockTestAnswer(question, input.optionId);
 
         const rule =
           attempt.priorAttemptId === null
@@ -657,8 +657,8 @@ export function createMockTestDbAttemptStore(
           );
         }
 
-        const acceptedAnswers: Record<string, string | null> = {
-          ...(attempt.selections as Record<string, string | null>),
+        const acceptedAnswers: Record<string, MockTestAnswer> = {
+          ...(attempt.selections as Record<string, MockTestAnswer>),
           [input.questionId]: input.optionId,
         };
         const updated = await tx.mockTestAttempt.updateMany({
@@ -702,9 +702,12 @@ export function createMockTestDbAttemptStore(
         attemptId: attempt.id,
         questionIds: attempt.questionIds as string[],
         questions: snapshots.map(toSanitizedQuestion),
-        selections: attempt.selections as Record<string, string | null>,
+        selections: attempt.selections as Record<string, MockTestAnswer>,
         status: attempt.status,
-        result: attempt.result as MockTestGradeResult | null,
+        result:
+          attempt.status === 'finalized'
+            ? (attempt.result as MockTestGradeResult | null)
+            : null,
         groupWindows,
         deadlineAtMs,
         serverNowMs: now(),
@@ -728,7 +731,7 @@ export function createMockTestDbAttemptStore(
       ownerToken: string;
       examKey: string;
       setSlug: string;
-      answers: Record<string, string | null>;
+      answers: Record<string, MockTestAnswer>;
     }): Promise<MockTestGradeResult | null> {
       const attempt = await database.mockTestAttempt.findUnique({
         where: { id: input.attemptId },
@@ -757,7 +760,7 @@ export function createMockTestDbAttemptStore(
       const groupWindows = buildGroupWindows(rule, startedAtMs);
       const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
       const storedSelections =
-        (attempt.selections as Record<string, string | null>) ?? {};
+        (attempt.selections as Record<string, MockTestAnswer>) ?? {};
       const atMs = now();
       const allowIncomingOverall =
         groupWindows.length > 0 ||
@@ -766,7 +769,7 @@ export function createMockTestDbAttemptStore(
       const openIncoming = allowIncomingOverall
         ? filterOpenAnswers(snapshots, input.answers, groupWindows, atMs)
         : {};
-      const finalAnswers: Record<string, string | null> = {
+      const finalAnswers: Record<string, MockTestAnswer> = {
         ...storedSelections,
         ...openIncoming,
       };
@@ -1152,7 +1155,9 @@ export function createMockTestDbAttemptStore(
         verificationStatus:
           setMeta?.verificationStatus ?? meta.verificationStatus,
         previewNote: rule
-          ? 'Timed paper with official marking rules and server-enforced section timers.'
+          ? rule.questionWeights
+            ? 'Timed practice with marking weighted by question.'
+            : 'Timed paper with official marking rules and server-enforced section timers.'
           : 'Untimed practice with official final keys.',
         questionCount: resolved.questions.length,
         questions: resolved.questions.map((q) => ({
@@ -1164,7 +1169,8 @@ export function createMockTestDbAttemptStore(
           topicId: q.topicId,
           topicLabel: formatMockTestLabel(q.topicId),
           prompt: q.prompt,
-          options: q.options,
+          options: q.options.map(({ id, text }) => ({ id, text })),
+          ...(q.correctOptionIds?.length ? { allowsMultiple: true } : {}),
         })),
         isTimed: Boolean(rule),
         ruleVersionId: rule?.id ?? null,

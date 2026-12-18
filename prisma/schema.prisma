@@ -827,6 +827,7 @@ model MockQuestion {
   prompt               String
   options              Json
   correctOptionId      String
+  correctOptionIds     String[]   @default([])
   explanation          String
   answerSource         String
   revision             Int        @default(1)

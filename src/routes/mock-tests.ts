@@ -2,14 +2,29 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { AppAuth } from '../auth/auth.js';
 import { requireSession } from '../auth/require-session.js';
 import { prisma, prismaRead } from '../db.js';
-import { MockTestValidationError } from '../lib/mock-tests.js';
+import {
+  MockTestValidationError,
+  type MockTestAnswer,
+} from '../lib/mock-tests.js';
 import { createMockTestDbAttemptStore } from '../lib/mock-test-db-attempts.js';
 
 const SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
 
+function isOptionId(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 32;
+}
+
+function isAnswer(value: unknown): value is MockTestAnswer {
+  return (
+    value === null ||
+    isOptionId(value) ||
+    (Array.isArray(value) && value.length <= 32 && value.every(isOptionId))
+  );
+}
+
 function parseSubmitBody(body: unknown): {
   attemptId: string;
-  answers: Record<string, string | null>;
+  answers: Record<string, MockTestAnswer>;
 } | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const record = body as Record<string, unknown>;
@@ -28,17 +43,12 @@ function parseSubmitBody(body: unknown): {
   ) {
     return null;
   }
-  const answers: Record<string, string | null> = {};
+  const answers: Record<string, MockTestAnswer> = {};
   for (const [key, value] of Object.entries(
     rawAnswers as Record<string, unknown>,
   )) {
-    if (value === null) {
-      answers[key] = null;
-    } else if (typeof value === 'string' && value.length <= 32) {
-      answers[key] = value;
-    } else {
-      return null;
-    }
+    if (!isAnswer(value) && value !== '') return null;
+    answers[key] = value;
   }
   return { attemptId: record.attemptId, answers };
 }
@@ -46,7 +56,7 @@ function parseSubmitBody(body: unknown): {
 function parseAnswerBody(body: unknown): {
   attemptId: string;
   questionId: string;
-  optionId: string | null;
+  optionId: MockTestAnswer;
 } | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const record = body as Record<string, unknown>;
@@ -61,14 +71,7 @@ function parseAnswerBody(body: unknown): {
     return null;
   }
   const optionId = record.optionId;
-  if (
-    optionId !== null &&
-    (typeof optionId !== 'string' ||
-      optionId.length === 0 ||
-      optionId.length > 32)
-  ) {
-    return null;
-  }
+  if (!isAnswer(optionId)) return null;
   return {
     attemptId: record.attemptId,
     questionId: record.questionId,

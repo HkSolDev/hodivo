@@ -6,6 +6,7 @@ import {
   MockTestValidationError,
   gradeQuestionList,
   type MockQuestionReview,
+  type MockTestAnswer,
   type StoredQuestionRecord,
   type VerificationStatus,
 } from './mock-tests.js';
@@ -55,6 +56,8 @@ export interface MarkingScheme {
 }
 
 export interface ExamRuleVersion extends MarkingScheme {
+  readonly multiSelectIncorrectPenaltyScaled?: number;
+  readonly questionWeights?: Readonly<Record<string, number>>;
   readonly id: string;
   readonly examKey: string;
   readonly stageId: string;
@@ -122,6 +125,11 @@ export interface ScoredMockResult {
 }
 
 export function formatScaledMarks(scaled: number, scale: number): string {
+  if (scale === 3 && scaled % 3 !== 0) {
+    const absolute = Math.abs(scaled);
+    const whole = Math.floor(absolute / 3);
+    return `${scaled < 0 ? '−' : ''}${whole || ''}${absolute % 3 === 1 ? '⅓' : '⅔'}`;
+  }
   const value = scaled / scale;
   return Number.isInteger(value)
     ? String(value)
@@ -433,7 +441,7 @@ export function resolveGeneratedMock(
 
 export function scoreQuestionsWithRule(
   questions: readonly StoredQuestionRecord[],
-  answers: Readonly<Record<string, string | null | undefined>>,
+  answers: Readonly<Record<string, MockTestAnswer | undefined>>,
   rule: ExamRuleVersion | null,
 ): ScoredMockResult {
   const graded = gradeQuestionList(questions, answers);
@@ -469,7 +477,9 @@ export function scoreQuestionsWithRule(
     }
   >();
 
-  for (const item of graded.review) {
+  let meritEarned = 0;
+  let meritDeducted = 0;
+  const review = graded.review.map((item) => {
     const ruleSec = ruleSectionById.get(item.sectionId);
     const entry = sectionAccum.get(item.sectionId) ?? {
       label: ruleSec?.label ?? item.sectionLabel,
@@ -482,19 +492,31 @@ export function scoreQuestionsWithRule(
       maxMarksScaled: 0,
     };
 
-    entry.maxMarksScaled += rule.correctAwardScaled;
-    if (item.status === 'correct') {
-      entry.correct += 1;
-      entry.marksScaled += rule.correctAwardScaled;
-    } else if (item.status === 'incorrect') {
-      entry.incorrect += 1;
-      entry.marksScaled -= rule.incorrectPenaltyScaled;
-    } else {
-      entry.skipped += 1;
-      entry.marksScaled += rule.blankAwardScaled;
+    const weight = rule.questionWeights ? rule.questionWeights[item.id] : 1;
+    if (!Number.isSafeInteger(weight) || weight < 1) {
+      throw new MockTestValidationError(
+        `Missing or invalid weight for question "${item.id}".`,
+      );
+    }
+    const marksScaled =
+      weight *
+      (item.status === 'correct'
+        ? rule.correctAwardScaled
+        : item.status === 'incorrect'
+          ? -(item.acceptedOptionIds
+              ? (rule.multiSelectIncorrectPenaltyScaled ?? 0)
+              : rule.incorrectPenaltyScaled)
+          : rule.blankAwardScaled);
+    entry.maxMarksScaled += weight * rule.correctAwardScaled;
+    entry[item.status] += 1;
+    entry.marksScaled += marksScaled;
+    if (!entry.qualifyingOnly) {
+      meritEarned += Math.max(marksScaled, 0);
+      meritDeducted += Math.max(-marksScaled, 0);
     }
     sectionAccum.set(item.sectionId, entry);
-  }
+    return { ...item, marksScaled };
+  });
 
   const sectionScores: SectionScoreSummary[] = Array.from(
     sectionAccum.entries(),
@@ -538,7 +560,10 @@ export function scoreQuestionsWithRule(
   const blankSign = rule.blankAwardScaled < 0 ? '−' : '+';
   const blankText = formatScaledMarks(Math.abs(rule.blankAwardScaled), scale);
   const totalText = formatScaledMarks(overallMarksScaled, scale);
-  const markingBreakdown = `${meritCorrect} correct × ${awardText} − ${meritIncorrect} incorrect × ${penaltyText} ${blankSign} ${meritSkipped} skipped × ${blankText} = ${totalText} marks.`;
+  const markingBreakdown =
+    rule.questionWeights || review.some((item) => item.acceptedOptionIds)
+      ? `Earned ${formatScaledMarks(meritEarned, scale)} − deducted ${formatScaledMarks(meritDeducted, scale)} = ${totalText} marks.`
+      : `${meritCorrect} correct × ${awardText} − ${meritIncorrect} incorrect × ${penaltyText} ${blankSign} ${meritSkipped} skipped × ${blankText} = ${totalText} marks.`;
 
   return {
     ruleVersionId: rule.id,
@@ -550,7 +575,7 @@ export function scoreQuestionsWithRule(
     rawMaxMarksScaled,
     markingBreakdown,
     sectionScores,
-    review: graded.review,
+    review,
     retryQuestionIds: graded.retryQuestionIds,
   };
 }

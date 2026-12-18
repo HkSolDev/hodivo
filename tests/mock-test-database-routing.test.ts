@@ -62,3 +62,67 @@ test('signed-in attempt resume and history read from the replica', async (t) => 
   assert.deepEqual(list.json(), { attempts: [] });
   assert.equal(history.mock.callCount(), 1);
 });
+
+test('resume returns choices but hides the key and any result until finalization', async (t) => {
+  const { registerMockTestRoutes } =
+    await import('../src/routes/mock-tests.js');
+  const savedResult = { review: [{ derivedAnswerOptionId: 'b' }] };
+  const attempt = {
+    id: 'test-attempt',
+    ownerToken: 'user:test-user',
+    set: { examKey: 'test-exam' },
+    questionIds: ['q1'],
+    questionSnapshots: [
+      {
+        id: 'q1',
+        options: [{ id: 'a', text: 'First choice', isCorrect: false }],
+        correctOptionIds: ['b', 'c'],
+        explanation: 'Answer explanation',
+      },
+    ],
+    selections: { q1: ['a'] },
+    status: 'in_progress',
+    result: savedResult,
+    createdAt: new Date(),
+    priorAttemptId: null,
+    ruleVersion: null,
+  };
+  const database = {
+    mockTestAttempt: { findUnique: async () => attempt },
+  } as unknown as Parameters<typeof registerMockTestRoutes>[2];
+  const auth = {
+    api: {
+      getSession: async () => ({
+        user: { id: 'test-user', email: 'student@example.com' },
+        session: {
+          id: 'test-session',
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      }),
+    },
+  } as unknown as Parameters<typeof registerMockTestRoutes>[1];
+  const app = Fastify();
+  t.after(() => app.close());
+  registerMockTestRoutes(app, auth, database, database);
+  const url =
+    '/api/mock-tests/test-exam/test-set/attempt?attemptId=test-attempt';
+
+  const active = await app.inject(url);
+  assert.equal(active.statusCode, 200);
+  const body = active.json();
+  assert.equal(body.result, null);
+  assert.deepEqual(body.selections, { q1: ['a'] });
+  assert.equal(body.questions[0].allowsMultiple, true);
+  assert.deepEqual(body.questions[0].options, [
+    { id: 'a', text: 'First choice' },
+  ]);
+  assert.doesNotMatch(
+    active.body,
+    /correctOptionId|explanation|derivedAnswerOptionId/,
+  );
+
+  attempt.status = 'finalized';
+  const completed = await app.inject(url);
+  assert.equal(completed.statusCode, 200);
+  assert.deepEqual(completed.json().result, savedResult);
+});

@@ -6,6 +6,7 @@ import type {
   ClientMockQuestion,
   ClientMockTestSet,
   MockTestGradeResult,
+  MockTestAnswer,
 } from '../../src/lib/mock-tests';
 import type {
   SectionScoreSummary,
@@ -33,6 +34,11 @@ export interface ScoredDisplayFields {
 export type MockTestDisplayResult = MockTestGradeResult & ScoredDisplayFields;
 
 function formatMarks(scaled: number, scale: number): string {
+  if (scale === 3 && scaled % 3 !== 0) {
+    const absolute = Math.abs(scaled);
+    const whole = Math.floor(absolute / 3);
+    return `${scaled < 0 ? '−' : ''}${whole || ''}${absolute % 3 === 1 ? '⅓' : '⅔'}`;
+  }
   const value = scaled / scale;
   return Number.isInteger(value)
     ? String(value)
@@ -67,7 +73,7 @@ export function MockTestPractice({
   const [resuming, setResuming] = useState(Boolean(initialAttemptId));
   const [resumeError, setResumeError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string | null>>({});
+  const [answers, setAnswers] = useState<Record<string, MockTestAnswer>>({});
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +110,7 @@ export function MockTestPractice({
           attemptId?: string;
           questionIds?: string[];
           questions?: ClientMockQuestion[];
-          selections?: Record<string, string | null>;
+          selections?: Record<string, MockTestAnswer>;
           result?: MockTestDisplayResult | null;
           groupWindows?: TimedGroupWindow[];
           deadlineAtMs?: number | null;
@@ -198,8 +204,8 @@ export function MockTestPractice({
     Math.max(0, activeQuestions.length - 1),
   );
   const currentQuestion = activeQuestions[safeIndex] ?? activeQuestions[0];
-  const answeredCount = activeQuestions.filter(
-    (q) => typeof answers[q.id] === 'string' && answers[q.id] !== null,
+  const answeredCount = activeQuestions.filter((q) =>
+    Boolean(answers[q.id]?.length),
   ).length;
   const blankCount = activeQuestions.length - answeredCount;
 
@@ -212,7 +218,7 @@ export function MockTestPractice({
     });
   };
 
-  const persistAnswer = (questionId: string, optionId: string | null) => {
+  const persistAnswer = (questionId: string, optionId: MockTestAnswer) => {
     if (!attemptId) return;
     const savePromise = (async (): Promise<boolean> => {
       await pendingSaveRef.current;
@@ -226,7 +232,7 @@ export function MockTestPractice({
           },
         );
         const data = (await response.json().catch(() => ({}))) as {
-          acceptedAnswers?: Record<string, string | null>;
+          acceptedAnswers?: Record<string, MockTestAnswer>;
           serverNowMs?: number;
           error?: string;
         };
@@ -250,7 +256,7 @@ export function MockTestPractice({
     });
   };
 
-  const selectOption = (questionId: string, optionId: string) => {
+  const selectOption = (questionId: string, optionId: MockTestAnswer) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
     setConfirmingSkip(false);
     persistAnswer(questionId, optionId);
@@ -563,9 +569,7 @@ export function MockTestPractice({
       <nav className={styles.navigator} aria-label="Question navigator">
         {activeQuestions.map((question, idx) => {
           const isCurrent = idx === currentIndex;
-          const isAnswered =
-            typeof answers[question.id] === 'string' &&
-            answers[question.id] !== null;
+          const isAnswered = Boolean(answers[question.id]?.length);
           return (
             <button
               key={question.id}
@@ -601,7 +605,7 @@ export function MockTestPractice({
             <span>· {currentQuestion.sectionLabel}</span>
             <span>· {currentQuestion.topicLabel}</span>
           </div>
-          {selected ? (
+          {selected?.length ? (
             <button
               type="button"
               className={styles.clearButton}
@@ -618,15 +622,38 @@ export function MockTestPractice({
           className={styles.optionsList}
           aria-label={`Question ${currentIndex + 1} options`}
         >
+          <legend>
+            {currentQuestion.allowsMultiple
+              ? 'Select all that apply'
+              : 'Select one answer'}
+          </legend>
           {currentQuestion.options.map((option) => {
-            const isSelected = selected === option.id;
+            const selectedIds = Array.isArray(selected) ? selected : [];
+            const isSelected = currentQuestion.allowsMultiple
+              ? selectedIds.includes(option.id)
+              : selected === option.id;
             return (
               <button
                 key={option.id}
                 type="button"
                 className={styles.optionButton}
-                aria-pressed={isSelected}
-                onClick={() => selectOption(currentQuestion.id, option.id)}
+                role={currentQuestion.allowsMultiple ? 'checkbox' : undefined}
+                aria-checked={
+                  currentQuestion.allowsMultiple ? isSelected : undefined
+                }
+                aria-pressed={
+                  currentQuestion.allowsMultiple ? undefined : isSelected
+                }
+                onClick={() =>
+                  selectOption(
+                    currentQuestion.id,
+                    currentQuestion.allowsMultiple
+                      ? isSelected
+                        ? selectedIds.filter((id) => id !== option.id)
+                        : [...selectedIds, option.id]
+                      : option.id,
+                  )
+                }
               >
                 <span className={styles.optionKey} aria-hidden="true">
                   {option.id.toUpperCase()}
@@ -883,6 +910,10 @@ export function MockTestResultsView({
                 </div>
                 <span className={`${styles.statusBadge} ${statusClass}`}>
                   {statusText}
+                  {typeof item.marksScaled === 'number' &&
+                  typeof result.markingScale === 'number'
+                    ? ` · ${item.marksScaled > 0 ? '+' : ''}${formatMarks(item.marksScaled, result.markingScale)} marks`
+                    : ''}
                 </span>
               </div>
 
@@ -895,16 +926,27 @@ export function MockTestResultsView({
                   <span className={styles.reviewLabel}>Your answer:</span>
                   <span>
                     {question
-                      ? optionLabel(question, item.selectedOptionId)
-                      : (item.selectedOptionId ?? 'Skipped')}
+                      ? item.selectedOptionIds?.length
+                        ? item.selectedOptionIds
+                            .map((id) => optionLabel(question, id))
+                            .join(', ')
+                        : optionLabel(question, item.selectedOptionId)
+                      : item.selectedOptionIds?.join(', ') ||
+                        item.selectedOptionId ||
+                        'Skipped'}
                   </span>
                 </div>
                 <div className={styles.reviewRow}>
                   <span className={styles.reviewLabel}>Correct answer:</span>
                   <strong>
                     {question
-                      ? optionLabel(question, item.derivedAnswerOptionId)
-                      : item.derivedAnswerOptionId}
+                      ? item.acceptedOptionIds
+                        ? item.acceptedOptionIds
+                            .map((id) => optionLabel(question, id))
+                            .join(', ')
+                        : optionLabel(question, item.derivedAnswerOptionId)
+                      : (item.acceptedOptionIds?.join(', ') ??
+                        item.derivedAnswerOptionId)}
                   </strong>
                 </div>
                 {item.explanation ? (

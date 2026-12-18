@@ -134,3 +134,7 @@ Start collecting at the [SSC answer-key archive](https://ssc.gov.in/home/answer-
 | ----- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0     | In progress | Catalogue timing badge and replica-routing checks passed. The local baseline includes the imported SSC GD sitting. Browser expiry and retry passed on the one-minute fixture. Next, reconcile exact PDF matches for the other families and verify paper-specific timing before enabling timed mode. |
 | 1–5   | Planned     | One scoped work item at a time after the preceding acceptance checks                                                                                                                                                                                                                                |
+
+### Local GATE EE 2026 scoring pilot
+
+The 24-question MCQ subset uses a versioned rule with the official question weights and third-mark deductions. Local primary and replica import succeeded. A signed-in API submission verified 1 correct, 2 incorrect, and 21 skipped for **1 / 34 marks**, with per-question awards of +2, −⅓, −⅔, and 0. This is a practice subset of the original sitting. Multi-select, numeric answers, and marks-to-all remain open.
