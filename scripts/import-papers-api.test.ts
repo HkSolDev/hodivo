@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { createClient } from 'redis';
 import { buildApp } from '../src/app.js';
-import { runIdempotentPaperBatchImport } from '../src/lib/exam-papers-importer.js';
+import {
+  runIdempotentPaperBatchImport,
+  validateImportPaper,
+} from '../src/lib/exam-papers-importer.js';
 import { SYNC_STREAM_KEY } from '../src/lib/sync-queue.js';
 import {
   applySyncEvent,
@@ -139,8 +142,65 @@ await test('POST /api/admin/import-papers enforces auth, Idempotency-Key, bounde
   assert.equal(overBodyLimit.statusCode, 413);
 });
 
+await test('validateImportPaper accepts third-party CDN URLs for questionPaperOfficialUrl and answerKeyOfficialUrl while preserving R2 and credential checks', () => {
+  const careerPower = validateImportPaper(
+    makePaper(10, {
+      questionPaperOfficialUrl:
+        'https://www.careerpower.in/blog/wp-content/uploads/2026/11/29132606/UKPSC-PCS-GS-Prelims-Question-29-Nov-2026.pdf',
+      answerKeyOfficialUrl: null,
+    }),
+  );
+  assert.equal(
+    careerPower.questionPaperOfficialUrl,
+    'https://www.careerpower.in/blog/wp-content/uploads/2026/11/29132606/UKPSC-PCS-GS-Prelims-Question-29-Nov-2026.pdf',
+  );
+
+  const testbookAndFreeJobAlert = validateImportPaper(
+    makePaper(11, {
+      questionPaperOfficialUrl:
+        'https://cdn.testbook.com/1793605920599-SSC%20JE.pdf/1793605920.pdf',
+      answerKeyOfficialUrl:
+        'https://img.freejobalert.com/uploads/2023/04/Final-Answer-Key-UKPSC-Patwari-Posts.pdf',
+    }),
+  );
+  assert.equal(
+    testbookAndFreeJobAlert.questionPaperOfficialUrl,
+    'https://cdn.testbook.com/1793605920599-SSC%20JE.pdf/1793605920.pdf',
+  );
+  assert.equal(
+    testbookAndFreeJobAlert.answerKeyOfficialUrl,
+    'https://img.freejobalert.com/uploads/2023/04/Final-Answer-Key-UKPSC-Patwari-Posts.pdf',
+  );
+
+  assert.throws(
+    () =>
+      validateImportPaper(
+        makePaper(12, {
+          questionPaperR2Url: 'https://www.sarkariresult.com/nda-paper.pdf',
+        }),
+      ),
+    (err: unknown) =>
+      err instanceof Error &&
+      'errorCode' in err &&
+      err.errorCode === 'blocked_aggregator_url',
+  );
+
+  assert.throws(
+    () =>
+      validateImportPaper(
+        makePaper(13, {
+          answerKeyOfficialUrl: 'https://user:pass@upsc.gov.in/key.pdf',
+        }),
+      ),
+    (err: unknown) =>
+      err instanceof Error &&
+      'errorCode' in err &&
+      err.errorCode === 'invalid_official_url',
+  );
+});
+
 await test(
-  'import-papers normalizes slugs via slugifySegment, allows files.hodivo.app, isolates item validation failures, and commits valid items + SyncOutbox',
+  'import-papers normalizes slugs via slugifySegment, allows files.hodivo.app and third-party paper CDNs, isolates item validation failures, and commits valid items + SyncOutbox',
   { skip: !connection },
   async (t) => {
     const { database } = await authDatabase(t, connection!);
@@ -168,9 +228,11 @@ await test(
             slug: '2026 NDA (I) Mathematics!!',
             questionPaperR2Url:
               'https://files.hodivo.app/papers/upsc-nda/2026-nda-1.pdf',
+            questionPaperOfficialUrl:
+              'https://cdn.testbook.com/nda-paper.pdf',
           }),
           makePaper(2, {
-            questionPaperOfficialUrl:
+            questionPaperR2Url:
               'https://www.sarkariresult.com/nda-paper.pdf',
           }),
           makePaper(3, {
