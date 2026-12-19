@@ -20,10 +20,15 @@
   margin-bottom: var(--space-4);
 }
 
-.indexHeader h1 {
+.indexHeader h1,
+.loadingTitle {
   margin: 0;
   font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem);
   line-height: 1.2;
+}
+
+.loadingTitle {
+  font-weight: 700;
 }
 
 .indexHeader p {
@@ -99,10 +104,16 @@
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
   padding-bottom: var(--space-2);
+}
+
+.tabs > [role='tab'] {
+  max-inline-size: 100%;
+  white-space: normal;
 }
 
 .viewerShell {
@@ -130,6 +141,17 @@
   background: white;
 }
 
+.viewerScroll canvas[data-pdf-page='1']:not([data-rendered-page]) {
+  background:
+    linear-gradient(var(--line), var(--line)) 12% 11% / 50% 2% no-repeat,
+    repeating-linear-gradient(to bottom, var(--soft) 0 3%, transparent 3% 12%)
+      50% 24% / 76% 42% no-repeat var(--surface);
+}
+
+.viewerScroll canvas[width] {
+  aspect-ratio: auto;
+}
+
 .mockAction {
   display: flex;
   flex-wrap: wrap;
@@ -149,11 +171,43 @@
 }
 
 .scrollToolbar {
-  background: linear-gradient(
-    to bottom,
-    var(--surface),
-    var(--bg-subtle, rgba(127, 127, 127, 0.08))
-  );
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--surface) 78%, white 12%) 0%,
+      color-mix(in srgb, var(--surface) 62%, transparent) 55%,
+      color-mix(in srgb, var(--surface) 70%, var(--soft) 20%) 100%
+    ),
+    radial-gradient(
+      ellipse at 70% 60%,
+      color-mix(in srgb, var(--accent) 20%, transparent),
+      transparent 72%
+    );
+
+  /* Apple-style frosted blur + color vibrancy boost */
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+
+  /* Crisp bottom hairline + glossy top inner edge */
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--surface) 40%, rgb(255 255 255 / 14%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    inset 0 -1px 0 rgb(255 255 255 / 6%),
+    0 4px 16px rgb(0 0 0 / 6%);
+
+  /* Smooth transitions if you toggle a scrolled state */
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.scrollToolbar :is(.viewerControls, .viewerDownload) {
+  min-inline-size: 0;
+}
+
+.scrollToolbar .viewerDownload > :is(a, button) {
+  max-inline-size: 100%;
 }
 
 .viewerControls {
@@ -170,7 +224,12 @@
   margin-bottom: var(--space-3);
 }
 
-.viewerControls button {
+.viewerDownload {
+  margin-inline-start: auto;
+}
+
+.viewerControls button,
+.viewerDownload > :is(a, button) {
   min-inline-size: 44px;
   min-block-size: 44px;
 }

@@ -1,14 +1,19 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { preload } from 'react-dom';
 import type { PdfReader } from '../../lib/prepare-file/pdf';
 import { loadVendorScript, vendorRoot } from '../../lib/prepare-file/vendor';
 import {
   formatFileSize,
+  paperPdfProxyUrl,
   PDF_VIEWER_LOAD_OPTIONS,
   safePaperPdfUrl,
 } from './papers-data';
 import styles from './papers.module.css';
+
+const pdfScript = 'pdfjs/pdf.min.js';
+const pdfWorkerUrl = `${vendorRoot}/pdfjs/pdf.worker.min.js`;
 
 export function PdfCanvasViewer({
   url: rawUrl,
@@ -23,19 +28,30 @@ export function PdfCanvasViewer({
   label: string;
   inlineOnly?: boolean;
 }) {
-  const url = safePaperPdfUrl(rawUrl);
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
+  const hostedUrl = safePaperPdfUrl(rawUrl);
+  const url =
+    paperPdfProxyUrl(hostedUrl) ||
+    hostedUrl ||
+    (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
+      ? '/api/papers/kerala-assistant-2024-answer-key'
+      : paperPdfProxyUrl(officialUrl)) ||
+    officialUrl;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfReader | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [numPages, setNumPages] = useState(0);
+  const [scrollWidth, setScrollWidth] = useState(0);
+  const [firstPagePainted, setFirstPagePainted] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
     url ? 'loading' : 'idle',
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  if (url) preload(`${vendorRoot}/${pdfScript}`, { as: 'script' });
 
   useEffect(() => {
     if (!url) {
@@ -50,16 +66,17 @@ export function PdfCanvasViewer({
     setStatus('loading');
     setErrorMessage(null);
     setPageNumber(1);
+    setFirstPagePainted(false);
 
     async function loadDocument() {
       try {
-        await loadVendorScript('pdfjs/pdf.min.js');
+        await loadVendorScript(pdfScript);
         if (cancelled) return;
         const pdfjsLib = window.pdfjsLib;
         if (!pdfjsLib) {
           throw new Error('PDF viewer script did not initialize.');
         }
-        pdfjsLib.GlobalWorkerOptions.workerSrc = `${vendorRoot}/pdfjs/pdf.worker.min.js`;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
         const task = pdfjsLib.getDocument({
           url: url as string,
           isEvalSupported: false,
@@ -74,14 +91,10 @@ export function PdfCanvasViewer({
         docRef.current = doc;
         setNumPages(doc.numPages);
         setStatus('ready');
-      } catch (err) {
+      } catch {
         if (cancelled) return;
         setStatus('error');
-        setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : 'Could not load PDF preview. Use the direct download link below.',
-        );
+        setErrorMessage('Could not load this PDF preview.');
       }
     }
 
@@ -96,10 +109,21 @@ export function PdfCanvasViewer({
   }, [url]);
 
   useEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setScrollWidth(Math.floor(entry.contentRect.width));
+    });
+    observer.observe(scroll);
+    return () => observer.disconnect();
+  }, [inlineOnly, url]);
+
+  useEffect(() => {
     const doc = docRef.current;
     const scroll = scrollRef.current;
     const canvas = canvasRef.current;
-    if (status !== 'ready' || !doc || (!scroll && !canvas)) return;
+    if (status !== 'ready' || !doc || (scroll ? !scrollWidth : !canvas)) return;
 
     let cancelled = false;
     const renderTasks = new Set<{ cancel: () => void }>();
@@ -111,15 +135,21 @@ export function PdfCanvasViewer({
       if (cancelled) return;
 
       const width = target.parentElement?.clientWidth;
-      const containerWidth = width ? Math.max(280, width - 32) : 760;
       const baseViewport = page.getViewport({ scale: 1 });
-      const fitScale = Math.min(1.6, containerWidth / baseViewport.width);
+      const fitScale = scroll
+        ? scrollWidth / baseViewport.width
+        : Math.min(
+            1.6,
+            (width ? Math.max(280, width - 32) : 760) / baseViewport.width,
+          );
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const viewport = page.getViewport({ scale: fitScale * zoom * dpr });
       target.width = Math.floor(viewport.width);
       target.height = Math.floor(viewport.height);
-      target.style.width = `${Math.floor(viewport.width / dpr)}px`;
-      target.style.height = `${Math.floor(viewport.height / dpr)}px`;
+      if (!scroll) {
+        target.style.width = `${Math.floor(viewport.width / dpr)}px`;
+        target.style.height = `${Math.floor(viewport.height / dpr)}px`;
+      }
 
       const ctx = target.getContext('2d');
       if (!ctx) return;
@@ -133,63 +163,90 @@ export function PdfCanvasViewer({
       }
     }
 
-    function render(target: HTMLCanvasElement, number: number) {
-      void renderPage(target, number).catch(() => {
+    async function render(target: HTMLCanvasElement, number: number) {
+      try {
+        await renderPage(target, number);
+        if (!cancelled && number === 1) setFirstPagePainted(true);
+      } catch {
         if (cancelled) return;
         setStatus('error');
         setErrorMessage('Could not render this page.');
-      });
+      }
     }
 
     let observer: IntersectionObserver | undefined;
-    if (scroll) {
+    async function renderScrollingPages(scroll: HTMLDivElement) {
+      const pages = scroll.querySelectorAll('canvas');
+      const firstPage = pages[0];
+      const needsFirstPaint = firstPage && !firstPage.dataset.renderedPage;
+      if (needsFirstPaint) {
+        await render(firstPage, 1);
+        if (cancelled || !firstPage.dataset.renderedPage) return;
+      }
       observer = new IntersectionObserver(
         (entries, currentObserver) => {
           for (const { target, isIntersecting } of entries) {
             if (!isIntersecting || !(target instanceof HTMLCanvasElement))
               continue;
             currentObserver.unobserve(target);
-            render(target, Number(target.dataset.pdfPage));
+            void render(target, Number(target.dataset.pdfPage));
           }
         },
-        { root: scroll, rootMargin: '300px' },
+        { root: scroll, rootMargin: '600px' },
       );
-      scroll
-        .querySelectorAll('canvas')
-        .forEach((page) => observer?.observe(page));
-    } else if (canvas) {
-      render(canvas, pageNumber);
+      pages.forEach((page) => {
+        if (!needsFirstPaint || page !== firstPage) observer?.observe(page);
+      });
     }
+    if (scroll) void renderScrollingPages(scroll);
+    else if (canvas) void render(canvas, pageNumber);
 
     return () => {
       cancelled = true;
       observer?.disconnect();
       renderTasks.forEach((task) => task.cancel());
     };
-  }, [status, pageNumber, zoom]);
+  }, [status, pageNumber, zoom, scrollWidth]);
 
   const sizeLabel = formatFileSize(sizeBytes);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
+  const downloadLabel = `Download PDF${sizeLabel ? ` (${sizeLabel})` : ''}`;
+
+  async function downloadExternalPdf() {
+    if (!url) return;
+    setDownloading(true);
+    setDownloadError(false);
+    try {
+      const response = await fetch(url, {
+        credentials: 'omit',
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (!response.ok) throw new Error('PDF unavailable');
+      const fileUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = fileUrl;
+      link.download = `${label}.pdf`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+    } catch {
+      setDownloadError(true);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   if (!url) {
     return (
       <div className={styles.card}>
-        <p className="muted">
-          {label} PDF preview is not available yet.
-          {officialUrl ? (
-            <>
-              {' '}
-              <a href={officialUrl} target="_blank" rel="noopener noreferrer">
-                Check official source ↗
-              </a>
-            </>
-          ) : null}
-        </p>
+        <p className="muted">{label} PDF preview is not available yet.</p>
       </div>
     );
   }
 
   return (
     <div className={styles.viewerShell} data-testid="pdf-canvas-viewer">
+      <link rel="prefetch" href={pdfWorkerUrl} />
       <div
         className={
           inlineOnly
@@ -248,26 +305,27 @@ export function PdfCanvasViewer({
           >
             +
           </button>
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="button"
-          >
-            Download PDF{sizeLabel ? ` (${sizeLabel})` : ''}
-          </a>
-          {!inlineOnly && officialUrl ? (
-            <a
-              href={officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="small"
-            >
-              Official source ↗
+          {officialUrl && <span className="small muted">Official source</span>}
+        </div>
+        <div className={styles.viewerDownload}>
+          {url.startsWith('/') ? (
+            <a href={url} download className="button">
+              {downloadLabel}
             </a>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              className="button"
+              disabled={downloading}
+              onClick={() => void downloadExternalPdf()}
+            >
+              {downloading ? 'Downloading PDF…' : downloadLabel}
+            </button>
+          )}
         </div>
       </div>
+
+      {downloadError && <p role="alert">Could not download this PDF.</p>}
 
       {inlineOnly ? (
         <div
@@ -278,15 +336,23 @@ export function PdfCanvasViewer({
           tabIndex={0}
         >
           {status === 'error' && <p role="alert">{errorMessage}</p>}
-          {status === 'loading' && <p role="status">Loading PDF…</p>}
-          {status === 'ready' &&
-            Array.from({ length: numPages }, (_, index) => (
-              <canvas
-                key={index}
-                data-pdf-page={index + 1}
-                aria-label={`${label} page ${index + 1}`}
-              />
-            ))}
+          {status !== 'error' && !firstPagePainted && (
+            <p className="sr-only" role="status">
+              Loading PDF…
+            </p>
+          )}
+          {status !== 'error' &&
+            Array.from(
+              { length: status === 'ready' ? numPages : 1 },
+              (_, index) => (
+                <canvas
+                  key={index}
+                  data-pdf-page={index + 1}
+                  style={{ inlineSize: `${zoom * 100}%` }}
+                  aria-label={`${label} page ${index + 1}`}
+                />
+              ),
+            )}
         </div>
       ) : (
         <div

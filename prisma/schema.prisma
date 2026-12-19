@@ -165,6 +165,7 @@ model Post {
   sourceId                  String
   source                    Source          @relation(fields: [sourceId], references: [id])
   postName                  String
+  seoTitle                  String?
   organization              String?
   postGroup                 PostGroup?
   payLevel                  String?
@@ -212,6 +213,7 @@ model Post {
   savedBy                   SavedJob[]
   appliedBy                 AppliedJob[]
   notificationEvents        NotificationOutboxEvent[]
+  studyRecommendations      PostStudyRecommendation[]
 
   @@unique([extractionCandidateId, candidatePostIndex])
   @@index([publishedAt])
@@ -267,6 +269,7 @@ model RecruitmentUpdate {
   scope               RecruitmentUpdateScope
   stage               String?
   title               String
+  seoTitle            String?
   summary             String
   officialNoticeUrl   String
   officialPublishedAt DateTime?
@@ -762,6 +765,7 @@ model ExamPaper {
   slug                     String
   examName                 String
   title                    String
+  seoTitle                 String?
   year                     Int
   stageOrPaper             String?
   language                 String?
@@ -840,11 +844,67 @@ model MockQuestion {
   @@index([examPaperId])
 }
 
+model StudyResource {
+  id           String                    @id @default(cuid())
+  title        String
+  category     String
+  internalPath String?                   @unique
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  offers       StudyResourceOffer[]
+  posts        PostStudyRecommendation[]
+}
+
+model StudyResourceProvider {
+  key    String               @id
+  name   String
+  active Boolean              @default(true)
+  offers StudyResourceOffer[]
+}
+
+model StudyResourceOffer {
+  id             String                @id @default(cuid())
+  resourceId     String
+  resource       StudyResource         @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  providerKey    String
+  provider       StudyResourceProvider @relation(fields: [providerKey], references: [key], onDelete: Restrict)
+  // Provider listing ID or a normalized key for a verified retailer search.
+  offerKey       String
+  productId      String?
+  searchQuery    String?
+  destinationUrl String
+  priceMinor     Int?
+  currency       String?               @db.Char(3)
+  active         Boolean               @default(true)
+  verifiedAt     DateTime
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([providerKey, offerKey])
+  @@index([resourceId])
+}
+
+model PostStudyRecommendation {
+  postId     String
+  post       Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   StudyResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  reason     String
+  position   Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@id([postId, resourceId])
+  @@index([postId, position])
+  @@index([resourceId])
+}
+
 model MockTestSet {
   id            String            @id
   examKey       String
   setSlug       String
   title         String
+  seoTitle      String?
   questionIds   Json
   ruleVersionId String?
   ruleVersion   ExamRuleVersion?  @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)

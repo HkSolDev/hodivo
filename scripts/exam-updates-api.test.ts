@@ -25,8 +25,8 @@ const admitCard = {
   title: 'Example Graduate Examination admit card',
   summary: 'The admit card is expected before the exam.',
   officialNoticeUrl: 'https://ssc.gov.in/notices/example',
-  officialPublishedAt: '2026-01-02T00:00:00.000Z',
-  verifiedAt: '2026-01-02T01:00:00.000Z',
+  officialPublishedAt: new Date(Date.now() - 86_400_000).toISOString(),
+  verifiedAt: new Date().toISOString(),
   publicationStatus: 'PUBLISHED',
   details: {
     availability: 'EXPECTED',
@@ -97,10 +97,15 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
     },
   };
   let capturedSelect: Record<string, unknown> | undefined;
+  let capturedWhere: Record<string, unknown> | undefined;
   const fakeReadDb = {
     recruitmentUpdate: {
-      findMany: async (args: { select?: Record<string, unknown> }) => {
+      findMany: async (args: {
+        select?: Record<string, unknown>;
+        where?: Record<string, unknown>;
+      }) => {
         capturedSelect = args.select;
+        capturedWhere = args.where;
         return [sampleRow];
       },
     },
@@ -117,6 +122,18 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
     url: '/api/exam-updates?kind=RESULTS',
   });
   assert.equal(response.statusCode, 200);
+  const expiry = capturedWhere?.AND as
+    { OR: [{ officialPublishedAt: { gt: Date } }, unknown] } | undefined;
+  assert.ok(
+    expiry,
+    'The database query must exclude expired notices before pagination',
+  );
+  const cutoff = expiry.OR[0].officialPublishedAt.gt;
+  assert.ok(Math.abs(Date.now() - cutoff.getTime() - 30 * 86_400_000) < 10_000);
+  assert.deepEqual(expiry.OR[1], {
+    officialPublishedAt: null,
+    publishedAt: { gt: cutoff },
+  });
   assert.equal(capturedSelect?.stage, true);
   assert.equal(capturedSelect?.officialPublishedAt, true);
   assert.equal(capturedSelect?.publishedAt, true);
@@ -364,6 +381,54 @@ test('public exam-update detail prioritizes a direct correction even outside the
 const connection = process.env.TEST_DATABASE_URL;
 const publicUrl = '/api/exam-updates';
 const detailUrl = `${publicUrl}/${admitCard.slug}`;
+
+test(
+  'expired notices leave the feed but stay available by link',
+  { skip: !connection },
+  async (t) => {
+    const { app, database, publish, detail, linkPost, jobUpdates } =
+      await fixture(t);
+    const expired = {
+      ...admitCard,
+      slug: 'expired-admit-card',
+      sourceItemKey: 'expired-admit-card',
+      officialPublishedAt: new Date(Date.now() - 31 * 86_400_000).toISOString(),
+    };
+    await publish(expired, { ...admitCard, officialPublishedAt: null });
+    await linkPost(admitCard.recruitment.identityKey, 'example-expiry-job');
+
+    const response = await app.inject(publicUrl);
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(
+      response.json().items.map((item: { slug: string }) => item.slug),
+      [admitCard.slug],
+    );
+    assert.equal((await detail(expired.slug)).slug, expired.slug);
+    assert.deepEqual(
+      (await detail()).relatedUpdates.map(
+        (item: { slug: string }) => item.slug,
+      ),
+      [expired.slug],
+    );
+    assert.deepEqual(
+      (await jobUpdates('example-expiry-job')).sort(),
+      [admitCard.slug, expired.slug].sort(),
+    );
+    const allPublished = await app.inject(`${publicUrl}?includeArchived=true`);
+    assert.deepEqual(
+      allPublished
+        .json()
+        .items.map((item: { slug: string }) => item.slug)
+        .sort(),
+      [admitCard.slug, expired.slug].sort(),
+    );
+    assert.ok(
+      await database.recruitmentUpdate.findUnique({
+        where: { slug: expired.slug },
+      }),
+    );
+  },
+);
 
 async function fixture(t: TestContext, env: NodeJS.ProcessEnv = {}) {
   assert.ok(connection, 'Use a disposable PostgreSQL connection');

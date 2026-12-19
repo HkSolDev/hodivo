@@ -19,7 +19,7 @@ export default function MockTestsLoading() {
       aria-label="Loading mock tests"
     >
       <header className={paperStyles.indexHeader}>
-        <h1>Mock tests</h1>
+        <div className={paperStyles.loadingTitle}>Mock tests</div>
         <p className="muted">
           Choose your exam to practice timed previous-year papers or untimed
           sections and topics

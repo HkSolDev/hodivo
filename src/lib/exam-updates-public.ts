@@ -66,11 +66,25 @@ export interface ListPublicExamUpdatesOptions {
   kinds?: RecruitmentUpdateKind[];
   limit?: number;
   cursor?: string;
+  includeArchived?: boolean;
 }
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 const MAX_RELATED_JOBS = 50;
+
+function currentPublicUpdates(): Prisma.RecruitmentUpdateWhereInput {
+  const cutoff = new Date(Date.now() - 30 * 86_400_000);
+  return {
+    status: 'PUBLISHED',
+    AND: {
+      OR: [
+        { officialPublishedAt: { gt: cutoff } },
+        { officialPublishedAt: null, publishedAt: { gt: cutoff } },
+      ],
+    },
+  };
+}
 
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, '\\$&');
@@ -84,9 +98,9 @@ function boundedLimit(raw: number | undefined): number {
 function publishedWhere(
   options: ListPublicExamUpdatesOptions,
 ): Prisma.RecruitmentUpdateWhereInput {
-  const where: Prisma.RecruitmentUpdateWhereInput = {
-    status: 'PUBLISHED',
-  };
+  const where: Prisma.RecruitmentUpdateWhereInput = options.includeArchived
+    ? { status: 'PUBLISHED' }
+    : currentPublicUpdates();
   if (options.kinds && options.kinds.length > 0) {
     where.kind = { in: options.kinds };
   }

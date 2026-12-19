@@ -96,6 +96,12 @@ Private mock-test attempts copy to the replica for signed-in history and resume.
 - **`sync-worker --backfill` mock-test scope:** `runBackfill()` (`src/worker/sync-worker.ts`) reconciles `SOURCE`, `EXAM_PAPER`, `RECRUITMENT_UPDATE`, typing, and user job tracking, whereas `MockTestSet` relies on `MOCK_TEST_SET` outbox events or `POST /api/admin/import-mock-tests`.
 - **Deferred automation:** A scheduled outbox/IndexNow reconciliation cron and Search Console API reporting dashboard are deferred until post-deployment Search Console & IndexNow data confirms a need.
 
+## Exam update freshness
+
+The default `GET /api/exam-updates` feed shows published notices less than 30 days old, using the official publication date and falling back to Hodivo's publication date. This keeps the feed current while preserving existing links and recruitment history.
+
+Published detail pages and related recruitment links remain available at any age. The sitemap requests `includeArchived=true` on the list endpoint to include older published notices. The cutoff runs on reads. Database cleanup and retention scheduling are deferred.
+
 ## Initial Production Rollout Record (2026-12-17)
 
 - **Merged PR:** [#123](https://github.com/HkSolDev/hodivo/pull/123) (`3921775ac70de1ad07d4633b35b1ce3ff70b3237`, followed by sitemap mock-test key fix `6f7ebed493e20667a59d80028472c482b67128ad` after dry-run audit caught `sourcePapers`/`sections`/`topics` vs `paperSets`/`sectionSets`/`topicSets` in `app/sitemap.ts`).

@@ -13,7 +13,6 @@ import {
 } from '../../../../components/papers/papers-data';
 import sscGdPaper from '../../../../content/exam-papers/ssc-gd-2025-02-07-shift-1.json';
 import { fetchMockTestExamPage } from '../../../../components/mock-tests/mock-test-data';
-import { PdfCanvasViewer } from '../../../../components/papers/pdf-canvas-viewer';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
 import { JobCard } from '../../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
@@ -82,7 +81,7 @@ export default async function PaperDetailPage(props: {
   const isReproducedPdf =
     isSscGdSourcePaper &&
     officialQuestionUrl === sscGdPaper.questionPaperOfficialUrl;
-  const useInlineViewer = isReproducedPdf && !paper.questionPaperR2Url;
+  const useReproducedPdf = isReproducedPdf && !paper.questionPaperR2Url;
   const matchingMock = isSscGdSourcePaper
     ? (await fetchMockTestExamPage(paper.examKey)).data?.sourcePapers.find(
         (source) => source.setSlug === sscGdPaper.mockSetSlug,
@@ -183,51 +182,22 @@ export default async function PaperDetailPage(props: {
         </div>
       ) : null}
 
-      {(!useInlineViewer && officialQuestionUrl) || officialAnswerUrl ? (
-        <div className={styles.officialLinks}>
-          {!useInlineViewer && officialQuestionUrl ? (
-            <a
-              href={officialQuestionUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {isReproducedPdf
-                ? 'Open question paper PDF'
-                : 'Official question paper'}
-            </a>
-          ) : null}
-          {officialAnswerUrl ? (
-            <a
-              href={officialAnswerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Official answer key
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
-      {useInlineViewer ? (
-        <>
-          <PdfCanvasViewer
-            url={sscGdPaper.viewerPdfUrl}
-            label="SSC GD question paper PDF"
-            inlineOnly
-          />
-          {paper.answerKeyR2Url || officialAnswerUrl ? (
-            <PaperReaderTabs
-              paper={{ ...paper, questionPaperOfficialUrl: null }}
-            />
-          ) : (
-            <p className="muted">
-              Question paper reproduction · Official final key pending
-              verification
-            </p>
-          )}
-        </>
-      ) : (
-        <PaperReaderTabs paper={paper} />
+      {officialAnswerUrl && <p className="muted">Official answer key</p>}
+      <PaperReaderTabs
+        paper={
+          useReproducedPdf
+            ? {
+                ...paper,
+                questionPaperR2Url: sscGdPaper.viewerPdfUrl,
+                questionPaperOfficialUrl: null,
+              }
+            : paper
+        }
+      />
+      {useReproducedPdf && !paper.answerKeyR2Url && !officialAnswerUrl && (
+        <p className="muted">
+          Question paper reproduction · Official final key pending verification
+        </p>
       )}
 
       <CommunityPrompt placement="paper-detail" />

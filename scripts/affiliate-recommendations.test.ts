@@ -914,3 +914,19 @@ test('recognized exams with noisy database titles normalize to clean Amazon quer
     'https://www.amazon.in/s?k=UPSC%20NDA%20previous%20year%20papers%20book&tag=hodivo-21',
   );
 });
+
+test('the CDB LDC listing suppresses its unproductive book search', () => {
+  const context = {
+    examKey: 'cdb-direct-recruitment',
+    postName: 'Coconut Development Board Recruitment 2026 (35 Posts) LDC',
+    organization: 'Coconut Development Board',
+  };
+  assert.equal(
+    resolveAffiliateRecommendation(
+      context,
+      loadStoredAffiliateOffers(),
+      ENABLED_CONFIG,
+    ),
+    null,
+  );
+});

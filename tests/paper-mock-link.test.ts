@@ -19,7 +19,13 @@ test('the matched SSC GD PDF links to the available mock for the same shift', as
           : [],
       });
     }
-    return Response.json({ paper: sscGdPaper, jobs: [] });
+    return Response.json({
+      paper: {
+        ...sscGdPaper,
+        answerKeyOfficialUrl: 'https://example.gov.in/answer-key.pdf',
+      },
+      jobs: [],
+    });
   });
   const params = Promise.resolve({
     examKey: sscGdPaper.examKey,
@@ -34,6 +40,15 @@ test('the matched SSC GD PDF links to the available mock for the same shift', as
   assert.match(html, /aria-label="Zoom in"/);
   assert.match(html, /aria-label="Zoom out"/);
   assert.match(html, /Download PDF/);
+  assert.match(html, /aria-label="Paper documents"/);
+  assert.equal(
+    (html.match(/data-testid="pdf-canvas-viewer"/g) ?? []).length,
+    1,
+  );
+  assert.doesNotMatch(
+    html,
+    /data-testid="pdf-page-indicator"|href="https:\/\/example\.gov\.in\/answer-key\.pdf"/,
+  );
   assert.doesNotMatch(html, /Open question paper PDF|<iframe/);
   assert.ok(
     html.includes(`href="/mock-tests/ssc-gd/${sscGdPaper.mockSetSlug}"`),

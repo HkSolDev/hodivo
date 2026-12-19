@@ -79,6 +79,7 @@ function standardCtaLabel(
   offer: AffiliateOfferLinkItem,
   category: 'Books' | 'Test Series' | 'Course',
 ): string {
+  if (isPrepBookFallback(offer)) return 'Explore study books →';
   if (offer.ctaLabel && !FORBIDDEN_PROVIDER_NAME_RE.test(offer.ctaLabel)) {
     return `${offer.ctaLabel} →`;
   }

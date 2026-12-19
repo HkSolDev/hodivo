@@ -2,6 +2,15 @@
   "provider": "amazon",
   "offers": [
     {
+      "id": "cdb-ldc-hide-unverified-book-search",
+      "offerTitle": "Coconut Development Board LDC preparation books",
+      "resourceType": "BOOK",
+      "examKey": "cdb-direct-recruitment",
+      "subject": "ldc",
+      "active": false,
+      "suppressAutoFallback": true
+    },
+    {
       "id": "ssc-je-civil-amazon-pyq",
       "offerTitle": "SSC JE Civil Engineering Previous Year Solved Papers (PYQ Book)",
       "resourceType": "BOOK",
