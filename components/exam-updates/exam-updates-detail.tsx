@@ -10,7 +10,10 @@ import type {
 } from '../papers/papers-data';
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
-import { ExamUpdatesAdPreview } from '../jobs/ad-placement-preview';
+import {
+  DisplayAdPlacement,
+  ExamUpdatesAdPreview,
+} from '../jobs/ad-placement-preview';
 import { QualificationPoints } from '../jobs/qualification-points';
 import {
   availabilityLabel,
@@ -616,6 +619,16 @@ export function ExamUpdateDetailView({
     publicationDate?.text,
   ].filter(Boolean);
   const notes = resultDetails?.notes ?? admitDetails?.notes ?? null;
+  const isPublishedResult =
+    update.kind === 'RESULT' && update.status === 'PUBLISHED';
+  const isPublishedAdmitCard =
+    update.kind === 'ADMIT_CARD' && update.status === 'PUBLISHED';
+  const detailAdPreview =
+    !isPublishedResult &&
+    !isPublishedAdmitCard &&
+    process.env.NODE_ENV !== 'production' ? (
+      <ExamUpdatesAdPreview variant="bottom" />
+    ) : null;
 
   return (
     <article className={styles.page}>
@@ -725,8 +738,14 @@ export function ExamUpdateDetailView({
           pagePath={`/exam-updates/${update.slug}`}
           pageType="result"
         />
-      ) : process.env.NODE_ENV !== 'production' ? (
-        <ExamUpdatesAdPreview variant="bottom" />
+      ) : null}
+
+      {isPublishedResult ? (
+        <DisplayAdPlacement placement="result-detail" slotId="7192996555" />
+      ) : isPublishedAdmitCard ? (
+        <DisplayAdPlacement placement="admit-card-detail" slotId="2196654899" />
+      ) : !paidRecommendation?.primary?.url ? (
+        detailAdPreview
       ) : null}
 
       {recommendedJobsSlot ??
@@ -734,10 +753,7 @@ export function ExamUpdateDetailView({
           <RecommendedJobsShelf jobs={recommendedJobs} />
         ) : null)}
 
-      {paidRecommendation?.primary?.url &&
-      process.env.NODE_ENV !== 'production' ? (
-        <ExamUpdatesAdPreview variant="bottom" />
-      ) : null}
+      {paidRecommendation?.primary?.url ? detailAdPreview : null}
 
       {recommendedPaperHubsSlot ??
         (showRecommendedPapers ? (

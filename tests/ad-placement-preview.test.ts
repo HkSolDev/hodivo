@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { AdSenseDisplayAd } from '../components/ads/adsense-display-ad';
+import { isAdSenseServingEnabled } from '../components/ads/adsense';
 import {
   AdPlacementPreviewBox,
   isLocalAdPreviewEnabled,
@@ -21,6 +24,108 @@ const sampleJob: JobDetailData = {
   applicationLastDate: '2026-12-30',
   educationRequired: 'Graduate in any discipline.',
 };
+
+test('live homepage ads are limited to the production Hodivo hostname', () => {
+  assert.equal(isAdSenseServingEnabled('hodivo.app', 'production'), true);
+  assert.equal(isAdSenseServingEnabled('hodivo.app', 'development'), false);
+  assert.equal(isAdSenseServingEnabled('localhost', 'production'), false);
+  assert.equal(
+    isAdSenseServingEnabled('hodivo-preview.vercel.app', 'production'),
+    false,
+  );
+});
+
+test('the reusable renderer uses the supplied display unit', () => {
+  const html = renderToStaticMarkup(
+    createElement(AdSenseDisplayAd, { slotId: '1234567890' }),
+  );
+  assert.match(html, /data-ad-slot="1234567890"/);
+  assert.match(html, /data-full-width-responsive="true"/);
+});
+
+test('homepage mounts the before-footer placement with its own display unit', () => {
+  const homepage = readFileSync(
+    'components/jobs/home-catalog-page.tsx',
+    'utf8',
+  );
+  const placement = readFileSync(
+    'components/jobs/ad-placement-preview.tsx',
+    'utf8',
+  );
+  assert.match(homepage, /<HomeBottomAd \/>/);
+  assert.match(
+    placement,
+    /<DisplayAdPlacement placement="home-bottom" slotId="1717629396" \/>/,
+  );
+});
+
+test('Open Jobs uses its own responsive unit at the two existing grid positions', () => {
+  const catalogue = readFileSync('components/jobs/catalogue-grid.tsx', 'utf8');
+  assert.match(
+    catalogue,
+    /enrichedJobs\.length >= 6 &&\s*\(index === 3 \|\| index === 9\)/,
+  );
+  assert.match(
+    catalogue,
+    /basePath === '\/jobs' \? \([\s\S]*?<DisplayAdPlacement\s+placement="open-jobs-feed"\s+slotId="2515384942"/,
+  );
+});
+
+test('Closed Jobs uses its own responsive unit at the existing archive positions', () => {
+  const archive = readFileSync('components/jobs/jobs-archive-view.tsx', 'utf8');
+  assert.match(
+    archive,
+    /result\.data\.length >= 6 &&\s*\(index === 3 \|\| index === 9\) &&\s*\(isClosed \? \(\s*<DisplayAdPlacement\s+placement="closed-jobs-feed"\s+slotId="6556215078"/,
+  );
+  assert.match(archive, /const isClosed = !hub && status === 'closed'/);
+});
+
+test('Result Detail puts its own unit before recommended jobs in both layouts', () => {
+  const detail = readFileSync(
+    'components/exam-updates/exam-updates-detail.tsx',
+    'utf8',
+  );
+  assert.match(
+    detail,
+    /const isPublishedResult =\s*update\.kind === 'RESULT' && update\.status === 'PUBLISHED'/,
+  );
+  assert.match(
+    detail,
+    /\{isPublishedResult \? \(\s*<DisplayAdPlacement placement="result-detail" slotId="7192996555" \/>\s*\) : [\s\S]*?\{recommendedJobsSlot \?\?/,
+  );
+});
+
+test('Admit Card Detail puts its own unit before recommended jobs when published', () => {
+  const detail = readFileSync(
+    'components/exam-updates/exam-updates-detail.tsx',
+    'utf8',
+  );
+  assert.match(
+    detail,
+    /const isPublishedAdmitCard =\s*update\.kind === 'ADMIT_CARD' && update\.status === 'PUBLISHED'/,
+  );
+  assert.match(
+    detail,
+    /\) : isPublishedAdmitCard \? \(\s*<DisplayAdPlacement\s+placement="admit-card-detail"\s+slotId="2196654899"\s*\/>\s*\) : [\s\S]*?\{recommendedJobsSlot \?\?/,
+  );
+});
+
+test('Results and Admit Cards use separate units in the existing feed positions', () => {
+  const feed = readFileSync(
+    'components/exam-updates/exam-updates-list.tsx',
+    'utf8',
+  );
+  assert.match(
+    feed,
+    /<DisplayAdPlacement\s+placement="exam-updates-feed"\s+slotId={adSlotId}/,
+  );
+  assert.match(
+    feed,
+    /activeTab.value === 'admit-cards' \? '4467595010' : '2033003366'/,
+  );
+  assert.match(feed, /adPlan\.adIndices\.has\(index\)/);
+  assert.match(feed, /<ExamUpdatesAdPreview variant="bottom" \/>/);
+});
 
 test('isLocalAdPreviewEnabled only enables on localhost with previewAd=1 outside production', () => {
   assert.equal(
@@ -81,6 +186,35 @@ test('AdPlacementPreviewBox renders Advertisement label and static placeholder w
   assert.match(markup, /Ad placement preview/);
   assert.match(markup, /data-ad-placement="inline"/);
   assert.doesNotMatch(markup, /googlesyndication|adsbygoogle|ca-pub-/i);
+});
+
+test('Job Detail uses the responsive unit in the viewport-selected placement', () => {
+  const detail = readFileSync('components/jobs/job-detail-content.tsx', 'utf8');
+  assert.match(
+    detail,
+    /const adSlotId = previewOnly \? undefined : '7623407248'/,
+  );
+  for (const placement of ['sidebar', 'inline']) {
+    assert.match(
+      detail,
+      new RegExp(
+        `<AdPlacementPreview\\s+placement="${placement}"(?:(?!/>)[\\s\\S])*?slotId=\\{adSlotId\\}`,
+      ),
+    );
+  }
+  assert.doesNotMatch(
+    detail,
+    /<AdPlacementPreview\s+placement="bottom"(?:(?!\/>)[\s\S])*?slotId=/,
+  );
+
+  const markup = renderToStaticMarkup(
+    createElement(AdPlacementPreviewBox, {
+      placement: 'inline',
+      slotId: '7623407248',
+    }),
+  );
+  assert.match(markup, /data-ad-slot="7623407248"/);
+  assert.doesNotMatch(markup, /data-ad-preview|Ad placement preview/);
 });
 
 test('shouldRenderAdPreviewSlot renders exactly one slot per viewport and falls back when Job at a Glance is absent', () => {

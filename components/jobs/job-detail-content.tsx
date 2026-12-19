@@ -675,6 +675,7 @@ export function JobDetailContent({
   const reviewed = job.reviewedDetails;
   const rules = job.eligibilityRules;
   const previewOnly = Boolean(job.designReview);
+  const adSlotId = previewOnly ? undefined : '7623407248';
 
   const organization = job.organization || reviewed?.recruiting_body;
   const deadlineRaw =
@@ -1246,12 +1247,11 @@ export function JobDetailContent({
               </dl>
             </aside>
           ) : null}
-          {process.env.NODE_ENV !== 'production' ? (
-            <AdPlacementPreview
-              placement="sidebar"
-              hasQuickFacts={quickFacts.length > 0}
-            />
-          ) : null}
+          <AdPlacementPreview
+            placement="sidebar"
+            hasQuickFacts={quickFacts.length > 0}
+            slotId={adSlotId}
+          />
         </div>
 
         <div id={contentId} className={styles.sections}>
@@ -1776,12 +1776,11 @@ export function JobDetailContent({
             </div>
           </section>
 
-          {process.env.NODE_ENV !== 'production' ? (
-            <AdPlacementPreview
-              placement="inline"
-              hasQuickFacts={quickFacts.length > 0}
-            />
-          ) : null}
+          <AdPlacementPreview
+            placement="inline"
+            hasQuickFacts={quickFacts.length > 0}
+            slotId={adSlotId}
+          />
 
           {examUpdatesSlot ?? (
             <JobExamUpdatesSection examUpdates={examUpdates} />

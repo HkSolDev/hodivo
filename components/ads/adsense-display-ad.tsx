@@ -1,0 +1,34 @@
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import Script from 'next/script';
+import { ADSENSE_PUBLISHER_ID } from './adsense';
+
+export function AdSenseDisplayAd({ slotId }: { slotId: string }) {
+  const requested = useRef(false);
+  useEffect(() => {
+    if (requested.current) return;
+    requested.current = true;
+    const adWindow: Window & { adsbygoogle?: Record<string, never>[] } = window;
+    (adWindow.adsbygoogle ??= []).push({});
+  }, []);
+
+  return (
+    <>
+      <Script
+        id="hodivo-adsense"
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`}
+        crossOrigin="anonymous"
+        strategy="afterInteractive"
+      />
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block', minWidth: 0 }}
+        data-ad-client={ADSENSE_PUBLISHER_ID}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </>
+  );
+}

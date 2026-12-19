@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
+import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
+import { isAdSenseServingEnabled } from '../ads/adsense';
 import {
   isLocalAdPreviewEnabled,
   planExamUpdatesAdPreview,
@@ -37,24 +39,22 @@ function subscribeToPreviewEnvironment(onChange: () => void): () => void {
   };
 }
 
-function getPreviewSnapshot(
+function getDetailAdSnapshot(
   placement: AdPreviewPlacement,
   hasQuickFacts: boolean,
-): boolean {
+  slotId?: string,
+): 'preview' | 'live' | false {
   if (typeof window === 'undefined') return false;
-  if (
-    !isLocalAdPreviewEnabled({
-      hostname: window.location.hostname,
-      search: window.location.search,
-    })
-  ) {
-    return false;
-  }
+  const { hostname, search } = window.location;
   const isDesktop =
     typeof window.matchMedia === 'function'
       ? window.matchMedia(DESKTOP_SIDEBAR_QUERY).matches
       : false;
-  return shouldRenderAdPreviewSlot({ placement, isDesktop, hasQuickFacts });
+  if (!shouldRenderAdPreviewSlot({ placement, isDesktop, hasQuickFacts })) {
+    return false;
+  }
+  if (isLocalAdPreviewEnabled({ hostname, search })) return 'preview';
+  return slotId && isAdSenseServingEnabled(hostname) ? 'live' : false;
 }
 
 function getServerSnapshot(): boolean {
@@ -92,25 +92,31 @@ function placementDescription(
 export function AdPlacementPreviewBox({
   placement,
   hasExamPrep = true,
+  slotId,
 }: {
   placement: AdPreviewPlacement;
   hasExamPrep?: boolean;
+  slotId?: string;
 }) {
   return (
     <aside
-      id={`ad-placement-preview-${placement}`}
+      id={slotId ? undefined : `ad-placement-preview-${placement}`}
       className={styles.adPreviewFrame}
       aria-label="Advertisement"
-      data-ad-preview="true"
+      data-ad-preview={slotId ? undefined : 'true'}
       data-ad-placement={placement}
     >
       <p className={styles.adPreviewLabel}>Advertisement</p>
-      <div className={styles.adPreviewSlot}>
-        <p className={styles.adPreviewTitle}>Ad placement preview</p>
-        <p className={styles.adPreviewNote}>
-          {placementDescription(placement, hasExamPrep)}
-        </p>
-      </div>
+      {slotId ? (
+        <AdSenseDisplayAd slotId={slotId} />
+      ) : (
+        <div className={styles.adPreviewSlot}>
+          <p className={styles.adPreviewTitle}>Ad placement preview</p>
+          <p className={styles.adPreviewNote}>
+            {placementDescription(placement, hasExamPrep)}
+          </p>
+        </div>
+      )}
     </aside>
   );
 }
@@ -119,41 +125,92 @@ export function AdPlacementPreview({
   placement,
   hasQuickFacts,
   hasExamPrep = true,
+  slotId,
 }: {
   placement: AdPreviewPlacement;
   hasQuickFacts: boolean;
   hasExamPrep?: boolean;
+  slotId?: string;
 }) {
-  const enabled = useSyncExternalStore(
+  const mode = useSyncExternalStore(
     subscribeToPreviewEnvironment,
-    () => getPreviewSnapshot(placement, hasQuickFacts),
+    () => getDetailAdSnapshot(placement, hasQuickFacts, slotId),
     getServerSnapshot,
   );
-  if (!enabled) return null;
+  if (!mode) return null;
   return (
-    <AdPlacementPreviewBox placement={placement} hasExamPrep={hasExamPrep} />
+    <AdPlacementPreviewBox
+      placement={placement}
+      hasExamPrep={hasExamPrep}
+      slotId={mode === 'live' ? slotId : undefined}
+    />
   );
 }
 
-export function HomeBottomAdPreview() {
-  const enabled = useLocalAdPreview();
-  if (!enabled) return null;
+export function HomeBottomAd() {
+  return <DisplayAdPlacement placement="home-bottom" slotId="1717629396" />;
+}
+
+export function DisplayAdPlacement({
+  placement,
+  slotId,
+}: {
+  placement:
+    | 'home-bottom'
+    | 'open-jobs-feed'
+    | 'closed-jobs-feed'
+    | 'exam-updates-feed'
+    | 'result-detail'
+    | 'admit-card-detail';
+  slotId: string;
+}) {
+  const preview = useLocalAdPreview();
+  const live = useSyncExternalStore(
+    subscribeToPreviewEnvironment,
+    () =>
+      typeof window !== 'undefined' &&
+      isAdSenseServingEnabled(window.location.hostname),
+    getServerSnapshot,
+  );
+  if (!preview && !live) return null;
+  const examFeed = placement === 'exam-updates-feed';
+  const Placement = examFeed ? 'li' : 'aside';
   return (
-    <aside
-      id="ad-placement-preview-home-bottom"
-      className={homeStyles.homeBottomAdFrame}
+    <Placement
+      id={
+        preview && placement === 'home-bottom'
+          ? 'ad-placement-preview-home-bottom'
+          : undefined
+      }
+      className={
+        examFeed ? homeStyles.feedAdFrame : homeStyles.homeBottomAdFrame
+      }
       aria-label="Advertisement"
-      data-ad-preview="true"
-      data-ad-placement="home-bottom"
+      data-ad-preview={preview ? 'true' : undefined}
+      data-ad-placement={placement}
+      style={
+        placement === 'open-jobs-feed' || placement === 'closed-jobs-feed'
+          ? { gridColumn: '1 / -1' }
+          : undefined
+      }
     >
       <p className={homeStyles.feedAdLabel}>Advertisement</p>
-      <div className={homeStyles.feedAdSlot}>
-        <p className={homeStyles.feedAdTitle}>Ad placement preview</p>
-        <p className={homeStyles.feedAdNote}>
-          Pre-footer banner · Horizontal unit (728×90 desktop / 320×100 mobile)
-        </p>
-      </div>
-    </aside>
+      {preview ? (
+        <div className={homeStyles.feedAdSlot}>
+          <p className={homeStyles.feedAdTitle}>Ad placement preview</p>
+          <p className={homeStyles.feedAdNote}>
+            {placement === 'home-bottom'
+              ? 'Pre-footer responsive display unit'
+              : placement === 'result-detail' ||
+                  placement === 'admit-card-detail'
+                ? 'In-content responsive display unit'
+                : 'In-feed responsive display unit'}
+          </p>
+        </div>
+      ) : (
+        <AdSenseDisplayAd slotId={slotId} />
+      )}
+    </Placement>
   );
 }
 

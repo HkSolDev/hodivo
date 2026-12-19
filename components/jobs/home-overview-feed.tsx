@@ -7,6 +7,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
+import { isAdSenseServingEnabled } from '../ads/adsense';
 import { ExamUpdateCard } from '../exam-updates/exam-update-card';
 import type { ExamUpdateSummary } from '../exam-updates/exam-updates-data';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
@@ -41,6 +43,8 @@ const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
+const HOME_FEED_AD_SLOT_ID = '9452328382';
+
 function OverviewFeed<Item extends { id: string }, Cursor>({
   items,
   nextCursor,
@@ -71,8 +75,8 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   const End = asList ? 'li' : 'div';
   const allItems = [...items, ...added];
   const localAdPreview = useLocalAdPreview();
-  const adPreviewActive =
-    process.env.NODE_ENV !== 'production' && localAdPreview;
+  const showLiveAds =
+    hydrated && isAdSenseServingEnabled(window.location.hostname);
   const communitySeed = pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
   const defaultCommunityIndex = homeCommunityPromptIndex(
     allItems.length,
@@ -81,9 +85,10 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   const defaultResources = homeStudyResourceSlots(allItems, trendingResources, {
     excludeIds: excludeResourceIds,
   });
-  const previewPlan = adPreviewActive
-    ? planHomeFeedAdPreview(allItems.length, pageType)
-    : null;
+  const previewPlan =
+    localAdPreview || showLiveAds
+      ? planHomeFeedAdPreview(allItems.length, pageType)
+      : null;
   const communityIndex = previewPlan
     ? previewPlan.communityIndex
     : defaultCommunityIndex;
@@ -149,14 +154,14 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
     >
       {allItems.map((item, index) => {
         const recommendation = resources.get(index);
-        const showAdPreview = previewPlan?.adIndices.has(index) ?? false;
+        const showAd = previewPlan?.adIndices.has(index) ?? false;
         return (
           <Fragment key={item.id}>
             {renderItem(item)}
-            {showAdPreview && (
+            {showAd && (
               <End
                 className={styles.resourceRow}
-                data-ad-preview="true"
+                data-ad-preview={localAdPreview ? 'true' : undefined}
                 data-ad-placement={`home-${pageType}`}
               >
                 <aside
@@ -164,12 +169,16 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
                   aria-label="Advertisement"
                 >
                   <p className={styles.feedAdLabel}>Advertisement</p>
-                  <div className={styles.feedAdSlot}>
-                    <p className={styles.feedAdTitle}>Ad placement preview</p>
-                    <p className={styles.feedAdNote}>
-                      In-feed strip (~96 px) · Padded safe tap row
-                    </p>
-                  </div>
+                  {showLiveAds ? (
+                    <AdSenseDisplayAd slotId={HOME_FEED_AD_SLOT_ID} />
+                  ) : (
+                    <div className={styles.feedAdSlot}>
+                      <p className={styles.feedAdTitle}>Ad placement preview</p>
+                      <p className={styles.feedAdNote}>
+                        In-feed strip (~96 px) · Padded safe tap row
+                      </p>
+                    </div>
+                  )}
                 </aside>
               </End>
             )}

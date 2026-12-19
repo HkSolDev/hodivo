@@ -1,6 +1,6 @@
 # Aptus frontend plan
 
-Updated: 1 December 2026
+Updated: 19 December 2026
 
 ## Default public frontend
 
@@ -21,6 +21,70 @@ the sort, and switch to **Cards** without signing in.
 
 See the [infinite scroll handoff](agent-progress/jobs-infinite-scroll.md) for
 local verification and the Search Console checks to run after rollout.
+
+## Public page ads
+
+### Current implementation
+
+- Start with responsive display ads between entries in the homepage Jobs,
+  Results, and Admit Cards columns. Reuse the existing spacing and cap of three
+  slots per column. A slot appears only when the feed has enough entries.
+  [Homepage feed](../components/jobs/home-overview-feed.tsx) ·
+  [Placement rules](../components/jobs/ad-placement-preview-plan.ts)
+- The shared `AdSenseDisplayAd` client component accepts a Google slot ID, loads
+  the shared script through Next.js, and queues one request per mounted ad.
+  The homepage feed uses slot `9452328382`. The before-footer placement below
+  the three overview columns uses slot `1717629396` for separate reporting.
+  The script and site verification
+  metadata share publisher ID `ca-pub-5030362193091967`.
+  [Display component](../components/ads/adsense-display-ad.tsx) ·
+  [Publisher configuration](../components/ads/adsense.ts) ·
+  [ads.txt](../public/ads.txt)
+- Open [the local homepage preview](http://localhost:8080/?previewAd=1) on the
+  development stack to see placeholders. Scroll within each column to see
+  later feed placements, or scroll below the columns to see the before-footer
+  placement. Google requests are enabled after hydration on
+  `hodivo.app` in production. Live Google serving and fill are unverified.
+
+- Open Jobs uses responsive unit `2515384942` after the fourth and tenth
+  listings when there are enough results, with the same renderer as the
+  homepage. Each slot spans the grid. The existing study recommendations keep
+  their own slots. [Open Jobs preview](http://localhost:8080/jobs?previewAd=1)
+
+- Closed Jobs uses responsive unit `6556215078` in the same grid positions
+  after the fourth and tenth listings when enough entries are available.
+  [Closed Jobs preview](http://localhost:8080/jobs/closed?previewAd=1)
+
+- Results uses responsive unit `2033003366` and Admit Cards uses
+  `4467595010` for separate reporting. The server chooses the unit for the
+  active tab and uses the existing feed positions, starting after the eighth
+  entry. The browser requests the ad from Google on the production hostname.
+  The exam-updates feed pre-footer still uses a local preview.
+  [Results preview](http://localhost:8080/exam-updates?tab=results&previewAd=1) ·
+  [Admit Cards preview](http://localhost:8080/exam-updates?tab=admit-cards&previewAd=1)
+
+- Job Detail uses responsive unit `7623407248` once per viewport. At 1050 px
+  and above, it appears below Job at a Glance when that panel exists.
+  Otherwise it appears after How to apply. The bottom slot is a local preview.
+
+- Published Result Detail and Admit Card Detail pages use responsive units
+  `7192996555` and `2196654899`, respectively. Both slots appear before Recommended
+  Open Jobs and below any affiliate card. City Update details use local previews.
+
+### Future direct campaigns
+
+Reuse the same placements for Google and direct advertisers. The placement
+determines where the ad appears and how much room it has. When campaigns are
+introduced, the server will choose one approved, paid campaign whose dates,
+placement, and format match. If several qualify, start with an even random
+choice. If none qualify, use Google when enabled. The browser renders the
+selected creative or mounts the existing AdSense component.
+
+Keep the campaign decision outside the cached page HTML so one random choice
+doesn't get shared by every visitor until the page revalidates. Advertiser
+applications, reservation, Razorpay payment verification, and campaign rotation
+are future work. A verified payment and campaign approval are both required
+before a direct ad can enter rotation.
 
 ## Original frontend plan and migration notes
 

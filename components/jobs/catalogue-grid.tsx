@@ -26,7 +26,10 @@ import { JobOverviewFeed } from './home-overview-feed';
 import { withJobStudyResources } from './home-study-resources';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
-import { ExamUpdatesAdPreview } from './ad-placement-preview';
+import {
+  DisplayAdPlacement,
+  ExamUpdatesAdPreview,
+} from './ad-placement-preview';
 
 export interface JobsApiResponse {
   designReview?: boolean;
@@ -232,13 +235,18 @@ export function CatalogueGrid({
             />
           </div>
         )}
-        {process.env.NODE_ENV !== 'production' &&
-          enrichedJobs.length >= 6 &&
-          (index === 3 || index === 9) && (
+        {enrichedJobs.length >= 6 &&
+          (index === 3 || index === 9) &&
+          (basePath === '/jobs' ? (
+            <DisplayAdPlacement
+              placement="open-jobs-feed"
+              slotId="2515384942"
+            />
+          ) : process.env.NODE_ENV !== 'production' ? (
             <div style={{ gridColumn: '1 / -1' }}>
               <ExamUpdatesAdPreview variant="bottom" />
             </div>
-          )}
+          ) : null)}
       </Fragment>
     );
   });
