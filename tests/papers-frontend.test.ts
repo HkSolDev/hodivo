@@ -162,7 +162,7 @@ test('exam hub lookup distinguishes a missing exam, an outage, and a known empty
   assert.deepEqual(await fetchPaperHub('sample-exam'), hub);
 });
 
-test('PDF viewer rejects unsafe sources and keeps a valid official fallback', () => {
+test('PDF viewer opens valid external PDFs in Hodivo without offering off-site navigation', () => {
   const render = (url: string, officialUrl: string) =>
     renderToStaticMarkup(
       React.createElement(PdfCanvasViewer, {
@@ -173,16 +173,16 @@ test('PDF viewer rejects unsafe sources and keeps a valid official fallback', ()
     );
   const official = 'https://example.gov.in/paper.pdf';
   const fallback = render('javascript:void(0)', official);
-  assert.match(fallback, /href="https:\/\/example\.gov\.in\/paper\.pdf"/);
-  assert.match(fallback, /rel="noopener noreferrer"/);
-  assert.doesNotMatch(fallback, /javascript:|<canvas/);
+  assert.match(fallback, /data-testid="pdf-canvas-viewer"/);
+  assert.match(fallback, /Download PDF/);
+  assert.match(fallback, /Official source/);
+  assert.doesNotMatch(fallback, /javascript:|href="https?:|target="_blank"/);
   const hosted = render(
     'http://127.0.0.1:8088/paper.pdf',
     'javascript:void(0)',
   );
-  assert.match(hosted, /href="http:\/\/127\.0\.0\.1:8088\/paper\.pdf"/);
-  assert.match(hosted, /rel="noopener noreferrer"/);
-  assert.doesNotMatch(hosted, /javascript:/);
+  assert.match(hosted, /data-testid="pdf-canvas-viewer"/);
+  assert.doesNotMatch(hosted, /javascript:|href="https?:|target="_blank"/);
 });
 
 test('paper catalogue search matches exam names, keys and abbreviations', async () => {

@@ -25,11 +25,14 @@ export function PdfCanvasViewer({
   inlineOnly?: boolean;
 }) {
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
+  const hostedUrl = safePaperPdfUrl(rawUrl);
   const url =
-    safePaperPdfUrl(rawUrl) ||
+    paperPdfProxyUrl(hostedUrl) ||
+    hostedUrl ||
     (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
       ? '/api/papers/kerala-assistant-2024-answer-key'
-      : paperPdfProxyUrl(officialUrl));
+      : paperPdfProxyUrl(officialUrl)) ||
+    officialUrl;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfReader | null>(null);
@@ -79,14 +82,10 @@ export function PdfCanvasViewer({
         docRef.current = doc;
         setNumPages(doc.numPages);
         setStatus('ready');
-      } catch (err) {
+      } catch {
         if (cancelled) return;
         setStatus('error');
-        setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : 'Could not load PDF preview. Use the direct download link below.',
-        );
+        setErrorMessage('Could not load this PDF preview.');
       }
     }
 
@@ -157,7 +156,7 @@ export function PdfCanvasViewer({
             render(target, Number(target.dataset.pdfPage));
           }
         },
-        { root: scroll, rootMargin: '300px' },
+        { root: scroll, rootMargin: '600px' },
       );
       scroll
         .querySelectorAll('canvas')
@@ -174,21 +173,37 @@ export function PdfCanvasViewer({
   }, [status, pageNumber, zoom]);
 
   const sizeLabel = formatFileSize(sizeBytes);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
+  const downloadLabel = `Download PDF${sizeLabel ? ` (${sizeLabel})` : ''}`;
+
+  async function downloadExternalPdf() {
+    if (!url) return;
+    setDownloading(true);
+    setDownloadError(false);
+    try {
+      const response = await fetch(url, {
+        credentials: 'omit',
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (!response.ok) throw new Error('PDF unavailable');
+      const fileUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = fileUrl;
+      link.download = `${label}.pdf`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+    } catch {
+      setDownloadError(true);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   if (!url) {
     return (
       <div className={styles.card}>
-        <p className="muted">
-          {label} PDF preview is not available yet.
-          {officialUrl ? (
-            <>
-              {' '}
-              <a href={officialUrl} target="_blank" rel="noopener noreferrer">
-                Check official source ↗
-              </a>
-            </>
-          ) : null}
-        </p>
+        <p className="muted">{label} PDF preview is not available yet.</p>
       </div>
     );
   }
@@ -253,26 +268,27 @@ export function PdfCanvasViewer({
           >
             +
           </button>
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="button"
-          >
-            Download PDF{sizeLabel ? ` (${sizeLabel})` : ''}
-          </a>
-          {!inlineOnly && officialUrl ? (
-            <a
-              href={officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="small"
-            >
-              Official source ↗
+          {officialUrl && <span className="small muted">Official source</span>}
+        </div>
+        <div className={styles.viewerDownload}>
+          {url.startsWith('/') ? (
+            <a href={url} download className="button">
+              {downloadLabel}
             </a>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              className="button"
+              disabled={downloading}
+              onClick={() => void downloadExternalPdf()}
+            >
+              {downloading ? 'Downloading PDF…' : downloadLabel}
+            </button>
+          )}
         </div>
       </div>
+
+      {downloadError && <p role="alert">Could not download this PDF.</p>}
 
       {inlineOnly ? (
         <div
