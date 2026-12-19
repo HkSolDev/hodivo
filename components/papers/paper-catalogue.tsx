@@ -3,7 +3,8 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { SearchField } from '../ui/search-field';
-import { ExamUpdatesAdPreview } from '../jobs/ad-placement-preview';
+import { PAPERS_AD_SLOT } from '../ads/adsense';
+import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import type { PaperHubSummaryItem } from './papers-data';
 import { searchPaperHubs, type PaperHubSort } from './paper-hub-search';
 import styles from './papers.module.css';
@@ -118,21 +119,17 @@ export function PaperCatalogue({ hubs }: { hubs: PaperHubSummaryItem[] }) {
         </div>
       ) : (
         <div className={styles.hubGrid}>
-          {matches.map((hub, index) => (
-            <React.Fragment key={hub.examKey}>
-              <HubCard hub={hub} />
-              {process.env.NODE_ENV !== 'production' &&
-              !query.trim() &&
-              matches.length >= 6 &&
-              (index === 5 || index === 17) ? (
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <ExamUpdatesAdPreview variant="bottom" />
-                </div>
-              ) : null}
-            </React.Fragment>
+          {matches.map((hub) => (
+            <HubCard key={hub.examKey} hub={hub} />
           ))}
         </div>
       )}
+      {!query.trim() && matches.length > 0 ? (
+        <DisplayAdPlacement
+          placement="paper-catalogue"
+          slotId={PAPERS_AD_SLOT}
+        />
+      ) : null}
     </>
   );
 }

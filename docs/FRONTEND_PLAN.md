@@ -71,6 +71,17 @@ local verification and the Search Console checks to run after rollout.
   `7192996555` and `2196654899`, respectively. Both slots appear before Recommended
   Open Jobs and below any affiliate card. City Update details use local previews.
 
+- Prepare File uses responsive unit `8907046245` below the tool and community
+  prompt, before the footer. Its desktop sidebar remains a local preview.
+- Papers share responsive unit `8570491556`. The catalogue shows one slot below
+  the unfiltered exam list. Hubs show one slot after the sixth paper in unfiltered
+  lists of six or more. Paper Detail shows one below the PDF reader, before the
+  community links and sample questions.
+
+- Mock Test exam pages use responsive unit `3781520101` between Previous-year
+  Practice Sets and Practice by Section & Topic. Practice sets and active timed
+  or untimed attempts do not mount an ad.
+
 ### Future direct campaigns
 
 Reuse the same placements for Google and direct advertisers. The placement

@@ -161,7 +161,12 @@ export function DisplayAdPlacement({
     | 'closed-jobs-feed'
     | 'exam-updates-feed'
     | 'result-detail'
-    | 'admit-card-detail';
+    | 'admit-card-detail'
+    | 'paper-hub-feed'
+    | 'paper-catalogue'
+    | 'paper-detail'
+    | 'mock-test-feed'
+    | 'prepare-file-bottom';
   slotId: string;
 }) {
   const preview = useLocalAdPreview();
@@ -173,8 +178,9 @@ export function DisplayAdPlacement({
     getServerSnapshot,
   );
   if (!preview && !live) return null;
-  const examFeed = placement === 'exam-updates-feed';
-  const Placement = examFeed ? 'li' : 'aside';
+  const listFeed =
+    placement === 'exam-updates-feed' || placement === 'paper-hub-feed';
+  const Placement = listFeed ? 'li' : 'aside';
   return (
     <Placement
       id={
@@ -183,7 +189,7 @@ export function DisplayAdPlacement({
           : undefined
       }
       className={
-        examFeed ? homeStyles.feedAdFrame : homeStyles.homeBottomAdFrame
+        listFeed ? homeStyles.feedAdFrame : homeStyles.homeBottomAdFrame
       }
       aria-label="Advertisement"
       data-ad-preview={preview ? 'true' : undefined}
@@ -199,10 +205,13 @@ export function DisplayAdPlacement({
         <div className={homeStyles.feedAdSlot}>
           <p className={homeStyles.feedAdTitle}>Ad placement preview</p>
           <p className={homeStyles.feedAdNote}>
-            {placement === 'home-bottom'
+            {placement === 'home-bottom' ||
+            placement === 'prepare-file-bottom' ||
+            placement === 'paper-catalogue'
               ? 'Pre-footer responsive display unit'
               : placement === 'result-detail' ||
-                  placement === 'admit-card-detail'
+                  placement === 'admit-card-detail' ||
+                  placement === 'paper-detail'
                 ? 'In-content responsive display unit'
                 : 'In-feed responsive display unit'}
           </p>

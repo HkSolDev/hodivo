@@ -4,7 +4,10 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AdSenseDisplayAd } from '../components/ads/adsense-display-ad';
-import { isAdSenseServingEnabled } from '../components/ads/adsense';
+import {
+  isAdSenseServingEnabled,
+  PAPERS_AD_SLOT,
+} from '../components/ads/adsense';
 import {
   AdPlacementPreviewBox,
   isLocalAdPreviewEnabled,
@@ -125,6 +128,65 @@ test('Results and Admit Cards use separate units in the existing feed positions'
   );
   assert.match(feed, /adPlan\.adIndices\.has\(index\)/);
   assert.match(feed, /<ExamUpdatesAdPreview variant="bottom" \/>/);
+});
+
+test('Prepare File and Paper Hub use their own responsive units in existing positions', () => {
+  const prepareFile = readFileSync('app/tools/prepare-file/page.tsx', 'utf8');
+  assert.match(
+    prepareFile,
+    /<CommunityPrompt placement="tools-prepare-file" \/>\s*<\/div>\s*<DisplayAdPlacement\s+placement="prepare-file-bottom"\s+slotId="8907046245"/,
+  );
+  assert.equal(PAPERS_AD_SLOT, '8570491556');
+  const paperHub = readFileSync(
+    'components/papers/paper-hub-catalogue.tsx',
+    'utf8',
+  );
+  assert.match(
+    paperHub,
+    /!filtered && visiblePapers\.length >= 6 && index === 5 \? \(\s*<DisplayAdPlacement\s+placement="paper-hub-feed"\s+slotId={PAPERS_AD_SLOT}/,
+  );
+});
+
+test('Paper catalogue and detail each use one Papers unit outside interactive content', () => {
+  const catalogue = readFileSync(
+    'components/papers/paper-catalogue.tsx',
+    'utf8',
+  );
+  assert.match(
+    catalogue,
+    /\{!query\.trim\(\) && matches\.length > 0 \? \(\s*<DisplayAdPlacement\s+placement="paper-catalogue"\s+slotId={PAPERS_AD_SLOT}/,
+  );
+  const detail = readFileSync(
+    'app/papers/[examKey]/[paperSlug]/page.tsx',
+    'utf8',
+  );
+  assert.equal((detail.match(/<DisplayAdPlacement\b/g) ?? []).length, 1);
+  assert.match(
+    detail,
+    /<PaperReaderTabs\b[\s\S]*?<DisplayAdPlacement\s+placement="paper-detail"\s+slotId={PAPERS_AD_SLOT}\s*\/>\s*<CommunityPrompt placement="paper-detail"/,
+  );
+});
+
+test('Mock Test ad appears between exam browsing sections and stays off attempts', () => {
+  const examView = readFileSync(
+    'components/mock-tests/mock-test-exam-view.tsx',
+    'utf8',
+  );
+  assert.match(
+    examView,
+    /<\/section>\s*<DisplayAdPlacement\s+placement="mock-test-feed"\s+slotId="3781520101"\s*\/>\s*<section\s+className={paperStyles\.section}\s+aria-labelledby="section-topic-practice-heading"/,
+  );
+
+  for (const path of [
+    'app/mock-tests/[examKey]/[setSlug]/page.tsx',
+    'components/mock-tests/mock-test-practice.tsx',
+    'app/mock-tests/timed-demo/page.tsx',
+  ]) {
+    assert.doesNotMatch(
+      readFileSync(path, 'utf8'),
+      /DisplayAdPlacement|adsbygoogle/,
+    );
+  }
 });
 
 test('isLocalAdPreviewEnabled only enables on localhost with previewAd=1 outside production', () => {

@@ -6,7 +6,8 @@ import {
   answerKeyStatusLabel,
   type PublicPaperSummaryItem,
 } from './papers-data';
-import { ExamUpdatesAdPreview } from '../jobs/ad-placement-preview';
+import { PAPERS_AD_SLOT } from '../ads/adsense';
+import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import { matchesPaperSearch } from './paper-hub-search';
 import styles from './papers.module.css';
 
@@ -137,11 +138,11 @@ export function PaperHubCatalogue({
             {index === 1 && visiblePapers.length > 2 && recommendation ? (
               <li>{recommendation}</li>
             ) : null}
-            {process.env.NODE_ENV !== 'production' &&
-            !filtered &&
-            visiblePapers.length >= 6 &&
-            index === 5 ? (
-              <ExamUpdatesAdPreview variant="feed" />
+            {!filtered && visiblePapers.length >= 6 && index === 5 ? (
+              <DisplayAdPlacement
+                placement="paper-hub-feed"
+                slotId={PAPERS_AD_SLOT}
+              />
             ) : null}
           </React.Fragment>
         ))}
