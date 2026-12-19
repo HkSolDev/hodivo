@@ -1,5 +1,5 @@
 import React from 'react';
-import type { AdFormat, AdSizeConfig, ResolvedArtwork } from './ad-sizes';
+import type { AdFormat, AdSizeConfig, ResolvedArtwork } from '@/lib/advertise/ad-sizes';
 import styles from './ad-editor.module.css';
 
 interface AdPreviewCardProps {

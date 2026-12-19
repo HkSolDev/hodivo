@@ -25,7 +25,10 @@ import {
 } from '../../frontend/saved-jobs-api';
 import { applyJobApi } from '../../frontend/applied-jobs-api';
 
+import { useAdvertiserStatus } from '@/lib/advertise/use-advertiser-status';
+
 interface WorkspaceContextValue {
+  isAdvertiser: boolean;
   accountId: string | null;
   setAccountId: (id: string | null) => void;
   sessionVersion: number;
@@ -59,6 +62,7 @@ const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [accountId, setAccountIdState] = useState<string | null>(null);
+  const isAdvertiser = useAdvertiserStatus(accountId);
   const identityRef = useRef<string | null>(null);
   const generationRef = useRef(0);
   const [sessionVersion, setSessionVersion] = useState(0);
@@ -323,6 +327,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   return (
     <WorkspaceContext.Provider
       value={{
+        isAdvertiser,
         accountId,
         setAccountId,
         sessionVersion,
@@ -358,6 +363,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 }
 
 const defaultWorkspaceValue: WorkspaceContextValue = {
+  isAdvertiser: false,
   accountId: null,
   setAccountId: () => {},
   sessionVersion: 0,

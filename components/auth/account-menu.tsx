@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { MyAdsLink } from './my-ads-link';
 
 export function AccountMenu({
   name,
@@ -97,6 +98,9 @@ export function AccountMenu({
         >
           Saved jobs
         </Link>
+        <MyAdsLink
+          onClick={() => disclosure.current?.removeAttribute('open')}
+        />
         <Link
           href="/sign-in"
           onClick={() => disclosure.current?.removeAttribute('open')}

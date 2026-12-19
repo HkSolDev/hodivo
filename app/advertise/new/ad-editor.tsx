@@ -1,6 +1,11 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
+import {
+  persistAdDraft,
+  readAdDraftResponse,
+  type SavedAd,
+} from '@/lib/advertise/ad-draft-client';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { CreateAdButton } from '../create-ad-button';
 import {
@@ -19,12 +24,15 @@ import {
   type AdFormat,
   type AdSizeId,
   type AdUploadSummary,
-} from './ad-sizes';
+} from '@/lib/advertise/ad-sizes';
 import { AdPreviewCard } from './ad-preview-card';
+import { CampaignSetup } from './campaign-setup';
 import { CreativeUploadField } from './creative-upload-field';
 import styles from './ad-editor.module.css';
 
 interface AdEditorWorkspaceProps {
+  draftId?: string;
+  initialDraft?: SavedAd;
   initialFormat?: AdFormat;
 }
 
@@ -47,14 +55,24 @@ const INITIAL_UPLOAD_ERRORS: Record<AdSizeId, string> = {
 };
 
 export function AdEditorWorkspace({
+  draftId,
+  initialDraft,
   initialFormat = 'image',
 }: AdEditorWorkspaceProps) {
   const baseId = useId();
-  const [format, setFormat] = useState<AdFormat>(initialFormat);
-  const [headline, setHeadline] = useState('');
-  const [destinationUrl, setDestinationUrl] = useState('');
-  const [description, setDescription] = useState('');
-  const [businessName, setBusinessName] = useState('');
+  const [format, setFormat] = useState<AdFormat>(
+    initialDraft?.format ?? initialFormat,
+  );
+  const [headline, setHeadline] = useState(initialDraft?.headline ?? '');
+  const [destinationUrl, setDestinationUrl] = useState(
+    initialDraft?.destinationUrl ?? '',
+  );
+  const [description, setDescription] = useState(
+    initialDraft?.description ?? '',
+  );
+  const [businessName, setBusinessName] = useState(
+    initialDraft?.businessName ?? '',
+  );
   const [touched, setTouched] = useState({
     headline: false,
     destinationUrl: false,
@@ -62,11 +80,33 @@ export function AdEditorWorkspace({
     businessName: false,
   });
   const [selectedSizes, setSelectedSizes] = useState<Record<AdSizeId, boolean>>(
-    INITIAL_SELECTED_SIZES,
+    initialDraft
+      ? {
+          tall: initialDraft.sizes.includes('tall'),
+          compact: initialDraft.sizes.includes('compact'),
+          wide: initialDraft.sizes.includes('wide'),
+        }
+      : INITIAL_SELECTED_SIZES,
   );
-  const [activePreviewSize, setActivePreviewSize] = useState<AdSizeId>('tall');
-  const [uploads, setUploads] =
-    useState<Record<AdSizeId, AdUploadSummary | null>>(INITIAL_UPLOADS);
+  const [activePreviewSize, setActivePreviewSize] = useState<AdSizeId>(
+    initialDraft?.sizes[0] ?? 'tall',
+  );
+  const [uploads, setUploads] = useState<
+    Record<AdSizeId, AdUploadSummary | null>
+  >(() => {
+    const savedUploads = { ...INITIAL_UPLOADS };
+    for (const { id } of AD_SIZES) {
+      const url = initialDraft?.artwork[id];
+      if (url) savedUploads[id] = { url, name: 'Saved artwork' };
+    }
+    return savedUploads;
+  });
+  const saveId = useRef(draftId);
+  const [saving, setSaving] = useState<'draft' | 'continue' | null>(null);
+  const [showCampaignSetup, setShowCampaignSetup] = useState(false);
+  const [campaignAmount, setCampaignAmount] = useState('1.00');
+  const [saveNotice, setSaveNotice] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [uploadErrors, setUploadErrors] = useState<Record<AdSizeId, string>>(
     INITIAL_UPLOAD_ERRORS,
   );
@@ -144,6 +184,58 @@ export function AdEditorWorkspace({
     nextButton?.focus();
   }
 
+  async function saveDraft(continueToSetup: boolean) {
+    const sizes = AD_SIZES.filter(({ id }) => selectedSizes[id]).map(
+      ({ id }) => id,
+    );
+    const invalid =
+      validateHeadline(headline) ||
+      validateDestinationUrl(destinationUrl) ||
+      validateDescription(description) ||
+      validateBusinessName(businessName) ||
+      (!sizes.length && 'Select at least one card size.') ||
+      (format === 'image' &&
+        !Object.values(uploads).some(Boolean) &&
+        'Add an image for your ad.');
+    if (invalid) {
+      setSaveNotice('');
+      setSaveError(invalid);
+      return;
+    }
+
+    setSaving(continueToSetup ? 'continue' : 'draft');
+    setSaveError('');
+    setSaveNotice('');
+    try {
+      saveId.current ??= crypto.randomUUID();
+      await persistAdDraft(
+        saveId.current,
+        {
+          format,
+          headline,
+          destinationUrl,
+          description,
+          businessName,
+          sizes,
+        },
+        uploads,
+      );
+      window.history.replaceState(
+        null,
+        '',
+        `/advertise/new?draft=${saveId.current}`,
+      );
+      if (continueToSetup) setShowCampaignSetup(true);
+      else setSaveNotice('Draft saved.');
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : 'Could not save your ad.',
+      );
+    } finally {
+      setSaving(null);
+    }
+  }
+
   const headlineError = touched.headline ? validateHeadline(headline) : '';
   const destinationError = touched.destinationUrl
     ? validateDestinationUrl(destinationUrl)
@@ -161,6 +253,16 @@ export function AdEditorWorkspace({
     format === 'image'
       ? resolvePreviewArtwork(activePreviewSize, uploads)
       : null;
+
+  if (showCampaignSetup) {
+    return (
+      <CampaignSetup
+        amount={campaignAmount}
+        onAmountChange={setCampaignAmount}
+        onBack={() => setShowCampaignSetup(false)}
+      />
+    );
+  }
 
   return (
     <div className={styles.editorLayout}>
@@ -487,19 +589,71 @@ export function AdEditorWorkspace({
           </div>
 
           <p className={styles.previewFootnote}>
-            Preview only. Your text and images stay in this browser tab.
+            Your edits stay in this browser tab until you save.
           </p>
+          <div className={styles.draftActions}>
+            <button
+              className={`button ${styles.continueButton}`}
+              type="button"
+              onClick={() => void saveDraft(true)}
+              disabled={saving !== null}
+            >
+              {saving === 'continue' ? 'Saving…' : 'Continue'}
+            </button>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={() => void saveDraft(false)}
+              disabled={saving !== null}
+            >
+              {saving === 'draft' ? 'Saving…' : 'Save draft for later'}
+            </button>
+          </div>
+          {saveNotice && <p role="status">{saveNotice}</p>}
+          {saveError && <p role="alert">{saveError}</p>}
         </aside>
       </div>
     </div>
   );
 }
 
-export function AdEditor() {
-  const { accountName, sessionChecked } = useWorkspace();
+function SavedDraftEditor({ draftId }: { draftId: string }) {
+  const [draft, setDraft] = useState<SavedAd>();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const request = new AbortController();
+    void fetch(`/api/ad-drafts/${encodeURIComponent(draftId)}`, {
+      signal: request.signal,
+    })
+      .then(readAdDraftResponse<SavedAd>)
+      .then(setDraft)
+      .catch(() => {
+        if (!request.signal.aborted) setFailed(true);
+      });
+    return () => request.abort();
+  }, [draftId]);
+
+  if (failed)
+    return (
+      <p role="alert">
+        This draft is unavailable.{' '}
+        <a href="/advertise/my-ads">Back to My ads</a>
+      </p>
+    );
+  if (!draft) return <p role="status">Loading draft…</p>;
+  return <AdEditorWorkspace draftId={draftId} initialDraft={draft} />;
+}
+
+export function AdEditor({ draftId }: { draftId?: string }) {
+  const { accountName, sessionChecked, sessionVersion } = useWorkspace();
 
   if (!sessionChecked) return <p role="status">Checking your sign-in…</p>;
   if (accountName === null) return <CreateAdButton inEditor />;
 
-  return <AdEditorWorkspace />;
+  return draftId ? (
+    <SavedDraftEditor key={`${sessionVersion}:${draftId}`} draftId={draftId} />
+  ) : (
+    <AdEditorWorkspace key={sessionVersion} />
+  );
 }

@@ -12,12 +12,18 @@ datasource db {
   provider = "postgresql"
 }
 
+enum AccountTag {
+  STUDENT
+  ADVERTISER
+}
+
 // Login identity is separate from eligibility details.
 model AuthUser {
   id            String   @id @default(cuid())
   name          String
   email         String   @unique
   emailVerified Boolean  @default(false)
+  accountTags   AccountTag[] @default([])
   image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -25,6 +31,7 @@ model AuthUser {
   sessions      AuthSession[]
   accounts      AuthAccount[]
   passkeys      AuthPasskey[]
+  adDrafts      AdDraft[]
   savedJobs     SavedJob[]
   appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
@@ -936,4 +943,17 @@ model MockTestAttempt {
 
   @@index([setId])
   @@index([ownerToken])
+}
+
+model AdDraft {
+  authUserId String
+  draftId    String   @db.Uuid
+  creative   Json
+  submittedAt DateTime?
+  artworkRemovedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  authUser   AuthUser @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+
+  @@id([authUserId, draftId])
 }

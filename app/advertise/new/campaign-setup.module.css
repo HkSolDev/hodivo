@@ -1,0 +1,77 @@
+.panel {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.panel .heading {
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+}
+
+/* Step changes move focus to this heading for screen readers. */
+.heading[tabindex='-1']:focus {
+  outline: none;
+}
+
+.amount {
+  max-width: 12rem;
+}
+
+.delivery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.metric {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--soft);
+}
+
+.metric dt {
+  font-weight: 600;
+}
+
+.metric dd {
+  margin: 0;
+}
+
+.limit {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.limit strong {
+  font-size: 1.375rem;
+}
+
+.rate {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.actions {
+  justify-content: space-between;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 30rem) {
+  .delivery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .amount {
+    max-width: none;
+  }
+
+  .actions > button {
+    flex: 1 0 100%;
+  }
+}

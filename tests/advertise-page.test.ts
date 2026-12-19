@@ -38,8 +38,14 @@ test('advertising sample renders three contextual placement previews without an 
 test('the editor is noindex and shows a sign-in action before exposing ad fields', async () => {
   const { default: EditorPage, metadata } =
     await import('../app/advertise/new/page');
-  const html = renderToStaticMarkup(createElement(EditorPage));
+  const html = renderToStaticMarkup(
+    await EditorPage({ searchParams: Promise.resolve({}) }),
+  );
   assert.match(html, /Create an ad/);
+  assert.match(
+    html,
+    /class="button button-secondary" href="\/advertise\/my-ads">My ads/,
+  );
   assert.doesNotMatch(html, /Business name|Destination link|Headline/);
   assert.equal(metadata.robots?.index, false);
 });
@@ -54,7 +60,7 @@ test('ad size config and validators enforce limits, HTTPS URLs, and image types'
     validateBusinessName,
     validateImageFile,
     resolvePreviewArtwork,
-  } = await import('../app/advertise/new/ad-sizes');
+  } = await import('../lib/advertise/ad-sizes');
 
   assert.equal(AD_SIZES.length, 3);
   assert.deepEqual(
@@ -116,8 +122,9 @@ test('ad size config and validators enforce limits, HTTPS URLs, and image types'
 });
 
 test('preview card renders image and text modes without navigation and offers Use this size when unselected', async () => {
-  const { AdPreviewCard } = await import('../app/advertise/new/ad-preview-card');
-  const { AD_SIZES } = await import('../app/advertise/new/ad-sizes');
+  const { AdPreviewCard } =
+    await import('../app/advertise/new/ad-preview-card');
+  const { AD_SIZES } = await import('../lib/advertise/ad-sizes');
 
   const imageHtml = renderToStaticMarkup(
     createElement(AdPreviewCard, {
@@ -173,7 +180,7 @@ test('preview card renders image and text modes without navigation and offers Us
 test('creative upload field supports PNG/JPEG/WebP, replace/remove actions, and errors', async () => {
   const { CreativeUploadField } =
     await import('../app/advertise/new/creative-upload-field');
-  const { AD_SIZES } = await import('../app/advertise/new/ad-sizes');
+  const { AD_SIZES } = await import('../lib/advertise/ad-sizes');
 
   const html = renderToStaticMarkup(
     createElement(CreativeUploadField, {
@@ -193,8 +200,7 @@ test('creative upload field supports PNG/JPEG/WebP, replace/remove actions, and 
 });
 
 test('editor workspace orders details, images, sizes, and preview tabs, and hides uploads in text mode', async () => {
-  const { AdEditorWorkspace } =
-    await import('../app/advertise/new/ad-editor');
+  const { AdEditorWorkspace } = await import('../app/advertise/new/ad-editor');
 
   const imageModeHtml = renderToStaticMarkup(
     createElement(AdEditorWorkspace, { initialFormat: 'image' }),
@@ -209,6 +215,7 @@ test('editor workspace orders details, images, sizes, and preview tabs, and hide
   assert.ok(imagesIndex > detailsIndex);
   assert.ok(sizesIndex > imagesIndex);
   assert.ok(previewIndex > sizesIndex);
+  assert.equal((imageModeHtml.match(/>Add image<\/button>/g) ?? []).length, 3);
 
   assert.match(imageModeHtml, /type="radio"[^>]*value="image"/);
   assert.match(imageModeHtml, /type="radio"[^>]*value="text"/);
@@ -226,6 +233,9 @@ test('editor workspace orders details, images, sizes, and preview tabs, and hide
   assert.doesNotMatch(textModeHtml, /Ad images/);
   assert.doesNotMatch(textModeHtml, /type="file"/);
   assert.match(textModeHtml, /Ad details/);
+  assert.match(textModeHtml, />Continue<\/button>/);
+  assert.match(textModeHtml, />Save draft for later<\/button>/);
+  assert.doesNotMatch(textModeHtml, /Submit for review/);
   assert.match(textModeHtml, /Ad sizes/);
   assert.match(textModeHtml, /Ad preview/);
 });
@@ -238,4 +248,52 @@ test('editor loading.tsx renders an accessible responsive skeleton', async () =>
   assert.match(html, /role="status"/);
   assert.match(html, /aria-label="Loading ad editor"/);
   assert.match(html, /aria-hidden="true"/);
+});
+
+test('an image draft encodes artwork once and saves with PUT', async (t) => {
+  const { persistAdDraft } = await import('../lib/advertise/ad-draft-client');
+  const jpeg = 'data:image/jpeg;base64,AAAA';
+  const close = t.mock.fn();
+  const toDataURL = t.mock.fn(() => jpeg);
+  const requests: (RequestInit | undefined)[] = [];
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    requests.push(options);
+    return new Response(options ? '{}' : 'image');
+  });
+  const context = { fillRect() {}, drawImage() {} };
+  const browserGlobals = {
+    createImageBitmap: async () => ({ width: 100, height: 50, close }),
+    document: {
+      createElement: () => ({ getContext: () => context, toDataURL }),
+    },
+    window: new EventTarget(),
+  };
+  Object.assign(globalThis, browserGlobals);
+  try {
+    await persistAdDraft(
+      'draft-id',
+      {
+        format: 'image',
+        headline: 'Test ad',
+        description: '',
+        businessName: '',
+        destinationUrl: 'https://example.com',
+        sizes: ['tall'],
+      },
+      {
+        tall: { url: 'blob:artwork', name: 'test.png' },
+        compact: null,
+        wide: null,
+      },
+    );
+    assert.equal(requests[1]?.method, 'PUT');
+    assert.deepEqual(JSON.parse(String(requests[1]?.body)).artwork, {
+      tall: jpeg,
+    });
+    assert.equal(toDataURL.mock.callCount(), 1);
+    assert.equal(close.mock.callCount(), 1);
+  } finally {
+    for (const key of Object.keys(browserGlobals))
+      Reflect.deleteProperty(globalThis, key);
+  }
 });

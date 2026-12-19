@@ -4,22 +4,19 @@
 
 Use Node 24, the repository’s pnpm version and Docker with Compose. Run `pnpm install --frozen-lockfile` on a fresh checkout.
 
-```sh
-pnpm dev:local setup
-```
-
 ## Start a development session
 
-Open Docker Desktop if it is stopped, then run the following commands in
-separate terminals from the repository root. Leave them running while you work.
-If the database or Redis containers were stopped, run `pnpm dev:local setup`
-first. Setup is safe to rerun and keeps existing data.
+Open Docker Desktop if it is stopped, then run this from the repository root.
 
 ```sh
-pnpm dev:local api
-pnpm dev:local worker
-pnpm next:dev
+pnpm dev:local start
 ```
+
+The command starts PostgreSQL and Redis, applies pending migrations, and runs
+Fastify, the sync worker and Next.js together. Leave that terminal running.
+Press **Ctrl+C** to stop the app processes. Docker services stay up and stored
+data persists. Stop any individually launched app processes before using this
+command so ports 8080 and 8081 are available.
 
 With those running, optionally import the repository’s curated mock-test papers and open [the local catalogue](http://localhost:8080/mock-tests).
 
@@ -52,8 +49,7 @@ uses the dummy account. On Resize, this opens a separate tab so the
 prepared file stays available in the tool.
 
 Leave the existing `BACKEND_INTERNAL_URL` in `.env` as it is. The local
-launcher sets it to `http://127.0.0.1:8081` every time you run `pnpm next:dev`.
-If the API is stopped, start the local API. Check
+launcher sets it to `http://127.0.0.1:8081` on startup. Check
 [frontend health](http://localhost:8080/api/health) to confirm the connection.
 
 ## Optional Google OAuth and passkeys

@@ -37,6 +37,10 @@ case "${1:-}" in
 esac
 
 case "${1:-}" in
+  start)
+    sh scripts/local-dev.sh setup
+    exec node scripts/local-dev-processes.mjs
+    ;;
   setup)
     docker compose --env-file /dev/null -f compose.dev.yml up -d --wait
     pnpm exec prisma migrate deploy --config prisma7.config.ts
@@ -72,7 +76,7 @@ case "${1:-}" in
     exec docker compose --env-file /dev/null -f compose.dev.yml down
     ;;
   *)
-    echo 'Usage: pnpm dev:local setup|api|web|worker|seed|down' >&2
+    echo 'Usage: pnpm dev:local start|setup|api|web|worker|seed|down' >&2
     exit 2
     ;;
 esac

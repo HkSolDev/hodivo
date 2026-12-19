@@ -3,7 +3,7 @@ import {
   ACCEPTED_IMAGE_ACCEPT,
   type AdSizeConfig,
   type AdUploadSummary,
-} from './ad-sizes';
+} from '@/lib/advertise/ad-sizes';
 import styles from './ad-editor.module.css';
 
 interface CreativeUploadFieldProps {
@@ -40,18 +40,15 @@ export function CreativeUploadField({
         type="file"
         name={`creative-${size.id}`}
         accept={ACCEPTED_IMAGE_ACCEPT}
-        aria-describedby={error ? errorId : undefined}
-        className={upload ? styles.visuallyHiddenInput : styles.fileInput}
+        hidden
         onChange={(event) => {
           const file = event.target.files?.[0] ?? null;
           onSelectFile(file);
-          if (!file) {
-            event.target.value = '';
-          }
+          event.currentTarget.value = '';
         }}
       />
 
-      {upload && (
+      {upload ? (
         <div className={styles.uploadPreviewRow}>
           <img
             src={upload.url}
@@ -65,6 +62,8 @@ export function CreativeUploadField({
             <button
               type="button"
               className="button button-secondary"
+              aria-label={`Replace ${size.label.toLowerCase()} image`}
+              aria-describedby={error ? errorId : undefined}
               onClick={() => inputRef.current?.click()}
             >
               Replace
@@ -72,16 +71,24 @@ export function CreativeUploadField({
             <button
               type="button"
               className="button button-secondary"
-              onClick={() => {
-                if (inputRef.current) {
-                  inputRef.current.value = '';
-                }
-                onRemove();
-              }}
+              aria-label={`Remove ${size.label.toLowerCase()} image`}
+              onClick={onRemove}
             >
               Remove
             </button>
           </div>
+        </div>
+      ) : (
+        <div className={styles.uploadActions}>
+          <button
+            type="button"
+            className="button button-secondary"
+            aria-label={`Add image for ${size.label.toLowerCase()}`}
+            aria-describedby={error ? errorId : undefined}
+            onClick={() => inputRef.current?.click()}
+          >
+            Add image
+          </button>
         </div>
       )}
 

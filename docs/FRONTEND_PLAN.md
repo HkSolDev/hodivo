@@ -89,29 +89,77 @@ local verification and the Search Console checks to run after rollout.
 1. Open `/advertise` to see samples in context. Sign in to open
    `/advertise/new`, add an image or text ad and its destination URL, and preview
    the creative at each card size.
-2. Submit the creative for review. After approval, choose a prepaid budget and
-   see the estimated delivery before paying through Razorpay.
-3. Queue the approved campaign after the server verifies payment. Show its
-   status in the advertiser dashboard as **In review**, **Ready to pay**,
-   **Queued**, **Running**, or **Balance spent**. Campaign delivery has no fixed
-   expiry.
-4. Show the original budget, amount spent, remaining balance, qualified views,
-   and qualified clicks in the dashboard.
+2. Select **Save draft for later** to stay in the editor, or **Continue** to
+   save the creative and open **Campaign budget**. Neither action submits the
+   ad for review. **My ads** lets the owner reopen saved drafts.
+3. Enter a budget of at least ₹1.00 with up to two decimal places. The budget
+   screen shows both delivery limits from one balance. At ₹1.00 the separate
+   limits are 100 views or 2 clicks. One possible mix is 51 views, including
+   the clicked view, and 1 click. Actual delivery can vary.
+4. **Continue to payment** opens a preview of the payment summary. **Back to
+   budget** and **Back to ad** preserve the amount while the editor is open.
+   The amount is held in memory, so reloading a saved draft starts with ₹1.00.
+   The summary has no charge action.
 
-#### Draft saving plan
+#### Local draft implementation
 
-- Preview edits and images stay in the browser until the advertiser selects
-  **Save draft**. Save one creative per campaign, with one destination link and
-  artwork variants for the selected card sizes. Use the signed-in account as
-  the owner.
-- Show saved drafts in **My ads** with a **Continue editing** action and the
-  expiry date. Proposed rule: expire a draft seven days after its last successful
-  save. Opening or previewing a draft does not extend that date.
-- Store draft details and ownership in PostgreSQL and compressed artwork in
-  private object storage. When a draft expires, block access and remove its
-  artwork through retryable cleanup. Submission for review ends the draft
-  expiry countdown. Cleanup must recheck expiry and status before deleting
-  anything so it cannot remove artwork from an ad submitted for review.
+- Sign in to save one text or image creative with an HTTPS destination and
+  selected sizes. Image artwork is compressed as JPEG. The private draft ID
+  goes into the editor URL after saving. The API scopes draft records and
+  artwork to the signed-in owner.
+- Draft metadata and ownership live in PostgreSQL. Image files live in the
+  local temporary directory. Drafts expire seven days after the last successful
+  save. Opening a draft leaves its expiry unchanged. Listing **My ads** attempts
+  cleanup of expired artwork in limited batches, with retries on later visits.
+  Older artwork versions can remain on disk until expiry cleanup.
+- Saving a draft marks the account as an advertiser for navigation. The profile
+  and account menu share the advertiser-only **My ads** link. The public
+  advertiser entry point remains available for first-time advertisers.
+- The local API retains the prototype review endpoint and can show existing
+  in-review records. The editor saves with PUT for both actions. Production
+  draft storage and replica routing are future work.
+
+#### Campaign budget implementation and verification
+
+- `lib/advertise/campaign-budget.ts` owns integer-paise validation, rate
+  constants, delivery limits, and INR formatting. The campaign component owns
+  the form and summary. It reuses editor buttons, field styles, theme tokens,
+  and heading focus behavior. Delivery tiles sit side by side on larger screens
+  and stack on phones.
+- Gemini Hydrogen reviewed the budget arithmetic and layout risks. Its initial
+  mixed example added a separate view charge to the clicked impression. The
+  coordinator checked the pricing rule below and kept the documented ₹0.50
+  total for that interaction. Gemini Helium reviewed UI hierarchy, validating
+  the amount, live announcements, and focus. Both provided suggested commit
+  subjects. For the documentation handoff, Hydrogen drafted the implementation
+  summary and Helium reviewed the release wording. The coordinator checked
+  their notes against the code: cleanup is for expired drafts, the exact
+  startup command includes `start`, and the Chrome layout checks used an
+  isolated component rather than a signed-in session.
+- Local checks covered budget arithmetic, invalid decimals, ad rendering,
+  artwork encoding, TypeScript, and focused ESLint. Isolated Chrome checks
+  covered 320, 390, 768, and 1280 px. The signed-in visual flow and screen-reader
+  behavior remain unverified. Use `pnpm dev:local start` to start the stack for
+  review.
+
+#### Batch 1 advertiser identity and job updates
+
+- Use one sign-in account with two independent **Account tags** in Hodivo's
+  admin view. Show **Student** when the account has set up a job-seeker profile
+  or opted into job updates. Show **Advertiser** when the account has saved a
+  draft or has a campaign. Show both tags when both conditions apply and leave
+  the tags empty for an account with neither. Store them in
+  `AuthUser.accountTags` and populate them from those actions when the flows are
+  wired. The schema defaults existing and new accounts to an empty list. Tags
+  describe account activity and have no effect on access or job-update eligibility.
+- Job updates use their own audience rules. Sending a general job roundup
+  requires an active job-update subscription. Saving or submitting an ad never
+  enrolls an account. An advertiser who subscribes can receive the same updates
+  as any other subscriber. Verify each sender's recipient selection before
+  relying on this separation.
+- Individuals, tutors, and informal coaching groups can advertise with a
+  verified sign-in. The business name stays optional. Business registration
+  and a separate advertiser verification step are outside Batch 1.
 
 #### Frontend structure for the first slice
 
@@ -125,8 +173,8 @@ without artwork.
 
 The Next.js page owns the shell and noindex metadata. The editor client
 component owns form state and temporary image URLs. The route loading skeleton
-uses the same responsive layout. This slice previews locally in the browser.
-Storage, submission, and delivery are later stages.
+uses the same responsive layout. Preview editing happens in the browser and
+the draft API persists the creative after an explicit save.
 
 Hydrogen implemented the editor. Helium reviewed the design requirements, and
 the UX reviewer recommended grouping the desktop size choices with the preview.
@@ -190,18 +238,18 @@ atomically so retries and simultaneous events cannot overspend it.
 
 Advertisers choose the destination URL. Hodivo chooses where the ad appears
 across the existing eligible placements. For each slot, the server picks one
-approved, funded campaign with a compatible creative. Start with equal odds
+funded campaign with a compatible creative. Start with equal odds
 among eligible campaigns. Use Google when no direct campaign qualifies and
 AdSense is enabled. Keep this selection outside cached page HTML so rotation
 can vary across visits. Keep practice sets and active mock-test attempts ad-free.
 
 #### Implementation order and open decisions
 
-1. Build the advertiser page and responsive sample previews. Review them
-   locally before adding the creative editor and review submission.
+1. Review the advertiser page, editor, and local draft and budget flows.
 2. Measure visible inventory in one placement and verify the counting rules.
-3. Add the campaign dashboard and Razorpay checkout after creative approval.
-   Verify ₹1 checkout and confirm the pilot rates before publishing the offer.
+3. Add the campaign dashboard and real checkout. Verify ₹1 checkout and
+   confirm the pilot rates before publishing the offer. Show original budget,
+   amount spent, remaining balance, qualified views, and qualified clicks.
 4. Enable direct delivery in an existing placement, verify balance deductions
    and rotation, then expand to the other eligible placements.
 

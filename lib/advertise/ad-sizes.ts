@@ -158,3 +158,5 @@ export function resolvePreviewArtwork(
 
   return null;
 }
+
+export const AD_IMAGE_LIMIT_KB = 200;
