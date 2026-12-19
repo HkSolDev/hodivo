@@ -18,7 +18,7 @@ export default function PapersLoading() {
       aria-label="Loading previous year papers"
     >
       <header className={styles.indexHeader}>
-        <h1>Previous year papers</h1>
+        <div className={styles.loadingTitle}>Previous year papers</div>
         <p className="muted">Official PDFs and answer keys</p>
       </header>
       <div

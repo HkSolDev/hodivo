@@ -6,7 +6,7 @@ Assistants can read public job listings, internships, apprenticeships, exam upda
 
 ## User sign-in
 
-For account features such as saving jobs or starting and resuming mock tests, open [Hodivo sign-in](https://hodivo.app/sign-in) for the user. The user completes sign-in with Google or a passkey already registered on their Hodivo account. Hodivo uses a browser session for account access. Keep passwords, passkey prompts, and session cookies in the user's browser.
+For account features such as saving jobs or starting and resuming mock tests, explain why sign-in is needed and offer to open [Hodivo sign-in](https://hodivo.app/sign-in). After the user agrees, open the official sign-in page or provide the clickable link. The user chooses Google or an enrolled passkey and completes the prompts in their browser. Hodivo uses a browser session for account access. Keep passwords, verification codes, passkey prompts, and session cookies in the user's browser.
 
 ## Agent registration
 

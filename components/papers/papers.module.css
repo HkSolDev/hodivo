@@ -20,10 +20,15 @@
   margin-bottom: var(--space-4);
 }
 
-.indexHeader h1 {
+.indexHeader h1,
+.loadingTitle {
   margin: 0;
   font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem);
   line-height: 1.2;
+}
+
+.loadingTitle {
+  font-weight: 700;
 }
 
 .indexHeader p {
@@ -184,14 +189,17 @@
   -webkit-backdrop-filter: blur(22px) saturate(180%);
 
   /* Crisp bottom hairline + glossy top inner edge */
-  border-bottom: 1px solid color-mix(in srgb, var(--surface) 40%, rgb(255 255 255 / 14%));
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--surface) 40%, rgb(255 255 255 / 14%));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 35%),
     inset 0 -1px 0 rgb(255 255 255 / 6%),
     0 4px 16px rgb(0 0 0 / 6%);
 
   /* Smooth transitions if you toggle a scrolled state */
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .scrollToolbar :is(.viewerControls, .viewerDownload) {

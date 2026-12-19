@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
+import { tsImport } from 'tsx/esm/api';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PdfCanvasViewer } from '../components/papers/pdf-canvas-viewer.js';
 import {
@@ -14,6 +15,23 @@ import {
 import { buildSitemapEntries } from '../app/sitemap.js';
 import { GET as getKeralaAnswerKey } from '../app/api/papers/kerala-assistant-2024-answer-key/route.js';
 import { GET as getOfficialPaperPdf } from '../app/api/papers/official-pdf/route.js';
+
+test('Paper and mock-test loading placeholders do not add page headings', async () => {
+  const options = {
+    parentURL: import.meta.url,
+    tsconfig: 'tsconfig.next.json',
+  };
+  const [{ default: PapersLoading }, { default: MockTestsLoading }] =
+    await Promise.all([
+      tsImport('../app/papers/loading.tsx', options),
+      tsImport('../app/mock-tests/loading.tsx', options),
+    ]);
+  for (const Loading of [PapersLoading, MockTestsLoading]) {
+    const html = renderToStaticMarkup(React.createElement(Loading));
+    assert.match(html, /role="status"/);
+    assert.doesNotMatch(html, /<h1(?:\s|>)/i);
+  }
+});
 
 test('PDF_VIEWER_LOAD_OPTIONS enforces Range streaming via disableStream and disableAutoFetch', () => {
   assert.deepEqual(PDF_VIEWER_LOAD_OPTIONS, {

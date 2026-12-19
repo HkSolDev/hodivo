@@ -220,7 +220,7 @@ async function collectExamUpdatePaths(
   let cursor: string | undefined;
   for (let page = 0; page < SITEMAP_MAX_PAGES; page += 1) {
     const result = await fetchExamUpdates(
-      { limit: SITEMAP_PAGE_SIZE, cursor },
+      { limit: SITEMAP_PAGE_SIZE, cursor, includeArchived: true },
       fetchImpl,
       backendUrl,
     );

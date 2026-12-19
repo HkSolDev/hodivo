@@ -592,7 +592,7 @@ test('AffiliateRecommendationCard renders preparation book copy for non-PYQ sear
   const visibleText = html.replace(/<[^>]+>/g, ' ');
   assert.match(html, />Preparation books</);
   assert.match(html, /Interview, aptitude &amp; preparation guides/);
-  assert.match(html, /Browse preparation books →/);
+  assert.match(html, /Explore study books →/);
   assert.doesNotMatch(visibleText, /Previous year papers/);
   assert.doesNotMatch(visibleText, /Amazon|ExamAtlas|Testbook/i);
 });

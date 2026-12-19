@@ -138,7 +138,10 @@ export function PdfCanvasViewer({
       const baseViewport = page.getViewport({ scale: 1 });
       const fitScale = scroll
         ? scrollWidth / baseViewport.width
-        : Math.min(1.6, (width ? Math.max(280, width - 32) : 760) / baseViewport.width);
+        : Math.min(
+            1.6,
+            (width ? Math.max(280, width - 32) : 760) / baseViewport.width,
+          );
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const viewport = page.getViewport({ scale: fitScale * zoom * dpr });
       target.width = Math.floor(viewport.width);
@@ -334,17 +337,22 @@ export function PdfCanvasViewer({
         >
           {status === 'error' && <p role="alert">{errorMessage}</p>}
           {status !== 'error' && !firstPagePainted && (
-            <p className="sr-only" role="status">Loading PDF…</p>
+            <p className="sr-only" role="status">
+              Loading PDF…
+            </p>
           )}
           {status !== 'error' &&
-            Array.from({ length: status === 'ready' ? numPages : 1 }, (_, index) => (
-              <canvas
-                key={index}
-                data-pdf-page={index + 1}
-                style={{ inlineSize: `${zoom * 100}%` }}
-                aria-label={`${label} page ${index + 1}`}
-              />
-            ))}
+            Array.from(
+              { length: status === 'ready' ? numPages : 1 },
+              (_, index) => (
+                <canvas
+                  key={index}
+                  data-pdf-page={index + 1}
+                  style={{ inlineSize: `${zoom * 100}%` }}
+                  aria-label={`${label} page ${index + 1}`}
+                />
+              ),
+            )}
         </div>
       ) : (
         <div

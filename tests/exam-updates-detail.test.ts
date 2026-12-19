@@ -13,6 +13,14 @@ const {
     tsconfig: 'tsconfig.next.json',
   });
 
+const {
+  examUpdateDetailMetadata,
+}: typeof import('../components/exam-updates/exam-updates-data') =
+  await tsImport('../components/exam-updates/exam-updates-data.ts', {
+    parentURL: import.meta.url,
+    tsconfig: 'tsconfig.next.json',
+  });
+
 function makeDetail(
   overrides: Partial<ExamUpdateDetail> = {},
 ): ExamUpdateDetail {
@@ -61,6 +69,55 @@ function makeDetail(
     ...overrides,
   };
 }
+
+test('Exam update metadata keeps notice qualifiers within the branded title budget', () => {
+  const titles = ['Model', 'Final'].map((qualifier) => {
+    const update = makeDetail({
+      title: `RPSC RAS Prelims 2026 Official ${qualifier} Answer Key Available on the Commission Website`,
+      recruitment: {
+        title:
+          'Rajasthan State and Subordinate Services Combined Competitive Examination',
+        cycleLabel: '2026',
+      },
+    });
+    const metadata = examUpdateDetailMetadata(update, 'https://hodivo.app');
+    const expected = `RPSC RAS Prelims 2026 Official ${qualifier} Answer Key`;
+    assert.equal(metadata.title, expected);
+    assert.equal(metadata.openGraph?.title, `${expected} | Hodivo`);
+    assert.equal(metadata.twitter?.title, metadata.openGraph?.title);
+    assert.equal(metadata.description, update.summary);
+    assert.equal(
+      metadata.alternates?.canonical,
+      `https://hodivo.app/exam-updates/${update.slug}`,
+    );
+    assert.equal(metadata.robots, undefined);
+    assert.ok(`${metadata.title} | Hodivo`.length <= 69);
+    return metadata.title;
+  });
+  assert.equal(new Set(titles).size, 2);
+});
+
+test('Legacy answer-key titles preserve the year and notice qualifier when shortened', () => {
+  for (const qualifier of ['Final', 'Provisional']) {
+    const metadata = examUpdateDetailMetadata(
+      makeDetail({
+        title: `Rajasthan Public Service Commission RAS Preliminary Examination 2026 Official ${qualifier} Answer Key Released`,
+      }),
+    );
+    assert.match(
+      String(metadata.title),
+      new RegExp(`2026 Official ${qualifier} Answer Key`),
+    );
+    assert.ok(`${metadata.title} | Hodivo`.length <= 69);
+  }
+});
+
+test('Exam update metadata preserves recruitment context for short titles', () => {
+  const metadata = examUpdateDetailMetadata(
+    makeDetail({ title: 'Final Result' }),
+  );
+  assert.equal(metadata.title, 'Final Result — KVS Recruitment');
+});
 
 test('Result detail orders title, readable stage and official date, official action, then What to do next', () => {
   const html = renderToStaticMarkup(

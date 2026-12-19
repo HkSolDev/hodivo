@@ -1321,3 +1321,18 @@ test('keeps short qualifications visible and gives long prose a Read more button
   assert.match(preview, /12th pass with English typing/);
   assert.doesNotMatch(preview, /recruiting authority. Applicants must submit/);
 });
+
+test('structured qualification routes open behind the overview Read more control', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, { job: completeJob }),
+  );
+  const preview =
+    markup.match(/<section id="qualification"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(preview, /<details class="qualificationDisclosure">/);
+  assert.match(preview, /BSc in Physics…/);
+  assert.match(preview, /<summary>[\s\S]*Read more[\s\S]*<\/summary>/);
+  assert.match(
+    preview,
+    /<\/summary>[\s\S]*Degree from a recognized university[\s\S]*Three years of relevant experience/,
+  );
+});

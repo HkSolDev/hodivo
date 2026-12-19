@@ -198,7 +198,13 @@ export function registerExamUpdatesRoutes(
       const limit = limitRaw === null ? undefined : Number(limitRaw);
       try {
         const result = await listPublicExamUpdates(
-          { q, kinds, limit, cursor },
+          {
+            q,
+            kinds,
+            limit,
+            cursor,
+            includeArchived: url.searchParams.get('includeArchived') === 'true',
+          },
           readDatabase,
         );
         return reply.code(200).send(result);
