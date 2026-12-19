@@ -12,6 +12,8 @@ import {
   PDF_VIEWER_LOAD_OPTIONS,
 } from '../components/papers/papers-data.js';
 import { buildSitemapEntries } from '../app/sitemap.js';
+import { GET as getKeralaAnswerKey } from '../app/api/papers/kerala-assistant-2024-answer-key/route.js';
+import { GET as getOfficialPaperPdf } from '../app/api/papers/official-pdf/route.js';
 
 test('PDF_VIEWER_LOAD_OPTIONS enforces Range streaming via disableStream and disableAutoFetch', () => {
   assert.deepEqual(PDF_VIEWER_LOAD_OPTIONS, {
@@ -298,4 +300,87 @@ test('paper filters intersect year and shift and sort shifts numerically', async
     filterPapers(papers, '2026', '', 'shift 2').map((paper) => paper.title),
     ['Shift 2'],
   );
+});
+
+test('official Kerala answer key can be displayed through the local PDF endpoint', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(PdfCanvasViewer, {
+      url: null,
+      officialUrl: 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf',
+      label: 'Answer key',
+    }),
+  );
+  assert.doesNotMatch(html, /PDF preview is not available yet/);
+});
+
+test('official CDN PDFs use the same-origin proxy for inline previews', async (t) => {
+  const official =
+    'https://cdn-images.prepp.in/public/image/rrb-group-d-2025-question-paper-and-answer-key-pdf-hindi-paper-16-1789370120.pdf';
+  const html = renderToStaticMarkup(
+    React.createElement(PdfCanvasViewer, {
+      url: null,
+      officialUrl: official,
+      label: 'Question paper',
+    }),
+  );
+  assert.doesNotMatch(html, /PDF preview is not available yet/);
+  assert.match(html, /\/api\/papers\/official-pdf\?url=/);
+
+  const fetch = t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('%PDF-1.7', {
+        status: 200,
+        headers: { 'content-type': 'application/pdf' },
+      }),
+  );
+  const allowed = await getOfficialPaperPdf(
+    new Request(
+      `http://localhost/api/papers/official-pdf?url=${encodeURIComponent(official)}`,
+    ),
+  );
+  assert.equal(allowed.status, 200);
+  assert.equal(fetch.mock.calls[0]?.arguments[0], official);
+
+  const blocked = await getOfficialPaperPdf(
+    new Request(
+      'http://localhost/api/papers/official-pdf?url=https%3A%2F%2Fexample.com%2Fevil.pdf',
+    ),
+  );
+  assert.equal(blocked.status, 400);
+});
+
+test('Kerala PDF endpoint forwards byte ranges and streams the response', async (t) => {
+  const fetch = t.mock.method(
+    globalThis,
+    'fetch',
+    async (input: string | URL | Request, init?: RequestInit) => {
+      assert.equal(input, 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf');
+      assert.equal(new Headers(init?.headers).get('range'), 'bytes=0-2');
+      return new Response('pdf', {
+        status: 206,
+        headers: {
+          'content-type': 'application/pdf',
+          'content-range': 'bytes 0-2/3',
+        },
+      });
+    },
+  );
+  const response = await getKeralaAnswerKey(
+    new Request(
+      'http://localhost/api/papers/kerala-assistant-2024-answer-key',
+      {
+        headers: { range: 'bytes=0-2' },
+      },
+    ),
+  );
+  assert.equal(
+    fetch.mock.calls[0]?.arguments[1]?.headers &&
+      new Headers(fetch.mock.calls[0].arguments[1].headers).get('range'),
+    'bytes=0-2',
+  );
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get('content-range'), 'bytes 0-2/3');
+  assert.equal(await response.text(), 'pdf');
 });

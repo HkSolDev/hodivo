@@ -5,6 +5,7 @@ import type { PdfReader } from '../../lib/prepare-file/pdf';
 import { loadVendorScript, vendorRoot } from '../../lib/prepare-file/vendor';
 import {
   formatFileSize,
+  paperPdfProxyUrl,
   PDF_VIEWER_LOAD_OPTIONS,
   safePaperPdfUrl,
 } from './papers-data';
@@ -23,8 +24,12 @@ export function PdfCanvasViewer({
   label: string;
   inlineOnly?: boolean;
 }) {
-  const url = safePaperPdfUrl(rawUrl);
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
+  const url =
+    safePaperPdfUrl(rawUrl) ||
+    (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
+      ? '/api/papers/kerala-assistant-2024-answer-key'
+      : paperPdfProxyUrl(officialUrl));
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfReader | null>(null);
