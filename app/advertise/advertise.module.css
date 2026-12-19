@@ -105,6 +105,47 @@
   }
 }
 
+.publicPage .preview {
+  max-width: none;
+}
+
+.publicPage .artwork {
+  display: block;
+  min-width: 0;
+}
+
+.publicPage .creative {
+  height: auto;
+  aspect-ratio: 3 / 1;
+}
+
+@media (width < 760px) {
+  .publicPage .createButton {
+    width: 100%;
+  }
+}
+
+@media (min-width: 760px) {
+  .publicPage .jobPreview {
+    grid-template-columns: minmax(0, 1fr) min(19rem, 48%);
+    align-items: start;
+  }
+
+  .publicPage .jobAd .creative {
+    aspect-ratio: 6 / 5;
+  }
+
+  .publicPage .wide .creative {
+    aspect-ratio: 8.9 / 1;
+  }
+}
+
+@media (760px <= width < 1050px) {
+  .publicPage .placements {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .editorFields {
   display: grid;
   gap: var(--space-3);

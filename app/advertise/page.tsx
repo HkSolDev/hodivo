@@ -14,7 +14,7 @@ export const metadata = publicPageMetadata({
 
 export default function AdvertisePage() {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.publicPage}`}>
       <header>
         <h1>Advertise on Hodivo</h1>
         <p>See how your ad could appear across Hodivo.</p>

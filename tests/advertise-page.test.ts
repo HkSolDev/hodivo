@@ -25,7 +25,7 @@ test('advertising sample renders three contextual placement previews without an 
   assert.match(html, /study-planner-sample\.webp/);
   assert.match(
     html,
-    /media="\(min-width: 1050px\)" srcSet="\/study-planner-sidebar\.webp"/i,
+    /media="\(min-width: 760px\)" srcSet="\/study-planner-sidebar\.webp"/i,
   );
   assert.match(
     html,

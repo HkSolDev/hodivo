@@ -98,6 +98,21 @@ local verification and the Search Console checks to run after rollout.
 4. Show the original budget, amount spent, remaining balance, qualified views,
    and qualified clicks in the dashboard.
 
+#### Draft saving plan
+
+- Preview edits and images stay in the browser until the advertiser selects
+  **Save draft**. Save one creative per campaign, with one destination link and
+  artwork variants for the selected card sizes. Use the signed-in account as
+  the owner.
+- Show saved drafts in **My ads** with a **Continue editing** action and the
+  expiry date. Proposed rule: expire a draft seven days after its last successful
+  save. Opening or previewing a draft does not extend that date.
+- Store draft details and ownership in PostgreSQL and compressed artwork in
+  private object storage. When a draft expires, block access and remove its
+  artwork through retryable cleanup. Submission for review ends the draft
+  expiry countdown. Cleanup must recheck expiry and status before deleting
+  anything so it cannot remove artwork from an ad submitted for review.
+
 #### Frontend structure for the first slice
 
 **19 December 2026 — Creative editor decision.** Desktop keeps the editor on
@@ -120,14 +135,25 @@ the UX reviewer recommended grouping the desktop size choices with the preview.
   with **Advertise on Hodivo**, a short explanation of where ads appear, and one
   clearly labeled sample in context. Show fictional results around the feed ad,
   a fictional job beside the detail ad, and sample paper cards above the
-  before-footer ad. Use placement-specific artwork for the desktop job-detail
-  card and wide Papers strip, with the compact horizontal artwork on mobile.
+  before-footer ad. Use placement-specific artwork for the job-detail card
+  and wide Papers strip from tablet up, with compact horizontal artwork on
+  phones.
 - Keep `app/advertise/page.tsx` a Next.js Server Component. It renders the
   heading, explanation, sample, and preview labels in the initial HTML. Use CSS
-  to size the sample frame and reserve its space. The first slice uses zero
-  route-specific Client Components. Set route
+  to size the sample frame and reserve its space. The shared sign-in dialog
+  and its create-ad link handle client interaction. Set route
   metadata with the existing helper and declare its discovery policy in the
   SEO registry before release.
+
+**19 December 2026 — Public gallery redesign.** Desktop shows exam results
+and job details side by side, with Papers across the full width. Tablet stacks
+the three examples and keeps the job ad beside the example job. On phones the
+job ad follows **How to apply**, and **Create an ad** spans the content width.
+The samples use local artwork sized to its frame. The UX agent implemented the
+gallery and Helium reviewed the patch. The review surfaced a breakpoint gap
+and duplicate artwork sources, which were fixed before commit. Focused tests,
+ESLint, and Chromium checks at 320, 390, 768, and 1280 px cover the gallery
+layout, artwork loading, and signed-out sign-in dialog.
 - Reuse the existing placement layout and style tokens. Keep a single sample
   rendering path across widths and use fixture content around it. The existing
   `DisplayAdPlacement` can mount AdSense, so the advertiser preview should use

@@ -40,10 +40,10 @@ function PlacementCreative({
   return (
     <>
       <p className={placementStyles.feedAdLabel}>Sample advertisement</p>
-      <picture>
+      <picture className={styles.artwork}>
         {placement === 'sidebar' && (
           <source
-            media="(min-width: 1050px)"
+            media="(min-width: 760px)"
             srcSet="/study-planner-sidebar.webp"
           />
         )}
