@@ -96,10 +96,10 @@ local verification and the Search Console checks to run after rollout.
    screen shows both delivery limits from one balance. At ₹1.00 the separate
    limits are 100 views or 2 clicks. One possible mix is 51 views, including
    the clicked view, and 1 click. Actual delivery can vary.
-4. **Continue to payment** opens a preview of the payment summary. **Back to
-   budget** and **Back to ad** preserve the amount while the editor is open.
-   The amount is held in memory, so reloading a saved draft starts with ₹1.00.
-   The summary has no charge action.
+4. **Continue to payment** validates and saves the campaign locally before
+   opening the payment summary. **My ads** shows the saved amount and
+   **Awaiting payment** status. **Back to budget** and **Back to ad** preserve
+   the current input while the editor is open. The summary has no charge action.
 
 #### Local draft implementation
 
@@ -141,6 +141,37 @@ local verification and the Search Console checks to run after rollout.
   covered 320, 390, 768, and 1280 px. The signed-in visual flow and screen-reader
   behavior remain unverified. Use `pnpm dev:local start` to start the stack for
   review.
+
+#### Stage 3 local campaign persistence
+
+- `POST /api/ad-campaigns` takes a draft UUID and integer `budgetPaise`. The
+  server derives the owner from the session, validates the budget, and returns
+  the saved amount. `GET /api/ad-campaigns` lists that owner's campaigns.
+- An advertiser has one awaiting-payment campaign per source draft in this
+  slice. Another submission keeps the campaign ID and its original creative
+  snapshot, and updates the amount. Lock the amount and creative to the
+  payment order when checkout is introduced.
+- The artwork key in a draft points to private OS temporary-directory storage.
+  Campaigns make a separate copy so draft expiry can't remove the snapshot.
+  Temporary files can be cleared by the OS. The intended permanent object
+  store can replace the local files without changing the frontend API.
+- **Delete draft** in **My ads** confirms before expiring the owner's draft.
+  The expired record prevents a stale editor from recreating it, and the
+  existing list cleanup removes its temporary artwork. The campaign snapshot
+  and its artwork remain available independently.
+- **My ads** shows the separate estimated view and click limits for an awaiting-
+  payment campaign. To test the creative, reopen its draft and use the existing
+  placement previews. Live view/click counts and pause/resume belong to funded
+  delivery. Checkout, delivery, and production replica wiring are separate steps.
+
+#### Local delivery simulation
+
+Signed-in developers can open **My ads** in development and use **Local
+campaign simulator**. The sample starts with a completed test payment and
+₹1.00 in browser state. **Simulate view** spends ₹0.01. **Simulate click**
+spends a further ₹0.49 on that view and counts the click separately. **Pause**
+blocks both events, and **Resume** preserves counts and balance. Refresh to
+reset. These controls only update the sample in the browser.
 
 #### Batch 1 advertiser identity and job updates
 

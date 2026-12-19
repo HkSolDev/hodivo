@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  saveAdCampaign,
+  type AdCampaignSummary,
+} from '@/lib/advertise/ad-campaign-client';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   CLICK_COST_PAISE,
@@ -14,20 +18,46 @@ import layout from './campaign-setup.module.css';
 const counts = new Intl.NumberFormat('en-IN');
 
 export function CampaignSetup({
+  draftId,
   amount,
   onAmountChange,
   onBack,
 }: {
+  draftId: string;
   amount: string;
   onAmountChange: (amount: string) => void;
   onBack: () => void;
 }) {
-  const [showPayment, setShowPayment] = useState(false);
+  const [campaign, setCampaign] = useState<AdCampaignSummary>();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const showPayment = campaign !== undefined;
   const heading = useRef<HTMLHeadingElement>(null);
+  const amountInput = useRef<HTMLInputElement>(null);
   const headingId = useId();
   const helpId = useId();
   const budget = getCampaignBudget(amount);
   useEffect(() => heading.current?.focus(), [showPayment]);
+  useEffect(() => {
+    if (saveError && !saving) amountInput.current?.focus();
+  }, [saveError, saving]);
+
+  async function continueToPayment() {
+    if (!budget || saving) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      setCampaign(await saveAdCampaign(draftId, budget.paise));
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : 'Could not save your campaign.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <section
@@ -42,14 +72,15 @@ export function CampaignSetup({
       >
         {showPayment ? 'Payment summary' : 'Campaign budget'}
       </h2>
-      {showPayment && budget ? (
+      {campaign ? (
         <>
           <p>
-            Campaign amount <strong>{formatCampaignMoney(budget.paise)}</strong>
+            Campaign amount{' '}
+            <strong>{formatCampaignMoney(campaign.budgetPaise)}</strong>
           </p>
           <p className={styles.fieldHelp}>
-            Checkout is unavailable in this preview. Your ad is saved as a
-            draft.
+            Campaign saved in My ads as Awaiting payment. Checkout is
+            unavailable in this preview.
           </p>
         </>
       ) : (
@@ -57,11 +88,13 @@ export function CampaignSetup({
           <label className={`${styles.fieldGroup} ${layout.amount}`}>
             <span className={styles.label}>Budget amount (₹)</span>
             <input
+              ref={amountInput}
               type="text"
               inputMode="decimal"
               value={amount}
               aria-describedby={helpId}
               aria-invalid={!budget}
+              disabled={saving}
               onChange={(event) => onAmountChange(event.target.value)}
               onBlur={() => {
                 if (budget) {
@@ -120,11 +153,17 @@ export function CampaignSetup({
           </p>
         )}
       </div>
+      {saveError && (
+        <p role="alert" className={styles.fieldHelp}>
+          {saveError}
+        </p>
+      )}
       <div className={`${styles.draftActions} ${layout.actions}`}>
         <button
           className="button button-secondary"
           type="button"
-          onClick={showPayment ? () => setShowPayment(false) : onBack}
+          disabled={saving}
+          onClick={showPayment ? () => setCampaign(undefined) : onBack}
         >
           {showPayment ? 'Back to budget' : 'Back to ad'}
         </button>
@@ -132,10 +171,10 @@ export function CampaignSetup({
           <button
             className={`button ${styles.continueButton}`}
             type="button"
-            disabled={!budget}
-            onClick={() => setShowPayment(true)}
+            disabled={!budget || saving}
+            onClick={() => void continueToPayment()}
           >
-            Continue to payment
+            {saving ? 'Saving campaign…' : 'Continue to payment'}
           </button>
         )}
       </div>

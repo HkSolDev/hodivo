@@ -254,9 +254,10 @@ export function AdEditorWorkspace({
       ? resolvePreviewArtwork(activePreviewSize, uploads)
       : null;
 
-  if (showCampaignSetup) {
+  if (showCampaignSetup && saveId.current) {
     return (
       <CampaignSetup
+        draftId={saveId.current}
         amount={campaignAmount}
         onAmountChange={setCampaignAmount}
         onBack={() => setShowCampaignSetup(false)}

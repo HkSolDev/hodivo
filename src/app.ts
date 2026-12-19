@@ -36,6 +36,7 @@ import {
 } from './routes/exam-updates.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
+import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
 import { registerAdDraftRoutes } from './routes/ad-drafts.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
@@ -146,6 +147,7 @@ export function buildApp(
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
   registerAdDraftRoutes(app, appAuth);
+  registerAdCampaignRoutes(app, appAuth);
   registerAppliedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);
   registerTypingLeaderboardRoutes(app, appAuth);

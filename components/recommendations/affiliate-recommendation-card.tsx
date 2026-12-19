@@ -42,9 +42,7 @@ function compactBenefitCopy(
 }
 
 function isPrepBookFallback(offer: AffiliateOfferLinkItem): boolean {
-  return (
-    offer.isSearchFallback && offer.ctaLabel === 'Browse preparation books'
-  );
+  return offer.isSearchFallback && offer.ctaLabel === 'Browse preparation books';
 }
 
 function compactSubtitle(offer: AffiliateOfferLinkItem): string | null {

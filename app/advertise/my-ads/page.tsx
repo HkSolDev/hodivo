@@ -12,7 +12,7 @@ export const metadata = publicPageMetadata({
 export default function MyAdsPage() {
   return (
     <div className={styles.page}>
-      <MyAds />
+      <MyAds showSimulator={process.env.NODE_ENV === 'development'} />
     </div>
   );
 }

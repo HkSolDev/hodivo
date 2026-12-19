@@ -21,6 +21,10 @@ export function getCampaignBudget(input: string) {
   if (!Number.isSafeInteger(paise) || paise < MIN_CAMPAIGN_BUDGET_PAISE)
     return null;
 
+  return getCampaignDelivery(paise);
+}
+
+export function getCampaignDelivery(paise: number) {
   return {
     paise,
     views: Math.floor(paise / VIEW_COST_PAISE),

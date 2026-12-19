@@ -38,6 +38,14 @@ export async function readAdDraftResponse<T>(response: Response): Promise<T> {
   return body as T;
 }
 
+export async function deleteAdDraft(draftId: string) {
+  await readAdDraftResponse(
+    await fetch(`/api/ad-drafts/${encodeURIComponent(draftId)}`, {
+      method: 'DELETE',
+    }),
+  );
+}
+
 export async function persistAdDraft(
   id: string,
   creative: Omit<SavedAd, 'artwork'>,

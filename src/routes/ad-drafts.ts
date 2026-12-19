@@ -1,6 +1,5 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type { AppAuth } from '../auth/auth.js';
@@ -11,20 +10,15 @@ import {
 import { prisma } from '../db.js';
 import { parseAdDraft } from '../lib/ad-draft.js';
 
-const lifetimeMs = 7 * 24 * 60 * 60 * 1000;
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+import {
+  AD_DRAFT_LIFETIME_MS,
+  adArtworkDirectory,
+  adUuid,
+  getAdDraftCutoff,
+  isLocalAdvertiserEnabled,
+} from '../lib/ad-artwork.js';
+
 const unavailable = { error: 'This draft is unavailable.' };
-
-function draftDirectory(authUserId: string, draftId: string) {
-  // shortcut: private local files, configure object storage before production use.
-  const owner = createHash('sha256').update(authUserId).digest('hex');
-  return join(tmpdir(), 'hodivo-local-ad-artwork', owner, draftId);
-}
-
-function cutoff() {
-  return new Date(Date.now() - lifetimeMs);
-}
 
 function readDetails(value: unknown) {
   if (!value || typeof value !== 'object') return null;
@@ -40,9 +34,7 @@ export function registerAdDraftRoutes(
     await checkSession(request, reply);
     reply.header('cache-control', 'private, no-store');
   };
-  const local =
-    process.env.NODE_ENV === 'development' &&
-    process.env.HODIVO_LOCAL_AUTH === '1';
+  const local = isLocalAdvertiserEnabled();
 
   app.get(
     '/api/ad-drafts/advertiser-status',
@@ -71,7 +63,7 @@ export function registerAdDraftRoutes(
     const expired = await prisma.adDraft.findMany({
       where: {
         authUserId,
-        updatedAt: { lte: cutoff() },
+        updatedAt: { lte: getAdDraftCutoff() },
         submittedAt: null,
         artworkRemovedAt: null,
       },
@@ -85,14 +77,14 @@ export function registerAdDraftRoutes(
             where: {
               authUserId,
               draftId,
-              updatedAt: { lte: cutoff() },
+              updatedAt: { lte: getAdDraftCutoff() },
               submittedAt: null,
               artworkRemovedAt: null,
             },
             data: { artworkRemovedAt: new Date(), updatedAt },
           });
           if (claimed.count)
-            await rm(draftDirectory(authUserId, draftId), {
+            await rm(adArtworkDirectory('draft', authUserId, draftId), {
               recursive: true,
               force: true,
             });
@@ -110,7 +102,7 @@ export function registerAdDraftRoutes(
         authUserId,
         OR: [
           { submittedAt: { not: null } },
-          { updatedAt: { gt: cutoff() }, artworkRemovedAt: null },
+          { updatedAt: { gt: getAdDraftCutoff() }, artworkRemovedAt: null },
         ],
       },
       orderBy: { updatedAt: 'desc' },
@@ -127,7 +119,7 @@ export function registerAdDraftRoutes(
       status: submittedAt ? 'in-review' : 'draft',
       expiresAt: submittedAt
         ? null
-        : new Date(updatedAt.getTime() + lifetimeMs),
+        : new Date(updatedAt.getTime() + AD_DRAFT_LIFETIME_MS),
     }));
   });
 
@@ -139,12 +131,12 @@ export function registerAdDraftRoutes(
       const { draftId } = request.params;
       if (!authUserId) return reply.code(401).send(unavailable);
       if (!local) return reply.code(503).send(unavailable);
-      if (!uuid.test(draftId)) return reply.code(404).send(unavailable);
+      if (!adUuid.test(draftId)) return reply.code(404).send(unavailable);
       const draft = await prisma.adDraft.findFirst({
         where: {
           authUserId,
           draftId,
-          updatedAt: { gt: cutoff() },
+          updatedAt: { gt: getAdDraftCutoff() },
           submittedAt: null,
           artworkRemovedAt: null,
         },
@@ -154,14 +146,14 @@ export function registerAdDraftRoutes(
       if (!details) return reply.code(404).send(unavailable);
       const { artworkKey, ...creative } = details;
       delete creative.artwork;
-      if (typeof artworkKey !== 'string' || !uuid.test(artworkKey)) {
+      if (typeof artworkKey !== 'string' || !adUuid.test(artworkKey)) {
         if (creative.format === 'text') return { ...creative, artwork: {} };
         return reply.code(404).send(unavailable);
       }
       try {
         const artwork: unknown = JSON.parse(
           await readFile(
-            join(draftDirectory(authUserId, draftId), artworkKey),
+            join(adArtworkDirectory('draft', authUserId, draftId), artworkKey),
             'utf8',
           ),
         );
@@ -169,6 +161,27 @@ export function registerAdDraftRoutes(
       } catch {
         return reply.code(503).send(unavailable);
       }
+    },
+  );
+
+  app.delete<{ Params: { draftId: string } }>(
+    '/api/ad-drafts/:draftId',
+    { onRequest: createOriginGuard(auth), preHandler },
+    async (request, reply) => {
+      const authUserId = request.authUserId;
+      const { draftId } = request.params;
+      if (!authUserId) return reply.code(401).send(unavailable);
+      if (!local) return reply.code(503).send(unavailable);
+      if (!adUuid.test(draftId)) return reply.code(404).send(unavailable);
+
+      // Keep the expired record so a stale editor cannot recreate the draft.
+      // The existing expiry cleanup retries file removal on the next list request.
+      const deleted = await prisma.adDraft.updateMany({
+        where: { authUserId, draftId, submittedAt: null },
+        data: { updatedAt: new Date(0) },
+      });
+      if (!deleted.count) return reply.code(404).send(unavailable);
+      return reply.code(204).send();
     },
   );
 
@@ -182,7 +195,7 @@ export function registerAdDraftRoutes(
       if (!authUserId) return reply.code(401).send(unavailable);
       if (!local) return reply.code(503).send(unavailable);
       const { draftId } = request.params;
-      if (!uuid.test(draftId))
+      if (!adUuid.test(draftId))
         return reply.code(400).send({ error: 'Invalid draft ID.' });
       const draft = parseAdDraft(request.body);
       if (!draft)
@@ -193,7 +206,7 @@ export function registerAdDraftRoutes(
       const submittedAt = request.method === 'POST' ? new Date() : null;
       const { artwork, ...details } = draft;
       const artworkKey = draft.format === 'image' ? randomUUID() : null;
-      const directory = draftDirectory(authUserId, draftId);
+      const directory = adArtworkDirectory('draft', authUserId, draftId);
       const artworkPath = artworkKey && join(directory, artworkKey);
       try {
         const saved = await prisma.$transaction(async (tx) => {
@@ -219,7 +232,7 @@ export function registerAdDraftRoutes(
             if (!replay) return false;
             if (!artworkPath) return previous.artworkKey === null;
             const previousKey = previous.artworkKey;
-            if (typeof previousKey !== 'string' || !uuid.test(previousKey))
+            if (typeof previousKey !== 'string' || !adUuid.test(previousKey))
               return false;
             const previousArtwork: unknown = JSON.parse(
               await readFile(join(directory, previousKey), 'utf8'),
@@ -237,7 +250,7 @@ export function registerAdDraftRoutes(
             current &&
             (current.submittedAt ||
               current.artworkRemovedAt ||
-              current.updatedAt <= cutoff())
+              current.updatedAt <= getAdDraftCutoff())
           )
             return false;
           if (current) {
@@ -245,7 +258,7 @@ export function registerAdDraftRoutes(
               where: {
                 authUserId,
                 draftId,
-                updatedAt: { gt: cutoff() },
+                updatedAt: { gt: getAdDraftCutoff() },
                 submittedAt: null,
                 artworkRemovedAt: null,
               },
