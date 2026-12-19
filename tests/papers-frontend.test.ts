@@ -162,6 +162,20 @@ test('exam hub lookup distinguishes a missing exam, an outage, and a known empty
   assert.deepEqual(await fetchPaperHub('sample-exam'), hub);
 });
 
+test('the scrolling PDF viewer shows a page skeleton and warms PDF.js while loading', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(PdfCanvasViewer, {
+      url: 'https://example.gov.in/paper.pdf',
+      label: 'Sample question paper',
+      inlineOnly: true,
+    }),
+  );
+  assert.match(html, /rel="preload"[^>]*pdf\.min\.js/);
+  assert.match(html, /rel="prefetch"[^>]*pdf\.worker\.min\.js/);
+  assert.match(html, /role="status"[^>]*>Loading PDF/);
+  assert.match(html, /<canvas[^>]*data-pdf-page="1"/);
+});
+
 test('PDF viewer opens valid external PDFs in Hodivo without offering off-site navigation', () => {
   const render = (url: string, officialUrl: string) =>
     renderToStaticMarkup(

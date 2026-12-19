@@ -99,10 +99,16 @@
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
   padding-bottom: var(--space-2);
+}
+
+.tabs > [role='tab'] {
+  max-inline-size: 100%;
+  white-space: normal;
 }
 
 .viewerShell {
@@ -128,6 +134,17 @@
   aspect-ratio: 1 / 1.414;
   margin: 0 auto var(--space-3);
   background: white;
+}
+
+.viewerScroll canvas[data-pdf-page='1']:not([data-rendered-page]) {
+  background:
+    linear-gradient(var(--line), var(--line)) 12% 11% / 50% 2% no-repeat,
+    repeating-linear-gradient(to bottom, var(--soft) 0 3%, transparent 3% 12%)
+      50% 24% / 76% 42% no-repeat var(--surface);
+}
+
+.viewerScroll canvas[width] {
+  aspect-ratio: auto;
 }
 
 .mockAction {
