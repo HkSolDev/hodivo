@@ -56,6 +56,9 @@ case "${1:-}" in
     exec node --watch --import tsx src/server.ts
     ;;
   web)
+    if [ ! -f .env.hodivo-dev-auth ]; then
+      export NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN=1
+    fi
     exec pnpm exec next dev --webpack --hostname localhost --port 8080
     ;;
   worker)

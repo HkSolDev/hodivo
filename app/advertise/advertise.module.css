@@ -1,3 +1,19 @@
+.page .createButton {
+  justify-content: center;
+  margin-top: var(--space-3);
+  box-shadow: var(--shadow-md);
+}
+
+@media (hover: hover) {
+  .page .createButton:hover:not(:active) {
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.page .createButton:active {
+  box-shadow: var(--shadow-xs);
+}
+
 .page {
   display: grid;
   gap: var(--space-5);
@@ -51,6 +67,19 @@
 }
 
 @media (min-width: 760px) {
+  .page > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+  }
+
+  .page .createButton {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    width: auto;
+    margin-top: 0;
+  }
+
   .placements {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   }
@@ -74,4 +103,24 @@
     height: auto;
     aspect-ratio: 6 / 5;
   }
+}
+
+.editorFields {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 36rem;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.editorFields label {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.editorFields p {
+  margin: 0;
+  color: var(--muted);
 }

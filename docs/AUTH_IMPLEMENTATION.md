@@ -657,3 +657,19 @@ Requirement: move Better Auth session reads and writes off Neon PostgreSQL (`Aut
   - `docker compose config -q` and `docker compose up -d redis-auth`: `hodivo-redis-auth` healthy (`appendonly=yes`, `dir=/data`, `maxmemory=67108864`, `maxmemory-policy=noeviction`).
   - `AUTH_TEST_REDIS_URL=redis://127.0.0.1:6390 node --import tsx --test scripts/auth-secondary-storage.test.ts`: **4 passed, 0 failed, 1 skipped** (`TEST_DATABASE_URL` runs in CI).
 - **Remaining risk / next step:** Existing Neon-only sessions require a one-time re-login after deploy. Merge/deploy `feat/auth-session-redis` on `akash9568` (`docker compose up -d --build`) once CI passes.
+
+## Shared public action sign-in prompt
+
+Ads, Apply, paper downloads, and official exam-update actions use
+`components/auth/sign-in-dialog.tsx`. Public links keep their original
+destinations and provide a guest action. Apply keeps its existing tracking and
+resume behavior.
+
+For the other prompts, `frontend/google-sign-in.ts` stores the originating
+Hodivo path in the current tab. After the existing OAuth callback returns home,
+`WorkspaceProvider` consumes the saved path once and returns to the resource.
+The visitor chooses when to open the official link or download the file.
+
+The local `tests/apply-flow.test.mjs` browser fixture passed for guest access,
+keyboard dismissal and focus return, Apply tracking, and return to the exam
+update with a simulated Google callback. Live Google sign-in was not exercised.

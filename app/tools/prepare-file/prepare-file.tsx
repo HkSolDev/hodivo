@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useRef, useState, type FormEvent } from 'react';
+import { PublicResourceLink } from '@/components/auth/public-resource-link';
 import {
   EXAM_GROUPS,
   formatTemplateSpec,
@@ -554,13 +555,14 @@ export function PrepareFile() {
             )}
           </div>
           {canDownload ? (
-            <a
+            <PublicResourceLink
               className={`button button-primary ${styles.download}`}
               href={output.url}
               download={`${files[0].name.replace(/\.[^/.]+$/, '')}_prepared_${maximumKB}kb.${format}`}
+              preparedFile
             >
               Download {format.toUpperCase()} ({formatBytes(output.blob.size)})
-            </a>
+            </PublicResourceLink>
           ) : (
             <button
               type="button"

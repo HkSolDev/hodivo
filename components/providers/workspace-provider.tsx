@@ -9,7 +9,10 @@ import React, {
   useRef,
   type ReactNode,
 } from 'react';
-import { readPendingApplyIntent } from '../../frontend/google-sign-in';
+import {
+  readPendingApplyIntent,
+  takeResourceReturnPath,
+} from '../../frontend/google-sign-in';
 import type {
   Profile,
   MatchResponse,
@@ -303,10 +306,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     )
       return;
     const intent = readPendingApplyIntent();
-    if (!intent) return;
+    const resourcePath = takeResourceReturnPath();
+    const localCallback =
+      process.env.NODE_ENV === 'development' &&
+      process.env.NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN === '1' &&
+      window.location.pathname === '/mock-tests';
+    const returnPath =
+      intent?.returnPath ??
+      (window.location.pathname === '/' || localCallback ? resourcePath : null);
     const currentPath = window.location.pathname + window.location.search;
-    if (currentPath !== intent.returnPath) {
-      window.location.assign(intent.returnPath);
+    if (returnPath && currentPath !== returnPath) {
+      window.location.assign(returnPath);
     }
   }, [sessionChecked, accountName]);
 

@@ -47,6 +47,10 @@ Open [Local sign-in](http://localhost:8080/api/auth/local-sign-in) and select
 and its mock-test history. The launcher generates a local session secret during
 setup. The dummy sign-in route is limited to the isolated local stack.
 
+Shared sign-in prompts offer **Open local sign-in** when the local launcher
+uses the dummy account. On Resize, this opens a separate tab so the
+prepared file stays available in the tool.
+
 Leave the existing `BACKEND_INTERNAL_URL` in `.env` as it is. The local
 launcher sets it to `http://127.0.0.1:8081` every time you run `pnpm next:dev`.
 If the API is stopped, start the local API. Check

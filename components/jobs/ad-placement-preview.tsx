@@ -57,7 +57,7 @@ function getDetailAdSnapshot(
   return slotId && isAdSenseServingEnabled(hostname) ? 'live' : false;
 }
 
-function getServerSnapshot(): boolean {
+function getServerSnapshot(): false {
   return false;
 }
 

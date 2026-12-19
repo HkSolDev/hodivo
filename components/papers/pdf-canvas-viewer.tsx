@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { PublicResourceLink } from '../auth/public-resource-link';
+import { SignInDialog } from '../auth/sign-in-dialog';
+import { useWorkspace } from '../providers/workspace-provider';
 import { preload } from 'react-dom';
 import type { PdfReader } from '../../lib/prepare-file/pdf';
 import { loadVendorScript, vendorRoot } from '../../lib/prepare-file/vendor';
@@ -211,6 +214,8 @@ export function PdfCanvasViewer({
   const sizeLabel = formatFileSize(sizeBytes);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
+  const downloadDialog = useRef<HTMLDialogElement>(null);
+  const { accountName, sessionChecked } = useWorkspace();
   const downloadLabel = `Download PDF${sizeLabel ? ` (${sizeLabel})` : ''}`;
 
   async function downloadExternalPdf() {
@@ -309,21 +314,47 @@ export function PdfCanvasViewer({
         </div>
         <div className={styles.viewerDownload}>
           {url.startsWith('/') ? (
-            <a href={url} download className="button">
+            <PublicResourceLink href={url} download className="button">
               {downloadLabel}
-            </a>
+            </PublicResourceLink>
           ) : (
             <button
               type="button"
-              className="button"
-              disabled={downloading}
-              onClick={() => void downloadExternalPdf()}
+              className={`button button-primary ${styles.createButton}`}
+              aria-disabled={downloading}
+              onClick={() => {
+                if (downloading) return;
+                if (sessionChecked && accountName === null) {
+                  downloadDialog.current?.showModal();
+                } else {
+                  void downloadExternalPdf();
+                }
+              }}
             >
               {downloading ? 'Downloading PDF…' : downloadLabel}
             </button>
           )}
         </div>
       </div>
+
+      {!url.startsWith('/') && (
+        <SignInDialog
+          dialog={downloadDialog}
+          title="Keep your exam prep in one place"
+          message="Sign in with Google to save jobs and track your mock test progress on Hodivo."
+        >
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => {
+              downloadDialog.current?.close();
+              void downloadExternalPdf();
+            }}
+          >
+            Download without signing in
+          </button>
+        </SignInDialog>
+      )}
 
       {downloadError && <p role="alert">Could not download this PDF.</p>}
 

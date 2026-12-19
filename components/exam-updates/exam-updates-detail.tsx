@@ -1,3 +1,4 @@
+import { PublicResourceLink } from '../auth/public-resource-link';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JobCard, type PublicJobItem } from '../jobs/job-card';
@@ -667,7 +668,7 @@ export function ExamUpdateDetailView({
 
       <section className={styles.actions} aria-label="Official actions">
         {primaryActions.map((action, index) => (
-          <a
+          <PublicResourceLink
             key={`${action.label}-${action.href}`}
             href={action.href}
             target="_blank"
@@ -679,10 +680,10 @@ export function ExamUpdateDetailView({
             }
           >
             {action.label} ↗
-          </a>
+          </PublicResourceLink>
         ))}
         {supportingActions.map((action) => (
-          <a
+          <PublicResourceLink
             key={`${action.label}-${action.href}`}
             href={action.href}
             target="_blank"
@@ -690,7 +691,7 @@ export function ExamUpdateDetailView({
             className={styles.action}
           >
             {action.label} ↗
-          </a>
+          </PublicResourceLink>
         ))}
       </section>
 

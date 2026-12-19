@@ -250,6 +250,16 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     notes: 'Public sample preview before advertiser submissions launch.',
   },
   {
+    id: 'advertise-new',
+    pattern: '/advertise/new',
+    family: 'static-info',
+    indexable: false,
+    inSitemap: false,
+    indexNowEligible: false,
+    googleIndexingApiEligible: false,
+    notes: 'Signed-in advertiser creative editor.',
+  },
+  {
     id: 'how-it-works',
     pattern: '/how-it-works',
     family: 'static-info',
