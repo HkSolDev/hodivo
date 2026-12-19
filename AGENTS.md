@@ -8,6 +8,18 @@ batch record. Implementers must follow the frozen contracts and
 must not revise shared semantics, schemas or acceptance checks unilaterally.
 Report mismatches to the main coordinator; Hemant approves semantic revisions.
 
+### Review and verification with OpenCode
+
+Use OpenCode subagents on free models for scoped review and verification first
+to conserve the primary assistant's token budget. Give reviewers the relevant
+diff, acceptance checks, and local test commands. Keep the review read-only and
+wait for the reviewer to report findings and any checks it actually ran.
+
+If a free model hits its limit, try another available free model. Use the primary
+assistant for the remaining checks when free models are exhausted or unavailable,
+or when a finding needs direct confirmation. Report which model reviewed the work
+and distinguish its code review from test or browser results.
+
 ## Security and change checklist
 
 Follow the project-wide, always-on rules in
