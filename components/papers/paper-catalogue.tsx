@@ -41,7 +41,7 @@ function HubCard({ hub }: { hub: PaperHubSummaryItem }) {
 
 export function PaperCatalogue({ hubs }: { hubs: PaperHubSummaryItem[] }) {
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<PaperHubSort>('default');
+  const [sort, setSort] = useState<PaperHubSort>('az');
   const input = useRef<HTMLInputElement>(null);
   const matches = searchPaperHubs(hubs, query, sort);
 
