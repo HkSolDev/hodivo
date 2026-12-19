@@ -240,6 +240,16 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     notes: 'Public photo/signature/PDF preparation tool for exam forms.',
   },
   {
+    id: 'advertise',
+    pattern: '/advertise',
+    family: 'static-info',
+    indexable: false,
+    inSitemap: false,
+    indexNowEligible: false,
+    googleIndexingApiEligible: false,
+    notes: 'Public sample preview before advertiser submissions launch.',
+  },
+  {
     id: 'how-it-works',
     pattern: '/how-it-works',
     family: 'static-info',

@@ -82,20 +82,91 @@ local verification and the Search Console checks to run after rollout.
   Practice Sets and Practice by Section & Topic. Practice sets and active timed
   or untimed attempts do not mount an ad.
 
-### Future direct campaigns
+### Direct advertising plan
 
-Reuse the same placements for Google and direct advertisers. The placement
-determines where the ad appears and how much room it has. When campaigns are
-introduced, the server will choose one approved, paid campaign whose dates,
-placement, and format match. If several qualify, start with an even random
-choice. If none qualify, use Google when enabled. The browser renders the
-selected creative or mounts the existing AdSense component.
+#### Advertiser flow
 
-Keep the campaign decision outside the cached page HTML so one random choice
-doesn't get shared by every visitor until the page revalidates. Advertiser
-applications, reservation, Razorpay payment verification, and campaign rotation
-are future work. A verified payment and campaign approval are both required
-before a direct ad can enter rotation.
+1. Open `/advertise` and enter the ad creative and destination URL. Show a sample
+   before the advertiser enters their details, then preview their own ad in
+   the existing page placements at mobile, tablet, and desktop widths.
+2. Submit the creative for review. After approval, choose a prepaid budget and
+   see the estimated delivery before paying through Razorpay.
+3. Queue the approved campaign after the server verifies payment. Show its
+   status in the advertiser dashboard as **In review**, **Ready to pay**,
+   **Queued**, **Running**, or **Balance spent**. Campaign delivery has no fixed
+   expiry.
+4. Show the original budget, amount spent, remaining balance, qualified views,
+   and qualified clicks in the dashboard.
+
+#### Frontend structure for the first slice
+
+- Use the existing Hodivo header, footer, theme tokens, and page spacing. Open
+  with **Advertise on Hodivo**, a short explanation of where ads appear, and one
+  clearly labeled sample in context. Show fictional results around the feed ad,
+  a fictional job beside the detail ad, and sample paper cards above the
+  before-footer ad. Use placement-specific artwork for the desktop job-detail
+  card and wide Papers strip, with the compact horizontal artwork on mobile.
+- Keep `app/advertise/page.tsx` a Next.js Server Component. It renders the
+  heading, explanation, sample, and preview labels in the initial HTML. Use CSS
+  to size the sample frame and reserve its space. The first slice uses zero
+  route-specific Client Components. Set route
+  metadata with the existing helper and declare its discovery policy in the
+  SEO registry before release.
+- Reuse the existing placement layout and style tokens. Keep a single sample
+  rendering path across widths and use fixture content around it. The existing
+  `DisplayAdPlacement` can mount AdSense, so the advertiser preview should use
+  the presentation styles and a static fixture. Use semantic links and buttons
+  with the shared `.button` styles. Extract shared markup only when two real
+  callers need it.
+- When advertisers preview their own creative, scope `'use client'` to the
+  editor that reads the selected image and updates the preview. Keep form state
+  there and reuse the same preview presentation. The server owns session and
+  ownership checks, input validation, and review submission when those ship.
+- Verify at 375, 768, and 1280 px in both themes. Check that the sample and
+  placement explanation work with JavaScript disabled, that controls have
+  visible keyboard focus, and that preview frames fit without horizontal page
+  scrolling. Check the route's JavaScript and network requests in a production
+  build on the isolated local stack. Previewing must send zero ad requests
+  and zero billing events.
+
+#### Pilot pricing and counting
+
+Charge **₹0.01 per qualified view** and **₹0.50 per qualified click** from one
+prepaid balance. Show **“₹1 gets up to 100 views or 2 clicks. Views and clicks
+share your ₹1 balance.”** Mixed delivery draws from the same balance. A
+qualified click on a billed view adds ₹0.49, for a total of ₹0.50 for that
+interaction. The dashboard records the qualified view and click separately.
+
+Count a view when the rendered ad comes into view. Each eligible placement can
+record its own view. Count qualified clicks that redirect to the advertiser's
+destination, and exclude previews, bot traffic, and repeat clicks from billing.
+Idempotency prevents a retried event from charging twice. Detect repeat clicks
+with distinct event IDs separately. Record charges and deduct the balance
+atomically so retries and simultaneous events cannot overspend it.
+
+#### Placement and delivery
+
+Advertisers choose the destination URL. Hodivo chooses where the ad appears
+across the existing eligible placements. For each slot, the server picks one
+approved, funded campaign with a compatible creative. Start with equal odds
+among eligible campaigns. Use Google when no direct campaign qualifies and
+AdSense is enabled. Keep this selection outside cached page HTML so rotation
+can vary across visits. Keep practice sets and active mock-test attempts ad-free.
+
+#### Implementation order and open decisions
+
+1. Build the advertiser page and responsive sample previews. Review them
+   locally before adding the creative editor and review submission.
+2. Measure visible inventory in one placement and verify the counting rules.
+3. Add the campaign dashboard and Razorpay checkout after creative approval.
+   Verify ₹1 checkout and confirm the pilot rates before publishing the offer.
+4. Enable direct delivery in an existing placement, verify balance deductions
+   and rotation, then expand to the other eligible placements.
+
+Before taking payments, decide what happens to unused funds on cancellation
+and confirm the rule for a balance that can still pay for views but cannot
+cover a click. The proposed behavior is to keep serving eligible views and
+record the click as unbilled while allowing the redirect.
 
 ## Original frontend plan and migration notes
 

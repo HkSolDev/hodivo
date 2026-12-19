@@ -8,17 +8,27 @@ batch record. Implementers must follow the frozen contracts and
 must not revise shared semantics, schemas or acceptance checks unilaterally.
 Report mismatches to the main coordinator; Hemant approves semantic revisions.
 
-### Review and verification with OpenCode
+### Parallel review and verification
 
-Use OpenCode subagents on free models for scoped review and verification first
-to conserve the primary assistant's token budget. Give reviewers the relevant
-diff, acceptance checks, and local test commands. Keep the review read-only and
-wait for the reviewer to report findings and any checks it actually ran.
+Use free OpenCode models or AGY Gemini models for scoped review and verification
+to conserve the primary assistant's usage. When OpenCode hits a provider-wide
+limit, switch to AGY `gemini-4-hydrogen-medium` for implementation or deeper
+review and `gemini-helium-medium` for focused tests, browser preview checks,
+or a second review. Use OpenCode `opencode/nemotron-3.5-lightning-free` or
+`opencode/nemotron-3.5-super-vl-free` for scoped checks when available. Model
+availability and rate limits can change.
 
-If a free model hits its limit, try another available free model. Use the primary
-assistant for the remaining checks when free models are exhausted or unavailable,
-or when a finding needs direct confirmation. Report which model reviewed the work
-and distinguish its code review from test or browser results.
+Run independent work in parallel. Assign each reviewer the relevant diff or
+commit, acceptance checks, and exact local commands. Keep review read-only.
+For delegated implementation, give each implementer a separate worktree and
+non-overlapping paths under the coordination protocol above. Use separate ports
+or isolated fixtures when concurrent checks could interfere. Recheck the final
+diff if implementation changed after a review started.
+
+Wait for each reviewer to report findings and the checks it actually ran.
+Report the model, commands, and outcomes. Distinguish code review from automated
+tests and browser results. Use the primary assistant for remaining checks or
+findings that need direct confirmation.
 
 ## Security and change checklist
 

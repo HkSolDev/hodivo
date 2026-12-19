@@ -1,0 +1,77 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: clamp(1rem, 4vw, 2.5rem) var(--space-7);
+}
+
+.page :is(h1, h2, h3) {
+  margin: 0;
+}
+
+.page :is(header, section) > p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+}
+
+.page .preview {
+  max-width: 30rem;
+  margin-top: var(--space-4);
+}
+
+.creative {
+  display: block;
+  width: 100%;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--small-radius);
+}
+
+.result {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+.placements {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.jobPreview,
+.paperExamples {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.paperExamples {
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .placements {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .paperExamples {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1050px) {
+  .jobPreview {
+    grid-template-columns: minmax(0, 1fr) min(19rem, 60%);
+    align-items: start;
+  }
+
+  .jobAd .creative {
+    height: auto;
+    aspect-ratio: 6 / 5;
+  }
+}
