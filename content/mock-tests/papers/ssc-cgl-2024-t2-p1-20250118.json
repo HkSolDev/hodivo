@@ -1,0 +1,4428 @@
+{
+  "exam": {
+    "groupId": "ssc",
+    "groupLabel": "SSC",
+    "examKey": "ssc-cgl",
+    "examName": "SSC CGL",
+    "examFullName": "Staff Selection Commission Combined Graduate Level Examination"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+    "setSlug": "2024-tier-2-paper-1-2025-01-18",
+    "title": "SSC CGL 2024 Tier-II Paper 1 · 18 Jan 2025 (142 questions)",
+    "examCycleYear": 2024,
+    "stageId": "tier-2",
+    "stageLabel": "Tier II",
+    "paperTypeId": "paper-1",
+    "paperTypeLabel": "Paper 1",
+    "sittingDate": "2025-01-18",
+    "shift": "09:00-12:00",
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "ssc-cgl-2024-t2-p1-20250118-q1",
+    "ssc-cgl-2024-t2-p1-20250118-q2",
+    "ssc-cgl-2024-t2-p1-20250118-q3",
+    "ssc-cgl-2024-t2-p1-20250118-q4",
+    "ssc-cgl-2024-t2-p1-20250118-q5",
+    "ssc-cgl-2024-t2-p1-20250118-q6",
+    "ssc-cgl-2024-t2-p1-20250118-q7",
+    "ssc-cgl-2024-t2-p1-20250118-q9",
+    "ssc-cgl-2024-t2-p1-20250118-q10",
+    "ssc-cgl-2024-t2-p1-20250118-q11",
+    "ssc-cgl-2024-t2-p1-20250118-q12",
+    "ssc-cgl-2024-t2-p1-20250118-q13",
+    "ssc-cgl-2024-t2-p1-20250118-q14",
+    "ssc-cgl-2024-t2-p1-20250118-q15",
+    "ssc-cgl-2024-t2-p1-20250118-q16",
+    "ssc-cgl-2024-t2-p1-20250118-q17",
+    "ssc-cgl-2024-t2-p1-20250118-q18",
+    "ssc-cgl-2024-t2-p1-20250118-q19",
+    "ssc-cgl-2024-t2-p1-20250118-q20",
+    "ssc-cgl-2024-t2-p1-20250118-q21",
+    "ssc-cgl-2024-t2-p1-20250118-q22",
+    "ssc-cgl-2024-t2-p1-20250118-q23",
+    "ssc-cgl-2024-t2-p1-20250118-q24",
+    "ssc-cgl-2024-t2-p1-20250118-q25",
+    "ssc-cgl-2024-t2-p1-20250118-q26",
+    "ssc-cgl-2024-t2-p1-20250118-q27",
+    "ssc-cgl-2024-t2-p1-20250118-q28",
+    "ssc-cgl-2024-t2-p1-20250118-q29",
+    "ssc-cgl-2024-t2-p1-20250118-q30",
+    "ssc-cgl-2024-t2-p1-20250118-q31",
+    "ssc-cgl-2024-t2-p1-20250118-q32",
+    "ssc-cgl-2024-t2-p1-20250118-q34",
+    "ssc-cgl-2024-t2-p1-20250118-q35",
+    "ssc-cgl-2024-t2-p1-20250118-q39",
+    "ssc-cgl-2024-t2-p1-20250118-q40",
+    "ssc-cgl-2024-t2-p1-20250118-q41",
+    "ssc-cgl-2024-t2-p1-20250118-q42",
+    "ssc-cgl-2024-t2-p1-20250118-q43",
+    "ssc-cgl-2024-t2-p1-20250118-q44",
+    "ssc-cgl-2024-t2-p1-20250118-q45",
+    "ssc-cgl-2024-t2-p1-20250118-q46",
+    "ssc-cgl-2024-t2-p1-20250118-q47",
+    "ssc-cgl-2024-t2-p1-20250118-q48",
+    "ssc-cgl-2024-t2-p1-20250118-q51",
+    "ssc-cgl-2024-t2-p1-20250118-q52",
+    "ssc-cgl-2024-t2-p1-20250118-q54",
+    "ssc-cgl-2024-t2-p1-20250118-q55",
+    "ssc-cgl-2024-t2-p1-20250118-q56",
+    "ssc-cgl-2024-t2-p1-20250118-q57",
+    "ssc-cgl-2024-t2-p1-20250118-q58",
+    "ssc-cgl-2024-t2-p1-20250118-q59",
+    "ssc-cgl-2024-t2-p1-20250118-q60",
+    "ssc-cgl-2024-t2-p1-20250118-q61",
+    "ssc-cgl-2024-t2-p1-20250118-q62",
+    "ssc-cgl-2024-t2-p1-20250118-q63",
+    "ssc-cgl-2024-t2-p1-20250118-q64",
+    "ssc-cgl-2024-t2-p1-20250118-q65",
+    "ssc-cgl-2024-t2-p1-20250118-q66",
+    "ssc-cgl-2024-t2-p1-20250118-q67",
+    "ssc-cgl-2024-t2-p1-20250118-q68",
+    "ssc-cgl-2024-t2-p1-20250118-q69",
+    "ssc-cgl-2024-t2-p1-20250118-q70",
+    "ssc-cgl-2024-t2-p1-20250118-q71",
+    "ssc-cgl-2024-t2-p1-20250118-q72",
+    "ssc-cgl-2024-t2-p1-20250118-q73",
+    "ssc-cgl-2024-t2-p1-20250118-q74",
+    "ssc-cgl-2024-t2-p1-20250118-q75",
+    "ssc-cgl-2024-t2-p1-20250118-q76",
+    "ssc-cgl-2024-t2-p1-20250118-q77",
+    "ssc-cgl-2024-t2-p1-20250118-q78",
+    "ssc-cgl-2024-t2-p1-20250118-q79",
+    "ssc-cgl-2024-t2-p1-20250118-q80",
+    "ssc-cgl-2024-t2-p1-20250118-q81",
+    "ssc-cgl-2024-t2-p1-20250118-q82",
+    "ssc-cgl-2024-t2-p1-20250118-q83",
+    "ssc-cgl-2024-t2-p1-20250118-q84",
+    "ssc-cgl-2024-t2-p1-20250118-q85",
+    "ssc-cgl-2024-t2-p1-20250118-q86",
+    "ssc-cgl-2024-t2-p1-20250118-q87",
+    "ssc-cgl-2024-t2-p1-20250118-q88",
+    "ssc-cgl-2024-t2-p1-20250118-q89",
+    "ssc-cgl-2024-t2-p1-20250118-q90",
+    "ssc-cgl-2024-t2-p1-20250118-q91",
+    "ssc-cgl-2024-t2-p1-20250118-q92",
+    "ssc-cgl-2024-t2-p1-20250118-q93",
+    "ssc-cgl-2024-t2-p1-20250118-q94",
+    "ssc-cgl-2024-t2-p1-20250118-q95",
+    "ssc-cgl-2024-t2-p1-20250118-q96",
+    "ssc-cgl-2024-t2-p1-20250118-q97",
+    "ssc-cgl-2024-t2-p1-20250118-q98",
+    "ssc-cgl-2024-t2-p1-20250118-q99",
+    "ssc-cgl-2024-t2-p1-20250118-q100",
+    "ssc-cgl-2024-t2-p1-20250118-q101",
+    "ssc-cgl-2024-t2-p1-20250118-q102",
+    "ssc-cgl-2024-t2-p1-20250118-q103",
+    "ssc-cgl-2024-t2-p1-20250118-q104",
+    "ssc-cgl-2024-t2-p1-20250118-q105",
+    "ssc-cgl-2024-t2-p1-20250118-q106",
+    "ssc-cgl-2024-t2-p1-20250118-q107",
+    "ssc-cgl-2024-t2-p1-20250118-q108",
+    "ssc-cgl-2024-t2-p1-20250118-q109",
+    "ssc-cgl-2024-t2-p1-20250118-q110",
+    "ssc-cgl-2024-t2-p1-20250118-q111",
+    "ssc-cgl-2024-t2-p1-20250118-q112",
+    "ssc-cgl-2024-t2-p1-20250118-q113",
+    "ssc-cgl-2024-t2-p1-20250118-q114",
+    "ssc-cgl-2024-t2-p1-20250118-q115",
+    "ssc-cgl-2024-t2-p1-20250118-q116",
+    "ssc-cgl-2024-t2-p1-20250118-q117",
+    "ssc-cgl-2024-t2-p1-20250118-q118",
+    "ssc-cgl-2024-t2-p1-20250118-q119",
+    "ssc-cgl-2024-t2-p1-20250118-q120",
+    "ssc-cgl-2024-t2-p1-20250118-q121",
+    "ssc-cgl-2024-t2-p1-20250118-q122",
+    "ssc-cgl-2024-t2-p1-20250118-q123",
+    "ssc-cgl-2024-t2-p1-20250118-q124",
+    "ssc-cgl-2024-t2-p1-20250118-q125",
+    "ssc-cgl-2024-t2-p1-20250118-q126",
+    "ssc-cgl-2024-t2-p1-20250118-q127",
+    "ssc-cgl-2024-t2-p1-20250118-q128",
+    "ssc-cgl-2024-t2-p1-20250118-q129",
+    "ssc-cgl-2024-t2-p1-20250118-q130",
+    "ssc-cgl-2024-t2-p1-20250118-q131",
+    "ssc-cgl-2024-t2-p1-20250118-q132",
+    "ssc-cgl-2024-t2-p1-20250118-q133",
+    "ssc-cgl-2024-t2-p1-20250118-q134",
+    "ssc-cgl-2024-t2-p1-20250118-q135",
+    "ssc-cgl-2024-t2-p1-20250118-q136",
+    "ssc-cgl-2024-t2-p1-20250118-q137",
+    "ssc-cgl-2024-t2-p1-20250118-q138",
+    "ssc-cgl-2024-t2-p1-20250118-q139",
+    "ssc-cgl-2024-t2-p1-20250118-q140",
+    "ssc-cgl-2024-t2-p1-20250118-q141",
+    "ssc-cgl-2024-t2-p1-20250118-q142",
+    "ssc-cgl-2024-t2-p1-20250118-q143",
+    "ssc-cgl-2024-t2-p1-20250118-q144",
+    "ssc-cgl-2024-t2-p1-20250118-q145",
+    "ssc-cgl-2024-t2-p1-20250118-q146",
+    "ssc-cgl-2024-t2-p1-20250118-q147",
+    "ssc-cgl-2024-t2-p1-20250118-q148",
+    "ssc-cgl-2024-t2-p1-20250118-q149",
+    "ssc-cgl-2024-t2-p1-20250118-q150"
+  ],
+  "questions": [
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q1",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 1,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "∆ABC is inscribed in a circle with Centre O. If AB = 21 cm, BC = 20 cm and\nAC = 29 cm, then what is the length of the circumradius of the triangle?",
+      "options": [
+        {
+          "id": "a",
+          "text": "13.5 cm"
+        },
+        {
+          "id": "b",
+          "text": "21.5 cm"
+        },
+        {
+          "id": "c",
+          "text": "32.5 cm"
+        },
+        {
+          "id": "d",
+          "text": "14.5 cm"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q2",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 2,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "speed-time-and-distance",
+      "language": "en",
+      "prompt": "On a 2200 m long circular track, Sarita and Kavita drove their cycles from\nthe same point but in opposite direction with the speeds 20 km/hr and 16\nkm/hr, respectively. After how much time will they meet again for the first\ntime?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 minutes 40 seconds"
+        },
+        {
+          "id": "b",
+          "text": "3 minutes 20 seconds"
+        },
+        {
+          "id": "c",
+          "text": "2 minutes 50 seconds"
+        },
+        {
+          "id": "d",
+          "text": "2 minutes 20 seconds"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q3",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 3,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "triangles-and-centres",
+      "language": "en",
+      "prompt": "In a triangle HJK, HJ = HK. G is a point on HJ such that HG = GK = JK. What\nis the degree measure of two-third of (∠HGK + ∠GKJ)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "84°"
+        },
+        {
+          "id": "b",
+          "text": "136°"
+        },
+        {
+          "id": "c",
+          "text": "90°"
+        },
+        {
+          "id": "d",
+          "text": "96°"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q4",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 4,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simple-interest",
+      "language": "en",
+      "prompt": "Find the simple interest (in ₹) on ₹2000 at 6.5% per annum rate of interest\nfor the period from 14 February 2023 to 28 April 2023",
+      "options": [
+        {
+          "id": "a",
+          "text": "27"
+        },
+        {
+          "id": "b",
+          "text": "25"
+        },
+        {
+          "id": "c",
+          "text": "26"
+        },
+        {
+          "id": "d",
+          "text": "24"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q5",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 5,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "percentages",
+      "language": "en",
+      "prompt": "The population of a place increased to 50,000 from 2016 to 2018 at the rate\nof 6% per annum, and continued the same trend for the next 3 years. If A is\nthe population in 2016 and B is the population in 2020, both are\napproximated to the next possible integers, then the value of B − A is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "11680"
+        },
+        {
+          "id": "b",
+          "text": "13220"
+        },
+        {
+          "id": "c",
+          "text": "16270"
+        },
+        {
+          "id": "d",
+          "text": "12850"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q6",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 6,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "triangles-and-centres",
+      "language": "en",
+      "prompt": "If the areas of two similar triangles are in the ratio 121 : 225",
+      "options": [
+        {
+          "id": "a",
+          "text": "15 : 13"
+        },
+        {
+          "id": "b",
+          "text": "11 : 15"
+        },
+        {
+          "id": "c",
+          "text": "9 : 11"
+        },
+        {
+          "id": "d",
+          "text": "11 : 13"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q7",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 7,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "Find the value of Y, if X− 2Y + 2Z = 16, X − Y + Z = 9 and 2X − 3Y − Z = 9.",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "−4"
+        },
+        {
+          "id": "d",
+          "text": "−3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q9",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 9,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "probability",
+      "language": "en",
+      "prompt": "Let A and B be two players who are playing the game to hit the target. The probabilities of hitting the target by A and B are 2/3 and 3/4, respectively. What is the probability that exactly one of them hit the target?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7/12"
+        },
+        {
+          "id": "b",
+          "text": "1/4"
+        },
+        {
+          "id": "c",
+          "text": "5/12"
+        },
+        {
+          "id": "d",
+          "text": "1/12"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q10",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 10,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "discount-and-marked-price",
+      "language": "en",
+      "prompt": "On the occasion of Republic Day, a retail store offers a scheme where\ncustomers can avail a discount of 26% on their total purchase. If Manish\nbuys items worth ₹2,050, how much money (in ₹) will he save through the\nscheme discount?",
+      "options": [
+        {
+          "id": "a",
+          "text": "522"
+        },
+        {
+          "id": "b",
+          "text": "511"
+        },
+        {
+          "id": "c",
+          "text": "533"
+        },
+        {
+          "id": "d",
+          "text": "544"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q11",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 11,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "mixtures-and-alligation",
+      "language": "en",
+      "prompt": "Vessel A contains milk and water in the ratio 4 : 5. Vessel B contains milk\nand water in the ratio 2 : 1. If x litres mixture of A is mixed with y litres\nmixture of B, then the ratio of milk to water in the mixture becomes 8 : 5.\nFind the ratio x : y.",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 : 6"
+        },
+        {
+          "id": "b",
+          "text": "3 : 10"
+        },
+        {
+          "id": "c",
+          "text": "2 : 5"
+        },
+        {
+          "id": "d",
+          "text": "3 : 4"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q12",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 12,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "averages",
+      "language": "en",
+      "prompt": "The average of first 91 even numbers is",
+      "options": [
+        {
+          "id": "a",
+          "text": "91"
+        },
+        {
+          "id": "b",
+          "text": "90"
+        },
+        {
+          "id": "c",
+          "text": "92"
+        },
+        {
+          "id": "d",
+          "text": "93"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q13",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 13,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "cone-and-frustum",
+      "language": "en",
+      "prompt": "Find the volume (in cm3, rounded off to 2 decimal places) of a right circular\ncone of diameter 12 cm and height 5 cm. [Use π =\n]",
+      "options": [
+        {
+          "id": "a",
+          "text": "197.25"
+        },
+        {
+          "id": "b",
+          "text": "156.39"
+        },
+        {
+          "id": "c",
+          "text": "188.57"
+        },
+        {
+          "id": "d",
+          "text": "147.23"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q14",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 14,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "∛6859/∜1296 × 3/57 × 42 = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "-3"
+        },
+        {
+          "id": "c",
+          "text": "16"
+        },
+        {
+          "id": "d",
+          "text": "17"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q15",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 15,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "If x = 8 + √5 and y = 8 - √5 then the value of x² + y² is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "138"
+        },
+        {
+          "id": "b",
+          "text": "143"
+        },
+        {
+          "id": "c",
+          "text": "140"
+        },
+        {
+          "id": "d",
+          "text": "124"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q16",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 16,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ratio-and-proportion",
+      "language": "en",
+      "prompt": "A sum of money is to be distributed among 3 friends P, Q and R in the\nproportion of 5 : 3 : 4 . If P gets₹1,500 more than R, what is Q's share?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹4,500"
+        },
+        {
+          "id": "b",
+          "text": "₹4,950"
+        },
+        {
+          "id": "c",
+          "text": "₹5,100"
+        },
+        {
+          "id": "d",
+          "text": "₹4,680"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q17",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 17,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "If tan(x + y)tan(x - y) = 1, then find the value of tan x.",
+      "options": [
+        {
+          "id": "a",
+          "text": "√3"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "1/2√3"
+        },
+        {
+          "id": "d",
+          "text": "1/√3"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q18",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 18,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "Using empirical formula, calculate the mode for the following data.\n17, 20, 21, 18, 25, 28, 24, 22, 16, 24, 25, 24",
+      "options": [
+        {
+          "id": "a",
+          "text": "25.8"
+        },
+        {
+          "id": "b",
+          "text": "30.6"
+        },
+        {
+          "id": "c",
+          "text": "25"
+        },
+        {
+          "id": "d",
+          "text": "32"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q19",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 19,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "If (secθ - tanθ)/(secθ + tanθ) = 1/9, θ lies in the first quadrant, then the value of tanθ is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "-13/27"
+        },
+        {
+          "id": "b",
+          "text": "13/27"
+        },
+        {
+          "id": "c",
+          "text": "11/29"
+        },
+        {
+          "id": "d",
+          "text": "-11/29"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q20",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 20,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "((a^7 × b^8 × c^7))/((a^9 × b^5 × c^4)) in simplified form is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "(a^{-5}) × (b^{-8}) × (c^0)"
+        },
+        {
+          "id": "b",
+          "text": "(a^{-7}) × (b²) × (c^{-4})"
+        },
+        {
+          "id": "c",
+          "text": "(a^{-2}) × (b³) × (c³)"
+        },
+        {
+          "id": "d",
+          "text": "(a^0) × (b²) × (c^1)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q21",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 21,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "percentages",
+      "language": "en",
+      "prompt": "By how much is 60% of 75 greater than 1/5 of 25?",
+      "options": [
+        {
+          "id": "a",
+          "text": "37"
+        },
+        {
+          "id": "b",
+          "text": "34"
+        },
+        {
+          "id": "c",
+          "text": "40"
+        },
+        {
+          "id": "d",
+          "text": "38"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q22",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 22,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "If the average age of three persons is 56 years and their ages are in the ratio 2 : 5 : 7, then find the age of the youngest person.",
+      "options": [
+        {
+          "id": "a",
+          "text": "24 years"
+        },
+        {
+          "id": "b",
+          "text": "20 years"
+        },
+        {
+          "id": "c",
+          "text": "22 years"
+        },
+        {
+          "id": "d",
+          "text": "26 years"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q23",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 23,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "cone-and-frustum",
+      "language": "en",
+      "prompt": "A toy is in the form of a cone mounted on a hemisphere. The radius of the\nhemisphere and that of the cone is 36 cm and height of the cone is 105 cm.\nThe total surface area (in cm2) of the toy is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "6025 π"
+        },
+        {
+          "id": "b",
+          "text": "6588 π"
+        },
+        {
+          "id": "c",
+          "text": "5799 π"
+        },
+        {
+          "id": "d",
+          "text": "5240 π"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q24",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 24,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "Anil and Beena are friends, and the difference between their ages is 5\nyears. Anil’s father Dinesh is three times as old as Anil, and Beena is twice\nas old as her sister Charu. The ages of Dinesh and Charu differ by 45\nyears. If Beena is older than Anil, then find the sum of the present ages of\nboth Dinesh and Charu.",
+      "options": [
+        {
+          "id": "a",
+          "text": "100 years"
+        },
+        {
+          "id": "b",
+          "text": "91 years"
+        },
+        {
+          "id": "c",
+          "text": "69 years"
+        },
+        {
+          "id": "d",
+          "text": "78 years"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q25",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 25,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "cone-and-frustum",
+      "language": "en",
+      "prompt": "The height of a right circular cone is 63 cm and the area of its curved\nsurface is five times the area of its base. What is the volume (in cm3) of the\ncone? (Use π = 22/7)",
+      "options": [
+        {
+          "id": "a",
+          "text": "12589.10"
+        },
+        {
+          "id": "b",
+          "text": "11234.65"
+        },
+        {
+          "id": "c",
+          "text": "10914.75"
+        },
+        {
+          "id": "d",
+          "text": "13540.25"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q26",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 26,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "profit-and-loss",
+      "language": "en",
+      "prompt": "A man buys 10 identical articles for a total of ₹15. If he sells each of them\nfor ₹1.7, then his profit percentage will be ______%'(rounded off to two\ndecimal place).",
+      "options": [
+        {
+          "id": "a",
+          "text": "14.33"
+        },
+        {
+          "id": "b",
+          "text": "13.33"
+        },
+        {
+          "id": "c",
+          "text": "12.76"
+        },
+        {
+          "id": "d",
+          "text": "11.76"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q27",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 27,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "Find the median of the following data. (Rounded off to 2 decimal places.)\nClass interval 0-5 5-10 10-15 15-20 20-25 25-30 30-35\nFrequency 3 5 4 2 7 6 5",
+      "options": [
+        {
+          "id": "a",
+          "text": "18.64"
+        },
+        {
+          "id": "b",
+          "text": "20.53"
+        },
+        {
+          "id": "c",
+          "text": "21.43"
+        },
+        {
+          "id": "d",
+          "text": "23.40"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q28",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 28,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "Let ABC be a right-angled triangle with a right angle at B. If tan A = √3, then find the value of sin A cos C + cos A sin C and cos A cos C - sin A sin C.",
+      "options": [
+        {
+          "id": "a",
+          "text": "√3/2, √3/2"
+        },
+        {
+          "id": "b",
+          "text": "1/2, 1/2"
+        },
+        {
+          "id": "c",
+          "text": "1, 0"
+        },
+        {
+          "id": "d",
+          "text": "√3/2, 1/2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q29",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 29,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "Simplify (5z - 12y)² + (12z + 5y)² - 144z²",
+      "options": [
+        {
+          "id": "a",
+          "text": "25z² + 169y²"
+        },
+        {
+          "id": "b",
+          "text": "23z² + 177y²"
+        },
+        {
+          "id": "c",
+          "text": "23z² + 174y²"
+        },
+        {
+          "id": "d",
+          "text": "30z² + 170y²"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q30",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 30,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "The value of 4³ - 0² + (22/2)² - 8 + 7 × 6 = ______",
+      "options": [
+        {
+          "id": "a",
+          "text": "218"
+        },
+        {
+          "id": "b",
+          "text": "224"
+        },
+        {
+          "id": "c",
+          "text": "219"
+        },
+        {
+          "id": "d",
+          "text": "229"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q31",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 31,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "In this question, two statements are followed by four conclusions given as\noptions. Decide which conclusion is definitely true, based on the given\nstatements.\nStatements:\nA < B ≥ C > D\nC > E ≥ F = G",
+      "options": [
+        {
+          "id": "a",
+          "text": "A < E"
+        },
+        {
+          "id": "b",
+          "text": "D < F"
+        },
+        {
+          "id": "c",
+          "text": "G > C"
+        },
+        {
+          "id": "d",
+          "text": "B > G"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q32",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 32,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "A question is given, followed by two statements labelled I and II. Identify\nwhich of the statements is/are sufficient/necessary to answer the question.\nQuestion:\nIn a certain code language, ‘fire in mountain’ is coded as ‘si ph bo’. What is\ncode for ‘fire’?\nStatements:\n(I) ‘mountain’ is coded as ‘bo’.\n(II) ‘ice and fire’ is coded as ‘si yu ca’.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in Statements I and II together is sufficient to answer the question"
+        },
+        {
+          "id": "b",
+          "text": "Data in Statements I and II together is not sufficient to answer the question"
+        },
+        {
+          "id": "c",
+          "text": "Data in Statement I alone is sufficient to answer the question while data in Statement\nII is not"
+        },
+        {
+          "id": "d",
+          "text": "Data in Statement II alone is sufficient to answer the question while data in\nStatement I is not"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q34",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 34,
+      "sectionId": "reasoning",
+      "topicId": "cause-and-effect",
+      "language": "en",
+      "prompt": "Given below is a statement (Cause) followed by possible effects numbered\nI, II and III. Read the ‘Cause’ carefully and decide which of the three can be\npossible effect/s.\nCause – Many people in City X have reported receiving two electricity bills\nthis month, instead of one.\nEffect I – The Electricity Board has published the details of areas where\npower shutdowns are expected tomorrow in City X.\nEffect II – The municipal commissioner of City X has clarified that the\ntechnical glitch which led to multiple electricity bills being generated would\nbe resolved within 48 hours.\nEffect III – Long queues were seen outside the electricity board offices in\nmany localities.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only II is a possible effect."
+        },
+        {
+          "id": "b",
+          "text": "Both I and II are possible effects ."
+        },
+        {
+          "id": "c",
+          "text": "Only I is a possible effect."
+        },
+        {
+          "id": "d",
+          "text": "Both II and III are possible effects."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q35",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 35,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘POSE’ is coded as ‘3517’ and ‘SILK’ is coded\nas ‘4638’. What is the code for ‘S’ in the given code language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "8"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q39",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 39,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "Select the set in which the numbers are related in the same way as are the\nnumbers of the following sets.\n(NOTE : Operations should be performed on the whole numbers, without\nbreaking down the numbers into its constituent digits. E.g. 13 – Operations\non 13 such as adding / subtracting / multiplying etc. to 13 can be\nperformed. Breaking down 13 into 1 and 3 and then performing\nmathematical operations on 1 and 3 is not allowed.)\n(215, 185, 135)\n(276, 246, 196)",
+      "options": [
+        {
+          "id": "a",
+          "text": "(255, 235, 205)"
+        },
+        {
+          "id": "b",
+          "text": "(294, 264, 224)"
+        },
+        {
+          "id": "c",
+          "text": "(269, 229, 199)"
+        },
+        {
+          "id": "d",
+          "text": "(238, 208, 158)"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q40",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 40,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "How many meaningful English words can be formed using first, third, sixth\nand seventh letters of the word RECOGNIZE (when counted from left to\nright) using all the letters but each letter only once in each word?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One"
+        },
+        {
+          "id": "b",
+          "text": "Two"
+        },
+        {
+          "id": "c",
+          "text": "Three"
+        },
+        {
+          "id": "d",
+          "text": "None"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q41",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 41,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "The following contains two pairs of words which are related to each other\nin a certain way. Three of the following four word-pairs are alike as these\nhave the same relationship and thus form a group. Which word-pair does\nNOT belong to that group?\n(The words must be considered as meaningful English words and must not\nbe grouped based on the number of letters/number of consonants/vowels\nin the word)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Park - Swim"
+        },
+        {
+          "id": "b",
+          "text": "Restaurant - Dinner"
+        },
+        {
+          "id": "c",
+          "text": "Temple - Pray"
+        },
+        {
+          "id": "d",
+          "text": "Theatre - Movies"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q42",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 42,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-inferences",
+      "language": "en",
+      "prompt": "Read the following information and answer the question which follows.\n“Similar to expert puzzle solvers, Solver S employs systematic problem-\nsolving approaches, ensuring efficient and accurate resolutions to\ncomplex challenges.\"\nWhich of the following can be inferred from the given statement? (An\ninference is something which is not directly stated but can be derived from\nthe given facts/information in the statement)\n1. The efficiency and accuracy of Solver S in resolving complex challenges\nmay be attributed to their systematic problem-solving methods.\n2. Solver S utilizes systematic problem-solving approaches, similar to\nexpert puzzle solvers.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both (I) and (II) can be inferred."
+        },
+        {
+          "id": "b",
+          "text": "Only (I) can be inferred."
+        },
+        {
+          "id": "c",
+          "text": "Neither (I) nor (II) can be inferred."
+        },
+        {
+          "id": "d",
+          "text": "Only (II) can be inferred."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q43",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 43,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "U is the father of N. N is the sister of T. T is the wife of I. I is son of L.\nHow is U related to L?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Son's wife's father"
+        },
+        {
+          "id": "b",
+          "text": "Son's wife"
+        },
+        {
+          "id": "c",
+          "text": "Son's wife's sister"
+        },
+        {
+          "id": "d",
+          "text": "Son's wife's mother"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q44",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 44,
+      "sectionId": "reasoning",
+      "topicId": "word-and-event-ordering",
+      "language": "en",
+      "prompt": "Select the correct option that indicates the arrangement of the following\nwords in a logical and meaningful order.\n1. Design 2. Test 3. Conceptualize 4. Develop 5. Implement",
+      "options": [
+        {
+          "id": "a",
+          "text": "3, 5, 2, 4, 1"
+        },
+        {
+          "id": "b",
+          "text": "1, 4, 5, 3, 2"
+        },
+        {
+          "id": "c",
+          "text": "3, 1, 4, 2, 5"
+        },
+        {
+          "id": "d",
+          "text": "3, 1, 5, 4, 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q45",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 45,
+      "sectionId": "reasoning",
+      "topicId": "word-and-event-ordering",
+      "language": "en",
+      "prompt": "Select the correct option that indicates the arrangement of the following\nwords in a logical and meaningful order.\n1. Delivery\n2. Finished Paper\n3. Dry\n4. Pulp\n5. Press",
+      "options": [
+        {
+          "id": "a",
+          "text": "4, 5, 3, 2, 1"
+        },
+        {
+          "id": "b",
+          "text": "4, 1, 2, 5, 3"
+        },
+        {
+          "id": "c",
+          "text": "2, 5, 4, 3, 1"
+        },
+        {
+          "id": "d",
+          "text": "5, 4, 2, 3, 1"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q46",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 46,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the number from among the given options that can replace the\nquestion mark (?) in the following series.\n9, 5, 6, 10.5, 23, ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "90"
+        },
+        {
+          "id": "b",
+          "text": "80"
+        },
+        {
+          "id": "c",
+          "text": "60"
+        },
+        {
+          "id": "d",
+          "text": "50"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q47",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 47,
+      "sectionId": "reasoning",
+      "topicId": "odd-one-out",
+      "language": "en",
+      "prompt": "Each of P, Q, R, S, T, U and V has an exam on a different day of a week,\nstarting from Monday and ending on Sunday of the same week.\nQ has the exam on Saturday. Only two people have exams between S and\nQ. R has the exam before S, but after P. U has the exam immediately after T.\nOn which of the following days does V have the exam?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Saturday"
+        },
+        {
+          "id": "b",
+          "text": "Thursday"
+        },
+        {
+          "id": "c",
+          "text": "Sunday"
+        },
+        {
+          "id": "d",
+          "text": "Friday"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q48",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 48,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "In a certain code language,\nA + B means ‘A is the mother of B’,\nA – B means ‘A is the brother of B’,\nA x B means ‘A is the wife of B’ and\nA ÷ B means ‘A is the father of B’.\nBased on the above, how is U related to Z if ‘U + V ÷ W – Y x Z’?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wife's Mother's Sister"
+        },
+        {
+          "id": "b",
+          "text": "Wife's Father's Mother"
+        },
+        {
+          "id": "c",
+          "text": "Wife's Mother's Mother"
+        },
+        {
+          "id": "d",
+          "text": "Wife's Father's Sister"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q51",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 51,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "In the following number-pairs, the second number is obtained by applying\ncertain mathematical operations to the first number. In three of the four\npairs, the same pattern is applied and hence they form a group. Select the\nnumber-pair that does NOT belong to this group.\n(NOTE : Operations should be performed on the whole numbers, without\nbreaking down the numbers into its constituent digits. E.g. 13 – Operations\non 13 such as adding /subtracting /multiplying etc. to 13 can be performed.\nBreaking down 13 into 1 and 3 and then performing mathematical\noperations on 1 and 3 is not allowed.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "13 - 144"
+        },
+        {
+          "id": "b",
+          "text": "31 - 341"
+        },
+        {
+          "id": "c",
+          "text": "18 - 198"
+        },
+        {
+          "id": "d",
+          "text": "22 - 242"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q52",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 52,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "A question is given, followed by two statements labelled I and II. Identify\nwhich of the statements is/are sufficient/necessary to answer the question.\nQuestion:\nArvind has blue, green and white marbles. What is the percentage of white\nmarbles out of all the marbles he has?\nStatements:\n(I) The sum of blue and green marbles he has is 7.\n(II) He has 3 white marbles out of 10 marbles.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in Statement II alone is sufficient to answer the question while data in\nStatement I is not"
+        },
+        {
+          "id": "b",
+          "text": "Data in Statement I alone is sufficient to answer the question while data in Statement\nII is not"
+        },
+        {
+          "id": "c",
+          "text": "Data in Statements I and II together is sufficient to answer the question"
+        },
+        {
+          "id": "d",
+          "text": "Data in Statements I and II together is not sufficient to answer the question"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q54",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 54,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "If ‘A’ stands for ‘÷’, ‘B’ stands for ‘×’, ‘C’ stands for ‘+’ and ‘D’ stands for ‘−’,\nwhat will be come in place of the question mark (?) in the following\nequation?\n55 B 5 D 13 B 2 C 14 A 7 D 15 B 5 C 102 A 2 C 15 = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "203"
+        },
+        {
+          "id": "b",
+          "text": "242"
+        },
+        {
+          "id": "c",
+          "text": "291"
+        },
+        {
+          "id": "d",
+          "text": "177"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q55",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 55,
+      "sectionId": "reasoning",
+      "topicId": "digit-and-letter-ordering",
+      "language": "en",
+      "prompt": "Each of the digits in the number 5238641 is arranged in\nascending order from left to right. The position(s) of how many\ndigits will remain unchanged as compared to that/those in the\noriginal number ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "None"
+        },
+        {
+          "id": "b",
+          "text": "Two"
+        },
+        {
+          "id": "c",
+          "text": "Three"
+        },
+        {
+          "id": "d",
+          "text": "One"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q56",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 56,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-arguments",
+      "language": "en",
+      "prompt": "A statement is followed by two arguments I and II. Read the statement and\nthe arguments carefully and select the appropriate answer from the given\noptions.\nStatement:\nHydroelectricity is a cleaner and greener energy than other forms of power\ngeneration.\nArguments:\n(I) Hydroelectric plants almost have nil CO2 emissions.\n(II) Hydroelectric power projects submerge huge amounts under water\nthereby affecting local flora and fauna.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both I and II weaken the statement."
+        },
+        {
+          "id": "b",
+          "text": "II weakens while I strengthens the statement."
+        },
+        {
+          "id": "c",
+          "text": "Both I and II strengthen the statement."
+        },
+        {
+          "id": "d",
+          "text": "I weakens while II strengthens the statement."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q57",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 57,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Which of the following letter-clusters should replace # and % so that the\npattern and relationship followed between the letter-cluster pair on the left\nside of :: is the same as that on the right side of ::?\n# : XAF :: SVA : %",
+      "options": [
+        {
+          "id": "a",
+          "text": "# = BEJ % = QRW"
+        },
+        {
+          "id": "b",
+          "text": "# = BEJ % = ORW"
+        },
+        {
+          "id": "c",
+          "text": "# = BEJ % = ORP"
+        },
+        {
+          "id": "d",
+          "text": "# = BBJ % = ORW"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q58",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 58,
+      "sectionId": "reasoning",
+      "topicId": "seating-arrangements",
+      "language": "en",
+      "prompt": "O, P, Q, R, S and T are sitting around a circular table facing the centre(but\nnot necessarily in the same order). P sits second to the left of T. S sits third\nto the right of Q. Q is not an immediate neighbour of P. O sits second to the\nright of S. Which of the following represents the position of O with respect\nof R?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Third to the left"
+        },
+        {
+          "id": "b",
+          "text": "Second to the left"
+        },
+        {
+          "id": "c",
+          "text": "Immediate right"
+        },
+        {
+          "id": "d",
+          "text": "Third to the right"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q59",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 59,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "Read the given statements and conclusions carefully. Assuming that the\ninformation given in the statement(s) is true, even if it appears to be at\nvariance with commonly known facts, decide which of the given\nconclusions logically follow(s) from the statement(s).\nStatements:\nAll sheeps are cows.\nSome cows are horses.\nAll horses are jackals.\nConclusion:\n(I) Some jackals are cows.\n(II) Some horses are sheeps.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only Conclusion (II) follows."
+        },
+        {
+          "id": "b",
+          "text": "Both Conclusions (I) and (II) follow."
+        },
+        {
+          "id": "c",
+          "text": "Neither Conclusion (I) nor (II) follows."
+        },
+        {
+          "id": "d",
+          "text": "Only Conclusion (I) follows."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q60",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 60,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘she gardens daily’ is coded as ‘ak jb mp’ and\n‘where is she’ is coded as ‘mp pt kt’. How is ‘she’ coded in the given\nlanguage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "mp"
+        },
+        {
+          "id": "b",
+          "text": "pt"
+        },
+        {
+          "id": "c",
+          "text": "ak"
+        },
+        {
+          "id": "d",
+          "text": "kt"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q61",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 61,
+      "sectionId": "english",
+      "topicId": "spelling",
+      "language": "en",
+      "prompt": "Select the correct spelling of the incorrectly spelt word in the given\nsentence.\nThe trainer tried to guage the learners' understanding of the subject by\nasking several new questions.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gaage"
+        },
+        {
+          "id": "b",
+          "text": "Gaaug"
+        },
+        {
+          "id": "c",
+          "text": "Gaugg"
+        },
+        {
+          "id": "d",
+          "text": "Gauge"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q62",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 62,
+      "sectionId": "english",
+      "topicId": "word-usage",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the underlined word.\nHe walked leisurely towards the entrance.",
+      "options": [
+        {
+          "id": "a",
+          "text": "without haste"
+        },
+        {
+          "id": "b",
+          "text": "reassuringly"
+        },
+        {
+          "id": "c",
+          "text": "with a kickstart"
+        },
+        {
+          "id": "d",
+          "text": "hastily"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q63",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 63,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the\nsentences in the correct order to form a meaningful and coherent\nparagraph.\nA. It consists of a terracotta army of approximately 8000 life-sized men and\nhorses.\nB. Each of the horses and men is individually sculpted by a 3-inch-thick\nterracotta clay and looks unique.\nC. Shi Huangdi was the founder of Qin Dynasty and was the first ruler of\nunified China in 221 BC.\nD. His mausoleum was recently discovered in 1974 by Chinese peasants\nwho were drilling a well.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CADB"
+        },
+        {
+          "id": "b",
+          "text": "CABD"
+        },
+        {
+          "id": "c",
+          "text": "CBAD"
+        },
+        {
+          "id": "d",
+          "text": "CDAB"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q64",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 64,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Parts of a sentence are given below in jumbled order. Select the option that\ngives their correct logical sequence to form a meaningful sentence.\na. it requires constant sustenance\nb. in order for life to be liveable,\nc. that enable it to grow and develop\nd. and favourable circumstances",
+      "options": [
+        {
+          "id": "a",
+          "text": "a, b, c, d"
+        },
+        {
+          "id": "b",
+          "text": "b, a, d, c"
+        },
+        {
+          "id": "c",
+          "text": "b, d, a, c"
+        },
+        {
+          "id": "d",
+          "text": "d, c, b, a"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q65",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 65,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nNo other book in the series captivated readers as _________________ as\nthe final installment.",
+      "options": [
+        {
+          "id": "a",
+          "text": "many"
+        },
+        {
+          "id": "b",
+          "text": "more"
+        },
+        {
+          "id": "c",
+          "text": "most"
+        },
+        {
+          "id": "d",
+          "text": "much"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q66",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 66,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "A sentence has been split up into segments and given below in jumbled\norder. While the first and the last segments of the sentence (1 and 6) are in\nthe correct order, the segments in between are jumbled up. Arrange the\nsegments in the correct order to form a meaningful and coherent sentence.\n1) India has been a land\nP) and the learned man has been held in higher esteem\nQ) of learning through the ages\nR) but in the sense that learning has always been very highly valued\nS) not indeed in the sense that education has been universal\n6) than the warrior or the administrator.",
+      "options": [
+        {
+          "id": "a",
+          "text": "P, S, Q, R"
+        },
+        {
+          "id": "b",
+          "text": "Q, S, R, P"
+        },
+        {
+          "id": "c",
+          "text": "R, Q, S, P"
+        },
+        {
+          "id": "d",
+          "text": "S, R, Q, P"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q67",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 67,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in reported speech.\n'I am determined to publish my findings,' the scientist asserted confidently.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The scientist confidently asserted that she is determined to publish her findings."
+        },
+        {
+          "id": "b",
+          "text": "The scientist confidently asserted that she had determined to publish her findings."
+        },
+        {
+          "id": "c",
+          "text": "The scientist confidently asserted that she would be determined to publish her\nfindings."
+        },
+        {
+          "id": "d",
+          "text": "The scientist confidently asserted that she was determined to publish her findings."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q68",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 68,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given\ngroup of words.\nOne who cannot make a mistake",
+      "options": [
+        {
+          "id": "a",
+          "text": "Impregnable"
+        },
+        {
+          "id": "b",
+          "text": "Inevitable"
+        },
+        {
+          "id": "c",
+          "text": "Inimitable"
+        },
+        {
+          "id": "d",
+          "text": "Infallible"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q69",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 69,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate homophone from the options to fill in the\nblank.\nWe should _________ away all prejudices to live in harmony.",
+      "options": [
+        {
+          "id": "a",
+          "text": "caste"
+        },
+        {
+          "id": "b",
+          "text": "coast"
+        },
+        {
+          "id": "c",
+          "text": "cast"
+        },
+        {
+          "id": "d",
+          "text": "cost"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q70",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 70,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the\nsentences in the correct order to form a meaningful and coherent\nparagraph.\nA. As cost of raw materials cannot be reduced, exporters try to cut labour\ncosts.\nB. Large MNCs in the garment industry in Europe and America order their\nproducts from Indian exporters.\nC. These large MNCs with worldwide network look for the cheapest goods\nin order to maximise their profits.\nD. To get these large orders, Indian garment exporters try hard to cut their\nown costs.\nE. Where earlier a factory used to employ workers on a permanent basis,\nnow they employ workers only on a temporary basis so that they do not\nhave to pay workers for the whole year.",
+      "options": [
+        {
+          "id": "a",
+          "text": "BCDAE"
+        },
+        {
+          "id": "b",
+          "text": "CDAEB"
+        },
+        {
+          "id": "c",
+          "text": "DCABE"
+        },
+        {
+          "id": "d",
+          "text": "ADECB"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q71",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 71,
+      "sectionId": "english",
+      "topicId": "spelling",
+      "language": "en",
+      "prompt": "Select the correct spelling of the incorrectly spelt word in the given\nsentence.\nAll criminal attitudes must be niped at the bud.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Niiped"
+        },
+        {
+          "id": "b",
+          "text": "Nipped"
+        },
+        {
+          "id": "c",
+          "text": "Nipeed"
+        },
+        {
+          "id": "d",
+          "text": "Nipedd"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q72",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 72,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in direct speech.\nThe teacher informed that the exam had been postponed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The teacher informs, “The exam had been postponed.”"
+        },
+        {
+          "id": "b",
+          "text": "The teacher informed, “The exam was being postponed.”"
+        },
+        {
+          "id": "c",
+          "text": "The teacher informs, “The exam has been postponed.”"
+        },
+        {
+          "id": "d",
+          "text": "The teacher informed, “The exam has been postponed.”"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q73",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 73,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below in jumbled order. Arrange the\nsentences in the correct order to form a meaningful and coherent\nparagraph.\nA. Psychotherapy is a voluntary relationship between the one seeking\ntreatment or the client and the one who treats or the therapist.\nB. The relationship is conducive for building the trust of the client so that\nproblems may be freely discussed.\nC. The purpose of the relationship is to help the client to solve the\npsychological problems being faced by her or him.\nD. Psychotherapies aim at changing the maladaptive behaviours,\ndecreasing the sense of personal distress and helping the client to adapt\nbetter to her/his environment.\nE. Inadequate marital, occupational and social adjustment also requires\nthat major changes be made in an individual’s personal environment.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DCABE"
+        },
+        {
+          "id": "b",
+          "text": "EDACB"
+        },
+        {
+          "id": "c",
+          "text": "ACBDE"
+        },
+        {
+          "id": "d",
+          "text": "CDEBA"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q74",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 74,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nRashid was not able to _____ the pain after the accident.",
+      "options": [
+        {
+          "id": "a",
+          "text": "beer"
+        },
+        {
+          "id": "b",
+          "text": "buyer"
+        },
+        {
+          "id": "c",
+          "text": "bear"
+        },
+        {
+          "id": "d",
+          "text": "bare"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q75",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 75,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nDid you hear that noise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Was that noise heard by you?"
+        },
+        {
+          "id": "b",
+          "text": "Is that noise heard by you?"
+        },
+        {
+          "id": "c",
+          "text": "Wasn't that noise heard by you?"
+        },
+        {
+          "id": "d",
+          "text": "Has that noise been heard by you?"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q76",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 76,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in direct speech.\nThe District Magistrate ordered the police to work all night and put an end\nto those riots.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The District Magistrate told the police, \"Work all night and put to end these riots.\""
+        },
+        {
+          "id": "b",
+          "text": "The District Magistrate told the police, \"Work all night and put an end to these riots.\""
+        },
+        {
+          "id": "c",
+          "text": "The District Magistrate told the police, \"Work all night and put an end to their riots.\""
+        },
+        {
+          "id": "d",
+          "text": "The District Magistrate told the police, \"Work all night to put an end these riots.\""
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q77",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 77,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Select the most appropriate meaning of the underlined idiom.\nThe team decided to pull out all the stops for their upcoming presentation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep things simple and straightforward"
+        },
+        {
+          "id": "b",
+          "text": "Wait patiently for a more favourable time"
+        },
+        {
+          "id": "c",
+          "text": "Give up easily and without thinking much"
+        },
+        {
+          "id": "d",
+          "text": "To do everything to make something successful"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q78",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 78,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nEveryone was surprised at his speech.",
+      "options": [
+        {
+          "id": "a",
+          "text": "His speech surprised everyone."
+        },
+        {
+          "id": "b",
+          "text": "His speech surprise everyone."
+        },
+        {
+          "id": "c",
+          "text": "His speech was surprising to everyone."
+        },
+        {
+          "id": "d",
+          "text": "His speech is surprising everyone."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q79",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 79,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Complete the dialogue for Person B using the correct idiom.\nPerson A: I am so nervous. I don’t think I should make the speech\ntomorrow.\nPerson B: No. You are just getting _____. You have prepared for this.",
+      "options": [
+        {
+          "id": "a",
+          "text": "cold foot"
+        },
+        {
+          "id": "b",
+          "text": "cold feet"
+        },
+        {
+          "id": "c",
+          "text": "cold hand"
+        },
+        {
+          "id": "d",
+          "text": "hot feet"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q80",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 80,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nLuck does not always favour us, so we must always depend _______ our\nown efforts for success.",
+      "options": [
+        {
+          "id": "a",
+          "text": "in"
+        },
+        {
+          "id": "b",
+          "text": "upon"
+        },
+        {
+          "id": "c",
+          "text": "for"
+        },
+        {
+          "id": "d",
+          "text": "at"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q81",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 81,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Parts of a sentence are given below in jumbled order. Arrange the parts in\nthe correct order to form a meaningful sentence.\na. beginning in the 19th century,\nb. was long a mystery, and\nc. the origin of the Moon\nd. three competing theories emerged to solve it",
+      "options": [
+        {
+          "id": "a",
+          "text": "dcab"
+        },
+        {
+          "id": "b",
+          "text": "bdca"
+        },
+        {
+          "id": "c",
+          "text": "abdc"
+        },
+        {
+          "id": "d",
+          "text": "cbad"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q82",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 82,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe mango is the_________ fruit.",
+      "options": [
+        {
+          "id": "a",
+          "text": "sweet"
+        },
+        {
+          "id": "b",
+          "text": "sweeter"
+        },
+        {
+          "id": "c",
+          "text": "sweetly"
+        },
+        {
+          "id": "d",
+          "text": "sweetest"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q83",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 83,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nThe explosion caused serious damage in Ukraine.",
+      "options": [
+        {
+          "id": "a",
+          "text": "In Ukraine, serious damage had been caused by the explosion."
+        },
+        {
+          "id": "b",
+          "text": "Serious damage has been caused by the explosion in Ukraine."
+        },
+        {
+          "id": "c",
+          "text": "Serious damage in Ukraine has been caused by the explosion."
+        },
+        {
+          "id": "d",
+          "text": "Serious damage was caused by the explosion in Ukraine."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q84",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 84,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the word given below.\nEnhance",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enrich"
+        },
+        {
+          "id": "b",
+          "text": "Miracle"
+        },
+        {
+          "id": "c",
+          "text": "Impair"
+        },
+        {
+          "id": "d",
+          "text": "Relevance"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q85",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 85,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given\ngroup of words.\nA sudden and violent change or upheaval",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tranquility"
+        },
+        {
+          "id": "b",
+          "text": "Serenity"
+        },
+        {
+          "id": "c",
+          "text": "Equanimity"
+        },
+        {
+          "id": "d",
+          "text": "Turbulence"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q86",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 86,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the given word.\nGenerous",
+      "options": [
+        {
+          "id": "a",
+          "text": "Selfish"
+        },
+        {
+          "id": "b",
+          "text": "Benevolent"
+        },
+        {
+          "id": "c",
+          "text": "Altruistic"
+        },
+        {
+          "id": "d",
+          "text": "Magnanimous"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q87",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 87,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "Parts of the following sentence have been given as options. Select the\noption that contains an error.\nIt takes me an hour to get to work at the moment, but when the new road is\nfinished it be much quicker.",
+      "options": [
+        {
+          "id": "a",
+          "text": "but when the new road is finished"
+        },
+        {
+          "id": "b",
+          "text": "it be much quicker"
+        },
+        {
+          "id": "c",
+          "text": "at the moment"
+        },
+        {
+          "id": "d",
+          "text": "It takes me an hour to get to work"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q88",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 88,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate pronoun to fill in the blank.\nMr. Amit Kumar, Proprietor of Xyling Pens is known for _________ honesty\nand decent behaviour in the business arena.",
+      "options": [
+        {
+          "id": "a",
+          "text": "his"
+        },
+        {
+          "id": "b",
+          "text": "they"
+        },
+        {
+          "id": "c",
+          "text": "it"
+        },
+        {
+          "id": "d",
+          "text": "her"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q89",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 89,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the given word.\nAccumulated",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scattered"
+        },
+        {
+          "id": "b",
+          "text": "Spared"
+        },
+        {
+          "id": "c",
+          "text": "Bunched"
+        },
+        {
+          "id": "d",
+          "text": "Garnered"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q90",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 90,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nClimate change (1)_____ an imminent threat to our planet, demanding urgent global action.\nThe rise in greenhouse gas emissions, deforestation and unsustainable practices contribute\nto extreme weather events, rising sea levels and disruptions in ecosystems. To (2)________\nthese effects, a collaborative international effort is essential. Nations (3)________ commit to\nreducing carbon emissions, transitioning to renewable energy sources and implementing\nsustainable practices. Cooperation on technological advancements and sharing resources will\nfoster a collective resilience against the impacts of climate change. The urgency of this issue\ncalls for a united front, where governments, businesses and individuals work together to\ncreate a sustainable and resilient future for the (4)________ to come.\nSubQuestion No : 30\n\nSelect the most appropriate option to fill in blank number 1.",
+      "options": [
+        {
+          "id": "a",
+          "text": "will pose"
+        },
+        {
+          "id": "b",
+          "text": "poses"
+        },
+        {
+          "id": "c",
+          "text": "will be posing"
+        },
+        {
+          "id": "d",
+          "text": "posed"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q91",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 91,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nClimate change (1)_____ an imminent threat to our planet, demanding urgent global action.\nThe rise in greenhouse gas emissions, deforestation and unsustainable practices contribute\nto extreme weather events, rising sea levels and disruptions in ecosystems. To (2)________\nthese effects, a collaborative international effort is essential. Nations (3)________ commit to\nreducing carbon emissions, transitioning to renewable energy sources and implementing\nsustainable practices. Cooperation on technological advancements and sharing resources will\nfoster a collective resilience against the impacts of climate change. The urgency of this issue\ncalls for a united front, where governments, businesses and individuals work together to\ncreate a sustainable and resilient future for the (4)________ to come.\nSubQuestion No : 31\n\nSelect the most appropriate option to fill in blank number 2.",
+      "options": [
+        {
+          "id": "a",
+          "text": "widen"
+        },
+        {
+          "id": "b",
+          "text": "maximise"
+        },
+        {
+          "id": "c",
+          "text": "mitigate"
+        },
+        {
+          "id": "d",
+          "text": "inflate"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q92",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 92,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nClimate change (1)_____ an imminent threat to our planet, demanding urgent global action.\nThe rise in greenhouse gas emissions, deforestation and unsustainable practices contribute\nto extreme weather events, rising sea levels and disruptions in ecosystems. To (2)________\nthese effects, a collaborative international effort is essential. Nations (3)________ commit to\nreducing carbon emissions, transitioning to renewable energy sources and implementing\nsustainable practices. Cooperation on technological advancements and sharing resources will\nfoster a collective resilience against the impacts of climate change. The urgency of this issue\ncalls for a united front, where governments, businesses and individuals work together to\ncreate a sustainable and resilient future for the (4)________ to come.\nSubQuestion No : 32\n\nSelect the most appropriate option to fill in blank number 3.",
+      "options": [
+        {
+          "id": "a",
+          "text": "must"
+        },
+        {
+          "id": "b",
+          "text": "could"
+        },
+        {
+          "id": "c",
+          "text": "would"
+        },
+        {
+          "id": "d",
+          "text": "might"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q93",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 93,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nClimate change (1)_____ an imminent threat to our planet, demanding urgent global action.\nThe rise in greenhouse gas emissions, deforestation and unsustainable practices contribute\nto extreme weather events, rising sea levels and disruptions in ecosystems. To (2)________\nthese effects, a collaborative international effort is essential. Nations (3)________ commit to\nreducing carbon emissions, transitioning to renewable energy sources and implementing\nsustainable practices. Cooperation on technological advancements and sharing resources will\nfoster a collective resilience against the impacts of climate change. The urgency of this issue\ncalls for a united front, where governments, businesses and individuals work together to\ncreate a sustainable and resilient future for the (4)________ to come.\nSubQuestion No : 33\n\nSelect the most appropriate option to fill in blank number 4.",
+      "options": [
+        {
+          "id": "a",
+          "text": "backward nations"
+        },
+        {
+          "id": "b",
+          "text": "generations"
+        },
+        {
+          "id": "c",
+          "text": "businessmen"
+        },
+        {
+          "id": "d",
+          "text": "poor people"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q94",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 94,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nSubhas Chandra Bose, a prominent Indian nationalist leader, was convinced that India could\nnot achieve independence without the use of force, and he believed that a military campaign\nwas necessary to achieve this goal. In 1942, Bose formed the Indian National Army (INA) with\nthe help of the Japanese.\nBose travelled to Japan in 1941 to seek their support in the struggle against British rule in\nIndia. The Japanese were interested in having Bose’s help in their own efforts to expand their\ninfluence in Southeast Asia. Bose’s vision was to create a military force to fight against the\nBritish in India with the help of Japanese weapons and training. The INA was formed in\nSingapore in September 1942 with the slogan ‘Jai Hind’ (Victory to India). The INA consisted\nof soldiers who were primarily from the Indian community in Southeast Asia. They were\ntrained by Japanese officers and were equipped with Japanese weapons. The INA fought\nalongside Japanese forces in Burma and other parts of Southeast Asia during World War II.\nBose’s leadership of the INA and his military campaigns against the British in India made him\na popular figure among many Indians. The consequences of the formation of the INA were\nsignificant. The INA’s campaigns against the British in India and the Indian soldiers’ role in the\nBurma campaign had a psychological impact on the British forces. The British were shocked\nthat Indian soldiers had turned against them, undermining their confidence in maintaining\ncontrol over India. The INA also had a significant impact on the Indian independence\nmovement. Bose’s vision of a socialist India with equal rights for all citizens inspired many\nIndians. The INA became a symbol of the struggle against British colonialism, and Bose’s\nslogan of ‘Jai Hind’ became a rallying cry for the independence movement.\nHowever, the INA’s military campaigns were not successful in achieving their goal of freeing\nIndia from British rule. The INA suffered significant losses in battles, and their efforts were\nundermined by the Japanese surrender in 1945.\nSubQuestion No : 34\n\nWhat was the primary reason for the Japanese to support Subhas Chandra\nBose and the formation of the INA?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They believed in India’s right to self-determination."
+        },
+        {
+          "id": "b",
+          "text": "They were looking for allies in their fight against the British Empire."
+        },
+        {
+          "id": "c",
+          "text": "They believed in Bose’s vision of a communist India."
+        },
+        {
+          "id": "d",
+          "text": "They wanted to expand their influence in Southeast Asia."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q95",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 95,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nSubhas Chandra Bose, a prominent Indian nationalist leader, was convinced that India could\nnot achieve independence without the use of force, and he believed that a military campaign\nwas necessary to achieve this goal. In 1942, Bose formed the Indian National Army (INA) with\nthe help of the Japanese.\nBose travelled to Japan in 1941 to seek their support in the struggle against British rule in\nIndia. The Japanese were interested in having Bose’s help in their own efforts to expand their\ninfluence in Southeast Asia. Bose’s vision was to create a military force to fight against the\nBritish in India with the help of Japanese weapons and training. The INA was formed in\nSingapore in September 1942 with the slogan ‘Jai Hind’ (Victory to India). The INA consisted\nof soldiers who were primarily from the Indian community in Southeast Asia. They were\ntrained by Japanese officers and were equipped with Japanese weapons. The INA fought\nalongside Japanese forces in Burma and other parts of Southeast Asia during World War II.\nBose’s leadership of the INA and his military campaigns against the British in India made him\na popular figure among many Indians. The consequences of the formation of the INA were\nsignificant. The INA’s campaigns against the British in India and the Indian soldiers’ role in the\nBurma campaign had a psychological impact on the British forces. The British were shocked\nthat Indian soldiers had turned against them, undermining their confidence in maintaining\ncontrol over India. The INA also had a significant impact on the Indian independence\nmovement. Bose’s vision of a socialist India with equal rights for all citizens inspired many\nIndians. The INA became a symbol of the struggle against British colonialism, and Bose’s\nslogan of ‘Jai Hind’ became a rallying cry for the independence movement.\nHowever, the INA’s military campaigns were not successful in achieving their goal of freeing\nIndia from British rule. The INA suffered significant losses in battles, and their efforts were\nundermined by the Japanese surrender in 1945.\nSubQuestion No : 35\n\nWhat ultimately undermined the INA’s efforts to free India from British rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gandhi’s death"
+        },
+        {
+          "id": "b",
+          "text": "The Japanese surrender in 1945"
+        },
+        {
+          "id": "c",
+          "text": "The inferior military tactics of the British forces"
+        },
+        {
+          "id": "d",
+          "text": "The lack of support from the Indian and British people"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q96",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 96,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nSubhas Chandra Bose, a prominent Indian nationalist leader, was convinced that India could\nnot achieve independence without the use of force, and he believed that a military campaign\nwas necessary to achieve this goal. In 1942, Bose formed the Indian National Army (INA) with\nthe help of the Japanese.\nBose travelled to Japan in 1941 to seek their support in the struggle against British rule in\nIndia. The Japanese were interested in having Bose’s help in their own efforts to expand their\ninfluence in Southeast Asia. Bose’s vision was to create a military force to fight against the\nBritish in India with the help of Japanese weapons and training. The INA was formed in\nSingapore in September 1942 with the slogan ‘Jai Hind’ (Victory to India). The INA consisted\nof soldiers who were primarily from the Indian community in Southeast Asia. They were\ntrained by Japanese officers and were equipped with Japanese weapons. The INA fought\nalongside Japanese forces in Burma and other parts of Southeast Asia during World War II.\nBose’s leadership of the INA and his military campaigns against the British in India made him\na popular figure among many Indians. The consequences of the formation of the INA were\nsignificant. The INA’s campaigns against the British in India and the Indian soldiers’ role in the\nBurma campaign had a psychological impact on the British forces. The British were shocked\nthat Indian soldiers had turned against them, undermining their confidence in maintaining\ncontrol over India. The INA also had a significant impact on the Indian independence\nmovement. Bose’s vision of a socialist India with equal rights for all citizens inspired many\nIndians. The INA became a symbol of the struggle against British colonialism, and Bose’s\nslogan of ‘Jai Hind’ became a rallying cry for the independence movement.\nHowever, the INA’s military campaigns were not successful in achieving their goal of freeing\nIndia from British rule. The INA suffered significant losses in battles, and their efforts were\nundermined by the Japanese surrender in 1945.\nSubQuestion No : 36\n\nWhat was the significance of Bose’s slogan ‘Jai Hind’?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It symbolised the struggle against British colonialism."
+        },
+        {
+          "id": "b",
+          "text": "It was a call to arms for the Indian and British Army."
+        },
+        {
+          "id": "c",
+          "text": "It manifests the vision of selected communities."
+        },
+        {
+          "id": "d",
+          "text": "It represented Bose’s vision of a capitalist India."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q97",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 97,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nSubhas Chandra Bose, a prominent Indian nationalist leader, was convinced that India could\nnot achieve independence without the use of force, and he believed that a military campaign\nwas necessary to achieve this goal. In 1942, Bose formed the Indian National Army (INA) with\nthe help of the Japanese.\nBose travelled to Japan in 1941 to seek their support in the struggle against British rule in\nIndia. The Japanese were interested in having Bose’s help in their own efforts to expand their\ninfluence in Southeast Asia. Bose’s vision was to create a military force to fight against the\nBritish in India with the help of Japanese weapons and training. The INA was formed in\nSingapore in September 1942 with the slogan ‘Jai Hind’ (Victory to India). The INA consisted\nof soldiers who were primarily from the Indian community in Southeast Asia. They were\ntrained by Japanese officers and were equipped with Japanese weapons. The INA fought\nalongside Japanese forces in Burma and other parts of Southeast Asia during World War II.\nBose’s leadership of the INA and his military campaigns against the British in India made him\na popular figure among many Indians. The consequences of the formation of the INA were\nsignificant. The INA’s campaigns against the British in India and the Indian soldiers’ role in the\nBurma campaign had a psychological impact on the British forces. The British were shocked\nthat Indian soldiers had turned against them, undermining their confidence in maintaining\ncontrol over India. The INA also had a significant impact on the Indian independence\nmovement. Bose’s vision of a socialist India with equal rights for all citizens inspired many\nIndians. The INA became a symbol of the struggle against British colonialism, and Bose’s\nslogan of ‘Jai Hind’ became a rallying cry for the independence movement.\nHowever, the INA’s military campaigns were not successful in achieving their goal of freeing\nIndia from British rule. The INA suffered significant losses in battles, and their efforts were\nundermined by the Japanese surrender in 1945.\nSubQuestion No : 37\n\nHow did Subhas Chandra Bose view India’s fight for independence?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Through political negotiations"
+        },
+        {
+          "id": "b",
+          "text": "Through economic sanctions"
+        },
+        {
+          "id": "c",
+          "text": "Through non-violent means"
+        },
+        {
+          "id": "d",
+          "text": "Through military campaigns"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q98",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 98,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAlgae are photosynthetic creatures that have pigments that aid in photosynthesis, such as\nchlorophyll. They do not, however, have the actual stems, roots or leaves found in vascular\nplants. While some of them have many cells, others are unicellular. They might establish\ncolonies as well. The majority of algae are aquatic. Some are terrestrial, and they can be\nfound on rocks, trees and moist soil. Certain algae species coexist well with other living\nthings. For instance, lichens are a symbiotic relationship between green (and often blue-\ngreen) algae and fungi. Algae are members of a multiphyletic group. This indicates that there\nis no common ancestor and that the species in this category are not necessarily closely\nrelated. They do not have other morphoanatomical characteristics typical of vascular plants,\nbut they do have one thing in common: they are eukaryotes with the principal pigment being\nchlorophyll, which allows them to perform photosynthesis. Phycology is the scientific name for\nthe study of algae. The blue-green algae is one example of a reference. But some sources do\nnot classify them as algae because they are prokaryotes.\nSubQuestion No : 38\n\nWhat does the term 'multiphyletic group' mean in the context of algae?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Having a common ancestor"
+        },
+        {
+          "id": "b",
+          "text": "Being closely related species"
+        },
+        {
+          "id": "c",
+          "text": "No common ancestor, not closely related"
+        },
+        {
+          "id": "d",
+          "text": "Having diverse morphoanatomical characteristics"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q99",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 99,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAlgae are photosynthetic creatures that have pigments that aid in photosynthesis, such as\nchlorophyll. They do not, however, have the actual stems, roots or leaves found in vascular\nplants. While some of them have many cells, others are unicellular. They might establish\ncolonies as well. The majority of algae are aquatic. Some are terrestrial, and they can be\nfound on rocks, trees and moist soil. Certain algae species coexist well with other living\nthings. For instance, lichens are a symbiotic relationship between green (and often blue-\ngreen) algae and fungi. Algae are members of a multiphyletic group. This indicates that there\nis no common ancestor and that the species in this category are not necessarily closely\nrelated. They do not have other morphoanatomical characteristics typical of vascular plants,\nbut they do have one thing in common: they are eukaryotes with the principal pigment being\nchlorophyll, which allows them to perform photosynthesis. Phycology is the scientific name for\nthe study of algae. The blue-green algae is one example of a reference. But some sources do\nnot classify them as algae because they are prokaryotes.\nSubQuestion No : 39\n\nWhich statement accurately describes vascular plants based on the\ninformation in the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vascular plants lack stems, roots and leaves."
+        },
+        {
+          "id": "b",
+          "text": "Vascular plants are unicellular in structure."
+        },
+        {
+          "id": "c",
+          "text": "Vascular plants have true stems, roots and leaves, unlike algae."
+        },
+        {
+          "id": "d",
+          "text": "Algae and vascular plants share the same morphoanatomical characteristics."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q100",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 100,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAlgae are photosynthetic creatures that have pigments that aid in photosynthesis, such as\nchlorophyll. They do not, however, have the actual stems, roots or leaves found in vascular\nplants. While some of them have many cells, others are unicellular. They might establish\ncolonies as well. The majority of algae are aquatic. Some are terrestrial, and they can be\nfound on rocks, trees and moist soil. Certain algae species coexist well with other living\nthings. For instance, lichens are a symbiotic relationship between green (and often blue-\ngreen) algae and fungi. Algae are members of a multiphyletic group. This indicates that there\nis no common ancestor and that the species in this category are not necessarily closely\nrelated. They do not have other morphoanatomical characteristics typical of vascular plants,\nbut they do have one thing in common: they are eukaryotes with the principal pigment being\nchlorophyll, which allows them to perform photosynthesis. Phycology is the scientific name for\nthe study of algae. The blue-green algae is one example of a reference. But some sources do\nnot classify them as algae because they are prokaryotes.\nSubQuestion No : 40\n\nAccording to the passage, which is the main pigment in algae for\nphotosynthesis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chlorophyll"
+        },
+        {
+          "id": "b",
+          "text": "Melanin"
+        },
+        {
+          "id": "c",
+          "text": "Xanthophyll"
+        },
+        {
+          "id": "d",
+          "text": "Carotenoid"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q101",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 101,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nAlgae are photosynthetic creatures that have pigments that aid in photosynthesis, such as\nchlorophyll. They do not, however, have the actual stems, roots or leaves found in vascular\nplants. While some of them have many cells, others are unicellular. They might establish\ncolonies as well. The majority of algae are aquatic. Some are terrestrial, and they can be\nfound on rocks, trees and moist soil. Certain algae species coexist well with other living\nthings. For instance, lichens are a symbiotic relationship between green (and often blue-\ngreen) algae and fungi. Algae are members of a multiphyletic group. This indicates that there\nis no common ancestor and that the species in this category are not necessarily closely\nrelated. They do not have other morphoanatomical characteristics typical of vascular plants,\nbut they do have one thing in common: they are eukaryotes with the principal pigment being\nchlorophyll, which allows them to perform photosynthesis. Phycology is the scientific name for\nthe study of algae. The blue-green algae is one example of a reference. But some sources do\nnot classify them as algae because they are prokaryotes.\nSubQuestion No : 41\n\nWhat is the central theme of the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The prokaryotic nature of blue-green algae"
+        },
+        {
+          "id": "b",
+          "text": "The anatomy of vascular plants"
+        },
+        {
+          "id": "c",
+          "text": "The symbiotic relationship between algae and fungi"
+        },
+        {
+          "id": "d",
+          "text": "The diversity and characteristics of algae"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q102",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 102,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe French Revolution is a revolutionary movement that occurred in France between 1787\nand 1799 and reached to its (1)______ in 1789. This revolution had many causes but the\nmost important of all was (2)______ of bourgeoisie, who were merchants, manufacturers and\nprofessionals. The peasants, many of them landowners, wanted to get rid of the practices of\nabsolute monarchy and feudalism. Another factor was an increase in population due to\ndecreased mortality rates. It was followed by economic predicament and minor revolts were\ncommon. This led to a clarion call for social reforms. Intellectuals like Rene Descartes wrote\nabout new things about political, social and economic matters. A fundamental political and\nsocietal change was to occur. The French Revolution played a critical role in shaping modern\nnations by showing the world the power inherent in the will of the people.\nSubQuestion No : 42\n\nSelect the most appropriate synonym of the word ‘Inherent’.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Artificial"
+        },
+        {
+          "id": "b",
+          "text": "Borrowed"
+        },
+        {
+          "id": "c",
+          "text": "Incited"
+        },
+        {
+          "id": "d",
+          "text": "Natural"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q103",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 103,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe French Revolution is a revolutionary movement that occurred in France between 1787\nand 1799 and reached to its (1)______ in 1789. This revolution had many causes but the\nmost important of all was (2)______ of bourgeoisie, who were merchants, manufacturers and\nprofessionals. The peasants, many of them landowners, wanted to get rid of the practices of\nabsolute monarchy and feudalism. Another factor was an increase in population due to\ndecreased mortality rates. It was followed by economic predicament and minor revolts were\ncommon. This led to a clarion call for social reforms. Intellectuals like Rene Descartes wrote\nabout new things about political, social and economic matters. A fundamental political and\nsocietal change was to occur. The French Revolution played a critical role in shaping modern\nnations by showing the world the power inherent in the will of the people.\nSubQuestion No : 43\n\nWhat is the meaning of the phrase ‘a clarion call’ in the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Declaration of war"
+        },
+        {
+          "id": "b",
+          "text": "Beginning of a new phase"
+        },
+        {
+          "id": "c",
+          "text": "A call for forces"
+        },
+        {
+          "id": "d",
+          "text": "A strongly expressed demand"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q104",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 104,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe French Revolution is a revolutionary movement that occurred in France between 1787\nand 1799 and reached to its (1)______ in 1789. This revolution had many causes but the\nmost important of all was (2)______ of bourgeoisie, who were merchants, manufacturers and\nprofessionals. The peasants, many of them landowners, wanted to get rid of the practices of\nabsolute monarchy and feudalism. Another factor was an increase in population due to\ndecreased mortality rates. It was followed by economic predicament and minor revolts were\ncommon. This led to a clarion call for social reforms. Intellectuals like Rene Descartes wrote\nabout new things about political, social and economic matters. A fundamental political and\nsocietal change was to occur. The French Revolution played a critical role in shaping modern\nnations by showing the world the power inherent in the will of the people.\nSubQuestion No : 44\n\nSelect the most appropriate option to fill in blank no. 1.",
+      "options": [
+        {
+          "id": "a",
+          "text": "fall"
+        },
+        {
+          "id": "b",
+          "text": "pinnacle"
+        },
+        {
+          "id": "c",
+          "text": "foundation"
+        },
+        {
+          "id": "d",
+          "text": "middle"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q105",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 105,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe French Revolution is a revolutionary movement that occurred in France between 1787\nand 1799 and reached to its (1)______ in 1789. This revolution had many causes but the\nmost important of all was (2)______ of bourgeoisie, who were merchants, manufacturers and\nprofessionals. The peasants, many of them landowners, wanted to get rid of the practices of\nabsolute monarchy and feudalism. Another factor was an increase in population due to\ndecreased mortality rates. It was followed by economic predicament and minor revolts were\ncommon. This led to a clarion call for social reforms. Intellectuals like Rene Descartes wrote\nabout new things about political, social and economic matters. A fundamental political and\nsocietal change was to occur. The French Revolution played a critical role in shaping modern\nnations by showing the world the power inherent in the will of the people.\nSubQuestion No : 45\n\nSelect the most appropriate option to fill in blank no. 2.",
+      "options": [
+        {
+          "id": "a",
+          "text": "killing"
+        },
+        {
+          "id": "b",
+          "text": "hankering"
+        },
+        {
+          "id": "c",
+          "text": "sorrow"
+        },
+        {
+          "id": "d",
+          "text": "joy"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q106",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 106,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "Which of the following sentences is/are true?\ni. All isoclines are expansion paths but all expansion paths are not\nisoclines.\nii. Short-run production functions involve adjusting all inputs, including\nfixed inputs like land or capital, to affect output.\niii. Stock resources are the resources which are not used in one period of\nproduction but can be stored for a later period.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only ii"
+        },
+        {
+          "id": "b",
+          "text": "Only i"
+        },
+        {
+          "id": "c",
+          "text": "Only iii"
+        },
+        {
+          "id": "d",
+          "text": "Only ii and iii"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q107",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 107,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following is a monoatomic gas?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chlorin"
+        },
+        {
+          "id": "b",
+          "text": "Hydrogen"
+        },
+        {
+          "id": "c",
+          "text": "Xenon"
+        },
+        {
+          "id": "d",
+          "text": "Oxygen"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q108",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 108,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Select the most appropriate answer from the options given below\nregarding Census 2011.\nStatement 1. The population of India has increased by more than 181\nmillion during the decade 2001-2011.\nStatement 2. The percentage decadal growth during 2001-2011 has\nregistered the sharpest decline since Independence.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only statement 1 is correct."
+        },
+        {
+          "id": "b",
+          "text": "Only statement 2 is correct."
+        },
+        {
+          "id": "c",
+          "text": "Both statements 1 and 2 are not correct."
+        },
+        {
+          "id": "d",
+          "text": "Both statements 1 and 2 are correct."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q109",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "What is the name of the ion with a charge of −1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cation"
+        },
+        {
+          "id": "b",
+          "text": "Monovalent ion"
+        },
+        {
+          "id": "c",
+          "text": "Polyvalent ion"
+        },
+        {
+          "id": "d",
+          "text": "Anion"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q110",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "In December 1991, which act was amended to bring public enterprises\nunder the purview of the Board for Industrial and Financial Reconstruction\n(BIFR) as part of the country's economic reforms program?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Industries Act"
+        },
+        {
+          "id": "b",
+          "text": "Companies Act"
+        },
+        {
+          "id": "c",
+          "text": "Financial Rehabilitation Act"
+        },
+        {
+          "id": "d",
+          "text": "Sick Industrial Companies Act"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q111",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 111,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which theory, independently introduced in 1923, led to the concept of acid-\nbase conjugate pairs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Brønsted-Lowry theory"
+        },
+        {
+          "id": "b",
+          "text": "Arrhenius theory"
+        },
+        {
+          "id": "c",
+          "text": "Davy's theory"
+        },
+        {
+          "id": "d",
+          "text": "Lewi's theory"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q112",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 112,
+      "sectionId": "general-awareness",
+      "topicId": "ecology-and-environment",
+      "language": "en",
+      "prompt": "Who mentioned ecosystem as 'the basic unit in ecology' in 1956?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aldo Leopold"
+        },
+        {
+          "id": "b",
+          "text": "Rachel Carson"
+        },
+        {
+          "id": "c",
+          "text": "John Harper"
+        },
+        {
+          "id": "d",
+          "text": "Francis Evans"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q113",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 113,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Identify the naturally occurring aluminum oxide mineral that usually forms\nhexagonal barrel-shaped prisms.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Corundum"
+        },
+        {
+          "id": "b",
+          "text": "Dolomite"
+        },
+        {
+          "id": "c",
+          "text": "Olivine"
+        },
+        {
+          "id": "d",
+          "text": "Chalcopyrite"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q114",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 114,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "The Bharatmala project of the Government of India comes under which of\nthe following Ministries of India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ministry of Ports Shipping and Waterways"
+        },
+        {
+          "id": "b",
+          "text": "Ministry of Environment and Forest and Climate Change"
+        },
+        {
+          "id": "c",
+          "text": "Ministry of Home Affairs"
+        },
+        {
+          "id": "d",
+          "text": "Ministry of Road Transport and Highways"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q115",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 115,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "Mathura was the second capital of ________ dynasty.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gupta"
+        },
+        {
+          "id": "b",
+          "text": "Maurya"
+        },
+        {
+          "id": "c",
+          "text": "Kushana"
+        },
+        {
+          "id": "d",
+          "text": "Maukhri"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q116",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 116,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "Which of the following statements is/are correct?\nStatements:\n1) Ampere's Law describes the relationship between electric current and\nthe magnetic field it produces.\n2) Maxwell's equations are a set of four fundamental equations governing\nelectric and magnetic fields in the absence of charges and currents.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only Statement 2"
+        },
+        {
+          "id": "b",
+          "text": "Neither Statement 1 nor 2"
+        },
+        {
+          "id": "c",
+          "text": "Both Statements 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Only Statement 1"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q117",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 117,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "Charcot-Marie-Tooth disease is caused by duplication of the peripheral\nmyelin protein-22 (PMP22) gene on which chromosome?",
+      "options": [
+        {
+          "id": "a",
+          "text": "chromosome 21"
+        },
+        {
+          "id": "b",
+          "text": "chromosome 15"
+        },
+        {
+          "id": "c",
+          "text": "chromosome 8"
+        },
+        {
+          "id": "d",
+          "text": "chromosome 17"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q118",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 118,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which portal allowed stakeholders seamless access to information related\nto funding, documentation, project monitoring, and approval through four\nefficient ways of logging in for monitoring the implementation of Centrally\nSponsored Schemes in 2023?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Digital India Portal"
+        },
+        {
+          "id": "b",
+          "text": "Viksit Bharat Portal"
+        },
+        {
+          "id": "c",
+          "text": "Nyaya Vikas Portal"
+        },
+        {
+          "id": "d",
+          "text": "Pradhan Mantri Jan bhagidari Yojana Portal"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q119",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 119,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "Who among the following was the first Home Minister of Independent\nIndia?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sardar Vallabh Bhai Patel"
+        },
+        {
+          "id": "b",
+          "text": "Humayun Kabir"
+        },
+        {
+          "id": "c",
+          "text": "Maulana Abdul Kalam Azad"
+        },
+        {
+          "id": "d",
+          "text": "Baldev Singh"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q120",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 120,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "What was the status of the agricultural sector in India before the Green\nRevolution?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use of old technology and the absence of required infrastructure"
+        },
+        {
+          "id": "b",
+          "text": "Use of advanced technology and high productivity"
+        },
+        {
+          "id": "c",
+          "text": "Use of advanced technology and dependency on rainfall"
+        },
+        {
+          "id": "d",
+          "text": "Use of traditional technology and the abundance of required infrastructure"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q121",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 121,
+      "sectionId": "general-awareness",
+      "topicId": "biology",
+      "language": "en",
+      "prompt": "In which year did Walter Fleming stain the chromosomes to see them\nclearly and describe the entire process of mitosis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1780"
+        },
+        {
+          "id": "b",
+          "text": "1901"
+        },
+        {
+          "id": "c",
+          "text": "1882"
+        },
+        {
+          "id": "d",
+          "text": "1956"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q122",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 122,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "Which of the following Constitutional Amendment Acts made the president\nbound by the advice of the council of ministers headed by the prime\nminister?",
+      "options": [
+        {
+          "id": "a",
+          "text": "40th"
+        },
+        {
+          "id": "b",
+          "text": "46th"
+        },
+        {
+          "id": "c",
+          "text": "48th"
+        },
+        {
+          "id": "d",
+          "text": "42nd"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q123",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 123,
+      "sectionId": "general-awareness",
+      "topicId": "indian-economy",
+      "language": "en",
+      "prompt": "Match the books in List 1 with their authors in List 2.\nList 1 List 2\nA. The Philosophy of the Bomb 1. Sachindranath Sanyal\nB. Bandi Jiwan 2. Bankim Chandra Chattopadhyay\nC. Pather Dabi 3. Bhagwati Charan Vohra\nD. Anandmath 4. Sarat Chandra Chattopadhyay",
+      "options": [
+        {
+          "id": "a",
+          "text": "A-3, B-1, C-4, D-2"
+        },
+        {
+          "id": "b",
+          "text": "A-4, B-3, C-2, D-1"
+        },
+        {
+          "id": "c",
+          "text": "A-3, B-1, C-2, D-4"
+        },
+        {
+          "id": "d",
+          "text": "A-1, B-3, C-4, D-2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q124",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 124,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "The rotating columns of air that occur over water bodies and are generally\nless severe than land tornadoes are known as:",
+      "options": [
+        {
+          "id": "a",
+          "text": "hurricanes"
+        },
+        {
+          "id": "b",
+          "text": "waterspouts"
+        },
+        {
+          "id": "c",
+          "text": "squalls"
+        },
+        {
+          "id": "d",
+          "text": "typhoons"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q125",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 125,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "In which of the following cases did the Supreme Court direct that, 'the\nParliament cannot take away or abridge any of the fundamental rights for\nthe Implementation of Directive Principles'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Minerva Mills Case, 1980"
+        },
+        {
+          "id": "b",
+          "text": "Keshvanand Bharti Case, 1973"
+        },
+        {
+          "id": "c",
+          "text": "Indira Sawhney Case, 1992"
+        },
+        {
+          "id": "d",
+          "text": "Golak Nath Case, 1967"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q126",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 126,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "Who urged political parties to engage in discussions that inspire unity\nrather than division and promote ideas instead of personal attacks in the\naddress on the eve of National Voters Day in January 2024?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prime Minister Narendra Modi"
+        },
+        {
+          "id": "b",
+          "text": "Union Home Minister Amit Shah"
+        },
+        {
+          "id": "c",
+          "text": "Chief Election Commissioner Rajiv Kumar"
+        },
+        {
+          "id": "d",
+          "text": "President Droupadi Murmu"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q127",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 127,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Who won the title at the World Chess Armageddon Asia & Oceania event in\nApril 2023?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D Gukesh"
+        },
+        {
+          "id": "b",
+          "text": "P Harikrishna"
+        },
+        {
+          "id": "c",
+          "text": "Koneru Humpy"
+        },
+        {
+          "id": "d",
+          "text": "Viswanathan Anand"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q128",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 128,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Select the option that is true regarding the following two statements\nlabelled Assertion (A) and Reason (R).\nA. The first battle of Panipat was one of the decisive battles of India.\nR. It brought into power a new band of invaders called Mughals.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Statements A and R are true, but R is not the correct explanation of A."
+        },
+        {
+          "id": "b",
+          "text": "Statements A and R are true, and R is the correct explanation of A."
+        },
+        {
+          "id": "c",
+          "text": "R is true, but A is false."
+        },
+        {
+          "id": "d",
+          "text": "A is true, but R is false."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q129",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 129,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "In the year 2020, National Digital Health Mission was launched on which of\nthe following occasions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Independence Day"
+        },
+        {
+          "id": "b",
+          "text": "Republic Day"
+        },
+        {
+          "id": "c",
+          "text": "Gandhi Jayanti"
+        },
+        {
+          "id": "d",
+          "text": "Diwali"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q130",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 130,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "Which Indian city experiences the LEAST difference in average\ntemperature between its hottest and coldest months?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mumbai"
+        },
+        {
+          "id": "b",
+          "text": "Srinagar"
+        },
+        {
+          "id": "c",
+          "text": "Bhopal"
+        },
+        {
+          "id": "d",
+          "text": "Delhi"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q131",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 131,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which of the following technologies allows real-time communication over\nthe Internet, such as voice and video calls, without requiring additional\nsoftware or hardware beyond a web browser?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FTP"
+        },
+        {
+          "id": "b",
+          "text": "VoIP"
+        },
+        {
+          "id": "c",
+          "text": "WebRTC"
+        },
+        {
+          "id": "d",
+          "text": "Email"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q132",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 132,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-powerpoint",
+      "language": "en",
+      "prompt": "What is the primary advantage of being able to insert and delete slides in\nan MS PowerPoint presentation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To enable the addition of multimedia content"
+        },
+        {
+          "id": "b",
+          "text": "To allow for dynamic content adjustment and organisation"
+        },
+        {
+          "id": "c",
+          "text": "To enhance slide transitions"
+        },
+        {
+          "id": "d",
+          "text": "To apply different templates to individual slides"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q133",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 133,
+      "sectionId": "computer-knowledge",
+      "topicId": "encryption-and-data-integrity",
+      "language": "en",
+      "prompt": "Which method is used to protect sensitive information during data\ntransmission?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Decryption"
+        },
+        {
+          "id": "b",
+          "text": "Secure Socket Layer (SSL)"
+        },
+        {
+          "id": "c",
+          "text": "Compression"
+        },
+        {
+          "id": "d",
+          "text": "Hashing"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q134",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 134,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "Which is the correct keyboard shortcut for adjusting the column width in\nMS Excel?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shift + H + O + W"
+        },
+        {
+          "id": "b",
+          "text": "Alt + H + O + W"
+        },
+        {
+          "id": "c",
+          "text": "Ctrl + O + W + H"
+        },
+        {
+          "id": "d",
+          "text": "Ctrl + H + O + W"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q135",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 135,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which action should be taken in Microsoft Outlook to send a received\nemail to another person, while keeping the original message for your\nrecords?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the 'Archive' option and create a new email."
+        },
+        {
+          "id": "b",
+          "text": "Open the email, click on 'Forward', and enter the recipient's email address."
+        },
+        {
+          "id": "c",
+          "text": "Click on 'Reply' and add the new recipient's email address."
+        },
+        {
+          "id": "d",
+          "text": "Click on 'Reply All' and select 'Forward' from the options."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q136",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 136,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "What security mechanism ensures that system updates are installed\nwithout user intervention?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Patch management software"
+        },
+        {
+          "id": "b",
+          "text": "Firewall"
+        },
+        {
+          "id": "c",
+          "text": "Secure Boot"
+        },
+        {
+          "id": "d",
+          "text": "Intrusion Detection System"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q137",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 137,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which keyboard shortcut is used for adding bullets in MS Word 2010?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ctrl + Alt + L"
+        },
+        {
+          "id": "b",
+          "text": "Ctrl + L"
+        },
+        {
+          "id": "c",
+          "text": "Shift + L"
+        },
+        {
+          "id": "d",
+          "text": "Ctrl + Shift + L"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q138",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 138,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which device is commonly used to connect computers within a LAN?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Modem"
+        },
+        {
+          "id": "b",
+          "text": "Router"
+        },
+        {
+          "id": "c",
+          "text": "Switch"
+        },
+        {
+          "id": "d",
+          "text": "Repeater"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q139",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 139,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "What is the primary reason DRAM needs to be refreshed periodically?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To prevent data corruption caused by magnetic fields"
+        },
+        {
+          "id": "b",
+          "text": "To recharge the capacitors storing data bits"
+        },
+        {
+          "id": "c",
+          "text": "To clear unused data"
+        },
+        {
+          "id": "d",
+          "text": "To allow the CPU to access new data"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q140",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 140,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "Which type of virus infects the boot sector of floppy disks or the Master\nBoot Record (MBR) of hard disks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Direct Action Virus"
+        },
+        {
+          "id": "b",
+          "text": "Resident Virus"
+        },
+        {
+          "id": "c",
+          "text": "Macro Virus"
+        },
+        {
+          "id": "d",
+          "text": "Boot Sector Virus"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q141",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 141,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which feature in MS Word allows the user to apply a consistent look across\ntext elements such as headings, titles and subtitles?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Template"
+        },
+        {
+          "id": "b",
+          "text": "Styles"
+        },
+        {
+          "id": "c",
+          "text": "Table"
+        },
+        {
+          "id": "d",
+          "text": "Macros"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q142",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 142,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-powerpoint",
+      "language": "en",
+      "prompt": "What is the main purpose of using a template when creating a presentation\nin MS PowerPoint?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To ensure consistency and professionalism"
+        },
+        {
+          "id": "b",
+          "text": "To automatically insert multimedia content"
+        },
+        {
+          "id": "c",
+          "text": "To add complex animations easily"
+        },
+        {
+          "id": "d",
+          "text": "To create interactive quizzes within slides"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q143",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 143,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which of the following best describes Electronic Mail (E-mail)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A method of sending messages electronically over a computer network."
+        },
+        {
+          "id": "b",
+          "text": "A system for storing digital files on the cloud."
+        },
+        {
+          "id": "c",
+          "text": "A type of secure online transaction system."
+        },
+        {
+          "id": "d",
+          "text": "A service used to make phone calls over the internet."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q144",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 144,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Match the Task Manager tabs in column A with their\nrespective functionalities in column B.\nColumn A Column B\n1. Processes a) Monitors overall CPU, memory, disk, and\nnetwork usage\n2. Performance b) Displays active applications and\nbackground processes\n3. Startup c) Manages programs that run during system\nstartup\n4. App History d) Shows resource usage for Windows Store\napps",
+      "options": [
+        {
+          "id": "a",
+          "text": "1-d, 2-b, 3-a, 4-c"
+        },
+        {
+          "id": "b",
+          "text": "1-c, 2-b, 3-d, 4-a"
+        },
+        {
+          "id": "c",
+          "text": "1-a, 2-c, 3-b, 4-d"
+        },
+        {
+          "id": "d",
+          "text": "1-b, 2-a, 3-c, 4-d"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q145",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 145,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "Which operation can one directly perform using File Explorer in Windows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run diagnostic tests"
+        },
+        {
+          "id": "b",
+          "text": "Modify system settings"
+        },
+        {
+          "id": "c",
+          "text": "Move, copy, or delete files"
+        },
+        {
+          "id": "d",
+          "text": "Manage user accounts"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q146",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 146,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Which of the following statements about computer memory is/are correct?\nRAM is volatile memory, meaning it loses data when power is turned off.\nROM is used to store essential instructions required for the computer to\nboot.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Neither 1 nor 2"
+        },
+        {
+          "id": "b",
+          "text": "Only 1"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Only 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q147",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 147,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Select which of the given statement(s) is/are True or False for the Central\nProcessing Unit (CPU) of the Computer Systems.\n(i) The CPU's clock speed controls the timing and execution speed of\ninstructions.\n(ii) The CPU's cache memory provides high-speed access to frequently\nused instructions and data.",
+      "options": [
+        {
+          "id": "a",
+          "text": "(i) True, (ii) True"
+        },
+        {
+          "id": "b",
+          "text": "(i) False, (ii) True"
+        },
+        {
+          "id": "c",
+          "text": "(i) False, (ii) False"
+        },
+        {
+          "id": "d",
+          "text": "(i) True, (ii) False"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q148",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 148,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Which of the following is an example of a type of ROM that can be\nelectronically erased and reprogrammed multiple times?",
+      "options": [
+        {
+          "id": "a",
+          "text": "EEPROM"
+        },
+        {
+          "id": "b",
+          "text": "PROM"
+        },
+        {
+          "id": "c",
+          "text": "EPROM"
+        },
+        {
+          "id": "d",
+          "text": "Mask ROM"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q149",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 149,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "Match the file locating features in column A with their corresponding\nfunctionalities in column B.\nColumn A\nColumn B\n1. Search Bar\na) Displays files and folders recently accessed\n2. Quick Access b) Allows grouping and sorting of files by attributes\n3. Wildcards\nc) Refines searches for files with partial names\n4. File Sorting\nd) Locates files and folders by typing keywords",
+      "options": [
+        {
+          "id": "a",
+          "text": "1-b, 2-d, 3-a, 4-c"
+        },
+        {
+          "id": "b",
+          "text": "1-a, 2-c, 3-b, 4-d"
+        },
+        {
+          "id": "c",
+          "text": "1-c, 2-b, 3-a, 4-d"
+        },
+        {
+          "id": "d",
+          "text": "1-d, 2-a, 3-c, 4-b"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250118-q150",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250118",
+      "sourceQuestionNumber": 150,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "What is the maximum length of characters that can be accommodated in a\ncolumn in MS Excel 2003?",
+      "options": [
+        {
+          "id": "a",
+          "text": "512 characters"
+        },
+        {
+          "id": "b",
+          "text": "65536 characters"
+        },
+        {
+          "id": "c",
+          "text": "1064 characters"
+        },
+        {
+          "id": "d",
+          "text": "255 characters"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    }
+  ]
+}

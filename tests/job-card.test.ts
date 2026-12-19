@@ -131,10 +131,10 @@ test('inline bullet qualifications split into a scannable list with chips', () =
 });
 
 test('visitor text follows vacancy and pay details and omits unavailable counts', () => {
-  const render = (visitorCount: number | null) =>
+  const render = (visitorCount: number | null, visitorMetric?: 'views') =>
     renderToStaticMarkup(
       createElement(JobCard, {
-        job: { ...job, payLevel: 'Level 8', visitorCount },
+        job: { ...job, payLevel: 'Level 8', visitorCount, visitorMetric },
       }),
     );
   assert.match(
@@ -142,6 +142,8 @@ test('visitor text follows vacancy and pay details and omits unavailable counts'
     /Pay: Level 8<\/p><p[^>]*data-job-visitors[^>]*>1 visitor/,
   );
   assert.match(render(6), /6 visitors/);
+  assert.match(render(1, 'views'), /1 view</);
+  assert.match(render(6, 'views'), /6 views</);
   assert.doesNotMatch(render(0), /data-job-visitors/);
   assert.doesNotMatch(render(null), /data-job-visitors/);
 });

@@ -526,6 +526,37 @@
   line-height: 1.55;
 }
 
+.qualificationDisclosure > summary {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.qualificationDisclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.qualificationPreview {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qualificationReadMore,
+.qualificationShowLess {
+  color: var(--accent-ink, var(--accent));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.qualificationDisclosure:not([open]) .qualificationShowLess,
+.qualificationDisclosure[open]
+  :is(.qualificationPreview, .qualificationReadMore) {
+  display: none;
+}
+
 .extraIntro {
   margin: var(--space-4) 0 0;
   color: var(--muted);

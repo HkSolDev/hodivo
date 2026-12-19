@@ -1,0 +1,3745 @@
+{
+  "exam": {
+    "groupId": "upsc",
+    "groupLabel": "UPSC",
+    "examKey": "upsc-epfo",
+    "examName": "UPSC EPFO"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "upsc-epfo-2023-apfc",
+    "setSlug": "2023-apfc",
+    "title": "UPSC EPFO APFC 2023 · 02 Jul 2023 (120 questions)",
+    "examCycleYear": 2023,
+    "stageId": "recruitment-test",
+    "stageLabel": "Recruitment Test",
+    "paperTypeId": "apfc",
+    "paperTypeLabel": "APFC",
+    "sittingDate": "2023-07-02",
+    "shift": "Series A",
+    "verificationStatus": "verified"
+  },
+  "questionIds": [
+    "upsc-epfo-2023-apfc-q1",
+    "upsc-epfo-2023-apfc-q2",
+    "upsc-epfo-2023-apfc-q3",
+    "upsc-epfo-2023-apfc-q4",
+    "upsc-epfo-2023-apfc-q5",
+    "upsc-epfo-2023-apfc-q6",
+    "upsc-epfo-2023-apfc-q7",
+    "upsc-epfo-2023-apfc-q8",
+    "upsc-epfo-2023-apfc-q9",
+    "upsc-epfo-2023-apfc-q10",
+    "upsc-epfo-2023-apfc-q11",
+    "upsc-epfo-2023-apfc-q12",
+    "upsc-epfo-2023-apfc-q13",
+    "upsc-epfo-2023-apfc-q14",
+    "upsc-epfo-2023-apfc-q15",
+    "upsc-epfo-2023-apfc-q16",
+    "upsc-epfo-2023-apfc-q17",
+    "upsc-epfo-2023-apfc-q18",
+    "upsc-epfo-2023-apfc-q19",
+    "upsc-epfo-2023-apfc-q20",
+    "upsc-epfo-2023-apfc-q21",
+    "upsc-epfo-2023-apfc-q22",
+    "upsc-epfo-2023-apfc-q23",
+    "upsc-epfo-2023-apfc-q24",
+    "upsc-epfo-2023-apfc-q25",
+    "upsc-epfo-2023-apfc-q26",
+    "upsc-epfo-2023-apfc-q27",
+    "upsc-epfo-2023-apfc-q28",
+    "upsc-epfo-2023-apfc-q29",
+    "upsc-epfo-2023-apfc-q30",
+    "upsc-epfo-2023-apfc-q31",
+    "upsc-epfo-2023-apfc-q32",
+    "upsc-epfo-2023-apfc-q33",
+    "upsc-epfo-2023-apfc-q34",
+    "upsc-epfo-2023-apfc-q35",
+    "upsc-epfo-2023-apfc-q36",
+    "upsc-epfo-2023-apfc-q37",
+    "upsc-epfo-2023-apfc-q38",
+    "upsc-epfo-2023-apfc-q39",
+    "upsc-epfo-2023-apfc-q40",
+    "upsc-epfo-2023-apfc-q41",
+    "upsc-epfo-2023-apfc-q42",
+    "upsc-epfo-2023-apfc-q43",
+    "upsc-epfo-2023-apfc-q44",
+    "upsc-epfo-2023-apfc-q45",
+    "upsc-epfo-2023-apfc-q46",
+    "upsc-epfo-2023-apfc-q47",
+    "upsc-epfo-2023-apfc-q48",
+    "upsc-epfo-2023-apfc-q49",
+    "upsc-epfo-2023-apfc-q50",
+    "upsc-epfo-2023-apfc-q51",
+    "upsc-epfo-2023-apfc-q52",
+    "upsc-epfo-2023-apfc-q53",
+    "upsc-epfo-2023-apfc-q54",
+    "upsc-epfo-2023-apfc-q55",
+    "upsc-epfo-2023-apfc-q56",
+    "upsc-epfo-2023-apfc-q57",
+    "upsc-epfo-2023-apfc-q58",
+    "upsc-epfo-2023-apfc-q59",
+    "upsc-epfo-2023-apfc-q60",
+    "upsc-epfo-2023-apfc-q61",
+    "upsc-epfo-2023-apfc-q62",
+    "upsc-epfo-2023-apfc-q63",
+    "upsc-epfo-2023-apfc-q64",
+    "upsc-epfo-2023-apfc-q65",
+    "upsc-epfo-2023-apfc-q66",
+    "upsc-epfo-2023-apfc-q67",
+    "upsc-epfo-2023-apfc-q68",
+    "upsc-epfo-2023-apfc-q69",
+    "upsc-epfo-2023-apfc-q70",
+    "upsc-epfo-2023-apfc-q71",
+    "upsc-epfo-2023-apfc-q72",
+    "upsc-epfo-2023-apfc-q73",
+    "upsc-epfo-2023-apfc-q74",
+    "upsc-epfo-2023-apfc-q75",
+    "upsc-epfo-2023-apfc-q76",
+    "upsc-epfo-2023-apfc-q77",
+    "upsc-epfo-2023-apfc-q78",
+    "upsc-epfo-2023-apfc-q79",
+    "upsc-epfo-2023-apfc-q80",
+    "upsc-epfo-2023-apfc-q81",
+    "upsc-epfo-2023-apfc-q82",
+    "upsc-epfo-2023-apfc-q83",
+    "upsc-epfo-2023-apfc-q84",
+    "upsc-epfo-2023-apfc-q85",
+    "upsc-epfo-2023-apfc-q86",
+    "upsc-epfo-2023-apfc-q87",
+    "upsc-epfo-2023-apfc-q88",
+    "upsc-epfo-2023-apfc-q89",
+    "upsc-epfo-2023-apfc-q90",
+    "upsc-epfo-2023-apfc-q91",
+    "upsc-epfo-2023-apfc-q92",
+    "upsc-epfo-2023-apfc-q93",
+    "upsc-epfo-2023-apfc-q94",
+    "upsc-epfo-2023-apfc-q95",
+    "upsc-epfo-2023-apfc-q96",
+    "upsc-epfo-2023-apfc-q97",
+    "upsc-epfo-2023-apfc-q98",
+    "upsc-epfo-2023-apfc-q99",
+    "upsc-epfo-2023-apfc-q100",
+    "upsc-epfo-2023-apfc-q101",
+    "upsc-epfo-2023-apfc-q102",
+    "upsc-epfo-2023-apfc-q103",
+    "upsc-epfo-2023-apfc-q104",
+    "upsc-epfo-2023-apfc-q105",
+    "upsc-epfo-2023-apfc-q106",
+    "upsc-epfo-2023-apfc-q107",
+    "upsc-epfo-2023-apfc-q108",
+    "upsc-epfo-2023-apfc-q109",
+    "upsc-epfo-2023-apfc-q110",
+    "upsc-epfo-2023-apfc-q111",
+    "upsc-epfo-2023-apfc-q112",
+    "upsc-epfo-2023-apfc-q113",
+    "upsc-epfo-2023-apfc-q114",
+    "upsc-epfo-2023-apfc-q115",
+    "upsc-epfo-2023-apfc-q116",
+    "upsc-epfo-2023-apfc-q117",
+    "upsc-epfo-2023-apfc-q118",
+    "upsc-epfo-2023-apfc-q119",
+    "upsc-epfo-2023-apfc-q120"
+  ],
+  "questions": [
+    {
+      "id": "upsc-epfo-2023-apfc-q1",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 1,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Directions : Each of the following five items in this section consists of a sentence, parts of which have been jumbled. These parts are labelled as P, Q, R and S. Given below each sentence are four sequences, namely (a), (b), (c) and (d). You are required to rearrange the jumbled parts to form the most appropriate sentence and mark your response in the Answer Sheet accordingly.\n\nbefore the judge (P)\ngiven that he was clearly innocent (Q)\nwas incomprehensible (R)\nhis decision to plead guilty (S)",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQRP"
+        },
+        {
+          "id": "b",
+          "text": "QPSR"
+        },
+        {
+          "id": "c",
+          "text": "QSPR"
+        },
+        {
+          "id": "d",
+          "text": "SRQP"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. QSPR. That sequence assembles the sentence 'Given that he was clearly innocent, his decision to plead guilty before the judge was incomprehensible.' Do not read the four sequences aloud one after another; read the four parts as grammatical constituents and let each one tell you what it needs. R, 'was incomprehensible', is the only finite predicate in the set (a verb with a complement but no subject) so it has to sit immediately after whatever noun phrase can be its subject."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q2",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 2,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Directions : Each of the following five items in this section consists of a sentence, parts of which have been jumbled. These parts are labelled as P, Q, R and S. Given below each sentence are four sequences, namely (a), (b), (c) and (d). You are required to rearrange the jumbled parts to form the most appropriate sentence and mark your response in the Answer Sheet accordingly.\n\nwhen your stated principles (P)\nit is difficult (Q)\nare at odds with your ground realities (R)\nto practise what you preach (S)",
+      "options": [
+        {
+          "id": "a",
+          "text": "PRSQ"
+        },
+        {
+          "id": "b",
+          "text": "SPRQ"
+        },
+        {
+          "id": "c",
+          "text": "QPRS"
+        },
+        {
+          "id": "d",
+          "text": "QSPR"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. QSPR. That sequence assembles 'It is difficult to practise what you preach when your stated principles are at odds with your ground realities.' This item is solved by spotting two forced pairs before looking at a single option. The first is Q + S. Q is 'it is difficult', and the 'it' in that phrase is an anticipatory (dummy) subject: it names nothing, it merely holds the subject position while the real subject (an infinitive clause) waits at the end."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q3",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 3,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Directions : Each of the following five items in this section consists of a sentence, parts of which have been jumbled. These parts are labelled as P, Q, R and S. Given below each sentence are four sequences, namely (a), (b), (c) and (d). You are required to rearrange the jumbled parts to form the most appropriate sentence and mark your response in the Answer Sheet accordingly.\n\npeople in dire need (P)\nit is a truth universally acknowledged that (Q)\nfor assistance (R)\nreach out to their friends and family (S)",
+      "options": [
+        {
+          "id": "a",
+          "text": "QPSR"
+        },
+        {
+          "id": "b",
+          "text": "PSRQ"
+        },
+        {
+          "id": "c",
+          "text": "QRPS"
+        },
+        {
+          "id": "d",
+          "text": "RQPS"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. QPSR. That sequence gives 'It is a truth universally acknowledged that people in dire need reach out to their friends and family for assistance.' One feature of the parts settles most of this item before any option is read: Q ends in the word 'that'. Here 'that' is a complementiser, the word that introduces a subordinate clause, and a complementiser is a hook: it cannot end a sentence and it cannot be followed by anything except a clause."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q4",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 4,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Directions : Each of the following five items in this section consists of a sentence, parts of which have been jumbled. These parts are labelled as P, Q, R and S. Given below each sentence are four sequences, namely (a), (b), (c) and (d). You are required to rearrange the jumbled parts to form the most appropriate sentence and mark your response in the Answer Sheet accordingly.\n\nhis vengeful (P)\nby the expression on his face (Q)\nand diabolical nature (R)\nwere clearly revealed (S)",
+      "options": [
+        {
+          "id": "a",
+          "text": "QSPR"
+        },
+        {
+          "id": "b",
+          "text": "QPRS"
+        },
+        {
+          "id": "c",
+          "text": "PSQR"
+        },
+        {
+          "id": "d",
+          "text": "PRSQ"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. PRSQ. That sequence gives 'His vengeful and diabolical nature were clearly revealed by the expression on his face.' Start with the part that cannot stand up on its own. P is 'his vengeful': a possessive determiner and an adjective with no noun behind them. That is not a phrase; it is the front half of one, and only R, 'and diabolical nature', can finish it, because R carries the head noun."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q5",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 5,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Directions : Each of the following five items in this section consists of a sentence, parts of which have been jumbled. These parts are labelled as P, Q, R and S. Given below each sentence are four sequences, namely (a), (b), (c) and (d). You are required to rearrange the jumbled parts to form the most appropriate sentence and mark your response in the Answer Sheet accordingly.\n\nbitter fights (P)\nbetween the two rival teams (Q)\non more than one occasion (R)\nI have witnessed (S)",
+      "options": [
+        {
+          "id": "a",
+          "text": "SRQP"
+        },
+        {
+          "id": "b",
+          "text": "RSPQ"
+        },
+        {
+          "id": "c",
+          "text": "QPRS"
+        },
+        {
+          "id": "d",
+          "text": "SQRP"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. RSPQ. That sequence gives 'On more than one occasion I have witnessed bitter fights between the two rival teams.' Three of the four parts are locked to each other and the fourth is free, so the item is decided by the locks. S, 'I have witnessed', is the only part containing a subject and a finite verb, so it is the spine of the sentence, and 'witness' is a transitive verb, which means it must be followed by its direct object."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q6",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 6,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions : Given below are five items, comprising sentences in which one word has been underlined. Choose the response (a), (b), (c) or (d) which is closest to the meaning of the underlined word and mark your response in the Answer Sheet accordingly.\n\nThe essay was badly researched and contained several platitudes and generalizations.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Incorrect statements"
+        },
+        {
+          "id": "b",
+          "text": "Imprecise comments"
+        },
+        {
+          "id": "c",
+          "text": "Often used and unoriginal ideas"
+        },
+        {
+          "id": "d",
+          "text": "Vague, subjective statements"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Often used and unoriginal ideas. The word underlined in the booklet is 'platitudes', and the Directions printed above this item (which govern items 6 to 10) ask for the option closest in meaning to that word. A platitude is a remark or statement, usually one with a moral or uplifting flavour, that has been repeated so often that it has lost all force, and that is offered as though it were fresh insight: 'every cloud has a silver lining', 'hard work always pays'."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q7",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 7,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions : Given below are five items, comprising sentences in which one word has been underlined. Choose the response (a), (b), (c) or (d) which is closest to the meaning of the underlined word and mark your response in the Answer Sheet accordingly.\n\nThe judgment of beauty is based on the human capacity for disinterested pleasure in the natural world.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Indifference"
+        },
+        {
+          "id": "b",
+          "text": "Free of all self-interest"
+        },
+        {
+          "id": "c",
+          "text": "Not caring for something"
+        },
+        {
+          "id": "d",
+          "text": "Extremely focused"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Free of all self-interest. The word underlined in the booklet is 'disinterested', and the Directions governing items 6 to 10 ask for the option closest in meaning to it. 'Disinterested' means impartial, unbiased, having no personal stake in the matter: a juror, an arbitrator or a valuer is disinterested when nothing about the outcome touches their own advantage."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q8",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 8,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions : Given below are five items, comprising sentences in which one word has been underlined. Choose the response (a), (b), (c) or (d) which is closest to the meaning of the underlined word and mark your response in the Answer Sheet accordingly.\n\nThe hundred-year old college building was now in a derelict state.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Preserved for historical value"
+        },
+        {
+          "id": "b",
+          "text": "Unsafe for occupation"
+        },
+        {
+          "id": "c",
+          "text": "Neglected and broken down"
+        },
+        {
+          "id": "d",
+          "text": "Retaining its original beauty"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Neglected and broken down. The word underlined in the booklet is 'derelict', and the Directions governing items 6 to 10 ask for the option closest in meaning to it. As an adjective, 'derelict' describes something (most often a building, a ship or a piece of land) that has been left to itself and has decayed as a result. The word carries two linked components, a cause and a condition: abandonment or neglect, and the physical ruin that follows from it. Option (c) is the only one that names both."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q9",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 9,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions : Given below are five items, comprising sentences in which one word has been underlined. Choose the response (a), (b), (c) or (d) which is closest to the meaning of the underlined word and mark your response in the Answer Sheet accordingly.\n\nMy serendipitous encounter with the man on the bus was to have a profound impact on my life.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fortunate"
+        },
+        {
+          "id": "b",
+          "text": "Of historical significance"
+        },
+        {
+          "id": "c",
+          "text": "Sudden and abrupt"
+        },
+        {
+          "id": "d",
+          "text": "A chance event"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. A chance event. The word underlined in the booklet is 'serendipitous', and the Directions governing items 6 to 10 ask for the option closest in meaning to it. 'Serendipitous' describes something that comes about by accident rather than by design, and that turns out well; the noun 'serendipity' names the faculty of finding valuable things one was not looking for."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q10",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 10,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions : Given below are five items, comprising sentences in which one word has been underlined. Choose the response (a), (b), (c) or (d) which is closest to the meaning of the underlined word and mark your response in the Answer Sheet accordingly.\n\nNotwithstanding our victory today we must be careful to avoid a feeling of complacency.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Smug and self-satisfied"
+        },
+        {
+          "id": "b",
+          "text": "A defensive attitude"
+        },
+        {
+          "id": "c",
+          "text": "Pride"
+        },
+        {
+          "id": "d",
+          "text": "Feeling of superiority"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Smug and self-satisfied. The word underlined in the booklet is 'complacency', the last of the five items governed by the Directions block printed above item 6. Complacency is a feeling of uncritical satisfaction with oneself or with one's achievements: a satisfaction so settled that it stops the person examining their position or making any further effort."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q11",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 11,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and the opinion of the author only.\n\nThe millet project of the MS Swaminathan Research Foundation had three objectives—to preserve crop diversity in local millet varieties, to increase production and the consumption of millets, and to enhance farm incomes. The Kolli Hills block of Namakkal district, the project area, is a distinct geographic and agroecological region of the Eastern Ghats, populated by income-poor Scheduled Tribe households.\n\nThere had been a rapid decline in minor millet cultivation, and a shift in land use towards more profitable crops such as cassava (tapioca), pineapple, coffee, and pepper. As the Indian Council of Agricultural Research (ICAR) has pointed out, the area under nutri-cereals has declined steeply in India since the mid-1980s—from 41 million hectares in the 1980s to 24 million hectares in 2017–18.\n\nThe reasons for a shift in land use include low yields. Further, processing of millets is a time-consuming and laborious task, undertaken by women. Additionally, very little was marketed, and a tiny share of grain was processed into value-added products.\n\nThe project intervened in three areas. First, yield enhancement was attempted, using a combination of participatory varietal trials for improved seeds, new agronomic practices, and new technology. Community seed banks were designed and constructed to conserve, restore, revive, strengthen and improve local seed systems.\n\nSecond, customized post-harvest machineries (pulverizers and dehullers) were introduced. The introduction of small-scale localized mechanical milling, operated by self-help groups, was a game-changer.\n\nThe third major initiative was training. The Kolli Hills Agrobiodiversity Conservers’ Federation (KHABCOFED) was formed to oversee all activities relating to training and value-addition. Ready-to-cook products were branded under the Kolli Hills Natural Foods label and market links established. Net returns from value-added products were five to ten times higher than those from grains.\n\nYields have risen as a result of improved seeds, agronomic practices and intercropping. There have been significant improvements in incomes from millet farming. The shift from hand-pounding to milling has reduced the drudgery for women and encouraged millet consumption. The number of private mills with customized dehullers and pulverizers has risen (and the technology has been marketed to Krishi Vigyan Kendras across Tamil Nadu).\n\nWhat does “agroecological region of the Eastern Ghats” mean in the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Area marked by excessive agricultural yield"
+        },
+        {
+          "id": "b",
+          "text": "Area suitable for developing tourism"
+        },
+        {
+          "id": "c",
+          "text": "Area with pollution-free characteristics"
+        },
+        {
+          "id": "d",
+          "text": "Area meant for sustainable farming that works in tandem with nature"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Area meant for sustainable farming that works in tandem with nature. This is the first of five items on the millet-project passage, and its stem carries the Directions and the passage for the whole set; the Directions require the answer to rest solely on the content of the passage and the opinion of the author. The phrase being asked about appears in the passage's second sentence, where the Kolli Hills block of Namakkal district is described as a distinct geographic and agroecological region of the Eastern Ghats."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q12",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 12,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and the opinion of the author only.\n\nThe millet project of the MS Swaminathan Research Foundation had three objectives—to preserve crop diversity in local millet varieties, to increase production and the consumption of millets, and to enhance farm incomes. The Kolli Hills block of Namakkal district, the project area, is a distinct geographic and agroecological region of the Eastern Ghats, populated by income-poor Scheduled Tribe households.\n\nThere had been a rapid decline in minor millet cultivation, and a shift in land use towards more profitable crops such as cassava (tapioca), pineapple, coffee, and pepper. As the Indian Council of Agricultural Research (ICAR) has pointed out, the area under nutri-cereals has declined steeply in India since the mid-1980s—from 41 million hectares in the 1980s to 24 million hectares in 2017–18.\n\nThe reasons for a shift in land use include low yields. Further, processing of millets is a time-consuming and laborious task, undertaken by women. Additionally, very little was marketed, and a tiny share of grain was processed into value-added products.\n\nThe project intervened in three areas. First, yield enhancement was attempted, using a combination of participatory varietal trials for improved seeds, new agronomic practices, and new technology. Community seed banks were designed and constructed to conserve, restore, revive, strengthen and improve local seed systems.\n\nSecond, customized post-harvest machineries (pulverizers and dehullers) were introduced. The introduction of small-scale localized mechanical milling, operated by self-help groups, was a game-changer.\n\nThe third major initiative was training. The Kolli Hills Agrobiodiversity Conservers’ Federation (KHABCOFED) was formed to oversee all activities relating to training and value-addition. Ready-to-cook products were branded under the Kolli Hills Natural Foods label and market links established. Net returns from value-added products were five to ten times higher than those from grains.\n\nYields have risen as a result of improved seeds, agronomic practices and intercropping. There have been significant improvements in incomes from millet farming. The shift from hand-pounding to milling has reduced the drudgery for women and encouraged millet consumption. The number of private mills with customized dehullers and pulverizers has risen (and the technology has been marketed to Krishi Vigyan Kendras across Tamil Nadu).\n\nThere has been a rapid decline in minor millet cultivation because",
+      "options": [
+        {
+          "id": "a",
+          "text": "the millet crop requires special manures to grow"
+        },
+        {
+          "id": "b",
+          "text": "the land of Namakkal district is not suitable for growing millet"
+        },
+        {
+          "id": "c",
+          "text": "there has been shift towards growing more profitable crops"
+        },
+        {
+          "id": "d",
+          "text": "the land is declared as not climate-resilient for the production of millet"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. there has been shift towards growing more profitable crops. This is the second item on the millet-project passage printed over item 11, and under the Directions the answer must come from that passage alone. The passage settles it in a single sentence: it reports that there had been a rapid decline in minor millet cultivation, and, joined to it by 'and', a shift in land use towards more profitable crops such as cassava (tapioca), pineapple, coffee and pepper."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q13",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 13,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and the opinion of the author only.\n\nThe millet project of the MS Swaminathan Research Foundation had three objectives—to preserve crop diversity in local millet varieties, to increase production and the consumption of millets, and to enhance farm incomes. The Kolli Hills block of Namakkal district, the project area, is a distinct geographic and agroecological region of the Eastern Ghats, populated by income-poor Scheduled Tribe households.\n\nThere had been a rapid decline in minor millet cultivation, and a shift in land use towards more profitable crops such as cassava (tapioca), pineapple, coffee, and pepper. As the Indian Council of Agricultural Research (ICAR) has pointed out, the area under nutri-cereals has declined steeply in India since the mid-1980s—from 41 million hectares in the 1980s to 24 million hectares in 2017–18.\n\nThe reasons for a shift in land use include low yields. Further, processing of millets is a time-consuming and laborious task, undertaken by women. Additionally, very little was marketed, and a tiny share of grain was processed into value-added products.\n\nThe project intervened in three areas. First, yield enhancement was attempted, using a combination of participatory varietal trials for improved seeds, new agronomic practices, and new technology. Community seed banks were designed and constructed to conserve, restore, revive, strengthen and improve local seed systems.\n\nSecond, customized post-harvest machineries (pulverizers and dehullers) were introduced. The introduction of small-scale localized mechanical milling, operated by self-help groups, was a game-changer.\n\nThe third major initiative was training. The Kolli Hills Agrobiodiversity Conservers’ Federation (KHABCOFED) was formed to oversee all activities relating to training and value-addition. Ready-to-cook products were branded under the Kolli Hills Natural Foods label and market links established. Net returns from value-added products were five to ten times higher than those from grains.\n\nYields have risen as a result of improved seeds, agronomic practices and intercropping. There have been significant improvements in incomes from millet farming. The shift from hand-pounding to milling has reduced the drudgery for women and encouraged millet consumption. The number of private mills with customized dehullers and pulverizers has risen (and the technology has been marketed to Krishi Vigyan Kendras across Tamil Nadu).\n\nWhat does “a tiny share of grain was processed into value-added products” mean in the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enough was not done for the marketing of millet as a diverse food product."
+        },
+        {
+          "id": "b",
+          "text": "A small quantity of millet is used with other grains."
+        },
+        {
+          "id": "c",
+          "text": "The demand for millet is not very encouraging."
+        },
+        {
+          "id": "d",
+          "text": "Millet does not have potential health benefits."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Enough was not done for the marketing of millet as a diverse food product. (a) 'Enough was not done for the marketing of millet as a diverse food product.' The quoted clause comes from the passage printed over item 11, from the paragraph in which the author sets out what was wrong before the project began. Read it with the clause beside it, because the author joins them with 'and': very little was marketed, and a tiny share of grain was processed into value-added products."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q14",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 14,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and the opinion of the author only.\n\nThe millet project of the MS Swaminathan Research Foundation had three objectives—to preserve crop diversity in local millet varieties, to increase production and the consumption of millets, and to enhance farm incomes. The Kolli Hills block of Namakkal district, the project area, is a distinct geographic and agroecological region of the Eastern Ghats, populated by income-poor Scheduled Tribe households.\n\nThere had been a rapid decline in minor millet cultivation, and a shift in land use towards more profitable crops such as cassava (tapioca), pineapple, coffee, and pepper. As the Indian Council of Agricultural Research (ICAR) has pointed out, the area under nutri-cereals has declined steeply in India since the mid-1980s—from 41 million hectares in the 1980s to 24 million hectares in 2017–18.\n\nThe reasons for a shift in land use include low yields. Further, processing of millets is a time-consuming and laborious task, undertaken by women. Additionally, very little was marketed, and a tiny share of grain was processed into value-added products.\n\nThe project intervened in three areas. First, yield enhancement was attempted, using a combination of participatory varietal trials for improved seeds, new agronomic practices, and new technology. Community seed banks were designed and constructed to conserve, restore, revive, strengthen and improve local seed systems.\n\nSecond, customized post-harvest machineries (pulverizers and dehullers) were introduced. The introduction of small-scale localized mechanical milling, operated by self-help groups, was a game-changer.\n\nThe third major initiative was training. The Kolli Hills Agrobiodiversity Conservers’ Federation (KHABCOFED) was formed to oversee all activities relating to training and value-addition. Ready-to-cook products were branded under the Kolli Hills Natural Foods label and market links established. Net returns from value-added products were five to ten times higher than those from grains.\n\nYields have risen as a result of improved seeds, agronomic practices and intercropping. There have been significant improvements in incomes from millet farming. The shift from hand-pounding to milling has reduced the drudgery for women and encouraged millet consumption. The number of private mills with customized dehullers and pulverizers has risen (and the technology has been marketed to Krishi Vigyan Kendras across Tamil Nadu).\n\n“The introduction of small-scale localized mechanical milling, operated by self-help groups, was a game-changer.” What does it mean in the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Machinery for processing millets is not advanced enough."
+        },
+        {
+          "id": "b",
+          "text": "Self-help groups are active in improving machinery for various crops."
+        },
+        {
+          "id": "c",
+          "text": "The use of improvised local machines for removing husk from millets has been a turning point for millet farming."
+        },
+        {
+          "id": "d",
+          "text": "The process of milling the millets is at a small scale."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The use of improvised local machines for removing husk from millets has been a turning point for millet farming. (c) 'The use of improvised local machines for removing husk from millets has been a turning point for millet farming.' The stem quotes a sentence from the passage printed over item 11 and asks what it means there, so the answer has to render the whole sentence, metaphor included. Two things are being asserted."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q15",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 15,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "Directions : Read the following passage carefully and answer the five questions that follow by selecting your answers based solely on the content of the passage and the opinion of the author only.\n\nThe millet project of the MS Swaminathan Research Foundation had three objectives—to preserve crop diversity in local millet varieties, to increase production and the consumption of millets, and to enhance farm incomes. The Kolli Hills block of Namakkal district, the project area, is a distinct geographic and agroecological region of the Eastern Ghats, populated by income-poor Scheduled Tribe households.\n\nThere had been a rapid decline in minor millet cultivation, and a shift in land use towards more profitable crops such as cassava (tapioca), pineapple, coffee, and pepper. As the Indian Council of Agricultural Research (ICAR) has pointed out, the area under nutri-cereals has declined steeply in India since the mid-1980s—from 41 million hectares in the 1980s to 24 million hectares in 2017–18.\n\nThe reasons for a shift in land use include low yields. Further, processing of millets is a time-consuming and laborious task, undertaken by women. Additionally, very little was marketed, and a tiny share of grain was processed into value-added products.\n\nThe project intervened in three areas. First, yield enhancement was attempted, using a combination of participatory varietal trials for improved seeds, new agronomic practices, and new technology. Community seed banks were designed and constructed to conserve, restore, revive, strengthen and improve local seed systems.\n\nSecond, customized post-harvest machineries (pulverizers and dehullers) were introduced. The introduction of small-scale localized mechanical milling, operated by self-help groups, was a game-changer.\n\nThe third major initiative was training. The Kolli Hills Agrobiodiversity Conservers’ Federation (KHABCOFED) was formed to oversee all activities relating to training and value-addition. Ready-to-cook products were branded under the Kolli Hills Natural Foods label and market links established. Net returns from value-added products were five to ten times higher than those from grains.\n\nYields have risen as a result of improved seeds, agronomic practices and intercropping. There have been significant improvements in incomes from millet farming. The shift from hand-pounding to milling has reduced the drudgery for women and encouraged millet consumption. The number of private mills with customized dehullers and pulverizers has risen (and the technology has been marketed to Krishi Vigyan Kendras across Tamil Nadu).\n\nMillet yield has increased because",
+      "options": [
+        {
+          "id": "a",
+          "text": "sustainable farming practices are being followed"
+        },
+        {
+          "id": "b",
+          "text": "farmers are exporting millet"
+        },
+        {
+          "id": "c",
+          "text": "more labour is employed for farming"
+        },
+        {
+          "id": "d",
+          "text": "easy bank loans are available now"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. sustainable farming practices are being followed. This is the last of the five items on the millet-project passage printed over item 11, and the passage answers it in a single explicit sentence: yields have risen as a result of improved seeds, agronomic practices and intercropping. Those three causes are what the option gathers under one heading."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q16",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 16,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions : Each of the five items given below has a phrase given in italics. Choose the one from among the options (a), (b), (c) and (d) that best describes the phrase and mark your response in the Answer Sheet accordingly.\n\nHer poetry not only succeeds in brilliantly capturing the beauty of nature but also carries the power to suggest that which is too great and beautiful to be expressed in words.",
+      "options": [
+        {
+          "id": "a",
+          "text": "the unknown"
+        },
+        {
+          "id": "b",
+          "text": "the proscribed"
+        },
+        {
+          "id": "c",
+          "text": "the intangible"
+        },
+        {
+          "id": "d",
+          "text": "the ineffable"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. the ineffable. The phrase printed in italics in this stem is 'too great and beautiful to be expressed in words', and the Directions above this item (which govern items 16 to 20) ask for the option that best describes that phrase. 'Ineffable' means exactly this: too great, too extreme or too sacred to be put into words."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q17",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 17,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions : Each of the five items given below has a phrase given in italics. Choose the one from among the options (a), (b), (c) and (d) that best describes the phrase and mark your response in the Answer Sheet accordingly.\n\nThe Government’s policies were aimed at relieving the distress of the homeless, the unemployed and the poverty-stricken sections of society.",
+      "options": [
+        {
+          "id": "a",
+          "text": "needy"
+        },
+        {
+          "id": "b",
+          "text": "indigent"
+        },
+        {
+          "id": "c",
+          "text": "disadvantaged"
+        },
+        {
+          "id": "d",
+          "text": "challenged"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. indigent. The phrase printed in italics in this stem is 'the poverty-stricken', and the Directions governing items 16 to 20 ask for the option that best describes it. Two features of the phrase settle the item. The first is intensity. 'Stricken' is the old past participle of 'strike', used of being afflicted or struck down: the same element that gives 'grief-stricken', 'panic-stricken' and 'terror-stricken', so 'poverty-stricken' does not mean short of money but afflicted by poverty, destitute."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q18",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 18,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions : Each of the five items given below has a phrase given in italics. Choose the one from among the options (a), (b), (c) and (d) that best describes the phrase and mark your response in the Answer Sheet accordingly.\n\nThe organizers refused to allow him to speak at the function since he was known to make speeches that tended to provoke and ignite passions.",
+      "options": [
+        {
+          "id": "a",
+          "text": "irreverent speeches"
+        },
+        {
+          "id": "b",
+          "text": "incendiary speeches"
+        },
+        {
+          "id": "c",
+          "text": "unsubstantiated speeches"
+        },
+        {
+          "id": "d",
+          "text": "irrelevant speeches"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. incendiary speeches. The phrase printed in italics in this stem is 'speeches that tended to provoke and ignite passions', and the Directions governing items 16 to 20 ask for the option that best describes it. 'Incendiary' has a literal sense and a figurative one, and both are built from the same Latin verb 'incendere', to set fire to: an incendiary device is one designed to start a fire, and an incendiary speech is one designed, or at least apt, to inflame feeling and stir up conflict."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q19",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 19,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions : Each of the five items given below has a phrase given in italics. Choose the one from among the options (a), (b), (c) and (d) that best describes the phrase and mark your response in the Answer Sheet accordingly.\n\nShe was criticized for her views that were often restricted to small local issues and ignored matters of national importance.",
+      "options": [
+        {
+          "id": "a",
+          "text": "unilateral"
+        },
+        {
+          "id": "b",
+          "text": "illiberal"
+        },
+        {
+          "id": "c",
+          "text": "parochial"
+        },
+        {
+          "id": "d",
+          "text": "limited"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. parochial. The phrase printed in italics in this stem is 'restricted to small local issues', and the Directions governing items 16 to 20 ask for the option that best describes it. 'Parochial' means having a narrow outlook confined to one's own small area, and the word's history is the definition: it comes from the ecclesiastical Latin 'parochia', a parish, and so means, literally, of the parish."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q20",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 20,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions : Each of the five items given below has a phrase given in italics. Choose the one from among the options (a), (b), (c) and (d) that best describes the phrase and mark your response in the Answer Sheet accordingly.\n\nWhen profits began dropping steeply all of a sudden he realized that he ought to wind up his business soon.",
+      "options": [
+        {
+          "id": "a",
+          "text": "precipitously"
+        },
+        {
+          "id": "b",
+          "text": "instantaneously"
+        },
+        {
+          "id": "c",
+          "text": "cataclysmically"
+        },
+        {
+          "id": "d",
+          "text": "dramatically"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. precipitously. The phrase printed in italics in this stem is 'dropping steeply all of a sudden', and the Directions governing items 16 to 20 ask for the option that best describes it. The phrase makes two claims at once: the fall was steep, and it came without warning. 'Precipitously' is the only option that carries both."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q21",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 21,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Which one among the following observations pertaining to the works of Nineteenth-Twentieth Century archaeologists is not correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Alexander Cunningham, the first Director-General of the Archaeological Survey of India, was of the view that the history of India began with the origins of the Indus Valley Civilization."
+        },
+        {
+          "id": "b",
+          "text": "John Marshall generally adopted the method of excavation along regular horizontal units and ignored the stratigraphy of the site."
+        },
+        {
+          "id": "c",
+          "text": "R. E. M. Wheeler first recognized the necessity to follow the stratigraphy of the mound rather than dig along horizontal lines."
+        },
+        {
+          "id": "d",
+          "text": "Amalananda Ghosh was the first to identify similarities between pre-Harappan and mature-Harappan cultures."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Alexander Cunningham, the first Director-General of the Archaeological Survey of India, was of the view that the history of India began with the origins of the Indus Valley Civilization. (a) the statement that Alexander Cunningham, the first Director-General of the Archaeological Survey of India, was of the view that the history of India began with the origins of the Indus Valley Civilization. Cunningham (1814-1893) was indeed the first Director-General, but his history of India began with the Early Historic period, from about the sixth century BCE. He worked from texts."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q22",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 22,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following was an important contributing factor in the rise of Magadha as the most powerful Mahajanapada between the Sixth and the Fourth Centuries BCE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Easy access to rich gold mines"
+        },
+        {
+          "id": "b",
+          "text": "Superior cavalry"
+        },
+        {
+          "id": "c",
+          "text": "An agriculturally productive region"
+        },
+        {
+          "id": "d",
+          "text": "Republican system of governance"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. An agriculturally productive region. Magadha, roughly the Patna and Gaya districts of Bihar, sat on the alluvium of the middle Ganga plain. Deep, well-watered soils and dependable monsoon rain supported paddy on a scale the drier upper Ganga and the north-west could not match. Two changes multiplied that advantage in exactly these centuries: the iron ploughshare, which could turn heavy alluvial soil, and the transplantation of paddy seedlings, which raised yields sharply."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q23",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 23,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following statements about the Kailashanatha temple at Ellora is not correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The temple was carved out of rocks in the Eighth Century CE."
+        },
+        {
+          "id": "b",
+          "text": "The temple is dedicated to Lord Shiva."
+        },
+        {
+          "id": "c",
+          "text": "The superstructure of the temple corresponds to the Nagara style."
+        },
+        {
+          "id": "d",
+          "text": "The temple has both Shaiva and Vaishnava sculptures."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The superstructure of the temple corresponds to the Nagara style. The superstructure of the Kailashanatha at Ellora is Dravida, not Nagara, and the style is decided by the tower over the sanctum. A Nagara temple carries a curvilinear, beehive-like shikhara crowned by an amalaka and a kalasha, as at Khajuraho and Bhubaneswar. A Dravida temple carries a vimana: a pyramid of receding storeys ringed with miniature shrines and capped by a small octagonal or domed cupola, as at Kanchipuram, Thanjavur and Pattadakal."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q24",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 24,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following statements about ancient Indian pottery is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Northern Black Polished Ware (NBPW) refers to a type of pottery found from archaeological sites in India dating back to 600 BCE."
+        },
+        {
+          "id": "b",
+          "text": "Painted Grey Ware (PGW) refers to a type of pottery found over a large part of South India coinciding with the Sangam period."
+        },
+        {
+          "id": "c",
+          "text": "Ochre Coloured Pottery (OCP) sites are located in South India only."
+        },
+        {
+          "id": "d",
+          "text": "Black-and-Red Ware (BRW) is never found at Neolithic sites."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Northern Black Polished Ware (NBPW) refers to a type of pottery found from archaeological sites in India dating back to 600 BCE. NBPW is the fine, thin-walled, wheel-made deluxe pottery of the middle Ganga plain, conventionally dated from about 700-600 BCE to about 200 BCE, so the statement holds. Its glossy, almost mirror-like black or steel-grey surface was made by a technique never fully reconstructed."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q25",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 25,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Which one of the following pairs is not correctly matched?\n(Ancient Text/Term)\t(Meaning)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Samarangana-Sutradhara : A scientific work on ancient Indian architecture"
+        },
+        {
+          "id": "b",
+          "text": "Harmika : A style of temple architecture that originated under the Chola Kings"
+        },
+        {
+          "id": "c",
+          "text": "Vimana : A striking feature of the Dravidian style of temples"
+        },
+        {
+          "id": "d",
+          "text": "Kutagarashala : A hut with a pointed roof where travelling mendicants halted"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Harmika : A style of temple architecture that originated under the Chola Kings. A harmika is not a temple style and has nothing to do with the Cholas: it is part of a Buddhist stupa. On top of the hemispherical dome (the anda) sits a small square railed enclosure, the harmika. The mast, the yashti, rises through it and carries the tiered umbrellas, the chhatras. The assembly marks the sanctified point above the relic chamber and represents the abode of the gods on the world mountain; the Great Stupa at Sanchi shows it. The gloss is baited."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q26",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 26,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "What is the time limit prescribed under the provisions of the Employees’ Compensation Act, 1923 from the date of reference within which the Commissioner is required to dispose of the matter relating to compensation and intimate the decision to the employee?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Six months"
+        },
+        {
+          "id": "b",
+          "text": "One year"
+        },
+        {
+          "id": "c",
+          "text": "Two months"
+        },
+        {
+          "id": "d",
+          "text": "Three months"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Three months. Section 25A of the Employees' Compensation Act, 1923 requires the Commissioner to dispose of the matter within three months from the date of reference and to intimate the decision to the employee within the same period. One figure covers both limbs of the stem. Section 25A was inserted by the amending Act of 2009, which also replaced 'workman' with 'employee' and gave the Act its present name."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q27",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 27,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "What is the minimum number of employees employed by an establishment functioning without the aid of power and is registered under the Cooperative Societies Act, 1912 that shall require it to come within the purview of the Employees’ Provident Funds and Miscellaneous Provisions Act, 1952?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fifty"
+        },
+        {
+          "id": "b",
+          "text": "One hundred"
+        },
+        {
+          "id": "c",
+          "text": "One hundred twenty"
+        },
+        {
+          "id": "d",
+          "text": "One hundred fifty"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Fifty. The provision is Section 16(1)(a) of the Employees' Provident Funds and Miscellaneous Provisions Act, 1952, an exclusion clause. The Act does not apply to an establishment registered under the Co-operative Societies Act, 1912 or a corresponding State law, employing less than fifty persons and working without the aid of power. So fifty is the number at which such a society comes within the Act. Both conditions must hold together."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q28",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 28,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Any question relating to disablement shall be determined by which one of the following authorities under the Employees’ State Insurance Act, 1948?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Insurance Medical Practitioner"
+        },
+        {
+          "id": "b",
+          "text": "The Social Security Officer"
+        },
+        {
+          "id": "c",
+          "text": "The Medical Board"
+        },
+        {
+          "id": "d",
+          "text": "The Medical Appeal Tribunal"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Medical Board. Section 54 of the Employees' State Insurance Act, 1948, headed 'Determination of question of disablement', gives the whole class of such questions to a medical board constituted under the regulations. The section has four parts, each a possible stem: whether an accident has caused permanent disablement; whether loss of earning capacity can be assessed provisionally or finally; whether an assessment is provisional or final; and for what period a provisional assessment holds."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q29",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 29,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "What is the amount of compensation that is to be paid to an employee who is totally and permanently disabled as a result from injury under the provisions of the Employees’ Compensation Act, 1923? (Hints : Monthly wages drawn were ₹22,500 and relevant factor is 159·80)",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 14,38,200"
+        },
+        {
+          "id": "b",
+          "text": "₹ 23,97,000"
+        },
+        {
+          "id": "c",
+          "text": "₹ 21,57,300"
+        },
+        {
+          "id": "d",
+          "text": "₹ 7,67,040"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. ₹ 14,38,200. Section 4(1)(b) of the Employees' Compensation Act, 1923 fixes compensation for permanent total disablement at sixty per cent of monthly wages multiplied by the relevant factor, or ₹1,40,000, whichever is more. The catch is the wage. Explanation II to Section 4(1) caps monthly wages at the amount notified by the Central Government: ₹15,000, raised from ₹8,000 by a notification of January 2020. So the ₹22,500 actually drawn counts as ₹15,000."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q30",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 30,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "What is the minimum number of employees required to be working in an establishment, so that the employer, with the authorization of the majority of the employees of the establishment, may apply to the Central Government to authorize the employer to create a separate Provident Fund Account for the employees under the Employees’ Provident Funds and Miscellaneous Provisions Act, 1952?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One hundred"
+        },
+        {
+          "id": "b",
+          "text": "Three hundred"
+        },
+        {
+          "id": "c",
+          "text": "Five hundred"
+        },
+        {
+          "id": "d",
+          "text": "One thousand"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. One hundred. The provision is Section 16A of the Employees' Provident Funds and Miscellaneous Provisions Act, 1952, 'Authorising certain employers to maintain provident fund accounts'. On a joint application by the employer and the majority of employees of an establishment employing one hundred or more persons, the Central Government may authorise the employer, by written order, to maintain the provident fund account on the Scheme's terms."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q31",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 31,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Following are the Central Federations of Trade Unions of Workers formed in India :\n1. Indian National Trade Union Congress (INTUC)\n2. All India Trade Union Congress (AITUC)\n3. Self-Employed Women’s Association (SEWA)\n4. United Trade Union Congress (UTUC)\n5. Centre of Indian Trade Unions (CITU)\n6. Bharatiya Mazdoor Sangh (BMS)\nWhich one of the following is the correct sequence of their formation from the earliest to the latest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2, 1, 4, 6, 5, 3"
+        },
+        {
+          "id": "b",
+          "text": "2, 1, 3, 4, 6, 5"
+        },
+        {
+          "id": "c",
+          "text": "1, 2, 5, 4, 3, 6"
+        },
+        {
+          "id": "d",
+          "text": "1, 3, 2, 4, 5, 6"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 2, 1, 4, 6, 5, 3. AITUC was founded at Bombay in 1920 as the first national centre, with Lala Lajpat Rai presiding over its first session. The Congress-aligned INTUC followed in May 1947, in reaction to AITUC's leftward drift, and UTUC in 1949 at Calcutta, formed by socialist groups that joined neither. BMS was founded at Bhopal in 1955 by Dattopant Thengadi, CITU in 1970 after the communist split, and SEWA was registered at Ahmedabad in 1972 under Ela Bhatt. You need far less in the hall."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q32",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 32,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which one of the following core conventions adopted by the International Labour Organization (ILO) has not been ratified by India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Forced Labour Convention (No. 29)"
+        },
+        {
+          "id": "b",
+          "text": "The Equal Remuneration Convention (No. 100)"
+        },
+        {
+          "id": "c",
+          "text": "The Freedom of Association and Protection of the Right to Organize Convention (No. 87)"
+        },
+        {
+          "id": "d",
+          "text": "The Discrimination (Employment and Occupation) Convention (No. 111)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Freedom of Association and Protection of the Right to Organize Convention (No. 87). 87). Of the eight conventions the ILO's 1998 Declaration on Fundamental Principles and Rights at Work designated as core, India has ratified six. The two it has not are the freedom of association pair: No. 87 (1948), on freedom of association and the right to organise, and No. 98 (1949), on the right to organise and collective bargaining. Only No. 87 is offered. India's reason concerns government servants. No."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q33",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 33,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Suppose there are five trade unions, namely A, B, C, D and E functioning in an establishment currently employing 1100 workmen. The membership strength of each union is as follows :\nUnion A : 100\nUnion B : 370\nUnion C : 110\nUnion D : 275\nUnion E : 80\nBased on the strength of membership, which of the above unions can be registered under the Trade Unions Act, 1926?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All the unions"
+        },
+        {
+          "id": "b",
+          "text": "Unions A, B, C and D only"
+        },
+        {
+          "id": "c",
+          "text": "Unions B, C and D only"
+        },
+        {
+          "id": "d",
+          "text": "Unions B and D only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Unions A, B, C and D only. The rule is the first proviso to Section 4(1) of the Trade Unions Act, 1926, inserted in 2001: no union of workmen is registered unless at least ten per cent or one hundred of the workmen of the establishment or industry, whichever is less, are members on the date of application. A second proviso adds a floor of seven workmen members. Work it in two steps. Ten per cent of 1,100 is 110; one hundred is less, so the requirement is 100."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q34",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 34,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Registration of trade unions of workers under the Trade Unions Act, 1926 is",
+      "options": [
+        {
+          "id": "a",
+          "text": "optional"
+        },
+        {
+          "id": "b",
+          "text": "compulsory"
+        },
+        {
+          "id": "c",
+          "text": "optional for workers working in non-public utility services"
+        },
+        {
+          "id": "d",
+          "text": "compulsory for workers working in public utility services"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. optional. Nothing in the Trade Unions Act, 1926 obliges workers to register. Section 4 is permissive: any seven or more members 'may' apply, and no provision makes an unregistered union unlawful or penalises failure to register. Workers may combine, meet, collect subscriptions and present demands without ever approaching a Registrar. Instead the Act offers an inducement. A registered union becomes a body corporate with perpetual succession and a common seal under Section 13."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q35",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 35,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "The Right of workers to resort to strike is the",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fundamental Right"
+        },
+        {
+          "id": "b",
+          "text": "Statutory Right"
+        },
+        {
+          "id": "c",
+          "text": "Common Law Right"
+        },
+        {
+          "id": "d",
+          "text": "Equitable Right"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Common Law Right. The question asks where the right to strike comes from, and two settled propositions answer it. First, the Constitution does not confer it. Article 19(1)(c) guarantees the right to form associations or unions, but in the bank employees' case of 1962 the Supreme Court held that this carries no guaranteed right to strike or to effective collective bargaining."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q36",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 36,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "PQ and RS are chords on a circle centred at O. Suppose A is the point of intersection of PQ and RS. Which of the following statements is/are correct?\n1. If A and O coincide, then the four parts of the circle produced by the chords shall always have equal areas.\n2. If A and O do not coincide, then two of the four parts of the circle produced by the chords shall always have equal areas.\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Neither 1 nor 2. Both statements are wrecked by the word 'always', and each is true only in a special case that the statement then over-generalises. Statement 1. If A coincides with O, then both chords pass through the centre, so both are diameters. Two diameters cut the circle into four sectors, and a sector's area depends on its angle. If the diameters meet at an angle of θ, the four sectors have angles θ, 180° − θ, θ and 180° − θ, so their areas are equal only when θ = 90°."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q37",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 37,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "P, Q, R, S and T are five friends. The mean of weights of P, Q, R and S is 50 kg, whereas the mean of weights of Q, R, S and T is also 50 kg. Which of the following statements is/are correct?\n1. The weight of T is 50 kg.\n2. The weights of P and T are equal.\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 2 only. Convert both means into totals, which is the move that solves almost every question of this family. The mean of the weights of P, Q, R and S is 50 kg over four people, so P + Q + R + S = 200. The mean of the weights of Q, R, S and T is also 50 kg over four people, so Q + R + S + T = 200. Subtract the second equation from the first: the common block Q + R + S cancels and what remains is P − T = 0, that is, P = T."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q38",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 38,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "P, Q, R, S, T, U, V and W are sitting in a row facing North. P and S are neighbours; W is a neighbour of both Q and U; T is a neighbour of R and V. If there are four people between P and V, how many people are there between P and R?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "5"
+        },
+        {
+          "id": "d",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 6. Work in blocks rather than in seats. Step 1: build the blocks. 'W is a neighbour of both Q and U' can only mean that W sits between Q and U, so Q-W-U is a solid block of three. 'T is a neighbour of R and V' likewise puts T between them, giving R-T-V, another block of three. 'P and S are neighbours' gives a block of two. Their sizes add to 3 + 3 + 2 = 8, which is the whole row, so the eight friends are exactly these three blocks laid end to end."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q39",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 39,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The angles of elevation of the top of a tower from the top and bottom of a 10 metres tall building are 30° and 45° respectively. Approximately what is the height of the tower in metres from the top of the building (given that √3 = 1·73)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10·65"
+        },
+        {
+          "id": "b",
+          "text": "13·41"
+        },
+        {
+          "id": "c",
+          "text": "13·65"
+        },
+        {
+          "id": "d",
+          "text": "15·41"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 13·65. Set up the two right triangles and name the unknown you are actually asked for. Let the tower stand at a horizontal distance d from the building, let the part of the tower above the level of the building's top be x, and remember that the building is 10 metres tall, so the whole tower is x + 10. From the bottom of the building the angle of elevation of the tower's top is 45°, and the horizontal leg of that triangle is d while the vertical leg is the full height of the tower."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q40",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 40,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "A multiple-choice question paper has 50 questions. Each question has got four options, namely A, B, C and D. Each correct answer carries 4 marks and each wrong answer carries –1 mark. A candidate decides to tick in the pattern\nA, B, C, D, A, B, C, D, A, B, C, D, …\nand so on starting from Question No. 1, till the end. If option (C) is the correct answer in each question, then what is the total score of the candidate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "10"
+        },
+        {
+          "id": "d",
+          "text": "12"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 10. Do it in two steps, and then note the shortcut that makes the whole question a five-second problem. Step 1: how many ticks are correct. The candidate cycles A, B, C, D, A, B, C, D and so on from Question 1, so the pattern repeats every four questions and C falls on the third question of every cycle: Questions 3, 7, 11, and so on, each four apart. The last such question not exceeding 50 is 47, so the number of C ticks is (47 − 3)/4 + 1 = 12."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q41",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 41,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "The insurance claim received on account of machinery damaged completely by fire is",
+      "options": [
+        {
+          "id": "a",
+          "text": "capital receipt"
+        },
+        {
+          "id": "b",
+          "text": "revenue receipt"
+        },
+        {
+          "id": "c",
+          "text": "capital expenditure"
+        },
+        {
+          "id": "d",
+          "text": "revenue expenditure"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. capital receipt. Machinery is a fixed asset, part of the capital the business earns with, not the stock it trades in. When it is destroyed completely, the insurer pays because that asset has gone, so the money replaces fixed capital. The test that settles every such question is: what has the money come in place of? If it replaces circulating capital (sale proceeds, commission, rent, interest, a claim for stock burnt), it is a revenue receipt for the year's trading and profit and loss account."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q42",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 42,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "According to the Accounting Standard–1, which of the following are the fundamental accounting assumptions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Going Concern, Consistency, Accrual"
+        },
+        {
+          "id": "b",
+          "text": "Going Concern, Money Measurement, Conservatism"
+        },
+        {
+          "id": "c",
+          "text": "Going Concern, Consistency, Conservatism"
+        },
+        {
+          "id": "d",
+          "text": "Going Concern, Accounting Period, Accrual"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Going Concern, Consistency, Accrual. Accounting Standard 1, Disclosure of Accounting Policies, names exactly these three fundamental accounting assumptions. Going concern: the enterprise is assumed to continue in operation for the foreseeable future, with neither the intention nor the necessity to liquidate or materially curtail operations. That is why a machine sits at cost less depreciation, not at forced-sale value. Consistency: policies apply the same way from period to period, so a change of method cannot manufacture a profit."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q43",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 43,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which of the following errors is not detected by Trial Balance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A credit purchase of ₹1,000 from Mr. Singh is credited wrongly to the account of Mr. Akash"
+        },
+        {
+          "id": "b",
+          "text": "A credit purchase of ₹20,000 from Mr. Sandhu is recorded in the day book as ₹2,000"
+        },
+        {
+          "id": "c",
+          "text": "Conversion of a temporary shed into a permanent building is recorded as repairs and maintenance expense"
+        },
+        {
+          "id": "d",
+          "text": "Error in posting from the book of subsidiary record to the ledger"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Error in posting from the book of subsidiary record to the ledger. The key takes this option, and the principle to carry away is that a trial balance proves arithmetical equality and nothing else. The ask is negative (the booklet prints 'not' in bold italic), so look for the error that survives the trial balance. A trial balance compares the totals of the ledger's debit and credit balances. Agreement shows only that every entry reaching the ledger carried an equal debit and credit."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q44",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 44,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following statements is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Capital reserves are normally created out of free or distributable profits."
+        },
+        {
+          "id": "b",
+          "text": "Dividend equalization reserve is an example of general reserve."
+        },
+        {
+          "id": "c",
+          "text": "General reserve can be used only for some specific purposes."
+        },
+        {
+          "id": "d",
+          "text": "‘Provision’ is a charge against profit."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. ‘Provision’ is a charge against profit. A provision is set aside for depreciation, for a fall in an asset's value, or for a liability known to exist whose amount cannot be fixed with substantial accuracy. Because the loss or obligation already exists, it is deducted before profit is arrived at, in the profit and loss account. The sharpest test is a bad year. Depreciation and provisions for doubtful debts, taxation and repairs are made whether or not the business earned anything; in a loss year they enlarge the loss."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q45",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 45,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following is not an error of commission?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Overcasting of sales book"
+        },
+        {
+          "id": "b",
+          "text": "Credit sales to Ramesh ₹5,000 credited to his account"
+        },
+        {
+          "id": "c",
+          "text": "Wrong balancing of machinery account"
+        },
+        {
+          "id": "d",
+          "text": "Cash sales not recorded in cash book"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Cash sales not recorded in cash book. This is an error of omission: nothing was done wrongly, because nothing was done at all. One question separates the families: was the transaction entered? An error of commission is a mistake made while doing the work: wrong amount, wrong side, wrong account, wrong total or wrong balance. An omission is a failure to do it. A cash sale that never reached the cash book touched neither Cash nor Sales. This is a complete omission."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q46",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 46,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Which of the following operators connects a structure variable and its element?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dot operator"
+        },
+        {
+          "id": "b",
+          "text": "Plus operator"
+        },
+        {
+          "id": "c",
+          "text": "Minus operator"
+        },
+        {
+          "id": "d",
+          "text": "Multiply operator"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Dot operator. A structure groups several variables, possibly of different types, under one name, and the dot connects a structure variable to one of its members, as in employee.salary or point.x. Declare struct Employee { int id; float salary; }; and a variable struct Employee e; and the members are e.id and e.salary. The dot is the member access (direct member selection) operator: it takes a structure or union variable on its left and a member name on its right."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q47",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 47,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following is not a top-down language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "C"
+        },
+        {
+          "id": "b",
+          "text": "FORTRAN"
+        },
+        {
+          "id": "c",
+          "text": "JAVA"
+        },
+        {
+          "id": "d",
+          "text": "Pascal"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. JAVA. The ask is negative (the booklet prints 'not' in bold italic), so the answer is the one language not organised around the top-down approach: Java. Top-down design starts with the whole problem and splits it into sub-problems until each can be written as a procedure. This is stepwise refinement, and procedural, structured languages support it: the unit is the function or procedure, control flows from a single entry point, and the code mirrors the decomposition. C, FORTRAN and Pascal belong here."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q48",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 48,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following attributes is required for internal linking in HTML?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Name"
+        },
+        {
+          "id": "b",
+          "text": "Align"
+        },
+        {
+          "id": "c",
+          "text": "Body"
+        },
+        {
+          "id": "d",
+          "text": "Link"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Name. An internal link jumps to a place inside the same document, such as a table of contents entry or a back-to-top link. It has two halves, and this question asks for the first: marking the destination. In the anchor element that mark is the name attribute: , which creates a named anchor or bookmark. The link is then an ordinary anchor whose href carries a fragment identifier, a hash plus the name: Go to section 2. The browser scrolls to the mark without fetching anything from the server."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q49",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 49,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which one of the following types of operating systems is designed to respond to an event within a predetermined time?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Embedded"
+        },
+        {
+          "id": "b",
+          "text": "Real time"
+        },
+        {
+          "id": "c",
+          "text": "Multiuser"
+        },
+        {
+          "id": "d",
+          "text": "Synchronized"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Real time. A real-time operating system is defined by exactly the stem's property: it must respond to an event within a predetermined time, and guaranteeing that deadline is its design goal. An ordinary system is judged by throughput and average response; a real-time one by its worst case. Its scheduler is priority-based and pre-emptive, interrupt latency is bounded, the kernel is small, and unpredictable features such as demand paging from disk are restricted or removed."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q50",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 50,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "What is the decimal equivalent of the hexadecimal number 5A6D?",
+      "options": [
+        {
+          "id": "a",
+          "text": "23149"
+        },
+        {
+          "id": "b",
+          "text": "23148"
+        },
+        {
+          "id": "c",
+          "text": "23147"
+        },
+        {
+          "id": "d",
+          "text": "13149"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 23149. Hexadecimal is base sixteen, so each digit carries a weight sixteen times the one to its right, and the letters A to F stand for the values ten to fifteen. In 5A6D the digits are 5, A = 10, 6 and D = 13, and the weights from the left are 16³ = 4096, 16² = 256, 16¹ = 16 and 16⁰ = 1. So the value is 5 × 4096 + 10 × 256 + 6 × 16 + 13 × 1 = 20480 + 2560 + 96 + 13 = 23149. There is a faster route that avoids remembering any power of sixteen."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q51",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 51,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Two lenses of powers +2·0 D and –2·5 D are combined to make an optical instrument. The combination will",
+      "options": [
+        {
+          "id": "a",
+          "text": "act as a convex lens"
+        },
+        {
+          "id": "b",
+          "text": "act as a concave lens"
+        },
+        {
+          "id": "c",
+          "text": "act as a simple mirror"
+        },
+        {
+          "id": "d",
+          "text": "not form any image"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. act as a concave lens. For thin lenses in contact, powers add, so the pair behaves as one lens whose power is the algebraic sum: +2·0 D + (–2·5 D) = –0·5 D. A negative power defines a diverging, that is concave, lens. Since P = 1/f with f in metres, the combination's focal length is 1/(–0·5) = –2 m: a weak diverging lens, but diverging. The physical reading matters more than the arithmetic. The lenses have focal lengths of +0·5 m (+50 cm) and –0·4 m (–40 cm)."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q52",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 52,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "For an inelastic collision between two objects, which one among the following statements is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The kinetic energy remains conserved, but not the momentum."
+        },
+        {
+          "id": "b",
+          "text": "The momentum remains conserved, but not the kinetic energy."
+        },
+        {
+          "id": "c",
+          "text": "Both the kinetic energy and the momentum remain conserved."
+        },
+        {
+          "id": "d",
+          "text": "Neither the kinetic energy nor the momentum remains conserved."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. The momentum remains conserved, but not the kinetic energy. This defines an inelastic collision, and its two halves rest on different footings. Momentum is conserved in every collision where no net external force acts on the pair. By Newton's third law each body pushes the other with an equal and opposite force, so the impulses cancel and the vector sum of momenta cannot change. Impact forces are so large and brief that friction or gravity add negligible impulse."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q53",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 53,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "A train starting from rest with a uniform acceleration attains a speed of 108 km/h in 5 minutes. The distance covered by the train in attaining the speed is",
+      "options": [
+        {
+          "id": "a",
+          "text": "9000 m"
+        },
+        {
+          "id": "b",
+          "text": "4500 m"
+        },
+        {
+          "id": "c",
+          "text": "355 m"
+        },
+        {
+          "id": "d",
+          "text": "108 m"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 4500 m. The question is decided by converting units first. The train starts from rest, so u = 0. The final speed is 108 km/h × 5/18 = 30 m/s, and 5 minutes is 300 s. The quickest route never computes the acceleration. Under uniform acceleration the average velocity is the mean of the initial and final velocities, (0 + 30)/2 = 15 m/s, so the distance is 15 × 300 = 4500 m. The standard route agrees: a = (v − u)/t = 30/300 = 0·1 m/s², and s = ut + ½at² = ½ × 0·1 × 300² = ½ × 0·1 × 90000 = 4500 m."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q54",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 54,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "An object is placed in front of a concave mirror at infinity. Which one of the following is correct for its image?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A real and inverted image would be formed at the focal point."
+        },
+        {
+          "id": "b",
+          "text": "A virtual and inverted image would be formed at the focal point."
+        },
+        {
+          "id": "c",
+          "text": "A real and erect image would be formed at infinity."
+        },
+        {
+          "id": "d",
+          "text": "A virtual and erect image would be formed at the focal point."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. A real and inverted image would be formed at the focal point. This is the first row of the standard concave mirror table, the one the others are built from. An object at infinity sends rays that arrive parallel. A concave mirror is a converging mirror, and its principal focus is by definition where it brings a parallel beam after reflection, so the rays meet there and the image forms at the focal point. Because the reflected rays really cross, the image is real, and in a mirror a real image is always inverted."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q55",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 55,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The main cause of ocean acidification is",
+      "options": [
+        {
+          "id": "a",
+          "text": "carbon dioxide"
+        },
+        {
+          "id": "b",
+          "text": "carbon monoxide"
+        },
+        {
+          "id": "c",
+          "text": "hydrogen sulfide"
+        },
+        {
+          "id": "d",
+          "text": "chlorofluorocarbon"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. carbon dioxide. Ocean acidification is the sustained fall in sea water pH as the ocean absorbs carbon dioxide from the atmosphere: the same emissions that drive climate change, which is why it is often called the other carbon dioxide problem. The ocean takes up roughly a quarter to a third of the carbon dioxide humans release each year. Once dissolved, it reacts with water to form carbonic acid, which dissociates into a hydrogen ion and a bicarbonate ion; the extra hydrogen ions lower the pH."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q56",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 56,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements regarding the Ordinance-making power of the Governor is/are not correct?\n1. It is a discretionary power and does not entail the advice of the Ministers.\n2. The Ordinance-making power of the Governor is confined to subjects in all the three Lists of Schedule VII.\n3. With regard to repugnancy with a Union Law relating to the concurrent subjects, the Governor’s Ordinance will prevail notwithstanding repugnancy, if the Ordinance had been made in pursuance of ‘instructions’ of the President of India.\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 1 and 2 only. The ask is negative: statements 1 and 2 are wrong; 3 is right. Statement 1 is wrong. Under Article 213 the Governor legislates on the aid and advice of the Council of Ministers. Article 163(1) makes the Council his adviser in everything except matters the Constitution leaves to his discretion, and ordinance-making is not one of them. Statement 2 is wrong on 'all the three'."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q57",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 57,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements about curative petition is/are correct?\n1. It can be entertained by the Supreme Court of India only.\n2. It can be entertained by the Supreme Court of India and the High Courts of India.\n3. Certification by a Senior Advocate is necessary to file a curative petition.\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "3 only"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3"
+        },
+        {
+          "id": "d",
+          "text": "1 and 3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1 and 3. Statements 1 and 3 are correct; statement 2 is not. Statement 1 is right. The curative petition belongs to the Supreme Court alone. A five-judge Constitution Bench created it in Rupa Ashok Hurra v. Ashok Hurra, (2002) 4 SCC 388, to settle whether anything can be done about a final Supreme Court judgment after a review petition fails. It held that the Court may reconsider such a judgment under its inherent power, to prevent abuse of process and cure a gross miscarriage of justice."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q58",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 58,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Consider the following statements :\n1. The Department of Economic Affairs is a nodal agency of the Government of India to formulate and monitor the country’s economic policies and programmes that have a bearing on the domestic and international aspects of economic management.\n2. The principal responsibility of the Department of Economic Affairs is the preparation and presentation of the Union Budget (including the Railway Budget) before the Parliament, and the Budgets for Union Territories and States under the President’s Rule.\nWhich of the statements given above is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Each statement reproduces half of the Department of Economic Affairs' own description of itself. Statement 1 is correct. The Department is the Union Government's nodal department for economic policy, covering domestic and international economic management: the Budget and capital markets at home, and dealings with the World Bank, the International Monetary Fund, the Asian Development Bank and the G20 abroad. Statement 2 is correct too."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q59",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 59,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements regarding the District Planning Committee and Metropolitan Planning Committee is/are correct?\n1. In case of the District Planning Committee, at least 4/5th of the members shall be elected by the elected members of the district level Panchayat and of the Municipalities in the district from amongst themselves. Their proportion would be in accordance with the ratio of urban to rural population of the district.\n2. In case of the Metropolitan Planning Committee, at least 2/3rd of the members of the committee shall be elected by the elected members of the Municipalities and the Chairpersons of the Panchayats in the Metropolitan area from amongst themselves. The proportion of the seats to be shared by them would be based on the ratio of the population of the Municipalities and of the Panchayats in the area.\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Each statement quotes one committee's constitutional floor on elected members. Statement 1 is correct. Article 243ZD requires a District Planning Committee in every district to consolidate local plans into a draft development plan for the district. Not less than four-fifths of its members are elected by and from among the elected members of the district-level Panchayat and the district's Municipalities, in proportion to the rural and urban populations. Statement 2 is correct."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q60",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 60,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following are the major objectives of setting up of Biotechnology Industry Research Assistance Council (BIRAC)?\n1. To foster innovations and entrepreneurship\n2. To promote affordable innovations in key social sectors\n3. To empower startups and small and medium enterprises\n4. To encourage young investigators for entrepreneurial and managerial development in SMEs in biotechnology\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3 only"
+        },
+        {
+          "id": "b",
+          "text": "1 and 4 only"
+        },
+        {
+          "id": "c",
+          "text": "2, 3 and 4 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2, 3 and 4"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1, 2, 3 and 4. All four items are objectives of the Biotechnology Industry Research Assistance Council, so none can be excluded. BIRAC is a not-for-profit company set up in 2012 by the Department of Biotechnology, Ministry of Science and Technology, under the companies law provision for public-purpose companies."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q61",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 61,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which one of the following recommended that the public health expenditure of the Union and State Governments together should be increased in a progressive manner to reach 2·5 percent of GDP by the year 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The National Commission on Macroeconomics and Health, 2005"
+        },
+        {
+          "id": "b",
+          "text": "The Parliamentary Standing Committee on Health, 2022"
+        },
+        {
+          "id": "c",
+          "text": "The Fifteenth Finance Commission"
+        },
+        {
+          "id": "d",
+          "text": "The Kasturirangan Committee"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Fifteenth Finance Commission. The stem nearly quotes the Commission's report for 2021-22 to 2025-26: public health expenditure of the Union and the States together should rise progressively to 2.5 per cent of GDP by 2025. The Commission, chaired by N. K. Singh, took a considered view on health. Its reasoning was that public health spending had been stuck near one per cent of GDP for years, leaving households to pay most care costs out of pocket."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q62",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 62,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Kautilya in his Arthashastra describes the availability of varieties of pearls from the",
+      "options": [
+        {
+          "id": "a",
+          "text": "Madura region hills"
+        },
+        {
+          "id": "b",
+          "text": "Shravanabelagola hills"
+        },
+        {
+          "id": "c",
+          "text": "Tamraparni river in the Pandyan Kingdom"
+        },
+        {
+          "id": "d",
+          "text": "Kaveri river in the Palakkad region"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Tamraparni river in the Pandyan Kingdom. The source is Book II of the Arthashastra, in the chapter on the superintendent of the treasury, where Kautilya grades the gems entering the royal treasury. Pearls there are named after their sources, and the first is Tamraparnika, the pearl of the Tamraparni. The Tamraparni, today's Thamirabarani in Tirunelveli district of Tamil Nadu, runs from the Podigai hills into the Gulf of Mannar."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q63",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 63,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Which one of the following pairs of Dynasty and King of the Vijayanagara Empire is not correctly matched?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sangama Dynasty—Harihara II"
+        },
+        {
+          "id": "b",
+          "text": "Saluva Dynasty—Timma"
+        },
+        {
+          "id": "c",
+          "text": "Aravidu Dynasty—Tirumala"
+        },
+        {
+          "id": "d",
+          "text": "Tuluva Dynasty—Gunda"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Tuluva Dynasty—Gunda. The ask is negative (the 'not' is in bold italics), so find the one wrongly joined pair. Vijayanagara, founded on the Tungabhadra in 1336, had four successive dynasties: Sangama from 1336, Saluva from 1485, Tuluva from 1505 and Aravidu from 1570. Each change came when a commander took the throne from a weakened predecessor."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q64",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 64,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "‘Vengi’, the capital city of the Eastern Chalukyas, is identified with which one of the following places?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Peddavegi"
+        },
+        {
+          "id": "b",
+          "text": "Erumaiyur"
+        },
+        {
+          "id": "c",
+          "text": "Salihundam"
+        },
+        {
+          "id": "d",
+          "text": "Bhattiprolu"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Peddavegi. Vengi, or Vengipura, which gave its name to the Eastern Chalukya kingdom, is identified with Peddavegi (Pedavegi) near Eluru in the Krishna-Godavari delta of coastal Andhra Pradesh. The identification rests on archaeology, not on tradition alone: excavation has exposed brick structures, a large mound locally called Dhanamdibba, fortification remains, coins and terracottas, with layers from the early centuries of the Common Era."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q65",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 65,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Who among the following was the first elected King of the Pala Dynasty in Kamarupa?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Govindapala"
+        },
+        {
+          "id": "b",
+          "text": "Dharmapala"
+        },
+        {
+          "id": "c",
+          "text": "Brahmapala"
+        },
+        {
+          "id": "d",
+          "text": "Jayapala"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Brahmapala. The Pala dynasty of Kamarupa, the third ruling house of ancient Assam, held power from about 900 to about 1100. Its founder Brahmapala (about 900-920) is remembered as elected rather than born to the throne, after the Mlechchha or Salastambha line failed. The line ran Brahmapala, Ratnapala, Indrapala, Gopala, Harshapala, Dharmapala and Jayapala. Three of the four options belong to it, so knowing the dynasty is not enough; 'elected' marks the founding moment. The word also carries a trap."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q66",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 66,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Freedom fighter Agadhu Samantra (Orissa) served the British-Indian Army. Later on he left the British service to join the Indian National Army (INA) in 1942. Where was he deputed by INA as a Naik in the First Bahadur Group?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Andaman-Nicobar"
+        },
+        {
+          "id": "b",
+          "text": "Burma Front"
+        },
+        {
+          "id": "c",
+          "text": "Arunachal Pradesh"
+        },
+        {
+          "id": "d",
+          "text": "Assam"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Burma Front. The Ministry of Culture's Dictionary of Martyrs of India's Freedom Struggle records Agadhu Samantra of Koraput as a Lance-Naik in the Supply Corps who joined the Indian National Army in 1942, served as a Naik in the First Bahadur Group and was deputed to the Burma front. He was wounded there and died in hospital in 1944. The unit confirms it."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q67",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 67,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Match List–I with List–II and select the correct answer using the code given below the Lists :\nList–I\n(Central Trade Union Federation)\nA. Centre of Indian Trade Unions\nB. Indian National Trade Union Congress\nC. Bharatiya Mazdoor Sangh\nD. All India Trade Union Congress\nList–II\n(Political Party)\n1. Indian National Congress\n2. Bharatiya Janata Party\n3. Communist Party of India\n4. Communist Party of India (Marxist)\nCode :",
+      "options": [
+        {
+          "id": "a",
+          "text": "A B C D 4 1 2 3"
+        },
+        {
+          "id": "b",
+          "text": "A B C D 4 2 1 3"
+        },
+        {
+          "id": "c",
+          "text": "A B C D 3 2 1 4"
+        },
+        {
+          "id": "d",
+          "text": "A B C D 3 1 2 4"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. A B C D 4 1 2 3. It pairs the Centre of Indian Trade Unions with the Communist Party of India (Marxist), the Indian National Trade Union Congress with the Indian National Congress, the Bharatiya Mazdoor Sangh with the Bharatiya Janata Party, and the All India Trade Union Congress with the Communist Party of India. The All India Trade Union Congress, founded in 1920, came under communist influence between the wars and stayed with the Communist Party of India after the 1964 split."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q68",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 68,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "The provision for constituting an ‘Expert Committee’ finds place under which one among the following legislations?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Child and Adolescent Labour (Prohibition and Regulation) Act, 1986"
+        },
+        {
+          "id": "b",
+          "text": "The Contract Labour (Regulation and Abolition) Act, 1970"
+        },
+        {
+          "id": "c",
+          "text": "The Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996"
+        },
+        {
+          "id": "d",
+          "text": "The Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Act, 1979"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996. The provision is section 5 of that Act, headed Expert committees: the appropriate Government may constitute one or more expert committees of persons specially qualified in building or other construction work, to advise it on rule-making under the Act. The purpose is technical, not representative, which is what the question turns on."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q69",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 69,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which one of the following is provided under the Third Schedule of the Factories Act, 1948?",
+      "options": [
+        {
+          "id": "a",
+          "text": "List of Occupational Hazards"
+        },
+        {
+          "id": "b",
+          "text": "List of Occupational Diseases"
+        },
+        {
+          "id": "c",
+          "text": "List of Notifiable Diseases"
+        },
+        {
+          "id": "d",
+          "text": "List of Industries Involving Hazardous Processes"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. List of Notifiable Diseases. The Third of the Factories Act's three schedules is headed List of Notifiable Diseases, referred to in sections 89 and 90. Section 89 requires the manager to send notice to the prescribed authorities when a worker contracts a listed disease, requires an attending medical practitioner to report it to the Chief Inspector on pain of penalty, and lets the Central Government add diseases by notification. Section 90 allows an official enquiry into a case."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q70",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 70,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Under the provisions of the Mines Act, 1952, the Special Officer can enter a mine for the purpose of surveying, levelling and measuring, after giving prior notice to the Manager at least how many days in advance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Three days"
+        },
+        {
+          "id": "b",
+          "text": "Five days"
+        },
+        {
+          "id": "c",
+          "text": "Seven days"
+        },
+        {
+          "id": "d",
+          "text": "Fourteen days"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Three days. The provision is section 8 of the Mines Act, 1952. A government servant specially authorised in writing by the Chief Inspector or an Inspector may enter a mine to survey, level or measure it or its output after giving not less than three days' notice to the manager. In an emergency, as judged by the Chief Inspector or an Inspector, entry without notice may be authorised by written order. Three details are examinable."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q71",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 71,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Under the provisions of the Payment of Wages Act, 1936, every employer of an establishment has to maintain the registers and records regarding the wages paid and deductions made, if any, from the wages, and preserve the same from the date of last entry for a period of",
+      "options": [
+        {
+          "id": "a",
+          "text": "five years"
+        },
+        {
+          "id": "b",
+          "text": "seven years"
+        },
+        {
+          "id": "c",
+          "text": "two years"
+        },
+        {
+          "id": "d",
+          "text": "three years"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. three years. The provision is section 13A of the Payment of Wages Act, 1936, 'Maintenance of registers and records'. Sub-section (1) requires registers of the persons employed, work done, wages paid, deductions made and receipts given. Sub-section (2) requires them to be preserved for three years after the date of the last entry. Two points in the wording matter."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q72",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 72,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "There are seven hemispherical containers of radius R metres each and each of them is fully filled with water. The water in these is transferred to a hemispherical container of radius equal to 1·5 times of R such that a maximum number of smaller containers get emptied out. How many smaller containers remain fully filled when the larger container gets fully filled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 3. The volume of a hemisphere of radius r is two-thirds of pi times r cubed, so when the radius is multiplied by 1·5 the volume is multiplied by 1·5 cubed, which is 3·375. The larger container therefore holds exactly 3·375 times as much water as one of the smaller ones, and the constant two-thirds of pi never has to be evaluated because it cancels in the ratio. Now fill the large container, emptying as many small ones as possible."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q73",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 73,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "What is the length of the radius of the circle that passes through the points (0, 0), (0, 3) and (2, 0)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2√3"
+        },
+        {
+          "id": "b",
+          "text": "2√5"
+        },
+        {
+          "id": "c",
+          "text": "√11/2"
+        },
+        {
+          "id": "d",
+          "text": "√13/2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. √13/2. The quickest route uses a circle theorem rather than algebra. The three points are the origin, a point on the y-axis and a point on the x-axis, so the segment from the origin to (0, 3) and the segment from the origin to (2, 0) are perpendicular, and the angle subtended at the origin by the chord joining (0, 3) and (2, 0) is a right angle."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q74",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 74,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Suppose that x and y are distinct variables that take values from {1, 2, 3, 4, 5, 6}. What is the probability that the value of the expression xy + x + y is even?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1/2"
+        },
+        {
+          "id": "b",
+          "text": "1/3"
+        },
+        {
+          "id": "c",
+          "text": "1/4"
+        },
+        {
+          "id": "d",
+          "text": "1/5"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1/5. The expression factorises, and that is the whole problem: xy plus x plus y equals (x plus 1)(y plus 1) minus 1. Adding 1 to both sides, the expression is even exactly when (x plus 1)(y plus 1) is odd. A product is odd only when every factor is odd, so both x plus 1 and y plus 1 must be odd, which means both x and y must be even. The same conclusion follows without the factorisation by checking the three parity cases directly."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q75",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 75,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Suppose that a, b > 0. If the equation x² + ax + b = 0 has real roots, namely α and β, then which one of the following is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "α, β > 0"
+        },
+        {
+          "id": "b",
+          "text": "If α > 0, then β < 0"
+        },
+        {
+          "id": "c",
+          "text": "α, β < 0"
+        },
+        {
+          "id": "d",
+          "text": "−1 < α/β < 1"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. α, β < 0. Two lines of Vieta's relations settle it. For a monic quadratic x squared plus ax plus b equals 0, the sum of the roots is minus a and the product is b. Since b is given as positive, the product of the roots is positive, which means the two roots share a sign: either both are positive or both are negative. Since a is given as positive, the sum of the roots is negative, and two numbers of the same sign whose sum is negative must both be negative."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q76",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 76,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "The ages of Mr. Kumar and his son are in the ratio 5 : 3. Fifteen years back this ratio was 2 : 1. What was the age (in years) of Mr. Kumar when his son was born?",
+      "options": [
+        {
+          "id": "a",
+          "text": "30"
+        },
+        {
+          "id": "b",
+          "text": "35"
+        },
+        {
+          "id": "c",
+          "text": "40"
+        },
+        {
+          "id": "d",
+          "text": "45"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 30. Take the present ages as 5x and 3x, which is what the ratio 5 : 3 allows. Fifteen years ago they were 5x minus 15 and 3x minus 15, and the ratio then was 2 : 1, so 5x minus 15 equals twice 3x minus 15, that is 6x minus 30. Solving gives x equal to 15, so Mr. Kumar is 75 today and his son is 45. Checking backwards, fifteen years ago they were 60 and 30, which is 2 : 1 as required."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q77",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 77,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "In a business firm, assets of the business are valued on the basis of their intrinsic value rather than realizable value. This accounting is based on",
+      "options": [
+        {
+          "id": "a",
+          "text": "money measurement concept"
+        },
+        {
+          "id": "b",
+          "text": "matching concept"
+        },
+        {
+          "id": "c",
+          "text": "going concern assumption"
+        },
+        {
+          "id": "d",
+          "text": "consistency principle"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. going concern assumption. Going concern presumes that an enterprise will continue in operation for the foreseeable future, with neither the intention nor the necessity of liquidating or materially curtailing its operations. Accounting Standard 1 names it one of three fundamental accounting assumptions, with consistency and accrual; it is assumed without being stated and disclosed only when not followed."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q78",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 78,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Following is the Trial Balance of a firm as on 31-12-2022 :\n[table — two amount columns, each headed ₹]\nTrade receivables | 25,00,000 | —\nProvision for doubtful debts | — | 1,40,000\nBad debts | 40,000 | —\nThe additional bad debts during the year are ₹ 2,00,000. The firm has a policy of maintaining a provision for doubtful debts equal to 10% of the trade receivables’ balances. The total amount to be charged to Profit and Loss A/c (for the year ending 31-12-2022) for bad debts written off and provision created will be",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 2,50,000"
+        },
+        {
+          "id": "b",
+          "text": "₹ 1,30,000"
+        },
+        {
+          "id": "c",
+          "text": "₹ 90,000"
+        },
+        {
+          "id": "d",
+          "text": "₹ 3,30,000"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. ₹ 3,30,000. Work the adjustment in textbook order. First, write off the further bad debts of ₹ 2,00,000: ₹ 25,00,000 less ₹ 2,00,000 leaves ₹ 23,00,000. Second, strike the closing provision on that reduced balance, since a provision estimates losses on debts still standing: ten per cent of ₹ 23,00,000 is ₹ 2,30,000. Third, total the charge. Bad debts for the year are ₹ 2,40,000 (₹ 40,000 in the trial balance plus ₹ 2,00,000 now)."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q79",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 79,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which of the following is not a major consideration in the selection and application of accounting policies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prudence"
+        },
+        {
+          "id": "b",
+          "text": "Consistency"
+        },
+        {
+          "id": "c",
+          "text": "Substance over form"
+        },
+        {
+          "id": "d",
+          "text": "Materiality"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Consistency. The 'not' is in bold italics, so find the odd one out. Accounting Standard 1 names the major considerations governing the selection and application of accounting policies as prudence, substance over form and materiality. Consistency is not on that list. It belongs to the standard's other list, the fundamental accounting assumptions: going concern, consistency and accrual. An assumption is presumed followed and disclosed only if departed from."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q80",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 80,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Consider the following information :\n[table] Date | Particulars | Units | Rate per unit (in ₹)\nJan. 1 | Inventory in hand | 200 | 7\nJan. 8 | Purchases | 1100 | 8\nJan. 25 | Purchases | 300 | 9\nJan. 6 | Issued for sale | 100 | —\nJan. 9 | Issued for sale | 200 | —\nWhich one of the following is the value of inventory on January 31 under perpetual inventory system using Last-In-First-Out (LIFO) method?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 6,600"
+        },
+        {
+          "id": "b",
+          "text": "₹ 8,600"
+        },
+        {
+          "id": "c",
+          "text": "₹ 10,600"
+        },
+        {
+          "id": "d",
+          "text": "₹ 12,000"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. ₹ 10,600. First put the rows in date order: the table prints January 1, 8, 25, 6 and 9, and a perpetual system prices each issue when it happens. In date order, the movements are 200 units at ₹ 7 on January 1; an issue of 100 on January 6; a purchase of 1,100 at ₹ 8 on January 8; an issue of 200 on January 9; a purchase of 300 at ₹ 9 on January 25. Apply LIFO at each issue. On January 6 only the opening lot exists, so 100 go at ₹ 7 (₹ 700), leaving 100 at ₹ 7."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q81",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 81,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which of the following is not a capital expenditure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 5,000 spent to remove a worn-out part. This part needs to be replaced with a new engine"
+        },
+        {
+          "id": "b",
+          "text": "Expenses on foreign tour for purchasing a new machine"
+        },
+        {
+          "id": "c",
+          "text": "Freight and insurance of the machinery purchased"
+        },
+        {
+          "id": "d",
+          "text": "Amount spent on repairing a secondhand machine before put to use"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. ₹ 5,000 spent to remove a worn-out part. This part needs to be replaced with a new engine. This part needs to be replaced with a new engine. The 'not' is in bold italics, so three options are capital expenditure and one is revenue. An outlay is capital if it acquires a fixed asset, brings a newly acquired asset to the location and condition in which it can work, or enlarges an asset's earning capacity beyond its assessed standard: longer life, higher output, lower running cost. It is revenue if it only keeps the asset at the standard already assumed, and is consumed within the period."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q82",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 82,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following is not a correct IP address?",
+      "options": [
+        {
+          "id": "a",
+          "text": "201.54.122.107"
+        },
+        {
+          "id": "b",
+          "text": "102.45.221.710"
+        },
+        {
+          "id": "c",
+          "text": "102.45.201.22"
+        },
+        {
+          "id": "d",
+          "text": "250.234.123.124"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 102.45.221.710. The ask is negative (the 'not' is in bold italics): three strings are well-formed and one cannot exist. An IPv4 address is 32 bits, written as four decimal numbers separated by dots. Each stands for eight bits, an octet, and eight bits hold 2 to the power 8, that is 256, values: 0 to 255. Option (b) ends in 710, whose binary form needs ten bits, so it is no dotted-decimal address at all. The check is one pass: is each field between 0 and 255?"
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q83",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 83,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "In mesh topology, if we have six computers, how many links must be there?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6"
+        },
+        {
+          "id": "b",
+          "text": "12"
+        },
+        {
+          "id": "c",
+          "text": "13"
+        },
+        {
+          "id": "d",
+          "text": "15"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 15. In a mesh every device has a dedicated point-to-point link to every other device, and that definition is the whole calculation. Each of the six computers must reach the other five, so each carries five links. 6 × 5 = 30, but each link has been counted twice, once from each end, so the distinct links number thirty halved: 15. As a formula, n(n − 1)/2 = (6 × 5)/2 = 15, the number of ways to choose two devices out of six."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q84",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 84,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The binary equivalent of the octal number 473 is",
+      "options": [
+        {
+          "id": "a",
+          "text": "100111011"
+        },
+        {
+          "id": "b",
+          "text": "100111111"
+        },
+        {
+          "id": "c",
+          "text": "110111011"
+        },
+        {
+          "id": "d",
+          "text": "110001011"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 100111011. Octal is base eight and eight is two cubed, so every octal digit corresponds to exactly three binary digits. That single relationship makes the conversion mechanical: take the octal number one digit at a time, write each as a three-bit group, and join the groups in the same order. Here 4 is 100, 7 is 111 and 3 is 011, so 473 in octal becomes 100 111 011, that is 100111011. Two details decide whether the method is applied correctly."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q85",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 85,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following commands is used to check the error status of hard disk drive?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CHKDK"
+        },
+        {
+          "id": "b",
+          "text": "CHECKDISK"
+        },
+        {
+          "id": "c",
+          "text": "CHKDSK"
+        },
+        {
+          "id": "d",
+          "text": "DSKCHK"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. CHKDSK. The name is 'check disk' with the vowels removed from each word, in order: check becomes CHK and disk becomes DSK. It is a command-line utility of MS-DOS and of every version of Windows since. Run against a volume, it examines the file system's metadata (directory entries, file allocation structures, security descriptors, index), reports inconsistencies such as lost clusters, cross-linked files and orphaned records, and prints the volume's status."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q86",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 86,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following registers contains the address of the next location in the memory to be accessed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "IR"
+        },
+        {
+          "id": "b",
+          "text": "MAR"
+        },
+        {
+          "id": "c",
+          "text": "MBR"
+        },
+        {
+          "id": "d",
+          "text": "DR"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. MAR. MAR is the memory address register: it holds the address of the memory location the processor is about to read or write, and it drives the address bus, so memory acts on whatever address stands in it. In a fetch, the program counter's address is copied into the MAR, memory is read, the word arrives in the memory buffer register and moves to the instruction register for decoding, and the program counter is incremented."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q87",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 87,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The effluents of which among the following industries are considered to be the main cause for lowering the pH value of river water?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Alcohol distillery industries"
+        },
+        {
+          "id": "b",
+          "text": "Plastic cup manufacturing industries"
+        },
+        {
+          "id": "c",
+          "text": "Soap and detergent industries"
+        },
+        {
+          "id": "d",
+          "text": "Lead battery manufacturing industries"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Lead battery manufacturing industries. A lead-acid battery's electrolyte is sulphuric acid, and making batteries handles it in bulk: plates are formed and cured in acid, cells are filled with it, and floors, tanks and equipment are washed down. Every stream carries free sulphuric acid into the wastewater, along with lead. Sulphuric acid is a strong mineral acid: it dissociates essentially completely and delivers all its hydrogen ions."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q88",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 88,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following is not a soap?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sodium stearate"
+        },
+        {
+          "id": "b",
+          "text": "Sodium palmate"
+        },
+        {
+          "id": "c",
+          "text": "Sodium benzoate"
+        },
+        {
+          "id": "d",
+          "text": "Sodium oleate"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Sodium benzoate. A soap is defined by structure, not by the word 'sodium'. It is the sodium or potassium salt of a long-chain fatty acid, whose hydrocarbon chain runs to roughly twelve to eighteen carbons, giving a non-polar tail that dissolves grease and a charged carboxylate head that water accepts. Sodium benzoate is the salt of benzoic acid, an aromatic carboxylic acid: a benzene ring with one carboxyl group."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q89",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 89,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "The human eyeball is composed of three layers. The correct sequence of the layers from exterior to interior is",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sclera → Choroid → Retina"
+        },
+        {
+          "id": "b",
+          "text": "Cornea → Choroid → Retina"
+        },
+        {
+          "id": "c",
+          "text": "Cornea → Sclera → Choroid"
+        },
+        {
+          "id": "d",
+          "text": "Sclera → Cornea → Choroid"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Sclera → Choroid → Retina. The wall of the eyeball has three concentric coats, named from outside inward as fibrous, vascular and nervous. The outer coat is the sclera, the tough white of the eye: dense connective tissue that shapes and protects the globe and anchors the extraocular muscles. In front, the same coat becomes the transparent cornea, its anterior sixth, so the cornea is part of the outer layer, not a layer of its own."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q90",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 90,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Consider the following reaction :\n2H₂(g) + O₂(g) → 2H₂O(l)\nWhich one of the following statements about the reaction given above is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The oxidation state of hydrogen increases while that of oxygen decreases."
+        },
+        {
+          "id": "b",
+          "text": "The oxidation state of hydrogen decreases while that of oxygen increases."
+        },
+        {
+          "id": "c",
+          "text": "There is no change in the oxidation state of hydrogen as well as that of oxygen."
+        },
+        {
+          "id": "d",
+          "text": "During the reaction, hydrogen is reduced while oxygen is oxidized."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. The oxidation state of hydrogen increases while that of oxygen decreases. Work out the oxidation states and the answer follows. On the left both reactants are free elements, H₂ and O₂, so each is at zero. In H₂O oxygen is the more electronegative atom, so the shared electrons are counted to it: oxygen is −2 and each hydrogen +1, summing to zero for a neutral molecule. Hydrogen rises from 0 to +1; oxygen falls from 0 to −2. An increase is oxidation and a decrease reduction, so hydrogen is oxidised and oxygen reduced."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q91",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 91,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The pillar-like structures which hang vertically downward from the aerial branches found in banyan tree are known as",
+      "options": [
+        {
+          "id": "a",
+          "text": "tap roots"
+        },
+        {
+          "id": "b",
+          "text": "climbing roots"
+        },
+        {
+          "id": "c",
+          "text": "fibrous roots"
+        },
+        {
+          "id": "d",
+          "text": "prop roots"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. prop roots. The banyan's long horizontal branches cannot bear their own weight, so the tree grows adventitious roots down from them. They begin as slender, rope-like strands hanging in the air; on reaching the ground they enter the soil and thicken into woody pillars that look like extra trunks and carry the branch above. Each new pillar lets the branch extend further, so one tree can spread over an area like a small grove."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q92",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 92,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following was/were recommended by the Thungon Committee in respect of ‘local governments’ in India?\n1. Constitutional status\n2. Three-year term\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 1 only. Statement 1 is the recommendation the Thungon Committee is remembered for; statement 2 misstates the tenure. The committee, a sub-committee of the Consultative Committee of Parliament chaired by P. K. Thungon, was set up in 1988 to examine the political and administrative structure in the district for district planning."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q93",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 93,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "‘eSanjeevani’, a scheme of the Government of India, serves which one among the following objectives?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Creates a database of people affected by COVID-19"
+        },
+        {
+          "id": "b",
+          "text": "Promotes the use of telemedicine"
+        },
+        {
+          "id": "c",
+          "text": "Establishes an electronic National Clinical Registry"
+        },
+        {
+          "id": "d",
+          "text": "Efficient promotion of health advisories"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Promotes the use of telemedicine. 'eSanjeevani' is the national telemedicine service of the Ministry of Health and Family Welfare: a cloud-based platform designed, developed, deployed and maintained by the Centre for Development of Advanced Computing at Mohali, on which a patient in one place consults a doctor in another by video. It has two arms."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q94",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 94,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements about recommendations of the 15th Finance Commission is/are correct?\n1. Basic (untied) grants can be used by rural local bodies for location-specific felt needs under the 29 subjects enshrined in the Eleventh Schedule of the Constitution of India except for salaries and other establishment costs.\n2. Tied grants can be used for basic services of sanitation and maintenance of ODF status, management and treatment of household waste and human excreta.\n3. It recommended ‘Health Grants’ to create diagnostic infrastructure in primary health care facilities.\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2 and 3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. 1, 2 and 3. All three statements describe the Fifteenth Finance Commission's grants to local bodies accurately. Statement 1: the basic grants are untied, so a rural local body chooses how to spend them on location-specific felt needs within the twenty-nine subjects of the Eleventh Schedule, but not on salaries or other establishment costs. That restriction keeps an untied grant financing community works rather than subsidising office wages."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q95",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 95,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements about the functions of the State Finance Commission is/are correct?\n1. It reviews the financial position of the local governments in the State.\n2. It reviews the distribution of revenue between rural and urban local governments.\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Statement 1 is the Commission's defining function, nearly in the Constitution's words. Article 243-I requires the Governor to constitute a Finance Commission at the expiration of every fifth year to review the financial position of the panchayats."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q96",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 96,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "CAMPA fund is regulated by which one of the following Ministries?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Ministry of Home Affairs"
+        },
+        {
+          "id": "b",
+          "text": "The Ministry of Agriculture and Farmers Welfare"
+        },
+        {
+          "id": "c",
+          "text": "The Ministry of Environment, Forest and Climate Change"
+        },
+        {
+          "id": "d",
+          "text": "The Ministry of Defence"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Ministry of Environment, Forest and Climate Change. CAMPA is the Compensatory Afforestation Fund Management and Planning Authority, and both its money and the authority belong to forest administration, the business of this Ministry at the Union level. The money arises under the Forest (Conservation) Act, 1980."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q97",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 97,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "An employee working in an establishment draws a monthly wage of ₹ 9,000 as fixed under the Minimum Wages Act, 1948 and is eligible to get bonus under the Payment of Bonus Act, 1965 for the accounting year 2021–22. The bonus payable is at the rate of 10%. If the employee has worked continuously for whole of the said accounting year, then what is the amount of bonus that shall be paid to the employee?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 7,000"
+        },
+        {
+          "id": "b",
+          "text": "₹ 8,400"
+        },
+        {
+          "id": "c",
+          "text": "₹ 10,000"
+        },
+        {
+          "id": "d",
+          "text": "₹ 10,800"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. ₹ 10,800. Work in section order. On coverage, section 2(13) defines an employee as one drawing up to ₹ 21,000 a month. Section 8 requires at least thirty working days in the year, and this employee, working the whole year on ₹ 9,000, qualifies. The base is section 12, the heart of the question. Where the wage exceeds ₹ 7,000 or the minimum wage for the scheduled employment, whichever is higher, bonus is calculated as if the wage were that higher figure."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q98",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 98,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which one of the following statements relating to conclusion of conciliation proceedings under the Industrial Disputes Act, 1947 is not correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is concluded on the date when a memorandum of settlement is signed by the parties."
+        },
+        {
+          "id": "b",
+          "text": "It is concluded on the date when it ends in failure resulting in no memorandum of settlement signed between the parties."
+        },
+        {
+          "id": "c",
+          "text": "It is concluded on the date when the report of the Conciliation Officer is received by the Appropriate Government when no settlement is arrived."
+        },
+        {
+          "id": "d",
+          "text": "It is concluded on the date when the reference is made by the Appropriate Government to the Labour Court/Industrial Tribunal under Section 10 of the Act during pendency of the conciliation proceedings."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. It is concluded on the date when it ends in failure resulting in no memorandum of settlement signed between the parties. The ask is negative; the other three options reproduce section 20(2) of the Industrial Disputes Act, 1947. It deems conciliation concluded: on a settlement, when the memorandum is signed; with no settlement, when the officer's report reaches the appropriate Government, or a Board's report is published under section 17; and on a section 10 reference during the proceedings. Option (b) gives the failed case the wrong end date."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q99",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 99,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "The provision for disability compensations for the person, who is declared unfit after medical examination and for whom no alternate employment is possible, finds place under which one of the following legislations?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996"
+        },
+        {
+          "id": "b",
+          "text": "The Factories Act, 1948"
+        },
+        {
+          "id": "c",
+          "text": "The Mines Act, 1952"
+        },
+        {
+          "id": "d",
+          "text": "The Plantations Labour Act, 1951"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. The Mines Act, 1952. The provision is section 9A, 'Facilities to be provided for occupational health survey', inserted in 1983. The Chief Inspector or an Inspector may, after notice, survey safety and occupational health in a mine; the owner, agent and manager must provide facilities, including for medical examination; and selected employees must attend. Under section 9A(4), a person found unfit for his current duty gets treatment at the employer's cost on full wages."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q100",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 100,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which one of the following Articles of the Constitution of India prohibits employment of children in factory or mine or any other hazardous employment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Article 19"
+        },
+        {
+          "id": "b",
+          "text": "Article 21"
+        },
+        {
+          "id": "c",
+          "text": "Article 23"
+        },
+        {
+          "id": "d",
+          "text": "Article 24"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Article 24. The Article reads: 'No child below the age of fourteen years shall be employed to work in any factory or mine or engaged in any other hazardous employment.' The stem's three nouns (factory, mine, hazardous employment) are the Article's own. Three features matter. It is a Fundamental Right in Part III, grouped with Article 23 as the Right against Exploitation, and enforceable through Article 32 in the Supreme Court and Article 226 in the High Courts. It binds private persons, not only the State."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q101",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 101,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Article 43 of the Constitution of India enjoins the State to endeavour through legislation or economic organization for payment of which of the following wages?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Living wage"
+        },
+        {
+          "id": "b",
+          "text": "Minimum wage"
+        },
+        {
+          "id": "c",
+          "text": "Fair wage"
+        },
+        {
+          "id": "d",
+          "text": "Need-based minimum wage"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. Living wage. Article 43 sits in Part IV among the Directive Principles, and its marginal heading gives it away: 'Living wage, etc., for workers'. It says the State shall endeavour to secure, by suitable legislation or economic organisation or in any other way, to all workers (agricultural, industrial or otherwise) work, a living wage, conditions ensuring a decent standard of life and full enjoyment of leisure and social and cultural opportunities, and in particular to promote cottage industries in rural…"
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q102",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 102,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Container X contains a mixture of oil and water in the ratio 1 : 3, whereas container Y contains a mixture of oil and water in the ratio 2 : 3. If 2 litres of liquid from container X and 5 litres of liquid from container Y are mixed together in container Z that initially contains 1 litre of pure oil, then what is the percentage of oil in container Z ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "41·25"
+        },
+        {
+          "id": "b",
+          "text": "42·75"
+        },
+        {
+          "id": "c",
+          "text": "43·75"
+        },
+        {
+          "id": "d",
+          "text": "44·25"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 43·75. Mixture questions are solved by tracking one ingredient in absolute units and the total volume separately, never by averaging percentages, and once that discipline is fixed the arithmetic here is three lines. Take the oil. Container X holds oil and water in the ratio 1 : 3, so oil is one part out of four and the oil fraction is 1/4; two litres drawn from it carry 2 × 1/4 = 0·5 litre of oil."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q103",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 103,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "A solid circular metallic disc of radius 12 inches and thickness 4 inches is melted and shaped into a solid disc of radius 16 inches. What is the thickness of the new disc in inches?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "2·25"
+        },
+        {
+          "id": "c",
+          "text": "2·50"
+        },
+        {
+          "id": "d",
+          "text": "2·75"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 2·25. Melting conserves volume and nothing else. The metal in the old disc is exactly the metal in the new one, so the whole question is the single equation 'volume before = volume after', and every other quantity in the stem is decoration. A solid circular disc is a cylinder, whose volume is π r² h with h the thickness. Writing the old disc first, π × 12² × 4 = π × 144 × 4 = 576π cubic inches. Writing the new disc with the unknown thickness t, π × 16² × t = 256π t."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q104",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 104,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Directions : The next three items are based on the following table which shows the earnings and profits (in rupees thousand crore) of four companies during 2016–2020 :\n\nTable — Company\nYear | | X | Y | Z | W\n2016 | Earning | 100 | 95 | 74 | 50\n2016 | Profit | 20·5 | 8·5 | 7·5 | 4\n2017 | Earning | 120 | 94 | 77 | 58\n2017 | Profit | 22·4 | 9·5 | 8·8 | 5·5\n2018 | Earning | 115 | 92 | 82 | 75\n2018 | Profit | 23·1 | 7·5 | 10·5 | 10·1\n2019 | Earning | 125 | 90 | 85 | 80\n2019 | Profit | 20·7 | 5·5 | 12 | 12·5\n2020 | Earning | 130 | 96 | 89 | 95\n2020 | Profit | 25·8 | 9·5 | 14 | 20·5\n\nHow many of these companies’ earnings increased by at least 20% in the year 2020 in comparison to the year 2016?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. 3. The Directions block printed above this item carries a table of earnings and profits for four companies, X, Y, Z and W, over the years 2016 to 2020, and that table governs this question and the two that follow it. This item uses only the earnings rows for the first and last of those years, and it asks a threshold question rather than a computation: for how many of the four companies is the 2020 earning at least twenty per cent above the 2016 earning? Read the two rows off the table."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q105",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 105,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Directions : The next three items are based on the following table which shows the earnings and profits (in rupees thousand crore) of four companies during 2016–2020 :\n\nTable — Company\nYear | | X | Y | Z | W\n2016 | Earning | 100 | 95 | 74 | 50\n2016 | Profit | 20·5 | 8·5 | 7·5 | 4\n2017 | Earning | 120 | 94 | 77 | 58\n2017 | Profit | 22·4 | 9·5 | 8·8 | 5·5\n2018 | Earning | 115 | 92 | 82 | 75\n2018 | Profit | 23·1 | 7·5 | 10·5 | 10·1\n2019 | Earning | 125 | 90 | 85 | 80\n2019 | Profit | 20·7 | 5·5 | 12 | 12·5\n2020 | Earning | 130 | 96 | 89 | 95\n2020 | Profit | 25·8 | 9·5 | 14 | 20·5\n\nIn 2020, the relative profit jump of which company was maximum over the previous year?",
+      "options": [
+        {
+          "id": "a",
+          "text": "X"
+        },
+        {
+          "id": "b",
+          "text": "Y"
+        },
+        {
+          "id": "c",
+          "text": "Z"
+        },
+        {
+          "id": "d",
+          "text": "W"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Y. This item prints nothing but its own sentence. The Directions block and the earnings-and-profits table it depends on were printed once, above the first question of this set, and they govern this item too; without them the sentence cannot be answered at all, so the table must be carried forward rather than looked for on this page. The word that decides the question is 'relative'."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q106",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 106,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Directions : The next three items are based on the following table which shows the earnings and profits (in rupees thousand crore) of four companies during 2016–2020 :\n\nTable — Company\nYear | | X | Y | Z | W\n2016 | Earning | 100 | 95 | 74 | 50\n2016 | Profit | 20·5 | 8·5 | 7·5 | 4\n2017 | Earning | 120 | 94 | 77 | 58\n2017 | Profit | 22·4 | 9·5 | 8·8 | 5·5\n2018 | Earning | 115 | 92 | 82 | 75\n2018 | Profit | 23·1 | 7·5 | 10·5 | 10·1\n2019 | Earning | 125 | 90 | 85 | 80\n2019 | Profit | 20·7 | 5·5 | 12 | 12·5\n2020 | Earning | 130 | 96 | 89 | 95\n2020 | Profit | 25·8 | 9·5 | 14 | 20·5\n\nIn 2017, the absolute profit jump of which company was minimum over the previous year?",
+      "options": [
+        {
+          "id": "a",
+          "text": "X"
+        },
+        {
+          "id": "b",
+          "text": "Y"
+        },
+        {
+          "id": "c",
+          "text": "Z"
+        },
+        {
+          "id": "d",
+          "text": "W"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Y. Like the item before it, this question prints only its own sentence; the Directions block and the table of earnings and profits were printed once above the first question of the set and govern all three. Two words fix what has to be computed. 'Absolute' means the jump is measured in the table's own units, not as a proportion of anything, so this is a subtraction and not a division, the exact opposite of the previous item. 'Over the previous year' fixes the comparison as 2017 against 2016."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q107",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 107,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "The value of long-term investment in shares is subject to wide fluctuations. A provision created against fluctuation in value of investments is based on the convention of",
+      "options": [
+        {
+          "id": "a",
+          "text": "conservatism"
+        },
+        {
+          "id": "b",
+          "text": "full disclosure"
+        },
+        {
+          "id": "c",
+          "text": "materiality"
+        },
+        {
+          "id": "d",
+          "text": "consistency"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. conservatism. Conservatism, which Indian standards call prudence, requires foreseeable losses to be provided for as soon as they are foreseen, while gains wait until realised: anticipate no profit, provide for all possible losses. The stem is that rule at work. The firm holds long-term shares whose market value may fall below cost; the fall is an unrealised loss, yet a provision charges it to profit and loss now. No entry would be made for a rise. That asymmetry, losses early and gains late, marks prudence."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q108",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 108,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following aspects is not covered in audit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Examination of the system of accounting and internal control"
+        },
+        {
+          "id": "b",
+          "text": "Preparation of books of accounts"
+        },
+        {
+          "id": "c",
+          "text": "Reporting to the appropriate person/body"
+        },
+        {
+          "id": "d",
+          "text": "Verification of the authenticity and validity of transactions"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Preparation of books of accounts. The 'not' is in bold italics: three options describe what an audit does, and preparing the books is the one it does not. An audit is an independent examination of financial information with a view to expressing an opinion on it, and the person who prepares a record cannot independently examine it. Accounting records, classifies and summarises transactions and draws up the statements; it is management's responsibility."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q109",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which of the following sets the scope, timing and direction of the audit, and guides the development of the more detailed audit plan?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Audit program"
+        },
+        {
+          "id": "b",
+          "text": "Overall audit strategy"
+        },
+        {
+          "id": "c",
+          "text": "Completion memorandum"
+        },
+        {
+          "id": "d",
+          "text": "Audit plan"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Overall audit strategy. The stem is nearly the definition in SA 300, the standard on planning: the auditor establishes an overall audit strategy that sets the scope, timing and direction of the audit and guides the development of the more detailed audit plan. Planning runs through three documents, from broad to narrow. The overall audit strategy comes first."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q110",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Goodwill Account is a/an",
+      "options": [
+        {
+          "id": "a",
+          "text": "Personal Account"
+        },
+        {
+          "id": "b",
+          "text": "Real Account"
+        },
+        {
+          "id": "c",
+          "text": "Nominal Account"
+        },
+        {
+          "id": "d",
+          "text": "Expense Account"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. Real Account. The traditional classification puts every ledger account in one of three families. Personal accounts are of persons: natural, artificial (a company, firm, bank or club) and representative, such as outstanding salaries standing for the employees owed. Real accounts are of assets and properties. Nominal accounts are of expenses, losses, incomes and gains. Goodwill is an asset, so its account is real."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q111",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 111,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "The principle of subrogation in insurance allows",
+      "options": [
+        {
+          "id": "a",
+          "text": "investment of policy amount"
+        },
+        {
+          "id": "b",
+          "text": "refund for insured and insured’s insurance company"
+        },
+        {
+          "id": "c",
+          "text": "auto-renewal of policy"
+        },
+        {
+          "id": "d",
+          "text": "indemnification of the insured"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. refund for insured and insured’s insurance company. Subrogation means that once an insurer has paid a claim, it takes over the insured's rights and remedies against whoever caused the loss and may pursue them to recover what it paid: it steps into the shoes of the insured. A lorry hits an insured car: the insurer pays the policy claim and inherits the insured's right against the lorry owner, so the party at fault in effect refunds the insurer. Two limits explain why the insured benefits too."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q112",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 112,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which of the following expenditures are charged to the Consolidated Fund of India?\n1. The debt charges for which the Government of India is liable\n2. The emoluments and allowances of the President and other expenditure relating to his/her office\n3. The salaries, allowances and pensions payable to or in respect of Judges of the Supreme Court\n4. The salaries and allowances of the Chairman and the Deputy Chairman of the Rajya Sabha, and the Speaker and the Deputy Speaker of the Lok Sabha\n\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2, 3 and 4"
+        },
+        {
+          "id": "c",
+          "text": "2, 3 and 4 only"
+        },
+        {
+          "id": "d",
+          "text": "3 and 4 only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 1, 2, 3 and 4. All four items are charged, and all four are named in Article 112(3), which lists charged expenditure in full. Statement 1, debt charges, covers interest, sinking fund and redemption charges and other costs of raising, servicing and redeeming loans, the largest charged item in any Union Budget. Statement 2, the President's emoluments, allowances and office expenditure, is the list's first item."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q113",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 113,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Consider the following statements :\n1. Population change in an area is an important indicator of economic development of that region.\n2. Population change in an area is not an indicator of social upliftment of that region.\n\nWhich of the above statements is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "A. 1 only. Read the printing first: this is the most dangerous stem in the block. Seventeen stems print a negative ask with 'not' in bold italics; this ask, 'Which of the above statements is/are correct?', is positive, and the negation sits inside statement 2 in ordinary weight. Statement 1 is correct."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q114",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 114,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which one among the following statements regarding ‘human development’ is not correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The basic concept of Income Approach to Human Development is that the level of income reflects the level of freedom an individual enjoys."
+        },
+        {
+          "id": "b",
+          "text": "Basic Needs Approach to Human Development was initially proposed by the International Labour Organization (ILO)."
+        },
+        {
+          "id": "c",
+          "text": "Human Poverty Index measures the shortfall in human development."
+        },
+        {
+          "id": "d",
+          "text": "Under the Welfare Approach to Human Development, the Government protects and promotes private entrepreneurs to maximize expenditure on welfare."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. Under the Welfare Approach to Human Development, the Government protects and promotes private entrepreneurs to maximize expenditure on welfare. The 'not' is in bold italics; three statements are accurate and the error sits in the middle of (d). The welfare approach treats people as beneficiaries or targets of development, not participants. They are passive recipients, and the government raises human development by maximising expenditure on welfare: education, health, social security and amenities."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q115",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 115,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Which of the following statements about globalization is/are correct?\n1. It has fuelled the spread of trans-border currencies, digital cash and global credit cards.\n2. Securities markets have gained a global dimension with the development of electronic round-the-world trading.\n\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Both statements describe the financial side of globalization accurately, without overstatement. Statement 1: a trans-border currency is a national currency held and used far outside its issuing state. The United States dollar is held as reserves everywhere, prices oil and other commodities and is used as payment in several countries; the euro plays a similar regional role."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q116",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 116,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "As per FAOSTAT (Food and Agriculture Organization Corporate Statistical Database), which of the following is/are correct about India’s milk production?\n1. India ranked second in the world in milk production in the year 2021–22.\n2. India contributed 24% of global milk production in the year 2021–22.\n\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 2 only. Statement 1 is wrong on one word and statement 2 is right on one number. India ranked first, not second. The Department of Animal Husbandry and Dairying, citing FAOSTAT production data in Parliament, said India is the highest milk producer in the world, contributing twenty-four per cent of global production in 2021–22. The United States is second."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q117",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 117,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which one of the following statements about the Group of Twenty (G20) is not correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It was founded in 1999."
+        },
+        {
+          "id": "b",
+          "text": "The G20 summit is held annually under the leadership of a rotating Presidency."
+        },
+        {
+          "id": "c",
+          "text": "The G20 members represent around 85% of the global GDP."
+        },
+        {
+          "id": "d",
+          "text": "The G20 comprises twenty countries."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "D. The G20 comprises twenty countries. The 'not' is in bold italics, and the false statement is the member count: the name misleads. The G20 has never been twenty countries. It is nineteen countries (Argentina, Australia, Brazil, Canada, China, France, Germany, India, Indonesia, Italy, Japan, the Republic of Korea, Mexico, Russia, Saudi Arabia, South Africa, Türkiye, the United Kingdom, the United States) plus the European Union."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q118",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 118,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The Nobel Prize in Chemistry for the year 2022 was awarded for",
+      "options": [
+        {
+          "id": "a",
+          "text": "CRISPR/Cas9 genetic scissors"
+        },
+        {
+          "id": "b",
+          "text": "click chemistry and bioorthogonal chemistry"
+        },
+        {
+          "id": "c",
+          "text": "lithium-ion batteries"
+        },
+        {
+          "id": "d",
+          "text": "palaeogenomics"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. click chemistry and bioorthogonal chemistry. The 2022 prize went jointly to Carolyn R. Bertozzi, Morten Meldal and K. Barry Sharpless for click chemistry and bioorthogonal chemistry, two connected achievements. Click chemistry builds useful molecules by snapping simple blocks together with fast, reliable, high-yielding reactions free of unwanted by-products, instead of long, wasteful syntheses."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q119",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 119,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Which of the following statements about a ‘unicorn’ is/are correct?\n1. In the venture capital industry, the term ‘unicorn’ refers to any startup that reaches the valuation of $10 billion.\n2. Only a privately held startup can be a unicorn.\n\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "B. 2 only. Statement 1 has the wrong threshold; statement 2 states the definition correctly. A unicorn is valued above one billion dollars, not ten. The venture capitalist Aileen Lee coined the term in 2013 for privately held software startups valued above a billion dollars, choosing it for how rare they then were. Ten billion is a real threshold for a different term, a decacorn, and a hundred billion makes a hectocorn. The statement attached a true number to the wrong animal."
+    },
+    {
+      "id": "upsc-epfo-2023-apfc-q120",
+      "sourcePaperId": "upsc-epfo-2023-apfc",
+      "sourceQuestionNumber": 120,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following statements about Santosh Trophy Tournament, 2023 is/are correct?\n1. The final match was played in Riyadh.\n2. The final match was played between Karnataka and Meghalaya.\n\nSelect the correct answer using the code given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "C. Both 1 and 2. Both statements about the 2023 Santosh Trophy are accurate, and the item works because the first sounds impossible. Statement 1: the semi-finals and final of the 2022-23 edition, the seventy-sixth, were played at the King Fahd Stadium in Riyadh, Saudi Arabia: the first time the closing rounds of India's national inter-state championship were held abroad."
+    }
+  ]
+}

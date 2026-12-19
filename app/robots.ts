@@ -13,6 +13,9 @@ export const PRIVATE_DISALLOW_PATHS = [
   '/auth/',
   '/admin/',
   '/api/',
+  '/internal/',
+  '/typing/progress',
+  '/mock-tests/timed-demo',
 ] as const;
 
 export const CONTENT_SIGNAL_DIRECTIVE = 'ai-train=no, search=yes, ai-input=yes';
@@ -40,13 +43,16 @@ export function formatRobotsTxt(origin = process.env.SITE_URL): string {
   const config = buildRobots(origin);
   const lines = [
     '# Content Signals (https://contentsignals.org/)',
-    '# Public pages: Government Job Eligibility (/ , /jobs/*), Typing Practice (/typing), Real Exam Typing Simulation (/typing/exam), and file resizing (/tools/prepare-file)',
+    '# Public pages: Government Jobs (/, /jobs/*), Exam Updates (/exam-updates/*), PYQ Papers (/papers/*), Mock Tests (/mock-tests, /mock-tests/*), Typing (/typing, /typing/exam), and Tools (/tools/prepare-file)',
     'User-Agent: *',
     `Content-Signal: ${CONTENT_SIGNAL_DIRECTIVE}`,
     'Allow: /',
+    'Allow: /jobs/',
+    'Allow: /exam-updates',
+    'Allow: /papers',
+    'Allow: /mock-tests',
     'Allow: /typing',
     'Allow: /typing/exam',
-    'Allow: /jobs/',
     `Allow: ${RESIZE_PATH}`,
     'Allow: /api/openapi.json$',
     ...PRIVATE_DISALLOW_PATHS.map((p) => `Disallow: ${p}`),

@@ -11,6 +11,8 @@ import {
   paperBreadcrumbJsonLd,
   paperDetailMetadata,
 } from '../../../../components/papers/papers-data';
+import sscGdPaper from '../../../../content/exam-papers/ssc-gd-2025-02-07-shift-1.json';
+import { fetchMockTestExamPage } from '../../../../components/mock-tests/mock-test-data';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
 import { JobCard } from '../../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
@@ -75,6 +77,17 @@ export default async function PaperDetailPage(props: {
       stageOrPaper: paper.stageOrPaper,
     });
   const officialQuestionUrl = safePaperPdfUrl(paper.questionPaperOfficialUrl);
+  const isSscGdSourcePaper =
+    paper.examKey === sscGdPaper.examKey && paper.slug === sscGdPaper.slug;
+  const isReproducedPdf =
+    isSscGdSourcePaper &&
+    officialQuestionUrl === sscGdPaper.questionPaperOfficialUrl;
+  const useReproducedPdf = isReproducedPdf && !paper.questionPaperR2Url;
+  const matchingMock = isSscGdSourcePaper
+    ? (await fetchMockTestExamPage(paper.examKey)).data?.sourcePapers.find(
+        (source) => source.setSlug === sscGdPaper.mockSetSlug,
+      )
+    : undefined;
   const officialAnswerUrl = safePaperPdfUrl(paper.answerKeyOfficialUrl);
   const previewQuestions = normalizePreviewQuestions(paper.previewQuestions);
   const breadcrumb = paperBreadcrumbJsonLd([
@@ -152,30 +165,41 @@ export default async function PaperDetailPage(props: {
         ) : null}
       </dl>
 
-      {officialQuestionUrl || officialAnswerUrl ? (
-        <div className={styles.officialLinks}>
-          {officialQuestionUrl ? (
-            <a
-              href={officialQuestionUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Official question paper
-            </a>
-          ) : null}
-          {officialAnswerUrl ? (
-            <a
-              href={officialAnswerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Official answer key
-            </a>
+      {matchingMock ? (
+        <div className={styles.mockAction}>
+          <Link
+            href={`/mock-tests/${paper.examKey}/${matchingMock.setSlug}`}
+            className="button button-primary"
+          >
+            Try this mock test
+          </Link>
+          {paper.questionCount &&
+          matchingMock.questionCount < paper.questionCount ? (
+            <span className="muted">
+              {matchingMock.questionCount} of {paper.questionCount} questions
+              available
+            </span>
           ) : null}
         </div>
       ) : null}
 
-      <PaperReaderTabs paper={paper} />
+      {officialAnswerUrl && <p className="muted">Official answer key</p>}
+      <PaperReaderTabs
+        paper={
+          useReproducedPdf
+            ? {
+                ...paper,
+                questionPaperR2Url: sscGdPaper.viewerPdfUrl,
+                questionPaperOfficialUrl: null,
+              }
+            : paper
+        }
+      />
+      {useReproducedPdf && !paper.answerKeyR2Url && !officialAnswerUrl && (
+        <p className="muted">
+          Question paper reproduction · Official final key pending verification
+        </p>
+      )}
 
       <CommunityPrompt placement="paper-detail" />
 

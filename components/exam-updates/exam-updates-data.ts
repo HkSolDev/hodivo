@@ -348,6 +348,7 @@ export async function fetchExamUpdates(
     q?: string;
     limit?: number;
     cursor?: string;
+    includeArchived?: boolean;
     signal?: AbortSignal;
   } = {},
   fetchImpl: typeof fetch = fetch,
@@ -361,6 +362,7 @@ export async function fetchExamUpdates(
   if (query) params.set('q', query);
   if (options.limit) params.set('limit', String(options.limit));
   if (options.cursor) params.set('cursor', options.cursor);
+  if (options.includeArchived) params.set('includeArchived', 'true');
   const suffix = params.toString();
   try {
     const response = await fetchImpl(
@@ -436,8 +438,37 @@ export function examUpdateDetailMetadata(
   update: ExamUpdateDetail,
   origin?: string,
 ): Metadata {
+  const maxTitleLength = 69 - ' | Hodivo'.length;
+  const noticeTitle =
+    update.title
+      .trim()
+      .replace(/\s+available on the commission website$/i, '') ||
+    update.recruitment.title;
+  const titleWithRecruitment = `${noticeTitle} — ${update.recruitment.title}`;
+  let title = titleWithRecruitment;
+  if (title.length > maxTitleLength) {
+    title = noticeTitle;
+    if (title.length > maxTitleLength) {
+      // Keep the year and answer-key qualifier together on older notices.
+      const answerKey = title.match(
+        /\b(?:\d{4} )?(?:official )?(?:model|final|provisional|revised) answer key\b/i,
+      )?.[0];
+      const headBudget = answerKey ? maxTitleLength - answerKey.length - 3 : 36;
+      const head = title.slice(0, headBudget);
+      const start = /\S/.test(title[headBudget] ?? '')
+        ? head.replace(/\s+\S*$/, '')
+        : head;
+      const tailStart = title.length - (maxTitleLength - start.length - 3);
+      const tail = title.slice(tailStart);
+      const end =
+        /\S/.test(title[tailStart - 1] ?? '') && /^\S/.test(tail)
+          ? tail.replace(/^\S*\s+/, '')
+          : tail.trimStart();
+      title = `${start.trimEnd()} … ${answerKey ?? end}`;
+    }
+  }
   return publicPageMetadata({
-    title: `${update.title} — ${update.recruitment.title}`,
+    title,
     description:
       update.summary ||
       `${examUpdateKindLabel(update.kind)} update for ${update.recruitment.title} (${update.recruitment.cycleLabel}).`,

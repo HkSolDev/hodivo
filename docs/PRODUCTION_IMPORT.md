@@ -9,7 +9,7 @@ Before importing, check whether the job, exam update, or paper hub already exist
 ```sh
 curl -sS "https://api.hodivo.app/api/jobs?q=<query>"
 curl -sS "https://api.hodivo.app/api/papers"
-curl -sS "https://api.hodivo.app/api/exam-updates?q=<query>"
+curl -sS "https://api.hodivo.app/api/exam-updates?q=<query>&includeArchived=true"
 ```
 
 ## 2. Import or Patch Jobs (`POST /api/admin/import-jobs`)
@@ -96,7 +96,7 @@ node --import tsx --no-network-family-autoselection --env-file=.env \
 
 To keep research-to-production imports fast (~1–2 minutes instead of re-reconciling duplicates and bad links):
 
-1. **Deduplicate against live APIs before emitting JSON:** Check `GET /api/jobs?q=...`, `GET /api/papers`, and `GET /api/exam-updates?q=...`. Reuse existing `examKey`, `slug`, `identityKey`, and `sourceItemKey` values.
+1. **Deduplicate against live APIs before emitting JSON:** Check `GET /api/jobs?q=...`, `GET /api/papers`, and `GET /api/exam-updates?q=...&includeArchived=true`. The archive flag includes older published notices in the lookup. Reuse existing `examKey`, `slug`, `identityKey`, and `sourceItemKey` values where available.
 2. **Use `targetSlug` for corrections/patches:** When fixing age limits, fees, `examKey`, cutoffs, or `reviewedDetails` on an existing job, emit `"targetSlug": "<existing-slug>"` on the post instead of relying on source/advertisement matching.
 3. **Strict PDF rule for `papers[]`:** Only emit direct official `.pdf` URLs in `questionPaperOfficialUrl` and `answerKeyOfficialUrl` (never coaching sites or HTML index pages). Use `"papers": []` when no verified official PDF exists.
 4. **R2 10 GB free-tier discipline:** Prefer the smallest valid, linearized copy that preserves page count, text layer, and readable sample renders, and pass `--precompressed` once preflight verification has already produced that local file.

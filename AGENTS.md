@@ -8,12 +8,85 @@ batch record. Implementers must follow the frozen contracts and
 must not revise shared semantics, schemas or acceptance checks unilaterally.
 Report mismatches to the main coordinator; Hemant approves semantic revisions.
 
+### Review and verification with OpenCode
+
+Use OpenCode subagents on free models for scoped review and verification first
+to conserve the primary assistant's token budget. Give reviewers the relevant
+diff, acceptance checks, and local test commands. Keep the review read-only and
+wait for the reviewer to report findings and any checks it actually ran.
+
+If a free model hits its limit, try another available free model. Use the primary
+assistant for the remaining checks when free models are exhausted or unavailable,
+or when a finding needs direct confirmation. Report which model reviewed the work
+and distinguish its code review from test or browser results.
+
 ## Security and change checklist
 
 Follow the project-wide, always-on rules in
 `.cursor/rules/aptus-coding-safety.mdc` for scope, security, privacy, quality,
 and the required checklist. Keep this file's Hodivo-specific architecture and
 learning guidance in force as well.
+
+## Local development and release verification
+
+Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for
+all feature work, bug reproduction, imports, and development testing. Use local
+API, PostgreSQL, Redis, worker, and auth with fixtures or synthetic data. Keep
+production endpoints and credentials out of development runs. Confirm the
+affected flow and focused tests locally before any authorized production change.
+Follow the deployment runbook and report local verification and live results
+separately.
+
+When someone asks how to sign in locally, direct them to
+[Local sign-in](http://localhost:8080/api/auth/local-sign-in) and tell them to
+select **Continue as Local Student**. Google sign-in is optional. If the local
+stack is down, point them to the [startup commands](docs/LOCAL_DEVELOPMENT.md#start-a-development-session).
+
+## Required sync-worker rollout check
+
+Before replacing the production sync worker, verify the candidate image starts
+`src/worker/sync-worker.ts` and uses a worker-specific startup command. The API's
+`/health` response only proves the HTTP server is up. Verify the running worker
+command, its Redis listener, and consumer-group progress before declaring the
+rollout complete. Follow the
+[sync-worker rollout and rollback runbook](docs/SLAVE_DB_AND_SYNC.md#production-sync-worker-rollout).
+
+## Production database routing contract
+
+Before changing an API route, data loader, import, worker, cache, or deployment,
+read [Slave DB Read Split & Event-Driven Sync](docs/SLAVE_DB_AND_SYNC.md).
+
+- User-facing application data reads use the local `prismaRead` client or a
+  cache backed by it. This includes private mock-test history and resume.
+  Keep authentication, mutation validation and transactions on their existing
+  primary paths. Require a distinct `SLAVE_DATABASE_URL` in production.
+- Write through the backend API to Neon using `prisma`. Commit a durable outbox
+  event with any mutation that feeds replica reads. The Redis-driven sync worker
+  applies it to `slave-db`. Preserve this event-driven flow.
+- Trace wiring from `src/server.ts` → `buildApp()` → route registration →
+  store. Check what passing `undefined` does. Exercise the normal startup path
+  with an unreachable primary and a separate populated replica for public
+  reads. For private reads, test the replica query and owner isolation separately
+  from session verification.
+- For a new replica-backed dataset, ship the writer/outbox and worker path,
+  backfill existing rows, and verify readback before completing the rollout.
+  Report committed code, local verification and live deployment separately.
+
+## Public content discovery
+
+Before changing public routes, publishing flows, metadata, the sitemap, or
+revalidation, read [SEO Discovery Architecture](docs/SEO_DISCOVERY_ARCHITECTURE.md).
+Use the admin API for publication so the outbox and worker can sync the data,
+revalidate the public pages and sitemap, and submit eligible URLs to IndexNow.
+Keep account pages and practice attempts outside that public submission flow.
+
+Preserve existing SEO behavior during unrelated work, including public URLs and
+redirects, canonical URLs, robots rules, sitemap coverage, metadata, structured
+data, crawlable page content, internal links, and IndexNow submission. If a
+requested change would alter any of these, identify the affected URLs and the
+expected effect, and get approval for any SEO change outside the requested
+scope. Before handoff, run the focused SEO checks and verify the affected
+routes. Report live indexing separately from local checks and URL submission.
 
 ## What this is
 
@@ -38,7 +111,7 @@ eligible for. Real first user: the developer's brother.
 - Matching: plain SQL / rule-based filtering. No vector DB, no embeddings,
   no LangChain/LangGraph until a real multi-step flow demands it — do not add
   these speculatively.
-- Hosting: Vercel (`hodivo.app` frontend) + Coolify/Docker on `akash9568` (`aptus-api`, `hodivo-sync-worker`, `hodivo-slave-db`) + Neon PostgreSQL
+- Hosting (see the [deployment runbook](docs/VERCEL_AND_TUNNEL_DEPLOYMENT.md)): Cloudflare → Google Cloud Run (`hodivo-frontend-preview`, `asia-south1`) as primary `hodivo.app` origin, Vercel (`hodivo-main`) as mirror + Coolify/Docker on `akash9568` (`aptus-api`, `hodivo-sync-worker`, `hodivo-slave-db`, `hodivo-redis-public`, fallback `aptus-frontend`) + Neon PostgreSQL (writes)
 
 ## Hard rules for extraction schema
 
@@ -81,9 +154,9 @@ Postgres: notifications → web form (edu/category/DOB) → SQL filter → match
 
 - Scraping/extraction runs on a schedule (cron), never on a user request —
   N users just read the same pre-populated Postgres table.
-- Change detection: hash the raw fetched content per source; skip LLM
-  extraction if hash is unchanged since last run. No Redis — Postgres's
-  hash column is the cache.
+- Change detection: hash the raw fetched content per source and skip LLM
+  extraction if the hash is unchanged. Postgres stores this hash. Redis serves
+  the production sync stream and application caches.
 - Before sending PDF/HTML text to the LLM: trim it. Keyword-search for
   section headers (Eligibility, Age Limit, Educational Qualification,
   Category) and slice out just that window — don't send full 100+ page
@@ -131,6 +204,19 @@ For bug fixes and behavior changes, work test-first:
    expectations while keeping existing tests intact.
 4. **Re-run the full relevant test suite and focused ESLint**, report the
    before-and-after results concisely, and pause at the agreed step boundary.
+
+## SEO & Public Feature Discovery Rule
+
+Every new public Hodivo feature must follow `docs/SEO_DISCOVERY_ARCHITECTURE.md`:
+
+- **API-First Data Ingestion & Indexing Rule:** Whenever adding or updating public data (jobs, exam updates, previous-year papers, or mock tests), always call the backend/admin HTTP API (`/api/internal/ingest`, `/api/admin/import-mock-tests`, etc.) thoroughly rather than bypassing it with direct DB/SQL writes. That ensures `SyncOutbox` → `src/worker/sync-worker.ts` → `slave-db` → `src/lib/notify-jobs-revalidation.ts` (Next.js ISR + `/sitemap.xml`) → `submitIndexNowUrls` (`src/lib/indexnow.ts`) runs automatically on every change.
+- **Read-Split & Caching Invariant:** Public GET endpoints (`/api/jobs*`, `/api/papers*`, `/api/exam-updates*`, `/api/mock-tests*`, `/api/typing/*`) must read from `SLAVE_DATABASE_URL` (`prismaRead`) + Redis, never Neon. Keep public catalogue pages (`/mock-tests`, `/mock-tests/[examKey]`, `/papers*`, `/jobs/[id]`) cacheable via explicit ISR (`revalidate` + `/api/revalidate-jobs`), while keeping interactive practice execution (`[setSlug]` attempts), `/profile`, `/saved`, `/results`, and `/api/auth/*` session-gated and `no-store`.
+- Declare its route family, indexability, sitemap, IndexNow, and Google Indexing API eligibility in `lib/seo-registry.ts`.
+- Provide unique metadata, canonical URL (`https://hodivo.app/...`), and crawlable server-rendered HTML without login gates (keep private execution/attempts session-gated). Do **not** set `metadataBase` on `app/layout.tsx` (Next.js strips the trailing `/` on `https://hodivo.app/` and breaks canonical tests).
+- Preserve `public/ads.txt`, `app/indexnow-key.txt/route.ts`, `app/robots.ts`, and `app/sitemap.ts`; keep `INDEXNOW_ENABLED=false` in all preview, development, and fallback services.
+- **Docker Build Parity:** Whenever Next.js (`app/`, `components/`, `proxy.ts`) imports a new module under `lib/`, `src/lib/`, or `content/`, add the matching `COPY` instruction to `deployment/frontend.Dockerfile`.
+- Wire content mutations through `SyncOutbox` → `src/worker/sync-worker.ts` → `src/lib/notify-jobs-revalidation.ts` for ISR + `/sitemap.xml` + IndexNow.
+- Never submit non-`JobPosting` educational pages (mock tests, papers, exam updates, typing) to Google's Indexing API.
 
 ## Learning continuity
 

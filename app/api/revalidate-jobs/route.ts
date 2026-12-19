@@ -7,7 +7,11 @@ import {
 } from '@/components/jobs/catalogue-grid';
 import type { JobFilters } from '@/frontend/public-job-filters';
 import { isSafeJobId } from '@/components/jobs/job-sharing';
-import { parsePaperRevalidationQuery } from '@/src/lib/notify-jobs-revalidation';
+import {
+  parseExamUpdateRevalidationQuery,
+  parseMockTestRevalidationQuery,
+  parsePaperRevalidationQuery,
+} from '@/src/lib/notify-jobs-revalidation';
 
 // Internal endpoint: after a publication commits, the API notifies this
 // route with the same Bearer convention as /api/internal/ingest
@@ -40,10 +44,23 @@ export async function POST(request: Request) {
   }
   const params = new URL(request.url).searchParams;
   if (params.has('scope')) {
-    const paths = parsePaperRevalidationQuery(params);
+    const scope = params.get('scope');
+    const paths =
+      scope === 'mock-tests'
+        ? parseMockTestRevalidationQuery(params)
+        : scope === 'exam-updates'
+          ? parseExamUpdateRevalidationQuery(params)
+          : parsePaperRevalidationQuery(params);
     if (!paths) {
       return Response.json(
-        { error: 'Invalid paper revalidation parameters.' },
+        {
+          error:
+            scope === 'mock-tests'
+              ? 'Invalid mock-test revalidation parameters.'
+              : scope === 'exam-updates'
+                ? 'Invalid exam-update revalidation parameters.'
+                : 'Invalid paper revalidation parameters.',
+        },
         { status: 400, headers: { 'cache-control': 'no-store' } },
       );
     }

@@ -1,0 +1,57 @@
+{
+  "id": "rrb-ntpc-graduate-cbt-1-2025-v1",
+  "examKey": "rrb-ntpc-graduate",
+  "stageId": "cbt-1",
+  "paperTypeId": "cbt-1",
+  "version": "2025.1",
+  "coveredCycles": [2025],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://rrbsecunderabad.gov.in/wp-content/uploads/2025/10/Final-CEN-06-2025-21-10-2025-Publish.pdf",
+  "sourceReference": "RRB Centralised Employment Notification CEN No. 06/2025 — NTPC (Graduate) CBT-1 scheme, held 16–27 March 2026",
+  "sources": [
+    {
+      "url": "https://rrbsecunderabad.gov.in/wp-content/uploads/2025/10/Final-CEN-06-2025-21-10-2025-Publish.pdf",
+      "reference": "CEN No. 06/2025 (NTPC Graduate) — Scheme of CBT-1",
+      "supports": [
+        "CBT-1 has 100 questions: General Awareness 40, Mathematics 30 and General Intelligence & Reasoning 30",
+        "Overall duration is 90 minutes (120 minutes for PwBD candidates eligible for a scribe), with a single overall clock",
+        "Each correct answer carries 1 mark; each wrong answer attracts a penalty of 1/3 mark; unattempted questions carry 0"
+      ]
+    }
+  ],
+  "overallDurationSeconds": 5400,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "mathematics",
+      "label": "Mathematics",
+      "questionQuota": 30,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "general-intelligence-reasoning",
+      "label": "General Intelligence & Reasoning",
+      "questionQuota": 30,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "general-awareness",
+      "label": "General Awareness",
+      "questionQuota": 40,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 3,
+  "correctAwardScaled": 3,
+  "incorrectPenaltyScaled": 1,
+  "blankAwardScaled": 0,
+  "unresolvedDetails": [
+    "PwBD/scribe compensatory duration (120 minutes) is not encoded as a separate timing variant"
+  ]
+}

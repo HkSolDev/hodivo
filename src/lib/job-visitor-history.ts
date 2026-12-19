@@ -14,6 +14,10 @@ redis.call('HSET', KEYS[1], ARGV[1], ARGV[2] .. ':' .. ARGV[3])
 return 1
 `;
 
+function historyKey(jobId: string) {
+  return `hodivo:jobs:views:daily:v1:${jobId}`;
+}
+
 export function saveDailyJobVisitors(
   redis: VisitorHistoryRedis,
   jobId: string,
@@ -22,7 +26,7 @@ export function saveDailyJobVisitors(
   pollStartedAt: number,
 ) {
   return redis.eval(saveNewerCount, {
-    keys: [`hodivo:jobs:visitors:daily:v1:${jobId}`],
+    keys: [historyKey(jobId)],
     arguments: [date, String(pollStartedAt), String(visitors)],
   });
 }
@@ -31,7 +35,7 @@ export async function readDailyJobVisitors(
   redis: Pick<VisitorHistoryRedis, 'hGetAll'>,
   jobId: string,
 ) {
-  const days = await redis.hGetAll(`hodivo:jobs:visitors:daily:v1:${jobId}`);
+  const days = await redis.hGetAll(historyKey(jobId));
   return Object.fromEntries(
     Object.entries(days).flatMap(([date, entry]) => {
       const count = Number(entry.split(':')[1]);

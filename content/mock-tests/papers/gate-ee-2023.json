@@ -1,0 +1,552 @@
+{
+  "exam": {
+    "groupId": "gate",
+    "groupLabel": "GATE",
+    "examKey": "gate-ee",
+    "examName": "GATE Electrical (EE)"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "gate-ee-2023",
+    "setSlug": "2023",
+    "title": "GATE Electrical Engineering 2023 (17 MCQs)",
+    "examCycleYear": 2023,
+    "stageId": "gate-ee",
+    "stageLabel": "GATE EE",
+    "paperTypeId": "ee",
+    "paperTypeLabel": "Electrical Engineering",
+    "sittingDate": "2023-02-05",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "gate-ee-2023-q1",
+    "gate-ee-2023-q4",
+    "gate-ee-2023-q5",
+    "gate-ee-2023-q6",
+    "gate-ee-2023-q7",
+    "gate-ee-2023-q8",
+    "gate-ee-2023-q9",
+    "gate-ee-2023-q11",
+    "gate-ee-2023-q15",
+    "gate-ee-2023-q28",
+    "gate-ee-2023-q56",
+    "gate-ee-2023-q57",
+    "gate-ee-2023-q58",
+    "gate-ee-2023-q59",
+    "gate-ee-2023-q61",
+    "gate-ee-2023-q63",
+    "gate-ee-2023-q64"
+  ],
+  "questions": [
+    {
+      "id": "gate-ee-2023-q1",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 1,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "For a given vector w=[1  2  3]ᵀ, the vector normal to the plane defined by wᵀ x=1 is",
+      "options": [
+        {
+          "id": "a",
+          "text": "[-2  -2  2]ᵀ"
+        },
+        {
+          "id": "b",
+          "text": "[3  0  -1]ᵀ"
+        },
+        {
+          "id": "c",
+          "text": "[3  2  1]ᵀ"
+        },
+        {
+          "id": "d",
+          "text": "[1  2  3]ᵀ"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "Given, Wᵀ=1\n\n[1  2  3][x\ny\nz]=1\n\nWe have, vector normal to the plane =∇ F\n\n\n& =i (∂ F)/(∂ x)+ĵ (∂ F)/(∂ y)+k̂ (∂ F)/(∂ z) \n\n& =î+2 ĵ+3 k̂\n\n\n∴ Normal vector =[1  2  3]ᵀ"
+    },
+    {
+      "id": "gate-ee-2023-q4",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 4,
+      "sectionId": "control-systems",
+      "topicId": "feedback-characteristics-of-control-systems",
+      "language": "en",
+      "prompt": "Consider a unity-gain negative feedback system consisting of the plant G(s) (given below) and a proportional-integral controller. Let the proportional gain and integral gain be 3 and 1, respectively. For a unit step reference input, the final values of the controller output and the plant output, respectively, are\r\n\n\r\n\n\r\n\r\nG(s)=1/(s-1)",
+      "options": [
+        {
+          "id": "a",
+          "text": "∞, ∞"
+        },
+        {
+          "id": "b",
+          "text": "1,0"
+        },
+        {
+          "id": "c",
+          "text": "1,-1"
+        },
+        {
+          "id": "d",
+          "text": "-1,1"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "Given plant:\n\nSo,  OLTF =(3 s+1)/(s(s-1))\n\nClosed loop transfer function,\n\n\nY(s)/R(s) & =(3 s+1)/(s²+2 s+1) \n\nY(s) & =(3 s+1)/(s(s²+2 s+1))  [∵ R(s)=1/s]\n\n\nFinal value of plant,\n\nY(∞)=Lims_(s → 0) Y(s)=1\n\nFrom plant,\n\n\nX(~s) & =[R(s)-X(s)/(s-1)](3+1/~s) \n\nX(~s)[1+(3 ~s+1)/(~s(~s-1))] & =((3 ~s+1)/~s²)[∵ R(s)=1/~s] \n\nX(~s)[(s²+2 s+1)/(~s(~s-1))] & =((3 ~s+1)/~s²) \n\n⇒  X(~s) & =(3 ~s+1)(s-1)/(s(s²+2 ~s+1))\n\n\n∴ Final value of controller,\n\nx(∞)=LimsX_(s → 0) ~s(~s)=-1"
+    },
+    {
+      "id": "gate-ee-2023-q5",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 5,
+      "sectionId": "electrical-machines",
+      "topicId": "single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system",
+      "language": "en",
+      "prompt": "The following columns present various modes of induction machine operation and the ranges of slip\r\n\n\r\n\n\r\n\r\nA (Mode of operation)  B (Range of slip)\na. Running in generator mode  p) From 0.0 to 1.0\nb. Running in motor mode  q) From 1.0 to 2.0\nc. Plugging in motor mode  r) From - 1.0 to 0.0\r\n\n\r\nThe correct matching between the elements in column A with those of column B is",
+      "options": [
+        {
+          "id": "a",
+          "text": "a-r, b-p, and c-q"
+        },
+        {
+          "id": "b",
+          "text": "a-r, b-q, and c-p"
+        },
+        {
+          "id": "c",
+          "text": "a-p, b-r, and c-q"
+        },
+        {
+          "id": "d",
+          "text": "a-q, b-p, and c-r"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Torque speed characteristic of 3-φ IM :\r\n\r\n\n\r\nS > 1 ⇒ Plugging mode\r\n\n\r\n0 < S < 1 ⇒ Motoring mode\r\n\n\r\nS < 0 ⇒ Generating Mode"
+    },
+    {
+      "id": "gate-ee-2023-q6",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 6,
+      "sectionId": "electrical-machines",
+      "topicId": "single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system",
+      "language": "en",
+      "prompt": "A 10-pole, 50 ~Hz, 240 ~V, single phase induction motor runs at 540 RPM while driving rated load. The frequency of induced rotor currents due to backward field is",
+      "options": [
+        {
+          "id": "a",
+          "text": "100 ~Hz"
+        },
+        {
+          "id": "b",
+          "text": "95 ~Hz"
+        },
+        {
+          "id": "c",
+          "text": "10 ~Hz"
+        },
+        {
+          "id": "d",
+          "text": "5 ~Hz"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Synchronous speed,\n\n\nNₛ & =(120 f)/P \n\n& =(120 × 50)/10=600 rpm\n\n\nNow, forward slip,\n\n\nS & =(Nₛ-N)/Nₛ \n\n& =(600-540)/600=0.1\n\n\n∴ Backward slip =2-S=1.9\n\nThus, required frequency =1.9 × 50=95 ~Hz"
+    },
+    {
+      "id": "gate-ee-2023-q7",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 7,
+      "sectionId": "control-systems",
+      "topicId": "mathematical-models-of-physical-systems",
+      "language": "en",
+      "prompt": "A continuous-time system that is initially at rest is described by\n\n(d y(t))/(d t)+3 y(t)=2 x(t)\n\nwhere x(t) is the input voltage and y(t) is the output voltage. The impulse response of the system is",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 e^(-2 t)"
+        },
+        {
+          "id": "b",
+          "text": "1/3 e^(-2 t) u(t)"
+        },
+        {
+          "id": "c",
+          "text": "2 e^(-3 t) u(t)"
+        },
+        {
+          "id": "d",
+          "text": "2 e^(-3 t)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Given :\n\ndy(t)/dt+3 y(t)=x(t)\n\nTaking Laplace transform,\n\n\nY(~s)[s+3] & =2 X(~s) \n\nY(s)/X(~s) & =2/(s+3)\n\n\nWe have impulse response\n\n=L⁻¹ (Transfer function)\n\nSo, taking inverse Laplace transform,\n\ny(t)=2 e^(-3 t) u(t)"
+    },
+    {
+      "id": "gate-ee-2023-q8",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 8,
+      "sectionId": "signals-and-systems",
+      "topicId": "fourier-transform",
+      "language": "en",
+      "prompt": "The Fourier transform X(ω) of the signal x(t) is given by\n\n\nX(ω) & =1, for|ω| < W₀ \n\n& =0, for|ω| > W₀\n\n\nWhich one of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "x(t) tends to be an impulse as W₀ → ∞"
+        },
+        {
+          "id": "b",
+          "text": "x(0) decreases as W₀ increases"
+        },
+        {
+          "id": "c",
+          "text": "At t=π/(2 ~W₀), x(t)=-1/π"
+        },
+        {
+          "id": "d",
+          "text": "At t=π/(2 ~W₀), x(t)=1/π"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Given, \n  X(ω)={1, for|ω|<W₀\n0, for|ω|>W₀.\n\nX(ω)=rect(ω/(2 W₀))\n\nWe know,\n\nArect(t/τ)=Aτ S((ω τ)/2)\n\nBy duality,\n\nA τ Sa((t τ)/2) rightarrow 2 π Arect(ω/τ)\n\nGiven, \n2 π A=1\n\n⇒  A=1/(2 π)\n\n∴  x(t)=τ/(2 π) Sa((t τ)/2), where τ=2 ~W₀\n\nThus, \n\n  \n\nx(t)&=W₀/π Sa(W₀ t)\n\n&=1/π(sin W₀ t)/t\n\n∴  At  t&=π/2W₀, x(t)=1/(π t)\n\n\nFrom rectangular function, At  W ⇒ ∞ ,X(w)=1\n\nTaking inverse fourier transform\nx(t)=δ (t) \n\nOption (A) will be correct."
+    },
+    {
+      "id": "gate-ee-2023-q9",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 9,
+      "sectionId": "signals-and-systems",
+      "topicId": "z-transform",
+      "language": "en",
+      "prompt": "The Z-transform of a discrete signal x[n] is\n\n  \nX(z)=4z/( z-1/5 ) ( z-2/3 ) (z-3) with ROC = R\n\n Which one of the following statements is\ntrue?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is |z| > 3"
+        },
+        {
+          "id": "b",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is 2/3 < |z| < 3"
+        },
+        {
+          "id": "c",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is such that x[n] is a leftsided sequence"
+        },
+        {
+          "id": "d",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is such that x[n] is a rightsided sequence"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Z = 1, unit circle include by ROC : 2/3 < |z| < 3.\n\nTherefore DIFT of x[n] conveys for this ROC."
+    },
+    {
+      "id": "gate-ee-2023-q11",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 11,
+      "sectionId": "power-systems",
+      "topicId": "generating-power-stations",
+      "language": "en",
+      "prompt": "The expressions of fuel cost of two thermal generating units as a function of the respective power generation P_(G 1) and P_(G 2) are given as\r\n\n\r\nF₁(P_(G 1))=0.1 aP_(G 1)²+40 P_(G 1)+120 Rs /hour \r\n\n\r\n0 MW ≤ P_(G 1) ≤ 350 MW\r\n\n\r\nF₂(P_(G 2))=0.2 P_(G 2)²+30 P_(G 2)+100 Rs /hour \r\n\n\r\n0 MW ≤ P_(G 2) ≤ 300 MW\r\n\n\r\nwhere a is a constant. For a given value of a, optimal dispatch requires the total load of 290 MW to be shared as P_(G 1)=175 MW and P_(G 2) =115 MW. With the load remaining unchanged, the value of a is increased by 10 % and optimal dispatch is carried out. The changes in P_(G 1) and the total cost of generation, F(=F₁+F₂) in Rs/hour will be as follows.",
+      "options": [
+        {
+          "id": "a",
+          "text": "P_(G 1) will decrease and F will increase"
+        },
+        {
+          "id": "b",
+          "text": "Both P_(G 1) and F will increase"
+        },
+        {
+          "id": "c",
+          "text": "P_(G1) will increase and F will decrease"
+        },
+        {
+          "id": "d",
+          "text": "Both P_(G 1) and F will decrease"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "& IC₁=0.2 aP_a₁+40 \n\n& IC₂=0.4 P_a₂+30\n\n\nFor optimal dispatch,\n\nIC₁=IC₂\n\n0.2 aP_G₁+40=0.4 P_G₂+30\n\nGiven :\n\n\nP_G₁ & =175 MW and P_G₂=115 MW \n\n∴ 0.2 a × 175+40 & =0.4 × 115+30 \n\n⇒  a & =1.0286\n\n\nEconomic scheduling,\n\nP_G₁+P_G₂=290 MW\n\nNow, if a increases by 10 %, P_G₁ should be decreases and total cost of generation increases."
+    },
+    {
+      "id": "gate-ee-2023-q15",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 15,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "One million random numbers are generated from a statistically stationary process with a Gaussian distribution with mean zero and standard deviation σ₀.\n\nThe σ₀ is estimated by randomly drawing out 10,000 numbers of samples (xₙ). The estimates σ̂₁, σ̂₂ are computed in the following two ways.\n\nσ̂₁²=1/10000 ∑ₙ₌₁¹⁰⁰⁰⁰ xₙ²  σ̂₂²=1/9999 ∑ₙ₌₁¹⁰⁰⁰⁰ xₙ²\n\nWhich of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "E(σ̂₂²)=σ₀²"
+        },
+        {
+          "id": "b",
+          "text": "E(σ̂₂)=σ₀"
+        },
+        {
+          "id": "c",
+          "text": "E(σ̂₁²)=σ₀²"
+        },
+        {
+          "id": "d",
+          "text": "E(σ̂₁)=E(σ̂₂)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "We know,\n\nE[(X-X̄)²]=Var\n\nGiven,  X̄=0\n\n∴  E[X]=Var.\n\nWe have,\n\nStandard deviation, σ²\n\n=1/(N-1) ∑ₙ₌₁ⁿ xₙ² ⇒ for sample\n\nand  σ²=1/N ∑ₙ₌₁ⁿ xₙ² ⇒ For population\n\nHere, we take samples from 10⁶ numbers.\n\n∴  E(σ₂²)=σ₀² will be correct."
+    },
+    {
+      "id": "gate-ee-2023-q28",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 28,
+      "sectionId": "control-systems",
+      "topicId": "frequency-response-analysis",
+      "language": "en",
+      "prompt": "Consider a lead compensator of the form\n\nK(s)=(1+s/a)/(1+s/(β a)),  β > 1, a > 0\n\nThe frequency at which this compensator produces maximum phase lead is 4 rad / s. At this frequency, the gain amplification provided by the controller, assuming asymptotic Bodemagnitude plot of K(~s), is 6 ~dB. The values of α, β, respectively, are",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 16"
+        },
+        {
+          "id": "b",
+          "text": "2, 4"
+        },
+        {
+          "id": "c",
+          "text": "3, 5"
+        },
+        {
+          "id": "d",
+          "text": "2.66, 2.25"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "K(s)=(1+s/a)/(1+s/β)\n\nMax. phase lead occur at, ωₘ=√(a(a β))\n\n=√β\n\nGiven :  ωₘ=4 rad / sec\n\n \na √β=4  ...(1)\n\nNow,  K(s)=(1+s/a)/(1+s/(β a))\n\nPut, s=j ω\n\nK(j ωₙ)=(1+(j ωₘ)/a)/(1+(j ωₘ)/(β a))=(j wₘ)/a\n\nGiven : M=6\n\n\n20 log (4/a) & =6 \n\n⇒  a & =2\n\n\nFrom eqn. (1), we get\n\n\n2 √β & =4 \n\nβ & =4"
+    },
+    {
+      "id": "gate-ee-2023-q56",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 56,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Rafi told Mary, \"I am thinking of watching a film this weekend.\"\n\nThe following reports the above statement in indirect speech:\n\nRafi told Mary that he of watching a film that weekend.",
+      "options": [
+        {
+          "id": "a",
+          "text": "thought"
+        },
+        {
+          "id": "b",
+          "text": "is thinking"
+        },
+        {
+          "id": "c",
+          "text": "am thinking"
+        },
+        {
+          "id": "d",
+          "text": "was thinking"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "Rafi told Mary that he was thinking of watching a film that weekend."
+    },
+    {
+      "id": "gate-ee-2023-q57",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 57,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Permit: : : Enforce : Relax\n\n(By word meaning)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow"
+        },
+        {
+          "id": "b",
+          "text": "Forbid"
+        },
+        {
+          "id": "c",
+          "text": "License"
+        },
+        {
+          "id": "d",
+          "text": "Reinforce"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Enforce \\stackrelAntonym\\longrightarrow Relax\n\nSimilarly,\n\nPemit \\stackrelAntonym\\longrightarrow Forbid"
+    },
+    {
+      "id": "gate-ee-2023-q58",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 58,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "Given a fair six-faced dice where the faces are labelled ' 1 ', ' 2 ', '3', ' 4 ', '5', and ' 6 ', what is the probability of getting a ' 1 ' on the first roll of the dice and a '4' on the second roll?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1/36"
+        },
+        {
+          "id": "b",
+          "text": "1/6"
+        },
+        {
+          "id": "c",
+          "text": "5/6"
+        },
+        {
+          "id": "d",
+          "text": "1/3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Probability of getting ' t ' on the first roll,\n\nP(1)=1/6\n\nProbability of getting ' 4 ' on the second roll,\n\nP(4)=1/6\n\n∴ Required probability =1/6 × 1/6=1/36"
+    },
+    {
+      "id": "gate-ee-2023-q59",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 59,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "A recent survey shows that 65 % of tobacco users were advised to stop consuming tobacco. The survey also shows that 3 out of 10 tobacco users attempted to stop using tobacco. \n \nBased only on the information in the above passage, which one of the following options can be logically inferred with certainty?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A majority of tobacco users who were advised to stop consuming tobacco made an attempt to do so."
+        },
+        {
+          "id": "b",
+          "text": "A majority of tobacco users who were advised to stop consuming tobacco did not attempt to do so."
+        },
+        {
+          "id": "c",
+          "text": "Approximately 30 % of tobacco users successfully stopped consuming tobacco."
+        },
+        {
+          "id": "d",
+          "text": "Approximately 65 % of tobacco users successfully stopped consuming tobacco."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-q61",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 61,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Students of all the departments of a college who have successfully completed the registration process are eligible to vote in the upcoming college elections. However, by the time the due date for registration was over, it was found that suprisingly none of the students from the Department of Human Sciences had completed the registration process.\n\nBased only on the information provided above, which one of the following sets of statement(s) can be logically inferred with certainty?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(i) and (ii)"
+        },
+        {
+          "id": "b",
+          "text": "(i) and (iii)"
+        },
+        {
+          "id": "c",
+          "text": "only (i)"
+        },
+        {
+          "id": "d",
+          "text": "only (iii)"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-q63",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 63,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Which one of the options does NOT describe the passage below or follow from it?\n\nWe tend to think of cancer as a 'modern' illness because its metaphors are so modern. It is a disease of overproduction, of sudden growth, a growth that is unstoppable, tipped into the abyss of no control. Modern cell biology encourages us to imagine the cell as a molecular machine. Cancer is that machine unable to quench its intial command (to grow) and thus transform into an indestructible, self-propelled automaton.\n\n[Adapted from The Emperor of All Maladies by Siddhartha Mukherjee] (a) It is a reflection of why cancer seems so modern to most of us.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is a reflection of why cancer seems so modern to most of us."
+        },
+        {
+          "id": "b",
+          "text": "It tells us that modern cell biology uses and promotes metaphors of machinery."
+        },
+        {
+          "id": "c",
+          "text": "Modern cell biology encourages metaphors of machinery, and cancer is often imagined as a machine."
+        },
+        {
+          "id": "d",
+          "text": "Modern cell biology never uses figurative language, such as metaphors, to describe or explain anything."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-q64",
+      "sourcePaperId": "gate-ee-2023",
+      "sourceQuestionNumber": 64,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "The digit in the unit's place of the product 3⁹⁹⁹ × 7¹⁰⁰⁰ is ___",
+      "options": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "9"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "We know, 2, 3, 7 and 8 are repeat unit digit after 4th power.\r\n\n\r\nSo, 3⁹⁹⁹ × 7¹⁰⁰⁰=7 × 1=7"
+    }
+  ]
+}

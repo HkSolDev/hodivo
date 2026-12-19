@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import { prisma } from '../db.js';
 import {
   examPaperSyncEvent,
+  mockTestSetSyncEvent,
   publishConfirmedSyncEvents,
   recruitmentUpdateSyncEvent,
   sourceSyncEvent,
@@ -13,11 +14,18 @@ export const DEFAULT_OUTBOX_BATCH_LIMIT = 100;
 export const MAX_OUTBOX_BATCH_LIMIT = 500;
 
 export type OutboxEntityType =
-  'SOURCE' | 'EXAM_PAPER' | 'RECRUITMENT_UPDATE' | 'USER_JOB_TRACKING';
+  | 'SOURCE'
+  | 'EXAM_PAPER'
+  | 'RECRUITMENT_UPDATE'
+  | 'MOCK_TEST_SET'
+  | 'MOCK_TEST_ATTEMPT'
+  | 'USER_JOB_TRACKING';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
   'EXAM_PAPER',
   'RECRUITMENT_UPDATE',
+  'MOCK_TEST_SET',
+  'MOCK_TEST_ATTEMPT',
   'USER_JOB_TRACKING',
 ];
 
@@ -74,6 +82,13 @@ export async function recordRecruitmentUpdateSyncOutbox(
   return recordSyncOutbox(db, 'RECRUITMENT_UPDATE', updateId);
 }
 
+export async function recordMockTestSetSyncOutbox(
+  db: OutboxTxClient,
+  setId: string,
+) {
+  return recordSyncOutbox(db, 'MOCK_TEST_SET', setId);
+}
+
 export async function recordUserJobTrackingSyncOutbox(
   db: OutboxTxClient,
   authUserId: string,
@@ -89,6 +104,10 @@ function toOutboxSyncEvent(
   if (entityType === 'RECRUITMENT_UPDATE') {
     return recruitmentUpdateSyncEvent(entityId);
   }
+  if (entityType === 'MOCK_TEST_ATTEMPT') return { entityType, entityId };
+  if (entityType === 'MOCK_TEST_SET') {
+    return mockTestSetSyncEvent(entityId);
+  }
   if (entityType === 'USER_JOB_TRACKING') {
     return userJobTrackingSyncEvent(entityId);
   }
@@ -99,6 +118,8 @@ function toOutboxEntityType(value: string): OutboxEntityType {
   if (
     value === 'EXAM_PAPER' ||
     value === 'RECRUITMENT_UPDATE' ||
+    value === 'MOCK_TEST_SET' ||
+    value === 'MOCK_TEST_ATTEMPT' ||
     value === 'USER_JOB_TRACKING'
   ) {
     return value;

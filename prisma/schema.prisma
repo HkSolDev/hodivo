@@ -165,6 +165,7 @@ model Post {
   sourceId                  String
   source                    Source          @relation(fields: [sourceId], references: [id])
   postName                  String
+  seoTitle                  String?
   organization              String?
   postGroup                 PostGroup?
   payLevel                  String?
@@ -212,6 +213,7 @@ model Post {
   savedBy                   SavedJob[]
   appliedBy                 AppliedJob[]
   notificationEvents        NotificationOutboxEvent[]
+  studyRecommendations      PostStudyRecommendation[]
 
   @@unique([extractionCandidateId, candidatePostIndex])
   @@index([publishedAt])
@@ -267,6 +269,7 @@ model RecruitmentUpdate {
   scope               RecruitmentUpdateScope
   stage               String?
   title               String
+  seoTitle            String?
   summary             String
   officialNoticeUrl   String
   officialPublishedAt DateTime?
@@ -762,6 +765,7 @@ model ExamPaper {
   slug                     String
   examName                 String
   title                    String
+  seoTitle                 String?
   year                     Int
   stageOrPaper             String?
   language                 String?
@@ -781,6 +785,7 @@ model ExamPaper {
   autoCheckEnabled         Boolean         @default(true)
   isPublished              Boolean         @default(true)
   notificationEvents       NotificationOutboxEvent[]
+  mockQuestions            MockQuestion[]
   createdAt                DateTime        @default(now())
   updatedAt                DateTime        @updatedAt
 
@@ -792,4 +797,143 @@ model ExamPaper {
 model ExamPaperCacheRevision {
   singleton Boolean @id @default(true)
   revision  String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+}
+
+model ExamRuleVersion {
+  id                 String            @id
+  examKey            String
+  tierSlug           String
+  paperSlug          String
+  version            Int
+  coveredCycles      Json
+  verificationStatus String
+  officialSources    Json
+  config             Json
+  isPublished        Boolean           @default(false)
+  sets               MockTestSet[]
+  attempts           MockTestAttempt[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@unique([examKey, tierSlug, paperSlug, version])
+  @@index([examKey, tierSlug, paperSlug])
+}
+
+model MockQuestion {
+  id                   String     @id
+  sourcePaperId        String
+  examPaperId          String?
+  examPaper            ExamPaper? @relation(fields: [examPaperId], references: [id], onDelete: SetNull)
+  sourceQuestionNumber Int
+  section              String
+  topic                String
+  language             String     @default("en")
+  prompt               String
+  options              Json
+  correctOptionId      String
+  correctOptionIds     String[]   @default([])
+  explanation          String
+  answerSource         String
+  revision             Int        @default(1)
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  @@unique([sourcePaperId, sourceQuestionNumber, language])
+  @@index([sourcePaperId])
+  @@index([section, topic])
+  @@index([examPaperId])
+}
+
+model StudyResource {
+  id           String                    @id @default(cuid())
+  title        String
+  category     String
+  internalPath String?                   @unique
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  offers       StudyResourceOffer[]
+  posts        PostStudyRecommendation[]
+}
+
+model StudyResourceProvider {
+  key    String               @id
+  name   String
+  active Boolean              @default(true)
+  offers StudyResourceOffer[]
+}
+
+model StudyResourceOffer {
+  id             String                @id @default(cuid())
+  resourceId     String
+  resource       StudyResource         @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  providerKey    String
+  provider       StudyResourceProvider @relation(fields: [providerKey], references: [key], onDelete: Restrict)
+  // Provider listing ID or a normalized key for a verified retailer search.
+  offerKey       String
+  productId      String?
+  searchQuery    String?
+  destinationUrl String
+  priceMinor     Int?
+  currency       String?               @db.Char(3)
+  active         Boolean               @default(true)
+  verifiedAt     DateTime
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([providerKey, offerKey])
+  @@index([resourceId])
+}
+
+model PostStudyRecommendation {
+  postId     String
+  post       Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   StudyResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  reason     String
+  position   Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@id([postId, resourceId])
+  @@index([postId, position])
+  @@index([resourceId])
+}
+
+model MockTestSet {
+  id            String            @id
+  examKey       String
+  setSlug       String
+  title         String
+  seoTitle      String?
+  questionIds   Json
+  ruleVersionId String?
+  ruleVersion   ExamRuleVersion?  @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+  isCountOnly   Boolean           @default(true)
+  attempts      MockTestAttempt[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([examKey, setSlug])
+  @@index([examKey])
+}
+
+model MockTestAttempt {
+  id                String           @id @default(cuid())
+  setId             String
+  set               MockTestSet      @relation(fields: [setId], references: [id], onDelete: Cascade)
+  ownerToken        String
+  questionIds       Json
+  questionSnapshots Json
+  ruleVersionId     String?
+  ruleVersion       ExamRuleVersion? @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+  selections        Json             @default("{}")
+  status            String           @default("in_progress")
+  result            Json?
+  priorAttemptId    String?
+  finalizedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([setId])
+  @@index([ownerToken])
 }

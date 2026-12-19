@@ -1,4 +1,5 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
+import { prismaRead } from './db.js';
 import { registerTypingPracticeRoutes } from './routes/typing-practice.js';
 import { registerTypingAttemptsRoutes } from './routes/typing-attempts.js';
 import { registerTypingLeaderboardRoutes } from './routes/typing-leaderboard.js';
@@ -8,6 +9,7 @@ import { createPublicJobsCache } from './lib/public-jobs-cache.js';
 import { createPublicPapersCache } from './lib/public-papers-cache.js';
 import { registerPublicRoutes } from './routes/public.js';
 import { registerPublicPapersRoutes } from './routes/papers.js';
+import { registerMockTestRoutes } from './routes/mock-tests.js';
 import { handleMatch } from './routes/match.js';
 import { handleExplain } from './routes/explain.js';
 import { handleIngest } from './routes/ingest.js';
@@ -24,6 +26,10 @@ import {
   registerImportPapersRoutes,
   type ImportPapersRouteDeps,
 } from './routes/import-papers.js';
+import {
+  registerImportMockTestsRoutes,
+  type ImportMockTestsRouteDeps,
+} from './routes/import-mock-tests.js';
 import {
   registerExamUpdatesRoutes,
   type ExamUpdatesRouteDeps,
@@ -53,6 +59,7 @@ export function buildApp(
   adminDeps?: SyncRetryRouteDeps &
     ImportJobsRouteDeps &
     ImportPapersRouteDeps &
+    ImportMockTestsRouteDeps &
     ExamUpdatesRouteDeps,
 ) {
   const app = Fastify({
@@ -128,17 +135,19 @@ export function buildApp(
   }
   const appAuth =
     auth ?? (config ? createAuth(config, undefined, authStorage) : null);
-  if (appAuth) registerAuthRoutes(app, appAuth);
+  if (appAuth) registerAuthRoutes(app, appAuth, config?.localDummy);
   registerReviewDraftRoutes(app, appAuth, env);
   registerSyncRetryRoutes(app, env, adminDeps);
   registerImportJobsRoutes(app, env, adminDeps);
   registerImportPapersRoutes(app, env, adminDeps);
+  registerImportMockTestsRoutes(app, env, adminDeps);
   registerExamUpdatesRoutes(app, env, database, adminDeps);
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
   registerAppliedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);
   registerTypingLeaderboardRoutes(app, appAuth);
+  registerMockTestRoutes(app, appAuth, undefined, database ?? prismaRead);
   const options = { schema: { body: { type: 'object' } } };
   const protectedOptions = {
     ...options,

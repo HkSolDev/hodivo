@@ -8,19 +8,20 @@ import {
 test('refreshes IST days and preserves the final day of a closed job', async () => {
   const saved = new Map<string, number>();
   const windows: string[][] = [];
-  const config = { token: 'fixture', projectId: 'fixture', teamId: 'fixture' };
+  const config = {
+    token: 'fixture',
+    accountId: 'fixture',
+    hostname: 'hodivo.app',
+  };
   let todayVisitors = 12;
-  const request: typeof fetch = async (input) => {
-    const query = new URL(String(input)).searchParams;
-    const since = query.get('since') ?? '';
-    windows.push([since, query.get('until') ?? '']);
+  const request: typeof fetch = async (_input, options) => {
+    const {
+      variables: { filter },
+    } = JSON.parse(String(options?.body));
+    const since = filter.datetime_geq;
+    windows.push([since, filter.datetime_lt]);
     const visitors = since === '2026-11-29T18:30:00.000Z' ? 20 : todayVisitors;
-    return Response.json({
-      data: [
-        { requestPath: '/jobs/open-job', visitors },
-        { requestPath: '/jobs/closed-job', visitors },
-      ],
-    });
+    return cloudflareResponse(['/jobs/open-job', '/jobs/closed-job'], visitors);
   };
   async function refresh(now: Date) {
     await refreshDailyJobVisitors(
@@ -60,22 +61,22 @@ test('refreshes IST days and preserves the final day of a closed job', async () 
     ['2026-11-30T18:30:00.000Z', '2026-12-01T04:00:00.000Z'],
   ]);
   assert.deepEqual([...saved.entries()].sort(), [
-    ['hodivo:jobs:visitors:daily:v1:closed:2026-11-30', 20],
-    ['hodivo:jobs:visitors:daily:v1:open:2026-11-30', 20],
-    ['hodivo:jobs:visitors:daily:v1:open:2026-12-01', 15],
+    ['hodivo:jobs:views:daily:v1:closed:2026-11-30', 20],
+    ['hodivo:jobs:views:daily:v1:open:2026-11-30', 20],
+    ['hodivo:jobs:views:daily:v1:open:2026-12-01', 15],
   ]);
 });
 
 test('backfill imports completed days once per date and skips traffic outside publication and deadline', async () => {
   const saved = new Map<string, number>();
   const daysQueried: string[] = [];
-  const request: typeof fetch = async (input) => {
-    const query = new URL(String(input)).searchParams;
-    const since = query.get('since') ?? '';
+  const request: typeof fetch = async (_input, options) => {
+    const {
+      variables: { filter },
+    } = JSON.parse(String(options?.body));
+    const since = filter.datetime_geq;
     daysQueried.push(since);
-    return Response.json({
-      data: [{ requestPath: '/jobs/job-a', visitors: 20 }],
-    });
+    return cloudflareResponse(['/jobs/job-a'], 20);
   };
   const redis = {
     hGetAll: () => Promise.resolve({}),
@@ -88,7 +89,11 @@ test('backfill imports completed days once per date and skips traffic outside pu
       return 1;
     },
   };
-  const config = { token: 'fixture', projectId: 'fixture', teamId: 'fixture' };
+  const config = {
+    token: 'fixture',
+    accountId: 'fixture',
+    hostname: 'hodivo.app',
+  };
   const findJobs = () =>
     Promise.resolve([
       {
@@ -127,3 +132,20 @@ test('backfill imports completed days once per date and skips traffic outside pu
     /completed IST dates/,
   );
 });
+
+function cloudflareResponse(paths: string[], count: number) {
+  return Response.json({
+    data: {
+      viewer: {
+        accounts: [
+          {
+            rumPageloadEventsAdaptiveGroups: paths.map((requestPath) => ({
+              dimensions: { requestPath },
+              count,
+            })),
+          },
+        ],
+      },
+    },
+  });
+}

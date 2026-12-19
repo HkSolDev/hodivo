@@ -62,6 +62,7 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
       {activeTab === 'question' ? (
         <PdfCanvasViewer
           key="question"
+          inlineOnly
           url={paper.questionPaperR2Url}
           officialUrl={paper.questionPaperOfficialUrl}
           sizeBytes={paper.questionPaperSizeBytes}
@@ -70,6 +71,7 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
       ) : (
         <PdfCanvasViewer
           key="answer"
+          inlineOnly
           url={paper.answerKeyR2Url}
           officialUrl={paper.answerKeyOfficialUrl}
           sizeBytes={paper.answerKeySizeBytes}

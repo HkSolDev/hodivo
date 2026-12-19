@@ -1,4 +1,18 @@
+import { submitIndexNowUrls } from './indexnow.js';
+
 const SAFE_PAPER_SEGMENT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function isValidSlugSegment(
+  value: string | undefined,
+  maxLength: number,
+): boolean {
+  return (
+    value !== undefined &&
+    value === value.trim() &&
+    value.length <= maxLength &&
+    SAFE_PAPER_SEGMENT_RE.test(value)
+  );
+}
 
 export function parsePaperRevalidationQuery(
   params: URLSearchParams,
@@ -18,20 +32,12 @@ export function parsePaperRevalidationQuery(
 
   const examKey = examKeys[0];
   const paperSlug = paperSlugs[0];
-  if (
-    examKey !== undefined &&
-    (examKey !== examKey.trim() ||
-      examKey.length > 128 ||
-      !SAFE_PAPER_SEGMENT_RE.test(examKey))
-  ) {
+  if (examKey !== undefined && !isValidSlugSegment(examKey, 128)) {
     return null;
   }
   if (
     paperSlug !== undefined &&
-    (examKey === undefined ||
-      paperSlug !== paperSlug.trim() ||
-      paperSlug.length > 200 ||
-      !SAFE_PAPER_SEGMENT_RE.test(paperSlug))
+    (examKey === undefined || !isValidSlugSegment(paperSlug, 200))
   ) {
     return null;
   }
@@ -39,6 +45,66 @@ export function parsePaperRevalidationQuery(
   const paths = ['/papers'];
   if (examKey) paths.push(`/papers/${examKey}`);
   if (examKey && paperSlug) paths.push(`/papers/${examKey}/${paperSlug}`);
+  paths.push('/sitemap.xml');
+  return paths;
+}
+
+export function parseMockTestRevalidationQuery(
+  params: URLSearchParams,
+): string[] | null {
+  const scopes = params.getAll('scope');
+  const examKeys = params.getAll('examKey');
+  const setSlugs = params.getAll('setSlug');
+  if (
+    scopes.length !== 1 ||
+    scopes[0] !== 'mock-tests' ||
+    examKeys.length > 1 ||
+    setSlugs.length > 1 ||
+    params.size !== scopes.length + examKeys.length + setSlugs.length
+  ) {
+    return null;
+  }
+
+  const examKey = examKeys[0];
+  const setSlug = setSlugs[0];
+  if (examKey !== undefined && !isValidSlugSegment(examKey, 128)) {
+    return null;
+  }
+  if (
+    setSlug !== undefined &&
+    (examKey === undefined || !isValidSlugSegment(setSlug, 200))
+  ) {
+    return null;
+  }
+
+  const paths = ['/mock-tests'];
+  if (examKey) paths.push(`/mock-tests/${examKey}`);
+  if (examKey && setSlug) paths.push(`/mock-tests/${examKey}/${setSlug}`);
+  paths.push('/sitemap.xml');
+  return paths;
+}
+
+export function parseExamUpdateRevalidationQuery(
+  params: URLSearchParams,
+): string[] | null {
+  const scopes = params.getAll('scope');
+  const slugs = params.getAll('slug');
+  if (
+    scopes.length !== 1 ||
+    scopes[0] !== 'exam-updates' ||
+    slugs.length > 1 ||
+    params.size !== scopes.length + slugs.length
+  ) {
+    return null;
+  }
+
+  const slug = slugs[0];
+  if (slug !== undefined && !isValidSlugSegment(slug, 200)) {
+    return null;
+  }
+
+  const paths = ['/exam-updates'];
+  if (slug) paths.push(`/exam-updates/${slug}`);
   paths.push('/sitemap.xml');
   return paths;
 }
@@ -77,7 +143,7 @@ export async function notifyJobsRevalidated(
   env: NodeJS.ProcessEnv = process.env,
   jobId?: string,
 ): Promise<boolean> {
-  return postRevalidation(
+  const ok = await postRevalidation(
     env,
     (endpoint) => {
       if (jobId !== undefined) endpoint.searchParams.set('jobId', jobId);
@@ -86,13 +152,18 @@ export async function notifyJobsRevalidated(
     jobId === undefined ? 15_000 : 3_000,
     'jobs',
   );
+  if (ok) {
+    const paths = jobId ? ['/jobs', `/jobs/${jobId}`] : ['/', '/jobs'];
+    await submitIndexNowUrls(paths, { env });
+  }
+  return ok;
 }
 
 export async function notifyPapersRevalidated(
   env: NodeJS.ProcessEnv = process.env,
   options?: { examKey?: string; slug?: string },
 ): Promise<boolean> {
-  return postRevalidation(
+  const ok = await postRevalidation(
     env,
     (endpoint) => {
       endpoint.searchParams.set('scope', 'papers');
@@ -106,4 +177,67 @@ export async function notifyPapersRevalidated(
     3_000,
     'papers',
   );
+  if (ok) {
+    const paths = ['/papers'];
+    const examKey = options?.examKey?.trim();
+    const slug = options?.slug?.trim();
+    if (examKey) paths.push(`/papers/${examKey}`);
+    if (examKey && slug) paths.push(`/papers/${examKey}/${slug}`);
+    await submitIndexNowUrls(paths, { env });
+  }
+  return ok;
+}
+
+export async function notifyMockTestsRevalidated(
+  env: NodeJS.ProcessEnv = process.env,
+  options?: { examKey?: string; setSlug?: string },
+): Promise<boolean> {
+  const ok = await postRevalidation(
+    env,
+    (endpoint) => {
+      endpoint.searchParams.set('scope', 'mock-tests');
+      const examKey = options?.examKey?.trim();
+      const setSlug = options?.setSlug?.trim();
+      if (examKey) {
+        endpoint.searchParams.set('examKey', examKey);
+        if (setSlug) endpoint.searchParams.set('setSlug', setSlug);
+      }
+    },
+    3_000,
+    'mock-tests',
+  );
+  if (ok) {
+    const paths = ['/mock-tests'];
+    const examKey = options?.examKey?.trim();
+    const setSlug = options?.setSlug?.trim();
+    if (examKey) paths.push(`/mock-tests/${examKey}`);
+    if (examKey && setSlug) paths.push(`/mock-tests/${examKey}/${setSlug}`);
+    await submitIndexNowUrls(paths, { env });
+  }
+  return ok;
+}
+
+export async function notifyExamUpdatesRevalidated(
+  env: NodeJS.ProcessEnv = process.env,
+  options?: { slug?: string },
+): Promise<boolean> {
+  const ok = await postRevalidation(
+    env,
+    (endpoint) => {
+      endpoint.searchParams.set('scope', 'exam-updates');
+      const slug = options?.slug?.trim();
+      if (slug) {
+        endpoint.searchParams.set('slug', slug);
+      }
+    },
+    3_000,
+    'exam-updates',
+  );
+  if (ok) {
+    const paths = ['/exam-updates'];
+    const slug = options?.slug?.trim();
+    if (slug) paths.push(`/exam-updates/${slug}`);
+    await submitIndexNowUrls(paths, { env });
+  }
+  return ok;
 }

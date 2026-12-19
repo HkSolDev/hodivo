@@ -15,84 +15,87 @@ type VisitorJob = {
 };
 
 type DailyRefresh = {
-  redis: Parameters<typeof saveDailyJobVisitors>[0];
   config: Parameters<typeof fetchJobVisitorCounts>[0];
   findJobs: (paths: string[]) => Promise<ReadonlyArray<VisitorJob>>;
   request: typeof fetch;
-  knownPaths?: Parameters<typeof fetchJobVisitorCounts>[4];
 };
 
 function indiaMidnight(date: string) {
   return new Date(`${date}T00:00:00+05:30`);
 }
 
-async function refreshDay(
-  { redis, config, findJobs, request, knownPaths }: DailyRefresh,
+async function collectDay(
+  { config, findJobs, request }: DailyRefresh,
   since: Date,
   until: Date,
-  startedAt: number,
 ) {
-  if (since.getTime() === until.getTime()) return;
+  if (since.getTime() === until.getTime()) return [];
   const date = indiaDateKey(since);
-  const counts = await fetchJobVisitorCounts(
-    config,
-    since,
-    until,
-    request,
-    knownPaths,
-  );
-  if (!counts.size) return;
+  const counts = await fetchJobVisitorCounts(config, since, until, request);
+  if (!counts.size) return [];
 
   const jobs = await findJobs([...counts.keys()]);
   const byId = await resolveJobVisitorCounts(counts, () =>
     Promise.resolve(jobs),
   );
-  await Promise.all(
-    jobs.map(async ({ id, publishedAt, applicationLastDate }) => {
-      const visitors = byId.get(id);
-      if (
-        visitors === undefined ||
-        !publishedAt ||
-        publishedAt >= until ||
-        (applicationLastDate &&
-          applicationLastDate.toISOString().slice(0, 10) < date)
-      )
-        return;
+  return jobs.flatMap(({ id, publishedAt, applicationLastDate }) => {
+    const count = byId.get(id);
+    if (
+      count === undefined ||
+      !publishedAt ||
+      publishedAt >= until ||
+      (applicationLastDate &&
+        applicationLastDate.toISOString().slice(0, 10) < date)
+    )
+      return [];
+    return [{ id, date, count }];
+  });
+}
 
-      await saveDailyJobVisitors(redis, id, date, visitors, startedAt);
-    }),
+export async function collectDailyJobCounts(options: DailyRefresh, now: Date) {
+  const today = indiaMidnight(indiaDateKey(now));
+  const yesterday = new Date(today.getTime() - DAY_MS);
+  const days = await Promise.all([
+    collectDay(options, yesterday, today),
+    collectDay(options, today, now),
+  ]);
+  return days.flat();
+}
+
+export async function saveDailyJobCounts(
+  redis: Parameters<typeof saveDailyJobVisitors>[0],
+  counts: Awaited<ReturnType<typeof collectDailyJobCounts>>,
+  now: Date,
+) {
+  await Promise.all(
+    counts.map(({ id, date, count }) =>
+      saveDailyJobVisitors(redis, id, date, count, now.getTime()),
+    ),
   );
 }
 
 export async function refreshDailyJobVisitors(
-  redis: DailyRefresh['redis'],
+  redis: Parameters<typeof saveDailyJobVisitors>[0],
   config: DailyRefresh['config'],
   findJobs: DailyRefresh['findJobs'],
   now = new Date(),
   request = fetch,
-  knownPaths?: DailyRefresh['knownPaths'],
 ) {
-  const today = indiaMidnight(indiaDateKey(now));
-  const yesterday = new Date(today.getTime() - DAY_MS);
-  const options = { redis, config, findJobs, request, knownPaths };
-  const results = await Promise.allSettled([
-    refreshDay(options, yesterday, today, now.getTime()),
-    refreshDay(options, today, now, now.getTime()),
-  ]);
-  for (const result of results) {
-    if (result.status === 'rejected') throw result.reason;
-  }
+  const counts = await collectDailyJobCounts(
+    { config, findJobs, request },
+    now,
+  );
+  await saveDailyJobCounts(redis, counts, now);
 }
 
 export async function backfillDailyJobVisitors(
-  redis: DailyRefresh['redis'],
+  redis: Parameters<typeof saveDailyJobVisitors>[0],
   config: DailyRefresh['config'],
   findJobs: DailyRefresh['findJobs'],
   from: string,
   through: string,
   now = new Date(),
   request = fetch,
-  knownPaths?: DailyRefresh['knownPaths'],
 ) {
   const start = indiaMidnight(from);
   const end = indiaMidnight(through);
@@ -109,13 +112,13 @@ export async function backfillDailyJobVisitors(
     );
   }
 
-  const options = { redis, config, findJobs, request, knownPaths };
+  const options = { config, findJobs, request };
   for (let day = start.getTime(); day <= end.getTime(); day += DAY_MS) {
-    await refreshDay(
+    const counts = await collectDay(
       options,
       new Date(day),
       new Date(day + DAY_MS),
-      now.getTime(),
     );
+    await saveDailyJobCounts(redis, counts, now);
   }
 }

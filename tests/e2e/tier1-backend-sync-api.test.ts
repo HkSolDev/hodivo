@@ -1629,6 +1629,36 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
         isPublished: true,
       },
     });
+    await dualDb.slaveDb.mockQuestion.create({
+      data: {
+        id: 'ssc-cgl-zero-neon-q1',
+        sourcePaperId: 'ssc-cgl-zero-neon',
+        sourceQuestionNumber: 1,
+        section: 'quantitative-aptitude',
+        topic: 'percentage',
+        language: 'en',
+        prompt: 'What is 10% of 200?',
+        options: [
+          { id: 'a', text: '10' },
+          { id: 'b', text: '20' },
+          { id: 'c', text: '30' },
+          { id: 'd', text: '40' },
+        ],
+        correctOptionId: 'b',
+        explanation: '10% of 200 is 20.',
+        answerSource: 'official_final',
+      },
+    });
+    await dualDb.slaveDb.mockTestSet.create({
+      data: {
+        id: 'set-ssc-cgl-zero-neon',
+        examKey: 'ssc-cgl',
+        setSlug: '2024-tier-2-paper-1-zero-neon',
+        title: 'SSC CGL Zero Neon Set',
+        questionIds: ['ssc-cgl-zero-neon-q1'],
+        isCountOnly: true,
+      },
+    });
 
     const api = await startBackendApiServer({
       masterUrl: DEAD_NEON_URL,
@@ -1654,6 +1684,26 @@ describe('Tier 1 Backend, Sync & Public API E2E (F1–F16)', () => {
     const r4 = await fetch(`${api.url}/api/jobs/${post.id}`);
     assert.equal(r4.status, 200);
     assert.equal(((await r4.json()) as { papers: unknown[] }).papers.length, 1);
+
+    const r5 = await fetch(`${api.url}/api/mock-tests`);
+    assert.equal(r5.status, 200);
+    assert.equal(((await r5.json()) as { exams: unknown[] }).exams.length, 1);
+
+    const r6 = await fetch(`${api.url}/api/mock-tests/ssc-cgl`);
+    assert.equal(r6.status, 200);
+    assert.equal(
+      ((await r6.json()) as { totalQuestions: number }).totalQuestions,
+      1,
+    );
+
+    const r7 = await fetch(
+      `${api.url}/api/mock-tests/ssc-cgl/2024-tier-2-paper-1-zero-neon`,
+    );
+    assert.equal(r7.status, 200);
+    assert.equal(
+      ((await r7.json()) as { setSlug: string }).setSlug,
+      '2024-tier-2-paper-1-zero-neon',
+    );
   });
 
   it('T1-25 (F4, F16): GET /api/jobs/:id cache refreshes when a linked ExamPaper is published on slaveDb', async (t) => {

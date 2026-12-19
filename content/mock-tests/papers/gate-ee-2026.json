@@ -1,0 +1,769 @@
+{
+  "exam": {
+    "groupId": "gate",
+    "groupLabel": "GATE",
+    "examKey": "gate-ee",
+    "examName": "GATE Electrical (EE)"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "gate-ee-2026",
+    "setSlug": "2026",
+    "title": "GATE Electrical Engineering 2026 (24 MCQs)",
+    "examCycleYear": 2026,
+    "stageId": "gate-ee",
+    "stageLabel": "GATE EE",
+    "paperTypeId": "ee",
+    "paperTypeLabel": "Electrical Engineering",
+    "sittingDate": "2026-02-07",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "gate-ee-2026-q1",
+    "gate-ee-2026-q2",
+    "gate-ee-2026-q3",
+    "gate-ee-2026-q4",
+    "gate-ee-2026-q5",
+    "gate-ee-2026-q6",
+    "gate-ee-2026-q7",
+    "gate-ee-2026-q8",
+    "gate-ee-2026-q10",
+    "gate-ee-2026-q11",
+    "gate-ee-2026-q16",
+    "gate-ee-2026-q21",
+    "gate-ee-2026-q26",
+    "gate-ee-2026-q30",
+    "gate-ee-2026-q32",
+    "gate-ee-2026-q39",
+    "gate-ee-2026-q40",
+    "gate-ee-2026-q42",
+    "gate-ee-2026-q43",
+    "gate-ee-2026-q56",
+    "gate-ee-2026-q58",
+    "gate-ee-2026-q59",
+    "gate-ee-2026-q61",
+    "gate-ee-2026-q65"
+  ],
+  "questions": [
+    {
+      "id": "gate-ee-2026-q1",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 1,
+      "sectionId": "signals-and-systems",
+      "topicId": "z-transform",
+      "language": "en",
+      "prompt": "Consider the infinite-length, discrete-time sequence x[n] = 0.9^(|n|), where n is an integer.\n\nThe region of convergence of its Z-transform X(z) is given by:\n(Note: z is a complex variable)",
+      "options": [
+        {
+          "id": "a",
+          "text": "|z| > 0.9"
+        },
+        {
+          "id": "b",
+          "text": "|z| < 0.9"
+        },
+        {
+          "id": "c",
+          "text": "0.9 < |z| < 1/0.9"
+        },
+        {
+          "id": "d",
+          "text": "{z  such that  |z| < 0.9} ∪ {z  such that  |z| > 1/0.9}"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Split x[n] = 0.9^(|n|) into two parts:\n\n Causal part: 0.9ⁿu[n] \n ROC: |z| > 0.9\n Anti-causal part: 0.9⁻ⁿu[-n-1] \n ROC: |z| < 1/0.9\n\nROC of bilateral Z-transform = intersection:\n0.9 < |z| < 1/0.9\n\nAnswer: (C)"
+    },
+    {
+      "id": "gate-ee-2026-q2",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 2,
+      "sectionId": "signals-and-systems",
+      "topicId": "sampling",
+      "language": "en",
+      "prompt": "Let x_c(t) be any continuous-time periodic signal with period T. It is sampled uniformly with a sampling period T_s where T_s ≠ T, resulting in the discrete sequence\n\nx[n] = x_c(nT_s), where n is an integer.\n\nWhich one of the following statements is correct about x[n]?",
+      "options": [
+        {
+          "id": "a",
+          "text": "x[n] will always be periodic with period T/T_s for all values of T/T_s"
+        },
+        {
+          "id": "b",
+          "text": "x[n] will always be periodic with period 1 for all values of T/T_s"
+        },
+        {
+          "id": "c",
+          "text": "x[n] will never be periodic"
+        },
+        {
+          "id": "d",
+          "text": "x[n] will be periodic if and only if T/T_s is a rational number"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "For x[n] = x_c(nT_s) to be periodic with integer period N:\nx_c(nT_s) = x_c((n+N)T_s)\n\nThis requires NT_s = kT for some integer k.\n⇒ T/T_s = N/k ∈ Q (rational)\n\nx[n] is periodic if and only if T/T_s is rational.\n\nAnswer: (D)"
+    },
+    {
+      "id": "gate-ee-2026-q3",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 3,
+      "sectionId": "control-systems",
+      "topicId": "time-response-analysis",
+      "language": "en",
+      "prompt": "The Laplace transform of the step response of a system is given by\n\nY(s) = 100/(s(s + 100))\n\nThe rise time is defined as the time taken for the response to go from 0.1 to 0.9 of its final value. The settling time is defined as the time taken for the response to reach 0.98 of its final value.\n\nFor this system, the rise time (T_r), settling time (T_s), and time constant (T_c), all expressed in seconds, are",
+      "options": [
+        {
+          "id": "a",
+          "text": "T_r = 0.022,\\ T_s = 0.04,\\ T_c = 0.01"
+        },
+        {
+          "id": "b",
+          "text": "T_r = 0.22,\\ T_s = 0.404,\\ T_c = 0.01"
+        },
+        {
+          "id": "c",
+          "text": "T_r = 2.2,\\ T_s = 4.04,\\ T_c = 1.01"
+        },
+        {
+          "id": "d",
+          "text": "T_r = 22,\\ T_s = 40.4,\\ T_c = 10.1"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Step response: y(t) = 1 - e^(-100t)\n\nTime constant: T_c = 1/100 = 0.01 s\n\nRise time (0.1 to 0.9):\nt₁ = -ln(0.9)/100 ≈ 0.00105 s\nt₂ = -ln(0.1)/100 ≈ 0.02303 s\nT_r = t₂ - t₁ ≈ 0.022 s\n\nSettling time (to 0.98):\n0.98 = 1 - e^(-100T_s) ⇒ T_s = -ln(0.02)/100 ≈ 0.04s"
+    },
+    {
+      "id": "gate-ee-2026-q4",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 4,
+      "sectionId": "engineering-mathematics",
+      "topicId": "differential-equations",
+      "language": "en",
+      "prompt": "Consider the following differential equation:\n\nt²d²y/dt² + 7tdy/dt + 8ty = 10sin(t)\n\nWhich one of the following options is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is a linear differential equation"
+        },
+        {
+          "id": "b",
+          "text": "It is a nonlinear differential equation"
+        },
+        {
+          "id": "c",
+          "text": "It is a time-invariant differential equation"
+        },
+        {
+          "id": "d",
+          "text": "It is a second-order partial differential equation"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Check linearity: The equation is linear in y and its derivatives dy/dt, d^2y/dt².\n\nThe coefficients t², 7t, 8t are functions of t (independent variable) - this is allowed for a linear ODE.\n\n NOT time-invariant (coefficients depend on t)\n NOT partial (only one independent variable t)\n NOT nonlinear (no products of y with itself or its derivatives)"
+    },
+    {
+      "id": "gate-ee-2026-q5",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 5,
+      "sectionId": "electromagnetic-theory",
+      "topicId": "electrostatic-fields",
+      "language": "en",
+      "prompt": "A uniform ring charge of radius R carries a total charge Q. Which one of the following options correctly quantifies the magnitude of the force on a point charge of strength q kept at the center of the ring?\n\n(ε is the permittivity of the medium)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Qq/(4πε R)"
+        },
+        {
+          "id": "b",
+          "text": "Qq/(4πε R²)"
+        },
+        {
+          "id": "c",
+          "text": "0"
+        },
+        {
+          "id": "d",
+          "text": "q/(4πε R) × Q/(2π R)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "By symmetry, the ring charge is uniformly distributed around the center.\n\nThe electric field contribution from each infinitesimal element dQ at the center has equal and opposite contributions from diametrically opposite elements.\n\nNet electric field at center = 0\n\nTherefore, force on charge q at center = qE = q × 0 = 0"
+    },
+    {
+      "id": "gate-ee-2026-q6",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 6,
+      "sectionId": "electromagnetic-theory",
+      "topicId": "time-varying-fields",
+      "language": "en",
+      "prompt": "A positive point charge with velocity v⃗ = 5x̂ enters a region having electric field E⃗ = 4ŷ and magnetic field B⃗ = -6ẑ.\n\nWhich one of the following statements is correct for the force on the charge as it enters the region?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The force will be along the magnetic field but perpendicular to the electric field"
+        },
+        {
+          "id": "b",
+          "text": "The force will be along the electric field but perpendicular to the magnetic field"
+        },
+        {
+          "id": "c",
+          "text": "The force will be perpendicular to both electric and magnetic field"
+        },
+        {
+          "id": "d",
+          "text": "The magnetic field does not exert any force on the charge"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Lorentz force: F⃗ = q(E⃗ + v⃗ × B⃗)\n\nElectric force: q · 4ŷ -> along ŷ\n\nMagnetic force:\nv⃗ × B⃗ = 5x̂ × (-6ẑ) = -30(x̂ × ẑ) = -30(-ŷ) = 30ŷ\n\nTotal force: F⃗ = q(4 + 30)ŷ = 34qŷ\n\nForce is along ŷ = along E⃗, and ŷ ⊥ ẑ (perpendicular to B⃗)."
+    },
+    {
+      "id": "gate-ee-2026-q7",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 7,
+      "sectionId": "electrical-machines",
+      "topicId": "transformers",
+      "language": "en",
+      "prompt": "A 15 kVA, 1100 V/220 V, single-phase two-winding transformer is configured as a 1.32 kV/1.1 kV autotransformer.\n\nWhat will be the rating of the autotransformer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "60 kVA"
+        },
+        {
+          "id": "b",
+          "text": "75 kVA"
+        },
+        {
+          "id": "c",
+          "text": "90 kVA"
+        },
+        {
+          "id": "d",
+          "text": "100 kVA"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "For an autotransformer formed from a two-winding transformer:\n\nS_(auto) = S_(tw) × V_H/(V_H - V_L)\n\nHere V_H = 1320 V, V_L = 1100 V (series winding = 220 V):\n\nS_(auto) = 15 × 1320/(1320 - 1100) = 15 × 1320/220 = 15 × 6 = 90 kVA"
+    },
+    {
+      "id": "gate-ee-2026-q8",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 8,
+      "sectionId": "power-systems",
+      "topicId": "load-flow-studies",
+      "language": "en",
+      "prompt": "Consider a power system with N buses, of which P are generator buses and the remaining Q are load buses (where there is no generation).\n\nAssume that there are no reactive power-limit violations at the generator buses.\n\nWhat is the size of the Jacobian matrix in the Newton-Raphson load flow method?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2N × 2N"
+        },
+        {
+          "id": "b",
+          "text": "(2N - 1 - P) × (2N - 1 - P)"
+        },
+        {
+          "id": "c",
+          "text": "(2N - Q) × (2N - Q)"
+        },
+        {
+          "id": "d",
+          "text": "(P + Q) × (P + Q)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Given:\n\r\n\r\nA power system has N buses, of which:\n\r\nP are generator buses (including the slack bus)\n\r\nQ are load (PQ) buses\n\n\r\n\r\nHence,\r\n\r\n\r\nN=P+Q\r\n\r\n\r\n\n\r\n\r\nStep 1: Count the unknown voltage angles\n\r\n\r\nIn the Newton-Raphson load flow method, the voltage angle of the slack bus is known.\n\r\n\r\nTherefore, voltage angles of all remaining buses are unknown.\r\n\r\n\r\nNumber of angle unknowns=N-1\r\n\r\n\r\n\n\r\n\r\nStep 2: Count the unknown voltage magnitudes\n\r\n\r\nVoltage magnitudes are known at generator (PV) buses and at the slack bus.\n\r\n\r\nThey are unknown only at PQ buses.\r\n\r\nTherefore,\r\n\r\n\r\nNumber of magnitude unknowns=Q\r\n\r\n\r\n\n\r\n\r\nStep 3: Total number of unknowns\n\r\n\r\n\r\n(N-1)+Q\r\n\r\n\n\r\nUsing Q=N-P,\r\n\n\r\n\r\n(N-1)+(N-P)\r\n=\r\n2N-1-P\r\n\r\n\r\n\n\r\n\r\nStep 4: Size of the Jacobian matrix\n\r\n\r\nThe Jacobian matrix is a square matrix whose order equals the total number of unknown variables.\r\n\n\r\nHence,\r\n\r\n\r\nJacobian Size\r\n=\r\n(2N-1-P)×(2N-1-P)"
+    },
+    {
+      "id": "gate-ee-2026-q10",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 10,
+      "sectionId": "electrical-machines",
+      "topicId": "synchronous-machines",
+      "language": "en",
+      "prompt": "A certain application requires power at a frequency of 16.67 Hz, while the available grid frequency is 50 Hz. A 3-phase synchronous motor connected to the 50 Hz, 3-phase grid, driving a synchronous generator, is used for this application.\n\nWhich one of the following combinations is a suitable choice for the number of poles in the motor and generator, respectively?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2, 6"
+        },
+        {
+          "id": "b",
+          "text": "6, 2"
+        },
+        {
+          "id": "c",
+          "text": "4, 6"
+        },
+        {
+          "id": "d",
+          "text": "6, 4"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Synchronous speed formula: N_s = 120f/P\n\nMotor on 50 Hz grid with P_m = 6 poles:\nN_s = (120 × 50)/6 = 1000 rpm\n\nGenerator must produce 16.67 Hz at 1000 rpm:\nf_g = (P_g × N_s)/120 = 16.67\nP_g = (16.67 × 120)/1000 = 2 poles\n\nShortcut: Since\r\n\n\r\n\r\nf_m/f_g\r\n=\r\n50/16.67\r\n≈ 3\r\n\r\n\r\nand both machines run at the same speed,\r\n\r\n\r\nP_m/P_g=3\r\n\r\n\n\r\nSo simply choose the option where the motor poles : generator poles = 3 : 1."
+    },
+    {
+      "id": "gate-ee-2026-q11",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 11,
+      "sectionId": "electrical-machines",
+      "topicId": "three-phase-induction-machines",
+      "language": "en",
+      "prompt": "Which one of the following options is correct regarding the typical double-squirrel-cage structure used in induction motors?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At starting, a larger portion of the rotor current flows in the outer cage"
+        },
+        {
+          "id": "b",
+          "text": "At starting, a larger portion of the rotor current flows in the inner cage"
+        },
+        {
+          "id": "c",
+          "text": "At rated speed, most of the rotor current flows in the outer cage"
+        },
+        {
+          "id": "d",
+          "text": "The purpose of the double-squirrel-cage structure is to lower the effective rotor resistance at starting"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Concept of Double-Squirrel-Cage Induction Motor\n\n\r\n\r\nA double-squirrel-cage rotor consists of two cages:\r\n\n\r\n1. Outer cage\n\r\n  - High resistance\n\r\n  - Low reactance\n\n\r\n\r\n2. Inner cage\n\r\n  - Low resistance\n\r\n  - High reactance\r\n\r\n\n\r\n\r\nAt starting:\n\r\n\r\nThe slip is\r\n\r\n\r\ns=1\r\n. \r\n\r\nTherefore, rotor frequency is maximum, and rotor reactance becomes significant.\r\n\r\nSince the inner cage has high reactance, its impedance is large:\r\n\n\r\n\r\nZ_(inner)\r\n=\r\nR_(inner)\r\n+\r\njX_(inner)\r\n\r\n\r\nwith\r\n\r\n\r\nX_(inner) \\gg X_(outer)\r\n\r\n\n\r\nHence, most of the rotor current flows through the outer cage, which has lower impedance.\r\n\r\nThe high resistance of the outer cage provides a high starting torque.\r\n\r\n\n\r\n\r\nAt rated speed:\n\r\n\r\nThe slip is very small.\r\n\r\nHence rotor frequency is low and rotor reactance becomes negligible.\r\n\r\nCurrent distribution is then determined mainly by resistance.\r\n\r\nSince\r\n\r\n\r\nR_(inner) < R_(outer)\r\n\r\n\r\nmost of the rotor current flows through the inner cage.\r\n\r\nThus the motor behaves like a low-resistance rotor during normal operation, giving good efficiency.\r\n\r\n\n\r\nThe purpose is actually to obtain high effective rotor resistance at starting and low effective rotor resistance during normal running."
+    },
+    {
+      "id": "gate-ee-2026-q16",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 16,
+      "sectionId": "electric-circuits",
+      "topicId": "steady-state-ac-analysis",
+      "language": "en",
+      "prompt": "A single-phase voltage source v_s = 325sin(2π 50t) V delivers a current,\ni = 12sin(2π 50t) + 9sin(2π 150t) A to a load.\n\nThe load power factor, correct up to two decimal places, is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "0.8"
+        },
+        {
+          "id": "c",
+          "text": "0.65"
+        },
+        {
+          "id": "d",
+          "text": "0.57"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Voltage is purely at 50 Hz -> only the 50 Hz current component contributes to real power.\n\nReal power:\nP = 1/2 V_m Iₘ₁ cosφ = 1/2(325)(12)(1) = 1950 W\n\nRMS values:\nV_(rms) = 325/√2\nI_(rms) = √((12/√2)² + (9/√2)²) = √((144+81)/2) = √(112.5) ≈ 10.607 A\n\nApparent power:\nS = V_(rms) × I_(rms) = 325/√2 × 10.607 = 2437.5 VA\n\nPower factor:\nPF = P/S = 1950/2437.5 = 0.80"
+    },
+    {
+      "id": "gate-ee-2026-q21",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 21,
+      "sectionId": "electrical-machines",
+      "topicId": "transformers",
+      "language": "en",
+      "prompt": "A 220V/12V single-phase transformer is designed for use in India and rated 100 VA at 50 Hz. Later, this unit is shipped to the USA where it is used as a 110V/6V transformer at 60 Hz.\n\nWhich of the following statements is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No-load current drawn would be smaller for operation in the USA compared to that in India"
+        },
+        {
+          "id": "b",
+          "text": "For the same load current, the losses would be higher in the USA compared to that in India"
+        },
+        {
+          "id": "c",
+          "text": "The peak magnetic flux density in the core would be higher while operating in the USA compared to that in India"
+        },
+        {
+          "id": "d",
+          "text": "The eddy current losses in the core would be approximately 44% higher while operating in the USA compared to that in India"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Given:\n\r\n\r\nTransformer rating:\r\n\n\r\n\r\nIndia: 220/12 V,\\ 50 Hz,\\ 100 VA\r\nUSA: 110/6 V,\\ 60 Hz\r\n\r\nSince both the primary and secondary voltages are reduced by half, the turns ratio remains unchanged.\r\n\r\n\n\r\n\r\nStep 1: Compare the peak flux density\n\r\n\r\nThe maximum flux in a transformer is given by\r\n\r\n\r\nE=4.44fNφₘₐₓ\r\n\r\n\r\nHence,\r\n\r\n\r\nφₘₐₓ∝V/f\r\n\r\n\n\r\nFor India,\r\n\r\n\r\nV/f\r\n=\r\n220/50\r\n=\r\n4.4\r\n\r\n\n\r\nFor the USA,\r\n\r\n\r\nV/f\r\n=\r\n110/60\r\n=\r\n1.833\r\n\r\n\n\r\nThus,\r\n\r\n\r\nφ_(max,USA)\r\n<\r\nφ_(max,India)\r\n\r\n\n\r\nTherefore, the peak magnetic flux density is lower in the USA.\r\n\n\r\nHence,\r\n\r\n(C) is incorrect.\r\n\r\n\n\r\n\r\nStep 2: No-load current\n\r\n\r\nThe no-load current mainly consists of the magnetizing current, which is proportional to the core flux.\r\n\n\r\nSince the flux is lower in the USA,\r\n\r\n\r\nI_(0,USA)\r\n<\r\nI_(0,India)\r\n\r\n\n\r\nTherefore,\r\n\r\n(A) is correct.\r\n\r\n\n\r\n\r\nStep 3: Copper losses\n\r\n\r\nCopper loss is\r\n\r\n\r\nP_(cu)=I^2R.\r\n\r\n\n\r\nThe statement specifies the same load current.\r\n\r\nSince the winding resistance remains unchanged,\r\n\r\n\r\nP_(cu,USA)\r\n=\r\nP_(cu,India).\r\n\r\n\r\nThus, the losses are not higher in the USA.\r\n\n\r\nHence,\r\n\r\n(B) is incorrect.\r\n\r\n\n\r\n\r\nStep 4: Eddy current loss\n\r\n\r\nEddy current loss is proportional to\r\n\r\n\r\nP_e∝ Bₘₐₓ^2f².\r\n\r\n\r\nSince\r\n\r\n\r\nBₘₐₓ∝V/f,\r\n\r\n\r\n\r\nP_e\r\n∝\r\n(V/f)^2f²\r\n=\r\nV².\r\n\r\n\n\r\nTherefore,\r\n\n\r\n\r\nP_(e,USA)/P_(e,India)\r\n=\r\n(110/220)²\r\n=\r\n\\frac14.\r\n\r\n\n\r\nThus,\r\n\r\n\r\nP_(e,USA)\r\n=\r\n25%\r\n of \r\nP_(e,India).\r\n\r\n\n\r\nThe eddy current loss is approximately 75% lower, not 44% higher.\r\n\n\r\nHence,\r\n\r\n(D) is incorrect."
+    },
+    {
+      "id": "gate-ee-2026-q26",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 26,
+      "sectionId": "signals-and-systems",
+      "topicId": "fourier-series",
+      "language": "en",
+      "prompt": "A time-limited waveform g(x) is specified as follows:\n\ng(x) = -k,  -π < x ≤ 0\n+k,  0 < x ≤ π\n0,  otherwise\n\nA new waveform f(x) is constructed from g(x) as follows:\nf(x) = ∑_(m=-∞)^∞ g(x + 2π m), for all x ∈ ℝ\n\nThe sum of the coefficients of the third harmonics of the sine and cosine terms in the trigonometric Fourier series expansion of f(x) is 2/3π.\n\nWhat is the value of k?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "1/2"
+        },
+        {
+          "id": "c",
+          "text": "1/3"
+        },
+        {
+          "id": "d",
+          "text": "1/4"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "A periodic function is formed as\r\n\r\n\r\nf(x)=∑_(m=-∞)^∞g(x+2π m),\r\n\r\n\r\nwhich is a periodic function with period\r\n\r\n\r\n2π.\r\n\r\n\r\n\n\r\n\r\nStep 1: Identify the symmetry\n\r\n\r\nSince\r\n\r\n\r\nf(-x)=-f(x),\r\n\r\n\r\nthe function is odd.\r\n\r\nHence,\r\n\r\n\r\nAll cosine coefficients are zero.\r\nOnly sine coefficients are present.\r\n\r\n\r\nTherefore,\r\n\r\n\r\na_n=0.\r\n\r\n\r\n\n\r\n\r\nStep 2: Calculate the sine coefficients\n\r\n\r\nThe sine coefficient is\r\n\r\n\r\nb_n=1/π∫_(-π)^πf(x)sin(nx) dx.\r\n\r\n\n\r\nSubstituting the given waveform,\r\n\n\r\n\r\nb_n\r\n=\r\n1/π\r\n[\r\n∫_(-π)⁰(-k)sin(nx) dx\r\n+\r\n∫₀^πksin(nx) dx\r\n].\r\n\r\n\n\r\nSince the two integrals are equal,\r\n\n\r\n\r\nb_n\r\n=\r\n2k/π\r\n∫₀^πsin(nx) dx.\r\n\r\n\n\r\nNow,\r\n\r\n\r\n∫₀^πsin(nx) dx\r\n=\r\n(1-(-1)ⁿ)/n.\r\n\r\n\n\r\nHence,\r\n\r\n\r\nb_n\r\n=\r\n2k/nπ\r\n(1-(-1)ⁿ).\r\n\r\n\n\r\nFor odd harmonics,\r\n\r\n\r\n(-1)ⁿ=-1,\r\n\r\n\n\r\ntherefore,\r\n\r\n\r\nb_n=4k/nπ.\r\n\r\n\r\n\n\r\n\r\nStep 3: Third harmonic\n\r\n\r\nFor\r\n\r\n\r\nn=3,\r\n\r\n\n\r\n\r\na₃=0,\r\n\r\n\r\nand\r\n\r\n\r\nb₃=4k/3π.\r\n\r\n\n\r\nThe question states that the sum of the third-harmonic cosine and sine coefficients is\r\n\n\r\n\r\na₃+b₃=2/3π.\r\n\r\n\n\r\nSince\r\n\r\n\r\na₃=0,\r\n\r\n\n\r\n\r\n4k/3π\r\n=\r\n2/3π.\r\n\r\n\n\r\nTherefore,\r\n\r\n\r\n4k=2\r\n\r\n\n\r\n\r\nk=1/2."
+    },
+    {
+      "id": "gate-ee-2026-q30",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 30,
+      "sectionId": "power-systems",
+      "topicId": "switch-gear-and-protection",
+      "language": "en",
+      "prompt": "The operating characteristic of a reactance relay is given by X ≤ 1\\ Ω, where X is the reactance calculated by the relay. Its operating characteristic in the admittance plane (G-B plane, where G and B denote conductance and susceptance, respectively, expressed in ℧) is given by:",
+      "options": [
+        {
+          "id": "a",
+          "text": "G² + (B + 0.5)² ≥ 1/4"
+        },
+        {
+          "id": "b",
+          "text": "B ≥ 1"
+        },
+        {
+          "id": "c",
+          "text": "(G-1)² + B² ≤ 1/2"
+        },
+        {
+          "id": "d",
+          "text": "G² + (B-1)² ≥ 1/2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "The operating characteristic of the reactance relay is\r\n\r\n\r\nX ≤ 1~Ω\r\n\r\n\r\nwhere X is the reactance seen by the relay.\r\n\r\n\n\r\n\r\nThe impedance seen by the relay is\r\n\r\n\r\nZ=R+jX\r\n\r\n\n\r\nThe corresponding admittance is\r\n\r\n\r\nY=1/Z=G+jB\r\n\r\n\r\nwhere\n\r\n\r\n\r\nG=R/(R²+X²),\r\n  \r\nB=-X/(R²+X²)\r\n\r\n\r\n\n\r\n\r\nSince\r\n\r\n\r\nR=G/(G²+B²),\r\n  \r\nX=-B/(G²+B²)\r\n\r\n\r\nsubstitute into the relay characteristic\r\n\r\n\r\nX≤ 1\r\n\r\n\r\nto obtain\r\n\r\n\r\n-B/(G²+B²)≤ 1\r\n\r\n\n\r\nRearranging,\r\n\r\n\r\nG²+B²+B≥ 0\r\n\r\n\n\r\nCompleting the square,\r\n\n\r\n\r\nG²+(B+1/2)²≥\\frac14\r\n\r\n\n\r\nMultiplying both sides by 4,\r\n\n\r\n\r\n4G²+4(B+1/2)²≥ 1\r\n\r\n\n\r\nor\r\n\n\r\n\r\n4G²+(2B+1)²≥ 1\r\n\r\n\n\r\nHence,\r\n\r\n\r\nG²+(B+1/2)²≥1/4"
+    },
+    {
+      "id": "gate-ee-2026-q32",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 32,
+      "sectionId": "electric-circuits",
+      "topicId": "steady-state-ac-analysis",
+      "language": "en",
+      "prompt": "An electrical component has voltage drop v = V_msin(ω t), when the current through it is i = I_msin(ω t - θ).\n\nWhat is the average power dissipated over a half cycle corresponding to ω?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "V_m I_m cosθ"
+        },
+        {
+          "id": "c",
+          "text": "(V_m I_m)/2cosθ"
+        },
+        {
+          "id": "d",
+          "text": "(V_m I_m)/4cosθ"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "The instantaneous power is\r\n\r\n\r\np=vi\r\n = \r\nV_mI_msin(ω t)sin(ω t-θ)\r\n\r\n\n\r\nUsing the trigonometric identity\r\n\r\n\r\nsin Asin B=1/2[cos(A-B)-cos(A+B)],\r\n\r\n\r\nwe get\r\n\r\n\r\np\r\n=\r\nV_mI_m/2\r\n[\r\ncosθ\r\n-\r\ncos(2ω t-θ)\r\n]\r\n\r\n\r\n\n\r\n\r\nThe average power over one half-cycle is\r\n\r\n\r\nP_(avg)\r\n=\r\n1/T/2\r\n∫₀^(T/2)\r\np dt\r\n\r\n\n\r\nSubstituting the expression for p,\r\n\n\r\n\r\nP_(avg)\r\n=\r\n1/T/2\r\n∫₀^(T/2)\r\nV_mI_m/2\r\n[\r\ncosθ\r\n-\r\ncos(2ω t-θ)\r\n]dt\r\n\r\n\r\n\n\r\n\r\nSeparating the two terms,\r\n\r\n\r\nP_(avg)\r\n=\r\nV_mI_m/T\r\n[\r\ncosθ\r\n∫₀^(T/2)dt\r\n-\r\n∫₀^(T/2)cos(2ω t-θ) dt\r\n]\r\n\r\n\n\r\nThe first integral is\r\n\r\n\r\n∫₀^(T/2)dt=T/2\r\n\r\n\n\r\nFor the second integral,\r\n\r\n\r\n∫₀^(T/2)cos(2ω t-θ) dt\r\n=\r\n1/2ω\r\n[\r\nsin(2ω t-θ)\r\n]₀^(T/2)\r\n\r\n\n\r\nSince\r\n\r\n\r\nω T=2π,\r\n\r\n\r\nwe have\r\n\r\n\r\n2ω(T/2)=2π\r\n\r\n\n\r\nTherefore,\r\n\r\n\r\nsin(2π-θ)=sin(-θ),\r\n\r\n\r\nand hence\r\n\r\n\r\n[\r\nsin(2ω t-θ)\r\n]₀^(T/2)\r\n=\r\nsin(-θ)-sin(-θ)=0\r\n\r\n\n\r\nThus, the second integral is zero.\r\n\r\n\n\r\n\r\nHence,\r\n\n\r\n\r\nP_(avg)\r\n=\r\nV_mI_m/T\r\n(\r\ncosθ·T/2\r\n)\r\n\r\n\n\r\n\r\nP_(avg)\r\n=\r\nV_mI_m/2cosθ"
+    },
+    {
+      "id": "gate-ee-2026-q39",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 39,
+      "sectionId": "engineering-mathematics",
+      "topicId": "linear-algebra",
+      "language": "en",
+      "prompt": "Which one of the following statements is ALWAYS correct about a collection of p column vectors, each having n real-valued entries?",
+      "options": [
+        {
+          "id": "a",
+          "text": "If p > n, then the column vectors must be linearly dependent"
+        },
+        {
+          "id": "b",
+          "text": "If p > n, then the column vectors must be linearly independent"
+        },
+        {
+          "id": "c",
+          "text": "If p = n, then the column vectors must be orthogonal"
+        },
+        {
+          "id": "d",
+          "text": "If p < n, then the column vectors must be linearly independent"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "In ℝⁿ, the maximum number of linearly independent vectors is n (the dimension of the space).\n\nIf p > n: more vectors than the dimension -> they must be linearly dependent.\n\n (B) is the opposite - FALSE\n (C) is FALSE: p = n vectors can be independent but not necessarily orthogonal\n (D) is FALSE: p < n vectors can still be dependent (e.g., if one is zero, or two are proportional)\n\nAnswer: (A)"
+    },
+    {
+      "id": "gate-ee-2026-q40",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 40,
+      "sectionId": "engineering-mathematics",
+      "topicId": "differential-equations",
+      "language": "en",
+      "prompt": "Consider the second-order differential equation\n\nd²y/dx² + dy/dx + y = 0\n\nwith initial conditions \n\n y(0)=1, dy/dx|ₓ₌₀=1\n\nThe solution is given by",
+      "options": [
+        {
+          "id": "a",
+          "text": "y(x) = e^(-x/2)(cos√3x/2 + √3sin√3x/2)"
+        },
+        {
+          "id": "b",
+          "text": "y(x) = e^(-x/2)(cos√3x/2 + 1/√3sin√3x/2)"
+        },
+        {
+          "id": "c",
+          "text": "y(x) = e^(-x/2)(cos√3x/2 - 1/√3sin√3x/2)"
+        },
+        {
+          "id": "d",
+          "text": "y(x) = e^(-x/2)(cos√3x/2 - √3sin√3x/2)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Characteristic equation: r² + r + 1 = 0\nr = (-1 ± √(1-4))/2 = -1/2 ± j√3/2\n\nGeneral solution: y = e^(-x/2)(C_1cos√3x/2 + C_2sin√3x/2)\n\nApply y(0) = 1: C₁ = 1\n\nApply y'(0) = 1:\ny'(0) = -1/2C₁ + C₂√3/2 = 1\n⇒ -1/2 + C₂√3/2 = 1 ⇒ C₂ = 3/√3 = √3\n\nAnswer: (A)"
+    },
+    {
+      "id": "gate-ee-2026-q42",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 42,
+      "sectionId": "control-systems",
+      "topicId": "state-variable-analysis",
+      "language": "en",
+      "prompt": "A system is characterized by the following state equation and output equation (u: input, x: state vector, y: output):\n\nẋ = a  b\n-a  0x + 1\n0u\n\ny = [1\\ \\ 2] x\n\nWhat are the values of a and b for which the poles of the transfer function are at -2+j3 and -2-j3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "a=4,\\ b=3.25"
+        },
+        {
+          "id": "b",
+          "text": "a=-4,\\ b=3.25"
+        },
+        {
+          "id": "c",
+          "text": "a=4,\\ b=-3.25"
+        },
+        {
+          "id": "d",
+          "text": "a=-4,\\ b=-3.25"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "Characteristic polynomial of A = a  b\n-a  0:\ndet(λ I - A) = λ(λ - a) + ab = λ² - aλ + ab\n\nDesired poles at -2 ± j3 -> desired characteristic polynomial:\n(λ+2-j3)(λ+2+j3) = λ² + 4λ + 13\n\nMatching coefficients:\n-a = 4 ⇒ a = -4\nab = 13 ⇒ b = 13/(-4) = -3.25"
+    },
+    {
+      "id": "gate-ee-2026-q43",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 43,
+      "sectionId": "control-systems",
+      "topicId": "state-variable-analysis",
+      "language": "en",
+      "prompt": "A system is represented in state-space form (u: input, x: state vector, y: output):\n\nẋ = 1  2\n-3  0x + 1\n2u, \\ y = [1\\ \\ 2] x\n\nConsider the new state vector z = 2  1\n-1  0x\n\nWhat is the state-space representation of the system in terms of the new state vector z?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ż=-1  4\n-1  -2z+4\n-1u,\\ y=[2\\ \\ 3]z"
+        },
+        {
+          "id": "b",
+          "text": "ż=2  3\n0  3z+3\n5u,\\ y=[2\\ \\ 3]z"
+        },
+        {
+          "id": "c",
+          "text": "ż=4  9\n-2  -3z+4\n-1u,\\ y=[2\\ \\ 3]z"
+        },
+        {
+          "id": "d",
+          "text": "ż=2  1\n-4  1z+4\n-1u,\\ y=[4\\ \\ -1]z"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Let T = 2  1\n-1  0, so z = Tx.\n\nT⁻¹ = 1/(det T)0  -1\n1  2 = 0  -1\n1  2 (since det T = 0-(-1)=1)\n\nNew system matrix:\nA_z = T A T⁻¹\nAT⁻¹ = 1  2\n-3  00  -1\n1  2 = 2  3\n0  3\nA_z = 2  1\n-1  02  3\n0  3 = 4  9\n-2  -3\n\nNew input matrix:\nB_z = TB = 2  1\n-1  01\n2 = 4\n-1\n\nNew output matrix:\nC_z = CT⁻¹ = [1\\ \\ 2]0  -1\n1  2 = [2\\ \\ 3]\n\nAnswer: (C)"
+    },
+    {
+      "id": "gate-ee-2026-q56",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 56,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "The shopkeeper sells lemons.'\nIn this sentence, the word 'lemons' is the ________.",
+      "options": [
+        {
+          "id": "a",
+          "text": "object"
+        },
+        {
+          "id": "b",
+          "text": "subject"
+        },
+        {
+          "id": "c",
+          "text": "predicate"
+        },
+        {
+          "id": "d",
+          "text": "verb"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "In the sentence 'The shopkeeper sells lemons':\n Subject = 'The shopkeeper'\n Verb = 'sells'\n Object = 'lemons' (receives the action)\n\nAnswer: (A) object"
+    },
+    {
+      "id": "gate-ee-2026-q58",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 58,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "At how many points will the curves y = x² and y = -x² - 2x - 1 intersect in the real (x,\\ y) plane?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Set equal: x² = -x² - 2x - 1\n⇒ 2x² + 2x + 1 = 0\n\nDiscriminant = (2)² - 4(2)(1) = 4 - 8 = -4 < 0\n\nNo real solutions -> curves do not intersect.\n\nNote: -x²-2x-1 = -(x+1)² ≤ 0 and x² ≥ 0, so they only meet if both sides = 0 simultaneously, which is impossible."
+    },
+    {
+      "id": "gate-ee-2026-q59",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 59,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "'If Anish had scored hundred runs in today's match, he would have been made the captain of his team. He would have then become the youngest captain in his team's history. Unfortunately, he got out without scoring any runs. Hence, there won't be any change in the captaincy for now.'\n\nBased on the paragraph above, which one of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anish made hundred runs but was denied captaincy."
+        },
+        {
+          "id": "b",
+          "text": "Anish was the captain of his team before the game today."
+        },
+        {
+          "id": "c",
+          "text": "The current captain is older than Anish."
+        },
+        {
+          "id": "d",
+          "text": "Anish is the youngest player in his team."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Key inference: If Anish had scored 100 runs, he would have become the youngest captain in the team's history.\n\nThis implies the current captain is older than Anish (since Anish becoming captain would make him the youngest-ever captain).\n\n (A) is false - Anish scored 0 runs.\n (B) is false - captaincy has not changed.\n (D) is not stated - he would be youngest captain, not youngest player.\n\nAnswer: (C)"
+    },
+    {
+      "id": "gate-ee-2026-q61",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 61,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Match the words in Column I with their synonyms in Column II.\n\nColumn I  Column II\n(i)  Lonely  (p)  Verbatim\n(ii)  Literal  (q)  Solitary\n(iii)  Lousy  (r)  Deadly\n(iv)  Lethal  (s)  Terrible",
+      "options": [
+        {
+          "id": "a",
+          "text": "(i)-(q); (ii)-(p); (iii)-(s); (iv)-(r)"
+        },
+        {
+          "id": "b",
+          "text": "(i)-(q); (ii)-(s); (iii)-(r); (iv)-(p)"
+        },
+        {
+          "id": "c",
+          "text": "(i)-(s); (ii)-(p); (iii)-(q); (iv)-(r)"
+        },
+        {
+          "id": "d",
+          "text": "(i)-(r); (ii)-(s); (iii)-(p); (iv)-(q)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2026-q65",
+      "sourcePaperId": "gate-ee-2026",
+      "sourceQuestionNumber": 65,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "P and Q are two positive integers such that P² = Q² + 13.\n\nThe product of the numbers P and Q is _________",
+      "options": [
+        {
+          "id": "a",
+          "text": "13"
+        },
+        {
+          "id": "b",
+          "text": "26"
+        },
+        {
+          "id": "c",
+          "text": "39"
+        },
+        {
+          "id": "d",
+          "text": "42"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "P² - Q² = 13\n⇒ (P-Q)(P+Q) = 13\n\nSince 13 is prime and P, Q are positive integers:\nP - Q = 1 and P + Q = 13\n\nSolving: P = 7,\\ Q = 6\n\nProduct = 7 × 6 = 42"
+    }
+  ]
+}

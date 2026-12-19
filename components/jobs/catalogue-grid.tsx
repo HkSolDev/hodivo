@@ -76,13 +76,15 @@ export async function fetchPublicJobs(
       },
     );
     if (!response.ok) return result;
-    const { counts } = (await response.json()) as {
+    const { counts, metric } = (await response.json()) as {
+      metric?: string;
       counts: Record<string, number | null>;
     };
     return {
       ...result,
       data: result.data.map((job) => ({
         ...job,
+        visitorMetric: metric === 'views' ? 'views' : undefined,
         visitorCount: Object.hasOwn(counts, job.id) ? counts[job.id] : null,
       })),
     };

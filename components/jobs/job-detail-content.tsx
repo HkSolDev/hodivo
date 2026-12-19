@@ -661,6 +661,7 @@ export function JobDetailContent({
   examUpdates = [],
   examUpdatesSlot,
   recommendation = null,
+  studyResourcesSlot,
 }: {
   job: JobDetailData;
   similarJobs?: PublicJobItem[];
@@ -668,6 +669,7 @@ export function JobDetailContent({
   examUpdates?: ExamUpdateSummary[];
   examUpdatesSlot?: ReactNode;
   recommendation?: AffiliateRecommendationItem | null;
+  studyResourcesSlot?: ReactNode;
 }) {
   const source = job.source;
   const reviewed = job.reviewedDetails;
@@ -914,7 +916,7 @@ export function JobDetailContent({
   const contentId = 'job-details';
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
-    ...(recommendation
+    ...(recommendation || studyResourcesSlot
       ? [{ id: 'study-resources', label: 'Study resources' }]
       : []),
     ...(hasDates || hasFees
@@ -1324,8 +1326,25 @@ export function JobDetailContent({
               );
 
               if (educationOptions.length) {
+                const firstOption = educationOptions[0];
+                const preview =
+                  firstOption.qualification ||
+                  (firstOption.minimum_level
+                    ? formatEducationLevel(firstOption.minimum_level)
+                    : firstOption.conditions);
                 return (
-                  <>
+                  <details className={styles.qualificationDisclosure}>
+                    <summary>
+                      <span className={styles.qualificationPreview}>
+                        {preview}…
+                      </span>
+                      <span className={styles.qualificationReadMore}>
+                        Read more
+                      </span>
+                      <span className={styles.qualificationShowLess}>
+                        Show less
+                      </span>
+                    </summary>
                     <div className={styles.routes}>
                       {educationOptions.map((option, index) => (
                         <div
@@ -1362,7 +1381,7 @@ export function JobDetailContent({
                       ))}
                     </div>
                     {renderPoints(extraPoints, styles.extraIntro)}
-                  </>
+                  </details>
                 );
               }
 
@@ -1415,20 +1434,22 @@ export function JobDetailContent({
             ) : null}
           </section>
 
-          {recommendation ? (
+          {recommendation || studyResourcesSlot ? (
             <section
               id="study-resources"
               className={styles.card}
               aria-labelledby="study-resources-heading"
             >
               <h2 id="study-resources-heading">Recommended study resources</h2>
-              <AffiliateRecommendationCard
-                recommendation={recommendation}
-                pagePath={jobPath(job.id, job.slug)}
-                pageType="job"
-                embedded
-                hideHeading
-              />
+              {studyResourcesSlot ?? (
+                <AffiliateRecommendationCard
+                  recommendation={recommendation}
+                  pagePath={jobPath(job.id, job.slug)}
+                  pageType="job"
+                  embedded
+                  hideHeading
+                />
+              )}
             </section>
           ) : null}
 

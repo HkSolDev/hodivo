@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/auth.md',
+        headers: [
+          { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      },
+      {
         source: '/',
         headers: [
           {

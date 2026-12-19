@@ -156,7 +156,12 @@ test('renders complete job details with linked requirements and application acti
   assert.doesNotMatch(markup, /example\.invalid/);
 });
 
-test('renders published reviewedDetails fields including pay, experience, fees, steps, and documents', () => {
+test('renders published reviewedDetails fields including pay, experience, fees, steps, and documents', (t) => {
+  // Freeze the clock before the fixture's 15 Dec 2026 deadline so the open-application UI renders.
+  t.mock.timers.enable({
+    apis: ['Date'],
+    now: new Date('2026-12-09T06:00:00Z'),
+  });
   const markup = renderToStaticMarkup(
     createElement(JobDetailContent, { job: jobWithReviewedDetails }),
   );
@@ -1315,4 +1320,19 @@ test('keeps short qualifications visible and gives long prose a Read more button
   );
   assert.match(preview, /12th pass with English typing/);
   assert.doesNotMatch(preview, /recruiting authority. Applicants must submit/);
+});
+
+test('structured qualification routes open behind the overview Read more control', () => {
+  const markup = renderToStaticMarkup(
+    createElement(JobDetailContent, { job: completeJob }),
+  );
+  const preview =
+    markup.match(/<section id="qualification"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(preview, /<details class="qualificationDisclosure">/);
+  assert.match(preview, /BSc in Physics…/);
+  assert.match(preview, /<summary>[\s\S]*Read more[\s\S]*<\/summary>/);
+  assert.match(
+    preview,
+    /<\/summary>[\s\S]*Degree from a recognized university[\s\S]*Three years of relevant experience/,
+  );
 });

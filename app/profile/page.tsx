@@ -59,11 +59,12 @@ export default async function ProfilePage() {
       // A failed verification must never reveal the private form.
     }
   }
-  if (!signedIn) return <SignedOutProfile />;
+  if (!signedIn || !cookie) return <SignedOutProfile />;
   return (
     <ProfileAccess>
       <ProfileForm />
       <ProfileJobsSection />
+      <Link href="/profile/mock-test-history">Mock test history</Link>
       <Link href="/saved">Saved jobs</Link>
     </ProfileAccess>
   );

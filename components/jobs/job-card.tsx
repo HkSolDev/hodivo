@@ -23,6 +23,7 @@ export interface PublicJobItem {
   locations?: string[];
   vacancies: number | null;
   visitorCount?: number | null;
+  visitorMetric?: 'views';
   popularityRank?: number;
   applicationLastDate: string | null;
   educationRequired: string | null;
@@ -80,7 +81,13 @@ export function JobCard({
     (visitors > 0 || (preview && job.visitorCount === 0)) && (
       <p className="small muted" data-job-visitors>
         {visitors.toLocaleString('en-IN')}{' '}
-        {visitors === 1 ? 'visitor' : 'visitors'}
+        {job.visitorMetric === 'views'
+          ? visitors === 1
+            ? 'view'
+            : 'views'
+          : visitors === 1
+            ? 'visitor'
+            : 'visitors'}
       </p>
     );
 

@@ -1,6 +1,19 @@
 # Slave DB Read Split & Event-Driven Sync
 
-Public job and typing reads are offloaded from Neon (Master) to a self-hosted PostgreSQL 18 read-copy (**`slave-db`**) + Redis (**`redis-public`**), so Neon scales to zero when no writes occur.
+Neon is Hodivo’s write authority. The API serves user-facing data from a self-hosted PostgreSQL 18 read copy (**`slave-db`**) and local Redis caches where applicable. This avoids a round trip to Neon in US East for normal browsing and reduces consumption of the Neon compute allowance. Session verification, write transactions, and the worker’s fetch of changed rows may still access Neon.
+
+```text
+Writes: Backend API → Neon transaction (row + SyncOutbox) → Redis Stream → sync worker → slave-db
+Reads:  Frontend → Backend API → local cache where applicable → slave-db (prismaRead)
+```
+
+### Verify the routing before release
+
+1. Trace `src/server.ts` → `buildApp()` in `src/app.ts` → route registration → store. In production, show that the API and worker have distinct primary and replica connection settings without printing either URL.
+2. Test public reads through normal app startup with a populated replica and an unreachable primary. Exercise cache misses so a cached response cannot hide a wrong database. Test private reads with a verified session and prove another user’s records are unavailable.
+3. Check how rows reach the read copy on create, update, and any supported deletion. For existing data, verify backfill before relying on the replica. Check worker application and replica readback because an outbox status of `SENT` confirms Redis publication only.
+
+The mock-test bug came from a default parameter. Startup left the optional database override unset, and the read client defaulted to the primary client. Tests that inject the same client into both slots cannot detect this. Keep public route tests on the default app wiring and give the test distinct connections.
 
 ---
 
@@ -9,14 +22,24 @@ Public job and typing reads are offloaded from Neon (Master) to a self-hosted Po
 - **Public Reads (`GET /api/jobs`, `GET /api/jobs/:id`, `GET /api/typing/*`, leaderboard):**
   1. `aptus-api` checks **`redis-public`** first (~1–5ms hit).
   2. Cache misses and version checks (`xmin`, `JobsListingRevision`, `TypingCacheRevision`, `TypingAttemptCacheRevision`) query **`prismaRead`** (`SLAVE_DATABASE_URL` → `slave-db`), **never Neon**.
-  3. If `SLAVE_DATABASE_URL` is unset (or matches `DATABASE_URL`), `prismaRead` falls back to `prisma` (`DATABASE_URL`).
-- **Writes (Ingest, Reviewed Publish, Batch Import, Typing Imports, Typing Attempts):**
-  1. Code writes to **Neon (`prisma`)** first. Job write paths also insert a `PENDING` `SyncOutbox` row (`entityType: 'SOURCE'`, `entityId: sourceId`) inside the **same Neon transaction**, independent of Redis.
-  2. After commit, `publishPendingSourceOutbox` (`src/lib/sync-outbox.ts`) / `publishConfirmedSyncEvents` (`src/lib/sync-queue.ts`) publishes deduplicated `{ entityType, entityId }` events onto the Redis Stream **`hodivo:sync:v1`** and marks only explicitly Redis-confirmed selected outbox rows as `SENT` (leaving unconfirmed entries `PENDING` for on-demand retry, with zero scheduled Neon polling).
-  3. **`sync-worker`** (`src/worker/sync-worker.ts`) blocks on `XREADGROUP` (zero polling against Neon), fetches the updated row(s) from Neon, upserts/deletes them in `slave-db`, and notifies Next.js (`/api/revalidate-jobs`) for job updates.
+  3. The single-database fallback in `src/db.ts` supports local development. In production, a missing or matching `SLAVE_DATABASE_URL` is a deployment error.
+- **Mock tests:** The public catalogue, exam pages, and practice sets query `prismaRead` directly. Attempt creation, answer saves, submission, and retry write to Neon and record a `MOCK_TEST_ATTEMPT` outbox event in the same transaction. The worker copies attempt snapshots and results to the replica. Signed-in users can resume saved attempts or review results from **Mock test history** in the account menu or on the profile page. History and resume query the replica and are scoped to the signed-in owner. A recent save becomes visible when the worker applies its event.
+- **Writes (Ingest, Reviewed Publish, Batch Import, Mock Test Imports, Typing Imports, Typing Attempts):**
+  1. Code writes to **Neon (`prisma`)** first. Job, paper, exam-update, and mock-test write paths also insert a `PENDING` `SyncOutbox` row (`entityType: 'SOURCE' | 'EXAM_PAPER' | 'RECRUITMENT_UPDATE' | 'MOCK_TEST_SET' | 'MOCK_TEST_ATTEMPT'`, `entityId`) inside the **same Neon transaction**, independent of Redis.
+  2. After commit, `publishPendingOutbox` / `publishPendingSourceOutbox` (`src/lib/sync-outbox.ts`) / `publishConfirmedSyncEvents` (`src/lib/sync-queue.ts`) publishes deduplicated `{ entityType, entityId }` events onto the Redis Stream **`hodivo:sync:v1`** and marks only explicitly Redis-confirmed selected outbox rows as `SENT` (leaving unconfirmed entries `PENDING` for on-demand retry, with zero scheduled Neon polling).
+  3. **`sync-worker`** (`src/worker/sync-worker.ts`) blocks on `XREADGROUP` (zero polling against Neon), fetches the updated row(s) from Neon, upserts/deletes them in `slave-db` (`syncSource`, `syncExamPaper`, `syncRecruitmentUpdate`, `syncMockTestSet`), and notifies Next.js (`/api/revalidate-jobs`) for ISR + IndexNow updates.
   4. Postgres triggers in `slave-db` automatically bump `JobsListingRevision`, `TypingCacheRevision`, and `TypingAttemptCacheRevision` so affected Redis keys refresh without wiping unrelated cache entries.
 
 ---
+
+### Mock-test attempt rollout
+
+1. Confirm that the API and sync worker have a separate `SLAVE_DATABASE_URL`. Deploy the sync worker with `MOCK_TEST_ATTEMPT` support first.
+2. Run `pnpm exec tsx scripts/backfill-mock-test-attempts.ts` with the production primary and replica connections in the environment. The command is idempotent and reports only a processed count.
+3. Deploy the API with Neon outbox writes and replica attempt reads. Rerun the backfill to cover attempts written by the old API during the rollout. Deploy the frontend to expose the history page.
+4. Verify that a new attempt, an answer saved before submission, and a finalized result are visible to the same account on a second device. If Redis publishing fails, pending events can be republished through the existing `POST /api/admin/sync/retry` endpoint.
+
+For rollback, restore the prior frontend and an API revision with attempt resume on Neon. Keep the updated worker running until it has drained attempt events. The primary attempt records remain in Neon.
 
 ## 2. Docker Compose Services (`docker-compose.yml`)
 
@@ -58,6 +81,37 @@ docker exec hodivo-redis-public redis-cli KEYS "hodivo:*"
 ---
 
 ## 4. Operations & Maintenance
+
+### Production sync-worker rollout
+
+On 17 December 2026, a worker tag pointed to an image whose default command
+started `src/server.ts`. Coolify replaced the old consumer and reported a healthy
+container because the API answered `/health`. Redis events accumulated while the
+replica stopped receiving updates.
+
+1. Build a dedicated `hodivo-sync-worker` image from the same reviewed revision
+   as the API. When deriving it from the API image, set the worker command
+   explicitly and disable the inherited HTTP health check:
+
+   ```dockerfile
+   HEALTHCHECK NONE
+   CMD ["node", "--dns-result-order=ipv4first", "--no-network-family-autoselection", "--import", "tsx", "src/worker/sync-worker.ts"]
+   ```
+
+2. Before asking Coolify to replace the worker, inspect the exact candidate tag
+   with `docker image inspect --format '{{json .Config.Cmd}}' "$WORKER_IMAGE"`.
+   Require `src/worker/sync-worker.ts` and check Coolify for command or HTTP
+   health-check overrides. Record the previous known-good worker tag for rollback.
+3. After rollout, use `docker inspect --format '{{.Path}} {{json .Args}}' "$WORKER_CONTAINER"`
+   to check the effective startup command. Confirm the worker logs
+   `sync-worker listening on hodivo:sync:v1` and check `XINFO GROUPS hodivo:sync:v1`
+   on the configured sync Redis. Verify the `hodivo-sync-workers` group clears
+   pending and unread work when traffic settles. Check a public read from the
+   replica before calling the rollout complete.
+4. If the replacement starts the wrong command or repeatedly fails to consume
+   events, redeploy the recorded worker tag and repeat the process and Redis
+   checks. Leave stream entries and consumer-group state intact so the worker
+   can reclaim pending events.
 
 ### Manual Full Catch-Up (`--backfill`)
 

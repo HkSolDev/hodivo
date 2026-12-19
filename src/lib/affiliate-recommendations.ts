@@ -242,30 +242,53 @@ const INFERRED_EXAM_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bafcat\b/i, 'afcat'],
   [/\buptet\b/i, 'uptet'],
   [/\bctet\b/i, 'ctet'],
+  [/\bbihar\s*stet\b|\bbseb\b.*\bstet\b/i, 'bihar-stet'],
+  [/\bup(?:essc)?\b.*\bpgt\b|\bup\s*pgt\b/i, 'up-pgt'],
+  [/\bup(?:essc)?\b.*\btgt\b|\bup\s*tgt\b/i, 'up-tgt'],
+  [/\bbpsc\b.*\btre\b/i, 'bpsc-tre'],
+  [/\bbpsc\b.*\b(?:cce|combined\s+competitive)\b/i, 'bpsc-cce'],
+  [/\bbpsc\b.*\baedo\b/i, 'bpsc-aedo'],
   [/\bsidbi\b.*\bgrade\s*['"]?a['"]?/i, 'sidbi-grade-a'],
   [/\bsidbi\b.*\bgrade\s*['"]?b['"]?/i, 'sidbi-grade-b'],
   [/\bbhel\b.*\bengineer\s+trainee\b/i, 'bhel-engineer-trainee'],
   [/\bappsc\b.*\bgroup[- ]?(?:ii|2)\b/i, 'appsc-group-2'],
   [/\buttarakhand\b.*\bconstable\b/i, 'uksssc-police-constable'],
+  [/\bdelhi\s*police\b.*\bconstable\b/i, 'delhi-police-constable'],
+  [/\bmp\s*police\b.*\bconstable\b/i, 'mp-police-constable'],
+  [/\bmp\s*police\b.*\bdriver\b/i, 'mp-police-driver'],
+  [/\bcrpf\b.*\bconstable\b/i, 'crpf-constable'],
   [/\brbi\b.*\bgrade\s*['"]?a['"]?/i, 'rbi-grade-a'],
   [/\brbi\b.*\bgrade\s*['"]?b['"]?/i, 'rbi-grade-b'],
   [/\bibps\b.*\brrb\b.*\b(?:office\s+assistant|clerk)\b/i, 'ibps-rrb-clerk'],
   [/\bibps\b.*\brrb\b.*\b(?:po|officer\s+scale)\b/i, 'ibps-rrb-po'],
+  [/\bibps\b.*\bpo\b/i, 'ibps-po'],
+  [/\bibps\b.*\bclerk\b/i, 'ibps-clerk'],
+  [/\bsbi\b.*\bpo\b/i, 'sbi-po'],
+  [/\bsbi\b.*\bclerk\b/i, 'sbi-clerk'],
   [/\bssc\b.*\bcgl\b/i, 'ssc-cgl'],
   [/\bssc\b.*\bchsl\b/i, 'ssc-chsl'],
   [/\bssc\b.*\bcpo\b/i, 'ssc-cpo'],
   [/\bssc\b.*\bgd\b/i, 'ssc-gd-constable'],
   [/\bssc\b.*\bmts\b/i, 'ssc-mts'],
   [/\bssc\b.*\bstenographer\b/i, 'ssc-stenographer'],
+  [/\bssc\b.*\bselection\s+post\b/i, 'ssc-selection-post'],
   [/\bssc\b.*\b(?:junior\s+engineer|je)\b/i, 'ssc-je'],
   [/\brrb\b.*\bntpc\b/i, 'rrb-ntpc'],
   [/\brrb\b.*\balp\b/i, 'rrb-alp'],
+  [/\brrb\b.*\bje\b/i, 'rrb-je'],
   [/\brrb\b.*\bgroup\s*d\b/i, 'rrb-group-d'],
   [/\bupsc\b.*\bnda\b/i, 'upsc-nda'],
   [/\bupsc\b.*\b(?:cds|combined\s+defence\s+services)\b/i, 'upsc-cds'],
+  [/\bupsc\b.*\bcapf\b/i, 'upsc-capf'],
   [/\bupsc\b.*\bepfo\b/i, 'upsc-epfo'],
+  [/\buppsc\b.*\bpcs\b/i, 'uppsc-pcs'],
+  [/\buppsc\b.*\bro\b/i, 'uppsc-ro-aro'],
+  [/\bupsssc\b.*\bpet\b/i, 'upsssc-pet'],
   [/\bup\s*police\b.*\bconstable\b/i, 'up-police-constable'],
   [/\bup\s*police\b.*\b(?:sub\s*inspector|si)\b/i, 'up-police-si'],
+  [/\bkvs\b|\bnvs\b/i, 'kvs-nvs'],
+  [/\bugc[- ]?net\b/i, 'ugc-net'],
+  [/\bcsir[- ]?net\b/i, 'csir-net'],
 ];
 
 const NON_BOOK_RECRUITMENT_RE =
@@ -657,13 +680,66 @@ function isNonBookRecruitment(context: AffiliateMatchContext): boolean {
   return Boolean(combined) && NON_BOOK_RECRUITMENT_RE.test(combined);
 }
 
-function buildContextualExamLabel(
+const INTERNSHIP_OR_APPRENTICE_RE =
+  /\b(?:intern(?:ship)?s?|apprentice(?:ship)?s?|fellow(?:ship)?s?)\b/i;
+
+const INTERNSHIP_PREP_RULES: ReadonlyArray<{
+  pattern: RegExp;
+  slug: string;
+  title: string;
+  query: string;
+}> = [
+  {
+    pattern:
+      /\b(?:rbi|sebi|nabard|bank(?:ing)?|finance|econom(?:ic|ics)|commerce|audit|account)\b/i,
+    slug: 'banking-internship',
+    title: 'Banking, Finance & Interview Preparation Books',
+    query: 'RBI banking economics interview preparation books',
+  },
+  {
+    pattern:
+      /\b(?:drdo|isro|nicsi|nic|digital\s+india|software|coding|computer|\bit\b|data|cyber|\bai\b|\bml\b|electron|b\.?tech|engineering|\bsag\b|csir|barc)\b/i,
+    slug: 'tech-internship',
+    title: 'Technical Interview, Coding & Aptitude Books',
+    query: 'technical interview coding aptitude preparation books',
+  },
+  {
+    pattern:
+      /\b(?:apprentice(?:ship)?s?|\biti\b|trade|technician|fitter|electrician|welder|diploma)\b/i,
+    slug: 'apprentice-prep',
+    title: 'Apprentice & Technical Trade Exam Books',
+    query: 'ITI technician apprentice exam preparation books',
+  },
+];
+
+const DEFAULT_INTERNSHIP_PREP = {
+  slug: 'career-internship',
+  title: 'Aptitude, Interview & Career Preparation Books',
+  query: 'aptitude logical reasoning interview preparation books',
+};
+
+function cleanFallbackSearchTopic(rawText: string): string {
+  return rawText
+    .replace(/\([^)]*(?:post|vacanc|code|advt|rs\.|stipend)[^)]*\)/gi, ' ')
+    .replace(/\((?:code\s*[a-z0-9/-]+)\)/gi, ' ')
+    .replace(/\b(?:rs\.?|inr)\s*[0-9,]+(?:\s*[-/a-z]+)?/gi, ' ')
+    .replace(/\b(?:advt\.?\s*no\.?|post\s*code)\s*[a-z0-9/.-]+/gi, ' ')
+    .replace(
+      /\b(?:apply\s+online|online\s+apply|online\s+form|eligibility\s+test|recruitment|notification|syllabus|answer\s+key|stipend|key)\b/gi,
+      ' ',
+    )
+    .replace(/\b20[2-3][0-9](?:\s*[-–]\s*(?:20)?[2-3][0-9])?\b/g, ' ')
+    .replace(/[|/–—]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function buildAutoFallbackSpec(
   context: AffiliateMatchContext,
   canonicalExamKey: string,
   hasCuratedMatch: boolean,
-): string | null {
+): { idSlug: string; title: string; query: string; ctaLabel?: string } | null {
   if (canonicalExamKey === 'current-affairs') return null;
-  if (!hasCuratedMatch && isNonBookRecruitment(context)) return null;
 
   const rawKey = normalizeToken(context.examKey);
   const canonicalLabel =
@@ -685,29 +761,119 @@ function buildContextualExamLabel(
     ) {
       parts.push(subject);
     }
-    return parts.join(' ');
+    const label = parts.join(' ');
+    return {
+      idSlug: canonicalExamKey || context.examKey || label,
+      title:
+        canonicalExamKey === 'indian-coast-guard-assistant-commandant'
+          ? 'Find CGCAT previous-year paper books'
+          : `${label} Previous Year Solved Papers`,
+      query: `${label} previous year papers book`,
+    };
   }
 
-  if (!hasCuratedMatch) {
+  if (hasCuratedMatch) {
+    const examName = context.examName?.trim();
+    if (examName && !GENERIC_POST_TITLES.has(examName.toLowerCase())) {
+      const parts = [examName];
+      if (
+        discipline &&
+        !examName.toLowerCase().includes(discipline.toLowerCase())
+      ) {
+        parts.push(discipline);
+      }
+      if (subject && !examName.toLowerCase().includes(subject.toLowerCase())) {
+        parts.push(subject);
+      }
+      const label = parts.join(' ');
+      return {
+        idSlug: canonicalExamKey || context.examKey || label,
+        title: `${label} Previous Year Solved Papers`,
+        query: `${label} previous year papers book`,
+      };
+    }
     return null;
   }
 
-  const examName = context.examName?.trim();
-  if (examName && !GENERIC_POST_TITLES.has(examName.toLowerCase())) {
-    const parts = [examName];
-    if (
-      discipline &&
-      !examName.toLowerCase().includes(discipline.toLowerCase())
-    ) {
-      parts.push(discipline);
-    }
-    if (subject && !examName.toLowerCase().includes(subject.toLowerCase())) {
-      parts.push(subject);
-    }
-    return parts.join(' ');
+  const combined = [
+    context.examName,
+    context.postName,
+    context.title,
+    context.organization,
+    context.discipline,
+    context.subject,
+  ]
+    .filter(
+      (part): part is string =>
+        typeof part === 'string' && part.trim().length > 0,
+    )
+    .join(' ');
+  if (!combined) return null;
+
+  // Bare generic post titles without an exam or organization lack reliable search intent.
+  if (
+    !rawKey &&
+    !context.examName?.trim() &&
+    !context.organization?.trim() &&
+    GENERIC_POST_TITLES.has(
+      cleanFallbackSearchTopic(
+        context.postName || context.title || '',
+      ).toLowerCase(),
+    )
+  ) {
+    return null;
   }
 
-  return null;
+  if (
+    /\bindian\s+navy\b.*\bcadet\b|\b10\+2\b.*\bb\.?tech\b.*\bcadet\b/i.test(
+      combined,
+    )
+  ) {
+    return {
+      idSlug: 'indian-navy-btech-cadet-ssb',
+      title: 'Indian Navy B.Tech Cadet Entry & SSB Interview Books',
+      query: 'SSB interview Indian Navy NDA preparation books',
+      ctaLabel: 'Browse preparation books',
+    };
+  }
+
+  if (INTERNSHIP_OR_APPRENTICE_RE.test(combined)) {
+    const matched =
+      INTERNSHIP_PREP_RULES.find((rule) => rule.pattern.test(combined)) ??
+      DEFAULT_INTERNSHIP_PREP;
+    return {
+      idSlug: matched.slug,
+      title: matched.title,
+      query: matched.query,
+      ctaLabel: 'Browse preparation books',
+    };
+  }
+
+  const rawTopic =
+    context.examName?.trim() ||
+    context.postName?.trim() ||
+    context.title?.trim() ||
+    '';
+  const cleanedTopic = cleanFallbackSearchTopic(rawTopic);
+  if (!cleanedTopic || GENERIC_POST_TITLES.has(cleanedTopic.toLowerCase())) {
+    return null;
+  }
+
+  if (isNonBookRecruitment(context)) {
+    return {
+      idSlug: canonicalExamKey || context.examKey || cleanedTopic,
+      title: `${cleanedTopic} Preparation & Interview Books`,
+      query: `${cleanedTopic} exam interview preparation books`,
+      ctaLabel: 'Browse preparation books',
+    };
+  }
+
+  return {
+    idSlug: canonicalExamKey || context.examKey || cleanedTopic,
+    title: `${cleanedTopic} Exam Preparation Books`,
+    query: `${cleanedTopic} exam preparation previous year papers book`,
+    ctaLabel: 'Browse preparation books',
+  };
 }
 
 function buildAutoAmazonOffer(
@@ -719,27 +885,25 @@ function buildAutoAmazonOffer(
   hasCuratedMatch = false,
 ): AffiliateOfferLink | null {
   if (config.disabledProviders.has('amazon')) return null;
-  const label = buildContextualExamLabel(
+  const spec = buildAutoFallbackSpec(
     context,
     canonicalExamKey,
     hasCuratedMatch,
   );
-  if (!label) return null;
+  if (!spec) return null;
 
-  const query = `${label} previous year papers book`;
-  const url = buildAmazonSearchUrl(query, config.amazonTag);
+  const url = buildAmazonSearchUrl(spec.query, config.amazonTag);
   if (!url) return null;
 
   return {
-    id: `auto-amazon-${normalizeToken(canonicalExamKey || context.examKey || label).replace(/[^a-z0-9]+/g, '-')}`,
+    id: `auto-amazon-${normalizeToken(spec.idSlug).replace(/[^a-z0-9]+/g, '-')}`,
     provider: AFFILIATE_PROVIDERS.amazon.displayName,
     providerKey: 'amazon',
-    title:
-      canonicalExamKey === 'indian-coast-guard-assistant-commandant'
-        ? 'Find CGCAT previous-year paper books'
-        : `${label} Previous Year Solved Papers`,
+    resourceType: 'BOOK',
+    title: spec.title,
     url,
     isSearchFallback: true,
+    ...(spec.ctaLabel ? { ctaLabel: spec.ctaLabel } : {}),
   };
 }
 

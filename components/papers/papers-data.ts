@@ -148,6 +148,31 @@ export function safePaperPdfUrl(value: unknown): string | null {
   return null;
 }
 
+// Official PDFs that may be streamed through the same-origin proxy for inline previews.
+const ALLOWED_PDF_PROXY_HOSTS = new Set([
+  'cdn-images.prepp.in',
+  'ampri.res.in',
+  'www.imtech.res.in',
+  'imtech.res.in',
+  'player.uacdn.net',
+  'lbsedp.lbscentre.in',
+]);
+
+export function allowedPaperPdfUrl(value: unknown): string | null {
+  const url = safePaperPdfUrl(value);
+  if (!url) return null;
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:') return null;
+  if (!ALLOWED_PDF_PROXY_HOSTS.has(parsed.hostname.toLowerCase())) return null;
+  if (!/\.pdf$/i.test(parsed.pathname)) return null;
+  return url;
+}
+
+export function paperPdfProxyUrl(officialUrl: unknown): string | null {
+  const url = allowedPaperPdfUrl(officialUrl);
+  return url ? `/api/papers/official-pdf?url=${encodeURIComponent(url)}` : null;
+}
+
 export function formatFileSize(
   bytes: number | null | undefined,
 ): string | null {
