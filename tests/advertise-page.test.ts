@@ -40,6 +40,202 @@ test('the editor is noindex and shows a sign-in action before exposing ad fields
     await import('../app/advertise/new/page');
   const html = renderToStaticMarkup(createElement(EditorPage));
   assert.match(html, /Create an ad/);
-  assert.doesNotMatch(html, /Business name|Destination link/);
+  assert.doesNotMatch(html, /Business name|Destination link|Headline/);
   assert.equal(metadata.robots?.index, false);
+});
+
+test('ad size config and validators enforce limits, HTTPS URLs, and image types', async () => {
+  const {
+    AD_SIZES,
+    validateHeadline,
+    validateDestinationUrl,
+    extractHostname,
+    validateDescription,
+    validateBusinessName,
+    validateImageFile,
+    resolvePreviewArtwork,
+  } = await import('../app/advertise/new/ad-sizes');
+
+  assert.equal(AD_SIZES.length, 3);
+  assert.deepEqual(
+    AD_SIZES.map((size) => size.id),
+    ['tall', 'compact', 'wide'],
+  );
+  assert.match(AD_SIZES[0].specLabel, /6:5/);
+  assert.match(AD_SIZES[0].specLabel, /600/);
+  assert.equal(AD_SIZES[1].artworkHeightPx, 96);
+  assert.equal(AD_SIZES[2].artworkHeightPx, 96);
+  assert.ok(AD_SIZES[2].previewMaxWidthPx > AD_SIZES[1].previewMaxWidthPx);
+
+  assert.ok(validateHeadline('').length > 0);
+  assert.ok(validateHeadline('a'.repeat(71)).length > 0);
+  assert.equal(validateHeadline('a'.repeat(70)), '');
+
+  assert.ok(validateDestinationUrl('').length > 0);
+  assert.ok(validateDestinationUrl('http://example.com').length > 0);
+  assert.ok(validateDestinationUrl('https://').length > 0);
+  assert.equal(validateDestinationUrl('https://hodivo.app/exams?q=1'), '');
+  assert.equal(extractHostname('https://hodivo.app/exams?q=1'), 'hodivo.app');
+  assert.equal(extractHostname('http://hodivo.app'), '');
+
+  assert.equal(validateDescription(''), '');
+  assert.ok(validateDescription('d'.repeat(141)).length > 0);
+  assert.equal(validateDescription('d'.repeat(140)), '');
+
+  assert.equal(validateBusinessName(''), '');
+  assert.ok(validateBusinessName('b'.repeat(41)).length > 0);
+  assert.equal(validateBusinessName('b'.repeat(40)), '');
+
+  assert.equal(validateImageFile({ type: 'image/png' }), '');
+  assert.equal(validateImageFile({ type: 'image/jpeg' }), '');
+  assert.equal(validateImageFile({ type: 'image/webp' }), '');
+  assert.ok(validateImageFile({ type: 'image/gif' }).length > 0);
+  assert.ok(validateImageFile({ type: 'image/svg+xml' }).length > 0);
+
+  const tallOnly = {
+    tall: { url: 'blob:tall', name: 'tall.png' },
+    compact: null,
+    wide: null,
+  };
+  assert.deepEqual(resolvePreviewArtwork('tall', tallOnly), {
+    url: 'blob:tall',
+    sourceSizeId: 'tall',
+    sourceLabel: 'Tall card',
+    isCroppedFallback: false,
+  });
+  assert.deepEqual(resolvePreviewArtwork('wide', tallOnly), {
+    url: 'blob:tall',
+    sourceSizeId: 'tall',
+    sourceLabel: 'Tall card',
+    isCroppedFallback: true,
+  });
+  assert.equal(
+    resolvePreviewArtwork('tall', { tall: null, compact: null, wide: null }),
+    null,
+  );
+});
+
+test('preview card renders image and text modes without navigation and offers Use this size when unselected', async () => {
+  const { AdPreviewCard } = await import('../app/advertise/new/ad-preview-card');
+  const { AD_SIZES } = await import('../app/advertise/new/ad-sizes');
+
+  const imageHtml = renderToStaticMarkup(
+    createElement(AdPreviewCard, {
+      size: AD_SIZES[2],
+      format: 'image',
+      headline: 'Mock tests for SSC CGL',
+      description: 'Practice full-length papers with instant scoring.',
+      businessName: 'ExamPrep Co',
+      destinationHostname: 'examprep.example',
+      artwork: {
+        url: 'blob:tall',
+        sourceSizeId: 'tall',
+        sourceLabel: 'Tall card',
+        isCroppedFallback: true,
+      },
+      isSelected: false,
+      onUseSize: () => {},
+    }),
+  );
+
+  assert.match(imageHtml, /Advertisement/);
+  assert.match(imageHtml, /Mock tests for SSC CGL/);
+  assert.match(imageHtml, /Practice full-length papers/);
+  assert.match(imageHtml, /ExamPrep Co/);
+  assert.match(imageHtml, /examprep\.example/);
+  assert.match(imageHtml, /src="blob:tall"/);
+  assert.match(imageHtml, /Tall card.*cropped|cropped.*Tall card/i);
+  assert.match(imageHtml, /Use this size/);
+  assert.doesNotMatch(imageHtml, /<a[\s>]/);
+
+  const textHtml = renderToStaticMarkup(
+    createElement(AdPreviewCard, {
+      size: AD_SIZES[1],
+      format: 'text',
+      headline: 'Daily Current Affairs Digest',
+      description: '',
+      businessName: '',
+      destinationHostname: 'digest.example',
+      artwork: null,
+      isSelected: true,
+      onUseSize: () => {},
+    }),
+  );
+
+  assert.match(textHtml, /Advertisement/);
+  assert.match(textHtml, /Daily Current Affairs Digest/);
+  assert.match(textHtml, /digest\.example/);
+  assert.doesNotMatch(textHtml, /<img[\s>]/);
+  assert.doesNotMatch(textHtml, /<a[\s>]/);
+  assert.doesNotMatch(textHtml, /Use this size/);
+});
+
+test('creative upload field supports PNG/JPEG/WebP, replace/remove actions, and errors', async () => {
+  const { CreativeUploadField } =
+    await import('../app/advertise/new/creative-upload-field');
+  const { AD_SIZES } = await import('../app/advertise/new/ad-sizes');
+
+  const html = renderToStaticMarkup(
+    createElement(CreativeUploadField, {
+      size: AD_SIZES[0],
+      upload: { url: 'blob:tall-preview', name: 'banner.webp' },
+      error: 'Choose a PNG, JPEG, or WebP image.',
+      onSelectFile: () => {},
+      onRemove: () => {},
+    }),
+  );
+
+  assert.match(html, /accept="image\/png,image\/jpeg,image\/webp"/);
+  assert.match(html, /banner\.webp/);
+  assert.match(html, /Replace/);
+  assert.match(html, /Remove/);
+  assert.match(html, /role="alert"[^>]*>Choose a PNG, JPEG, or WebP image\./);
+});
+
+test('editor workspace orders details, images, sizes, and preview tabs, and hides uploads in text mode', async () => {
+  const { AdEditorWorkspace } =
+    await import('../app/advertise/new/ad-editor');
+
+  const imageModeHtml = renderToStaticMarkup(
+    createElement(AdEditorWorkspace, { initialFormat: 'image' }),
+  );
+
+  const detailsIndex = imageModeHtml.indexOf('Ad details');
+  const imagesIndex = imageModeHtml.indexOf('Ad images');
+  const sizesIndex = imageModeHtml.indexOf('Ad sizes');
+  const previewIndex = imageModeHtml.indexOf('Ad preview');
+
+  assert.ok(detailsIndex >= 0);
+  assert.ok(imagesIndex > detailsIndex);
+  assert.ok(sizesIndex > imagesIndex);
+  assert.ok(previewIndex > sizesIndex);
+
+  assert.match(imageModeHtml, /type="radio"[^>]*value="image"/);
+  assert.match(imageModeHtml, /type="radio"[^>]*value="text"/);
+  assert.match(imageModeHtml, /maxLength="70"/);
+  assert.match(imageModeHtml, /maxLength="140"/);
+  assert.match(imageModeHtml, /maxLength="40"/);
+  assert.match(imageModeHtml, /role="tablist"/);
+  assert.equal((imageModeHtml.match(/role="tab"/g) ?? []).length, 3);
+  assert.match(imageModeHtml, /role="tabpanel"/);
+
+  const textModeHtml = renderToStaticMarkup(
+    createElement(AdEditorWorkspace, { initialFormat: 'text' }),
+  );
+
+  assert.doesNotMatch(textModeHtml, /Ad images/);
+  assert.doesNotMatch(textModeHtml, /type="file"/);
+  assert.match(textModeHtml, /Ad details/);
+  assert.match(textModeHtml, /Ad sizes/);
+  assert.match(textModeHtml, /Ad preview/);
+});
+
+test('editor loading.tsx renders an accessible responsive skeleton', async () => {
+  const { default: AdEditorLoading } =
+    await import('../app/advertise/new/loading');
+  const html = renderToStaticMarkup(createElement(AdEditorLoading));
+
+  assert.match(html, /role="status"/);
+  assert.match(html, /aria-label="Loading ad editor"/);
+  assert.match(html, /aria-hidden="true"/);
 });

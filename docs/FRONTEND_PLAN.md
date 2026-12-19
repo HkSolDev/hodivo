@@ -86,9 +86,9 @@ local verification and the Search Console checks to run after rollout.
 
 #### Advertiser flow
 
-1. Open `/advertise` and enter the ad creative and destination URL. Show a sample
-   before the advertiser enters their details, then preview their own ad in
-   the existing page placements at mobile, tablet, and desktop widths.
+1. Open `/advertise` to see samples in context. Sign in to open
+   `/advertise/new`, add an image or text ad and its destination URL, and preview
+   the creative at each card size.
 2. Submit the creative for review. After approval, choose a prepaid budget and
    see the estimated delivery before paying through Razorpay.
 3. Queue the approved campaign after the server verifies payment. Show its
@@ -99,6 +99,22 @@ local verification and the Search Console checks to run after rollout.
    and qualified clicks in the dashboard.
 
 #### Frontend structure for the first slice
+
+**19 December 2026 — Creative editor decision.** Desktop keeps the editor on
+the left and places size choices directly below the preview on the right.
+Tablet and mobile keep the form, size choices, and preview in a single stack.
+Size choices describe artwork formats. Page and audience targeting are a
+separate product decision. One preview renderer uses matching artwork first
+and labels the source when it crops artwork from another size. Text ads work
+without artwork.
+
+The Next.js page owns the shell and noindex metadata. The editor client
+component owns form state and temporary image URLs. The route loading skeleton
+uses the same responsive layout. This slice previews locally in the browser.
+Storage, submission, and delivery are later stages.
+
+Hydrogen implemented the editor. Helium reviewed the design requirements, and
+the UX reviewer recommended grouping the desktop size choices with the preview.
 
 - Use the existing Hodivo header, footer, theme tokens, and page spacing. Open
   with **Advertise on Hodivo**, a short explanation of where ads appear, and one
