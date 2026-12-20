@@ -173,6 +173,123 @@ spends a further ₹0.49 on that view and counts the click separately. **Pause**
 blocks both events, and **Resume** preserves counts and balance. Refresh to
 reset. These controls only update the sample in the browser.
 
+#### 20 December 2026 advertiser work log
+
+- Closed this session at `842be4a` on `feat/adsense-placement-preview`. The
+  commit contains local campaign persistence, independent artwork snapshots,
+  draft deletion, and the browser-only delivery simulator. All 23 focused
+  tests passed before the commit. Local checkout still ends at **Awaiting
+  payment**. There was no push or deployment.
+- Next session starts with the campaign reserve in Razorpay Test Mode. Keep
+  the saved budget in integer paise. Store the Razorpay order against the
+  campaign and freeze the budget for that order. After the server verifies a
+  captured payment against the saved order, amount, and currency, record the
+  payment and fund the campaign once in a database transaction.
+- Stop the first reserve slice when **My ads** still shows **Funded ₹1.00 ·
+  Spent ₹0.00 · Remaining ₹1.00** after a refresh and a replayed confirmation.
+  Check that a cancelled checkout leaves the campaign awaiting payment.
+  Persisted pause and resume, delivery charges, and refunds come later.
+
+#### Campaign reserve handoff — resume at Stage 2
+
+Work in the existing `aptus-adsense-preview` IDE checkout on
+`feat/adsense-placement-preview`. The last pre-payment advertiser commit is
+`842be4a`. Stage 1 tracks the two payment migrations and this handoff in its
+own commit. The preliminary checkout remains work in progress in the IDE.
+Preserve the working tree. No push or deployment took place.
+
+**Stage 1 is complete locally.** [Prisma](../prisma/schema.prisma) has an
+`AdCampaignPaymentOrder` with one reservation per campaign, a unique receipt,
+an optional unique provider order ID, a frozen INR amount in integer paise,
+and the last verified provider status. Its related
+`AdCampaignPaymentAttempt` rows each keep a unique provider payment ID,
+amount, and status. The campaign retains budget, funded, and spent amounts.
+Remaining balance is funded minus spent.
+
+- The [additive migration](../prisma/migrations/20261220120000_add_campaign_payment_records/migration.sql)
+  was applied to local primary and replica after
+  `20261220110000_add_campaign_test_funding`. The local primary had zero
+  payment-bearing campaign rows when checked before the new migration.
+- Prisma validation, client generation, type checking, and a rollback-only
+  PostgreSQL check passed. The SQL check allowed multiple attempts for one
+  order and rejected a duplicate campaign order, a duplicate provider payment
+  ID, and an order below ₹1. It used synthetic records.
+- Gemini Hydrogen drafted the schema and migration in an isolated worktree.
+  The coordinator integrated them and used BigInt for attempt amounts so they
+  cover the order range. Gemini Helium inspected the final schema and SQL.
+  It flagged cascading deletion of payment history and the need to validate
+  provider IDs and reconcile amount and status across tables at the write
+  boundary. The Gemini review was static.
+- The preliminary checkout in
+  [ad-campaign-payment.ts](../src/lib/ad-campaign-payment.ts) still reads and
+  writes provider IDs on `AdCampaign`. Keep those columns and applied
+  migrations intact until the new path has a verified cutover. The prototype
+  can issue multiple provider order creation requests in a race before saving
+  one, so its checkout is unsuitable as proof of two-tab safety.
+
+**Next session starts with Stage 2 and a failing concurrency test.** The
+developer wants to learn the reservation logic and may implement that
+transaction. Review the existing code and agree on the boundary with them
+before editing it. Start with two concurrent owner-scoped requests for the
+same campaign. Both must resolve to the same reservation and only one may
+acquire the right to start provider order creation. Also test a concurrent
+budget edit. The frozen amount must come from the same transaction that
+claims the order, and the budget must stop changing once the reservation
+exists. Use synthetic local records. Provider calls belong outside the
+database transaction.
+
+| Stage | Scope and acceptance |
+| --- | --- |
+| 1. Schema | Complete locally. One order per campaign and many provider attempts per order. |
+| 2. Reservation | Create or reuse one local order with a stable receipt and frozen budget. Concurrent requests get the same reservation and one creation claim. A request from another owner is rejected. |
+| 3. Provider order | Create the Razorpay Test Mode order after reservation and save its ID before opening checkout. If a response is lost, reconcile the original receipt and order before any new creation attempt. Verify the provider's receipt lookup and duplicate-response behavior before relying on it. |
+| 4. Checkout | Open the saved Razorpay order. A second tab can check or resume the same order. While an authorization is pending, show **Check payment** and hold retry until the provider allows it. |
+| 5. Verification | Verify the Checkout signature against the server's saved order ID, fetch current provider state, validate order, amount, and INR, and synchronize each payment attempt. Credit only a verified capture. |
+| 6. Webhooks and funding | Verify signed webhook payloads and handle duplicates and out-of-order delivery. Checkout confirmation, webhook, and manual recovery share one transaction to record the accepted capture and fund the campaign once. Test capture followed by a failed database write and later recovery. |
+| 7. My ads | Show awaiting, verifying, pending, failed, or funded from the persisted records. Reuse the existing campaign controls. A ₹1 capture shows **Funded ₹1.00 · Spent ₹0.00 · Remaining ₹1.00** after refresh, and cancellation leaves the campaign unpaid once verified. |
+| 8. Refunds and reconciliation | Decide how unused and spent funds affect refunds, retain history according to the agreed retention policy, and reconcile changes with Razorpay before live use. |
+| 9. Test Mode validation | Verify duplicate confirmation, two tabs, timeout and missed callback recovery, cancellation, ownership, and a full test checkout. Run focused tests at each earlier stage too. |
+
+Use `pnpm dev:local start` to start the isolated stack and apply migrations.
+The API reads the gitignored `.env.hodivo-dev-razorpay` file. It expects
+`HODIVO_RAZORPAY_TEST_KEY_ID` and `HODIVO_RAZORPAY_TEST_KEY_SECRET`. Check
+the variable spelling and use Razorpay test credentials locally. The user's
+example had a leading `Z` before the key ID variable. Keep values out of
+logs and review prompts. A real Razorpay Test Mode checkout has yet to be
+verified. Use [local sign-in](http://localhost:8080/api/auth/local-sign-in)
+and **Continue as Local Student** for the developer's own review.
+
+References for the next slice are the [Razorpay Web Standard Checkout guide](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/),
+[order lifecycle](https://razorpay.com/docs/payments/orders), and
+[webhook guide](https://razorpay.com/docs/webhooks). Live payment approval,
+refund terms, and retention are separate decisions. The reserve is
+campaign-specific prepayment for Hodivo ads. Review its classification before
+live use under the [RBI PPI Master Directions](https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12156).
+The simulator's pause, resume, and delivery counters remain browser-only.
+
+##### Learning and agent workflow
+
+- Start with one question for the developer: if both requests read “no order”
+  before either writes, which database operation guarantees exactly one
+  creation claim? Ask them to predict the results from both requests before
+  running the concurrency test.
+- Together, write the failing test first. Assert one reservation ID, one
+  creation claim, and one frozen amount. Let the developer implement or
+  explain the transaction, then rerun the same test and trace only the code
+  that makes it pass. Finish with the concurrent budget-edit case and one
+  short teach-back about why provider calls run outside the transaction.
+- Keep each turn to the current stage. Start from this handoff and
+  `git status --short`. Read the relevant schema, campaign save path, and
+  test, then expand to other files only when a caller or contract requires it.
+  Record the failing assertion, the passing check, and the next open decision
+  here so the following agent can resume without reconstructing the chat.
+- Use Gemini Hydrogen for a scoped implementation or deeper review when the
+  developer delegates it. Use Gemini Helium for read-only verification.
+  Give each model the exact diff, acceptance conditions, and focused checks.
+  Keep credentials and account data out of prompts. Distinguish static review
+  from tests that actually ran, and reuse the existing ad components and
+  local test setup.
+
 #### Batch 1 advertiser identity and job updates
 
 - Use one sign-in account with two independent **Account tags** in Hodivo's
