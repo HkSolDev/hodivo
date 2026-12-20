@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MyAdsLink } from '@/components/auth/my-ads-link';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { ProfileReview } from '@/components/profile/profile-review';
 import { ProfileJobsSection } from '@/components/results/profile-jobs-section';
@@ -66,6 +67,7 @@ export default async function ProfilePage() {
       <ProfileJobsSection />
       <Link href="/profile/mock-test-history">Mock test history</Link>
       <Link href="/saved">Saved jobs</Link>
+      <MyAdsLink className="button button-secondary" />
     </ProfileAccess>
   );
 }

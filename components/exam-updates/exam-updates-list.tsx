@@ -18,6 +18,11 @@ import {
 import { CommunityPrompt } from '../community/community-prompt';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import {
+  DisplayAdPlacement,
+  ExamUpdatesAdPreview,
+} from '../jobs/ad-placement-preview';
+import { planExamUpdatesAdPreview } from '../jobs/ad-placement-preview-plan';
 
 export interface ExamUpdatesTab {
   value: 'results' | 'admit-cards';
@@ -145,6 +150,9 @@ export function ExamUpdatesList({
     enrichedItems,
     trendingResources,
   );
+  const adSlotId =
+    activeTab.value === 'admit-cards' ? '4467595010' : '2033003366';
+  const adPlan = planExamUpdatesAdPreview(enrichedItems.length);
   return (
     <div className={`${styles.page} ${styles.index}`}>
       <header className={styles.header}>
@@ -224,10 +232,19 @@ export function ExamUpdatesList({
                     />
                   </li>
                 )}
+                {adPlan.adIndices.has(index) && (
+                  <DisplayAdPlacement
+                    placement="exam-updates-feed"
+                    slotId={adSlotId}
+                  />
+                )}
               </Fragment>
             );
           })}
         </ul>
+      )}
+      {process.env.NODE_ENV !== 'production' && adPlan.showPreFooter && (
+        <ExamUpdatesAdPreview variant="bottom" />
       )}
     </div>
   );

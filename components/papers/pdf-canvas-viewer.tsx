@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { SignInDialog } from '../auth/sign-in-dialog';
+import { useWorkspace } from '../providers/workspace-provider';
 import { preload } from 'react-dom';
 import type { PdfReader } from '../../lib/prepare-file/pdf';
 import { loadVendorScript, vendorRoot } from '../../lib/prepare-file/vendor';
@@ -211,7 +213,11 @@ export function PdfCanvasViewer({
   const sizeLabel = formatFileSize(sizeBytes);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
+  const downloadDialog = useRef<HTMLDialogElement>(null);
+  const { accountName, sessionChecked } = useWorkspace();
   const downloadLabel = `Download PDF${sizeLabel ? ` (${sizeLabel})` : ''}`;
+
+  const canDownload = sessionChecked && accountName !== null;
 
   async function downloadExternalPdf() {
     if (!url) return;
@@ -308,22 +314,42 @@ export function PdfCanvasViewer({
           {officialUrl && <span className="small muted">Official source</span>}
         </div>
         <div className={styles.viewerDownload}>
-          {url.startsWith('/') ? (
+          {canDownload && url.startsWith('/') ? (
             <a href={url} download className="button">
               {downloadLabel}
             </a>
           ) : (
             <button
               type="button"
-              className="button"
-              disabled={downloading}
-              onClick={() => void downloadExternalPdf()}
+              className={`button button-primary ${styles.createButton}`}
+              disabled={!sessionChecked || downloading}
+              onClick={() => {
+                if (downloading) return;
+                if (!canDownload) {
+                  downloadDialog.current?.showModal();
+                } else {
+                  void downloadExternalPdf();
+                }
+              }}
             >
-              {downloading ? 'Downloading PDF…' : downloadLabel}
+              {downloading
+                ? 'Downloading PDF…'
+                : canDownload
+                  ? downloadLabel
+                  : 'Sign in to download PDF'}
             </button>
           )}
         </div>
       </div>
+
+      {!canDownload && (
+        <SignInDialog
+          dialog={downloadDialog}
+          title="Sign in to download PDF"
+          message="Sign in to download this PDF. You can keep reading the preview without an account."
+          children={null}
+        />
+      )}
 
       {downloadError && <p role="alert">Could not download this PDF.</p>}
 

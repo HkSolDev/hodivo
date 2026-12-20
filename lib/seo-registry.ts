@@ -240,6 +240,36 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     notes: 'Public photo/signature/PDF preparation tool for exam forms.',
   },
   {
+    id: 'advertise',
+    pattern: '/advertise',
+    family: 'static-info',
+    indexable: true,
+    inSitemap: true,
+    indexNowEligible: true,
+    googleIndexingApiEligible: false,
+    notes: 'Public advertising guide and placement previews.',
+  },
+  {
+    id: 'advertise-new',
+    pattern: '/advertise/new',
+    family: 'static-info',
+    indexable: false,
+    inSitemap: false,
+    indexNowEligible: false,
+    googleIndexingApiEligible: false,
+    notes: 'Signed-in advertiser creative editor.',
+  },
+  {
+    id: 'advertise-my-ads',
+    pattern: '/advertise/my-ads',
+    family: 'static-info',
+    indexable: false,
+    inSitemap: false,
+    indexNowEligible: false,
+    googleIndexingApiEligible: false,
+    notes: 'Private advertiser drafts and campaigns.',
+  },
+  {
     id: 'how-it-works',
     pattern: '/how-it-works',
     family: 'static-info',
@@ -342,6 +372,8 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
 ] as const;
 
 const PRIVATE_PREFIXES = [
+  '/advertise/new',
+  '/advertise/my-ads',
   '/profile',
   '/saved',
   '/results',

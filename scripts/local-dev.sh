@@ -1,7 +1,9 @@
 #!/bin/sh
 set -eu
 if [ "${HODIVO_DEV_CLEAN_ENV:-}" != 1 ]; then
-  exec env -i HOME="$HOME" PATH="$PATH" HODIVO_DEV_CLEAN_ENV=1 sh "$0" "$@"
+  exec env -i HOME="$HOME" PATH="$PATH" HODIVO_DEV_CLEAN_ENV=1 \
+    HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID="${HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID:-}" \
+    NEXT_PUBLIC_HODIVO_AD_DELIVERY_PILOT="${NEXT_PUBLIC_HODIVO_AD_DELIVERY_PILOT:-}" sh "$0" "$@"
 fi
 cd "$(dirname "$0")/.."
 
@@ -37,6 +39,10 @@ case "${1:-}" in
 esac
 
 case "${1:-}" in
+  start)
+    sh scripts/local-dev.sh setup
+    exec node scripts/local-dev-processes.mjs
+    ;;
   setup)
     docker compose --env-file /dev/null -f compose.dev.yml up -d --wait
     pnpm exec prisma migrate deploy --config prisma7.config.ts
@@ -45,7 +51,7 @@ case "${1:-}" in
   api)
     pnpm build:web
     if [ -f .env.hodivo-dev-auth ]; then
-      exec node --env-file=.env.hodivo-dev-auth --watch --import tsx src/server.ts
+      exec node --env-file=.env.hodivo-dev-auth --env-file-if-exists=.env.hodivo-dev-razorpay --watch --import tsx src/server.ts
     fi
     if [ ! -s .hodivo-dev-auth-secret ]; then
       echo 'Run pnpm dev:local setup to generate the local auth secret.' >&2
@@ -53,13 +59,19 @@ case "${1:-}" in
     fi
     BETTER_AUTH_SECRET="$(cat .hodivo-dev-auth-secret)"
     export AUTH_ENABLED=true HODIVO_LOCAL_AUTH=1 BETTER_AUTH_SECRET
-    exec node --watch --import tsx src/server.ts
+    exec node --env-file-if-exists=.env.hodivo-dev-razorpay --watch --import tsx src/server.ts
     ;;
   web)
+    if [ ! -f .env.hodivo-dev-auth ]; then
+      export NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN=1
+    fi
     exec pnpm exec next dev --webpack --hostname localhost --port 8080
     ;;
   worker)
     exec node --import tsx src/worker/sync-worker.ts
+    ;;
+  backfill-advertiser)
+    exec node --import tsx scripts/backfill-advertiser-replica.ts
     ;;
   seed)
     pnpm exec tsx scripts/import-mock-tests.ts --v0-only
@@ -69,7 +81,7 @@ case "${1:-}" in
     exec docker compose --env-file /dev/null -f compose.dev.yml down
     ;;
   *)
-    echo 'Usage: pnpm dev:local setup|api|web|worker|seed|down' >&2
+    echo 'Usage: pnpm dev:local start|setup|api|web|worker|backfill-advertiser|seed|down' >&2
     exit 2
     ;;
 esac

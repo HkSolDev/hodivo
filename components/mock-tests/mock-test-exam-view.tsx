@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { MockTestExamPageData } from '../../src/lib/mock-tests';
+import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import paperStyles from '../papers/papers.module.css';
 import styles from './mock-tests.module.css';
 
@@ -79,6 +80,8 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
           ))}
         </div>
       </section>
+
+      <DisplayAdPlacement placement="mock-test-feed" slotId="3781520101" />
 
       <section
         className={paperStyles.section}

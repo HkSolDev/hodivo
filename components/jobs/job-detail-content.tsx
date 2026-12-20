@@ -28,6 +28,7 @@ import type {
 } from '../papers/papers-data';
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { AdPlacementPreview } from './ad-placement-preview';
 import { jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
@@ -674,6 +675,7 @@ export function JobDetailContent({
   const reviewed = job.reviewedDetails;
   const rules = job.eligibilityRules;
   const previewOnly = Boolean(job.designReview);
+  const adSlotId = previewOnly ? undefined : '7623407248';
 
   const organization = job.organization || reviewed?.recruiting_body;
   const deadlineRaw =
@@ -1245,6 +1247,11 @@ export function JobDetailContent({
               </dl>
             </aside>
           ) : null}
+          <AdPlacementPreview
+            placement="sidebar"
+            hasQuickFacts={quickFacts.length > 0}
+            slotId={adSlotId}
+          />
         </div>
 
         <div id={contentId} className={styles.sections}>
@@ -1769,6 +1776,12 @@ export function JobDetailContent({
             </div>
           </section>
 
+          <AdPlacementPreview
+            placement="inline"
+            hasQuickFacts={quickFacts.length > 0}
+            slotId={adSlotId}
+          />
+
           {examUpdatesSlot ?? (
             <JobExamUpdatesSection examUpdates={examUpdates} />
           )}
@@ -1866,6 +1879,12 @@ export function JobDetailContent({
                 Official exam page
               </ExternalLink>
             </section>
+          ) : null}
+          {process.env.NODE_ENV !== 'production' ? (
+            <AdPlacementPreview
+              placement="bottom"
+              hasQuickFacts={quickFacts.length > 0}
+            />
           ) : null}
           {source?.fetchedAt ? (
             <p className="small muted">

@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { useWorkspace } from '../providers/workspace-provider';
-import { GoogleIcon } from '../auth/auth-icons';
+import { SignInDialog } from '../auth/sign-in-dialog';
 import { JobActionIcon } from './job-action-icon';
 import {
   clearPendingApplyIntent,
@@ -28,9 +27,8 @@ export function ApplyJobButton({
 }) {
   const { accountName, sessionChecked, isJobApplied, applyJob } =
     useWorkspace();
-  const [promptOpen, setPromptOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
-  const [googlePending, setGooglePending] = useState(false);
   const [appliedSuccess, setAppliedSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const resumedRef = useRef(false);
@@ -57,16 +55,6 @@ export function ApplyJobButton({
       setPending(false);
     }
   }, [applyJob, id, pending]);
-
-  // Close on Escape when the sign-in prompt is open.
-  useEffect(() => {
-    if (!promptOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPromptOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [promptOpen]);
 
   // If clicked while session was still loading, record Apply once sign-in is confirmed.
   useEffect(() => {
@@ -127,7 +115,7 @@ export function ApplyJobButton({
         openOfficialInNewTab();
         return;
       }
-      setPromptOpen(true);
+      dialog.current?.showModal();
       return;
     }
     openOfficialInNewTab();
@@ -135,26 +123,14 @@ export function ApplyJobButton({
   };
 
   const handleGoogleContinue = async () => {
-    setError(null);
-    setGooglePending(true);
     try {
       const returnPath = window.location.pathname + window.location.search;
       savePendingApplyIntent(id, returnPath);
       await startGoogleSignIn();
     } catch (err) {
       clearPendingApplyIntent();
-      setGooglePending(false);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Sign-in could not be completed. Please try again.',
-      );
+      throw err;
     }
-  };
-
-  const handleGuestContinue = () => {
-    rememberGuestApply();
-    setPromptOpen(false);
   };
 
   const alreadyApplied = appliedSuccess || isJobApplied(id);
@@ -171,72 +147,25 @@ export function ApplyJobButton({
         <JobActionIcon name="external" />
       </button>
 
-      {promptOpen &&
-        sessionChecked &&
-        accountName === null &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className={styles.backdrop}
-            onClick={(event) => {
-              if (event.target === event.currentTarget) setPromptOpen(false);
-            }}
-          >
-            <div
-              className={styles.sheet}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={`apply-prompt-${id}`}
-              aria-describedby={`apply-prompt-desc-${id}`}
-            >
-              <div className={styles.sheetHeader}>
-                <div className={styles.sheetText}>
-                  <h2 id={`apply-prompt-${id}`} className={styles.promptTitle}>
-                    Find this job again later
-                  </h2>
-                  <p
-                    id={`apply-prompt-desc-${id}`}
-                    className={styles.promptBody}
-                  >
-                    Sign in with Google to add this job to your Applied list,
-                    then continue to the official application.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={styles.closeButton}
-                  aria-label="Close"
-                  onClick={() => setPromptOpen(false)}
-                >
-                  ×
-                </button>
-              </div>
-              <div className={styles.promptActions}>
-                <button
-                  type="button"
-                  className={`button button-primary ${styles.sheetButton}`}
-                  disabled={googlePending}
-                  onClick={() => void handleGoogleContinue()}
-                >
-                  <GoogleIcon />
-                  <span>
-                    {googlePending ? 'Redirecting…' : 'Continue with Google'}
-                  </span>
-                </button>
-                <a
-                  href={applyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`button button-secondary ${styles.sheetButton}`}
-                  onClick={handleGuestContinue}
-                >
-                  Apply as guest
-                </a>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
+      <SignInDialog
+        dialog={dialog}
+        title="Find this job again later"
+        message="Sign in with Google to add this job to your Applied list, then continue to the official application."
+        signIn={handleGoogleContinue}
+      >
+        <a
+          href={applyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="button button-secondary"
+          onClick={() => {
+            rememberGuestApply();
+            dialog.current?.close();
+          }}
+        >
+          Apply as guest
+        </a>
+      </SignInDialog>
 
       {alreadyApplied && (
         <p className={`${styles.status} ${styles.success}`} role="status">

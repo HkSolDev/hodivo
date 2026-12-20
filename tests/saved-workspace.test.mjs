@@ -47,7 +47,10 @@ test('saved workspace browser regressions: batching, retry, session isolation an
         },
       },
     ],
-    define: { 'process.env.NODE_ENV': '"development"' },
+    define: {
+      'process.env.NODE_ENV': '"development"',
+      'process.env.NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN': 'undefined',
+    },
   });
   const server = createServer((req, res) => {
     if (req.url === '/bundle.js') {

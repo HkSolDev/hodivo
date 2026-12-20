@@ -19,7 +19,8 @@ export type OutboxEntityType =
   | 'RECRUITMENT_UPDATE'
   | 'MOCK_TEST_SET'
   | 'MOCK_TEST_ATTEMPT'
-  | 'USER_JOB_TRACKING';
+  | 'USER_JOB_TRACKING'
+  | 'ADVERTISER';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
   'EXAM_PAPER',
@@ -27,6 +28,7 @@ const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'MOCK_TEST_SET',
   'MOCK_TEST_ATTEMPT',
   'USER_JOB_TRACKING',
+  'ADVERTISER',
 ];
 
 export type OutboxTxClient = Pick<Prisma.TransactionClient, 'syncOutbox'>;
@@ -104,7 +106,8 @@ function toOutboxSyncEvent(
   if (entityType === 'RECRUITMENT_UPDATE') {
     return recruitmentUpdateSyncEvent(entityId);
   }
-  if (entityType === 'MOCK_TEST_ATTEMPT') return { entityType, entityId };
+  if (entityType === 'MOCK_TEST_ATTEMPT' || entityType === 'ADVERTISER')
+    return { entityType, entityId };
   if (entityType === 'MOCK_TEST_SET') {
     return mockTestSetSyncEvent(entityId);
   }
@@ -120,7 +123,8 @@ function toOutboxEntityType(value: string): OutboxEntityType {
     value === 'RECRUITMENT_UPDATE' ||
     value === 'MOCK_TEST_SET' ||
     value === 'MOCK_TEST_ATTEMPT' ||
-    value === 'USER_JOB_TRACKING'
+    value === 'USER_JOB_TRACKING' ||
+    value === 'ADVERTISER'
   ) {
     return value;
   }
@@ -137,6 +141,7 @@ export async function publishPendingOutbox(options?: {
   env?: NodeJS.ProcessEnv;
   limit?: number;
   entityTypes?: readonly OutboxEntityType[];
+  entityId?: string;
   publishEvents?: (
     events: readonly SyncEvent[],
     env: NodeJS.ProcessEnv,
@@ -155,11 +160,13 @@ export async function publishPendingOutbox(options?: {
       : [...ALL_OUTBOX_ENTITY_TYPES];
   const publishEvents = options?.publishEvents ?? publishConfirmedSyncEvents;
 
+  const where = {
+    entityType: { in: targetTypes },
+    entityId: options?.entityId,
+    status: 'PENDING',
+  } as const;
   const pending = await database.syncOutbox.findMany({
-    where: {
-      entityType: { in: targetTypes },
-      status: 'PENDING',
-    },
+    where,
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     take: boundedLimit,
     select: { id: true, entityType: true, entityId: true },
@@ -238,12 +245,7 @@ export async function publishPendingOutbox(options?: {
     markedSent = updated.count;
   }
 
-  const remainingPending = await database.syncOutbox.count({
-    where: {
-      entityType: { in: targetTypes },
-      status: 'PENDING',
-    },
-  });
+  const remainingPending = await database.syncOutbox.count({ where });
 
   return {
     synced: confirmedOutboxIds.length === pending.length,

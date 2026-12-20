@@ -1,0 +1,213 @@
+{
+  "updates": [
+    {
+      "recruitment": {
+        "identityKey": "bssc-field-assistant-advt-03-2025",
+        "issuerKey": "bssc",
+        "title": "BSSC Field Assistant (Agriculture Department) Recruitment 2025 (Advt. No. 03/25)",
+        "cycleLabel": "2025-2026",
+        "advertisementNumber": "Advt. No. 03/25",
+        "officialNotificationUrl": "https://bssc.bihar.gov.in/NoticeBoard.htm"
+      },
+      "slug": "bssc-field-assistant-03-25-mains-exam-postponed-2026-12-08",
+      "sourceItemKey": "bssc:advt-03-25:mains-postponement:2026-12-08",
+      "kind": "CITY_DETAILS",
+      "scope": "RECRUITMENT_WIDE",
+      "stage": "MAINS",
+      "title": "BSSC Field Assistant Mains Exam 14 December 2026 Postponed",
+      "summary": "The Bihar Staff Selection Commission postponed the Field Assistant (Advt. No. 03/25) mains Computer Based Test that was scheduled for 14 December 2026 at Patna centres. The commission cited unavoidable reasons and said the revised date will be notified on bssc.bihar.gov.in.",
+      "officialNoticeUrl": "https://bssc.bihar.gov.in/Advertisement/5405_03_25_exam_postpone.pdf",
+      "officialPublishedAt": "2026-12-08T00:00:00+05:30",
+      "verifiedAt": "2026-12-16T04:00:00.000Z",
+      "publicationStatus": "PUBLISHED",
+      "details": {
+        "availability": "UNAVAILABLE",
+        "portalUrl": "https://bssc.bihar.gov.in/NoticeBoard.htm",
+        "schedule": "The Field Assistant mains CBT was scheduled for 14 December 2026 (Monday) at Patna centres. That date stands postponed and no replacement date has been announced.",
+        "instructions": "Do not travel to the exam centre on the old date. Check the BSSC notice board regularly for the revised exam date and fresh admit card instructions.",
+        "notes": "BSSC notice no. 5405 dated 8 December 2026. The earlier exam-date notice was issued on 1 December 2026."
+      }
+    },
+    {
+      "recruitment": {
+        "identityKey": "bssc-sports-trainer-advt-08-2025",
+        "issuerKey": "bssc",
+        "title": "BSSC Sports Trainer Recruitment 2025 (Advt. No. 08/25)",
+        "cycleLabel": "2025-2026",
+        "advertisementNumber": "Advt. No. 08/25",
+        "officialNotificationUrl": "https://bssc.bihar.gov.in/NoticeBoard.htm"
+      },
+      "slug": "bssc-sports-trainer-08-25-written-exam-postponed-2026-12-08",
+      "sourceItemKey": "bssc:advt-08-25:written-exam-postponement:2026-12-08",
+      "kind": "CITY_DETAILS",
+      "scope": "RECRUITMENT_WIDE",
+      "stage": "WRITTEN_EXAM",
+      "title": "BSSC Sports Trainer Written Exam 15 December 2026 Postponed",
+      "summary": "The Bihar Staff Selection Commission postponed the Sports Trainer (Advt. No. 08/25) written Computer Based Test that was scheduled for 15 December 2026 at Patna centres. The revised date will be notified on bssc.bihar.gov.in.",
+      "officialNoticeUrl": "https://bssc.bihar.gov.in/Advertisement/5407_08_25_exam_postpone.pdf",
+      "officialPublishedAt": "2026-12-08T00:00:00+05:30",
+      "verifiedAt": "2026-12-16T04:00:00.000Z",
+      "publicationStatus": "PUBLISHED",
+      "details": {
+        "availability": "UNAVAILABLE",
+        "portalUrl": "https://bssc.bihar.gov.in/NoticeBoard.htm",
+        "schedule": "The Sports Trainer written CBT was scheduled for 15 December 2026 (Tuesday) at Patna centres. That date stands postponed and no replacement date has been announced.",
+        "instructions": "Do not travel to the exam centre on the old date. Candidates who selected a sports discipline and completed the application should watch the BSSC notice board for the revised date.",
+        "notes": "BSSC notice no. 5407 dated 8 December 2026. The earlier exam-date notice was issued on 1 December 2026."
+      }
+    },
+    {
+      "recruitment": {
+        "identityKey": "bseh-htet-2026",
+        "issuerKey": "bseh",
+        "title": "Haryana Teacher Eligibility Test (HTET) 2026",
+        "cycleLabel": "2026",
+        "advertisementNumber": null,
+        "officialNotificationUrl": "https://htet2026.org/htet2023/HTET_2026_Schedule_of_Examination.pdf"
+      },
+      "recruitmentIdentityConfirmed": true,
+      "slug": "htet-2026-exam-city-slip-expected",
+      "sourceItemKey": "bseh:htet-2026:exam-city-slip",
+      "kind": "CITY_DETAILS",
+      "scope": "RECRUITMENT_WIDE",
+      "stage": "WRITTEN_EXAM",
+      "title": "HTET 2026 Exam City Slip Expected Before the 26-27 December Exam",
+      "summary": "The Board of School Education Haryana will release the HTET 2026 exam city intimation slip for Level-I, Level-II and Level-III at htet2026.org before the examination on 26 and 27 December 2026. The test will be held at 383 centres across Haryana.",
+      "officialNoticeUrl": "https://htet2026.org/htet2023/HTET_2026_Schedule_of_Examination.pdf",
+      "officialPublishedAt": null,
+      "verifiedAt": "2026-12-16T04:00:00.000Z",
+      "publicationStatus": "PUBLISHED",
+      "details": {
+        "availability": "EXPECTED",
+        "portalUrl": "https://htet2026.org/",
+        "releaseRule": "The exam city slip is released before the admit card. Candidates log in to the HTET portal with their registration number and date of birth.",
+        "schedule": "Level-III (PGT): 26 December 2026, 3:00 PM to 5:30 PM. Level-II (TGT): 27 December 2026, 10:00 AM to 12:30 PM. Level-I (PRT): 27 December 2026, 3:00 PM to 5:30 PM.",
+        "instructions": "Use the city slip only to plan travel. The admit card, which carries the exact centre address and reporting time, must be downloaded separately and carried to the exam hall.",
+        "notes": "HTET 2026 is being held at 383 centres across Haryana. Only levels for which the examination fee was paid successfully will be considered for the city slip and admit card."
+      }
+    },
+    {
+      "recruitment": {
+        "identityKey": "ssc-chsl-2026",
+        "issuerKey": "ssc",
+        "title": "Combined Higher Secondary (10+2) Level Examination 2026",
+        "cycleLabel": "2026",
+        "advertisementNumber": null,
+        "officialNotificationUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_23112026.pdf"
+      },
+      "recruitmentIdentityConfirmed": true,
+      "slug": "ssc-chsl-2026-tier1-admit-card-released",
+      "sourceItemKey": "ssc:chsl-2026:tier1-admit-card-release",
+      "kind": "ADMIT_CARD",
+      "scope": "RECRUITMENT_WIDE",
+      "stage": "TIER_I",
+      "title": "SSC CHSL 2026 Tier-I Admit Card Released Phase-wise",
+      "summary": "The Staff Selection Commission is holding the CHSL 2026 Tier-I Computer Based Examination from 3 to 31 December 2026. Admission certificates are released phase-wise, tentatively two or three days before each candidate's exam date, and can be downloaded from the SSC login module along with the exam city details.",
+      "officialNoticeUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_23112026.pdf",
+      "officialPublishedAt": "2026-11-23T00:00:00+05:30",
+      "verifiedAt": "2026-12-16T04:00:00.000Z",
+      "publicationStatus": "PUBLISHED",
+      "supersedesUpdateId": "cmx9r3vqn001a01padq1e5xwl",
+      "details": {
+        "availability": "AVAILABLE",
+        "portalUrl": "https://ssc.gov.in/",
+        "releaseRule": "Tentatively two or three days before the candidate's allotted exam date, in phases across the 3 to 31 December 2026 window",
+        "schedule": "Tier-I Computer Based Examination from 3 December 2026 to 31 December 2026",
+        "examSchedule": {
+          "startDate": "2026-12-03",
+          "endDate": "2026-12-31"
+        },
+        "requiredDocuments": [
+          "Printed admission certificate (admit card)",
+          "Original photo identity proof mentioned in the admit card",
+          "Passport-size photograph, as prescribed in the commission's instructions",
+          "Scribe entry pass and scribe registration details, for candidates using the own-scribe facility"
+        ],
+        "reportingInstructions": "Report to the allotted centre at the reporting time printed on the admission certificate. Carry a printed copy of the admit card and the original photo identity document; electronic devices are not allowed inside the exam hall.",
+        "instructions": "Log in through the designated SSC candidate module to view the exam city and download the admission certificate. Candidates using the own-scribe facility must complete scribe OTR mapping as instructed by the commission.",
+        "notes": "This update supersedes the earlier city-and-admit-card schedule note. The commission's 23 November 2026 notice remains the governing instruction for city details and admit card release."
+      }
+    },
+    {
+      "recruitment": {
+        "identityKey": "ahc-review-officer-advt-02-2026",
+        "issuerKey": "allahabad-high-court",
+        "title": "Review Officer / Assistant Review Officer / Computer Assistant Recruitment Examination 2026",
+        "cycleLabel": "2026",
+        "advertisementNumber": "Adv. No. 02/REVIEW OFFICER/ASSISTANT REVIEW OFFICER/COMPUTER ASSISTANT/2026 dated 01.06.2026",
+        "officialNotificationUrl": "https://allahabadhighcourt.in/event/event_27869_14-12-2026.pdf"
+      },
+      "slug": "ahc-ro-aro-2026-stage1-provisional-answer-key-objections",
+      "sourceItemKey": "ahc:advt-02-ro-aro-2026:stage1-provisional-answer-key-objections",
+      "kind": "RESULT",
+      "scope": "RECRUITMENT_WIDE",
+      "stage": "STAGE_I",
+      "title": "Allahabad High Court RO/ARO Stage-I Provisional Answer Key and Objection Window 2026",
+      "summary": "The High Court of Judicature at Allahabad conducted the Review Officer, Assistant Review Officer and Computer Assistant Stage-I examination on 8, 9 and 10 December 2026. The objection window against the Stage-I provisional answer key is open from 14 December 2026, 11:00 AM to 16 December 2026, 11:55 PM, and no objection fee is payable.",
+      "officialNoticeUrl": "https://allahabadhighcourt.in/event/event_27869_14-12-2026.pdf",
+      "officialPublishedAt": "2026-12-14T00:00:00+05:30",
+      "verifiedAt": "2026-12-16T04:00:00.000Z",
+      "publicationStatus": "PUBLISHED",
+      "details": {
+        "listType": "Stage-I Provisional Answer Key and Objection Window",
+        "lists": [
+          {
+            "label": "Allahabad High Court Stage-I Objection Form",
+            "url": "https://cdn.digialm.com/EForms/configuredHtml/970/103540/IKuiiRXVDxSIXpGK42/login.html"
+          }
+        ],
+        "portalUrl": "https://allahabadhighcourt.in/",
+        "nextStage": "Final answer key and Stage-II examination",
+        "nextStepDeadline": "2026-12-16T23:55:00+05:30",
+        "provisionalConditions": [
+          "The answer key is provisional and may be revised after objections are examined.",
+          "Objections submitted after 16 December 2026, 11:55 PM will not be entertained.",
+          "The objection fee of Rs. 500 per objection has been deleted; no fee is payable."
+        ],
+        "nextSteps": [
+          "Download or view the Stage-I provisional answer key from the official High Court website.",
+          "Submit any objection only through the designated objection window by 16 December 2026, 11:55 PM.",
+          "Watch the official website for the final answer key and Stage-II schedule."
+        ],
+        "notes": "Helpdesk: 9986638901; email: allahabadhighcourt.helpdesk@gmail.com. Objections through any other mode will not be accepted."
+      }
+    },
+    {
+      "recruitment": {
+        "identityKey": "mpesb-mspstet-2026",
+        "issuerKey": "mpesb",
+        "title": "Madhya Pradesh Primary and Secondary Teachers Eligibility Test (MSPSTET) 2026",
+        "cycleLabel": "2026",
+        "advertisementNumber": "MSPSTET-2026",
+        "officialNotificationUrl": "https://esb.mp.gov.in/Rulebooks/RB_2026/MSPSTET_2026_RuleBookforTeachers_17082026.pdf"
+      },
+      "slug": "mpesb-mspstet-2026-admit-card-released",
+      "sourceItemKey": "mpesb:mspstet-2026:admit-card",
+      "kind": "ADMIT_CARD",
+      "scope": "RECRUITMENT_WIDE",
+      "stage": "WRITTEN_EXAM",
+      "title": "MPESB MSPSTET 2026 Admit Card Released for the 20 December Exam",
+      "summary": "The Madhya Pradesh Employees Selection Board released the MSPSTET 2026 admit card on 11 December 2026 for the examination on 20 December 2026. Candidates can download the admit card from the Chayan portal using their application number and date of birth.",
+      "officialNoticeUrl": "https://esb.mp.gov.in/",
+      "officialPublishedAt": "2026-12-11T00:00:00+05:30",
+      "verifiedAt": "2026-12-16T04:00:00.000Z",
+      "publicationStatus": "PUBLISHED",
+      "details": {
+        "availability": "AVAILABLE",
+        "portalUrl": "https://chayan.mponline.gov.in/PORTAL/Services/PMSTET/AdmitCard/AdmitCard.aspx",
+        "releaseRule": "Admit cards were made available from 11 December 2026 on the Chayan portal",
+        "schedule": "MSPSTET 2026 examination on 20 December 2026",
+        "examSchedule": {
+          "dates": ["2026-12-20"]
+        },
+        "requiredDocuments": [
+          "Printed admit card",
+          "Valid photo identity proof as specified in the admit card"
+        ],
+        "reportingInstructions": "Reach the exam centre at the reporting time printed on the admit card. Carry a printed copy of the admit card and the original photo identity document.",
+        "instructions": "Open the Chayan portal admit card page, enter the application number and date of birth, complete the captcha and download the hall ticket. Check the centre, shift and reporting time carefully before travelling.",
+        "notes": "The exam is being held at centres in Bhopal, Indore, Jabalpur, Khandwa, Neemuch, Ratlam, Rewa, Sagar, Satna, Sidhi and Ujjain."
+      }
+    }
+  ]
+}

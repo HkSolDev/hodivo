@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { deferCataloguePrerenderOnBuild } from '../../lib/build-prerender-fallback';
+import { DisplayAdPlacement } from '../../components/jobs/ad-placement-preview';
 import { fetchMockTestCatalogue } from '../../components/mock-tests/mock-test-data';
 import paperStyles from '../../components/papers/papers.module.css';
 import styles from '../../components/mock-tests/mock-tests.module.css';
@@ -99,6 +100,7 @@ export default async function MockTestsCataloguePage() {
           </article>
         ))}
       </div>
+      <DisplayAdPlacement placement="mock-test-feed" slotId="3781520101" />
     </div>
   );
 }

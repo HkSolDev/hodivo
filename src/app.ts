@@ -36,6 +36,15 @@ import {
 } from './routes/exam-updates.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
+import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
+import { registerAdDeliveryRoutes } from './routes/ad-delivery.js';
+import {
+  isIsolatedAdDeliveryDatabase,
+  placePilotAd,
+  recordPilotAd,
+} from './lib/ad-delivery-pilot.js';
+import { registerRazorpayTestWebhook } from './routes/razorpay-test-webhook.js';
+import { registerAdDraftRoutes } from './routes/ad-drafts.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
 import { readAuthConfig } from './auth/config.js';
@@ -144,6 +153,21 @@ export function buildApp(
   registerExamUpdatesRoutes(app, env, database, adminDeps);
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
+  registerAdDraftRoutes(app, appAuth);
+  registerAdCampaignRoutes(app, appAuth);
+  if (
+    env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID &&
+    isIsolatedAdDeliveryDatabase(process.env)
+  )
+    registerAdDeliveryRoutes(app, {
+      nodeEnv: env.NODE_ENV,
+      campaignId: env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID,
+      origin: env.SITE_URL,
+      place: placePilotAd,
+      record: recordPilotAd,
+    });
+  if (env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET)
+    registerRazorpayTestWebhook(app, env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET);
   registerAppliedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);
   registerTypingLeaderboardRoutes(app, appAuth);

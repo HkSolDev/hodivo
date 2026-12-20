@@ -11,7 +11,7 @@ const { build } = require(
   require.resolve('esbuild', { paths: [require.resolve('tsx')] }),
 );
 
-test('apply flow: Google resume, guest persistence, tracking failure, and delayed session', async (t) => {
+test('sign-in prompts preserve Apply tracking and public resource access', async (t) => {
   const result = await build({
     entryPoints: ['tests/fixtures/apply-flow.tsx'],
     bundle: true,
@@ -47,13 +47,19 @@ test('apply flow: Google resume, guest persistence, tracking failure, and delaye
         },
       },
     ],
-    define: { 'process.env.NODE_ENV': '"development"' },
+    define: {
+      'process.env.NODE_ENV': '"development"',
+      'process.env.NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN': 'undefined',
+    },
   });
 
   const server = createServer((req, res) => {
     if (req.url === '/bundle.js') {
       res.setHeader('Content-Type', 'application/javascript');
       res.end(result.outputFiles[0].text);
+    } else if (req.url === '/paper.pdf') {
+      res.setHeader('Content-Type', 'application/pdf');
+      res.end('%PDF-1.4');
     } else if (req.url?.startsWith('/official-apply')) {
       res.setHeader('Content-Type', 'text/html');
       res.end('<h1>Official Application Portal</h1>');
@@ -283,6 +289,106 @@ test('apply flow: Google resume, guest persistence, tracking failure, and delaye
     releaseSession();
     await expect(page.getByRole('status')).toContainText('Marked as applied.');
     assert.equal(applyCalls, 1);
+    await context.close();
+  }
+  // Guests can dismiss the shared prompt, open the official result, or download.
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    let signedIn = false;
+    const resultPath = `/exam-updates/test-result?official=${encodeURIComponent(officialUrl)}`;
+    await page.route('**/api/auth/get-session', (route) =>
+      signedIn
+        ? route.fulfill({
+            json: {
+              user: { id: 'u1', name: 'Test User' },
+              needsRefresh: false,
+            },
+          })
+        : route.fulfill({ status: 401, json: {} }),
+    );
+    await page.route('**/api/auth/sign-in/social', (route) => {
+      signedIn = true;
+      return route.fulfill({ json: { url: origin + '/' } });
+    });
+    await page.goto(origin + resultPath);
+    const result = page.getByRole('link', { name: 'Check result' });
+    const dialog = page.getByRole('dialog');
+    await result.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(result).toBeFocused();
+    await result.click();
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      dialog
+        .getByRole('link', { name: 'Open official site without signing in' })
+        .click(),
+    ]);
+    await popup.waitForLoadState();
+    assert.equal(popup.url(), officialUrl);
+    await popup.close();
+    await page.getByRole('link', { name: 'Download PDF' }).click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      dialog.getByRole('link', { name: 'Download without signing in' }).click(),
+    ]);
+    assert.equal(download.suggestedFilename(), 'paper.pdf');
+
+    await page.getByRole('link', { name: 'Download prepared file' }).click();
+    await expect(dialog.getByRole('heading')).toHaveText(
+      'Download your prepared file',
+    );
+    const signInLink = dialog.getByRole('link', {
+      name: 'Sign in with Google',
+    });
+    await expect(signInLink).toHaveAttribute('target', '_blank');
+    await expect(signInLink).toHaveAttribute('href', '/sign-in');
+    const [prepared] = await Promise.all([
+      page.waitForEvent('download'),
+      dialog.getByRole('link', { name: 'Download without signing in' }).click(),
+    ]);
+    assert.equal(prepared.suggestedFilename(), 'prepared.pdf');
+
+    const preparedLink = page.getByRole('link', {
+      name: 'Download prepared file',
+    });
+    await preparedLink.click();
+    await expect(dialog.getByRole('heading')).toHaveText(
+      'Download your prepared file',
+    );
+    signedIn = true;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByLabel('Your account')).toBeVisible();
+    await expect(signInLink).toBeHidden();
+    await expect(
+      dialog.getByRole('link', { name: 'Download file' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    const [directDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      preparedLink.click(),
+    ]);
+    assert.equal(directDownload.suggestedFilename(), 'prepared.pdf');
+    await expect(dialog).toBeHidden();
+    signedIn = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByLabel('Your account')).toBeHidden();
+
+    await result.click();
+    const returned = page.waitForEvent('framenavigated', {
+      predicate: (frame) =>
+        frame === page.mainFrame() && frame.url() === origin + resultPath,
+    });
+    await dialog.getByRole('button', { name: 'Continue with Google' }).click();
+    await returned;
+    const [signedInPopup] = await Promise.all([
+      page.waitForEvent('popup'),
+      result.click(),
+    ]);
+    await signedInPopup.waitForLoadState();
+    assert.equal(signedInPopup.url(), officialUrl);
     await context.close();
   }
 });

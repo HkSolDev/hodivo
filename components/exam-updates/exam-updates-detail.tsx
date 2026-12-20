@@ -1,3 +1,4 @@
+import { PublicResourceLink } from '../auth/public-resource-link';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JobCard, type PublicJobItem } from '../jobs/job-card';
@@ -10,6 +11,11 @@ import type {
 } from '../papers/papers-data';
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import {
+  DisplayAdPlacement,
+  ExamUpdatesAdPreview,
+} from '../jobs/ad-placement-preview';
+import { QualificationPoints } from '../jobs/qualification-points';
 import {
   availabilityLabel,
   examUpdateKindLabel,
@@ -614,6 +620,16 @@ export function ExamUpdateDetailView({
     publicationDate?.text,
   ].filter(Boolean);
   const notes = resultDetails?.notes ?? admitDetails?.notes ?? null;
+  const isPublishedResult =
+    update.kind === 'RESULT' && update.status === 'PUBLISHED';
+  const isPublishedAdmitCard =
+    update.kind === 'ADMIT_CARD' && update.status === 'PUBLISHED';
+  const detailAdPreview =
+    !isPublishedResult &&
+    !isPublishedAdmitCard &&
+    process.env.NODE_ENV !== 'production' ? (
+      <ExamUpdatesAdPreview variant="bottom" />
+    ) : null;
 
   return (
     <article className={styles.page}>
@@ -641,13 +657,18 @@ export function ExamUpdateDetailView({
           <p className={styles.meta}>{metaParts.join(' · ')}</p>
         )}
         {update.summary ? (
-          <p className={styles.summary}>{update.summary}</p>
+          <QualificationPoints
+            points={[update.summary]}
+            singleClassName={styles.summary}
+            listClassName={styles.summary}
+            collapsedClassName={styles.summaryCollapsed}
+          />
         ) : null}
       </header>
 
       <section className={styles.actions} aria-label="Official actions">
         {primaryActions.map((action, index) => (
-          <a
+          <PublicResourceLink
             key={`${action.label}-${action.href}`}
             href={action.href}
             target="_blank"
@@ -659,10 +680,10 @@ export function ExamUpdateDetailView({
             }
           >
             {action.label} ↗
-          </a>
+          </PublicResourceLink>
         ))}
         {supportingActions.map((action) => (
-          <a
+          <PublicResourceLink
             key={`${action.label}-${action.href}`}
             href={action.href}
             target="_blank"
@@ -670,7 +691,7 @@ export function ExamUpdateDetailView({
             className={styles.action}
           >
             {action.label} ↗
-          </a>
+          </PublicResourceLink>
         ))}
       </section>
 
@@ -720,10 +741,20 @@ export function ExamUpdateDetailView({
         />
       ) : null}
 
+      {isPublishedResult ? (
+        <DisplayAdPlacement placement="result-detail" slotId="7192996555" />
+      ) : isPublishedAdmitCard ? (
+        <DisplayAdPlacement placement="admit-card-detail" slotId="2196654899" />
+      ) : !paidRecommendation?.primary?.url ? (
+        detailAdPreview
+      ) : null}
+
       {recommendedJobsSlot ??
         (showRecommendedJobs ? (
           <RecommendedJobsShelf jobs={recommendedJobs} />
         ) : null)}
+
+      {paidRecommendation?.primary?.url ? detailAdPreview : null}
 
       {recommendedPaperHubsSlot ??
         (showRecommendedPapers ? (

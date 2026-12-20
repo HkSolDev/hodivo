@@ -2,6 +2,47 @@ const FAILED_SIGN_IN = 'Sign-in could not be completed. Please try again.';
 
 export const PENDING_APPLY_STORAGE_KEY = 'hodivo:pending-apply';
 export const GUEST_APPLY_STORAGE_KEY = 'hodivo:apply-guest';
+const SIGN_IN_RETURN_KEY = 'hodivo:sign-in-return';
+
+export function rememberSignInReturn(
+  path = location.pathname + location.search,
+): void {
+  try {
+    sessionStorage.setItem(SIGN_IN_RETURN_KEY, path);
+  } catch {
+    // Sign-in still works when browser storage is unavailable.
+  }
+}
+
+export async function signInAndReturnToResource(path?: string): Promise<void> {
+  rememberSignInReturn(path);
+  try {
+    await startGoogleSignIn();
+  } catch (error) {
+    takeResourceReturnPath();
+    throw error;
+  }
+}
+
+export function takeResourceReturnPath(): string | null {
+  try {
+    const path = sessionStorage.getItem(SIGN_IN_RETURN_KEY);
+    sessionStorage.removeItem(SIGN_IN_RETURN_KEY);
+    if (path === null || !isSafeReturnPath(path)) return null;
+    const target = new URL(path, location.origin);
+    if (target.origin !== location.origin) return null;
+    if (
+      !/^\/(?:advertise(?:\/new)?\/?$|(?:papers|exam-updates|results)\/)/.test(
+        target.pathname,
+      )
+    ) {
+      return null;
+    }
+    return target.pathname + target.search;
+  } catch {
+    return null;
+  }
+}
 
 export interface PendingApplyIntent {
   jobId: string;

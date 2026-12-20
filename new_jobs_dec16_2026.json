@@ -1,0 +1,502 @@
+[
+  {
+    "source": {
+      "name": "Delhi State Health Mission (DSHM), State Health Society Delhi",
+      "url": "https://dshm.delhi.gov.in/",
+      "officialSiteUrl": "https://dshm.delhi.gov.in/",
+      "applyUrl": "https://dshm.delhi.gov.in/mis/(Stexyzl0kwumx2v51molyjcm2))/VaccinationSite/RegistrationForm.aspx",
+      "notificationPdfUrl": "https://dshm.delhi.gov.in/mis/PDF/052026_PMABHIM.pdf",
+      "advertisementNumber": "Advertisement No. 5-2026"
+    },
+    "researchDetails": {
+      "advertisementNumber": "Advertisement No. 5-2026",
+      "officialPostedDate": "2026-12-01",
+      "applicationStartDate": "2026-12-02",
+      "applicationLastDate": "2026-12-16",
+      "locations": ["Delhi (NCT of Delhi)"],
+      "employmentType": "Contractual",
+      "selectionProcess": [
+        "Scrutiny and shortlisting of applications",
+        "Verification of original documents",
+        "Personal interview"
+      ],
+      "applicationSteps": [
+        "Register online through the DSHM registration link before 5:00 PM on 16 December 2026.",
+        "Upload the required documents and submit the application for the chosen post.",
+        "Wait for the document verification and interview schedule, which will be published only on the DSHM website."
+      ],
+      "documentsRequired": [
+        "Class X certificate or marksheet as proof of date of birth",
+        "Certificates and marksheets of all prescribed educational and professional qualifications",
+        "Experience certificates for post-qualification work experience, where claimed",
+        "Valid SC/ST/OBC-NCL/EWS/PwBD certificate, where applicable",
+        "Registration certificate issued by the concerned statutory council, where applicable",
+        "Online application acknowledgement or registration confirmation"
+      ],
+      "feeRules": [
+        {
+          "amount": 0,
+          "currency": "INR",
+          "categories": ["All Categories"],
+          "conditions": "No application fee is payable for any post under Advertisement No. 5-2026"
+        }
+      ]
+    },
+    "posts": [
+      {
+        "postName": "Delhi State Health Mission Medical Officer (Contractual) Recruitment 2026",
+        "examKey": "dshm-delhi-health-5-2026",
+        "organization": "Delhi State Health Mission (DSHM), State Health Society Delhi",
+        "postGroup": "A",
+        "payLevel": "Consolidated remuneration of Rs. 71,550 per month",
+        "minAge": null,
+        "maxAge": 45,
+        "vacancies": 300,
+        "applicationLastDate": "2026-12-16",
+        "officialPostedDate": "2026-12-01",
+        "ageAsOnDate": "2026-12-16",
+        "postCode": "5-2026-MO",
+        "educationRequired": "MBBS degree from a recognised institution or university and registration with the Delhi Medical Council. Experience in public health is desirable.",
+        "minEducationLevel": "BACHELORS",
+        "categoryRelaxationApplies": true,
+        "categoryRelaxationRules": {
+          "SC": "5 years",
+          "ST": "5 years",
+          "OBC-NCL (Delhi)": "3 years",
+          "PwBD": "10 years",
+          "EWS": "No age relaxation specified"
+        },
+        "feeRules": [
+          {
+            "amount": 0,
+            "currency": "INR",
+            "categories": ["All Categories"],
+            "conditions": "No application fee"
+          }
+        ],
+        "reviewedDetails": {
+          "post_code": "5-2026-MO",
+          "advertisement_number": "Advertisement No. 5-2026",
+          "locations": ["Delhi (NCT of Delhi)"],
+          "employment_type": "Contractual (initial contract up to 31 March 2027)",
+          "pay": {
+            "period": "monthly",
+            "currency": "INR",
+            "minimum_amount": 71550,
+            "maximum_amount": 71550,
+            "conditions": "Consolidated remuneration of Rs. 71,550 per month. No other allowance or benefit is admissible."
+          },
+          "apply_url": "https://dshm.delhi.gov.in/mis/(Stexyzl0kwumx2v51molyjcm2))/VaccinationSite/RegistrationForm.aspx",
+          "official_site_url": "https://dshm.delhi.gov.in/",
+          "application_start_date": "2026-12-02",
+          "selection_process": [
+            "Scrutiny and shortlisting of applications",
+            "Verification of original documents",
+            "Personal interview"
+          ],
+          "documents_required": [
+            "Class X certificate or marksheet as proof of date of birth",
+            "MBBS degree certificate and marksheets",
+            "Delhi Medical Council registration certificate",
+            "Experience certificate for public health experience, if claimed",
+            "Valid category certificate, where applicable",
+            "Online application acknowledgement"
+          ],
+          "reader_summary": "Delhi State Health Mission (DSHM) is recruiting 300 Medical Officers on a purely contractual basis under PM-ABHIM. MBBS-qualified candidates registered with the Delhi Medical Council, aged up to 45 years (64 years for retired government servants), can apply online from 2 December to 16 December 2026, 5:00 PM. The consolidated pay is Rs. 71,550 per month and there is no application fee."
+        }
+      },
+      {
+        "postName": "Delhi State Health Mission Pharmacist (Contractual) Recruitment 2026",
+        "examKey": "dshm-delhi-health-5-2026",
+        "organization": "Delhi State Health Mission (DSHM), State Health Society Delhi",
+        "postGroup": "C",
+        "payLevel": "Consolidated remuneration of Rs. 32,600 per month",
+        "minAge": null,
+        "maxAge": 30,
+        "vacancies": 250,
+        "applicationLastDate": "2026-12-16",
+        "officialPostedDate": "2026-12-01",
+        "ageAsOnDate": "2026-12-16",
+        "postCode": "5-2026-PH",
+        "educationRequired": "Bachelor in Pharmacy from a recognised institution and registration with the Pharmacy Council, OR 10+2 with Science (Physics, Chemistry and Biology) plus an approved Diploma in Pharmacy from an institute recognised by the Pharmacy Council of India and registration with the Pharmacy Council. Working knowledge of computers is desirable.",
+        "minEducationLevel": "DIPLOMA",
+        "categoryRelaxationApplies": true,
+        "categoryRelaxationRules": {
+          "SC": "5 years",
+          "ST": "5 years",
+          "OBC-NCL (Delhi)": "3 years",
+          "PwBD": "10 years",
+          "EWS": "No age relaxation specified"
+        },
+        "feeRules": [
+          {
+            "amount": 0,
+            "currency": "INR",
+            "categories": ["All Categories"],
+            "conditions": "No application fee"
+          }
+        ],
+        "reviewedDetails": {
+          "post_code": "5-2026-PH",
+          "advertisement_number": "Advertisement No. 5-2026",
+          "locations": ["Delhi (NCT of Delhi)"],
+          "employment_type": "Contractual (initial contract up to 31 March 2027)",
+          "pay": {
+            "period": "monthly",
+            "currency": "INR",
+            "minimum_amount": 32600,
+            "maximum_amount": 32600,
+            "conditions": "Consolidated remuneration of Rs. 32,600 per month. No other allowance or benefit is admissible."
+          },
+          "apply_url": "https://dshm.delhi.gov.in/mis/(Stexyzl0kwumx2v51molyjcm2))/VaccinationSite/RegistrationForm.aspx",
+          "official_site_url": "https://dshm.delhi.gov.in/",
+          "application_start_date": "2026-12-02",
+          "selection_process": [
+            "Scrutiny and shortlisting of applications",
+            "Verification of original documents",
+            "Personal interview"
+          ],
+          "documents_required": [
+            "Class X certificate or marksheet as proof of date of birth",
+            "B.Pharmacy degree or 10+2 and Diploma in Pharmacy certificates and marksheets",
+            "Pharmacy Council registration certificate",
+            "Valid category certificate, where applicable",
+            "Online application acknowledgement"
+          ],
+          "reader_summary": "Delhi State Health Mission (DSHM) is recruiting 250 Pharmacists on a contractual basis under PM-ABHIM. Candidates with a B.Pharmacy degree or 10+2 (Physics, Chemistry, Biology) plus a Pharmacy Council-approved diploma, and registration with the Pharmacy Council, aged up to 30 years, can apply online from 2 December to 16 December 2026, 5:00 PM. The consolidated pay is Rs. 32,600 per month and there is no application fee."
+        }
+      },
+      {
+        "postName": "Delhi State Health Mission Multipurpose Health Worker (MPHW) (Contractual) Recruitment 2026",
+        "examKey": "dshm-delhi-health-5-2026",
+        "organization": "Delhi State Health Mission (DSHM), State Health Society Delhi",
+        "postGroup": "C",
+        "payLevel": "Consolidated remuneration of Rs. 30,240 per month",
+        "minAge": null,
+        "maxAge": 30,
+        "vacancies": 250,
+        "applicationLastDate": "2026-12-16",
+        "officialPostedDate": "2026-12-01",
+        "ageAsOnDate": "2026-12-16",
+        "postCode": "5-2026-MPHW",
+        "educationRequired": "Auxiliary Nurse Midwife (ANM) or above course from a recognised institute and registration with the Delhi Nursing Council, OR 12th pass from a recognised board plus a Multipurpose Health Workers course from a recognised institute. Two years of post-qualification experience and computer knowledge are desirable. Registration with the Delhi Nursing Council or the concerned Paramedical Council is required.",
+        "minEducationLevel": "TWELFTH",
+        "categoryRelaxationApplies": true,
+        "categoryRelaxationRules": {
+          "SC": "5 years",
+          "ST": "5 years",
+          "OBC-NCL (Delhi)": "3 years",
+          "PwBD": "10 years",
+          "EWS": "No age relaxation specified"
+        },
+        "feeRules": [
+          {
+            "amount": 0,
+            "currency": "INR",
+            "categories": ["All Categories"],
+            "conditions": "No application fee"
+          }
+        ],
+        "reviewedDetails": {
+          "post_code": "5-2026-MPHW",
+          "advertisement_number": "Advertisement No. 5-2026",
+          "locations": ["Delhi (NCT of Delhi)"],
+          "employment_type": "Contractual (initial contract up to 31 March 2027)",
+          "pay": {
+            "period": "monthly",
+            "currency": "INR",
+            "minimum_amount": 30240,
+            "maximum_amount": 30240,
+            "conditions": "Consolidated remuneration of Rs. 30,240 per month. No other allowance or benefit is admissible."
+          },
+          "apply_url": "https://dshm.delhi.gov.in/mis/(Stexyzl0kwumx2v51molyjcm2))/VaccinationSite/RegistrationForm.aspx",
+          "official_site_url": "https://dshm.delhi.gov.in/",
+          "application_start_date": "2026-12-02",
+          "selection_process": [
+            "Scrutiny and shortlisting of applications",
+            "Verification of original documents",
+            "Personal interview"
+          ],
+          "documents_required": [
+            "Class X certificate or marksheet as proof of date of birth",
+            "ANM or Multipurpose Health Workers course certificate",
+            "Delhi Nursing Council or Paramedical Council registration certificate",
+            "Experience certificate, if claimed",
+            "Valid category certificate, where applicable",
+            "Online application acknowledgement"
+          ],
+          "reader_summary": "Delhi State Health Mission (DSHM) is recruiting 250 Multipurpose Health Workers (MPHW) on a contractual basis under PM-ABHIM. ANM-qualified candidates registered with the Delhi Nursing Council, or 12th-pass candidates with a Multipurpose Health Workers course, aged up to 30 years, can apply online from 2 December to 16 December 2026, 5:00 PM. The consolidated pay is Rs. 30,240 per month and there is no application fee."
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "Jamia Millia Islamia (JMI), New Delhi",
+      "url": "https://jmi.ac.in/",
+      "officialSiteUrl": "https://jmi.ac.in/",
+      "applyUrl": "https://jobs.jmi.ac.in/",
+      "notificationPdfUrl": "https://jmi.ac.in/upload/advertisement/notice_extension_jobs_nt_2026dec14.pdf",
+      "advertisementNumber": "Advt. No. 01/2026-27 (NT) dated 10.11.2026"
+    },
+    "researchDetails": {
+      "advertisementNumber": "Advt. No. 01/2026-27 (NT) dated 10.11.2026",
+      "officialPostedDate": "2026-11-10",
+      "applicationStartDate": "2026-11-12",
+      "applicationLastDate": "2026-12-17",
+      "locations": ["New Delhi"],
+      "employmentType": "Permanent",
+      "selectionProcess": [
+        "Screening and shortlisting of applications",
+        "Written test, skill test or trade test, where prescribed",
+        "Interview"
+      ],
+      "applicationSteps": [
+        "Apply online on jobs.jmi.ac.in from 12 November to 17 December 2026.",
+        "Take a printout of the submitted application and sign it.",
+        "Send the signed hard copy with self-attested documents by speed post or courier to the Assistant Registrar, Recruitment & Promotion Section, 2nd Floor, Registrar's Office, Jamia Millia Islamia, New Delhi 110025, to reach by 21 December 2026."
+      ],
+      "documentsRequired": [
+        "Signed printout of the online application",
+        "Self-attested copies of educational and professional qualification certificates and marksheets",
+        "Experience certificates showing designation, date of joining, period and pay level",
+        "Valid category certificate, where applicable",
+        "No Objection Certificate from the employer, for candidates already in government or PSU service"
+      ],
+      "feeRules": [
+        {
+          "amount": 1000,
+          "currency": "INR",
+          "categories": ["UR", "OBC"],
+          "conditions": "Group A posts at Pay Level 10 and above"
+        },
+        {
+          "amount": 500,
+          "currency": "INR",
+          "categories": ["SC", "ST"],
+          "conditions": "Group A posts at Pay Level 10 and above"
+        },
+        {
+          "amount": 0,
+          "currency": "INR",
+          "categories": ["PwBD"],
+          "conditions": "All groups"
+        },
+        {
+          "amount": 700,
+          "currency": "INR",
+          "categories": ["UR", "OBC"],
+          "conditions": "Group B and C posts at Pay Level 7 and below"
+        },
+        {
+          "amount": 350,
+          "currency": "INR",
+          "categories": ["SC", "ST"],
+          "conditions": "Group B and C posts at Pay Level 7 and below"
+        }
+      ]
+    },
+    "posts": [
+      {
+        "postName": "Jamia Millia Islamia Non-Teaching Posts 2026-27 — Group A, B and C (78 Posts)",
+        "examKey": "jmi-non-teaching",
+        "organization": "Jamia Millia Islamia (A Central University), New Delhi",
+        "payLevel": "Pay Level 1 to Level 10 (Rs. 18,000 to Rs. 1,77,500)",
+        "minAge": null,
+        "maxAge": 40,
+        "vacancies": 78,
+        "applicationLastDate": "2026-12-17",
+        "officialPostedDate": "2026-11-10",
+        "ageAsOnDate": "2026-12-11",
+        "educationRequired": "Varies by post. Assistant Registrar requires a master's degree with at least 55% marks and three years as a Section Officer; Section Officer requires a bachelor's degree with three years as an Assistant or eight years as a UDC; UDC requires a bachelor's degree with typing speed; technical and support posts range from 10th or 12th with ITI or relevant experience to a bachelor's degree. See the official advertisement for post-wise qualifications.",
+        "minEducationLevel": "BACHELORS",
+        "categoryRelaxationApplies": true,
+        "categoryRelaxationRules": {
+          "SC": "As per Central Government rules adopted by JMI",
+          "ST": "As per Central Government rules adopted by JMI",
+          "OBC-NCL": "As per Central Government rules adopted by JMI",
+          "PwBD": "As per Central Government rules adopted by JMI",
+          "Ex-Servicemen": "As per Central Government rules adopted by JMI",
+          "JMI regular employees": "No upper age limit after three years of regular service"
+        },
+        "feeRules": [
+          {
+            "amount": 1000,
+            "currency": "INR",
+            "categories": ["UR", "OBC"],
+            "conditions": "Group A posts at Pay Level 10 and above"
+          },
+          {
+            "amount": 500,
+            "currency": "INR",
+            "categories": ["SC", "ST"],
+            "conditions": "Group A posts at Pay Level 10 and above"
+          },
+          {
+            "amount": 0,
+            "currency": "INR",
+            "categories": ["PwBD"],
+            "conditions": "All groups"
+          },
+          {
+            "amount": 700,
+            "currency": "INR",
+            "categories": ["UR", "OBC"],
+            "conditions": "Group B and C posts at Pay Level 7 and below"
+          },
+          {
+            "amount": 350,
+            "currency": "INR",
+            "categories": ["SC", "ST"],
+            "conditions": "Group B and C posts at Pay Level 7 and below"
+          }
+        ],
+        "reviewedDetails": {
+          "advertisement_number": "Advt. No. 01/2026-27 (NT) dated 10.11.2026",
+          "locations": ["New Delhi"],
+          "employment_type": "Permanent",
+          "pay": {
+            "period": "monthly",
+            "currency": "INR",
+            "minimum_amount": 18000,
+            "maximum_amount": 177500,
+            "conditions": "7th CPC Pay Level 1 to Level 10 plus allowances, depending on the post"
+          },
+          "pay_level": "Pay Level 1 to Level 10",
+          "apply_url": "https://jobs.jmi.ac.in/",
+          "official_site_url": "https://jmi.ac.in/",
+          "application_start_date": "2026-11-12",
+          "selection_process": [
+            "Screening and shortlisting of applications",
+            "Written test, skill test or trade test, where prescribed",
+            "Interview"
+          ],
+          "documents_required": [
+            "Signed printout of the online application",
+            "Self-attested copies of educational and professional qualification certificates and marksheets",
+            "Experience certificates showing designation, date of joining, period and pay level",
+            "Valid category certificate, where applicable",
+            "No Objection Certificate from the employer, for candidates already in government or PSU service"
+          ],
+          "reader_summary": "Jamia Millia Islamia is recruiting 78 non-teaching staff under Advt. No. 01/2026-27 (NT) after a corrigendum withdrew the Pharmacist and Store Keeper posts. The posts include Assistant Registrar, Section Officer, Assistant, Upper Division Clerk, Hindi and Urdu Typists and technical and support roles at Pay Level 1 to Level 10. The upper age limit is 40 years for these posts, with age reckoned as on 11 December 2026. The online last date has been extended to 17 December 2026 and the signed hard copy must reach JMI by 21 December 2026."
+        }
+      },
+      {
+        "postName": "Jamia Millia Islamia Non-Teaching Deputation Posts 2026-27 — Internal Audit Officer, Superintendent Engineer and Executive Engineer (3 Posts)",
+        "examKey": "jmi-non-teaching",
+        "organization": "Jamia Millia Islamia (A Central University), New Delhi",
+        "postGroup": "A",
+        "payLevel": "Pay Level 11 to Level 12 (Rs. 67,700 to Rs. 2,09,200)",
+        "minAge": null,
+        "maxAge": 56,
+        "vacancies": 3,
+        "applicationLastDate": "2026-12-17",
+        "officialPostedDate": "2026-11-10",
+        "ageAsOnDate": "2026-12-11",
+        "educationRequired": "Internal Audit Officer: officers of Audit and Accounts Services or similar organised accounts services holding analogous posts, or with three years in Level 11 or five years in Level 10 in audit and accounts. Superintendent Engineer (Civil) and Executive Engineer (Civil): engineering officers with the prescribed analogous service and experience. See the official advertisement for the exact deputation terms.",
+        "minEducationLevel": "BACHELORS",
+        "categoryRelaxationApplies": true,
+        "categoryRelaxationRules": {
+          "SC": "As per Central Government rules adopted by JMI",
+          "ST": "As per Central Government rules adopted by JMI",
+          "OBC-NCL": "As per Central Government rules adopted by JMI",
+          "PwBD": "As per Central Government rules adopted by JMI",
+          "Ex-Servicemen": "As per Central Government rules adopted by JMI"
+        },
+        "feeRules": [
+          {
+            "amount": 1000,
+            "currency": "INR",
+            "categories": ["UR", "OBC"],
+            "conditions": "Group A posts at Pay Level 10 and above"
+          },
+          {
+            "amount": 500,
+            "currency": "INR",
+            "categories": ["SC", "ST"],
+            "conditions": "Group A posts at Pay Level 10 and above"
+          },
+          {
+            "amount": 0,
+            "currency": "INR",
+            "categories": ["PwBD"],
+            "conditions": "All groups"
+          }
+        ],
+        "reviewedDetails": {
+          "advertisement_number": "Advt. No. 01/2026-27 (NT) dated 10.11.2026",
+          "locations": ["New Delhi"],
+          "employment_type": "Deputation",
+          "pay": {
+            "period": "monthly",
+            "currency": "INR",
+            "minimum_amount": 67700,
+            "maximum_amount": 209200,
+            "conditions": "7th CPC Pay Level 11 to Level 12 plus allowances, on deputation terms"
+          },
+          "pay_level": "Pay Level 11 to Level 12",
+          "apply_url": "https://jobs.jmi.ac.in/",
+          "official_site_url": "https://jmi.ac.in/",
+          "application_start_date": "2026-11-12",
+          "selection_process": [
+            "Screening and shortlisting of applications",
+            "Interview"
+          ],
+          "documents_required": [
+            "Signed printout of the online application",
+            "Self-attested copies of educational and professional qualification certificates",
+            "Experience and service certificates showing current pay level",
+            "No Objection Certificate from the parent department"
+          ],
+          "reader_summary": "Jamia Millia Islamia is filling three non-teaching deputation posts under Advt. No. 01/2026-27 (NT): one Internal Audit Officer at Pay Level 12 and the Superintendent Engineer (Civil) and Executive Engineer (Civil) posts at Pay Levels 13 and 11 respectively. The age limit for these posts is preferably below 56 years, with age reckoned as on 11 December 2026. The online last date is 17 December 2026 and the hard copy must reach JMI by 21 December 2026."
+        }
+      }
+    ]
+  },
+  {
+    "source": {
+      "name": "West Central Railway (WCR), Kota Wagon Repair Shop",
+      "url": "https://wcr.indianrailways.gov.in/",
+      "officialSiteUrl": "https://wcr.indianrailways.gov.in/",
+      "applyUrl": "https://apprenticeshipindia.gov.in/"
+    },
+    "posts": [
+      {
+        "targetSlug": "west-central-railway-wagon-repair-shop-kota-iti-trade-2026-chwmjaf7",
+        "postName": "West Central Railway Wagon Repair Shop, Kota — ITI Trade Apprentices (E05200800590)",
+        "examKey": "wcr-kota-wagon-repair-shop-apprentice",
+        "organization": "West Central Railway",
+        "payLevel": "NAPS apprenticeship stipend of Rs. 8,200 to Rs. 9,600 per month",
+        "applicationLastDate": "2027-01-30",
+        "educationRequired": "Class 10 pass and an NCVT or SCVT ITI certificate in the relevant trade. Merit is based on the average of Class 10 and ITI percentage marks.",
+        "minEducationLevel": "TENTH",
+        "reviewedDetails": {
+          "post_code": "E05200800590",
+          "locations": ["Kota, Rajasthan"],
+          "employment_type": "Apprenticeship (National Apprenticeship Promotion Scheme)",
+          "pay": {
+            "period": "monthly",
+            "currency": "INR",
+            "minimum_amount": 8200,
+            "maximum_amount": 9600,
+            "conditions": "NAPS stipend of Rs. 8,200 to Rs. 9,600 per month, depending on the trade and duration"
+          },
+          "apply_url": "https://apprenticeshipindia.gov.in/",
+          "official_site_url": "https://wcr.indianrailways.gov.in/",
+          "selection_process": [
+            "NAPS merit shortlisting based on Class 10 and ITI marks",
+            "Document verification"
+          ],
+          "documents_required": [
+            "Class 10 marksheet and certificate",
+            "NCVT or SCVT ITI certificate and marksheet",
+            "Aadhaar card",
+            "Caste certificate, where applicable",
+            "Passport-size photograph and signature"
+          ],
+          "reader_summary": "The Wagon Repair Shop of West Central Railway at Kota is engaging ITI trade apprentices through the National Apprenticeship Promotion Scheme (establishment code E05200800590). Class 10 pass candidates with an NCVT or SCVT ITI certificate in trades such as Electrician, Fitter, Welder, Plumber and Computer Operator and Programming Assistant can apply on apprenticeshipindia.gov.in. The NAPS listing shows applications open until 30 January 2027 with a stipend of Rs. 8,200 to Rs. 9,600 per month. Trade-wise vacancies and the exact reporting schedule should be checked on the NAPS establishment listing."
+        }
+      }
+    ]
+  }
+]

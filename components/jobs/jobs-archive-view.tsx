@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -8,6 +9,10 @@ import {
 import { fetchPublicJobs } from './catalogue-grid';
 import { HomeLayoutList } from './home-layout-controls';
 import { JobCard } from './job-card';
+import {
+  DisplayAdPlacement,
+  ExamUpdatesAdPreview,
+} from './ad-placement-preview';
 import { JobsBackToTop } from './jobs-back-to-top';
 import { JobsArchiveLoadMore } from './jobs-archive-load-more';
 import { StateSelectNav, type StateNavOption } from './job-search-controls';
@@ -232,7 +237,23 @@ export async function JobsArchiveView({
       ? hubHref(hub, activeRefine, targetPage)
       : archivePath(status, targetPage);
 
-  const cards = result?.data.map((job) => <JobCard key={job.id} job={job} />);
+  const cards = result?.data.map((job, index) => (
+    <Fragment key={job.id}>
+      <JobCard job={job} />
+      {result.data.length >= 6 &&
+        (index === 3 || index === 9) &&
+        (isClosed ? (
+          <DisplayAdPlacement
+            placement="closed-jobs-feed"
+            slotId="6556215078"
+          />
+        ) : process.env.NODE_ENV !== 'production' ? (
+          <div style={{ gridColumn: '1 / -1' }}>
+            <ExamUpdatesAdPreview variant="bottom" />
+          </div>
+        ) : null)}
+    </Fragment>
+  ));
   const listClassName = `${styles.grid} home-job-list`;
   const canAppend =
     incremental &&

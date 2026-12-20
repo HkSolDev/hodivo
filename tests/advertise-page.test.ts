@@ -1,0 +1,392 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+test('advertising sample renders three contextual placement previews without an ad embed', async () => {
+  const { default: AdvertisePage, metadata } =
+    await import('../app/advertise/page');
+  const html = renderToStaticMarkup(createElement(AdvertisePage));
+  assert.match(html, /<h1>Advertise on Hodivo<\/h1>/);
+  assert.match(html, /Apply to run a paid campaign/);
+  assert.match(
+    html,
+    /href="mailto:ads@alerts\.hodivo\.app\?subject=[^"]+">Apply to run a paid campaign/,
+  );
+  assert.doesNotMatch(html, /facebook\.com\/profile\.php/);
+  assert.match(html, /Create an ad.*Between exam results/);
+  assert.match(html, /Get ready to advertise on Hodivo/);
+  assert.match(html, /<dialog[^>]*aria-labelledby="[^"]+"/);
+  assert.match(
+    html,
+    /<button[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*<\/svg>Continue with Google<\/button>/,
+  );
+  assert.match(html, /Records Assistant.*Study Planner.*Library Clerk/);
+  assert.equal(
+    (html.match(/aria-label="Sample advertisement"/g) ?? []).length,
+    3,
+  );
+  assert.match(html, /Before the footer on Papers/);
+  assert.match(html, /On a job detail page/);
+  assert.match(html, /study-planner-sample\.webp/);
+  assert.match(
+    html,
+    /media="\(min-width: 760px\)" srcSet="\/study-planner-sidebar\.webp"/i,
+  );
+  assert.match(
+    html,
+    /media="\(min-width: 760px\)" srcSet="\/study-planner-papers\.webp"/i,
+  );
+  assert.doesNotMatch(html, /<script|<iframe|adsbygoogle|<form/);
+  assert.equal(metadata.alternates?.canonical, 'https://hodivo.app/advertise');
+});
+
+test('the editor is noindex and shows a sign-in action before exposing ad fields', async () => {
+  const { default: EditorPage, metadata } =
+    await import('../app/advertise/new/page');
+  const html = renderToStaticMarkup(
+    await EditorPage({ searchParams: Promise.resolve({}) }),
+  );
+  assert.match(html, /Create an ad/);
+  assert.match(
+    html,
+    /class="button button-secondary" href="\/advertise\/my-ads">My ads/,
+  );
+  assert.doesNotMatch(html, /Business name|Destination link|Headline/);
+  assert.equal(metadata.robots?.index, false);
+});
+
+test('ad size config and validators enforce limits, HTTPS URLs, and image types', async () => {
+  const {
+    AD_SIZES,
+    validateHeadline,
+    validateDestinationUrl,
+    extractHostname,
+    validateDescription,
+    validateBusinessName,
+    validateImageFile,
+    resolvePreviewArtwork,
+  } = await import('../lib/advertise/ad-sizes');
+
+  assert.equal(AD_SIZES.length, 3);
+  assert.deepEqual(
+    AD_SIZES.map((size) => size.id),
+    ['tall', 'compact', 'wide'],
+  );
+  assert.match(AD_SIZES[0].specLabel, /6:5/);
+  assert.match(AD_SIZES[0].specLabel, /600/);
+  assert.equal(AD_SIZES[1].artworkHeightPx, 96);
+  assert.equal(AD_SIZES[2].artworkHeightPx, 96);
+  assert.ok(AD_SIZES[2].previewMaxWidthPx > AD_SIZES[1].previewMaxWidthPx);
+
+  assert.ok(validateHeadline('').length > 0);
+  assert.ok(validateHeadline('a'.repeat(71)).length > 0);
+  assert.equal(validateHeadline('a'.repeat(70)), '');
+
+  assert.ok(validateDestinationUrl('').length > 0);
+  assert.ok(validateDestinationUrl('http://example.com').length > 0);
+  assert.ok(validateDestinationUrl('https://').length > 0);
+  assert.equal(validateDestinationUrl('https://hodivo.app/exams?q=1'), '');
+  assert.equal(extractHostname('https://hodivo.app/exams?q=1'), 'hodivo.app');
+  assert.equal(extractHostname('http://hodivo.app'), '');
+
+  assert.equal(validateDescription(''), '');
+  assert.ok(validateDescription('d'.repeat(141)).length > 0);
+  assert.equal(validateDescription('d'.repeat(140)), '');
+
+  assert.equal(validateBusinessName(''), '');
+  assert.ok(validateBusinessName('b'.repeat(41)).length > 0);
+  assert.equal(validateBusinessName('b'.repeat(40)), '');
+
+  assert.equal(validateImageFile({ type: 'image/png' }), '');
+  assert.equal(validateImageFile({ type: 'image/jpeg' }), '');
+  assert.equal(validateImageFile({ type: 'image/webp' }), '');
+  assert.ok(validateImageFile({ type: 'image/gif' }).length > 0);
+  assert.ok(validateImageFile({ type: 'image/svg+xml' }).length > 0);
+
+  const tallOnly = {
+    tall: { url: 'blob:tall', name: 'tall.png' },
+    compact: null,
+    wide: null,
+  };
+  assert.deepEqual(resolvePreviewArtwork('tall', tallOnly), {
+    url: 'blob:tall',
+    sourceSizeId: 'tall',
+    sourceLabel: 'Tall card',
+    isCroppedFallback: false,
+  });
+  assert.deepEqual(resolvePreviewArtwork('wide', tallOnly), {
+    url: 'blob:tall',
+    sourceSizeId: 'tall',
+    sourceLabel: 'Tall card',
+    isCroppedFallback: true,
+  });
+  assert.equal(
+    resolvePreviewArtwork('tall', { tall: null, compact: null, wide: null }),
+    null,
+  );
+});
+
+test('preview card renders image and text modes without navigation and offers Use this size when unselected', async () => {
+  const { AdPreviewCard } =
+    await import('../app/advertise/new/ad-preview-card');
+  const { AD_SIZES } = await import('../lib/advertise/ad-sizes');
+
+  const imageHtml = renderToStaticMarkup(
+    createElement(AdPreviewCard, {
+      size: AD_SIZES[2],
+      format: 'image',
+      headline: 'Mock tests for SSC CGL',
+      description: 'Practice full-length papers with instant scoring.',
+      businessName: 'ExamPrep Co',
+      destinationHostname: 'examprep.example',
+      artwork: {
+        url: 'blob:tall',
+        sourceSizeId: 'tall',
+        sourceLabel: 'Tall card',
+        isCroppedFallback: true,
+      },
+      isSelected: false,
+      onUseSize: () => {},
+    }),
+  );
+
+  assert.match(imageHtml, /Advertisement/);
+  assert.match(imageHtml, /Mock tests for SSC CGL/);
+  assert.match(imageHtml, /Practice full-length papers/);
+  assert.match(imageHtml, /ExamPrep Co/);
+  assert.match(imageHtml, /examprep\.example/);
+  assert.match(imageHtml, /src="blob:tall"/);
+  assert.match(imageHtml, /Tall card.*cropped|cropped.*Tall card/i);
+  assert.match(imageHtml, /Use this size/);
+  assert.doesNotMatch(imageHtml, /<a[\s>]/);
+
+  const textHtml = renderToStaticMarkup(
+    createElement(AdPreviewCard, {
+      size: AD_SIZES[1],
+      format: 'text',
+      headline: 'Daily Current Affairs Digest',
+      description: '',
+      businessName: '',
+      destinationHostname: 'digest.example',
+      artwork: null,
+      isSelected: true,
+      onUseSize: () => {},
+    }),
+  );
+
+  assert.match(textHtml, /Advertisement/);
+  assert.match(textHtml, /Daily Current Affairs Digest/);
+  assert.match(textHtml, /digest\.example/);
+  assert.doesNotMatch(textHtml, /<img[\s>]/);
+  assert.doesNotMatch(textHtml, /<a[\s>]/);
+  assert.doesNotMatch(textHtml, /Use this size/);
+});
+
+test('creative upload field supports PNG/JPEG/WebP, replace/remove actions, and errors', async () => {
+  const { CreativeUploadField } =
+    await import('../app/advertise/new/creative-upload-field');
+  const { AD_SIZES } = await import('../lib/advertise/ad-sizes');
+
+  const html = renderToStaticMarkup(
+    createElement(CreativeUploadField, {
+      size: AD_SIZES[0],
+      upload: { url: 'blob:tall-preview', name: 'banner.webp' },
+      error: 'Choose a PNG, JPEG, or WebP image.',
+      onSelectFile: () => {},
+      onRemove: () => {},
+    }),
+  );
+
+  assert.match(html, /accept="image\/png,image\/jpeg,image\/webp"/);
+  assert.match(html, /banner\.webp/);
+  assert.match(html, /Replace/);
+  assert.match(html, /Remove/);
+  assert.match(html, /role="alert"[^>]*>Choose a PNG, JPEG, or WebP image\./);
+});
+
+test('editor workspace orders details, images, sizes, and preview tabs, and hides uploads in text mode', async () => {
+  const { AdEditorWorkspace } = await import('../app/advertise/new/ad-editor');
+
+  const imageModeHtml = renderToStaticMarkup(
+    createElement(AdEditorWorkspace, { initialFormat: 'image' }),
+  );
+
+  const detailsIndex = imageModeHtml.indexOf('Ad details');
+  const imagesIndex = imageModeHtml.indexOf('Ad images');
+  const sizesIndex = imageModeHtml.indexOf('Ad sizes');
+  const previewIndex = imageModeHtml.indexOf('Ad preview');
+
+  assert.ok(detailsIndex >= 0);
+  assert.ok(imagesIndex > detailsIndex);
+  assert.ok(sizesIndex > imagesIndex);
+  assert.ok(previewIndex > sizesIndex);
+  assert.equal((imageModeHtml.match(/>Add image<\/button>/g) ?? []).length, 3);
+
+  assert.match(imageModeHtml, /type="radio"[^>]*value="image"/);
+  assert.match(imageModeHtml, /type="radio"[^>]*value="text"/);
+  assert.match(imageModeHtml, /maxLength="70"/);
+  assert.match(imageModeHtml, /maxLength="140"/);
+  assert.match(imageModeHtml, /maxLength="40"/);
+  assert.match(imageModeHtml, /role="tablist"/);
+  assert.equal((imageModeHtml.match(/role="tab"/g) ?? []).length, 3);
+  assert.match(imageModeHtml, /role="tabpanel"/);
+
+  const textModeHtml = renderToStaticMarkup(
+    createElement(AdEditorWorkspace, { initialFormat: 'text' }),
+  );
+
+  assert.doesNotMatch(textModeHtml, /Ad images/);
+  assert.doesNotMatch(textModeHtml, /type="file"/);
+  assert.match(textModeHtml, /Ad details/);
+  assert.match(textModeHtml, />Continue<\/button>/);
+  assert.match(textModeHtml, />Save draft for later<\/button>/);
+  assert.doesNotMatch(textModeHtml, /Submit for review/);
+  assert.match(textModeHtml, /Ad sizes/);
+  assert.match(textModeHtml, /Ad preview/);
+});
+
+test('editor loading.tsx renders an accessible responsive skeleton', async () => {
+  const { default: AdEditorLoading } =
+    await import('../app/advertise/new/loading');
+  const html = renderToStaticMarkup(createElement(AdEditorLoading));
+
+  assert.match(html, /role="status"/);
+  assert.match(html, /aria-label="Loading ad editor"/);
+  assert.match(html, /aria-hidden="true"/);
+});
+
+test('an image draft encodes artwork once and saves with PUT', async (t) => {
+  const { persistAdDraft } = await import('../lib/advertise/ad-draft-client');
+  const jpeg = 'data:image/jpeg;base64,AAAA';
+  const close = t.mock.fn();
+  const toDataURL = t.mock.fn(() => jpeg);
+  const requests: (RequestInit | undefined)[] = [];
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    requests.push(options);
+    return new Response(options ? '{}' : 'image');
+  });
+  const context = { fillRect() {}, drawImage() {} };
+  const browserGlobals = {
+    createImageBitmap: async () => ({ width: 100, height: 50, close }),
+    document: {
+      createElement: () => ({ getContext: () => context, toDataURL }),
+    },
+    window: new EventTarget(),
+  };
+  Object.assign(globalThis, browserGlobals);
+  try {
+    await persistAdDraft(
+      'draft-id',
+      {
+        format: 'image',
+        headline: 'Test ad',
+        description: '',
+        businessName: '',
+        destinationUrl: 'https://example.com',
+        sizes: ['tall'],
+      },
+      {
+        tall: { url: 'blob:artwork', name: 'test.png' },
+        compact: null,
+        wide: null,
+      },
+    );
+    assert.equal(requests[1]?.method, 'PUT');
+    assert.deepEqual(JSON.parse(String(requests[1]?.body)).artwork, {
+      tall: jpeg,
+    });
+    assert.equal(toDataURL.mock.callCount(), 1);
+    assert.equal(close.mock.callCount(), 1);
+  } finally {
+    for (const key of Object.keys(browserGlobals))
+      Reflect.deleteProperty(globalThis, key);
+  }
+});
+
+test('My ads shows the persisted funded balance without checkout controls', async () => {
+  const { CampaignList } =
+    await import('../app/advertise/my-ads/campaign-list');
+  const campaign = {
+    id: 'campaign',
+    draftId: 'draft',
+    headline: 'Sample campaign',
+    budgetPaise: 10000,
+    fundedPaise: 10000,
+    spentPaise: 0,
+    remainingPaise: 10000,
+    checkoutStarted: true,
+    status: 'funded' as const,
+  };
+  const render = (
+    summary: Parameters<typeof CampaignList>[0]['campaigns'][number],
+  ) =>
+    renderToStaticMarkup(createElement(CampaignList, { campaigns: [summary] }));
+
+  const funded = render(campaign);
+  assert.match(funded, /Remaining balance<\/dt><dd[^>]*><strong>₹100\.00/);
+  assert.match(funded, /Total funded ₹100\.00/);
+  assert.match(funded, /Amount spent<\/dt><dd[^>]*><strong>₹0\.00/);
+  assert.match(funded, /Qualified views<\/dt><dd[^>]*><strong>0<\/strong>/);
+  assert.match(funded, /Qualified clicks<\/dt><dd[^>]*><strong>0<\/strong>/);
+  assert.doesNotMatch(funded, /<button/);
+
+  assert.match(
+    render({ ...campaign, spentPaise: 10000, remainingPaise: 0 }),
+    /Remaining balance<\/dt><dd[^>]*><strong>₹0\.00/,
+  );
+  const unpaid = render({
+    ...campaign,
+    status: 'awaiting-payment',
+    fundedPaise: 0,
+    remainingPaise: 0,
+  });
+  assert.match(unpaid, /Awaiting payment.*Check payment/);
+  assert.doesNotMatch(unpaid.split('<ul')[1], /Total funded/);
+});
+
+test('My ads totals persisted campaign funds above the campaign rows', async () => {
+  const { CampaignList } =
+    await import('../app/advertise/my-ads/campaign-list');
+  const campaign = {
+    id: 'first',
+    draftId: 'first-draft',
+    headline: 'Sample campaign',
+    budgetPaise: 10000,
+    fundedPaise: 10000,
+    spentPaise: 2500,
+    remainingPaise: 7500,
+    checkoutStarted: true,
+    status: 'funded' as const,
+  };
+  const html = renderToStaticMarkup(
+    createElement(CampaignList, {
+      campaigns: [
+        campaign,
+        {
+          ...campaign,
+          id: 'second',
+          fundedPaise: 100,
+          spentPaise: 0,
+          remainingPaise: 100,
+        },
+        {
+          ...campaign,
+          id: 'unpaid',
+          budgetPaise: 50000,
+          fundedPaise: 0,
+          spentPaise: 0,
+          remainingPaise: 0,
+          status: 'awaiting-payment',
+        },
+      ],
+    }),
+  );
+  const summary = html.split('<ul')[0];
+  assert.match(summary, /Total funded<\/dt><dd[^>]*><strong>₹101\.00/);
+  assert.match(summary, /Total spent<\/dt><dd[^>]*><strong>₹25\.00/);
+  assert.match(
+    summary,
+    /Remaining across campaigns<\/dt><dd[^>]*><strong>₹76\.00/,
+  );
+});

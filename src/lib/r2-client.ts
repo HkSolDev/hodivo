@@ -279,7 +279,7 @@ function formatAmzDate(date: Date): { amzDate: string; dateStamp: string } {
 }
 
 export function signS3Request(input: {
-  method: 'HEAD' | 'PUT' | 'GET';
+  method: 'HEAD' | 'PUT' | 'GET' | 'DELETE';
   url: URL;
   headers?: Record<string, string>;
   payloadSha256: string;
@@ -353,6 +353,35 @@ function normalizeEtag(raw: string | null): string | null {
     .replace(/^"|"$/g, '')
     .toLowerCase();
   return cleaned || null;
+}
+
+export async function requestR2Object(
+  config: R2Config,
+  method: 'GET' | 'PUT' | 'DELETE',
+  key: string,
+  body?: string,
+  query?: URLSearchParams,
+  signal = AbortSignal.timeout(5000),
+): Promise<Response> {
+  const url = key
+    ? buildS3ObjectUrl(config, key)
+    : new URL(`${config.endpoint}/${encodeURIComponent(config.bucket ?? '')}`);
+  if (query) url.search = query.toString();
+  const headers = signS3Request({
+    ...config,
+    method,
+    url,
+    headers:
+      body === undefined ? undefined : { 'content-type': 'application/json' },
+    payloadSha256: sha256Hex(body ?? ''),
+  });
+  return fetch(url, {
+    method,
+    headers,
+    body,
+    redirect: 'error',
+    signal,
+  });
 }
 
 export async function headR2Object(

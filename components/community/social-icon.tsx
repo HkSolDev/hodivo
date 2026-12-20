@@ -52,6 +52,9 @@ export function SocialIcon({
           stroke="none"
         />
       )}
+      {platform === 'facebook' && (
+        <path d="M14 21v-8h3l.5-4H14V7c0-1 .5-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8" />
+      )}
     </svg>
   );
 }

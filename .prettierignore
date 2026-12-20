@@ -11,3 +11,4 @@ claude.md
 public/index.html
 public/prepare-file/
 *.prisma
+graphify-out/

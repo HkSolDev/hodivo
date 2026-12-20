@@ -17,6 +17,8 @@ import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs
 import { JobCard } from '../../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../../components/recommendations/affiliate-recommendation-card';
+import { PAPERS_AD_SLOT } from '../../../../components/ads/adsense';
+import { DisplayAdPlacement } from '../../../../components/jobs/ad-placement-preview';
 import { resolveAffiliateRecommendation } from '../../../../src/lib/affiliate-recommendations';
 import styles from '../../../../components/papers/papers.module.css';
 
@@ -199,6 +201,8 @@ export default async function PaperDetailPage(props: {
           Question paper reproduction · Official final key pending verification
         </p>
       )}
+
+      <DisplayAdPlacement placement="paper-detail" slotId={PAPERS_AD_SLOT} />
 
       <CommunityPrompt placement="paper-detail" />
 

@@ -6,7 +6,8 @@ import {
   answerKeyStatusLabel,
   type PublicPaperSummaryItem,
 } from './papers-data';
-import { SearchField } from '../ui/search-field';
+import { PAPERS_AD_SLOT } from '../ads/adsense';
+import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import { matchesPaperSearch } from './paper-hub-search';
 import styles from './papers.module.css';
 
@@ -51,7 +52,6 @@ export function PaperHubCatalogue({
   papers: PublicPaperSummaryItem[];
   recommendation?: ReactNode;
 }) {
-  const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
   const [paper, setPaper] = useState('');
   const years = [...new Set(papers.map((item) => item.year))].sort(
@@ -60,25 +60,11 @@ export function PaperHubCatalogue({
   const labels = [...new Set(papers.map(paperLabel).filter(Boolean))].sort(
     paperOrder.compare,
   );
-  const visiblePapers = filterPapers(papers, year, paper, query);
-  const filtered = Boolean(year || paper || query.trim());
+  const visiblePapers = filterPapers(papers, year, paper);
+  const filtered = Boolean(year || paper);
 
   return (
     <>
-      <div
-        className={styles.catalogueSearch}
-        role="search"
-        aria-label="Papers in this exam"
-      >
-        <SearchField
-          aria-label="Search papers in this exam"
-          placeholder="Search papers, years or shifts"
-          value={query}
-          maxLength={100}
-          onChange={(event) => setQuery(event.target.value)}
-          onClear={query ? () => setQuery('') : undefined}
-        />
-      </div>
       {years.length > 1 || labels.length > 1 || filtered ? (
         <div className={styles.paperFilters}>
           {years.length > 1 ? (
@@ -114,7 +100,6 @@ export function PaperHubCatalogue({
               type="button"
               className="control-pill"
               onClick={() => {
-                setQuery('');
                 setYear('');
                 setPaper('');
               }}
@@ -152,6 +137,12 @@ export function PaperHubCatalogue({
             </li>
             {index === 1 && visiblePapers.length > 2 && recommendation ? (
               <li>{recommendation}</li>
+            ) : null}
+            {!filtered && visiblePapers.length >= 6 && index === 5 ? (
+              <DisplayAdPlacement
+                placement="paper-hub-feed"
+                slotId={PAPERS_AD_SLOT}
+              />
             ) : null}
           </React.Fragment>
         ))}

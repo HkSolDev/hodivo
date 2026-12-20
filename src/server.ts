@@ -50,6 +50,9 @@ if (
         process.exitCode = 1;
       } finally {
         clearTimeout(deadline);
+        // The local watcher needs the process to exit even if a client still has open handles.
+        if (process.env.HODIVO_DEV_CLEAN_ENV === '1')
+          process.exit(process.exitCode);
       }
     };
     process.once('SIGINT', () => void stop());

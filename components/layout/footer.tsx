@@ -50,6 +50,7 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     title: 'Guide',
     items: [
       { href: '/how-it-works', label: 'How Hodivo works' },
+      { href: '/advertise', label: 'Advertise on Hodivo' },
       { href: '/', label: 'Latest job alerts' },
       { href: '/jobs/diploma', label: 'Diploma jobs' },
       { href: '/jobs/postgraduate', label: 'Postgraduate jobs' },

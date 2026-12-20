@@ -12,12 +12,18 @@ datasource db {
   provider = "postgresql"
 }
 
+enum AccountTag {
+  STUDENT
+  ADVERTISER
+}
+
 // Login identity is separate from eligibility details.
 model AuthUser {
   id            String   @id @default(cuid())
   name          String
   email         String   @unique
   emailVerified Boolean  @default(false)
+  accountTags   AccountTag[] @default([])
   image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -25,6 +31,8 @@ model AuthUser {
   sessions      AuthSession[]
   accounts      AuthAccount[]
   passkeys      AuthPasskey[]
+  adDrafts      AdDraft[]
+  adCampaigns   AdCampaign[]
   savedJobs     SavedJob[]
   appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
@@ -936,4 +944,96 @@ model MockTestAttempt {
 
   @@index([setId])
   @@index([ownerToken])
+}
+
+model AdDraft {
+  authUserId String
+  draftId    String   @db.Uuid
+  creative   Json
+  submittedAt DateTime?
+  artworkRemovedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  authUser   AuthUser @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+
+  @@id([authUserId, draftId])
+}
+
+
+model AdCampaign {
+  id                String                    @id @default(uuid()) @db.Uuid
+  authUserId        String
+  draftId           String                    @db.Uuid
+  creative          Json
+  budgetPaise       BigInt
+  razorpayOrderId   String?                   @unique
+  razorpayPaymentId String?                   @unique
+  fundedPaise       BigInt                    @default(0)
+  spentPaise        BigInt                    @default(0)
+  qualifiedViews    Int                       @default(0)
+  qualifiedClicks   Int                       @default(0)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+  authUser          AuthUser                  @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  paymentOrder      AdCampaignPaymentOrder?
+  deliveries        AdDelivery[]
+
+  @@unique([authUserId, draftId])
+}
+
+model AdDelivery {
+  id          String     @id @default(uuid()) @db.Uuid
+  campaignId  String     @db.Uuid
+  placement   String
+  expiresAt   DateTime
+  viewedAt    DateTime?
+  clickedAt   DateTime?
+  campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([expiresAt])
+}
+
+enum AdCampaignPaymentOrderStatus {
+  created
+  attempted
+  paid
+}
+
+enum AdCampaignPaymentAttemptStatus {
+  created
+  authorized
+  captured
+  refunded
+  failed
+}
+
+model AdCampaignPaymentOrder {
+  id              String                        @id @default(uuid()) @db.Uuid
+  campaignId      String                        @unique @db.Uuid
+  receipt         String                        @unique @db.VarChar(40)
+  providerOrderId String?                       @unique
+  amountPaise     BigInt
+  currency        String                        @default("INR") @db.VarChar(3)
+  providerStatus  AdCampaignPaymentOrderStatus?
+  creationAttempt Int                           @default(1)
+  creationRejected Boolean                      @default(false)
+  acceptedPaymentId String?
+  createdAt       DateTime                      @default(now())
+  updatedAt       DateTime                      @updatedAt
+  campaign        AdCampaign                    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  attempts        AdCampaignPaymentAttempt[]
+}
+
+model AdCampaignPaymentAttempt {
+  id                String                         @id @default(uuid()) @db.Uuid
+  orderId           String                         @db.Uuid
+  providerPaymentId String                         @unique
+  providerStatus    AdCampaignPaymentAttemptStatus
+  amountPaise       BigInt
+  createdAt         DateTime                       @default(now())
+  updatedAt         DateTime                       @updatedAt
+  order             AdCampaignPaymentOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }

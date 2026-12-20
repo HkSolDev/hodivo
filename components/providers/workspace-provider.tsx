@@ -9,7 +9,10 @@ import React, {
   useRef,
   type ReactNode,
 } from 'react';
-import { readPendingApplyIntent } from '../../frontend/google-sign-in';
+import {
+  readPendingApplyIntent,
+  takeResourceReturnPath,
+} from '../../frontend/google-sign-in';
 import type {
   Profile,
   MatchResponse,
@@ -22,7 +25,10 @@ import {
 } from '../../frontend/saved-jobs-api';
 import { applyJobApi } from '../../frontend/applied-jobs-api';
 
+import { useAdvertiserStatus } from '@/lib/advertise/use-advertiser-status';
+
 interface WorkspaceContextValue {
+  isAdvertiser: boolean;
   accountId: string | null;
   setAccountId: (id: string | null) => void;
   sessionVersion: number;
@@ -56,6 +62,7 @@ const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [accountId, setAccountIdState] = useState<string | null>(null);
+  const isAdvertiser = useAdvertiserStatus(accountId);
   const identityRef = useRef<string | null>(null);
   const generationRef = useRef(0);
   const [sessionVersion, setSessionVersion] = useState(0);
@@ -303,16 +310,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     )
       return;
     const intent = readPendingApplyIntent();
-    if (!intent) return;
+    const resourcePath = takeResourceReturnPath();
+    const localCallback =
+      process.env.NODE_ENV === 'development' &&
+      process.env.NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN === '1' &&
+      window.location.pathname === '/mock-tests';
+    const returnPath =
+      intent?.returnPath ??
+      (window.location.pathname === '/' || localCallback ? resourcePath : null);
     const currentPath = window.location.pathname + window.location.search;
-    if (currentPath !== intent.returnPath) {
-      window.location.assign(intent.returnPath);
+    if (returnPath && currentPath !== returnPath) {
+      window.location.assign(returnPath);
     }
   }, [sessionChecked, accountName]);
 
   return (
     <WorkspaceContext.Provider
       value={{
+        isAdvertiser,
         accountId,
         setAccountId,
         sessionVersion,
@@ -348,6 +363,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 }
 
 const defaultWorkspaceValue: WorkspaceContextValue = {
+  isAdvertiser: false,
   accountId: null,
   setAccountId: () => {},
   sessionVersion: 0,

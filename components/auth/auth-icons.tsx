@@ -1,3 +1,5 @@
+import React from 'react';
+
 export function GoogleIcon() {
   return (
     <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">

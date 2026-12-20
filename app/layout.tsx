@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { ADSENSE_PUBLISHER_ID } from '@/components/ads/adsense';
 import { ThemeInitScript } from '@/components/layout/theme-toggle';
 import { WorkspaceProvider } from '@/components/providers/workspace-provider';
 import { Header } from '@/components/layout/header';
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
     },
   },
   other: {
-    'google-adsense-account': 'ca-pub-5030362193091967',
+    'google-adsense-account': ADSENSE_PUBLISHER_ID,
   },
 };
 

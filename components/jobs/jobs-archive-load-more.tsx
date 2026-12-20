@@ -12,6 +12,7 @@ import {
 import { homeStudyResourceSlots, type HomeView } from '@/frontend/home-view';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { ExamUpdatesAdPreview } from './ad-placement-preview';
 import { HomeLayoutList } from './home-layout-controls';
 import { JobCard, type PublicJobItem } from './job-card';
 import styles from './catalogue-grid.module.css';
@@ -167,9 +168,8 @@ export function JobsArchiveLoadMore({
       <HomeLayoutList view={view} className={className}>
         {children}
         {jobs.map(({ job, batchStart }, index) => {
-          const recommendation = appendedResources.get(
-            initialIds.length + index,
-          );
+          const globalIndex = initialIds.length + index;
+          const recommendation = appendedResources.get(globalIndex);
           return (
             <Fragment key={job.id}>
               <JobCard job={job} batchStart={batchStart} homeListing />
@@ -183,6 +183,12 @@ export function JobsArchiveLoadMore({
                   />
                 </div>
               )}
+              {process.env.NODE_ENV !== 'production' &&
+                (globalIndex === 15 || globalIndex === 21) && (
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <ExamUpdatesAdPreview variant="bottom" />
+                  </div>
+                )}
             </Fragment>
           );
         })}

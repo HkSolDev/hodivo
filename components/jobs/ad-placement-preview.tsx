@@ -1,0 +1,252 @@
+'use client';
+
+import React, { useSyncExternalStore } from 'react';
+import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
+import { AdvertisePlacementPromo } from '../ads/advertise-placement-link';
+import { HodivoPilotAd } from '../ads/hodivo-pilot-ad';
+import { isAdSenseServingEnabled } from '../ads/adsense';
+import {
+  isLocalAdPreviewEnabled,
+  planExamUpdatesAdPreview,
+  planHomeFeedAdPreview,
+  shouldRenderAdPreviewSlot,
+  type AdPreviewPlacement,
+  type HomeFeedColumnType,
+} from './ad-placement-preview-plan';
+import homeStyles from './home-overview.module.css';
+import styles from './job-detail-content.module.css';
+
+export {
+  isLocalAdPreviewEnabled,
+  planExamUpdatesAdPreview,
+  planHomeFeedAdPreview,
+  shouldRenderAdPreviewSlot,
+  type AdPreviewPlacement,
+  type HomeFeedColumnType,
+};
+
+const DESKTOP_SIDEBAR_QUERY = '(min-width: 1050px)';
+
+function subscribeToPreviewEnvironment(onChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('popstate', onChange);
+  const media =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia(DESKTOP_SIDEBAR_QUERY)
+      : null;
+  media?.addEventListener('change', onChange);
+  return () => {
+    window.removeEventListener('popstate', onChange);
+    media?.removeEventListener('change', onChange);
+  };
+}
+
+function getDetailAdSnapshot(
+  placement: AdPreviewPlacement,
+  hasQuickFacts: boolean,
+  slotId?: string,
+): 'preview' | 'live' | false {
+  if (typeof window === 'undefined') return false;
+  const { hostname, search } = window.location;
+  const isDesktop =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia(DESKTOP_SIDEBAR_QUERY).matches
+      : false;
+  if (!shouldRenderAdPreviewSlot({ placement, isDesktop, hasQuickFacts })) {
+    return false;
+  }
+  if (isLocalAdPreviewEnabled({ hostname, search })) return 'preview';
+  return slotId && isAdSenseServingEnabled(hostname) ? 'live' : false;
+}
+
+function getServerSnapshot(): false {
+  return false;
+}
+
+export function useLocalAdPreview(): boolean {
+  return useSyncExternalStore(
+    subscribeToPreviewEnvironment,
+    () =>
+      typeof window !== 'undefined' &&
+      isLocalAdPreviewEnabled({
+        hostname: window.location.hostname,
+        search: window.location.search,
+      }),
+    getServerSnapshot,
+  );
+}
+
+export function AdPlacementPreviewBox({
+  placement,
+  slotId,
+}: {
+  placement: AdPreviewPlacement;
+  slotId?: string;
+}) {
+  return (
+    <aside
+      id={slotId ? undefined : `ad-placement-preview-${placement}`}
+      className={styles.adPreviewFrame}
+      aria-label="Advertisement"
+      data-ad-preview={slotId ? undefined : 'true'}
+      data-ad-placement={placement}
+    >
+      <p className={styles.adPreviewLabel}>Advertisement</p>
+      {slotId ? (
+        <AdSenseDisplayAd slotId={slotId} placement={placement} />
+      ) : (
+        <AdvertisePlacementPromo
+          placement={placement}
+          className={styles.adPreviewSlot}
+          titleClassName={styles.adPreviewTitle}
+          detailClassName={styles.adPreviewNote}
+        />
+      )}
+    </aside>
+  );
+}
+
+export function AdPlacementPreview({
+  placement,
+  hasQuickFacts,
+  slotId,
+}: {
+  placement: AdPreviewPlacement;
+  hasQuickFacts: boolean;
+  slotId?: string;
+}) {
+  const mode = useSyncExternalStore(
+    subscribeToPreviewEnvironment,
+    () => getDetailAdSnapshot(placement, hasQuickFacts, slotId),
+    getServerSnapshot,
+  );
+  if (!mode) return null;
+  return (
+    <AdPlacementPreviewBox
+      placement={placement}
+      slotId={mode === 'live' ? slotId : undefined}
+    />
+  );
+}
+
+export function HomeBottomAd() {
+  return <DisplayAdPlacement placement="home-bottom" slotId="1717629396" />;
+}
+
+export function DisplayAdPlacement({
+  placement,
+  slotId,
+}: {
+  placement:
+    | 'home-bottom'
+    | 'open-jobs-feed'
+    | 'closed-jobs-feed'
+    | 'exam-updates-feed'
+    | 'result-detail'
+    | 'admit-card-detail'
+    | 'paper-hub-feed'
+    | 'paper-catalogue'
+    | 'paper-detail'
+    | 'mock-test-feed'
+    | 'prepare-file-bottom';
+  slotId: string;
+}) {
+  const preview = useLocalAdPreview();
+  const live = useSyncExternalStore(
+    subscribeToPreviewEnvironment,
+    () =>
+      typeof window !== 'undefined' &&
+      isAdSenseServingEnabled(window.location.hostname),
+    getServerSnapshot,
+  );
+  if (!preview && !live) return null;
+  const listFeed =
+    placement === 'exam-updates-feed' || placement === 'paper-hub-feed';
+  const wide =
+    placement === 'home-bottom' ||
+    placement === 'prepare-file-bottom' ||
+    placement === 'paper-catalogue';
+  const Placement = listFeed ? 'li' : 'aside';
+  return (
+    <Placement
+      id={
+        preview && placement === 'home-bottom'
+          ? 'ad-placement-preview-home-bottom'
+          : undefined
+      }
+      className={
+        listFeed ? homeStyles.feedAdFrame : homeStyles.homeBottomAdFrame
+      }
+      aria-label="Advertisement"
+      data-ad-preview={preview ? 'true' : undefined}
+      data-ad-placement={placement}
+      style={
+        placement === 'open-jobs-feed' || placement === 'closed-jobs-feed'
+          ? { gridColumn: '1 / -1' }
+          : undefined
+      }
+    >
+      <p className={homeStyles.feedAdLabel}>Advertisement</p>
+      {preview ? (
+        placement === 'home-bottom' ? (
+          <HodivoPilotAd
+            placement={placement}
+            fallback={<FeedPlacementPromo wide={wide} />}
+          />
+        ) : (
+          <FeedPlacementPromo wide={wide} />
+        )
+      ) : (
+        <AdSenseDisplayAd
+          slotId={slotId}
+          placement={wide ? 'bottom' : 'inline'}
+        />
+      )}
+    </Placement>
+  );
+}
+
+export function ExamUpdatesAdPreview({
+  variant,
+}: {
+  variant: 'feed' | 'bottom';
+}) {
+  const enabled = useLocalAdPreview();
+  if (!enabled) return null;
+  const content = (
+    <aside
+      className={
+        variant === 'bottom'
+          ? homeStyles.homeBottomAdFrame
+          : homeStyles.feedAdFrame
+      }
+      aria-label="Advertisement"
+    >
+      <p className={homeStyles.feedAdLabel}>Advertisement</p>
+      <FeedPlacementPromo wide={variant === 'bottom'} />
+    </aside>
+  );
+  if (variant === 'feed') {
+    return (
+      <li data-ad-preview="true" data-ad-placement="exam-updates-feed">
+        {content}
+      </li>
+    );
+  }
+  return (
+    <div data-ad-preview="true" data-ad-placement="exam-updates-bottom">
+      {content}
+    </div>
+  );
+}
+
+export function FeedPlacementPromo({ wide = false }: { wide?: boolean }) {
+  return (
+    <AdvertisePlacementPromo
+      placement={wide ? 'bottom' : 'inline'}
+      className={homeStyles.feedAdSlot}
+      titleClassName={homeStyles.feedAdTitle}
+      detailClassName={homeStyles.feedAdNote}
+    />
+  );
+}

@@ -7,6 +7,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { HodivoPilotAd } from '../ads/hodivo-pilot-ad';
+import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
+import { isAdSenseServingEnabled } from '../ads/adsense';
 import { ExamUpdateCard } from '../exam-updates/exam-update-card';
 import type { ExamUpdateSummary } from '../exam-updates/exam-updates-data';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
@@ -16,6 +19,11 @@ import {
   homeCommunityPromptIndex,
   homeStudyResourceSlots,
 } from '@/frontend/home-view';
+import {
+  planHomeFeedAdPreview,
+  FeedPlacementPromo,
+  useLocalAdPreview,
+} from './ad-placement-preview';
 import { JobCard, type PublicJobItem } from './job-card';
 import styles from './home-overview.module.css';
 
@@ -36,6 +44,8 @@ type FeedProps<Item, Cursor> = {
 const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
+
+const HOME_FEED_AD_SLOT_ID = '9452328382';
 
 function OverviewFeed<Item extends { id: string }, Cursor>({
   items,
@@ -66,14 +76,37 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   const Tag = asList ? 'ul' : 'div';
   const End = asList ? 'li' : 'div';
   const allItems = [...items, ...added];
+  const localAdPreview = useLocalAdPreview();
+  const showLiveAds =
+    hydrated && isAdSenseServingEnabled(window.location.hostname);
   const communitySeed = pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
-  const communityIndex = homeCommunityPromptIndex(
+  const defaultCommunityIndex = homeCommunityPromptIndex(
     allItems.length,
     communitySeed,
   );
-  const resources = homeStudyResourceSlots(allItems, trendingResources, {
+  const defaultResources = homeStudyResourceSlots(allItems, trendingResources, {
     excludeIds: excludeResourceIds,
   });
+  const previewPlan =
+    localAdPreview || showLiveAds
+      ? planHomeFeedAdPreview(allItems.length, pageType)
+      : null;
+  const communityIndex = previewPlan
+    ? previewPlan.communityIndex
+    : defaultCommunityIndex;
+  const resources = (() => {
+    if (!previewPlan) return defaultResources;
+    const pool = [...defaultResources.values(), ...(trendingResources ?? [])];
+    const mapped = new Map<number, AffiliateRecommendationItem>();
+    let cursor = 0;
+    for (const idx of previewPlan.affiliateIndices) {
+      const offer = pool[cursor];
+      if (!offer) break;
+      mapped.set(idx, offer);
+      cursor = (cursor + 1) % pool.length;
+    }
+    return mapped;
+  })();
 
   async function loadMore() {
     if (next === null || inFlight.current) return;
@@ -123,9 +156,32 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
     >
       {allItems.map((item, index) => {
         const recommendation = resources.get(index);
+        const showAd = previewPlan?.adIndices.has(index) ?? false;
         return (
           <Fragment key={item.id}>
             {renderItem(item)}
+            {showAd && (
+              <End
+                className={styles.resourceRow}
+                data-ad-preview={localAdPreview ? 'true' : undefined}
+                data-ad-placement={`home-${pageType}`}
+              >
+                <aside
+                  className={styles.feedAdFrame}
+                  aria-label="Advertisement"
+                >
+                  <p className={styles.feedAdLabel}>Advertisement</p>
+                  {showLiveAds ? (
+                    <AdSenseDisplayAd slotId={HOME_FEED_AD_SLOT_ID} />
+                  ) : (
+                    <HodivoPilotAd
+                      placement={`home-${pageType}`}
+                      fallback={<FeedPlacementPromo />}
+                    />
+                  )}
+                </aside>
+              </End>
+            )}
             {communityIndex !== null && index === communityIndex && (
               <End className={styles.resourceRow} data-community-card>
                 <CommunityPrompt

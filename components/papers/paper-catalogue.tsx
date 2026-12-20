@@ -3,6 +3,8 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { SearchField } from '../ui/search-field';
+import { PAPERS_AD_SLOT } from '../ads/adsense';
+import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import type { PaperHubSummaryItem } from './papers-data';
 import { searchPaperHubs, type PaperHubSort } from './paper-hub-search';
 import styles from './papers.module.css';
@@ -122,6 +124,12 @@ export function PaperCatalogue({ hubs }: { hubs: PaperHubSummaryItem[] }) {
           ))}
         </div>
       )}
+      {!query.trim() && matches.length > 0 ? (
+        <DisplayAdPlacement
+          placement="paper-catalogue"
+          slotId={PAPERS_AD_SLOT}
+        />
+      ) : null}
     </>
   );
 }

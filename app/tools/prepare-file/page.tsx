@@ -5,6 +5,7 @@ import {
   RESIZE_TITLE,
 } from '@/lib/prepare-file/seo';
 import { CommunityPrompt } from '@/components/community/community-prompt';
+import { DisplayAdPlacement } from '@/components/jobs/ad-placement-preview';
 import { PrepareFile } from './prepare-file';
 import styles from './prepare-file.module.css';
 
@@ -34,6 +35,7 @@ export default function PrepareFilePage() {
       <div style={{ maxWidth: '40rem' }}>
         <CommunityPrompt placement="tools-prepare-file" />
       </div>
+      <DisplayAdPlacement placement="prepare-file-bottom" slotId="8907046245" />
     </div>
   );
 }

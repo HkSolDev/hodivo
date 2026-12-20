@@ -9,6 +9,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY next.config.ts tsconfig.next.json ./
 COPY app ./app
 COPY components ./components
+COPY lib/advertise ./lib/advertise
 COPY lib/typing ./lib/typing
 COPY lib/jobs ./lib/jobs
 COPY lib/prepare-file ./lib/prepare-file

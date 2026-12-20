@@ -28,10 +28,12 @@ export function QualificationPoints({
   points,
   singleClassName,
   listClassName,
+  collapsedClassName,
 }: {
   points: string[];
   singleClassName: string;
   listClassName: string;
+  collapsedClassName?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -73,7 +75,13 @@ export function QualificationPoints({
           </ul>
         )
       ) : (
-        <p className={singleClassName}>
+        <p
+          className={
+            collapsedClassName
+              ? `${singleClassName} ${collapsedClassName}`
+              : singleClassName
+          }
+        >
           {points[0].length > SHORT_QUALIFICATION_LIMIT ? (
             truncateAtWord(points[0], SHORT_QUALIFICATION_LIMIT)
           ) : (
