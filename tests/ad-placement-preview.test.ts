@@ -44,6 +44,32 @@ test('the reusable renderer uses the supplied display unit', () => {
   );
   assert.match(html, /data-ad-slot="1234567890"/);
   assert.match(html, /data-full-width-responsive="true"/);
+  assert.match(
+    html,
+    /<\/ins><div[^>]+>.*Your ad could appear here.*href="\/advertise"[^>]*>Preview your ad<\/a>/,
+  );
+});
+
+test('the shared AdSense fallback mirrors the preview placement copy', () => {
+  for (const [placement, headline] of [
+    ['sidebar', /Reach exam aspirants/],
+    ['bottom', /Have something exam aspirants would find useful/],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      createElement(AdSenseDisplayAd, { slotId: '1234567890', placement }),
+    );
+    assert.match(html, headline);
+    assert.match(html, /href="\/advertise"[^>]*>Preview your ad<\/a>/);
+  }
+  const css = readFileSync(
+    'components/ads/adsense-display-ad.module.css',
+    'utf8',
+  );
+  assert.match(css, /\.slot \+ \.fallback \{\s*display: none/);
+  assert.match(
+    css,
+    /\.slot\[data-ad-status='unfilled'\] \+ \.fallback \{\s*display: (?:block|grid)/,
+  );
 });
 
 test('homepage mounts the before-footer placement with its own display unit', () => {
@@ -168,6 +194,11 @@ test('Paper catalogue and detail each use one Papers unit outside interactive co
 });
 
 test('Mock Test ad appears between exam browsing sections and stays off attempts', () => {
+  const catalogue = readFileSync('app/mock-tests/page.tsx', 'utf8');
+  assert.match(
+    catalogue,
+    /<DisplayAdPlacement\s+placement="mock-test-feed"\s+slotId="3781520101"/,
+  );
   const examView = readFileSync(
     'components/mock-tests/mock-test-exam-view.tsx',
     'utf8',
@@ -189,7 +220,7 @@ test('Mock Test ad appears between exam browsing sections and stays off attempts
   }
 });
 
-test('isLocalAdPreviewEnabled only enables on localhost with previewAd=1 outside production', () => {
+test('local placements show by default outside production and allow an explicit opt-out', () => {
   assert.equal(
     isLocalAdPreviewEnabled({
       nodeEnv: 'development',
@@ -212,7 +243,7 @@ test('isLocalAdPreviewEnabled only enables on localhost with previewAd=1 outside
       hostname: 'localhost',
       search: '',
     }),
-    false,
+    true,
   );
   assert.equal(
     isLocalAdPreviewEnabled({
@@ -240,14 +271,30 @@ test('isLocalAdPreviewEnabled only enables on localhost with previewAd=1 outside
   );
 });
 
-test('AdPlacementPreviewBox renders Advertisement label and static placeholder without AdSense scripts', () => {
+test('AdPlacementPreviewBox renders visitor-facing copy without AdSense scripts', () => {
   const markup = renderToStaticMarkup(
     createElement(AdPlacementPreviewBox, { placement: 'inline' }),
   );
   assert.match(markup, /Advertisement/);
-  assert.match(markup, /Ad placement preview/);
+  assert.match(markup, /Your ad could appear here/);
+  assert.match(markup, /Have something exam aspirants would find useful/);
+  assert.doesNotMatch(markup, /Ad placement preview|safe tap|100 px/);
+  assert.match(markup, /href="\/advertise"[^>]*>Preview your ad<\/a>/);
   assert.match(markup, /data-ad-placement="inline"/);
   assert.doesNotMatch(markup, /googlesyndication|adsbygoogle|ca-pub-/i);
+});
+
+test('larger ad previews explain the audience and benefit', () => {
+  const sidebar = renderToStaticMarkup(
+    createElement(AdPlacementPreviewBox, { placement: 'sidebar' }),
+  );
+  const bottom = renderToStaticMarkup(
+    createElement(AdPlacementPreviewBox, { placement: 'bottom' }),
+  );
+  assert.match(sidebar, /Reach exam aspirants/);
+  assert.match(sidebar, /Showcase your course, service, or study material/);
+  assert.match(bottom, /Have something exam aspirants would find useful/);
+  assert.match(bottom, /See how it could appear on Hodivo/);
 });
 
 test('Job Detail uses the responsive unit in the viewport-selected placement', () => {

@@ -2,6 +2,7 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
+import { AdvertisePlacementPromo } from '../ads/advertise-placement-link';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import {
   isLocalAdPreviewEnabled,
@@ -74,28 +75,11 @@ export function useLocalAdPreview(): boolean {
   );
 }
 
-function placementDescription(
-  placement: AdPreviewPlacement,
-  hasExamPrep: boolean,
-): string {
-  if (placement === 'sidebar') {
-    return 'Sidebar slot · 300×250 desktop unit';
-  }
-  if (placement === 'bottom') {
-    return hasExamPrep
-      ? 'Bottom strip · Horizontal unit (~100 px)'
-      : 'Bottom strip (~100 px) · Short page candidate to skip';
-  }
-  return 'Inline strip · Horizontal unit (~100 px) with safe tap margin';
-}
-
 export function AdPlacementPreviewBox({
   placement,
-  hasExamPrep = true,
   slotId,
 }: {
   placement: AdPreviewPlacement;
-  hasExamPrep?: boolean;
   slotId?: string;
 }) {
   return (
@@ -108,14 +92,14 @@ export function AdPlacementPreviewBox({
     >
       <p className={styles.adPreviewLabel}>Advertisement</p>
       {slotId ? (
-        <AdSenseDisplayAd slotId={slotId} />
+        <AdSenseDisplayAd slotId={slotId} placement={placement} />
       ) : (
-        <div className={styles.adPreviewSlot}>
-          <p className={styles.adPreviewTitle}>Ad placement preview</p>
-          <p className={styles.adPreviewNote}>
-            {placementDescription(placement, hasExamPrep)}
-          </p>
-        </div>
+        <AdvertisePlacementPromo
+          placement={placement}
+          className={styles.adPreviewSlot}
+          titleClassName={styles.adPreviewTitle}
+          detailClassName={styles.adPreviewNote}
+        />
       )}
     </aside>
   );
@@ -124,12 +108,10 @@ export function AdPlacementPreviewBox({
 export function AdPlacementPreview({
   placement,
   hasQuickFacts,
-  hasExamPrep = true,
   slotId,
 }: {
   placement: AdPreviewPlacement;
   hasQuickFacts: boolean;
-  hasExamPrep?: boolean;
   slotId?: string;
 }) {
   const mode = useSyncExternalStore(
@@ -141,7 +123,6 @@ export function AdPlacementPreview({
   return (
     <AdPlacementPreviewBox
       placement={placement}
-      hasExamPrep={hasExamPrep}
       slotId={mode === 'live' ? slotId : undefined}
     />
   );
@@ -180,6 +161,10 @@ export function DisplayAdPlacement({
   if (!preview && !live) return null;
   const listFeed =
     placement === 'exam-updates-feed' || placement === 'paper-hub-feed';
+  const wide =
+    placement === 'home-bottom' ||
+    placement === 'prepare-file-bottom' ||
+    placement === 'paper-catalogue';
   const Placement = listFeed ? 'li' : 'aside';
   return (
     <Placement
@@ -202,22 +187,12 @@ export function DisplayAdPlacement({
     >
       <p className={homeStyles.feedAdLabel}>Advertisement</p>
       {preview ? (
-        <div className={homeStyles.feedAdSlot}>
-          <p className={homeStyles.feedAdTitle}>Ad placement preview</p>
-          <p className={homeStyles.feedAdNote}>
-            {placement === 'home-bottom' ||
-            placement === 'prepare-file-bottom' ||
-            placement === 'paper-catalogue'
-              ? 'Pre-footer responsive display unit'
-              : placement === 'result-detail' ||
-                  placement === 'admit-card-detail' ||
-                  placement === 'paper-detail'
-                ? 'In-content responsive display unit'
-                : 'In-feed responsive display unit'}
-          </p>
-        </div>
+        <FeedPlacementPromo wide={wide} />
       ) : (
-        <AdSenseDisplayAd slotId={slotId} />
+        <AdSenseDisplayAd
+          slotId={slotId}
+          placement={wide ? 'bottom' : 'inline'}
+        />
       )}
     </Placement>
   );
@@ -240,14 +215,7 @@ export function ExamUpdatesAdPreview({
       aria-label="Advertisement"
     >
       <p className={homeStyles.feedAdLabel}>Advertisement</p>
-      <div className={homeStyles.feedAdSlot}>
-        <p className={homeStyles.feedAdTitle}>Ad placement preview</p>
-        <p className={homeStyles.feedAdNote}>
-          {variant === 'bottom'
-            ? 'Pre-footer banner · Horizontal unit (~96 px)'
-            : 'In-feed strip (~96 px) · Padded safe tap row'}
-        </p>
-      </div>
+      <FeedPlacementPromo wide={variant === 'bottom'} />
     </aside>
   );
   if (variant === 'feed') {
@@ -261,5 +229,16 @@ export function ExamUpdatesAdPreview({
     <div data-ad-preview="true" data-ad-placement="exam-updates-bottom">
       {content}
     </div>
+  );
+}
+
+export function FeedPlacementPromo({ wide = false }: { wide?: boolean }) {
+  return (
+    <AdvertisePlacementPromo
+      placement={wide ? 'bottom' : 'inline'}
+      className={homeStyles.feedAdSlot}
+      titleClassName={homeStyles.feedAdTitle}
+      detailClassName={homeStyles.feedAdNote}
+    />
   );
 }

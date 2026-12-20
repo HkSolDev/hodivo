@@ -1884,7 +1884,6 @@ export function JobDetailContent({
             <AdPlacementPreview
               placement="bottom"
               hasQuickFacts={quickFacts.length > 0}
-              hasExamPrep={hasExamPrep}
             />
           ) : null}
           {source?.fetchedAt ? (

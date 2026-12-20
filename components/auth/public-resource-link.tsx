@@ -48,9 +48,12 @@ export function PublicResourceLink({
         }
         message={
           preparedFile
-            ? 'Sign in to save jobs and track mock test progress. Your file stays ready in this tab.'
+            ? accountName === null
+              ? 'Sign in to save jobs and track mock test progress. Your file stays ready in this tab.'
+              : 'Your file is ready to download.'
             : 'Sign in to save jobs and track your mock test progress on Hodivo.'
         }
+        signedIn={preparedFile && accountName !== null}
         keepPageOpen={preparedFile}
       >
         <a
@@ -61,9 +64,11 @@ export function PublicResourceLink({
           className="button button-secondary"
           onClick={() => dialog.current?.close()}
         >
-          {isDownload
-            ? 'Download without signing in'
-            : 'Open official site without signing in'}
+          {preparedFile && accountName !== null
+            ? 'Download file'
+            : isDownload
+              ? 'Download without signing in'
+              : 'Open official site without signing in'}
         </a>
       </SignInDialog>
     </>

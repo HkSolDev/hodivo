@@ -1,0 +1,16 @@
+.slot + .fallback {
+  display: none;
+}
+
+.slot[data-ad-status='unfilled'] {
+  display: none !important;
+}
+
+.slot[data-ad-status='unfilled'] + .fallback {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  width: 100%;
+  margin: var(--space-3) auto;
+}

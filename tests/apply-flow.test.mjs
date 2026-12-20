@@ -351,6 +351,31 @@ test('sign-in prompts preserve Apply tracking and public resource access', async
     ]);
     assert.equal(prepared.suggestedFilename(), 'prepared.pdf');
 
+    const preparedLink = page.getByRole('link', {
+      name: 'Download prepared file',
+    });
+    await preparedLink.click();
+    await expect(dialog.getByRole('heading')).toHaveText(
+      'Download your prepared file',
+    );
+    signedIn = true;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByLabel('Your account')).toBeVisible();
+    await expect(signInLink).toBeHidden();
+    await expect(
+      dialog.getByRole('link', { name: 'Download file' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    const [directDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      preparedLink.click(),
+    ]);
+    assert.equal(directDownload.suggestedFilename(), 'prepared.pdf');
+    await expect(dialog).toBeHidden();
+    signedIn = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByLabel('Your account')).toBeHidden();
+
     await result.click();
     const returned = page.waitForEvent('framenavigated', {
       predicate: (frame) =>

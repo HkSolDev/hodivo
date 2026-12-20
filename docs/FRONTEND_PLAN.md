@@ -40,11 +40,21 @@ local verification and the Search Console checks to run after rollout.
   [Display component](../components/ads/adsense-display-ad.tsx) ·
   [Publisher configuration](../components/ads/adsense.ts) ·
   [ads.txt](../public/ads.txt)
-- Open [the local homepage preview](http://localhost:8080/?previewAd=1) on the
-  development stack to see placeholders. Scroll within each column to see
+- Open [the local homepage](http://localhost:8080/) on the development stack to
+  see the placement previews and their **Preview your ad** links. Add
+  `?previewAd=0` to hide local placements. Scroll within each column to see
   later feed placements, or scroll below the columns to see the before-footer
   placement. Google requests are enabled after hydration on
-  `hodivo.app` in production. Live Google serving and fill are unverified.
+  `hodivo.app` in production. The link appears in the AdSense renderer when
+  Google reports the slot as `unfilled`. Live Google serving and fill are
+  unverified.
+- The Hodivo promotion links to `/advertise` with **Preview your ad**. Compact
+  feeds use **Your ad could appear here**, sidebars use **Reach exam aspirants**,
+  and wide placements ask **Have something exam aspirants would find useful?**
+  Inline placements switch at a container width of 32rem. The local preview
+  shows the promotion directly. The AdSense renderer keeps it hidden until
+  Google reports `unfilled`. The promotion links to the editor preview flow
+  and does not render advertiser-uploaded artwork.
 
 - Open Jobs uses responsive unit `2515384942` after the fourth and tenth
   listings when there are enough results, with the same renderer as the
@@ -78,9 +88,10 @@ local verification and the Search Console checks to run after rollout.
   lists of six or more. Paper Detail shows one below the PDF reader, before the
   community links and sample questions.
 
-- Mock Test exam pages use responsive unit `3781520101` between Previous-year
-  Practice Sets and Practice by Section & Topic. Practice sets and active timed
-  or untimed attempts do not mount an ad.
+- Mock Tests uses responsive unit `3781520101` below the main exam catalogue
+  and between Previous-year Practice Sets and Practice by Section & Topic on
+  exam pages. Practice sets and active timed or untimed attempts do not mount
+  an ad.
 
 ### Direct advertising plan
 
@@ -438,6 +449,31 @@ endpoint was enabled, but Dashboard delivery history showed no requests and
 the receiver logged no matching delivery. First-seen partial-refund
 persistence, extra-order reconciliation, and replica propagation remain open.
 Stage 7 owns the funded, spent, and remaining display in My ads.
+
+#### Stage 7 handoff — campaign balances and advertiser promotion
+
+**My ads** shows total funded, spent, and remaining across the owner's
+campaigns and repeats the balances per funded campaign. Qualified views and
+clicks display zero in this preview. The separate simulator is excluded from
+the totals and does not record delivery.
+
+Advertisers can add image or text artwork, preview supported sizes, and save
+a private draft. Creating an image campaign copies its artwork to a separate
+local snapshot. Test Mode funding can credit that campaign, but public
+placement code renders only AdSense or the Hodivo promotion. Paid creative
+delivery still needs durable artwork storage, eligible campaign selection,
+rendering and measurement. Live checkout and Razorpay-originated webhook
+delivery are outside the verified preview.
+
+Local Chrome verified the Results feed switches between the wide and compact
+messages at 1440px and 390px viewports, and that the homepage promotion opens
+`/advertise`. Synthetic AdSense statuses verified that only `unfilled`
+reveals the fallback. Focused checks passed with 41 tests:
+
+```sh
+TSX_TSCONFIG_PATH=tsconfig.next.json node --import ./tests/css-module-hook.mjs --import tsx --test tests/ad-placement-preview.test.ts tests/advertise-page.test.ts tests/seo-discovery.test.ts
+git diff --check
+```
 
 **Advertiser replica routing.** Campaign and draft mutations that change
 **My ads** commit an `ADVERTISER` outbox event with the primary write. The

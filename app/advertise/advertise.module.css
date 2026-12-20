@@ -213,6 +213,17 @@
   flex-wrap: wrap;
 }
 
+.adGroup .campaignTotals {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin: 0;
+}
+
+.campaignRow .campaignStats {
+  flex: 1 1 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin: 0;
+}
+
 .adRow small {
   display: block;
   color: var(--muted);

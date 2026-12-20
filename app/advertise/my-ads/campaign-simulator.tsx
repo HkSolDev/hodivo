@@ -1,7 +1,7 @@
 import { useReducer } from 'react';
 import { formatCampaignMoney } from '@/lib/advertise/campaign-budget';
 import card from '../new/ad-editor.module.css';
-import layout from '../new/campaign-setup.module.css';
+import { CampaignMetrics } from './campaign-metrics';
 import {
   getSimulationControls,
   initialSimulation,
@@ -26,7 +26,7 @@ export function CampaignSimulator() {
       formatCampaignMoney(SIMULATED_BUDGET_PAISE - campaign.remainingPaise),
     ],
     ['Remaining balance', formatCampaignMoney(campaign.remainingPaise)],
-  ];
+  ] as const;
 
   return (
     <section className={card.sectionCard} aria-labelledby="campaign-simulator">
@@ -41,16 +41,7 @@ export function CampaignSimulator() {
       <p role="status" className={card.sectionIntro}>
         {status}
       </p>
-      <dl className={layout.delivery} aria-live="polite" aria-atomic="true">
-        {metrics.map(([label, value]) => (
-          <div className={layout.metric} key={label}>
-            <dt>{label}</dt>
-            <dd className={layout.limit}>
-              <strong>{value}</strong>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <CampaignMetrics metrics={metrics} live />
       <p className={card.fieldHelp}>
         Simulate a view first, then click that view. Pausing stops both actions.
       </p>

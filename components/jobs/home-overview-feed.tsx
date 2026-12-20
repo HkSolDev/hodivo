@@ -20,6 +20,7 @@ import {
 } from '@/frontend/home-view';
 import {
   planHomeFeedAdPreview,
+  FeedPlacementPromo,
   useLocalAdPreview,
 } from './ad-placement-preview';
 import { JobCard, type PublicJobItem } from './job-card';
@@ -172,12 +173,7 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
                   {showLiveAds ? (
                     <AdSenseDisplayAd slotId={HOME_FEED_AD_SLOT_ID} />
                   ) : (
-                    <div className={styles.feedAdSlot}>
-                      <p className={styles.feedAdTitle}>Ad placement preview</p>
-                      <p className={styles.feedAdNote}>
-                        In-feed strip (~96 px) · Padded safe tap row
-                      </p>
-                    </div>
+                    <FeedPlacementPromo />
                   )}
                 </aside>
               </End>

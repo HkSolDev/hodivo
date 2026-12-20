@@ -297,3 +297,90 @@ test('an image draft encodes artwork once and saves with PUT', async (t) => {
       Reflect.deleteProperty(globalThis, key);
   }
 });
+
+test('My ads shows the persisted funded balance without checkout controls', async () => {
+  const { CampaignList } =
+    await import('../app/advertise/my-ads/campaign-list');
+  const campaign = {
+    id: 'campaign',
+    draftId: 'draft',
+    headline: 'Sample campaign',
+    budgetPaise: 10000,
+    fundedPaise: 10000,
+    spentPaise: 0,
+    remainingPaise: 10000,
+    checkoutStarted: true,
+    status: 'funded' as const,
+  };
+  const render = (
+    summary: Parameters<typeof CampaignList>[0]['campaigns'][number],
+  ) =>
+    renderToStaticMarkup(createElement(CampaignList, { campaigns: [summary] }));
+
+  const funded = render(campaign);
+  assert.match(funded, /Remaining balance<\/dt><dd[^>]*><strong>₹100\.00/);
+  assert.match(funded, /Total funded ₹100\.00/);
+  assert.match(funded, /Amount spent<\/dt><dd[^>]*><strong>₹0\.00/);
+  assert.match(funded, /Qualified views<\/dt><dd[^>]*><strong>0<\/strong>/);
+  assert.match(funded, /Qualified clicks<\/dt><dd[^>]*><strong>0<\/strong>/);
+  assert.doesNotMatch(funded, /<button/);
+
+  assert.match(
+    render({ ...campaign, spentPaise: 10000, remainingPaise: 0 }),
+    /Remaining balance<\/dt><dd[^>]*><strong>₹0\.00/,
+  );
+  const unpaid = render({
+    ...campaign,
+    status: 'awaiting-payment',
+    fundedPaise: 0,
+    remainingPaise: 0,
+  });
+  assert.match(unpaid, /Awaiting payment.*Check payment/);
+  assert.doesNotMatch(unpaid.split('<ul')[1], /Total funded/);
+});
+
+test('My ads totals persisted campaign funds above the campaign rows', async () => {
+  const { CampaignList } =
+    await import('../app/advertise/my-ads/campaign-list');
+  const campaign = {
+    id: 'first',
+    draftId: 'first-draft',
+    headline: 'Sample campaign',
+    budgetPaise: 10000,
+    fundedPaise: 10000,
+    spentPaise: 2500,
+    remainingPaise: 7500,
+    checkoutStarted: true,
+    status: 'funded' as const,
+  };
+  const html = renderToStaticMarkup(
+    createElement(CampaignList, {
+      campaigns: [
+        campaign,
+        {
+          ...campaign,
+          id: 'second',
+          fundedPaise: 100,
+          spentPaise: 0,
+          remainingPaise: 100,
+        },
+        {
+          ...campaign,
+          id: 'unpaid',
+          budgetPaise: 50000,
+          fundedPaise: 0,
+          spentPaise: 0,
+          remainingPaise: 0,
+          status: 'awaiting-payment',
+        },
+      ],
+    }),
+  );
+  const summary = html.split('<ul')[0];
+  assert.match(summary, /Total funded<\/dt><dd[^>]*><strong>₹101\.00/);
+  assert.match(summary, /Total spent<\/dt><dd[^>]*><strong>₹25\.00/);
+  assert.match(
+    summary,
+    /Remaining across campaigns<\/dt><dd[^>]*><strong>₹76\.00/,
+  );
+});

@@ -130,7 +130,10 @@ export function AuthBar({
   useEffect(() => {
     if (hiddenHeader) return;
     void checkSession();
+    const refreshOnFocus = () => void checkSession();
+    window.addEventListener('focus', refreshOnFocus);
     return () => {
+      window.removeEventListener('focus', refreshOnFocus);
       sessionRequestRef.current += 1;
     };
   }, [checkSession, hiddenHeader, pathname]);

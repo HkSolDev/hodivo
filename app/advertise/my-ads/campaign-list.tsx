@@ -4,6 +4,7 @@ import {
 } from '@/lib/advertise/campaign-budget';
 import type { AdCampaignSummary } from '@/lib/advertise/ad-campaign-client';
 import { CampaignPayment } from '../campaign-payment';
+import { CampaignMetrics } from './campaign-metrics';
 import styles from '../advertise.module.css';
 
 const counts = new Intl.NumberFormat('en-IN');
@@ -14,9 +15,29 @@ export function CampaignList({
   campaigns: AdCampaignSummary[];
 }) {
   if (campaigns.length === 0) return null;
+  const totals = campaigns.reduce(
+    (sum, campaign) => ({
+      fundedPaise: sum.fundedPaise + campaign.fundedPaise,
+      spentPaise: sum.spentPaise + campaign.spentPaise,
+    }),
+    { fundedPaise: 0, spentPaise: 0 },
+  );
+  const metrics = [
+    ['Total funded', totals.fundedPaise],
+    ['Total spent', totals.spentPaise],
+    ['Remaining across campaigns', totals.fundedPaise - totals.spentPaise],
+  ] as const;
+
   return (
     <section className={styles.adGroup} aria-labelledby="saved-campaigns">
       <h2 id="saved-campaigns">Campaigns</h2>
+      <CampaignMetrics
+        className={styles.campaignTotals}
+        metrics={metrics.map(([label, amount]) => [
+          label,
+          formatCampaignMoney(amount),
+        ])}
+      />
       <ul className={styles.adList}>
         {campaigns.map((campaign) => {
           const { id, headline, budgetPaise } = campaign;
@@ -25,13 +46,37 @@ export function CampaignList({
             <li className={`${styles.adRow} ${styles.campaignRow}`} key={id}>
               <span>
                 <strong>{headline}</strong>
-                <small>
-                  Up to {counts.format(views)} views or {counts.format(clicks)}{' '}
-                  clicks · Shared budget
-                </small>
+                {campaign.status === 'funded' ? (
+                  <small>
+                    Total funded {formatCampaignMoney(campaign.fundedPaise)}
+                  </small>
+                ) : (
+                  <small>
+                    Up to {counts.format(views)} views or {counts.format(clicks)}{' '}
+                    clicks · Shared budget
+                  </small>
+                )}
               </span>
-              <small>{formatCampaignMoney(budgetPaise)}</small>
-              <CampaignPayment campaign={campaign} />
+              {campaign.status === 'funded' ? (
+                <CampaignMetrics
+                  className={styles.campaignStats}
+                  metrics={[
+                    // Preview campaigns do not serve ads.
+                    ['Qualified views', 0],
+                    ['Qualified clicks', 0],
+                    ['Amount spent', formatCampaignMoney(campaign.spentPaise)],
+                    [
+                      'Remaining balance',
+                      formatCampaignMoney(campaign.remainingPaise),
+                    ],
+                  ]}
+                />
+              ) : (
+                <>
+                  <small>{formatCampaignMoney(budgetPaise)}</small>
+                  <CampaignPayment campaign={campaign} />
+                </>
+              )}
             </li>
           );
         })}

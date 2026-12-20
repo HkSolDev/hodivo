@@ -18,7 +18,7 @@ export function isLocalAdPreviewEnabled({
   if (!hostname || !LOCALHOST_HOSTNAMES.has(hostname.toLowerCase())) {
     return false;
   }
-  return new URLSearchParams(search ?? '').get('previewAd') === '1';
+  return new URLSearchParams(search ?? '').get('previewAd') !== '0';
 }
 
 export function shouldRenderAdPreviewSlot({
