@@ -8,6 +8,7 @@ import {
   prepareCampaignCheckout,
   type AdCampaignSummary,
   type CampaignPaymentResult,
+  type CampaignConfirmation,
 } from '@/lib/advertise/ad-campaign-client';
 import { formatCampaignMoney } from '@/lib/advertise/campaign-budget';
 import {
@@ -35,6 +36,8 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
   const [result, setResult] = useState<CampaignPaymentResult>();
   const [pending, setPending] = useState<PendingAction>(null);
   const [error, setError] = useState('');
+  const [confirmation, setConfirmation] =
+    useState<CampaignConfirmation['state']>();
   const [paymentPending, setPaymentPending] = useState(false);
   const current = result?.campaign ?? campaign;
   const preparation = result?.preparation ?? null;
@@ -56,21 +59,24 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
         // Check provider state after script loading, immediately before opening.
         const checkout = await checkCampaignCheckout(campaign.id);
         if (checkout.state === 'pending') return;
-        await openRazorpayCheckout(Razorpay, checkout.order);
+        const callback = await openRazorpayCheckout(Razorpay, checkout.order);
         setPending('check');
+        const verified = await checkCampaignPayment(campaign.id, callback);
+        setConfirmation(verified.state);
         setPaymentPending(
-          (await checkCampaignCheckout(campaign.id)).state === 'pending',
+          verified.state === 'captured' ||
+            (await checkCampaignCheckout(campaign.id)).state === 'pending',
         );
-      } else if (action === 'check' && !current.checkoutStarted) {
+      } else if (action === 'check') {
+        setConfirmation(undefined);
+        const verified = await checkCampaignPayment(campaign.id);
+        setConfirmation(verified.state);
         setPaymentPending(
-          (await checkCampaignCheckout(campaign.id)).state === 'pending',
+          verified.state === 'captured' ||
+            (await checkCampaignCheckout(campaign.id)).state === 'pending',
         );
       } else {
-        setResult(
-          action === 'check'
-            ? await checkCampaignPayment(campaign.id)
-            : await prepareCampaignCheckout(campaign.id, retryAttempt),
-        );
+        setResult(await prepareCampaignCheckout(campaign.id, retryAttempt));
       }
     } catch (cause) {
       setError(
@@ -94,9 +100,15 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
   return (
     <div>
       <p role="status">
-        {!pending && paymentPending
-          ? 'Check payment status before retrying'
-          : paymentStatus(pending, preparation)}
+        {pending
+          ? paymentStatus(pending, preparation)
+          : confirmation === 'captured'
+            ? 'Test payment verified'
+            : paymentPending
+              ? 'Check payment status before retrying'
+              : confirmation === 'failed'
+                ? 'Test payment failed'
+                : paymentStatus(pending, preparation)}
       </p>
       {preparation !== 'ready' && (
         <button
@@ -120,7 +132,9 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
             Pay with Razorpay
           </button>
         )}{' '}
-      {(current.checkoutStarted || paymentPending) && (
+      {(current.checkoutStarted ||
+        paymentPending ||
+        preparation === 'ready') && (
         <button
           className="button button-secondary"
           type="button"

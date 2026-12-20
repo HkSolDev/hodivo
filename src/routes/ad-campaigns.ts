@@ -14,8 +14,12 @@ import {
 import {
   campaignCheckoutStatus,
   campaignPayment,
+  confirmCampaignPayment,
 } from '../lib/ad-campaign-payment.js';
-import { razorpayTestClient } from '../lib/razorpay-test.js';
+import {
+  parseRazorpayCallback,
+  razorpayTestClient,
+} from '../lib/razorpay-test.js';
 
 export function registerAdCampaignRoutes(
   app: FastifyInstance,
@@ -105,6 +109,29 @@ export function registerAdCampaignRoutes(
           retryAttempt = body.retryAttempt;
         }
         try {
+          if (action === 'confirm') {
+            const callback =
+              request.body === undefined
+                ? undefined
+                : parseRazorpayCallback(request.body);
+            if (callback === null)
+              return reply
+                .code(400)
+                .send({ error: 'Invalid payment details.' });
+            const result = await confirmCampaignPayment(
+              request.authUserId,
+              request.params.id,
+              gateway,
+              callback,
+            );
+            if (result?.state === 'invalid')
+              return reply
+                .code(400)
+                .send({ error: 'Could not verify this payment.' });
+            return (
+              result ?? reply.code(404).send({ error: 'Campaign unavailable.' })
+            );
+          }
           const result =
             action === 'checkout-status'
               ? await campaignCheckoutStatus(

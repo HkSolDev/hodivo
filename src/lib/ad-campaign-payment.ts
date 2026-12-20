@@ -1,11 +1,10 @@
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma } from '../db.js';
-import { publishAdvertiserChanges } from './ad-replica.js';
-import { recordSyncOutbox } from './sync-outbox.js';
 import { campaignSummary } from './ad-campaign.js';
 import { reserveCampaignOrder } from './ad-campaign-reservation.js';
 import {
   RazorpayRequestError,
+  type parseRazorpayCallback,
   type razorpayTestClient,
 } from './razorpay-test.js';
 
@@ -46,78 +45,137 @@ export async function campaignCheckoutStatus(
     : { state: 'pending' as const, order: null };
 }
 
+export async function confirmCampaignPayment(
+  authUserId: string,
+  id: string,
+  gateway: Gateway,
+  callback?: NonNullable<ReturnType<typeof parseRazorpayCallback>>,
+) {
+  const order = await prisma.adCampaignPaymentOrder.findFirst({
+    where: { campaignId: id, campaign: { authUserId } },
+  });
+  if (!order?.providerOrderId) return null;
+
+  const amount = Number(order.amountPaise);
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < MIN_CAMPAIGN_BUDGET_PAISE ||
+    order.currency !== 'INR'
+  )
+    throw new Error('Invalid reserved payment amount');
+
+  const verified = callback
+    ? await gateway.verifyPayment(order.providerOrderId, amount, callback)
+    : undefined;
+  if (callback && !verified) return { state: 'invalid' as const };
+  const payments = verified
+    ? [verified]
+    : await gateway.recoverPayments(order.providerOrderId, amount);
+  const attempts = await prisma.$transaction(async (tx) => {
+    // Sort provider IDs so concurrent recovery requests take row locks in the same order.
+    payments.sort((a, b) => a.id.localeCompare(b.id));
+    for (const payment of payments) {
+      const where = { orderId: order.id, providerPaymentId: payment.id };
+      await tx.adCampaignPaymentAttempt.createMany({
+        data: {
+          ...where,
+          providerStatus: payment.status,
+          amountPaise: order.amountPaise,
+        },
+        skipDuplicates: true,
+      });
+      const predecessor = {
+        created: [],
+        authorized: ['created'],
+        failed: ['created', 'authorized'],
+        captured: ['created', 'authorized', 'failed'],
+        refunded: ['created', 'authorized', 'captured'],
+      } as const;
+      await tx.adCampaignPaymentAttempt.updateMany({
+        where: {
+          ...where,
+          providerStatus: { in: [...predecessor[payment.status]] },
+        },
+        data: { providerStatus: payment.status },
+      });
+    }
+    return tx.adCampaignPaymentAttempt.findMany({
+      where: {
+        orderId: order.id,
+        providerPaymentId: { in: payments.map((payment) => payment.id) },
+      },
+      select: { providerPaymentId: true, providerStatus: true },
+    });
+  });
+  // A historical capture cannot verify the current provider snapshot.
+  const storedStatuses = new Map(
+    attempts.map((attempt) => [
+      attempt.providerPaymentId,
+      attempt.providerStatus,
+    ]),
+  );
+  const statuses = payments
+    .filter(
+      (payment) =>
+        storedStatuses.has(payment.id) &&
+        (payment.status !== 'captured' ||
+          storedStatuses.get(payment.id) === 'captured'),
+    )
+    .map((payment) => payment.status);
+  return {
+    state: statuses.includes('captured')
+      ? ('captured' as const)
+      : statuses.includes('authorized') || statuses.includes('created')
+        ? ('pending' as const)
+        : statuses.includes('failed')
+          ? ('failed' as const)
+          : ('awaiting' as const),
+  };
+}
+
 export async function campaignPayment(
   authUserId: string,
   id: string,
-  action: 'checkout' | 'confirm',
+  _action: 'checkout',
   gateway: Gateway,
   retryAttempt?: number,
 ) {
-  const where = { id, authUserId };
-  let campaign = await prisma.adCampaign.findFirst({ where });
+  const campaign = await prisma.adCampaign.findFirst({
+    where: { id, authUserId },
+  });
   if (!campaign) return null;
-
-  if (action === 'checkout') {
-    if (campaign.fundedPaise > 0n)
-      return {
-        campaign: campaignSummary(campaign),
-        order: null,
-        preparation: null,
-        retryAttempt: null,
-      };
-
-    const order = campaign.razorpayOrderId
-      ? null
-      : await prepareCampaignOrder(authUserId, id, gateway, retryAttempt);
-    if (!order && retryAttempt !== undefined && !campaign.razorpayOrderId)
-      return null;
-    const providerOrderId = campaign.razorpayOrderId ?? order?.providerOrderId;
-    const rejectedAttempt = order?.creationRejected
-      ? order.creationAttempt
-      : null;
+  if (campaign.fundedPaise > 0n)
     return {
       campaign: campaignSummary(campaign),
-      order: providerOrderId ? { id: providerOrderId, key: gateway.key } : null,
-      preparation: providerOrderId
-        ? ('ready' as const)
-        : rejectedAttempt === null
-          ? ('preparing' as const)
-          : ('rejected' as const),
-      retryAttempt: rejectedAttempt,
+      order: null,
+      preparation: null,
+      retryAttempt: null,
     };
-  }
 
-  const orderId = campaign.razorpayOrderId;
-  if (orderId && !campaign.razorpayPaymentId) {
-    const paymentId = await gateway.capturedPayment(
-      orderId,
-      Number(campaign.budgetPaise),
-    );
-    if (paymentId) {
-      const fundedPaise = campaign.budgetPaise;
-      const changed = await prisma.$transaction(async (tx) => {
-        const result = await tx.adCampaign.updateMany({
-          where: {
-            ...where,
-            razorpayOrderId: orderId,
-            razorpayPaymentId: null,
-          },
-          data: { razorpayPaymentId: paymentId, fundedPaise },
-        });
-        if (result.count) await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
-        return result.count;
-      });
-      if (changed) await publishAdvertiserChanges(authUserId);
-      campaign = await prisma.adCampaign.findFirst({ where });
-      if (!campaign) return null;
-    }
-  }
-
+  const order = campaign.razorpayOrderId
+    ? await prisma.adCampaignPaymentOrder.findUnique({
+        where: { campaignId: id },
+      })
+    : await prepareCampaignOrder(authUserId, id, gateway, retryAttempt);
+  if (
+    !order ||
+    (campaign.razorpayOrderId &&
+      order.providerOrderId !== campaign.razorpayOrderId)
+  )
+    return null;
+  const providerOrderId = order.providerOrderId;
+  const rejectedAttempt = order?.creationRejected
+    ? order.creationAttempt
+    : null;
   return {
     campaign: campaignSummary(campaign),
-    order: null,
-    preparation: null,
-    retryAttempt: null,
+    order: providerOrderId ? { id: providerOrderId, key: gateway.key } : null,
+    preparation: providerOrderId
+      ? ('ready' as const)
+      : rejectedAttempt === null
+        ? ('preparing' as const)
+        : ('rejected' as const),
+    retryAttempt: rejectedAttempt,
   };
 }
 

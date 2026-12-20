@@ -310,6 +310,76 @@ tabs, recovery after a script load error, and a read-only recheck after
 dismissal or completion. The real Razorpay popup and pending authorization
 still need a Test Mode browser check.
 
+#### Stage 5 handoff — verify and record Razorpay payment attempts
+
+Work is in the `aptus-adsense-preview` IDE checkout on
+`feat/adsense-placement-preview`. Stage 4 is `a2f5e9a` and the advertiser
+read split is `9c450a7`. Stage 5 passed local verification and independent
+review in this checkout.
+
+- The [Checkout control](../app/advertise/campaign-payment.tsx) submits the
+  signed success callback. **Check payment** can recover a missed callback
+  through the [campaign route](../src/routes/ad-campaigns.ts). Checkout
+  eligibility remains read-only.
+- The [payment service](../src/lib/ad-campaign-payment.ts) loads the owner's
+  reservation on the primary. The [Razorpay client](../src/lib/razorpay-test.ts)
+  verifies the signature against the saved order ID and checks the payment
+  ID, order ID, frozen amount in paise, currency, and provider status.
+  Verified attempts are recorded on the primary and deduplicated by provider
+  payment ID. Stage 6 owns campaign credit, webhooks, and the funding outbox.
+- Legacy campaigns with a saved Razorpay order ID and a missing reservation
+  are blocked at Checkout. Restoring one requires evidence linking the
+  original provider order to the specific campaign and verifying the original
+  receipt, amount, and currency. Restore on the primary before checking the
+  payment. If My ads needs a recovered display state, propagate that data
+  through the existing advertiser sync flow. No recovery backfill ran.
+
+**Regression results.** The original invalid-signature test returned HTTP 200
+before the signature check was implemented and expects HTTP 400. The final
+[confirmation test](../scripts/ad-campaign-confirm.test.ts) verifies that a
+stale authorization leaves a captured attempt intact while the response stays
+pending. A partial refund leaves recovery awaiting payment, and a collection
+count mismatch returns HTTP 503. A matching-length collection with conflicting
+records for the same payment initially returned HTTP 200. It now returns HTTP
+503 without recording a new attempt. Attempts use the frozen 100 paise even
+when the campaign budget is 125 paise. The test checks zero campaign credit,
+zero spend, and zero outbox events for the fixture owner, campaign, or order.
+
+**Local PostgreSQL and fake Razorpay.** The implementation agent, a separate
+Codex reviewer, and the coordinating assistant each ran the final five-file
+suite with the [isolated local databases](LOCAL_DEVELOPMENT.md). Each run
+passed all 7 tests with zero skips. The reviewer and coordinator also passed
+focused ESLint, both TypeScript targets via `pnpm typecheck`, and
+`git diff --check`.
+
+```sh
+DATABASE_URL=postgresql://hodivo:hodivo-dev@127.0.0.1:55432/hodivo \
+SLAVE_DATABASE_URL=postgresql://hodivo:hodivo-dev@127.0.0.1:55433/hodivo \
+DOTENV_CONFIG_PATH=/dev/null NODE_ENV=development HODIVO_LOCAL_AUTH=1 \
+HODIVO_TEST_CAMPAIGN_RESERVATION=1 pnpm exec tsx --test \
+  scripts/ad-campaign-confirm.test.ts scripts/ad-campaign-order.test.ts \
+  scripts/ad-campaign-payment.test.ts scripts/ad-campaign-reservation.test.ts \
+  scripts/ad-campaign.test.ts
+pnpm exec eslint app/advertise/campaign-payment.tsx app/advertise/razorpay-checkout.ts \
+  lib/advertise/ad-campaign-client.ts src/routes/ad-campaigns.ts \
+  src/lib/ad-campaign-payment.ts src/lib/ad-campaign-reservation.ts src/lib/razorpay-test.ts \
+  scripts/ad-campaign-confirm.test.ts scripts/ad-campaign-order.test.ts \
+  scripts/ad-campaign-payment.test.ts scripts/ad-campaign-reservation.test.ts \
+  scripts/ad-campaign.test.ts
+pnpm typecheck
+git diff --check
+```
+
+**Browser verification.** With headless Chrome, a stub Checkout SDK, and
+intercepted API responses, `node /tmp/hodivo-stage5-stale-browser.mjs`
+reproduced a stale “Test payment verified” label after HTTP 503. It passed
+after the component started clearing confirmation before **Check payment**.
+The independent reviewer ran `node /tmp/hodivo-stage5-review-browser.mjs`
+and verified that the SDK handler sends all three callback fields, **Check
+payment** sends a bodyless POST, and a 503 clears the previous verified label.
+These were temporary local harnesses. A real signed-in Razorpay Test Mode
+checkout remains unverified and requires approval before using credentials.
+
 **Advertiser replica routing.** Campaign and draft mutations that change
 **My ads** commit an `ADVERTISER` outbox event with the primary write. The
 existing Redis-driven worker rereads the affected owner's rows and applies

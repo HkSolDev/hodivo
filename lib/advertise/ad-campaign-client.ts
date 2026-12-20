@@ -37,7 +37,7 @@ export interface CampaignPaymentResult {
 
 async function requestCampaignPayment(
   id: string,
-  action: 'checkout' | 'confirm',
+  action: 'checkout',
   retryAttempt?: number,
 ) {
   return readAdDraftResponse<CampaignPaymentResult>(
@@ -60,8 +60,31 @@ export async function prepareCampaignCheckout(
   return requestCampaignPayment(id, 'checkout', retryAttempt);
 }
 
-export async function checkCampaignPayment(id: string) {
-  return requestCampaignPayment(id, 'confirm');
+export interface RazorpayCheckoutCallback {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+export interface CampaignConfirmation {
+  state: 'captured' | 'pending' | 'failed' | 'awaiting';
+}
+
+export async function checkCampaignPayment(
+  id: string,
+  callback?: RazorpayCheckoutCallback,
+) {
+  return readAdDraftResponse<CampaignConfirmation>(
+    await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/confirm`, {
+      method: 'POST',
+      ...(callback
+        ? {
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(callback),
+          }
+        : {}),
+    }),
+  );
 }
 
 export interface RazorpayCheckoutOrder {

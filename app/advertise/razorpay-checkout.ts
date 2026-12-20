@@ -1,6 +1,9 @@
 'use client';
 
-import type { RazorpayCheckoutOrder } from '@/lib/advertise/ad-campaign-client';
+import type {
+  RazorpayCheckoutCallback,
+  RazorpayCheckoutOrder,
+} from '@/lib/advertise/ad-campaign-client';
 
 interface RazorpayOptions {
   key: string;
@@ -8,7 +11,7 @@ interface RazorpayOptions {
   amount: number;
   currency: 'INR';
   name: string;
-  handler: () => void;
+  handler: (callback: RazorpayCheckoutCallback) => void;
   modal: { ondismiss: () => void };
   retry: { enabled: false };
 }
@@ -52,7 +55,7 @@ export function openRazorpayCheckout(
   Razorpay: RazorpayConstructor,
   order: RazorpayCheckoutOrder,
 ) {
-  return new Promise<void>((resolve) => {
+  return new Promise<RazorpayCheckoutCallback | undefined>((resolve) => {
     new Razorpay({
       key: order.key,
       order_id: order.id,
@@ -60,8 +63,8 @@ export function openRazorpayCheckout(
       currency: order.currency,
       name: 'Hodivo',
       // Callbacks signal a fresh server check and carry no funding authority.
-      handler: () => resolve(),
-      modal: { ondismiss: () => resolve() },
+      handler: resolve,
+      modal: { ondismiss: () => resolve(undefined) },
       // Route retries through a fresh provider status check outside the modal.
       retry: { enabled: false },
     }).open();

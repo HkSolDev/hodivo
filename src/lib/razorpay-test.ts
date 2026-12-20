@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 const orderIdPattern = /^order_[a-zA-Z0-9]{1,64}$/;
 const paymentIdPattern = /^pay_[a-zA-Z0-9]{1,64}$/;
 
@@ -37,19 +39,50 @@ export function findCapturedCampaignPayment(
   const items = record(response)?.items;
   if (!Array.isArray(items)) return undefined;
   for (const item of items) {
-    const payment = record(item);
-    if (
-      payment &&
-      typeof payment.id === 'string' &&
-      paymentIdPattern.test(payment.id) &&
-      payment.order_id === orderId &&
-      payment.amount === amount &&
-      payment.currency === 'INR' &&
-      payment.status === 'captured' &&
-      payment.amount_refunded === 0
-    )
-      return payment.id;
+    const payment = readPayment(item, orderId, amount);
+    if (payment?.status === 'captured') return payment.id;
   }
+}
+
+export function parseRazorpayCallback(value: unknown) {
+  const callback = record(value);
+  if (
+    typeof callback?.razorpay_order_id !== 'string' ||
+    !orderIdPattern.test(callback.razorpay_order_id) ||
+    typeof callback.razorpay_payment_id !== 'string' ||
+    !paymentIdPattern.test(callback.razorpay_payment_id) ||
+    typeof callback.razorpay_signature !== 'string' ||
+    callback.razorpay_signature.length !== 64 ||
+    !/^[a-fA-F0-9]{64}$/.test(callback.razorpay_signature)
+  )
+    return null;
+  return {
+    razorpay_order_id: callback.razorpay_order_id,
+    razorpay_payment_id: callback.razorpay_payment_id,
+    razorpay_signature: callback.razorpay_signature,
+  };
+}
+
+function readPayment(value: unknown, orderId: string, amount: number) {
+  const payment = record(value);
+  if (
+    typeof payment?.id !== 'string' ||
+    !paymentIdPattern.test(payment.id) ||
+    payment.order_id !== orderId ||
+    payment.amount !== amount ||
+    payment.currency !== 'INR'
+  )
+    return null;
+  const status = payment.status;
+  if (
+    status !== 'created' &&
+    status !== 'authorized' &&
+    status !== 'failed' &&
+    status !== 'refunded' &&
+    (status !== 'captured' || payment.amount_refunded !== 0)
+  )
+    return null;
+  return { id: payment.id, status } as const;
 }
 
 export class RazorpayRequestError extends Error {
@@ -130,12 +163,48 @@ export function razorpayTestClient() {
 
       return items.length === 0 ? null : readOrder(items[0], receipt, amount);
     },
-    async capturedPayment(orderId: string, amount: number) {
-      return findCapturedCampaignPayment(
-        await fetchOrderPayments(orderId),
+    async verifyPayment(
+      orderId: string,
+      amount: number,
+      callback: NonNullable<ReturnType<typeof parseRazorpayCallback>>,
+    ) {
+      const paymentId = callback.razorpay_payment_id;
+      if (
+        callback.razorpay_order_id !== orderId ||
+        !paymentIdPattern.test(paymentId)
+      )
+        return null;
+      const signature = Buffer.from(callback.razorpay_signature, 'hex');
+      const expected = createHmac('sha256', secret)
+        .update(`${orderId}|${paymentId}`)
+        .digest();
+      if (
+        signature.length !== expected.length ||
+        !timingSafeEqual(signature, expected)
+      )
+        return null;
+      const payment = readPayment(
+        await request(`payments/${paymentId}`),
         orderId,
         amount,
       );
+      return payment?.id === paymentId ? payment : null;
+    },
+    async recoverPayments(orderId: string, amount: number) {
+      const collection = record(await fetchOrderPayments(orderId));
+      const items = collection?.items;
+      if (!Array.isArray(items) || collection?.count !== items.length)
+        throw new RazorpayRequestError();
+      const ids = new Set<string>();
+      return items.flatMap((item: unknown) => {
+        const id = record(item)?.id;
+        if (typeof id === 'string') {
+          if (ids.has(id)) throw new RazorpayRequestError();
+          ids.add(id);
+        }
+        const payment = readPayment(item, orderId, amount);
+        return payment ? [payment] : [];
+      });
     },
     async canOpenCheckout(orderId: string, receipt: string, amount: number) {
       if (!orderIdPattern.test(orderId)) return false;
