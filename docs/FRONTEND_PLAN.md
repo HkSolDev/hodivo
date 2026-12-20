@@ -190,7 +190,7 @@ reset. These controls only update the sample in the browser.
   Check that a cancelled checkout leaves the campaign awaiting payment.
   Persisted pause and resume, delivery charges, and refunds come later.
 
-#### Campaign reserve handoff — resume at Stage 2
+#### Campaign reserve handoff — Stage 2 checkpoint
 
 Work in the existing `aptus-adsense-preview` IDE checkout on
 `feat/adsense-placement-preview`. The last pre-payment advertiser commit is
@@ -227,21 +227,30 @@ Remaining balance is funded minus spent.
   can issue multiple provider order creation requests in a race before saving
   one, so its checkout is unsuitable as proof of two-tab safety.
 
-**Next session starts with Stage 2 and a failing concurrency test.** The
-developer wants to learn the reservation logic and may implement that
-transaction. Review the existing code and agree on the boundary with them
-before editing it. Start with two concurrent owner-scoped requests for the
-same campaign. Both must resolve to the same reservation and only one may
-acquire the right to start provider order creation. Also test a concurrent
-budget edit. The frozen amount must come from the same transaction that
-claims the order, and the budget must stop changing once the reservation
-exists. Use synthetic local records. Provider calls belong outside the
-database transaction.
+**Stage 2 reservation code is implemented locally and ready for review.**
+Stage 1 is committed as `d6bfe0d`. In
+[ad-campaign-reservation.ts](../src/lib/ad-campaign-reservation.ts), the server
+locks the signed-in owner's campaign row, looks for an existing order, and
+creates a reservation with the locked budget if needed. Only the creating
+request gets `created: true`. The new order UUID doubles as the merchant
+receipt and is shared across tabs. There is no per-tab ID. Budget edits take
+the same row lock, so a reservation snapshots either the original budget or
+a completed edit. Later edits leave the reserved amount intact.
+
+The [local concurrency test](../scripts/ad-campaign-reservation.test.ts)
+passed with simultaneous reservation requests, a budget edit, an attempted
+reservation by a different owner, and a later budget edit. It first failed
+because the reservation module did not yet exist. The Stage 2 reservation
+and test are tracked in their own commit. Review this transaction with the developer before
+wiring Stage 3. The existing checkout still uses the preliminary path.
+Stage 3 must use the saved reservation, call Razorpay outside the database
+transaction, and explicitly handle recovery when the creation claim exists
+with no provider order ID.
 
 | Stage | Scope and acceptance |
 | --- | --- |
 | 1. Schema | Complete locally. One order per campaign and many provider attempts per order. |
-| 2. Reservation | Create or reuse one local order with a stable receipt and frozen budget. Concurrent requests get the same reservation and one creation claim. A request from another owner is rejected. |
+| 2. Reservation | Implemented and locally tested. Create or reuse one local order with a stable receipt and frozen budget. Concurrent requests get the same reservation and one creation claim. A request from another owner is rejected. |
 | 3. Provider order | Create the Razorpay Test Mode order after reservation and save its ID before opening checkout. If a response is lost, reconcile the original receipt and order before any new creation attempt. Verify the provider's receipt lookup and duplicate-response behavior before relying on it. |
 | 4. Checkout | Open the saved Razorpay order. A second tab can check or resume the same order. While an authorization is pending, show **Check payment** and hold retry until the provider allows it. |
 | 5. Verification | Verify the Checkout signature against the server's saved order ID, fetch current provider state, validate order, amount, and INR, and synchronize each payment attempt. Credit only a verified capture. |

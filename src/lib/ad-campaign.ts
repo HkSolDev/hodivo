@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma } from '../db.js';
+import { lockOwnedCampaign } from './ad-campaign-reservation.js';
 import { adArtworkDirectory, adUuid, getAdDraftCutoff } from './ad-artwork.js';
 
 export function parseCampaignRequest(body: unknown) {
@@ -61,11 +62,26 @@ export async function saveLocalCampaign(
   const budgetPaise = BigInt(input.budgetPaise);
   const where = { authUserId_draftId: { authUserId, draftId } };
   const current = await prisma.adCampaign.findUnique({ where });
-  // All campaigns in this slice are awaiting payment. Freeze changes once orders exist.
-  if (current)
-    return campaignSummary(
-      await prisma.adCampaign.update({ where, data: { budgetPaise } }),
-    );
+  async function updateBudget(id: string) {
+    return prisma.$transaction(async (transaction) => {
+      const locked = await lockOwnedCampaign(transaction, authUserId, id);
+      if (!locked) return null;
+      const campaign = await transaction.adCampaign.findUniqueOrThrow({
+        where: { id },
+        include: { paymentOrder: { select: { id: true } } },
+      });
+      if (locked.razorpayOrderId || campaign.paymentOrder)
+        return campaignSummary(campaign);
+
+      return campaignSummary(
+        await transaction.adCampaign.update({
+          where: { id },
+          data: { budgetPaise },
+        }),
+      );
+    });
+  }
+  if (current) return updateBudget(current.id);
 
   const draft = await prisma.adDraft.findFirst({
     where: {
@@ -107,9 +123,11 @@ export async function saveLocalCampaign(
       budgetPaise,
       creative: { ...details, hasArtwork },
     },
-    update: { budgetPaise },
+    update: {},
   });
   if (hasArtwork && campaign.id !== id)
     await rm(directory, { recursive: true, force: true }).catch(() => {});
-  return campaignSummary(campaign);
+  return campaign.id === id
+    ? campaignSummary(campaign)
+    : updateBudget(campaign.id);
 }
