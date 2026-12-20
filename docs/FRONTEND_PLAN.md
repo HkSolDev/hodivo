@@ -118,17 +118,21 @@ local verification and the Search Console checks to run after rollout.
   selected sizes. Image artwork is compressed as JPEG. The private draft ID
   goes into the editor URL after saving. The API scopes draft records and
   artwork to the signed-in owner.
-- Draft metadata and ownership live in PostgreSQL. Image files live in the
-  local temporary directory. Drafts expire seven days after the last successful
-  save. Opening a draft leaves its expiry unchanged. Listing **My ads** attempts
-  cleanup of expired artwork in limited batches, with retries on later visits.
-  Older artwork versions can remain on disk until expiry cleanup.
+- Draft metadata and ownership live in PostgreSQL, including the headline,
+  description, business name, destination URL, and selected sizes. The editor
+  previews a newly selected image in the browser. **Save draft for later** and
+  **Continue** both persist image artwork through the API. In an R2-configured
+  environment, artwork goes to a private bucket and the owner reopens it through
+  the existing draft API. The default isolated local stack uses temporary files.
+- Drafts expire seven days after the last successful save. Opening a draft
+  leaves its expiry unchanged. Listing **My ads** attempts cleanup of expired
+  artwork in limited batches, with retries on later visits.
 - Saving a draft marks the account as an advertiser for navigation. The profile
   and account menu share the advertiser-only **My ads** link. The public
   advertiser entry point remains available for first-time advertisers.
 - The local API retains the prototype review endpoint and can show existing
-  in-review records. The editor saves with PUT for both actions. Production
-  draft storage and replica routing are future work.
+  in-review records. The editor saves with PUT for both actions. The existing
+  local advertiser gate still controls access.
 
 #### Campaign budget implementation and verification
 
@@ -162,13 +166,13 @@ local verification and the Search Console checks to run after rollout.
   slice. Another submission keeps the campaign ID and its original creative
   snapshot, and updates the amount. Lock the amount and creative to the
   payment order when checkout is introduced.
-- The artwork key in a draft points to private OS temporary-directory storage.
-  Campaigns make a separate copy so draft expiry can't remove the snapshot.
-  Temporary files can be cleared by the OS. The intended permanent object
-  store can replace the local files without changing the frontend API.
+- Campaigns make a separate artwork copy so draft expiry can't remove the
+  snapshot. With private R2 configured, draft and campaign artwork use separate
+  object prefixes. The browser continues using the existing advertiser API.
+  This storage work does not activate campaigns in public placements.
 - **Delete draft** in **My ads** confirms before expiring the owner's draft.
   The expired record prevents a stale editor from recreating it, and the
-  existing list cleanup removes its temporary artwork. The campaign snapshot
+  existing list cleanup removes its draft artwork. The campaign snapshot
   and its artwork remain available independently.
 - **My ads** shows the separate estimated view and click limits for an awaiting-
   payment campaign. To test the creative, reopen its draft and use the existing
@@ -459,11 +463,19 @@ the totals and does not record delivery.
 
 Advertisers can add image or text artwork, preview supported sizes, and save
 a private draft. Creating an image campaign copies its artwork to a separate
-local snapshot. Test Mode funding can credit that campaign, but public
-placement code renders only AdSense or the Hodivo promotion. Paid creative
-delivery still needs durable artwork storage, eligible campaign selection,
-rendering and measurement. Live checkout and Razorpay-originated webhook
+snapshot in the configured artwork store. Test Mode funding can credit that
+campaign. Public placements render AdSense or the Hodivo promotion. Paid
+creative delivery still needs eligible campaign selection, rendering and
+measurement. Private R2 configuration and access are unverified live. Live checkout and Razorpay-originated webhook
 delivery are outside the verified preview.
+
+When Google marks a slot `unfilled`, rotate eligible Hodivo campaigns with
+Hodivo’s **Preview your ad** promotion so visitors can discover advertising
+even while campaigns are running. A campaign qualifies when it is approved,
+active, funded, has remaining budget, and has a creative that fits. Use the
+promotion when no campaign qualifies. The local pilot reserves 20% of slot
+requests for the promotion. The promotion never issues a billable delivery.
+While Google is still deciding or has filled the slot, keep the Google placement.
 
 Local Chrome verified the Results feed switches between the wide and compact
 messages at 1440px and 390px viewports, and that the homepage promotion opens
@@ -620,6 +632,9 @@ prepaid balance. Show **“₹1 gets up to 100 views or 2 clicks. Views and clic
 share your ₹1 balance.”** Mixed delivery draws from the same balance. A
 qualified click on a billed view adds ₹0.49, for a total of ₹0.50 for that
 interaction. The dashboard records the qualified view and click separately.
+If the click is accepted before the view report arrives, charge ₹0.50 for
+the click. A later qualified view for that delivery increments the view count
+with no additional charge.
 
 Count a view when the rendered ad comes into view. Each eligible placement can
 record its own view. Count qualified clicks that redirect to the advertiser's
@@ -628,14 +643,53 @@ Idempotency prevents a retried event from charging twice. Detect repeat clicks
 with distinct event IDs separately. Record charges and deduct the balance
 atomically so retries and simultaneous events cannot overspend it.
 
+For the delivery pilot, issue a server-owned delivery ID for each selected
+placement. The visible creative reports its view against that ID. A click
+submits a same-origin POST and receives a 303 redirect to the saved campaign
+destination. GET requests never bill a click. Store
+accepted view and click state by delivery ID. In one primary database
+transaction, check the campaign and its available balance, apply the charge
+and counters, and record the advertiser sync event. **My ads** reads the
+synced totals from the replica. The delivery API must verify eligibility and
+event ownership before passing the event to the charge calculation.
+
+For the homepage pilot, give each rendered placement its own delivery ID,
+including when the same campaign fills several slots. Reuse the affiliate
+impression observer’s visibility rule for the pilot proposal. At least half
+the creative must stay visible for one continuous second in a visible tab.
+Three independently qualified slots produce three view events.
+
+Use one in-memory queue per page. Send up to 10 delivery IDs per request,
+flush a partial batch after two seconds, and try to send any pending views
+when the page goes into the background. Retry transient failures with the
+same delivery IDs. The API reports which IDs were counted, duplicates, or
+rejected so a single invalid event cannot block the rest. Click processing
+uses its own immediate request and shares the same delivery record.
+
+The delivery ID belongs to a slot so replays can be deduplicated without
+collapsing separate placements for the same campaign. The two-second flush
+keeps a three-slot homepage visit from waiting indefinitely for a full batch.
+The click POST prevents crawlers and link prefetchers from charging a campaign
+by following a URL. A click can arrive before a queued view, so both events
+must use the same stored delivery state when calculating the charge.
+
+The shared charge calculator, simulator, batch queue, and primary ledger are
+implemented for the local homepage pilot. The pilot uses an explicitly selected
+funded campaign, the proposed visibility threshold, and an unbilled redirect
+when the remaining balance cannot cover a click. Production still needs campaign
+approval and selection, abuse controls, and delivery-record retention before
+enabling public billing. My Ads displays the campaign totals from the replica.
+
 #### Placement and delivery
 
 Advertisers choose the destination URL. Hodivo chooses where the ad appears
-across the existing eligible placements. For each slot, the server picks one
-funded campaign with a compatible creative. Start with equal odds
-among eligible campaigns. Use Google when no direct campaign qualifies and
-AdSense is enabled. Keep this selection outside cached page HTML so rotation
-can vary across visits. Keep practice sets and active mock-test attempts ad-free.
+across the existing eligible placements. When AdSense reports `unfilled`, the
+server picks one approved, active, funded campaign with available budget and
+a compatible creative when the slot is available for paid delivery. Start with
+equal odds among eligible campaigns. Reserve some slots for **Preview your ad**
+even when campaigns qualify. Keep selection outside cached
+page HTML so rotation can vary across visits. Keep practice sets and active
+mock-test attempts ad-free.
 
 #### Implementation order and open decisions
 

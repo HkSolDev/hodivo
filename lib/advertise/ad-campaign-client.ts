@@ -8,6 +8,8 @@ export interface AdCampaignSummary {
   status: 'awaiting-payment' | 'funded';
   fundedPaise: number;
   spentPaise: number;
+  qualifiedViews?: number;
+  qualifiedClicks?: number;
   remainingPaise: number;
   checkoutStarted: boolean;
 }

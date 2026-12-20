@@ -1,7 +1,9 @@
 #!/bin/sh
 set -eu
 if [ "${HODIVO_DEV_CLEAN_ENV:-}" != 1 ]; then
-  exec env -i HOME="$HOME" PATH="$PATH" HODIVO_DEV_CLEAN_ENV=1 sh "$0" "$@"
+  exec env -i HOME="$HOME" PATH="$PATH" HODIVO_DEV_CLEAN_ENV=1 \
+    HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID="${HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID:-}" \
+    NEXT_PUBLIC_HODIVO_AD_DELIVERY_PILOT="${NEXT_PUBLIC_HODIVO_AD_DELIVERY_PILOT:-}" sh "$0" "$@"
 fi
 cd "$(dirname "$0")/.."
 

@@ -56,6 +56,35 @@ the primary and Razorpay because the replica can lag a reservation or funding
 change. Session verification still uses the shared auth guard and local auth
 Redis.
 
+## Advertiser artwork storage
+
+The default isolated stack stores draft and campaign images in separate
+temporary directories. When starting the API with a dedicated private artwork
+bucket, set `AD_ARTWORK_R2_BUCKET`, `AD_ARTWORK_R2_ACCESS_KEY_ID`, and
+`AD_ARTWORK_R2_SECRET_ACCESS_KEY` together. The account endpoint comes from
+`R2_ENDPOINT` or `R2_ACCOUNT_ID`, with an optional `R2_REGION`.
+Use a bucket with public access disabled and credentials scoped to listing,
+reading, writing, and deleting objects in that bucket. Keep the public papers
+bucket separate. Use a loopback R2 fixture for local tests and synthetic images
+for preview verification.
+
+## Homepage advertiser delivery pilot
+
+Apply the local migrations with `pnpm dev:local setup`. Select the UUID of a
+funded synthetic campaign whose creative has a compact banner for feed slots
+or a wide banner for the footer. Make sure its campaign record has synced to
+the local replica. Start the isolated stack with both pilot flags:
+
+```sh
+HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID=YOUR_CAMPAIGN_UUID \\
+NEXT_PUBLIC_HODIVO_AD_DELIVERY_PILOT=1 pnpm dev:local start
+```
+
+Use the existing local homepage ad slots. Each slot issues its own delivery
+ID and can qualify once. Return to My Ads after the worker syncs to inspect
+the updated view count, click count, and balance. The pilot flags are local
+only. Live Google placements continue to use their existing fallback.
+
 ## Sign in as the dummy student
 
 Open [Local sign-in](http://localhost:8080/api/auth/local-sign-in) and select

@@ -1,6 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type { AppAuth } from '../auth/auth.js';
 import {
@@ -14,7 +12,9 @@ import { parseAdDraft } from '../lib/ad-draft.js';
 
 import {
   AD_DRAFT_LIFETIME_MS,
-  adArtworkDirectory,
+  readAdDraftArtwork,
+  removeAdArtwork,
+  writeAdArtwork,
   adUuid,
   getAdDraftCutoff,
   isLocalAdvertiserEnabled,
@@ -75,25 +75,25 @@ export function registerAdDraftRoutes(
     let cleaned = false;
     for (const { draftId, updatedAt } of expired) {
       try {
-        const changed = await prisma.$transaction(async (tx) => {
-          const claimed = await tx.adDraft.updateMany({
-            where: {
-              authUserId,
-              draftId,
-              updatedAt: { lte: getAdDraftCutoff() },
-              submittedAt: null,
-              artworkRemovedAt: null,
-            },
-            data: { artworkRemovedAt: new Date(), updatedAt },
-          });
-          if (!claimed.count) return false;
-          await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
-          await rm(adArtworkDirectory('draft', authUserId, draftId), {
-            recursive: true,
-            force: true,
-          });
-          return true;
-        });
+        const changed = await prisma.$transaction(
+          async (tx) => {
+            const claimed = await tx.adDraft.updateMany({
+              where: {
+                authUserId,
+                draftId,
+                updatedAt: { lte: getAdDraftCutoff() },
+                submittedAt: null,
+                artworkRemovedAt: null,
+              },
+              data: { artworkRemovedAt: new Date(), updatedAt },
+            });
+            if (!claimed.count) return false;
+            await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+            await removeAdArtwork('draft', authUserId, draftId);
+            return true;
+          },
+          { timeout: 10000 },
+        );
         cleaned ||= changed;
       } catch {
         request.log.warn(
@@ -159,10 +159,7 @@ export function registerAdDraftRoutes(
       }
       try {
         const artwork: unknown = JSON.parse(
-          await readFile(
-            join(adArtworkDirectory('draft', authUserId, draftId), artworkKey),
-            'utf8',
-          ),
+          await readAdDraftArtwork(authUserId, draftId, artworkKey),
         );
         return { ...creative, artwork };
       } catch {
@@ -218,92 +215,94 @@ export function registerAdDraftRoutes(
       const submittedAt = request.method === 'POST' ? new Date() : null;
       const { artwork, ...details } = draft;
       const artworkKey = draft.format === 'image' ? randomUUID() : null;
-      const directory = adArtworkDirectory('draft', authUserId, draftId);
-      const artworkPath = artworkKey && join(directory, artworkKey);
       try {
-        const saved = await prisma.$transaction(async (tx) => {
-          const creative = { ...details, artworkKey };
-          const where = { authUserId_draftId: { authUserId, draftId } };
-          const current = await tx.adDraft.findUnique({
-            where,
-            select: {
-              creative: true,
-              updatedAt: true,
-              submittedAt: true,
-              artworkRemovedAt: true,
-            },
-          });
-          if (current?.submittedAt && submittedAt) {
-            const previous = readDetails(current.creative);
-            const replay =
-              previous &&
-              Object.entries(details).every(
-                ([key, value]) =>
-                  JSON.stringify(previous[key]) === JSON.stringify(value),
+        const saved = await prisma.$transaction(
+          async (tx) => {
+            const creative = { ...details, artworkKey };
+            const where = { authUserId_draftId: { authUserId, draftId } };
+            const current = await tx.adDraft.findUnique({
+              where,
+              select: {
+                creative: true,
+                updatedAt: true,
+                submittedAt: true,
+                artworkRemovedAt: true,
+              },
+            });
+            if (current?.submittedAt && submittedAt) {
+              const previous = readDetails(current.creative);
+              const replay =
+                previous &&
+                Object.entries(details).every(
+                  ([key, value]) =>
+                    JSON.stringify(previous[key]) === JSON.stringify(value),
+                );
+              if (!replay) return false;
+              if (!artworkKey) return previous.artworkKey === null;
+              const previousKey = previous.artworkKey;
+              if (typeof previousKey !== 'string' || !adUuid.test(previousKey))
+                return false;
+              const previousArtwork: unknown = JSON.parse(
+                await readAdDraftArtwork(authUserId, draftId, previousKey),
               );
-            if (!replay) return false;
-            if (!artworkPath) return previous.artworkKey === null;
-            const previousKey = previous.artworkKey;
-            if (typeof previousKey !== 'string' || !adUuid.test(previousKey))
+              const stored = readDetails(previousArtwork);
+              return (
+                !!stored &&
+                Object.keys(stored).length === Object.keys(artwork).length &&
+                Object.entries(artwork).every(
+                  ([size, image]) => stored[size] === image,
+                )
+              );
+            }
+            if (
+              current &&
+              (current.submittedAt ||
+                current.artworkRemovedAt ||
+                current.updatedAt <= getAdDraftCutoff())
+            )
               return false;
-            const previousArtwork: unknown = JSON.parse(
-              await readFile(join(directory, previousKey), 'utf8'),
-            );
-            const stored = readDetails(previousArtwork);
-            return (
-              !!stored &&
-              Object.keys(stored).length === Object.keys(artwork).length &&
-              Object.entries(artwork).every(
-                ([size, image]) => stored[size] === image,
-              )
-            );
-          }
-          if (
-            current &&
-            (current.submittedAt ||
-              current.artworkRemovedAt ||
-              current.updatedAt <= getAdDraftCutoff())
-          )
-            return false;
-          if (current) {
-            const updated = await tx.adDraft.updateMany({
-              where: {
+            if (current) {
+              const updated = await tx.adDraft.updateMany({
+                where: {
+                  authUserId,
+                  draftId,
+                  updatedAt: { gt: getAdDraftCutoff() },
+                  submittedAt: null,
+                  artworkRemovedAt: null,
+                },
+                data: { creative, submittedAt },
+              });
+              if (!updated.count) return false;
+            } else {
+              await tx.adDraft.create({
+                data: { authUserId, draftId, creative, submittedAt },
+              });
+            }
+            if (artworkKey)
+              await writeAdArtwork(
+                'draft',
                 authUserId,
                 draftId,
-                updatedAt: { gt: getAdDraftCutoff() },
-                submittedAt: null,
-                artworkRemovedAt: null,
+                artworkKey,
+                JSON.stringify(artwork),
+              );
+            await tx.authUser.updateMany({
+              where: {
+                id: authUserId,
+                NOT: { accountTags: { has: 'ADVERTISER' } },
               },
-              data: { creative, submittedAt },
+              data: { accountTags: { push: 'ADVERTISER' } },
             });
-            if (!updated.count) return false;
-          } else {
-            await tx.adDraft.create({
-              data: { authUserId, draftId, creative, submittedAt },
-            });
-          }
-          if (artworkPath) {
-            await mkdir(directory, { recursive: true, mode: 0o700 });
-            await writeFile(artworkPath, JSON.stringify(artwork), {
-              flag: 'wx',
-              mode: 0o600,
-            });
-          }
-          await tx.authUser.updateMany({
-            where: {
-              id: authUserId,
-              NOT: { accountTags: { has: 'ADVERTISER' } },
-            },
-            data: { accountTags: { push: 'ADVERTISER' } },
-          });
-          await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
-          return true;
-        });
+            await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+            return true;
+          },
+          { timeout: 10000 },
+        );
         if (!saved) return reply.code(404).send(unavailable);
         await publishAdvertiserChanges(authUserId);
         return { draftId, status: submittedAt ? 'in-review' : 'draft' };
       } catch {
-        // A commit failure can be ambiguous. Expiry cleanup removes the full draft directory.
+        // Keep the uploaded revision because the database may have committed a reference to it.
         request.log.error(
           { event: 'ad_draft_save_failed' },
           'Failed to save ad draft',

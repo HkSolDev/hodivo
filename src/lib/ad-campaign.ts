@@ -1,12 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma, prismaRead } from '../db.js';
 import { publishAdvertiserChanges } from './ad-replica.js';
 import { recordSyncOutbox } from './sync-outbox.js';
 import { lockOwnedCampaign } from './ad-campaign-reservation.js';
-import { adArtworkDirectory, adUuid, getAdDraftCutoff } from './ad-artwork.js';
+import {
+  adUuid,
+  getAdDraftCutoff,
+  readAdDraftArtwork,
+  removeAdArtwork,
+  writeAdArtwork,
+} from './ad-artwork.js';
 
 export function parseCampaignRequest(body: unknown) {
   if (!body || typeof body !== 'object' || Object.keys(body).length !== 2)
@@ -32,6 +36,8 @@ export function campaignSummary(row: {
   budgetPaise: bigint;
   fundedPaise: bigint;
   spentPaise: bigint;
+  qualifiedViews?: number;
+  qualifiedClicks?: number;
   razorpayOrderId: string | null;
 }) {
   const creative = row.creative;
@@ -49,6 +55,8 @@ export function campaignSummary(row: {
     budgetPaise: Number(row.budgetPaise),
     fundedPaise: Number(row.fundedPaise),
     spentPaise: Number(row.spentPaise),
+    qualifiedViews: row.qualifiedViews ?? 0,
+    qualifiedClicks: row.qualifiedClicks ?? 0,
     remainingPaise: Number(row.fundedPaise - row.spentPaise),
     checkoutStarted: row.razorpayOrderId !== null,
     status:
@@ -112,19 +120,12 @@ export async function saveLocalCampaign(
     return null;
 
   const id = randomUUID();
-  const directory = adArtworkDirectory('campaign', authUserId, id);
   const { artworkKey, ...details } = creative;
   const hasArtwork = creative.format === 'image';
   if (hasArtwork) {
     if (typeof artworkKey !== 'string' || !adUuid.test(artworkKey)) return null;
-    const artwork = await readFile(
-      join(adArtworkDirectory('draft', authUserId, draftId), artworkKey),
-    );
-    await mkdir(directory, { recursive: true, mode: 0o700 });
-    await writeFile(join(directory, 'artwork.json'), artwork, {
-      flag: 'wx',
-      mode: 0o600,
-    });
+    const artwork = await readAdDraftArtwork(authUserId, draftId, artworkKey);
+    await writeAdArtwork('campaign', authUserId, id, 'artwork.json', artwork);
   }
 
   // A concurrent request reuses the winning snapshot. Never delete after an ambiguous DB failure.
@@ -145,7 +146,7 @@ export async function saveLocalCampaign(
   });
   if (campaign.id === id) await publishAdvertiserChanges(authUserId);
   if (hasArtwork && campaign.id !== id)
-    await rm(directory, { recursive: true, force: true }).catch(() => {});
+    await removeAdArtwork('campaign', authUserId, id).catch(() => {});
   return campaign.id === id
     ? campaignSummary(campaign)
     : updateBudget(campaign.id);

@@ -3,6 +3,7 @@
 import React, { useSyncExternalStore } from 'react';
 import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
 import { AdvertisePlacementPromo } from '../ads/advertise-placement-link';
+import { HodivoPilotAd } from '../ads/hodivo-pilot-ad';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import {
   isLocalAdPreviewEnabled,
@@ -187,7 +188,14 @@ export function DisplayAdPlacement({
     >
       <p className={homeStyles.feedAdLabel}>Advertisement</p>
       {preview ? (
-        <FeedPlacementPromo wide={wide} />
+        placement === 'home-bottom' ? (
+          <HodivoPilotAd
+            placement={placement}
+            fallback={<FeedPlacementPromo wide={wide} />}
+          />
+        ) : (
+          <FeedPlacementPromo wide={wide} />
+        )
       ) : (
         <AdSenseDisplayAd
           slotId={slotId}

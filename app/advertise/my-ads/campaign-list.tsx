@@ -62,8 +62,8 @@ export function CampaignList({
                   className={styles.campaignStats}
                   metrics={[
                     // Preview campaigns do not serve ads.
-                    ['Qualified views', 0],
-                    ['Qualified clicks', 0],
+                    ['Qualified views', campaign.qualifiedViews ?? 0],
+                    ['Qualified clicks', campaign.qualifiedClicks ?? 0],
                     ['Amount spent', formatCampaignMoney(campaign.spentPaise)],
                     [
                       'Remaining balance',

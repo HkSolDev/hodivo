@@ -1,11 +1,7 @@
-import {
-  CLICK_COST_PAISE,
-  MIN_CAMPAIGN_BUDGET_PAISE,
-  VIEW_COST_PAISE,
-} from '../../../lib/advertise/campaign-budget';
+import { decideAdDeliveryCharge } from '../../../lib/advertise/ad-delivery-charge';
+import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../../lib/advertise/campaign-budget';
 
 export const SIMULATED_BUDGET_PAISE = MIN_CAMPAIGN_BUDGET_PAISE;
-const clickAfterViewPaise = CLICK_COST_PAISE - VIEW_COST_PAISE;
 
 export const initialSimulation = {
   paused: false,
@@ -18,13 +14,22 @@ export const initialSimulation = {
 type Simulation = typeof initialSimulation;
 type SimulationAction = 'view' | 'click' | 'toggle-pause';
 
+function getSimulationCharge(state: Simulation, action: 'view' | 'click') {
+  return decideAdDeliveryCharge(
+    action,
+    { viewCounted: action === 'click', clickCounted: false },
+    BigInt(state.remainingPaise),
+  );
+}
+
 export function getSimulationControls(state: Simulation) {
   return {
-    canView: !state.paused && state.remainingPaise >= VIEW_COST_PAISE,
+    canView:
+      !state.paused && getSimulationCharge(state, 'view').outcome === 'counted',
     canClick:
       !state.paused &&
       state.awaitingClick &&
-      state.remainingPaise >= clickAfterViewPaise,
+      getSimulationCharge(state, 'click').outcome === 'counted',
   };
 }
 
@@ -38,23 +43,17 @@ export function simulateCampaign(
       : { ...state, paused: !state.paused };
   }
 
-  const controls = getSimulationControls(state);
-  if (action === 'view' && controls.canView) {
-    return {
-      ...state,
-      views: state.views + 1,
-      remainingPaise: state.remainingPaise - VIEW_COST_PAISE,
-      awaitingClick: true,
-    };
-  }
-  if (action === 'click' && controls.canClick) {
-    // The view already charged 1p. Count the click separately and deduct the rest.
-    return {
-      ...state,
-      clicks: state.clicks + 1,
-      remainingPaise: state.remainingPaise - clickAfterViewPaise,
-      awaitingClick: false,
-    };
-  }
-  return state;
+  if (state.paused || (action === 'click' && !state.awaitingClick))
+    return state;
+
+  const charge = getSimulationCharge(state, action);
+  if (charge.outcome !== 'counted') return state;
+
+  return {
+    ...state,
+    views: state.views + Number(action === 'view'),
+    clicks: state.clicks + Number(action === 'click'),
+    remainingPaise: state.remainingPaise - Number(charge.chargePaise),
+    awaitingClick: action === 'view',
+  };
 }

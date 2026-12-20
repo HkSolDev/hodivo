@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { HodivoPilotAd } from '../ads/hodivo-pilot-ad';
 import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import { ExamUpdateCard } from '../exam-updates/exam-update-card';
@@ -173,7 +174,10 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
                   {showLiveAds ? (
                     <AdSenseDisplayAd slotId={HOME_FEED_AD_SLOT_ID} />
                   ) : (
-                    <FeedPlacementPromo />
+                    <HodivoPilotAd
+                      placement={`home-${pageType}`}
+                      fallback={<FeedPlacementPromo />}
+                    />
                   )}
                 </aside>
               </End>
