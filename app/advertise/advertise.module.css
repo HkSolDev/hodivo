@@ -238,7 +238,9 @@ button.continueButton {
   color: #fff;
   border-color: #454545;
   border-bottom-color: #080808;
-  box-shadow: 0 2px 0 #080808, var(--shadow-sm);
+  box-shadow:
+    0 2px 0 #080808,
+    var(--shadow-sm);
 }
 
 button.continueButton:hover:not(:disabled) {
@@ -247,5 +249,7 @@ button.continueButton:hover:not(:disabled) {
 
 button.continueButton:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 1px 0 #080808, var(--shadow-xs);
+  box-shadow:
+    0 1px 0 #080808,
+    var(--shadow-xs);
 }

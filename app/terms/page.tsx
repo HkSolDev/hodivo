@@ -17,7 +17,7 @@ export default function TermsPage() {
         <p className={styles.subtitle}>
           Find government job updates and prepare for the exam in one place.
         </p>
-        <p className="small muted">Last updated 13 December 2026</p>
+        <p className="small muted">Last updated 20 December 2026</p>
       </header>
       <section className={styles.hero}>
         <h2 className={styles.cardTitle}>What can I do on Hodivo?</h2>
@@ -55,6 +55,21 @@ export default function TermsPage() {
         <p className={styles.cardBody}>
           Use your own account and protect your sign-in details. Respect the
           rights of other users and the publishers of the materials you access.
+        </p>
+      </section>
+      <section className={styles.hero} id="advertising">
+        <h2 className={styles.cardTitle}>Advertising on Hodivo</h2>
+        <p className={styles.cardBody}>
+          The <Link href="/advertise">advertising guide</Link> shows sample
+          placements. Paid self-serve campaigns are coming soon. Review the
+          applicable campaign, credit, and billing terms before making a payment
+          when checkout becomes available.
+        </p>
+        <p className={styles.cardBody}>
+          Use images and text you have permission to publish. Describe your
+          offer accurately and link to a page where readers can learn about it.
+          Use the contact link in the advertising guide for campaign or billing
+          enquiries.
         </p>
       </section>
     </article>

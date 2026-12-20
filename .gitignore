@@ -17,3 +17,4 @@ downloads
 __pycache__
 *.zip
 .next-design-review/
+graphify-out/

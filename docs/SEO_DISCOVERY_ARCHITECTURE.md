@@ -58,6 +58,11 @@ The admin HTTP request writes the changed public data and its outbox event to Ne
 
 The sitemap lists discoverable URLs. The publish hook submits targeted URLs, such as a mock-test set and its parent pages. It does not resubmit every URL discovered in the sitemap, such as every related mock-test section or topic. The backfill command submits eligible sitemap URLs explicitly.
 
+The public `/advertise` guide is discoverable through the site footer,
+`/llms.txt`, and the sitemap. It is eligible for IndexNow through the sitemap
+backfill. The creative editor and My Ads account pages remain noindex and are
+excluded from the sitemap and IndexNow.
+
 An IndexNow success response confirms submission was accepted. Crawl and indexing decisions remain with the search engines. Verify actual indexing in Google Search Console or Bing Webmaster Tools. Google discovers general public content through sitemaps and links. Google Indexing API eligibility for active job postings is a separate policy.
 
 Private mock-test attempts copy to the replica for signed-in history and resume. Attempt events do not revalidate public pages or submit URLs to IndexNow. See [Slave DB Read Split & Event-Driven Sync](SLAVE_DB_AND_SYNC.md).

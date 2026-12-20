@@ -214,12 +214,12 @@ Work in the existing `aptus-adsense-preview` IDE checkout on
 
 ##### Why the reserve is split into stages
 
-| Stage | Decision and reason |
-| --- | --- |
-| 1. Schema | Keep one order reservation per campaign and separate rows for provider payment attempts. Each attempt can have its own provider ID and outcome. Storing the amount in integer paise gives later verification an exact amount to compare. |
-| 2. Reservation | Lock the owner's campaign row for reservation and budget edits so two tabs share one frozen amount and one creation claim. Use the saved reservation UUID as the receipt so both tabs can look up the same provider order. |
+| Stage             | Decision and reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Schema         | Keep one order reservation per campaign and separate rows for provider payment attempts. Each attempt can have its own provider ID and outcome. Storing the amount in integer paise gives later verification an exact amount to compare.                                                                                                                                                                                                                                                                  |
+| 2. Reservation    | Lock the owner's campaign row for reservation and budget edits so two tabs share one frozen amount and one creation claim. Use the saved reservation UUID as the receipt so both tabs can look up the same provider order.                                                                                                                                                                                                                                                                                |
 | 3. Provider order | Commit the reservation before contacting Razorpay so a slow provider call cannot keep the campaign row locked. The saved receipt lets Hodivo recover a lost response. Save the provider ID before Checkout opens so both tabs use it. A documented authentication rejection permits an explicit retry with the same receipt and frozen amount. The attempt number prevents a stale tab from retrying a newer rejection. An uncertain result remains in receipt lookup because an order may already exist. |
-| 4. Checkout | Open the popup from the browser after an explicit click. Have the server check the saved order and provider attempts immediately before the popup opens so a stale tab cannot rely on an earlier payment status. A popup callback or dismissal requests another read-only check. Payment verification and funding have their own stages. |
+| 4. Checkout       | Open the popup from the browser after an explicit click. Have the server check the saved order and provider attempts immediately before the popup opens so a stale tab cannot rely on an earlier payment status. A popup callback or dismissal requests another read-only check. Payment verification and funding have their own stages.                                                                                                                                                                  |
 
 **Stage 1 is complete locally.** [Prisma](../prisma/schema.prisma) has an
 `AdCampaignPaymentOrder` with one reservation per campaign, a unique receipt,
@@ -265,17 +265,17 @@ because the reservation module did not yet exist. The Stage 2 reservation
 and test are tracked in their own commit. Stage 3 builds on that transaction
 and handles a creation claim with no saved provider order ID.
 
-| Stage | Scope and acceptance |
-| --- | --- |
-| 1. Schema | Complete locally. One order per campaign and many provider attempts per order. |
-| 2. Reservation | Implemented and locally tested. Create or reuse one local order with a stable receipt and frozen budget. Concurrent requests get the same reservation and one creation claim. A request from another owner is rejected. |
-| 3. Provider order | Create the Razorpay Test Mode order after reservation and save its ID before opening checkout. If a response is lost, reconcile the original receipt and order before any new creation attempt. Verify the provider's receipt lookup and duplicate-response behavior before relying on it. |
-| 4. Checkout | Open the saved Razorpay order. A second tab can check or resume the same order. While an authorization is pending, show **Check payment** and hold retry until the provider allows it. |
-| 5. Verification | Verify the Checkout signature against the server's saved order ID, fetch current provider state, validate order, amount, and INR, and synchronize each payment attempt. Credit only a verified capture. |
-| 6. Webhooks and funding | Verify signed webhook payloads and handle duplicates and out-of-order delivery. Checkout confirmation, webhook, and manual recovery share one transaction to record the accepted capture and fund the campaign once. Test capture followed by a failed database write and later recovery. |
-| 7. My ads | Show awaiting, verifying, pending, failed, or funded from the persisted records. Reuse the existing campaign controls. A ₹1 capture shows **Funded ₹1.00 · Spent ₹0.00 · Remaining ₹1.00** after refresh, and cancellation leaves the campaign unpaid once verified. |
-| 8. Refunds and reconciliation | Decide how unused and spent funds affect refunds, retain history according to the agreed retention policy, and reconcile changes with Razorpay before live use. |
-| 9. Test Mode validation | Verify duplicate confirmation, two tabs, timeout and missed callback recovery, cancellation, ownership, and a full test checkout. Run focused tests at each earlier stage too. |
+| Stage                         | Scope and acceptance                                                                                                                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Schema                     | Complete locally. One order per campaign and many provider attempts per order.                                                                                                                                                                                                             |
+| 2. Reservation                | Implemented and locally tested. Create or reuse one local order with a stable receipt and frozen budget. Concurrent requests get the same reservation and one creation claim. A request from another owner is rejected.                                                                    |
+| 3. Provider order             | Create the Razorpay Test Mode order after reservation and save its ID before opening checkout. If a response is lost, reconcile the original receipt and order before any new creation attempt. Verify the provider's receipt lookup and duplicate-response behavior before relying on it. |
+| 4. Checkout                   | Open the saved Razorpay order. A second tab can check or resume the same order. While an authorization is pending, show **Check payment** and hold retry until the provider allows it.                                                                                                     |
+| 5. Verification               | Verify the Checkout signature against the server's saved order ID, fetch current provider state, validate order, amount, and INR, and synchronize each payment attempt. Credit only a verified capture.                                                                                    |
+| 6. Webhooks and funding       | Verify signed webhook payloads and handle duplicates and out-of-order delivery. Checkout confirmation, webhook, and manual recovery share one transaction to record the accepted capture and fund the campaign once. Test capture followed by a failed database write and later recovery.  |
+| 7. My ads                     | Show awaiting, verifying, pending, failed, or funded from the persisted records. Reuse the existing campaign controls. A ₹1 capture shows **Funded ₹1.00 · Spent ₹0.00 · Remaining ₹1.00** after refresh, and cancellation leaves the campaign unpaid once verified.                       |
+| 8. Refunds and reconciliation | Decide how unused and spent funds affect refunds, retain history according to the agreed retention policy, and reconcile changes with Razorpay before live use.                                                                                                                            |
+| 9. Test Mode validation       | Verify duplicate confirmation, two tabs, timeout and missed callback recovery, cancellation, ownership, and a full test checkout. Run focused tests at each earlier stage too.                                                                                                             |
 
 **Stage 3 local checkpoint.** The checkout endpoint reuses the Stage 2
 reservation and Razorpay REST client. The request with the creation claim
@@ -456,6 +456,23 @@ Stage 7 owns the funded, spent, and remaining display in My ads.
 
 #### Stage 7 handoff — campaign balances and advertiser promotion
 
+Deferred until tomorrow: Razorpay webhook work in Test and Live Mode, and
+advertiser prepaid balance and campaign allocation. The current priority is
+advertiser discovery and green CI on PR #132.
+
+The next funding stage uses one prepaid advertising balance per advertiser.
+A verified Razorpay top-up credits that balance once. The advertiser allocates
+a fixed amount to each campaign, and the existing delivery ledger spends only
+that campaign's allocation. Unused campaign funds can return to the advertiser
+balance for another campaign. The product does not offer a cash refund action;
+Razorpay-side reversals still require reconciliation before live rollout.
+
+Top-ups and allocations must commit their balance changes with the advertiser
+outbox event. The worker syncs the balance summary and campaigns to the read
+replica. The current Test Mode capture also publishes its committed outbox
+event through the existing advertiser publisher. A replay can retry publication
+without granting a second credit.
+
 **My ads** shows total funded, spent, and remaining across the owner's
 campaigns and repeats the balances per funded campaign. Qualified views and
 clicks display zero in this preview. The separate simulator is excluded from
@@ -608,6 +625,7 @@ gallery and Helium reviewed the patch. The review surfaced a breakpoint gap
 and duplicate artwork sources, which were fixed before commit. Focused tests,
 ESLint, and Chromium checks at 320, 390, 768, and 1280 px cover the gallery
 layout, artwork loading, and signed-out sign-in dialog.
+
 - Reuse the existing placement layout and style tokens. Keep a single sample
   rendering path across widths and use fixture content around it. The existing
   `DisplayAdPlacement` can mount AdSense, so the advertiser preview should use

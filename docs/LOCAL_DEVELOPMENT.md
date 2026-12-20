@@ -40,8 +40,7 @@ The local runner clears inherited service settings, pins local addresses and kee
 
 The same split applies locally. Campaign and draft writes use the primary on
 55432 and record a sync event in the same transaction. The worker reads the
-local Redis stream and copies the advertiser's draft and campaign list data to
-55433. **My ads** reads that copy. A save returns the committed primary result
+local Redis stream and copies the advertiser's draft and campaign list data to 55433. **My ads** reads that copy. A save returns the committed primary result
 immediately. A fresh list can lag until the worker has applied the event.
 
 After updating an existing local checkout, restart the worker to pick up the

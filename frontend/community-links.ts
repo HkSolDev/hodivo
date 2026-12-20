@@ -1,6 +1,9 @@
 export type CommunityPlatformId =
   'telegram' | 'whatsapp' | 'youtube' | 'instagram' | 'x';
 
+export const HODIVO_FACEBOOK_URL =
+  'https://www.facebook.com/profile.php?id=61597346167793';
+
 export interface CommunityPlatform {
   readonly platform: CommunityPlatformId;
   readonly label: string;

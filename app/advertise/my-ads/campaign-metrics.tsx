@@ -1,3 +1,4 @@
+import React from 'react';
 import layout from '../new/campaign-setup.module.css';
 
 export function CampaignMetrics({
@@ -11,7 +12,9 @@ export function CampaignMetrics({
 }) {
   return (
     <dl
-      className={className ? `${layout.delivery} ${className}` : layout.delivery}
+      className={
+        className ? `${layout.delivery} ${className}` : layout.delivery
+      }
       aria-live={live ? 'polite' : undefined}
       aria-atomic={live}
     >

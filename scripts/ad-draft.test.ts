@@ -13,7 +13,10 @@ const draft = {
 };
 
 test('validates and normalizes a text ad', () => {
-  assert.deepEqual(parseAdDraft(draft), { ...draft, headline: 'Practice test' });
+  assert.deepEqual(parseAdDraft(draft), {
+    ...draft,
+    headline: 'Practice test',
+  });
 });
 
 test('rejects invalid destinations, sizes, and mismatched artwork', () => {

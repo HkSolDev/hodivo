@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   COMMUNITY_PLATFORMS,
+  HODIVO_FACEBOOK_URL,
   type CommunityPlatformId,
 } from '../../frontend/community-links';
 import Link from 'next/link';
@@ -50,6 +51,7 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     title: 'Guide',
     items: [
       { href: '/how-it-works', label: 'How Hodivo works' },
+      { href: '/advertise', label: 'Advertise on Hodivo' },
       { href: '/', label: 'Latest job alerts' },
       { href: '/jobs/diploma', label: 'Diploma jobs' },
       { href: '/jobs/postgraduate', label: 'Postgraduate jobs' },
@@ -58,12 +60,15 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     id: 'connect',
     title: 'Connect',
-    items: COMMUNITY_PLATFORMS.map(({ href, label, platform }) => ({
-      href,
-      label,
-      external: true,
-      platform,
-    })),
+    items: [
+      ...COMMUNITY_PLATFORMS.map(({ href, label, platform }) => ({
+        href,
+        label,
+        external: true,
+        platform,
+      })),
+      { href: HODIVO_FACEBOOK_URL, label: 'Facebook', external: true },
+    ],
   },
 ];
 

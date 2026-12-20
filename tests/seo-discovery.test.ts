@@ -28,6 +28,7 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
     '/mock-tests/[examKey]/[setSlug]',
     '/typing',
     '/tools/prepare-file',
+    '/advertise',
   ]) {
     const policy = byPattern.get(publicPattern);
     assert.ok(policy, `Missing SEO policy for ${publicPattern}`);
@@ -42,6 +43,8 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
     '/admin/review',
     '/mock-tests/timed-demo',
     '/typing/progress',
+    '/advertise/new',
+    '/advertise/my-ads',
   ]) {
     const policy = byPattern.get(privatePattern);
     assert.ok(policy, `Missing SEO policy for ${privatePattern}`);
@@ -62,6 +65,18 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
     (entry) => entry.googleIndexingApiEligible,
   ).map((entry) => entry.pattern);
   assert.deepEqual(googleApiEligible, ['/jobs/[id]']);
+});
+
+test('the sitemap lists the public advertiser guide and excludes account routes', () => {
+  const urls = buildSitemapEntries([], { origin: 'https://hodivo.app' }).map(
+    ({ url }) => url,
+  );
+  assert.ok(urls.includes('https://hodivo.app/advertise'));
+  assert.ok(!urls.includes('https://hodivo.app/advertise/new'));
+  assert.ok(!urls.includes('https://hodivo.app/advertise/my-ads'));
+  assert.equal(isPublicIndexablePath('/advertise'), true);
+  assert.equal(isPublicIndexablePath('/advertise/new'), false);
+  assert.equal(isPublicIndexablePath('/advertise/my-ads'), false);
 });
 
 test('isPublicIndexablePath allows public mock-test landings and blocks private/deep-session paths', () => {

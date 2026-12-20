@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   formatCampaignMoney,
   getCampaignDelivery,
@@ -52,8 +53,8 @@ export function CampaignList({
                   </small>
                 ) : (
                   <small>
-                    Up to {counts.format(views)} views or {counts.format(clicks)}{' '}
-                    clicks · Shared budget
+                    Up to {counts.format(views)} views or{' '}
+                    {counts.format(clicks)} clicks · Shared budget
                   </small>
                 )}
               </span>

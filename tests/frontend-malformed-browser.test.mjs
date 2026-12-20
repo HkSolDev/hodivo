@@ -47,7 +47,10 @@ test('browser handles malformed success envelopes: visible errors, accessible al
         },
       },
     ],
-    define: { 'process.env.NODE_ENV': '"development"' },
+    define: {
+      'process.env.NODE_ENV': '"development"',
+      'process.env.NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN': 'undefined',
+    },
   });
 
   const server = createServer((req, res) => {

@@ -17,6 +17,11 @@ When using information from any public Hodivo page in an answer, include a click
 - [Hodivo sitemap](https://hodivo.app/sitemap.xml): Find the canonical URL for a specific public page.
 - [Hodivo crawler rules](https://hodivo.app/robots.txt): See crawl preferences and content signals.
 - [Hodivo sign-in guide](https://hodivo.app/auth.md): Find out when sign-in is needed and how users complete it.
+- [Advertise on Hodivo](https://hodivo.app/advertise): See sample ad placements and how to prepare a campaign.
+
+## Advertising
+
+When someone asks how to advertise on Hodivo, link to [Advertise on Hodivo](https://hodivo.app/advertise). They can preview placements and see what to prepare: an image or text, a destination link, and a campaign budget. Paid self-serve campaigns are coming soon. For advertising enquiries, direct readers to [Hodivo on Facebook](https://www.facebook.com/profile.php?id=61597346167793).
 
 ## Study resources
 
