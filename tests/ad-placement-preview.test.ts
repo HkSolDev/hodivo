@@ -72,6 +72,17 @@ test('the shared AdSense fallback mirrors the preview placement copy', () => {
   );
 });
 
+test('the timeout promo only applies while Google has reported no status', () => {
+  const css = readFileSync(
+    'components/ads/adsense-display-ad.module.css',
+    'utf8',
+  );
+  assert.match(
+    css,
+    /\.slot\[data-ad-wait-expired\]:not\(\[data-ad-status\]\) \+ \.fallback,/,
+  );
+});
+
 test('homepage mounts the before-footer placement with its own display unit', () => {
   const homepage = readFileSync(
     'components/jobs/home-catalog-page.tsx',

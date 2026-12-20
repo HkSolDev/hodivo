@@ -8,6 +8,10 @@ test('advertising sample renders three contextual placement previews without an 
     await import('../app/advertise/page');
   const html = renderToStaticMarkup(createElement(AdvertisePage));
   assert.match(html, /<h1>Advertise on Hodivo<\/h1>/);
+  assert.match(
+    html,
+    /<header><div class="intro"><h1>Advertise on Hodivo<\/h1>.*Apply to run a paid campaign.*<\/div><a[^>]+href="\/advertise\/new"/,
+  );
   assert.match(html, /Apply to run a paid campaign/);
   assert.match(
     html,

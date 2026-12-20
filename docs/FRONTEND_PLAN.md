@@ -46,15 +46,15 @@ local verification and the Search Console checks to run after rollout.
   later feed placements, or scroll below the columns to see the before-footer
   placement. Google requests are enabled after hydration on
   `hodivo.app` in production. The link appears in the AdSense renderer when
-  Google reports the slot as `unfilled`. Live Google serving and fill are
-  unverified.
+  Google reports the slot as `unfilled` or provides no status for one second
+  after the placement mounts. Live Google serving and fill are unverified.
 - The Hodivo promotion links to `/advertise` with **Preview your ad**. Compact
   feeds use **Your ad could appear here**, sidebars use **Reach exam aspirants**,
   and wide placements ask **Have something exam aspirants would find useful?**
   Inline placements switch at a container width of 32rem. The local preview
-  shows the promotion directly. The AdSense renderer keeps it hidden until
-  Google reports `unfilled`. The promotion links to the editor preview flow
-  and does not render advertiser-uploaded artwork.
+  shows the promotion directly. When AdSense is silent, the promo appears
+  below the slot and disappears if Google later reports a fill or optimizes
+  the empty slot. The promotion links to the editor preview flow.
 
 - Open Jobs uses responsive unit `2515384942` after the fourth and tenth
   listings when there are enough results, with the same renderer as the
