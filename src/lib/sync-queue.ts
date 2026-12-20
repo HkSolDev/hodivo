@@ -20,6 +20,7 @@ export type SyncEntityType =
   | 'MOCK_TEST_SET'
   | 'MOCK_TEST_ATTEMPT'
   | 'USER_JOB_TRACKING'
+  | 'ADVERTISER'
   | 'TYPING_EXAM_VERSION'
   | 'TYPING_PASSAGE'
   | 'TYPING_ATTEMPT';

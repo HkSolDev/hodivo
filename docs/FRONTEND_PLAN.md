@@ -310,6 +310,24 @@ tabs, recovery after a script load error, and a read-only recheck after
 dismissal or completion. The real Razorpay popup and pending authorization
 still need a Test Mode browser check.
 
+**Advertiser replica routing.** Campaign and draft mutations that change
+**My ads** commit an `ADVERTISER` outbox event with the primary write. The
+existing Redis-driven worker rereads the affected owner's rows and applies
+them to the replica. Normal lists and draft opening read the replica with
+the verified session owner. The existing expiry maintenance uses a replica
+candidate and rechecks it on the primary before changing anything. Checkout
+eligibility and reservation checks stay on the primary because a lagging
+copy may miss a reservation or funding update. Payment-order and attempt
+records stay on the primary for the current stages.
+
+Start an updated worker before running the
+[local advertiser backfill](LOCAL_DEVELOPMENT.md#verify-advertiser-replica-routing)
+for existing accounts. Before a production rollout, start a worker that
+understands `ADVERTISER`, backfill existing data with explicit primary and
+replica settings, and verify owner-scoped readback before enabling the
+advertiser routes. Pending publishes can use the existing admin outbox retry.
+The worker needs no scheduled Neon polling.
+
 Use `pnpm dev:local start` to start the isolated stack and apply migrations.
 The API reads the gitignored `.env.hodivo-dev-razorpay` file. It expects
 `HODIVO_RAZORPAY_TEST_KEY_ID` and `HODIVO_RAZORPAY_TEST_KEY_SECRET`. Check

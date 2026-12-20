@@ -68,6 +68,9 @@ case "${1:-}" in
   worker)
     exec node --import tsx src/worker/sync-worker.ts
     ;;
+  backfill-advertiser)
+    exec node --import tsx scripts/backfill-advertiser-replica.ts
+    ;;
   seed)
     pnpm exec tsx scripts/import-mock-tests.ts --v0-only
     exec pnpm exec tsx scripts/import-mock-tests.ts --http "$BACKEND_INTERNAL_URL"
@@ -76,7 +79,7 @@ case "${1:-}" in
     exec docker compose --env-file /dev/null -f compose.dev.yml down
     ;;
   *)
-    echo 'Usage: pnpm dev:local start|setup|api|web|worker|seed|down' >&2
+    echo 'Usage: pnpm dev:local start|setup|api|web|worker|backfill-advertiser|seed|down' >&2
     exit 2
     ;;
 esac

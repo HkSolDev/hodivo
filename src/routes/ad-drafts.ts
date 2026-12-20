@@ -7,7 +7,9 @@ import {
   createOriginGuard,
   createSessionGuard,
 } from '../auth/require-session.js';
-import { prisma } from '../db.js';
+import { prisma, prismaRead } from '../db.js';
+import { publishAdvertiserChanges } from '../lib/ad-replica.js';
+import { recordSyncOutbox } from '../lib/sync-outbox.js';
 import { parseAdDraft } from '../lib/ad-draft.js';
 
 import {
@@ -43,7 +45,7 @@ export function registerAdDraftRoutes(
       if (!request.authUserId) return reply.code(401).send(unavailable);
       if (!local) return { isAdvertiser: false };
 
-      const user = await prisma.authUser.findUnique({
+      const user = await prismaRead.authUser.findUnique({
         where: { id: request.authUserId },
         select: { accountTags: true, _count: { select: { adDrafts: true } } },
       });
@@ -60,7 +62,7 @@ export function registerAdDraftRoutes(
     if (!authUserId) return reply.code(401).send(unavailable);
     if (!local) return reply.code(503).send(unavailable);
 
-    const expired = await prisma.adDraft.findMany({
+    const expired = await prismaRead.adDraft.findMany({
       where: {
         authUserId,
         updatedAt: { lte: getAdDraftCutoff() },
@@ -70,9 +72,10 @@ export function registerAdDraftRoutes(
       take: 10,
       select: { draftId: true, updatedAt: true },
     });
+    let cleaned = false;
     for (const { draftId, updatedAt } of expired) {
       try {
-        await prisma.$transaction(async (tx) => {
+        const changed = await prisma.$transaction(async (tx) => {
           const claimed = await tx.adDraft.updateMany({
             where: {
               authUserId,
@@ -83,12 +86,15 @@ export function registerAdDraftRoutes(
             },
             data: { artworkRemovedAt: new Date(), updatedAt },
           });
-          if (claimed.count)
-            await rm(adArtworkDirectory('draft', authUserId, draftId), {
-              recursive: true,
-              force: true,
-            });
+          if (!claimed.count) return false;
+          await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+          await rm(adArtworkDirectory('draft', authUserId, draftId), {
+            recursive: true,
+            force: true,
+          });
+          return true;
         });
+        cleaned ||= changed;
       } catch {
         request.log.warn(
           { event: 'ad_draft_cleanup_failed' },
@@ -97,7 +103,8 @@ export function registerAdDraftRoutes(
       }
     }
 
-    const drafts = await prisma.adDraft.findMany({
+    if (cleaned) await publishAdvertiserChanges(authUserId);
+    const drafts = await prismaRead.adDraft.findMany({
       where: {
         authUserId,
         OR: [
@@ -132,7 +139,7 @@ export function registerAdDraftRoutes(
       if (!authUserId) return reply.code(401).send(unavailable);
       if (!local) return reply.code(503).send(unavailable);
       if (!adUuid.test(draftId)) return reply.code(404).send(unavailable);
-      const draft = await prisma.adDraft.findFirst({
+      const draft = await prismaRead.adDraft.findFirst({
         where: {
           authUserId,
           draftId,
@@ -176,11 +183,16 @@ export function registerAdDraftRoutes(
 
       // Keep the expired record so a stale editor cannot recreate the draft.
       // The existing expiry cleanup retries file removal on the next list request.
-      const deleted = await prisma.adDraft.updateMany({
-        where: { authUserId, draftId, submittedAt: null },
-        data: { updatedAt: new Date(0) },
+      const deleted = await prisma.$transaction(async (tx) => {
+        const result = await tx.adDraft.updateMany({
+          where: { authUserId, draftId, submittedAt: null },
+          data: { updatedAt: new Date(0) },
+        });
+        if (result.count) await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+        return result.count;
       });
-      if (!deleted.count) return reply.code(404).send(unavailable);
+      if (!deleted) return reply.code(404).send(unavailable);
+      await publishAdvertiserChanges(authUserId);
       return reply.code(204).send();
     },
   );
@@ -284,9 +296,11 @@ export function registerAdDraftRoutes(
             },
             data: { accountTags: { push: 'ADVERTISER' } },
           });
+          await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
           return true;
         });
         if (!saved) return reply.code(404).send(unavailable);
+        await publishAdvertiserChanges(authUserId);
         return { draftId, status: submittedAt ? 'in-review' : 'draft' };
       } catch {
         // A commit failure can be ambiguous. Expiry cleanup removes the full draft directory.

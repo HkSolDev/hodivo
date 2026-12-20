@@ -1,5 +1,7 @@
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma } from '../db.js';
+import { publishAdvertiserChanges } from './ad-replica.js';
+import { recordSyncOutbox } from './sync-outbox.js';
 import { campaignSummary } from './ad-campaign.js';
 import { reserveCampaignOrder } from './ad-campaign-reservation.js';
 import {
@@ -92,13 +94,20 @@ export async function campaignPayment(
       Number(campaign.budgetPaise),
     );
     if (paymentId) {
-      await prisma.adCampaign.updateMany({
-        where: { ...where, razorpayOrderId: orderId, razorpayPaymentId: null },
-        data: {
-          razorpayPaymentId: paymentId,
-          fundedPaise: campaign.budgetPaise,
-        },
+      const fundedPaise = campaign.budgetPaise;
+      const changed = await prisma.$transaction(async (tx) => {
+        const result = await tx.adCampaign.updateMany({
+          where: {
+            ...where,
+            razorpayOrderId: orderId,
+            razorpayPaymentId: null,
+          },
+          data: { razorpayPaymentId: paymentId, fundedPaise },
+        });
+        if (result.count) await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+        return result.count;
       });
+      if (changed) await publishAdvertiserChanges(authUserId);
       campaign = await prisma.adCampaign.findFirst({ where });
       if (!campaign) return null;
     }

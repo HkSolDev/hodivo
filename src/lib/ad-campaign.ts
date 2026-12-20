@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
-import { prisma } from '../db.js';
+import { prisma, prismaRead } from '../db.js';
+import { publishAdvertiserChanges } from './ad-replica.js';
+import { recordSyncOutbox } from './sync-outbox.js';
 import { lockOwnedCampaign } from './ad-campaign-reservation.js';
 import { adArtworkDirectory, adUuid, getAdDraftCutoff } from './ad-artwork.js';
 
@@ -57,7 +59,7 @@ export function campaignSummary(row: {
 }
 
 export async function listLocalCampaigns(authUserId: string) {
-  const campaigns = await prisma.adCampaign.findMany({
+  const campaigns = await prismaRead.adCampaign.findMany({
     where: { authUserId },
     orderBy: { updatedAt: 'desc' },
   });
@@ -73,7 +75,7 @@ export async function saveLocalCampaign(
   const where = { authUserId_draftId: { authUserId, draftId } };
   const current = await prisma.adCampaign.findUnique({ where });
   async function updateBudget(id: string) {
-    return prisma.$transaction(async (transaction) => {
+    const result = await prisma.$transaction(async (transaction) => {
       const locked = await lockOwnedCampaign(transaction, authUserId, id);
       if (!locked) return null;
       const campaign = await transaction.adCampaign.findUniqueOrThrow({
@@ -83,13 +85,15 @@ export async function saveLocalCampaign(
       if (locked.razorpayOrderId || campaign.paymentOrder)
         return campaignSummary(campaign);
 
-      return campaignSummary(
-        await transaction.adCampaign.update({
-          where: { id },
-          data: { budgetPaise },
-        }),
-      );
+      const updated = await transaction.adCampaign.update({
+        where: { id },
+        data: { budgetPaise },
+      });
+      await recordSyncOutbox(transaction, 'ADVERTISER', authUserId);
+      return campaignSummary(updated);
     });
+    if (result) await publishAdvertiserChanges(authUserId);
+    return result;
   }
   if (current) return updateBudget(current.id);
 
@@ -124,17 +128,22 @@ export async function saveLocalCampaign(
   }
 
   // A concurrent request reuses the winning snapshot. Never delete after an ambiguous DB failure.
-  const campaign = await prisma.adCampaign.upsert({
-    where,
-    create: {
-      id,
-      authUserId,
-      draftId,
-      budgetPaise,
-      creative: { ...details, hasArtwork },
-    },
-    update: {},
+  const campaign = await prisma.$transaction(async (tx) => {
+    const saved = await tx.adCampaign.upsert({
+      where,
+      create: {
+        id,
+        authUserId,
+        draftId,
+        budgetPaise,
+        creative: { ...details, hasArtwork },
+      },
+      update: {},
+    });
+    if (saved.id === id) await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+    return saved;
   });
+  if (campaign.id === id) await publishAdvertiserChanges(authUserId);
   if (hasArtwork && campaign.id !== id)
     await rm(directory, { recursive: true, force: true }).catch(() => {});
   return campaign.id === id

@@ -36,6 +36,26 @@ Next.js sends API requests to the local Fastify instance. Fastify writes to the 
 
 The local runner clears inherited service settings, pins local addresses and keeps IndexNow disabled. Fastify, Prisma and the worker start with dotenv directed to `/dev/null`. Next.js can read its usual env files, with its backend URL, site URL, revalidation token and IndexNow flag fixed by the runner. Use the local commands for day-to-day work. Stop infrastructure with `pnpm dev:local down`. The local volumes persist across restarts.
 
+## Verify advertiser replica routing
+
+The same split applies locally. Campaign and draft writes use the primary on
+55432 and record a sync event in the same transaction. The worker reads the
+local Redis stream and copies the advertiser's draft and campaign list data to
+55433. **My ads** reads that copy. A save returns the committed primary result
+immediately. A fresh list can lag until the worker has applied the event.
+
+After updating an existing local checkout, restart the worker to pick up the
+advertiser event and copy previously saved accounts once:
+
+```sh
+pnpm dev:local backfill-advertiser
+```
+
+The command uses the pinned local databases. Checkout eligibility still uses
+the primary and Razorpay because the replica can lag a reservation or funding
+change. Session verification still uses the shared auth guard and local auth
+Redis.
+
 ## Sign in as the dummy student
 
 Open [Local sign-in](http://localhost:8080/api/auth/local-sign-in) and select
