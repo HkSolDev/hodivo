@@ -8,7 +8,7 @@ test('advertising sample renders three contextual placement previews without an 
     await import('../app/advertise/page');
   const html = renderToStaticMarkup(createElement(AdvertisePage));
   assert.match(html, /<h1>Advertise on Hodivo<\/h1>/);
-  assert.match(html, /Paid campaigns are coming soon/);
+  assert.match(html, /Apply to run a paid campaign/);
   assert.match(html, /href="mailto:ads@alerts\.hodivo\.app"/);
   assert.match(html, /facebook\.com\/profile\.php\?id=61597346167793/);
   assert.match(html, /Create an ad.*Between exam results/);

@@ -61,9 +61,9 @@ export default function TermsPage() {
         <h2 className={styles.cardTitle}>Advertising on Hodivo</h2>
         <p className={styles.cardBody}>
           The <Link href="/advertise">advertising guide</Link> shows sample
-          placements. Paid self-serve campaigns are coming soon. Review the
-          applicable campaign, credit, and billing terms before making a payment
-          when checkout becomes available.
+          placements and explains how to apply for a paid campaign. Hodivo
+          reviews applications and confirms pricing, placement, and billing
+          terms before you pay.
         </p>
         <p className={styles.cardBody}>
           Use images and text you have permission to publish. Describe your
