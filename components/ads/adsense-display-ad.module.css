@@ -6,6 +6,8 @@
   display: none !important;
 }
 
+/* Keep the Google slot available for a late fill while the promo is visible. */
+.slot[data-ad-wait-expired]:not([data-ad-status]) + .fallback,
 .slot[data-ad-status='unfilled'] + .fallback {
   display: grid;
   justify-items: center;
