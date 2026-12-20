@@ -1,10 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
-import { HODIVO_FACEBOOK_URL } from '@/frontend/community-links';
 import { CreateAdButton } from './create-ad-button';
 import { PlacementPreviews } from './placement-previews';
 import styles from './advertise.module.css';
+
+const applicationEmail = 'ads@alerts.hodivo.app';
+const applicationLink =
+  `mailto:${applicationEmail}?subject=${encodeURIComponent('Hodivo ad campaign')}` +
+  `&body=${encodeURIComponent('Name or business:\r\nAd text or attached image:\r\nDestination link:\r\nProposed budget:')}`;
 
 export const metadata = publicPageMetadata({
   title: 'Advertise on Hodivo',
@@ -22,15 +26,18 @@ export default function AdvertisePage() {
         <p>See how your ad could appear across Hodivo.</p>
         <p>
           Promote a course, coaching service, or study resource to people
-          preparing for government exams. Prepare an image or ad text, the page
-          you want readers to visit, and a campaign budget.
+          preparing for government exams.
         </p>
+        <a
+          className={`button button-primary ${styles.createButton}`}
+          href={applicationLink}
+        >
+          Apply to run a paid campaign
+        </a>
         <p>
-          Apply to run a paid campaign. Send your ad, destination link, and
-          proposed budget to{' '}
-          <a href="mailto:ads@alerts.hodivo.app">ads@alerts.hodivo.app</a> or
-          message <a href={HODIVO_FACEBOOK_URL}>Hodivo on Facebook</a>. We’ll
-          review your request and confirm pricing and placement before payment.
+          Email {applicationEmail} with your name or business, ad text or image,
+          destination link, and proposed budget. We’ll review your request and
+          confirm pricing and placement before payment.
         </p>
         <p>
           <Link href="/privacy">Privacy policy</Link>

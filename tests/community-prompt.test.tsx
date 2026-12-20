@@ -16,15 +16,15 @@ import {
 
 const HOUR_MS = 3_600_000;
 
-test('hourly rotation cycles through all five platforms in order', () => {
-  const picks = Array.from({ length: 5 }, (_, hour) =>
+test('hourly rotation cycles through all social platforms in order', () => {
+  const picks = Array.from({ length: 6 }, (_, hour) =>
     getCommunityPrompt(COMMUNITY_ROTATION_EPOCH_MS + hour * HOUR_MS),
   );
   assert.deepEqual(
     picks.map((p) => p.platform),
-    ['telegram', 'whatsapp', 'youtube', 'instagram', 'x'],
+    ['telegram', 'whatsapp', 'youtube', 'instagram', 'x', 'facebook'],
   );
-  assert.equal(COMMUNITY_PLATFORMS.length, 5);
+  assert.equal(COMMUNITY_PLATFORMS.length, 6);
 });
 
 test('hourly rotation switches exactly on the hour boundary', () => {

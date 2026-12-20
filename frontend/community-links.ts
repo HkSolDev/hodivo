@@ -1,8 +1,5 @@
 export type CommunityPlatformId =
-  'telegram' | 'whatsapp' | 'youtube' | 'instagram' | 'x';
-
-export const HODIVO_FACEBOOK_URL =
-  'https://www.facebook.com/profile.php?id=61597346167793';
+  'telegram' | 'whatsapp' | 'youtube' | 'instagram' | 'x' | 'facebook';
 
 export interface CommunityPlatform {
   readonly platform: CommunityPlatformId;
@@ -47,6 +44,13 @@ export const COMMUNITY_PLATFORMS: readonly CommunityPlatform[] = [
     href: 'https://x.com/HodivoApp',
     text: 'See the latest recruitment & exam notices',
     actionLabel: 'Follow on X',
+  },
+  {
+    platform: 'facebook',
+    label: 'Facebook',
+    href: 'https://www.facebook.com/profile.php?id=61597346167793',
+    text: 'See job and exam updates on Facebook',
+    actionLabel: 'Follow on Facebook',
   },
 ] as const;
 

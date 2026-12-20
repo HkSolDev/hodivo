@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   COMMUNITY_PLATFORMS,
-  HODIVO_FACEBOOK_URL,
   type CommunityPlatformId,
 } from '../../frontend/community-links';
 import Link from 'next/link';
@@ -60,15 +59,12 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     id: 'connect',
     title: 'Connect',
-    items: [
-      ...COMMUNITY_PLATFORMS.map(({ href, label, platform }) => ({
-        href,
-        label,
-        external: true,
-        platform,
-      })),
-      { href: HODIVO_FACEBOOK_URL, label: 'Facebook', external: true },
-    ],
+    items: COMMUNITY_PLATFORMS.map(({ href, label, platform }) => ({
+      href,
+      label,
+      external: true,
+      platform,
+    })),
   },
 ];
 
