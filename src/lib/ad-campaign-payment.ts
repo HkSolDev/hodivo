@@ -9,6 +9,41 @@ import {
 
 type Gateway = NonNullable<ReturnType<typeof razorpayTestClient>>;
 
+export async function campaignCheckoutStatus(
+  authUserId: string,
+  id: string,
+  gateway: Gateway,
+) {
+  // This read-only path can neither reserve an order nor fund a campaign.
+  const order = await prisma.adCampaignPaymentOrder.findFirst({
+    where: { campaignId: id, campaign: { authUserId, fundedPaise: 0n } },
+  });
+  if (!order?.providerOrderId) return null;
+
+  const amount = Number(order.amountPaise);
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < MIN_CAMPAIGN_BUDGET_PAISE ||
+    order.currency !== 'INR'
+  )
+    return { state: 'pending' as const, order: null };
+
+  const allowed = await gateway
+    .canOpenCheckout(order.providerOrderId, order.receipt, amount)
+    .catch(() => false);
+  return allowed
+    ? {
+        state: 'ready' as const,
+        order: {
+          id: order.providerOrderId,
+          key: gateway.key,
+          amount,
+          currency: 'INR' as const,
+        },
+      }
+    : { state: 'pending' as const, order: null };
+}
+
 export async function campaignPayment(
   authUserId: string,
   id: string,

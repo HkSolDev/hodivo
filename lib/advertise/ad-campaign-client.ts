@@ -63,3 +63,22 @@ export async function prepareCampaignCheckout(
 export async function checkCampaignPayment(id: string) {
   return requestCampaignPayment(id, 'confirm');
 }
+
+export interface RazorpayCheckoutOrder {
+  id: string;
+  key: string;
+  amount: number;
+  currency: 'INR';
+}
+
+export type CampaignCheckoutStatus =
+  | { state: 'ready'; order: RazorpayCheckoutOrder }
+  | { state: 'pending'; order: null };
+
+export async function checkCampaignCheckout(id: string) {
+  return readAdDraftResponse<CampaignCheckoutStatus>(
+    await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/checkout-status`, {
+      method: 'POST',
+    }),
+  );
+}

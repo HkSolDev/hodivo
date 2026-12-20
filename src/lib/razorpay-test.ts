@@ -7,6 +7,28 @@ function record(value: unknown) {
     : null;
 }
 
+export function canOpenRazorpayCheckout(
+  response: unknown,
+  orderId: string,
+  amount: number,
+) {
+  const collection = record(response);
+  const items = collection?.items;
+  // Unknown or incomplete payment history cannot authorize another attempt.
+  if (!Array.isArray(items) || collection?.count !== items.length) return false;
+  return items.every((item: unknown) => {
+    const payment = record(item);
+    return (
+      typeof payment?.id === 'string' &&
+      paymentIdPattern.test(payment.id) &&
+      payment.order_id === orderId &&
+      payment.amount === amount &&
+      payment.currency === 'INR' &&
+      payment.status === 'failed'
+    );
+  });
+}
+
 export function findCapturedCampaignPayment(
   response: unknown,
   orderId: string,
@@ -50,7 +72,11 @@ function readOrder(value: unknown, receipt: string, amount: number) {
   )
     throw new Error('Unexpected Razorpay order');
 
-  return { id: order.id, status: order.status } as const;
+  return {
+    id: order.id,
+    status: order.status,
+    attempts: order.attempts,
+  } as const;
 }
 
 export function razorpayTestClient() {
@@ -77,6 +103,11 @@ export function razorpayTestClient() {
     });
   }
 
+  function fetchOrderPayments(orderId: string) {
+    if (!orderIdPattern.test(orderId)) throw new Error('Invalid saved order');
+    return request(`orders/${orderId}/payments`);
+  }
+
   return {
     key,
     async createOrder(receipt: string, amount: number) {
@@ -100,12 +131,36 @@ export function razorpayTestClient() {
       return items.length === 0 ? null : readOrder(items[0], receipt, amount);
     },
     async capturedPayment(orderId: string, amount: number) {
-      if (!orderIdPattern.test(orderId)) throw new Error('Invalid saved order');
       return findCapturedCampaignPayment(
-        await request(`orders/${orderId}/payments`),
+        await fetchOrderPayments(orderId),
         orderId,
         amount,
       );
+    },
+    async canOpenCheckout(orderId: string, receipt: string, amount: number) {
+      if (!orderIdPattern.test(orderId)) return false;
+      const order = readOrder(
+        await request(`orders/${orderId}`),
+        receipt,
+        amount,
+      );
+      if (order.id !== orderId || order.status === 'paid') return false;
+      if (
+        typeof order.attempts !== 'number' ||
+        !Number.isSafeInteger(order.attempts) ||
+        order.attempts < 0
+      )
+        return false;
+      const payments = await fetchOrderPayments(orderId);
+      const count = record(payments)?.count;
+      // Two provider snapshots must agree before a new attempt is offered.
+      if (
+        typeof count !== 'number' ||
+        count !== order.attempts ||
+        (order.status === 'created' ? count !== 0 : count < 1)
+      )
+        return false;
+      return canOpenRazorpayCheckout(payments, orderId, amount);
     },
   };
 }

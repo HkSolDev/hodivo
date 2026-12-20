@@ -11,7 +11,10 @@ import {
   saveLocalCampaign,
 } from '../lib/ad-campaign.js';
 
-import { campaignPayment } from '../lib/ad-campaign-payment.js';
+import {
+  campaignCheckoutStatus,
+  campaignPayment,
+} from '../lib/ad-campaign-payment.js';
 import { razorpayTestClient } from '../lib/razorpay-test.js';
 
 export function registerAdCampaignRoutes(
@@ -69,7 +72,7 @@ export function registerAdCampaignRoutes(
     },
   );
 
-  for (const action of ['checkout', 'confirm'] as const) {
+  for (const action of ['checkout', 'checkout-status', 'confirm'] as const) {
     app.post<{ Params: { id: string } }>(
       `/api/ad-campaigns/:id/${action}`,
       { preHandler, onRequest: createOriginGuard(auth) },
@@ -102,13 +105,20 @@ export function registerAdCampaignRoutes(
           retryAttempt = body.retryAttempt;
         }
         try {
-          const result = await campaignPayment(
-            request.authUserId,
-            request.params.id,
-            action,
-            gateway,
-            retryAttempt,
-          );
+          const result =
+            action === 'checkout-status'
+              ? await campaignCheckoutStatus(
+                  request.authUserId,
+                  request.params.id,
+                  gateway,
+                )
+              : await campaignPayment(
+                  request.authUserId,
+                  request.params.id,
+                  action,
+                  gateway,
+                  retryAttempt,
+                );
           return (
             result ?? reply.code(404).send({ error: 'Campaign unavailable.' })
           );

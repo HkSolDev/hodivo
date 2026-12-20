@@ -3,14 +3,19 @@
 import { useState } from 'react';
 import styles from './advertise.module.css';
 import {
+  checkCampaignCheckout,
   checkCampaignPayment,
   prepareCampaignCheckout,
   type AdCampaignSummary,
   type CampaignPaymentResult,
 } from '@/lib/advertise/ad-campaign-client';
 import { formatCampaignMoney } from '@/lib/advertise/campaign-budget';
+import {
+  loadRazorpayCheckout,
+  openRazorpayCheckout,
+} from './razorpay-checkout';
 
-type PendingAction = 'prepare' | 'status' | 'check' | null;
+type PendingAction = 'prepare' | 'status' | 'check' | 'pay' | null;
 
 function paymentStatus(
   pending: PendingAction,
@@ -19,6 +24,7 @@ function paymentStatus(
   if (pending === 'prepare') return 'Preparing checkout…';
   if (pending === 'status') return 'Checking checkout status…';
   if (pending === 'check') return 'Checking test payment…';
+  if (pending === 'pay') return 'Opening Razorpay Checkout…';
   if (preparation === 'preparing') return 'Preparing checkout';
   if (preparation === 'ready') return 'Checkout ready';
   if (preparation === 'rejected') return 'Checkout could not be prepared';
@@ -29,6 +35,7 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
   const [result, setResult] = useState<CampaignPaymentResult>();
   const [pending, setPending] = useState<PendingAction>(null);
   const [error, setError] = useState('');
+  const [paymentPending, setPaymentPending] = useState(false);
   const current = result?.campaign ?? campaign;
   const preparation = result?.preparation ?? null;
   const isPreparing = preparation === 'preparing';
@@ -43,11 +50,28 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
     setPending(action);
     setError('');
     try {
-      setResult(
-        action === 'check'
-          ? await checkCampaignPayment(campaign.id)
-          : await prepareCampaignCheckout(campaign.id, retryAttempt),
-      );
+      if (action === 'pay') {
+        const Razorpay = await loadRazorpayCheckout();
+        setPaymentPending(true);
+        // Check provider state after script loading, immediately before opening.
+        const checkout = await checkCampaignCheckout(campaign.id);
+        if (checkout.state === 'pending') return;
+        await openRazorpayCheckout(Razorpay, checkout.order);
+        setPending('check');
+        setPaymentPending(
+          (await checkCampaignCheckout(campaign.id)).state === 'pending',
+        );
+      } else if (action === 'check' && !current.checkoutStarted) {
+        setPaymentPending(
+          (await checkCampaignCheckout(campaign.id)).state === 'pending',
+        );
+      } else {
+        setResult(
+          action === 'check'
+            ? await checkCampaignPayment(campaign.id)
+            : await prepareCampaignCheckout(campaign.id, retryAttempt),
+        );
+      }
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : 'Could not check payment.',
@@ -69,7 +93,11 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
 
   return (
     <div>
-      <p role="status">{paymentStatus(pending, preparation)}</p>
+      <p role="status">
+        {!pending && paymentPending
+          ? 'Check payment status before retrying'
+          : paymentStatus(pending, preparation)}
+      </p>
       {preparation !== 'ready' && (
         <button
           className={`button ${styles.continueButton}`}
@@ -80,7 +108,19 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
           {prepareLabel}
         </button>
       )}{' '}
-      {current.checkoutStarted && (
+      {preparation === 'ready' &&
+        !current.checkoutStarted &&
+        !paymentPending && (
+          <button
+            className={`button ${styles.continueButton}`}
+            type="button"
+            disabled={pending !== null}
+            onClick={() => void update('pay')}
+          >
+            Pay with Razorpay
+          </button>
+        )}{' '}
+      {(current.checkoutStarted || paymentPending) && (
         <button
           className="button button-secondary"
           type="button"

@@ -190,13 +190,21 @@ reset. These controls only update the sample in the browser.
   Check that a cancelled checkout leaves the campaign awaiting payment.
   Persisted pause and resume, delivery charges, and refunds come later.
 
-#### Campaign reserve handoff — Stage 2 checkpoint
+#### Campaign reserve handoff — Stage 4 local checkout
 
 Work in the existing `aptus-adsense-preview` IDE checkout on
 `feat/adsense-placement-preview`. The last pre-payment advertiser commit is
-`842be4a`. Stage 1 tracks the two payment migrations and this handoff in its
-own commit. The preliminary checkout remains work in progress in the IDE.
-Preserve the working tree. No push or deployment took place.
+`842be4a`. Stage 1 is `d6bfe0d`, Stage 2 is `af186f7`, and Stage 3 is
+`9633d75`. Stage 4 opens Razorpay Checkout in Test Mode.
+
+##### Why the reserve is split into stages
+
+| Stage | Decision and reason |
+| --- | --- |
+| 1. Schema | Keep one order reservation per campaign and separate rows for provider payment attempts. Each attempt can have its own provider ID and outcome. Storing the amount in integer paise gives later verification an exact amount to compare. |
+| 2. Reservation | Lock the owner's campaign row for reservation and budget edits so two tabs share one frozen amount and one creation claim. Use the saved reservation UUID as the receipt so both tabs can look up the same provider order. |
+| 3. Provider order | Commit the reservation before contacting Razorpay so a slow provider call cannot keep the campaign row locked. The saved receipt lets Hodivo recover a lost response. Save the provider ID before Checkout opens so both tabs use it. A documented authentication rejection permits an explicit retry with the same receipt and frozen amount. The attempt number prevents a stale tab from retrying a newer rejection. An uncertain result remains in receipt lookup because an order may already exist. |
+| 4. Checkout | Open the popup from the browser after an explicit click. Have the server check the saved order and provider attempts immediately before the popup opens so a stale tab cannot rely on an earlier payment status. A popup callback or dismissal requests another read-only check. Payment verification and funding have their own stages. |
 
 **Stage 1 is complete locally.** [Prisma](../prisma/schema.prisma) has an
 `AdCampaignPaymentOrder` with one reservation per campaign, a unique receipt,
@@ -220,15 +228,13 @@ Remaining balance is funded minus spent.
   It flagged cascading deletion of payment history and the need to validate
   provider IDs and reconcile amount and status across tables at the write
   boundary. The Gemini review was static.
-- The preliminary checkout in
-  [ad-campaign-payment.ts](../src/lib/ad-campaign-payment.ts) still reads and
-  writes provider IDs on `AdCampaign`. Keep those columns and applied
-  migrations intact until the new path has a verified cutover. The prototype
-  can issue multiple provider order creation requests in a race before saving
-  one, so its checkout is unsuitable as proof of two-tab safety.
+- The legacy confirmation path in
+  [ad-campaign-payment.ts](../src/lib/ad-campaign-payment.ts) still reads
+  existing legacy provider IDs on `AdCampaign`. Stage 3 saves new IDs to
+  `AdCampaignPaymentOrder`. Keep the legacy columns and applied migrations
+  intact until the cutover is verified.
 
-**Stage 2 reservation code is implemented locally and ready for review.**
-Stage 1 is committed as `d6bfe0d`. In
+**Stage 2 reservation is implemented and tested locally.** In
 [ad-campaign-reservation.ts](../src/lib/ad-campaign-reservation.ts), the server
 locks the signed-in owner's campaign row, looks for an existing order, and
 creates a reservation with the locked budget if needed. Only the creating
@@ -241,11 +247,8 @@ The [local concurrency test](../scripts/ad-campaign-reservation.test.ts)
 passed with simultaneous reservation requests, a budget edit, an attempted
 reservation by a different owner, and a later budget edit. It first failed
 because the reservation module did not yet exist. The Stage 2 reservation
-and test are tracked in their own commit. Review this transaction with the developer before
-wiring Stage 3. The existing checkout still uses the preliminary path.
-Stage 3 must use the saved reservation, call Razorpay outside the database
-transaction, and explicitly handle recovery when the creation claim exists
-with no provider order ID.
+and test are tracked in their own commit. Stage 3 builds on that transaction
+and handles a creation claim with no saved provider order ID.
 
 | Stage | Scope and acceptance |
 | --- | --- |
@@ -287,6 +290,26 @@ local databases, it passed with one retry across overlapping requests, stale
 retry rejection, and lookup-only handling after a lost retry response. This
 check used a fake Razorpay response.
 
+**Stage 4 local checkout.** The shared [campaign payment control](../app/advertise/campaign-payment.tsx)
+loads the [Razorpay Checkout SDK](../app/advertise/razorpay-checkout.ts)
+in the browser when the user clicks **Pay with Razorpay**. The private
+checkout-status request checks ownership and reads the saved order from
+Hodivo and current payment attempts from Razorpay. It returns the public
+Test Mode key and frozen INR amount only when another attempt is allowed.
+Pending, completed, and uncertain provider states show **Check payment**.
+The popup's built-in retries are disabled so every retry gets a fresh server
+check. Two tabs may both see an eligible order before either tab starts
+payment. Both popups use the same provider order, and Razorpay controls
+payment attempts against that order.
+
+The Stage 4 eligibility test failed before the provider check was implemented.
+It then passed along with the PostgreSQL order tests, type checking, and
+focused ESLint. A two-tab headless Chrome check used a stub Checkout SDK and
+synthetic API responses. It confirmed the same order ID and amount in both
+tabs, recovery after a script load error, and a read-only recheck after
+dismissal or completion. The real Razorpay popup and pending authorization
+still need a Test Mode browser check.
+
 Use `pnpm dev:local start` to start the isolated stack and apply migrations.
 The API reads the gitignored `.env.hodivo-dev-razorpay` file. It expects
 `HODIVO_RAZORPAY_TEST_KEY_ID` and `HODIVO_RAZORPAY_TEST_KEY_SECRET`. Check
@@ -306,6 +329,9 @@ The simulator's pause, resume, and delivery counters remain browser-only.
 
 ##### Learning and agent workflow
 
+- For each stage, record why the design was chosen, what it protects, the
+  check that proved it, and what still needs verification. Keep this
+  rationale in the handoff alongside the stage and commit.
 - Start with one question for the developer: if both requests read “no order”
   before either writes, which database operation guarantees exactly one
   creation claim? Ask them to predict the results from both requests before

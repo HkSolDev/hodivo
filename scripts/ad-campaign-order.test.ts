@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
 import test from 'node:test';
 import { prisma } from '../src/db.js';
-import { campaignPayment } from '../src/lib/ad-campaign-payment.js';
+import {
+  campaignCheckoutStatus,
+  campaignPayment,
+} from '../src/lib/ad-campaign-payment.js';
 import { razorpayTestClient } from '../src/lib/razorpay-test.js';
 
 test(
@@ -35,6 +38,8 @@ test(
         }
       | undefined;
     let lookup: 'empty' | 'wrong-amount' | 'wrong-receipt' | 'exact' = 'empty';
+    let checkoutOrder = { status: 'created', attempts: 0 };
+    let checkoutPayments: unknown[] | null = [];
 
     context.mock.method(
       globalThis,
@@ -42,6 +47,18 @@ test(
       async (input: string, init?: RequestInit) => {
         const url = new URL(input);
         assert.equal(url.origin, 'https://api.razorpay.com');
+        if (url.pathname === '/v1/orders/order_fixture1') {
+          assert.equal(init?.method, 'GET');
+          return Response.json({ ...savedProviderOrder, ...checkoutOrder });
+        }
+        if (url.pathname === '/v1/orders/order_fixture1/payments') {
+          assert.equal(init?.method, 'GET');
+          if (!checkoutPayments) return new Response(null, { status: 503 });
+          return Response.json({
+            count: checkoutPayments.length,
+            items: checkoutPayments,
+          });
+        }
         assert.equal(url.pathname, '/v1/orders');
         if (init?.method === 'POST') {
           createCalls++;
@@ -165,6 +182,46 @@ test(
         gateway,
       );
       assert.deepEqual(repeated?.order, recovered?.order);
+      const status = () =>
+        campaignCheckoutStatus(ownerId, campaign.id, gateway);
+      const ready = {
+        state: 'ready',
+        order: {
+          id: 'order_fixture1',
+          key: gateway.key,
+          amount: 100,
+          currency: 'INR',
+        },
+      };
+      assert.deepEqual(await Promise.all([status(), status()]), [ready, ready]);
+      assert.equal(
+        await campaignCheckoutStatus(randomUUID(), campaign.id, gateway),
+        null,
+      );
+      checkoutOrder = { status: 'attempted', attempts: 1 };
+      assert.equal((await status())?.state, 'pending');
+      const payment = {
+        id: 'pay_fixture1',
+        order_id: 'order_fixture1',
+        amount: 100,
+        currency: 'INR',
+      };
+      for (const paymentStatus of ['authorized', 'captured']) {
+        checkoutPayments = [{ ...payment, status: paymentStatus }];
+        assert.equal((await status())?.state, 'pending');
+      }
+      checkoutPayments = null;
+      assert.equal((await status())?.state, 'pending');
+      checkoutPayments = [{ ...payment, status: 'failed' }];
+      assert.deepEqual(await status(), ready);
+      assert.equal(
+        (
+          await prisma.adCampaign.findUniqueOrThrow({
+            where: { id: campaign.id },
+          })
+        ).fundedPaise,
+        0n,
+      );
       assert.equal(createCalls, 1);
     } finally {
       provider.emit('finish');

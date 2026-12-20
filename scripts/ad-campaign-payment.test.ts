@@ -27,3 +27,37 @@ test('only a captured, unrefunded INR payment for the saved order and budget fun
   }
   assert.equal(verify(null), undefined);
 });
+
+test('checkout permits only an empty payment list or matching failed payments', async () => {
+  const { canOpenRazorpayCheckout } =
+    await import('../src/lib/razorpay-test.js');
+  const payment = {
+    id: 'pay_test123',
+    order_id: 'order_test123',
+    amount: 100,
+    currency: 'INR',
+    status: 'failed',
+  };
+  const eligible = (response: unknown) =>
+    canOpenRazorpayCheckout(response, payment.order_id, payment.amount);
+  assert.equal(eligible({ count: 0, items: [] }), true);
+  assert.equal(eligible({ count: 1, items: [payment] }), true);
+  for (const status of [
+    'created',
+    'authorized',
+    'captured',
+    'refunded',
+    'unknown',
+  ]) {
+    assert.equal(
+      eligible({ count: 1, items: [{ ...payment, status }] }),
+      false,
+    );
+  }
+  assert.equal(
+    eligible({ count: 1, items: [{ ...payment, order_id: 'order_other' }] }),
+    false,
+  );
+  assert.equal(eligible({ count: 2, items: [payment] }), false);
+  assert.equal(eligible(null), false);
+});
