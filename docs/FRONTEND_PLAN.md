@@ -377,8 +377,67 @@ after the component started clearing confirmation before **Check payment**.
 The independent reviewer ran `node /tmp/hodivo-stage5-review-browser.mjs`
 and verified that the SDK handler sends all three callback fields, **Check
 payment** sends a bodyless POST, and a 503 clears the previous verified label.
-These were temporary local harnesses. A real signed-in Razorpay Test Mode
-checkout remains unverified and requires approval before using credentials.
+These were temporary local harnesses. See the Stage 6 handoff for the later
+signed-in Razorpay Test Mode checks.
+
+#### Stage 6 handoff — campaign funding and signed webhooks
+
+Checkout confirmation, Check payment, and the Test Mode webhook share the
+primary funding transaction. It records the accepted payment ID on the
+reservation, credits the frozen amount, and writes an `ADVERTISER` outbox
+event. The campaign row lock serializes competing confirmations. The two
+additive migrations were applied to the disposable local primary and replica.
+The application transaction enforces the link between credit and the
+reservation's accepted payment.
+
+Checkout forwards the signed callback for immediate server verification.
+Webhook delivery gives Razorpay a second path when the tab closes or the
+callback is delayed. Check payment can recover using the saved order. All
+three fetch authenticated provider evidence before taking the campaign lock,
+which keeps provider latency outside the database transaction. The capture
+must still match the saved order, frozen INR amount, and zero refunded
+paise. The webhook is a point-in-time notification, so a current provider
+read is required even after the webhook signature verifies.
+
+If the primary write fails after Razorpay captured the money, Hodivo returns
+503 and Razorpay retains the capture. The funding transaction rolls back
+the marker, balance, and outbox together so replay can safely credit once.
+If the commit succeeded and the response was lost, the accepted marker
+prevents a second credit or event. The webhook secret is configured with
+`HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET` in the ignored
+`.env.hodivo-dev-razorpay` file. The temporary tunnel hostname is replaced
+when the tunnel restarts.
+
+The implementation and independent Codex review each passed the five-file
+local PostgreSQL suite above with fake Razorpay responses (7/7, zero skips),
+plus these static checks:
+
+```sh
+pnpm exec eslint src/app.ts src/routes/razorpay-test-webhook.ts \
+  src/lib/razorpay-test.ts src/lib/ad-campaign-payment.ts \
+  src/lib/ad-campaign-reservation.ts scripts/ad-campaign-confirm.test.ts
+pnpm typecheck
+git diff --check
+```
+
+The forced outbox failure returned HTTP 200 before funding was implemented.
+It now returns 503 with the database writes rolled back. Retry and concurrent
+delivery produce one credit and one outbox event. The webhook regression
+initially returned 404. The finished route verifies the original request bytes
+and fetches current Razorpay evidence before entering the funding transaction.
+
+Signed-in Razorpay Test Mode netbanking checkouts for ₹1 and ₹100 both showed
+success. Authenticated Razorpay reads confirmed capture in INR and zero
+refunds, and primary readback confirmed each accepted payment, its exact
+campaign credit, and zero spend. A temporary public HTTPS tunnel exposed only
+`POST /api/webhooks/razorpay-test`. Synthetic probes returned 204 for a signed
+non-capture event, 400 without a signature, and 404 for an unrelated path.
+
+Razorpay-originated webhook delivery remains unconfirmed. The Test Mode
+endpoint was enabled, but Dashboard delivery history showed no requests and
+the receiver logged no matching delivery. First-seen partial-refund
+persistence, extra-order reconciliation, and replica propagation remain open.
+Stage 7 owns the funded, spent, and remaining display in My ads.
 
 **Advertiser replica routing.** Campaign and draft mutations that change
 **My ads** commit an `ADVERTISER` outbox event with the primary write. The

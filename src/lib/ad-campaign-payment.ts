@@ -1,12 +1,17 @@
+import type { AdCampaignPaymentOrder } from '../../generated/prisma/index.js';
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma } from '../db.js';
 import { campaignSummary } from './ad-campaign.js';
-import { reserveCampaignOrder } from './ad-campaign-reservation.js';
+import {
+  lockOwnedCampaign,
+  reserveCampaignOrder,
+} from './ad-campaign-reservation.js';
 import {
   RazorpayRequestError,
   type parseRazorpayCallback,
   type razorpayTestClient,
 } from './razorpay-test.js';
+import { recordSyncOutbox } from './sync-outbox.js';
 
 type Gateway = NonNullable<ReturnType<typeof razorpayTestClient>>;
 
@@ -56,6 +61,38 @@ export async function confirmCampaignPayment(
   });
   if (!order?.providerOrderId) return null;
 
+  const amount = reservedAmount(order);
+  const verified = callback
+    ? await gateway.verifyPayment(order.providerOrderId, amount, callback)
+    : undefined;
+  if (callback && !verified) return { state: 'invalid' as const };
+  const payments = verified
+    ? [verified]
+    : await gateway.recoverPayments(order.providerOrderId, amount);
+  return recordCampaignPayments(authUserId, order, payments);
+}
+
+export async function confirmCampaignWebhook(
+  orderId: string,
+  paymentId: string,
+  gateway: Gateway,
+) {
+  const order = await prisma.adCampaignPaymentOrder.findUnique({
+    where: { providerOrderId: orderId },
+    include: { campaign: { select: { authUserId: true } } },
+  });
+  if (!order) return;
+  // A delayed event can predate a refund, so fetch the current payment before funding.
+  const payment = await gateway.fetchWebhookPayment(
+    orderId,
+    reservedAmount(order),
+    paymentId,
+  );
+  if (payment?.status === 'captured')
+    await recordCampaignPayments(order.campaign.authUserId, order, [payment]);
+}
+
+function reservedAmount(order: AdCampaignPaymentOrder) {
   const amount = Number(order.amountPaise);
   if (
     !Number.isSafeInteger(amount) ||
@@ -64,14 +101,19 @@ export async function confirmCampaignPayment(
   )
     throw new Error('Invalid reserved payment amount');
 
-  const verified = callback
-    ? await gateway.verifyPayment(order.providerOrderId, amount, callback)
-    : undefined;
-  if (callback && !verified) return { state: 'invalid' as const };
-  const payments = verified
-    ? [verified]
-    : await gateway.recoverPayments(order.providerOrderId, amount);
-  const attempts = await prisma.$transaction(async (tx) => {
+  return amount;
+}
+
+async function recordCampaignPayments(
+  authUserId: string,
+  order: AdCampaignPaymentOrder,
+  payments: Awaited<ReturnType<Gateway['recoverPayments']>>,
+) {
+  const id = order.campaignId;
+  const statuses = await prisma.$transaction(async (tx) => {
+    // Serialize Checkout, recovery, and webhook funding for this campaign.
+    const campaign = await lockOwnedCampaign(tx, authUserId, id);
+    if (!campaign) return null;
     // Sort provider IDs so concurrent recovery requests take row locks in the same order.
     payments.sort((a, b) => a.id.localeCompare(b.id));
     for (const payment of payments) {
@@ -99,29 +141,50 @@ export async function confirmCampaignPayment(
         data: { providerStatus: payment.status },
       });
     }
-    return tx.adCampaignPaymentAttempt.findMany({
+    const recorded = await tx.adCampaignPaymentAttempt.findMany({
       where: {
         orderId: order.id,
         providerPaymentId: { in: payments.map((payment) => payment.id) },
       },
       select: { providerPaymentId: true, providerStatus: true },
     });
-  });
-  // A historical capture cannot verify the current provider snapshot.
-  const storedStatuses = new Map(
-    attempts.map((attempt) => [
-      attempt.providerPaymentId,
-      attempt.providerStatus,
-    ]),
-  );
-  const statuses = payments
-    .filter(
+    // A historical capture cannot verify the current provider snapshot.
+    const storedStatuses = new Map(
+      recorded.map(({ providerPaymentId, providerStatus }) => [
+        providerPaymentId,
+        providerStatus,
+      ]),
+    );
+    const current = payments.filter(
       (payment) =>
         storedStatuses.has(payment.id) &&
         (payment.status !== 'captured' ||
           storedStatuses.get(payment.id) === 'captured'),
-    )
-    .map((payment) => payment.status);
+    );
+    const capture = current.find(({ status }) => status === 'captured');
+    if (capture && campaign.fundedPaise === 0n) {
+      const accepted = await tx.adCampaignPaymentOrder.updateMany({
+        where: {
+          id: order.id,
+          providerOrderId: order.providerOrderId,
+          amountPaise: order.amountPaise,
+          currency: order.currency,
+          acceptedPaymentId: null,
+        },
+        data: { acceptedPaymentId: capture.id },
+      });
+      if (accepted.count === 1) {
+        // Commit credit with the outbox so a replay can recover when either write fails.
+        await tx.adCampaign.update({
+          where: { id },
+          data: { fundedPaise: order.amountPaise },
+        });
+        await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+      }
+    }
+    return current.map(({ status }) => status);
+  });
+  if (!statuses) return null;
   return {
     state: statuses.includes('captured')
       ? ('captured' as const)

@@ -9,9 +9,13 @@ export async function lockOwnedCampaign(
 ) {
   // Budget edits and reservations take the same row lock before checking the order.
   const [campaign] = await transaction.$queryRaw<
-    { budgetPaise: bigint; razorpayOrderId: string | null }[]
+    {
+      budgetPaise: bigint;
+      fundedPaise: bigint;
+      razorpayOrderId: string | null;
+    }[]
   >`
-    SELECT "budgetPaise", "razorpayOrderId"
+    SELECT "budgetPaise", "fundedPaise", "razorpayOrderId"
     FROM "AdCampaign"
     WHERE "id" = ${campaignId}::uuid AND "authUserId" = ${authUserId}
     FOR UPDATE

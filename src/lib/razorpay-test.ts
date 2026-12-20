@@ -44,6 +44,37 @@ export function findCapturedCampaignPayment(
   }
 }
 
+export function parseRazorpayWebhook(value: unknown) {
+  const webhook = record(value);
+  if (typeof webhook?.event !== 'string' || !webhook.event) return null;
+  if (webhook.event !== 'payment.captured') return { capture: null };
+  const payment = record(record(record(webhook.payload)?.payment)?.entity);
+  if (
+    typeof payment?.id !== 'string' ||
+    !paymentIdPattern.test(payment.id) ||
+    typeof payment.order_id !== 'string' ||
+    !orderIdPattern.test(payment.order_id)
+  )
+    return null;
+  return { capture: { paymentId: payment.id, orderId: payment.order_id } };
+}
+
+export function matchesRazorpaySignature(
+  signature: unknown,
+  secret: string,
+  message: string | Buffer,
+) {
+  return (
+    typeof signature === 'string' &&
+    signature.length === 64 &&
+    /^[a-fA-F0-9]{64}$/.test(signature) &&
+    timingSafeEqual(
+      Buffer.from(signature, 'hex'),
+      createHmac('sha256', secret).update(message).digest(),
+    )
+  );
+}
+
 export function parseRazorpayCallback(value: unknown) {
   const callback = record(value);
   if (
@@ -117,7 +148,11 @@ export function razorpayTestClient() {
   const secret = process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
   if (!key || !/^rzp_test_[a-zA-Z0-9]+$/.test(key) || !secret) return null;
 
-  async function request(path: string, body?: object): Promise<unknown> {
+  async function request(
+    path: string,
+    body?: object,
+    timeoutMs = 8000,
+  ): Promise<unknown> {
     const response = await fetch(`https://api.razorpay.com/v1/${path}`, {
       method: body ? 'POST' : 'GET',
       headers: {
@@ -125,7 +160,7 @@ export function razorpayTestClient() {
         'content-type': 'application/json',
       },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(timeoutMs),
       redirect: 'error',
     }).catch(() => {
       throw new RazorpayRequestError();
@@ -134,6 +169,21 @@ export function razorpayTestClient() {
     return response.json().catch(() => {
       throw new RazorpayRequestError();
     });
+  }
+
+  async function fetchPayment(
+    orderId: string,
+    amount: number,
+    paymentId: string,
+    timeoutMs?: number,
+  ) {
+    if (!paymentIdPattern.test(paymentId)) return null;
+    const payment = readPayment(
+      await request(`payments/${paymentId}`, undefined, timeoutMs),
+      orderId,
+      amount,
+    );
+    return payment?.id === paymentId ? payment : null;
   }
 
   function fetchOrderPayments(orderId: string) {
@@ -174,21 +224,23 @@ export function razorpayTestClient() {
         !paymentIdPattern.test(paymentId)
       )
         return null;
-      const signature = Buffer.from(callback.razorpay_signature, 'hex');
-      const expected = createHmac('sha256', secret)
-        .update(`${orderId}|${paymentId}`)
-        .digest();
       if (
-        signature.length !== expected.length ||
-        !timingSafeEqual(signature, expected)
+        !matchesRazorpaySignature(
+          callback.razorpay_signature,
+          secret,
+          `${orderId}|${paymentId}`,
+        )
       )
         return null;
-      const payment = readPayment(
-        await request(`payments/${paymentId}`),
-        orderId,
-        amount,
-      );
-      return payment?.id === paymentId ? payment : null;
+      return fetchPayment(orderId, amount, paymentId);
+    },
+    async fetchWebhookPayment(
+      orderId: string,
+      amount: number,
+      paymentId: string,
+    ) {
+      // Reserve part of Razorpay's five-second delivery window for the DB commit.
+      return fetchPayment(orderId, amount, paymentId, 3000);
     },
     async recoverPayments(orderId: string, amount: number) {
       const collection = record(await fetchOrderPayments(orderId));

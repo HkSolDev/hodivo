@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
 import test from 'node:test';
 import Fastify from 'fastify';
+import { buildApp } from '../src/app.js';
 import type { AppAuth } from '../src/auth/auth.js';
 import { prisma } from '../src/db.js';
 import { registerAdCampaignRoutes } from '../src/routes/ad-campaigns.js';
 
 test(
-  'confirms owner-scoped Razorpay attempts without funding',
+  'confirms owner-scoped Razorpay attempts and funds once after rollback',
   {
     skip: process.env.HODIVO_TEST_CAMPAIGN_RESERVATION !== '1',
   },
@@ -20,6 +21,11 @@ test(
     process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = 'fixture-secret';
     const owner = randomUUID();
     const origin = 'http://localhost:8080';
+    const webhookSecret = 'fixture-webhook-secret';
+    const webhookApp = buildApp(undefined, {
+      AUTH_ENABLED: 'false',
+      HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET: webhookSecret,
+    });
     const app = Fastify();
     registerAdCampaignRoutes(app, {
       options: { baseURL: origin },
@@ -116,6 +122,42 @@ test(
         prisma.adCampaignPaymentAttempt.findMany({
           where: { orderId: order.id },
         });
+      const webhookBody = (event: string, providerOrderId = orderId) =>
+        JSON.stringify(
+          {
+            event,
+            payload: {
+              payment: {
+                entity: { id: payment.id, order_id: providerOrderId },
+              },
+            },
+          },
+          null,
+          2,
+        );
+      const webhook = (payload: string, signed = payload) =>
+        webhookApp.inject({
+          method: 'POST',
+          url: '/api/webhooks/razorpay-test',
+          payload,
+          headers: {
+            'content-type': 'application/json',
+            'x-razorpay-signature': createHmac('sha256', webhookSecret)
+              .update(signed)
+              .digest('hex'),
+          },
+        });
+      const captureEvent = webhookBody('payment.captured');
+      assert.equal(
+        (await webhook(captureEvent + ' ', captureEvent)).statusCode,
+        400,
+      );
+      assert.equal((await webhook('{')).statusCode, 400);
+      assert.equal(
+        (await webhook(webhookBody('payment.captured', 'order_unknown')))
+          .statusCode,
+        204,
+      );
       const outbox = () =>
         prisma.syncOutbox.count({
           where: { entityId: { in: [owner, campaign.id, order.id] } },
@@ -142,16 +184,52 @@ test(
       ]) {
         candidate = { ...payment, ...mismatch };
         assert.equal((await confirm(callback)).statusCode, 400);
+        assert.equal((await webhook(captureEvent)).statusCode, 204);
       }
+      candidate = { ...payment, amount_refunded: 1 };
+      assert.equal((await webhook(captureEvent)).statusCode, 204);
+      timeout = true;
+      assert.equal((await webhook(captureEvent)).statusCode, 503);
+      timeout = false;
       assert.deepEqual(await attempts(), []);
+      candidate = { ...payment };
+      // The generated UUID makes this failure specific to the fixture owner.
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "SyncOutbox" ADD CONSTRAINT "stage6_failure_${owner}"
+          CHECK ("entityId" <> '${owner}') NOT VALID`,
+      );
+      try {
+        assert.equal((await confirm(callback)).statusCode, 503);
+        assert.equal((await webhook(captureEvent)).statusCode, 503);
+        assert.deepEqual(await attempts(), []);
+        const rolledBack = await prisma.adCampaign.findUniqueOrThrow({
+          where: { id: campaign.id },
+        });
+        assert.equal(rolledBack.fundedPaise, 0n);
+        assert.equal(
+          (
+            await prisma.adCampaignPaymentOrder.findUniqueOrThrow({
+              where: { id: order.id },
+            })
+          ).acceptedPaymentId,
+          null,
+        );
+        assert.equal(await outbox(), 0);
+      } finally {
+        await prisma.$executeRawUnsafe(
+          `ALTER TABLE "SyncOutbox" DROP CONSTRAINT "stage6_failure_${owner}"`,
+        );
+      }
       for (const status of ['authorized', 'failed', 'captured']) {
         candidate = { ...payment, status };
         if (status === 'failed') {
           candidate.id = 'pay_failed';
           assert.equal((await confirm()).statusCode, 200);
         } else {
+          if (status === 'captured')
+            assert.equal((await webhook(captureEvent)).statusCode, 204);
           for (const response of await Promise.all([
-            confirm(callback),
+            confirm(),
             confirm(callback),
           ])) {
             assert.equal(response.statusCode, 200);
@@ -164,6 +242,13 @@ test(
         );
       }
       assert.equal((await attempts()).length, 2);
+      assert.equal((await webhook(captureEvent)).statusCode, 204);
+      assert.equal(
+        (await webhook(webhookBody('payment.failed'))).statusCode,
+        204,
+      );
+      assert.deepEqual((await confirm(callback)).json(), { state: 'captured' });
+      assert.equal(await outbox(), 1);
       candidate = { ...payment, status: 'authorized' };
       assert.equal((await confirm(callback)).statusCode, 200);
       assert.equal(
@@ -196,12 +281,22 @@ test(
       const saved = await prisma.adCampaign.findUniqueOrThrow({
         where: { id: campaign.id },
       });
-      assert.equal(saved.fundedPaise, 0n);
+      assert.equal(saved.fundedPaise, 100n);
       assert.equal(saved.spentPaise, 0n);
       assert.equal(saved.razorpayPaymentId, null);
-      assert.equal(await outbox(), 0);
+      assert.equal(
+        (
+          await prisma.adCampaignPaymentOrder.findUniqueOrThrow({
+            where: { id: order.id },
+          })
+        ).acceptedPaymentId,
+        payment.id,
+      );
+      assert.equal(await outbox(), 1);
     } finally {
       await app.close();
+      await webhookApp.close();
+      await prisma.syncOutbox.deleteMany({ where: { entityId: owner } });
       await prisma.authUser.delete({ where: { id: owner } });
       await prisma.$disconnect();
     }
