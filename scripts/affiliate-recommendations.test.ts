@@ -454,6 +454,13 @@ test('per-provider directory loads verified Testbook, inactive INRDeals Bookchor
   assert.equal(
     validateProviderUrl(
       'testseriespro',
+      'https://testseriespro.com/product/ssc-exams-mock-test/?source=hodivo',
+    ),
+    'https://testseriespro.com/product/ssc-exams-mock-test/?source=hodivo&ref=hksoldev',
+  );
+  assert.equal(
+    validateProviderUrl(
+      'testseriespro',
       'https://exam.testseriespro.com/exams/ssc/531',
     ),
     null,

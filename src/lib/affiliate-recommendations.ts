@@ -393,6 +393,10 @@ export function validateProviderUrl(
     if (!providerMeta) return null;
     const host = parsed.hostname.toLowerCase();
     if (providerMeta.hosts.includes(host)) {
+      if (provider === 'testseriespro' && !parsed.searchParams.get('ref')) {
+        parsed.searchParams.set('ref', 'hksoldev');
+        return parsed.href;
+      }
       return trimmed;
     }
     if (provider === 'bookchor' || provider === 'inrdeals') {
