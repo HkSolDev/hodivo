@@ -24,9 +24,13 @@
   margin: 0;
 }
 
-.page :is(header, section) > p {
+.page :is(header, section, .intro) > p {
   margin: var(--space-1) 0 0;
   color: var(--muted);
+}
+
+.applicationButton {
+  margin-top: var(--space-3);
 }
 
 .page .preview {
@@ -126,6 +130,10 @@
 }
 
 @media (min-width: 760px) {
+  .publicPage > header > .createButton {
+    align-self: start;
+  }
+
   .publicPage .jobPreview {
     grid-template-columns: minmax(0, 1fr) min(19rem, 48%);
     align-items: start;
