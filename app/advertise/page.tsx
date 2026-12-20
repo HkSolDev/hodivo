@@ -26,8 +26,9 @@ export default function AdvertisePage() {
           you want readers to visit, and a campaign budget.
         </p>
         <p>
-          Paid campaigns are coming soon. For advertising enquiries, contact{' '}
-          <a href={HODIVO_FACEBOOK_URL}>Hodivo on Facebook</a>.
+          Paid campaigns are coming soon. For advertising enquiries or feedback,
+          email <a href="mailto:ads@alerts.hodivo.app">ads@alerts.hodivo.app</a>{' '}
+          or contact <a href={HODIVO_FACEBOOK_URL}>Hodivo on Facebook</a>.
         </p>
         <p>
           <Link href="/privacy">Privacy policy</Link>
