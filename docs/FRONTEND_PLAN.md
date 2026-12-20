@@ -631,3 +631,10 @@ Before integrating an AI-generated proposal, check that it does not overwrite
 unrelated working changes, invent API endpoints or job data, expose personal
 profiles publicly, or claim eligibility beyond the current deterministic
 checks. Run the app and tests after each small integration slice.
+
+## Paper PDF downloads
+
+The paper reader asks visitors to sign in before using Hodivo’s PDF download
+button. This gives readers a reason to create an account while keeping the
+paper page and inline preview publicly accessible. The preview still streams
+the original public PDF, so direct file URLs remain public.

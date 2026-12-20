@@ -39,7 +39,7 @@ test('the matched SSC GD PDF links to the available mock for the same shift', as
   );
   assert.match(html, /aria-label="Zoom in"/);
   assert.match(html, /aria-label="Zoom out"/);
-  assert.match(html, /Download PDF/);
+  assert.match(html, /Sign in to download PDF/);
   assert.match(html, /aria-label="Paper documents"/);
   assert.equal(
     (html.match(/data-testid="pdf-canvas-viewer"/g) ?? []).length,

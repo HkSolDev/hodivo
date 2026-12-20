@@ -10,6 +10,7 @@ import {
   paperDetailMetadata,
   papersIndexMetadata,
   normalizePreviewQuestions,
+  paperPdfProxyUrl,
   PDF_VIEWER_LOAD_OPTIONS,
 } from '../components/papers/papers-data.js';
 import { buildSitemapEntries } from '../app/sitemap.js';
@@ -206,7 +207,7 @@ test('PDF viewer opens valid external PDFs in Hodivo without offering off-site n
   const official = 'https://example.gov.in/paper.pdf';
   const fallback = render('javascript:void(0)', official);
   assert.match(fallback, /data-testid="pdf-canvas-viewer"/);
-  assert.match(fallback, /Download PDF/);
+  assert.match(fallback, /Sign in to download PDF/);
   assert.match(fallback, /Official source/);
   assert.doesNotMatch(fallback, /javascript:|href="https?:|target="_blank"/);
   const hosted = render(
@@ -356,7 +357,10 @@ test('official CDN PDFs use the same-origin proxy for inline previews', async (t
     }),
   );
   assert.doesNotMatch(html, /PDF preview is not available yet/);
-  assert.match(html, /\/api\/papers\/official-pdf\?url=/);
+  assert.equal(
+    paperPdfProxyUrl(official),
+    `/api/papers/official-pdf?url=${encodeURIComponent(official)}`,
+  );
 
   const fetch = t.mock.method(
     globalThis,
@@ -381,6 +385,24 @@ test('official CDN PDFs use the same-origin proxy for inline previews', async (t
     ),
   );
   assert.equal(blocked.status, 400);
+});
+
+test('public paper previews require sign-in for the download button', () => {
+  for (const url of [
+    'https://example.gov.in/paper.pdf',
+    'https://cdn-images.prepp.in/paper.pdf',
+  ]) {
+    const html = renderToStaticMarkup(
+      React.createElement(PdfCanvasViewer, {
+        url,
+        label: 'Sample question paper',
+        inlineOnly: true,
+      }),
+    );
+    assert.match(html, /<button[^>]*>Sign in to download PDF<\/button>/);
+    assert.match(html, /<canvas[^>]*data-pdf-page="1"/);
+    assert.doesNotMatch(html, /Download without signing in|<a[^>]*\sdownload=/);
+  }
 });
 
 test('Kerala PDF endpoint forwards byte ranges and streams the response', async (t) => {
