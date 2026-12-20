@@ -22,6 +22,7 @@ export async function lockOwnedCampaign(
 export async function reserveCampaignOrder(
   authUserId: string,
   campaignId: string,
+  retryAttempt?: number,
 ) {
   return prisma.$transaction(async (transaction) => {
     const campaign = await lockOwnedCampaign(
@@ -34,7 +35,24 @@ export async function reserveCampaignOrder(
     const savedOrder = await transaction.adCampaignPaymentOrder.findUnique({
       where: { campaignId },
     });
-    if (savedOrder) return { order: savedOrder, created: false };
+    if (savedOrder) {
+      if (
+        savedOrder.providerOrderId === null &&
+        savedOrder.creationRejected &&
+        savedOrder.creationAttempt === retryAttempt
+      ) {
+        const order = await transaction.adCampaignPaymentOrder.update({
+          where: { id: savedOrder.id },
+          data: {
+            creationRejected: false,
+            creationAttempt: { increment: 1 },
+          },
+        });
+        return { order, created: true };
+      }
+      return { order: savedOrder, created: false };
+    }
+    if (retryAttempt !== undefined) return null;
 
     // The saved UUID doubles as the stable merchant receipt for recovery.
     const id = randomUUID();

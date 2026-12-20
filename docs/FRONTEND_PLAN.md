@@ -259,6 +259,34 @@ with no provider order ID.
 | 8. Refunds and reconciliation | Decide how unused and spent funds affect refunds, retain history according to the agreed retention policy, and reconcile changes with Razorpay before live use. |
 | 9. Test Mode validation | Verify duplicate confirmation, two tabs, timeout and missed callback recovery, cancellation, ownership, and a full test checkout. Run focused tests at each earlier stage too. |
 
+**Stage 3 local checkpoint.** The checkout endpoint reuses the Stage 2
+reservation and Razorpay REST client. The request with the creation claim
+sends the frozen amount in paise and the saved receipt. Later requests
+recover by receipt until the provider order ID has been attached. The
+existing campaign payment control shows **Preparing checkout** or
+**Checkout ready**. Stage 4 opens the saved order in Checkout.
+
+The PostgreSQL [order test](../scripts/ad-campaign-order.test.ts) used a
+fake Razorpay server response. It checked one POST across overlapping
+requests, pending state after a lost response, rejection of mismatched
+amount and receipt, and reuse of the saved order ID and status. The Stage 2
+concurrency test also passed. The developer independently found the prepared
+₹1.00 order in the Razorpay Test Mode dashboard with order status **Created**.
+
+**Stage 3 retry follow-up.** A create request rejected by Razorpay with its
+documented authentication failure (`401`) shows **Retry checkout**. An
+explicit retry claims the current rejected attempt under the same campaign
+lock and sends the original receipt and frozen amount. The attempt number
+prevents stale tabs from claiming a newer rejection. A timeout or other
+uncertain outcome stays on receipt lookup, and an empty lookup still needs
+operator review if it persists. See [Razorpay's order creation errors](https://razorpay.com/docs/api/orders/create/#errors).
+
+The new PostgreSQL regression first failed with **Preparing checkout**
+instead of a definite rejection. With the additive migration applied to both
+local databases, it passed with one retry across overlapping requests, stale
+retry rejection, and lookup-only handling after a lost retry response. This
+check used a fake Razorpay response.
+
 Use `pnpm dev:local start` to start the isolated stack and apply migrations.
 The API reads the gitignored `.env.hodivo-dev-razorpay` file. It expects
 `HODIVO_RAZORPAY_TEST_KEY_ID` and `HODIVO_RAZORPAY_TEST_KEY_SECRET`. Check

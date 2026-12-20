@@ -1,0 +1,288 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { EventEmitter, once } from 'node:events';
+import test from 'node:test';
+import { prisma } from '../src/db.js';
+import { campaignPayment } from '../src/lib/ad-campaign-payment.js';
+import { razorpayTestClient } from '../src/lib/razorpay-test.js';
+
+test(
+  'Razorpay order preparation shares one POST and recovers a lost response',
+  {
+    skip: process.env.HODIVO_TEST_CAMPAIGN_RESERVATION !== '1',
+  },
+  async (context) => {
+    const database = new URL(process.env.DATABASE_URL ?? '');
+    assert.equal(database.hostname, '127.0.0.1');
+    assert.equal(database.port, '55432');
+    assert.equal(database.pathname, '/hodivo');
+
+    const originalKey = process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+    const originalSecret = process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+    process.env.HODIVO_RAZORPAY_TEST_KEY_ID = 'rzp_test_fixture';
+    process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = 'fixture-secret';
+    const ownerId = randomUUID();
+    const provider = new EventEmitter();
+    const createSent = once(provider, 'create');
+    let createCalls = 0;
+    let savedProviderOrder:
+      | {
+          id: string;
+          receipt: string;
+          amount: number;
+          currency: string;
+          status: string;
+        }
+      | undefined;
+    let lookup: 'empty' | 'wrong-amount' | 'wrong-receipt' | 'exact' = 'empty';
+
+    context.mock.method(
+      globalThis,
+      'fetch',
+      async (input: string, init?: RequestInit) => {
+        const url = new URL(input);
+        assert.equal(url.origin, 'https://api.razorpay.com');
+        assert.equal(url.pathname, '/v1/orders');
+        if (init?.method === 'POST') {
+          createCalls++;
+          assert.equal(createCalls, 1, 'Only the reservation owner may POST');
+          const payload = JSON.parse(String(init.body)) as {
+            receipt: string;
+            amount: number;
+            currency: string;
+            partial_payment: boolean;
+          };
+          assert.equal(payload.amount, 100);
+          assert.equal(payload.currency, 'INR');
+          assert.equal(payload.partial_payment, false);
+          savedProviderOrder = {
+            id: `order_fixture${createCalls}`,
+            receipt: payload.receipt,
+            amount: payload.amount,
+            currency: payload.currency,
+            status: 'created',
+          };
+          const finishCreate = once(provider, 'finish');
+          provider.emit('create');
+          await finishCreate;
+          throw new Error('Simulated lost Razorpay create response');
+        }
+        assert.equal(
+          url.searchParams.get('receipt'),
+          savedProviderOrder?.receipt,
+        );
+        const items =
+          lookup === 'empty' || !savedProviderOrder
+            ? []
+            : [
+                {
+                  ...savedProviderOrder,
+                  amount: lookup === 'wrong-amount' ? 101 : 100,
+                  receipt:
+                    lookup === 'wrong-receipt'
+                      ? 'unrelated-receipt'
+                      : savedProviderOrder.receipt,
+                },
+              ];
+        return Response.json({ items });
+      },
+    );
+
+    try {
+      const gateway = razorpayTestClient();
+      assert.ok(gateway);
+      await prisma.authUser.create({
+        data: {
+          id: ownerId,
+          name: 'Order fixture',
+          email: `${ownerId}@example.invalid`,
+        },
+      });
+      const campaign = await prisma.adCampaign.create({
+        data: {
+          authUserId: ownerId,
+          draftId: randomUUID(),
+          budgetPaise: 100n,
+          creative: {},
+        },
+      });
+      const alice = campaignPayment(ownerId, campaign.id, 'checkout', gateway);
+      void alice.catch(() => undefined);
+      await Promise.race([
+        createSent,
+        alice.then(() =>
+          assert.fail('Checkout returned before the create request'),
+        ),
+      ]);
+      try {
+        const bob = await campaignPayment(
+          ownerId,
+          campaign.id,
+          'checkout',
+          gateway,
+        );
+        assert.equal(bob?.preparation, 'preparing');
+        assert.equal(bob?.order, null);
+      } finally {
+        provider.emit('finish');
+      }
+      assert.equal((await alice)?.preparation, 'preparing');
+
+      const pending = await campaignPayment(
+        ownerId,
+        campaign.id,
+        'checkout',
+        gateway,
+      );
+      assert.equal(pending?.preparation, 'preparing');
+      assert.equal(pending?.order, null);
+      for (const mismatch of ['wrong-amount', 'wrong-receipt'] as const) {
+        lookup = mismatch;
+        await assert.rejects(
+          campaignPayment(ownerId, campaign.id, 'checkout', gateway),
+          /Unexpected Razorpay order/,
+        );
+      }
+      lookup = 'exact';
+      const recovered = await campaignPayment(
+        ownerId,
+        campaign.id,
+        'checkout',
+        gateway,
+      );
+      assert.equal(recovered?.preparation, 'ready');
+      assert.equal(recovered?.order?.id, 'order_fixture1');
+      const persisted = await prisma.adCampaignPaymentOrder.findUniqueOrThrow({
+        where: { campaignId: campaign.id },
+      });
+      assert.equal(persisted.receipt, savedProviderOrder?.receipt);
+      assert.equal(persisted.providerOrderId, 'order_fixture1');
+      assert.equal(persisted.providerStatus, 'created');
+      const repeated = await campaignPayment(
+        ownerId,
+        campaign.id,
+        'checkout',
+        gateway,
+      );
+      assert.deepEqual(repeated?.order, recovered?.order);
+      assert.equal(createCalls, 1);
+    } finally {
+      provider.emit('finish');
+      if (originalKey === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_ID = originalKey;
+      if (originalSecret === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = originalSecret;
+      await prisma.authUser.deleteMany({ where: { id: ownerId } });
+      await prisma.$disconnect();
+    }
+  },
+);
+
+test(
+  'only a definite rejection permits one retry of the same reservation',
+  {
+    skip: process.env.HODIVO_TEST_CAMPAIGN_RESERVATION !== '1',
+  },
+  async (context) => {
+    const database = new URL(process.env.DATABASE_URL ?? '');
+    assert.equal(database.hostname, '127.0.0.1');
+    assert.equal(database.port, '55432');
+    assert.equal(database.pathname, '/hodivo');
+
+    const originalKey = process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+    const originalSecret = process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+    process.env.HODIVO_RAZORPAY_TEST_KEY_ID = 'rzp_test_fixture';
+    process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = 'fixture-secret';
+    const requests: unknown[] = [];
+    context.mock.method(
+      globalThis,
+      'fetch',
+      async (_url: string, init?: RequestInit) => {
+        if (init?.method !== 'POST') return Response.json({ items: [] });
+        const body = JSON.parse(String(init.body));
+        requests.push(body);
+        if (requests.length <= 2) return new Response(null, { status: 401 });
+        return new Response('{"id":', { status: 200 });
+      },
+    );
+
+    const gateway = razorpayTestClient();
+    assert.ok(gateway);
+    const ownerId = randomUUID();
+    try {
+      await prisma.authUser.create({
+        data: {
+          id: ownerId,
+          name: 'Retry fixture',
+          email: `${ownerId}@example.invalid`,
+        },
+      });
+      const campaign = await prisma.adCampaign.create({
+        data: {
+          authUserId: ownerId,
+          draftId: randomUUID(),
+          budgetPaise: 100n,
+          creative: {},
+        },
+      });
+      const prepare = (retryAttempt?: number) =>
+        campaignPayment(
+          ownerId,
+          campaign.id,
+          'checkout',
+          gateway,
+          retryAttempt,
+        );
+
+      assert.equal(await prepare(1), null);
+      assert.equal(requests.length, 0);
+      assert.equal(
+        await prisma.adCampaignPaymentOrder.findUnique({
+          where: { campaignId: campaign.id },
+        }),
+        null,
+      );
+
+      const rejected = await prepare();
+      assert.equal(rejected?.preparation, 'rejected');
+      assert.ok(rejected.retryAttempt);
+      assert.equal((await prepare())?.retryAttempt, rejected.retryAttempt);
+      assert.equal(requests.length, 1);
+
+      await Promise.all([
+        prepare(rejected.retryAttempt),
+        prepare(rejected.retryAttempt),
+      ]);
+      assert.equal(requests.length, 2);
+      assert.deepEqual(requests[0], requests[1]);
+
+      const rejectedAgain = await prepare(rejected.retryAttempt);
+      assert.equal(rejectedAgain?.preparation, 'rejected');
+      assert.ok(rejectedAgain.retryAttempt);
+      assert.notEqual(rejectedAgain.retryAttempt, rejected.retryAttempt);
+      assert.equal(requests.length, 2);
+
+      assert.equal(
+        (await prepare(rejectedAgain.retryAttempt))?.preparation,
+        'preparing',
+      );
+      assert.equal(
+        (await prepare(rejectedAgain.retryAttempt))?.preparation,
+        'preparing',
+      );
+      assert.equal(requests.length, 3);
+      assert.deepEqual(requests[0], requests[2]);
+    } finally {
+      if (originalKey === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_ID = originalKey;
+      if (originalSecret === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = originalSecret;
+      await prisma.authUser.deleteMany({ where: { id: ownerId } });
+      await prisma.$disconnect();
+    }
+  },
+);

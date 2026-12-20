@@ -1000,6 +1000,8 @@ model AdCampaignPaymentOrder {
   amountPaise     BigInt
   currency        String                        @default("INR") @db.VarChar(3)
   providerStatus  AdCampaignPaymentOrderStatus?
+  creationAttempt Int                           @default(1)
+  creationRejected Boolean                      @default(false)
   createdAt       DateTime                      @default(now())
   updatedAt       DateTime                      @updatedAt
   campaign        AdCampaign                    @relation(fields: [campaignId], references: [id], onDelete: Cascade)

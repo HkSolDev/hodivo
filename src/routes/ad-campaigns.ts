@@ -4,12 +4,15 @@ import {
   createOriginGuard,
   createSessionGuard,
 } from '../auth/require-session.js';
-import { isLocalAdvertiserEnabled } from '../lib/ad-artwork.js';
+import { adUuid, isLocalAdvertiserEnabled } from '../lib/ad-artwork.js';
 import {
   listLocalCampaigns,
   parseCampaignRequest,
   saveLocalCampaign,
 } from '../lib/ad-campaign.js';
+
+import { campaignPayment } from '../lib/ad-campaign-payment.js';
+import { razorpayTestClient } from '../lib/razorpay-test.js';
 
 export function registerAdCampaignRoutes(
   app: FastifyInstance,
@@ -65,4 +68,56 @@ export function registerAdCampaignRoutes(
       }
     },
   );
+
+  for (const action of ['checkout', 'confirm'] as const) {
+    app.post<{ Params: { id: string } }>(
+      `/api/ad-campaigns/:id/${action}`,
+      { preHandler, onRequest: createOriginGuard(auth) },
+      async (request, reply) => {
+        if (!request.authUserId)
+          return reply
+            .code(401)
+            .send({ error: 'Sign in to fund your campaign.' });
+        const gateway = isLocalAdvertiserEnabled() && razorpayTestClient();
+        if (!gateway)
+          return reply
+            .code(503)
+            .send({ error: 'Razorpay Test Mode is unavailable.' });
+        if (!adUuid.test(request.params.id))
+          return reply.code(404).send({ error: 'Campaign unavailable.' });
+        let retryAttempt: number | undefined;
+        if (action === 'checkout' && request.body !== undefined) {
+          const body = request.body;
+          if (
+            !body ||
+            typeof body !== 'object' ||
+            Object.keys(body).length !== 1 ||
+            !('retryAttempt' in body) ||
+            typeof body.retryAttempt !== 'number' ||
+            !Number.isInteger(body.retryAttempt) ||
+            body.retryAttempt < 1 ||
+            body.retryAttempt >= 2_147_483_647
+          )
+            return reply.code(400).send({ error: 'Invalid checkout retry.' });
+          retryAttempt = body.retryAttempt;
+        }
+        try {
+          const result = await campaignPayment(
+            request.authUserId,
+            request.params.id,
+            action,
+            gateway,
+            retryAttempt,
+          );
+          return (
+            result ?? reply.code(404).send({ error: 'Campaign unavailable.' })
+          );
+        } catch {
+          return reply
+            .code(503)
+            .send({ error: 'Could not check payment. Try again.' });
+        }
+      },
+    );
+  }
 }

@@ -11,8 +11,10 @@ import {
   VIEW_COST_PAISE,
   formatCampaignMoney,
   getCampaignBudget,
+  getCampaignDelivery,
 } from '../../../lib/advertise/campaign-budget';
 import styles from './ad-editor.module.css';
+import { CampaignPayment } from '../campaign-payment';
 import layout from './campaign-setup.module.css';
 
 const counts = new Intl.NumberFormat('en-IN');
@@ -36,7 +38,9 @@ export function CampaignSetup({
   const amountInput = useRef<HTMLInputElement>(null);
   const headingId = useId();
   const helpId = useId();
-  const budget = getCampaignBudget(amount);
+  const budget = campaign
+    ? getCampaignDelivery(campaign.budgetPaise)
+    : getCampaignBudget(amount);
   useEffect(() => heading.current?.focus(), [showPayment]);
   useEffect(() => {
     if (saveError && !saving) amountInput.current?.focus();
@@ -78,10 +82,7 @@ export function CampaignSetup({
             Campaign amount{' '}
             <strong>{formatCampaignMoney(campaign.budgetPaise)}</strong>
           </p>
-          <p className={styles.fieldHelp}>
-            Campaign saved in My ads as Awaiting payment. Checkout is
-            unavailable in this preview.
-          </p>
+          <CampaignPayment key={campaign.id} campaign={campaign} />
         </>
       ) : (
         <>

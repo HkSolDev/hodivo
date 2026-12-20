@@ -1,0 +1,96 @@
+'use client';
+
+import { useState } from 'react';
+import styles from './advertise.module.css';
+import {
+  checkCampaignPayment,
+  prepareCampaignCheckout,
+  type AdCampaignSummary,
+  type CampaignPaymentResult,
+} from '@/lib/advertise/ad-campaign-client';
+import { formatCampaignMoney } from '@/lib/advertise/campaign-budget';
+
+type PendingAction = 'prepare' | 'status' | 'check' | null;
+
+function paymentStatus(
+  pending: PendingAction,
+  preparation: CampaignPaymentResult['preparation'],
+) {
+  if (pending === 'prepare') return 'Preparing checkout…';
+  if (pending === 'status') return 'Checking checkout status…';
+  if (pending === 'check') return 'Checking test payment…';
+  if (preparation === 'preparing') return 'Preparing checkout';
+  if (preparation === 'ready') return 'Checkout ready';
+  if (preparation === 'rejected') return 'Checkout could not be prepared';
+  return 'Awaiting payment';
+}
+
+export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
+  const [result, setResult] = useState<CampaignPaymentResult>();
+  const [pending, setPending] = useState<PendingAction>(null);
+  const [error, setError] = useState('');
+  const current = result?.campaign ?? campaign;
+  const preparation = result?.preparation ?? null;
+  const isPreparing = preparation === 'preparing';
+  const retryAttempt = result?.retryAttempt ?? undefined;
+  const prepareLabel = isPreparing
+    ? 'Check checkout status'
+    : retryAttempt === undefined
+      ? 'Prepare checkout'
+      : 'Retry checkout';
+
+  async function update(action: Exclude<PendingAction, null>) {
+    setPending(action);
+    setError('');
+    try {
+      setResult(
+        action === 'check'
+          ? await checkCampaignPayment(campaign.id)
+          : await prepareCampaignCheckout(campaign.id, retryAttempt),
+      );
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Could not check payment.',
+      );
+    } finally {
+      setPending(null);
+    }
+  }
+
+  if (current.status === 'funded') {
+    return (
+      <p role="status">
+        Funded {formatCampaignMoney(current.fundedPaise)} · Spent{' '}
+        {formatCampaignMoney(current.spentPaise)} · Remaining{' '}
+        {formatCampaignMoney(current.remainingPaise)}
+      </p>
+    );
+  }
+
+  return (
+    <div>
+      <p role="status">{paymentStatus(pending, preparation)}</p>
+      {preparation !== 'ready' && (
+        <button
+          className={`button ${styles.continueButton}`}
+          type="button"
+          disabled={pending !== null}
+          onClick={() => void update(isPreparing ? 'status' : 'prepare')}
+        >
+          {prepareLabel}
+        </button>
+      )}{' '}
+      {current.checkoutStarted && (
+        <button
+          className="button button-secondary"
+          type="button"
+          disabled={pending !== null}
+          onClick={() => void update('check')}
+        >
+          Check payment
+        </button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}

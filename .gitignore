@@ -9,6 +9,7 @@ downloads
 *.tsbuildinfo
 .env
 .env.hodivo-dev-auth
+.env.hodivo-dev-razorpay
 .hodivo-dev-token
 .hodivo-dev-auth-secret
 

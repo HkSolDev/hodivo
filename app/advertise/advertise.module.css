@@ -208,6 +208,11 @@
   overflow-wrap: anywhere;
 }
 
+.campaignRow {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
 .adRow small {
   display: block;
   color: var(--muted);
@@ -215,4 +220,21 @@
 
 a.adRow:hover strong {
   text-decoration: underline;
+}
+
+button.continueButton {
+  background: #161616;
+  color: #fff;
+  border-color: #454545;
+  border-bottom-color: #080808;
+  box-shadow: 0 2px 0 #080808, var(--shadow-sm);
+}
+
+button.continueButton:hover:not(:disabled) {
+  background: #292929;
+}
+
+button.continueButton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #080808, var(--shadow-xs);
 }

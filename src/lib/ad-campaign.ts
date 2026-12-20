@@ -23,11 +23,14 @@ export function parseCampaignRequest(body: unknown) {
 
 type CampaignInput = NonNullable<ReturnType<typeof parseCampaignRequest>>;
 
-function campaignSummary(row: {
+export function campaignSummary(row: {
   id: string;
   draftId: string;
   creative: unknown;
   budgetPaise: bigint;
+  fundedPaise: bigint;
+  spentPaise: bigint;
+  razorpayOrderId: string | null;
 }) {
   const creative = row.creative;
   const headline =
@@ -42,7 +45,14 @@ function campaignSummary(row: {
     draftId: row.draftId,
     headline,
     budgetPaise: Number(row.budgetPaise),
-    status: 'awaiting-payment' as const,
+    fundedPaise: Number(row.fundedPaise),
+    spentPaise: Number(row.spentPaise),
+    remainingPaise: Number(row.fundedPaise - row.spentPaise),
+    checkoutStarted: row.razorpayOrderId !== null,
+    status:
+      row.fundedPaise > 0n
+        ? ('funded' as const)
+        : ('awaiting-payment' as const),
   };
 }
 
