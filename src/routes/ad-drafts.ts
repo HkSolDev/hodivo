@@ -17,7 +17,7 @@ import {
   writeAdArtwork,
   adUuid,
   getAdDraftCutoff,
-  isLocalAdvertiserEnabled,
+  isAdDraftsEnabled,
 } from '../lib/ad-artwork.js';
 
 const unavailable = { error: 'This draft is unavailable.' };
@@ -36,14 +36,14 @@ export function registerAdDraftRoutes(
     await checkSession(request, reply);
     reply.header('cache-control', 'private, no-store');
   };
-  const local = isLocalAdvertiserEnabled();
+  const draftsEnabled = isAdDraftsEnabled();
 
   app.get(
     '/api/ad-drafts/advertiser-status',
     { preHandler },
     async (request, reply) => {
       if (!request.authUserId) return reply.code(401).send(unavailable);
-      if (!local) return { isAdvertiser: false };
+      if (!draftsEnabled) return { isAdvertiser: false };
 
       const user = await prismaRead.authUser.findUnique({
         where: { id: request.authUserId },
@@ -60,7 +60,7 @@ export function registerAdDraftRoutes(
   app.get('/api/ad-drafts', { preHandler }, async (request, reply) => {
     const authUserId = request.authUserId;
     if (!authUserId) return reply.code(401).send(unavailable);
-    if (!local) return reply.code(503).send(unavailable);
+    if (!draftsEnabled) return reply.code(503).send(unavailable);
 
     const expired = await prismaRead.adDraft.findMany({
       where: {
@@ -137,7 +137,7 @@ export function registerAdDraftRoutes(
       const authUserId = request.authUserId;
       const { draftId } = request.params;
       if (!authUserId) return reply.code(401).send(unavailable);
-      if (!local) return reply.code(503).send(unavailable);
+      if (!draftsEnabled) return reply.code(503).send(unavailable);
       if (!adUuid.test(draftId)) return reply.code(404).send(unavailable);
       const draft = await prismaRead.adDraft.findFirst({
         where: {
@@ -175,7 +175,7 @@ export function registerAdDraftRoutes(
       const authUserId = request.authUserId;
       const { draftId } = request.params;
       if (!authUserId) return reply.code(401).send(unavailable);
-      if (!local) return reply.code(503).send(unavailable);
+      if (!draftsEnabled) return reply.code(503).send(unavailable);
       if (!adUuid.test(draftId)) return reply.code(404).send(unavailable);
 
       // Keep the expired record so a stale editor cannot recreate the draft.
@@ -202,7 +202,7 @@ export function registerAdDraftRoutes(
     handler: async (request, reply) => {
       const authUserId = request.authUserId;
       if (!authUserId) return reply.code(401).send(unavailable);
-      if (!local) return reply.code(503).send(unavailable);
+      if (!draftsEnabled) return reply.code(503).send(unavailable);
       const { draftId } = request.params;
       if (!adUuid.test(draftId))
         return reply.code(400).send({ error: 'Invalid draft ID.' });
