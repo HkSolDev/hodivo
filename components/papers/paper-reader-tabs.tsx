@@ -14,10 +14,12 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
     'question',
   );
   const hasQuestionPaper = Boolean(
+    safePaperPdfUrl(paper.questionPaperReaderUrl) ||
     safePaperPdfUrl(paper.questionPaperR2Url) ||
     safePaperPdfUrl(paper.questionPaperOfficialUrl),
   );
   const hasAnswerKey = Boolean(
+    safePaperPdfUrl(paper.answerKeyReaderUrl) ||
     safePaperPdfUrl(paper.answerKeyR2Url) ||
     safePaperPdfUrl(paper.answerKeyOfficialUrl),
   );
@@ -63,6 +65,7 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
         <PdfCanvasViewer
           key="question"
           inlineOnly
+          readerUrl={paper.questionPaperReaderUrl}
           url={paper.questionPaperR2Url}
           officialUrl={paper.questionPaperOfficialUrl}
           sizeBytes={paper.questionPaperSizeBytes}
@@ -72,6 +75,7 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
         <PdfCanvasViewer
           key="answer"
           inlineOnly
+          readerUrl={paper.answerKeyReaderUrl}
           url={paper.answerKeyR2Url}
           officialUrl={paper.answerKeyOfficialUrl}
           sizeBytes={paper.answerKeySizeBytes}

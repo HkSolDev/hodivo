@@ -217,6 +217,9 @@ async function processAsset({
   const officialUrlRaw = isQuestionPaper
     ? item.questionPaperOfficialUrl
     : item.answerKeyOfficialUrl;
+  const readerUrl = isQuestionPaper
+    ? item.questionPaperReaderUrl
+    : item.answerKeyReaderUrl;
   const existingR2Url = isQuestionPaper
     ? item.questionPaperR2Url
     : item.answerKeyR2Url;
@@ -232,7 +235,8 @@ async function processAsset({
   const hasLocalPath =
     typeof localPathRaw === 'string' && localPathRaw.trim().length > 0;
   const needsFetchUpload =
-    !existingR2Url && (hasLocalPath || Boolean(validatedOfficialUrl));
+    !existingR2Url &&
+    (hasLocalPath || (readerUrl == null && Boolean(validatedOfficialUrl)));
 
   const r2Key = buildPaperR2Key(examKey, slug, kind);
 
@@ -244,7 +248,7 @@ async function processAsset({
       console.log(
         `[DRY-RUN] WOULD compress & upload ${kind} for ${examKey}/${slug} (localSha=${localSha.slice(0, 12)}, bytes=${localBuf.length}) -> ${r2Key}`,
       );
-    } else if (validatedOfficialUrl && !existingR2Url) {
+    } else if (validatedOfficialUrl && needsFetchUpload) {
       console.log(
         `[DRY-RUN] WOULD fetch, compress & upload ${kind} for ${examKey}/${slug} from ${validatedOfficialUrl} -> ${r2Key}`,
       );
@@ -340,6 +344,8 @@ async function processAsset({
 }
 
 const OPTIONAL_METADATA_FIELDS = [
+  'questionPaperReaderUrl',
+  'answerKeyReaderUrl',
   'stageOrPaper',
   'language',
   'questionCount',

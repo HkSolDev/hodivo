@@ -110,7 +110,7 @@ export function createPublicPapersCache(
     database: typeof prismaRead = prismaRead,
   ) {
     return cachedRead(
-      `hodivo:papers:detail:v1:${examKey}:${slug}`,
+      `hodivo:papers:detail:v2:${examKey}:${slug}`,
       () => getPublicPaperDetail(examKey, slug, database),
       database,
     );

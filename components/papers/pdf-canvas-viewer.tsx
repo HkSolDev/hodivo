@@ -8,7 +8,7 @@ import type { PdfReader } from '../../lib/prepare-file/pdf';
 import { loadVendorScript, vendorRoot } from '../../lib/prepare-file/vendor';
 import {
   formatFileSize,
-  paperPdfProxyUrl,
+  paperReaderPdfUrl,
   PDF_VIEWER_LOAD_OPTIONS,
   safePaperPdfUrl,
 } from './papers-data';
@@ -20,25 +20,27 @@ const pdfWorkerUrl = `${vendorRoot}/pdfjs/pdf.worker.min.js`;
 export function PdfCanvasViewer({
   url: rawUrl,
   officialUrl: rawOfficialUrl,
+  readerUrl,
   sizeBytes,
   label,
   inlineOnly = false,
 }: {
   url: string | null | undefined;
   officialUrl?: string | null;
+  readerUrl?: string | null;
   sizeBytes?: number | null;
   label: string;
   inlineOnly?: boolean;
 }) {
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
-  const hostedUrl = safePaperPdfUrl(rawUrl);
-  const url =
-    paperPdfProxyUrl(hostedUrl) ||
-    hostedUrl ||
-    (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
-      ? '/api/papers/kerala-assistant-2024-answer-key'
-      : paperPdfProxyUrl(officialUrl)) ||
-    officialUrl;
+  const [failedReaderUrl, setFailedReaderUrl] = useState<string | null>(null);
+  const directUrl = safePaperPdfUrl(readerUrl);
+  const legacyUrl = paperReaderPdfUrl(null, rawUrl, officialUrl);
+  const url = paperReaderPdfUrl(
+    directUrl === failedReaderUrl ? null : directUrl,
+    rawUrl,
+    officialUrl,
+  );
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfReader | null>(null);
@@ -95,6 +97,10 @@ export function PdfCanvasViewer({
         setStatus('ready');
       } catch {
         if (cancelled) return;
+        if (directUrl && url === directUrl && legacyUrl && legacyUrl !== url) {
+          setFailedReaderUrl(directUrl);
+          return;
+        }
         setStatus('error');
         setErrorMessage('Could not load this PDF preview.');
       }
@@ -108,7 +114,7 @@ export function PdfCanvasViewer({
       void docRef.current?.destroy?.();
       docRef.current = null;
     };
-  }, [url]);
+  }, [url, directUrl, legacyUrl]);
 
   useEffect(() => {
     const scroll = scrollRef.current;

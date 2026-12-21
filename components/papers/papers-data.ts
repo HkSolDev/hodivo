@@ -31,6 +31,8 @@ export interface PublicPaperSummaryItem {
 }
 
 export interface PublicPaperDetailItem extends PublicPaperSummaryItem {
+  questionPaperReaderUrl?: string | null;
+  answerKeyReaderUrl?: string | null;
   previewQuestions?: unknown;
   createdAt?: string;
 }
@@ -171,6 +173,23 @@ export function allowedPaperPdfUrl(value: unknown): string | null {
 export function paperPdfProxyUrl(officialUrl: unknown): string | null {
   const url = allowedPaperPdfUrl(officialUrl);
   return url ? `/api/papers/official-pdf?url=${encodeURIComponent(url)}` : null;
+}
+
+export function paperReaderPdfUrl(
+  readerUrl: string | null | undefined,
+  r2Url: string | null | undefined,
+  officialUrl: string | null,
+): string | null {
+  const hostedUrl = safePaperPdfUrl(r2Url);
+  return (
+    safePaperPdfUrl(readerUrl) ||
+    paperPdfProxyUrl(hostedUrl) ||
+    hostedUrl ||
+    (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
+      ? '/api/papers/kerala-assistant-2024-answer-key'
+      : paperPdfProxyUrl(officialUrl)) ||
+    officialUrl
+  );
 }
 
 export function formatFileSize(

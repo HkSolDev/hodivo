@@ -11,6 +11,7 @@ import {
   papersIndexMetadata,
   normalizePreviewQuestions,
   paperPdfProxyUrl,
+  paperReaderPdfUrl,
   PDF_VIEWER_LOAD_OPTIONS,
 } from '../components/papers/papers-data.js';
 import { buildSitemapEntries } from '../app/sitemap.js';
@@ -437,4 +438,20 @@ test('Kerala PDF endpoint forwards byte ranges and streams the response', async 
   assert.equal(response.status, 206);
   assert.equal(response.headers.get('content-range'), 'bytes 0-2/3');
   assert.equal(await response.text(), 'pdf');
+});
+
+test('direct reader PDF URLs take precedence over legacy hosted and proxy paths', () => {
+  const legacyOfficial = 'https://cdn-images.prepp.in/paper.pdf';
+  const hosted = 'https://files.hodivo.app/papers/legacy.pdf';
+  for (const reader of [
+    'https://cdn.example.org/document/123',
+    legacyOfficial,
+  ]) {
+    assert.equal(paperReaderPdfUrl(reader, hosted, legacyOfficial), reader);
+  }
+  assert.equal(paperReaderPdfUrl(undefined, hosted, legacyOfficial), hosted);
+  assert.equal(
+    paperReaderPdfUrl(undefined, null, legacyOfficial),
+    paperPdfProxyUrl(legacyOfficial),
+  );
 });

@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   AnswerKeyStatus,
@@ -65,6 +66,8 @@ export interface ValidatedImportPaper {
   questionCount: number | null;
   durationMinutes: number | null;
   maxMarks: number | null;
+  questionPaperReaderUrl: string | null;
+  answerKeyReaderUrl: string | null;
   questionPaperR2Url: string | null;
   questionPaperOfficialUrl: string | null;
   questionPaperHash: string | null;
@@ -233,6 +236,34 @@ function sanitizePaperHttpUrl(trimmed: string): string | null {
   } catch {
     return null;
   }
+}
+
+function validateOptionalReaderUrl(
+  raw: unknown,
+  field: 'questionPaperReaderUrl' | 'answerKeyReaderUrl',
+): string | null {
+  const code = 'invalid_reader_url';
+  const value = validateOptionalLine(raw, code, field, MAX_URL_LENGTH);
+  if (value === null) return null;
+
+  const parsed = URL.parse(value);
+  const host = parsed?.hostname.replace(/\.$/, '') ?? '';
+  if (
+    !parsed ||
+    parsed.protocol !== 'https:' ||
+    parsed.username ||
+    parsed.password ||
+    !host.includes('.') ||
+    isIP(host) ||
+    /\.(?:localhost|local|internal|home\.arpa)$/.test(host)
+  ) {
+    throw new ImportItemError(
+      code,
+      `${field} must be an HTTPS URL with a public hostname and no credentials.`,
+    );
+  }
+
+  return parsed.href;
 }
 
 function validateOptionalOfficialUrl(
@@ -481,6 +512,14 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
     questionCount,
     durationMinutes,
     maxMarks,
+    questionPaperReaderUrl: validateOptionalReaderUrl(
+      raw.questionPaperReaderUrl,
+      'questionPaperReaderUrl',
+    ),
+    answerKeyReaderUrl: validateOptionalReaderUrl(
+      raw.answerKeyReaderUrl,
+      'answerKeyReaderUrl',
+    ),
     questionPaperR2Url,
     questionPaperOfficialUrl,
     questionPaperHash,
@@ -551,6 +590,8 @@ async function upsertExamPaperInTx(
         questionCount: item.questionCount,
         durationMinutes: item.durationMinutes,
         maxMarks: item.maxMarks,
+        questionPaperReaderUrl: item.questionPaperReaderUrl,
+        answerKeyReaderUrl: item.answerKeyReaderUrl,
         questionPaperR2Url: item.questionPaperR2Url,
         questionPaperOfficialUrl: item.questionPaperOfficialUrl,
         questionPaperHash: item.questionPaperHash,
@@ -620,6 +661,14 @@ async function upsertExamPaperInTx(
     : (item.autoCheckEnabled ?? existing.autoCheckEnabled);
 
   const patch: Prisma.ExamPaperUpdateInput = {};
+  for (const field of [
+    'questionPaperReaderUrl',
+    'answerKeyReaderUrl',
+  ] as const) {
+    if (item[field] !== null && item[field] !== existing[field]) {
+      patch[field] = item[field];
+    }
+  }
   if (nextExamName !== existing.examName) patch.examName = nextExamName;
   if (nextTitle !== existing.title) patch.title = nextTitle;
   if (nextYear !== existing.year) patch.year = nextYear;

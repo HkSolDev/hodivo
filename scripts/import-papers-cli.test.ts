@@ -560,3 +560,26 @@ test('import-papers CLI: --precompressed uploads local PDF directly without re-r
   )[0];
   assert.equal(posted.questionPaperSizeBytes, pdfBuf.length);
 });
+
+test('CLI passes reader URLs and official landing URLs through without fetching or uploading', async (t) => {
+  const api = await startMockAdminAndOfficialServer({});
+  t.after(() => api.close());
+
+  const paper = {
+    examKey: 'test-exam',
+    slug: 'test-paper',
+    examName: 'Test Exam',
+    title: 'Test paper',
+    year: 2026,
+    questionPaperOfficialUrl: `${api.baseUrl}/official/questions`,
+    answerKeyOfficialUrl: `${api.baseUrl}/official/answers`,
+    questionPaperReaderUrl: 'https://cdn.example.org/document/q',
+    answerKeyReaderUrl: 'https://cdn.example.org/document/a',
+  };
+  const result = await runImportPapersCli(['-', '--http', api.baseUrl], {
+    env: { INGEST_TOKEN: 'fictional-cli-credential' },
+    stdinText: JSON.stringify([paper]),
+  });
+  assert.equal(result.code, 0, result.stderr);
+  assert.deepEqual(api.posts[0]?.body.papers, [paper]);
+});

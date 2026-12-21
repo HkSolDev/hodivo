@@ -26,6 +26,8 @@ export const publicPaperSummaryFields = {
 
 export const publicPaperDetailFields = {
   ...publicPaperSummaryFields,
+  questionPaperReaderUrl: true,
+  answerKeyReaderUrl: true,
   previewQuestions: true,
   createdAt: true,
 } satisfies Prisma.ExamPaperSelect;

@@ -780,10 +780,12 @@ model ExamPaper {
   questionCount            Int?
   durationMinutes          Int?
   maxMarks                 Int?
+  questionPaperReaderUrl   String?
   questionPaperR2Url       String?
   questionPaperOfficialUrl String?
   questionPaperHash        String?
   questionPaperSizeBytes   Int?
+  answerKeyReaderUrl       String?
   answerKeyR2Url           String?
   answerKeyOfficialUrl     String?
   answerKeyHash            String?

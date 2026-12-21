@@ -90,6 +90,10 @@ export default async function PaperDetailPage(props: {
       )
     : undefined;
   const officialAnswerUrl = safePaperPdfUrl(paper.answerKeyOfficialUrl);
+  const hasAnswerKey =
+    safePaperPdfUrl(paper.answerKeyReaderUrl) ||
+    safePaperPdfUrl(paper.answerKeyR2Url) ||
+    officialAnswerUrl;
   const previewQuestions = normalizePreviewQuestions(paper.previewQuestions);
   const breadcrumb = paperBreadcrumbJsonLd([
     { name: 'Home', path: '/' },
@@ -123,7 +127,7 @@ export default async function PaperDetailPage(props: {
           <span>{paper.examName}</span>
           <span>· {paper.year}</span>
           {paper.stageOrPaper ? <span>· {paper.stageOrPaper}</span> : null}
-          {safePaperPdfUrl(paper.answerKeyR2Url) || officialAnswerUrl ? (
+          {hasAnswerKey ? (
             <span className={styles.badge}>
               {answerKeyStatusLabel(paper.answerKeyStatus)}
             </span>
@@ -196,9 +200,12 @@ export default async function PaperDetailPage(props: {
             : paper
         }
       />
-      {useReproducedPdf && !paper.answerKeyR2Url && !officialAnswerUrl && (
+      {useReproducedPdf && !hasAnswerKey && (
         <p className="muted">
-          Question paper reproduction · Official final key pending verification
+          {paper.questionPaperReaderUrl
+            ? 'Question paper reproduction available as a fallback'
+            : 'Question paper reproduction'}{' '}
+          · Official final key pending verification
         </p>
       )}
 
