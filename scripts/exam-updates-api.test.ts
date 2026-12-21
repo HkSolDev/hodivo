@@ -145,7 +145,10 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
   };
   assert.equal(body.items.length, 1);
   assert.equal(body.items[0].stage, 'TIER_1');
-  assert.equal(body.items[0].seoTitle, 'DSSSB Tier I Result 2026 (Post Code 06/24)');
+  assert.equal(
+    body.items[0].seoTitle,
+    'DSSSB Tier I Result 2026 (Post Code 06/24)',
+  );
   assert.equal(body.items[0].nextStage, 'Tier II');
   assert.equal(Object.hasOwn(body.items[0], 'details'), false);
   assert.equal(body.items[0].officialPublishedAt, '2026-11-10T00:00:00.000Z');
