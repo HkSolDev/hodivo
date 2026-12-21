@@ -1,6 +1,13 @@
+import React from 'react';
+
 import Link from 'next/link';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import styles from '../how-it-works/how-it-works.module.css';
+
+const applicationEmail = 'ads@alerts.hodivo.app';
+const applicationLink =
+  `mailto:${applicationEmail}?subject=${encodeURIComponent('Hodivo ad campaign')}` +
+  `&body=${encodeURIComponent('Name or business:\r\nAd text or attached image:\r\nDestination link:\r\nProposed budget:')}`;
 
 export const metadata = publicPageMetadata({
   title: 'Terms',
@@ -61,15 +68,18 @@ export default function TermsPage() {
         <h2 className={styles.cardTitle}>Advertising on Hodivo</h2>
         <p className={styles.cardBody}>
           The <Link href="/advertise">advertising guide</Link> shows sample
-          placements and explains how to apply for a paid campaign. Hodivo
-          reviews applications and confirms pricing, placement, and billing
-          terms before you pay.
+          placements and lets you create an ad.
+        </p>
+        <p className={styles.cardBody}>
+          <a href={applicationLink}>Apply to run a paid campaign</a> by emailing{' '}
+          {applicationEmail} with your name or business, ad text or image,
+          destination link, and proposed budget. Hodivo reviews requests and
+          confirms pricing, placement, and billing terms before payment.
         </p>
         <p className={styles.cardBody}>
           Use images and text you have permission to publish. Describe your
           offer accurately and link to a page where readers can learn about it.
-          Use the contact link in the advertising guide for campaign or billing
-          enquiries.
+          For campaign or billing enquiries, email {applicationEmail}.
         </p>
       </section>
     </article>

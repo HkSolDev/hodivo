@@ -8,11 +8,9 @@ test('advertising sample renders three contextual placement previews without an 
     await import('../app/advertise/page');
   const html = renderToStaticMarkup(createElement(AdvertisePage));
   assert.match(html, /<h1>Advertise on Hodivo<\/h1>/);
-  assert.match(html, /Apply to run a paid campaign/);
-  assert.match(
-    html,
-    /href="mailto:ads@alerts\.hodivo\.app\?subject=[^"]+">Apply to run a paid campaign/,
-  );
+  const header = html.split('</header>')[0];
+  assert.match(header, /href="\/advertise\/new"[^>]*>Create an ad<\/a>/);
+  assert.doesNotMatch(header, /mailto:|Privacy policy|Advertising terms/);
   assert.doesNotMatch(html, /facebook\.com\/profile\.php/);
   assert.match(html, /Create an ad.*Between exam results/);
   assert.match(html, /Get ready to advertise on Hodivo/);
@@ -39,6 +37,21 @@ test('advertising sample renders three contextual placement previews without an 
   );
   assert.doesNotMatch(html, /<script|<iframe|adsbygoogle|<form/);
   assert.equal(metadata.alternates?.canonical, 'https://hodivo.app/advertise');
+});
+
+test('footer links to the advertising policy and Terms carries the paid campaign contact', async () => {
+  const { Footer } = await import('../components/layout/footer');
+  const { default: TermsPage } = await import('../app/terms/page');
+  const footer = renderToStaticMarkup(createElement(Footer));
+  const terms = renderToStaticMarkup(createElement(TermsPage));
+  assert.match(
+    footer,
+    /href="\/terms#advertising"[^>]*><span>Advertising policy<\/span><\/a>/,
+  );
+  assert.match(
+    terms.split('id="advertising"')[1],
+    /href="mailto:ads@alerts\.hodivo\.app\?subject=[^"]+">Apply to run a paid campaign/,
+  );
 });
 
 test('the editor is noindex and shows a sign-in action before exposing ad fields', async () => {

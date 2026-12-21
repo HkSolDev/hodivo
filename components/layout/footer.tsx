@@ -141,6 +141,9 @@ export function Footer() {
           <div className={styles.brandMeta}>
             <FooterLinkItem item={{ href: '/privacy', label: 'Privacy' }} />
             <FooterLinkItem item={{ href: '/terms', label: 'Terms' }} />
+            <FooterLinkItem
+              item={{ href: '/terms#advertising', label: 'Advertising policy' }}
+            />
             <span>hodivo.app · India</span>
           </div>
         </div>

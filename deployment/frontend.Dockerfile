@@ -30,6 +30,7 @@ COPY frontend ./frontend
 COPY public/css ./public/css
 COPY public/auth.md ./public/auth.md
 COPY public/llms.txt ./public/llms.txt
+COPY public/study-planner-*.webp ./public/
 COPY public/prepare-file ./public/prepare-file
 
 # Next serializes API rewrites at build time; use the stable private API alias.
