@@ -378,6 +378,7 @@ test('official CDN PDFs use the same-origin proxy for inline previews', async (t
     ),
   );
   assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(fetch.mock.calls[0]?.arguments[0], official);
 
   const blocked = await getOfficialPaperPdf(
@@ -443,15 +444,65 @@ test('Kerala PDF endpoint forwards byte ranges and streams the response', async 
 test('direct reader PDF URLs take precedence over legacy hosted and proxy paths', () => {
   const legacyOfficial = 'https://cdn-images.prepp.in/paper.pdf';
   const hosted = 'https://files.hodivo.app/papers/legacy.pdf';
-  for (const reader of [
-    'https://cdn.example.org/document/123',
-    legacyOfficial,
-  ]) {
-    assert.equal(paperReaderPdfUrl(reader, hosted, legacyOfficial), reader);
-  }
+  const reader = 'https://cdn.example.org/document/123';
+  assert.equal(paperReaderPdfUrl(reader, hosted, legacyOfficial), reader);
+  assert.equal(
+    paperReaderPdfUrl(legacyOfficial, hosted, legacyOfficial),
+    paperPdfProxyUrl(legacyOfficial),
+  );
   assert.equal(paperReaderPdfUrl(undefined, hosted, legacyOfficial), hosted);
+  assert.equal(paperReaderPdfUrl(null, null, 'https://jkssb.nic.in/'), null);
   assert.equal(
     paperReaderPdfUrl(undefined, null, legacyOfficial),
     paperPdfProxyUrl(legacyOfficial),
   );
+});
+
+test('approved government PDFs use the same proxy for saved and legacy references', () => {
+  for (const pdf of [
+    'https://jkssb.nic.in/Pdf/JUNIOR%20ENGINEER%20(SKILL%20DEVELOPMENT).pdf',
+    'https://jkhighcourt.nic.in/upload/notices/C%20SERIES.pdf',
+  ]) {
+    const proxy = `/api/papers/official-pdf?url=${encodeURIComponent(pdf)}`;
+    assert.equal(paperReaderPdfUrl(pdf, null, new URL(pdf).origin), proxy);
+    assert.equal(paperReaderPdfUrl(null, null, pdf), proxy);
+  }
+  assert.equal(paperPdfProxyUrl('https://jkssb.nic.in:8443/paper.pdf'), null);
+});
+
+test('the reader offers the official landing page when no PDF preview is available', () => {
+  const officialUrl = 'https://jkssb.nic.in/';
+  const html = renderToStaticMarkup(
+    React.createElement(PdfCanvasViewer, {
+      url: null,
+      officialUrl,
+      label: 'Sample question paper',
+      inlineOnly: true,
+    }),
+  );
+  assert.match(html, /PDF preview is not available yet/);
+  assert.match(
+    html,
+    /href="https:\/\/jkssb\.nic\.in\/"[^>]*>Open official source/,
+  );
+  assert.doesNotMatch(html, /<canvas|pdf\.min\.js/);
+});
+
+test('the official PDF proxy rejects HTML upstream responses', async (t) => {
+  const source = 'https://jkhighcourt.nic.in/paper.pdf';
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('<html></html>', {
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      }),
+  );
+  const result = await getOfficialPaperPdf(
+    new Request(
+      `http://localhost/api/papers/official-pdf?url=${encodeURIComponent(source)}`,
+    ),
+  );
+  assert.equal(result.status, 502);
+  assert.equal(await result.text(), 'PDF unavailable');
 });

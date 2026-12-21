@@ -34,13 +34,9 @@ export function PdfCanvasViewer({
 }) {
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
   const [failedReaderUrl, setFailedReaderUrl] = useState<string | null>(null);
-  const directUrl = safePaperPdfUrl(readerUrl);
+  const directUrl = paperReaderPdfUrl(readerUrl, null, null);
   const legacyUrl = paperReaderPdfUrl(null, rawUrl, officialUrl);
-  const url = paperReaderPdfUrl(
-    directUrl === failedReaderUrl ? null : directUrl,
-    rawUrl,
-    officialUrl,
-  );
+  const url = (directUrl === failedReaderUrl ? null : directUrl) ?? legacyUrl;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfReader | null>(null);
@@ -248,10 +244,17 @@ export function PdfCanvasViewer({
     }
   }
 
+  const officialLink = officialUrl && (
+    <a href={officialUrl} target="_blank" rel="noreferrer">
+      Open official source
+    </a>
+  );
+
   if (!url) {
     return (
       <div className={styles.card}>
         <p className="muted">{label} PDF preview is not available yet.</p>
+        {officialLink}
       </div>
     );
   }
@@ -317,7 +320,11 @@ export function PdfCanvasViewer({
           >
             +
           </button>
-          {officialUrl && <span className="small muted">Official source</span>}
+          {status === 'error'
+            ? officialLink
+            : officialUrl && (
+                <span className="small muted">Official source</span>
+              )}
         </div>
         <div className={styles.viewerDownload}>
           {canDownload && url.startsWith('/') ? (

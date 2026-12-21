@@ -158,13 +158,15 @@ const ALLOWED_PDF_PROXY_HOSTS = new Set([
   'imtech.res.in',
   'player.uacdn.net',
   'lbsedp.lbscentre.in',
+  'jkssb.nic.in',
+  'jkhighcourt.nic.in',
 ]);
 
 export function allowedPaperPdfUrl(value: unknown): string | null {
   const url = safePaperPdfUrl(value);
   if (!url) return null;
   const parsed = new URL(url);
-  if (parsed.protocol !== 'https:') return null;
+  if (parsed.protocol !== 'https:' || parsed.port) return null;
   if (!ALLOWED_PDF_PROXY_HOSTS.has(parsed.hostname.toLowerCase())) return null;
   if (!/\.pdf$/i.test(parsed.pathname)) return null;
   return url;
@@ -181,14 +183,16 @@ export function paperReaderPdfUrl(
   officialUrl: string | null,
 ): string | null {
   const hostedUrl = safePaperPdfUrl(r2Url);
+  const official = safePaperPdfUrl(officialUrl);
   return (
+    paperPdfProxyUrl(readerUrl) ||
     safePaperPdfUrl(readerUrl) ||
     paperPdfProxyUrl(hostedUrl) ||
     hostedUrl ||
     (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
       ? '/api/papers/kerala-assistant-2024-answer-key'
       : paperPdfProxyUrl(officialUrl)) ||
-    officialUrl
+    (official && /\.pdf$/i.test(new URL(official).pathname) ? official : null)
   );
 }
 
