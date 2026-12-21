@@ -345,6 +345,7 @@ async function processAsset({
 
 const OPTIONAL_METADATA_FIELDS = [
   'jobId',
+  'seoTitle',
   'questionPaperReaderUrl',
   'answerKeyReaderUrl',
   'stageOrPaper',

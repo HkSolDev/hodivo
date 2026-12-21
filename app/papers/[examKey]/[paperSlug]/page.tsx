@@ -1,3 +1,5 @@
+import { paperExamIssuerLogo } from '../../../../frontend/job-department-logo';
+import { DepartmentLogo } from '../../../../components/layout/department-logo';
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -122,7 +124,10 @@ export default async function PaperDetailPage(props: {
       </nav>
 
       <header className={styles.header}>
-        <h1>{paper.title}</h1>
+        <h1>
+          <DepartmentLogo path={paperExamIssuerLogo(paper.examKey)} />
+          {paper.title}
+        </h1>
         <div className={styles.metaRow}>
           <span>{paper.examName}</span>
           <span>· {paper.year}</span>

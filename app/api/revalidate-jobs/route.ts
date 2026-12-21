@@ -66,6 +66,9 @@ export async function POST(request: Request) {
     }
     for (const path of paths) {
       revalidatePath(path);
+      if (/^\/(?:exam-updates\/[^/]+|papers\/[^/]+\/[^/]+)$/.test(path)) {
+        revalidatePath(`${path}/share-image`);
+      }
     }
     return Response.json(
       { revalidated: paths },
@@ -87,6 +90,7 @@ export async function POST(request: Request) {
   if (jobId !== undefined) {
     const path = `/jobs/${jobId}`;
     revalidatePath(path);
+    revalidatePath(`${path}/share-image`);
     return Response.json(
       { revalidated: path },
       { headers: { 'cache-control': 'no-store' } },

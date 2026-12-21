@@ -119,6 +119,38 @@ test('Exam update metadata preserves recruitment context for short titles', () =
   assert.equal(metadata.title, 'Final Result — KVS Recruitment');
 });
 
+test('Exam update metadata uses the stored SEO title when present', () => {
+  const metadata = examUpdateDetailMetadata(
+    makeDetail({
+      title: 'JKSSB Constable Armed Answer Key 2026 Out (20 Dec)',
+      seoTitle: 'JKSSB Constable Answer Key 2026 Out (20 Dec)',
+    }),
+    'https://hodivo.app',
+  );
+  assert.equal(metadata.title, 'JKSSB Constable Answer Key 2026 Out (20 Dec)');
+  assert.equal(
+    metadata.openGraph?.title,
+    'JKSSB Constable Answer Key 2026 Out (20 Dec) | Hodivo',
+  );
+  assert.equal(metadata.twitter?.title, metadata.openGraph?.title);
+  assert.equal(
+    metadata.alternates?.canonical,
+    'https://hodivo.app/exam-updates/kvs-select-panel-2025',
+  );
+  assert.match(
+    JSON.stringify(metadata.openGraph?.images),
+    /kvs-select-panel-2025\/share-image/,
+  );
+  assert.deepEqual(metadata.twitter?.images, metadata.openGraph?.images);
+});
+
+test('Blank stored SEO titles fall back to the generated metadata title', () => {
+  const metadata = examUpdateDetailMetadata(
+    makeDetail({ title: 'Final Result', seoTitle: '   ' }),
+  );
+  assert.equal(metadata.title, 'Final Result — KVS Recruitment');
+});
+
 test('Result detail orders title, readable stage and official date, official action, then What to do next', () => {
   const html = renderToStaticMarkup(
     createElement(ExamUpdateDetailView, { update: makeDetail() }),

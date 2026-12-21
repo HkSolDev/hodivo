@@ -1,9 +1,9 @@
-import { cache, Suspense } from 'react';
+import { fetchJobDetail } from './job-detail-data';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
   DEFAULT_PRODUCTION_ORIGIN,
-  isSafeJobId,
   jobDetailJsonLd,
   jobMetadata,
   jobPath,
@@ -52,46 +52,6 @@ function pickSimilarOpenJobs(
     })
     .slice(0, 6);
 }
-
-type JobDetailFetchResult =
-  | { status: 'ok'; job: JobDetailData }
-  | { status: 'not_found' }
-  | { status: 'unavailable' };
-
-const fetchJobDetail = cache(async function fetchJobDetail(
-  id: string,
-): Promise<JobDetailFetchResult> {
-  if (!isSafeJobId(id)) {
-    return { status: 'not_found' };
-  }
-  const backendUrl =
-    process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-  try {
-    const res = await fetch(
-      `${backendUrl}/api/jobs/${encodeURIComponent(id.trim())}`,
-      {
-        next: { revalidate: 3600 },
-      },
-    );
-    if (res.status === 404 || res.status === 400) {
-      return { status: 'not_found' };
-    }
-    if (!res.ok) {
-      return { status: 'unavailable' };
-    }
-    const job = (await res.json()) as JobDetailData;
-    if (
-      !job ||
-      typeof job.id !== 'string' ||
-      typeof job.postName !== 'string'
-    ) {
-      return { status: 'unavailable' };
-    }
-    return { status: 'ok', job };
-  } catch {
-    return { status: 'unavailable' };
-  }
-});
 
 export async function generateMetadata(props: {
   params: Promise<{ id: string }>;

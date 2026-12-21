@@ -9,6 +9,7 @@ import { JobPreviewSaveButton, SimilarJobsShelf } from './job-detail-section';
 import { SaveJobButton } from './save-job-button';
 import { ApplyJobButton } from './apply-job-button';
 import { QualificationPoints } from './qualification-points';
+import { DepartmentLogo } from '../layout/department-logo';
 import { JobCard, type PublicJobItem } from './job-card';
 import { jobApplicationDaysRemaining, jobDeadlineUrgency } from './job-sharing';
 import styles from './job-detail-content.module.css';
@@ -155,6 +156,8 @@ export interface JobDetailData {
   papers?: PublicPaperSummaryItem[] | null;
   postName: string;
   organization?: string | null;
+  seoTitle?: string | null;
+  departmentLogoPath?: string | null;
   postGroup?: string | null;
   payLevel?: string | null;
   vacancies?: number | null;
@@ -1044,7 +1047,10 @@ export function JobDetailContent({
             </span>
           ) : null}
         </div>
-        <h1>{job.postName}</h1>
+        <h1>
+          <DepartmentLogo path={job.departmentLogoPath} size={44} />
+          {job.postName}
+        </h1>
         <div className={styles.heroMetadata}>
           {job.designReview ? (
             <span className={styles.metaBadge}>

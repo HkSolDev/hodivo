@@ -3,6 +3,7 @@ import {
   PostGroup,
   type Prisma,
 } from '../../generated/prisma/index.js';
+import { isJobDepartmentLogoPath } from '../../frontend/job-department-logo.js';
 import { isEligibilityRules } from '../schemas/eligibility-rules.js';
 import { slugifySegment } from './job-slug.js';
 import {
@@ -518,6 +519,8 @@ export interface ValidatedImportItem {
   targetSlug: string | null;
   targetPostId: string | null;
   postName: string;
+  seoTitle?: string | null;
+  departmentLogoPath?: string | null;
   postCode: string | null;
   examKey: string | null;
   organization: string | null;
@@ -792,6 +795,31 @@ export function validateImportItem(
     );
   }
 
+  const seoTitle =
+    post.seoTitle === undefined
+      ? undefined
+      : validateOptionalString(post.seoTitle, 'seoTitle', 200);
+  if (
+    post.seoTitle !== undefined &&
+    post.seoTitle !== null &&
+    seoTitle === null
+  ) {
+    throw new ImportItemError(
+      'invalid_seoTitle',
+      'seoTitle must contain text or be null.',
+    );
+  }
+  const departmentLogoPath = post.departmentLogoPath;
+  if (
+    departmentLogoPath != null &&
+    !isJobDepartmentLogoPath(departmentLogoPath)
+  ) {
+    throw new ImportItemError(
+      'invalid_department_logo',
+      'departmentLogoPath must refer to a reviewed image under /job-logos/.',
+    );
+  }
+
   const minAge = validateNullableInt(post.minAge, 'minAge', 0, 100);
   const maxAge = validateNullableInt(post.maxAge, 'maxAge', 0, 100);
   if (minAge !== null && maxAge !== null && minAge > maxAge) {
@@ -956,6 +984,8 @@ export function validateImportItem(
     targetSlug,
     targetPostId,
     postName,
+    seoTitle,
+    departmentLogoPath,
     postCode,
     examKey,
     organization,

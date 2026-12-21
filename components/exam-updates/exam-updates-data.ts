@@ -32,6 +32,7 @@ export interface ExamUpdateSummary {
   stage: string | null;
   nextStage?: string;
   title: string;
+  seoTitle?: string | null;
   summary: string;
   officialNoticeUrl: string;
   officialPublishedAt: string | null;
@@ -439,6 +440,7 @@ export function examUpdateDetailMetadata(
   origin?: string,
 ): Metadata {
   const maxTitleLength = 69 - ' | Hodivo'.length;
+  const storedSeoTitle = update.seoTitle?.trim();
   const noticeTitle =
     update.title
       .trim()
@@ -446,7 +448,9 @@ export function examUpdateDetailMetadata(
     update.recruitment.title;
   const titleWithRecruitment = `${noticeTitle} — ${update.recruitment.title}`;
   let title = titleWithRecruitment;
-  if (title.length > maxTitleLength) {
+  if (storedSeoTitle) {
+    title = storedSeoTitle;
+  } else if (title.length > maxTitleLength) {
     title = noticeTitle;
     if (title.length > maxTitleLength) {
       // Keep the year and answer-key qualifier together on older notices.
@@ -473,6 +477,7 @@ export function examUpdateDetailMetadata(
       update.summary ||
       `${examUpdateKindLabel(update.kind)} update for ${update.recruitment.title} (${update.recruitment.cycleLabel}).`,
     pathname: `/exam-updates/${update.slug}`,
+    detailShareImage: true,
     origin: origin ?? process.env.SITE_URL,
   });
 }

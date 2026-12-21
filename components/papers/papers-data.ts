@@ -31,6 +31,7 @@ export interface PublicPaperSummaryItem {
 }
 
 export interface PublicPaperDetailItem extends PublicPaperSummaryItem {
+  seoTitle?: string | null;
   questionPaperReaderUrl?: string | null;
   answerKeyReaderUrl?: string | null;
   previewQuestions?: unknown;
@@ -344,9 +345,12 @@ export function paperDetailMetadata(
   origin?: string,
 ): Metadata {
   return publicPageMetadata({
-    title: `${paper.title} Question Paper & Answer Key (${paper.year})`,
+    title:
+      paper.seoTitle?.trim() ||
+      `${paper.title} Question Paper & Answer Key (${paper.year})`,
     description: `Read ${paper.title} (${paper.examName}, ${paper.year}) official question paper and ${answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase()} with fast mobile PDF preview.`,
     pathname: `/papers/${paper.examKey}/${paper.slug}`,
+    detailShareImage: true,
     origin: origin ?? process.env.SITE_URL,
   });
 }

@@ -1,4 +1,6 @@
+import { DepartmentLogo } from '../layout/department-logo';
 import Link from 'next/link';
+import { recruitmentIssuerLogo } from '../../frontend/job-department-logo';
 import {
   examUpdateKindLabel,
   examUpdatePublicationDate,
@@ -18,6 +20,7 @@ export function ExamUpdateCard({
   showKindBadge: boolean;
   preview?: boolean;
 }) {
+  const logoPath = recruitmentIssuerLogo(update.recruitment.issuerKey);
   const stage = examUpdateStageLabel(update.stage);
   const publicationDate = examUpdatePublicationDate(update);
   const showBadges = showKindBadge || update.status !== 'PUBLISHED';
@@ -40,7 +43,10 @@ export function ExamUpdateCard({
       <li>
         <Link href={href} className={overview.row}>
           {badges}
-          <h3 className={overview.title}>{update.title}</h3>
+          <h3 className={overview.title}>
+            <DepartmentLogo path={logoPath} />
+            {update.title}
+          </h3>
           {(stage || publicationDate) && (
             <div className={overview.meta}>
               {stage && <span className={overview.details}>{stage}</span>}
@@ -59,7 +65,10 @@ export function ExamUpdateCard({
       <Link href={href} className={styles.rowLink}>
         <div className={styles.rowMain}>
           {badges}
-          <h2 className={styles.title}>{update.title}</h2>
+          <h2 className={styles.title}>
+            <DepartmentLogo path={logoPath} />
+            {update.title}
+          </h2>
           {stage && <span className={styles.stage}>{stage}</span>}
         </div>
         {publicationDate && (

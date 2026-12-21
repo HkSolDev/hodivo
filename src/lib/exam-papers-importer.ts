@@ -61,6 +61,7 @@ export interface ValidatedImportPaper {
   slug: string;
   examName: string | null;
   title: string | null;
+  seoTitle?: string | null;
   year: number | null;
   stageOrPaper: string | null;
   language: string | null;
@@ -400,6 +401,18 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
     256,
   );
   const title = validateOptionalLine(raw.title, 'invalid_title', 'title', 500);
+  const seoTitle = validateOptionalLine(
+    raw.seoTitle,
+    'invalid_seo_title',
+    'seoTitle',
+    200,
+  );
+  if (seoTitle === null && raw.seoTitle != null) {
+    throw new ImportItemError(
+      'invalid_seo_title',
+      'seoTitle must not be blank.',
+    );
+  }
   const year = validateOptionalInt(
     raw.year,
     'invalid_year',
@@ -516,6 +529,7 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
     jobId,
     examName,
     title,
+    ...(raw.seoTitle === undefined ? {} : { seoTitle }),
     year,
     stageOrPaper,
     language,
@@ -608,6 +622,7 @@ async function upsertExamPaperInTx(
         jobId: item.jobId ?? null,
         examName: item.examName,
         title: item.title,
+        seoTitle: item.seoTitle ?? null,
         year: item.year,
         stageOrPaper: item.stageOrPaper,
         language: item.language,
@@ -698,6 +713,9 @@ async function upsertExamPaperInTx(
   }
   if (nextExamName !== existing.examName) patch.examName = nextExamName;
   if (nextTitle !== existing.title) patch.title = nextTitle;
+  if (item.seoTitle !== undefined && item.seoTitle !== existing.seoTitle) {
+    patch.seoTitle = item.seoTitle;
+  }
   if (nextYear !== existing.year) patch.year = nextYear;
   if (nextStageOrPaper !== existing.stageOrPaper) {
     patch.stageOrPaper = nextStageOrPaper;

@@ -27,6 +27,7 @@ export const publicPaperSummaryFields = {
 export const publicPaperDetailFields = {
   ...publicPaperSummaryFields,
   jobId: true,
+  seoTitle: true,
   questionPaperReaderUrl: true,
   answerKeyReaderUrl: true,
   previewQuestions: true,

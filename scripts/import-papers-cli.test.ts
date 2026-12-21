@@ -578,8 +578,13 @@ test('CLI passes reader URLs, official URLs, and exact job IDs through without f
   };
   const papers = [
     paper,
-    { ...paper, slug: 'linked-paper', jobId: 'exact-post' },
-    { ...paper, slug: 'cleared-paper', jobId: null },
+    {
+      ...paper,
+      slug: 'linked-paper',
+      jobId: 'exact-post',
+      seoTitle: 'Official test paper',
+    },
+    { ...paper, slug: 'cleared-paper', jobId: null, seoTitle: null },
   ];
   const result = await runImportPapersCli(['-', '--http', api.baseUrl], {
     env: { INGEST_TOKEN: 'fictional-cli-credential' },

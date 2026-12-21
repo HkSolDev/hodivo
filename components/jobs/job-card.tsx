@@ -11,12 +11,14 @@ import {
   jobDeadlineUrgency,
   jobPath,
 } from './job-sharing';
+import { DepartmentLogo } from '../layout/department-logo';
 import { SaveJobButton } from './save-job-button';
 
 export interface PublicJobItem {
   id: string;
   slug?: string | null;
   postName: string;
+  departmentLogoPath?: string | null;
   examKey?: string | null;
   organization?: string | null;
   appointmentType?: string | null;
@@ -95,7 +97,10 @@ export function JobCard({
     return (
       <article className={overview.row} data-job-card>
         <h3 className={overview.title} data-job-title>
-          <Link href={detailHref}>{job.postName}</Link>
+          <Link href={detailHref}>
+            <DepartmentLogo path={job.departmentLogoPath} />
+            {job.postName}
+          </Link>
         </h3>
         <div className={overview.meta}>
           <div className={overview.details}>
@@ -165,9 +170,15 @@ export function JobCard({
         </p>
         <h3 className={styles.title} data-job-title>
           {compact ? (
-            job.postName
+            <>
+              <DepartmentLogo path={job.departmentLogoPath} />
+              {job.postName}
+            </>
           ) : (
-            <Link href={detailHref}>{job.postName}</Link>
+            <Link href={detailHref}>
+              <DepartmentLogo path={job.departmentLogoPath} />
+              {job.postName}
+            </Link>
           )}
         </h3>
         {(location || showAppointment || (homeListing && minimumEducation)) && (

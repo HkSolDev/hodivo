@@ -207,3 +207,22 @@ test('home listing does not infer education or repeat appointment when location 
   assert.match(html, /All India/);
   assert.doesNotMatch(html, /Diploma|Direct recruitment|data-job-visitors/);
 });
+
+test('job rows show only a reviewed decorative department logo', () => {
+  for (const preview of [true, false]) {
+    const render = (departmentLogoPath?: string | null) =>
+      renderToStaticMarkup(
+        createElement(JobCard, {
+          preview,
+          job: { ...job, departmentLogoPath },
+        }),
+      );
+
+    assert.match(
+      render('/job-logos/example.png'),
+      /<img[^>]*src="\/job-logos\/example.png"[^>]*alt=""/,
+    );
+    assert.doesNotMatch(render(null), /<img/);
+    assert.doesNotMatch(render('https://example.com/logo.png'), /<img/);
+  }
+});

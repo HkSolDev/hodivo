@@ -290,6 +290,9 @@ async function applyPostPatchInTx(
     ...(existing.publishedAt ? {} : { publishedAt }),
   };
 
+  if (item.seoTitle !== undefined) postPatch.seoTitle = item.seoTitle;
+  if (item.departmentLogoPath !== undefined)
+    postPatch.departmentLogoPath = item.departmentLogoPath;
   if (item.organization !== null) postPatch.organization = item.organization;
   if (item.examKey !== null) postPatch.examKey = item.examKey;
   if (item.postGroup !== null) postPatch.postGroup = item.postGroup;
@@ -438,6 +441,8 @@ async function resolvePostInTx(
     data: {
       sourceId,
       postName: item.postName,
+      seoTitle: item.seoTitle,
+      departmentLogoPath: item.departmentLogoPath,
       examKey: item.examKey,
       organization: item.organization,
       postGroup: item.postGroup,

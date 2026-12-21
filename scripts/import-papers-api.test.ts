@@ -142,6 +142,22 @@ await test('POST /api/admin/import-papers enforces auth, Idempotency-Key, bounde
   assert.equal(overBodyLimit.statusCode, 413);
 });
 
+await test('validateImportPaper distinguishes omitted, cleared, and reviewed SEO titles', () => {
+  assert.equal(validateImportPaper(makePaper(1)).seoTitle, undefined);
+  assert.equal(
+    validateImportPaper(makePaper(1, { seoTitle: null })).seoTitle,
+    null,
+  );
+  assert.equal(
+    validateImportPaper(makePaper(1, { seoTitle: ' Official paper ' }))
+      .seoTitle,
+    'Official paper',
+  );
+  assert.throws(() => validateImportPaper(makePaper(1, { seoTitle: ' ' })), {
+    errorCode: 'invalid_seo_title',
+  });
+});
+
 await test('validateImportPaper distinguishes omitted, cleared, and explicit job associations', () => {
   assert.equal(validateImportPaper(makePaper(1)).jobId, undefined);
   assert.equal(validateImportPaper(makePaper(1, { jobId: null })).jobId, null);

@@ -1,3 +1,5 @@
+import { recruitmentIssuerLogo } from '../../frontend/job-department-logo';
+import { DepartmentLogo } from '../layout/department-logo';
 import { PublicResourceLink } from '../auth/public-resource-link';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -651,7 +653,12 @@ export function ExamUpdateDetailView({
             </span>
           </div>
         )}
-        <h1>{update.title}</h1>
+        <h1>
+          <DepartmentLogo
+            path={recruitmentIssuerLogo(update.recruitment.issuerKey)}
+          />
+          {update.title}
+        </h1>
         {metaParts.length > 0 && (
           <p className={styles.meta}>{metaParts.join(' · ')}</p>
         )}

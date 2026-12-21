@@ -119,6 +119,11 @@ test('paperDetailMetadata sets canonical URL and descriptive title', () => {
     'https://hodivo.app/papers/upsc-nda/2026-nda-1-mathematics',
   );
   assert.match(String(meta.title), /NDA & NA \(I\) 2026 Mathematics/);
+  assert.match(
+    JSON.stringify(meta.openGraph?.images),
+    /2026-nda-1-mathematics\/share-image/,
+  );
+  assert.deepEqual(meta.twitter?.images, meta.openGraph?.images);
 });
 
 test('normalizePreviewQuestions handles arrays of objects or strings safely', () => {

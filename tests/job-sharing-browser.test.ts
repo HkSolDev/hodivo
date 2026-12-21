@@ -70,10 +70,10 @@ test('crawler previews and public sharing controls', async (t) => {
   assert.ok(head.includes(`<link rel="canonical" href="${canonicalJobUrl}"`));
   assert.ok(
     head.includes(
-      '<meta property="og:image" content="https://hodivo.app/share-image"',
+      '<meta property="og:image" content="https://hodivo.app/jobs/share-fixture/share-image"',
     ),
   );
-  const image = await fetch(`${origin}/share-image`);
+  const image = await fetch(`${origin}/jobs/share-fixture/share-image`);
   assert.match(image.headers.get('content-type')!, /image\/png/);
   assert((await image.arrayBuffer()).byteLength > 1000);
   const browser = await chromium
