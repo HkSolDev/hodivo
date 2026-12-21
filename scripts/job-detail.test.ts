@@ -13,6 +13,8 @@ await test('anonymous public job detail contract', async (t) => {
   const job = {
     id: 'fixture-job',
     postName: 'Fictional Assistant',
+    departmentLogoPath: '/job-logos/commission.png',
+    seoTitle: 'Fictional Assistant Recruitment',
     organization: null,
     educationRequired: null,
     minAge: null,
@@ -71,6 +73,8 @@ await test('anonymous public job detail contract', async (t) => {
           slug: true,
           examKey: true,
           postName: true,
+          departmentLogoPath: true,
+          seoTitle: true,
           organization: true,
           postGroup: true,
           payLevel: true,
