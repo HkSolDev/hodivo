@@ -207,7 +207,7 @@ test(
 );
 
 test(
-  'Post.examKey is nullable and triggers ExamPaperCacheRevision only when examKey is involved',
+  'Post mutations advance the paper cache revision only for an exam key or linked paper',
   { skip: !connection && 'Requires TEST_DATABASE_URL' },
   async (t) => {
     assert.ok(connection);
@@ -227,6 +227,30 @@ test(
         url: `https://upsc.gov.in/notice-${randomUUID()}`,
       },
     });
+
+    const linkedPost = await database.post.create({
+      data: {
+        sourceId: source.id,
+        postName: 'Linked Notice',
+      },
+    });
+    const linkedPaper = await database.examPaper.create({
+      data: {
+        examKey: 'ssc-chsl',
+        slug: '2026-chsl-linked-paper',
+        examName: 'SSC CHSL',
+        title: 'SSC CHSL 2026 Linked Paper',
+        year: 2026,
+        jobId: linkedPost.id,
+      },
+    });
+    const linkedRevision = await readRevision();
+    await database.post.delete({ where: { id: linkedPost.id } });
+    const unlinkedPaper = await database.examPaper.findUniqueOrThrow({
+      where: { id: linkedPaper.id },
+    });
+    assert.equal(unlinkedPaper.jobId, null);
+    assert.notEqual(await readRevision(), linkedRevision);
 
     const rev0 = await readRevision();
 
