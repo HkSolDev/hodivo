@@ -6,6 +6,8 @@ import sscGdPaper from '../content/exam-papers/ssc-gd-2025-02-07-shift-1.json';
 
 test('the matched SSC GD PDF links to the available mock for the same shift', async (t) => {
   let mockAvailable = true;
+  let hubAvailable = true;
+  let firstSlug = sscGdPaper.slug;
   t.mock.method(globalThis, 'fetch', async (input: string) => {
     if (input.includes('/api/mock-tests/')) {
       return Response.json({
@@ -18,6 +20,13 @@ test('the matched SSC GD PDF links to the available mock for the same shift', as
             ]
           : [],
       });
+    }
+    if (input.endsWith('/api/papers/ssc-gd')) {
+      return hubAvailable
+        ? Response.json({
+            papers: [{ ...sscGdPaper, slug: firstSlug }],
+          })
+        : new Response(null, { status: 503 });
     }
     return Response.json({
       paper: {
@@ -39,7 +48,7 @@ test('the matched SSC GD PDF links to the available mock for the same shift', as
   );
   assert.match(html, /aria-label="Zoom in"/);
   assert.match(html, /aria-label="Zoom out"/);
-  assert.match(html, /Sign in to download PDF/);
+  assert.doesNotMatch(html, /Download PDF|Sign in to download PDF/i);
   assert.match(html, /aria-label="Paper documents"/);
   assert.equal(
     (html.match(/data-testid="pdf-canvas-viewer"/g) ?? []).length,
@@ -60,4 +69,16 @@ test('the matched SSC GD PDF links to the available mock for the same shift', as
   const pdfOnly = renderToStaticMarkup(await PaperDetailPage({ params }));
   assert.doesNotMatch(pdfOnly, /Try this mock test/);
   assert.match(pdfOnly, /data-testid="pdf-canvas-viewer"/);
+
+  firstSlug = 'latest-paper';
+  const older = renderToStaticMarkup(await PaperDetailPage({ params }));
+  assert.match(older, /Checking sign-in/);
+  assert.doesNotMatch(older, /data-testid="pdf-canvas-viewer"|pdf\.min\.js/);
+
+  hubAvailable = false;
+  const hubUnavailable = renderToStaticMarkup(
+    await PaperDetailPage({ params }),
+  );
+  assert.match(hubUnavailable, /Checking sign-in/);
+  assert.doesNotMatch(hubUnavailable, /data-testid="pdf-canvas-viewer"/);
 });

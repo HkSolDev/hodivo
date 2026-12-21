@@ -8,42 +8,8 @@ import {
 } from './papers-data';
 import { PAPERS_AD_SLOT } from '../ads/adsense';
 import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
-import { matchesPaperSearch } from './paper-hub-search';
+import { filterPapers, paperLabel, paperOrder } from './paper-hub-order';
 import styles from './papers.module.css';
-
-const paperOrder = new Intl.Collator('en-IN', {
-  numeric: true,
-  sensitivity: 'base',
-});
-
-function paperLabel(paper: PublicPaperSummaryItem) {
-  return paper.stageOrPaper?.trim() ?? '';
-}
-
-export function filterPapers(
-  papers: PublicPaperSummaryItem[],
-  year: string,
-  paper: string,
-  query = '',
-) {
-  return papers
-    .filter(
-      (item) =>
-        (!year || String(item.year) === year) &&
-        (!paper || paperLabel(item) === paper) &&
-        matchesPaperSearch(
-          `${item.title} ${item.year} ${paperLabel(item)} ${item.language ?? ''}`,
-          query,
-        ),
-    )
-    .sort(
-      (a, b) =>
-        b.year - a.year ||
-        paperOrder.compare(paperLabel(a), paperLabel(b)) ||
-        paperOrder.compare(a.title, b.title) ||
-        paperOrder.compare(a.slug, b.slug),
-    );
-}
 
 export function PaperHubCatalogue({
   papers,

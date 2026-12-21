@@ -8,6 +8,7 @@ import {
   answerKeyStatusLabel,
   safePaperPdfUrl,
   fetchPaperDetail,
+  fetchPaperHub,
   isValidPaperSlugSegment,
   normalizePreviewQuestions,
   paperBreadcrumbJsonLd,
@@ -16,6 +17,7 @@ import {
 import sscGdPaper from '../../../../content/exam-papers/ssc-gd-2025-02-07-shift-1.json';
 import { fetchMockTestExamPage } from '../../../../components/mock-tests/mock-test-data';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
+import { filterPapers } from '../../../../components/papers/paper-hub-order';
 import { JobCard } from '../../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../../components/recommendations/affiliate-recommendation-card';
@@ -64,10 +66,14 @@ export default async function PaperDetailPage(props: {
     notFound();
   }
 
-  const detail = await fetchPaperDetail(examKey, paperSlug);
+  const [detail, hub] = await Promise.all([
+    fetchPaperDetail(examKey, paperSlug),
+    fetchPaperHub(examKey),
+  ]);
   if (!detail) {
     notFound();
   }
+  const guestPreview = filterPapers(hub?.papers ?? [])[0]?.slug === paperSlug;
 
   const { paper, jobs } = detail;
   const recommendation =
@@ -195,6 +201,7 @@ export default async function PaperDetailPage(props: {
 
       {officialAnswerUrl && <p className="muted">Official answer key</p>}
       <PaperReaderTabs
+        guestPreview={guestPreview}
         paper={
           useReproducedPdf
             ? {

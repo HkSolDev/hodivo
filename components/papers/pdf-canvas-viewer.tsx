@@ -24,6 +24,7 @@ export function PdfCanvasViewer({
   sizeBytes,
   label,
   inlineOnly = false,
+  showDownload = true,
 }: {
   url: string | null | undefined;
   officialUrl?: string | null;
@@ -31,6 +32,7 @@ export function PdfCanvasViewer({
   sizeBytes?: number | null;
   label: string;
   inlineOnly?: boolean;
+  showDownload?: boolean;
 }) {
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
   const [failedReaderUrl, setFailedReaderUrl] = useState<string | null>(null);
@@ -326,36 +328,38 @@ export function PdfCanvasViewer({
                 <span className="small muted">Official source</span>
               )}
         </div>
-        <div className={styles.viewerDownload}>
-          {canDownload && url.startsWith('/') ? (
-            <a href={url} download className="button">
-              {downloadLabel}
-            </a>
-          ) : (
-            <button
-              type="button"
-              className={`button button-primary ${styles.createButton}`}
-              disabled={!sessionChecked || downloading}
-              onClick={() => {
-                if (downloading) return;
-                if (!canDownload) {
-                  downloadDialog.current?.showModal();
-                } else {
-                  void downloadExternalPdf();
-                }
-              }}
-            >
-              {downloading
-                ? 'Downloading PDF…'
-                : canDownload
-                  ? downloadLabel
-                  : 'Sign in to download PDF'}
-            </button>
-          )}
-        </div>
+        {showDownload && (
+          <div className={styles.viewerDownload}>
+            {canDownload && url.startsWith('/') ? (
+              <a href={url} download className="button">
+                {downloadLabel}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className={`button button-primary ${styles.createButton}`}
+                disabled={!sessionChecked || downloading}
+                onClick={() => {
+                  if (downloading) return;
+                  if (!canDownload) {
+                    downloadDialog.current?.showModal();
+                  } else {
+                    void downloadExternalPdf();
+                  }
+                }}
+              >
+                {downloading
+                  ? 'Downloading PDF…'
+                  : canDownload
+                    ? downloadLabel
+                    : 'Sign in to download PDF'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {!canDownload && (
+      {showDownload && !canDownload && (
         <SignInDialog
           dialog={downloadDialog}
           title="Sign in to download PDF"
@@ -364,7 +368,9 @@ export function PdfCanvasViewer({
         />
       )}
 
-      {downloadError && <p role="alert">Could not download this PDF.</p>}
+      {showDownload && downloadError && (
+        <p role="alert">Could not download this PDF.</p>
+      )}
 
       {inlineOnly ? (
         <div

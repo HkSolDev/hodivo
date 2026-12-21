@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState, useSyncExternalStore } from 'react';
+import { SignInDialog } from '../auth/sign-in-dialog';
+import { useWorkspace } from '../providers/workspace-provider';
 import {
   answerKeyStatusLabel,
   safePaperPdfUrl,
@@ -9,10 +11,39 @@ import {
 import { PdfCanvasViewer } from './pdf-canvas-viewer';
 import styles from './papers.module.css';
 
-export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
-  const [selectedTab, setActiveTab] = useState<'question' | 'answer'>(
-    'question',
+type PaperTab = 'question' | 'answer';
+
+function subscribeToLocation(onChange: () => void) {
+  window.addEventListener('popstate', onChange);
+  return () => window.removeEventListener('popstate', onChange);
+}
+
+function readReturnTab(): PaperTab {
+  return new URLSearchParams(window.location.search).get('document') ===
+    'answer'
+    ? 'answer'
+    : 'question';
+}
+
+function defaultTab(): PaperTab {
+  return 'question';
+}
+
+export function PaperReaderTabs({
+  paper,
+  guestPreview,
+}: {
+  paper: PublicPaperDetailItem;
+  guestPreview: boolean;
+}) {
+  const [selectedTab, setActiveTab] = useState<PaperTab | null>(null);
+  const returnTab = useSyncExternalStore(
+    subscribeToLocation,
+    readReturnTab,
+    defaultTab,
   );
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { accountName, sessionChecked } = useWorkspace();
   const hasQuestionPaper = Boolean(
     safePaperPdfUrl(paper.questionPaperReaderUrl) ||
     safePaperPdfUrl(paper.questionPaperR2Url) ||
@@ -27,10 +58,13 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
 
   const activeTab =
     hasQuestionPaper && hasAnswerKey
-      ? selectedTab
+      ? (selectedTab ?? returnTab)
       : hasQuestionPaper
         ? 'question'
         : 'answer';
+
+  const canPreview = guestPreview || (sessionChecked && accountName !== null);
+  const returnPath = `/papers/${paper.examKey}/${paper.slug}?document=${activeTab}`;
 
   return (
     <div>
@@ -61,10 +95,34 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
         </div>
       ) : null}
 
-      {activeTab === 'question' ? (
+      {!canPreview ? (
+        <div className={styles.card}>
+          {sessionChecked ? (
+            <>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => dialog.current?.showModal()}
+              >
+                Sign in to read this PDF
+              </button>
+              <SignInDialog
+                dialog={dialog}
+                title="Read this PDF"
+                message="Sign in to read this document on Hodivo."
+                returnPath={returnPath}
+                children={null}
+              />
+            </>
+          ) : (
+            <p role="status">Checking sign-in…</p>
+          )}
+        </div>
+      ) : activeTab === 'question' ? (
         <PdfCanvasViewer
           key="question"
           inlineOnly
+          showDownload={false}
           readerUrl={paper.questionPaperReaderUrl}
           url={paper.questionPaperR2Url}
           officialUrl={paper.questionPaperOfficialUrl}
@@ -75,6 +133,7 @@ export function PaperReaderTabs({ paper }: { paper: PublicPaperDetailItem }) {
         <PdfCanvasViewer
           key="answer"
           inlineOnly
+          showDownload={false}
           readerUrl={paper.answerKeyReaderUrl}
           url={paper.answerKeyR2Url}
           officialUrl={paper.answerKeyOfficialUrl}

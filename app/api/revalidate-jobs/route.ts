@@ -1,4 +1,4 @@
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import {
   fetchPublicJobs,
@@ -7,6 +7,7 @@ import {
 } from '@/components/jobs/catalogue-grid';
 import type { JobFilters } from '@/frontend/public-job-filters';
 import { isSafeJobId } from '@/components/jobs/job-sharing';
+import { paperHubCacheTag } from '@/components/papers/papers-data';
 import {
   parseExamUpdateRevalidationQuery,
   parseMockTestRevalidationQuery,
@@ -63,6 +64,10 @@ export async function POST(request: Request) {
         },
         { status: 400, headers: { 'cache-control': 'no-store' } },
       );
+    }
+    const examKey = params.get('examKey');
+    if (scope === 'papers' && examKey) {
+      revalidateTag(paperHubCacheTag(examKey), { expire: 0 });
     }
     for (const path of paths) {
       revalidatePath(path);

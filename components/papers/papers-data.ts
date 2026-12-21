@@ -271,6 +271,10 @@ export async function fetchPaperHubs(): Promise<{
   }
 }
 
+export function paperHubCacheTag(examKey: string) {
+  return `paper-hub:${examKey}`;
+}
+
 export async function fetchPaperHub(
   examKey: string,
 ): Promise<PaperHubResponse | null | undefined> {
@@ -278,7 +282,7 @@ export async function fetchPaperHub(
   try {
     const res = await fetch(
       `${backendBaseUrl()}/api/papers/${encodeURIComponent(examKey)}`,
-      { next: { revalidate: 28800 } },
+      { next: { revalidate: 28800, tags: [paperHubCacheTag(examKey)] } },
     );
     if (res.status === 404) return null;
     if (!res.ok) return undefined;
@@ -311,7 +315,7 @@ export function papersIndexMetadata(origin?: string): Metadata {
   return publicPageMetadata({
     title: 'Previous Year Question Papers & Official Answer Keys',
     description:
-      'Read and download official government exam previous year question papers and verified answer keys directly on mobile or desktop.',
+      'Browse official government exam previous year question papers and verified answer keys directly on mobile or desktop.',
     pathname: '/papers',
     origin: origin ?? process.env.SITE_URL,
   });

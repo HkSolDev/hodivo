@@ -3,6 +3,7 @@ import test from 'node:test';
 import React from 'react';
 import { tsImport } from 'tsx/esm/api';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { PaperReaderTabs } from '../components/papers/paper-reader-tabs.js';
 import { PdfCanvasViewer } from '../components/papers/pdf-canvas-viewer.js';
 import {
   fetchPaperHub,
@@ -313,7 +314,7 @@ test('paper catalogue groups A-Z sorted exams by leading letter', async () => {
 
 test('paper filters intersect year and shift and sort shifts numerically', async () => {
   const { filterPapers } =
-    await import('../components/papers/paper-hub-catalogue.js');
+    await import('../components/papers/paper-hub-order.js');
   const papers = [
     [2026, 'Shift 10'],
     [2025, 'Shift 1'],
@@ -333,12 +334,41 @@ test('paper filters intersect year and shift and sort shifts numerically', async
     filterPapers(papers, '2026', '').map((paper) => paper.title),
     ['Shift 2', 'Shift 10'],
   );
-  assert.equal(filterPapers(papers, '2025', 'Shift 1').length, 1);
+  assert.equal(filterPapers(papers)[0]?.slug, '2');
+  assert.equal(filterPapers(papers, '2025', 'Shift 1')[0]?.slug, '1');
+  assert.equal(filterPapers(papers)[0]?.slug, '2');
+  assert.equal(filterPapers([])[0], undefined);
   assert.equal(filterPapers(papers, '2025', 'Shift 2').length, 0);
   assert.deepEqual(
     filterPapers(papers, '2026', '', 'shift 2').map((paper) => paper.title),
     ['Shift 2'],
   );
+});
+
+test('the free preview can open an answer-key-only paper', () => {
+  const paper = {
+    id: 'answer-only',
+    slug: 'answer-only',
+    examKey: 'example',
+    examName: 'Example exam',
+    title: 'Example paper',
+    year: 2026,
+    answerKeyReaderUrl: 'https://example.gov.in/answers.pdf',
+    answerKeyStatus: 'FINAL' as const,
+  };
+  const render = (item: typeof paper, guestPreview: boolean) =>
+    renderToStaticMarkup(
+      React.createElement(PaperReaderTabs, {
+        paper: item,
+        guestPreview,
+      }),
+    );
+
+  const answerOnly = render(paper, true);
+  assert.match(answerOnly, /aria-label="Example paper answer key"/);
+  assert.doesNotMatch(answerOnly, /Download PDF|Question paper/i);
+  assert.doesNotMatch(render(paper, false), /data-testid="pdf-canvas-viewer"/);
+  assert.equal(render({ ...paper, answerKeyReaderUrl: '' }, false), '');
 });
 
 test('official Kerala answer key can be displayed through the local PDF endpoint', () => {
