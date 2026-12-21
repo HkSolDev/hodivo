@@ -561,7 +561,7 @@ test('import-papers CLI: --precompressed uploads local PDF directly without re-r
   assert.equal(posted.questionPaperSizeBytes, pdfBuf.length);
 });
 
-test('CLI passes reader URLs and official landing URLs through without fetching or uploading', async (t) => {
+test('CLI passes reader URLs, official URLs, and exact job IDs through without fetching or uploading', async (t) => {
   const api = await startMockAdminAndOfficialServer({});
   t.after(() => api.close());
 
@@ -576,10 +576,15 @@ test('CLI passes reader URLs and official landing URLs through without fetching 
     questionPaperReaderUrl: 'https://cdn.example.org/document/q',
     answerKeyReaderUrl: 'https://cdn.example.org/document/a',
   };
+  const papers = [
+    paper,
+    { ...paper, slug: 'linked-paper', jobId: 'exact-post' },
+    { ...paper, slug: 'cleared-paper', jobId: null },
+  ];
   const result = await runImportPapersCli(['-', '--http', api.baseUrl], {
     env: { INGEST_TOKEN: 'fictional-cli-credential' },
-    stdinText: JSON.stringify([paper]),
+    stdinText: JSON.stringify(papers),
   });
   assert.equal(result.code, 0, result.stderr);
-  assert.deepEqual(api.posts[0]?.body.papers, [paper]);
+  assert.deepEqual(api.posts[0]?.body.papers, papers);
 });

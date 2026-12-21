@@ -80,3 +80,146 @@ The homepage changes are local on `feat/results-ui-refresh`. They have not been 
 - **Frontend (Vercel):** `deployment/frontend.Dockerfile` copies `src/lib/affiliate-recommendations.ts` and `content/affiliates`; `scripts/vercel-ignore.sh` updated (`bfbd719`) so manual redeploys and `content/affiliates` changes trigger builds.
 - **Catalog packaging:** `next.config.ts` traces `./content/affiliates/**/*` across `/`, `/jobs`, `/jobs/**`, `/exam-updates`, `/exam-updates/**`, and `/papers/**`, and `src/lib/affiliate-recommendations.ts` resolves the catalog from `process.cwd()` first so Vercel serverless routes always load `config.json` and `providers/*.json`.
 - **Homepage deduplication (11 December 2026):** `components/jobs/home-catalog-page.tsx` passes `excludeResourceIds` sequentially across **Jobs → Results → Admit Cards** via `homeStudyResourceSlots` so two homepage columns never repeat the same fallback book/resource.
+
+## Database-backed recommendations handoff
+
+The shared `StudyResourceMatch` model and its
+[additive migration](../prisma/migrations/20261221110000_add_study_resource_matches/migration.sql)
+are unstaged in the IDE worktree on `feat/adsense-placement-preview`.
+The schema and test agents used separate linked Git worktrees at
+`/private/tmp/hodivo-resource-schema` and `/private/tmp/hodivo-resource-tests`.
+Both share the same Git repository with the IDE checkout. The IDE worktree
+holds the reviewed schema and migration. Preserve unrelated working changes.
+
+### Data and matching decisions
+
+- Store a resource once. Use its internal path for Hodivo practice and attach verified
+  external offers for Amazon, Exam Atlas, or Test Series Pro. Preserve the existing
+  explicit job picks and reuse the shared match across jobs, papers, exam updates,
+  admit cards, and results. Keep unverified destinations as null in research drafts.
+- A match requires a canonical exam key. Stage, subject, language, and paper slug
+  narrow that match when supplied. Normalize blank qualifiers to null before
+  writing. The PostgreSQL unique index treats absent qualifiers as equal so an
+  import retry cannot duplicate the same match. Use a database-backed conflict-safe
+  write because Prisma does not expose a compound selector for this index.
+- Keep official actions first. Rank by student intent and fit. A confirmed typing
+  stage can lead with Hodivo practice, and a job can lead with a verified Amazon
+  book. Offer multiple distinct resources when they serve different needs.
+  Result pages and feeds should require a confirmed next stage for paid offers
+  and skip them after final selection.
+
+### Resume here
+
+1. Execute the additive migration on isolated PostgreSQL 18 and verify that
+   two imports of the same scope with null qualifiers produce one row.
+   Prisma validation and cross-review passed. The local primary and replica
+   are both PostgreSQL 18.7. The migration ledger and index checks passed on
+   both. A rollback-only primary check inserted one match from two identical
+   null-qualified scopes and left no synthetic resource. The admin import
+   retry still needs an end-to-end check once the writer exists.
+2. Define the admin request and public response in the coordination contract.
+   Reuse exam-update import authentication and idempotency. Write the resource,
+   offers, matches, and durable outbox event in the same primary transaction.
+3. Apply the outbox event through the Redis worker and verify replica readback.
+   Check replay, a Redis outage during import, and public reads with Neon
+   unreachable. Revalidate affected routes after the replica commit.
+4. Reuse the current recommendation card and provider tracking. The catalog
+   resolver already supports multiple distinct Amazon offers. The IDE feed now
+   requires an exact match for the confirmed next stage on results. The IDE
+   regression passed after reproducing an off-stage Prelims mock on a Mains
+   result. Keep the resolver's `requireExactStage` support in the same release.
+   The broader acceptance matrix lives in `tests/study-resource-acceptance.md`
+   in the test worktree.
+
+Backend and frontend still use the provider catalog at runtime. Production
+rollout and live affiliate verification are pending.
+
+### Review checkpoint for the next agent
+
+Review baseline: `feat/adsense-placement-preview` at `f6ef666` plus the
+unstaged IDE changes in `/Users/mrblackghost/Work/Projects/aptus-adsense-preview`.
+The schema and test worktrees above and `/private/tmp/hodivo-study-first` are
+linked worktrees. Preserve unrelated IDE changes. Inspect the dirty diff in
+`hodivo-study-first` before reusing it because it contains a separate catalog
+prototype. The IDE checkout is the integration target.
+
+- **Storage.** Prisma validation passes. The migration can deduplicate a match
+  only after the writer resolves the same resource ID. Before implementing the
+  admin import, agree how external resources get stable IDs, what counts as a
+  distinct provider product, and how edits or deactivation retire stale offers
+  and matches. Decide how catalog discipline maps to subject or explicit job
+  picks before backfill. Verify nullable scope collisions, concurrent retries, existing job
+  picks, complete replica replay, and replica reads with the primary unavailable.
+- **Recommendations.** 58 focused IDE tests passed after the feed fix. The
+  regression also covers unknown next stage, final selection, a matching Tier I
+  resource, and existing admit-card behavior. The first-party typing placement
+  and database integration are pending. Reuse the shared card.
+  Rank by stage fit and student need, deduplicate by resource, and allow
+  distinct products without the catalog's per-provider cap.
+- **Local examples.** Open `/exam-updates/local-demo-ssc-cgl-tier-1-admit-card`
+  and `/exam-updates/local-demo-ssc-cgl-screening-result` on `http://localhost:8080`
+  with the local stack running and `AFFILIATE_ENABLED=true`. Saved responses in
+  `/private/tmp/hodivo-study-demo.html` and `/private/tmp/hodivo-study-result.html`
+  show the Tier I mock and `ref=HODIVO`. The synthetic notices were seeded in
+  the local DB. The offer was supplied by JSON. Fresh preview requests were
+  unavailable during the review. Keep those files as historical proof.
+- **IDE checks.** `pnpm typecheck`, `pnpm lint --max-warnings=0`, and
+  `git diff --check` passed during the review. For continued work, assign routine
+  testing and local Docker verification to agents and have them report the
+  commands and results to the coordinator.
+
+### Paper links to a specific job
+
+Paper imports accept an optional `jobId` containing the job's `Post.id`.
+Omission leaves an existing link unchanged and creates new papers unlinked.
+Explicit `null` clears the link. An unknown ID rejects that item. Deleting
+the job clears the link and preserves the paper and answer key. Replica sync
+loads the job first if its paper event arrives ahead of the job event.
+
+Paper detail lists the exact job first and keeps exam-wide related jobs for
+navigation. Only the job identified by `paper.jobId` can contribute offers.
+The route resolves that job's curated catalog picks with the same job context
+used on job detail, then checks those products against the paper's own scope.
+Explicit paper stage takes precedence over a conflicting title or slug for
+tiered inherited offers. Untiered offers still need to fit the other paper
+qualifiers. A null paper recommendation remains blank to respect catalog
+exclusions and suppression.
+
+The paper's curated offer stays first. Compatible job products can supplement
+it, with duplicate destination URLs removed. If the paper has only its usual
+search fallback, compatible curated job products can take its place. The route
+does not inherit the job's generic search links. The same provider URL handling
+preserves tracking across both pages. Unlinked papers and answer-key-only papers
+continue to use the standalone paper path when no linked offer fits.
+
+This slice uses the JSON catalog. The shared database resource writer, outbox
+and replica sync, and public resource reads remain pending. A job-only edit or
+deletion may leave an already cached paper page stale until the next refresh.
+
+The integration used `/private/tmp/hodivo-paper-exact-job-schema` for the
+migration and `/private/tmp/hodivo-paper-linked-offers` for catalog behavior
+and the stage-priority regression. The reviewed code is in the IDE checkout.
+The combined 48-test run passed, including exclusion of related-list jobs from
+offer inheritance, Roman tier aliases, authoritative stage, discipline, provider
+tracking, and answer-key retention. The linked-paper slice has no deployment,
+browser verification, or live affiliate attribution evidence.
+
+### Separate follow-up for SEO titles
+
+Migration `20261219140000_add_content_seo_titles` added nullable SEO titles for jobs,
+exam updates, papers, and mock tests. The current IDE diff wires the exam-update
+title from admin validation through persistence, the public API, and detail
+metadata. The worker already copies the full update row and revalidates the
+detail page. Exam-update detail tests passed. The API test run without a test
+database skipped persistence and sync cases. The other three route families
+still need their own import, read, and metadata wiring.
+
+An ordinary reimport currently clears the title because omitted `seoTitle`
+becomes null and is written over the old value. Establish omission as preserve
+and explicit null as clear in the next SEO slice. Check whether the editorial
+length budget should apply to stored overrides, which currently accept up to
+200 characters. Verify one title through local admin import, replica, API, and
+rendered HTML while preserving the visible heading and canonical URL. A live
+backfill starts with one verified record and readback after a separately
+authorized release. Candidate lists under `/tmp/hodivo-backfill` are historical
+research and need review before use.

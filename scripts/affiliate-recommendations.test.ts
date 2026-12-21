@@ -454,6 +454,13 @@ test('per-provider directory loads verified Testbook, inactive INRDeals Bookchor
   assert.equal(
     validateProviderUrl(
       'testseriespro',
+      'https://testseriespro.com/product/ssc-exams-mock-test/?source=hodivo',
+    ),
+    'https://testseriespro.com/product/ssc-exams-mock-test/?source=hodivo&ref=hksoldev',
+  );
+  assert.equal(
+    validateProviderUrl(
+      'testseriespro',
       'https://exam.testseriespro.com/exams/ssc/531',
     ),
     null,
@@ -928,5 +935,39 @@ test('the CDB LDC listing suppresses its unproductive book search', () => {
       ENABLED_CONFIG,
     ),
     null,
+  );
+});
+
+test('strict stage recommendations exclude completed stages and generic search', () => {
+  const recommendation = resolveAffiliateRecommendation(
+    {
+      examKey: 'ibps-rrb-clerk',
+      title: 'Prelims result',
+      stageOrPaper: 'mains',
+      requireExactStage: true,
+    },
+    FIXTURE_CATALOG,
+    ENABLED_CONFIG,
+  );
+  assert.equal(recommendation, null);
+});
+
+test('distinct curated Amazon products can appear together without duplicate destinations', () => {
+  const first = FIXTURE_CATALOG.offers[0];
+  const recommendation = resolveAffiliateRecommendation(
+    { examKey: 'ssc-je', discipline: 'civil' },
+    {
+      ...FIXTURE_CATALOG,
+      offers: [
+        first,
+        { ...first, id: 'same-product' },
+        { ...first, id: 'civil-reference', asin: 'B09XYZ1235' },
+      ],
+    },
+    ENABLED_CONFIG,
+  );
+  assert.deepEqual(
+    recommendation?.secondaryOffers?.map((offer) => offer.id),
+    ['civil-reference'],
   );
 });

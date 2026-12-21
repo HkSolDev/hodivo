@@ -222,6 +222,7 @@ model Post {
   appliedBy                 AppliedJob[]
   notificationEvents        NotificationOutboxEvent[]
   studyRecommendations      PostStudyRecommendation[]
+  examPapers                ExamPaper[]
 
   @@unique([extractionCandidateId, candidatePostIndex])
   @@index([publishedAt])
@@ -770,6 +771,8 @@ enum AnswerKeyStatus {
 model ExamPaper {
   id                       String          @id @default(cuid())
   examKey                  String
+  jobId                    String?
+  job                      Post?           @relation(fields: [jobId], references: [id], onDelete: SetNull)
   slug                     String
   examName                 String
   title                    String
@@ -801,6 +804,7 @@ model ExamPaper {
 
   @@unique([examKey, slug])
   @@index([examKey])
+  @@index([jobId])
 }
 
 /// Transactional cache version for public exam papers and hub responses.
@@ -863,6 +867,27 @@ model StudyResource {
   updatedAt    DateTime                  @updatedAt
   offers       StudyResourceOffer[]
   posts        PostStudyRecommendation[]
+  matches      StudyResourceMatch[]
+}
+
+/// Lets jobs, papers, and exam notices reuse the same resource for a matching exam stage.
+model StudyResourceMatch {
+  id         String        @id @default(cuid())
+  resourceId String
+  resource   StudyResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  examKey    String
+  stage      String?
+  subject    String?
+  language   String?
+  paperSlug  String?
+  reason     String
+  position   Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  // The migration owns scope uniqueness so PostgreSQL treats null scope fields as equal.
+  @@index([examKey, position])
+  @@index([resourceId])
 }
 
 model StudyResourceProvider {

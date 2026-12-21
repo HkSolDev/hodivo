@@ -7,7 +7,7 @@ import {
   runIdempotentPaperBatchImport,
   validateImportPaper,
 } from '../src/lib/exam-papers-importer.js';
-import { SYNC_STREAM_KEY } from '../src/lib/sync-queue.js';
+import { examPaperSyncEvent, SYNC_STREAM_KEY } from '../src/lib/sync-queue.js';
 import {
   applySyncEvent,
   parseStreamEvent,
@@ -140,6 +140,20 @@ await test('POST /api/admin/import-papers enforces auth, Idempotency-Key, bounde
     }),
   });
   assert.equal(overBodyLimit.statusCode, 413);
+});
+
+await test('validateImportPaper distinguishes omitted, cleared, and explicit job associations', () => {
+  assert.equal(validateImportPaper(makePaper(1)).jobId, undefined);
+  assert.equal(validateImportPaper(makePaper(1, { jobId: null })).jobId, null);
+  assert.equal(
+    validateImportPaper(makePaper(1, { jobId: 'exact-post' })).jobId,
+    'exact-post',
+  );
+  for (const invalid of ['', '   ', 123, 'x'.repeat(129), 'job\n1']) {
+    assert.throws(() => validateImportPaper(makePaper(1, { jobId: invalid })), {
+      errorCode: 'invalid_job_id',
+    });
+  }
 });
 
 await test('validateImportPaper accepts third-party CDN URLs for questionPaperOfficialUrl and answerKeyOfficialUrl while preserving R2 and credential checks', () => {
@@ -493,6 +507,125 @@ await test(
     assert.equal(
       await database.syncOutbox.count({ where: { entityId: paperId } }),
       4,
+    );
+  },
+);
+
+await test(
+  'exact paper job association is validated, retained on partial updates, and replicated before the job event',
+  { skip: !connection },
+  async (t) => {
+    const { database: primary } = await authDatabase(t, connection!);
+    const { database: replica } = await authDatabase(t, connection!);
+    const source = await primary.source.create({
+      data: { name: 'Fixture Source', url: 'https://example.test/notice' },
+    });
+    const exact = await primary.post.create({
+      data: {
+        sourceId: source.id,
+        postName: 'Exact job',
+        examKey: 'another-exam',
+      },
+    });
+    const fallback = await primary.post.create({
+      data: {
+        sourceId: source.id,
+        postName: 'Fallback job',
+        examKey: 'upsc-nda-1',
+      },
+    });
+    const app = buildApp(
+      undefined,
+      { AUTH_ENABLED: 'false', INGEST_TOKEN: adminToken },
+      replica,
+      undefined,
+      undefined,
+      { database: primary },
+    );
+    t.after(() => app.close());
+
+    async function submit(key: string, papers: unknown[]) {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/admin/import-papers',
+        headers: {
+          authorization: `Bearer ${adminToken}`,
+          'idempotency-key': key,
+        },
+        payload: { papers },
+      });
+      assert.equal(response.statusCode, 200, response.body);
+      return response.json<{
+        items: Array<{
+          status: string;
+          action?: string;
+          paperId?: string;
+          errorCode?: string;
+        }>;
+      }>();
+    }
+
+    const imported = await submit('paper-job-link', [
+      makePaper(1, { jobId: exact.id }),
+      makePaper(2, { jobId: 'unknown-post-id' }),
+      makePaper(3),
+    ]);
+    const [linked, unknown, legacy] = imported.items;
+    assert.equal(linked.status, 'SUCCEEDED');
+    assert.ok(linked.paperId);
+    assert.equal(unknown.status, 'FAILED');
+    assert.equal(unknown.errorCode, 'unknown_job_id');
+    assert.equal(legacy.status, 'SUCCEEDED');
+    assert.equal(await primary.examPaper.count(), 2);
+    assert.equal(
+      await primary.syncOutbox.count({ where: { entityType: 'EXAM_PAPER' } }),
+      2,
+    );
+    assert.equal(await replica.post.count(), 0);
+
+    const event = examPaperSyncEvent(linked.paperId);
+    await applySyncEvent(event, primary, replica, {});
+    const paperUrl = '/api/papers/upsc-nda-1/2026-nda-1-mathematics';
+    async function readPaper() {
+      const response = await app.inject({ method: 'GET', url: paperUrl });
+      assert.equal(response.statusCode, 200, response.body);
+      return response.json<{
+        paper: { jobId: string | null };
+        jobs: Array<{ id: string }>;
+      }>();
+    }
+
+    const detail = await readPaper();
+    assert.equal(detail.paper.jobId, exact.id);
+    assert.deepEqual(
+      detail.jobs.map(({ id }) => id),
+      [exact.id, fallback.id],
+    );
+
+    const partial = {
+      examKey: 'upsc-nda-1',
+      slug: '2026-nda-1-mathematics',
+      answerKeyStatus: 'FINAL',
+      answerKeyOfficialUrl: 'https://example.test/answer-key.pdf',
+    };
+    assert.equal(
+      (await submit('paper-answer-key', [partial])).items[0].action,
+      'updated',
+    );
+    await applySyncEvent(event, primary, replica, {});
+    assert.equal((await readPaper()).paper.jobId, exact.id);
+
+    assert.equal(
+      (await submit('paper-job-clear', [{ ...partial, jobId: null }])).items[0]
+        .action,
+      'updated',
+    );
+    await applySyncEvent(event, primary, replica, {});
+    const cleared = await readPaper();
+    assert.equal(cleared.paper.jobId, null);
+    assert.deepEqual(
+      cleared.jobs.map(({ id }) => id),
+      [fallback.id],
     );
   },
 );

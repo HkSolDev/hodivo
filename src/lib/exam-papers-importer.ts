@@ -57,6 +57,7 @@ export interface BatchPaperImportResult {
 
 export interface ValidatedImportPaper {
   examKey: string;
+  jobId?: string | null;
   slug: string;
   examName: string | null;
   title: string | null;
@@ -377,6 +378,14 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
     throw new ImportItemError('invalid_paper', 'Paper item must be an object.');
   }
 
+  const jobId =
+    raw.jobId === undefined
+      ? undefined
+      : validateOptionalLine(raw.jobId, 'invalid_job_id', 'jobId', 128);
+  if (raw.jobId != null && jobId === null) {
+    throw new ImportItemError('invalid_job_id', 'jobId cannot be blank.');
+  }
+
   const examKey = validateRequiredSegment(
     raw.examKey,
     'examKey',
@@ -504,6 +513,7 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
   return {
     examKey,
     slug,
+    jobId,
     examName,
     title,
     year,
@@ -549,6 +559,19 @@ async function upsertExamPaperInTx(
     where: { examKey_slug: { examKey: item.examKey, slug: item.slug } },
   });
 
+  if (
+    item.jobId &&
+    !(await tx.post.findUnique({
+      where: { id: item.jobId },
+      select: { id: true },
+    }))
+  ) {
+    throw new ImportItemError(
+      'unknown_job_id',
+      'jobId does not reference a job.',
+    );
+  }
+
   if (!existing) {
     if (!item.examName) {
       throw new ImportItemError(
@@ -582,6 +605,7 @@ async function upsertExamPaperInTx(
       data: {
         examKey: item.examKey,
         slug: item.slug,
+        jobId: item.jobId ?? null,
         examName: item.examName,
         title: item.title,
         year: item.year,
@@ -660,7 +684,10 @@ async function upsertExamPaperInTx(
     ? false
     : (item.autoCheckEnabled ?? existing.autoCheckEnabled);
 
-  const patch: Prisma.ExamPaperUpdateInput = {};
+  const patch: Prisma.ExamPaperUncheckedUpdateInput = {};
+  if (item.jobId !== undefined && item.jobId !== existing.jobId) {
+    patch.jobId = item.jobId;
+  }
   for (const field of [
     'questionPaperReaderUrl',
     'answerKeyReaderUrl',

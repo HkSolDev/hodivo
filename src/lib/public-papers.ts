@@ -26,6 +26,7 @@ export const publicPaperSummaryFields = {
 
 export const publicPaperDetailFields = {
   ...publicPaperSummaryFields,
+  jobId: true,
   questionPaperReaderUrl: true,
   answerKeyReaderUrl: true,
   previewQuestions: true,
@@ -50,6 +51,7 @@ export interface PublicPaperHubSummary {
 const linkedPostFields = {
   id: true,
   slug: true,
+  examKey: true,
   postName: true,
   organization: true,
   postGroup: true,
@@ -167,21 +169,24 @@ export async function getPublicPaperDetail(
   slug: string,
   database: typeof prismaRead = prismaRead,
 ) {
-  const paper = await database.examPaper.findFirst({
+  const record = await database.examPaper.findFirst({
     where: { examKey, slug, isPublished: true },
-    select: publicPaperDetailFields,
+    select: { ...publicPaperDetailFields, job: { select: linkedPostFields } },
   });
-  if (!paper) return null;
+  if (!record) return null;
+  const { job, ...paper } = record;
 
   const posts = await database.post.findMany({
-    where: { examKey },
+    where: { examKey, ...(job ? { id: { not: job.id } } : {}) },
     orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
-    take: 8,
+    take: job ? 7 : 8,
     select: linkedPostFields,
   });
 
   return {
     paper,
-    jobs: posts.map((post) => publicJobPresentation(post)),
+    jobs: (job ? [job, ...posts] : posts).map((post) =>
+      publicJobPresentation(post),
+    ),
   };
 }

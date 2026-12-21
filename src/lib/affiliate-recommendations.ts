@@ -94,6 +94,7 @@ export interface AffiliateMatchContext {
   discipline?: string | null;
   subject?: string | null;
   stageOrPaper?: string | null;
+  requireExactStage?: boolean;
 }
 
 const AFFILIATE_PROVIDERS: Record<
@@ -393,6 +394,10 @@ export function validateProviderUrl(
     if (!providerMeta) return null;
     const host = parsed.hostname.toLowerCase();
     if (providerMeta.hosts.includes(host)) {
+      if (provider === 'testseriespro' && !parsed.searchParams.get('ref')) {
+        parsed.searchParams.set('ref', 'hksoldev');
+        return parsed.href;
+      }
       return trimmed;
     }
     if (provider === 'bookchor' || provider === 'inrdeals') {
@@ -586,8 +591,19 @@ function normalizeMatchText(value: string | null | undefined): string {
     .trim()
     .toLowerCase()
     .replace(/[-_]+/g, ' ')
+    .replace(
+      /\b(cbt|tier|paper)\s+(iii|ii|i)\b/g,
+      (_match, stage: string, numeral: string) => `${stage} ${numeral.length}`,
+    )
     .replace(/\b(cbt|tier|paper)\s*([0-9]+)\b/g, '$1 $2')
     .replace(/\s+/g, ' ');
+}
+
+export function matchesAffiliateTier(
+  tier: string | null | undefined,
+  stage: string | null | undefined,
+): boolean {
+  return normalizeMatchText(tier) === normalizeMatchText(stage);
 }
 
 function matchesTokenInContext(
@@ -969,6 +985,8 @@ export function resolveAffiliateRecommendation(
 ): AffiliateRecommendationResult | null {
   try {
     if (!config.enabled) return null;
+    const exactStage = normalizeMatchText(context.stageOrPaper);
+    if (context.requireExactStage && !exactStage) return null;
 
     const rawExamKey = normalizeToken(context.examKey);
     const isCoastGuardAssistantCommandant =
@@ -1021,7 +1039,12 @@ export function resolveAffiliateRecommendation(
           if (config.disabledProviders.has(offer.provider)) return false;
           const offerSlug = normalizeToken(offer.paperSlug);
           if (offerSlug && offerSlug !== paperSlug) return false;
-          if (!matchesTokenInContext(offer.tier, context)) return false;
+          if (context.requireExactStage) {
+            if (!matchesAffiliateTier(offer.tier, context.stageOrPaper))
+              return false;
+          } else if (!matchesTokenInContext(offer.tier, context)) {
+            return false;
+          }
           if (!matchesTokenInContext(offer.discipline, context)) return false;
           if (!matchesTokenInContext(offer.subject, context)) return false;
           return resolveCuratedOfferUrl(offer, config) !== null;
@@ -1079,11 +1102,18 @@ export function resolveAffiliateRecommendation(
           const seenProviders = new Set<AffiliateProviderKey>([
             winner.provider,
           ]);
+          const seenUrls = new Set([primary.url]);
           const secondaryOffers: AffiliateOfferLink[] = [];
           for (const candidate of matchedCurated) {
-            if (seenProviders.has(candidate.provider)) continue;
+            if (
+              candidate.provider !== 'amazon' &&
+              seenProviders.has(candidate.provider)
+            ) {
+              continue;
+            }
             const link = buildOfferLink(candidate);
-            if (!link) continue;
+            if (!link || seenUrls.has(link.url)) continue;
+            seenUrls.add(link.url);
             seenProviders.add(candidate.provider);
             secondaryOffers.push(link);
           }
@@ -1095,9 +1125,10 @@ export function resolveAffiliateRecommendation(
           const wantsMixed =
             winner.mode === 'MIXED' ||
             (isCuratedPracticeOrCourse && winner.mode !== 'CURATED');
-          const contextualSearch = wantsMixed
-            ? buildAutoAmazonOffer(context, config, canonicalExamKey, true)
-            : null;
+          const contextualSearch =
+            wantsMixed && !context.requireExactStage
+              ? buildAutoAmazonOffer(context, config, canonicalExamKey, true)
+              : null;
           return {
             mode: contextualSearch ? 'MIXED' : 'CURATED',
             primary,
@@ -1107,6 +1138,8 @@ export function resolveAffiliateRecommendation(
         }
       }
     }
+
+    if (context.requireExactStage) return null;
 
     const autoOffer = buildAutoAmazonOffer(
       context,
