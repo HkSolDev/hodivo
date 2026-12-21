@@ -624,10 +624,9 @@ export function ExamUpdateDetailView({
     update.kind === 'RESULT' && update.status === 'PUBLISHED';
   const isPublishedAdmitCard =
     update.kind === 'ADMIT_CARD' && update.status === 'PUBLISHED';
+  const hasGooglePlacement = isPublishedResult || isPublishedAdmitCard;
   const detailAdPreview =
-    !isPublishedResult &&
-    !isPublishedAdmitCard &&
-    process.env.NODE_ENV !== 'production' ? (
+    !hasGooglePlacement && process.env.NODE_ENV !== 'production' ? (
       <ExamUpdatesAdPreview variant="bottom" />
     ) : null;
 
@@ -697,6 +696,12 @@ export function ExamUpdateDetailView({
 
       <CommunityPrompt placement="exam-update-detail" />
 
+      {isPublishedResult ? (
+        <DisplayAdPlacement placement="result-detail" slotId="7192996555" />
+      ) : isPublishedAdmitCard ? (
+        <DisplayAdPlacement placement="admit-card-detail" slotId="2196654899" />
+      ) : null}
+
       <NextStepsDisclosure
         update={update}
         resultDetails={resultDetails}
@@ -741,13 +746,7 @@ export function ExamUpdateDetailView({
         />
       ) : null}
 
-      {isPublishedResult ? (
-        <DisplayAdPlacement placement="result-detail" slotId="7192996555" />
-      ) : isPublishedAdmitCard ? (
-        <DisplayAdPlacement placement="admit-card-detail" slotId="2196654899" />
-      ) : !paidRecommendation?.primary?.url ? (
-        detailAdPreview
-      ) : null}
+      {!paidRecommendation?.primary?.url ? detailAdPreview : null}
 
       {recommendedJobsSlot ??
         (showRecommendedJobs ? (
@@ -760,6 +759,9 @@ export function ExamUpdateDetailView({
         (showRecommendedPapers ? (
           <RecommendedPaperHubsShelf hubs={recommendedPaperHubs} />
         ) : null)}
+      {hasGooglePlacement && (
+        <DisplayAdPlacement placement="exam-update-detail-promo" />
+      )}
     </article>
   );
 }

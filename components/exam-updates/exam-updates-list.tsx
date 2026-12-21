@@ -236,6 +236,7 @@ export function ExamUpdatesList({
                   <DisplayAdPlacement
                     placement="exam-updates-feed"
                     slotId={adSlotId}
+                    houseAd={adPlan.houseAdIndices.has(index)}
                   />
                 )}
               </Fragment>

@@ -138,10 +138,11 @@ export function PaperHubCatalogue({
             {index === 1 && visiblePapers.length > 2 && recommendation ? (
               <li>{recommendation}</li>
             ) : null}
-            {!filtered && visiblePapers.length >= 6 && index === 5 ? (
+            {!filtered && (index === 5 || index === 10) ? (
               <DisplayAdPlacement
                 placement="paper-hub-feed"
                 slotId={PAPERS_AD_SLOT}
+                houseAd={index === 10}
               />
             ) : null}
           </React.Fragment>

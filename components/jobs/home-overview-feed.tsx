@@ -22,6 +22,7 @@ import {
 import {
   planHomeFeedAdPreview,
   FeedPlacementPromo,
+  GoogleAdSlotPreview,
   useLocalAdPreview,
 } from './ad-placement-preview';
 import { JobCard, type PublicJobItem } from './job-card';
@@ -157,6 +158,7 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
       {allItems.map((item, index) => {
         const recommendation = resources.get(index);
         const showAd = previewPlan?.adIndices.has(index) ?? false;
+        const googleSlot = previewPlan?.googleAdIndices.has(index) ?? false;
         return (
           <Fragment key={item.id}>
             {renderItem(item)}
@@ -171,13 +173,21 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
                   aria-label="Advertisement"
                 >
                   <p className={styles.feedAdLabel}>Advertisement</p>
-                  {showLiveAds ? (
+                  {showLiveAds && googleSlot ? (
                     <AdSenseDisplayAd slotId={HOME_FEED_AD_SLOT_ID} />
-                  ) : (
+                  ) : localAdPreview ? (
                     <HodivoPilotAd
                       placement={`home-${pageType}`}
-                      fallback={<FeedPlacementPromo />}
+                      fallback={
+                        googleSlot ? (
+                          <GoogleAdSlotPreview />
+                        ) : (
+                          <FeedPlacementPromo />
+                        )
+                      }
                     />
+                  ) : (
+                    <FeedPlacementPromo />
                   )}
                 </aside>
               </End>

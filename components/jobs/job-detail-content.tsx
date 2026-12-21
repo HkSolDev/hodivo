@@ -1880,7 +1880,7 @@ export function JobDetailContent({
               </ExternalLink>
             </section>
           ) : null}
-          {process.env.NODE_ENV !== 'production' ? (
+          {adSlotId || process.env.NODE_ENV !== 'production' ? (
             <AdPlacementPreview
               placement="bottom"
               hasQuickFacts={quickFacts.length > 0}

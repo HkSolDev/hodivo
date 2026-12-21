@@ -238,6 +238,9 @@ export default async function PaperDetailPage(props: {
           </div>
         </section>
       ) : null}
+      {previewQuestions.length + jobs.length >= 3 && (
+        <DisplayAdPlacement placement="paper-detail-promo" />
+      )}
     </div>
   );
 }
