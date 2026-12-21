@@ -3,6 +3,7 @@ import test from 'node:test';
 import React from 'react';
 import { tsImport } from 'tsx/esm/api';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { PaperReaderTabs } from '../components/papers/paper-reader-tabs.js';
 import { PdfCanvasViewer } from '../components/papers/pdf-canvas-viewer.js';
 import {
   fetchPaperHub,
@@ -11,6 +12,7 @@ import {
   papersIndexMetadata,
   normalizePreviewQuestions,
   paperPdfProxyUrl,
+  paperReaderPdfUrl,
   PDF_VIEWER_LOAD_OPTIONS,
 } from '../components/papers/papers-data.js';
 import { buildSitemapEntries } from '../app/sitemap.js';
@@ -118,6 +120,11 @@ test('paperDetailMetadata sets canonical URL and descriptive title', () => {
     'https://hodivo.app/papers/upsc-nda/2026-nda-1-mathematics',
   );
   assert.match(String(meta.title), /NDA & NA \(I\) 2026 Mathematics/);
+  assert.match(
+    JSON.stringify(meta.openGraph?.images),
+    /2026-nda-1-mathematics\/share-image/,
+  );
+  assert.deepEqual(meta.twitter?.images, meta.openGraph?.images);
 });
 
 test('normalizePreviewQuestions handles arrays of objects or strings safely', () => {
@@ -307,7 +314,7 @@ test('paper catalogue groups A-Z sorted exams by leading letter', async () => {
 
 test('paper filters intersect year and shift and sort shifts numerically', async () => {
   const { filterPapers } =
-    await import('../components/papers/paper-hub-catalogue.js');
+    await import('../components/papers/paper-hub-order.js');
   const papers = [
     [2026, 'Shift 10'],
     [2025, 'Shift 1'],
@@ -327,12 +334,41 @@ test('paper filters intersect year and shift and sort shifts numerically', async
     filterPapers(papers, '2026', '').map((paper) => paper.title),
     ['Shift 2', 'Shift 10'],
   );
-  assert.equal(filterPapers(papers, '2025', 'Shift 1').length, 1);
+  assert.equal(filterPapers(papers)[0]?.slug, '2');
+  assert.equal(filterPapers(papers, '2025', 'Shift 1')[0]?.slug, '1');
+  assert.equal(filterPapers(papers)[0]?.slug, '2');
+  assert.equal(filterPapers([])[0], undefined);
   assert.equal(filterPapers(papers, '2025', 'Shift 2').length, 0);
   assert.deepEqual(
     filterPapers(papers, '2026', '', 'shift 2').map((paper) => paper.title),
     ['Shift 2'],
   );
+});
+
+test('the free preview can open an answer-key-only paper', () => {
+  const paper = {
+    id: 'answer-only',
+    slug: 'answer-only',
+    examKey: 'example',
+    examName: 'Example exam',
+    title: 'Example paper',
+    year: 2026,
+    answerKeyReaderUrl: 'https://example.gov.in/answers.pdf',
+    answerKeyStatus: 'FINAL' as const,
+  };
+  const render = (item: typeof paper, guestPreview: boolean) =>
+    renderToStaticMarkup(
+      React.createElement(PaperReaderTabs, {
+        paper: item,
+        guestPreview,
+      }),
+    );
+
+  const answerOnly = render(paper, true);
+  assert.match(answerOnly, /aria-label="Example paper answer key"/);
+  assert.doesNotMatch(answerOnly, /Download PDF|Question paper/i);
+  assert.doesNotMatch(render(paper, false), /data-testid="pdf-canvas-viewer"/);
+  assert.equal(render({ ...paper, answerKeyReaderUrl: '' }, false), '');
 });
 
 test('official Kerala answer key can be displayed through the local PDF endpoint', () => {
@@ -377,6 +413,7 @@ test('official CDN PDFs use the same-origin proxy for inline previews', async (t
     ),
   );
   assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(fetch.mock.calls[0]?.arguments[0], official);
 
   const blocked = await getOfficialPaperPdf(
@@ -437,4 +474,70 @@ test('Kerala PDF endpoint forwards byte ranges and streams the response', async 
   assert.equal(response.status, 206);
   assert.equal(response.headers.get('content-range'), 'bytes 0-2/3');
   assert.equal(await response.text(), 'pdf');
+});
+
+test('direct reader PDF URLs take precedence over legacy hosted and proxy paths', () => {
+  const legacyOfficial = 'https://cdn-images.prepp.in/paper.pdf';
+  const hosted = 'https://files.hodivo.app/papers/legacy.pdf';
+  const reader = 'https://cdn.example.org/document/123';
+  assert.equal(paperReaderPdfUrl(reader, hosted, legacyOfficial), reader);
+  assert.equal(
+    paperReaderPdfUrl(legacyOfficial, hosted, legacyOfficial),
+    paperPdfProxyUrl(legacyOfficial),
+  );
+  assert.equal(paperReaderPdfUrl(undefined, hosted, legacyOfficial), hosted);
+  assert.equal(paperReaderPdfUrl(null, null, 'https://jkssb.nic.in/'), null);
+  assert.equal(
+    paperReaderPdfUrl(undefined, null, legacyOfficial),
+    paperPdfProxyUrl(legacyOfficial),
+  );
+});
+
+test('approved government PDFs use the same proxy for saved and legacy references', () => {
+  for (const pdf of [
+    'https://jkssb.nic.in/Pdf/JUNIOR%20ENGINEER%20(SKILL%20DEVELOPMENT).pdf',
+    'https://jkhighcourt.nic.in/upload/notices/C%20SERIES.pdf',
+  ]) {
+    const proxy = `/api/papers/official-pdf?url=${encodeURIComponent(pdf)}`;
+    assert.equal(paperReaderPdfUrl(pdf, null, new URL(pdf).origin), proxy);
+    assert.equal(paperReaderPdfUrl(null, null, pdf), proxy);
+  }
+  assert.equal(paperPdfProxyUrl('https://jkssb.nic.in:8443/paper.pdf'), null);
+});
+
+test('the reader offers the official landing page when no PDF preview is available', () => {
+  const officialUrl = 'https://jkssb.nic.in/';
+  const html = renderToStaticMarkup(
+    React.createElement(PdfCanvasViewer, {
+      url: null,
+      officialUrl,
+      label: 'Sample question paper',
+      inlineOnly: true,
+    }),
+  );
+  assert.match(html, /PDF preview is not available yet/);
+  assert.match(
+    html,
+    /href="https:\/\/jkssb\.nic\.in\/"[^>]*>Open official source/,
+  );
+  assert.doesNotMatch(html, /<canvas|pdf\.min\.js/);
+});
+
+test('the official PDF proxy rejects HTML upstream responses', async (t) => {
+  const source = 'https://jkhighcourt.nic.in/paper.pdf';
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('<html></html>', {
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      }),
+  );
+  const result = await getOfficialPaperPdf(
+    new Request(
+      `http://localhost/api/papers/official-pdf?url=${encodeURIComponent(source)}`,
+    ),
+  );
+  assert.equal(result.status, 502);
+  assert.equal(await result.text(), 'PDF unavailable');
 });

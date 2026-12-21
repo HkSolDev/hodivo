@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildApp } from '../src/app.js';
+import { resolveAffiliateRecommendation } from '../src/lib/affiliate-recommendations.js';
 import { createPublicPapersCache } from '../src/lib/public-papers-cache.js';
 import { getPublicJob } from '../src/lib/public-jobs.js';
 
@@ -401,4 +402,128 @@ test('createPublicPapersCache caches hubs/hub/detail by ExamPaperCacheRevision a
   );
 
   cache.close();
+});
+
+test('paper recommendations reuse only the explicitly linked job exam catalogue and matching stage', async (t) => {
+  const previousFlag = process.env.AFFILIATE_ENABLED;
+  process.env.AFFILIATE_ENABLED = 'true';
+  t.after(() => {
+    if (previousFlag === undefined) delete process.env.AFFILIATE_ENABLED;
+    else process.env.AFFILIATE_ENABLED = previousFlag;
+  });
+  const db = createFakePapersDb();
+  const sourcePaper = await db.examPaper.findFirst({
+    where: { examKey: 'upsc-nda', slug: '2026-nda-1-mathematics' },
+  });
+  const sourceJob = await db.post.findUnique({ where: { id: 'job-nda-2026' } });
+  assert.ok(sourcePaper && sourceJob);
+  const job = { ...sourceJob, examKey: 'ssc-cgl', postName: 'SSC CGL Tier 1' };
+  const jobPick = resolveAffiliateRecommendation({
+    examKey: job.examKey,
+    postName: job.postName,
+    title: job.postName,
+    organization: job.organization,
+  });
+  assert.equal(jobPick?.primary.id, 'ssc-cgl-tier1-examatlas');
+  const untiered = jobPick?.secondaryOffers?.find(
+    (offer) => offer.id === 'ssc-exams-testseriespro-package',
+  );
+  assert.ok(untiered);
+  for (const [jobId, stage, examKey, title] of [
+    [job.id, 'Tier I', 'synthetic-paper-exam', 'Synthetic paper'],
+    [job.id, 'Tier 2', 'synthetic-paper-exam', 'Tier 1 paper'],
+    [null, 'Tier 1', 'synthetic-paper-exam', 'Synthetic paper'],
+    [job.id, 'Tier I', 'cdb-direct-recruitment', 'CDB LDC paper'],
+  ] as const) {
+    const fake = {
+      ...db,
+      examPaper: {
+        ...db.examPaper,
+        findFirst: async () => ({
+          ...sourcePaper,
+          examKey,
+          examName: 'Synthetic exam',
+          slug: 'synthetic-paper',
+          title,
+          jobId,
+          stageOrPaper: stage,
+          job: jobId ? job : null,
+        }),
+      },
+      post: { ...db.post, findMany: async () => [job] },
+    };
+    const app = buildApp(undefined, {}, fake as never);
+    t.after(() => app.close());
+    const response = await app.inject(`/api/papers/${examKey}/synthetic-paper`);
+    assert.equal(response.statusCode, 200);
+    const body = response.json();
+    const offers = body.recommendation
+      ? [
+          body.recommendation.primary,
+          ...(body.recommendation.secondaryOffers ?? []),
+        ]
+      : [];
+    assert.equal(
+      offers.some(
+        (offer) =>
+          offer.id === jobPick.primary.id && offer.url === jobPick.primary.url,
+      ),
+      jobId !== null &&
+        stage === 'Tier I' &&
+        examKey === 'synthetic-paper-exam',
+    );
+    assert.equal(
+      offers.some((offer) => offer.id === untiered.id),
+      jobId !== null && examKey === 'synthetic-paper-exam',
+    );
+    assert.ok(!body.recommendation?.contextualSearch);
+    assert.equal(body.paper.answerKeyStatus, 'FINAL');
+  }
+
+  const civilJob = {
+    ...sourceJob,
+    examKey: 'ssc-je',
+    postName: 'SSC Junior Engineer Civil',
+  };
+  const civilRecommendation = resolveAffiliateRecommendation({
+    examKey: civilJob.examKey,
+    postName: civilJob.postName,
+  });
+  const civilOffer = civilRecommendation?.secondaryOffers?.find(
+    (offer) => offer.id === 'ssc-je-civil-testbook-series',
+  );
+  assert.ok(civilOffer);
+  for (const discipline of ['Civil', 'Electrical']) {
+    const fake = {
+      ...db,
+      examPaper: {
+        ...db.examPaper,
+        findFirst: async () => ({
+          ...sourcePaper,
+          examKey: 'synthetic-paper-exam',
+          examName: 'Synthetic exam',
+          slug: 'synthetic-paper',
+          title: `Synthetic ${discipline} paper`,
+          jobId: civilJob.id,
+          stageOrPaper: 'Paper I',
+          job: civilJob,
+        }),
+      },
+      post: { ...db.post, findMany: async () => [] },
+    };
+    const app = buildApp(undefined, {}, fake as never);
+    t.after(() => app.close());
+    const response = await app.inject(
+      '/api/papers/synthetic-paper-exam/synthetic-paper',
+    );
+    assert.equal(response.statusCode, 200);
+    const recommendation = response.json().recommendation;
+    assert.equal(
+      [
+        recommendation?.primary,
+        ...(recommendation?.secondaryOffers ?? []),
+      ].some((offer) => offer?.url === civilOffer.url),
+      discipline === 'Civil',
+    );
+  }
 });

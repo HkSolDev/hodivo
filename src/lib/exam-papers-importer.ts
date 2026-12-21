@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   AnswerKeyStatus,
@@ -56,15 +57,19 @@ export interface BatchPaperImportResult {
 
 export interface ValidatedImportPaper {
   examKey: string;
+  jobId?: string | null;
   slug: string;
   examName: string | null;
   title: string | null;
+  seoTitle?: string | null;
   year: number | null;
   stageOrPaper: string | null;
   language: string | null;
   questionCount: number | null;
   durationMinutes: number | null;
   maxMarks: number | null;
+  questionPaperReaderUrl: string | null;
+  answerKeyReaderUrl: string | null;
   questionPaperR2Url: string | null;
   questionPaperOfficialUrl: string | null;
   questionPaperHash: string | null;
@@ -235,6 +240,34 @@ function sanitizePaperHttpUrl(trimmed: string): string | null {
   }
 }
 
+function validateOptionalReaderUrl(
+  raw: unknown,
+  field: 'questionPaperReaderUrl' | 'answerKeyReaderUrl',
+): string | null {
+  const code = 'invalid_reader_url';
+  const value = validateOptionalLine(raw, code, field, MAX_URL_LENGTH);
+  if (value === null) return null;
+
+  const parsed = URL.parse(value);
+  const host = parsed?.hostname.replace(/\.$/, '') ?? '';
+  if (
+    !parsed ||
+    parsed.protocol !== 'https:' ||
+    parsed.username ||
+    parsed.password ||
+    !host.includes('.') ||
+    isIP(host) ||
+    /\.(?:localhost|local|internal|home\.arpa)$/.test(host)
+  ) {
+    throw new ImportItemError(
+      code,
+      `${field} must be an HTTPS URL with a public hostname and no credentials.`,
+    );
+  }
+
+  return parsed.href;
+}
+
 function validateOptionalOfficialUrl(
   raw: unknown,
   field: string,
@@ -346,6 +379,14 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
     throw new ImportItemError('invalid_paper', 'Paper item must be an object.');
   }
 
+  const jobId =
+    raw.jobId === undefined
+      ? undefined
+      : validateOptionalLine(raw.jobId, 'invalid_job_id', 'jobId', 128);
+  if (raw.jobId != null && jobId === null) {
+    throw new ImportItemError('invalid_job_id', 'jobId cannot be blank.');
+  }
+
   const examKey = validateRequiredSegment(
     raw.examKey,
     'examKey',
@@ -360,6 +401,18 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
     256,
   );
   const title = validateOptionalLine(raw.title, 'invalid_title', 'title', 500);
+  const seoTitle = validateOptionalLine(
+    raw.seoTitle,
+    'invalid_seo_title',
+    'seoTitle',
+    200,
+  );
+  if (seoTitle === null && raw.seoTitle != null) {
+    throw new ImportItemError(
+      'invalid_seo_title',
+      'seoTitle must not be blank.',
+    );
+  }
   const year = validateOptionalInt(
     raw.year,
     'invalid_year',
@@ -473,14 +526,24 @@ export function validateImportPaper(raw: unknown): ValidatedImportPaper {
   return {
     examKey,
     slug,
+    jobId,
     examName,
     title,
+    ...(raw.seoTitle === undefined ? {} : { seoTitle }),
     year,
     stageOrPaper,
     language,
     questionCount,
     durationMinutes,
     maxMarks,
+    questionPaperReaderUrl: validateOptionalReaderUrl(
+      raw.questionPaperReaderUrl,
+      'questionPaperReaderUrl',
+    ),
+    answerKeyReaderUrl: validateOptionalReaderUrl(
+      raw.answerKeyReaderUrl,
+      'answerKeyReaderUrl',
+    ),
     questionPaperR2Url,
     questionPaperOfficialUrl,
     questionPaperHash,
@@ -509,6 +572,19 @@ async function upsertExamPaperInTx(
   const existing = await tx.examPaper.findUnique({
     where: { examKey_slug: { examKey: item.examKey, slug: item.slug } },
   });
+
+  if (
+    item.jobId &&
+    !(await tx.post.findUnique({
+      where: { id: item.jobId },
+      select: { id: true },
+    }))
+  ) {
+    throw new ImportItemError(
+      'unknown_job_id',
+      'jobId does not reference a job.',
+    );
+  }
 
   if (!existing) {
     if (!item.examName) {
@@ -543,14 +619,18 @@ async function upsertExamPaperInTx(
       data: {
         examKey: item.examKey,
         slug: item.slug,
+        jobId: item.jobId ?? null,
         examName: item.examName,
         title: item.title,
+        seoTitle: item.seoTitle ?? null,
         year: item.year,
         stageOrPaper: item.stageOrPaper,
         language: item.language,
         questionCount: item.questionCount,
         durationMinutes: item.durationMinutes,
         maxMarks: item.maxMarks,
+        questionPaperReaderUrl: item.questionPaperReaderUrl,
+        answerKeyReaderUrl: item.answerKeyReaderUrl,
         questionPaperR2Url: item.questionPaperR2Url,
         questionPaperOfficialUrl: item.questionPaperOfficialUrl,
         questionPaperHash: item.questionPaperHash,
@@ -619,9 +699,23 @@ async function upsertExamPaperInTx(
     ? false
     : (item.autoCheckEnabled ?? existing.autoCheckEnabled);
 
-  const patch: Prisma.ExamPaperUpdateInput = {};
+  const patch: Prisma.ExamPaperUncheckedUpdateInput = {};
+  if (item.jobId !== undefined && item.jobId !== existing.jobId) {
+    patch.jobId = item.jobId;
+  }
+  for (const field of [
+    'questionPaperReaderUrl',
+    'answerKeyReaderUrl',
+  ] as const) {
+    if (item[field] !== null && item[field] !== existing[field]) {
+      patch[field] = item[field];
+    }
+  }
   if (nextExamName !== existing.examName) patch.examName = nextExamName;
   if (nextTitle !== existing.title) patch.title = nextTitle;
+  if (item.seoTitle !== undefined && item.seoTitle !== existing.seoTitle) {
+    patch.seoTitle = item.seoTitle;
+  }
   if (nextYear !== existing.year) patch.year = nextYear;
   if (nextStageOrPaper !== existing.stageOrPaper) {
     patch.stageOrPaper = nextStageOrPaper;

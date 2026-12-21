@@ -126,7 +126,9 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const organization = rawOrganization
     ? stripBrandSuffix(rawOrganization)
     : undefined;
-  const title = [postName, organization].filter(Boolean).join(' — ');
+  const title =
+    (job.seoTitle && stripBrandSuffix(job.seoTitle)) ||
+    [postName, organization].filter(Boolean).join(' — ');
   const vacancies = reviewed?.vacancies ?? job.vacancies;
   const deadline = reviewed?.application_last_date ?? job.applicationLastDate;
   const rawEducation = job.educationRequired ?? reviewed?.education_required;
@@ -149,10 +151,10 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const base = parseTrustedOriginUrl(origin);
   const url = jobShareUrl(job.id, base.origin, job.slug);
   const image = {
-    url: new URL('/share-image', base).href,
+    url: `${url}/share-image`,
     width: 1200,
     height: 630,
-    alt: 'Government job notification',
+    alt: title,
   };
   return {
     title,
@@ -751,6 +753,7 @@ export function publicPageMetadata(options: {
   origin?: string;
   absoluteTitle?: boolean;
   robots?: Metadata['robots'];
+  detailShareImage?: boolean;
 }): Metadata {
   const cleanTitle = stripBrandSuffix(options.title);
   const title: Metadata['title'] = options.absoluteTitle
@@ -767,10 +770,17 @@ export function publicPageMetadata(options: {
     }) ?? DEFAULT_PRODUCTION_ORIGIN;
   const url = new URL(options.pathname, resolvedOrigin).href;
   const image = {
-    url: new URL('/share-image', resolvedOrigin).href,
+    url: new URL(
+      options.detailShareImage
+        ? `${options.pathname}/share-image`
+        : '/share-image',
+      resolvedOrigin,
+    ).href,
     width: 1200,
     height: 630,
-    alt: 'Hodivo — Indian government jobs discovery',
+    alt: options.detailShareImage
+      ? cleanTitle
+      : 'Hodivo — Indian government jobs discovery',
   };
 
   return {

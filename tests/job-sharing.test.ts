@@ -45,11 +45,28 @@ test('public previews use individual facts and an absolute shared image', () => 
   assert.doesNotMatch(second.description!, /null|undefined|deadline|vacancies/);
   assert.match(
     JSON.stringify(first.openGraph),
-    /https:\/\/jobs.example\/share-image/,
+    /https:\/\/jobs.example\/jobs\/one\/share-image/,
   );
   assert.equal(
     jobShareUrl('one', 'https://jobs.example/path?private=value'),
     'https://jobs.example/jobs/one',
+  );
+});
+
+test('job metadata uses the reviewed SEO title and a job-specific image', () => {
+  const metadata = jobMetadata(
+    {
+      id: 'one',
+      slug: 'typist-one',
+      postName: 'Typist',
+      seoTitle: 'Example Board Typist 2026',
+    },
+    'https://jobs.example',
+  );
+  assert.equal(metadata.title, 'Example Board Typist 2026');
+  assert.match(
+    JSON.stringify(metadata.openGraph),
+    /jobs\/typist-one\/share-image/,
   );
 });
 

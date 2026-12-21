@@ -226,3 +226,31 @@ test('Admit Cards tab removes repeated Admit card badge and keeps City details l
   assert.doesNotMatch(html, /WRITTEN_EXAM/);
   assert.doesNotMatch(html, /PAPER_2/);
 });
+
+test('homepage and listing exam cards ignore unapproved issuer logos', () => {
+  for (const kind of ['RESULT', 'ADMIT_CARD'] as const) {
+    const tab = kind === 'RESULT' ? resultsTab : admitCardsTab;
+    const render = (issuerLogoPath?: string) => {
+      const items = [{ ...makeUpdate({ kind }), issuerLogoPath }];
+      return [
+        renderToStaticMarkup(createElement(ExamUpdatesPreview, { tab, items })),
+        renderToStaticMarkup(
+          createElement(ExamUpdatesList, {
+            activeTab: tab,
+            q: '',
+            items,
+            unavailable: false,
+          }),
+        ),
+      ];
+    };
+
+    for (const html of [
+      ...render(),
+      ...render('/job-logos/example.png'),
+      ...render('https://example.com/logo.png'),
+    ]) {
+      assert.doesNotMatch(html, /<img/);
+    }
+  }
+});

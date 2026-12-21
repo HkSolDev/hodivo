@@ -492,6 +492,7 @@ export async function syncExamPaper(
     async (tx) => {
       const paper = await tx.examPaper.findUnique({
         where: { id: paperId },
+        include: { job: { select: { sourceId: true } } },
       });
       if (!paper) {
         return { paper: null, masterEvents: [] as NotificationOutboxEvent[] };
@@ -522,8 +523,20 @@ export async function syncExamPaper(
     };
   }
 
+  const { job, ...paperData } = paper;
+  if (
+    job &&
+    paper.jobId &&
+    !(await slave.post.findUnique({
+      where: { id: paper.jobId },
+      select: { id: true },
+    }))
+  ) {
+    await syncSourceContent(job.sourceId, master, slave);
+  }
+
   const row = {
-    ...paper,
+    ...paperData,
     previewQuestions: toJsonInput(paper.previewQuestions),
   };
 

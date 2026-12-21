@@ -17,6 +17,7 @@ import {
   type RecommendedPaperHub,
 } from '../../../components/exam-updates/exam-updates-detail';
 import {
+  isFinalSelectionStage,
   pickFreePreparationPaper,
   resolveVerifiedExamKey,
 } from '../../../components/exam-updates/exam-updates-next-links';
@@ -247,12 +248,19 @@ export default async function ExamUpdateDetailPage(props: {
     `${update.recruitment.title} ${update.title}`,
   );
 
-  const baseRecommendation = resolveAffiliateRecommendation({
-    examKey: verifiedExamKey,
-    examName: update.recruitment.title,
-    title: update.title,
-    stageOrPaper: resultDetails?.nextStage ?? update.stage,
-  });
+  const isResult = update.kind === 'RESULT';
+  const nextStage = resultDetails?.nextStage?.trim();
+  const baseRecommendation =
+    isResult &&
+    (!verifiedExamKey || !nextStage || isFinalSelectionStage(update.stage))
+      ? null
+      : resolveAffiliateRecommendation({
+          examKey: verifiedExamKey,
+          examName: update.recruitment.title,
+          title: update.title,
+          stageOrPaper: isResult ? nextStage : update.stage,
+          requireExactStage: isResult,
+        });
 
   let paidRecommendation = baseRecommendation;
   if (baseRecommendation?.mode === 'AUTO') {
@@ -278,13 +286,13 @@ export default async function ExamUpdateDetailPage(props: {
   }
 
   const extraOffers = [];
-  const practiceSet = resolveAffiliateRecommendation({
-    examKey: 'current-affairs',
-  });
+  const practiceSet = isResult
+    ? null
+    : resolveAffiliateRecommendation({ examKey: 'current-affairs' });
   if (practiceSet && !practiceSet.primary.isSearchFallback) {
     extraOffers.push(practiceSet.primary);
   }
-  const ebookMatch = inferEbookMatch(queryTokens);
+  const ebookMatch = isResult ? null : inferEbookMatch(queryTokens);
   if (ebookMatch) {
     const ebookRec = resolveAffiliateRecommendation({
       examKey: ebookMatch.examKey,

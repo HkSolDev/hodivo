@@ -45,53 +45,64 @@ export function planHomeFeedAdPreview(
 ): {
   communityIndex: number | null;
   adIndices: Set<number>;
+  googleAdIndices: Set<number>;
   affiliateIndices: Set<number>;
 } {
   const adIndices = new Set<number>();
+  const googleAdIndices = new Set<number>();
   const affiliateIndices = new Set<number>();
   const communityIndex = pageType === 'admit-card' && itemCount > 3 ? 3 : null;
 
   if (itemCount < 6) {
-    return { communityIndex, adIndices, affiliateIndices };
+    return { communityIndex, adIndices, googleAdIndices, affiliateIndices };
   }
 
-  const firstAd = pageType === 'job' ? 3 : pageType === 'result' ? 8 : 14;
+  const firstAd = pageType === 'job' ? 3 : 2;
   const firstAffiliate = pageType === 'result' ? 3 : 8;
 
   for (
     let idx = firstAd;
     idx < itemCount && adIndices.size < MAX_HOME_FEED_ADS_PER_COLUMN;
-    idx += idx === 3 ? 11 : 12
+    idx += 5
   ) {
+    // Use the slot order so loading more rows preserves earlier assignments.
+    if (adIndices.size % 2 === (pageType === 'result' ? 1 : 0)) {
+      googleAdIndices.add(idx);
+    }
     adIndices.add(idx);
   }
 
   for (let idx = firstAffiliate; idx < itemCount; idx += idx === 3 ? 11 : 12) {
-    if (!adIndices.has(idx) && idx !== communityIndex) {
-      affiliateIndices.add(idx);
+    let freeIndex = idx;
+    while (adIndices.has(freeIndex) || freeIndex === communityIndex) {
+      freeIndex += 1;
     }
+    if (freeIndex < itemCount) affiliateIndices.add(freeIndex);
   }
 
-  return { communityIndex, adIndices, affiliateIndices };
+  return { communityIndex, adIndices, googleAdIndices, affiliateIndices };
 }
 
 export function planExamUpdatesAdPreview(itemCount: number): {
   adIndices: Set<number>;
+  houseAdIndices: Set<number>;
   showPreFooter: boolean;
 } {
   const adIndices = new Set<number>();
+  const houseAdIndices = new Set<number>();
   if (itemCount < 6) {
-    return { adIndices, showPreFooter: false };
+    return { adIndices, houseAdIndices, showPreFooter: false };
   }
   let lastAdIdx = -1;
   for (
-    let idx = 7;
+    let idx = 3;
     idx < itemCount && adIndices.size < MAX_EXAM_UPDATES_ADS;
-    idx += 5
+    idx += adIndices.size % 2 ? 5 : 4
   ) {
+    if (adIndices.size % 2 === 1) houseAdIndices.add(idx);
     adIndices.add(idx);
     lastAdIdx = idx;
   }
   const showPreFooter = lastAdIdx === -1 || itemCount - 1 - lastAdIdx >= 4;
-  return { adIndices, showPreFooter };
+  return { adIndices, houseAdIndices, showPreFooter };
 }

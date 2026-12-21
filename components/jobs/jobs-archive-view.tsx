@@ -241,11 +241,12 @@ export async function JobsArchiveView({
     <Fragment key={job.id}>
       <JobCard job={job} />
       {result.data.length >= 6 &&
-        (index === 3 || index === 9) &&
+        (index === 3 || index === 8) &&
         (isClosed ? (
           <DisplayAdPlacement
             placement="closed-jobs-feed"
             slotId="6556215078"
+            houseAd={index === 8}
           />
         ) : process.env.NODE_ENV !== 'production' ? (
           <div style={{ gridColumn: '1 / -1' }}>

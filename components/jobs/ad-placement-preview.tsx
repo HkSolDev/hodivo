@@ -56,7 +56,9 @@ function getDetailAdSnapshot(
     return false;
   }
   if (isLocalAdPreviewEnabled({ hostname, search })) return 'preview';
-  return slotId && isAdSenseServingEnabled(hostname) ? 'live' : false;
+  return (slotId || placement === 'bottom') && isAdSenseServingEnabled(hostname)
+    ? 'live'
+    : false;
 }
 
 function getServerSnapshot(): false {
@@ -79,9 +81,11 @@ export function useLocalAdPreview(): boolean {
 export function AdPlacementPreviewBox({
   placement,
   slotId,
+  googlePreview = false,
 }: {
   placement: AdPreviewPlacement;
   slotId?: string;
+  googlePreview?: boolean;
 }) {
   return (
     <aside
@@ -94,6 +98,8 @@ export function AdPlacementPreviewBox({
       <p className={styles.adPreviewLabel}>Advertisement</p>
       {slotId ? (
         <AdSenseDisplayAd slotId={slotId} placement={placement} />
+      ) : googlePreview ? (
+        <GoogleAdSlotPreview />
       ) : (
         <AdvertisePlacementPromo
           placement={placement}
@@ -125,6 +131,7 @@ export function AdPlacementPreview({
     <AdPlacementPreviewBox
       placement={placement}
       slotId={mode === 'live' ? slotId : undefined}
+      googlePreview={mode === 'preview' && Boolean(slotId)}
     />
   );
 }
@@ -136,6 +143,7 @@ export function HomeBottomAd() {
 export function DisplayAdPlacement({
   placement,
   slotId,
+  houseAd = false,
 }: {
   placement:
     | 'home-bottom'
@@ -144,12 +152,15 @@ export function DisplayAdPlacement({
     | 'exam-updates-feed'
     | 'result-detail'
     | 'admit-card-detail'
+    | 'exam-update-detail-promo'
     | 'paper-hub-feed'
     | 'paper-catalogue'
     | 'paper-detail'
+    | 'paper-detail-promo'
     | 'mock-test-feed'
     | 'prepare-file-bottom';
-  slotId: string;
+  slotId?: string;
+  houseAd?: boolean;
 }) {
   const preview = useLocalAdPreview();
   const live = useSyncExternalStore(
@@ -164,6 +175,8 @@ export function DisplayAdPlacement({
     placement === 'exam-updates-feed' || placement === 'paper-hub-feed';
   const wide =
     placement === 'home-bottom' ||
+    placement === 'exam-update-detail-promo' ||
+    placement === 'paper-detail-promo' ||
     placement === 'prepare-file-bottom' ||
     placement === 'paper-catalogue';
   const Placement = listFeed ? 'li' : 'aside';
@@ -187,14 +200,16 @@ export function DisplayAdPlacement({
       }
     >
       <p className={homeStyles.feedAdLabel}>Advertisement</p>
-      {preview ? (
+      {houseAd || !slotId ? (
+        <FeedPlacementPromo wide={wide} />
+      ) : preview ? (
         placement === 'home-bottom' ? (
           <HodivoPilotAd
             placement={placement}
-            fallback={<FeedPlacementPromo wide={wide} />}
+            fallback={<GoogleAdSlotPreview />}
           />
         ) : (
-          <FeedPlacementPromo wide={wide} />
+          <GoogleAdSlotPreview />
         )
       ) : (
         <AdSenseDisplayAd
@@ -238,6 +253,10 @@ export function ExamUpdatesAdPreview({
       {content}
     </div>
   );
+}
+
+export function GoogleAdSlotPreview() {
+  return <div className={homeStyles.feedAdSlot}>Google ad placement</div>;
 }
 
 export function FeedPlacementPromo({ wide = false }: { wide?: boolean }) {

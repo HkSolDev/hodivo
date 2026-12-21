@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Script from 'next/script';
 import {
   AdvertisePlacementPromo,
@@ -8,8 +8,6 @@ import {
 } from './advertise-placement-link';
 import { ADSENSE_PUBLISHER_ID } from './adsense';
 import styles from './adsense-display-ad.module.css';
-
-const AD_PROMO_TIMEOUT_MS = 1_000;
 
 export function AdSenseDisplayAd({
   slotId,
@@ -19,15 +17,6 @@ export function AdSenseDisplayAd({
   placement?: AdvertisePlacement;
 }) {
   const requested = useRef(false);
-  const [waitExpired, setWaitExpired] = useState(false);
-  useEffect(() => {
-    const timeout = window.setTimeout(
-      () => setWaitExpired(true),
-      AD_PROMO_TIMEOUT_MS,
-    );
-    return () => window.clearTimeout(timeout);
-  }, []);
-
   useEffect(() => {
     if (requested.current) return;
     requested.current = true;
@@ -48,7 +37,6 @@ export function AdSenseDisplayAd({
         style={{ display: 'block', minWidth: 0 }}
         data-ad-client={ADSENSE_PUBLISHER_ID}
         data-ad-slot={slotId}
-        data-ad-wait-expired={waitExpired ? '' : undefined}
         data-ad-format="auto"
         data-full-width-responsive="true"
       />

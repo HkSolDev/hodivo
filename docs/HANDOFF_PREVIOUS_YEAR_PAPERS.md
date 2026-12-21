@@ -5,6 +5,26 @@
 **Do NOT modify:** `/Users/mrblackghost/Work/Projects/aptus-next` (holds unrelated local edits)
 **Master Plan & Contract:** `docs/PREVIOUS_YEAR_PAPERS_PLAN.md`
 
+## Pending production fix for external PDF previews
+
+- Use the bulk paper import as the acceptance entry point. Preserve official
+  landing links separately from direct reader PDF sources. Keep existing records
+  readable and use the existing primary write, outbox, worker, and replica path.
+- Validate explicit reader PDF links in the backend and report failures per
+  item and document kind. A failed preview check must preserve the official link
+  and any existing working reader source. Verify question papers and answer keys.
+- Add optional question-paper and answer-key reader URLs for direct PDFs. Read
+  them from the replica and load them in the existing inline viewer. Use a CDN
+  that permits Hodivo to fetch the PDF in the browser, including byte-range
+  requests. Keep legacy source selection for records without a reader URL.
+  See [PDF.js remote document guidance](https://github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions).
+- Demonstrate a mixed bulk batch, an existing record, and a new CDN source without
+  adding a paper URL to application code. Verify the deployed reader and
+  later-page navigation after an authorized release.
+- Rollout order for additive reader fields: migrate both databases, roll out and
+  verify the replica sync worker, then roll out the API and frontend before
+  importing the new fields. An older worker cannot copy the new columns.
+
 ---
 
 ## 1. What Is Already Implemented on Disk

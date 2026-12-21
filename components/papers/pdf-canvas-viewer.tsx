@@ -8,7 +8,7 @@ import type { PdfReader } from '../../lib/prepare-file/pdf';
 import { loadVendorScript, vendorRoot } from '../../lib/prepare-file/vendor';
 import {
   formatFileSize,
-  paperPdfProxyUrl,
+  paperReaderPdfUrl,
   PDF_VIEWER_LOAD_OPTIONS,
   safePaperPdfUrl,
 } from './papers-data';
@@ -20,25 +20,25 @@ const pdfWorkerUrl = `${vendorRoot}/pdfjs/pdf.worker.min.js`;
 export function PdfCanvasViewer({
   url: rawUrl,
   officialUrl: rawOfficialUrl,
+  readerUrl,
   sizeBytes,
   label,
   inlineOnly = false,
+  showDownload = true,
 }: {
   url: string | null | undefined;
   officialUrl?: string | null;
+  readerUrl?: string | null;
   sizeBytes?: number | null;
   label: string;
   inlineOnly?: boolean;
+  showDownload?: boolean;
 }) {
   const officialUrl = safePaperPdfUrl(rawOfficialUrl);
-  const hostedUrl = safePaperPdfUrl(rawUrl);
-  const url =
-    paperPdfProxyUrl(hostedUrl) ||
-    hostedUrl ||
-    (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
-      ? '/api/papers/kerala-assistant-2024-answer-key'
-      : paperPdfProxyUrl(officialUrl)) ||
-    officialUrl;
+  const [failedReaderUrl, setFailedReaderUrl] = useState<string | null>(null);
+  const directUrl = paperReaderPdfUrl(readerUrl, null, null);
+  const legacyUrl = paperReaderPdfUrl(null, rawUrl, officialUrl);
+  const url = (directUrl === failedReaderUrl ? null : directUrl) ?? legacyUrl;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const docRef = useRef<PdfReader | null>(null);
@@ -95,6 +95,10 @@ export function PdfCanvasViewer({
         setStatus('ready');
       } catch {
         if (cancelled) return;
+        if (directUrl && url === directUrl && legacyUrl && legacyUrl !== url) {
+          setFailedReaderUrl(directUrl);
+          return;
+        }
         setStatus('error');
         setErrorMessage('Could not load this PDF preview.');
       }
@@ -108,7 +112,7 @@ export function PdfCanvasViewer({
       void docRef.current?.destroy?.();
       docRef.current = null;
     };
-  }, [url]);
+  }, [url, directUrl, legacyUrl]);
 
   useEffect(() => {
     const scroll = scrollRef.current;
@@ -242,10 +246,17 @@ export function PdfCanvasViewer({
     }
   }
 
+  const officialLink = officialUrl && (
+    <a href={officialUrl} target="_blank" rel="noreferrer">
+      Open official source
+    </a>
+  );
+
   if (!url) {
     return (
       <div className={styles.card}>
         <p className="muted">{label} PDF preview is not available yet.</p>
+        {officialLink}
       </div>
     );
   }
@@ -311,38 +322,44 @@ export function PdfCanvasViewer({
           >
             +
           </button>
-          {officialUrl && <span className="small muted">Official source</span>}
+          {status === 'error'
+            ? officialLink
+            : officialUrl && (
+                <span className="small muted">Official source</span>
+              )}
         </div>
-        <div className={styles.viewerDownload}>
-          {canDownload && url.startsWith('/') ? (
-            <a href={url} download className="button">
-              {downloadLabel}
-            </a>
-          ) : (
-            <button
-              type="button"
-              className={`button button-primary ${styles.createButton}`}
-              disabled={!sessionChecked || downloading}
-              onClick={() => {
-                if (downloading) return;
-                if (!canDownload) {
-                  downloadDialog.current?.showModal();
-                } else {
-                  void downloadExternalPdf();
-                }
-              }}
-            >
-              {downloading
-                ? 'Downloading PDF…'
-                : canDownload
-                  ? downloadLabel
-                  : 'Sign in to download PDF'}
-            </button>
-          )}
-        </div>
+        {showDownload && (
+          <div className={styles.viewerDownload}>
+            {canDownload && url.startsWith('/') ? (
+              <a href={url} download className="button">
+                {downloadLabel}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className={`button button-primary ${styles.createButton}`}
+                disabled={!sessionChecked || downloading}
+                onClick={() => {
+                  if (downloading) return;
+                  if (!canDownload) {
+                    downloadDialog.current?.showModal();
+                  } else {
+                    void downloadExternalPdf();
+                  }
+                }}
+              >
+                {downloading
+                  ? 'Downloading PDF…'
+                  : canDownload
+                    ? downloadLabel
+                    : 'Sign in to download PDF'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {!canDownload && (
+      {showDownload && !canDownload && (
         <SignInDialog
           dialog={downloadDialog}
           title="Sign in to download PDF"
@@ -351,7 +368,9 @@ export function PdfCanvasViewer({
         />
       )}
 
-      {downloadError && <p role="alert">Could not download this PDF.</p>}
+      {showDownload && downloadError && (
+        <p role="alert">Could not download this PDF.</p>
+      )}
 
       {inlineOnly ? (
         <div

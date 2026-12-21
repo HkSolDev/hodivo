@@ -236,11 +236,12 @@ export function CatalogueGrid({
           </div>
         )}
         {enrichedJobs.length >= 6 &&
-          (index === 3 || index === 9) &&
+          (index === 3 || index === 8) &&
           (basePath === '/jobs' ? (
             <DisplayAdPlacement
               placement="open-jobs-feed"
               slotId="2515384942"
+              houseAd={index === 8}
             />
           ) : process.env.NODE_ENV !== 'production' ? (
             <div style={{ gridColumn: '1 / -1' }}>

@@ -29,8 +29,8 @@
   color: var(--muted);
 }
 
-.applicationButton {
-  margin-top: var(--space-3);
+.publicPage .createButton:is(:hover, :focus-visible) {
+  color: var(--on-accent);
 }
 
 .page .preview {

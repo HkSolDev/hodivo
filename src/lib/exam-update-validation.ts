@@ -31,6 +31,7 @@ export interface ValidatedExamUpdate {
   scope: RecruitmentUpdateScope;
   stage: string | null;
   title: string;
+  seoTitle?: string | null;
   summary: string;
   officialNoticeUrl: string;
   officialPublishedAt: Date | null;
@@ -429,6 +430,9 @@ export function validateExamUpdate(raw: unknown): ValidatedExamUpdate {
     scope,
     stage: optionalText(raw.stage, 'stage', 200),
     title: requiredText(raw.title, 'title', 300),
+    ...(raw.seoTitle === undefined
+      ? {}
+      : { seoTitle: optionalText(raw.seoTitle, 'seoTitle', 200) }),
     summary: requiredText(raw.summary, 'summary', 2000),
     officialNoticeUrl: requiredOfficialUrl(
       raw.officialNoticeUrl,

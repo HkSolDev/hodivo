@@ -31,6 +31,7 @@ export const publicExamUpdateSummaryFields = {
   scope: true,
   stage: true,
   title: true,
+  seoTitle: true,
   summary: true,
   officialNoticeUrl: true,
   officialPublishedAt: true,

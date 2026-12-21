@@ -1,3 +1,5 @@
+import { paperExamIssuerLogo } from '../../../../frontend/job-department-logo';
+import { DepartmentLogo } from '../../../../components/layout/department-logo';
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -6,6 +8,7 @@ import {
   answerKeyStatusLabel,
   safePaperPdfUrl,
   fetchPaperDetail,
+  fetchPaperHub,
   isValidPaperSlugSegment,
   normalizePreviewQuestions,
   paperBreadcrumbJsonLd,
@@ -14,6 +17,7 @@ import {
 import sscGdPaper from '../../../../content/exam-papers/ssc-gd-2025-02-07-shift-1.json';
 import { fetchMockTestExamPage } from '../../../../components/mock-tests/mock-test-data';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
+import { filterPapers } from '../../../../components/papers/paper-hub-order';
 import { JobCard } from '../../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../../components/recommendations/affiliate-recommendation-card';
@@ -62,10 +66,14 @@ export default async function PaperDetailPage(props: {
     notFound();
   }
 
-  const detail = await fetchPaperDetail(examKey, paperSlug);
+  const [detail, hub] = await Promise.all([
+    fetchPaperDetail(examKey, paperSlug),
+    fetchPaperHub(examKey),
+  ]);
   if (!detail) {
     notFound();
   }
+  const guestPreview = filterPapers(hub?.papers ?? [])[0]?.slug === paperSlug;
 
   const { paper, jobs } = detail;
   const recommendation =
@@ -90,6 +98,10 @@ export default async function PaperDetailPage(props: {
       )
     : undefined;
   const officialAnswerUrl = safePaperPdfUrl(paper.answerKeyOfficialUrl);
+  const hasAnswerKey =
+    safePaperPdfUrl(paper.answerKeyReaderUrl) ||
+    safePaperPdfUrl(paper.answerKeyR2Url) ||
+    officialAnswerUrl;
   const previewQuestions = normalizePreviewQuestions(paper.previewQuestions);
   const breadcrumb = paperBreadcrumbJsonLd([
     { name: 'Home', path: '/' },
@@ -118,12 +130,15 @@ export default async function PaperDetailPage(props: {
       </nav>
 
       <header className={styles.header}>
-        <h1>{paper.title}</h1>
+        <h1>
+          <DepartmentLogo path={paperExamIssuerLogo(paper.examKey)} />
+          {paper.title}
+        </h1>
         <div className={styles.metaRow}>
           <span>{paper.examName}</span>
           <span>· {paper.year}</span>
           {paper.stageOrPaper ? <span>· {paper.stageOrPaper}</span> : null}
-          {safePaperPdfUrl(paper.answerKeyR2Url) || officialAnswerUrl ? (
+          {hasAnswerKey ? (
             <span className={styles.badge}>
               {answerKeyStatusLabel(paper.answerKeyStatus)}
             </span>
@@ -186,6 +201,7 @@ export default async function PaperDetailPage(props: {
 
       {officialAnswerUrl && <p className="muted">Official answer key</p>}
       <PaperReaderTabs
+        guestPreview={guestPreview}
         paper={
           useReproducedPdf
             ? {
@@ -196,9 +212,12 @@ export default async function PaperDetailPage(props: {
             : paper
         }
       />
-      {useReproducedPdf && !paper.answerKeyR2Url && !officialAnswerUrl && (
+      {useReproducedPdf && !hasAnswerKey && (
         <p className="muted">
-          Question paper reproduction · Official final key pending verification
+          {paper.questionPaperReaderUrl
+            ? 'Question paper reproduction available as a fallback'
+            : 'Question paper reproduction'}{' '}
+          · Official final key pending verification
         </p>
       )}
 
@@ -238,6 +257,9 @@ export default async function PaperDetailPage(props: {
           </div>
         </section>
       ) : null}
+      {previewQuestions.length + jobs.length >= 3 && (
+        <DisplayAdPlacement placement="paper-detail-promo" />
+      )}
     </div>
   );
 }

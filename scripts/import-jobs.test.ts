@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { createClient } from 'redis';
 import { buildApp } from '../src/app.js';
+import { validateImportItem } from '../src/lib/researched-jobs-validation.js';
 import { runIdempotentBatchImport } from '../src/lib/researched-jobs-importer.js';
 import { SYNC_STREAM_KEY } from '../src/lib/sync-queue.js';
 import {
@@ -76,6 +77,43 @@ function makeBundle(
     ],
   };
 }
+
+test('job import validates optional SEO metadata and preserves omitted fields', () => {
+  const bundle = makeBundle(1);
+  const item = {
+    bundle,
+    postIndex: 0,
+    post: bundle.posts[0],
+    bundleIndex: 0,
+    itemIndex: 0,
+  };
+  const omitted = validateImportItem(item, false);
+  assert.equal(omitted.seoTitle, undefined);
+  assert.equal(omitted.departmentLogoPath, undefined);
+
+  const validate = (metadata: Record<string, unknown>) =>
+    validateImportItem({ ...item, post: { ...item.post, ...metadata } }, false);
+  assert.equal(validate({ seoTitle: null }).seoTitle, null);
+  assert.equal(validate({ departmentLogoPath: null }).departmentLogoPath, null);
+  assert.equal(
+    validate({ seoTitle: 'Assistant Engineer 2026' }).seoTitle,
+    'Assistant Engineer 2026',
+  );
+  assert.equal(
+    validate({ departmentLogoPath: '/job-logos/commission.png' })
+      .departmentLogoPath,
+    '/job-logos/commission.png',
+  );
+  assert.throws(() => validate({ seoTitle: ' ' }), /must contain text/);
+  assert.throws(
+    () => validate({ departmentLogoPath: 'https://example.com/logo.png' }),
+    /reviewed image/,
+  );
+  assert.throws(
+    () => validate({ departmentLogoPath: '/job-logos/../test.png' }),
+    /reviewed image/,
+  );
+});
 
 await test('Stage 3: POST /api/admin/import-jobs enforces auth, idempotency key, and bounded payload shape', async (t) => {
   const unconfiguredApp = buildApp(undefined, { AUTH_ENABLED: 'false' });
@@ -1211,6 +1249,8 @@ await test(
         slug: 'dsssb-mts-2026-testb',
         minAge: null,
         maxAge: null,
+        seoTitle: 'Saved SEO title',
+        departmentLogoPath: '/job-logos/dsssb.png',
         reviewedDetails: {
           advertisement_number: 'Advt. No. 06/2026',
           fee_rules: null,
@@ -1234,6 +1274,7 @@ await test(
                 targetSlug: mtsPost.slug,
                 postName: mtsPost.postName,
                 examKey: 'dsssb-mts-810-26',
+                seoTitle: 'DSSSB MTS Recruitment 2026',
                 minAge: 18,
                 maxAge: 27,
                 reviewedDetails: {
@@ -1270,6 +1311,8 @@ await test(
     });
     assert.equal(updated.slug, mtsPost.slug);
     assert.equal(updated.examKey, 'dsssb-mts-810-26');
+    assert.equal(updated.seoTitle, 'DSSSB MTS Recruitment 2026');
+    assert.equal(updated.departmentLogoPath, '/job-logos/dsssb.png');
     assert.equal(updated.minAge, 18);
     assert.equal(updated.maxAge, 27);
     const rd = updated.reviewedDetails as Record<string, unknown>;

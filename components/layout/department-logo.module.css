@@ -1,0 +1,7 @@
+.logo {
+  margin-inline-end: 0.45em;
+  max-inline-size: 1.45em;
+  max-block-size: 1.45em;
+  object-fit: contain;
+  vertical-align: middle;
+}

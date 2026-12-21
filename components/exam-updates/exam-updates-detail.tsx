@@ -1,3 +1,5 @@
+import { recruitmentIssuerLogo } from '../../frontend/job-department-logo';
+import { DepartmentLogo } from '../layout/department-logo';
 import { PublicResourceLink } from '../auth/public-resource-link';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -624,10 +626,9 @@ export function ExamUpdateDetailView({
     update.kind === 'RESULT' && update.status === 'PUBLISHED';
   const isPublishedAdmitCard =
     update.kind === 'ADMIT_CARD' && update.status === 'PUBLISHED';
+  const hasGooglePlacement = isPublishedResult || isPublishedAdmitCard;
   const detailAdPreview =
-    !isPublishedResult &&
-    !isPublishedAdmitCard &&
-    process.env.NODE_ENV !== 'production' ? (
+    !hasGooglePlacement && process.env.NODE_ENV !== 'production' ? (
       <ExamUpdatesAdPreview variant="bottom" />
     ) : null;
 
@@ -652,7 +653,12 @@ export function ExamUpdateDetailView({
             </span>
           </div>
         )}
-        <h1>{update.title}</h1>
+        <h1>
+          <DepartmentLogo
+            path={recruitmentIssuerLogo(update.recruitment.issuerKey)}
+          />
+          {update.title}
+        </h1>
         {metaParts.length > 0 && (
           <p className={styles.meta}>{metaParts.join(' · ')}</p>
         )}
@@ -696,6 +702,12 @@ export function ExamUpdateDetailView({
       </section>
 
       <CommunityPrompt placement="exam-update-detail" />
+
+      {isPublishedResult ? (
+        <DisplayAdPlacement placement="result-detail" slotId="7192996555" />
+      ) : isPublishedAdmitCard ? (
+        <DisplayAdPlacement placement="admit-card-detail" slotId="2196654899" />
+      ) : null}
 
       <NextStepsDisclosure
         update={update}
@@ -741,13 +753,7 @@ export function ExamUpdateDetailView({
         />
       ) : null}
 
-      {isPublishedResult ? (
-        <DisplayAdPlacement placement="result-detail" slotId="7192996555" />
-      ) : isPublishedAdmitCard ? (
-        <DisplayAdPlacement placement="admit-card-detail" slotId="2196654899" />
-      ) : !paidRecommendation?.primary?.url ? (
-        detailAdPreview
-      ) : null}
+      {!paidRecommendation?.primary?.url ? detailAdPreview : null}
 
       {recommendedJobsSlot ??
         (showRecommendedJobs ? (
@@ -760,6 +766,9 @@ export function ExamUpdateDetailView({
         (showRecommendedPapers ? (
           <RecommendedPaperHubsShelf hubs={recommendedPaperHubs} />
         ) : null)}
+      {hasGooglePlacement && (
+        <DisplayAdPlacement placement="exam-update-detail-promo" />
+      )}
     </article>
   );
 }

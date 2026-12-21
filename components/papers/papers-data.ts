@@ -31,6 +31,9 @@ export interface PublicPaperSummaryItem {
 }
 
 export interface PublicPaperDetailItem extends PublicPaperSummaryItem {
+  seoTitle?: string | null;
+  questionPaperReaderUrl?: string | null;
+  answerKeyReaderUrl?: string | null;
   previewQuestions?: unknown;
   createdAt?: string;
 }
@@ -156,13 +159,15 @@ const ALLOWED_PDF_PROXY_HOSTS = new Set([
   'imtech.res.in',
   'player.uacdn.net',
   'lbsedp.lbscentre.in',
+  'jkssb.nic.in',
+  'jkhighcourt.nic.in',
 ]);
 
 export function allowedPaperPdfUrl(value: unknown): string | null {
   const url = safePaperPdfUrl(value);
   if (!url) return null;
   const parsed = new URL(url);
-  if (parsed.protocol !== 'https:') return null;
+  if (parsed.protocol !== 'https:' || parsed.port) return null;
   if (!ALLOWED_PDF_PROXY_HOSTS.has(parsed.hostname.toLowerCase())) return null;
   if (!/\.pdf$/i.test(parsed.pathname)) return null;
   return url;
@@ -171,6 +176,25 @@ export function allowedPaperPdfUrl(value: unknown): string | null {
 export function paperPdfProxyUrl(officialUrl: unknown): string | null {
   const url = allowedPaperPdfUrl(officialUrl);
   return url ? `/api/papers/official-pdf?url=${encodeURIComponent(url)}` : null;
+}
+
+export function paperReaderPdfUrl(
+  readerUrl: string | null | undefined,
+  r2Url: string | null | undefined,
+  officialUrl: string | null,
+): string | null {
+  const hostedUrl = safePaperPdfUrl(r2Url);
+  const official = safePaperPdfUrl(officialUrl);
+  return (
+    paperPdfProxyUrl(readerUrl) ||
+    safePaperPdfUrl(readerUrl) ||
+    paperPdfProxyUrl(hostedUrl) ||
+    hostedUrl ||
+    (officialUrl === 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf'
+      ? '/api/papers/kerala-assistant-2024-answer-key'
+      : paperPdfProxyUrl(officialUrl)) ||
+    (official && /\.pdf$/i.test(new URL(official).pathname) ? official : null)
+  );
 }
 
 export function formatFileSize(
@@ -247,6 +271,10 @@ export async function fetchPaperHubs(): Promise<{
   }
 }
 
+export function paperHubCacheTag(examKey: string) {
+  return `paper-hub:${examKey}`;
+}
+
 export async function fetchPaperHub(
   examKey: string,
 ): Promise<PaperHubResponse | null | undefined> {
@@ -254,7 +282,7 @@ export async function fetchPaperHub(
   try {
     const res = await fetch(
       `${backendBaseUrl()}/api/papers/${encodeURIComponent(examKey)}`,
-      { next: { revalidate: 28800 } },
+      { next: { revalidate: 28800, tags: [paperHubCacheTag(examKey)] } },
     );
     if (res.status === 404) return null;
     if (!res.ok) return undefined;
@@ -287,7 +315,7 @@ export function papersIndexMetadata(origin?: string): Metadata {
   return publicPageMetadata({
     title: 'Previous Year Question Papers & Official Answer Keys',
     description:
-      'Read and download official government exam previous year question papers and verified answer keys directly on mobile or desktop.',
+      'Browse official government exam previous year question papers and verified answer keys directly on mobile or desktop.',
     pathname: '/papers',
     origin: origin ?? process.env.SITE_URL,
   });
@@ -321,9 +349,12 @@ export function paperDetailMetadata(
   origin?: string,
 ): Metadata {
   return publicPageMetadata({
-    title: `${paper.title} Question Paper & Answer Key (${paper.year})`,
+    title:
+      paper.seoTitle?.trim() ||
+      `${paper.title} Question Paper & Answer Key (${paper.year})`,
     description: `Read ${paper.title} (${paper.examName}, ${paper.year}) official question paper and ${answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase()} with fast mobile PDF preview.`,
     pathname: `/papers/${paper.examKey}/${paper.slug}`,
+    detailShareImage: true,
     origin: origin ?? process.env.SITE_URL,
   });
 }

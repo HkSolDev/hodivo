@@ -79,6 +79,7 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
     scope: 'POST_SCOPED',
     stage: 'TIER_1',
     title: 'DSSSB Tier I Result (Post Code 06/24)',
+    seoTitle: 'DSSSB Tier I Result 2026 (Post Code 06/24)',
     details: { nextStage: 'Tier II' },
     summary: 'Official result notice.',
     officialNoticeUrl: 'https://dsssb.delhi.gov.in/example-result.pdf',
@@ -135,6 +136,7 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
     publishedAt: { gt: cutoff },
   });
   assert.equal(capturedSelect?.stage, true);
+  assert.equal(capturedSelect?.seoTitle, true);
   assert.equal(capturedSelect?.officialPublishedAt, true);
   assert.equal(capturedSelect?.publishedAt, true);
   const body = response.json() as {
@@ -143,6 +145,10 @@ test('public exam-updates list exposes stage, officialPublishedAt and publishedA
   };
   assert.equal(body.items.length, 1);
   assert.equal(body.items[0].stage, 'TIER_1');
+  assert.equal(
+    body.items[0].seoTitle,
+    'DSSSB Tier I Result 2026 (Post Code 06/24)',
+  );
   assert.equal(body.items[0].nextStage, 'Tier II');
   assert.equal(Object.hasOwn(body.items[0], 'details'), false);
   assert.equal(body.items[0].officialPublishedAt, '2026-11-10T00:00:00.000Z');
@@ -609,6 +615,50 @@ test(
       (await app.inject(`${publicUrl}/attempted-slug-change`)).statusCode,
       404,
     );
+  },
+);
+
+test(
+  'seoTitle is validated, persisted, and exposed on the public exam update',
+  { skip: !connection },
+  async (t) => {
+    const { publish, detail, app } = await fixture(t);
+    const seoTitle = 'SSC Example Admit Card 2026 Download (Official)';
+    const [original] = await publish({ ...admitCard, seoTitle });
+    const published = await detail();
+    assert.equal(published.seoTitle, seoTitle);
+    assert.equal(published.title, admitCard.title);
+    await publish({ ...admitCard, seoTitle: 'SSC Example Admit Card 2026' });
+    assert.equal((await detail()).seoTitle, 'SSC Example Admit Card 2026');
+    assert.equal((await detail()).id, original.id);
+
+    await publish(admitCard);
+    assert.equal((await detail()).seoTitle, 'SSC Example Admit Card 2026');
+
+    await publish({ ...admitCard, seoTitle: null });
+    assert.equal((await detail()).seoTitle, null);
+
+    for (const invalid of ['line\nbreak', 'x'.repeat(201)]) {
+      const response = await app.inject({
+        method: 'POST',
+        url: importUrl,
+        headers: {
+          authorization: `Bearer ${token}`,
+          'idempotency-key': randomUUID(),
+        },
+        payload: {
+          updates: [
+            {
+              ...admitCard,
+              slug: 'invalid-seo-title',
+              sourceItemKey: 'invalid-seo-title',
+              seoTitle: invalid,
+            },
+          ],
+        },
+      });
+      assert.equal(response.statusCode, 400);
+    }
   },
 );
 

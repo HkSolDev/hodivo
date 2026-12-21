@@ -46,23 +46,20 @@ local verification and the Search Console checks to run after rollout.
   later feed placements, or scroll below the columns to see the before-footer
   placement. Google requests are enabled after hydration on
   `hodivo.app` in production. The link appears in the AdSense renderer when
-  Google reports the slot as `unfilled` or provides no status for one second
-  after the placement mounts. Live Google serving and fill are unverified.
+  Google reports the slot as `unfilled`. Live Google serving and fill are unverified.
 - The Hodivo promotion links to `/advertise` with **Preview your ad**. Compact
   feeds use **Your ad could appear here**, sidebars use **Reach exam aspirants**,
   and wide placements ask **Have something exam aspirants would find useful?**
   Inline placements switch at a container width of 32rem. The local preview
-  shows the promotion directly. When AdSense is silent, the promo appears
-  below the slot and disappears if Google later reports a fill or optimizes
-  the empty slot. The promotion links to the editor preview flow.
+  shows the promotion directly. The promotion links to the editor preview flow.
 
-- Open Jobs uses responsive unit `2515384942` after the fourth and tenth
+- Open Jobs uses responsive unit `2515384942` after the fourth and ninth
   listings when there are enough results, with the same renderer as the
   homepage. Each slot spans the grid. The existing study recommendations keep
   their own slots. [Open Jobs preview](http://localhost:8080/jobs?previewAd=1)
 
 - Closed Jobs uses responsive unit `6556215078` in the same grid positions
-  after the fourth and tenth listings when enough entries are available.
+  after the fourth and ninth listings when enough entries are available.
   [Closed Jobs preview](http://localhost:8080/jobs/closed?previewAd=1)
 
 - Results uses responsive unit `2033003366` and Admit Cards uses
@@ -699,6 +696,25 @@ approval and selection, abuse controls, and delivery-record retention before
 enabling public billing. My Ads displays the campaign totals from the replica.
 
 #### Placement and delivery
+
+Homepage feed slots alternate AdSense and **Preview your ad** in placement
+order. Jobs and Admit Cards start with AdSense. Results starts with the
+Hodivo promo. The first slot follows the fourth Jobs listing or the third
+Results or Admit Cards listing. Four listings separate subsequent slots. Local
+previews label Google placements without making ad requests. Eligible job
+details have a Google placement and a separate Hodivo promo lower down.
+Loaded pages extend the same order. The existing homepage
+footer slot stays on AdSense. Jobs listings use Google after four entries
+and the house promo four entries later. Exam Updates starts the same way
+and returns to Google after three more entries when available. Published
+result and admit-card details show Google after the official actions and the
+Hodivo promo after notice information and recommendations. Paper hubs show
+Google after the sixth paper and the house promo four papers later. Paper
+details keep Google below the reader and show the house promo at the bottom
+when at least three sample questions or related jobs separate the slots.
+Prepare File and mock-test browsing retain one existing Google placement.
+Google slots show the house promo after Google
+reports `unfilled`. A pending request keeps its slot without a timer.
 
 Advertisers choose the destination URL. Hodivo chooses where the ad appears
 across the existing eligible placements. When AdSense reports `unfilled`, the

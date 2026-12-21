@@ -72,15 +72,30 @@ test('the shared AdSense fallback mirrors the preview placement copy', () => {
   );
 });
 
-test('the timeout promo only applies while Google has reported no status', () => {
+test('a Google slot waits for an explicit unfilled status', () => {
   const css = readFileSync(
     'components/ads/adsense-display-ad.module.css',
     'utf8',
   );
-  assert.match(
-    css,
-    /\.slot\[data-ad-wait-expired\]:not\(\[data-ad-status\]\) \+ \.fallback,/,
-  );
+  assert.doesNotMatch(css, /data-ad-wait-expired/);
+});
+
+test('homepage alternates existing Google and house slots without moving them as feeds grow', () => {
+  for (const [column, googleIndices] of [
+    ['job', [3, 13]],
+    ['result', [7]],
+    ['admit-card', [2, 12]],
+  ] as const) {
+    const full = planHomeFeedAdPreview(60, column);
+    assert.deepEqual([...full.googleAdIndices], googleIndices);
+    for (const itemCount of [10, 15, 21, 27, 39]) {
+      const partial = planHomeFeedAdPreview(itemCount, column);
+      assert.deepEqual(
+        [...partial.googleAdIndices],
+        googleIndices.filter((index) => index < itemCount),
+      );
+    }
+  }
 });
 
 test('homepage mounts the before-footer placement with its own display unit', () => {
@@ -99,11 +114,11 @@ test('homepage mounts the before-footer placement with its own display unit', ()
   );
 });
 
-test('Open Jobs uses its own responsive unit at the two existing grid positions', () => {
+test('Open Jobs uses its own responsive unit at the two spaced grid positions', () => {
   const catalogue = readFileSync('components/jobs/catalogue-grid.tsx', 'utf8');
   assert.match(
     catalogue,
-    /enrichedJobs\.length >= 6 &&\s*\(index === 3 \|\| index === 9\)/,
+    /enrichedJobs\.length >= 6 &&\s*\(index === 3 \|\| index === 8\)/,
   );
   assert.match(
     catalogue,
@@ -115,7 +130,7 @@ test('Closed Jobs uses its own responsive unit at the existing archive positions
   const archive = readFileSync('components/jobs/jobs-archive-view.tsx', 'utf8');
   assert.match(
     archive,
-    /result\.data\.length >= 6 &&\s*\(index === 3 \|\| index === 9\) &&\s*\(isClosed \? \(\s*<DisplayAdPlacement\s+placement="closed-jobs-feed"\s+slotId="6556215078"/,
+    /result\.data\.length >= 6 &&\s*\(index === 3 \|\| index === 8\) &&\s*\(isClosed \? \(\s*<DisplayAdPlacement\s+placement="closed-jobs-feed"\s+slotId="6556215078"/,
   );
   assert.match(archive, /const isClosed = !hub && status === 'closed'/);
 });
@@ -150,6 +165,17 @@ test('Admit Card Detail puts its own unit before recommended jobs when published
   );
 });
 
+test('exam detail separates Google from the house promo with notice and recommendation content', () => {
+  const detail = readFileSync(
+    'components/exam-updates/exam-updates-detail.tsx',
+    'utf8',
+  );
+  assert.match(
+    detail,
+    /placement="admit-card-detail"[\s\S]*?<summary>Notice information<\/summary>[\s\S]*?\{recommendedPaperHubsSlot \?\?[\s\S]*?\{hasGooglePlacement && \(\s*<DisplayAdPlacement placement="exam-update-detail-promo" \/>/,
+  );
+});
+
 test('Results and Admit Cards use separate units in the existing feed positions', () => {
   const feed = readFileSync(
     'components/exam-updates/exam-updates-list.tsx',
@@ -164,6 +190,7 @@ test('Results and Admit Cards use separate units in the existing feed positions'
     /activeTab.value === 'admit-cards' \? '4467595010' : '2033003366'/,
   );
   assert.match(feed, /adPlan\.adIndices\.has\(index\)/);
+  assert.match(feed, /houseAd={adPlan\.houseAdIndices\.has\(index\)}/);
   assert.match(feed, /<ExamUpdatesAdPreview variant="bottom" \/>/);
 });
 
@@ -180,11 +207,11 @@ test('Prepare File and Paper Hub use their own responsive units in existing posi
   );
   assert.match(
     paperHub,
-    /!filtered && visiblePapers\.length >= 6 && index === 5 \? \(\s*<DisplayAdPlacement\s+placement="paper-hub-feed"\s+slotId={PAPERS_AD_SLOT}/,
+    /!filtered && \(index === 5 \|\| index === 10\) \? \(\s*<DisplayAdPlacement\s+placement="paper-hub-feed"\s+slotId={PAPERS_AD_SLOT}/,
   );
 });
 
-test('Paper catalogue and detail each use one Papers unit outside interactive content', () => {
+test('Paper catalogue and detail use one Google unit and long details have a separate promo', () => {
   const catalogue = readFileSync(
     'components/papers/paper-catalogue.tsx',
     'utf8',
@@ -197,7 +224,11 @@ test('Paper catalogue and detail each use one Papers unit outside interactive co
     'app/papers/[examKey]/[paperSlug]/page.tsx',
     'utf8',
   );
-  assert.equal((detail.match(/<DisplayAdPlacement\b/g) ?? []).length, 1);
+  assert.equal((detail.match(/<DisplayAdPlacement\b/g) ?? []).length, 2);
+  assert.match(
+    detail,
+    /previewQuestions\.length \+ jobs\.length >= 3 && \(\s*<DisplayAdPlacement placement="paper-detail-promo"/,
+  );
   assert.match(
     detail,
     /<PaperReaderTabs\b[\s\S]*?<DisplayAdPlacement\s+placement="paper-detail"\s+slotId={PAPERS_AD_SLOT}\s*\/>\s*<CommunityPrompt placement="paper-detail"/,
@@ -418,18 +449,18 @@ test('planHomeFeedAdPreview coordinates social, affiliate, and AdSense across co
 
   const jobs = planHomeFeedAdPreview(10, 'job');
   assert.equal(jobs.communityIndex, null);
-  assert.deepEqual([...jobs.adIndices], [3]);
-  assert.deepEqual([...jobs.affiliateIndices], [8]);
+  assert.deepEqual([...jobs.adIndices], [3, 8]);
+  assert.deepEqual([...jobs.affiliateIndices], [9]);
 
   const results = planHomeFeedAdPreview(10, 'result');
   assert.equal(results.communityIndex, null);
   assert.deepEqual([...results.affiliateIndices], [3]);
-  assert.deepEqual([...results.adIndices], [8]);
+  assert.deepEqual([...results.adIndices], [2, 7]);
 
   const admitCards = planHomeFeedAdPreview(10, 'admit-card');
   assert.equal(admitCards.communityIndex, 3);
   assert.deepEqual([...admitCards.affiliateIndices], [8]);
-  assert.deepEqual([...admitCards.adIndices], []);
+  assert.deepEqual([...admitCards.adIndices], [2, 7]);
 
   const deepJobs = planHomeFeedAdPreview(60, 'job');
   assert.equal(deepJobs.adIndices.size, 3);
@@ -438,16 +469,17 @@ test('planHomeFeedAdPreview coordinates social, affiliate, and AdSense across co
   }
 });
 
-test('planExamUpdatesAdPreview guards short lists, avoids affiliate slots, and caps ads', () => {
+test('planExamUpdatesAdPreview guards short lists and alternates up to three slots', () => {
   const short = planExamUpdatesAdPreview(5);
   assert.equal(short.adIndices.size, 0);
   assert.equal(short.showPreFooter, false);
 
   const medium = planExamUpdatesAdPreview(8);
-  assert.deepEqual([...medium.adIndices], [7]);
-  assert.equal(medium.showPreFooter, false);
+  assert.deepEqual([...medium.adIndices], [3]);
+  assert.equal(medium.showPreFooter, true);
 
   const full = planExamUpdatesAdPreview(30);
-  assert.deepEqual([...full.adIndices], [7, 12, 17]);
+  assert.deepEqual([...full.adIndices], [3, 8, 12]);
+  assert.deepEqual([...full.houseAdIndices], [8]);
   assert.equal(full.showPreFooter, true);
 });

@@ -217,6 +217,7 @@ async function processExamUpdateItem(
         scope: item.scope,
         stage: item.stage,
         title: item.title,
+        ...(item.seoTitle !== undefined ? { seoTitle: item.seoTitle } : {}),
         summary: item.summary,
         officialNoticeUrl: item.officialNoticeUrl,
         officialPublishedAt: item.officialPublishedAt,

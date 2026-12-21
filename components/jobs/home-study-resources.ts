@@ -66,13 +66,16 @@ export function withExamUpdateStudyResources(updates: ExamUpdateSummary[]) {
       if (typeof update.recruitment.identityKey !== 'string') return null;
       const examKey = resolveVerifiedExamKey(update);
       const stage = typeof update.stage === 'string' ? update.stage : null;
-      if (update.kind === 'RESULT' && isFinalSelectionStage(stage)) return null;
-      const targetStage = update.kind === 'RESULT' ? update.nextStage : stage;
+      const isResult = update.kind === 'RESULT';
+      if (isResult && isFinalSelectionStage(stage)) return null;
+      const targetStage = isResult ? update.nextStage : stage;
       const stageOrPaper =
         typeof targetStage === 'string'
           ? normalizeStageToken(targetStage)?.replaceAll('-', ' ')
           : null;
-      return stageOrPaper ? { examKey, stageOrPaper } : null;
+      return stageOrPaper
+        ? { examKey, stageOrPaper, requireExactStage: isResult }
+        : null;
     },
     false,
   );

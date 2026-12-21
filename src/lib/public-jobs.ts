@@ -14,6 +14,7 @@ export const publicFields = {
   id: true,
   slug: true,
   postName: true,
+  departmentLogoPath: true,
   organization: true,
   postGroup: true,
   payLevel: true,
@@ -219,6 +220,7 @@ export async function getPublicJob(
 ) {
   const select = {
     ...publicFields,
+    seoTitle: true,
     examKey: true,
     reviewedDetails: true,
     eligibilityRules: true,

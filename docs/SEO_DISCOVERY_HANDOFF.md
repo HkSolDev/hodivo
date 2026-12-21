@@ -1,5 +1,46 @@
 # SEO & Public AI-Search Discovery Handoff (`hodivo.app`)
 
+## 21 December 2026 handoff
+
+### Commits and review
+
+- Hodivo PDF fix `b05f821` uses the same-origin proxy for approved official paper and answer-key PDFs, with request-scoped trust for JKSSB. Supported previews render inside Hodivo and the existing fallback remains available if a PDF cannot open. The Kerala source checked during review still fails Node TLS verification.
+- Draft [Hodivo PR #134](https://github.com/HkSolDev/hodivo/pull/134) covers the five committed branch changes through `b05f821`. At the last check, GitHub reported five advertiser-related merge conflicts. The [CI run](https://github.com/HkSolDev/hodivo/actions/runs/50790813065) had passed the API, worker, and frontend image jobs, with the test job still running.
+- Obsidian commit `460857a` adds the link-only paper and answer-key instructions in `03 Projects/Aptus/Prompts.md`. AI supplies verified direct HTTPS PDF URLs in the saved reader fields and keeps official notice URLs separately. The verification step checks rendered PDF pages.
+
+### Job SEO and logo slice
+
+This slice follows `b05f821` on `feat/adsense-placement-preview`.
+
+- `Post.seoTitle` already exists. The job importer now accepts it and the new nullable `Post.departmentLogoPath` under migration `20261221150000_add_job_department_logo`. Omitted fields preserve existing values, explicit `null` clears them, and valid supplied values replace them. Blank titles and paths outside the reviewed logo directory are rejected. Older records can stay null.
+- The existing SOURCE outbox and replica sync carry these fields with the job row. The public detail API reads both from the replica, and the public jobs list reads the optional logo path. The canonical job URL, visible role title and existing location data retain their separate roles.
+- The job page uses the reviewed SEO title for HTML metadata, with the existing generated title as fallback. Open Graph and Twitter point to the job-specific `/jobs/[id]/share-image` PNG. The image shows the job and department and uses a logo when available. Changes follow existing job revalidation, which also invalidates the share-image route.
+- The optional decorative logo appears beside the detail title and in shared job cards, including the homepage. Result and admit-card cards support the same placement for a verified issuer logo. A missing logo introduces no placeholder or extra spacing.
+- An editor reviews the source evidence and packages the approved PNG or JPG in `public/job-logos/`. The saved value is a path such as `/job-logos/example.png`. The image renderer reads the bundled asset and the importer does not accept external logo URLs as display paths. Set an exact verified issuer-key mapping for exam alerts once approved assets are available. A linked job's logo does not establish the exam update's issuer.
+
+### Local verification
+
+- 54 focused render tests passed, along with `pnpm typecheck` and `pnpm lint --max-warnings=0`. Earlier independent PostgreSQL 17 verification applied all 54 migrations and passed nine importer checks.
+- An independent production-mode Next.js build with a local fixture API verified the logo and no-logo home and job views at desktop and mobile widths, plus the job-specific share PNG. These were local browser checks with no production publication.
+- Local review addresses from the running verification session:
+
+  - [Homepage with Jobs, Results and Admit Cards](http://localhost:18683/)
+  - [UPSC job and logo](http://localhost:18683/jobs/upsc-civil-services-prelims-2025-preview)
+  - [UPSC share image](http://localhost:18683/jobs/upsc-civil-services-prelims-2025-preview/share-image)
+  - [SSC no-logo fallback](http://localhost:18683/jobs/ssc-no-logo-preview)
+
+The UPSC logo and historical records in that preview are verification fixtures. They were not published to Hodivo or registered as real issuer assets.
+
+### Next verification and rollout
+
+1. Exam updates (including results and admit cards) and previous-year papers (including their answer keys) now use the shared share-image renderer and accept optional SEO titles on import. Omitted titles preserve saved values. The issuer and exam logo mappings await approved bundled assets.
+2. Resolve the advertiser conflicts in draft PR #134 separately.
+3. For an approved release, apply the additive migration to both primary and replica, then stage the API, sync worker and frontend rollout with the same generated schema and logo assets. Verify one known-logo and one no-logo record through import, replica readback, HTML metadata and share-image rendering. Search visibility and indexing require separate live checks.
+
+No production rollout was performed for the job SEO slice.
+
+---
+
 ## Overview
 
 This handoff documents the frontend SEO and public AI-search discovery improvements implemented on branch `codex/html-first-worker-plan` in `/Users/mrblackghost/Work/Projects/aptus-html-first-worker`.

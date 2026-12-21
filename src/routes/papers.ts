@@ -4,7 +4,11 @@ import {
   getPublicPaperHub,
   listPublicPaperHubs,
 } from '../lib/public-papers.js';
-import { resolveAffiliateRecommendation } from '../lib/affiliate-recommendations.js';
+import {
+  loadStoredAffiliateOffers,
+  matchesAffiliateTier,
+  resolveAffiliateRecommendation,
+} from '../lib/affiliate-recommendations.js';
 import type { prismaRead } from '../db.js';
 import type { createPublicPapersCache } from '../lib/public-papers-cache.js';
 
@@ -94,13 +98,91 @@ export function registerPublicPapersRoutes(
           if (!result) {
             return reply.code(404).send({ error: 'Not Found' });
           }
-          const recommendation = resolveAffiliateRecommendation({
+          const paperContext = {
             examKey: result.paper.examKey,
             examName: result.paper.examName,
             paperSlug: result.paper.slug,
             title: result.paper.title,
             stageOrPaper: result.paper.stageOrPaper,
-          });
+          };
+          const catalog = loadStoredAffiliateOffers();
+          const paperRecommendation = resolveAffiliateRecommendation(
+            paperContext,
+            catalog,
+          );
+          // Exam-wide related jobs are for navigation. Only the explicit link can supply offers.
+          const linkedJob = result.jobs.find(
+            ({ id }) => id === result.paper.jobId,
+          );
+          const jobRecommendation = linkedJob
+            ? resolveAffiliateRecommendation(
+                {
+                  examKey: linkedJob.examKey,
+                  postName: linkedJob.postName,
+                  title: linkedJob.postName,
+                  organization: linkedJob.organization ?? linkedJob.source.name,
+                },
+                catalog,
+              )
+            : null;
+          let recommendation = paperRecommendation;
+          // A null paper recommendation can represent an explicit catalogue suppression.
+          if (
+            paperRecommendation &&
+            jobRecommendation &&
+            !jobRecommendation.primary.isSearchFallback
+          ) {
+            const jobOfferIds = new Set(
+              [
+                jobRecommendation.primary,
+                ...(jobRecommendation.secondaryOffers ?? []),
+              ].map((offer) => offer.id),
+            );
+            const matching = resolveAffiliateRecommendation(
+              {
+                ...paperContext,
+                examKey: linkedJob?.examKey ?? paperContext.examKey,
+              },
+              {
+                ...catalog,
+                // The saved paper stage takes precedence over stage words in the title or slug.
+                offers: catalog.offers.filter(
+                  (offer) =>
+                    jobOfferIds.has(offer.id) &&
+                    (!paperContext.stageOrPaper?.trim() ||
+                      !offer.tier ||
+                      matchesAffiliateTier(
+                        offer.tier,
+                        paperContext.stageOrPaper,
+                      )),
+                ),
+              },
+            );
+            if (matching && !matching.primary.isSearchFallback) {
+              if (recommendation && !recommendation.primary.isSearchFallback) {
+                const offers = [
+                  ...(recommendation.secondaryOffers ?? []),
+                  matching.primary,
+                  ...(matching.secondaryOffers ?? []),
+                ];
+                const seen = new Set([recommendation.primary.url]);
+                recommendation = {
+                  ...recommendation,
+                  secondaryOffers: offers.filter(({ url }) => {
+                    if (seen.has(url)) return false;
+                    seen.add(url);
+                    return true;
+                  }),
+                };
+              } else {
+                recommendation = {
+                  ...matching,
+                  mode: 'CURATED',
+                  contextualSearch: null,
+                };
+              }
+            }
+          }
           return reply.code(200).send({
             ...result,
             recommendation,
