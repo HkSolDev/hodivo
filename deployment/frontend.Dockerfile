@@ -29,6 +29,7 @@ COPY proxy.ts ./proxy.ts
 COPY frontend ./frontend
 COPY public/css ./public/css
 COPY public/job-logos ./public/job-logos
+COPY public/ads.txt ./public/ads.txt
 COPY public/auth.md ./public/auth.md
 COPY public/llms.txt ./public/llms.txt
 COPY public/study-planner-*.webp ./public/

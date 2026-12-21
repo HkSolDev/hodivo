@@ -195,3 +195,13 @@ export function isLocalAdvertiserEnabled() {
     process.env.HODIVO_LOCAL_AUTH === '1'
   );
 }
+
+export function isAdDraftsEnabled() {
+  if (isLocalAdvertiserEnabled()) return true;
+  if (process.env.AD_DRAFTS_ENABLED !== '1') return false;
+  try {
+    return privateR2Config() !== null;
+  } catch {
+    return false;
+  }
+}
