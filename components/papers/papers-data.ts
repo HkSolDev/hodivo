@@ -178,6 +178,14 @@ export function paperPdfProxyUrl(officialUrl: unknown): string | null {
   return url ? `/api/papers/official-pdf?url=${encodeURIComponent(url)}` : null;
 }
 
+function sameOriginPaperProxyPath(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  if (value.startsWith('/api/papers/official-pdf?')) {
+    return value;
+  }
+  return null;
+}
+
 export function paperReaderPdfUrl(
   readerUrl: string | null | undefined,
   r2Url: string | null | undefined,
@@ -186,6 +194,7 @@ export function paperReaderPdfUrl(
   const hostedUrl = safePaperPdfUrl(r2Url);
   const official = safePaperPdfUrl(officialUrl);
   return (
+    sameOriginPaperProxyPath(readerUrl) ||
     paperPdfProxyUrl(readerUrl) ||
     safePaperPdfUrl(readerUrl) ||
     paperPdfProxyUrl(hostedUrl) ||
