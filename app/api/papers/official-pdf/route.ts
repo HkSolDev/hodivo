@@ -2,6 +2,7 @@ import { get } from 'node:https';
 import { Readable } from 'node:stream';
 import { getCACertificates } from 'node:tls';
 import { allowedPaperPdfUrl } from '../../../../components/papers/papers-data';
+import { verifySignedPaperPdfUrl } from '../../../../components/papers/paper-pdf-proxy';
 
 // JKSSB's certificate chain uses ISRG Root YR, absent from older Node bundles.
 const LETSENCRYPT_ROOT_YR = `-----BEGIN CERTIFICATE-----
@@ -93,9 +94,13 @@ function fetchJkssbPdf(source: URL, range: string | null, signal: AbortSignal) {
 }
 
 export async function GET(request: Request) {
-  const source = allowedPaperPdfUrl(
-    new URL(request.url).searchParams.get('url'),
-  );
+  const { searchParams } = new URL(request.url);
+  const rawUrl = searchParams.get('url');
+  const sig = searchParams.get('sig');
+  const source =
+    sig !== null
+      ? verifySignedPaperPdfUrl(rawUrl, sig)
+      : allowedPaperPdfUrl(rawUrl);
   if (!source) return new Response('Invalid PDF source', { status: 400 });
   try {
     const range = request.headers.get('range');

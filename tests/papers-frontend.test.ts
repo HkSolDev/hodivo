@@ -505,6 +505,91 @@ test('approved government PDFs use the same proxy for saved and legacy reference
   assert.equal(paperPdfProxyUrl('https://jkssb.nic.in:8443/paper.pdf'), null);
 });
 
+test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct and blocking SSRF', async (t) => {
+  const { signPaperPdfProxyUrl, verifySignedPaperPdfUrl, withSignedPaperReaderUrls } =
+    await import('../components/papers/paper-pdf-proxy.js');
+
+  const externalPdf =
+    'https://blogmedia.testbook.com/blog/wp-content/uploads/2021/05/ap-police-constable-prelims-6-jan-2016-b4a0b9a7.pdf';
+  const arbitraryCdn = 'https://cdn.any-future-board.example/docs/paper?id=42';
+  const r2Pdf = 'https://files.hodivo.app/papers/ssc-gd/2025.pdf';
+
+  assert.equal(signPaperPdfProxyUrl(r2Pdf), null);
+  assert.equal(signPaperPdfProxyUrl('https://jkssb.nic.in/'), null);
+  assert.equal(signPaperPdfProxyUrl('http://cdn.example.com/a.pdf'), null);
+  assert.equal(signPaperPdfProxyUrl('https://127.0.0.1/secret.pdf'), null);
+  assert.equal(signPaperPdfProxyUrl('https://169.254.169.254/latest'), null);
+  assert.equal(signPaperPdfProxyUrl('https://localhost/a.pdf'), null);
+  assert.equal(signPaperPdfProxyUrl('https://localhost./a.pdf'), null);
+
+  const signedExternal = signPaperPdfProxyUrl(externalPdf);
+  assert.ok(signedExternal?.startsWith('/api/papers/official-pdf?url='));
+  assert.equal(paperReaderPdfUrl(signedExternal, null, externalPdf), signedExternal);
+
+  const signedFromReader = withSignedPaperReaderUrls({
+    id: 'p0',
+    examKey: 'ap-police-constable',
+    slug: 'reader-cdn-paper',
+    examName: 'AP Police Constable',
+    title: 'Reader CDN Paper',
+    year: 2026,
+    questionPaperReaderUrl: arbitraryCdn,
+    answerKeyStatus: 'NONE',
+  });
+  assert.ok(
+    signedFromReader.questionPaperReaderUrl?.startsWith(
+      '/api/papers/official-pdf?url=',
+    ),
+  );
+
+  const signedArbitrary = signPaperPdfProxyUrl(arbitraryCdn);
+  assert.ok(signedArbitrary?.startsWith('/api/papers/official-pdf?url='));
+  const parsed = new URL(`http://localhost${signedArbitrary}`);
+  assert.equal(
+    verifySignedPaperPdfUrl(parsed.searchParams.get('url'), parsed.searchParams.get('sig')),
+    arbitraryCdn,
+  );
+  assert.equal(
+    verifySignedPaperPdfUrl(parsed.searchParams.get('url'), 'tampered'),
+    null,
+  );
+
+  const signedPaper = withSignedPaperReaderUrls({
+    id: 'p1',
+    examKey: 'ap-police-constable',
+    slug: 'ap-police-constable-prelims-06-jan-2016-paper-2-pdf',
+    examName: 'AP Police Constable',
+    title: 'AP Police Constable 6 Jan 2016 Prelims Question Paper PDF',
+    year: 2016,
+    questionPaperR2Url: null,
+    questionPaperOfficialUrl: externalPdf,
+    answerKeyR2Url: r2Pdf,
+    answerKeyOfficialUrl: null,
+    answerKeyStatus: 'NONE',
+  });
+  assert.equal(signedPaper.questionPaperReaderUrl, signedExternal);
+  assert.equal(signedPaper.answerKeyReaderUrl, undefined);
+
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('%PDF-1.7', {
+        status: 200,
+        headers: { 'content-type': 'application/pdf' },
+      }),
+  );
+  const ok = await getOfficialPaperPdf(new Request(`http://localhost${signedExternal}`));
+  assert.equal(ok.status, 200);
+
+  const forged = await getOfficialPaperPdf(
+    new Request(
+      `http://localhost/api/papers/official-pdf?url=${encodeURIComponent(externalPdf)}&sig=forged`,
+    ),
+  );
+  assert.equal(forged.status, 400);
+});
+
 test('the reader offers the official landing page when no PDF preview is available', () => {
   const officialUrl = 'https://jkssb.nic.in/';
   const html = renderToStaticMarkup(

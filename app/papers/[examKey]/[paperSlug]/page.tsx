@@ -17,6 +17,7 @@ import {
 import sscGdPaper from '../../../../content/exam-papers/ssc-gd-2025-02-07-shift-1.json';
 import { fetchMockTestExamPage } from '../../../../components/mock-tests/mock-test-data';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
+import { withSignedPaperReaderUrls } from '../../../../components/papers/paper-pdf-proxy';
 import { filterPapers } from '../../../../components/papers/paper-hub-order';
 import { JobCard } from '../../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
@@ -202,15 +203,15 @@ export default async function PaperDetailPage(props: {
       {officialAnswerUrl && <p className="muted">Official answer key</p>}
       <PaperReaderTabs
         guestPreview={guestPreview}
-        paper={
+        paper={withSignedPaperReaderUrls(
           useReproducedPdf
             ? {
                 ...paper,
                 questionPaperR2Url: sscGdPaper.viewerPdfUrl,
                 questionPaperOfficialUrl: null,
               }
-            : paper
-        }
+            : paper,
+        )}
       />
       {useReproducedPdf && !hasAnswerKey && (
         <p className="muted">
