@@ -4,6 +4,7 @@ import { requireSession } from '../auth/require-session.js';
 import { prisma, prismaRead } from '../db.js';
 import {
   MockTestValidationError,
+  NAT_MAX_LENGTH,
   type MockTestAnswer,
 } from '../lib/mock-tests.js';
 import { createMockTestDbAttemptStore } from '../lib/mock-test-db-attempts.js';
@@ -11,7 +12,11 @@ import { createMockTestDbAttemptStore } from '../lib/mock-test-db-attempts.js';
 const SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
 
 function isOptionId(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0 && value.length <= 32;
+  return (
+    typeof value === 'string' &&
+    value.trim().length > 0 &&
+    value.length <= NAT_MAX_LENGTH
+  );
 }
 
 function isAnswer(value: unknown): value is MockTestAnswer {
@@ -20,6 +25,17 @@ function isAnswer(value: unknown): value is MockTestAnswer {
     isOptionId(value) ||
     (Array.isArray(value) && value.length <= 32 && value.every(isOptionId))
   );
+}
+
+function normalizeRouteAnswer(value: unknown): MockTestAnswer | undefined {
+  if (
+    typeof value === 'string' &&
+    value.length <= NAT_MAX_LENGTH &&
+    value.trim().length === 0
+  ) {
+    return null;
+  }
+  return isAnswer(value) ? value : undefined;
 }
 
 function parseSubmitBody(body: unknown): {
@@ -47,8 +63,9 @@ function parseSubmitBody(body: unknown): {
   for (const [key, value] of Object.entries(
     rawAnswers as Record<string, unknown>,
   )) {
-    if (!isAnswer(value) && value !== '') return null;
-    answers[key] = value;
+    const normalized = normalizeRouteAnswer(value);
+    if (normalized === undefined) return null;
+    answers[key] = normalized;
   }
   return { attemptId: record.attemptId, answers };
 }
@@ -70,8 +87,8 @@ function parseAnswerBody(body: unknown): {
   ) {
     return null;
   }
-  const optionId = record.optionId;
-  if (!isAnswer(optionId)) return null;
+  const optionId = normalizeRouteAnswer(record.optionId);
+  if (optionId === undefined) return null;
   return {
     attemptId: record.attemptId,
     questionId: record.questionId,

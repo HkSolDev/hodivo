@@ -450,7 +450,21 @@ def _escape(value: Any) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
 
+def _format_nat_number(value: float) -> str:
+    if float(value).is_integer():
+        return str(int(value))
+    return str(value)
+
+
 def _format_answer_label(question: Any) -> str:
+    if question.questionType == "nat":
+        nat_min = getattr(question, "natMin", None)
+        nat_max = getattr(question, "natMax", None)
+        if nat_min is not None and nat_max is not None:
+            if nat_min == nat_max:
+                return _format_nat_number(nat_min)
+            return f"{_format_nat_number(nat_min)} to {_format_nat_number(nat_max)}"
+        return "Unset"
     if question.questionType == "multi-select":
         if question.correctOptionIds:
             return ", ".join(question.correctOptionIds)
@@ -589,6 +603,19 @@ def render_review_html(
             else ""
         )
 
+        if q.questionType == "nat":
+            nat_min = getattr(q, "natMin", None)
+            nat_max = getattr(q, "natMax", None)
+            answer_prefix = (
+                "Accepted value"
+                if nat_min is not None and nat_min == nat_max
+                else "Accepted range"
+            )
+            options_html = ""
+        else:
+            answer_prefix = "Answer"
+            options_html = f'<div class="options-grid">{"".join(option_items)}</div>'
+
         question_cards.append(
             f'<article class="card" data-needs-review="{"true" if has_review else "false"}" '
             f'data-has-diagram="{"true" if has_diag else "false"}">'
@@ -598,14 +625,14 @@ def render_review_html(
             f'<span class="meta">{_escape(q.sectionId)}{topic_label} · {_escape(q.questionType)}</span>'
             f"</div>"
             f'<div class="card-badges">'
-            f'<span class="badge badge-answer">Answer: {_escape(_format_answer_label(q))}</span>'
+            f'<span class="badge badge-answer">{_escape(answer_prefix)}: {_escape(_format_answer_label(q))}</span>'
             f'<span class="badge {source_badge_cls}">{_escape(q.answerSource)}</span>'
             f"{review_badges}"
             f"</div>"
             f"</header>"
             f'<p class="prompt">{_escape(q.prompt)}</p>'
             f"{q_diag_html}"
-            f'<div class="options-grid">{"".join(option_items)}</div>'
+            f"{options_html}"
             f"{explanation_html}"
             f"</article>"
         )

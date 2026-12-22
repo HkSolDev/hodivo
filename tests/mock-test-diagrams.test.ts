@@ -476,7 +476,10 @@ test('DB store and Fastify routes preserve question & option diagrams, strip ans
 
     const setRes = await app.inject('/api/mock-tests/gate-ee/2020');
     assert.equal(setRes.statusCode, 200);
-    assert.doesNotMatch(setRes.body, /Secret explanation|correctOptionId/);
+    assert.doesNotMatch(
+      setRes.body,
+      /Secret explanation|correctOptionId|correctOptionIds|answerMatchMode|natMin|natMax/,
+    );
 
     const startRes = await app.inject({
       method: 'POST',
@@ -494,7 +497,7 @@ test('DB store and Fastify routes preserve question & option diagrams, strip ans
     });
     assert.doesNotMatch(
       startRes.body,
-      /correctOptionId|correctOptionIds|Secret explanation/,
+      /correctOptionId|correctOptionIds|Secret explanation|answerMatchMode|natMin|natMax/,
     );
 
     const resumeRes = await app.inject(
@@ -518,7 +521,7 @@ test('DB store and Fastify routes preserve question & option diagrams, strip ans
     });
     assert.doesNotMatch(
       resumeRes.body,
-      /correctOptionId|correctOptionIds|Secret explanation/,
+      /correctOptionId|correctOptionIds|Secret explanation|answerMatchMode|natMin|natMax/,
     );
   } finally {
     await app.close();

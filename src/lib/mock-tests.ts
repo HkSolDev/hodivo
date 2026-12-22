@@ -45,19 +45,73 @@ export interface StoredSourcePaperRecord {
 }
 
 export type AnswerMatchMode = 'exact' | 'any';
+export type MockQuestionType = 'single-choice' | 'multi-select' | 'nat';
+
+export const NAT_TOLERANCE = 1e-9;
+export const NAT_MAX_LENGTH = 32;
+export const NAT_DECIMAL_PATTERN = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
+
+export function isNatQuestion(q: { questionType?: string | null }): boolean {
+  return q.questionType === 'nat';
+}
 
 export function isOrMatchQuestion(q: {
+  questionType?: string | null;
   answerMatchMode?: string | null;
   correctOptionIds?: readonly string[] | null;
 }): boolean {
+  if (q.questionType === 'nat') return false;
   return q.answerMatchMode === 'any' && Boolean(q.correctOptionIds?.length);
 }
 
 export function isMultiSelectQuestion(q: {
+  questionType?: string | null;
   answerMatchMode?: string | null;
   correctOptionIds?: readonly string[] | null;
 }): boolean {
+  if (q.questionType === 'nat') return false;
   return Boolean(q.correctOptionIds?.length) && q.answerMatchMode !== 'any';
+}
+
+export function resolveQuestionType(q: {
+  questionType?: string | null;
+  answerMatchMode?: string | null;
+  correctOptionIds?: readonly string[] | null;
+}): MockQuestionType {
+  if (q.questionType === 'nat') return 'nat';
+  if (isMultiSelectQuestion(q)) return 'multi-select';
+  if (q.questionType === 'multi-select') return 'multi-select';
+  return 'single-choice';
+}
+
+export function normalizeNatInput(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? null : trimmed;
+}
+
+export function parseNatAnswer(value: string): number | null {
+  const trimmed = normalizeNatInput(value);
+  if (trimmed === null) return null;
+  if (trimmed.length > NAT_MAX_LENGTH) return null;
+  if (!NAT_DECIMAL_PATTERN.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function isNatAnswerInRange(
+  parsed: number,
+  natMin: number,
+  natMax: number,
+): boolean {
+  if (
+    !Number.isFinite(parsed) ||
+    !Number.isFinite(natMin) ||
+    !Number.isFinite(natMax) ||
+    natMin > natMax
+  ) {
+    return false;
+  }
+  return parsed >= natMin - NAT_TOLERANCE && parsed <= natMax + NAT_TOLERANCE;
 }
 
 export interface StoredQuestionRecord {
@@ -66,7 +120,7 @@ export interface StoredQuestionRecord {
   readonly sourceQuestionNumber: number;
   readonly officialQuestionId: string | null;
   readonly language: string;
-  readonly questionType: 'single-choice';
+  readonly questionType: MockQuestionType;
   readonly sectionId: string;
   readonly topicId: string | null;
   readonly prompt: string;
@@ -77,6 +131,8 @@ export interface StoredQuestionRecord {
   readonly correctOptionId: string;
   readonly correctOptionIds?: readonly string[];
   readonly answerMatchMode?: AnswerMatchMode;
+  readonly natMin?: number | null;
+  readonly natMax?: number | null;
   readonly answerSource: AnswerSource;
   readonly explanation?: string;
   readonly passageRef?: string | null;
@@ -151,6 +207,7 @@ export type MockTestAnswer = string | string[] | null;
 
 export interface ClientMockQuestion {
   readonly allowsMultiple?: boolean;
+  readonly questionType?: MockQuestionType;
   readonly id: string;
   readonly sourcePaperId: string;
   readonly sourceQuestionNumber: number;
@@ -197,6 +254,7 @@ export interface ClientMockTestSet {
 
 export interface MockQuestionReview {
   readonly marksScaled?: number;
+  readonly questionType?: MockQuestionType;
   readonly id: string;
   readonly sourceQuestionNumber: number;
   readonly sectionId: string;
@@ -207,6 +265,8 @@ export interface MockQuestionReview {
   readonly selectedOptionIds?: readonly string[];
   readonly acceptedOptionIds?: readonly string[];
   readonly answerMatchMode?: AnswerMatchMode;
+  readonly submittedText?: string | null;
+  readonly natRange?: { readonly min: number; readonly max: number };
   readonly derivedAnswerOptionId: string;
   readonly answerSource: AnswerSource;
   readonly explanation: string | null;
@@ -259,6 +319,7 @@ export interface ExamRuleVersion {
   readonly markingScale: number;
   readonly correctAwardScaled: number;
   readonly incorrectPenaltyScaled: number;
+  readonly natIncorrectPenaltyScaled?: number;
   readonly blankAwardScaled: number;
 }
 
@@ -321,6 +382,34 @@ export function validateMockTestFixture(
     }
 
     extractOptionalDiagramFields(question);
+
+    if (question.questionType === 'nat') {
+      if (question.options.length !== 0) {
+        throw new Error(`NAT question ${question.id} must not have options`);
+      }
+      if (question.correctOptionId !== '') {
+        throw new Error(
+          `NAT question ${question.id} must have an empty correctOptionId`,
+        );
+      }
+      if (question.correctOptionIds && question.correctOptionIds.length > 0) {
+        throw new Error(
+          `NAT question ${question.id} must not have correctOptionIds`,
+        );
+      }
+      if (
+        typeof question.natMin !== 'number' ||
+        typeof question.natMax !== 'number' ||
+        !Number.isFinite(question.natMin) ||
+        !Number.isFinite(question.natMax) ||
+        question.natMin > question.natMax
+      ) {
+        throw new Error(
+          `NAT question ${question.id} must have finite natMin <= natMax`,
+        );
+      }
+      continue;
+    }
 
     const seenOptionIds = new Set<string>();
     for (const opt of question.options) {
@@ -598,22 +687,39 @@ export function getMockTestSetForClient(
     previewNote:
       'Local preview with derived answers. Sitting date and paper attribution are draft metadata pending source verification.',
     questionCount: questions.length,
-    questions: questions.map((q) => ({
-      id: q.id,
-      sourcePaperId: q.sourcePaperId,
-      sourceQuestionNumber: q.sourceQuestionNumber,
-      sectionId: q.sectionId,
-      sectionLabel: formatMockTestLabel(q.sectionId),
-      topicId: q.topicId,
-      topicLabel: formatMockTestLabel(q.topicId),
-      prompt: q.prompt,
-      ...extractOptionalDiagramFields(q),
-      options: q.options.map((opt) => ({
-        id: opt.id,
-        text: opt.text,
-        ...extractOptionalDiagramFields(opt),
-      })),
-    })),
+    questions: questions.map((q) => {
+      if (isNatQuestion(q)) {
+        return {
+          questionType: 'nat' as const,
+          id: q.id,
+          sourcePaperId: q.sourcePaperId,
+          sourceQuestionNumber: q.sourceQuestionNumber,
+          sectionId: q.sectionId,
+          sectionLabel: formatMockTestLabel(q.sectionId),
+          topicId: q.topicId,
+          topicLabel: formatMockTestLabel(q.topicId),
+          prompt: q.prompt,
+          ...extractOptionalDiagramFields(q),
+          options: [],
+        };
+      }
+      return {
+        id: q.id,
+        sourcePaperId: q.sourcePaperId,
+        sourceQuestionNumber: q.sourceQuestionNumber,
+        sectionId: q.sectionId,
+        sectionLabel: formatMockTestLabel(q.sectionId),
+        topicId: q.topicId,
+        topicLabel: formatMockTestLabel(q.topicId),
+        prompt: q.prompt,
+        ...extractOptionalDiagramFields(q),
+        options: q.options.map((opt) => ({
+          id: opt.id,
+          text: opt.text,
+          ...extractOptionalDiagramFields(opt),
+        })),
+      };
+    }),
   };
 }
 
@@ -622,6 +728,15 @@ export function validateMockTestAnswer(
   answer: MockTestAnswer | undefined,
 ): void {
   if (answer == null) return;
+  if (typeof answer === 'string' && answer.trim().length === 0) return;
+  if (isNatQuestion(question)) {
+    if (typeof answer !== 'string' || parseNatAnswer(answer) === null) {
+      throw new MockTestValidationError(
+        `Answer for NAT question "${question.id}" must be a valid finite decimal number.`,
+      );
+    }
+    return;
+  }
   const optionIds = Array.isArray(answer) ? answer : [answer];
   if (
     Array.isArray(answer) !== isMultiSelectQuestion(question) ||
@@ -661,8 +776,65 @@ export function gradeQuestionList(
 
   const review: MockQuestionReview[] = targetQuestions.map((question) => {
     const rawChoice = answers[question.id];
+
+    if (isNatQuestion(question)) {
+      const submittedText =
+        typeof rawChoice === 'string' ? normalizeNatInput(rawChoice) : null;
+      const natRange =
+        typeof question.natMin === 'number' &&
+        typeof question.natMax === 'number' &&
+        Number.isFinite(question.natMin) &&
+        Number.isFinite(question.natMax) &&
+        question.natMin <= question.natMax
+          ? { min: question.natMin, max: question.natMax }
+          : undefined;
+
+      let status: MockQuestionStatus;
+      if (submittedText === null) {
+        status = 'skipped';
+        skipped += 1;
+        retryQuestionIds.push(question.id);
+      } else if (!natRange) {
+        throw new MockTestValidationError(
+          `NAT question "${question.id}" is missing valid numeric bounds.`,
+        );
+      } else {
+        const parsed = parseNatAnswer(submittedText);
+        if (
+          parsed !== null &&
+          isNatAnswerInRange(parsed, natRange.min, natRange.max)
+        ) {
+          status = 'correct';
+          correct += 1;
+        } else {
+          status = 'incorrect';
+          incorrect += 1;
+          retryQuestionIds.push(question.id);
+        }
+      }
+
+      return {
+        questionType: 'nat',
+        id: question.id,
+        sourceQuestionNumber: question.sourceQuestionNumber,
+        sectionId: question.sectionId,
+        sectionLabel: formatMockTestLabel(question.sectionId),
+        topicId: question.topicId,
+        topicLabel: formatMockTestLabel(question.topicId),
+        selectedOptionId: null,
+        submittedText,
+        ...(natRange ? { natRange } : {}),
+        derivedAnswerOptionId: '',
+        answerSource: question.answerSource,
+        explanation: question.explanation ?? null,
+        status,
+      };
+    }
+
     const selectedOptionId =
-      typeof rawChoice === 'string' && rawChoice.length > 0 ? rawChoice : null;
+      typeof rawChoice === 'string' && rawChoice.trim().length > 0
+        ? rawChoice
+        : null;
 
     const selectedOptionIds = Array.isArray(rawChoice) ? rawChoice : [];
     const acceptedOptionIds = question.correctOptionIds;

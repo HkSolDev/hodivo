@@ -1198,3 +1198,170 @@ test('rejects invalid answerMatchMode="any" configurations before R2 upload', as
   assert.equal(r2.putCalls.length, 0);
   assert.equal(r2.headCalls.length, 0);
 });
+
+test('supports valid NAT questions with empty options and omits default answer fields', async (t) => {
+  const dir = createTempFixtureDir(t);
+  fs.writeFileSync(path.join(dir, 'q1.png'), PNG_1X1_A);
+
+  const fixture = buildCroppedJson({
+    questionCropPath: 'q1.png',
+    optionACropPath: 'q1.png',
+  });
+  const questions = fixture.questions as Record<string, unknown>[];
+  questions.push({
+    id: `${TEST_PAPER_ID}-q2-nat`,
+    sourcePaperId: TEST_PAPER_ID,
+    sourceQuestionNumber: 2,
+    sectionId: 'core',
+    topicId: 'circuits',
+    language: 'en',
+    questionType: 'nat',
+    prompt: 'Calculate the equivalent resistance in ohms.',
+    options: [],
+    natMin: 13.8,
+    natMax: 14.2,
+    correctOptionId: null,
+    correctOptionIds: null,
+    answerMatchMode: 'exact',
+    answerSource: 'official_final',
+    explanation: 'Series-parallel reduction yields 14.0 ohms.',
+  });
+
+  const inputPath = path.join(dir, 'cropped.json');
+  fs.writeFileSync(inputPath, JSON.stringify(fixture));
+
+  const { payload } = await processCroppedPaper({
+    inputPath,
+    dryRun: true,
+    env: {},
+  });
+
+  const qNat = payload.paper.questions[1] as unknown as Record<string, unknown>;
+  assert.equal(qNat.questionType, 'nat');
+  assert.deepEqual(qNat.options, []);
+  assert.equal(qNat.natMin, 13.8);
+  assert.equal(qNat.natMax, 14.2);
+  assert.equal(Object.hasOwn(qNat, 'correctOptionId'), false);
+  assert.equal(Object.hasOwn(qNat, 'correctOptionIds'), false);
+  assert.equal(Object.hasOwn(qNat, 'answerMatchMode'), false);
+});
+
+test('rejects invalid NAT drafts before R2 upload', async (t) => {
+  const dir = createTempFixtureDir(t);
+  fs.writeFileSync(path.join(dir, 'q1.png'), PNG_1X1_A);
+
+  const cases: {
+    name: string;
+    natQuestion: Record<string, unknown>;
+    pattern: RegExp;
+  }[] = [
+    {
+      name: 'missing bounds',
+      natQuestion: {
+        questionType: 'nat',
+        options: [],
+        natMin: 10,
+      },
+      pattern: /finite numbers for NAT/,
+    },
+    {
+      name: 'inverted bounds',
+      natQuestion: {
+        questionType: 'nat',
+        options: [],
+        natMin: 15,
+        natMax: 10,
+      },
+      pattern: /must be <= natMax/,
+    },
+    {
+      name: 'options present',
+      natQuestion: {
+        questionType: 'nat',
+        options: [{ id: 'a', text: '10' }],
+        natMin: 10,
+        natMax: 10,
+      },
+      pattern: /options must be empty for NAT/,
+    },
+    {
+      name: 'correctOptionId set',
+      natQuestion: {
+        questionType: 'nat',
+        options: [],
+        natMin: 10,
+        natMax: 10,
+        correctOptionId: 'a',
+      },
+      pattern: /cannot set correctOptionId/,
+    },
+    {
+      name: 'nat bounds on mcq',
+      natQuestion: {
+        questionType: 'single-choice',
+        options: [
+          { id: 'a', text: '1' },
+          { id: 'b', text: '2' },
+        ],
+        correctOptionId: 'a',
+        natMin: 1,
+        natMax: 2,
+      },
+      pattern: /only allowed on NAT/,
+    },
+  ];
+
+  const r2 = await startRangeAndR2Server({
+    accessKeyId: 'test-access-key',
+    secretAccessKey: 'test-secret-key',
+  });
+  t.after(() => r2.close());
+
+  for (const tc of cases) {
+    const fixture = buildCroppedJson({
+      questionCropPath: 'q1.png',
+      optionACropPath: 'q1.png',
+    });
+    const questions = fixture.questions as Record<string, unknown>[];
+    questions.push({
+      id: `${TEST_PAPER_ID}-q2-bad-nat`,
+      sourcePaperId: TEST_PAPER_ID,
+      sourceQuestionNumber: 2,
+      sectionId: 'core',
+      topicId: 'circuits',
+      language: 'en',
+      prompt: 'Invalid NAT test question.',
+      answerSource: 'official_final',
+      explanation: '',
+      ...tc.natQuestion,
+    });
+
+    const inputPath = path.join(dir, `${tc.name.replace(/\s+/g, '-')}.json`);
+    fs.writeFileSync(inputPath, JSON.stringify(fixture));
+
+    await withNodeEnv('test', async () => {
+      await assert.rejects(
+        () =>
+          processCroppedPaper({
+            inputPath,
+            uploadR2: true,
+            dryRun: false,
+            publicBaseUrl: r2.baseUrl,
+            r2Config: {
+              endpoint: r2.r2Endpoint,
+              accessKeyId: 'test-access-key',
+              secretAccessKey: 'test-secret-key',
+              region: 'auto',
+              service: 's3',
+              publicBaseUrl: r2.baseUrl,
+            },
+            env: {},
+          }),
+        tc.pattern,
+      );
+    });
+  }
+
+  assert.equal(r2.putCalls.length, 0);
+  assert.equal(r2.headCalls.length, 0);
+});

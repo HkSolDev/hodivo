@@ -264,6 +264,112 @@ class SchemaTests(unittest.TestCase):
                 questions=[{**base_q, "correctOptionIds": ["a", "z"]}],
             )
 
+    def test_nat_draft_validation_and_clean_dump(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+        base_nat = {
+            "id": f"{sid}-q1",
+            "sourcePaperId": sid,
+            "sourceQuestionNumber": 1,
+            "sectionId": "ee",
+            "questionType": "nat",
+            "prompt": "Compute the steady-state current in amperes.",
+            "options": [],
+            "answerSource": "official_final",
+        }
+
+        # Valid range
+        ranged = _make_base_draft(
+            source_paper_id=sid,
+            questions=[{**base_nat, "natMin": 13.8, "natMax": 14.2}],
+        )
+        dumped_ranged = schema.dump_clean_draft(ranged)
+        self.assertEqual(dumped_ranged["questions"][0]["questionType"], "nat")
+        self.assertEqual(dumped_ranged["questions"][0]["options"], [])
+        self.assertEqual(dumped_ranged["questions"][0]["natMin"], 13.8)
+        self.assertEqual(dumped_ranged["questions"][0]["natMax"], 14.2)
+        self.assertNotIn("correctOptionId", dumped_ranged["questions"][0])
+        self.assertNotIn("correctOptionIds", dumped_ranged["questions"][0])
+        self.assertNotIn("answerMatchMode", dumped_ranged["questions"][0])
+
+        # Valid exact point & negative bounds
+        exact_neg = _make_base_draft(
+            source_paper_id=sid,
+            questions=[{**base_nat, "natMin": -5.25, "natMax": -5.25}],
+        )
+        self.assertEqual(exact_neg.questions[0].natMin, -5.25)
+        self.assertEqual(exact_neg.questions[0].natMax, -5.25)
+
+        # Valid pre-merge NAT omits natMin/natMax in clean dump
+        pre_merge = _make_base_draft(
+            source_paper_id=sid,
+            questions=[{**base_nat, "correctOptionIds": []}],
+        )
+        dumped_pre = schema.dump_clean_draft(pre_merge)
+        self.assertNotIn("natMin", dumped_pre["questions"][0])
+        self.assertNotIn("natMax", dumped_pre["questions"][0])
+        self.assertNotIn("correctOptionIds", dumped_pre["questions"][0])
+
+        # Rejects options on NAT
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_nat, "options": [{"id": "a", "text": "1"}]}],
+            )
+
+        # Rejects correctOptionId / non-empty correctOptionIds / answerMatchMode='any' on NAT
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_nat, "correctOptionId": "a"}],
+            )
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_nat, "correctOptionIds": ["a"]}],
+            )
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_nat, "answerMatchMode": "any"}],
+            )
+
+        # Rejects single-bound, inverted, NaN, Inf, bool bounds on NAT
+        for bad_bounds in (
+            {"natMin": 1.0},
+            {"natMax": 2.0},
+            {"natMin": 5.0, "natMax": 4.0},
+            {"natMin": float("nan"), "natMax": 2.0},
+            {"natMin": 1.0, "natMax": float("inf")},
+            {"natMin": float("-inf"), "natMax": 1.0},
+            {"natMin": True, "natMax": 2.0},
+        ):
+            with self.assertRaises(ValidationError):
+                _make_base_draft(
+                    source_paper_id=sid,
+                    questions=[{**base_nat, **bad_bounds}],
+                )
+
+        # Rejects natMin/natMax on non-NAT question
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[
+                    {
+                        "id": f"{sid}-q2",
+                        "sourcePaperId": sid,
+                        "sourceQuestionNumber": 2,
+                        "sectionId": "ee",
+                        "prompt": "MCQ with nat bounds",
+                        "options": [
+                            {"id": "a", "text": "1"},
+                            {"id": "b", "text": "2"},
+                        ],
+                        "natMin": 1.0,
+                        "natMax": 2.0,
+                    }
+                ],
+            )
+
 
 class RenderTests(unittest.TestCase):
     def test_render_synthetic_two_page_pdf(self) -> None:
@@ -724,6 +830,181 @@ class AnswerKeyTests(unittest.TestCase):
         self.assertEqual(ap_by_num[7].answerSource, "official_final")
         self.assertTrue(any("Q1" in msg and "downgrade" in msg for msg in after_prov.warnings))
         self.assertTrue(any("Q7" in msg and "downgrade" in msg for msg in after_prov.warnings))
+
+    def test_nat_answer_key_merge_and_reset(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+
+        def _nat_q(num: int, **extra: object) -> dict[str, object]:
+            return {
+                "id": f"{sid}-q{num}",
+                "sourcePaperId": sid,
+                "sourceQuestionNumber": num,
+                "sectionId": "ee",
+                "questionType": "nat",
+                "prompt": f"NAT Q{num}",
+                "options": [],
+                **extra,
+            }
+
+        draft = _make_base_draft(
+            source_paper_id=sid,
+            questions=[
+                _nat_q(1),
+                _nat_q(2),
+                _nat_q(3),
+                _nat_q(4),
+                _nat_q(5),
+                _nat_q(6),
+                {
+                    "id": f"{sid}-q7",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 7,
+                    "sectionId": "ee",
+                    "prompt": "MCQ conflicting with NAT key",
+                    "options": [{"id": "a", "text": "1"}, {"id": "b", "text": "2"}],
+                },
+                _nat_q(
+                    8,
+                    natMin=1.0,
+                    natMax=2.0,
+                    answerSource="official_provisional",
+                ),
+            ],
+        )
+
+        final_key = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": sid,
+                "answerSource": "official_final",
+                "entries": [
+                    {
+                        "sourceQuestionNumber": 1,
+                        "status": "nat",
+                        "minValue": "13.80",
+                        "maxValue": 14.2,
+                    },
+                    {
+                        "sourceQuestionNumber": 2,
+                        "status": "nat",
+                        "value": "-7.5",
+                    },
+                    {
+                        "sourceQuestionNumber": 3,
+                        "status": "nat",
+                    },
+                    {
+                        "sourceQuestionNumber": 4,
+                        "status": "nat",
+                        "minValue": 10,
+                        "maxValue": 5,
+                    },
+                    {
+                        "sourceQuestionNumber": 5,
+                        "status": "nat",
+                        "value": "NaN",
+                    },
+                    {
+                        "sourceQuestionNumber": 6,
+                        "status": "nat",
+                        "minValue": "inf",
+                        "maxValue": 20,
+                    },
+                    {
+                        "sourceQuestionNumber": 7,
+                        "status": "nat",
+                        "minValue": 1,
+                        "maxValue": 2,
+                    },
+                    {
+                        "sourceQuestionNumber": 8,
+                        "status": "nat",
+                        "minValue": 3.0,
+                        "maxValue": 3.5,
+                    },
+                ],
+            }
+        )
+
+        merged = answer_key.merge_answer_key(draft, final_key)
+        q_by_num = {q.sourceQuestionNumber: q for q in merged.questions}
+        self.assertEqual(set(q_by_num.keys()), {1, 2, 8})
+        self.assertEqual(q_by_num[1].natMin, 13.8)
+        self.assertEqual(q_by_num[1].natMax, 14.2)
+        self.assertEqual(q_by_num[1].options, [])
+        self.assertEqual(q_by_num[1].answerSource, "official_final")
+
+        self.assertEqual(q_by_num[2].natMin, -7.5)
+        self.assertEqual(q_by_num[2].natMax, -7.5)
+
+        self.assertEqual(q_by_num[8].natMin, 3.0)
+        self.assertEqual(q_by_num[8].natMax, 3.5)
+        self.assertEqual(q_by_num[8].answerSource, "official_final")
+
+        ex_by_num = {e.sourceQuestionNumber: e for e in merged.excludedQuestions}
+        self.assertEqual(set(ex_by_num.keys()), {3, 4, 5, 6, 7})
+        for num in (3, 4, 5, 6, 7):
+            self.assertEqual(ex_by_num[num].reason, "nat")
+        self.assertIn("option(s) conflicting", ex_by_num[7].notes)
+
+        # ok key on a NAT question with no options is excluded as key_mismatch
+        ok_on_nat = answer_key.merge_answer_key(
+            merged,
+            schema.AnswerKeyDocument.model_validate(
+                {
+                    "sourcePaperId": sid,
+                    "answerSource": "official_final",
+                    "entries": [
+                        {"sourceQuestionNumber": 1, "status": "ok", "correctOptionId": "a"}
+                    ],
+                }
+            ),
+        )
+        ok_ex = {e.sourceQuestionNumber: e for e in ok_on_nat.excludedQuestions}
+        self.assertEqual(ok_ex[1].reason, "key_mismatch")
+
+        # ok key clears stale natMin/natMax if present on a question with options
+        stale_q = schema.DraftQuestion.model_construct(
+            id=f"{sid}-q9",
+            sourcePaperId=sid,
+            sourceQuestionNumber=9,
+            sectionId="ee",
+            topicId=None,
+            language="en",
+            questionType="single-choice",
+            prompt="Stale NAT bounds",
+            diagrams=[],
+            diagramCropPath=None,
+            diagramUrl=None,
+            diagramAlt=None,
+            options=[
+                schema.DraftOption(id="a", text="1"),
+                schema.DraftOption(id="b", text="2"),
+            ],
+            correctOptionId=None,
+            correctOptionIds=None,
+            answerMatchMode="exact",
+            natMin=5.0,
+            natMax=6.0,
+            answerSource="derived",
+            explanation="",
+            needsReview=[],
+        )
+        stale_draft = draft.model_copy(update={"questions": [stale_q], "excludedQuestions": []})
+        cleared = answer_key.merge_answer_key(
+            stale_draft,
+            schema.AnswerKeyDocument.model_validate(
+                {
+                    "sourcePaperId": sid,
+                    "answerSource": "official_final",
+                    "entries": [
+                        {"sourceQuestionNumber": 9, "status": "ok", "correctOptionId": "b"}
+                    ],
+                }
+            ),
+        )
+        self.assertEqual(cleared.questions[0].correctOptionId, "b")
+        self.assertIsNone(cleared.questions[0].natMin)
+        self.assertIsNone(cleared.questions[0].natMax)
 
 
 class CropTests(unittest.TestCase):
@@ -1336,6 +1617,53 @@ class CropTests(unittest.TestCase):
             )
             self.assertIn("Answer: A OR D", html_text)
             self.assertNotIn("Answer: Unset", html_text)
+
+    def test_review_html_renders_nat_badge_without_empty_options_grid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            self._create_work_dir(work_dir)
+            sid = "gate-ee-2020-extractor-test"
+            draft = _make_base_draft(
+                source_paper_id=sid,
+                questions=[
+                    {
+                        "id": f"{sid}-q1",
+                        "sourcePaperId": sid,
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "questionType": "nat",
+                        "prompt": "Find the voltage <V>.",
+                        "options": [],
+                        "natMin": 13.8,
+                        "natMax": 14.2,
+                        "answerSource": "official_final",
+                    },
+                    {
+                        "id": f"{sid}-q2",
+                        "sourcePaperId": sid,
+                        "sourceQuestionNumber": 2,
+                        "sectionId": "ee",
+                        "questionType": "nat",
+                        "prompt": "Exact integer answer.",
+                        "options": [],
+                        "natMin": 42.0,
+                        "natMax": 42.0,
+                        "answerSource": "official_final",
+                    },
+                ],
+            )
+            html_text = crop.render_review_html(
+                draft,
+                work_dir=work_dir,
+                out_dir=out_dir,
+                review_html_path=out_dir / "review.html",
+            )
+            self.assertIn("Accepted range: 13.8 to 14.2", html_text)
+            self.assertIn("Accepted value: 42", html_text)
+            self.assertIn("Find the voltage &lt;V&gt;.", html_text)
+            self.assertNotIn('<div class="options-grid"></div>', html_text)
 
 
 if __name__ == "__main__":

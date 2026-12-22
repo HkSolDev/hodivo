@@ -8,7 +8,9 @@ import {
 } from './mock-test-diagrams.js';
 import {
   getStoredQuestionsForSet,
+  resolveQuestionType,
   type AnswerMatchMode,
+  type MockQuestionType,
 } from './mock-tests.js';
 import { recordMockTestSetSyncOutbox } from './sync-outbox.js';
 
@@ -37,6 +39,9 @@ export interface CuratedPaperQuestion {
   diagramUrl?: string | null;
   diagramSvg?: string | null;
   diagramAlt?: string | null;
+  questionType?: MockQuestionType;
+  natMin?: number | null;
+  natMax?: number | null;
   options: CuratedPaperOption[];
   correctOptionId?: string;
   correctOptionIds?: readonly string[];
@@ -173,11 +178,28 @@ export function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
   return raw;
 }
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isNonNegativeSafeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isValidQuestionType(value: unknown): value is MockQuestionType {
+  return (
+    value === 'single-choice' || value === 'multi-select' || value === 'nat'
+  );
+}
+
 function validateQuestionList(
   questionIds: readonly string[],
   questions: readonly ({
     id: string;
     prompt: string;
+    questionType?: MockQuestionType;
+    natMin?: number | null;
+    natMax?: number | null;
     options: readonly ({ id: string; text?: string } & MockDiagramFields)[];
     correctOptionId?: string;
     correctOptionIds?: readonly string[];
@@ -199,6 +221,64 @@ function validateQuestionList(
       throw new Error(`Empty prompt on question ${question.id} in ${label}.`);
     }
     extractOptionalDiagramFields(question);
+    if (
+      question.questionType !== undefined &&
+      !isValidQuestionType(question.questionType)
+    ) {
+      throw new Error(`Question ${question.id} has an invalid questionType.`);
+    }
+    if (
+      question.answerMatchMode !== undefined &&
+      question.answerMatchMode !== 'exact' &&
+      question.answerMatchMode !== 'any'
+    ) {
+      throw new Error(
+        `Question ${question.id} has an invalid answerMatchMode.`,
+      );
+    }
+    if (question.questionType === 'nat') {
+      if (question.options.length !== 0) {
+        throw new Error(
+          `NAT question ${question.id} in ${label} must not have options.`,
+        );
+      }
+      if (question.correctOptionId !== undefined) {
+        throw new Error(
+          `NAT question ${question.id} in ${label} must not specify correctOptionId.`,
+        );
+      }
+      if (question.correctOptionIds !== undefined) {
+        throw new Error(
+          `NAT question ${question.id} in ${label} must not specify correctOptionIds.`,
+        );
+      }
+      if (
+        question.answerMatchMode !== undefined &&
+        question.answerMatchMode !== 'exact'
+      ) {
+        throw new Error(
+          `NAT question ${question.id} in ${label} must use exact answerMatchMode.`,
+        );
+      }
+      if (
+        !isFiniteNumber(question.natMin) ||
+        !isFiniteNumber(question.natMax) ||
+        question.natMin > question.natMax
+      ) {
+        throw new Error(
+          `NAT question ${question.id} in ${label} must have finite natMin <= natMax.`,
+        );
+      }
+      continue;
+    }
+    if (
+      (question.natMin !== undefined && question.natMin !== null) ||
+      (question.natMax !== undefined && question.natMax !== null)
+    ) {
+      throw new Error(
+        `Non-NAT question ${question.id} in ${label} must not specify natMin or natMax.`,
+      );
+    }
     const optionIds = new Set<string>();
     for (const opt of question.options) {
       const optDiagrams = extractOptionalDiagramFields(opt);
@@ -218,16 +298,27 @@ function validateQuestionList(
         `Invalid options on question ${question.id} in ${label}.`,
       );
     }
-    if (
-      question.answerMatchMode !== undefined &&
-      question.answerMatchMode !== 'exact' &&
-      question.answerMatchMode !== 'any'
-    ) {
-      throw new Error(
-        `Question ${question.id} has an invalid answerMatchMode.`,
-      );
+    if (question.questionType === 'multi-select') {
+      if (
+        question.answerMatchMode === 'any' ||
+        !Array.isArray(question.correctOptionIds) ||
+        question.correctOptionIds.length < 1 ||
+        question.correctOptionId !== undefined
+      ) {
+        throw new Error(
+          `Question ${question.id} has an invalid accepted answer.`,
+        );
+      }
     }
     if (question.answerMatchMode === 'any') {
+      if (
+        question.questionType !== undefined &&
+        question.questionType !== 'single-choice'
+      ) {
+        throw new Error(
+          `Question ${question.id} has an invalid answerMatchMode for questionType ${question.questionType}.`,
+        );
+      }
       const accepted = question.correctOptionIds;
       if (
         question.correctOptionId !== undefined ||
@@ -272,7 +363,9 @@ async function ensureExamRule(
       (stored.questionWeights !== undefined ||
         rule.questionWeights !== undefined ||
         stored.multiSelectIncorrectPenaltyScaled !== undefined ||
-        rule.multiSelectIncorrectPenaltyScaled !== undefined) &&
+        rule.multiSelectIncorrectPenaltyScaled !== undefined ||
+        stored.natIncorrectPenaltyScaled !== undefined ||
+        rule.natIncorrectPenaltyScaled !== undefined) &&
       !isDeepStrictEqual(stored, rule)
     ) {
       throw new MockTestImportValidationError(
@@ -315,6 +408,9 @@ async function upsertMockQuestion(
     sectionId: string;
     topicId?: string | null;
     language: string;
+    questionType?: MockQuestionType;
+    natMin?: number | null;
+    natMax?: number | null;
     prompt: string;
     options: readonly ({ id: string; text: string } & MockDiagramFields)[];
     correctOptionId?: string;
@@ -327,50 +423,44 @@ async function upsertMockQuestion(
   const topic = question.topicId ?? 'unknown';
   const explanation = question.explanation ?? '';
   const questionDiagrams = extractOptionalDiagramFields(question);
-  const options = question.options.map((opt) => ({
-    id: opt.id,
-    text: opt.text,
-    ...extractOptionalDiagramFields(opt),
-  }));
+  const questionType = resolveQuestionType(question);
+  const isNat = questionType === 'nat';
+  const options = isNat
+    ? []
+    : question.options.map((opt) => ({
+        id: opt.id,
+        text: opt.text,
+        ...extractOptionalDiagramFields(opt),
+      }));
+  const sharedFields = {
+    sourcePaperId: question.sourcePaperId,
+    sourceQuestionNumber: question.sourceQuestionNumber,
+    section: question.sectionId,
+    topic,
+    language: question.language,
+    prompt: question.prompt,
+    diagramUrl: questionDiagrams.diagramUrl ?? null,
+    diagramSvg: questionDiagrams.diagramSvg ?? null,
+    diagramAlt: questionDiagrams.diagramAlt ?? null,
+    options,
+    correctOptionId: isNat ? '' : (question.correctOptionId ?? ''),
+    correctOptionIds: isNat ? [] : [...(question.correctOptionIds ?? [])],
+    answerMatchMode: isNat ? 'exact' : (question.answerMatchMode ?? 'exact'),
+    questionType,
+    natMin: isNat ? (question.natMin ?? null) : null,
+    natMax: isNat ? (question.natMax ?? null) : null,
+    explanation,
+    answerSource: question.answerSource,
+  };
   await tx.mockQuestion.upsert({
     where: { id: question.id },
     create: {
       id: question.id,
-      sourcePaperId: question.sourcePaperId,
       examPaperId: null,
-      sourceQuestionNumber: question.sourceQuestionNumber,
-      section: question.sectionId,
-      topic,
-      language: question.language,
-      prompt: question.prompt,
-      diagramUrl: questionDiagrams.diagramUrl ?? null,
-      diagramSvg: questionDiagrams.diagramSvg ?? null,
-      diagramAlt: questionDiagrams.diagramAlt ?? null,
-      options,
-      correctOptionId: question.correctOptionId ?? '',
-      correctOptionIds: [...(question.correctOptionIds ?? [])],
-      answerMatchMode: question.answerMatchMode ?? 'exact',
-      explanation,
-      answerSource: question.answerSource,
+      ...sharedFields,
       revision: 1,
     },
-    update: {
-      sourcePaperId: question.sourcePaperId,
-      sourceQuestionNumber: question.sourceQuestionNumber,
-      section: question.sectionId,
-      topic,
-      language: question.language,
-      prompt: question.prompt,
-      diagramUrl: questionDiagrams.diagramUrl ?? null,
-      diagramSvg: questionDiagrams.diagramSvg ?? null,
-      diagramAlt: questionDiagrams.diagramAlt ?? null,
-      options,
-      correctOptionId: question.correctOptionId ?? '',
-      correctOptionIds: [...(question.correctOptionIds ?? [])],
-      answerMatchMode: question.answerMatchMode ?? 'exact',
-      explanation,
-      answerSource: question.answerSource,
-    },
+    update: sharedFields,
   });
 }
 
@@ -608,6 +698,12 @@ export function validateCuratedPaperImportPayload(
         'Invalid exam rule configuration.',
       );
     }
+    if (
+      r.natIncorrectPenaltyScaled !== undefined &&
+      !isNonNegativeSafeInteger(r.natIncorrectPenaltyScaled)
+    ) {
+      throw new MockTestImportValidationError('Invalid NAT incorrect penalty.');
+    }
     rule = raw.rule as RawExamRuleJson;
   }
 
@@ -660,10 +756,6 @@ export function validateCuratedPaperImportPayload(
       typeof q.prompt !== 'string' ||
       !q.prompt.trim() ||
       !Array.isArray(q.options) ||
-      (q.correctOptionIds === undefined
-        ? typeof q.correctOptionId !== 'string'
-        : !Array.isArray(q.correctOptionIds) ||
-          q.correctOptionId !== undefined) ||
       (q.answerMatchMode !== undefined &&
         q.answerMatchMode !== 'exact' &&
         q.answerMatchMode !== 'any') ||
@@ -671,7 +763,65 @@ export function validateCuratedPaperImportPayload(
       !VALID_ANSWER_SOURCES.has(q.answerSource)
     ) {
       throw new MockTestImportValidationError(
-        'Each question must include valid id, sourcePaperId, sourceQuestionNumber, sectionId, language, prompt, options, correctOptionId, and answerSource.',
+        'Each question must include valid id, sourcePaperId, sourceQuestionNumber, sectionId, language, prompt, options, answer, and answerSource.',
+      );
+    }
+    if (q.questionType !== undefined && !isValidQuestionType(q.questionType)) {
+      throw new MockTestImportValidationError(
+        `Question ${q.id} has an invalid questionType.`,
+      );
+    }
+    if (q.questionType === 'nat') {
+      if (
+        q.options.length !== 0 ||
+        q.correctOptionId !== undefined ||
+        q.correctOptionIds !== undefined ||
+        (q.answerMatchMode !== undefined && q.answerMatchMode !== 'exact') ||
+        !isFiniteNumber(q.natMin) ||
+        !isFiniteNumber(q.natMax) ||
+        q.natMin > q.natMax
+      ) {
+        throw new MockTestImportValidationError(
+          `NAT question ${q.id} must have no options, no correctOptionId or correctOptionIds, exact answerMatchMode, and finite natMin <= natMax.`,
+        );
+      }
+      continue;
+    }
+    if (
+      (q.natMin !== undefined && q.natMin !== null) ||
+      (q.natMax !== undefined && q.natMax !== null)
+    ) {
+      throw new MockTestImportValidationError(
+        `Non-NAT question ${q.id} must not specify natMin or natMax.`,
+      );
+    }
+    if (
+      q.questionType === 'multi-select' &&
+      (q.answerMatchMode === 'any' ||
+        !Array.isArray(q.correctOptionIds) ||
+        q.correctOptionIds.length < 1 ||
+        q.correctOptionId !== undefined)
+    ) {
+      throw new MockTestImportValidationError(
+        `Multi-select question ${q.id} must use exact answerMatchMode and specify non-empty correctOptionIds without correctOptionId.`,
+      );
+    }
+    if (
+      q.answerMatchMode === 'any' &&
+      q.questionType !== undefined &&
+      q.questionType !== 'single-choice'
+    ) {
+      throw new MockTestImportValidationError(
+        `Question ${q.id} cannot combine answerMatchMode "any" with questionType "${q.questionType}".`,
+      );
+    }
+    if (
+      q.correctOptionIds === undefined
+        ? typeof q.correctOptionId !== 'string'
+        : !Array.isArray(q.correctOptionIds) || q.correctOptionId !== undefined
+    ) {
+      throw new MockTestImportValidationError(
+        `Each question must include valid id, sourcePaperId, sourceQuestionNumber, sectionId, language, prompt, options, correctOptionId, and answerSource.`,
       );
     }
     for (const opt of q.options) {
@@ -794,12 +944,19 @@ export async function importCuratedPaperPayload(
         if (
           isPlainObject(config) &&
           config.multiSelectIncorrectPenaltyScaled !== undefined &&
-          (typeof config.multiSelectIncorrectPenaltyScaled !== 'number' ||
-            !Number.isSafeInteger(config.multiSelectIncorrectPenaltyScaled) ||
-            config.multiSelectIncorrectPenaltyScaled < 0)
+          !isNonNegativeSafeInteger(config.multiSelectIncorrectPenaltyScaled)
         ) {
           throw new MockTestImportValidationError(
             'Invalid multiple-select penalty.',
+          );
+        }
+        if (
+          isPlainObject(config) &&
+          config.natIncorrectPenaltyScaled !== undefined &&
+          !isNonNegativeSafeInteger(config.natIncorrectPenaltyScaled)
+        ) {
+          throw new MockTestImportValidationError(
+            'Invalid NAT incorrect penalty.',
           );
         }
         if (isPlainObject(config) && config.questionWeights !== undefined) {

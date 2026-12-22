@@ -6,6 +6,7 @@ import {
   MockTestValidationError,
   gradeQuestionList,
   isMultiSelectQuestion,
+  isNatQuestion,
   type MockQuestionReview,
   type MockTestAnswer,
   type StoredQuestionRecord,
@@ -58,6 +59,7 @@ export interface MarkingScheme {
 
 export interface ExamRuleVersion extends MarkingScheme {
   readonly multiSelectIncorrectPenaltyScaled?: number;
+  readonly natIncorrectPenaltyScaled?: number;
   readonly questionWeights?: Readonly<Record<string, number>>;
   readonly id: string;
   readonly examKey: string;
@@ -191,6 +193,15 @@ export class MockTestRuleRegistry {
     if (this.byId.has(rule.id)) {
       throw new MockTestValidationError(
         `Duplicate rule version id "${rule.id}".`,
+      );
+    }
+    if (
+      rule.natIncorrectPenaltyScaled !== undefined &&
+      (!Number.isSafeInteger(rule.natIncorrectPenaltyScaled) ||
+        rule.natIncorrectPenaltyScaled < 0)
+    ) {
+      throw new MockTestValidationError(
+        `Invalid natIncorrectPenaltyScaled for rule "${rule.id}": expected a non-negative safe integer.`,
       );
     }
     const frozenRule = Object.freeze({
@@ -463,6 +474,16 @@ export function scoreQuestionsWithRule(
     };
   }
 
+  if (
+    rule.natIncorrectPenaltyScaled !== undefined &&
+    (!Number.isSafeInteger(rule.natIncorrectPenaltyScaled) ||
+      rule.natIncorrectPenaltyScaled < 0)
+  ) {
+    throw new MockTestValidationError(
+      `Invalid natIncorrectPenaltyScaled for rule "${rule.id}": expected a non-negative safe integer.`,
+    );
+  }
+
   const ruleSectionById = new Map(rule.sections.map((s) => [s.sectionId, s]));
   const sectionAccum = new Map<
     string,
@@ -499,17 +520,22 @@ export function scoreQuestionsWithRule(
         `Missing or invalid weight for question "${item.id}".`,
       );
     }
+    const incorrectPenalty = isNatQuestion(item)
+      ? (rule.natIncorrectPenaltyScaled ?? 0)
+      : isMultiSelectQuestion({
+            answerMatchMode: item.answerMatchMode,
+            correctOptionIds: item.acceptedOptionIds,
+          })
+        ? (rule.multiSelectIncorrectPenaltyScaled ?? 0)
+        : rule.incorrectPenaltyScaled;
     const marksScaled =
       weight *
       (item.status === 'correct'
         ? rule.correctAwardScaled
         : item.status === 'incorrect'
-          ? -(isMultiSelectQuestion({
-              answerMatchMode: item.answerMatchMode,
-              correctOptionIds: item.acceptedOptionIds,
-            })
-              ? (rule.multiSelectIncorrectPenaltyScaled ?? 0)
-              : rule.incorrectPenaltyScaled)
+          ? incorrectPenalty === 0
+            ? 0
+            : -incorrectPenalty
           : rule.blankAwardScaled);
     entry.maxMarksScaled += weight * rule.correctAwardScaled;
     entry[item.status] += 1;
@@ -566,11 +592,13 @@ export function scoreQuestionsWithRule(
   const totalText = formatScaledMarks(overallMarksScaled, scale);
   const markingBreakdown =
     rule.questionWeights ||
-    review.some((item) =>
-      isMultiSelectQuestion({
-        answerMatchMode: item.answerMatchMode,
-        correctOptionIds: item.acceptedOptionIds,
-      }),
+    review.some(
+      (item) =>
+        isNatQuestion(item) ||
+        isMultiSelectQuestion({
+          answerMatchMode: item.answerMatchMode,
+          correctOptionIds: item.acceptedOptionIds,
+        }),
     )
       ? `Earned ${formatScaledMarks(meritEarned, scale)} − deducted ${formatScaledMarks(meritDeducted, scale)} = ${totalText} marks.`
       : `${meritCorrect} correct × ${awardText} − ${meritIncorrect} incorrect × ${penaltyText} ${blankSign} ${meritSkipped} skipped × ${blankText} = ${totalText} marks.`;

@@ -12,7 +12,10 @@ import {
   type CuratedPaperOption,
   type CuratedPaperQuestion,
 } from '../../src/lib/mock-test-importer.js';
-import type { AnswerMatchMode } from '../../src/lib/mock-tests.js';
+import type {
+  AnswerMatchMode,
+  MockQuestionType,
+} from '../../src/lib/mock-tests.js';
 import {
   MAX_DIAGRAM_IMAGE_BYTES,
   buildDiagramR2Key,
@@ -659,15 +662,23 @@ function buildCleanQuestion(
   if (!Array.isArray(rawQuestion.options)) {
     throw new Error(`${context}.options must be an array.`);
   }
-  const options: CuratedPaperOption[] = [];
-  for (let optIdx = 0; optIdx < rawQuestion.options.length; optIdx += 1) {
-    options.push(
-      buildCleanOption(
-        rawQuestion.options[optIdx],
-        `${context}.options[${optIdx}]`,
-        planner,
-      ),
-    );
+
+  let questionType: MockQuestionType | undefined;
+  if (
+    rawQuestion.questionType !== undefined &&
+    rawQuestion.questionType !== null
+  ) {
+    if (
+      rawQuestion.questionType === 'single-choice' ||
+      rawQuestion.questionType === 'multi-select' ||
+      rawQuestion.questionType === 'nat'
+    ) {
+      questionType = rawQuestion.questionType;
+    } else {
+      throw new Error(
+        `${context}.questionType must be "single-choice", "multi-select", or "nat".`,
+      );
+    }
   }
 
   let answerMatchMode: AnswerMatchMode = 'exact';
@@ -685,19 +696,94 @@ function buildCleanQuestion(
     }
   }
 
-  let correctOptionId: string | undefined;
-  let correctOptionIds: string[] | undefined;
   const hasCorrectOptionIds =
     rawQuestion.correctOptionIds !== undefined &&
     rawQuestion.correctOptionIds !== null;
   const hasCorrectOptionId =
     rawQuestion.correctOptionId !== undefined &&
     rawQuestion.correctOptionId !== null;
-  if (answerMatchMode === 'any') {
+  const hasNatMin =
+    rawQuestion.natMin !== undefined && rawQuestion.natMin !== null;
+  const hasNatMax =
+    rawQuestion.natMax !== undefined && rawQuestion.natMax !== null;
+
+  if (questionType === 'nat') {
+    if (rawQuestion.options.length !== 0) {
+      throw new Error(`${context}.options must be empty for NAT questions.`);
+    }
+    if (hasCorrectOptionId) {
+      throw new Error(`${context} NAT questions cannot set correctOptionId.`);
+    }
     if (
-      rawQuestion.questionType !== undefined &&
-      rawQuestion.questionType !== 'single-choice'
+      hasCorrectOptionIds &&
+      (!Array.isArray(rawQuestion.correctOptionIds) ||
+        rawQuestion.correctOptionIds.length > 0)
     ) {
+      throw new Error(
+        `${context} NAT questions cannot set non-empty correctOptionIds.`,
+      );
+    }
+    if (answerMatchMode !== 'exact') {
+      throw new Error(
+        `${context}.answerMatchMode must be "exact" for NAT questions.`,
+      );
+    }
+    if (
+      !hasNatMin ||
+      !hasNatMax ||
+      typeof rawQuestion.natMin !== 'number' ||
+      typeof rawQuestion.natMax !== 'number' ||
+      !Number.isFinite(rawQuestion.natMin) ||
+      !Number.isFinite(rawQuestion.natMax)
+    ) {
+      throw new Error(
+        `${context}.natMin and natMax must be finite numbers for NAT questions.`,
+      );
+    }
+    if (rawQuestion.natMin > rawQuestion.natMax) {
+      throw new Error(
+        `${context}.natMin (${rawQuestion.natMin}) must be <= natMax (${rawQuestion.natMax}).`,
+      );
+    }
+    return {
+      id,
+      sourcePaperId,
+      sourceQuestionNumber,
+      sectionId,
+      topicId,
+      language,
+      questionType: 'nat',
+      prompt,
+      ...diagramFields,
+      options: [],
+      natMin: rawQuestion.natMin,
+      natMax: rawQuestion.natMax,
+      answerSource,
+      explanation,
+    };
+  }
+
+  if (hasNatMin || hasNatMax) {
+    throw new Error(
+      `${context}.natMin and natMax are only allowed on NAT questions.`,
+    );
+  }
+
+  const options: CuratedPaperOption[] = [];
+  for (let optIdx = 0; optIdx < rawQuestion.options.length; optIdx += 1) {
+    options.push(
+      buildCleanOption(
+        rawQuestion.options[optIdx],
+        `${context}.options[${optIdx}]`,
+        planner,
+      ),
+    );
+  }
+
+  let correctOptionId: string | undefined;
+  let correctOptionIds: string[] | undefined;
+  if (answerMatchMode === 'any') {
+    if (questionType !== undefined && questionType !== 'single-choice') {
       throw new Error(
         `${context}.answerMatchMode="any" requires questionType="single-choice".`,
       );
