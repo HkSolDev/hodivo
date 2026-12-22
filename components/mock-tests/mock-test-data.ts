@@ -107,3 +107,48 @@ export async function proxyMockTestBackendRequest(
     headers: outHeaders,
   });
 }
+
+export function mockTestSetSeoTitle(set: ClientMockTestSet): string {
+  const stored = set.seoTitle?.trim();
+  if (stored) return stored;
+
+  const base = set.title
+    .replace(/\s*\(\d+\s+(?:questions?|MCQs?|derived questions?)\)\s*$/i, '')
+    .replace(/\s*·\s*\d+-question practice set\s*$/i, '')
+    .replace(/\s*·\s*/g, ' ')
+    .replace(
+      /,\s*\d{1,2}:\d{2}\s*(?:AM|PM)\s*[–-]\s*\d{1,2}:\d{2}\s*(?:AM|PM)/gi,
+      '',
+    )
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const examStem = set.examName
+    .split(/\s+/)
+    .slice(0, 2)
+    .join(' ')
+    .toLowerCase();
+  const hasExamName =
+    base.toLowerCase().includes(set.examName.toLowerCase()) ||
+    (examStem.length >= 4 && base.toLowerCase().includes(examStem));
+  const suffix = `(${set.questionCount} Qs)`;
+  const prefix = hasExamName ? base : `${set.examName} ${base}`;
+  const full = `${prefix} Free Mock Test ${suffix}`;
+  if (full.length <= 60) return full;
+
+  const compact = `${prefix} Mock Test ${suffix}`;
+  if (compact.length <= 60) return compact;
+
+  const withoutDate = prefix
+    .replace(/\s+\d{1,2}\s+[A-Za-z]{3}\s+20\d{2}(?:\s+Shift\s+\d+)?/i, '')
+    .trim();
+  const finalTitle = `${withoutDate} Mock Test ${suffix}`;
+  if (finalTitle.length <= 60) return finalTitle;
+
+  const budget = Math.max(12, 60 - ` Mock Test ${suffix}`.length);
+  const trimmedPrefix = withoutDate
+    .slice(0, budget)
+    .replace(/\s+\S*$/, '')
+    .trimEnd();
+  return `${trimmedPrefix || withoutDate.slice(0, budget)} Mock Test ${suffix}`;
+}

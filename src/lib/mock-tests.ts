@@ -108,6 +108,7 @@ export interface MockTestSourcePaperSummary {
   readonly id: string;
   readonly setSlug: string;
   readonly title: string;
+  readonly seoTitle?: string | null;
   readonly examCycleYear: number;
   readonly stageLabel: string;
   readonly paperTypeLabel: string;
@@ -153,6 +154,7 @@ export interface ClientMockTestSet {
   readonly setSlug: string;
   readonly kind: PracticeSetKind;
   readonly title: string;
+  readonly seoTitle?: string | null;
   readonly stageLabel: string;
   readonly paperTypeLabel: string;
   readonly examCycleYear: number;

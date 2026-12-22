@@ -117,6 +117,18 @@ const EXAM_CATALOGUE_METADATA: Readonly<
     latestCycleYear: 2025,
     verificationStatus: 'pending',
   },
+  'ssc-gd': {
+    groupId: 'ssc',
+    groupLabel: 'SSC',
+    examKey: 'ssc-gd',
+    examName: 'SSC GD Constable',
+    examFullName:
+      'SSC Constable (GD) in CAPFs, NIA, SSF and Rifleman (GD) in Assam Rifles',
+    stageLabel: 'CBT',
+    paperTypeLabel: 'Paper 1',
+    latestCycleYear: 2025,
+    verificationStatus: 'verified',
+  },
 };
 
 const SET_SOURCE_METADATA: Readonly<
@@ -275,6 +287,14 @@ const SET_SOURCE_METADATA: Readonly<
     sittingDate: '2026-03-16',
     shift: '09:00-10:30',
     verificationStatus: 'pending',
+  },
+  'ssc-gd:2025-cbt-paper-1-2025-02-07-shift-1': {
+    examCycleYear: 2025,
+    stageLabel: 'CBT',
+    paperTypeLabel: 'Paper 1',
+    sittingDate: '2025-02-07',
+    shift: 'Shift 1',
+    verificationStatus: 'verified',
   },
 };
 
@@ -1064,6 +1084,7 @@ export function createMockTestDbAttemptStore(
             id: s.id,
             setSlug: s.setSlug,
             title: s.title,
+            seoTitle: s.seoTitle ?? null,
             examCycleYear: setMeta?.examCycleYear ?? meta.latestCycleYear,
             stageLabel: setMeta?.stageLabel ?? meta.stageLabel,
             paperTypeLabel: setMeta?.paperTypeLabel ?? meta.paperTypeLabel,
@@ -1179,6 +1200,8 @@ export function createMockTestDbAttemptStore(
         setSlug,
         kind,
         title,
+        seoTitle:
+          kind === 'source-paper' ? (resolved.baseSet.seoTitle ?? null) : null,
         stageLabel: setMeta?.stageLabel ?? meta.stageLabel,
         paperTypeLabel: setMeta?.paperTypeLabel ?? meta.paperTypeLabel,
         examCycleYear: setMeta?.examCycleYear ?? meta.latestCycleYear,

@@ -435,6 +435,17 @@ export function examUpdatesIndexMetadata(origin?: string): Metadata {
   });
 }
 
+const SEVEN_DAYS_MS = 7 * 86_400_000;
+
+function isWithinLastSevenDays(update: ExamUpdateDetail): boolean {
+  const rawDate = update.officialPublishedAt ?? update.publishedAt;
+  if (!rawDate) return false;
+  const timestamp = Date.parse(rawDate);
+  if (Number.isNaN(timestamp)) return false;
+  const ageMs = Date.now() - timestamp;
+  return ageMs >= -86_400_000 && ageMs <= SEVEN_DAYS_MS;
+}
+
 export function examUpdateDetailMetadata(
   update: ExamUpdateDetail,
   origin?: string,
@@ -452,6 +463,16 @@ export function examUpdateDetailMetadata(
     title = storedSeoTitle;
   } else if (title.length > maxTitleLength) {
     title = noticeTitle;
+    if (
+      isWithinLastSevenDays(update) &&
+      !/\b20\d{2}\b/.test(title) &&
+      update.recruitment.cycleLabel
+    ) {
+      const cycleYear = update.recruitment.cycleLabel.match(/\b20\d{2}\b/)?.[0];
+      if (cycleYear && `${title} (${cycleYear})`.length <= maxTitleLength) {
+        title = `${title} (${cycleYear})`;
+      }
+    }
     if (title.length > maxTitleLength) {
       // Keep the year and answer-key qualifier together on older notices.
       const answerKey = title.match(

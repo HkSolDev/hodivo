@@ -118,6 +118,31 @@ export function jobShareUrl(
   return new URL(jobPath(id, slug), origin).href;
 }
 
+function formatJobFallbackTitle(
+  postName: string,
+  organization?: string,
+): string {
+  const maxLen = 69 - ' | Hodivo'.length;
+  if (
+    !organization ||
+    postName.toLowerCase().includes(organization.toLowerCase())
+  ) {
+    return postName.length <= maxLen
+      ? postName
+      : `${postName
+          .slice(0, maxLen - 1)
+          .replace(/\s+\S*$/, '')
+          .trimEnd()}…`;
+  }
+  const combined = `${postName} — ${organization}`;
+  if (combined.length <= maxLen) return combined;
+  if (postName.length <= maxLen) return postName;
+  return `${postName
+    .slice(0, maxLen - 1)
+    .replace(/\s+\S*$/, '')
+    .trimEnd()}…`;
+}
+
 export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const reviewed = job.reviewedDetails;
   const rawOrganization = reviewed?.recruiting_body ?? job.organization;
@@ -128,7 +153,7 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
     : undefined;
   const title =
     (job.seoTitle && stripBrandSuffix(job.seoTitle)) ||
-    [postName, organization].filter(Boolean).join(' — ');
+    formatJobFallbackTitle(postName, organization);
   const vacancies = reviewed?.vacancies ?? job.vacancies;
   const deadline = reviewed?.application_last_date ?? job.applicationLastDate;
   const rawEducation = job.educationRequired ?? reviewed?.education_required;

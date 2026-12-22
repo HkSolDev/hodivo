@@ -353,14 +353,37 @@ export function paperHubMetadata(
   });
 }
 
+function formatPaperFallbackTitle(paper: PublicPaperDetailItem): string {
+  const trimmed = paper.title.trim();
+  const hasQuestionPaper = /question\s*paper|\bqp\b/i.test(trimmed);
+  const hasAnswerKey = /answer\s*key/i.test(trimmed);
+  const hasYear = new RegExp(`\\b${paper.year}\\b`).test(trimmed);
+
+  let title = trimmed;
+  if (!hasQuestionPaper && !hasAnswerKey) {
+    title =
+      paper.answerKeyStatus !== 'NONE'
+        ? `${title} Question Paper & Answer Key`
+        : `${title} Question Paper`;
+  } else if (
+    hasQuestionPaper &&
+    !hasAnswerKey &&
+    paper.answerKeyStatus !== 'NONE'
+  ) {
+    title = `${title} & Answer Key`;
+  }
+  if (!hasYear) {
+    title = `${title} (${paper.year})`;
+  }
+  return title;
+}
+
 export function paperDetailMetadata(
   paper: PublicPaperDetailItem,
   origin?: string,
 ): Metadata {
   return publicPageMetadata({
-    title:
-      paper.seoTitle?.trim() ||
-      `${paper.title} Question Paper & Answer Key (${paper.year})`,
+    title: paper.seoTitle?.trim() || formatPaperFallbackTitle(paper),
     description: `Read ${paper.title} (${paper.examName}, ${paper.year}) official question paper and ${answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase()} with fast mobile PDF preview.`,
     pathname: `/papers/${paper.examKey}/${paper.slug}`,
     detailShareImage: true,
