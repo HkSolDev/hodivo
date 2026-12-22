@@ -10,5 +10,5 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["scripts/**/*", "src/**/*"]
+  "include": ["scripts/**/*", "src/**/*", "tools/**/*.ts"]
 }
