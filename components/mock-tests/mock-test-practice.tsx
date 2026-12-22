@@ -12,6 +12,8 @@ import type {
   SectionScoreSummary,
   TimedGroupWindow,
 } from '../../src/lib/mock-test-rules';
+import { resolveDiagramImageSrc } from '../../src/lib/mock-test-diagrams';
+import { QuestionDiagram } from './question-diagram';
 import styles from './mock-tests.module.css';
 
 function formatCountdown(ms: number): string {
@@ -51,7 +53,41 @@ function optionLabel(
 ): string {
   if (!optionId) return 'Skipped';
   const found = question.options.find((opt) => opt.id === optionId);
-  return found ? `${found.id.toUpperCase()}. ${found.text}` : optionId;
+  if (!found) return optionId;
+  if (!found.text.trim() && resolveDiagramImageSrc(found)) {
+    const alt = found.diagramAlt?.trim();
+    return `${found.id.toUpperCase()}. ${alt ? `[Diagram: ${alt}]` : '[Diagram option]'}`;
+  }
+  return `${found.id.toUpperCase()}. ${found.text}`;
+}
+
+function ReviewOptionValue({
+  question,
+  optionId,
+}: {
+  question: ClientMockQuestion;
+  optionId: string | null;
+}) {
+  const found = optionId
+    ? question.options.find((opt) => opt.id === optionId)
+    : undefined;
+  const diagramSrc = found ? resolveDiagramImageSrc(found) : null;
+  const label = optionLabel(question, optionId);
+  if (!found || !diagramSrc) {
+    return <span>{label}</span>;
+  }
+  return (
+    <span className={styles.optionContent}>
+      <span>{label}</span>
+      <QuestionDiagram
+        diagramUrl={found.diagramUrl}
+        diagramSvg={found.diagramSvg}
+        diagramAlt={found.diagramAlt}
+        fallbackAlt={`Option ${found.id.toUpperCase()} diagram`}
+        variant="review-option"
+      />
+    </span>
+  );
 }
 
 export function MockTestPractice({
@@ -617,6 +653,12 @@ export function MockTestPractice({
         </div>
 
         <p className={styles.prompt}>{currentQuestion.prompt}</p>
+        <QuestionDiagram
+          diagramUrl={currentQuestion.diagramUrl}
+          diagramSvg={currentQuestion.diagramSvg}
+          diagramAlt={currentQuestion.diagramAlt}
+          fallbackAlt={`Diagram for question ${currentIndex + 1}`}
+        />
 
         <fieldset
           className={styles.optionsList}
@@ -632,12 +674,18 @@ export function MockTestPractice({
             const isSelected = currentQuestion.allowsMultiple
               ? selectedIds.includes(option.id)
               : selected === option.id;
+            const optionDiagramSrc = resolveDiagramImageSrc(option);
+            const hasText = option.text.trim().length > 0;
+            const optionAriaLabel = !hasText
+              ? `Option ${option.id.toUpperCase()}: ${option.diagramAlt?.trim() || 'Diagram option'}`
+              : undefined;
             return (
               <button
                 key={option.id}
                 type="button"
                 className={styles.optionButton}
                 role={currentQuestion.allowsMultiple ? 'checkbox' : undefined}
+                aria-label={optionAriaLabel}
                 aria-checked={
                   currentQuestion.allowsMultiple ? isSelected : undefined
                 }
@@ -658,7 +706,18 @@ export function MockTestPractice({
                 <span className={styles.optionKey} aria-hidden="true">
                   {option.id.toUpperCase()}
                 </span>
-                <span>{option.text}</span>
+                <span className={styles.optionContent}>
+                  {hasText ? <span>{option.text}</span> : null}
+                  {optionDiagramSrc ? (
+                    <QuestionDiagram
+                      diagramUrl={option.diagramUrl}
+                      diagramSvg={option.diagramSvg}
+                      diagramAlt={option.diagramAlt}
+                      fallbackAlt={`Option ${option.id.toUpperCase()} diagram`}
+                      variant="option"
+                    />
+                  ) : null}
+                </span>
               </button>
             );
           })}
@@ -918,35 +977,69 @@ export function MockTestResultsView({
               </div>
 
               {question ? (
-                <p className={styles.prompt}>{question.prompt}</p>
+                <>
+                  <p className={styles.prompt}>{question.prompt}</p>
+                  <QuestionDiagram
+                    diagramUrl={question.diagramUrl}
+                    diagramSvg={question.diagramSvg}
+                    diagramAlt={question.diagramAlt}
+                    fallbackAlt={`Diagram for source question ${item.sourceQuestionNumber}`}
+                  />
+                </>
               ) : null}
 
               <div className={styles.reviewDetails}>
                 <div className={styles.reviewRow}>
                   <span className={styles.reviewLabel}>Your answer:</span>
                   <span>
-                    {question
-                      ? item.selectedOptionIds?.length
-                        ? item.selectedOptionIds
-                            .map((id) => optionLabel(question, id))
-                            .join(', ')
-                        : optionLabel(question, item.selectedOptionId)
-                      : item.selectedOptionIds?.join(', ') ||
-                        item.selectedOptionId ||
-                        'Skipped'}
+                    {question ? (
+                      item.selectedOptionIds?.length ? (
+                        item.selectedOptionIds.map((id, idx) => (
+                          <React.Fragment key={id}>
+                            {idx > 0 ? ', ' : null}
+                            <ReviewOptionValue
+                              question={question}
+                              optionId={id}
+                            />
+                          </React.Fragment>
+                        ))
+                      ) : (
+                        <ReviewOptionValue
+                          question={question}
+                          optionId={item.selectedOptionId}
+                        />
+                      )
+                    ) : (
+                      item.selectedOptionIds?.join(', ') ||
+                      item.selectedOptionId ||
+                      'Skipped'
+                    )}
                   </span>
                 </div>
                 <div className={styles.reviewRow}>
                   <span className={styles.reviewLabel}>Correct answer:</span>
                   <strong>
-                    {question
-                      ? item.acceptedOptionIds
-                        ? item.acceptedOptionIds
-                            .map((id) => optionLabel(question, id))
-                            .join(', ')
-                        : optionLabel(question, item.derivedAnswerOptionId)
-                      : (item.acceptedOptionIds?.join(', ') ??
-                        item.derivedAnswerOptionId)}
+                    {question ? (
+                      item.acceptedOptionIds ? (
+                        item.acceptedOptionIds.map((id, idx) => (
+                          <React.Fragment key={id}>
+                            {idx > 0 ? ', ' : null}
+                            <ReviewOptionValue
+                              question={question}
+                              optionId={id}
+                            />
+                          </React.Fragment>
+                        ))
+                      ) : (
+                        <ReviewOptionValue
+                          question={question}
+                          optionId={item.derivedAnswerOptionId}
+                        />
+                      )
+                    ) : (
+                      (item.acceptedOptionIds?.join(', ') ??
+                      item.derivedAnswerOptionId)
+                    )}
                   </strong>
                 </div>
                 {item.explanation ? (

@@ -157,6 +157,88 @@
   white-space: pre-line;
 }
 
+.diagramFrame {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  padding: var(--space-3);
+  overflow-x: auto;
+}
+
+.diagramFrame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+/* Match GATE/TCS iON proportions: ~3-5 in (up to 520px) for prompts, compact thumbnails for options. */
+.diagramQuestion {
+  max-width: min(100%, 520px);
+  margin-inline: auto;
+}
+
+.diagramQuestion img {
+  max-height: min(48vh, 380px);
+}
+
+.diagramOption {
+  max-width: min(100%, 320px);
+}
+
+.diagramOption img {
+  max-height: 150px;
+}
+
+.diagramReviewOption {
+  max-width: min(100%, 260px);
+}
+
+.diagramReviewOption img {
+  max-height: 120px;
+}
+
+@media (max-width: 640px) {
+  .diagramFrame {
+    padding: var(--space-2);
+  }
+
+  .diagramQuestion {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .diagramQuestion img {
+    max-height: min(44vh, 300px);
+  }
+
+  .diagramOption {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .diagramOption img {
+    max-height: 130px;
+  }
+
+  .diagramReviewOption img {
+    max-height: 110px;
+  }
+}
+
+.optionContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .optionsList {
   display: grid;
   gap: var(--space-2);

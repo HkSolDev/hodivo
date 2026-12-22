@@ -1,0 +1,1048 @@
+{
+  "exam": {
+    "groupId": "gate",
+    "groupLabel": "GATE",
+    "examKey": "gate-ee",
+    "examName": "GATE Electrical (EE)"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "gate-ee-2020",
+    "setSlug": "2020",
+    "title": "GATE Electrical Engineering 2020 (33 MCQs)",
+    "examCycleYear": 2020,
+    "stageId": "gate-ee",
+    "stageLabel": "GATE EE",
+    "paperTypeId": "ee",
+    "paperTypeLabel": "Electrical Engineering",
+    "sittingDate": "2020-02-08",
+    "shift": "09:30-12:30",
+    "verificationStatus": "verified"
+  },
+  "questionIds": [
+    "gate-ee-2020-q2",
+    "gate-ee-2020-q3",
+    "gate-ee-2020-q4",
+    "gate-ee-2020-q5",
+    "gate-ee-2020-q6",
+    "gate-ee-2020-q7",
+    "gate-ee-2020-q8",
+    "gate-ee-2020-q9",
+    "gate-ee-2020-q10",
+    "gate-ee-2020-q11",
+    "gate-ee-2020-q14",
+    "gate-ee-2020-q15",
+    "gate-ee-2020-q26",
+    "gate-ee-2020-q27",
+    "gate-ee-2020-q28",
+    "gate-ee-2020-q31",
+    "gate-ee-2020-q32",
+    "gate-ee-2020-q33",
+    "gate-ee-2020-q34",
+    "gate-ee-2020-q36",
+    "gate-ee-2020-q37",
+    "gate-ee-2020-q38",
+    "gate-ee-2020-q39",
+    "gate-ee-2020-q40",
+    "gate-ee-2020-q41",
+    "gate-ee-2020-q56",
+    "gate-ee-2020-q57",
+    "gate-ee-2020-q58",
+    "gate-ee-2020-q59",
+    "gate-ee-2020-q60",
+    "gate-ee-2020-q61",
+    "gate-ee-2020-q62",
+    "gate-ee-2020-q63"
+  ],
+  "questions": [
+    {
+      "id": "gate-ee-2020-q2",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 2,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "Which of the following is true for all possible non-zero choices of integers m, n; m ≠ n, or all possible non-zero choices of real numbers p, q; p ≠ q, as applicable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(1/π) ∫ from 0 to π of sin(mθ) sin(nθ) dθ = 0"
+        },
+        {
+          "id": "b",
+          "text": "(1/(2π)) ∫ from -π/2 to π/2 of sin(pθ) sin(qθ) dθ = 0"
+        },
+        {
+          "id": "c",
+          "text": "(1/(2π)) ∫ from -π to π of sin(pθ) cos(qθ) dθ = 0"
+        },
+        {
+          "id": "d",
+          "text": "lim α→∞ of (1/(2α)) ∫ from -α to α of sin(pθ) sin(qθ) dθ = 0"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "Option C is the orthogonality of sine and cosine over a full period [-π, π] for any real p ≠ q. The other options fail for at least some allowed values of the parameters."
+    },
+    {
+      "id": "gate-ee-2020-q3",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 3,
+      "sectionId": "signals-and-systems",
+      "topicId": "laplace-transform",
+      "language": "en",
+      "prompt": "Which of the following statements is true about the two sided Laplace transform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It exists for every signal that may or may not have a Fourier transform."
+        },
+        {
+          "id": "b",
+          "text": "It has no poles for any bounded signal that is non-zero only inside a finite time interval."
+        },
+        {
+          "id": "c",
+          "text": "The number of finite poles and finite zeroes must be equal."
+        },
+        {
+          "id": "d",
+          "text": "If a signal can be expressed as a weighted sum of shifted one sided exponentials, then its Laplace Transform will have no poles."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "A finite-duration bounded signal has an entire (analytic everywhere) Laplace transform, hence no poles."
+    },
+    {
+      "id": "gate-ee-2020-q4",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 4,
+      "sectionId": "signals-and-systems",
+      "topicId": "z-transform",
+      "language": "en",
+      "prompt": "Consider a signal x[n] = (1/2)^n 1[n], where 1[n] = 0 if n < 0, and 1[n] = 1 if n ≥ 0. The z-transform of x[n-k], k > 0 is z^(-k) / (1 - (1/2) z^(-1)) with region of convergence being",
+      "options": [
+        {
+          "id": "a",
+          "text": "|z| < 2"
+        },
+        {
+          "id": "b",
+          "text": "|z| > 2"
+        },
+        {
+          "id": "c",
+          "text": "|z| < 1/2"
+        },
+        {
+          "id": "d",
+          "text": "|z| > 1/2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "x[n] is causal with pole at z = 1/2, so ROC is |z| > 1/2. A finite right shift preserves the same ROC."
+    },
+    {
+      "id": "gate-ee-2020-q5",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 5,
+      "sectionId": "engineering-mathematics",
+      "topicId": "complex-variables",
+      "language": "en",
+      "prompt": "The value of the following complex integral, with C representing the unit circle centered at origin in the counterclockwise sense, is: ∫_C (z² + 1)/(z² - 2z) dz",
+      "options": [
+        {
+          "id": "a",
+          "text": "8πi"
+        },
+        {
+          "id": "b",
+          "text": "-8πi"
+        },
+        {
+          "id": "c",
+          "text": "-πi"
+        },
+        {
+          "id": "d",
+          "text": "πi"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "Poles at z=0 and z=2. Only z=0 lies inside the unit circle. Residue at z=0 is -1/2, so integral = 2πi × (-1/2) = -πi."
+    },
+    {
+      "id": "gate-ee-2020-q6",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 6,
+      "sectionId": "signals-and-systems",
+      "topicId": "introduction-of-c-t-and-d-t-signals",
+      "language": "en",
+      "prompt": "x_R and x_A are, respectively, the rms and average values of x(t) = x(t-T), and similarly, y_R and y_A are, respectively, the rms and average values of y(t) = kx(t). k, T are independent of t. Which of the following is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "y_A = k x_A; y_R = k x_R"
+        },
+        {
+          "id": "b",
+          "text": "y_A = k x_A; y_R ≠ k x_R"
+        },
+        {
+          "id": "c",
+          "text": "y_A ≠ k x_A; y_R = k x_R"
+        },
+        {
+          "id": "d",
+          "text": "y_A ≠ k x_A; y_R ≠ k x_R"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "Both average and rms scale linearly with the constant multiplier k (rms uses the square-root of mean-square, which still scales by |k| when the definition is applied consistently)."
+    },
+    {
+      "id": "gate-ee-2020-q7",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 7,
+      "sectionId": "electrical-machines",
+      "topicId": "synchronous-machines",
+      "language": "en",
+      "prompt": "A three-phase cylindrical rotor synchronous generator has a synchronous reactance X_s and a negligible armature resistance. The magnitude of per phase terminal voltage is V_A and the magnitude of per phase induced emf is E_A. Considering the following two statements, P and Q, P: For any three-phase balanced leading load connected across the terminals of this synchronous generator, V_A is always more than E_A. Q: For any three-phase balanced lagging load connected across the terminals of this synchronous generator, V_A is always less than E_A. which of the following options is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "P is false and Q is true."
+        },
+        {
+          "id": "b",
+          "text": "P is true and Q is false."
+        },
+        {
+          "id": "c",
+          "text": "P is false and Q is false."
+        },
+        {
+          "id": "d",
+          "text": "P is true and Q is true."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "For lagging load the armature reaction is demagnetizing so E_A > V_A (Q true). For leading load it is magnetizing so E_A can be less than V_A, but not always (P false)."
+    },
+    {
+      "id": "gate-ee-2020-q8",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 8,
+      "sectionId": "power-systems",
+      "topicId": "switch-gear-and-protection",
+      "language": "en",
+      "prompt": "A lossless transmission line with 0.2 pu reactance per phase uniformly distributed along the length of the line, connecting a generator bus to a load bus, is protected up to 80 % of its length by a distance relay placed at the generator bus. The generator terminal voltage is 1 pu. There is no generation at the load bus. The threshold pu current for operation of the distance relay for a solid three phase-to-ground fault on the transmission line is closest to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.00"
+        },
+        {
+          "id": "b",
+          "text": "3.61"
+        },
+        {
+          "id": "c",
+          "text": "5.00"
+        },
+        {
+          "id": "d",
+          "text": "6.25"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "Relay reaches 80 % of the line → Z_set = 0.8 × 0.2 = 0.16 pu. For a solid fault at the reach point, I = V / Z = 1 / 0.16 = 6.25 pu."
+    },
+    {
+      "id": "gate-ee-2020-q9",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 9,
+      "sectionId": "power-systems",
+      "topicId": "load-flow-studies",
+      "language": "en",
+      "prompt": "Out of the following options, the most relevant information needed to specify the real power (P) at the PV buses in a load flow analysis is",
+      "options": [
+        {
+          "id": "a",
+          "text": "solution of economic load dispatch"
+        },
+        {
+          "id": "b",
+          "text": "rated power output of the generator"
+        },
+        {
+          "id": "c",
+          "text": "rated voltage of the generator"
+        },
+        {
+          "id": "d",
+          "text": "base power of the generator"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "The scheduled real power injections at PV buses come from the economic dispatch solution."
+    },
+    {
+      "id": "gate-ee-2020-q10",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 10,
+      "sectionId": "control-systems",
+      "topicId": "time-response-analysis",
+      "language": "en",
+      "prompt": "Consider a linear time-invariant system whose input r(t) and output y(t) are related by the following differential equation: d²y(t)/dt² + 4 y(t) = 6 r(t). The poles of this system are at",
+      "options": [
+        {
+          "id": "a",
+          "text": "+2j, -2j"
+        },
+        {
+          "id": "b",
+          "text": "+2, -2"
+        },
+        {
+          "id": "c",
+          "text": "+4, -4"
+        },
+        {
+          "id": "d",
+          "text": "+4j, -4j"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "Characteristic equation s² + 4 = 0 ⇒ s = ±2j."
+    },
+    {
+      "id": "gate-ee-2020-q11",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 11,
+      "sectionId": "power-electronics",
+      "topicId": "diode-rectifier",
+      "language": "en",
+      "prompt": "A single-phase, full-bridge diode rectifier fed from a 230 V, 50 Hz sinusoidal source supplies a series combination of finite resistance, R, and a very large inductance, L. The two most dominant frequency components in the source current are:",
+      "options": [
+        {
+          "id": "a",
+          "text": "50 Hz, 0 Hz"
+        },
+        {
+          "id": "b",
+          "text": "50 Hz, 100 Hz"
+        },
+        {
+          "id": "c",
+          "text": "50 Hz, 150 Hz"
+        },
+        {
+          "id": "d",
+          "text": "150 Hz, 250 Hz"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "With large L the load current is essentially constant. The AC-side current is a square wave of frequency 50 Hz whose Fourier series contains odd harmonics; the dominant ones are the fundamental (50 Hz) and the 3rd (150 Hz)."
+    },
+    {
+      "id": "gate-ee-2020-q14",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 14,
+      "sectionId": "analog-electronics",
+      "topicId": "small-signal-analysis",
+      "language": "en",
+      "prompt": "A common-source amplifier with a drain resistance, R_D = 4.7 kΩ, is powered using a 10 V power supply. Assuming that the transconductance, g_m, is 520 μA/V, the voltage gain of the amplifier is closest to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "-2.44"
+        },
+        {
+          "id": "b",
+          "text": "-1.22"
+        },
+        {
+          "id": "c",
+          "text": "1.22"
+        },
+        {
+          "id": "d",
+          "text": "2.44"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "Voltage gain ≈ -g_m R_D = -520 × 10^(-6) × 4700 ≈ -2.444."
+    },
+    {
+      "id": "gate-ee-2020-q15",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 15,
+      "sectionId": "digital-electronics",
+      "topicId": "sequence-detector",
+      "language": "en",
+      "prompt": "A sequence detector is designed to detect precisely 3 digital inputs, with overlapping sequences detectable. For the sequence (1,0,1) and input data (1,1,0,1,0,0,1,1,0,1,0,1,1,0), what is the output of this detector?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1,1,0,0,0,0,1,1,0,1,0,0"
+        },
+        {
+          "id": "b",
+          "text": "0,1,0,0,0,0,0,1,0,1,0,0"
+        },
+        {
+          "id": "c",
+          "text": "0,1,0,0,0,0,0,1,0,1,1,0"
+        },
+        {
+          "id": "d",
+          "text": "0,1,0,0,0,0,0,0,1,0,0,0"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "Sliding window of length 3 looking for 101 on the bit stream produces the detection pattern matching option B."
+    },
+    {
+      "id": "gate-ee-2020-q26",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 26,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "For real numbers, x and y, with y = 3x² + 3x + 1, the maximum and minimum value of y for x ∈ [-2,0] are respectively,",
+      "options": [
+        {
+          "id": "a",
+          "text": "7 and 1/4"
+        },
+        {
+          "id": "b",
+          "text": "7 and 1"
+        },
+        {
+          "id": "c",
+          "text": "-2 and -1/2"
+        },
+        {
+          "id": "d",
+          "text": "1 and 1/4"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "y' = 6x + 3 = 0 ⇒ x = -0.5 (inside interval). y(-2) = 7, y(-0.5) = 0.25, y(0) = 1. Max = 7, min = 1/4."
+    },
+    {
+      "id": "gate-ee-2020-q27",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 27,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "The vector function expressed by F = a_x (5y - k1 z) + a_y (3z + k2 x) + a_z (k3 y - 4x) represents a conservative field, where a_x, a_y, a_z are unit vectors along x, y and z directions, respectively. The values of constants k1, k2, k3 are given by:",
+      "options": [
+        {
+          "id": "a",
+          "text": "k1 = 3, k2 = 3, k3 = 7"
+        },
+        {
+          "id": "b",
+          "text": "k1 = 3, k2 = 8, k3 = 5"
+        },
+        {
+          "id": "c",
+          "text": "k1 = 4, k2 = 5, k3 = 3"
+        },
+        {
+          "id": "d",
+          "text": "k1 = 0, k2 = 0, k3 = 0"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "For curl F = 0 the three conditions give k1 = 4, k2 = 5, k3 = 3."
+    },
+    {
+      "id": "gate-ee-2020-q28",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 28,
+      "sectionId": "electrical-machines",
+      "topicId": "dc-machines",
+      "language": "en",
+      "prompt": "A 250 V dc shunt motor has an armature resistance of 0.2 Ω and a field resistance of 100 Ω. When the motor is operated on no-load at rated voltage, it draws an armature current of 5 A and runs at 1200 rpm. When a load is coupled to the motor, it draws total line current of 50 A at rated voltage, with a 5 % reduction in the air-gap flux due to armature reaction. Voltage drop across the brushes can be taken as 1 V per brush under all operating conditions. The speed of the motor, in rpm, under this loaded condition, is closest to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "1200"
+        },
+        {
+          "id": "b",
+          "text": "1000"
+        },
+        {
+          "id": "c",
+          "text": "1220"
+        },
+        {
+          "id": "d",
+          "text": "900"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "No-load: E_b0 = 250 - 5×0.2 - 2 = 247 V. Load: I_a = 50 - 250/100 = 47.5 A, E_b = 250 - 47.5×0.2 - 2 = 238.5 V. With 5 % flux drop, N ≈ 1200 × (238.5/247) / 0.95 ≈ 1220 rpm."
+    },
+    {
+      "id": "gate-ee-2020-q31",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 31,
+      "sectionId": "analog-electronics",
+      "topicId": "diode-characteristics",
+      "language": "en",
+      "prompt": "A non-ideal diode is biased with a voltage of -0.03 V, and a diode current of I1 is measured. The thermal voltage is 26 mV and the ideality factor for the diode is 15/13. The voltage, in V, at which the measured current increases to 1.5 I1 is closest to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "-0.02"
+        },
+        {
+          "id": "b",
+          "text": "-0.09"
+        },
+        {
+          "id": "c",
+          "text": "-1.50"
+        },
+        {
+          "id": "d",
+          "text": "-4.50"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "Using the diode equation ratio and the given n and V_T yields a voltage near -0.09 V for 1.5× current."
+    },
+    {
+      "id": "gate-ee-2020-q32",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 32,
+      "sectionId": "electric-circuits",
+      "topicId": "maximum-power-transfer",
+      "language": "en",
+      "prompt": "A benchtop dc power supply acts as an ideal 4 A current source as long as its terminal voltage is below 10 V. Beyond this point, it begins to behave as an ideal 10 V voltage source for all load currents going down to 0 A. When connected to an ideal rheostat, find the load resistance value at which maximum power is transferred, and the corresponding load voltage and current.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Short, ∞ A, 10 V"
+        },
+        {
+          "id": "b",
+          "text": "Open, 4 A, 0 V"
+        },
+        {
+          "id": "c",
+          "text": "2.5 Ω, 4 A, 10 V"
+        },
+        {
+          "id": "d",
+          "text": "2.5 Ω, 4 A, 5 V"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "Maximum power occurs at the knee of the I-V characteristic (4 A, 10 V), giving R = 10/4 = 2.5 Ω."
+    },
+    {
+      "id": "gate-ee-2020-q33",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 33,
+      "sectionId": "electromagnetic-theory",
+      "topicId": "electrostatic-fields",
+      "language": "en",
+      "prompt": "The static electric field inside a dielectric medium with relative permittivity, ε_r = 2.25, expressed in cylindrical coordinate system is given by the following expression E = a_r 2r + a_φ (3/r) + a_z 6 where a_r, a_φ, a_z are unit vectors along r, φ and z directions, respectively. If the above expression represents a valid electrostatic field inside the medium, then the volume charge density associated with this field in terms of free space permittivity, ε_0, in SI units is given by:",
+      "options": [
+        {
+          "id": "a",
+          "text": "3ε0"
+        },
+        {
+          "id": "b",
+          "text": "4ε0"
+        },
+        {
+          "id": "c",
+          "text": "5ε0"
+        },
+        {
+          "id": "d",
+          "text": "9ε0"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "ρ_v = ∇·D = ε ∇·E. In cylindrical coordinates the divergence of the given E yields 9ε0 after multiplying by ε_r = 2.25."
+    },
+    {
+      "id": "gate-ee-2020-q34",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 34,
+      "sectionId": "control-systems",
+      "topicId": "mathematical-models-of-physical-systems",
+      "language": "en",
+      "prompt": "Consider a permanent magnet dc (PMDC) motor which is initially at rest. At t = 0, a dc voltage of 5 V is applied to the motor. Its speed monotonically increases from 0 rad/s to 6.32 rad/s in 0.5 s and finally settles to 10 rad/s. Assuming that the armature inductance of the motor is negligible, the transfer function for the motor is",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 / (0.5s + 1)"
+        },
+        {
+          "id": "b",
+          "text": "2 / (0.5s + 1)"
+        },
+        {
+          "id": "c",
+          "text": "2 / (s + 0.5)"
+        },
+        {
+          "id": "d",
+          "text": "10 / (s + 0.5)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "Steady-state gain = 10/5 = 2. Time constant from the 63.2 % rise (6.32 rad/s) is 0.5 s, giving TF = 2 / (0.5s + 1)."
+    },
+    {
+      "id": "gate-ee-2020-q36",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 36,
+      "sectionId": "control-systems",
+      "topicId": "stability",
+      "language": "en",
+      "prompt": "Consider a negative unity feedback system with the forward path transfer function (s² + s + 1)/(s³ + 2s² + 2s + K), where K is a positive real number. The value of K for which the system will have some of its poles on the imaginary axis is",
+      "options": [
+        {
+          "id": "a",
+          "text": "9"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        },
+        {
+          "id": "d",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "Routh-Hurwitz auxiliary equation or substitution s = jω yields the critical gain K = 8."
+    },
+    {
+      "id": "gate-ee-2020-q37",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 37,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "Suppose for input x(t) a linear time-invariant system with impulse response h(t) produces output y(t), so that x(t) * h(t) = y(t). Further, if |x(t)| * |h(t)| = z(t), which of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "For all t ∈ (-∞, ∞), z(t) ≤ y(t)"
+        },
+        {
+          "id": "b",
+          "text": "For some but not all t ∈ (-∞, ∞), z(t) ≤ y(t)"
+        },
+        {
+          "id": "c",
+          "text": "For all t ∈ (-∞, ∞), z(t) ≥ y(t)"
+        },
+        {
+          "id": "d",
+          "text": "For some but not all t ∈ (-∞, ∞), z(t) ≥ y(t)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "By the triangle inequality for integrals, the convolution of absolute values is always at least as large as the absolute value of the convolution, hence z(t) ≥ y(t) for all t."
+    },
+    {
+      "id": "gate-ee-2020-q38",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 38,
+      "sectionId": "signals-and-systems",
+      "topicId": "laplace-transform",
+      "language": "en",
+      "prompt": "The causal realization of a system transfer function H(s) having poles at (2, -1), (-2,1) and zeroes at (2,1), (-2, -1) will be",
+      "options": [
+        {
+          "id": "a",
+          "text": "stable, real, allpass"
+        },
+        {
+          "id": "b",
+          "text": "unstable, complex, allpass"
+        },
+        {
+          "id": "c",
+          "text": "unstable, real, highpass"
+        },
+        {
+          "id": "d",
+          "text": "stable, complex, lowpass"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "Poles at 2±j and -2±j include right-half-plane poles, so the causal system is unstable. The pole-zero pattern is that of an all-pass with complex coefficients."
+    },
+    {
+      "id": "gate-ee-2020-q39",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 39,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "Which of the following options is true for a linear time-invariant discrete time system that obeys the difference equation: y[n] - a y[n-1] = b0 x[n] - b1 x[n-1]",
+      "options": [
+        {
+          "id": "a",
+          "text": "y[n] is unaffected by the values of x[n-k]; k > 2."
+        },
+        {
+          "id": "b",
+          "text": "The system is necessarily causal."
+        },
+        {
+          "id": "c",
+          "text": "The system impulse response is non-zero at infinitely many instants."
+        },
+        {
+          "id": "d",
+          "text": "When x[n] = 0, n < 0, the function y[n]; n > 0 is solely determined by the function x[n]."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "The system is first-order recursive (IIR). Its impulse response is of the form A a^n u[n] (or similar), which is non-zero for infinitely many n."
+    },
+    {
+      "id": "gate-ee-2020-q40",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 40,
+      "sectionId": "electromagnetic-theory",
+      "topicId": "electrostatic-fields",
+      "language": "en",
+      "prompt": "Let a_r, a_φ and a_z be unit vectors along r, φ and z directions, respectively in the cylindrical coordinate system. For the electric flux density given by D = (a_r 15 + a_φ 2r - a_z 3 r z) Coulomb/m², the total electric flux, in Coulomb, emanating from the volume enclosed by a solid cylinder of radius 3 m and height 5 m oriented along the z-axis with its base at the origin is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "54π"
+        },
+        {
+          "id": "b",
+          "text": "90π"
+        },
+        {
+          "id": "c",
+          "text": "108π"
+        },
+        {
+          "id": "d",
+          "text": "180π"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": "By the divergence theorem the total flux equals the volume integral of ∇·D. Computing the divergence and integrating over the cylinder yields 180π."
+    },
+    {
+      "id": "gate-ee-2020-q41",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 41,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "A stable real linear time-invariant system with single pole at p, has a transfer function H(s) = (s² + 100)/(s - p) with a dc gain of 5. The smallest positive frequency, in rad/s, at unity gain is closest to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "8.84"
+        },
+        {
+          "id": "b",
+          "text": "11.08"
+        },
+        {
+          "id": "c",
+          "text": "78.13"
+        },
+        {
+          "id": "d",
+          "text": "122.87"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": "DC gain = 100 / (-p) = 5 ⇒ p = -20. Setting |H(jω)| = 1 and solving the resulting quadratic yields the smallest positive ω ≈ 8.84 rad/s."
+    },
+    {
+      "id": "gate-ee-2020-q56",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 56,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "This book, including all its chapters, ____ interesting. The students as well as the instructor ____ in agreement about it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "is, was"
+        },
+        {
+          "id": "b",
+          "text": "are, are"
+        },
+        {
+          "id": "c",
+          "text": "is, are"
+        },
+        {
+          "id": "d",
+          "text": "were, was"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "Singular subject “book” takes “is”; the compound subject “students as well as the instructor” takes the plural “are”."
+    },
+    {
+      "id": "gate-ee-2020-q57",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 57,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "People were prohibited ____ their vehicles near the entrance of the main administrative building.",
+      "options": [
+        {
+          "id": "a",
+          "text": "to park"
+        },
+        {
+          "id": "b",
+          "text": "from parking"
+        },
+        {
+          "id": "c",
+          "text": "parking"
+        },
+        {
+          "id": "d",
+          "text": "to have parked"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "The correct collocation is “prohibited from parking”."
+    },
+    {
+      "id": "gate-ee-2020-q58",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 58,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Select the word that fits the analogy: Do : Undo :: Trust : ____",
+      "options": [
+        {
+          "id": "a",
+          "text": "Entrust"
+        },
+        {
+          "id": "b",
+          "text": "Intrust"
+        },
+        {
+          "id": "c",
+          "text": "Distrust"
+        },
+        {
+          "id": "d",
+          "text": "Untrust"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "The antonym of “Trust” is “Distrust”, matching the antonym relationship of Do : Undo."
+    },
+    {
+      "id": "gate-ee-2020-q59",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 59,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Stock markets ____ at the news of the coup.",
+      "options": [
+        {
+          "id": "a",
+          "text": "poised"
+        },
+        {
+          "id": "b",
+          "text": "plunged"
+        },
+        {
+          "id": "c",
+          "text": "plugged"
+        },
+        {
+          "id": "d",
+          "text": "probed"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "Markets fall sharply on adverse news; “plunged” is the correct verb."
+    },
+    {
+      "id": "gate-ee-2020-q60",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 60,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "If P, Q, R, S are four individuals, how many teams of size exceeding one can be formed, with Q as a member?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        },
+        {
+          "id": "d",
+          "text": "8"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "Q is fixed. The remaining three members can be included or excluded in 2³ = 8 ways, minus the empty case, giving 7 teams of size ≥ 2."
+    },
+    {
+      "id": "gate-ee-2020-q61",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 61,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "Non-performing Assets (NPAs) of a bank in India is defined as an asset, which remains unpaid by a borrower for a certain period of time in terms of interest, principal, or both. Reserve Bank of India (RBI) has changed the definition of NPA thrice during 1993-2004, in terms of the holding period of loans. The holding period was reduced by one quarter each time. In 1993, the holding period was four quarters (360 days). Based on the above paragraph, the holding period of loans in 2004 after the third revision was ____ days.",
+      "options": [
+        {
+          "id": "a",
+          "text": "45"
+        },
+        {
+          "id": "b",
+          "text": "90"
+        },
+        {
+          "id": "c",
+          "text": "135"
+        },
+        {
+          "id": "d",
+          "text": "180"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": "Each revision reduces the holding period by one quarter (90 days). After three revisions: 360 - 3×90 = 90 days."
+    },
+    {
+      "id": "gate-ee-2020-q62",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 62,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "Select the next element of the series: Z, WV, RQP, __",
+      "options": [
+        {
+          "id": "a",
+          "text": "LKJI"
+        },
+        {
+          "id": "b",
+          "text": "JIHG"
+        },
+        {
+          "id": "c",
+          "text": "KJIH"
+        },
+        {
+          "id": "d",
+          "text": "NMLK"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "The groups are reverse alphabetical segments of increasing length: Z (1), WV (2), RQP (3), so next is KJIH (4)."
+    },
+    {
+      "id": "gate-ee-2020-q63",
+      "sourcePaperId": "gate-ee-2020",
+      "sourceQuestionNumber": 63,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "In four-digit integer numbers from 1001 to 9999, the digit group “37” (in the same sequence) appears ____ times.",
+      "options": [
+        {
+          "id": "a",
+          "text": "270"
+        },
+        {
+          "id": "b",
+          "text": "279"
+        },
+        {
+          "id": "c",
+          "text": "280"
+        },
+        {
+          "id": "d",
+          "text": "299"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": "Positions for the pair “37” in a four-digit number (thousands digit 1-9) can be counted directly, giving a total of 280 occurrences."
+    }
+  ]
+}

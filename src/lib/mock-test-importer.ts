@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
+import {
+  extractOptionalDiagramFields,
+  type MockDiagramFields,
+} from './mock-test-diagrams.js';
 import { getStoredQuestionsForSet } from './mock-tests.js';
 import { recordMockTestSetSyncOutbox } from './sync-outbox.js';
 
@@ -14,6 +18,9 @@ export interface MockTestImportSummary {
 export interface CuratedPaperOption {
   id: string;
   text: string;
+  diagramUrl?: string | null;
+  diagramSvg?: string | null;
+  diagramAlt?: string | null;
 }
 
 export interface CuratedPaperQuestion {
@@ -24,6 +31,9 @@ export interface CuratedPaperQuestion {
   topicId: string;
   language: string;
   prompt: string;
+  diagramUrl?: string | null;
+  diagramSvg?: string | null;
+  diagramAlt?: string | null;
   options: CuratedPaperOption[];
   correctOptionId?: string;
   correctOptionIds?: readonly string[];
@@ -161,13 +171,13 @@ export function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
 
 function validateQuestionList(
   questionIds: readonly string[],
-  questions: readonly {
+  questions: readonly ({
     id: string;
     prompt: string;
-    options: readonly { id: string; text?: string }[];
+    options: readonly ({ id: string; text?: string } & MockDiagramFields)[];
     correctOptionId?: string;
     correctOptionIds?: readonly string[];
-  }[],
+  } & MockDiagramFields)[],
   label: string,
 ): void {
   const uniqueIds = new Set(questionIds);
@@ -183,7 +193,21 @@ function validateQuestionList(
     if (!question.prompt.trim()) {
       throw new Error(`Empty prompt on question ${question.id} in ${label}.`);
     }
-    const optionIds = new Set(question.options.map((opt) => opt.id));
+    extractOptionalDiagramFields(question);
+    const optionIds = new Set<string>();
+    for (const opt of question.options) {
+      const optDiagrams = extractOptionalDiagramFields(opt);
+      if (
+        (!opt.text || !opt.text.trim()) &&
+        !optDiagrams.diagramUrl &&
+        !optDiagrams.diagramSvg
+      ) {
+        throw new Error(
+          `Option ${opt.id} on question ${question.id} in ${label} must have text or a diagram.`,
+        );
+      }
+      optionIds.add(opt.id);
+    }
     if (optionIds.size !== question.options.length || optionIds.size < 2) {
       throw new Error(
         `Invalid options on question ${question.id} in ${label}.`,
@@ -263,18 +287,20 @@ async function upsertMockQuestion(
     topicId?: string | null;
     language: string;
     prompt: string;
-    options: readonly { id: string; text: string }[];
+    options: readonly ({ id: string; text: string } & MockDiagramFields)[];
     correctOptionId?: string;
     correctOptionIds?: readonly string[];
     explanation?: string | null;
     answerSource: string;
-  },
+  } & MockDiagramFields,
 ): Promise<void> {
   const topic = question.topicId ?? 'unknown';
   const explanation = question.explanation ?? '';
+  const questionDiagrams = extractOptionalDiagramFields(question);
   const options = question.options.map((opt) => ({
     id: opt.id,
     text: opt.text,
+    ...extractOptionalDiagramFields(opt),
   }));
   await tx.mockQuestion.upsert({
     where: { id: question.id },
@@ -287,6 +313,9 @@ async function upsertMockQuestion(
       topic,
       language: question.language,
       prompt: question.prompt,
+      diagramUrl: questionDiagrams.diagramUrl ?? null,
+      diagramSvg: questionDiagrams.diagramSvg ?? null,
+      diagramAlt: questionDiagrams.diagramAlt ?? null,
       options,
       correctOptionId: question.correctOptionId ?? '',
       correctOptionIds: [...(question.correctOptionIds ?? [])],
@@ -301,6 +330,9 @@ async function upsertMockQuestion(
       topic,
       language: question.language,
       prompt: question.prompt,
+      diagramUrl: questionDiagrams.diagramUrl ?? null,
+      diagramSvg: questionDiagrams.diagramSvg ?? null,
+      diagramAlt: questionDiagrams.diagramAlt ?? null,
       options,
       correctOptionId: question.correctOptionId ?? '',
       correctOptionIds: [...(question.correctOptionIds ?? [])],

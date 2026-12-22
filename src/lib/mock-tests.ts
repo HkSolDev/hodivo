@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractOptionalDiagramFields } from './mock-test-diagrams.js';
 
 export type VerificationStatus = 'pending' | 'verified';
 export type AnswerSource =
@@ -11,6 +12,9 @@ export type PracticeSetKind = 'source-paper' | 'section' | 'topic';
 export interface MockQuestionOption {
   readonly id: string;
   readonly text: string;
+  readonly diagramUrl?: string | null;
+  readonly diagramSvg?: string | null;
+  readonly diagramAlt?: string | null;
 }
 
 export interface StoredExamCatalogueRecord {
@@ -50,6 +54,9 @@ export interface StoredQuestionRecord {
   readonly sectionId: string;
   readonly topicId: string | null;
   readonly prompt: string;
+  readonly diagramUrl?: string | null;
+  readonly diagramSvg?: string | null;
+  readonly diagramAlt?: string | null;
   readonly options: readonly MockQuestionOption[];
   readonly correctOptionId: string;
   readonly correctOptionIds?: readonly string[];
@@ -134,6 +141,9 @@ export interface ClientMockQuestion {
   readonly topicId: string | null;
   readonly topicLabel: string;
   readonly prompt: string;
+  readonly diagramUrl?: string | null;
+  readonly diagramSvg?: string | null;
+  readonly diagramAlt?: string | null;
   readonly options: readonly MockQuestionOption[];
 }
 
@@ -290,11 +300,23 @@ export function validateMockTestFixture(
       );
     }
 
+    extractOptionalDiagramFields(question);
+
     const seenOptionIds = new Set<string>();
     for (const opt of question.options) {
       if (!opt.id || seenOptionIds.has(opt.id)) {
         throw new Error(
           `Duplicate or missing option id ${opt.id} on question ${question.id}`,
+        );
+      }
+      const optDiagrams = extractOptionalDiagramFields(opt);
+      if (
+        !opt.text.trim() &&
+        !optDiagrams.diagramUrl &&
+        !optDiagrams.diagramSvg
+      ) {
+        throw new Error(
+          `Option ${opt.id} on question ${question.id} must have text or a diagram`,
         );
       }
       seenOptionIds.add(opt.id);
@@ -565,7 +587,12 @@ export function getMockTestSetForClient(
       topicId: q.topicId,
       topicLabel: formatMockTestLabel(q.topicId),
       prompt: q.prompt,
-      options: q.options,
+      ...extractOptionalDiagramFields(q),
+      options: q.options.map((opt) => ({
+        id: opt.id,
+        text: opt.text,
+        ...extractOptionalDiagramFields(opt),
+      })),
     })),
   };
 }

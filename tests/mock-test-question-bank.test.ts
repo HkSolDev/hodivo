@@ -40,10 +40,10 @@ async function cleanupCuratedPapers(db: PrismaClient, paperIds: string[]) {
   });
 }
 
-test('1. Single-paper import is idempotent and full 16-paper import yields SSC CGL (1,134 Qs) + UPSC EPFO (360 Qs) + GATE EE (87 MCQs) + RRB NTPC Graduate (98 Qs) with parity', async () => {
+test('1. Single-paper import is idempotent and full 17-paper import yields SSC CGL (1,134 Qs) + UPSC EPFO (360 Qs) + GATE EE (120 MCQs) + RRB NTPC Graduate (98 Qs) with parity', async () => {
   const db = createTestPrisma();
   const fixtures = loadCuratedPaperFixtures();
-  assert.equal(fixtures.length, 16);
+  assert.equal(fixtures.length, 17);
   const paperIds = fixtures.map((f) => f.sourcePaper.sourcePaperId);
 
   try {
@@ -64,10 +64,10 @@ test('1. Single-paper import is idempotent and full 16-paper import yields SSC C
     });
     assert.equal(jan18Count, 142);
 
-    // 2. Full 16-paper import yields 1,134 SSC CGL + 360 UPSC EPFO + 87 GATE EE MCQs + 98 RRB NTPC Graduate MCQs.
+    // 2. Full 17-paper import yields 1,134 SSC CGL + 360 UPSC EPFO + 120 GATE EE MCQs + 98 RRB NTPC Graduate MCQs.
     const fullRes = await importMockTestPapers(db);
-    assert.equal(fullRes.importedSets, 16);
-    assert.equal(fullRes.importedQuestions, 1672);
+    assert.equal(fullRes.importedSets, 17);
+    assert.equal(fullRes.importedQuestions, 1705);
 
     const store = createMockTestDbAttemptStore(db);
     const catalogue = await store.getCatalogue();
@@ -84,8 +84,8 @@ test('1. Single-paper import is idempotent and full 16-paper import yields SSC C
     assert.equal(epfoCat.setCount, 3);
     assert.equal(epfoCat.latestCycleYear, 2025);
     assert.ok(gateCat);
-    assert.equal(gateCat.questionCount, 87);
-    assert.equal(gateCat.setCount, 4);
+    assert.equal(gateCat.questionCount, 120);
+    assert.equal(gateCat.setCount, 5);
     assert.equal(gateCat.latestCycleYear, 2026);
     assert.ok(rrbCat);
     assert.equal(rrbCat.questionCount, 98);
@@ -148,8 +148,8 @@ test('1. Single-paper import is idempotent and full 16-paper import yields SSC C
 
     const gatePage = await store.getExamPage('gate-ee');
     assert.ok(gatePage);
-    assert.equal(gatePage.totalQuestions, 87);
-    assert.equal(gatePage.sourcePapers.length, 4);
+    assert.equal(gatePage.totalQuestions, 120);
+    assert.equal(gatePage.sourcePapers.length, 5);
     const gate2026Set = await store.getSetForClient('gate-ee', '2026');
     assert.ok(gate2026Set);
     assert.equal(gate2026Set.isTimed, false);

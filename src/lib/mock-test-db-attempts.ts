@@ -9,6 +9,7 @@ import {
   type ExamRuleVersion,
   type TimedGroupWindow,
 } from './mock-test-rules.js';
+import { pickSafeOptionalDiagramFields } from './mock-test-diagrams.js';
 import {
   formatMockTestLabel,
   gradeQuestionList,
@@ -27,6 +28,9 @@ import {
 interface DbMockTestOption {
   id: string;
   text: string;
+  diagramUrl?: string | null;
+  diagramSvg?: string | null;
+  diagramAlt?: string | null;
 }
 
 interface DbMockTestStoredQuestion {
@@ -39,6 +43,9 @@ interface DbMockTestStoredQuestion {
   topicId: string;
   language: string;
   prompt: string;
+  diagramUrl?: string | null;
+  diagramSvg?: string | null;
+  diagramAlt?: string | null;
   options: DbMockTestOption[];
   correctOptionId: string;
   correctOptionIds?: string[];
@@ -253,6 +260,14 @@ const SET_SOURCE_METADATA: Readonly<
     shift: null,
     verificationStatus: 'pending',
   },
+  'gate-ee:2020': {
+    examCycleYear: 2020,
+    stageLabel: 'GATE EE',
+    paperTypeLabel: 'Electrical Engineering',
+    sittingDate: '2020-02-08',
+    shift: '09:30-12:30',
+    verificationStatus: 'verified',
+  },
   'rrb-ntpc-graduate:2025-cbt1-16mar-9am': {
     examCycleYear: 2025,
     stageLabel: 'CBT-1',
@@ -282,6 +297,14 @@ export function createMockTestOwnerToken(): string {
   return crypto.randomUUID();
 }
 
+function sanitizeOption(opt: DbMockTestOption): DbMockTestOption {
+  return {
+    id: opt.id,
+    text: opt.text,
+    ...pickSafeOptionalDiagramFields(opt),
+  };
+}
+
 function toStoredQuestion(row: {
   id: string;
   sourcePaperId: string;
@@ -290,6 +313,9 @@ function toStoredQuestion(row: {
   topic: string;
   language: string;
   prompt: string;
+  diagramUrl?: string | null;
+  diagramSvg?: string | null;
+  diagramAlt?: string | null;
   options: unknown;
   correctOptionId: string;
   correctOptionIds?: string[];
@@ -306,7 +332,8 @@ function toStoredQuestion(row: {
     topicId: row.topic,
     language: row.language,
     prompt: row.prompt,
-    options: row.options as DbMockTestOption[],
+    ...pickSafeOptionalDiagramFields(row),
+    options: (row.options as DbMockTestOption[]).map(sanitizeOption),
     correctOptionId: row.correctOptionId,
     correctOptionIds: row.correctOptionIds,
     explanation: row.explanation,
@@ -315,6 +342,7 @@ function toStoredQuestion(row: {
 }
 
 export interface SanitizedMockQuestion {
+  allowsMultiple?: boolean;
   id: string;
   sourcePaperId: string;
   sourceQuestionNumber: number;
@@ -322,6 +350,9 @@ export interface SanitizedMockQuestion {
   topicId: string;
   language: string;
   prompt: string;
+  diagramUrl?: string | null;
+  diagramSvg?: string | null;
+  diagramAlt?: string | null;
   options: DbMockTestOption[];
   answerSource: 'derived' | 'official_provisional' | 'official_final';
 }
@@ -337,7 +368,8 @@ function toSanitizedQuestion(
     topicId: q.topicId,
     language: q.language,
     prompt: q.prompt,
-    options: q.options.map(({ id, text }) => ({ id, text })),
+    ...pickSafeOptionalDiagramFields(q),
+    options: q.options.map(sanitizeOption),
     ...(q.correctOptionIds?.length ? { allowsMultiple: true } : {}),
     answerSource: q.answerSource,
   };
@@ -1169,7 +1201,8 @@ export function createMockTestDbAttemptStore(
           topicId: q.topicId,
           topicLabel: formatMockTestLabel(q.topicId),
           prompt: q.prompt,
-          options: q.options.map(({ id, text }) => ({ id, text })),
+          ...pickSafeOptionalDiagramFields(q),
+          options: q.options.map(sanitizeOption),
           ...(q.correctOptionIds?.length ? { allowsMultiple: true } : {}),
         })),
         isTimed: Boolean(rule),

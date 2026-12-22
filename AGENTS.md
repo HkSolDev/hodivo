@@ -8,6 +8,47 @@ batch record. Implementers must follow the frozen contracts and
 must not revise shared semantics, schemas or acceptance checks unilaterally.
 Report mismatches to the main coordinator; Hemant approves semantic revisions.
 
+### Mandatory delegation
+
+Use the four available roles by demonstrated fit: one coordinator and up to
+three delegated agents. The coordinator must delegate authorized implementation,
+routine testing, Docker and local database checks, and browser verification.
+Assign implementation and independent verification to different agents.
+
+- Assign schema, migrations, and local PostgreSQL or Docker verification to
+  Daria or an available agent with equivalent experience. Prefer Gemini Helium
+  for focused checks when available.
+- Assign import validation, persistence, Redis sync, and API wiring to a backend
+  agent with experience in those paths.
+- Assign independent review and regression checks to a different agent. Prefer
+  a free OpenCode model such as Nemotron for scoped reviews when available.
+- The primary assistant owns scope, assignments, review of reported evidence,
+  and integration. Use the delegated results without repeating routine checks.
+
+Check agent and model availability before assigning work. If an assignment is
+blocked, reassign it to another suitable agent or approved model. The primary
+assistant may run a check only when delegated options are unavailable or a
+specific finding needs direct confirmation. Report that exception and why.
+
+### Autonomous task pipeline
+
+Run this pipeline on every coding request. Refine the task before making code
+changes and follow any approval boundaries already established for the task.
+
+1. **Refine the request.** Write a Task Packet with the exact goal, acceptance
+   criteria, relevant files, existing patterns, types and helpers to reuse, and
+   explicit out-of-scope boundaries.
+2. **Assign a researcher when needed.** Have the researcher scan the repository
+   for reusable code and established conventions. Fold the findings into the
+   Task Packet before assigning implementation.
+3. **Assign an executor.** Give the coding agent only the refined Task Packet
+   and the `AGENTS.md` rules. Include the baseline and applicable contract
+   references in the packet.
+4. **Assign a fresh reviewer.** Give a different agent the `git diff` and the
+   `AGENTS.md` rules. Ask it to check for duplicated logic, dead code, and edge
+   cases. Assign confirmed fixes to the executor. Have the reviewer recheck the
+   final diff, run `pnpm typecheck` and `pnpm lint`, and report the results.
+
 ### Parallel review and verification
 
 Use free OpenCode models or AGY Gemini models for scoped review and verification
@@ -18,6 +59,79 @@ or a second review. Use OpenCode `opencode/nemotron-3.5-lightning-free` or
 `opencode/nemotron-3.5-super-vl-free` for scoped checks when available. Model
 availability and rate limits can change.
 
+#### AGY model selection
+
+Run `agy models` before assigning work through Antigravity (AGY). Use the
+exact model ID with `agy --model <model-id>` and pass the scoped Task Packet.
+When the user names a model, use it if available. Otherwise select by task fit.
+
+| Model                    | AGY model ID                   | Suggested assignment                                           |
+| ------------------------ | ------------------------------ | -------------------------------------------------------------- |
+| Gemini Neon Medium       | `gemini-4-neon-medium`         | Cross-cutting implementation or design review                  |
+| Gemini Carbon Medium     | `gemini-4-carbon-medium`       | Backend implementation or integration review                   |
+| Gemini Helium Medium     | `gemini-helium-medium`         | Focused edits, browser checks, and regression verification     |
+| Gemini Hydrogen Medium   | `gemini-4-hydrogen-medium`     | Implementation planning, coding, and deeper review             |
+| Orchestrator (Neon)      | `gemini-pro-orchestrator-neon` | Coordination for an explicitly delegated multi-step assignment |
+| Claude Opus 5.5 Medium   | `claude-opus-5-5-medium`       | Complex design or independent review                           |
+| Claude Sonnet 5.5 Medium | `claude-sonnet-5-5-medium`     | Scoped implementation or independent review                    |
+
+#### Codex (ChatGPT) model selection
+
+Use `codex exec -m <model-id>` (or `codex exec review`) for scoped verification
+and independent review. Default to the lightest model that fits the task to
+preserve usage limits; escalate to stronger models only when the task needs
+deeper cross-cutting reasoning. Latest models from the Codex model picker:
+
+| Model         | Codex model ID  | Strong points (best for)                                                                                             | Weak points (avoid for)                                                                           | Limit guidance                                                     |
+| ------------- | --------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| GPT-6.3 Astra | `gpt-6.3-astra` | Complex cross-cutting reviews, architecture tradeoffs, security/concurrency audits, and hard root-cause debugging    | Routine formatting, small single-file diffs, and simple test runs (wastes quota and adds latency) | **Reserve** — use last, only for high-risk or multi-layer problems |
+| GPT-6.2 Sol   | `gpt-6.2-sol`   | Balanced implementation verification, multi-file code review, contract/schema checks, and edge-case analysis         | Very large sprawling rewrites or trivial typo/lint checks where lighter tiers suffice             | **Primary workhorse** for medium-to-large reviews and verification |
+| GPT-6.1 Terra | `gpt-6.1-terra` | Scoped checks, targeted module reviews, regression verification, and checking focused diffs against a Task Packet    | Ambiguous architecture decisions or cross-service design audits spanning many subsystems          | **Default for scoped reviews** — strong accuracy-to-limit ratio    |
+| GPT-6 Luna    | `gpt-6-luna`    | Fast lightweight checks, quick sanity passes, checklist validation, doc/schema consistency, and small targeted fixes | Deep security reviews, complex state/race debugging, or nuanced multi-file refactors              | **Cheapest / fastest** — try first for simple, bounded tasks       |
+
+Older Codex models available in the submenu when needed: `gpt-6.2-astra`,
+`gpt-6.2-sol-work`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, and `gpt-6`
+(avoid `gpt-5.6*` models retiring on December 23).
+
+#### OpenCode model selection
+
+Verify currently available models before dispatching (`opencode models`, noting
+provider-wide limits and clean-profile catalogue drift). Start with free models
+for scoped work to conserve paid/primary quotas, and inspect actual diffs and
+test outputs rather than relying on model claims.
+
+| Model                       | OpenCode model ID                      | Strong points (best for)                                                                                                            | Weak points (avoid for)                                                                                                                                | Limit / availability note                                      |
+| --------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Nemotron 3.5 Lightning Free | `opencode/nemotron-3.5-lightning-free` | Fast, free scoped diff reviews, checklist checks, simple bug spotting, and targeted regression review                               | Large multi-file implementations, deep security audits, or open-ended architecture design                                                              | **Free — first pick** for quick scoped reviews when available  |
+| Nemotron 3.5 Super VL Free  | `opencode/nemotron-3.5-super-vl-free`  | Free vision/layout checks, screenshot or diagram reviews, UI/visual inspection, and medium scoped reviews                           | Heavy backend refactors, complex SQL/Prisma migrations, or multi-step autonomous coding loops                                                          | **Free** — best OpenCode choice for visual/UI/PDF-image checks |
+| GLM 5.3 Flash Free          | `opencode/glm-5.3-flash-free`          | Scoped single-module implementation, API/tool wiring, additive schema edits, and straightforward tests (used on typing/tools lanes) | Large multi-file generations (can hit output-length truncation or stall on long runs); always keep Task Packets small                                  | **Free** — split tasks into small slices before assigning      |
+| DeepSeek V4 Flash Free      | `opencode/deepseek-v4-flash-free`      | Independent read-only code review, edge-case hunting, contract audits, and boundary checks (strong reviewer companion to GLM)       | Large unguarded code generation (can hit length caps); avoid the older cached `opencode/deepseek-v4.1-flash-free` alias if missing in clean catalogues | **Free** — best OpenCode independent reviewer                  |
+
+_Caution from repo history (`docs/agent-progress/typing-exam-dispatch-20261113.md`):_
+avoid MiniMax for large full-UI generations or strict no-tools artifact tasks
+(it stalled/returned no code and ignored no-tools constraints during the typing
+exam trial). Also remember OpenCode hits provider-wide rate limits periodically;
+when it does, switch to AGY `gemini-helium-medium` (focused checks) or
+`gemini-4-hydrogen-medium` (implementation/deeper review), or Codex
+`gpt-6-luna` / `gpt-6.1-terra`.
+
+#### Quick task-to-model routing (save limits)
+
+- **Simple checklist, doc, or single-file sanity check:** OpenCode `nemotron-3.5-lightning-free` → Codex `gpt-6-luna` → AGY `gemini-helium-medium`
+- **Visual / screenshot / diagram inspection:** OpenCode `nemotron-3.5-super-vl-free` → AGY `gemini-helium-medium`
+- **Scoped implementation (small Task Packet):** OpenCode `glm-5.3-flash-free` → AGY `gemini-helium-medium` / `gemini-4-hydrogen-medium`
+- **Independent diff / contract / edge-case review:** OpenCode `deepseek-v4-flash-free` → Codex `gpt-6.1-terra` → Codex `gpt-6.2-sol`
+- **Complex cross-cutting / security / hard debugging:** Codex `gpt-6.3-astra` or AGY `claude-opus-5-5-medium` / `gemini-4-neon-medium`
+
+For headless Codex calls, note that sandboxed environments may block `~/.codex`
+and outbound network, requiring approved unsandboxed execution.
+
+For headless reviews, use `--mode plan --print` with the relevant source or
+diff supplied directly when terminal tools are unavailable. For implementation,
+use `--mode accept-edits` in the assigned worktree and give the agent the
+approved scope and verification commands. If a required headless tool is
+blocked, report the blocker and switch to an available scoped workflow.
+
 Run independent work in parallel. Assign each reviewer the relevant diff or
 commit, acceptance checks, and exact local commands. Keep review read-only.
 For delegated implementation, give each implementer a separate worktree and
@@ -27,8 +141,8 @@ diff if implementation changed after a review started.
 
 Wait for each reviewer to report findings and the checks it actually ran.
 Report the model, commands, and outcomes. Distinguish code review from automated
-tests and browser results. Use the primary assistant for remaining checks or
-findings that need direct confirmation.
+tests and browser results. Apply the mandatory delegation rule to remaining
+checks.
 
 ## Security and change checklist
 
@@ -36,6 +150,27 @@ Follow the project-wide, always-on rules in
 `.cursor/rules/aptus-coding-safety.mdc` for scope, security, privacy, quality,
 and the required checklist. Keep this file's Hodivo-specific architecture and
 learning guidance in force as well.
+
+## Coding rules and definition of done
+
+- **Reuse first.** Before building a component, helper, API call, or style, look
+  for an existing implementation. If equivalent logic appears in two or more
+  files, put it in one shared module in the owning layer. Use the existing
+  `src/lib/` conventions for backend logic. Import shared types from their
+  owning module and keep a single definition for each contract.
+- **Compose small components.** Keep new components under 150 lines. Compose
+  pages from existing UI primitives and keep data fetching and business rules
+  in the appropriate data or domain modules. Follow the nearest existing
+  implementation and `docs/CODING_STANDARD.md`. For example, see
+  `components/jobs/job-card.tsx` for cards and `frontend/api.ts` for API access.
+- **Keep types and errors explicit.** Never use `any` in TypeScript. Use
+  `unknown` and narrow it at input boundaries. Handle or propagate errors and
+  avoid empty `catch` blocks.
+- **Ask before adding dependencies.** Get approval before installing a new
+  npm package.
+- **Verify before handoff.** Run `pnpm typecheck` with zero errors and
+  `pnpm lint --max-warnings=0`. Review your own `git diff` for unused imports,
+  dead code, and duplicated logic. Run the relevant tests and report results.
 
 ## Local development and release verification
 
@@ -46,6 +181,23 @@ production endpoints and credentials out of development runs. Confirm the
 affected flow and focused tests locally before any authorized production change.
 Follow the deployment runbook and report local verification and live results
 separately.
+
+### Production readiness
+
+- Put the real product entry point and its end-to-end acceptance criteria in
+  every coding Task Packet. Trace affected callers, persistence, existing data,
+  deployment artifacts, and failure paths before choosing the fix.
+- Fix the shared product path. Keep customer records, individual URLs, and
+  fixture-specific exceptions out of production code. An incident workaround
+  requires explicit approval, a regression check, and a removal condition.
+- Verify representative new and existing records through the normal entry point
+  with release-equivalent builds and service configuration. Check any affected
+  migrations, replica or worker wiring, assets, and cache behavior. Include
+  failure cases that could otherwise produce a false success.
+- Record local checks, release-artifact checks, and live checks separately. After
+  an authorized deployment, verify the running revision and the original user
+  flow before reporting the fix live. See [Twelve-Factor dev/prod parity](https://12factor.net/dev-prod-parity)
+  and [Google SRE canarying releases](https://sre.google/workbook/canarying-releases/).
 
 When someone asks how to sign in locally, direct them to
 [Local sign-in](http://localhost:8080/api/auth/local-sign-in) and tell them to
