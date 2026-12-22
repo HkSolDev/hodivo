@@ -506,8 +506,11 @@ test('approved government PDFs use the same proxy for saved and legacy reference
 });
 
 test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct and blocking SSRF', async (t) => {
-  const { signPaperPdfProxyUrl, verifySignedPaperPdfUrl, withSignedPaperReaderUrls } =
-    await import('../components/papers/paper-pdf-proxy.js');
+  const {
+    signPaperPdfProxyUrl,
+    verifySignedPaperPdfUrl,
+    withSignedPaperReaderUrls,
+  } = await import('../components/papers/paper-pdf-proxy.js');
 
   const externalPdf =
     'https://blogmedia.testbook.com/blog/wp-content/uploads/2021/05/ap-police-constable-prelims-6-jan-2016-b4a0b9a7.pdf';
@@ -524,7 +527,10 @@ test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct 
 
   const signedExternal = signPaperPdfProxyUrl(externalPdf);
   assert.ok(signedExternal?.startsWith('/api/papers/official-pdf?url='));
-  assert.equal(paperReaderPdfUrl(signedExternal, null, externalPdf), signedExternal);
+  assert.equal(
+    paperReaderPdfUrl(signedExternal, null, externalPdf),
+    signedExternal,
+  );
 
   const signedFromReader = withSignedPaperReaderUrls({
     id: 'p0',
@@ -546,7 +552,10 @@ test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct 
   assert.ok(signedArbitrary?.startsWith('/api/papers/official-pdf?url='));
   const parsed = new URL(`http://localhost${signedArbitrary}`);
   assert.equal(
-    verifySignedPaperPdfUrl(parsed.searchParams.get('url'), parsed.searchParams.get('sig')),
+    verifySignedPaperPdfUrl(
+      parsed.searchParams.get('url'),
+      parsed.searchParams.get('sig'),
+    ),
     arbitraryCdn,
   );
   assert.equal(
@@ -579,7 +588,9 @@ test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct 
         headers: { 'content-type': 'application/pdf' },
       }),
   );
-  const ok = await getOfficialPaperPdf(new Request(`http://localhost${signedExternal}`));
+  const ok = await getOfficialPaperPdf(
+    new Request(`http://localhost${signedExternal}`),
+  );
   assert.equal(ok.status, 200);
 
   const forged = await getOfficialPaperPdf(
