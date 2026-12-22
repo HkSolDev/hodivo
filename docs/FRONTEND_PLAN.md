@@ -891,3 +891,41 @@ The paper reader asks visitors to sign in before using Hodivo’s PDF download
 button. This gives readers a reason to create an account while keeping the
 paper page and inline preview publicly accessible. The preview still streams
 the original public PDF, so direct file URLs remain public.
+
+### Live Razorpay pilot release checks
+
+When enabled, Live Mode checkout is available to signed-in advertisers
+with an eligible draft they own. Configure these values on the backend:
+
+- `HODIVO_RAZORPAY_LIVE_KEY_ID` and `HODIVO_RAZORPAY_LIVE_KEY_SECRET` with
+  the matching Live Mode API credentials.
+- `HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET` with a dedicated signing secret,
+  separate from both the API secret and the Test Mode webhook secret.
+- `HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED=1` only when the pilot can
+  accept new payments. Omit the setting or use `0` while preparing.
+
+1. Apply the payment mode migration before deploying the API. Existing
+   reservations are Test Mode. Existing drafts can use the private R2 path
+   when enabled. Leave visitor delivery disabled.
+2. Deploy the API and verify the existing advertiser outbox publisher and
+   Redis worker before enabling new checkout. Register
+   `POST /api/webhooks/razorpay-live` on the API origin in Razorpay Live Mode
+   for `payment.captured`. Keep the Test Mode webhook on its existing path.
+3. Verify the budget screen shows the amount and reach estimates and opens
+   Razorpay directly from Continue to checkout. Verify signed-out access and
+   cross-owner requests are denied. Verify the page discloses paused delivery.
+   After authorization for the first live payment, check the provider
+   capture, the accepted payment and exact campaign credit on primary,
+   outbox consumption and owner-scoped readback in My ads.
+4. To pause the pilot, turn off the checkout flag while leaving live
+   credentials and webhook registration in place. Signed webhooks and
+   owner confirmations remain available for persisted live orders.
+   Reconcile late or missing deliveries against Razorpay using the saved
+   order and payment IDs before removing credentials.
+
+Refunds and disputes need an operator process before accepting pilot
+funds. A provider-side reversal does not automatically deduct a campaign
+credit. Keep delivery off, reconcile the Razorpay settlement and local
+ledger for every pilot payment or reversal, and keep checkout paused until
+any mismatch is resolved. This backend slice does not implement automatic
+refund accounting.

@@ -1,6 +1,7 @@
 import type { AdCampaignPaymentOrder } from '../../generated/prisma/index.js';
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma } from '../db.js';
+import { publishAdvertiserChanges } from './ad-replica.js';
 import { campaignSummary } from './ad-campaign.js';
 import {
   lockOwnedCampaign,
@@ -22,7 +23,11 @@ export async function campaignCheckoutStatus(
 ) {
   // This read-only path can neither reserve an order nor fund a campaign.
   const order = await prisma.adCampaignPaymentOrder.findFirst({
-    where: { campaignId: id, campaign: { authUserId, fundedPaise: 0n } },
+    where: {
+      campaignId: id,
+      mode: gateway.mode,
+      campaign: { authUserId, fundedPaise: 0n },
+    },
   });
   if (!order?.providerOrderId) return null;
 
@@ -57,7 +62,7 @@ export async function confirmCampaignPayment(
   callback?: NonNullable<ReturnType<typeof parseRazorpayCallback>>,
 ) {
   const order = await prisma.adCampaignPaymentOrder.findFirst({
-    where: { campaignId: id, campaign: { authUserId } },
+    where: { campaignId: id, mode: gateway.mode, campaign: { authUserId } },
   });
   if (!order?.providerOrderId) return null;
 
@@ -81,7 +86,7 @@ export async function confirmCampaignWebhook(
     where: { providerOrderId: orderId },
     include: { campaign: { select: { authUserId: true } } },
   });
-  if (!order) return;
+  if (!order || order.mode !== gateway.mode) return;
   // A delayed event can predate a refund, so fetch the current payment before funding.
   const payment = await gateway.fetchWebhookPayment(
     orderId,
@@ -169,6 +174,7 @@ async function recordCampaignPayments(
           providerOrderId: order.providerOrderId,
           amountPaise: order.amountPaise,
           currency: order.currency,
+          mode: order.mode,
           acceptedPaymentId: null,
         },
         data: { acceptedPaymentId: capture.id },
@@ -185,6 +191,7 @@ async function recordCampaignPayments(
     return current.map(({ status }) => status);
   });
   if (!statuses) return null;
+  if (statuses.includes('captured')) await publishAdvertiserChanges(authUserId);
   return {
     state: statuses.includes('captured')
       ? ('captured' as const)
@@ -222,6 +229,7 @@ export async function campaignPayment(
     : await prepareCampaignOrder(authUserId, id, gateway, retryAttempt);
   if (
     !order ||
+    order.mode !== gateway.mode ||
     (campaign.razorpayOrderId &&
       order.providerOrderId !== campaign.razorpayOrderId)
   )
@@ -252,6 +260,7 @@ async function prepareCampaignOrder(
     authUserId,
     campaignId,
     retryAttempt,
+    gateway.mode,
   );
   if (!reservation) return null;
 

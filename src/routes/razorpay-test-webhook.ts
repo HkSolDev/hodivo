@@ -3,12 +3,39 @@ import { confirmCampaignWebhook } from '../lib/ad-campaign-payment.js';
 import {
   matchesRazorpaySignature,
   parseRazorpayWebhook,
+  razorpayLiveWebhook,
   razorpayTestClient,
 } from '../lib/razorpay-test.js';
 
 export function registerRazorpayTestWebhook(
   app: FastifyInstance,
   secret: string,
+) {
+  registerRazorpayWebhook(
+    app,
+    '/api/webhooks/razorpay-test',
+    secret,
+    razorpayTestClient,
+  );
+}
+
+export function registerRazorpayLiveWebhook(app: FastifyInstance) {
+  const pilot = razorpayLiveWebhook();
+  if (pilot) {
+    registerRazorpayWebhook(
+      app,
+      '/api/webhooks/razorpay-live',
+      pilot.webhookSecret,
+      () => pilot.gateway,
+    );
+  }
+}
+
+function registerRazorpayWebhook(
+  app: FastifyInstance,
+  path: string,
+  secret: string,
+  getGateway: typeof razorpayTestClient,
 ) {
   app.register((scope, _options, ready) => {
     // Razorpay signs the original bytes, and other routes still need Fastify's JSON parser.
@@ -19,7 +46,7 @@ export function registerRazorpayTestWebhook(
       (_request, body, done) => done(null, body),
     );
     scope.post<{ Body: Buffer }>(
-      '/api/webhooks/razorpay-test',
+      path,
       { bodyLimit: 64 * 1024 },
       async (request, reply) => {
         if (
@@ -42,7 +69,7 @@ export function registerRazorpayTestWebhook(
         if (!webhook) return reply.code(400).send();
         if (!webhook.capture) return reply.code(204).send();
 
-        const gateway = razorpayTestClient();
+        const gateway = getGateway();
         if (!gateway) return reply.code(503).send();
         try {
           await confirmCampaignWebhook(

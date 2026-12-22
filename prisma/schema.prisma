@@ -1039,7 +1039,13 @@ enum AdCampaignPaymentAttemptStatus {
   failed
 }
 
+enum AdCampaignPaymentMode {
+  TEST
+  LIVE
+}
+
 model AdCampaignPaymentOrder {
+  mode AdCampaignPaymentMode @default(TEST)
   id              String                        @id @default(uuid()) @db.Uuid
   campaignId      String                        @unique @db.Uuid
   receipt         String                        @unique @db.VarChar(40)

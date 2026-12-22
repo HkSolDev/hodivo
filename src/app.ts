@@ -43,7 +43,10 @@ import {
   placePilotAd,
   recordPilotAd,
 } from './lib/ad-delivery-pilot.js';
-import { registerRazorpayTestWebhook } from './routes/razorpay-test-webhook.js';
+import {
+  registerRazorpayLiveWebhook,
+  registerRazorpayTestWebhook,
+} from './routes/razorpay-test-webhook.js';
 import { registerAdDraftRoutes } from './routes/ad-drafts.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
@@ -168,6 +171,7 @@ export function buildApp(
     });
   if (env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET)
     registerRazorpayTestWebhook(app, env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET);
+  registerRazorpayLiveWebhook(app);
   registerAppliedJobsRoutes(app, appAuth);
   registerTypingAttemptsRoutes(app, appAuth);
   registerTypingLeaderboardRoutes(app, appAuth);
