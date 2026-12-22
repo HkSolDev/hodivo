@@ -851,6 +851,9 @@ model MockQuestion {
   correctOptionId      String
   correctOptionIds     String[]   @default([])
   answerMatchMode      String     @default("exact")
+  questionType         String     @default("single-choice")
+  natMin               Float?
+  natMax               Float?
   explanation          String
   answerSource         String
   revision             Int        @default(1)

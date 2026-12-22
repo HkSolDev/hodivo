@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -34,7 +35,6 @@ except ImportError:
 _STATUS_TO_REASON: dict[str, ExcludedReason] = {
     "mta": "mta",
     "dropped": "dropped",
-    "nat": "nat",
 }
 
 PROVENANCE_RANK: dict[str, int] = {
@@ -78,12 +78,99 @@ def _build_excluded(
     )
 
 
+def _parse_finite_float(raw: object) -> float | None:
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, (int, float)):
+        val = float(raw)
+    elif isinstance(raw, str):
+        trimmed = raw.strip()
+        if not trimmed:
+            return None
+        try:
+            val = float(trimmed)
+        except ValueError:
+            return None
+    else:
+        return None
+    return val if math.isfinite(val) else None
+
+
+def _resolve_nat_entry(
+    question: DraftQuestion,
+    entry: AnswerKeyEntry,
+    answer_source: str,
+) -> tuple[float | None, float | None, str | None]:
+    """Return (natMin, natMax, error_note) for a NAT answer-key entry."""
+    if question.options:
+        return (
+            None,
+            None,
+            f"Draft has {len(question.options)} option(s) conflicting with {answer_source} NAT key",
+        )
+    if entry.correctOptionId is not None or entry.correctOptionIds:
+        return (
+            None,
+            None,
+            f"NAT key must not specify correctOptionId or correctOptionIds in {answer_source} key",
+        )
+    has_min = entry.minValue is not None
+    has_max = entry.maxValue is not None
+    if has_min or has_max:
+        if not (has_min and has_max):
+            return (
+                None,
+                None,
+                f"NAT key must provide both minValue and maxValue in {answer_source} key",
+            )
+        nat_min = _parse_finite_float(entry.minValue)
+        nat_max = _parse_finite_float(entry.maxValue)
+        if nat_min is None or nat_max is None:
+            return (
+                None,
+                None,
+                f"NAT key minValue/maxValue must be finite numbers in {answer_source} key "
+                f"(got minValue={entry.minValue!r}, maxValue={entry.maxValue!r})",
+            )
+        if nat_min > nat_max:
+            return (
+                None,
+                None,
+                f"NAT key minValue ({nat_min}) exceeds maxValue ({nat_max}) in {answer_source} key",
+            )
+        return nat_min, nat_max, None
+
+    if entry.value is not None:
+        parsed = _parse_finite_float(entry.value)
+        if parsed is None:
+            return (
+                None,
+                None,
+                f"NAT key value must be a finite number in {answer_source} key "
+                f"(got {entry.value!r})",
+            )
+        return parsed, parsed, None
+
+    return (
+        None,
+        None,
+        f"NAT key missing minValue/maxValue and value in {answer_source} key",
+    )
+
+
 def _resolve_valid_entry(
     question: DraftQuestion,
     entry: AnswerKeyEntry,
     answer_source: str,
 ) -> tuple[str | None, list[str] | None, str | None]:
     """Return (correctOptionId, correctOptionIds, error_note)."""
+    if question.questionType == "nat":
+        return (
+            None,
+            None,
+            f"Expected NAT key entry (status='nat') for NAT question in {answer_source} key, "
+            f"got status='{entry.status}'",
+        )
     valid_ids = {option.id for option in question.options}
 
     if question.questionType == "single-choice":
@@ -230,6 +317,47 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
             )
             continue
 
+        if entry.status == "nat":
+            nat_min, nat_max, nat_error = _resolve_nat_entry(
+                question, entry, key_doc.answerSource
+            )
+            if nat_error is not None or nat_min is None or nat_max is None:
+                parts = [
+                    f"Excluded by {key_doc.answerSource} answer key (status=nat)",
+                    nat_error or "invalid NAT key entry",
+                ]
+                if entry.value is not None and str(entry.value):
+                    parts.append(f"value={entry.value}")
+                if entry.notes:
+                    parts.append(entry.notes)
+                merged_excluded.append(
+                    _build_excluded(question, "nat", "; ".join(parts))
+                )
+                warnings.append(
+                    f"Q{question.sourceQuestionNumber}: {nat_error or 'invalid NAT key entry'}"
+                )
+                continue
+
+            filtered_review = [
+                flag for flag in question.needsReview if flag != "missing_answer_key"
+            ]
+            merged_questions.append(
+                question.model_copy(
+                    update={
+                        "questionType": "nat",
+                        "options": [],
+                        "correctOptionId": None,
+                        "correctOptionIds": None,
+                        "answerMatchMode": "exact",
+                        "natMin": nat_min,
+                        "natMax": nat_max,
+                        "answerSource": key_doc.answerSource,
+                        "needsReview": filtered_review,
+                    }
+                )
+            )
+            continue
+
         if entry.status == "or":
             or_ids, or_error = _resolve_or_entry(question, entry, key_doc.answerSource)
             if or_error is not None or or_ids is None:
@@ -237,7 +365,7 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
                     f"Excluded by {key_doc.answerSource} answer key (status=or)",
                     or_error or "invalid OR key entry",
                 ]
-                if entry.value:
+                if entry.value is not None and str(entry.value):
                     parts.append(f"value={entry.value}")
                 if entry.notes:
                     parts.append(entry.notes)
@@ -255,6 +383,8 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
                         "answerMatchMode": "any",
                         "correctOptionId": None,
                         "correctOptionIds": or_ids,
+                        "natMin": None,
+                        "natMax": None,
                         "answerSource": key_doc.answerSource,
                         "needsReview": filtered_review,
                     }
@@ -265,7 +395,7 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
         if entry.status in _STATUS_TO_REASON:
             reason = _STATUS_TO_REASON[entry.status]
             parts = [f"Excluded by {key_doc.answerSource} answer key (status={entry.status})"]
-            if entry.value:
+            if entry.value is not None and str(entry.value):
                 parts.append(f"value={entry.value}")
             if entry.notes:
                 parts.append(entry.notes)
@@ -292,6 +422,8 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
                     "answerMatchMode": "exact",
                     "correctOptionId": correct_id,
                     "correctOptionIds": correct_ids,
+                    "natMin": None,
+                    "natMax": None,
                     "answerSource": key_doc.answerSource,
                     "needsReview": filtered_review,
                 }

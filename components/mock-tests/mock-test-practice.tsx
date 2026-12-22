@@ -2,6 +2,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import {
+  isNatQuestion,
+  NAT_MAX_LENGTH,
+  normalizeNatInput,
+  parseNatAnswer,
+} from '../../src/lib/mock-test-nat';
 import type {
   ClientMockQuestion,
   ClientMockTestSet,
@@ -90,6 +96,87 @@ function ReviewOptionValue({
   );
 }
 
+function isNatPartialToken(trimmed: string): boolean {
+  return (
+    trimmed === '-' ||
+    trimmed === '+' ||
+    trimmed === '.' ||
+    trimmed === '-.' ||
+    trimmed === '+.'
+  );
+}
+
+function getNatValidationHint(
+  raw: string,
+): { tone: 'neutral' | 'error'; message: string } | null {
+  const trimmed = normalizeNatInput(raw);
+  if (trimmed === null) return null;
+  if (parseNatAnswer(raw) !== null) return null;
+  if (isNatPartialToken(trimmed)) {
+    return { tone: 'neutral', message: 'Finish entering a valid number.' };
+  }
+  return {
+    tone: 'error',
+    message: 'Use digits, optional sign, and decimal point only.',
+  };
+}
+
+function NatAnswerInput({
+  questionId,
+  questionNumber,
+  value,
+  onChange,
+}: {
+  questionId: string;
+  questionNumber: number;
+  value: string;
+  onChange: (nextValue: string) => void;
+}) {
+  const inputId = `nat-answer-${questionId}`;
+  const hintId = `nat-hint-${questionId}`;
+  const statusId = `nat-status-${questionId}`;
+  const hint = getNatValidationHint(value);
+
+  return (
+    <div className={styles.natField}>
+      <label htmlFor={inputId} className={styles.natLabel}>
+        Numerical answer
+      </label>
+      <input
+        id={inputId}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        spellCheck={false}
+        maxLength={NAT_MAX_LENGTH}
+        className={styles.natInput}
+        value={value}
+        placeholder="e.g. 14 or -3.25"
+        aria-label={`Question ${questionNumber} numerical answer`}
+        aria-describedby={hint ? `${hintId} ${statusId}` : hintId}
+        aria-invalid={hint?.tone === 'error' ? true : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <p id={hintId} className={styles.natHint}>
+        Enter a decimal number (no units or commas).
+      </p>
+      {hint ? (
+        <p
+          id={statusId}
+          role={hint.tone === 'error' ? 'alert' : 'status'}
+          className={
+            hint.tone === 'error'
+              ? styles.natFeedbackError
+              : styles.natFeedbackNeutral
+          }
+        >
+          {hint.message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function MockTestPractice({
   set,
   initialAttemptId,
@@ -110,6 +197,7 @@ export function MockTestPractice({
   const [resumeError, setResumeError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, MockTestAnswer>>({});
+  const [natDrafts, setNatDrafts] = useState<Record<string, string>>({});
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,6 +213,10 @@ export function MockTestPractice({
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const pendingSaveRef = useRef<Promise<boolean> | null>(null);
+  const natDebounceTimersRef = useRef<
+    Record<string, ReturnType<typeof setTimeout>>
+  >({});
+  const pendingNatPersistsRef = useRef<Map<string, string | null>>(new Map());
   const autoSubmittedRef = useRef(false);
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -165,6 +257,16 @@ export function MockTestPractice({
         if (data.questions) setAttemptQuestions(data.questions);
         if (data.selections) {
           setAnswers(data.selections);
+          const resumeQuestions = data.questions ?? set.questions;
+          const resumeById = new Map(resumeQuestions.map((q) => [q.id, q]));
+          const nextNatDrafts: Record<string, string> = {};
+          for (const [qId, val] of Object.entries(data.selections)) {
+            const q = resumeById.get(qId);
+            if (typeof val === 'string' && q && isNatQuestion(q)) {
+              nextNatDrafts[qId] = val;
+            }
+          }
+          setNatDrafts(nextNatDrafts);
         }
         if (Array.isArray(data.groupWindows)) {
           setGroupWindows(data.groupWindows);
@@ -235,14 +337,44 @@ export function MockTestPractice({
         )
       : allAttemptQuestions;
 
+  useEffect(() => {
+    const timers = natDebounceTimersRef.current;
+    const pending = pendingNatPersistsRef.current;
+    return () => {
+      for (const timer of Object.values(timers)) {
+        clearTimeout(timer);
+      }
+      pending.clear();
+    };
+  }, []);
+
+  const isQuestionAnswered = (question: ClientMockQuestion): boolean => {
+    if (isNatQuestion(question)) {
+      const draft = natDrafts[question.id];
+      if (draft !== undefined) {
+        return parseNatAnswer(draft) !== null;
+      }
+      const saved = answers[question.id];
+      return typeof saved === 'string' && parseNatAnswer(saved) !== null;
+    }
+    return Boolean(answers[question.id]?.length);
+  };
+
+  const isNatDraftInvalid = (question: ClientMockQuestion): boolean => {
+    if (!isNatQuestion(question)) return false;
+    const draft = natDrafts[question.id];
+    if (draft === undefined) return false;
+    const trimmed = normalizeNatInput(draft);
+    return trimmed !== null && parseNatAnswer(draft) === null;
+  };
+
   const safeIndex = Math.min(
     currentIndex,
     Math.max(0, activeQuestions.length - 1),
   );
   const currentQuestion = activeQuestions[safeIndex] ?? activeQuestions[0];
-  const answeredCount = activeQuestions.filter((q) =>
-    Boolean(answers[q.id]?.length),
-  ).length;
+  const answeredCount = activeQuestions.filter(isQuestionAnswered).length;
+  const invalidNatCount = activeQuestions.filter(isNatDraftInvalid).length;
   const blankCount = activeQuestions.length - answeredCount;
 
   const jumpToQuestion = (nextIndex: number) => {
@@ -292,6 +424,51 @@ export function MockTestPractice({
     });
   };
 
+  const clearNatTimer = (questionId: string) => {
+    const existing = natDebounceTimersRef.current[questionId];
+    if (existing !== undefined) {
+      clearTimeout(existing);
+      delete natDebounceTimersRef.current[questionId];
+    }
+  };
+
+  const clearAllNatTimers = () => {
+    for (const timer of Object.values(natDebounceTimersRef.current)) {
+      clearTimeout(timer);
+    }
+    natDebounceTimersRef.current = {};
+    pendingNatPersistsRef.current.clear();
+  };
+
+  const scheduleNatPersist = (questionId: string, value: string | null) => {
+    clearNatTimer(questionId);
+    pendingNatPersistsRef.current.set(questionId, value);
+    natDebounceTimersRef.current[questionId] = setTimeout(() => {
+      delete natDebounceTimersRef.current[questionId];
+      pendingNatPersistsRef.current.delete(questionId);
+      persistAnswer(questionId, value);
+    }, 350);
+  };
+
+  const handleNatChange = (questionId: string, raw: string) => {
+    setNatDrafts((prev) => ({ ...prev, [questionId]: raw }));
+    setConfirmingSkip(false);
+    const normalized = normalizeNatInput(raw);
+    if (normalized === null) {
+      setAnswers((prev) => ({ ...prev, [questionId]: null }));
+      scheduleNatPersist(questionId, null);
+      return;
+    }
+    if (parseNatAnswer(raw) !== null) {
+      setAnswers((prev) => ({ ...prev, [questionId]: normalized }));
+      scheduleNatPersist(questionId, normalized);
+      return;
+    }
+    // Partial or invalid draft: cancel any queued save and avoid HTTP 400.
+    clearNatTimer(questionId);
+    pendingNatPersistsRef.current.delete(questionId);
+  };
+
   const selectOption = (questionId: string, optionId: MockTestAnswer) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
     setConfirmingSkip(false);
@@ -299,6 +476,11 @@ export function MockTestPractice({
   };
 
   const clearOption = (questionId: string) => {
+    clearNatTimer(questionId);
+    pendingNatPersistsRef.current.delete(questionId);
+    setNatDrafts((prev) =>
+      Object.hasOwn(prev, questionId) ? { ...prev, [questionId]: '' } : prev,
+    );
     setAnswers((prev) => ({ ...prev, [questionId]: null }));
     setConfirmingSkip(false);
     persistAnswer(questionId, null);
@@ -308,6 +490,26 @@ export function MockTestPractice({
     setSubmitting(true);
     setError(null);
     try {
+      const sanitizedAnswers: Record<string, MockTestAnswer> = { ...answers };
+      const pendingNatEntries = Array.from(
+        pendingNatPersistsRef.current.entries(),
+      );
+      clearAllNatTimers();
+      for (const [qId, val] of pendingNatEntries) {
+        sanitizedAnswers[qId] = val;
+        persistAnswer(qId, val);
+      }
+      for (const question of allAttemptQuestions) {
+        if (!isNatQuestion(question)) continue;
+        const draft = natDrafts[question.id];
+        if (draft === undefined) continue;
+        const trimmed = normalizeNatInput(draft);
+        if (trimmed === null || parseNatAnswer(draft) === null) {
+          sanitizedAnswers[question.id] = null;
+        } else {
+          sanitizedAnswers[question.id] = trimmed;
+        }
+      }
       if (pendingSaveRef.current) {
         await pendingSaveRef.current;
       }
@@ -318,7 +520,7 @@ export function MockTestPractice({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             attemptId,
-            answers,
+            answers: sanitizedAnswers,
           }),
         },
       );
@@ -351,7 +553,7 @@ export function MockTestPractice({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (blankCount > 0 && !confirmingSkip) {
+    if ((blankCount > 0 || invalidNatCount > 0) && !confirmingSkip) {
       setConfirmingSkip(true);
       return;
     }
@@ -385,10 +587,12 @@ export function MockTestPractice({
     },
   ) => {
     autoSubmittedRef.current = false;
+    clearAllNatTimers();
     setAttemptId(nextAttemptId);
     setActiveIds(questionIds);
     setCurrentIndex(0);
     setAnswers({});
+    setNatDrafts({});
     setConfirmingSkip(false);
     setResult(null);
     setError(null);
@@ -605,7 +809,7 @@ export function MockTestPractice({
       <nav className={styles.navigator} aria-label="Question navigator">
         {activeQuestions.map((question, idx) => {
           const isCurrent = idx === currentIndex;
-          const isAnswered = Boolean(answers[question.id]?.length);
+          const isAnswered = isQuestionAnswered(question);
           return (
             <button
               key={question.id}
@@ -641,7 +845,12 @@ export function MockTestPractice({
             <span>· {currentQuestion.sectionLabel}</span>
             <span>· {currentQuestion.topicLabel}</span>
           </div>
-          {selected?.length ? (
+          {(
+            isNatQuestion(currentQuestion)
+              ? (natDrafts[currentQuestion.id]?.length ?? 0) > 0 ||
+                Boolean(selected?.length)
+              : Boolean(selected?.length)
+          ) ? (
             <button
               type="button"
               className={styles.clearButton}
@@ -660,68 +869,82 @@ export function MockTestPractice({
           fallbackAlt={`Diagram for question ${currentIndex + 1}`}
         />
 
-        <fieldset
-          className={styles.optionsList}
-          aria-label={`Question ${currentIndex + 1} options`}
-        >
-          <legend>
-            {currentQuestion.allowsMultiple
-              ? 'Select all that apply'
-              : 'Select one answer'}
-          </legend>
-          {currentQuestion.options.map((option) => {
-            const selectedIds = Array.isArray(selected) ? selected : [];
-            const isSelected = currentQuestion.allowsMultiple
-              ? selectedIds.includes(option.id)
-              : selected === option.id;
-            const optionDiagramSrc = resolveDiagramImageSrc(option);
-            const hasText = option.text.trim().length > 0;
-            const optionAriaLabel = !hasText
-              ? `Option ${option.id.toUpperCase()}: ${option.diagramAlt?.trim() || 'Diagram option'}`
-              : undefined;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                className={styles.optionButton}
-                role={currentQuestion.allowsMultiple ? 'checkbox' : undefined}
-                aria-label={optionAriaLabel}
-                aria-checked={
-                  currentQuestion.allowsMultiple ? isSelected : undefined
-                }
-                aria-pressed={
-                  currentQuestion.allowsMultiple ? undefined : isSelected
-                }
-                onClick={() =>
-                  selectOption(
-                    currentQuestion.id,
-                    currentQuestion.allowsMultiple
-                      ? isSelected
-                        ? selectedIds.filter((id) => id !== option.id)
-                        : [...selectedIds, option.id]
-                      : option.id,
-                  )
-                }
-              >
-                <span className={styles.optionKey} aria-hidden="true">
-                  {option.id.toUpperCase()}
-                </span>
-                <span className={styles.optionContent}>
-                  {hasText ? <span>{option.text}</span> : null}
-                  {optionDiagramSrc ? (
-                    <QuestionDiagram
-                      diagramUrl={option.diagramUrl}
-                      diagramSvg={option.diagramSvg}
-                      diagramAlt={option.diagramAlt}
-                      fallbackAlt={`Option ${option.id.toUpperCase()} diagram`}
-                      variant="option"
-                    />
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
-        </fieldset>
+        {isNatQuestion(currentQuestion) ? (
+          <NatAnswerInput
+            questionId={currentQuestion.id}
+            questionNumber={currentIndex + 1}
+            value={
+              natDrafts[currentQuestion.id] ??
+              (typeof selected === 'string' ? selected : '')
+            }
+            onChange={(nextValue) =>
+              handleNatChange(currentQuestion.id, nextValue)
+            }
+          />
+        ) : (
+          <fieldset
+            className={styles.optionsList}
+            aria-label={`Question ${currentIndex + 1} options`}
+          >
+            <legend>
+              {currentQuestion.allowsMultiple
+                ? 'Select all that apply'
+                : 'Select one answer'}
+            </legend>
+            {currentQuestion.options.map((option) => {
+              const selectedIds = Array.isArray(selected) ? selected : [];
+              const isSelected = currentQuestion.allowsMultiple
+                ? selectedIds.includes(option.id)
+                : selected === option.id;
+              const optionDiagramSrc = resolveDiagramImageSrc(option);
+              const hasText = option.text.trim().length > 0;
+              const optionAriaLabel = !hasText
+                ? `Option ${option.id.toUpperCase()}: ${option.diagramAlt?.trim() || 'Diagram option'}`
+                : undefined;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={styles.optionButton}
+                  role={currentQuestion.allowsMultiple ? 'checkbox' : undefined}
+                  aria-label={optionAriaLabel}
+                  aria-checked={
+                    currentQuestion.allowsMultiple ? isSelected : undefined
+                  }
+                  aria-pressed={
+                    currentQuestion.allowsMultiple ? undefined : isSelected
+                  }
+                  onClick={() =>
+                    selectOption(
+                      currentQuestion.id,
+                      currentQuestion.allowsMultiple
+                        ? isSelected
+                          ? selectedIds.filter((id) => id !== option.id)
+                          : [...selectedIds, option.id]
+                        : option.id,
+                    )
+                  }
+                >
+                  <span className={styles.optionKey} aria-hidden="true">
+                    {option.id.toUpperCase()}
+                  </span>
+                  <span className={styles.optionContent}>
+                    {hasText ? <span>{option.text}</span> : null}
+                    {optionDiagramSrc ? (
+                      <QuestionDiagram
+                        diagramUrl={option.diagramUrl}
+                        diagramSvg={option.diagramSvg}
+                        diagramAlt={option.diagramAlt}
+                        fallbackAlt={`Option ${option.id.toUpperCase()} diagram`}
+                        variant="option"
+                      />
+                    ) : null}
+                  </span>
+                </button>
+              );
+            })}
+          </fieldset>
+        )}
 
         <div className={styles.pagerRow}>
           <button
@@ -743,15 +966,31 @@ export function MockTestPractice({
         </div>
       </article>
 
-      {confirmingSkip && blankCount > 0 ? (
+      {confirmingSkip && (blankCount > 0 || invalidNatCount > 0) ? (
         <p className="notice" role="status">
-          <strong>
-            {blankCount} {blankCount === 1 ? 'question is' : 'questions are'}{' '}
-            blank
-          </strong>{' '}
-          and will be counted as skipped. Click{' '}
-          <strong>Confirm &amp; submit</strong> to finish, or use the navigator
-          to answer them.
+          {invalidNatCount > 0 ? (
+            <>
+              <strong>
+                {invalidNatCount}{' '}
+                {invalidNatCount === 1
+                  ? 'numerical answer is'
+                  : 'numerical answers are'}{' '}
+                incomplete or invalid
+              </strong>{' '}
+              and will be submitted as blank.{' '}
+            </>
+          ) : null}
+          {blankCount > 0 ? (
+            <>
+              <strong>
+                {blankCount}{' '}
+                {blankCount === 1 ? 'question is' : 'questions are'} blank
+              </strong>{' '}
+              and will be counted as skipped.{' '}
+            </>
+          ) : null}
+          Click <strong>Confirm &amp; submit</strong> to finish, or use the
+          navigator to review them.
         </p>
       ) : null}
 
@@ -770,7 +1009,7 @@ export function MockTestPractice({
           <span>
             {submitting
               ? 'Checking answers…'
-              : confirmingSkip && blankCount > 0
+              : confirmingSkip && (blankCount > 0 || invalidNatCount > 0)
                 ? 'Confirm & submit'
                 : 'Submit answers'}
           </span>
@@ -989,70 +1228,98 @@ export function MockTestResultsView({
               ) : null}
 
               <div className={styles.reviewDetails}>
-                <div className={styles.reviewRow}>
-                  <span className={styles.reviewLabel}>Your answer:</span>
-                  <span>
-                    {question ? (
-                      item.selectedOptionIds?.length ? (
-                        item.selectedOptionIds.map((id, idx) => (
-                          <React.Fragment key={id}>
-                            {idx > 0 ? ', ' : null}
+                {isNatQuestion(item) ? (
+                  <>
+                    <div className={styles.reviewRow}>
+                      <span className={styles.reviewLabel}>Your answer:</span>
+                      <span>{item.submittedText ?? 'Skipped'}</span>
+                    </div>
+                    <div className={styles.reviewRow}>
+                      <span className={styles.reviewLabel}>
+                        {item.natRange &&
+                        item.natRange.min === item.natRange.max
+                          ? 'Accepted value:'
+                          : 'Accepted range:'}
+                      </span>
+                      <strong>
+                        {item.natRange
+                          ? item.natRange.min === item.natRange.max
+                            ? String(item.natRange.min)
+                            : `${item.natRange.min} to ${item.natRange.max}`
+                          : 'Unavailable'}
+                      </strong>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className={styles.reviewRow}>
+                      <span className={styles.reviewLabel}>Your answer:</span>
+                      <span>
+                        {question ? (
+                          item.selectedOptionIds?.length ? (
+                            item.selectedOptionIds.map((id, idx) => (
+                              <React.Fragment key={id}>
+                                {idx > 0 ? ', ' : null}
+                                <ReviewOptionValue
+                                  question={question}
+                                  optionId={id}
+                                />
+                              </React.Fragment>
+                            ))
+                          ) : (
                             <ReviewOptionValue
                               question={question}
-                              optionId={id}
+                              optionId={item.selectedOptionId}
                             />
-                          </React.Fragment>
-                        ))
-                      ) : (
-                        <ReviewOptionValue
-                          question={question}
-                          optionId={item.selectedOptionId}
-                        />
-                      )
-                    ) : (
-                      item.selectedOptionIds?.join(', ') ||
-                      item.selectedOptionId ||
-                      'Skipped'
-                    )}
-                  </span>
-                </div>
-                <div className={styles.reviewRow}>
-                  <span className={styles.reviewLabel}>
-                    {item.acceptedOptionIds
-                      ? item.answerMatchMode === 'any'
-                        ? 'Accepted answer:'
-                        : 'Accepted options:'
-                      : 'Correct answer:'}
-                  </span>
-                  <strong>
-                    {question ? (
-                      item.acceptedOptionIds ? (
-                        item.acceptedOptionIds.map((id, idx) => (
-                          <React.Fragment key={id}>
-                            {idx > 0
-                              ? item.answerMatchMode === 'any'
-                                ? ' or '
-                                : ', '
-                              : null}
+                          )
+                        ) : (
+                          item.selectedOptionIds?.join(', ') ||
+                          item.selectedOptionId ||
+                          'Skipped'
+                        )}
+                      </span>
+                    </div>
+                    <div className={styles.reviewRow}>
+                      <span className={styles.reviewLabel}>
+                        {item.acceptedOptionIds?.length
+                          ? item.answerMatchMode === 'any'
+                            ? 'Accepted answer:'
+                            : 'Accepted options:'
+                          : 'Correct answer:'}
+                      </span>
+                      <strong>
+                        {question ? (
+                          item.acceptedOptionIds?.length ? (
+                            item.acceptedOptionIds.map((id, idx) => (
+                              <React.Fragment key={id}>
+                                {idx > 0
+                                  ? item.answerMatchMode === 'any'
+                                    ? ' or '
+                                    : ', '
+                                  : null}
+                                <ReviewOptionValue
+                                  question={question}
+                                  optionId={id}
+                                />
+                              </React.Fragment>
+                            ))
+                          ) : (
                             <ReviewOptionValue
                               question={question}
-                              optionId={id}
+                              optionId={item.derivedAnswerOptionId}
                             />
-                          </React.Fragment>
-                        ))
-                      ) : (
-                        <ReviewOptionValue
-                          question={question}
-                          optionId={item.derivedAnswerOptionId}
-                        />
-                      )
-                    ) : (
-                      (item.acceptedOptionIds?.join(
-                        item.answerMatchMode === 'any' ? ' or ' : ', ',
-                      ) ?? item.derivedAnswerOptionId)
-                    )}
-                  </strong>
-                </div>
+                          )
+                        ) : item.acceptedOptionIds?.length ? (
+                          item.acceptedOptionIds.join(
+                            item.answerMatchMode === 'any' ? ' or ' : ', ',
+                          )
+                        ) : (
+                          item.derivedAnswerOptionId
+                        )}
+                      </strong>
+                    </div>
+                  </>
+                )}
                 {item.explanation ? (
                   <div className={styles.reviewRow}>
                     <span className={styles.reviewLabel}>Explanation:</span>

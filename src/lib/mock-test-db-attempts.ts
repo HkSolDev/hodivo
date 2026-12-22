@@ -14,9 +14,12 @@ import {
   formatMockTestLabel,
   gradeQuestionList,
   isMultiSelectQuestion,
+  isNatQuestion,
   MockTestValidationError,
+  resolveQuestionType,
   type AnswerMatchMode,
   type ClientMockTestSet,
+  type MockQuestionType,
   type MockTestAnswer,
   validateMockTestAnswer,
   type MockTestExamCatalogueItem,
@@ -40,7 +43,7 @@ interface DbMockTestStoredQuestion {
   sourcePaperId: string;
   sourceQuestionNumber: number;
   officialQuestionId: string | null;
-  questionType: 'single-choice';
+  questionType: MockQuestionType;
   sectionId: string;
   topicId: string;
   language: string;
@@ -52,6 +55,8 @@ interface DbMockTestStoredQuestion {
   correctOptionId: string;
   correctOptionIds?: string[];
   answerMatchMode?: AnswerMatchMode;
+  natMin?: number | null;
+  natMax?: number | null;
   explanation: string;
   answerSource: 'derived' | 'official_provisional' | 'official_final';
 }
@@ -328,13 +333,14 @@ function sanitizeOption(opt: DbMockTestOption): DbMockTestOption {
   };
 }
 
-function toStoredQuestion(row: {
+export function toStoredQuestion(row: {
   id: string;
   sourcePaperId: string;
   sourceQuestionNumber: number;
   section: string;
   topic: string;
   language: string;
+  questionType?: string | null;
   prompt: string;
   diagramUrl?: string | null;
   diagramSvg?: string | null;
@@ -343,15 +349,43 @@ function toStoredQuestion(row: {
   correctOptionId: string;
   correctOptionIds?: string[];
   answerMatchMode?: string;
+  natMin?: number | null;
+  natMax?: number | null;
   explanation: string;
   answerSource: string;
 }): DbMockTestStoredQuestion {
+  const questionType = resolveQuestionType(row);
+  if (questionType === 'nat') {
+    return {
+      id: row.id,
+      sourcePaperId: row.sourcePaperId,
+      sourceQuestionNumber: row.sourceQuestionNumber,
+      officialQuestionId: null,
+      questionType: 'nat',
+      sectionId: row.section,
+      topicId: row.topic,
+      language: row.language,
+      prompt: row.prompt,
+      ...pickSafeOptionalDiagramFields(row),
+      options: [],
+      correctOptionId: '',
+      ...(typeof row.natMin === 'number' && Number.isFinite(row.natMin)
+        ? { natMin: row.natMin }
+        : {}),
+      ...(typeof row.natMax === 'number' && Number.isFinite(row.natMax)
+        ? { natMax: row.natMax }
+        : {}),
+      explanation: row.explanation,
+      answerSource:
+        row.answerSource as DbMockTestStoredQuestion['answerSource'],
+    };
+  }
   return {
     id: row.id,
     sourcePaperId: row.sourcePaperId,
     sourceQuestionNumber: row.sourceQuestionNumber,
     officialQuestionId: null,
-    questionType: 'single-choice',
+    questionType,
     sectionId: row.section,
     topicId: row.topic,
     language: row.language,
@@ -370,6 +404,7 @@ function toStoredQuestion(row: {
 
 export interface SanitizedMockQuestion {
   allowsMultiple?: boolean;
+  questionType?: MockQuestionType;
   id: string;
   sourcePaperId: string;
   sourceQuestionNumber: number;
@@ -387,6 +422,21 @@ export interface SanitizedMockQuestion {
 export function toSanitizedQuestion(
   q: DbMockTestStoredQuestion,
 ): SanitizedMockQuestion {
+  if (isNatQuestion(q)) {
+    return {
+      questionType: 'nat',
+      id: q.id,
+      sourcePaperId: q.sourcePaperId,
+      sourceQuestionNumber: q.sourceQuestionNumber,
+      sectionId: q.sectionId,
+      topicId: q.topicId,
+      language: q.language,
+      prompt: q.prompt,
+      ...pickSafeOptionalDiagramFields(q),
+      options: [],
+      answerSource: q.answerSource,
+    };
+  }
   return {
     id: q.id,
     sourcePaperId: q.sourcePaperId,
@@ -1222,19 +1272,36 @@ export function createMockTestDbAttemptStore(
             : 'Timed paper with official marking rules and server-enforced section timers.'
           : 'Untimed practice with official final keys.',
         questionCount: resolved.questions.length,
-        questions: resolved.questions.map((q) => ({
-          id: q.id,
-          sourcePaperId: q.sourcePaperId,
-          sourceQuestionNumber: q.sourceQuestionNumber,
-          sectionId: q.sectionId,
-          sectionLabel: formatMockTestLabel(q.sectionId),
-          topicId: q.topicId,
-          topicLabel: formatMockTestLabel(q.topicId),
-          prompt: q.prompt,
-          ...pickSafeOptionalDiagramFields(q),
-          options: q.options.map(sanitizeOption),
-          ...(isMultiSelectQuestion(q) ? { allowsMultiple: true } : {}),
-        })),
+        questions: resolved.questions.map((q) => {
+          if (isNatQuestion(q)) {
+            return {
+              questionType: 'nat' as const,
+              id: q.id,
+              sourcePaperId: q.sourcePaperId,
+              sourceQuestionNumber: q.sourceQuestionNumber,
+              sectionId: q.sectionId,
+              sectionLabel: formatMockTestLabel(q.sectionId),
+              topicId: q.topicId,
+              topicLabel: formatMockTestLabel(q.topicId),
+              prompt: q.prompt,
+              ...pickSafeOptionalDiagramFields(q),
+              options: [],
+            };
+          }
+          return {
+            id: q.id,
+            sourcePaperId: q.sourcePaperId,
+            sourceQuestionNumber: q.sourceQuestionNumber,
+            sectionId: q.sectionId,
+            sectionLabel: formatMockTestLabel(q.sectionId),
+            topicId: q.topicId,
+            topicLabel: formatMockTestLabel(q.topicId),
+            prompt: q.prompt,
+            ...pickSafeOptionalDiagramFields(q),
+            options: q.options.map(sanitizeOption),
+            ...(isMultiSelectQuestion(q) ? { allowsMultiple: true } : {}),
+          };
+        }),
         isTimed: Boolean(rule),
         ruleVersionId: rule?.id ?? null,
         ruleLabel: rule?.version ?? null,

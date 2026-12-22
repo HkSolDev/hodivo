@@ -20,6 +20,7 @@ COPY src/lib/indexnow.ts ./src/lib/indexnow.ts
 COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
 COPY src/lib/affiliate-recommendations.ts ./src/lib/affiliate-recommendations.ts
 COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts
+COPY src/lib/mock-test-nat.ts ./src/lib/mock-test-nat.ts
 COPY src/lib/mock-test-diagrams.ts ./src/lib/mock-test-diagrams.ts
 COPY src/lib/mock-test-rules.ts ./src/lib/mock-test-rules.ts
 COPY src/lib/mock-test-timed-demo.ts ./src/lib/mock-test-timed-demo.ts

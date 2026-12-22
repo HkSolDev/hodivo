@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -21,6 +22,7 @@ ExcludedReason = Literal[
 AnswerSource = Literal["derived", "official_provisional", "official_final"]
 OfficialAnswerSource = Literal["official_final", "official_provisional"]
 AnswerMatchMode = Literal["exact", "any"]
+QuestionType = Literal["single-choice", "multi-select", "nat"]
 
 
 class DiagramBox(BaseModel):
@@ -89,19 +91,28 @@ class DraftQuestion(BaseModel):
     sectionId: str = Field(min_length=1)
     topicId: str | None = None
     language: str = "en"
-    questionType: Literal["single-choice", "multi-select"] = "single-choice"
+    questionType: QuestionType = "single-choice"
     prompt: str
     diagrams: list[DiagramBox] = Field(default_factory=list)
     diagramCropPath: str | None = None
     diagramUrl: str | None = None
     diagramAlt: str | None = None
-    options: list[DraftOption] = Field(min_length=2)
+    options: list[DraftOption] = Field(default_factory=list)
     correctOptionId: str | None = None
     correctOptionIds: list[str] | None = None
     answerMatchMode: AnswerMatchMode = "exact"
+    natMin: float | None = None
+    natMax: float | None = None
     answerSource: AnswerSource = "derived"
     explanation: str = ""
     needsReview: list[str] = Field(default_factory=list)
+
+    @field_validator("natMin", "natMax", mode="before")
+    @classmethod
+    def reject_bool_nat_bounds(cls, value: Any) -> Any:
+        if isinstance(value, bool):
+            raise ValueError("natMin/natMax must be finite numbers, not booleans")
+        return value
 
     @field_validator("prompt")
     @classmethod
@@ -109,6 +120,49 @@ class DraftQuestion(BaseModel):
         if not value.strip():
             raise ValueError("prompt must not be blank")
         return value
+
+    @model_validator(mode="after")
+    def validate_question_type_fields(self) -> DraftQuestion:
+        if self.questionType == "nat":
+            if self.options:
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: NAT questions must have empty options"
+                )
+            if self.correctOptionId is not None:
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: NAT questions forbid correctOptionId"
+                )
+            if self.correctOptionIds:
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: NAT questions forbid non-empty correctOptionIds"
+                )
+            if self.answerMatchMode != "exact":
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: NAT questions require answerMatchMode='exact'"
+                )
+            if self.natMin is not None or self.natMax is not None:
+                if self.natMin is None or self.natMax is None:
+                    raise ValueError(
+                        f"question {self.sourceQuestionNumber}: NAT requires both natMin and natMax when either is set"
+                    )
+                if not (math.isfinite(self.natMin) and math.isfinite(self.natMax)):
+                    raise ValueError(
+                        f"question {self.sourceQuestionNumber}: natMin and natMax must be finite numbers"
+                    )
+                if self.natMin > self.natMax:
+                    raise ValueError(
+                        f"question {self.sourceQuestionNumber}: natMin ({self.natMin}) must be <= natMax ({self.natMax})"
+                    )
+        else:
+            if len(self.options) < 2:
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: non-NAT questions must have at least 2 options"
+                )
+            if self.natMin is not None or self.natMax is not None:
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: natMin and natMax are only allowed on NAT questions"
+                )
+        return self
 
     @model_validator(mode="after")
     def validate_unique_option_ids(self) -> DraftQuestion:
@@ -236,8 +290,17 @@ class AnswerKeyEntry(BaseModel):
     status: Literal["ok", "mta", "or", "nat", "dropped"] = "ok"
     correctOptionId: str | None = None
     correctOptionIds: list[str] | None = None
-    value: str | None = None
+    value: str | float | None = None
+    minValue: float | str | None = None
+    maxValue: float | str | None = None
     notes: str = ""
+
+    @field_validator("value", "minValue", "maxValue", mode="before")
+    @classmethod
+    def reject_bool_numeric_key_fields(cls, value: Any) -> Any:
+        if isinstance(value, bool):
+            raise ValueError("answer key numeric fields must not be booleans")
+        return value
 
 
 class AnswerKeyDocument(BaseModel):
@@ -267,6 +330,8 @@ def dump_clean_draft(paper: DraftPaper) -> dict[str, Any]:
     for question in payload.get("questions", []):
         if question.get("answerMatchMode") == "exact":
             question.pop("answerMatchMode", None)
+        if question.get("questionType") == "nat" and not question.get("correctOptionIds"):
+            question.pop("correctOptionIds", None)
         for option in question.get("options", []):
             if not option.get("diagrams"):
                 option.pop("diagrams", None)
