@@ -18,6 +18,7 @@ import {
 } from '../lib/ad-campaign-payment.js';
 import {
   parseRazorpayCallback,
+  razorpayLivePilot,
   razorpayTestClient,
 } from '../lib/razorpay-test.js';
 
@@ -25,6 +26,7 @@ export function registerAdCampaignRoutes(
   app: FastifyInstance,
   auth: AppAuth | null,
 ) {
+  const livePilot = razorpayLivePilot();
   const checkSession = createSessionGuard(auth);
   const preHandler: typeof checkSession = async (request, reply) => {
     reply.header('cache-control', 'private, no-store');
@@ -34,7 +36,11 @@ export function registerAdCampaignRoutes(
   app.get('/api/ad-campaigns', { preHandler }, async (request, reply) => {
     if (!request.authUserId)
       return reply.code(401).send({ error: 'Sign in to see your campaigns.' });
-    if (!isLocalAdvertiserEnabled()) return [];
+    if (
+      !isLocalAdvertiserEnabled() &&
+      !livePilot?.userIds.has(request.authUserId)
+    )
+      return [];
     return listLocalCampaigns(request.authUserId);
   });
 
@@ -49,7 +55,13 @@ export function registerAdCampaignRoutes(
         return reply
           .code(401)
           .send({ error: 'Sign in to save your campaign.' });
-      if (!isLocalAdvertiserEnabled())
+      if (
+        !isLocalAdvertiserEnabled() &&
+        !(
+          livePilot?.checkoutEnabled &&
+          livePilot.userIds.has(request.authUserId)
+        )
+      )
         return reply
           .code(503)
           .send({ error: 'Campaign setup is unavailable.' });
@@ -85,11 +97,16 @@ export function registerAdCampaignRoutes(
           return reply
             .code(401)
             .send({ error: 'Sign in to fund your campaign.' });
-        const gateway = isLocalAdvertiserEnabled() && razorpayTestClient();
+        const gateway = isLocalAdvertiserEnabled()
+          ? razorpayTestClient()
+          : livePilot?.userIds.has(request.authUserId) &&
+              (action === 'confirm' || livePilot.checkoutEnabled)
+            ? livePilot.gateway
+            : null;
         if (!gateway)
           return reply
             .code(503)
-            .send({ error: 'Razorpay Test Mode is unavailable.' });
+            .send({ error: 'Razorpay checkout is unavailable.' });
         if (!adUuid.test(request.params.id))
           return reply.code(404).send({ error: 'Campaign unavailable.' });
         let retryAttempt: number | undefined;

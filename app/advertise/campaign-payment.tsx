@@ -24,7 +24,7 @@ function paymentStatus(
 ) {
   if (pending === 'prepare') return 'Preparing checkout…';
   if (pending === 'status') return 'Checking checkout status…';
-  if (pending === 'check') return 'Checking test payment…';
+  if (pending === 'check') return 'Checking payment…';
   if (pending === 'pay') return 'Opening Razorpay Checkout…';
   if (preparation === 'preparing') return 'Preparing checkout';
   if (preparation === 'ready') return 'Checkout ready';
@@ -103,11 +103,11 @@ export function CampaignPayment({ campaign }: { campaign: AdCampaignSummary }) {
         {pending
           ? paymentStatus(pending, preparation)
           : confirmation === 'captured'
-            ? 'Test payment verified'
+            ? 'Payment verified'
             : paymentPending
               ? 'Check payment status before retrying'
               : confirmation === 'failed'
-                ? 'Test payment failed'
+                ? 'Payment failed'
                 : paymentStatus(pending, preparation)}
       </p>
       {preparation !== 'ready' && (

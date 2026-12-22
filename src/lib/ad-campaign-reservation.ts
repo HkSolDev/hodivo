@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../db.js';
-import type { Prisma } from '../../generated/prisma/index.js';
+import type {
+  AdCampaignPaymentMode,
+  Prisma,
+} from '../../generated/prisma/index.js';
 
 export async function lockOwnedCampaign(
   transaction: Prisma.TransactionClient,
@@ -27,6 +30,7 @@ export async function reserveCampaignOrder(
   authUserId: string,
   campaignId: string,
   retryAttempt?: number,
+  mode: AdCampaignPaymentMode = 'TEST',
 ) {
   return prisma.$transaction(async (transaction) => {
     const campaign = await lockOwnedCampaign(
@@ -34,12 +38,14 @@ export async function reserveCampaignOrder(
       authUserId,
       campaignId,
     );
-    if (!campaign || campaign.razorpayOrderId) return null;
+    if (!campaign || campaign.razorpayOrderId || campaign.fundedPaise > 0n)
+      return null;
 
     const savedOrder = await transaction.adCampaignPaymentOrder.findUnique({
       where: { campaignId },
     });
     if (savedOrder) {
+      if (savedOrder.mode !== mode) return null;
       if (
         savedOrder.providerOrderId === null &&
         savedOrder.creationRejected &&
@@ -61,7 +67,13 @@ export async function reserveCampaignOrder(
     // The saved UUID doubles as the stable merchant receipt for recovery.
     const id = randomUUID();
     const order = await transaction.adCampaignPaymentOrder.create({
-      data: { id, campaignId, receipt: id, amountPaise: campaign.budgetPaise },
+      data: {
+        id,
+        campaignId,
+        mode,
+        receipt: id,
+        amountPaise: campaign.budgetPaise,
+      },
     });
     return { order, created: true };
   });

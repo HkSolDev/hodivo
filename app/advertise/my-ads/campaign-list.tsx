@@ -82,9 +82,7 @@ export function CampaignList({
           );
         })}
       </ul>
-      <p className={styles.subtitle}>
-        Campaigns in this local preview use test payments and do not serve ads.
-      </p>
+      <p className={styles.subtitle}>Pilot campaigns do not serve ads.</p>
     </section>
   );
 }

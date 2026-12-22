@@ -147,7 +147,49 @@ export function razorpayTestClient() {
   const key = process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
   const secret = process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
   if (!key || !/^rzp_test_[a-zA-Z0-9]+$/.test(key) || !secret) return null;
+  return razorpayClient(key, secret, 'TEST');
+}
 
+export function razorpayLiveWebhook(env: NodeJS.ProcessEnv = process.env) {
+  const key = env.HODIVO_RAZORPAY_LIVE_KEY_ID;
+  const secret = env.HODIVO_RAZORPAY_LIVE_KEY_SECRET;
+  const webhookSecret = env.HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET;
+  if (
+    env.NODE_ENV !== 'production' ||
+    !key ||
+    !/^rzp_live_[a-zA-Z0-9]+$/.test(key) ||
+    !secret?.trim() ||
+    !webhookSecret?.trim() ||
+    secret === webhookSecret ||
+    env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET === webhookSecret
+  )
+    return null;
+
+  return { gateway: razorpayClient(key, secret, 'LIVE'), webhookSecret };
+}
+
+export function razorpayLivePilot(env: NodeJS.ProcessEnv = process.env) {
+  const webhook = razorpayLiveWebhook(env);
+  const ids = env.HODIVO_RAZORPAY_LIVE_PILOT_USER_IDS?.split(',').map((id) =>
+    id.trim(),
+  );
+  if (
+    !webhook ||
+    !ids?.length ||
+    ids.length > 2 ||
+    ids.some((id) => !/^[a-zA-Z0-9_-]+$/.test(id)) ||
+    new Set(ids).size !== ids.length
+  )
+    return null;
+
+  return {
+    gateway: webhook.gateway,
+    userIds: new Set(ids),
+    checkoutEnabled: env.HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED === '1',
+  };
+}
+
+function razorpayClient(key: string, secret: string, mode: 'TEST' | 'LIVE') {
   async function request(
     path: string,
     body?: object,
@@ -193,6 +235,7 @@ export function razorpayTestClient() {
 
   return {
     key,
+    mode,
     async createOrder(receipt: string, amount: number) {
       return readOrder(
         await request('orders', {
