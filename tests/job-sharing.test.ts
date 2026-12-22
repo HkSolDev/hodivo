@@ -70,6 +70,26 @@ test('job metadata uses the reviewed SEO title and a job-specific image', () => 
   );
 });
 
+test('job metadata fallback avoids duplicating organization and respects title length budget', () => {
+  const deduped = jobMetadata({
+    id: 'one',
+    postName: 'PGIMER Chandigarh Pharmacist Recruitment 2026',
+    organization: 'PGIMER Chandigarh',
+  });
+  assert.equal(deduped.title, 'PGIMER Chandigarh Pharmacist Recruitment 2026');
+
+  const trimmed = jobMetadata({
+    id: 'two',
+    postName:
+      'Senior Technical Assistant (Civil & Electrical) Recruitment 2026',
+    organization: 'National Highways Authority of India',
+  });
+  assert.ok(
+    String(trimmed.title).length <= 60,
+    `Expected <= 60 chars, got ${String(trimmed.title).length}: ${trimmed.title}`,
+  );
+});
+
 test('missing origin does not invent public URLs; invalid or staging configured origin fails', () => {
   assert.equal(
     jobMetadata({ id: 'one', postName: 'Typist' }).openGraph,

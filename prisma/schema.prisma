@@ -844,6 +844,9 @@ model MockQuestion {
   topic                String
   language             String     @default("en")
   prompt               String
+  diagramUrl           String?
+  diagramSvg           String?
+  diagramAlt           String?
   options              Json
   correctOptionId      String
   correctOptionIds     String[]   @default([])

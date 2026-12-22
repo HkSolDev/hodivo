@@ -637,3 +637,56 @@ test('the official PDF proxy rejects HTML upstream responses', async (t) => {
   assert.equal(result.status, 502);
   assert.equal(await result.text(), 'PDF unavailable');
 });
+
+test('paperDetailMetadata avoids duplicating Question Paper, Answer Key, or year in fallback titles', () => {
+  const meta = paperDetailMetadata({
+    id: 'p2',
+    examKey: 'clat-ug',
+    slug: '2027-clat-ug-question-paper-answer-key',
+    examName: 'CLAT UG',
+    title: 'CLAT UG 2027 – Question Paper with Answer Key',
+    year: 2027,
+    stageOrPaper: 'Undergraduate',
+    language: 'English',
+    questionCount: 120,
+    durationMinutes: 120,
+    maxMarks: 120,
+    questionPaperR2Url: null,
+    questionPaperOfficialUrl: 'https://consortiumofnlus.ac.in/clat-2027.pdf',
+    questionPaperSizeBytes: null,
+    answerKeyR2Url: null,
+    answerKeyOfficialUrl: null,
+    answerKeySizeBytes: null,
+    answerKeyStatus: 'PROVISIONAL',
+    previewQuestions: null,
+    createdAt: '2026-12-01T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+  });
+  assert.equal(meta.title, 'CLAT UG 2027 – Question Paper with Answer Key');
+
+  const withSeo = paperDetailMetadata({
+    id: 'p3',
+    examKey: 'clat-ug',
+    slug: '2027-clat-ug-question-paper-answer-key',
+    examName: 'CLAT UG',
+    title: 'CLAT UG 2027 – Question Paper with Answer Key',
+    seoTitle: 'CLAT UG 2027 Question Paper & Answer Key PDF',
+    year: 2027,
+    stageOrPaper: 'Undergraduate',
+    language: 'English',
+    questionCount: 120,
+    durationMinutes: 120,
+    maxMarks: 120,
+    questionPaperR2Url: null,
+    questionPaperOfficialUrl: 'https://consortiumofnlus.ac.in/clat-2027.pdf',
+    questionPaperSizeBytes: null,
+    answerKeyR2Url: null,
+    answerKeyOfficialUrl: null,
+    answerKeySizeBytes: null,
+    answerKeyStatus: 'PROVISIONAL',
+    previewQuestions: null,
+    createdAt: '2026-12-01T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+  });
+  assert.equal(withSeo.title, 'CLAT UG 2027 Question Paper & Answer Key PDF');
+});

@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-import { fetchMockTestSet } from '../../../../components/mock-tests/mock-test-data';
+import {
+  fetchMockTestSet,
+  mockTestSetSeoTitle,
+} from '../../../../components/mock-tests/mock-test-data';
 import { MockTestPractice } from '../../../../components/mock-tests/mock-test-practice';
 import { evaluateMockTestSetEligibility } from '../../../../lib/seo-registry';
 import styles from '../../../../components/mock-tests/mock-tests.module.css';
@@ -65,7 +68,7 @@ export async function generateMetadata(props: {
   const modeText = set.isTimed
     ? `Timed online mock test${durationText ? ` (${durationText})` : ''}${set.markingLabel ? ` · ${set.markingLabel}` : ''}`
     : 'Free untimed practice set';
-  const title = `${set.title} — Free ${set.examName} Mock Test (${set.questionCount} Qs)`;
+  const title = mockTestSetSeoTitle(set);
   const description = `Attempt ${set.title} (${set.questionCount} questions) online on Hodivo. ${modeText} for ${set.examName} ${set.examCycleYear} ${set.stageLabel} ${set.paperTypeLabel} with instant review.`;
 
   return {

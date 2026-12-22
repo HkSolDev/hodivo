@@ -1073,3 +1073,46 @@ test('Result page omits earlier admit cards with different stage, mismatched pos
   );
   assert.doesNotMatch(equalTsHtml, /Earlier in this recruitment/);
 });
+
+test('Exam update metadata appends cycle year only for updates within the last 7 days when title lacks a year', () => {
+  const recentDate = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  const oldDate = new Date(Date.now() - 15 * 86_400_000).toISOString();
+
+  const recentMeta = examUpdateDetailMetadata(
+    makeDetail({
+      title: 'IBPS RRB PO (CRP-RRBs-XV) Prelims Scorecard',
+      officialPublishedAt: recentDate,
+      recruitment: {
+        id: 'rec-1',
+        identityKey: 'ibps-rrb-po-xv',
+        issuerKey: 'ibps',
+        title: 'IBPS Common Recruitment Process for RRBs (CRP-RRBs-XV)',
+        cycleLabel: 'CRP-RRBs-XV (2026)',
+        advertisementNumber: null,
+        officialNotificationUrl: null,
+      },
+    }),
+  );
+  assert.equal(
+    recentMeta.title,
+    'IBPS RRB PO (CRP-RRBs-XV) Prelims Scorecard (2026)',
+  );
+
+  const oldMeta = examUpdateDetailMetadata(
+    makeDetail({
+      title: 'IBPS RRB PO (CRP-RRBs-XV) Prelims Scorecard',
+      officialPublishedAt: oldDate,
+      publishedAt: oldDate,
+      recruitment: {
+        id: 'rec-1',
+        identityKey: 'ibps-rrb-po-xv',
+        issuerKey: 'ibps',
+        title: 'IBPS Common Recruitment Process for RRBs (CRP-RRBs-XV)',
+        cycleLabel: 'CRP-RRBs-XV (2026)',
+        advertisementNumber: null,
+        officialNotificationUrl: null,
+      },
+    }),
+  );
+  assert.equal(oldMeta.title, 'IBPS RRB PO (CRP-RRBs-XV) Prelims Scorecard');
+});
