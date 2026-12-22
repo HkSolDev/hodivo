@@ -20,6 +20,7 @@ ExcludedReason = Literal[
 
 AnswerSource = Literal["derived", "official_provisional", "official_final"]
 OfficialAnswerSource = Literal["official_final", "official_provisional"]
+AnswerMatchMode = Literal["exact", "any"]
 
 
 class DiagramBox(BaseModel):
@@ -97,6 +98,7 @@ class DraftQuestion(BaseModel):
     options: list[DraftOption] = Field(min_length=2)
     correctOptionId: str | None = None
     correctOptionIds: list[str] | None = None
+    answerMatchMode: AnswerMatchMode = "exact"
     answerSource: AnswerSource = "derived"
     explanation: str = ""
     needsReview: list[str] = Field(default_factory=list)
@@ -117,6 +119,39 @@ class DraftQuestion(BaseModel):
                     f"question {self.sourceQuestionNumber} has duplicate option id '{option.id}'"
                 )
             seen.add(option.id)
+        return self
+
+    @model_validator(mode="after")
+    def validate_answer_match_mode(self) -> DraftQuestion:
+        if self.answerMatchMode == "any":
+            if self.questionType != "single-choice":
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: answerMatchMode='any' requires questionType='single-choice'"
+                )
+            if self.correctOptionId is not None:
+                raise ValueError(
+                    f"question {self.sourceQuestionNumber}: answerMatchMode='any' forbids correctOptionId"
+                )
+            if self.correctOptionIds is not None:
+                valid_ids = {option.id for option in self.options}
+                missing = [
+                    opt_id for opt_id in self.correctOptionIds if opt_id not in valid_ids
+                ]
+                if missing:
+                    raise ValueError(
+                        f"question {self.sourceQuestionNumber}: answerMatchMode='any' "
+                        f"correctOptionIds {missing} not in options {sorted(valid_ids)}"
+                    )
+                if len(set(self.correctOptionIds)) != len(self.correctOptionIds):
+                    raise ValueError(
+                        f"question {self.sourceQuestionNumber}: answerMatchMode='any' "
+                        "correctOptionIds must not contain duplicates"
+                    )
+                if len(self.correctOptionIds) < 2:
+                    raise ValueError(
+                        f"question {self.sourceQuestionNumber}: answerMatchMode='any' "
+                        "requires at least 2 unique correctOptionIds"
+                    )
         return self
 
 
@@ -227,9 +262,11 @@ class AnswerKeyDocument(BaseModel):
 
 
 def dump_clean_draft(paper: DraftPaper) -> dict[str, Any]:
-    """Serialize DraftPaper omitting None values and empty option diagram lists."""
+    """Serialize DraftPaper omitting None values, default answerMatchMode, and empty option diagram lists."""
     payload = paper.model_dump(mode="json", exclude_none=True)
     for question in payload.get("questions", []):
+        if question.get("answerMatchMode") == "exact":
+            question.pop("answerMatchMode", None)
         for option in question.get("options", []):
             if not option.get("diagrams"):
                 option.pop("diagrams", None)

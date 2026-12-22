@@ -850,6 +850,7 @@ model MockQuestion {
   options              Json
   correctOptionId      String
   correctOptionIds     String[]   @default([])
+  answerMatchMode      String     @default("exact")
   explanation          String
   answerSource         String
   revision             Int        @default(1)

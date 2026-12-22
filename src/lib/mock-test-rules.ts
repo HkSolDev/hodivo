@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import {
   MockTestValidationError,
   gradeQuestionList,
+  isMultiSelectQuestion,
   type MockQuestionReview,
   type MockTestAnswer,
   type StoredQuestionRecord,
@@ -503,7 +504,10 @@ export function scoreQuestionsWithRule(
       (item.status === 'correct'
         ? rule.correctAwardScaled
         : item.status === 'incorrect'
-          ? -(item.acceptedOptionIds
+          ? -(isMultiSelectQuestion({
+              answerMatchMode: item.answerMatchMode,
+              correctOptionIds: item.acceptedOptionIds,
+            })
               ? (rule.multiSelectIncorrectPenaltyScaled ?? 0)
               : rule.incorrectPenaltyScaled)
           : rule.blankAwardScaled);
@@ -561,7 +565,13 @@ export function scoreQuestionsWithRule(
   const blankText = formatScaledMarks(Math.abs(rule.blankAwardScaled), scale);
   const totalText = formatScaledMarks(overallMarksScaled, scale);
   const markingBreakdown =
-    rule.questionWeights || review.some((item) => item.acceptedOptionIds)
+    rule.questionWeights ||
+    review.some((item) =>
+      isMultiSelectQuestion({
+        answerMatchMode: item.answerMatchMode,
+        correctOptionIds: item.acceptedOptionIds,
+      }),
+    )
       ? `Earned ${formatScaledMarks(meritEarned, scale)} − deducted ${formatScaledMarks(meritDeducted, scale)} = ${totalText} marks.`
       : `${meritCorrect} correct × ${awardText} − ${meritIncorrect} incorrect × ${penaltyText} ${blankSign} ${meritSkipped} skipped × ${blankText} = ${totalText} marks.`;
 

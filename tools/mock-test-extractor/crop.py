@@ -455,6 +455,10 @@ def _format_answer_label(question: Any) -> str:
         if question.correctOptionIds:
             return ", ".join(question.correctOptionIds)
         return "Unset"
+    if getattr(question, "answerMatchMode", "exact") == "any":
+        if question.correctOptionIds:
+            return " OR ".join(opt.upper() for opt in question.correctOptionIds)
+        return "Unset"
     return question.correctOptionId or "Unset"
 
 

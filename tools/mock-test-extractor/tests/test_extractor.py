@@ -176,6 +176,94 @@ class SchemaTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             schema.DraftPaper.model_validate(data)
 
+    def test_answer_match_mode_any_validation_and_clean_dump(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+        base_q = {
+            "id": f"{sid}-q1",
+            "sourcePaperId": sid,
+            "sourceQuestionNumber": 1,
+            "sectionId": "ee",
+            "prompt": "OR question",
+            "options": [
+                {"id": "a", "text": "Opt A"},
+                {"id": "b", "text": "Opt B"},
+                {"id": "d", "text": "Opt D"},
+            ],
+            "answerMatchMode": "any",
+        }
+
+        # Valid pre-merge draft with correctOptionIds=None
+        pre_merge = _make_base_draft(source_paper_id=sid, questions=[base_q])
+        self.assertEqual(pre_merge.questions[0].answerMatchMode, "any")
+        self.assertIsNone(pre_merge.questions[0].correctOptionIds)
+
+        # Valid merged draft with >= 2 unique valid IDs
+        valid = _make_base_draft(
+            source_paper_id=sid,
+            questions=[{**base_q, "correctOptionIds": ["a", "d"]}],
+        )
+        dumped_any = schema.dump_clean_draft(valid)
+        self.assertEqual(dumped_any["questions"][0]["answerMatchMode"], "any")
+        self.assertEqual(dumped_any["questions"][0]["correctOptionIds"], ["a", "d"])
+        self.assertNotIn("correctOptionId", dumped_any["questions"][0])
+
+        # Standard exact MCQ omits answerMatchMode in dump_clean_draft
+        exact = _make_base_draft()
+        dumped_exact = schema.dump_clean_draft(exact)
+        self.assertNotIn("answerMatchMode", dumped_exact["questions"][0])
+
+        # Rejects multi-select
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[
+                    {
+                        **base_q,
+                        "questionType": "multi-select",
+                        "correctOptionIds": ["a", "d"],
+                    }
+                ],
+            )
+
+        # Rejects correctOptionId set
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[
+                    {
+                        **base_q,
+                        "correctOptionId": "a",
+                        "correctOptionIds": ["a", "d"],
+                    }
+                ],
+            )
+
+        # Rejects < 2 unique correctOptionIds
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_q, "correctOptionIds": ["a"]}],
+            )
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_q, "correctOptionIds": ["a", "a"]}],
+            )
+
+        # Rejects duplicate correctOptionIds
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_q, "correctOptionIds": ["a", "d", "a"]}],
+            )
+
+        # Rejects unknown option ID
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                source_paper_id=sid,
+                questions=[{**base_q, "correctOptionIds": ["a", "z"]}],
+            )
+
 
 class RenderTests(unittest.TestCase):
     def test_render_synthetic_two_page_pdf(self) -> None:
@@ -456,6 +544,186 @@ class AnswerKeyTests(unittest.TestCase):
         self.assertEqual(q_by_num[2].answerSource, "official_provisional")
         self.assertEqual(q_by_num[2].correctOptionId, "B")
         self.assertTrue(any("Q1" in msg and "downgrade" in msg for msg in merged.warnings))
+
+    def test_or_key_importable_exclusions_and_provenance(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+        opts = [
+            {"id": "a", "text": "Opt A"},
+            {"id": "b", "text": "Opt B"},
+            {"id": "c", "text": "Opt C"},
+            {"id": "d", "text": "Opt D"},
+        ]
+        draft = _make_base_draft(
+            source_paper_id=sid,
+            questions=[
+                {
+                    "id": f"{sid}-q1",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 1,
+                    "sectionId": "ee",
+                    "prompt": "Valid OR single-choice",
+                    "options": opts,
+                },
+                {
+                    "id": f"{sid}-q2",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 2,
+                    "sectionId": "ee",
+                    "prompt": "Only 1 option in OR",
+                    "options": opts,
+                },
+                {
+                    "id": f"{sid}-q3",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 3,
+                    "sectionId": "ee",
+                    "prompt": "Duplicate single option in OR",
+                    "options": opts,
+                },
+                {
+                    "id": f"{sid}-q4",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 4,
+                    "sectionId": "ee",
+                    "prompt": "Invalid option in OR",
+                    "options": opts,
+                },
+                {
+                    "id": f"{sid}-q5",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 5,
+                    "sectionId": "ee",
+                    "questionType": "multi-select",
+                    "prompt": "MSQ conflict with OR",
+                    "options": opts,
+                },
+                {
+                    "id": f"{sid}-q6",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 6,
+                    "sectionId": "ee",
+                    "prompt": "OR with both correctOptionId and correctOptionIds",
+                    "options": opts,
+                },
+                {
+                    "id": f"{sid}-q7",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 7,
+                    "sectionId": "ee",
+                    "prompt": "Already finalized OR question",
+                    "options": opts,
+                    "answerMatchMode": "any",
+                    "correctOptionId": None,
+                    "correctOptionIds": ["a", "d"],
+                    "answerSource": "official_final",
+                },
+                {
+                    "id": f"{sid}-q8",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 8,
+                    "sectionId": "ee",
+                    "prompt": "Provisional OR upgraded to exact final",
+                    "options": opts,
+                    "answerMatchMode": "any",
+                    "correctOptionId": None,
+                    "correctOptionIds": ["a", "b"],
+                    "answerSource": "official_provisional",
+                },
+            ],
+        )
+
+        # Merge official_final key with OR entries + upgrade Q8
+        final_key = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": sid,
+                "answerSource": "official_final",
+                "entries": [
+                    {
+                        "sourceQuestionNumber": 1,
+                        "status": "or",
+                        "correctOptionIds": ["a", "d", "a"],
+                    },
+                    {
+                        "sourceQuestionNumber": 2,
+                        "status": "or",
+                        "correctOptionIds": ["a"],
+                    },
+                    {
+                        "sourceQuestionNumber": 3,
+                        "status": "or",
+                        "correctOptionIds": ["b", "b"],
+                    },
+                    {
+                        "sourceQuestionNumber": 4,
+                        "status": "or",
+                        "correctOptionIds": ["a", "z"],
+                    },
+                    {
+                        "sourceQuestionNumber": 5,
+                        "status": "or",
+                        "correctOptionIds": ["a", "b"],
+                    },
+                    {
+                        "sourceQuestionNumber": 6,
+                        "status": "or",
+                        "correctOptionId": "a",
+                        "correctOptionIds": ["a", "b"],
+                    },
+                    {
+                        "sourceQuestionNumber": 8,
+                        "status": "ok",
+                        "correctOptionId": "c",
+                    },
+                ],
+            }
+        )
+        merged = answer_key.merge_answer_key(draft, final_key)
+        q_by_num = {q.sourceQuestionNumber: q for q in merged.questions}
+        self.assertEqual(set(q_by_num.keys()), {1, 7, 8})
+        self.assertEqual(q_by_num[1].answerMatchMode, "any")
+        self.assertEqual(q_by_num[1].correctOptionIds, ["a", "d"])
+        self.assertIsNone(q_by_num[1].correctOptionId)
+        self.assertEqual(q_by_num[1].answerSource, "official_final")
+
+        self.assertEqual(q_by_num[8].answerMatchMode, "exact")
+        self.assertEqual(q_by_num[8].correctOptionId, "c")
+        self.assertIsNone(q_by_num[8].correctOptionIds)
+        self.assertEqual(q_by_num[8].answerSource, "official_final")
+
+        ex_by_num = {e.sourceQuestionNumber: e for e in merged.excludedQuestions}
+        self.assertEqual(set(ex_by_num.keys()), {2, 3, 4, 5, 6})
+        for num in (2, 3, 4, 5, 6):
+            self.assertEqual(ex_by_num[num].reason, "or_key")
+
+        # Weaker provisional key must NOT downgrade official_final OR-key
+        prov_key = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": sid,
+                "answerSource": "official_provisional",
+                "entries": [
+                    {
+                        "sourceQuestionNumber": 1,
+                        "status": "ok",
+                        "correctOptionId": "b",
+                    },
+                    {
+                        "sourceQuestionNumber": 7,
+                        "status": "dropped",
+                        "notes": "Old provisional",
+                    },
+                ],
+            }
+        )
+        after_prov = answer_key.merge_answer_key(merged, prov_key)
+        ap_by_num = {q.sourceQuestionNumber: q for q in after_prov.questions}
+        self.assertEqual(ap_by_num[1].answerMatchMode, "any")
+        self.assertEqual(ap_by_num[1].correctOptionIds, ["a", "d"])
+        self.assertEqual(ap_by_num[1].answerSource, "official_final")
+        self.assertEqual(ap_by_num[7].answerMatchMode, "any")
+        self.assertEqual(ap_by_num[7].correctOptionIds, ["a", "d"])
+        self.assertEqual(ap_by_num[7].answerSource, "official_final")
+        self.assertTrue(any("Q1" in msg and "downgrade" in msg for msg in after_prov.warnings))
+        self.assertTrue(any("Q7" in msg and "downgrade" in msg for msg in after_prov.warnings))
 
 
 class CropTests(unittest.TestCase):
@@ -1030,6 +1298,44 @@ class CropTests(unittest.TestCase):
             self.assertIsNone(sym_cropped.questions[0].diagramCropPath)
             self.assertIn("diagram_crop_failed", sym_cropped.questions[0].needsReview)
             self.assertEqual(victim.read_bytes(), sentinel)
+
+    def test_review_html_formats_or_answer_label(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            self._create_work_dir(work_dir)
+            sid = "gate-ee-2020-extractor-test"
+            draft = _make_base_draft(
+                source_paper_id=sid,
+                questions=[
+                    {
+                        "id": f"{sid}-q1",
+                        "sourcePaperId": sid,
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "questionType": "single-choice",
+                        "prompt": "OR answer label check",
+                        "options": [
+                            {"id": "a", "text": "Opt A"},
+                            {"id": "b", "text": "Opt B"},
+                            {"id": "d", "text": "Opt D"},
+                        ],
+                        "answerMatchMode": "any",
+                        "correctOptionId": None,
+                        "correctOptionIds": ["a", "d"],
+                        "answerSource": "official_final",
+                    }
+                ],
+            )
+            html_text = crop.render_review_html(
+                draft,
+                work_dir=work_dir,
+                out_dir=out_dir,
+                review_html_path=out_dir / "review.html",
+            )
+            self.assertIn("Answer: A OR D", html_text)
+            self.assertNotIn("Answer: Unset", html_text)
 
 
 if __name__ == "__main__":

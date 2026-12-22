@@ -1048,3 +1048,153 @@ test('rejects --import-url with embedded credentials, query string, or fragment'
     /fragment/,
   );
 });
+
+test('supports answerMatchMode="any" for single-choice OR-MCQ and omits "exact"', async (t) => {
+  const dir = createTempFixtureDir(t);
+  fs.writeFileSync(path.join(dir, 'q1.png'), PNG_1X1_A);
+
+  const fixture = buildCroppedJson({
+    questionCropPath: 'q1.png',
+    optionACropPath: 'q1.png',
+  });
+  const questions = fixture.questions as Record<string, unknown>[];
+  questions[0] = {
+    ...questions[0],
+    answerMatchMode: 'exact',
+  };
+  questions.push({
+    id: `${TEST_PAPER_ID}-q2-or`,
+    sourcePaperId: TEST_PAPER_ID,
+    sourceQuestionNumber: 2,
+    sectionId: 'core',
+    topicId: 'circuits',
+    language: 'en',
+    questionType: 'single-choice',
+    prompt: 'Either A or D is accepted.',
+    options: [
+      { id: 'a', text: 'Option A' },
+      { id: 'b', text: 'Option B' },
+      { id: 'd', text: 'Option D' },
+    ],
+    answerMatchMode: 'any',
+    correctOptionId: null,
+    correctOptionIds: ['a', 'd'],
+    answerSource: 'official_final',
+    explanation: 'Both A and D are accepted by the official final key.',
+  });
+
+  const inputPath = path.join(dir, 'cropped.json');
+  fs.writeFileSync(inputPath, JSON.stringify(fixture));
+
+  const { payload } = await processCroppedPaper({
+    inputPath,
+    dryRun: true,
+    env: {},
+  });
+
+  const qExact = payload.paper.questions[0] as unknown as Record<
+    string,
+    unknown
+  >;
+  assert.equal(Object.hasOwn(qExact, 'answerMatchMode'), false);
+  assert.equal(qExact.correctOptionId, 'a');
+
+  const qOr = payload.paper.questions[1] as unknown as Record<string, unknown>;
+  assert.equal(qOr.answerMatchMode, 'any');
+  assert.deepEqual(qOr.correctOptionIds, ['a', 'd']);
+  assert.equal(Object.hasOwn(qOr, 'correctOptionId'), false);
+});
+
+test('rejects invalid answerMatchMode="any" configurations before R2 upload', async (t) => {
+  const dir = createTempFixtureDir(t);
+  fs.writeFileSync(path.join(dir, 'q1.png'), PNG_1X1_A);
+
+  const cases: {
+    name: string;
+    override: Record<string, unknown>;
+    pattern: RegExp;
+  }[] = [
+    {
+      name: 'multi-select',
+      override: {
+        questionType: 'multi-select',
+        correctOptionId: null,
+        correctOptionIds: ['a', 'b'],
+      },
+      pattern: /requires questionType="single-choice"/,
+    },
+    {
+      name: 'correctOptionId set',
+      override: {
+        questionType: 'single-choice',
+        correctOptionId: 'a',
+        correctOptionIds: ['a', 'b'],
+      },
+      pattern: /cannot specify correctOptionId/,
+    },
+    {
+      name: 'fewer than 2 unique IDs',
+      override: {
+        questionType: 'single-choice',
+        correctOptionId: null,
+        correctOptionIds: ['a', 'a'],
+      },
+      pattern: /at least 2 unique correctOptionIds/,
+    },
+    {
+      name: 'unknown option ID',
+      override: {
+        questionType: 'single-choice',
+        correctOptionId: null,
+        correctOptionIds: ['a', 'z'],
+      },
+      pattern: /unknown option id/,
+    },
+  ];
+
+  const r2 = await startRangeAndR2Server({
+    accessKeyId: 'test-access-key',
+    secretAccessKey: 'test-secret-key',
+  });
+  t.after(() => r2.close());
+
+  for (const tc of cases) {
+    const fixture = buildCroppedJson({
+      questionCropPath: 'q1.png',
+      optionACropPath: 'q1.png',
+    });
+    const questions = fixture.questions as Record<string, unknown>[];
+    questions[0] = {
+      ...questions[0],
+      answerMatchMode: 'any',
+      ...tc.override,
+    };
+    const inputPath = path.join(dir, `${tc.name.replace(/\s+/g, '-')}.json`);
+    fs.writeFileSync(inputPath, JSON.stringify(fixture));
+
+    await withNodeEnv('test', async () => {
+      await assert.rejects(
+        () =>
+          processCroppedPaper({
+            inputPath,
+            uploadR2: true,
+            dryRun: false,
+            publicBaseUrl: r2.baseUrl,
+            r2Config: {
+              endpoint: r2.r2Endpoint,
+              accessKeyId: 'test-access-key',
+              secretAccessKey: 'test-secret-key',
+              region: 'auto',
+              service: 's3',
+              publicBaseUrl: r2.baseUrl,
+            },
+            env: {},
+          }),
+        tc.pattern,
+      );
+    });
+  }
+
+  assert.equal(r2.putCalls.length, 0);
+  assert.equal(r2.headCalls.length, 0);
+});

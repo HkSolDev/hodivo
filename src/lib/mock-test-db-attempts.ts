@@ -13,7 +13,9 @@ import { pickSafeOptionalDiagramFields } from './mock-test-diagrams.js';
 import {
   formatMockTestLabel,
   gradeQuestionList,
+  isMultiSelectQuestion,
   MockTestValidationError,
+  type AnswerMatchMode,
   type ClientMockTestSet,
   type MockTestAnswer,
   validateMockTestAnswer,
@@ -49,6 +51,7 @@ interface DbMockTestStoredQuestion {
   options: DbMockTestOption[];
   correctOptionId: string;
   correctOptionIds?: string[];
+  answerMatchMode?: AnswerMatchMode;
   explanation: string;
   answerSource: 'derived' | 'official_provisional' | 'official_final';
 }
@@ -339,6 +342,7 @@ function toStoredQuestion(row: {
   options: unknown;
   correctOptionId: string;
   correctOptionIds?: string[];
+  answerMatchMode?: string;
   explanation: string;
   answerSource: string;
 }): DbMockTestStoredQuestion {
@@ -356,6 +360,9 @@ function toStoredQuestion(row: {
     options: (row.options as DbMockTestOption[]).map(sanitizeOption),
     correctOptionId: row.correctOptionId,
     correctOptionIds: row.correctOptionIds,
+    ...(row.answerMatchMode === 'any' || row.answerMatchMode === 'exact'
+      ? { answerMatchMode: row.answerMatchMode }
+      : {}),
     explanation: row.explanation,
     answerSource: row.answerSource as DbMockTestStoredQuestion['answerSource'],
   };
@@ -377,7 +384,7 @@ export interface SanitizedMockQuestion {
   answerSource: 'derived' | 'official_provisional' | 'official_final';
 }
 
-function toSanitizedQuestion(
+export function toSanitizedQuestion(
   q: DbMockTestStoredQuestion,
 ): SanitizedMockQuestion {
   return {
@@ -390,7 +397,7 @@ function toSanitizedQuestion(
     prompt: q.prompt,
     ...pickSafeOptionalDiagramFields(q),
     options: q.options.map(sanitizeOption),
-    ...(q.correctOptionIds?.length ? { allowsMultiple: true } : {}),
+    ...(isMultiSelectQuestion(q) ? { allowsMultiple: true } : {}),
     answerSource: q.answerSource,
   };
 }
@@ -1226,7 +1233,7 @@ export function createMockTestDbAttemptStore(
           prompt: q.prompt,
           ...pickSafeOptionalDiagramFields(q),
           options: q.options.map(sanitizeOption),
-          ...(q.correctOptionIds?.length ? { allowsMultiple: true } : {}),
+          ...(isMultiSelectQuestion(q) ? { allowsMultiple: true } : {}),
         })),
         isTimed: Boolean(rule),
         ruleVersionId: rule?.id ?? null,

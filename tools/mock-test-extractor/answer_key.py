@@ -34,7 +34,6 @@ except ImportError:
 _STATUS_TO_REASON: dict[str, ExcludedReason] = {
     "mta": "mta",
     "dropped": "dropped",
-    "or": "or_key",
     "nat": "nat",
 }
 
@@ -144,6 +143,46 @@ def _resolve_valid_entry(
     return None, unique_ids, None
 
 
+def _resolve_or_entry(
+    question: DraftQuestion,
+    entry: AnswerKeyEntry,
+    answer_source: str,
+) -> tuple[list[str] | None, str | None]:
+    """Return (unique_option_ids, error_note) for an OR answer-key entry."""
+    if question.questionType != "single-choice":
+        return (
+            None,
+            f"OR key is only supported for single-choice questions, got "
+            f"questionType='{question.questionType}' in {answer_source} key",
+        )
+    if entry.correctOptionId is not None:
+        return (
+            None,
+            f"OR key must use correctOptionIds without correctOptionId "
+            f"(got correctOptionId='{entry.correctOptionId}') in {answer_source} key",
+        )
+    if not entry.correctOptionIds:
+        return (
+            None,
+            f"OR key missing correctOptionIds in {answer_source} key",
+        )
+    unique_ids = _dedupe_preserve_order(list(entry.correctOptionIds))
+    valid_ids = {option.id for option in question.options}
+    missing = [opt_id for opt_id in unique_ids if opt_id not in valid_ids]
+    if missing:
+        return (
+            None,
+            f"OR key option(s) {missing} not found in question options {sorted(valid_ids)}",
+        )
+    if len(unique_ids) < 2:
+        return (
+            None,
+            f"OR key requires at least 2 unique valid options, got {unique_ids} "
+            f"in {answer_source} key",
+        )
+    return unique_ids, None
+
+
 def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPaper:
     """Merge an official AnswerKeyDocument into a DraftPaper without mutating inputs."""
     if key_doc.sourcePaperId != draft.sourcePaper.sourcePaperId:
@@ -191,6 +230,38 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
             )
             continue
 
+        if entry.status == "or":
+            or_ids, or_error = _resolve_or_entry(question, entry, key_doc.answerSource)
+            if or_error is not None or or_ids is None:
+                parts = [
+                    f"Excluded by {key_doc.answerSource} answer key (status=or)",
+                    or_error or "invalid OR key entry",
+                ]
+                if entry.value:
+                    parts.append(f"value={entry.value}")
+                if entry.notes:
+                    parts.append(entry.notes)
+                merged_excluded.append(
+                    _build_excluded(question, "or_key", "; ".join(parts))
+                )
+                continue
+
+            filtered_review = [
+                flag for flag in question.needsReview if flag != "missing_answer_key"
+            ]
+            merged_questions.append(
+                question.model_copy(
+                    update={
+                        "answerMatchMode": "any",
+                        "correctOptionId": None,
+                        "correctOptionIds": or_ids,
+                        "answerSource": key_doc.answerSource,
+                        "needsReview": filtered_review,
+                    }
+                )
+            )
+            continue
+
         if entry.status in _STATUS_TO_REASON:
             reason = _STATUS_TO_REASON[entry.status]
             parts = [f"Excluded by {key_doc.answerSource} answer key (status={entry.status})"]
@@ -218,6 +289,7 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
         merged_questions.append(
             question.model_copy(
                 update={
+                    "answerMatchMode": "exact",
                     "correctOptionId": correct_id,
                     "correctOptionIds": correct_ids,
                     "answerSource": key_doc.answerSource,

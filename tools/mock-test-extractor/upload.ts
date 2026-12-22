@@ -12,6 +12,7 @@ import {
   type CuratedPaperOption,
   type CuratedPaperQuestion,
 } from '../../src/lib/mock-test-importer.js';
+import type { AnswerMatchMode } from '../../src/lib/mock-tests.js';
 import {
   MAX_DIAGRAM_IMAGE_BYTES,
   buildDiagramR2Key,
@@ -669,6 +670,21 @@ function buildCleanQuestion(
     );
   }
 
+  let answerMatchMode: AnswerMatchMode = 'exact';
+  if (
+    rawQuestion.answerMatchMode !== undefined &&
+    rawQuestion.answerMatchMode !== null
+  ) {
+    if (
+      rawQuestion.answerMatchMode === 'exact' ||
+      rawQuestion.answerMatchMode === 'any'
+    ) {
+      answerMatchMode = rawQuestion.answerMatchMode;
+    } else {
+      throw new Error(`${context}.answerMatchMode must be "exact" or "any".`);
+    }
+  }
+
   let correctOptionId: string | undefined;
   let correctOptionIds: string[] | undefined;
   const hasCorrectOptionIds =
@@ -677,7 +693,47 @@ function buildCleanQuestion(
   const hasCorrectOptionId =
     rawQuestion.correctOptionId !== undefined &&
     rawQuestion.correctOptionId !== null;
-  if (hasCorrectOptionIds) {
+  if (answerMatchMode === 'any') {
+    if (
+      rawQuestion.questionType !== undefined &&
+      rawQuestion.questionType !== 'single-choice'
+    ) {
+      throw new Error(
+        `${context}.answerMatchMode="any" requires questionType="single-choice".`,
+      );
+    }
+    if (hasCorrectOptionId) {
+      throw new Error(
+        `${context}.answerMatchMode="any" cannot specify correctOptionId.`,
+      );
+    }
+    if (!Array.isArray(rawQuestion.correctOptionIds)) {
+      throw new Error(
+        `${context}.correctOptionIds must be an array when answerMatchMode="any".`,
+      );
+    }
+    const validOptionIds = new Set(options.map((opt) => opt.id));
+    const parsedIds: string[] = [];
+    for (const item of rawQuestion.correctOptionIds) {
+      if (typeof item !== 'string' || !item.trim()) {
+        throw new Error(
+          `${context}.correctOptionIds must contain non-empty strings.`,
+        );
+      }
+      if (!validOptionIds.has(item)) {
+        throw new Error(
+          `${context}.correctOptionIds contains unknown option id "${item}".`,
+        );
+      }
+      parsedIds.push(item);
+    }
+    if (new Set(parsedIds).size < 2) {
+      throw new Error(
+        `${context}.answerMatchMode="any" requires at least 2 unique correctOptionIds.`,
+      );
+    }
+    correctOptionIds = parsedIds;
+  } else if (hasCorrectOptionIds) {
     if (hasCorrectOptionId) {
       throw new Error(
         `${context} cannot specify both correctOptionId and correctOptionIds.`,
@@ -717,6 +773,7 @@ function buildCleanQuestion(
     ...(correctOptionIds !== undefined
       ? { correctOptionIds }
       : { correctOptionId }),
+    ...(answerMatchMode === 'any' ? { answerMatchMode: 'any' } : {}),
     answerSource,
     explanation,
   };
