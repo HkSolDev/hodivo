@@ -4,12 +4,21 @@ import base64
 import json
 import os
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 
-from provider_metrics import provider_post
-from schema import PostBatch
+if TYPE_CHECKING:
+    from schema import PostBatch
+
+
+def _post_with_optional_metrics(transport: Any, url: str, **kwargs: Any) -> Any:
+    """Delegate HTTP POST through provider_metrics when available, else transport.post."""
+    try:
+        import provider_metrics
+    except ImportError:
+        return transport.post(url, **kwargs)
+    return provider_metrics.provider_post(transport, url, **kwargs)
 
 
 def gemini_api_keys(env: dict[str, str] | None = None) -> list[str]:
@@ -163,7 +172,7 @@ class GeminiProvider:
         for idx, key in enumerate(self.keys, start=1):
             attempts = idx
             try:
-                response = provider_post(
+                response = _post_with_optional_metrics(
                     transport, url,
                     headers={"x-goog-api-key": key},
                     json=payload,
@@ -379,7 +388,9 @@ class GeminiProvider:
                 "stage_usage": {"search": search.get("usage", {}),
                                 "structure": structured.get("usage", {})}}
 
-    def extract_posts(self, system_prompt: str, user_prompt: str) -> PostBatch:
+    def extract_posts(self, system_prompt: str, user_prompt: str) -> "PostBatch":
+        from schema import PostBatch
+
         result = self.request_json(
             system_prompt=system_prompt,
             parts=[{"text": user_prompt}],
