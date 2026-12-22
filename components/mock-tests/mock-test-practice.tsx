@@ -1017,13 +1017,23 @@ export function MockTestResultsView({
                   </span>
                 </div>
                 <div className={styles.reviewRow}>
-                  <span className={styles.reviewLabel}>Correct answer:</span>
+                  <span className={styles.reviewLabel}>
+                    {item.acceptedOptionIds
+                      ? item.answerMatchMode === 'any'
+                        ? 'Accepted answer:'
+                        : 'Accepted options:'
+                      : 'Correct answer:'}
+                  </span>
                   <strong>
                     {question ? (
                       item.acceptedOptionIds ? (
                         item.acceptedOptionIds.map((id, idx) => (
                           <React.Fragment key={id}>
-                            {idx > 0 ? ', ' : null}
+                            {idx > 0
+                              ? item.answerMatchMode === 'any'
+                                ? ' or '
+                                : ', '
+                              : null}
                             <ReviewOptionValue
                               question={question}
                               optionId={id}
@@ -1037,8 +1047,9 @@ export function MockTestResultsView({
                         />
                       )
                     ) : (
-                      (item.acceptedOptionIds?.join(', ') ??
-                      item.derivedAnswerOptionId)
+                      (item.acceptedOptionIds?.join(
+                        item.answerMatchMode === 'any' ? ' or ' : ', ',
+                      ) ?? item.derivedAnswerOptionId)
                     )}
                   </strong>
                 </div>

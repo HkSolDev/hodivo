@@ -44,6 +44,22 @@ export interface StoredSourcePaperRecord {
   readonly answerKeyRef?: string | null;
 }
 
+export type AnswerMatchMode = 'exact' | 'any';
+
+export function isOrMatchQuestion(q: {
+  answerMatchMode?: string | null;
+  correctOptionIds?: readonly string[] | null;
+}): boolean {
+  return q.answerMatchMode === 'any' && Boolean(q.correctOptionIds?.length);
+}
+
+export function isMultiSelectQuestion(q: {
+  answerMatchMode?: string | null;
+  correctOptionIds?: readonly string[] | null;
+}): boolean {
+  return Boolean(q.correctOptionIds?.length) && q.answerMatchMode !== 'any';
+}
+
 export interface StoredQuestionRecord {
   readonly id: string;
   readonly sourcePaperId: string;
@@ -60,6 +76,7 @@ export interface StoredQuestionRecord {
   readonly options: readonly MockQuestionOption[];
   readonly correctOptionId: string;
   readonly correctOptionIds?: readonly string[];
+  readonly answerMatchMode?: AnswerMatchMode;
   readonly answerSource: AnswerSource;
   readonly explanation?: string;
   readonly passageRef?: string | null;
@@ -189,6 +206,7 @@ export interface MockQuestionReview {
   readonly selectedOptionId: string | null;
   readonly selectedOptionIds?: readonly string[];
   readonly acceptedOptionIds?: readonly string[];
+  readonly answerMatchMode?: AnswerMatchMode;
   readonly derivedAnswerOptionId: string;
   readonly answerSource: AnswerSource;
   readonly explanation: string | null;
@@ -606,7 +624,7 @@ export function validateMockTestAnswer(
   if (answer == null) return;
   const optionIds = Array.isArray(answer) ? answer : [answer];
   if (
-    Array.isArray(answer) !== Boolean(question.correctOptionIds?.length) ||
+    Array.isArray(answer) !== isMultiSelectQuestion(question) ||
     new Set(optionIds).size !== optionIds.length ||
     optionIds.some((id) => !question.options.some((option) => option.id === id))
   ) {
@@ -648,16 +666,21 @@ export function gradeQuestionList(
 
     const selectedOptionIds = Array.isArray(rawChoice) ? rawChoice : [];
     const acceptedOptionIds = question.correctOptionIds;
+    const isOrMatch = isOrMatchQuestion(question);
+    const isMultiSelect = isMultiSelectQuestion(question);
     let status: MockQuestionStatus;
     if (selectedOptionId === null && selectedOptionIds.length === 0) {
       status = 'skipped';
       skipped += 1;
       retryQuestionIds.push(question.id);
     } else if (
-      acceptedOptionIds?.length
-        ? selectedOptionIds.length === acceptedOptionIds.length &&
-          selectedOptionIds.every((id) => acceptedOptionIds.includes(id))
-        : selectedOptionId === question.correctOptionId
+      isOrMatch
+        ? selectedOptionId !== null &&
+          Boolean(acceptedOptionIds?.includes(selectedOptionId))
+        : isMultiSelect
+          ? selectedOptionIds.length === acceptedOptionIds!.length &&
+            selectedOptionIds.every((id) => acceptedOptionIds!.includes(id))
+          : selectedOptionId === question.correctOptionId
     ) {
       status = 'correct';
       correct += 1;
@@ -675,9 +698,11 @@ export function gradeQuestionList(
       topicId: question.topicId,
       topicLabel: formatMockTestLabel(question.topicId),
       selectedOptionId,
-      ...(acceptedOptionIds?.length
-        ? { selectedOptionIds, acceptedOptionIds }
-        : {}),
+      ...(isOrMatch
+        ? { acceptedOptionIds, answerMatchMode: 'any' as const }
+        : isMultiSelect
+          ? { selectedOptionIds, acceptedOptionIds }
+          : {}),
       derivedAnswerOptionId: question.correctOptionId,
       answerSource: question.answerSource,
       explanation: question.explanation ?? null,

@@ -6,7 +6,10 @@ import {
   extractOptionalDiagramFields,
   type MockDiagramFields,
 } from './mock-test-diagrams.js';
-import { getStoredQuestionsForSet } from './mock-tests.js';
+import {
+  getStoredQuestionsForSet,
+  type AnswerMatchMode,
+} from './mock-tests.js';
 import { recordMockTestSetSyncOutbox } from './sync-outbox.js';
 
 export interface MockTestImportSummary {
@@ -37,6 +40,7 @@ export interface CuratedPaperQuestion {
   options: CuratedPaperOption[];
   correctOptionId?: string;
   correctOptionIds?: readonly string[];
+  answerMatchMode?: AnswerMatchMode;
   answerSource: string;
   explanation: string;
 }
@@ -177,6 +181,7 @@ function validateQuestionList(
     options: readonly ({ id: string; text?: string } & MockDiagramFields)[];
     correctOptionId?: string;
     correctOptionIds?: readonly string[];
+    answerMatchMode?: AnswerMatchMode;
   } & MockDiagramFields)[],
   label: string,
 ): void {
@@ -213,17 +218,41 @@ function validateQuestionList(
         `Invalid options on question ${question.id} in ${label}.`,
       );
     }
-    const accepted = question.correctOptionIds ?? [question.correctOptionId];
     if (
-      accepted.length === 0 ||
-      new Set(accepted).size !== accepted.length ||
-      accepted.some((id) => typeof id !== 'string' || !optionIds.has(id)) ||
-      (question.correctOptionIds !== undefined &&
-        question.correctOptionId !== undefined)
+      question.answerMatchMode !== undefined &&
+      question.answerMatchMode !== 'exact' &&
+      question.answerMatchMode !== 'any'
     ) {
       throw new Error(
-        `Question ${question.id} has an invalid accepted answer.`,
+        `Question ${question.id} has an invalid answerMatchMode.`,
       );
+    }
+    if (question.answerMatchMode === 'any') {
+      const accepted = question.correctOptionIds;
+      if (
+        question.correctOptionId !== undefined ||
+        !Array.isArray(accepted) ||
+        accepted.length < 2 ||
+        new Set(accepted).size !== accepted.length ||
+        accepted.some((id) => typeof id !== 'string' || !optionIds.has(id))
+      ) {
+        throw new Error(
+          `Question ${question.id} has an invalid accepted answer.`,
+        );
+      }
+    } else {
+      const accepted = question.correctOptionIds ?? [question.correctOptionId];
+      if (
+        accepted.length === 0 ||
+        new Set(accepted).size !== accepted.length ||
+        accepted.some((id) => typeof id !== 'string' || !optionIds.has(id)) ||
+        (question.correctOptionIds !== undefined &&
+          question.correctOptionId !== undefined)
+      ) {
+        throw new Error(
+          `Question ${question.id} has an invalid accepted answer.`,
+        );
+      }
     }
   }
 }
@@ -290,6 +319,7 @@ async function upsertMockQuestion(
     options: readonly ({ id: string; text: string } & MockDiagramFields)[];
     correctOptionId?: string;
     correctOptionIds?: readonly string[];
+    answerMatchMode?: AnswerMatchMode;
     explanation?: string | null;
     answerSource: string;
   } & MockDiagramFields,
@@ -319,6 +349,7 @@ async function upsertMockQuestion(
       options,
       correctOptionId: question.correctOptionId ?? '',
       correctOptionIds: [...(question.correctOptionIds ?? [])],
+      answerMatchMode: question.answerMatchMode ?? 'exact',
       explanation,
       answerSource: question.answerSource,
       revision: 1,
@@ -336,6 +367,7 @@ async function upsertMockQuestion(
       options,
       correctOptionId: question.correctOptionId ?? '',
       correctOptionIds: [...(question.correctOptionIds ?? [])],
+      answerMatchMode: question.answerMatchMode ?? 'exact',
       explanation,
       answerSource: question.answerSource,
     },
@@ -632,6 +664,9 @@ export function validateCuratedPaperImportPayload(
         ? typeof q.correctOptionId !== 'string'
         : !Array.isArray(q.correctOptionIds) ||
           q.correctOptionId !== undefined) ||
+      (q.answerMatchMode !== undefined &&
+        q.answerMatchMode !== 'exact' &&
+        q.answerMatchMode !== 'any') ||
       typeof q.answerSource !== 'string' ||
       !VALID_ANSWER_SOURCES.has(q.answerSource)
     ) {
