@@ -403,3 +403,24 @@ test('My ads totals persisted campaign funds above the campaign rows', async () 
     /Remaining across campaigns<\/dt><dd[^>]*><strong>₹76\.00/,
   );
 });
+
+test('the campaign budget shows the reach estimate before the single checkout action', async () => {
+  const { CampaignSetup } = await import('../app/advertise/new/campaign-setup');
+  const html = renderToStaticMarkup(
+    createElement(CampaignSetup, {
+      draftId: 'draft',
+      amount: '1.00',
+      onAmountChange: () => {},
+      onBack: () => {},
+    }),
+  );
+  assert.match(
+    html,
+    /Qualified views[\s\S]*Up to <strong>100<\/strong>[\s\S]*Continue to checkout/,
+  );
+  assert.match(
+    html,
+    /In Live Mode, Razorpay will charge the campaign amount if you confirm payment\. Your ad will not run while delivery is paused\.[\s\S]*mailto:ads@alerts\.hodivo\.app[\s\S]*Continue to checkout/,
+  );
+  assert.doesNotMatch(html, /Prepare checkout|Payment summary/);
+});
