@@ -7,10 +7,12 @@ import {
   NAT_MAX_LENGTH,
   normalizeNatInput,
   parseNatAnswer,
-  type ClientMockQuestion,
-  type ClientMockTestSet,
-  type MockTestGradeResult,
-  type MockTestAnswer,
+} from '../../src/lib/mock-test-nat';
+import type {
+  ClientMockQuestion,
+  ClientMockTestSet,
+  MockTestGradeResult,
+  MockTestAnswer,
 } from '../../src/lib/mock-tests';
 import type {
   SectionScoreSummary,
