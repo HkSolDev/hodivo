@@ -1,0 +1,882 @@
+"""Offline unittest suite for schema, render, answer_key, and crop modules."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+from pydantic import ValidationError
+
+EXTRACTOR_DIR = Path(__file__).resolve().parent.parent
+if str(EXTRACTOR_DIR) not in sys.path:
+    sys.path.insert(0, str(EXTRACTOR_DIR))
+
+import answer_key  # noqa: E402
+import crop  # noqa: E402
+import render  # noqa: E402
+import schema  # noqa: E402
+
+
+def _make_base_draft(
+    questions: list[dict[str, object]] | None = None,
+    source_paper_id: str = "gate-ee-2020-extractor-test",
+) -> schema.DraftPaper:
+    if questions is None:
+        questions = [
+            {
+                "id": f"{source_paper_id}-q1",
+                "sourcePaperId": source_paper_id,
+                "sourceQuestionNumber": 1,
+                "sectionId": "ee-core",
+                "topicId": "circuits",
+                "prompt": "Find x when x < 5 & y > 2 <script>alert(1)</script>",
+                "options": [
+                    {"id": "A", "text": "1"},
+                    {"id": "B", "text": "2"},
+                    {"id": "C", "text": "3"},
+                    {"id": "D", "text": "4"},
+                ],
+                "answerSource": "derived",
+            }
+        ]
+    return schema.DraftPaper.model_validate(
+        {
+            "schemaVersion": "1.0",
+            "exam": {
+                "groupId": "gate",
+                "groupLabel": "GATE",
+                "examKey": "gate-ee",
+                "examName": "GATE Electrical Engineering",
+            },
+            "sourcePaper": {
+                "sourcePaperId": source_paper_id,
+                "setSlug": "2020-extractor-test",
+                "title": "GATE EE 2020 Extractor Test",
+                "examCycleYear": 2020,
+                "stageId": "paper-1",
+                "stageLabel": "Paper 1",
+                "paperTypeId": "official",
+                "paperTypeLabel": "Official",
+                "sittingDate": None,
+                "shift": None,
+                "verificationStatus": "pending",
+            },
+            "questions": questions,
+        }
+    )
+
+
+def _make_synthetic_pdf(pdf_path: Path) -> None:
+    page1 = Image.new("RGB", (612, 792), (255, 255, 255))
+    draw1 = ImageDraw.Draw(page1)
+    draw1.rectangle((60, 80, 550, 260), outline=(0, 0, 0), width=3)
+    draw1.line((60, 170, 550, 170), fill=(10, 10, 10), width=2)
+
+    page2 = Image.new("RGB", (612, 792), (255, 255, 255))
+    draw2 = ImageDraw.Draw(page2)
+    draw2.ellipse((200, 200, 400, 400), outline=(220, 30, 30), width=4)
+
+    page1.save(pdf_path, format="PDF", save_all=True, append_images=[page2])
+
+
+class SchemaTests(unittest.TestCase):
+    def test_valid_draft_paper(self) -> None:
+        draft = _make_base_draft()
+        self.assertEqual(draft.schemaVersion, "1.0")
+        self.assertEqual(len(draft.questions), 1)
+        self.assertEqual(draft.questions[0].answerSource, "derived")
+
+    def test_rejects_duplicate_source_question_number(self) -> None:
+        q1 = {
+            "id": "q-1",
+            "sourcePaperId": "gate-ee-2020-extractor-test",
+            "sourceQuestionNumber": 1,
+            "sectionId": "ee",
+            "prompt": "Q1",
+            "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+        }
+        q2 = {
+            "id": "q-2",
+            "sourcePaperId": "gate-ee-2020-extractor-test",
+            "sourceQuestionNumber": 1,
+            "sectionId": "ee",
+            "prompt": "Q1 duplicate",
+            "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+        }
+        with self.assertRaises(ValidationError):
+            _make_base_draft(questions=[q1, q2])
+
+    def test_rejects_out_of_range_and_inverted_bbox(self) -> None:
+        with self.assertRaises(ValidationError):
+            schema.DiagramBox(page=1, box=(500, 100, 200, 300))
+        with self.assertRaises(ValidationError):
+            schema.DiagramBox(page=1, box=(0, 100, 1001, 300))
+        with self.assertRaises(ValidationError):
+            schema.DiagramBox(page=1, box=(-1, 100, 200, 300))
+        with self.assertRaises(ValidationError):
+            schema.DiagramBox(page=1, box=(10, 400, 200, 400))
+
+    def test_rejects_empty_option_without_diagram(self) -> None:
+        with self.assertRaises(ValidationError):
+            schema.DraftOption(id="A", text="   ")
+
+    def test_allows_diagram_only_option(self) -> None:
+        opt = schema.DraftOption(
+            id="A",
+            text="",
+            diagrams=[schema.DiagramBox(page=1, box=(100, 100, 300, 300))],
+        )
+        self.assertEqual(opt.id, "A")
+
+    def test_rejects_derived_in_answer_key_document(self) -> None:
+        with self.assertRaises(ValidationError):
+            schema.AnswerKeyDocument.model_validate(
+                {
+                    "sourcePaperId": "gate-ee-2020-extractor-test",
+                    "answerSource": "derived",
+                    "entries": [{"sourceQuestionNumber": 1, "correctOptionId": "A"}],
+                }
+            )
+
+    def test_rejects_blank_prompt(self) -> None:
+        with self.assertRaises(ValidationError):
+            _make_base_draft(
+                questions=[
+                    {
+                        "id": "q-blank",
+                        "sourcePaperId": "gate-ee-2020-extractor-test",
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "   \n\t  ",
+                        "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    }
+                ]
+            )
+
+    def test_rejects_duplicate_excluded_source_question_number(self) -> None:
+        draft = _make_base_draft()
+        data = draft.model_dump()
+        data["excludedQuestions"] = [
+            {"sourceQuestionNumber": 2, "reason": "nat"},
+            {"sourceQuestionNumber": 2, "reason": "mta"},
+        ]
+        with self.assertRaises(ValidationError):
+            schema.DraftPaper.model_validate(data)
+
+    def test_rejects_overlapping_question_and_excluded_number(self) -> None:
+        draft = _make_base_draft()
+        data = draft.model_dump()
+        data["excludedQuestions"] = [
+            {"sourceQuestionNumber": 1, "reason": "dropped"},
+        ]
+        with self.assertRaises(ValidationError):
+            schema.DraftPaper.model_validate(data)
+
+
+class RenderTests(unittest.TestCase):
+    def test_render_synthetic_two_page_pdf(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            pdf_path = tmp_path / "synthetic.pdf"
+            out_dir = tmp_path / "work"
+            _make_synthetic_pdf(pdf_path)
+
+            manifest = render.render_pdf(pdf_path, out_dir, dpi=150)
+            self.assertEqual(manifest["pageCount"], 2)
+            self.assertEqual(manifest["dpi"], 150)
+            self.assertEqual(len(manifest["pdfSha256"]), 64)
+
+            manifest_file = out_dir / "manifest.json"
+            self.assertTrue(manifest_file.is_file())
+            loaded = json.loads(manifest_file.read_text(encoding="utf-8"))
+            self.assertEqual(len(loaded["pages"]), 2)
+
+            for page_meta in loaded["pages"]:
+                img_path = out_dir / page_meta["imagePath"]
+                txt_path = out_dir / page_meta["textPath"]
+                self.assertTrue(img_path.is_file())
+                self.assertTrue(txt_path.is_file())
+                with Image.open(img_path) as img:
+                    self.assertEqual(img.mode, "RGB")
+                    self.assertEqual(img.size, (page_meta["widthPx"], page_meta["heightPx"]))
+                    # Corner pixel must be pure white RGB.
+                    self.assertEqual(img.getpixel((0, 0)), (255, 255, 255))
+
+    def test_flatten_pa_mode_image_to_white_rgb(self) -> None:
+        pa_img = Image.new("PA", (20, 20), (0, 0))
+        pa_img.putpixel((10, 10), (0, 255))
+        rgb = render.flatten_to_white_rgb(pa_img)
+        self.assertEqual(rgb.mode, "RGB")
+        self.assertEqual(rgb.getpixel((0, 0)), (255, 255, 255))
+        self.assertEqual(rgb.getpixel((10, 10)), (0, 0, 0))
+
+
+class AnswerKeyTests(unittest.TestCase):
+    def _build_multi_question_draft(self) -> schema.DraftPaper:
+        sid = "gate-ee-2020-extractor-test"
+        questions = [
+            {
+                "id": f"{sid}-q{num}",
+                "sourcePaperId": sid,
+                "sourceQuestionNumber": num,
+                "sectionId": "ee",
+                "prompt": f"Prompt {num}",
+                "options": [
+                    {"id": "A", "text": "Opt A"},
+                    {"id": "B", "text": "Opt B"},
+                    {"id": "C", "text": "Opt C"},
+                    {"id": "D", "text": "Opt D"},
+                ],
+            }
+            for num in range(1, 8)
+        ]
+        return _make_base_draft(questions=questions, source_paper_id=sid)
+
+    def test_merge_official_final_and_exclusions(self) -> None:
+        draft = self._build_multi_question_draft()
+        key_doc = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": draft.sourcePaper.sourcePaperId,
+                "answerSource": "official_final",
+                "entries": [
+                    {"sourceQuestionNumber": 1, "status": "ok", "correctOptionId": "B"},
+                    {"sourceQuestionNumber": 2, "status": "mta", "notes": "Marks to all"},
+                    {"sourceQuestionNumber": 3, "status": "nat", "value": "42.5"},
+                    {"sourceQuestionNumber": 4, "status": "or", "notes": "A or C"},
+                    {"sourceQuestionNumber": 5, "status": "ok", "correctOptionId": "Z"},
+                    {"sourceQuestionNumber": 6, "status": "dropped", "notes": "Ambiguous"},
+                    # Q7 intentionally missing
+                ],
+            }
+        )
+
+        merged = answer_key.merge_answer_key(draft, key_doc)
+        self.assertEqual(
+            len(merged.questions) + len(merged.excludedQuestions),
+            len(draft.questions) + len(draft.excludedQuestions),
+        )
+
+        q_by_num = {q.sourceQuestionNumber: q for q in merged.questions}
+        self.assertEqual(set(q_by_num.keys()), {1, 7})
+        self.assertEqual(q_by_num[1].correctOptionId, "B")
+        self.assertEqual(q_by_num[1].answerSource, "official_final")
+        self.assertEqual(q_by_num[7].answerSource, "derived")
+        self.assertIn("missing_answer_key", q_by_num[7].needsReview)
+
+        ex_by_num = {e.sourceQuestionNumber: e for e in merged.excludedQuestions}
+        self.assertEqual(ex_by_num[2].reason, "mta")
+        self.assertEqual(ex_by_num[3].reason, "nat")
+        self.assertIn("42.5", ex_by_num[3].notes)
+        self.assertEqual(ex_by_num[4].reason, "or_key")
+        self.assertEqual(ex_by_num[5].reason, "key_mismatch")
+        self.assertEqual(ex_by_num[6].reason, "dropped")
+        self.assertTrue(any("Q7" in msg for msg in merged.warnings))
+
+    def test_merge_official_provisional(self) -> None:
+        draft = _make_base_draft()
+        key_doc = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": draft.sourcePaper.sourcePaperId,
+                "answerSource": "official_provisional",
+                "entries": [{"sourceQuestionNumber": 1, "status": "ok", "correctOptionId": "C"}],
+            }
+        )
+        merged = answer_key.merge_answer_key(draft, key_doc)
+        self.assertEqual(merged.questions[0].answerSource, "official_provisional")
+        self.assertEqual(merged.questions[0].correctOptionId, "C")
+
+    def test_conflicting_correct_option_fields_excluded_as_key_mismatch(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+        draft = _make_base_draft(
+            source_paper_id=sid,
+            questions=[
+                {
+                    "id": f"{sid}-q1",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 1,
+                    "sectionId": "ee",
+                    "questionType": "single-choice",
+                    "prompt": "Single choice conflict",
+                    "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                },
+                {
+                    "id": f"{sid}-q2",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 2,
+                    "sectionId": "ee",
+                    "questionType": "multi-select",
+                    "prompt": "Multi select conflict",
+                    "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                },
+            ],
+        )
+        key_doc = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": sid,
+                "answerSource": "official_final",
+                "entries": [
+                    {
+                        "sourceQuestionNumber": 1,
+                        "status": "ok",
+                        "correctOptionId": "A",
+                        "correctOptionIds": ["B"],
+                    },
+                    {
+                        "sourceQuestionNumber": 2,
+                        "status": "ok",
+                        "correctOptionId": "A",
+                        "correctOptionIds": ["A", "B"],
+                    },
+                ],
+            }
+        )
+        merged = answer_key.merge_answer_key(draft, key_doc)
+        self.assertEqual(merged.questions, [])
+        ex_by_num = {e.sourceQuestionNumber: e for e in merged.excludedQuestions}
+        self.assertEqual(ex_by_num[1].reason, "key_mismatch")
+        self.assertEqual(ex_by_num[2].reason, "key_mismatch")
+
+    def test_answer_key_cli_omits_empty_option_diagrams(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            draft_path = tmp_path / "draft.json"
+            key_path = tmp_path / "key.json"
+            out_path = tmp_path / "merged.json"
+            draft = _make_base_draft()
+            draft_path.write_text(draft.model_dump_json(), encoding="utf-8")
+            key_path.write_text(
+                json.dumps(
+                    {
+                        "sourcePaperId": draft.sourcePaper.sourcePaperId,
+                        "answerSource": "official_final",
+                        "entries": [
+                            {"sourceQuestionNumber": 1, "status": "ok", "correctOptionId": "A"}
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            exit_code = answer_key.main(
+                ["--draft", str(draft_path), "--key", str(key_path), "--out", str(out_path)]
+            )
+            self.assertEqual(exit_code, 0)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            for opt in payload["questions"][0]["options"]:
+                self.assertNotIn("diagrams", opt)
+
+    def test_partial_key_preserves_existing_provenance(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+        draft = _make_base_draft(
+            source_paper_id=sid,
+            questions=[
+                {
+                    "id": f"{sid}-q1",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 1,
+                    "sectionId": "ee",
+                    "prompt": "Q1",
+                    "options": [{"id": "a", "text": "1"}, {"id": "b", "text": "2"}],
+                    "answerSource": "derived",
+                },
+                {
+                    "id": f"{sid}-q2",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 2,
+                    "sectionId": "ee",
+                    "prompt": "Q2",
+                    "options": [{"id": "a", "text": "1"}, {"id": "b", "text": "2"}],
+                    "correctOptionId": "b",
+                    "answerSource": "official_provisional",
+                },
+            ],
+        )
+        key_doc = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": sid,
+                "answerSource": "official_final",
+                "entries": [
+                    {"sourceQuestionNumber": 1, "status": "ok", "correctOptionId": "a"}
+                ],
+            }
+        )
+        merged = answer_key.merge_answer_key(draft, key_doc)
+        q_by_num = {q.sourceQuestionNumber: q for q in merged.questions}
+        self.assertEqual(q_by_num[1].answerSource, "official_final")
+        self.assertEqual(q_by_num[1].correctOptionId, "a")
+        self.assertEqual(q_by_num[2].answerSource, "official_provisional")
+        self.assertEqual(q_by_num[2].correctOptionId, "b")
+        self.assertNotIn("missing_answer_key", q_by_num[2].needsReview)
+        self.assertTrue(any("Q2" in msg and "partial" in msg for msg in merged.warnings))
+
+    def test_provisional_key_does_not_downgrade_official_final(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+        draft = _make_base_draft(
+            source_paper_id=sid,
+            questions=[
+                {
+                    "id": f"{sid}-q1",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 1,
+                    "sectionId": "ee",
+                    "prompt": "Already finalized question",
+                    "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    "correctOptionId": "A",
+                    "answerSource": "official_final",
+                },
+                {
+                    "id": f"{sid}-q2",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 2,
+                    "sectionId": "ee",
+                    "prompt": "Derived question gets upgraded",
+                    "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    "answerSource": "derived",
+                },
+            ],
+        )
+        key_doc = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": sid,
+                "answerSource": "official_provisional",
+                "entries": [
+                    {"sourceQuestionNumber": 1, "status": "dropped", "notes": "Old provisional"},
+                    {"sourceQuestionNumber": 2, "status": "ok", "correctOptionId": "B"},
+                ],
+            }
+        )
+        merged = answer_key.merge_answer_key(draft, key_doc)
+        self.assertEqual(merged.excludedQuestions, [])
+        q_by_num = {q.sourceQuestionNumber: q for q in merged.questions}
+        self.assertEqual(q_by_num[1].answerSource, "official_final")
+        self.assertEqual(q_by_num[1].correctOptionId, "A")
+        self.assertEqual(q_by_num[2].answerSource, "official_provisional")
+        self.assertEqual(q_by_num[2].correctOptionId, "B")
+        self.assertTrue(any("Q1" in msg and "downgrade" in msg for msg in merged.warnings))
+
+
+class CropTests(unittest.TestCase):
+    def _create_work_dir(self, work_dir: Path) -> None:
+        pages_dir = work_dir / "pages"
+        pages_dir.mkdir(parents=True, exist_ok=True)
+        img = Image.new("RGBA", (1000, 1000), (255, 255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        # Diagram 1: thin dark lines surrounded by generous white margin
+        draw.line((200, 200, 360, 200), fill=(0, 0, 0, 255), width=2)
+        draw.line((360, 200, 360, 280), fill=(0, 0, 0, 255), width=2)
+        # Diagram 2: second box for multi-figure vertical stitch
+        draw.rectangle((220, 420, 380, 520), outline=(0, 0, 0, 255), width=2)
+        # Option A diagram (colored trace to test RGB lossless retention)
+        draw.line((600, 200, 720, 260), fill=(220, 20, 20, 255), width=3)
+
+        page_path = pages_dir / "page-001.png"
+        render.flatten_to_white_rgb(img).save(page_path, format="PNG")
+        manifest = {
+            "pdfSha256": "0" * 64,
+            "dpi": 200,
+            "pageCount": 1,
+            "pages": [
+                {
+                    "page": 1,
+                    "imagePath": "pages/page-001.png",
+                    "textPath": "pages/page-001.txt",
+                    "widthPx": 1000,
+                    "heightPx": 1000,
+                    "charCount": 0,
+                }
+            ],
+        }
+        (work_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    def test_crop_autotrim_stitch_option_clean_json_and_review_html(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            self._create_work_dir(work_dir)
+
+            sid = "gate-ee-2020-extractor-test"
+            draft = schema.DraftPaper.model_validate(
+                {
+                    "schemaVersion": "1.0",
+                    "exam": {
+                        "groupId": "gate",
+                        "groupLabel": "GATE",
+                        "examKey": "gate-ee",
+                        "examName": "GATE EE",
+                    },
+                    "sourcePaper": {
+                        "sourcePaperId": sid,
+                        "setSlug": "2020-extractor-test",
+                        "title": "GATE EE 2020 <Test & Review>",
+                        "examCycleYear": 2020,
+                        "stageId": "p1",
+                        "stageLabel": "Paper 1",
+                        "paperTypeId": "official",
+                        "paperTypeLabel": "Official",
+                    },
+                    "questions": [
+                        {
+                            "id": f"{sid}-q1",
+                            "sourcePaperId": sid,
+                            "sourceQuestionNumber": 1,
+                            "sectionId": "ee",
+                            "prompt": "Check x < 5 & y > 2 <script>alert(1)</script>",
+                            "diagrams": [
+                                {"page": 1, "box": [150, 150, 330, 410], "alt": "Fig 1"},
+                                {"page": 1, "box": [390, 180, 560, 420], "alt": "Fig 2"},
+                            ],
+                            "options": [
+                                {
+                                    "id": "A",
+                                    "text": "",
+                                    "diagrams": [
+                                        {
+                                            "page": 1,
+                                            "box": [160, 560, 300, 760],
+                                            "alt": "Red curve",
+                                        }
+                                    ],
+                                },
+                                {"id": "B", "text": "Plain text option B"},
+                            ],
+                            "correctOptionId": "A",
+                            "answerSource": "official_final",
+                        }
+                    ],
+                    "excludedQuestions": [
+                        {
+                            "sourceQuestionNumber": 2,
+                            "reason": "nat",
+                            "questionType": "nat",
+                            "prompt": "NAT prompt with <b>tags</b>",
+                            "notes": "Excluded NAT",
+                            "page": 1,
+                        }
+                    ],
+                }
+            )
+
+            cropped = crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir)
+            q1 = cropped.questions[0]
+            self.assertEqual(q1.diagramCropPath, "crops/q1-diagram.png")
+            self.assertIn("multi_figure_stitched", q1.needsReview)
+
+            q1_path = out_dir / "crops" / "q1-diagram.png"
+            self.assertTrue(q1_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            with Image.open(q1_path) as q_img:
+                self.assertIn(q_img.mode, ("L", "RGB"))
+                self.assertNotIn("A", q_img.mode)
+                # Auto-trimmed + 8px quiet white margin yields tighter bounds than raw stitched boxes.
+                self.assertLess(q_img.width, 260)
+                self.assertEqual(q_img.getpixel((0, 0)), 255 if q_img.mode == "L" else (255, 255, 255))
+
+            opt_a_path = out_dir / "crops" / "q1-opt-A.png"
+            self.assertTrue(opt_a_path.is_file())
+            with Image.open(opt_a_path) as opt_img:
+                # Colored option diagram stays RGB without alpha channel.
+                self.assertEqual(opt_img.mode, "RGB")
+
+            cleaned = schema.dump_clean_draft(cropped)
+            opt_b_json = cleaned["questions"][0]["options"][1]
+            for forbidden_key in ("diagramCropPath", "diagramUrl", "diagramAlt", "diagrams"):
+                self.assertNotIn(forbidden_key, opt_b_json)
+
+            review_path = out_dir / "review.html"
+            html_text = crop.render_review_html(
+                cropped, work_dir=work_dir, out_dir=out_dir, review_html_path=review_path
+            )
+            self.assertNotIn("<script>alert(1)</script>", html_text)
+            self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html_text)
+            self.assertIn("x &lt; 5 &amp; y &gt; 2", html_text)
+            self.assertIn("Excluded Questions (1)", html_text)
+            self.assertIn("&lt;b&gt;tags&lt;/b&gt;", html_text)
+            for label in ("All", "Needs Review", "With Diagrams", "Excluded"):
+                self.assertIn(label, html_text)
+
+    def test_option_slug_case_and_punctuation_disambiguation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            self._create_work_dir(work_dir)
+            sid = "gate-ee-2020-extractor-test"
+            box = {"page": 1, "box": [160, 560, 300, 760]}
+            draft = _make_base_draft(
+                source_paper_id=sid,
+                questions=[
+                    {
+                        "id": f"{sid}-q1",
+                        "sourcePaperId": sid,
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "Colliding option IDs",
+                        "options": [
+                            {"id": "A", "diagrams": [box]},
+                            {"id": "a", "diagrams": [box]},
+                            {"id": "A!", "diagrams": [box]},
+                            {"id": "A?", "diagrams": [box]},
+                            {"id": "opt 1", "diagrams": [box]},
+                            {"id": "opt-1", "diagrams": [box]},
+                        ],
+                    }
+                ],
+            )
+            cropped = crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir)
+            paths = [opt.diagramCropPath for opt in cropped.questions[0].options]
+            self.assertTrue(all(paths))
+            self.assertEqual(len({p.lower() for p in paths if p}), len(paths))
+            for rel_path in paths:
+                self.assertTrue((out_dir / str(rel_path)).is_file())
+
+    def test_manifest_and_review_html_reject_path_traversal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            work_dir.mkdir(parents=True)
+            out_dir.mkdir(parents=True)
+            outside = tmp_path / "secret.png"
+            Image.new("RGB", (20, 20), (255, 255, 255)).save(outside, format="PNG")
+
+            (work_dir / "manifest.json").write_text(
+                json.dumps(
+                    {
+                        "pdfSha256": "0" * 64,
+                        "dpi": 200,
+                        "pageCount": 1,
+                        "pages": [
+                            {
+                                "page": 1,
+                                "imagePath": "../secret.png",
+                                "textPath": "pages/page-001.txt",
+                                "widthPx": 20,
+                                "heightPx": 20,
+                                "charCount": 0,
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                crop._load_page_map(work_dir)
+
+            # Reset manifest to valid entry and verify diagramCropPath traversal is rejected.
+            self._create_work_dir(work_dir)
+            draft = _make_base_draft(
+                questions=[
+                    {
+                        "id": "q1",
+                        "sourcePaperId": "gate-ee-2020-extractor-test",
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "Traversal check",
+                        "diagramCropPath": "../secret.png",
+                        "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    }
+                ]
+            )
+            with self.assertRaises(ValueError):
+                crop.render_review_html(
+                    draft, work_dir=work_dir, out_dir=out_dir, review_html_path=out_dir / "review.html"
+                )
+
+    def test_stale_diagram_crop_path_cleared_on_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            self._create_work_dir(work_dir)
+            draft = _make_base_draft(
+                questions=[
+                    {
+                        "id": "q1",
+                        "sourcePaperId": "gate-ee-2020-extractor-test",
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "Missing page re-crop",
+                        "diagramCropPath": "crops/stale-q1.png",
+                        "diagrams": [{"page": 99, "box": [100, 100, 300, 300]}],
+                        "options": [
+                            {
+                                "id": "A",
+                                "text": "opt A",
+                                "diagramCropPath": "crops/stale-opt-A.png",
+                                "diagrams": [{"page": 99, "box": [100, 100, 300, 300]}],
+                            },
+                            {"id": "B", "text": "opt B"},
+                        ],
+                    }
+                ]
+            )
+            cropped = crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir)
+            q1 = cropped.questions[0]
+            self.assertIsNone(q1.diagramCropPath)
+            self.assertIsNone(q1.options[0].diagramCropPath)
+            self.assertIn("diagram_crop_failed", q1.needsReview)
+
+    def test_review_html_renders_safe_https_diagram_url_and_ignores_unsafe(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            self._create_work_dir(work_dir)
+            draft = _make_base_draft(
+                questions=[
+                    {
+                        "id": "q1",
+                        "sourcePaperId": "gate-ee-2020-extractor-test",
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "Safe HTTPS diagram",
+                        "diagramUrl": "https://files.hodivo.app/q1.png?a=1&b=2",
+                        "options": [
+                            {
+                                "id": "A",
+                                "text": "Unsafe JS",
+                                "diagramUrl": "javascript:alert(1)",
+                            },
+                            {
+                                "id": "B",
+                                "text": "Safe root relative",
+                                "diagramUrl": "/assets/q1-b.png",
+                            },
+                        ],
+                    },
+                    {
+                        "id": "q2",
+                        "sourcePaperId": "gate-ee-2020-extractor-test",
+                        "sourceQuestionNumber": 2,
+                        "sectionId": "ee",
+                        "prompt": "Only unsafe URL",
+                        "diagramUrl": "javascript:alert(2)",
+                        "options": [
+                            {"id": "A", "text": "A"},
+                            {"id": "B", "text": "B"},
+                        ],
+                    },
+                ]
+            )
+            html_text = crop.render_review_html(
+                draft, work_dir=work_dir, out_dir=out_dir, review_html_path=out_dir / "review.html"
+            )
+            self.assertIn('src="https://files.hodivo.app/q1.png?a=1&amp;b=2"', html_text)
+            self.assertIn('src="/assets/q1-b.png"', html_text)
+            self.assertNotIn("javascript:alert", html_text)
+            self.assertIn(
+                '<div class="stat-label">With Diagrams</div><div class="stat-val">1</div>',
+                html_text,
+            )
+
+    def test_fallback_page_path_rejects_escaping_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            pages_dir = work_dir / "pages"
+            pages_dir.mkdir(parents=True)
+            out_dir.mkdir(parents=True)
+            outside_img = tmp_path / "outside.png"
+            Image.new("RGB", (400, 400), (255, 0, 0)).save(outside_img, format="PNG")
+            # No manifest.json: fallback path is pages/page-001.png symlinked outside work_dir.
+            (pages_dir / "page-001.png").symlink_to(outside_img)
+
+            draft = _make_base_draft(
+                questions=[
+                    {
+                        "id": "q1",
+                        "sourcePaperId": "gate-ee-2020-extractor-test",
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "Symlink escape check",
+                        "diagrams": [{"page": 1, "box": [100, 100, 500, 500]}],
+                        "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    }
+                ]
+            )
+            cropped = crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir)
+            q1 = cropped.questions[0]
+            self.assertIsNone(q1.diagramCropPath)
+            self.assertIn("diagram_crop_failed", q1.needsReview)
+            self.assertFalse((out_dir / "crops" / "q1-diagram.png").exists())
+            self.assertTrue(any("escapes" in w for w in cropped.warnings))
+
+    def test_crop_output_and_manifest_reject_escaping_symlinks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            self._create_work_dir(work_dir)
+            crops_dir = out_dir / "crops"
+            crops_dir.mkdir(parents=True)
+
+            # Pre-existing escaping symlink at crop output target must never be overwritten.
+            outside_target = tmp_path / "victim.png"
+            sentinel = b"KEEP-ME-UNTOUCHED"
+            outside_target.write_bytes(sentinel)
+            (crops_dir / "q1-diagram.png").symlink_to(outside_target)
+
+            draft = _make_base_draft(
+                questions=[
+                    {
+                        "id": "q1",
+                        "sourcePaperId": "gate-ee-2020-extractor-test",
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "Crop output symlink check",
+                        "diagrams": [{"page": 1, "box": [150, 150, 330, 410]}],
+                        "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    }
+                ]
+            )
+            cropped = crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir)
+            self.assertIsNone(cropped.questions[0].diagramCropPath)
+            self.assertIn("diagram_crop_failed", cropped.questions[0].needsReview)
+            self.assertEqual(outside_target.read_bytes(), sentinel)
+
+            # Escaping manifest.json symlink must be rejected before reading.
+            outside_manifest = tmp_path / "outside-manifest.json"
+            outside_manifest.write_text('{"pages": []}', encoding="utf-8")
+            manifest_link = work_dir / "manifest.json"
+            manifest_link.unlink()
+            manifest_link.symlink_to(outside_manifest)
+            with self.assertRaises(ValueError):
+                crop._load_page_map(work_dir)
+
+    def test_safe_diagram_url_rejects_encoded_traversal_and_whitespace(self) -> None:
+        self.assertIsNone(crop._safe_diagram_url("/%2e%2e/secret"))
+        self.assertIsNone(crop._safe_diagram_url("/%252e%252e/secret"))
+        self.assertIsNone(crop._safe_diagram_url("https://files.hodivo.app/a b.png"))
+        self.assertIsNone(crop._safe_diagram_url("https://files.hodivo.app/%2e%2e/secret.png"))
+        self.assertEqual(
+            crop._safe_diagram_url("https://files.hodivo.app/q1.png"),
+            "https://files.hodivo.app/q1.png",
+        )
+        self.assertEqual(crop._safe_diagram_url("/assets/q1.png"), "/assets/q1.png")
+
+    def test_load_page_map_ignores_boolean_page_number(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            work_dir = Path(tmp)
+            self._create_work_dir(work_dir)
+            manifest = json.loads((work_dir / "manifest.json").read_text(encoding="utf-8"))
+            manifest["pages"].append(
+                {
+                    "page": True,
+                    "imagePath": "pages/page-001.png",
+                    "textPath": "pages/page-001.txt",
+                    "widthPx": 1000,
+                    "heightPx": 1000,
+                    "charCount": 0,
+                }
+            )
+            (work_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            page_map = crop._load_page_map(work_dir)
+            self.assertEqual(list(page_map.keys()), [1])
+
+
+if __name__ == "__main__":
+    unittest.main()

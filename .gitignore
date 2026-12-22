@@ -18,3 +18,4 @@ __pycache__
 *.zip
 .next-design-review/
 graphify-out/
+tools/mock-test-extractor/work/

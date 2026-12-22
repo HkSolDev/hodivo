@@ -5,9 +5,12 @@ import { createServer } from 'node:http';
 import test from 'node:test';
 import {
   BLOCKED_AGGREGATOR_HOSTS,
+  MAX_DIAGRAM_IMAGE_BYTES,
   assertOfficialPdfUrl,
+  buildDiagramR2Key,
   buildPaperR2Key,
   buildR2PublicUrl,
+  detectDiagramImageFormat,
   headR2Object,
   isBlockedAggregatorUrl,
   matchesExistingR2Hash,
@@ -15,6 +18,7 @@ import {
   sanitizeOfficialUrl,
   sha256Hex,
   signS3Request,
+  uploadDiagramImageToR2,
   uploadPdfToR2,
 } from '../src/lib/r2-client.js';
 import { createSyntheticPdf } from '../tests/e2e/helpers/pdf-fixtures.js';
@@ -321,4 +325,313 @@ test('HEAD SHA-256 and ETag skip check skips redundant PUTs unless hash differs 
   });
   assert.equal(overwriteOnMismatch.skipped, false);
   assert.equal(mockPutCount, 1);
+});
+
+const PNG_SAMPLE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49,
+  0x48, 0x44, 0x52,
+]);
+const WEBP_SAMPLE = Buffer.concat([
+  Buffer.from('RIFF', 'ascii'),
+  Buffer.from([0x24, 0x00, 0x00, 0x00]),
+  Buffer.from('WEBP', 'ascii'),
+  Buffer.from('VP8 ', 'ascii'),
+]);
+const JPEG_SAMPLE = Buffer.from([
+  0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
+]);
+
+test('detectDiagramImageFormat validates real magic bytes and rejects non-images', () => {
+  assert.deepEqual(detectDiagramImageFormat(PNG_SAMPLE), {
+    ext: 'png',
+    contentType: 'image/png',
+  });
+  assert.deepEqual(detectDiagramImageFormat(new Uint8Array(WEBP_SAMPLE)), {
+    ext: 'webp',
+    contentType: 'image/webp',
+  });
+  assert.deepEqual(detectDiagramImageFormat(JPEG_SAMPLE), {
+    ext: 'jpg',
+    contentType: 'image/jpeg',
+  });
+
+  const invalidPayloads = [
+    Buffer.alloc(0),
+    Buffer.from([0x89, 0x50, 0x4e, 0x47]), // truncated PNG header
+    Buffer.from('RIFF\x00\x00\x00\x00WAVE', 'latin1'), // RIFF but not WEBP
+    Buffer.from('RIFF\x00\x00\x00\x00WEB', 'latin1'), // truncated WEBP
+    Buffer.from([0xff, 0xd8]), // truncated JPEG
+    Buffer.from('%PDF-1.4\n%synthetic', 'utf8'),
+    Buffer.from('<html><body>fake</body></html>', 'utf8'),
+    Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>', 'utf8'),
+  ];
+
+  for (const payload of invalidPayloads) {
+    assert.throws(
+      () => detectDiagramImageFormat(payload),
+      /not a valid PNG, WebP, or JPEG image/i,
+    );
+  }
+});
+
+test('buildDiagramR2Key normalizes segments and validates 64-char hex sha256', () => {
+  const sampleSha = sha256Hex(PNG_SAMPLE);
+  assert.equal(
+    buildDiagramR2Key(
+      'UPSC NDA & NA',
+      'NDA (I) 2026 Set A',
+      `  ${sampleSha.toUpperCase()}  `,
+      'png',
+    ),
+    `mock-diagrams/upsc-nda-na/nda-i-2026-set-a/${sampleSha}.png`,
+  );
+  assert.equal(
+    buildDiagramR2Key('SSC CGL', '2026-tier-1', sampleSha, 'webp'),
+    `mock-diagrams/ssc-cgl/2026-tier-1/${sampleSha}.webp`,
+  );
+  assert.equal(
+    buildDiagramR2Key('RRB NTPC', '2025 shift 2', sampleSha, 'jpg'),
+    `mock-diagrams/rrb-ntpc/2025-shift-2/${sampleSha}.jpg`,
+  );
+
+  assert.throws(() =>
+    buildDiagramR2Key('---', 'valid-paper', sampleSha, 'png'),
+  );
+  assert.throws(() => buildDiagramR2Key('upsc-nda', '---', sampleSha, 'png'));
+  assert.throws(() => buildDiagramR2Key('upsc-nda', 'paper', '', 'png'));
+  assert.throws(() =>
+    buildDiagramR2Key('upsc-nda', 'paper', sampleSha.slice(0, 63), 'png'),
+  );
+  assert.throws(() =>
+    buildDiagramR2Key('upsc-nda', 'paper', `${sampleSha}0`, 'png'),
+  );
+  assert.throws(() =>
+    buildDiagramR2Key('upsc-nda', 'paper', `g${sampleSha.slice(1)}`, 'png'),
+  );
+  for (const badExt of ['svg', 'jpeg', 'gif', '', 'PNG']) {
+    assert.throws(
+      () =>
+        buildDiagramR2Key(
+          'upsc-nda',
+          'paper',
+          sampleSha,
+          badExt as unknown as Parameters<typeof buildDiagramR2Key>[3],
+        ),
+      /extension must be one of/i,
+    );
+  }
+});
+
+test('uploadDiagramImageToR2 uploads verified images, skips duplicates, and rejects bad inputs', async (t) => {
+  const server = await startRangeAndR2Server({
+    bucket: 'hodivo-papers',
+    accessKeyId: 'diagram-key-id',
+    secretAccessKey: 'diagram-secret-never-leak',
+    region: 'auto',
+    service: 's3',
+  });
+  t.after(() => server.close());
+
+  const config = {
+    endpoint: server.r2Endpoint,
+    bucket: 'hodivo-papers',
+    accessKeyId: 'diagram-key-id',
+    secretAccessKey: 'diagram-secret-never-leak',
+    region: 'auto',
+    service: 's3',
+    publicBaseUrl: server.baseUrl,
+  };
+
+  assert.equal(MAX_DIAGRAM_IMAGE_BYTES, 2 * 1024 * 1024);
+
+  const sourceSha256 = sha256Hex(Buffer.from('source-page-pdf'));
+  const samples = [
+    { body: PNG_SAMPLE, ext: 'png', contentType: 'image/png' },
+    { body: WEBP_SAMPLE, ext: 'webp', contentType: 'image/webp' },
+    { body: JPEG_SAMPLE, ext: 'jpg', contentType: 'image/jpeg' },
+  ] as const;
+
+  for (const [idx, sample] of samples.entries()) {
+    const sha = sha256Hex(sample.body);
+    const key = buildDiagramR2Key('UPSC NDA', '2026 Maths', sha, sample.ext);
+
+    const uploaded = await uploadDiagramImageToR2({
+      config,
+      key,
+      body: sample.body,
+      sha256: ` ${sha.toUpperCase()} `,
+      sourceSha256,
+    });
+
+    assert.equal(uploaded.skipped, false);
+    assert.equal(uploaded.key, key);
+    assert.equal(uploaded.sha256, sha);
+    assert.equal(uploaded.sizeBytes, sample.body.length);
+    assert.equal(uploaded.contentType, sample.contentType);
+    assert.equal(uploaded.ext, sample.ext);
+    assert.equal(uploaded.publicUrl, `${server.baseUrl}/${key}`);
+
+    const putCall = server.putCalls[idx];
+    assert.equal(putCall.contentType, sample.contentType);
+    assert.equal(putCall.cacheControl, 'public, max-age=31536000, immutable');
+    const stored = server.getObject(key);
+    assert.ok(stored);
+    assert.equal(stored.headers['x-amz-meta-sha256'], sha);
+    assert.equal(stored.headers['x-amz-meta-source-sha256'], sourceSha256);
+  }
+
+  const pngSha = sha256Hex(PNG_SAMPLE);
+  const pngKey = buildDiagramR2Key('UPSC NDA', '2026 Maths', pngSha, 'png');
+  const putCountBeforeSkip = server.putCalls.length;
+
+  const skipped = await uploadDiagramImageToR2({
+    config,
+    key: pngKey,
+    body: PNG_SAMPLE,
+  });
+  assert.equal(skipped.skipped, true);
+  assert.equal(skipped.contentType, 'image/png');
+  assert.equal(skipped.ext, 'png');
+  assert.equal(server.putCalls.length, putCountBeforeSkip);
+
+  const forced = await uploadDiagramImageToR2({
+    config,
+    key: pngKey,
+    body: PNG_SAMPLE,
+    force: true,
+  });
+  assert.equal(forced.skipped, false);
+  assert.equal(server.putCalls.length, putCountBeforeSkip + 1);
+
+  await assert.rejects(
+    () =>
+      uploadDiagramImageToR2({
+        config,
+        key: pngKey,
+        body: Buffer.alloc(0),
+      }),
+    /empty/i,
+  );
+
+  await assert.rejects(
+    () =>
+      uploadDiagramImageToR2({
+        config,
+        key: pngKey,
+        body: PNG_SAMPLE,
+        maxBytes: PNG_SAMPLE.length - 1,
+      }),
+    /exceeds limit/i,
+  );
+
+  await assert.rejects(
+    () =>
+      uploadDiagramImageToR2({
+        config,
+        key: pngKey,
+        body: PNG_SAMPLE,
+        sha256: '0'.repeat(64),
+      }),
+    /sha256 mismatch/i,
+  );
+
+  await assert.rejects(
+    () =>
+      uploadDiagramImageToR2({
+        config,
+        key: 'mock-diagrams/upsc-nda/2026-maths/fake.png',
+        body: Buffer.from('%PDF-1.4\nnot-an-image', 'utf8'),
+      }),
+    /not a valid PNG, WebP, or JPEG image/i,
+  );
+
+  for (const [key, body] of [
+    [`mock-diagrams/upsc-nda/2026-maths/${pngSha}.jpg`, PNG_SAMPLE],
+    [`mock-diagrams/upsc-nda/2026-maths/${pngSha}.webp`, JPEG_SAMPLE],
+    [`mock-diagrams/upsc-nda/2026-maths/${pngSha}`, PNG_SAMPLE],
+    [`mock-diagrams/dir.png/${pngSha}`, PNG_SAMPLE],
+  ] as const) {
+    await assert.rejects(
+      () => uploadDiagramImageToR2({ config, key, body }),
+      /does not match detected image format/i,
+    );
+  }
+});
+
+test('headR2Object and uploadObjectToR2 refuse HTTP 307 redirects on HEAD and PUT', async (t) => {
+  let targetHits = 0;
+  const redirectTarget = createServer((req, res) => {
+    targetHits += 1;
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(200);
+      res.end();
+    });
+  });
+  redirectTarget.listen(0, '127.0.0.1');
+  await once(redirectTarget, 'listening');
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        redirectTarget.close(() => resolve());
+      }),
+  );
+  const targetAddr = redirectTarget.address();
+  assert.ok(targetAddr && typeof targetAddr !== 'string');
+  const targetUrl = `http://127.0.0.1:${targetAddr.port}/sink`;
+
+  const redirectMethods: string[] = [];
+  const redirector = createServer((req, res) => {
+    redirectMethods.push(req.method ?? 'UNKNOWN');
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(307, { location: targetUrl });
+      res.end();
+    });
+  });
+  redirector.listen(0, '127.0.0.1');
+  await once(redirector, 'listening');
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        redirector.close(() => resolve());
+      }),
+  );
+  const redirectorAddr = redirector.address();
+  assert.ok(redirectorAddr && typeof redirectorAddr !== 'string');
+
+  const config = {
+    endpoint: `http://127.0.0.1:${redirectorAddr.port}`,
+    bucket: 'hodivo-papers',
+    accessKeyId: 'redirect-key',
+    secretAccessKey: 'redirect-secret',
+    region: 'auto',
+    service: 's3',
+    publicBaseUrl: 'https://files.hodivo.app',
+  };
+
+  const pngSha = sha256Hex(PNG_SAMPLE);
+  const key = buildDiagramR2Key('UPSC NDA', '2026 Maths', pngSha, 'png');
+
+  await assert.rejects(() =>
+    uploadDiagramImageToR2({
+      config,
+      key,
+      body: PNG_SAMPLE,
+      force: false,
+    }),
+  );
+  assert.deepEqual(redirectMethods, ['HEAD']);
+  assert.equal(targetHits, 0);
+
+  await assert.rejects(() =>
+    uploadDiagramImageToR2({
+      config,
+      key,
+      body: PNG_SAMPLE,
+      force: true,
+    }),
+  );
+  assert.deepEqual(redirectMethods, ['HEAD', 'PUT']);
+  assert.equal(targetHits, 0);
 });

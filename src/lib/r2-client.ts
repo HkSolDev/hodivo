@@ -46,6 +46,27 @@ export interface UploadPdfToR2Result {
   skipped: boolean;
 }
 
+export type DiagramImageExtension = 'png' | 'webp' | 'jpg';
+
+export interface DetectedDiagramImage {
+  readonly ext: DiagramImageExtension;
+  readonly contentType: 'image/png' | 'image/webp' | 'image/jpeg';
+}
+
+export interface UploadDiagramImageToR2Result extends UploadPdfToR2Result {
+  contentType: 'image/png' | 'image/webp' | 'image/jpeg';
+  ext: DiagramImageExtension;
+}
+
+export const MAX_DIAGRAM_IMAGE_BYTES = 2 * 1024 * 1024;
+
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
+const RIFF_MAGIC = [0x52, 0x49, 0x46, 0x46] as const;
+const WEBP_MAGIC = [0x57, 0x45, 0x42, 0x50] as const;
+const JPEG_MAGIC = [0xff, 0xd8, 0xff] as const;
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
+const ALLOWED_DIAGRAM_EXTENSIONS = new Set<string>(['png', 'webp', 'jpg']);
+
 const DEFAULT_PUBLIC_BASE_URL = 'https://files.hodivo.app';
 const REQUIRED_ORIGINS = ['https://hodivo.app', 'http://localhost:3000'];
 const REQUIRED_METHODS = ['GET', 'HEAD'];
@@ -232,6 +253,65 @@ export function buildPaperR2Key(
   return `papers/${normExamKey}/${normSlug}-${kind}.pdf`;
 }
 
+function hasMagicBytes(
+  data: Buffer | Uint8Array,
+  magic: readonly number[],
+  offset = 0,
+): boolean {
+  if (data.length < offset + magic.length) return false;
+  for (let i = 0; i < magic.length; i += 1) {
+    if (data[offset + i] !== magic[i]) return false;
+  }
+  return true;
+}
+
+export function detectDiagramImageFormat(
+  data: Buffer | Uint8Array,
+): DetectedDiagramImage {
+  if (hasMagicBytes(data, PNG_MAGIC)) {
+    return { ext: 'png', contentType: 'image/png' };
+  }
+  if (
+    hasMagicBytes(data, RIFF_MAGIC, 0) &&
+    hasMagicBytes(data, WEBP_MAGIC, 8)
+  ) {
+    return { ext: 'webp', contentType: 'image/webp' };
+  }
+  if (hasMagicBytes(data, JPEG_MAGIC)) {
+    return { ext: 'jpg', contentType: 'image/jpeg' };
+  }
+  throw new Error(
+    'Refusing R2 upload: payload is not a valid PNG, WebP, or JPEG image.',
+  );
+}
+
+export function buildDiagramR2Key(
+  examKey: string,
+  sourcePaperId: string,
+  sha256: string,
+  ext: DiagramImageExtension,
+): string {
+  const normExamKey = slugifySegment(examKey);
+  const normPaperId = slugifySegment(sourcePaperId, { maxLength: 100 });
+  if (!normExamKey || !normPaperId) {
+    throw new Error(
+      'examKey and sourcePaperId must contain alphanumeric characters to build a diagram R2 key.',
+    );
+  }
+  const normSha = sha256.trim().toLowerCase();
+  if (!SHA256_HEX_RE.test(normSha)) {
+    throw new Error(
+      'sha256 must be a 64-character lowercase or uppercase hexadecimal digest.',
+    );
+  }
+  if (!ALLOWED_DIAGRAM_EXTENSIONS.has(ext)) {
+    throw new Error(
+      `Diagram R2 key extension must be one of 'png', 'webp', or 'jpg' (got '${String(ext)}').`,
+    );
+  }
+  return `mock-diagrams/${normExamKey}/${normPaperId}/${normSha}.${ext}`;
+}
+
 function validateRelativeKey(key: string): string[] {
   if (
     !key ||
@@ -400,7 +480,12 @@ export async function headR2Object(
     service: config.service,
   });
 
-  const res = await fetchImpl(url, { method: 'HEAD', headers });
+  const res = await fetchImpl(url, {
+    method: 'HEAD',
+    headers,
+    redirect: 'error',
+    signal: AbortSignal.timeout(15_000),
+  });
   if (res.status === 404) {
     return {
       exists: false,
@@ -453,22 +538,16 @@ export function matchesExistingR2Hash(
   return false;
 }
 
-export async function uploadPdfToR2(input: {
+async function uploadObjectToR2(input: {
   config: R2Config;
   key: string;
   body: Buffer;
+  contentType: string;
   sha256?: string;
   sourceSha256?: string;
   force?: boolean;
   fetchImpl?: typeof fetch;
 }): Promise<UploadPdfToR2Result> {
-  if (
-    input.body.length < 5 ||
-    input.body.subarray(0, 5).toString('latin1') !== '%PDF-'
-  ) {
-    throw new Error('Refusing R2 upload: payload is not a valid PDF buffer.');
-  }
-
   const fetchImpl = input.fetchImpl ?? fetch;
   const sha256 = (input.sha256 ?? sha256Hex(input.body)).toLowerCase();
   const md5 = md5Hex(input.body);
@@ -492,7 +571,7 @@ export async function uploadPdfToR2(input: {
     method: 'PUT',
     url,
     headers: {
-      'content-type': 'application/pdf',
+      'content-type': input.contentType,
       'cache-control': 'public, max-age=31536000, immutable',
       'x-amz-meta-sha256': sha256,
       ...(input.sourceSha256
@@ -510,6 +589,8 @@ export async function uploadPdfToR2(input: {
     method: 'PUT',
     headers: putHeaders,
     body: new Uint8Array(input.body),
+    redirect: 'error',
+    signal: AbortSignal.timeout(60_000),
   });
 
   if (!res.ok) {
@@ -525,5 +606,85 @@ export async function uploadPdfToR2(input: {
     sha256,
     sizeBytes: input.body.length,
     skipped: false,
+  };
+}
+
+export async function uploadPdfToR2(input: {
+  config: R2Config;
+  key: string;
+  body: Buffer;
+  sha256?: string;
+  sourceSha256?: string;
+  force?: boolean;
+  fetchImpl?: typeof fetch;
+}): Promise<UploadPdfToR2Result> {
+  if (
+    input.body.length < 5 ||
+    input.body.subarray(0, 5).toString('latin1') !== '%PDF-'
+  ) {
+    throw new Error('Refusing R2 upload: payload is not a valid PDF buffer.');
+  }
+
+  return uploadObjectToR2({
+    ...input,
+    contentType: 'application/pdf',
+  });
+}
+
+export async function uploadDiagramImageToR2(input: {
+  config: R2Config;
+  key: string;
+  body: Buffer;
+  sha256?: string;
+  sourceSha256?: string;
+  force?: boolean;
+  maxBytes?: number;
+  fetchImpl?: typeof fetch;
+}): Promise<UploadDiagramImageToR2Result> {
+  const maxBytes = input.maxBytes ?? MAX_DIAGRAM_IMAGE_BYTES;
+  if (input.body.length === 0) {
+    throw new Error('Refusing R2 upload: diagram image buffer is empty.');
+  }
+  if (input.body.length > maxBytes) {
+    throw new Error(
+      `Refusing R2 upload: diagram image (${input.body.length} bytes) exceeds limit of ${maxBytes} bytes.`,
+    );
+  }
+
+  const detected = detectDiagramImageFormat(input.body);
+  const lastSegment = input.key.split('/').at(-1) ?? '';
+  const dotIdx = lastSegment.lastIndexOf('.');
+  const keyExt = dotIdx > 0 ? lastSegment.slice(dotIdx + 1).toLowerCase() : '';
+  if (keyExt !== detected.ext) {
+    throw new Error(
+      `Refusing R2 upload: key extension '${keyExt ? `.${keyExt}` : '(none)'}' does not match detected image format '.${detected.ext}'.`,
+    );
+  }
+
+  const actualSha256 = sha256Hex(input.body);
+  if (input.sha256 !== undefined) {
+    const expectedSha256 = input.sha256.trim().toLowerCase();
+    if (expectedSha256 !== actualSha256) {
+      throw new Error(
+        `Refusing R2 upload: diagram image sha256 mismatch (expected ${expectedSha256}, got ${actualSha256}).`,
+      );
+    }
+  }
+
+  const result = await uploadObjectToR2({
+    config: input.config,
+    key: input.key,
+    body: input.body,
+    contentType: detected.contentType,
+    sha256: actualSha256,
+    sourceSha256: input.sourceSha256,
+    force: input.force,
+    fetchImpl: input.fetchImpl,
+  });
+
+  return {
+    ...result,
+    contentType: detected.contentType,
+    ext: detected.ext,
   };
 }
