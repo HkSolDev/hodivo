@@ -1,8 +1,8 @@
 # Mock Test Extractor (Slice 2A)
 
 Offline CLI tools for rendering official exam PDFs, merging official answer
-keys, cropping diagram bounding boxes to lossless PNGs, and producing a
-self-contained HTML review sheet.
+keys, cropping diagram bounding boxes to lossless PNG/WebP images, and producing
+a self-contained HTML review sheet.
 
 Slice 2A performs zero LLM calls and incurs zero API spend. Automated draft
 extraction (`parse.py`) is planned for Slice 2B.
@@ -66,7 +66,10 @@ tools/mock-test-extractor/.venv/bin/python \
   --draft work/gate-ee-2020-extractor-test/merged.json \
   --work-dir work/gate-ee-2020-extractor-test \
   --out work/gate-ee-2020-extractor-test/cropped.json \
-  --review-html work/gate-ee-2020-extractor-test/review.html
+  --review-html work/gate-ee-2020-extractor-test/review.html \
+  --format auto \
+  --max-question-width 1040 \
+  --max-option-width 640
 ```
 
 Key behaviors:
@@ -77,12 +80,16 @@ Key behaviors:
   white margin.
 - Vertically stitches multiple boxes on a single question or option (`12px` gap)
   and flags `multi_figure_stitched` in `needsReview`.
-- Saves lossless PNGs (`L` when RGB channels differ by at most `2`, otherwise
-  `RGB`) under `crops/q<num>-diagram.png` and `crops/q<num>-opt-<optId>.png`.
+- Downscales wide crops proportionally to 2× HiDPI caps without upscaling
+  (`--max-question-width 1040`, `--max-option-width 640`; pass `0` to disable).
+- Encodes lossless output with `--format auto|png|webp` (default `auto`, picking
+  the strictly smaller buffer of maximum-compression PNG vs lossless WebP) under
+  `crops/q<num>-diagram.<ext>` and `crops/q<num>-opt-<optId>.<ext>`.
 - Omits `diagramCropPath`, `diagramUrl`, `diagramAlt`, and `diagrams` on plain
   text-only options in `cropped.json`.
-- Escapes all dynamic content in `review.html` and provides filter buttons for
-  `All`, `Needs Review`, `With Diagrams`, and `Excluded`.
+- Escapes all dynamic content in `review.html`, displays per-crop KB size and
+  format badges plus total diagram KB in the summary banner, and provides filter
+  buttons for `All`, `Needs Review`, `With Diagrams`, and `Excluded`.
 
 ### 4. Upload crops (`upload.ts`)
 
@@ -104,6 +111,8 @@ pnpm exec tsx tools/mock-test-extractor/upload.ts \
 - Non-loopback production targets require the explicit `--confirm-production`
   flag. Always validate end-to-end with a scratch `sourcePaperId` such as
   `gate-ee-2020-extractor-test` before targeting a live paper ID.
+- Pass `--allow-flagged` only after manually verifying questions that carry
+  blocking `needsReview` flags.
 
 ## Offline Tests
 

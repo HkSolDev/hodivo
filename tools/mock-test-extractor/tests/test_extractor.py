@@ -560,7 +560,9 @@ class CropTests(unittest.TestCase):
                 }
             )
 
-            cropped = crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir)
+            cropped = crop.crop_paper(
+                draft, work_dir=work_dir, out_dir=out_dir, image_format="png"
+            )
             q1 = cropped.questions[0]
             self.assertEqual(q1.diagramCropPath, "crops/q1-diagram.png")
             self.assertIn("multi_figure_stitched", q1.needsReview)
@@ -594,6 +596,8 @@ class CropTests(unittest.TestCase):
             self.assertIn("x &lt; 5 &amp; y &gt; 2", html_text)
             self.assertIn("Excluded Questions (1)", html_text)
             self.assertIn("&lt;b&gt;tags&lt;/b&gt;", html_text)
+            self.assertIn("KB · PNG", html_text)
+            self.assertIn('<div class="stat-label">Diagram Size</div>', html_text)
             for label in ("All", "Needs Review", "With Diagrams", "Excluded"):
                 self.assertIn(label, html_text)
 
@@ -767,6 +771,7 @@ class CropTests(unittest.TestCase):
             self.assertIn('src="https://files.hodivo.app/q1.png?a=1&amp;b=2"', html_text)
             self.assertIn('src="/assets/q1-b.png"', html_text)
             self.assertNotIn("javascript:alert", html_text)
+            self.assertNotIn('<div class="opt-meta"></div>', html_text)
             self.assertIn(
                 '<div class="stat-label">With Diagrams</div><div class="stat-val">1</div>',
                 html_text,
@@ -833,7 +838,9 @@ class CropTests(unittest.TestCase):
                     }
                 ]
             )
-            cropped = crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir)
+            cropped = crop.crop_paper(
+                draft, work_dir=work_dir, out_dir=out_dir, image_format="png"
+            )
             self.assertIsNone(cropped.questions[0].diagramCropPath)
             self.assertIn("diagram_crop_failed", cropped.questions[0].needsReview)
             self.assertEqual(outside_target.read_bytes(), sentinel)
@@ -876,6 +883,153 @@ class CropTests(unittest.TestCase):
             (work_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
             page_map = crop._load_page_map(work_dir)
             self.assertEqual(list(page_map.keys()), [1])
+
+    def test_cap_image_width_downscales_without_upscaling(self) -> None:
+        wide = Image.new("RGB", (2000, 1000), (255, 255, 255))
+        capped = crop.cap_image_width(wide, crop.QUESTION_MAX_WIDTH_PX)
+        self.assertEqual(capped.size, (1040, 520))
+        self.assertEqual(capped.mode, "RGB")
+
+        small = Image.new("RGB", (300, 200), (255, 255, 255))
+        unchanged = crop.cap_image_width(small, crop.QUESTION_MAX_WIDTH_PX)
+        self.assertEqual(unchanged.size, (300, 200))
+
+        disabled = crop.cap_image_width(wide, 0)
+        self.assertEqual(disabled.size, (2000, 1000))
+
+        with self.assertRaises(ValueError):
+            crop.cap_image_width(wide, -1)
+        with self.assertRaises(ValueError):
+            crop.cap_image_width(wide, True)
+
+    def test_encode_lossless_diagram_formats_and_auto(self) -> None:
+        img = Image.new("RGB", (240, 180), (255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        draw.rectangle((20, 20, 220, 160), outline=(0, 0, 0), width=3)
+        draw.line((20, 20, 220, 160), fill=(20, 80, 200), width=2)
+
+        png_bytes, png_ext = crop.encode_lossless_diagram(img, "png")
+        self.assertEqual(png_ext, "png")
+        self.assertTrue(png_bytes.startswith(b"\x89PNG\r\n\x1a\n"))
+
+        webp_bytes, webp_ext = crop.encode_lossless_diagram(img, "webp")
+        self.assertEqual(webp_ext, "webp")
+        self.assertEqual(webp_bytes[:4], b"RIFF")
+        self.assertEqual(webp_bytes[8:12], b"WEBP")
+
+        auto_bytes, auto_ext = crop.encode_lossless_diagram(img, "auto")
+        if len(webp_bytes) < len(png_bytes):
+            self.assertEqual(auto_ext, "webp")
+            self.assertEqual(auto_bytes, webp_bytes)
+        else:
+            self.assertEqual(auto_ext, "png")
+            self.assertEqual(auto_bytes, png_bytes)
+
+        # Near-monochrome (L mode) image encodes cleanly to lossless WebP.
+        mono = Image.new("RGB", (120, 80), (255, 255, 255))
+        ImageDraw.Draw(mono).line((10, 40, 110, 40), fill=(0, 0, 0), width=2)
+        mono_webp, mono_ext = crop.encode_lossless_diagram(mono, "webp")
+        self.assertEqual(mono_ext, "webp")
+        self.assertEqual(mono_webp[:4], b"RIFF")
+        self.assertEqual(mono_webp[8:12], b"WEBP")
+
+    def test_crop_paper_webp_width_caps_review_kb_and_symlink_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work"
+            out_dir = tmp_path / "out"
+            pages_dir = work_dir / "pages"
+            pages_dir.mkdir(parents=True)
+
+            # High-res synthetic page (2400x1200) to verify width caps for question & option crops.
+            big = Image.new("RGB", (2400, 1200), (255, 255, 255))
+            draw = ImageDraw.Draw(big)
+            draw.rectangle((100, 100, 2200, 500), outline=(0, 0, 0), width=4)
+            draw.rectangle((100, 650, 1600, 1050), outline=(220, 30, 30), width=4)
+            big.save(pages_dir / "page-001.png", format="PNG")
+
+            sid = "gate-ee-2020-extractor-test"
+            draft = _make_base_draft(
+                source_paper_id=sid,
+                questions=[
+                    {
+                        "id": f"{sid}-q1",
+                        "sourcePaperId": sid,
+                        "sourceQuestionNumber": 1,
+                        "sectionId": "ee",
+                        "prompt": "HiDPI width cap and WebP test",
+                        "diagrams": [{"page": 1, "box": [50, 20, 460, 960], "alt": "Wide fig"}],
+                        "options": [
+                            {
+                                "id": "A",
+                                "text": "",
+                                "diagrams": [{"page": 1, "box": [520, 20, 900, 700]}],
+                            },
+                            {"id": "B", "text": "Plain"},
+                        ],
+                    }
+                ],
+            )
+
+            with self.assertRaises(ValueError):
+                crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir, max_question_width=-1)
+            with self.assertRaises(ValueError):
+                crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir, max_option_width=-1)
+            with self.assertRaises(ValueError):
+                crop.crop_paper(draft, work_dir=work_dir, out_dir=out_dir, max_question_width=True)
+
+            cropped = crop.crop_paper(
+                draft,
+                work_dir=work_dir,
+                out_dir=out_dir,
+                image_format="webp",
+            )
+            q1 = cropped.questions[0]
+            self.assertEqual(q1.diagramCropPath, "crops/q1-diagram.webp")
+            self.assertEqual(q1.options[0].diagramCropPath, "crops/q1-opt-A.webp")
+
+            q_bytes = (out_dir / "crops" / "q1-diagram.webp").read_bytes()
+            self.assertEqual(q_bytes[:4], b"RIFF")
+            self.assertEqual(q_bytes[8:12], b"WEBP")
+            with Image.open(out_dir / "crops" / "q1-diagram.webp") as q_img:
+                self.assertEqual(q_img.width, crop.QUESTION_MAX_WIDTH_PX)
+            with Image.open(out_dir / "crops" / "q1-opt-A.webp") as opt_img:
+                self.assertEqual(opt_img.width, crop.OPTION_MAX_WIDTH_PX)
+
+            html_text = crop.render_review_html(
+                cropped, work_dir=work_dir, out_dir=out_dir, review_html_path=out_dir / "review.html"
+            )
+            self.assertIn("KB · WEBP", html_text)
+            total_bytes = (
+                (out_dir / "crops" / "q1-diagram.webp").stat().st_size
+                + (out_dir / "crops" / "q1-opt-A.webp").stat().st_size
+            )
+            self.assertIn(f"{total_bytes / 1024.0:.1f} KB", html_text)
+
+            # Auto mode writes matching valid extension in cropped.json.
+            auto_out = tmp_path / "auto-out"
+            auto_cropped = crop.crop_paper(
+                draft, work_dir=work_dir, out_dir=auto_out, image_format="auto"
+            )
+            auto_rel = auto_cropped.questions[0].diagramCropPath
+            self.assertIsNotNone(auto_rel)
+            assert auto_rel is not None
+            self.assertTrue(auto_rel.endswith((".png", ".webp")))
+            self.assertTrue((auto_out / auto_rel).is_file())
+
+            # Escaping symlink at .webp target must be rejected without writing outside.
+            sym_out = tmp_path / "sym-out"
+            (sym_out / "crops").mkdir(parents=True)
+            victim = tmp_path / "victim.webp"
+            sentinel = b"UNTOUCHED-WEBP"
+            victim.write_bytes(sentinel)
+            (sym_out / "crops" / "q1-diagram.webp").symlink_to(victim)
+            sym_cropped = crop.crop_paper(
+                draft, work_dir=work_dir, out_dir=sym_out, image_format="webp"
+            )
+            self.assertIsNone(sym_cropped.questions[0].diagramCropPath)
+            self.assertIn("diagram_crop_failed", sym_cropped.questions[0].needsReview)
+            self.assertEqual(victim.read_bytes(), sentinel)
 
 
 if __name__ == "__main__":

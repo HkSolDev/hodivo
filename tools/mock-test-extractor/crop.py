@@ -1,17 +1,18 @@
-"""Crop diagram regions to lossless PNGs and generate a self-contained review.html."""
+"""Crop diagram regions to lossless PNG/WebP images and generate a self-contained review.html."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import html
+import io
 import json
 import math
 import os
 import re
 import sys
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import unquote, urlsplit
 
 from PIL import Image, ImageChops
@@ -30,6 +31,12 @@ MIN_CROP_DIM_PX = 8
 DEFAULT_QUIET_MARGIN_PX = 8
 DEFAULT_WHITE_THRESHOLD = 245
 DEFAULT_STITCH_GAP_PX = 12
+QUESTION_MAX_WIDTH_PX = 1040
+OPTION_MAX_WIDTH_PX = 640
+
+DiagramFormat = Literal["png", "webp", "auto"]
+DiagramExt = Literal["png", "webp"]
+_VALID_DIAGRAM_FORMATS: frozenset[str] = frozenset({"png", "webp", "auto"})
 
 
 def sanitize_slug(value: str) -> str:
@@ -133,11 +140,61 @@ def optimize_lossless_mode(image: Image.Image) -> Image.Image:
     return rgb
 
 
+def _validate_max_width(max_width: int, label: str = "max_width") -> None:
+    if isinstance(max_width, bool) or not isinstance(max_width, int) or max_width < 0:
+        raise ValueError(f"{label} must be a non-negative integer, got {max_width!r}")
+
+
+def cap_image_width(image: Image.Image, max_width: int) -> Image.Image:
+    """Downscale image proportionally to max_width using LANCZOS (never upscales)."""
+    _validate_max_width(max_width, "max_width")
+    rgb = flatten_to_white_rgb(image)
+    if max_width == 0 or rgb.width <= max_width:
+        return rgb
+    new_height = max(1, round(rgb.height * (max_width / rgb.width)))
+    return rgb.resize((max_width, new_height), Image.Resampling.LANCZOS)
+
+
+def encode_lossless_diagram(
+    image: Image.Image,
+    image_format: DiagramFormat = "auto",
+) -> tuple[bytes, DiagramExt]:
+    """Encode an image as lossless PNG, lossless WebP, or the strictly smaller of both."""
+    if image_format not in _VALID_DIAGRAM_FORMATS:
+        raise ValueError(
+            f"Unsupported image format '{image_format}'. Expected one of: auto, png, webp."
+        )
+
+    optimized = optimize_lossless_mode(image)
+
+    def _encode_png() -> bytes:
+        buf = io.BytesIO()
+        optimized.save(buf, format="PNG", optimize=True, compress_level=9)
+        return buf.getvalue()
+
+    def _encode_webp() -> bytes:
+        webp_image = optimized.convert("RGB") if optimized.mode == "L" else optimized
+        buf = io.BytesIO()
+        webp_image.save(buf, format="WEBP", lossless=True, method=6)
+        return buf.getvalue()
+
+    if image_format == "png":
+        return _encode_png(), "png"
+    if image_format == "webp":
+        return _encode_webp(), "webp"
+
+    png_bytes = _encode_png()
+    webp_bytes = _encode_webp()
+    if len(webp_bytes) < len(png_bytes):
+        return webp_bytes, "webp"
+    return png_bytes, "png"
+
+
 def save_lossless_png(image: Image.Image, path: Path) -> Image.Image:
-    """Optimize mode safely and write a lossless PNG."""
+    """Optimize mode safely and write a maximum-compression lossless PNG."""
     path.parent.mkdir(parents=True, exist_ok=True)
     optimized = optimize_lossless_mode(image)
-    optimized.save(path, format="PNG", optimize=True)
+    optimized.save(path, format="PNG", optimize=True, compress_level=9)
     return optimized
 
 
@@ -242,14 +299,15 @@ def _relative_posix(target: Path, base_dir: Path) -> str:
     return os.path.relpath(target.resolve(), base_dir.resolve()).replace(os.sep, "/")
 
 
-def _crop_diagrams_for_item(
+def _build_diagram_bytes(
     diagrams: list[DiagramBox],
-    out_path: Path,
     work_dir: Path,
     page_map: dict[int, Path],
     page_cache: dict[int, Image.Image],
-) -> list[str]:
-    """Crop one or more DiagramBox entries into out_path and return review flags."""
+    max_width: int,
+    image_format: DiagramFormat,
+) -> tuple[bytes, DiagramExt, list[str]]:
+    """Crop, stitch, cap width, and losslessly encode one or more DiagramBox entries."""
     flags: list[str] = []
     cropped_parts: list[Image.Image] = []
     for diagram in diagrams:
@@ -272,16 +330,28 @@ def _crop_diagrams_for_item(
     else:
         combined = cropped_parts[0]
 
-    save_lossless_png(combined, out_path)
-    return flags
+    capped = cap_image_width(combined, max_width)
+    payload, ext = encode_lossless_diagram(capped, image_format=image_format)
+    return payload, ext, flags
 
 
 def crop_paper(
     draft: DraftPaper,
     work_dir: Path,
     out_dir: Path,
+    *,
+    image_format: DiagramFormat = "auto",
+    max_question_width: int = QUESTION_MAX_WIDTH_PX,
+    max_option_width: int = OPTION_MAX_WIDTH_PX,
 ) -> DraftPaper:
     """Crop all question and option diagrams into out_dir/crops and return updated DraftPaper."""
+    if image_format not in _VALID_DIAGRAM_FORMATS:
+        raise ValueError(
+            f"Unsupported image format '{image_format}'. Expected one of: auto, png, webp."
+        )
+    _validate_max_width(max_question_width, "max_question_width")
+    _validate_max_width(max_option_width, "max_option_width")
+
     page_map = _load_page_map(work_dir)
     page_cache: dict[int, Image.Image] = {}
     updated_questions = []
@@ -293,17 +363,20 @@ def crop_paper(
         q_alt = question.diagramAlt
 
         if question.diagrams:
-            q_rel = f"crops/q{question.sourceQuestionNumber}-diagram.png"
             try:
-                _resolve_confined_path(out_dir, "crops")
-                q_out_path = _resolve_confined_path(out_dir, q_rel)
-                new_flags = _crop_diagrams_for_item(
+                payload, ext, new_flags = _build_diagram_bytes(
                     question.diagrams,
-                    q_out_path,
                     work_dir,
                     page_map,
                     page_cache,
+                    max_width=max_question_width,
+                    image_format=image_format,
                 )
+                q_rel = f"crops/q{question.sourceQuestionNumber}-diagram.{ext}"
+                _resolve_confined_path(out_dir, "crops")
+                q_out_path = _resolve_confined_path(out_dir, q_rel)
+                q_out_path.parent.mkdir(parents=True, exist_ok=True)
+                q_out_path.write_bytes(payload)
                 q_crop_rel = q_rel
                 if not q_alt and question.diagrams[0].alt:
                     q_alt = question.diagrams[0].alt
@@ -322,19 +395,22 @@ def crop_paper(
                 continue
 
             opt_slug = _disambiguate_option_slug(option.id, used_option_slugs)
-            opt_rel = f"crops/q{question.sourceQuestionNumber}-opt-{opt_slug}.png"
             opt_crop_rel = option.diagramCropPath
             opt_alt = option.diagramAlt
             try:
-                _resolve_confined_path(out_dir, "crops")
-                opt_out_path = _resolve_confined_path(out_dir, opt_rel)
-                new_flags = _crop_diagrams_for_item(
+                payload, ext, new_flags = _build_diagram_bytes(
                     option.diagrams,
-                    opt_out_path,
                     work_dir,
                     page_map,
                     page_cache,
+                    max_width=max_option_width,
+                    image_format=image_format,
                 )
+                opt_rel = f"crops/q{question.sourceQuestionNumber}-opt-{opt_slug}.{ext}"
+                _resolve_confined_path(out_dir, "crops")
+                opt_out_path = _resolve_confined_path(out_dir, opt_rel)
+                opt_out_path.parent.mkdir(parents=True, exist_ok=True)
+                opt_out_path.write_bytes(payload)
                 opt_crop_rel = opt_rel
                 if not opt_alt and option.diagrams[0].alt:
                     opt_alt = option.diagrams[0].alt
@@ -382,16 +458,29 @@ def _format_answer_label(question: Any) -> str:
     return question.correctOptionId or "Unset"
 
 
-def _resolve_render_src(
+def _format_kb(size_bytes: int) -> str:
+    return f"{size_bytes / 1024.0:.1f} KB"
+
+
+def _format_size_badge(size_bytes: int | None, ext_label: str | None) -> str:
+    if size_bytes is None:
+        return ""
+    text = f"{_format_kb(size_bytes)} · {ext_label}" if ext_label else _format_kb(size_bytes)
+    return f' <span class="badge badge-size">{_escape(text)}</span>'
+
+
+def _resolve_render_asset(
     diagram_crop_path: str | None,
     diagram_url: str | None,
     out_dir: Path,
     review_dir: Path,
-) -> str | None:
+) -> tuple[str | None, int | None, str | None]:
     if diagram_crop_path:
         confined = _resolve_confined_path(out_dir, diagram_crop_path)
-        return _relative_posix(confined, review_dir)
-    return _safe_diagram_url(diagram_url)
+        size_bytes = confined.stat().st_size if confined.is_file() else None
+        ext_label = confined.suffix.lstrip(".").upper() or None
+        return _relative_posix(confined, review_dir), size_bytes, ext_label
+    return _safe_diagram_url(diagram_url), None, None
 
 
 def render_review_html(
@@ -406,13 +495,19 @@ def render_review_html(
 
     total_importable = len(paper.questions)
     with_diagrams = 0
+    total_diagram_bytes = 0
     question_cards: list[str] = []
 
     for q in paper.questions:
-        q_img_src = _resolve_render_src(q.diagramCropPath, q.diagramUrl, out_dir, review_dir)
+        q_img_src, q_size_bytes, q_ext_label = _resolve_render_asset(
+            q.diagramCropPath, q.diagramUrl, out_dir, review_dir
+        )
+        if q_size_bytes is not None:
+            total_diagram_bytes += q_size_bytes
         q_diag_html = ""
         if q_img_src:
             alt_text = q.diagramAlt or f"Question {q.sourceQuestionNumber} diagram"
+            size_badge = _format_size_badge(q_size_bytes, q_ext_label)
             page_link = ""
             if q.diagrams:
                 page_path = _resolve_page_path(q.diagrams[0].page, work_dir, page_map)
@@ -424,7 +519,7 @@ def render_review_html(
             q_diag_html = (
                 f'<figure class="diagram-box">'
                 f'<img src="{_escape(q_img_src)}" alt="{_escape(alt_text)}" loading="lazy">'
-                f"<figcaption>{_escape(alt_text)}{page_link}</figcaption>"
+                f"<figcaption>{_escape(alt_text)}{size_badge}{page_link}</figcaption>"
                 f"</figure>"
             )
 
@@ -437,13 +532,16 @@ def render_review_html(
         for opt in q.options:
             is_correct = opt.id in correct_ids
             opt_cls = "option option-correct" if is_correct else "option"
-            opt_img_src = _resolve_render_src(
+            opt_img_src, opt_size_bytes, opt_ext_label = _resolve_render_asset(
                 opt.diagramCropPath, opt.diagramUrl, out_dir, review_dir
             )
+            if opt_size_bytes is not None:
+                total_diagram_bytes += opt_size_bytes
             opt_diag_html = ""
             if opt_img_src:
                 has_opt_diag = True
                 opt_alt = opt.diagramAlt or f"Q{q.sourceQuestionNumber} option {opt.id}"
+                opt_size_badge = _format_size_badge(opt_size_bytes, opt_ext_label)
                 opt_page_link = ""
                 if opt.diagrams:
                     opt_page = _resolve_page_path(opt.diagrams[0].page, work_dir, page_map)
@@ -452,10 +550,14 @@ def render_review_html(
                         f' <a class="page-link" href="{_escape(opt_href)}" target="_blank" '
                         f'rel="noopener noreferrer">p.{_escape(opt.diagrams[0].page)}</a>'
                     )
+                opt_meta_inner = f"{opt_size_badge}{opt_page_link}".strip()
+                opt_meta_html = (
+                    f'<div class="opt-meta">{opt_meta_inner}</div>' if opt_meta_inner else ""
+                )
                 opt_diag_html = (
                     f'<div class="opt-diagram">'
                     f'<img src="{_escape(opt_img_src)}" alt="{_escape(opt_alt)}" loading="lazy">'
-                    f"{opt_page_link}</div>"
+                    f"{opt_meta_html}</div>"
                 )
             opt_text_html = (
                 f'<span class="opt-text">{_escape(opt.text)}</span>' if opt.text.strip() else ""
@@ -611,6 +713,8 @@ def render_review_html(
     .badge-derived {{ background: #eef1f5; color: #475061; }}
     .badge-warn {{ background: #fdecec; color: #a12626; }}
     .badge-excl {{ background: #f2e8ff; color: #5b2499; }}
+    .badge-size {{ background: #f1f4f8; color: #364152; border: 1px solid #d7dfe9; }}
+    .opt-meta {{ margin-top: 4px; font-size: 0.78rem; color: #5b6372; }}
     .prompt {{ white-space: pre-wrap; margin: 0 0 12px; line-height: 1.5; }}
     .diagram-box {{ margin: 0 0 14px; padding: 10px; background: #fff; border: 1px solid #e5e9ef; border-radius: 8px; }}
     .diagram-box img {{ max-width: 100%; height: auto; display: block; }}
@@ -665,6 +769,7 @@ def render_review_html(
     <div class="stat"><div class="stat-label">With Diagrams</div><div class="stat-val">{with_diagrams}</div></div>
     <div class="stat"><div class="stat-label">Needs Review</div><div class="stat-val">{needs_review_count}</div></div>
     <div class="stat"><div class="stat-label">Excluded</div><div class="stat-val">{excluded_count}</div></div>
+    <div class="stat"><div class="stat-label">Diagram Size</div><div class="stat-val">{_escape(_format_kb(total_diagram_bytes))}</div></div>
   </section>
 
   <nav class="filters" aria-label="Question filters">
@@ -728,7 +833,7 @@ def render_review_html(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Crop diagram boxes into lossless PNGs and generate review.html."
+        description="Crop diagram boxes into lossless PNG/WebP images and generate review.html."
     )
     parser.add_argument("--draft", required=True, type=Path, help="Input DraftPaper JSON path.")
     parser.add_argument(
@@ -749,6 +854,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Output review HTML path (default: <out_dir>/review.html).",
     )
+    parser.add_argument(
+        "--format",
+        choices=["auto", "png", "webp"],
+        default="auto",
+        help="Output diagram format: auto (smaller of lossless PNG/WebP), png, or webp.",
+    )
+    parser.add_argument(
+        "--max-question-width",
+        type=int,
+        default=QUESTION_MAX_WIDTH_PX,
+        help=f"Max width in px for question diagrams (default: {QUESTION_MAX_WIDTH_PX}; 0 disables).",
+    )
+    parser.add_argument(
+        "--max-option-width",
+        type=int,
+        default=OPTION_MAX_WIDTH_PX,
+        help=f"Max width in px for option diagrams (default: {OPTION_MAX_WIDTH_PX}; 0 disables).",
+    )
     return parser
 
 
@@ -761,7 +884,14 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     draft = DraftPaper.model_validate_json(args.draft.read_text(encoding="utf-8"))
-    cropped = crop_paper(draft, work_dir=args.work_dir, out_dir=out_dir)
+    cropped = crop_paper(
+        draft,
+        work_dir=args.work_dir,
+        out_dir=out_dir,
+        image_format=args.format,
+        max_question_width=args.max_question_width,
+        max_option_width=args.max_option_width,
+    )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
