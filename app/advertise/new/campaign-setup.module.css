@@ -57,6 +57,7 @@
 }
 
 .actions {
+  align-items: flex-end;
   justify-content: space-between;
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);
@@ -69,9 +70,5 @@
 
   .amount {
     max-width: none;
-  }
-
-  .actions > button {
-    flex: 1 0 100%;
   }
 }

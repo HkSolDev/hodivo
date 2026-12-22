@@ -894,11 +894,9 @@ the original public PDF, so direct file URLs remain public.
 
 ### Live Razorpay pilot release checks
 
-The pilot accepts at most two explicitly named production auth user IDs.
-Configure these values on the backend:
+When enabled, Live Mode checkout is available to signed-in advertisers
+with an eligible draft they own. Configure these values on the backend:
 
-- `HODIVO_RAZORPAY_LIVE_PILOT_USER_IDS` with one or two comma-separated auth
-  user IDs.
 - `HODIVO_RAZORPAY_LIVE_KEY_ID` and `HODIVO_RAZORPAY_LIVE_KEY_SECRET` with
   the matching Live Mode API credentials.
 - `HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET` with a dedicated signing secret,
@@ -913,17 +911,17 @@ Configure these values on the backend:
    Redis worker before enabling new checkout. Register
    `POST /api/webhooks/razorpay-live` on the API origin in Razorpay Live Mode
    for `payment.captured`. Keep the Test Mode webhook on its existing path.
-3. Ensure the web build identifies live checkout and does not show Test Mode
-   language for a live payment. Verify denied access for a third account.
-   After authorization for the first pilot payment, check the provider
+3. Verify the budget screen shows the amount and reach estimates and opens
+   Razorpay directly from Continue to checkout. Verify signed-out access and
+   cross-owner requests are denied. Verify the page discloses paused delivery.
+   After authorization for the first live payment, check the provider
    capture, the accepted payment and exact campaign credit on primary,
    outbox consumption and owner-scoped readback in My ads.
 4. To pause the pilot, turn off the checkout flag while leaving live
-   credentials and webhook registration in place. Keep existing pilot user
-   IDs configured until their in-flight confirmations are resolved. The
-   signed webhook can still reconcile persisted live orders without the
-   allowlist. Reconcile late or missing deliveries against Razorpay using
-   the saved order and payment IDs before removing credentials.
+   credentials and webhook registration in place. Signed webhooks and
+   owner confirmations remain available for persisted live orders.
+   Reconcile late or missing deliveries against Razorpay using the saved
+   order and payment IDs before removing credentials.
 
 Refunds and disputes need an operator process before accepting pilot
 funds. A provider-side reversal does not automatically deduct a campaign

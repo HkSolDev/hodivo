@@ -8,10 +8,9 @@ import { registerAdCampaignRoutes } from '../src/routes/ad-campaigns.js';
 import { registerRazorpayLiveWebhook } from '../src/routes/razorpay-test-webhook.js';
 import { razorpayLivePilot } from '../src/lib/razorpay-test.js';
 
-test('live Razorpay is restricted to explicitly configured production pilots', () => {
+test('live Razorpay requires production credentials and explicit checkout enablement', () => {
   const env = {
     NODE_ENV: 'production',
-    HODIVO_RAZORPAY_LIVE_PILOT_USER_IDS: 'owner-a,owner-b',
     HODIVO_RAZORPAY_LIVE_KEY_ID: 'rzp_live_fixture',
     HODIVO_RAZORPAY_LIVE_KEY_SECRET: 'fixture-key-secret',
     HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET: 'fixture-webhook-secret',
@@ -28,17 +27,8 @@ test('live Razorpay is restricted to explicitly configured production pilots', (
     razorpayLivePilot({ ...env, HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET: '' }),
     null,
   );
-  assert.equal(
-    razorpayLivePilot({
-      ...env,
-      HODIVO_RAZORPAY_LIVE_PILOT_USER_IDS: 'owner-a,owner-b,owner-c',
-    }),
-    null,
-  );
   const pilot = razorpayLivePilot(env);
   assert.ok(pilot);
-  assert.equal(pilot.userIds.has('owner-a'), true);
-  assert.equal(pilot.userIds.has('other-owner'), false);
   assert.equal(pilot.checkoutEnabled, false);
   assert.equal(
     razorpayLivePilot({
@@ -52,7 +42,6 @@ test('live Razorpay is restricted to explicitly configured production pilots', (
 test('live gateway validates capture evidence before returning a payment', async (context) => {
   const pilot = razorpayLivePilot({
     NODE_ENV: 'production',
-    HODIVO_RAZORPAY_LIVE_PILOT_USER_IDS: 'owner-a',
     HODIVO_RAZORPAY_LIVE_KEY_ID: 'rzp_live_fixture',
     HODIVO_RAZORPAY_LIVE_KEY_SECRET: 'fixture-key-secret',
     HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET: 'fixture-webhook-secret',
@@ -99,7 +88,6 @@ test(
     const webhookSecret = 'fixture-webhook-secret';
     const env = {
       NODE_ENV: 'production',
-      HODIVO_RAZORPAY_LIVE_PILOT_USER_IDS: owner,
       HODIVO_RAZORPAY_LIVE_KEY_ID: 'rzp_live_fixture',
       HODIVO_RAZORPAY_LIVE_KEY_SECRET: 'fixture-key-secret',
       HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET: webhookSecret,
@@ -242,7 +230,7 @@ test(
     );
     assert.equal(
       (await request(live.campaign.id, 'confirm', randomUUID())).statusCode,
-      503,
+      404,
     );
     assert.equal(
       (await request(testOrder.campaign.id, 'confirm', owner)).statusCode,
@@ -276,7 +264,7 @@ test(
       });
     assert.equal(
       (await checkout(newCampaign.id, randomUUID())).statusCode,
-      503,
+      404,
     );
     assert.equal(
       (await checkout(testOrder.campaign.id, owner)).statusCode,

@@ -4,7 +4,7 @@ import {
   saveAdCampaign,
   type AdCampaignSummary,
 } from '@/lib/advertise/ad-campaign-client';
-import { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   CLICK_COST_PAISE,
   MIN_CAMPAIGN_BUDGET_PAISE,
@@ -32,35 +32,19 @@ export function CampaignSetup({
 }) {
   const [campaign, setCampaign] = useState<AdCampaignSummary>();
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
-  const showPayment = campaign !== undefined;
   const heading = useRef<HTMLHeadingElement>(null);
-  const amountInput = useRef<HTMLInputElement>(null);
   const headingId = useId();
   const helpId = useId();
   const budget = campaign
     ? getCampaignDelivery(campaign.budgetPaise)
     : getCampaignBudget(amount);
-  useEffect(() => heading.current?.focus(), [showPayment]);
-  useEffect(() => {
-    if (saveError && !saving) amountInput.current?.focus();
-  }, [saveError, saving]);
+  useEffect(() => heading.current?.focus(), []);
 
-  async function continueToPayment() {
-    if (!budget || saving) return;
-    setSaving(true);
-    setSaveError('');
-    try {
-      setCampaign(await saveAdCampaign(draftId, budget.paise));
-    } catch (error) {
-      setSaveError(
-        error instanceof Error
-          ? error.message
-          : 'Could not save your campaign.',
-      );
-    } finally {
-      setSaving(false);
-    }
+  async function createCampaign() {
+    if (!budget) throw new Error('Enter a valid campaign budget.');
+    const saved = await saveAdCampaign(draftId, budget.paise);
+    setCampaign(saved);
+    return saved;
   }
 
   return (
@@ -74,7 +58,7 @@ export function CampaignSetup({
         tabIndex={-1}
         className={`${styles.sectionTitle} ${layout.heading}`}
       >
-        {showPayment ? 'Payment summary' : 'Campaign budget'}
+        Campaign budget
       </h2>
       {campaign ? (
         <>
@@ -82,14 +66,12 @@ export function CampaignSetup({
             Campaign amount{' '}
             <strong>{formatCampaignMoney(campaign.budgetPaise)}</strong>
           </p>
-          <CampaignPayment key={campaign.id} campaign={campaign} />
         </>
       ) : (
         <>
           <label className={`${styles.fieldGroup} ${layout.amount}`}>
             <span className={styles.label}>Budget amount (₹)</span>
             <input
-              ref={amountInput}
               type="text"
               inputMode="decimal"
               value={amount}
@@ -154,30 +136,24 @@ export function CampaignSetup({
           </p>
         )}
       </div>
-      {saveError && (
-        <p role="alert" className={styles.fieldHelp}>
-          {saveError}
-        </p>
-      )}
+      <p className={styles.fieldHelp}>
+        Your payment funds this campaign. Ad delivery is currently paused.
+      </p>
       <div className={`${styles.draftActions} ${layout.actions}`}>
         <button
           className="button button-secondary"
           type="button"
           disabled={saving}
-          onClick={showPayment ? () => setCampaign(undefined) : onBack}
+          onClick={onBack}
         >
-          {showPayment ? 'Back to budget' : 'Back to ad'}
+          Back to ad
         </button>
-        {!showPayment && (
-          <button
-            className={`button ${styles.continueButton}`}
-            type="button"
-            disabled={!budget || saving}
-            onClick={() => void continueToPayment()}
-          >
-            {saving ? 'Saving campaign…' : 'Continue to payment'}
-          </button>
-        )}
+        <CampaignPayment
+          campaign={campaign}
+          createCampaign={createCampaign}
+          disabled={!budget}
+          onBusyChange={setSaving}
+        />
       </div>
     </section>
   );

@@ -170,21 +170,10 @@ export function razorpayLiveWebhook(env: NodeJS.ProcessEnv = process.env) {
 
 export function razorpayLivePilot(env: NodeJS.ProcessEnv = process.env) {
   const webhook = razorpayLiveWebhook(env);
-  const ids = env.HODIVO_RAZORPAY_LIVE_PILOT_USER_IDS?.split(',').map((id) =>
-    id.trim(),
-  );
-  if (
-    !webhook ||
-    !ids?.length ||
-    ids.length > 2 ||
-    ids.some((id) => !/^[a-zA-Z0-9_-]+$/.test(id)) ||
-    new Set(ids).size !== ids.length
-  )
-    return null;
+  if (!webhook) return null;
 
   return {
     gateway: webhook.gateway,
-    userIds: new Set(ids),
     checkoutEnabled: env.HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED === '1',
   };
 }

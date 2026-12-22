@@ -82,7 +82,7 @@ export function CampaignList({
           );
         })}
       </ul>
-      <p className={styles.subtitle}>Pilot campaigns do not serve ads.</p>
+      <p className={styles.subtitle}>Ad delivery is currently paused.</p>
     </section>
   );
 }

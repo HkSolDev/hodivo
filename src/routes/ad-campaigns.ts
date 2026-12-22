@@ -36,11 +36,7 @@ export function registerAdCampaignRoutes(
   app.get('/api/ad-campaigns', { preHandler }, async (request, reply) => {
     if (!request.authUserId)
       return reply.code(401).send({ error: 'Sign in to see your campaigns.' });
-    if (
-      !isLocalAdvertiserEnabled() &&
-      !livePilot?.userIds.has(request.authUserId)
-    )
-      return [];
+    if (!isLocalAdvertiserEnabled() && !livePilot) return [];
     return listLocalCampaigns(request.authUserId);
   });
 
@@ -55,13 +51,7 @@ export function registerAdCampaignRoutes(
         return reply
           .code(401)
           .send({ error: 'Sign in to save your campaign.' });
-      if (
-        !isLocalAdvertiserEnabled() &&
-        !(
-          livePilot?.checkoutEnabled &&
-          livePilot.userIds.has(request.authUserId)
-        )
-      )
+      if (!isLocalAdvertiserEnabled() && !livePilot?.checkoutEnabled)
         return reply
           .code(503)
           .send({ error: 'Campaign setup is unavailable.' });
@@ -99,8 +89,7 @@ export function registerAdCampaignRoutes(
             .send({ error: 'Sign in to fund your campaign.' });
         const gateway = isLocalAdvertiserEnabled()
           ? razorpayTestClient()
-          : livePilot?.userIds.has(request.authUserId) &&
-              (action === 'confirm' || livePilot.checkoutEnabled)
+          : livePilot && (action === 'confirm' || livePilot.checkoutEnabled)
             ? livePilot.gateway
             : null;
         if (!gateway)
