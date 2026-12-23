@@ -230,6 +230,22 @@ class GeminiProviderTests(unittest.TestCase):
                 provider.close()
                 fake_client.close.assert_called_once()
 
+    def test_non_stop_finish_reason_is_surfaced_on_unresolved_result(self):
+        client = Mock()
+        client.post.return_value = httpx.Response(200, json={
+            'candidates': [{'finishReason': 'RECITATION', 'content': {'parts': []}}],
+        })
+        provider = GeminiProvider(keys=['test-only'], client=client)
+        result = provider.request_json(
+            system_prompt='Return JSON',
+            parts=[{'text': 'hello'}],
+        )
+        self.assertEqual(result['status'], 'unresolved')
+        self.assertFalse(result['retryable'])
+        self.assertEqual(result['reason'], 'gemini_incomplete_or_refused')
+        self.assertEqual(result['finish_reason'], 'RECITATION')
+        self.assertIsNone(result['data'])
+
 
 class GeminiGroundedSearchTests(unittest.TestCase):
     def response(self, text, grounding=None, finish='STOP'):

@@ -1070,6 +1070,100 @@ class ParseWorkDirAndCliTests(unittest.TestCase):
         self.assertEqual(call_kwargs["thinking_budget"], 0)
         fake_provider.close.assert_called_once()
 
+    def test_skip_failed_pages_surfaces_finish_reason_and_continues(self) -> None:
+        meta = _make_meta(allowed_sections=["ee-core"])
+        responses = [
+            {
+                "status": "ok",
+                "data": {
+                    "questions": [
+                        {
+                            "sourceQuestionNumber": 1,
+                            "sectionId": "ee-core",
+                            "questionType": "single-choice",
+                            "prompt": "Question on page 1",
+                            "options": [{"id": "a", "text": "1"}, {"id": "b", "text": "2"}],
+                        }
+                    ],
+                    "excludedQuestions": [],
+                    "warnings": [],
+                },
+            },
+            {
+                "status": "unresolved",
+                "reason": "gemini_incomplete_or_refused",
+                "finish_reason": "RECITATION",
+                "data": None,
+            },
+            {
+                "status": "ok",
+                "data": {
+                    "questions": [
+                        {
+                            "sourceQuestionNumber": 3,
+                            "sectionId": "ee-core",
+                            "questionType": "single-choice",
+                            "prompt": "Question on page 3",
+                            "options": [{"id": "a", "text": "3"}, {"id": "b", "text": "4"}],
+                        }
+                    ],
+                    "excludedQuestions": [],
+                    "warnings": [],
+                },
+            },
+        ]
+
+        def make_caller() -> Any:
+            idx = 0
+
+            def caller(*_args: Any) -> dict[str, Any]:
+                nonlocal idx
+                resp = responses[idx]
+                idx += 1
+                return resp
+
+            return caller
+
+        images = {
+            1: Image.new("RGB", (100, 100), (255, 255, 255)),
+            2: Image.new("RGB", (100, 100), (255, 255, 255)),
+            3: Image.new("RGB", (100, 100), (255, 255, 255)),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            work_dir = _make_work_dir(Path(tmp), images)
+            with self.assertRaises(RuntimeError) as ctx:
+                parse.parse_work_dir(
+                    work_dir,
+                    meta,
+                    model="gemini-3.8-flash",
+                    use_cache=False,
+                    skip_failed_pages=False,
+                    vision_caller=make_caller(),
+                )
+            self.assertIn("RECITATION", str(ctx.exception))
+
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                paper = parse.parse_work_dir(
+                    work_dir,
+                    meta,
+                    model="gemini-3.8-flash",
+                    use_cache=False,
+                    skip_failed_pages=True,
+                    vision_caller=make_caller(),
+                )
+
+        assert isinstance(paper, schema.DraftPaper)
+        self.assertEqual([q.sourceQuestionNumber for q in paper.questions], [1, 3])
+        self.assertTrue(
+            any(
+                w.startswith("Skipped page 2:") and "RECITATION" in w
+                for w in paper.warnings
+            )
+        )
+        self.assertIn("[parse] skip page=2", stderr.getvalue())
+        self.assertIn("skipped=1", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

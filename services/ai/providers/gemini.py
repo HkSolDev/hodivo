@@ -278,6 +278,7 @@ class GeminiProvider:
                         "status": "unresolved",
                         "retryable": False,
                         "reason": "gemini_incomplete_or_refused",
+                        "finish_reason": candidate.get("finishReason"),
                         "data": None,
                         "raw_text": None,
                         "grounding_metadata": None,

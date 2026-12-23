@@ -936,6 +936,7 @@ def parse_work_dir(
     max_edge: int = 1600,
     jpeg_quality: int = 85,
     use_cache: bool = True,
+    skip_failed_pages: bool = False,
     vision_caller: VisionCaller | None = None,
 ) -> DraftPaper | dict[str, Any]:
     """Parse rendered pages from work_dir using Gemini Vision (or dry-run preflight)."""
@@ -1022,6 +1023,7 @@ def parse_work_dir(
     all_warnings: list[str] = []
     page_images: dict[int, Image.Image] = {}
     cache_hits = 0
+    skipped_pages = 0
 
     try:
         for page_num in selected_pages:
@@ -1116,8 +1118,26 @@ def parse_work_dir(
                         if isinstance(result, dict)
                         else "invalid_response"
                     )
+                    finish_reason = (
+                        result.get("finish_reason")
+                        if isinstance(result, dict)
+                        else None
+                    )
+                    detail = (
+                        f"{reason} (finishReason={finish_reason})"
+                        if finish_reason
+                        else str(reason or "unknown_error")
+                    )
+                    if skip_failed_pages:
+                        all_warnings.append(f"Skipped page {page_num}: {detail}")
+                        print(
+                            f"[parse] skip page={page_num} reason={detail}",
+                            file=sys.stderr,
+                        )
+                        skipped_pages += 1
+                        continue
                     raise RuntimeError(
-                        f"Vision extraction failed on page {page_num}: {reason or 'unknown_error'}"
+                        f"Vision extraction failed on page {page_num}: {detail}"
                     )
                 if use_cache and cache_path is not None:
                     cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1156,7 +1176,7 @@ def parse_work_dir(
 
     print(
         f"[parse] done pages={len(selected_pages)} cache_hits={cache_hits} "
-        f"questions={len(all_questions)} excluded={len(all_excluded)}",
+        f"skipped={skipped_pages} questions={len(all_questions)} excluded={len(all_excluded)}",
         file=sys.stderr,
     )
 
@@ -1264,6 +1284,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Disable per-page JSON caching under <work-dir>/pages-cache.",
     )
     parser.add_argument(
+        "--skip-failed-pages",
+        action="store_true",
+        help="Skip pages where Vision extraction fails and record a warning instead of aborting.",
+    )
+    parser.add_argument(
         "--dump-prompt",
         action="store_true",
         help="Print system prompt, user prompt template, and JSON schema, then exit.",
@@ -1343,6 +1368,7 @@ def main(argv: list[str] | None = None) -> int:
         max_edge=args.max_edge,
         jpeg_quality=args.jpeg_quality,
         use_cache=not args.no_cache,
+        skip_failed_pages=args.skip_failed_pages,
     )
     if args.dry_run:
         print(json.dumps(result, indent=2))
