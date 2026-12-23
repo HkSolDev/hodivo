@@ -119,23 +119,26 @@ jobs:
           jq -n --arg api "$API_IMAGE" --arg fe "$FRONTEND_IMAGE" '{
             commands: [
               "set -eu",
+              "exec 9>/tmp/hodivo-deploy.lock",
+              "flock -n 9 || { echo \"DEPLOY_ALREADY_RUNNING\" >&2; exit 1; }",
               "cd /opt/hodivo",
               "grep -q ^APTUS_API_IMAGE= .env.ec2",
               "grep -q ^HODIVO_FRONTEND_IMAGE= .env.ec2",
               ("API_IMG=" + ($api | @sh)),
               ("FE_IMG=" + ($fe | @sh)),
               "cp -p .env.ec2 .env.ec2.prev",
-              "rollback() { ec=$?; if [ -f .env.ec2.prev ]; then echo \"ROLLING_BACK\" >&2; mv -f .env.ec2.prev .env.ec2; chown ubuntu:ubuntu .env.ec2; chmod 600 .env.ec2; docker compose -f docker-compose.prod.yml --env-file .env.ec2 up -d --no-deps --wait --wait-timeout 90 aptus-api sync-worker frontend || true; fi; exit $ec; }",
+              "rollback() { ec=$?; if [ -f .env.ec2.prev ]; then echo \"ROLLING_BACK\" >&2; mv -f .env.ec2.prev .env.ec2; chown ubuntu:ubuntu .env.ec2; chmod 600 .env.ec2; if docker compose -f docker-compose.prod.yml --env-file .env.ec2 up -d --no-deps --wait --wait-timeout 90 aptus-api sync-worker frontend; then echo \"ROLLBACK_OK\" >&2; else echo \"ROLLBACK_FAILED\" >&2; fi; fi; exit $ec; }",
               "trap rollback EXIT",
               "sed -i \"s|^APTUS_API_IMAGE=.*|APTUS_API_IMAGE=$API_IMG|\" .env.ec2",
               "sed -i \"s|^HODIVO_FRONTEND_IMAGE=.*|HODIVO_FRONTEND_IMAGE=$FE_IMG|\" .env.ec2",
               "chown ubuntu:ubuntu .env.ec2 && chmod 600 .env.ec2",
               "docker compose -f docker-compose.prod.yml --env-file .env.ec2 pull aptus-api sync-worker frontend",
               "docker compose -f docker-compose.prod.yml --env-file .env.ec2 up -d --no-deps --wait --wait-timeout 120 aptus-api sync-worker frontend",
+              "docker logs --since 2m hodivo-sync-worker 2>&1 | grep -q \"sync-worker listening on hodivo:sync:v1\" || { echo \"SYNC_WORKER_NOT_LISTENING\" >&2; exit 1; }",
               "trap - EXIT",
               "rm -f .env.ec2.prev",
               "docker ps --format \"table {{.Names}}\\t{{.Status}}\"",
-              "docker image prune -af --filter \"until=168h\""
+              "docker image prune -af --filter \"until=168h\" || echo \"PRUNE_WARNING\""
             ]
           }' > /tmp/ssm-deploy.json
 
@@ -143,13 +146,14 @@ jobs:
             --region "$AWS_REGION" \
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name AWS-RunShellScript \
+            --timeout-seconds 360 \
             --parameters file:///tmp/ssm-deploy.json \
             --query "Command.CommandId" \
             --output text)
           echo "SSM Command ID: $CMD_ID"
 
           STATUS="Pending"
-          for _ in $(seq 1 40); do
+          for _ in $(seq 1 80); do
             sleep 5
             STATUS=$(aws ssm get-command-invocation \
               --region "$AWS_REGION" \
