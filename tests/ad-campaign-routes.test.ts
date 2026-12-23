@@ -76,8 +76,7 @@ test('ad campaign routes reject non-empty invalid JSON bodies with 400 and allow
     assert.notEqual(response.statusCode, 415);
     const body = response.json() as { error?: string };
     assert.ok(
-      (response.statusCode === 404 &&
-        body.error === 'Campaign unavailable.') ||
+      (response.statusCode === 404 && body.error === 'Campaign unavailable.') ||
         (response.statusCode === 503 &&
           body.error === 'Could not check payment. Try again.'),
       `Unexpected ${action} response: ${response.statusCode} ${JSON.stringify(body)}`,
