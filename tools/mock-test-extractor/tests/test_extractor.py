@@ -370,6 +370,33 @@ class SchemaTests(unittest.TestCase):
                 ],
             )
 
+    def test_source_paper_meta_optional_seo_title(self) -> None:
+        base_meta = {
+            "sourcePaperId": "gate-ee-2020-extractor-test",
+            "setSlug": "2020-extractor-test",
+            "title": "GATE EE 2020 Extractor Test",
+            "examCycleYear": 2020,
+            "stageId": "paper-1",
+            "stageLabel": "Paper 1",
+            "paperTypeId": "official",
+            "paperTypeLabel": "Official",
+            "sittingDate": None,
+            "shift": None,
+            "verificationStatus": "pending",
+        }
+        without_seo = schema.SourcePaperMeta.model_validate(base_meta)
+        self.assertIsNone(without_seo.seoTitle)
+
+        with_seo = schema.SourcePaperMeta.model_validate(
+            {**base_meta, "seoTitle": "GATE EE 2020 Paper 1 Mock Test"}
+        )
+        self.assertEqual(with_seo.seoTitle, "GATE EE 2020 Paper 1 Mock Test")
+
+        with_null_seo = schema.SourcePaperMeta.model_validate(
+            {**base_meta, "seoTitle": None}
+        )
+        self.assertIsNone(with_null_seo.seoTitle)
+
 
 class RenderTests(unittest.TestCase):
     def test_render_synthetic_two_page_pdf(self) -> None:

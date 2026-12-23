@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { validateSeoTitle } from '../../src/lib/mock-test-display.js';
 import {
   extractOptionalDiagramFields,
   type SanitizedMockDiagramFields,
@@ -450,10 +451,19 @@ function parseSourcePaper(raw: unknown): CuratedPaperFixture['sourcePaper'] {
   if (!isRecord(raw)) {
     throw new Error('Input JSON must include a "sourcePaper" object.');
   }
+  let seoTitle: string | null | undefined;
+  if (raw.seoTitle !== undefined) {
+    const seoTitleResult = validateSeoTitle(raw.seoTitle);
+    if (!seoTitleResult.ok) {
+      throw new Error(`sourcePaper.${seoTitleResult.error}`);
+    }
+    seoTitle = seoTitleResult.value;
+  }
   return {
     sourcePaperId: readRequiredString(raw, 'sourcePaperId', 'sourcePaper'),
     setSlug: readRequiredString(raw, 'setSlug', 'sourcePaper'),
     title: readRequiredString(raw, 'title', 'sourcePaper'),
+    ...(seoTitle !== undefined ? { seoTitle } : {}),
     examCycleYear: readRequiredInteger(raw, 'examCycleYear', 'sourcePaper'),
     stageId: readRequiredString(raw, 'stageId', 'sourcePaper'),
     stageLabel: readRequiredString(raw, 'stageLabel', 'sourcePaper'),

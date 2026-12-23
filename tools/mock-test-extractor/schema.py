@@ -247,6 +247,7 @@ class SourcePaperMeta(BaseModel):
     sourcePaperId: str = Field(min_length=1)
     setSlug: str = Field(min_length=1)
     title: str = Field(min_length=1)
+    seoTitle: str | None = None
     examCycleYear: int = Field(ge=1900, le=2100)
     stageId: str = Field(min_length=1)
     stageLabel: str = Field(min_length=1)
