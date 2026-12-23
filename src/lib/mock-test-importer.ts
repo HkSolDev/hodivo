@@ -6,6 +6,7 @@ import {
   extractOptionalDiagramFields,
   type MockDiagramFields,
 } from './mock-test-diagrams.js';
+import { validateSeoTitle } from './mock-test-display.js';
 import {
   getStoredQuestionsForSet,
   resolveQuestionType,
@@ -61,6 +62,7 @@ export interface CuratedPaperFixture {
     sourcePaperId: string;
     setSlug: string;
     title: string;
+    seoTitle?: string | null;
     examCycleYear: number;
     stageId: string;
     stageLabel: string;
@@ -470,6 +472,7 @@ async function upsertRuleBoundMockTestSet(
     examKey: string;
     setSlug: string;
     title: string;
+    seoTitle?: string | null;
     questionIds: string[];
     ruleVersionId: string | null;
   },
@@ -483,6 +486,7 @@ async function upsertRuleBoundMockTestSet(
       examKey: input.examKey,
       setSlug: input.setSlug,
       title: input.title,
+      seoTitle: input.seoTitle ?? null,
       questionIds: input.questionIds,
       ruleVersionId: input.ruleVersionId,
       isCountOnly,
@@ -491,6 +495,7 @@ async function upsertRuleBoundMockTestSet(
       examKey: input.examKey,
       setSlug: input.setSlug,
       title: input.title,
+      ...(input.seoTitle !== undefined ? { seoTitle: input.seoTitle } : {}),
       questionIds: input.questionIds,
       ruleVersionId: input.ruleVersionId,
       isCountOnly,
@@ -732,6 +737,15 @@ export function validateCuratedPaperImportPayload(
     );
   }
 
+  let validatedSeoTitle: string | null | undefined;
+  if (p.sourcePaper.seoTitle !== undefined) {
+    const seoTitleResult = validateSeoTitle(p.sourcePaper.seoTitle);
+    if (!seoTitleResult.ok) {
+      throw new MockTestImportValidationError(seoTitleResult.error);
+    }
+    validatedSeoTitle = seoTitleResult.value;
+  }
+
   for (const id of p.questionIds) {
     if (typeof id !== 'string' || !id.trim()) {
       throw new MockTestImportValidationError(
@@ -861,7 +875,17 @@ export function validateCuratedPaperImportPayload(
     ruleVersionId = raw.ruleVersionId;
   }
 
-  const paper = raw.paper as unknown as CuratedPaperFixture;
+  const rawPaper = raw.paper as unknown as CuratedPaperFixture;
+  const paper: CuratedPaperFixture =
+    validatedSeoTitle === undefined
+      ? rawPaper
+      : {
+          ...rawPaper,
+          sourcePaper: {
+            ...rawPaper.sourcePaper,
+            seoTitle: validatedSeoTitle,
+          },
+        };
   try {
     validateQuestionList(
       paper.questionIds,
@@ -997,6 +1021,9 @@ export async function importCuratedPaperPayload(
         examKey: paper.exam.examKey,
         setSlug: paper.sourcePaper.setSlug,
         title: paper.sourcePaper.title,
+        ...(paper.sourcePaper.seoTitle !== undefined
+          ? { seoTitle: paper.sourcePaper.seoTitle }
+          : {}),
         questionIds: paper.questionIds,
         ruleVersionId: targetRuleId,
       });

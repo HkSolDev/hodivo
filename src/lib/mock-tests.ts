@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractOptionalDiagramFields } from './mock-test-diagrams.js';
+import { formatAcronymAwareLabel } from './mock-test-display.js';
 
 export type VerificationStatus = 'pending' | 'verified';
 export type AnswerSource =
@@ -306,11 +307,7 @@ const SECTION_LABELS: Readonly<Record<string, string>> = {
 export function formatMockTestLabel(slug: string | null | undefined): string {
   if (!slug) return 'General';
   if (SECTION_LABELS[slug]) return SECTION_LABELS[slug];
-  return slug
-    .split('-')
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+  return formatAcronymAwareLabel(slug);
 }
 
 export function validateMockTestFixture(
