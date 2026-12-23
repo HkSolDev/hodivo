@@ -64,7 +64,7 @@ test('ad campaign routes reject non-empty invalid JSON bodies with 400 and allow
   }
 
   // Empty plain object passes body validation and proceeds past the 400/415 checks
-  // (hitting the DB lookup boundary in this DB-less test).
+  // (404 when Postgres is reachable in CI, 503 when running without a DB locally).
   for (const action of ['checkout', 'confirm', 'checkout-status'] as const) {
     const response = await app.inject({
       method: 'POST',
@@ -74,9 +74,13 @@ test('ad campaign routes reject non-empty invalid JSON bodies with 400 and allow
     });
     assert.notEqual(response.statusCode, 400);
     assert.notEqual(response.statusCode, 415);
-    assert.equal(response.statusCode, 503);
-    assert.deepEqual(response.json(), {
-      error: 'Could not check payment. Try again.',
-    });
+    const body = response.json() as { error?: string };
+    assert.ok(
+      (response.statusCode === 404 &&
+        body.error === 'Campaign unavailable.') ||
+        (response.statusCode === 503 &&
+          body.error === 'Could not check payment. Try again.'),
+      `Unexpected ${action} response: ${response.statusCode} ${JSON.stringify(body)}`,
+    );
   }
 });
