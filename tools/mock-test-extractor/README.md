@@ -1,5 +1,9 @@
 # Mock Test Extractor (Slices 2A–2B)
 
+> **AI assistants:** Read [`AGENTS.md`](./AGENTS.md) for extraction rules, edge
+> cases, the hybrid Vision fallback prompt, and failure recovery before running
+> or modifying this pipeline.
+
 Offline CLI tools for rendering official exam PDFs, generating optional Gemini
 Vision draft JSON (`parse.py`), merging official answer keys, cropping diagram
 bounding boxes to lossless PNG/WebP images, and producing a self-contained HTML
@@ -120,9 +124,10 @@ Guarantees:
 ### 2. Merge an official answer key
 
 Only `answer_key.py` assigns `official_final` or `official_provisional`
-provenance. Invalid or non-MCQ entries (`mta`, `dropped`, `or`, `nat`, or
-`key_mismatch`) move into `excludedQuestions` so importable counts stay
-reconciled.
+provenance. Valid `nat` and `or` entries are promoted inside `questions`
+(`questionType: "nat"` / `answerMatchMode: "any"`), while `mta`, `dropped`,
+`key_mismatch`, and invalid `or`/`nat` entries move into `excludedQuestions`
+so importable counts stay reconciled.
 
 ```bash
 tools/mock-test-extractor/.venv/bin/python \
