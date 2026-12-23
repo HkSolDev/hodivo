@@ -1,11 +1,13 @@
-# Mock Test Extractor (Slice 2A)
+# Mock Test Extractor (Slices 2A–2B)
 
-Offline CLI tools for rendering official exam PDFs, merging official answer
-keys, cropping diagram bounding boxes to lossless PNG/WebP images, and producing
-a self-contained HTML review sheet.
+Offline CLI tools for rendering official exam PDFs, generating optional Gemini
+Vision draft JSON (`parse.py`), merging official answer keys, cropping diagram
+bounding boxes to lossless PNG/WebP images, and producing a self-contained HTML
+review sheet.
 
-Slice 2A performs zero LLM calls and incurs zero API spend. Automated draft
-extraction (`parse.py`) is planned for Slice 2B.
+`render.py`, `answer_key.py`, `crop.py`, and `upload.ts` remain zero-LLM offline
+tools. Only `parse.py` calls Gemini Vision when invoked without `--dry-run`,
+`--dump-prompt`, or `--validate-draft`.
 
 ## Setup
 
@@ -42,6 +44,62 @@ Outputs:
 - `work/<paper>/manifest.json` (`pdfSha256`, `dpi`, `pageCount`, and per-page
   dimensions and character counts)
 - `work/<paper>/answer-key/` (when `--answer-key-pdf` is supplied)
+
+### 1b. Generate draft JSON (`parse.py`)
+
+`parse.py` converts rendered pages into a validated `DraftPaper` JSON using
+Gemini Vision (`services/ai/providers/gemini.py`):
+
+- Model selection uses `GEMINI_VISION_MODEL` (default `gemini-3.8-flash`) and
+  never inherits `LLM_MODEL`.
+- Reads keys from `GEMINI_API_KEYS` (or `GEMINI_API_KEY` / `GEMINI_API_KEY_*`)
+  with automatic rotation on HTTP 429 / `RESOURCE_EXHAUSTED`.
+
+```bash
+# Preflight page count, resolved model, and request estimate (zero API calls).
+tools/mock-test-extractor/.venv/bin/python \
+  tools/mock-test-extractor/parse.py \
+  --work-dir work/gate-ee-2020-extractor-test \
+  --meta work/gate-ee-2020-extractor-test/meta.json \
+  --pages 1-5 \
+  --max-pages 20 \
+  --dry-run
+
+# Run Gemini Vision extraction into draft.json.
+tools/mock-test-extractor/.venv/bin/python \
+  tools/mock-test-extractor/parse.py \
+  --work-dir work/gate-ee-2020-extractor-test \
+  --meta work/gate-ee-2020-extractor-test/meta.json \
+  --out work/gate-ee-2020-extractor-test/draft.json \
+  --pages 1-5 \
+  --max-pages 20
+```
+
+Zero-API manual workflow:
+
+```bash
+# Print the system prompt, user prompt template, and JSON schema.
+tools/mock-test-extractor/.venv/bin/python \
+  tools/mock-test-extractor/parse.py --dump-prompt
+
+# Normalize and validate a draft JSON produced manually with any Vision chat.
+tools/mock-test-extractor/.venv/bin/python \
+  tools/mock-test-extractor/parse.py \
+  --validate-draft work/gate-ee-2020-extractor-test/raw-draft.json \
+  --meta work/gate-ee-2020-extractor-test/meta.json \
+  --work-dir work/gate-ee-2020-extractor-test \
+  --out work/gate-ee-2020-extractor-test/draft.json
+```
+
+Guarantees:
+
+- Always locks `answerSource` to `"derived"` (only `answer_key.py` assigns
+  official provenance).
+- Normalizes option IDs to lowercase (`"(A)"`, `"B."` → `"a"`, `"b"`).
+- Requests plain text + Unicode math and flags LaTeX delimiters/commands with
+  `contains_latex`.
+- Validates strictly against Pydantic `extra="forbid"` schemas and snaps
+  diagram box top/bottom edges outward onto clean white row bands.
 
 ### 2. Merge an official answer key
 
@@ -116,7 +174,8 @@ pnpm exec tsx tools/mock-test-extractor/upload.ts \
 
 ## Offline Tests
 
-Run the synthetic `unittest` suite locally (zero network or LLM calls):
+Run the synthetic `unittest` suite locally (including `test_parse.py`; zero
+network or LLM calls):
 
 ```bash
 tools/mock-test-extractor/.venv/bin/python \

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 ExcludedReason = Literal[
     "nat",
@@ -27,6 +27,8 @@ QuestionType = Literal["single-choice", "multi-select", "nat"]
 
 class DiagramBox(BaseModel):
     """Normalized diagram bounding box on a 1-indexed PDF page."""
+
+    model_config = ConfigDict(extra="forbid")
 
     page: int = Field(ge=1)
     box: tuple[int, int, int, int]
@@ -54,6 +56,8 @@ class DiagramBox(BaseModel):
 
 class DraftOption(BaseModel):
     """Single answer option supporting text, diagram crops, or both."""
+
+    model_config = ConfigDict(extra="forbid")
 
     id: str = Field(min_length=1)
     text: str = ""
@@ -84,6 +88,8 @@ class DraftOption(BaseModel):
 
 class DraftQuestion(BaseModel):
     """Extracted question entry before or after answer-key merge and cropping."""
+
+    model_config = ConfigDict(extra="forbid")
 
     id: str = Field(min_length=1)
     sourcePaperId: str = Field(min_length=1)
@@ -212,6 +218,8 @@ class DraftQuestion(BaseModel):
 class ExcludedQuestion(BaseModel):
     """Question excluded from the importable set with an explicit reason."""
 
+    model_config = ConfigDict(extra="forbid")
+
     sourceQuestionNumber: int = Field(ge=1)
     reason: ExcludedReason
     questionType: str | None = None
@@ -223,6 +231,8 @@ class ExcludedQuestion(BaseModel):
 class ExamMeta(BaseModel):
     """Catalogue metadata for the target exam family."""
 
+    model_config = ConfigDict(extra="forbid")
+
     groupId: str = Field(min_length=1)
     groupLabel: str = Field(min_length=1)
     examKey: str = Field(min_length=1)
@@ -231,6 +241,8 @@ class ExamMeta(BaseModel):
 
 class SourcePaperMeta(BaseModel):
     """Stable source paper identity and sitting metadata."""
+
+    model_config = ConfigDict(extra="forbid")
 
     sourcePaperId: str = Field(min_length=1)
     setSlug: str = Field(min_length=1)
@@ -247,6 +259,8 @@ class SourcePaperMeta(BaseModel):
 
 class DraftPaper(BaseModel):
     """Top-level draft paper JSON contract (schema v1.0)."""
+
+    model_config = ConfigDict(extra="forbid")
 
     schemaVersion: Literal["1.0"] = "1.0"
     exam: ExamMeta
@@ -286,6 +300,8 @@ class DraftPaper(BaseModel):
 class AnswerKeyEntry(BaseModel):
     """Single row from an official answer key document."""
 
+    model_config = ConfigDict(extra="forbid")
+
     sourceQuestionNumber: int = Field(ge=1)
     status: Literal["ok", "mta", "or", "nat", "dropped"] = "ok"
     correctOptionId: str | None = None
@@ -305,6 +321,8 @@ class AnswerKeyEntry(BaseModel):
 
 class AnswerKeyDocument(BaseModel):
     """Official answer key document (never permits derived answers)."""
+
+    model_config = ConfigDict(extra="forbid")
 
     schemaVersion: Literal["1.0"] = "1.0"
     sourcePaperId: str = Field(min_length=1)
