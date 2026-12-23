@@ -1,0 +1,83 @@
+name: Publish EC2 ARM64 Images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'deployment/api.Dockerfile'
+      - 'deployment/frontend.Dockerfile'
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'frontend/**'
+      - 'src/**'
+      - 'prisma/**'
+      - 'content/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'next.config.ts'
+      - 'proxy.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'patches/**'
+      - '.github/workflows/publish-ec2-images.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-ec2-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute lowercase GHCR image prefix
+        id: meta
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "prefix=ghcr.io/${OWNER}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image (linux/arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/api.Dockerfile
+          platforms: linux/arm64
+          push: true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/hodivo-api:${{ github.sha }}
+            ${{ steps.meta.outputs.prefix }}/hodivo-api:latest
+
+      - name: Build and push Frontend image (linux/arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/frontend.Dockerfile
+          platforms: linux/arm64
+          push: true
+          build-args: |
+            BACKEND_INTERNAL_URL=http://aptus-api:8080
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/hodivo-frontend:${{ github.sha }}
+            ${{ steps.meta.outputs.prefix }}/hodivo-frontend:latest
