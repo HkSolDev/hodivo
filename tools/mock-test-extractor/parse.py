@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import copy
+import hashlib
 import importlib.util
+import io
 import json
 import math
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 from types import ModuleType
 from typing import Any, Callable
@@ -203,6 +207,59 @@ VISION_PAGE_RESPONSE_SCHEMA: dict[str, Any] = {
     },
     "required": ["questions", "excludedQuestions", "warnings"],
 }
+
+
+VISION_EXTRACT_ONLY_SYSTEM_PROMPT = """You are a fast, faithful exam-paper transcription assistant.
+TRANSCRIBE every complete question visible on this rendered exam page into structured JSON.
+
+Rules:
+1. TRANSCRIBE ONLY:
+   - Do NOT solve, calculate, evaluate, infer answers, or write explanations.
+2. Question types:
+   - "single-choice": standard MCQ with 2+ options.
+   - "multi-select": MSQ with 2+ options where multiple options can be selected.
+   - "nat": Numerical Answer Type with NO options (options=[]).
+3. Formatting & math:
+   - Emit plain text + Unicode math symbols (², ³, √, Ω, π, θ, α, β, γ, σ, ω, ≤, ≥, ≠, ×, ·, ÷, ±, ∞, ∫, ∑, →) ONLY.
+   - NEVER use LaTeX delimiters or commands ($...$, $$...$$, \\(...\\), \\frac, \\sqrt, \\alpha, etc.).
+4. Option IDs:
+   - Use lowercase single letters/tokens ("a", "b", "c", "d").
+5. Diagrams & tables:
+   - If a question or option has a figure, circuit, graph, waveform, or table, include a DiagramBox in "diagrams" with 1-indexed "page" and normalized [ymin, xmin, ymax, xmax] integer coordinates in 0..1000 (0 <= ymin < ymax <= 1000, 0 <= xmin < xmax <= 1000), "role" ("figure" or "table"), and concise "alt" text.
+   - Leave a small margin around labels and axis ticks so nothing is clipped.
+6. Incomplete or split questions:
+   - Keep incomplete or split questions (cut off across page boundaries) OUT of "questions" and mention them in "warnings".
+7. Excluded questions:
+   - Only place a question in "excludedQuestions" if it is explicitly marked dropped/cancelled or completely unreadable on this page.
+8. Output ONLY strict valid JSON matching the provided responseJsonSchema."""
+
+_EXTRACT_ONLY_OMITTED_QUESTION_FIELDS = (
+    "correctOptionId",
+    "correctOptionIds",
+    "answerMatchMode",
+    "natMin",
+    "natMax",
+    "answerSource",
+    "explanation",
+)
+
+
+def _build_extract_only_page_schema() -> dict[str, Any]:
+    schema_copy = copy.deepcopy(VISION_PAGE_RESPONSE_SCHEMA)
+    question_schema = schema_copy["properties"]["questions"]["items"]
+    props = question_schema.get("properties", {})
+    for field in _EXTRACT_ONLY_OMITTED_QUESTION_FIELDS:
+        props.pop(field, None)
+    if "required" in question_schema:
+        question_schema["required"] = [
+            f
+            for f in question_schema["required"]
+            if f not in _EXTRACT_ONLY_OMITTED_QUESTION_FIELDS
+        ]
+    return schema_copy
+
+
+VISION_EXTRACT_ONLY_PAGE_RESPONSE_SCHEMA: dict[str, Any] = _build_extract_only_page_schema()
 
 
 def load_gemini_provider_module(gemini_path: Path | None = None) -> ModuleType:
@@ -433,6 +490,67 @@ def _snap_diagram_dicts(
     return snapped
 
 
+def encode_page_for_vision(
+    image: Image.Image,
+    *,
+    max_edge: int = 1600,
+    jpeg_quality: int = 85,
+) -> tuple[bytes, str]:
+    """Flatten to white RGB, downscale without upscaling, and JPEG-encode for Vision upload."""
+    if isinstance(max_edge, bool) or max_edge < 1:
+        raise ValueError(f"max_edge must be >= 1, got {max_edge!r}")
+    if isinstance(jpeg_quality, bool) or not (1 <= jpeg_quality <= 95):
+        raise ValueError(f"jpeg_quality must be in 1..95, got {jpeg_quality!r}")
+
+    rgb = flatten_to_white_rgb(image)
+    width, height = rgb.size
+    longest = max(width, height)
+    if longest > max_edge:
+        scale = max_edge / float(longest)
+        new_width = max(1, round(width * scale))
+        new_height = max(1, round(height * scale))
+        rgb = rgb.resize((new_width, new_height), Image.Resampling.LANCZOS)
+
+    buf = io.BytesIO()
+    rgb.save(buf, format="JPEG", quality=jpeg_quality, optimize=True)
+    return buf.getvalue(), "image/jpeg"
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_text(text: str) -> str:
+    return _sha256_bytes(text.encode("utf-8"))
+
+
+def _compute_page_cache_key(
+    *,
+    image_bytes: bytes,
+    model: str,
+    extract_only: bool,
+    temperature: float | None,
+    thinking_budget: int | None,
+    system_prompt: str,
+    response_schema: dict[str, Any],
+    user_prompt: str,
+) -> str:
+    key_payload = {
+        "imageSha256": _sha256_bytes(image_bytes),
+        "model": model,
+        "extractOnly": extract_only,
+        "temperature": temperature,
+        "thinkingBudget": thinking_budget,
+        "systemPromptSha256": _sha256_text(system_prompt),
+        "schemaSha256": _sha256_text(
+            json.dumps(response_schema, sort_keys=True, separators=(",", ":"))
+        ),
+        "userPromptSha256": _sha256_text(user_prompt),
+    }
+    canonical = json.dumps(key_payload, sort_keys=True, separators=(",", ":"))
+    return _sha256_text(canonical)
+
+
 def _normalize_question_dict(
     raw_q: dict[str, Any],
     *,
@@ -441,6 +559,7 @@ def _normalize_question_dict(
     allowed_sections: set[str] | None,
     allowed_topics: set[str] | dict[str, set[str]] | None,
     page_images: dict[int, Image.Image] | None,
+    extract_only: bool = False,
 ) -> tuple[dict[str, Any], list[str]]:
     q = dict(raw_q)
     warnings: list[str] = []
@@ -452,6 +571,14 @@ def _normalize_question_dict(
     q["sourcePaperId"] = source_paper_id
     q["id"] = f"{source_paper_id}-q{q_num}"
     q["answerSource"] = "derived"
+
+    if extract_only:
+        q["correctOptionId"] = None
+        q["correctOptionIds"] = None
+        q["answerMatchMode"] = "exact"
+        q["natMin"] = None
+        q["natMax"] = None
+        q["explanation"] = ""
 
     q_type = q.get("questionType") or "single-choice"
     q["questionType"] = q_type
@@ -482,60 +609,61 @@ def _normalize_question_dict(
         q["options"] = normalized_options
         valid_opt_set = set(option_ids)
 
-        match_mode = q.get("answerMatchMode") or "exact"
-        if match_mode == "any" and q_type == "single-choice":
-            raw_ids = q.get("correctOptionIds") or []
-            norm_ids = list(
-                dict.fromkeys(
-                    normalize_option_id(str(oid))
-                    for oid in raw_ids
-                    if isinstance(oid, str) and oid.strip()
+        if not extract_only:
+            match_mode = q.get("answerMatchMode") or "exact"
+            if match_mode == "any" and q_type == "single-choice":
+                raw_ids = q.get("correctOptionIds") or []
+                norm_ids = list(
+                    dict.fromkeys(
+                        normalize_option_id(str(oid))
+                        for oid in raw_ids
+                        if isinstance(oid, str) and oid.strip()
+                    )
                 )
-            )
-            valid_ids = [oid for oid in norm_ids if oid in valid_opt_set]
-            q["correctOptionId"] = None
-            if len(valid_ids) >= 2:
-                q["answerMatchMode"] = "any"
-                q["correctOptionIds"] = valid_ids
+                valid_ids = [oid for oid in norm_ids if oid in valid_opt_set]
+                q["correctOptionId"] = None
+                if len(valid_ids) >= 2:
+                    q["answerMatchMode"] = "any"
+                    q["correctOptionIds"] = valid_ids
+                else:
+                    q["answerMatchMode"] = "exact"
+                    q["correctOptionIds"] = None
+                    flags = _add_flag(flags, "invalid_or_key")
+                    warnings.append(
+                        f"Q{q_num}: answerMatchMode='any' had fewer than 2 valid options; "
+                        "reverted to exact and flagged invalid_or_key"
+                    )
+            elif q_type == "multi-select":
+                q["answerMatchMode"] = "exact"
+                q["correctOptionId"] = None
+                raw_ids = q.get("correctOptionIds") or []
+                norm_ids = list(
+                    dict.fromkeys(
+                        normalize_option_id(str(oid))
+                        for oid in raw_ids
+                        if isinstance(oid, str) and oid.strip()
+                    )
+                )
+                valid_ids = [oid for oid in norm_ids if oid in valid_opt_set]
+                if valid_ids and len(valid_ids) == len(norm_ids):
+                    q["correctOptionIds"] = valid_ids
+                else:
+                    q["correctOptionIds"] = valid_ids or None
+                    flags = _add_flag(flags, "unverified_derived_answer")
             else:
                 q["answerMatchMode"] = "exact"
                 q["correctOptionIds"] = None
-                flags = _add_flag(flags, "invalid_or_key")
-                warnings.append(
-                    f"Q{q_num}: answerMatchMode='any' had fewer than 2 valid options; "
-                    "reverted to exact and flagged invalid_or_key"
-                )
-        elif q_type == "multi-select":
-            q["answerMatchMode"] = "exact"
-            q["correctOptionId"] = None
-            raw_ids = q.get("correctOptionIds") or []
-            norm_ids = list(
-                dict.fromkeys(
-                    normalize_option_id(str(oid))
-                    for oid in raw_ids
-                    if isinstance(oid, str) and oid.strip()
-                )
-            )
-            valid_ids = [oid for oid in norm_ids if oid in valid_opt_set]
-            if valid_ids and len(valid_ids) == len(norm_ids):
-                q["correctOptionIds"] = valid_ids
-            else:
-                q["correctOptionIds"] = valid_ids or None
-                flags = _add_flag(flags, "unverified_derived_answer")
-        else:
-            q["answerMatchMode"] = "exact"
-            q["correctOptionIds"] = None
-            raw_cid = q.get("correctOptionId")
-            if isinstance(raw_cid, str) and raw_cid.strip():
-                norm_cid = normalize_option_id(raw_cid)
-                if norm_cid in valid_opt_set:
-                    q["correctOptionId"] = norm_cid
+                raw_cid = q.get("correctOptionId")
+                if isinstance(raw_cid, str) and raw_cid.strip():
+                    norm_cid = normalize_option_id(raw_cid)
+                    if norm_cid in valid_opt_set:
+                        q["correctOptionId"] = norm_cid
+                    else:
+                        q["correctOptionId"] = None
+                        flags = _add_flag(flags, "unverified_derived_answer")
                 else:
                     q["correctOptionId"] = None
                     flags = _add_flag(flags, "unverified_derived_answer")
-            else:
-                q["correctOptionId"] = None
-                flags = _add_flag(flags, "unverified_derived_answer")
 
     # LaTeX check across prompt, explanation, and option texts
     latex_hits: list[str] = []
@@ -577,6 +705,7 @@ def normalize_and_validate_page_payload(
     allowed_sections: set[str] | list[str] | None = None,
     allowed_topics: set[str] | list[str] | dict[str, set[str] | list[str]] | None = None,
     page_images: dict[int, Image.Image] | None = None,
+    extract_only: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
     """Normalize one Vision page payload into question dicts, excluded dicts, and warnings."""
     norm_sections = _normalize_allowed_sections(allowed_sections)
@@ -594,6 +723,7 @@ def normalize_and_validate_page_payload(
             allowed_sections=norm_sections,
             allowed_topics=norm_topics,
             page_images=page_images,
+            extract_only=extract_only,
         )
         normalized_questions.append(norm_q)
         warnings.extend(q_warnings)
@@ -798,11 +928,25 @@ def parse_work_dir(
     pages_spec: str | None = None,
     max_pages: int = 20,
     dry_run: bool = False,
+    extract_only: bool = False,
+    timeout: int = 45,
+    temperature: float = 0.0,
+    thinking_budget: int = 0,
+    force_ipv4: bool = False,
+    max_edge: int = 1600,
+    jpeg_quality: int = 85,
+    use_cache: bool = True,
     vision_caller: VisionCaller | None = None,
 ) -> DraftPaper | dict[str, Any]:
     """Parse rendered pages from work_dir using Gemini Vision (or dry-run preflight)."""
     if isinstance(max_pages, bool) or max_pages < 1:
         raise ValueError(f"max_pages must be >= 1, got {max_pages!r}")
+    if isinstance(timeout, bool) or timeout < 1:
+        raise ValueError(f"timeout must be >= 1, got {timeout!r}")
+    if isinstance(max_edge, bool) or max_edge < 0:
+        raise ValueError(f"max_edge must be >= 0, got {max_edge!r}")
+    if isinstance(jpeg_quality, bool) or not (1 <= jpeg_quality <= 95):
+        raise ValueError(f"jpeg_quality must be in 1..95, got {jpeg_quality!r}")
 
     manifest = _load_manifest(work_dir)
     total_pages = int(manifest.get("pageCount") or len(manifest["pages"]))
@@ -818,6 +962,15 @@ def parse_work_dir(
     allowed_sections = meta.get("allowedSections")
     allowed_topics = meta.get("allowedTopics")
 
+    system_prompt = (
+        VISION_EXTRACT_ONLY_SYSTEM_PROMPT if extract_only else VISION_SYSTEM_PROMPT
+    )
+    response_schema = (
+        VISION_EXTRACT_ONLY_PAGE_RESPONSE_SCHEMA
+        if extract_only
+        else VISION_PAGE_RESPONSE_SCHEMA
+    )
+
     preflight = {
         "selectedPages": selected_pages,
         "selectedPageCount": len(selected_pages),
@@ -826,7 +979,7 @@ def parse_work_dir(
     }
     print(
         f"[parse] pages={preflight['selectedPageCount']} model={resolved_model} "
-        f"estimated_requests={preflight['estimatedRequests']}",
+        f"extract_only={extract_only} estimated_requests={preflight['estimatedRequests']}",
         file=sys.stderr,
     )
 
@@ -834,21 +987,31 @@ def parse_work_dir(
         return preflight
 
     caller = vision_caller
+    owned_provider: Any = None
+    current_mime_type = "image/png"
     if caller is None:
         gemini_mod = load_gemini_provider_module()
-        provider = gemini_mod.GeminiProvider(model=resolved_model)
+        provider = gemini_mod.GeminiProvider(
+            model=resolved_model,
+            force_ipv4=force_ipv4,
+        )
+        owned_provider = provider
 
         def _default_caller(
             image_bytes: bytes,
             prompt: str,
-            response_schema: dict[str, Any],
-            system_prompt: str,
+            schema_arg: dict[str, Any],
+            sys_prompt_arg: str,
         ) -> dict[str, Any]:
             return provider.recover_pdf_page(
                 image_bytes=image_bytes,
                 prompt=prompt,
-                response_schema=response_schema,
-                system_prompt=system_prompt,
+                response_schema=schema_arg,
+                system_prompt=sys_prompt_arg,
+                mime_type=current_mime_type,
+                timeout=timeout,
+                temperature=temperature,
+                thinking_budget=thinking_budget,
             )
 
         caller = _default_caller
@@ -858,55 +1021,144 @@ def parse_work_dir(
     all_excluded: list[dict[str, Any]] = []
     all_warnings: list[str] = []
     page_images: dict[int, Image.Image] = {}
+    cache_hits = 0
 
-    for page_num in selected_pages:
-        entry = page_entries.get(page_num)
-        if not entry:
-            raise FileNotFoundError(f"Page {page_num} missing from manifest.json")
-        image_path = _resolve_confined_path(work_dir, str(entry["imagePath"]))
-        if not image_path.is_file():
-            raise FileNotFoundError(f"Rendered page image not found: {image_path}")
-        image_bytes = image_path.read_bytes()
-        with Image.open(image_path) as loaded:
-            page_images[page_num] = flatten_to_white_rgb(loaded)
+    try:
+        for page_num in selected_pages:
+            entry = page_entries.get(page_num)
+            if not entry:
+                raise FileNotFoundError(f"Page {page_num} missing from manifest.json")
+            image_path = _resolve_confined_path(work_dir, str(entry["imagePath"]))
+            if not image_path.is_file():
+                raise FileNotFoundError(f"Rendered page image not found: {image_path}")
+            with Image.open(image_path) as loaded:
+                full_res_image = flatten_to_white_rgb(loaded)
+            page_images[page_num] = full_res_image
 
-        page_text = ""
-        if isinstance(entry.get("textPath"), str):
-            text_path = _resolve_confined_path(work_dir, entry["textPath"])
-            if text_path.is_file():
-                page_text = text_path.read_text(encoding="utf-8")
+            if max_edge == 0:
+                upload_bytes = image_path.read_bytes()
+                mime_type = "image/png"
+            else:
+                upload_bytes, mime_type = encode_page_for_vision(
+                    full_res_image,
+                    max_edge=max_edge,
+                    jpeg_quality=jpeg_quality,
+                )
+            current_mime_type = mime_type
 
-        user_prompt = build_page_user_prompt(
-            page_num=page_num,
-            total_pages=total_pages,
-            source_paper_id=paper_meta.sourcePaperId,
-            page_text=page_text,
-            allowed_sections=allowed_sections,
-            allowed_topics=allowed_topics,
-        )
-        result = caller(
-            image_bytes,
-            user_prompt,
-            VISION_PAGE_RESPONSE_SCHEMA,
-            VISION_SYSTEM_PROMPT,
-        )
-        if not isinstance(result, dict) or result.get("status") != "ok" or result.get("data") is None:
-            reason = result.get("reason") if isinstance(result, dict) else "invalid_response"
-            raise RuntimeError(
-                f"Vision extraction failed on page {page_num}: {reason or 'unknown_error'}"
+            page_text = ""
+            if isinstance(entry.get("textPath"), str):
+                text_path = _resolve_confined_path(work_dir, entry["textPath"])
+                if text_path.is_file():
+                    page_text = text_path.read_text(encoding="utf-8")
+
+            user_prompt = build_page_user_prompt(
+                page_num=page_num,
+                total_pages=total_pages,
+                source_paper_id=paper_meta.sourcePaperId,
+                page_text=page_text,
+                allowed_sections=allowed_sections,
+                allowed_topics=allowed_topics,
             )
 
-        norm_q, norm_ex, p_warn = normalize_and_validate_page_payload(
-            result["data"],
-            page_num=page_num,
-            source_paper_id=paper_meta.sourcePaperId,
-            allowed_sections=allowed_sections,
-            allowed_topics=allowed_topics,
-            page_images=page_images,
-        )
-        all_questions.extend(norm_q)
-        all_excluded.extend(norm_ex)
-        all_warnings.extend(p_warn)
+            result: dict[str, Any] | None = None
+            cache_path: Path | None = None
+            if use_cache:
+                digest = _compute_page_cache_key(
+                    image_bytes=upload_bytes,
+                    model=resolved_model,
+                    extract_only=extract_only,
+                    temperature=temperature,
+                    thinking_budget=thinking_budget,
+                    system_prompt=system_prompt,
+                    response_schema=response_schema,
+                    user_prompt=user_prompt,
+                )
+                cache_path = _resolve_confined_path(
+                    work_dir,
+                    f"pages-cache/page-{page_num:03d}-{digest[:16]}.json",
+                )
+                if cache_path.is_file():
+                    try:
+                        cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                        if (
+                            isinstance(cached, dict)
+                            and cached.get("status") == "ok"
+                            and cached.get("data") is not None
+                        ):
+                            result = cached
+                            cache_hits += 1
+                        else:
+                            print(
+                                f"[parse] ignoring invalid cache entry for page {page_num}: {cache_path.name}",
+                                file=sys.stderr,
+                            )
+                    except (OSError, ValueError) as exc:
+                        print(
+                            f"[parse] failed to read cache for page {page_num} ({exc}); re-fetching",
+                            file=sys.stderr,
+                        )
+
+            if result is None:
+                result = caller(
+                    upload_bytes,
+                    user_prompt,
+                    response_schema,
+                    system_prompt,
+                )
+                if (
+                    not isinstance(result, dict)
+                    or result.get("status") != "ok"
+                    or result.get("data") is None
+                ):
+                    reason = (
+                        result.get("reason")
+                        if isinstance(result, dict)
+                        else "invalid_response"
+                    )
+                    raise RuntimeError(
+                        f"Vision extraction failed on page {page_num}: {reason or 'unknown_error'}"
+                    )
+                if use_cache and cache_path is not None:
+                    cache_path.parent.mkdir(parents=True, exist_ok=True)
+                    tmp_path: str | None = None
+                    try:
+                        with tempfile.NamedTemporaryFile(
+                            mode="w",
+                            encoding="utf-8",
+                            dir=cache_path.parent,
+                            delete=False,
+                            suffix=".tmp",
+                        ) as tmp_file:
+                            tmp_path = tmp_file.name
+                            json.dump(result, tmp_file, ensure_ascii=False)
+                        os.replace(tmp_path, cache_path)
+                        tmp_path = None
+                    finally:
+                        if tmp_path is not None and os.path.exists(tmp_path):
+                            os.unlink(tmp_path)
+
+            norm_q, norm_ex, p_warn = normalize_and_validate_page_payload(
+                result["data"],
+                page_num=page_num,
+                source_paper_id=paper_meta.sourcePaperId,
+                allowed_sections=allowed_sections,
+                allowed_topics=allowed_topics,
+                page_images=page_images,
+                extract_only=extract_only,
+            )
+            all_questions.extend(norm_q)
+            all_excluded.extend(norm_ex)
+            all_warnings.extend(p_warn)
+    finally:
+        if owned_provider is not None and hasattr(owned_provider, "close"):
+            owned_provider.close()
+
+    print(
+        f"[parse] done pages={len(selected_pages)} cache_hits={cache_hits} "
+        f"questions={len(all_questions)} excluded={len(all_excluded)}",
+        file=sys.stderr,
+    )
 
     return build_draft_paper(
         all_questions,
@@ -967,6 +1219,51 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-pages", type=int, default=20, help="Max pages per run (default: 20).")
     parser.add_argument("--dry-run", action="store_true", help="Validate inputs without API calls.")
     parser.add_argument(
+        "--extract-only",
+        action="store_true",
+        help="Transcribe questions only (omit answers/explanations from prompt and schema).",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=45,
+        help="Per-page Gemini HTTP timeout in seconds (default: 45, must be >= 1).",
+    )
+    parser.add_argument(
+        "--temperature",
+        type=float,
+        default=0.0,
+        help="Gemini sampling temperature (default: 0.0).",
+    )
+    parser.add_argument(
+        "--thinking-budget",
+        type=int,
+        default=0,
+        help="Gemini thinkingBudget token limit (default: 0; -1 omits thinkingConfig).",
+    )
+    parser.add_argument(
+        "--force-ipv4",
+        action="store_true",
+        help="Force IPv4 local bind (0.0.0.0) on Gemini HTTP client.",
+    )
+    parser.add_argument(
+        "--max-edge",
+        type=int,
+        default=1600,
+        help="Downscale longest page edge to this size as JPEG before upload (default: 1600; 0 sends original PNG).",
+    )
+    parser.add_argument(
+        "--jpeg-quality",
+        type=int,
+        default=85,
+        help="JPEG encoding quality when --max-edge > 0 (default: 85, range 1..95).",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Disable per-page JSON caching under <work-dir>/pages-cache.",
+    )
+    parser.add_argument(
         "--dump-prompt",
         action="store_true",
         help="Print system prompt, user prompt template, and JSON schema, then exit.",
@@ -992,12 +1289,22 @@ def main(argv: list[str] | None = None) -> int:
             page_text="<selectable page text>",
             allowed_sections=["<sectionId>"],
         )
+        system_prompt = (
+            VISION_EXTRACT_ONLY_SYSTEM_PROMPT
+            if args.extract_only
+            else VISION_SYSTEM_PROMPT
+        )
+        response_schema = (
+            VISION_EXTRACT_ONLY_PAGE_RESPONSE_SCHEMA
+            if args.extract_only
+            else VISION_PAGE_RESPONSE_SCHEMA
+        )
         print("=== SYSTEM PROMPT ===")
-        print(VISION_SYSTEM_PROMPT)
+        print(system_prompt)
         print("\n=== USER PROMPT TEMPLATE ===")
         print(sample_user_prompt)
         print("\n=== RESPONSE JSON SCHEMA ===")
-        print(json.dumps(VISION_PAGE_RESPONSE_SCHEMA, indent=2))
+        print(json.dumps(response_schema, indent=2))
         return 0
 
     meta_data = _load_meta_file(args.meta) if args.meta is not None else None
@@ -1028,6 +1335,14 @@ def main(argv: list[str] | None = None) -> int:
         pages_spec=args.pages,
         max_pages=args.max_pages,
         dry_run=args.dry_run,
+        extract_only=args.extract_only,
+        timeout=args.timeout,
+        temperature=args.temperature,
+        thinking_budget=args.thinking_budget,
+        force_ipv4=args.force_ipv4,
+        max_edge=args.max_edge,
+        jpeg_quality=args.jpeg_quality,
+        use_cache=not args.no_cache,
     )
     if args.dry_run:
         print(json.dumps(result, indent=2))

@@ -329,6 +329,29 @@ class ParseHelpersTests(unittest.TestCase):
             parse.looks_like_missing_diagram("If 2x + 3 = 7, find x.", has_diagrams=False)
         )
 
+    def test_encode_page_for_vision(self) -> None:
+        # Landscape image larger than max_edge is downscaled preserving aspect ratio
+        large = Image.new("RGB", (2000, 1000), (255, 255, 255))
+        data, mime = parse.encode_page_for_vision(large, max_edge=1000, jpeg_quality=80)
+        self.assertEqual(mime, "image/jpeg")
+        self.assertTrue(data.startswith(b"\xff\xd8\xff"))
+        with Image.open(io.BytesIO(data)) as decoded:
+            self.assertEqual(decoded.size, (1000, 500))
+
+        # Smaller image is never upscaled
+        small = Image.new("RGB", (300, 200), (255, 255, 255))
+        small_data, small_mime = parse.encode_page_for_vision(small, max_edge=1600, jpeg_quality=85)
+        self.assertEqual(small_mime, "image/jpeg")
+        with Image.open(io.BytesIO(small_data)) as decoded:
+            self.assertEqual(decoded.size, (300, 200))
+
+        for bad_edge in (0, -5, True):
+            with self.assertRaises(ValueError):
+                parse.encode_page_for_vision(small, max_edge=bad_edge)
+        for bad_q in (0, 96, False):
+            with self.assertRaises(ValueError):
+                parse.encode_page_for_vision(small, jpeg_quality=bad_q)
+
 
 class NormalizationAndDraftTests(unittest.TestCase):
     def test_normalize_page_payload_rules(self) -> None:
@@ -461,6 +484,82 @@ class NormalizationAndDraftTests(unittest.TestCase):
             allowed_topics=["circuits", "signals"],
         )
         self.assertIn("unknown_topic", qs_flat[0]["needsReview"])
+
+    def test_extract_only_schema_and_normalization(self) -> None:
+        full_props = parse.VISION_PAGE_RESPONSE_SCHEMA["properties"]["questions"]["items"]["properties"]
+        slim_props = parse.VISION_EXTRACT_ONLY_PAGE_RESPONSE_SCHEMA["properties"]["questions"]["items"]["properties"]
+        omitted = (
+            "correctOptionId",
+            "correctOptionIds",
+            "answerMatchMode",
+            "natMin",
+            "natMax",
+            "answerSource",
+            "explanation",
+        )
+        for field in omitted:
+            self.assertIn(field, full_props)
+            self.assertNotIn(field, slim_props)
+        self.assertIn("diagrams", slim_props)
+        self.assertIn("options", slim_props)
+
+        payload = {
+            "questions": [
+                {
+                    "sourceQuestionNumber": 1,
+                    "sectionId": "ee-core",
+                    "questionType": "single-choice",
+                    "prompt": "Find value.",
+                    "options": [{"id": "(A)", "text": "1"}, {"id": "B.", "text": "2"}],
+                    # Even if a model emits extra answer/explanation fields, extract_only clears them
+                    "correctOptionId": "a",
+                    "explanation": "should be cleared",
+                    "answerSource": "official_final",
+                },
+                {
+                    "sourceQuestionNumber": 2,
+                    "sectionId": "ee-core",
+                    "questionType": "multi-select",
+                    "prompt": "Select all.",
+                    "options": [{"id": "a", "text": "x"}, {"id": "b", "text": "y"}],
+                },
+                {
+                    "sourceQuestionNumber": 3,
+                    "sectionId": "unknown-sec",
+                    "questionType": "nat",
+                    "prompt": r"Find current in the circuit shown below: \frac{1}{2}",
+                    "natMin": 1.0,
+                    "natMax": 2.0,
+                },
+            ],
+            "excludedQuestions": [],
+            "warnings": [],
+        }
+
+        qs, _, warnings = parse.normalize_and_validate_page_payload(
+            payload,
+            page_num=1,
+            source_paper_id=SOURCE_PAPER_ID,
+            allowed_sections=["ee-core"],
+            extract_only=True,
+        )
+        by_num = {q["sourceQuestionNumber"]: q for q in qs}
+        for q in qs:
+            self.assertEqual(q["answerSource"], "derived")
+            self.assertIsNone(q["correctOptionId"])
+            self.assertIsNone(q["correctOptionIds"])
+            self.assertEqual(q["answerMatchMode"], "exact")
+            self.assertIsNone(q["natMin"])
+            self.assertIsNone(q["natMax"])
+            self.assertEqual(q["explanation"], "")
+            self.assertNotIn("unverified_derived_answer", q["needsReview"])
+            self.assertNotIn("invalid_or_key", q["needsReview"])
+
+        self.assertEqual([o["id"] for o in by_num[1]["options"]], ["a", "b"])
+        self.assertIn("unknown_section", by_num[3]["needsReview"])
+        self.assertIn("contains_latex", by_num[3]["needsReview"])
+        self.assertIn("possible_missing_box", by_num[3]["needsReview"])
+        self.assertTrue(any("Q3" in w and "LaTeX" in w for w in warnings))
 
     def test_build_draft_paper_dedups_and_resolves_excluded_overlap(self) -> None:
         meta = _make_meta()
@@ -689,6 +788,17 @@ class ParseWorkDirAndCliTests(unittest.TestCase):
         self.assertIn("RESPONSE JSON SCHEMA", output)
         self.assertIn("answerSource", output)
 
+        # Extract-only dump omits answer/explanation fields from schema
+        stdout_fast = io.StringIO()
+        with contextlib.redirect_stdout(stdout_fast):
+            code_fast = parse.main(["--dump-prompt", "--extract-only"])
+        self.assertEqual(code_fast, 0)
+        output_fast = stdout_fast.getvalue()
+        self.assertIn("TRANSCRIBE ONLY", output_fast)
+        self.assertNotIn('"correctOptionId"', output_fast)
+        self.assertNotIn('"answerSource"', output_fast)
+        self.assertNotIn('"explanation"', output_fast)
+
     def test_validate_draft_cli_normalizes_and_cleans_output(self) -> None:
         meta = _make_meta()
         raw_draft = {
@@ -742,6 +852,223 @@ class ParseWorkDirAndCliTests(unittest.TestCase):
                     meta,
                     vision_caller=lambda *_: {"status": "ok", "data": {}},
                 )
+
+    def test_page_cache_hit_miss_corruption_and_no_cache(self) -> None:
+        meta = _make_meta(allowed_sections=["ee-core"])
+        calls = 0
+
+        def fake_caller(
+            _image_bytes: bytes,
+            _prompt: str,
+            _schema: dict[str, Any],
+            _system_prompt: str,
+        ) -> dict[str, Any]:
+            nonlocal calls
+            calls += 1
+            return {
+                "status": "ok",
+                "data": {
+                    "questions": [
+                        {
+                            "sourceQuestionNumber": 1,
+                            "sectionId": "ee-core",
+                            "questionType": "single-choice",
+                            "prompt": "Cached question",
+                            "options": [{"id": "a", "text": "1"}, {"id": "b", "text": "2"}],
+                        }
+                    ],
+                    "excludedQuestions": [],
+                    "warnings": [],
+                },
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work_dir = _make_work_dir(
+                Path(tmp),
+                {1: Image.new("RGB", (120, 120), (255, 255, 255))},
+            )
+            # 1) First call populates cache
+            paper1 = parse.parse_work_dir(
+                work_dir,
+                meta,
+                model="gemini-3.8-flash",
+                extract_only=True,
+                vision_caller=fake_caller,
+            )
+            self.assertEqual(calls, 1)
+            self.assertEqual(len(paper1.questions), 1)
+            cache_files = list((work_dir / "pages-cache").glob("page-001-*.json"))
+            self.assertEqual(len(cache_files), 1)
+
+            # 2) Second identical call hits cache
+            stderr_hit = io.StringIO()
+            with contextlib.redirect_stderr(stderr_hit):
+                paper2 = parse.parse_work_dir(
+                    work_dir,
+                    meta,
+                    model="gemini-3.8-flash",
+                    extract_only=True,
+                    vision_caller=fake_caller,
+                )
+            self.assertEqual(calls, 1)
+            self.assertIn("cache_hits=1", stderr_hit.getvalue())
+            self.assertEqual(paper2.questions[0].prompt, "Cached question")
+
+            # 3) Changing temperature misses cache
+            parse.parse_work_dir(
+                work_dir,
+                meta,
+                model="gemini-3.8-flash",
+                extract_only=True,
+                temperature=0.2,
+                vision_caller=fake_caller,
+            )
+            self.assertEqual(calls, 2)
+
+            # 4) use_cache=False bypasses cache
+            parse.parse_work_dir(
+                work_dir,
+                meta,
+                model="gemini-3.8-flash",
+                extract_only=True,
+                use_cache=False,
+                vision_caller=fake_caller,
+            )
+            self.assertEqual(calls, 3)
+
+            # 5) Corrupted cache file warns to stderr and re-fetches cleanly
+            cache_files[0].write_text("{corrupt json", encoding="utf-8")
+            stderr_corrupt = io.StringIO()
+            with contextlib.redirect_stderr(stderr_corrupt):
+                parse.parse_work_dir(
+                    work_dir,
+                    meta,
+                    model="gemini-3.8-flash",
+                    extract_only=True,
+                    vision_caller=fake_caller,
+                )
+            self.assertEqual(calls, 4)
+            self.assertIn("failed to read cache", stderr_corrupt.getvalue())
+
+            # 6) Failed response is never cached
+            with self.assertRaises(RuntimeError):
+                parse.parse_work_dir(
+                    work_dir,
+                    meta,
+                    model="gemini-3.8-flash",
+                    extract_only=False,
+                    vision_caller=lambda *_: {
+                        "status": "unresolved",
+                        "reason": "gemini_network_failed",
+                        "data": None,
+                    },
+                )
+            # Only the two successful keys exist (default temp & temp 0.2)
+            self.assertEqual(len(list((work_dir / "pages-cache").glob("page-001-*.json"))), 2)
+
+    def test_max_edge_zero_sends_png_and_nonzero_sends_jpeg_with_full_res_snap(self) -> None:
+        meta = _make_meta(allowed_sections=["ee-core"])
+        seen_bytes: list[bytes] = []
+
+        def record_caller(
+            image_bytes: bytes,
+            _prompt: str,
+            _schema: dict[str, Any],
+            _system_prompt: str,
+        ) -> dict[str, Any]:
+            seen_bytes.append(image_bytes)
+            return {
+                "status": "ok",
+                "data": {
+                    "questions": [
+                        {
+                            "sourceQuestionNumber": 1,
+                            "sectionId": "ee-core",
+                            "questionType": "single-choice",
+                            "prompt": "Find value in the figure.",
+                            "diagrams": [{"page": 1, "box": [100, 100, 500, 500]}],
+                            "options": [{"id": "a", "text": "1"}, {"id": "b", "text": "2"}],
+                        }
+                    ],
+                    "excludedQuestions": [],
+                    "warnings": [],
+                },
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work_dir = _make_work_dir(
+                Path(tmp),
+                {1: Image.new("RGB", (400, 200), (255, 255, 255))},
+            )
+            parse.parse_work_dir(
+                work_dir,
+                meta,
+                model="gemini-3.8-flash",
+                max_edge=0,
+                use_cache=False,
+                vision_caller=record_caller,
+            )
+            self.assertTrue(seen_bytes[0].startswith(b"\x89PNG\r\n\x1a\n"))
+
+            with mock.patch.object(
+                parse,
+                "snap_box_to_whitespace",
+                wraps=parse.snap_box_to_whitespace,
+            ) as mock_snap:
+                parse.parse_work_dir(
+                    work_dir,
+                    meta,
+                    model="gemini-3.8-flash",
+                    max_edge=200,
+                    jpeg_quality=75,
+                    use_cache=False,
+                    vision_caller=record_caller,
+                )
+            self.assertTrue(seen_bytes[1].startswith(b"\xff\xd8\xff"))
+            with Image.open(io.BytesIO(seen_bytes[1])) as decoded:
+                self.assertEqual(decoded.size, (200, 100))
+            mock_snap.assert_called_once()
+            self.assertEqual(mock_snap.call_args.args[0].size, (400, 200))
+
+    def test_parse_work_dir_closes_owned_provider_with_force_ipv4_and_forwards_options(self) -> None:
+        meta = _make_meta(allowed_sections=["ee-core"])
+        fake_provider = mock.Mock()
+        fake_provider.recover_pdf_page.return_value = {
+            "status": "ok",
+            "data": {"questions": [], "excludedQuestions": [], "warnings": []},
+        }
+        fake_gemini_mod = mock.Mock()
+        fake_gemini_mod.GeminiProvider.return_value = fake_provider
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work_dir = _make_work_dir(
+                Path(tmp),
+                {1: Image.new("RGB", (100, 100), (255, 255, 255))},
+            )
+            with mock.patch.object(parse, "load_gemini_provider_module", return_value=fake_gemini_mod):
+                parse.parse_work_dir(
+                    work_dir,
+                    meta,
+                    model="gemini-3.8-flash",
+                    extract_only=True,
+                    timeout=30,
+                    temperature=0.0,
+                    thinking_budget=0,
+                    force_ipv4=True,
+                    max_edge=1600,
+                    use_cache=False,
+                )
+
+        fake_gemini_mod.GeminiProvider.assert_called_once_with(
+            model="gemini-3.8-flash",
+            force_ipv4=True,
+        )
+        call_kwargs = fake_provider.recover_pdf_page.call_args.kwargs
+        self.assertEqual(call_kwargs["mime_type"], "image/jpeg")
+        self.assertEqual(call_kwargs["timeout"], 30)
+        self.assertEqual(call_kwargs["temperature"], 0.0)
+        self.assertEqual(call_kwargs["thinking_budget"], 0)
+        fake_provider.close.assert_called_once()
 
 
 if __name__ == "__main__":

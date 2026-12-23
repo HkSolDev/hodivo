@@ -65,15 +65,31 @@ tools/mock-test-extractor/.venv/bin/python \
   --max-pages 20 \
   --dry-run
 
-# Run Gemini Vision extraction into draft.json.
+# Run Gemini Vision extraction into draft.json (fast transcribe-only mode).
 tools/mock-test-extractor/.venv/bin/python \
   tools/mock-test-extractor/parse.py \
   --work-dir work/gate-ee-2020-extractor-test \
   --meta work/gate-ee-2020-extractor-test/meta.json \
   --out work/gate-ee-2020-extractor-test/draft.json \
   --pages 1-5 \
-  --max-pages 20
+  --max-pages 20 \
+  --extract-only \
+  --timeout 45 \
+  --temperature 0.0 \
+  --thinking-budget 0 \
+  --max-edge 1600 \
+  --jpeg-quality 85
 ```
+
+Optional speedup and transport flags on `parse.py`:
+
+- `--extract-only`: transcribe questions only (omits answers and explanations from the prompt and schema; works with `--dump-prompt`).
+- `--timeout <sec>`: per-page Gemini HTTP timeout (default `45`, must be `>= 1`).
+- `--temperature <float>`: sampling temperature (default `0.0`).
+- `--thinking-budget <int>`: Gemini `thinkingBudget` (default `0`; `-1` omits `thinkingConfig`).
+- `--force-ipv4`: bind Gemini HTTP client to IPv4 (`0.0.0.0`).
+- `--max-edge <px>` / `--jpeg-quality <1..95>`: downscale without upscaling and JPEG-encode pages before upload (defaults `1600` / `85`; pass `--max-edge 0` to send original PNGs). Full-resolution PNGs are kept for diagram snapping and cropping.
+- `--no-cache`: disable per-page JSON caching under `<work-dir>/pages-cache/`.
 
 Zero-API manual workflow:
 
