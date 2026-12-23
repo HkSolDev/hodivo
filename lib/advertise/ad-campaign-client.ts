@@ -45,12 +45,8 @@ async function requestCampaignPayment(
   return readAdDraftResponse<CampaignPaymentResult>(
     await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/${action}`, {
       method: 'POST',
-      ...(retryAttempt === undefined
-        ? {}
-        : {
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ retryAttempt }),
-          }),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(retryAttempt === undefined ? {} : { retryAttempt }),
     }),
   );
 }
@@ -79,12 +75,8 @@ export async function checkCampaignPayment(
   return readAdDraftResponse<CampaignConfirmation>(
     await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/confirm`, {
       method: 'POST',
-      ...(callback
-        ? {
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(callback),
-          }
-        : {}),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(callback ?? {}),
     }),
   );
 }
@@ -104,6 +96,8 @@ export async function checkCampaignCheckout(id: string) {
   return readAdDraftResponse<CampaignCheckoutStatus>(
     await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/checkout-status`, {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
     }),
   );
 }
