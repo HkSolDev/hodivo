@@ -85,7 +85,7 @@ jobs:
       - name: Install PDF test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qpdf ocrmypdf ghostscript tesseract-ocr-eng
+          sudo apt-get install -y --no-install-recommends qpdf ocrmypdf ghostscript tesseract-ocr-eng pngquant
       - name: Frozen contract and consumer audit checks
         run: pnpm check:contracts
       - name: Node and database tests
