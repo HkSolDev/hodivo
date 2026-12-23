@@ -198,6 +198,7 @@ tools/mock-test-extractor/.venv/bin/python \
 ```
 
 Notes:
+
 - Pass `--no-cache` to bypass per-page caching under `<work-dir>/pages-cache/`.
 - Pass `--dump-prompt --extract-only` to inspect the exact system prompt, user
   prompt template, and response JSON schema with zero API calls.
@@ -257,10 +258,23 @@ Minimal example covering `ok`, `or`, `nat`, `mta`, and `dropped` (matches
   "sourceUrl": "https://example.gov.in/official-answer-key.pdf",
   "entries": [
     { "sourceQuestionNumber": 1, "status": "ok", "correctOptionId": "b" },
-    { "sourceQuestionNumber": 2, "status": "or", "correctOptionIds": ["a", "c"] },
-    { "sourceQuestionNumber": 3, "status": "nat", "minValue": 4.9, "maxValue": 5.1 },
+    {
+      "sourceQuestionNumber": 2,
+      "status": "or",
+      "correctOptionIds": ["a", "c"]
+    },
+    {
+      "sourceQuestionNumber": 3,
+      "status": "nat",
+      "minValue": 4.9,
+      "maxValue": 5.1
+    },
     { "sourceQuestionNumber": 4, "status": "mta", "notes": "Marks to All" },
-    { "sourceQuestionNumber": 5, "status": "dropped", "notes": "Question dropped" }
+    {
+      "sourceQuestionNumber": 5,
+      "status": "dropped",
+      "notes": "Question dropped"
+    }
   ]
 }
 ```
@@ -322,6 +336,7 @@ pnpm exec tsx tools/mock-test-extractor/upload.ts \
 ```
 
 Optional flags on `upload.ts`:
+
 - `--out <path>`: write the sanitized import payload JSON.
 - `--mode rule-bound|count-only` (default `count-only`).
 - `--rule-version-id <id>`: required when `--mode rule-bound`, forbidden with
@@ -338,23 +353,23 @@ Optional flags on `upload.ts`:
 Default PDF parser is `parse.py` with `--model gemini-2.5-flash` plus the hybrid
 fallback below (do not switch to Document AI or ad-hoc parsers unless approved).
 
-| Symptom / Error | Root Cause | Actionable Fix |
-| --- | --- | --- |
-| `gemini-3.8-flash` `ReadTimeout` / `gemini_network_failed` | Default model times out in live runs | Pass `--model gemini-2.5-flash --force-ipv4 --timeout 45` (or higher). |
-| Request hangs before response | IPv6 route hang | Pass `--force-ipv4` (binds client to `0.0.0.0`). |
-| `finishReason=RECITATION` / `gemini_incomplete_or_refused` | Known public PDFs (e.g. `EE2020.pdf` where 10/18 pages hit `RECITATION` even 1 page at a time) | Pass `--skip-failed-pages`, then transcribe only the skipped pages via Step 2b Hybrid Fallback. |
-| Content-safety block in one Vision chat | Model-specific safety refusal on specific pages | Switch to another Vision chat (e.g. ChatGPT Desktop) for only those blocked pages. |
-| `EE Q1` overwrites `GA Q1` | Section-reset numbering collided during dedup | Renumber `sourceQuestionNumber` continuously across all sections before running `parse.py --validate-draft`. |
-| Mislabeled split question at top of page | Vision assigned a wrong lower number to a continuation | Inspect the rendered page PNG, restore the full stem if truncated, and fix `sourceQuestionNumber`. |
-| Wrong `diagram.page` (e.g. page 1 header appears on Q42) | Vision returned wrong page index (e.g. `page: 1` for a figure on page `18`) | Fix `page` to the exact 1-indexed PDF page, re-run `crop.py`, and inspect the regenerated crop. |
-| Clipped diagram edges or axis labels | Tight bounding box or insufficient padding | Expand `[ymin, xmin, ymax, xmax]` and/or raise `paddingPx` (max `120`), then re-run `crop.py`. |
-| `unverified_derived_answer` left beside `official_final` | Older `answer_key.py` without flag cleanup | Confirm `answer_key.py` defines `_RESOLVED_KEY_REVIEW_FLAGS` (commit `43bc5a6+`) and re-run merge. |
-| `source .env` fails with `parse error near '&'` | Unquoted `&` in `.env` value | Parse `KEY=VALUE` lines in Python or pass env vars explicitly instead of `source .env`. |
-| `upload.ts` unknown flag error | Used `--draft` or `--in` | Use `--input <path>`. Check `diagramUrl` (not `diagrams`) in API responses. |
-| Local browser shows blank diagrams for `http://localhost:...` | `resolveDiagramImageSrc()` in `src/lib/mock-test-diagrams.ts` only allows `http://localhost`/`127.0.0.1`/`[::1]` when `NODE_ENV` is `development` or `test` (returns `null` under `next start` / `NODE_ENV=production`) | Run the frontend with `next dev --webpack -p 8080` (add `WATCHPACK_POLLING=true` if hitting `EMFILE`). |
-| `EADDRINUSE` on port `8080` | Existing `next` / `pnpm next:start` process still bound | Stop the existing PID bound to `:8080` before restarting. |
-| Stale cached page JSON | Previous run cached an outdated page payload | Delete the specific file in `<work-dir>/pages-cache/` or pass `--no-cache`. |
-| Remaining `needsReview` flags (`missing_answer_key`, `unverified_derived_answer`, `contains_latex`, `multi_figure_stitched`) | Unresolved extraction or key issues | Resolve each flag in the JSON/key and re-run `crop.py`. Never pass `--allow-flagged` blindly. |
+| Symptom / Error                                                                                                              | Root Cause                                                                                                                                                                                                              | Actionable Fix                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `gemini-3.8-flash` `ReadTimeout` / `gemini_network_failed`                                                                   | Default model times out in live runs                                                                                                                                                                                    | Pass `--model gemini-2.5-flash --force-ipv4 --timeout 45` (or higher).                                       |
+| Request hangs before response                                                                                                | IPv6 route hang                                                                                                                                                                                                         | Pass `--force-ipv4` (binds client to `0.0.0.0`).                                                             |
+| `finishReason=RECITATION` / `gemini_incomplete_or_refused`                                                                   | Known public PDFs (e.g. `EE2020.pdf` where 10/18 pages hit `RECITATION` even 1 page at a time)                                                                                                                          | Pass `--skip-failed-pages`, then transcribe only the skipped pages via Step 2b Hybrid Fallback.              |
+| Content-safety block in one Vision chat                                                                                      | Model-specific safety refusal on specific pages                                                                                                                                                                         | Switch to another Vision chat (e.g. ChatGPT Desktop) for only those blocked pages.                           |
+| `EE Q1` overwrites `GA Q1`                                                                                                   | Section-reset numbering collided during dedup                                                                                                                                                                           | Renumber `sourceQuestionNumber` continuously across all sections before running `parse.py --validate-draft`. |
+| Mislabeled split question at top of page                                                                                     | Vision assigned a wrong lower number to a continuation                                                                                                                                                                  | Inspect the rendered page PNG, restore the full stem if truncated, and fix `sourceQuestionNumber`.           |
+| Wrong `diagram.page` (e.g. page 1 header appears on Q42)                                                                     | Vision returned wrong page index (e.g. `page: 1` for a figure on page `18`)                                                                                                                                             | Fix `page` to the exact 1-indexed PDF page, re-run `crop.py`, and inspect the regenerated crop.              |
+| Clipped diagram edges or axis labels                                                                                         | Tight bounding box or insufficient padding                                                                                                                                                                              | Expand `[ymin, xmin, ymax, xmax]` and/or raise `paddingPx` (max `120`), then re-run `crop.py`.               |
+| `unverified_derived_answer` left beside `official_final`                                                                     | Older `answer_key.py` without flag cleanup                                                                                                                                                                              | Confirm `answer_key.py` defines `_RESOLVED_KEY_REVIEW_FLAGS` (commit `43bc5a6+`) and re-run merge.           |
+| `source .env` fails with `parse error near '&'`                                                                              | Unquoted `&` in `.env` value                                                                                                                                                                                            | Parse `KEY=VALUE` lines in Python or pass env vars explicitly instead of `source .env`.                      |
+| `upload.ts` unknown flag error                                                                                               | Used `--draft` or `--in`                                                                                                                                                                                                | Use `--input <path>`. Check `diagramUrl` (not `diagrams`) in API responses.                                  |
+| Local browser shows blank diagrams for `http://localhost:...`                                                                | `resolveDiagramImageSrc()` in `src/lib/mock-test-diagrams.ts` only allows `http://localhost`/`127.0.0.1`/`[::1]` when `NODE_ENV` is `development` or `test` (returns `null` under `next start` / `NODE_ENV=production`) | Run the frontend with `next dev --webpack -p 8080` (add `WATCHPACK_POLLING=true` if hitting `EMFILE`).       |
+| `EADDRINUSE` on port `8080`                                                                                                  | Existing `next` / `pnpm next:start` process still bound                                                                                                                                                                 | Stop the existing PID bound to `:8080` before restarting.                                                    |
+| Stale cached page JSON                                                                                                       | Previous run cached an outdated page payload                                                                                                                                                                            | Delete the specific file in `<work-dir>/pages-cache/` or pass `--no-cache`.                                  |
+| Remaining `needsReview` flags (`missing_answer_key`, `unverified_derived_answer`, `contains_latex`, `multi_figure_stitched`) | Unresolved extraction or key issues                                                                                                                                                                                     | Resolve each flag in the JSON/key and re-run `crop.py`. Never pass `--allow-flagged` blindly.                |
 
 ## 6. Definition of Done / QA Checklist
 
