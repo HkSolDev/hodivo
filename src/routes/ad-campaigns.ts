@@ -22,6 +22,15 @@ import {
   razorpayTestClient,
 } from '../lib/razorpay-test.js';
 
+function isEmptyPlainObject(value: unknown): boolean {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 0
+  );
+}
+
 export function registerAdCampaignRoutes(
   app: FastifyInstance,
   auth: AppAuth | null,
@@ -99,7 +108,11 @@ export function registerAdCampaignRoutes(
         if (!adUuid.test(request.params.id))
           return reply.code(404).send({ error: 'Campaign unavailable.' });
         let retryAttempt: number | undefined;
-        if (action === 'checkout' && request.body !== undefined) {
+        if (
+          action === 'checkout' &&
+          request.body !== undefined &&
+          !isEmptyPlainObject(request.body)
+        ) {
           const body = request.body;
           if (
             !body ||
@@ -117,7 +130,7 @@ export function registerAdCampaignRoutes(
         try {
           if (action === 'confirm') {
             const callback =
-              request.body === undefined
+              request.body === undefined || isEmptyPlainObject(request.body)
                 ? undefined
                 : parseRazorpayCallback(request.body);
             if (callback === null)

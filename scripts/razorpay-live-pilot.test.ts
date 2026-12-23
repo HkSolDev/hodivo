@@ -203,7 +203,12 @@ test(
       app.inject({
         method: 'POST',
         url: `/api/ad-campaigns/${campaignId}/${action}`,
-        headers: { origin, ...(user ? { 'x-fixture-user': user } : {}) },
+        headers: {
+          origin,
+          'content-type': 'application/json',
+          ...(user ? { 'x-fixture-user': user } : {}),
+        },
+        payload: '{}',
       });
     const webhook = (orderId: string, secret = webhookSecret) => {
       const payload = JSON.stringify({
@@ -260,7 +265,12 @@ test(
       checkoutApp.inject({
         method: 'POST',
         url: `/api/ad-campaigns/${id}/checkout`,
-        headers: { origin, 'x-fixture-user': user },
+        headers: {
+          origin,
+          'content-type': 'application/json',
+          'x-fixture-user': user,
+        },
+        payload: '{}',
       });
     assert.equal(
       (await checkout(newCampaign.id, randomUUID())).statusCode,
