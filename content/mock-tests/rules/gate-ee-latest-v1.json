@@ -1,0 +1,62 @@
+{
+  "id": "gate-ee-latest-v1",
+  "examKey": "gate-ee",
+  "stageId": "gate-ee",
+  "paperTypeId": "official",
+  "version": "2025.1",
+  "coveredCycles": [2020],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://gate2025.iitr.ac.in/",
+  "sourceReference": "GATE 2025 Information Brochure (IIT Roorkee) & GATE 2020 Official Question Paper / Final Answer Key (IIT Delhi) — 65-question, 100-mark, 180-minute EE pattern",
+  "sources": [
+    {
+      "url": "https://gate2025.iitr.ac.in/",
+      "reference": "GATE 2025 Information Brochure — Examination Pattern & Marking Scheme (IIT Roorkee)",
+      "supports": [
+        "180 minutes (3 hours) overall exam duration for 65 questions totaling 100 marks",
+        "General Aptitude (Q1–Q10): 5 questions of 1 mark (Q1–Q5) + 5 questions of 2 marks (Q6–Q10) = 15 marks",
+        "Electrical Engineering (Q11–Q65): 25 questions of 1 mark (Q11–Q35) + 30 questions of 2 marks (Q36–Q65) = 85 marks",
+        "Negative marking: 1/3 mark deducted for wrong 1-mark MCQ, 2/3 mark deducted for wrong 2-mark MCQ; zero negative marking for NAT and MSQ"
+      ]
+    },
+    {
+      "url": "https://gate.iitk.ac.in/",
+      "reference": "GATE Official Portal (IIT Kanpur) — Standard GATE 65-question, 100-mark section & weight structure",
+      "supports": [
+        "Consistent 1-mark (Q1–Q5, Q11–Q35) and 2-mark (Q6–Q10, Q36–Q65) question-number weight ranges across GATE EE sittings"
+      ]
+    }
+  ],
+  "overallDurationSeconds": 10800,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "general-aptitude",
+      "label": "General Aptitude",
+      "questionQuota": 10,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-engineering",
+      "label": "Electrical Engineering",
+      "questionQuota": 55,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 3,
+  "correctAwardScaled": 3,
+  "incorrectPenaltyScaled": 1,
+  "blankAwardScaled": 0,
+  "natIncorrectPenaltyScaled": 0,
+  "multiSelectIncorrectPenaltyScaled": 0,
+  "questionWeightRanges": [
+    { "minQuestionNumber": 1, "maxQuestionNumber": 5, "weight": 1 },
+    { "minQuestionNumber": 6, "maxQuestionNumber": 10, "weight": 2 },
+    { "minQuestionNumber": 11, "maxQuestionNumber": 35, "weight": 1 },
+    { "minQuestionNumber": 36, "maxQuestionNumber": 65, "weight": 2 }
+  ]
+}

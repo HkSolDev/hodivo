@@ -57,10 +57,17 @@ export interface MarkingScheme {
   readonly blankAwardScaled: number;
 }
 
+export interface QuestionWeightRange {
+  readonly minQuestionNumber: number;
+  readonly maxQuestionNumber: number;
+  readonly weight: number;
+}
+
 export interface ExamRuleVersion extends MarkingScheme {
   readonly multiSelectIncorrectPenaltyScaled?: number;
   readonly natIncorrectPenaltyScaled?: number;
   readonly questionWeights?: Readonly<Record<string, number>>;
+  readonly questionWeightRanges?: readonly QuestionWeightRange[];
   readonly id: string;
   readonly examKey: string;
   readonly stageId: string;
@@ -181,6 +188,100 @@ export function canEnableTimedMock(
   );
 }
 
+export function validateQuestionWeightRanges(
+  rule: Pick<
+    ExamRuleVersion,
+    'id' | 'questionWeights' | 'questionWeightRanges'
+  >,
+): void {
+  if (
+    rule.questionWeights !== undefined &&
+    rule.questionWeightRanges !== undefined
+  ) {
+    throw new MockTestValidationError(
+      `Rule "${rule.id}" cannot define both questionWeights and questionWeightRanges.`,
+    );
+  }
+  if (rule.questionWeightRanges === undefined) {
+    return;
+  }
+  const rawRanges: unknown = rule.questionWeightRanges;
+  if (!Array.isArray(rawRanges) || rawRanges.length === 0) {
+    throw new MockTestValidationError(
+      `Invalid questionWeightRanges for rule "${rule.id}": expected a non-empty array.`,
+    );
+  }
+  const ranges = rule.questionWeightRanges;
+  for (const range of ranges) {
+    if (
+      !range ||
+      typeof range !== 'object' ||
+      !Number.isSafeInteger(range.minQuestionNumber) ||
+      range.minQuestionNumber < 1 ||
+      !Number.isSafeInteger(range.maxQuestionNumber) ||
+      range.maxQuestionNumber < 1 ||
+      !Number.isSafeInteger(range.weight) ||
+      range.weight < 1 ||
+      range.minQuestionNumber > range.maxQuestionNumber
+    ) {
+      throw new MockTestValidationError(
+        `Invalid questionWeightRanges entry for rule "${rule.id}".`,
+      );
+    }
+  }
+  const sorted = [...ranges].sort(
+    (a, b) =>
+      a.minQuestionNumber - b.minQuestionNumber ||
+      a.maxQuestionNumber - b.maxQuestionNumber,
+  );
+  for (let i = 1; i < sorted.length; i += 1) {
+    const prev = sorted[i - 1];
+    const curr = sorted[i];
+    if (prev && curr && prev.maxQuestionNumber >= curr.minQuestionNumber) {
+      throw new MockTestValidationError(
+        `Overlapping questionWeightRanges in rule "${rule.id}": [${prev.minQuestionNumber}-${prev.maxQuestionNumber}] and [${curr.minQuestionNumber}-${curr.maxQuestionNumber}].`,
+      );
+    }
+  }
+}
+
+export function resolveQuestionWeight(
+  rule: Pick<
+    ExamRuleVersion,
+    'id' | 'questionWeights' | 'questionWeightRanges'
+  >,
+  item: { readonly id: string; readonly sourceQuestionNumber?: number },
+): number {
+  if (rule.questionWeights !== undefined) {
+    const weight = rule.questionWeights[item.id];
+    if (!Number.isSafeInteger(weight) || weight < 1) {
+      throw new MockTestValidationError(
+        `Missing or invalid weight for question "${item.id}".`,
+      );
+    }
+    return weight;
+  }
+  if (rule.questionWeightRanges !== undefined) {
+    const qNum = item.sourceQuestionNumber;
+    if (typeof qNum !== 'number' || !Number.isSafeInteger(qNum) || qNum < 1) {
+      throw new MockTestValidationError(
+        `Missing or invalid sourceQuestionNumber for question "${item.id}" in rule "${rule.id}".`,
+      );
+    }
+    const matched = rule.questionWeightRanges.find(
+      (range) =>
+        qNum >= range.minQuestionNumber && qNum <= range.maxQuestionNumber,
+    );
+    if (!matched) {
+      throw new MockTestValidationError(
+        `No weight range matches question "${item.id}" (#${qNum}) in rule "${rule.id}".`,
+      );
+    }
+    return matched.weight;
+  }
+  return 1;
+}
+
 export class MockTestRuleRegistry {
   private readonly byId = new Map<string, ExamRuleVersion>();
   private readonly byScope = new Map<string, ExamRuleVersion[]>();
@@ -204,12 +305,20 @@ export class MockTestRuleRegistry {
         `Invalid natIncorrectPenaltyScaled for rule "${rule.id}": expected a non-negative safe integer.`,
       );
     }
+    validateQuestionWeightRanges(rule);
     const frozenRule = Object.freeze({
       ...rule,
       coveredCycles: Object.freeze([...rule.coveredCycles]),
       sections: Object.freeze(
         rule.sections.map((s) => Object.freeze({ ...s })),
       ),
+      ...(rule.questionWeightRanges !== undefined
+        ? {
+            questionWeightRanges: Object.freeze(
+              rule.questionWeightRanges.map((r) => Object.freeze({ ...r })),
+            ),
+          }
+        : {}),
     });
     this.byId.set(frozenRule.id, frozenRule);
     const scope = ruleScopeKey(
@@ -483,6 +592,7 @@ export function scoreQuestionsWithRule(
       `Invalid natIncorrectPenaltyScaled for rule "${rule.id}": expected a non-negative safe integer.`,
     );
   }
+  validateQuestionWeightRanges(rule);
 
   const ruleSectionById = new Map(rule.sections.map((s) => [s.sectionId, s]));
   const sectionAccum = new Map<
@@ -514,12 +624,7 @@ export function scoreQuestionsWithRule(
       maxMarksScaled: 0,
     };
 
-    const weight = rule.questionWeights ? rule.questionWeights[item.id] : 1;
-    if (!Number.isSafeInteger(weight) || weight < 1) {
-      throw new MockTestValidationError(
-        `Missing or invalid weight for question "${item.id}".`,
-      );
-    }
+    const weight = resolveQuestionWeight(rule, item);
     const incorrectPenalty = isNatQuestion(item)
       ? (rule.natIncorrectPenaltyScaled ?? 0)
       : isMultiSelectQuestion({
@@ -592,6 +697,7 @@ export function scoreQuestionsWithRule(
   const totalText = formatScaledMarks(overallMarksScaled, scale);
   const markingBreakdown =
     rule.questionWeights ||
+    rule.questionWeightRanges ||
     review.some(
       (item) =>
         isNatQuestion(item) ||
@@ -879,7 +985,10 @@ export const localMockTestAttemptStore =
   resolveLocalMockTestAttemptStore(globalAttemptStore);
 
 const RULES_MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const CHECKED_IN_RULE_FILES = ['ssc-cgl-tier-2-paper-1-2024-v1.json'] as const;
+const CHECKED_IN_RULE_FILES = [
+  'ssc-cgl-tier-2-paper-1-2024-v1.json',
+  'gate-ee-latest-v1.json',
+] as const;
 
 function resolveRulesDir(): string {
   const cwdPath = path.resolve(process.cwd(), 'content/mock-tests/rules');

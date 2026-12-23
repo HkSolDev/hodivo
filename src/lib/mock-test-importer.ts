@@ -8,6 +8,12 @@ import {
 } from './mock-test-diagrams.js';
 import { validateSeoTitle } from './mock-test-display.js';
 import {
+  resolveQuestionWeight,
+  validateQuestionWeightRanges,
+  type QuestionWeightRange,
+} from './mock-test-rules.js';
+import {
+  MockTestValidationError,
   getStoredQuestionsForSet,
   resolveQuestionType,
   type AnswerMatchMode,
@@ -364,6 +370,8 @@ async function ensureExamRule(
       isPlainObject(stored) &&
       (stored.questionWeights !== undefined ||
         rule.questionWeights !== undefined ||
+        stored.questionWeightRanges !== undefined ||
+        rule.questionWeightRanges !== undefined ||
         stored.multiSelectIncorrectPenaltyScaled !== undefined ||
         rule.multiSelectIncorrectPenaltyScaled !== undefined ||
         stored.natIncorrectPenaltyScaled !== undefined ||
@@ -636,12 +644,25 @@ export async function importMockTestPapers(
 
   for (const fixture of selected) {
     const matchingRule = rulesByExamKey.get(fixture.exam.examKey);
+    const isWeightedRule =
+      matchingRule !== undefined &&
+      (matchingRule.questionWeights !== undefined ||
+        matchingRule.questionWeightRanges !== undefined);
+    const ruleMatchesSitting =
+      Boolean(matchingRule) &&
+      matchingRule?.stageId === fixture.sourcePaper.stageId &&
+      (!isWeightedRule ||
+        matchingRule?.paperTypeId === fixture.sourcePaper.paperTypeId);
+    const ruleCoversCycle =
+      ruleMatchesSitting &&
+      Array.isArray(matchingRule?.coveredCycles) &&
+      matchingRule.coveredCycles.includes(fixture.sourcePaper.examCycleYear);
     const allOfficialFinal =
       fixture.questions.length > 0 &&
       fixture.questions.every((q) => q.answerSource === 'official_final');
     const result = await importCuratedPaperPayload(
       database,
-      matchingRule && allOfficialFinal
+      matchingRule && ruleCoversCycle && allOfficialFinal
         ? {
             paper: fixture,
             mode: 'rule-bound',
@@ -983,34 +1004,88 @@ export async function importCuratedPaperPayload(
             'Invalid NAT incorrect penalty.',
           );
         }
-        if (isPlainObject(config) && config.questionWeights !== undefined) {
-          const weights = config.questionWeights;
-          const validWeight = (value: unknown) =>
+        if (isPlainObject(config)) {
+          const validPositiveInt = (value: unknown): value is number =>
             typeof value === 'number' &&
             Number.isSafeInteger(value) &&
             value > 0;
+          const hasValidWeightedRuleMetadata =
+            validPositiveInt(config.markingScale) &&
+            validPositiveInt(config.correctAwardScaled) &&
+            typeof config.incorrectPenaltyScaled === 'number' &&
+            Number.isSafeInteger(config.incorrectPenaltyScaled) &&
+            config.incorrectPenaltyScaled >= 0 &&
+            Number.isSafeInteger(config.blankAwardScaled) &&
+            validPositiveInt(config.overallDurationSeconds) &&
+            config.verificationStatus === 'verified' &&
+            config.stageId === paper.sourcePaper.stageId &&
+            config.paperTypeId === paper.sourcePaper.paperTypeId &&
+            Array.isArray(config.coveredCycles) &&
+            config.coveredCycles.includes(paper.sourcePaper.examCycleYear);
+
           if (
-            !isPlainObject(weights) ||
-            Object.keys(weights).length !== paper.questionIds.length ||
-            !paper.questionIds.every(
-              (id) => Object.hasOwn(weights, id) && validWeight(weights[id]),
-            ) ||
-            !validWeight(config.markingScale) ||
-            !validWeight(config.correctAwardScaled) ||
-            typeof config.incorrectPenaltyScaled !== 'number' ||
-            !Number.isSafeInteger(config.incorrectPenaltyScaled) ||
-            config.incorrectPenaltyScaled < 0 ||
-            !Number.isSafeInteger(config.blankAwardScaled) ||
-            !validWeight(config.overallDurationSeconds) ||
-            config.verificationStatus !== 'verified' ||
-            config.stageId !== paper.sourcePaper.stageId ||
-            config.paperTypeId !== paper.sourcePaper.paperTypeId ||
-            !Array.isArray(config.coveredCycles) ||
-            !config.coveredCycles.includes(paper.sourcePaper.examCycleYear)
+            config.questionWeights !== undefined &&
+            config.questionWeightRanges !== undefined
           ) {
             throw new MockTestImportValidationError(
-              'Weighted rules must match the verified sitting and cover every question in the set.',
+              'Weighted rules cannot define both questionWeights and questionWeightRanges.',
             );
+          }
+
+          if (config.questionWeights !== undefined) {
+            const weights = config.questionWeights;
+            if (
+              !isPlainObject(weights) ||
+              Object.keys(weights).length !== paper.questionIds.length ||
+              !paper.questionIds.every(
+                (id) =>
+                  Object.hasOwn(weights, id) && validPositiveInt(weights[id]),
+              ) ||
+              !hasValidWeightedRuleMetadata
+            ) {
+              throw new MockTestImportValidationError(
+                'Weighted rules must match the verified sitting and cover every question in the set.',
+              );
+            }
+          }
+
+          if (config.questionWeightRanges !== undefined) {
+            const ruleIdForError =
+              typeof config.id === 'string'
+                ? config.id
+                : paper.sourcePaper.sourcePaperId;
+            const ranges =
+              config.questionWeightRanges as unknown as readonly QuestionWeightRange[];
+            try {
+              validateQuestionWeightRanges({
+                id: ruleIdForError,
+                questionWeightRanges: ranges,
+              });
+              if (!hasValidWeightedRuleMetadata) {
+                throw new MockTestImportValidationError(
+                  'Weighted rules must match the verified sitting and cover every question in the set.',
+                );
+              }
+              for (const question of paper.questions) {
+                resolveQuestionWeight(
+                  {
+                    id: ruleIdForError,
+                    questionWeightRanges: ranges,
+                  },
+                  question,
+                );
+              }
+            } catch (error) {
+              if (error instanceof MockTestImportValidationError) {
+                throw error;
+              }
+              if (error instanceof MockTestValidationError) {
+                throw new MockTestImportValidationError(
+                  'Weighted rules must match the verified sitting and cover every question in the set.',
+                );
+              }
+              throw error;
+            }
           }
         }
       }

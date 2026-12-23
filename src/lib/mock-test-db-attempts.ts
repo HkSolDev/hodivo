@@ -562,7 +562,9 @@ function filterOpenAnswers(
   return filtered;
 }
 
-function formatRuleMarkingLabel(rule: ExamRuleVersion | null): string | null {
+export function formatRuleMarkingLabel(
+  rule: ExamRuleVersion | null,
+): string | null {
   if (!rule) return null;
   const plus = formatScaledMarks(rule.correctAwardScaled, rule.markingScale);
   const minus = formatScaledMarks(
@@ -570,7 +572,45 @@ function formatRuleMarkingLabel(rule: ExamRuleVersion | null): string | null {
     rule.markingScale,
   );
   const marks = `+${plus}/−${minus}`;
-  return rule.questionWeights ? `${marks} per mark of question weight` : marks;
+  const isWeighted = Boolean(rule.questionWeights || rule.questionWeightRanges);
+  if (!isWeighted) {
+    return marks;
+  }
+  const hasZeroNatOrMsqPenalty =
+    rule.natIncorrectPenaltyScaled === 0 ||
+    rule.multiSelectIncorrectPenaltyScaled === 0;
+  const rangeWeights = rule.questionWeightRanges
+    ? Array.from(new Set(rule.questionWeightRanges.map((r) => r.weight))).sort(
+        (a, b) => a - b,
+      )
+    : [];
+  const schemeParts: string[] = [];
+  if (rangeWeights.length > 0) {
+    schemeParts.push(`${rangeWeights.join('/')}-mark scheme`);
+  }
+  if (hasZeroNatOrMsqPenalty) {
+    schemeParts.push('0 penalty for NAT/MSQ');
+  }
+  if (schemeParts.length > 0) {
+    return `${marks} per mark of question weight (${schemeParts.join('; ')})`;
+  }
+  return `${marks} per mark of question weight`;
+}
+
+export function formatRulePreviewNote(rule: ExamRuleVersion | null): string {
+  if (!rule) {
+    return 'Untimed practice with official final keys.';
+  }
+  if (rule.questionWeights || rule.questionWeightRanges) {
+    if (
+      rule.natIncorrectPenaltyScaled === 0 ||
+      rule.multiSelectIncorrectPenaltyScaled === 0
+    ) {
+      return 'Timed practice with 1/2-mark question weighting (0 negative marking for NAT/MSQ).';
+    }
+    return 'Timed practice with marking weighted by question.';
+  }
+  return 'Timed paper with official marking rules and server-enforced section timers.';
 }
 
 function computeDeadlineAtMs(
@@ -1266,11 +1306,7 @@ export function createMockTestDbAttemptStore(
         shift: setMeta?.shift ?? null,
         verificationStatus:
           setMeta?.verificationStatus ?? meta.verificationStatus,
-        previewNote: rule
-          ? rule.questionWeights
-            ? 'Timed practice with marking weighted by question.'
-            : 'Timed paper with official marking rules and server-enforced section timers.'
-          : 'Untimed practice with official final keys.',
+        previewNote: formatRulePreviewNote(rule),
         questionCount: resolved.questions.length,
         questions: resolved.questions.map((q) => {
           if (isNatQuestion(q)) {
