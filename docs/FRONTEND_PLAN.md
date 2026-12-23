@@ -929,3 +929,22 @@ credit. Keep delivery off, reconcile the Razorpay settlement and local
 ledger for every pilot payment or reversal, and keep checkout paused until
 any mismatch is resolved. This backend slice does not implement automatic
 refund accounting.
+
+### Live checkout incident notes (2026-12-23)
+
+1. **HTTP `415 Unsupported Media Type` on checkout POSTs**
+   - **Cause:** `lib/advertise/ad-campaign-client.ts` sent bodyless `POST`s with no `Content-Type` header on `/checkout`, `/confirm`, and `/checkout-status`. Production proxies forwarded them as chunked / empty-media-type requests, which Fastify rejected with `415` before auth or env checks ran (`src/app.ts` returned the 52-byte `"Please check your request and try again."` response).
+   - **Fix (rolling-deploy order):**
+     - **PR #152 (`b9bc86c`, `aptus-api` first):** `src/routes/ad-campaigns.ts` treats a plain empty `{}` identically to `undefined` on `/checkout` and `/confirm` (keeping `null`, arrays, primitives, and unknown keys rejected with `400`).
+     - **PR #153 (`8595ca5`, Cloud Run frontend second):** `lib/advertise/ad-campaign-client.ts` always sends `content-type: application/json` and a JSON object body (defaulting to `'{}'`).
+2. **Vercel Analytics `404`s on Cloud Run**
+   - **Cause:** `app/layout.tsx` still mounted `<WebAnalytics />` (`/_vercel/insights/script.js` and `/_vercel/speed-insights/script.js`).
+   - **Fix:** Removed `<WebAnalytics />` from `app/layout.tsx` in PR #153. Cloudflare Web Analytics is edge-injected and untouched.
+3. **Stuck on `"Preparing checkout"` (`400 BAD_REQUEST_ERROR: Access Denied`)**
+   - **Cause:** `akash9568`'s dynamic ISP IP rotated from `106.215.163.42` to `106.215.163.107`, so Razorpay's IP whitelist blocked Live API calls with `400 Access Denied`. `prepareCampaignOrder` (`src/lib/ad-campaign-payment.ts`) only marks `creationRejected` on `401` and silently swallowed other errors.
+   - **Fix:** Added `106.215.163.107` to the Razorpay Live IP whitelist (took ~15 min to propagate). Verified `GET /v1/orders?count=1` from `aptus-api` returned `200 OK`.
+   - **Follow-up:** Log sanitized Razorpay error status/code in `prepareCampaignOrder`, and consider moving `aptus-api` to a static-IP VM so ISP IP rotation stops breaking the whitelist.
+4. **High Neon latency & draft save `503`s**
+   - **Cause:** Primary Neon database was in AWS `us-east-2` (Ohio, `~277 ms` TCP from India). Running bare `node` without the container's `CMD` flags also hit dead IPv6 addresses (`EHOSTUNREACH`); `deployment/api.Dockerfile` already runs `src/server.ts` with `--dns-result-order=ipv4first --no-network-family-autoselection`.
+   - **Fix:** Migrated primary Neon to **AWS Asia Pacific 1 (Singapore, `ap-southeast-1`)** via `pg_dump` / `pg_restore` (`~/aptus-backups/neon-ohio-20261223.dump`, `50/50` tables verified identical). Updated `DATABASE_URL` in Coolify on `aptus-api` and `hodivo-sync-worker`, verified TCP latency dropped from `277 ms` → `92 ms` (~3x faster), and deleted `/tmp/new-neon.url`.
+5. **Outcome:** Verified live end-to-end — `hodivo.app` and `api.hodivo.app/health` return `200`, draft saving works, and Razorpay Live Checkout modal opens cleanly.
