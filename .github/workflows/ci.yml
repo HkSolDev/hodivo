@@ -1,6 +1,9 @@
 name: CI Checks
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -10,7 +13,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+      - name: Production dependency audit
+        run: pnpm audit --prod --audit-level=low
+      - name: Lint
+        run: pnpm lint
+      - name: Formatting
+        if: ${{ !cancelled() }}
+        run: pnpm exec prettier --check .
+      - name: Type checking
+        if: ${{ !cancelled() }}
+        run: pnpm typecheck
+
+  node-and-python-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -59,21 +85,8 @@ jobs:
       - name: Install PDF test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qpdf ocrmypdf ghostscript tesseract-ocr-eng
-      - name: Install test browser
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Production dependency audit
-        run: pnpm audit --prod --audit-level=low
-      - name: Lint
-        run: pnpm lint
-      - name: Formatting
-        if: ${{ !cancelled() }}
-        run: pnpm exec prettier --check .
-      - name: Type checking
-        if: ${{ !cancelled() }}
-        run: pnpm typecheck
+          sudo apt-get install -y --no-install-recommends qpdf ocrmypdf ghostscript tesseract-ocr-eng pngquant
       - name: Frozen contract and consumer audit checks
-        if: ${{ !cancelled() }}
         run: pnpm check:contracts
       - name: Node and database tests
         if: ${{ !cancelled() }}
@@ -81,9 +94,77 @@ jobs:
       - name: Offline Python tests
         if: ${{ !cancelled() }}
         run: services/ai/.venv/bin/python -m unittest discover -s services/ai/tests -q
+
+  web-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: aptus_ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: aptus_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aptus_ci -d aptus_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://aptus_ci:ci-only-password@127.0.0.1:5432/aptus_ci
+      TEST_DATABASE_URL: postgresql://aptus_ci:ci-only-password@127.0.0.1:5432/aptus_ci
+      APTUS_SEARCH_TEST_DATABASE_URL: postgresql://aptus_ci:ci-only-password@127.0.0.1:5432/aptus_search_fixture
+      AUTH_ENABLED: 'false'
+      DOTENV_CONFIG_PATH: /dev/null
+      PYTHONPATH: services/ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: services/ai/requirements.txt
+
+      - run: pnpm install --frozen-lockfile
+      - name: Install offline Python test dependencies
+        run: |
+          python -m venv services/ai/.venv
+          services/ai/.venv/bin/pip install -r services/ai/requirements.txt
+      - name: Prepare disposable test database
+        run: |
+          pnpm exec prisma migrate deploy --config prisma7.config.ts
+          node --input-type=module -e "import pg from 'pg'; const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect(); await db.query('CREATE DATABASE aptus_search_fixture'); await db.end();"
+      - name: Install test browser
+        run: pnpm exec playwright install --with-deps chromium
       - name: Build and browser tests
-        if: ${{ !cancelled() }}
         run: pnpm test:web
+
+  test:
+    if: ${{ !cancelled() }}
+    needs: [static-checks, node-and-python-tests, web-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      STATIC_CHECKS_RESULT: ${{ needs.static-checks.result }}
+      NODE_AND_PYTHON_TESTS_RESULT: ${{ needs.node-and-python-tests.result }}
+      WEB_TESTS_RESULT: ${{ needs.web-tests.result }}
+    steps:
+      - name: Check required test job results
+        run: |
+          echo "static-checks: ${STATIC_CHECKS_RESULT}"
+          echo "node-and-python-tests: ${NODE_AND_PYTHON_TESTS_RESULT}"
+          echo "web-tests: ${WEB_TESTS_RESULT}"
+          if [ "${STATIC_CHECKS_RESULT}" != "success" ] || [ "${NODE_AND_PYTHON_TESTS_RESULT}" != "success" ] || [ "${WEB_TESTS_RESULT}" != "success" ]; then
+            echo "One or more required test jobs did not succeed."
+            exit 1
+          fi
 
   api-image:
     runs-on: ubuntu-latest
