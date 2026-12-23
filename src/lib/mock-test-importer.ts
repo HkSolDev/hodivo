@@ -644,8 +644,17 @@ export async function importMockTestPapers(
 
   for (const fixture of selected) {
     const matchingRule = rulesByExamKey.get(fixture.exam.examKey);
-    const ruleCoversCycle =
+    const isWeightedRule =
+      matchingRule !== undefined &&
+      (matchingRule.questionWeights !== undefined ||
+        matchingRule.questionWeightRanges !== undefined);
+    const ruleMatchesSitting =
       Boolean(matchingRule) &&
+      matchingRule?.stageId === fixture.sourcePaper.stageId &&
+      (!isWeightedRule ||
+        matchingRule?.paperTypeId === fixture.sourcePaper.paperTypeId);
+    const ruleCoversCycle =
+      ruleMatchesSitting &&
       Array.isArray(matchingRule?.coveredCycles) &&
       matchingRule.coveredCycles.includes(fixture.sourcePaper.examCycleYear);
     const allOfficialFinal =

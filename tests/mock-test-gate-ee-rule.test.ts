@@ -460,3 +460,22 @@ test('coveredCycles guard keeps 2023 partial fixture untimed while binding 2020'
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('gate-ee-latest-v1 does not auto-bind legacy gate-ee-2020 fixture (paperTypeId "ee") and keeps non-weighted EPFO binding intact', async () => {
+  const { db, setUpserts } = createFakeImporterDb();
+  await importMockTestPapers(db, {
+    paperIds: ['gate-ee-2020', 'upsc-epfo-2023-eo-ao'],
+  });
+
+  const gateLegacySet = setUpserts.find((s) => s.where.id === 'gate-ee:2020');
+  assert.ok(gateLegacySet, 'legacy gate-ee-2020 fixture should import');
+  assert.equal(gateLegacySet.create.ruleVersionId, null);
+  assert.equal(gateLegacySet.create.isCountOnly, true);
+
+  const epfo2023Set = setUpserts.find(
+    (s) => s.where.id === 'upsc-epfo:2023-eo-ao',
+  );
+  assert.ok(epfo2023Set, 'upsc-epfo-2023-eo-ao fixture should import');
+  assert.equal(epfo2023Set.create.ruleVersionId, 'upsc-epfo-rt-2023-v1');
+  assert.equal(epfo2023Set.create.isCountOnly, false);
+});
