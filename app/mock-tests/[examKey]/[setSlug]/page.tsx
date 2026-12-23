@@ -8,6 +8,14 @@ import {
   fetchMockTestSet,
   mockTestSetSeoTitle,
 } from '../../../../components/mock-tests/mock-test-data';
+import {
+  formatHumanDate,
+  formatMockTestCardTitle,
+  formatMockTestMetaDescription,
+  formatMockTestSetH1,
+  formatStagePaperLabel,
+  normalizeShiftLabel,
+} from '../../../../src/lib/mock-test-display';
 import { MockTestPractice } from '../../../../components/mock-tests/mock-test-practice';
 import { evaluateMockTestSetEligibility } from '../../../../lib/seo-registry';
 import styles from '../../../../components/mock-tests/mock-tests.module.css';
@@ -64,12 +72,8 @@ export async function generateMetadata(props: {
     setSlug: set.setSlug,
   });
   const canonicalUrl = `https://hodivo.app/mock-tests/${encodeURIComponent(examKey)}/${encodeURIComponent(setSlug)}`;
-  const durationText = formatDurationMinutes(set.overallDurationSeconds);
-  const modeText = set.isTimed
-    ? `Timed online mock test${durationText ? ` (${durationText})` : ''}${set.markingLabel ? ` · ${set.markingLabel}` : ''}`
-    : 'Free untimed practice set';
   const title = mockTestSetSeoTitle(set);
-  const description = `Attempt ${set.title} (${set.questionCount} questions) online on Hodivo. ${modeText} for ${set.examName} ${set.examCycleYear} ${set.stageLabel} ${set.paperTypeLabel} with instant review.`;
+  const description = formatMockTestMetaDescription(set);
 
   return {
     title,
@@ -109,6 +113,19 @@ export default async function MockTestPracticePage(props: {
       : nextPath;
     const canonicalUrl = `https://hodivo.app${nextPath}`;
     const durationText = formatDurationMinutes(set.overallDurationSeconds);
+    const displayH1 = formatMockTestSetH1(set);
+    const displayBreadcrumb = formatMockTestCardTitle(set);
+    const stagePaperLabel = formatStagePaperLabel(
+      set.stageLabel,
+      set.paperTypeLabel,
+      ' ',
+    );
+    const metaDescription = formatMockTestMetaDescription(set);
+    const formattedSittingDate = formatHumanDate(set.sittingDate);
+    const formattedShift = normalizeShiftLabel(set.shift);
+    const aboutLabel = [set.examName, stagePaperLabel]
+      .filter(Boolean)
+      .join(' ');
     const sections = Array.from(
       new Map(set.questions.map((q) => [q.sectionId, q.sectionLabel])).values(),
     );
@@ -147,20 +164,20 @@ export default async function MockTestPracticePage(props: {
             {
               '@type': 'ListItem',
               position: 4,
-              name: set.title,
+              name: displayBreadcrumb,
               item: canonicalUrl,
             },
           ],
         },
         {
           '@type': 'LearningResource',
-          name: set.title,
+          name: displayH1,
           url: canonicalUrl,
           isAccessibleForFree: true,
           educationalUse: 'practice',
           learningResourceType: set.isTimed ? 'Mock Test' : 'Practice Set',
-          about: `${set.examName} ${set.stageLabel} ${set.paperTypeLabel}`,
-          description: `${set.title} with ${set.questionCount} questions for ${set.examName} (${set.examCycleYear}).`,
+          about: aboutLabel,
+          description: metaDescription,
         },
       ],
     };
@@ -181,7 +198,7 @@ export default async function MockTestPracticePage(props: {
             {set.examName}
           </Link>
           {' / '}
-          <span>{set.title}</span>
+          <span>{displayBreadcrumb}</span>
         </nav>
 
         <section
@@ -189,11 +206,11 @@ export default async function MockTestPracticePage(props: {
           aria-labelledby="mock-test-overview"
         >
           <h1 id="mock-test-overview" style={{ marginTop: 0 }}>
-            {set.title}
+            {displayH1}
           </h1>
           <p>
-            Free {set.examName} ({set.examCycleYear}) {set.stageLabel}{' '}
-            {set.paperTypeLabel} online{' '}
+            Free {set.examName} ({set.examCycleYear})
+            {stagePaperLabel ? ` ${stagePaperLabel}` : ''} online{' '}
             {set.isTimed ? 'timed mock test' : 'practice set'} with{' '}
             <strong>
               {set.questionCount}{' '}
@@ -232,12 +249,12 @@ export default async function MockTestPracticePage(props: {
                 <dd style={{ margin: 0 }}>{set.markingLabel}</dd>
               </div>
             )}
-            {set.sittingDate && (
+            {formattedSittingDate && (
               <div>
                 <dt style={{ fontWeight: 600 }}>Paper Date</dt>
                 <dd style={{ margin: 0 }}>
-                  {set.sittingDate}
-                  {set.shift ? ` (${set.shift})` : ''}
+                  {formattedSittingDate}
+                  {formattedShift ? ` (${formattedShift})` : ''}
                 </dd>
               </div>
             )}

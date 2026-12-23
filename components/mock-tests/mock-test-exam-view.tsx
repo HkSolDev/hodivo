@@ -1,6 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
 import type { MockTestExamPageData } from '../../src/lib/mock-tests';
+import {
+  formatMockTestCardTitle,
+  formatStagePaperLabel,
+} from '../../src/lib/mock-test-display';
 import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import paperStyles from '../papers/papers.module.css';
 import styles from './mock-tests.module.css';
@@ -38,46 +42,60 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
           Previous-year practice sets
         </h2>
         <div className={styles.setGrid}>
-          {data.sourcePapers.map((paper) => (
-            <article key={paper.id} className={styles.setCard}>
-              <div className={styles.setCardHeader}>
-                <span className="badge">
-                  {paper.stageLabel} · {paper.paperTypeLabel}
-                </span>
-                <span className={paperStyles.badge}>
-                  {paper.isTimed
-                    ? `Timed · ${Math.round((paper.durationSeconds ?? 8100) / 60)} min · ${paper.markingLabel ?? '+3/−1'}`
-                    : 'Untimed practice'}
-                </span>
-              </div>
-
-              <h3 className={styles.setTitle}>{paper.title}</h3>
-
-              <div className={styles.setMeta}>
-                <span>Cycle {paper.examCycleYear}</span>
-                <span>
-                  · {paper.questionCount}{' '}
-                  {paper.questionCount === 1 ? 'question' : 'questions'}
-                </span>
-                {paper.verificationStatus !== 'verified' && (
-                  <span>· Answer key pending verification</span>
-                )}
-                {paper.sittingDate ? <span>· {paper.sittingDate}</span> : null}
-              </div>
-
-              <div className={styles.setActions}>
-                <Link
-                  href={`/mock-tests/${data.exam.examKey}/${paper.setSlug}`}
-                  className={`button button-primary ${styles.startButton}`}
-                >
-                  <span>
-                    {paper.isTimed ? 'View timed paper' : 'View practice set'}
+          {data.sourcePapers.map((paper) => {
+            const setHref = `/mock-tests/${data.exam.examKey}/${paper.setSlug}`;
+            const badgeLabel = formatStagePaperLabel(
+              paper.stageLabel,
+              paper.paperTypeLabel,
+            );
+            const cardTitle = formatMockTestCardTitle({
+              ...paper,
+              examName: data.exam.examName,
+            });
+            return (
+              <article key={paper.id} className={styles.setCard}>
+                <div className={styles.setCardHeader}>
+                  {badgeLabel ? (
+                    <span className="badge">{badgeLabel}</span>
+                  ) : null}
+                  <span className={paperStyles.badge}>
+                    {paper.isTimed
+                      ? `Timed · ${Math.round((paper.durationSeconds ?? 8100) / 60)} min · ${paper.markingLabel ?? '+3/−1'}`
+                      : 'Untimed practice'}
                   </span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </article>
-          ))}
+                </div>
+
+                <h3 className={styles.setTitle}>
+                  <Link href={setHref} className={styles.setTitleLink}>
+                    {cardTitle}
+                  </Link>
+                </h3>
+
+                <div className={styles.setMeta}>
+                  <span>
+                    {paper.questionCount}{' '}
+                    {paper.questionCount === 1 ? 'question' : 'questions'}
+                  </span>
+                  <span>· Cycle {paper.examCycleYear}</span>
+                  {paper.verificationStatus !== 'verified' && (
+                    <span>· Pending verification</span>
+                  )}
+                </div>
+
+                <div className={styles.setActions}>
+                  <Link
+                    href={setHref}
+                    className={`button button-primary ${styles.startButton}`}
+                  >
+                    <span>
+                      {paper.isTimed ? 'View timed paper' : 'View practice set'}
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
