@@ -111,6 +111,7 @@ class GeminiProvider:
         model: str | None = None,
         client: Any = None,
         env: dict[str, str] | None = None,
+        force_ipv4: bool = False,
     ) -> None:
         resolved_keys = (
             list(dict.fromkeys(k.strip() for k in keys if isinstance(k, str) and k.strip()))
@@ -123,7 +124,25 @@ class GeminiProvider:
         self.api_key = self.keys[0]
         source_env = env if env is not None else os.environ
         self.model = model or source_env.get("LLM_MODEL", "gemini-2.5-flash-lite")
-        self.client = client
+        if client is None and force_ipv4:
+            self.client = httpx.Client(
+                transport=httpx.HTTPTransport(local_address="0.0.0.0")
+            )
+            self._owns_client = True
+        else:
+            self.client = client
+            self._owns_client = False
+
+    def close(self) -> None:
+        if self._owns_client and self.client is not None:
+            self.client.close()
+            self._owns_client = False
+
+    def __enter__(self) -> "GeminiProvider":
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.close()
 
     def request_json(
         self,
@@ -133,9 +152,20 @@ class GeminiProvider:
         response_schema: dict[str, Any] | None = None,
         tools: list[dict[str, Any]] | None = None,
         timeout: int = 120,
+        temperature: float | None = None,
+        thinking_budget: int | None = None,
+        max_output_tokens: int | None = None,
     ) -> dict[str, Any]:
-        return self._request(system_prompt=system_prompt, parts=parts,
-                             response_schema=response_schema, tools=tools, timeout=timeout)
+        return self._request(
+            system_prompt=system_prompt,
+            parts=parts,
+            response_schema=response_schema,
+            tools=tools,
+            timeout=timeout,
+            temperature=temperature,
+            thinking_budget=thinking_budget,
+            max_output_tokens=max_output_tokens,
+        )
 
     def _request(
         self,
@@ -146,6 +176,9 @@ class GeminiProvider:
         tools: list[dict[str, Any]] | None = None,
         timeout: int = 120,
         json_output: bool = True,
+        temperature: float | None = None,
+        thinking_budget: int | None = None,
+        max_output_tokens: int | None = None,
     ) -> dict[str, Any]:
         """Execute one structured Gemini request, rotating across keys once only on 429/RESOURCE_EXHAUSTED.
 
@@ -159,6 +192,12 @@ class GeminiProvider:
         gen_config: dict[str, Any] = {"responseMimeType": "application/json"} if json_output else {}
         if response_schema is not None:
             gen_config["responseJsonSchema"] = response_schema
+        if temperature is not None:
+            gen_config["temperature"] = temperature
+        if thinking_budget is not None and thinking_budget >= 0:
+            gen_config["thinkingConfig"] = {"thinkingBudget": thinking_budget}
+        if max_output_tokens is not None:
+            gen_config["maxOutputTokens"] = max_output_tokens
         payload: dict[str, Any] = {
             "systemInstruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": parts}],
@@ -239,6 +278,7 @@ class GeminiProvider:
                         "status": "unresolved",
                         "retryable": False,
                         "reason": "gemini_incomplete_or_refused",
+                        "finish_reason": candidate.get("finishReason"),
                         "data": None,
                         "raw_text": None,
                         "grounding_metadata": None,
@@ -345,6 +385,10 @@ class GeminiProvider:
         response_schema: dict[str, Any],
         system_prompt: str,
         mime_type: str = "image/png",
+        timeout: int = 120,
+        temperature: float | None = None,
+        thinking_budget: int | None = None,
+        max_output_tokens: int | None = None,
     ) -> dict[str, Any]:
         """Send a rendered PDF page image + identity/provenance prompt for structured Vision recovery."""
         encoded = base64.b64encode(image_bytes).decode("ascii")
@@ -356,6 +400,10 @@ class GeminiProvider:
             system_prompt=system_prompt,
             parts=parts,
             response_schema=response_schema,
+            timeout=timeout,
+            temperature=temperature,
+            thinking_budget=thinking_budget,
+            max_output_tokens=max_output_tokens,
         )
 
     def discover_sources(

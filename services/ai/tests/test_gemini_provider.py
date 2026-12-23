@@ -160,6 +160,92 @@ class GeminiProviderTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Unknown Gemini model purpose'):
                 gemini_purpose_model('extraction')
 
+    def test_generation_config_optional_fields_and_recover_pdf_page_forwarding(self):
+        client = Mock()
+        client.post.return_value = httpx.Response(200, json={
+            'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': '{"ok": true}'}]}}],
+        })
+        provider = GeminiProvider(keys=['test-only'], model='gemini-3.8-flash', client=client)
+
+        # Defaults omit optional fields
+        provider.request_json(system_prompt='s', parts=[{'text': 'p'}])
+        gen_default = client.post.call_args.kwargs['json']['generationConfig']
+        self.assertNotIn('temperature', gen_default)
+        self.assertNotIn('thinkingConfig', gen_default)
+        self.assertNotIn('maxOutputTokens', gen_default)
+        self.assertEqual(client.post.call_args.kwargs['timeout'], 120)
+
+        # thinking_budget=0 is explicitly sent; temperature and max_output_tokens included
+        provider.recover_pdf_page(
+            image_bytes=b'fake-jpeg',
+            prompt='extract',
+            response_schema={'type': 'object'},
+            system_prompt='sys',
+            mime_type='image/jpeg',
+            timeout=45,
+            temperature=0.0,
+            thinking_budget=0,
+            max_output_tokens=4096,
+        )
+        call_kwargs = client.post.call_args.kwargs
+        self.assertEqual(call_kwargs['timeout'], 45)
+        gen = call_kwargs['json']['generationConfig']
+        self.assertEqual(gen['temperature'], 0.0)
+        self.assertEqual(gen['thinkingConfig'], {'thinkingBudget': 0})
+        self.assertEqual(gen['maxOutputTokens'], 4096)
+        inline = call_kwargs['json']['contents'][0]['parts'][1]['inline_data']
+        self.assertEqual(inline['mime_type'], 'image/jpeg')
+
+        # thinking_budget=-1 omits thinkingConfig
+        provider.recover_pdf_page(
+            image_bytes=b'fake-png',
+            prompt='extract',
+            response_schema={'type': 'object'},
+            system_prompt='sys',
+            thinking_budget=-1,
+        )
+        gen_neg = client.post.call_args.kwargs['json']['generationConfig']
+        self.assertNotIn('thinkingConfig', gen_neg)
+
+    def test_force_ipv4_creates_and_closes_owned_client(self):
+        # Default leaves client=None and does not own a client
+        default_provider = GeminiProvider(keys=['test-only'])
+        self.assertIsNone(default_provider.client)
+        self.assertFalse(default_provider._owns_client)
+        default_provider.close()
+
+        # force_ipv4=True creates an owned httpx.Client with 0.0.0.0 local_address
+        fake_transport = object()
+        fake_client = Mock()
+        with patch('providers.gemini.httpx.HTTPTransport', return_value=fake_transport) as mock_transport:
+            with patch('providers.gemini.httpx.Client', return_value=fake_client) as mock_client:
+                with GeminiProvider(keys=['test-only'], force_ipv4=True) as provider:
+                    mock_transport.assert_called_once_with(local_address='0.0.0.0')
+                    mock_client.assert_called_once_with(transport=fake_transport)
+                    self.assertIs(provider.client, fake_client)
+                    self.assertTrue(provider._owns_client)
+                fake_client.close.assert_called_once()
+                self.assertFalse(provider._owns_client)
+                # Calling close() a second time is a safe no-op
+                provider.close()
+                fake_client.close.assert_called_once()
+
+    def test_non_stop_finish_reason_is_surfaced_on_unresolved_result(self):
+        client = Mock()
+        client.post.return_value = httpx.Response(200, json={
+            'candidates': [{'finishReason': 'RECITATION', 'content': {'parts': []}}],
+        })
+        provider = GeminiProvider(keys=['test-only'], client=client)
+        result = provider.request_json(
+            system_prompt='Return JSON',
+            parts=[{'text': 'hello'}],
+        )
+        self.assertEqual(result['status'], 'unresolved')
+        self.assertFalse(result['retryable'])
+        self.assertEqual(result['reason'], 'gemini_incomplete_or_refused')
+        self.assertEqual(result['finish_reason'], 'RECITATION')
+        self.assertIsNone(result['data'])
+
 
 class GeminiGroundedSearchTests(unittest.TestCase):
     def response(self, text, grounding=None, finish='STOP'):

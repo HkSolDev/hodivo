@@ -1,5 +1,9 @@
 # Mock Test Extractor (Slices 2A–2B)
 
+> **AI assistants:** Read [`AGENTS.md`](./AGENTS.md) for extraction rules, edge
+> cases, the hybrid Vision fallback prompt, and failure recovery before running
+> or modifying this pipeline.
+
 Offline CLI tools for rendering official exam PDFs, generating optional Gemini
 Vision draft JSON (`parse.py`), merging official answer keys, cropping diagram
 bounding boxes to lossless PNG/WebP images, and producing a self-contained HTML
@@ -65,15 +69,31 @@ tools/mock-test-extractor/.venv/bin/python \
   --max-pages 20 \
   --dry-run
 
-# Run Gemini Vision extraction into draft.json.
+# Run Gemini Vision extraction into draft.json (fast transcribe-only mode).
 tools/mock-test-extractor/.venv/bin/python \
   tools/mock-test-extractor/parse.py \
   --work-dir work/gate-ee-2020-extractor-test \
   --meta work/gate-ee-2020-extractor-test/meta.json \
   --out work/gate-ee-2020-extractor-test/draft.json \
   --pages 1-5 \
-  --max-pages 20
+  --max-pages 20 \
+  --extract-only \
+  --timeout 45 \
+  --temperature 0.0 \
+  --thinking-budget 0 \
+  --max-edge 1600 \
+  --jpeg-quality 85
 ```
+
+Optional speedup and transport flags on `parse.py`:
+
+- `--extract-only`: transcribe questions only (omits answers and explanations from the prompt and schema; works with `--dump-prompt`).
+- `--timeout <sec>`: per-page Gemini HTTP timeout (default `45`, must be `>= 1`).
+- `--temperature <float>`: sampling temperature (default `0.0`).
+- `--thinking-budget <int>`: Gemini `thinkingBudget` (default `0`; `-1` omits `thinkingConfig`).
+- `--force-ipv4`: bind Gemini HTTP client to IPv4 (`0.0.0.0`).
+- `--max-edge <px>` / `--jpeg-quality <1..95>`: downscale without upscaling and JPEG-encode pages before upload (defaults `1600` / `85`; pass `--max-edge 0` to send original PNGs). Full-resolution PNGs are kept for diagram snapping and cropping.
+- `--no-cache`: disable per-page JSON caching under `<work-dir>/pages-cache/`.
 
 Zero-API manual workflow:
 
@@ -104,9 +124,10 @@ Guarantees:
 ### 2. Merge an official answer key
 
 Only `answer_key.py` assigns `official_final` or `official_provisional`
-provenance. Invalid or non-MCQ entries (`mta`, `dropped`, `or`, `nat`, or
-`key_mismatch`) move into `excludedQuestions` so importable counts stay
-reconciled.
+provenance. Valid `nat` and `or` entries are promoted inside `questions`
+(`questionType: "nat"` / `answerMatchMode: "any"`), while `mta`, `dropped`,
+`key_mismatch`, and invalid `or`/`nat` entries move into `excludedQuestions`
+so importable counts stay reconciled.
 
 ```bash
 tools/mock-test-extractor/.venv/bin/python \

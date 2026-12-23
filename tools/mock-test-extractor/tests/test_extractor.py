@@ -483,6 +483,63 @@ class AnswerKeyTests(unittest.TestCase):
         self.assertEqual(merged.questions[0].answerSource, "official_provisional")
         self.assertEqual(merged.questions[0].correctOptionId, "C")
 
+    def test_merge_official_key_strips_unverified_derived_answer_flag(self) -> None:
+        sid = "gate-ee-2020-extractor-test"
+        draft = _make_base_draft(
+            source_paper_id=sid,
+            questions=[
+                {
+                    "id": f"{sid}-q1",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 1,
+                    "sectionId": "ee",
+                    "prompt": "Single-choice with derived review flag",
+                    "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    "correctOptionId": None,
+                    "answerSource": "derived",
+                    "needsReview": ["unverified_derived_answer", "contains_latex"],
+                },
+                {
+                    "id": f"{sid}-q2",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 2,
+                    "sectionId": "ee",
+                    "prompt": "OR question with derived review flag",
+                    "options": [{"id": "A", "text": "1"}, {"id": "B", "text": "2"}],
+                    "correctOptionId": None,
+                    "answerSource": "derived",
+                    "needsReview": ["unverified_derived_answer", "missing_answer_key", "contains_latex"],
+                },
+                {
+                    "id": f"{sid}-q3",
+                    "sourcePaperId": sid,
+                    "sourceQuestionNumber": 3,
+                    "sectionId": "ee",
+                    "questionType": "nat",
+                    "prompt": "NAT question with derived review flag",
+                    "options": [],
+                    "answerSource": "derived",
+                    "needsReview": ["unverified_derived_answer", "contains_latex"],
+                },
+            ],
+        )
+        key_doc = schema.AnswerKeyDocument.model_validate(
+            {
+                "sourcePaperId": sid,
+                "answerSource": "official_final",
+                "entries": [
+                    {"sourceQuestionNumber": 1, "status": "ok", "correctOptionId": "A"},
+                    {"sourceQuestionNumber": 2, "status": "or", "correctOptionIds": ["A", "B"]},
+                    {"sourceQuestionNumber": 3, "status": "nat", "value": 4.2},
+                ],
+            }
+        )
+        merged = answer_key.merge_answer_key(draft, key_doc)
+        q_by_num = {q.sourceQuestionNumber: q for q in merged.questions}
+        for num in (1, 2, 3):
+            self.assertEqual(q_by_num[num].answerSource, "official_final")
+            self.assertEqual(q_by_num[num].needsReview, ["contains_latex"])
+
     def test_conflicting_correct_option_fields_excluded_as_key_mismatch(self) -> None:
         sid = "gate-ee-2020-extractor-test"
         draft = _make_base_draft(

@@ -43,6 +43,10 @@ PROVENANCE_RANK: dict[str, int] = {
     "official_final": 2,
 }
 
+_RESOLVED_KEY_REVIEW_FLAGS: frozenset[str] = frozenset(
+    {"missing_answer_key", "unverified_derived_answer"}
+)
+
 
 def _dedupe_preserve_order(items: list[str]) -> list[str]:
     seen: set[str] = set()
@@ -339,7 +343,9 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
                 continue
 
             filtered_review = [
-                flag for flag in question.needsReview if flag != "missing_answer_key"
+                flag
+                for flag in question.needsReview
+                if flag not in _RESOLVED_KEY_REVIEW_FLAGS
             ]
             merged_questions.append(
                 question.model_copy(
@@ -375,7 +381,9 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
                 continue
 
             filtered_review = [
-                flag for flag in question.needsReview if flag != "missing_answer_key"
+                flag
+                for flag in question.needsReview
+                if flag not in _RESOLVED_KEY_REVIEW_FLAGS
             ]
             merged_questions.append(
                 question.model_copy(
@@ -414,7 +422,9 @@ def merge_answer_key(draft: DraftPaper, key_doc: AnswerKeyDocument) -> DraftPape
             continue
 
         filtered_review = [
-            flag for flag in question.needsReview if flag != "missing_answer_key"
+            flag
+            for flag in question.needsReview
+            if flag not in _RESOLVED_KEY_REVIEW_FLAGS
         ]
         merged_questions.append(
             question.model_copy(
