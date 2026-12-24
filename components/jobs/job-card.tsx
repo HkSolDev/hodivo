@@ -49,12 +49,20 @@ function formatDate(raw: string | null): string | null {
 }
 
 function listingTitle(postName: string): string {
- const nested = /\s+\[advt\.?\s+(?:no\.?\s+)?[a-z\d]+(?:[./-][a-z\d]+)*\s*(?:-\s*)?\(([a-z\d]+)\)\]\s*$/i.exec(postName);
+  const nested =
+    /\s+\[advt\.?\s+(?:no\.?\s+)?[a-z\d]+(?:[./-][a-z\d]+)*\s*(?:-\s*)?\(([a-z\d]+)\)\]\s*$/i.exec(
+      postName,
+    );
   if (nested) return `${postName.slice(0, nested.index)} (${nested[1]})`;
   const suffix = /\s+(?:\[([^\[\]]+)\]|\(([^()]+)\))\s*$/.exec(postName);
   const reference = suffix?.[1] ?? suffix?.[2];
-  if (!suffix || !reference ||
-      !/^(?:advt\.?|advertisement)(?:\s+no\.?)?\s*:?\s+(?=[a-z\d./-]*\d)[a-z\d]+(?:[./-][a-z\d]+)*$/i.test(reference.trim())) {
+  if (
+    !suffix ||
+    !reference ||
+    !/^(?:advt\.?|advertisement)(?:\s+no\.?)?\s*:?\s+(?=[a-z\d./-]*\d)[a-z\d]+(?:[./-][a-z\d]+)*$/i.test(
+      reference.trim(),
+    )
+  ) {
     return postName;
   }
   return postName.slice(0, suffix.index).trimEnd() || postName;
@@ -117,7 +125,6 @@ export function JobCard({
   if (preview) {
     return (
       <article className={overview.row} data-job-card>
-        {organizationLine}
         <h3 className={overview.title} data-job-title>
           <Link href={detailHref}>
             <DepartmentLogo path={job.departmentLogoPath} />
