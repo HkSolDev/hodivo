@@ -158,31 +158,47 @@ Existing layout in [home-overview-feed.tsx](../components/jobs/home-overview-fee
 
 **Goal:** Replace the single-UUID local pilot with a multi-campaign server-flagged delivery service that serves approved-by-payment (`active`), non-deleted, non-rejected funded campaigns immediately.
 
-1. **Public image endpoint (`GET /api/ad-delivery/media/:campaignId/:size`):**
-   - Queries primary (or short-TTL cache) to verify `deliveryState === 'active' && deletedAt === null && fundedPaise > spentPaise`.
-   - Reads artwork JSON from private `AD_ARTWORK_R2_BUCKET`, decodes data URL to raw `image/jpeg` bytes, returns `Content-Type: image/jpeg`, `Cache-Control: public, max-age=60` (short 1-minute TTL so pause/reject takedowns propagate fast), and `X-Content-Type-Options: nosniff`.
-   - _(Avoids shipping 120–200 KB base64 JSON in every placement API call. Once a campaign is paused/rejected/deleted, uncached requests immediately stop returning `200`.)_
-2. **Multi-campaign selector (`src/lib/ad-delivery-service.ts`):**
-   - Controlled strictly by a **server-only env flag** (`HODIVO_DIRECT_ADS_ENABLED=1`) alongside the existing server-only `BACKEND_INTERNAL_URL` proxy in `next.config.ts` — **no `NEXT_PUBLIC_*` feature flag or backend URL is exposed to the browser**. Client components always call relative `/api/ad-delivery/...`, and toggling `HODIVO_DIRECT_ADS_ENABLED=0` stops serving immediately with no frontend rebuild.
-   - Picks eligible campaigns where:
-     - `deliveryState = 'active'`
-     - `deletedAt IS NULL`
-     - `fundedPaise - spentPaise >= VIEW_COST_PAISE`
-     - `creative->'sizes'` contains the requested slot size (`compact | tall | wide`)
-   - **0% house-promo skip:** Whenever at least one active eligible campaign matches the slot size, always serve a paid ad (remove the pilot’s `Math.random() < 0.2` skip). Return `204` (showing `<FeedPlacementPromo />`) only when no active campaign is eligible.
-   - **Matching & fair rotation (site-wide by size + keyword preference):**
-     - Accepts optional sanitized `contextText` (e.g., current job title / page heading, capped at ~200 chars, never used in SQL directly).
-     - Filters to eligible campaigns supporting the requested slot size (`compact | tall | wide`).
-     - If only 1 campaign matches, serves it across all matching slots.
-     - If multiple match, tokenizes `contextText` (lowercase alphanumeric words ≥3 chars, skipping an explicit `STOP_WORDS` set defined in `ad-delivery-service.ts`) and scores overlap against each campaign’s `headline`, `description`, and `businessName`. Picks randomly among the highest-scoring matches; if none overlap, picks randomly across all eligible size-matching campaigns.
-   - **Security & in-flight billing rule:** Both `issueAdDelivery()` and `recordAdDeliveryEvent()` lock `AdCampaign FOR UPDATE` on **primary `prisma`** AND re-verify `deliveryState === 'active' && deletedAt === null` inside the transaction. If an owner pauses/deletes or an admin rejects a campaign _after_ a visitor loaded the page, `recordAdDeliveryEvent()` **refuses to debit** new views/clicks (no surprise post-pause or post-reject charges).
-3. **Click safety for `rejected` campaigns:**
-   - **Critical:** On `POST /api/ad-delivery/click`, check `deliveryState === 'rejected'` **before** calling `reply.redirect(...)`: do **not** redirect the user to the advertiser's destination URL — log a structured rejection event (`deliveryId`, `campaignId`, `status: 410`, `reason: 'campaign_rejected_at_click_time'`) and return `410 Gone`. (For `paused` or out-of-budget campaigns, redirecting without charging is harmless.)
-4. **Update client component:**
-   - Rename/generalize `components/ads/hodivo-pilot-ad.tsx` → `hodivo-direct-ad.tsx` (keeping `ad-view-queue.ts` unchanged — it already deduplicates and batches delivery IDs cleanly across campaigns).
-   - Switch `<img src>` from inline base64 data URL to `/api/ad-delivery/media/:campaignId/:size`.
-   - When the server-side `HODIVO_DIRECT_ADS_ENABLED` flag is off, `POST /api/ad-delivery/placements` returns `204` so the client falls back cleanly to `<FeedPlacementPromo />` (zero `NEXT_PUBLIC_*` env var required).
-   - Wire into **only** the dedicated Hodivo Direct Ad slots (never touching AdSense `googleSlot`s).
+#### Status & commit log (`feat/direct-ad-serving`)
+
+| Step    | Commit               | Notes                                                                                                                         |
+| ------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **S1**  | `483a6af`            | Private owner preview, campaign detail page, and ₹1 ad copy                                                                   |
+| **S2**  | `ffb6556`            | `deliveryState` / `deletedAt` schema, migration, CHECK constraints, locked transitions                                        |
+| **S3**  | `2e060c8`            | Owner pause/resume/delete & admin reject/restore APIs + UI, shared `<CampaignStatusBadge />`                                  |
+| **S4**  | `846cb5e`, `7cf76cd` | Strict Google AdSense vs. Hodivo Direct separation, `/papers` & `/mock-tests` slots, `data-ad-size`, `tsconfig.next.json` fix |
+| **S5a** | _in progress_        | Shared `lib/advertise/ad-placements.ts`, ledger hardening, public `/media` route                                              |
+| **S5b** | _pending_            | Multi-campaign selector, rate-limited routes, `Origin`/`Referer` guard, `410` click guard                                     |
+| **S5c** | _pending_            | Apple-style `hodivo-direct-ad.tsx` wired into dedicated Hodivo Direct slots only                                              |
+
+#### Staged S5 breakdown
+
+- **S5a — Shared placements, ledger hardening & public media endpoint:**
+  - Single source of truth: `lib/advertise/ad-placements.ts` exporting `HODIVO_DIRECT_PLACEMENTS`, `HodivoDirectPlacement`, `isHodivoDirectPlacement()`, and `hodivoDirectSize(placement)` (`tall` | `compact` | `wide`), reused by both backend and frontend. (`deployment/frontend.Dockerfile` already copies `lib/advertise`.)
+  - Harden `src/lib/ad-delivery-ledger.ts`: enforce `AND "deliveryState" = 'active' AND "deletedAt" IS NULL` inside both `issueAdDelivery()` and `recordAdDeliveryEvent()` `FOR UPDATE` transactions; make `allowedCampaignId` optional so public callers resolve `campaignId` from `AdDelivery` (never trusting client input); return `outcome: 'rejected'` with `chargePaise: 0` and actual `deliveryState` when inactive/rejected/deleted.
+  - Add `getPublicCampaignArtwork(campaignId, size)` in `src/lib/ad-campaign.ts` reusing `creativeHasArtwork()` and `readAndDecodeCampaignArtwork()`, verifying `deliveryState: 'active'`, `deletedAt: null`, `fundedPaise - spentPaise >= VIEW_COST_PAISE`, and `creative.sizes` includes `size`.
+  - Add `GET /api/ad-delivery/media/:campaignId/:size` in `src/routes/ad-delivery-media.ts`, gated by server-only `HODIVO_DIRECT_ADS_ENABLED === '1'`, returning raw `image/jpeg`, `Cache-Control: public, max-age=60` (**no `immutable`**, so pause/reject takedowns expire fast), and `X-Content-Type-Options: nosniff`. Returns `404` (`no-store`) when flag is off, inactive, rejected, deleted, out of budget, or size missing.
+
+- **S5b — Multi-campaign selector, rate limiting & public delivery routes:**
+  - New `src/lib/ad-delivery-service.ts`, gated strictly by server-only `HODIVO_DIRECT_ADS_ENABLED === '1'` (zero `NEXT_PUBLIC_*` flag or URL).
+  - Selects active, non-deleted campaigns with `fundedPaise - spentPaise >= VIEW_COST_PAISE` supporting the requested `hodivoDirectSize(placement)` (`tall | compact | wide`). **0% house-promo skip** (removes pilot's `Math.random() < 0.2`).
+  - Optional sanitized `contextText` (capped ~200 chars, tokenized lowercase alphanumeric ≥3 chars minus explicit `STOP_WORDS`), scoring overlap against `headline`, `description`, `businessName`; random pick among top matches, random fallback across eligible size-matching campaigns.
+  - Per-IP rate limiting on public unauthenticated `/placements`, `/views`, and `/click` (reusing `src/auth/rate-limit.ts` pattern) so bots cannot drain a ₹1 campaign.
+  - On `POST /api/ad-delivery/click`: check `Origin` OR `Referer` origin (handles `<form method="post">` behind Next.js/Cloud Run proxy), re-validate `https:` destination URL (no credentials), resolve `delivery` → lock `AdCampaign` → if `deliveryState === 'rejected'`, **do NOT redirect**, log `{ event: 'ad_click_rejected', deliveryId, campaignId, status: 410, reason: 'campaign_rejected_at_click_time' }`, and return **`410 Gone`**. For `paused` or out-of-budget (not rejected), redirect `303` without charging.
+  - Keep `POST /api/ad-delivery/views` processing sequential single-campaign transactions (avoids cross-campaign deadlocks) with batch max 10 IDs.
+
+- **S5c — Frontend direct ad card (Apple-style, zero CLS):**
+  - Rename/generalize `components/ads/hodivo-pilot-ad.tsx` → `hodivo-direct-ad.tsx` (keeping `ad-view-queue.ts` unchanged).
+  - Switch `<img src>` to `/api/ad-delivery/media/:campaignId/:size` with clean `tall` / `compact` / `wide` dimensions, `"Sponsored"` label, proper `alt` text, and zero inline style hacks.
+  - Pass server-side `directAdsEnabled` (or fast-path `204`) so pages don't hammer `/api/ad-delivery/placements` when `HODIVO_DIRECT_ADS_ENABLED=0` — zero frontend rebuild required to toggle.
+  - Mount **only** on dedicated Hodivo Direct slots (`isDirect` / `!googleSlot` / `!isGoogle`), never touching Google AdSense slots.
+
+#### Pre-launch checklist (before `HODIVO_DIRECT_ADS_ENABLED=1` in production)
+
+- Confirm S2 migration (`20261224232500_add_ad_campaign_delivery_state`) is applied on primary (Neon) and `slave-db`.
+- Verify `sync-worker` is running and consuming Redis (`AdCampaign` count matches primary vs. replica).
+- Run `pnpm typecheck`, `pnpm exec tsc -p tsconfig.next.json --noEmit`, `pnpm lint --max-warnings=0`, and `pnpm exec prettier --check .`.
+- Smoke-test: fund campaign → serves on 2+ direct placements → view/click debits correctly → `/media/:id/:size` returns `image/jpeg` (`max-age=60`) → admin Reject stops serving & click returns `410 Gone`.
+- Confirm Google AdSense slots remain `data-ad-network="google"` (`"Advertisement"`, responsive, unfilled collapse) with zero Hodivo direct content inside them.
 
 ---
 
@@ -195,6 +211,11 @@ Existing layout in [home-overview-feed.tsx](../components/jobs/home-overview-fee
 ---
 
 ## Independent review log
+
+- **S5 plan review:** `kiro-cli` (`claude-haiku-4.5`, 41s, 0.55 credits) + `opencode` (`hy4-flash-free`, 2m21s, stopped on free limit) — verdict: `APPROVE WITH CHANGES`, folded into S5a/S5b/S5c above:
+  - _Accepted:_ Shared `lib/advertise/ad-placements.ts`, per-IP rate limiting on public `/placements`, `/views`, `/click`, `Origin` or `Referer` check on `<form method="post">`, `410` pre-redirect order, no `immutable` on 60s media cache, server-side flag gate to avoid wasted calls when off, and pre-launch checklist.
+  - _Caught & fixed immediately (`7cf76cd`):_ OpenCode ran `tsc -p tsconfig.next.json --noEmit` and caught `AdPreviewPlacement` typing errors missed by `pnpm typecheck`. Always run `tsc -p tsconfig.next.json --noEmit` on frontend changes.
+  - _Filtered out after repo check:_ S2 migration is already committed (`ffb6556`), `expiresAt` is already checked for clicks in `recordAdDeliveryEvent()`, and sequential per-ID transactions cannot deadlock.
 
 - **S2 schema review:** `kiro-cli` (`claude-haiku-4.5`) — verdict: `APPROVE WITH CHANGES` (0.55 credits, 39s). Cross-checked directly against `prisma/schema.prisma`, `src/lib/ad-campaign-payment.ts`, and `src/lib/ad-replica.ts`:
   - _Accepted:_ SQL `CHECK` constraints for `deliveryState` / `rejectedAt` / `deletedAt` consistency (adjusted so `rejectedReason` stays optional when rejecting), `@db.VarChar(300)` on `rejectedReason`, and indexes `[deliveryState, deletedAt]` + `[authUserId, deletedAt]`.

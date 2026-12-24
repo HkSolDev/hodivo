@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { AD_SIZES } from '../../lib/advertise/ad-sizes.js';
-import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
+import {
+  MIN_CAMPAIGN_BUDGET_PAISE,
+  VIEW_COST_PAISE,
+} from '../../lib/advertise/campaign-budget.js';
 import { prisma, prismaRead } from '../db.js';
 import { publishAdvertiserChanges } from './ad-replica.js';
 import { recordSyncOutbox } from './sync-outbox.js';
@@ -264,6 +267,42 @@ export async function getAdminCampaignArtwork(
     select: { authUserId: true, creative: true },
   });
   if (!row || !creativeHasArtwork(row.creative)) return null;
+  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size);
+}
+
+/**
+ * Reads a public JPEG artwork variant for an active, non-deleted campaign with
+ * enough remaining balance for at least one view and matching creative size.
+ */
+export async function getPublicCampaignArtwork(
+  campaignId: string,
+  size: string,
+): Promise<Buffer | null> {
+  if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
+  const row = await prismaRead.adCampaign.findFirst({
+    where: { id: campaignId, deliveryState: 'active', deletedAt: null },
+    select: {
+      authUserId: true,
+      creative: true,
+      fundedPaise: true,
+      spentPaise: true,
+    },
+  });
+  if (
+    !row ||
+    row.fundedPaise - row.spentPaise < BigInt(VIEW_COST_PAISE) ||
+    !creativeHasArtwork(row.creative)
+  ) {
+    return null;
+  }
+  const sizes =
+    row.creative &&
+    typeof row.creative === 'object' &&
+    !Array.isArray(row.creative) &&
+    'sizes' in row.creative
+      ? row.creative.sizes
+      : null;
+  if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
   return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size);
 }
 

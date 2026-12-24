@@ -39,6 +39,7 @@ import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
 import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
 import { registerAdminAdCampaignRoutes } from './routes/admin-ad-campaigns.js';
 import { registerAdDeliveryRoutes } from './routes/ad-delivery.js';
+import { registerAdDeliveryMediaRoutes } from './routes/ad-delivery-media.js';
 import {
   isIsolatedAdDeliveryDatabase,
   placePilotAd,
@@ -160,6 +161,7 @@ export function buildApp(
   registerAdDraftRoutes(app, appAuth);
   registerAdCampaignRoutes(app, appAuth);
   registerAdminAdCampaignRoutes(app, appAuth, env);
+  registerAdDeliveryMediaRoutes(app, env);
   if (
     env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID &&
     isIsolatedAdDeliveryDatabase(process.env)

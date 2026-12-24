@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
-import type { AdSizeId } from '@/lib/advertise/ad-sizes';
+import { hodivoDirectSize } from '../../lib/advertise/ad-placements';
 import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
 import { AdvertisePlacementPromo } from '../ads/advertise-placement-link';
 import { isAdSenseServingEnabled } from '../ads/adsense';
@@ -17,6 +17,7 @@ import homeStyles from './home-overview.module.css';
 import styles from './job-detail-content.module.css';
 
 export {
+  hodivoDirectSize,
   isLocalAdPreviewEnabled,
   planExamUpdatesAdPreview,
   planHomeFeedAdPreview,
@@ -76,26 +77,6 @@ export function useLocalAdPreview(): boolean {
       }),
     getServerSnapshot,
   );
-}
-
-const WIDE_DIRECT_PLACEMENTS = new Set<string>([
-  'home-bottom',
-  'open-jobs-feed',
-  'closed-jobs-feed',
-  'exam-update-detail-promo',
-  'paper-catalogue',
-  'paper-catalogue-promo',
-  'paper-hub-promo',
-  'paper-detail-promo',
-  'mock-test-promo',
-  'prepare-file-bottom',
-  'bottom',
-]);
-
-export function hodivoDirectSize(placement: string): AdSizeId {
-  if (placement === 'sidebar') return 'tall';
-  if (WIDE_DIRECT_PLACEMENTS.has(placement)) return 'wide';
-  return 'compact';
 }
 
 export function adNetworkMeta(isDirect: boolean): {

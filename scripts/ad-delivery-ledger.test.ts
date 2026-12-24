@@ -166,3 +166,119 @@ test(
     assert.equal(synced.spentPaise, 53n);
   },
 );
+
+function mockPrismaTransaction(
+  t: test.TestContext,
+  impl: (fn: (tx: unknown) => Promise<unknown>) => Promise<unknown>,
+) {
+  const prevDesc = Object.getOwnPropertyDescriptor(prisma, '$transaction');
+  Object.defineProperty(prisma, '$transaction', {
+    value: impl,
+    configurable: true,
+    writable: true,
+  });
+  t.after(() => {
+    if (prevDesc) {
+      Object.defineProperty(prisma, '$transaction', prevDesc);
+    } else {
+      Reflect.deleteProperty(prisma, '$transaction');
+    }
+  });
+}
+
+test('issueAdDelivery locks only active, non-deleted campaigns', async (t) => {
+  const campaignId = randomUUID();
+  let capturedSql = '';
+  mockPrismaTransaction(t, async (fn) =>
+    fn({
+      $queryRaw: async (strings: TemplateStringsArray) => {
+        capturedSql = strings.join('?');
+        return [];
+      },
+      adDelivery: {
+        create: async () => {
+          assert.fail('must not create delivery when campaign is not active');
+        },
+      },
+    }),
+  );
+
+  const res = await issueAdDelivery(
+    campaignId,
+    'home-job',
+    new Date(Date.now() + 60_000),
+  );
+  assert.equal(res, null);
+  assert.match(capturedSql, /"deliveryState"\s*=\s*'active'/);
+  assert.match(capturedSql, /"deletedAt"\s+IS\s+NULL/);
+});
+
+test('recordAdDeliveryEvent resolves campaignId when omitted and rejects paused/rejected/deleted campaigns without debiting', async (t) => {
+  const deliveryId = randomUUID();
+  const campaignId = randomUUID();
+  const authUserId = randomUUID();
+
+  for (const state of [
+    { deliveryState: 'paused', deletedAt: null, expectedState: 'paused' },
+    { deliveryState: 'rejected', deletedAt: null, expectedState: 'rejected' },
+    {
+      deliveryState: 'active',
+      deletedAt: new Date(),
+      expectedState: 'deleted',
+    },
+  ]) {
+    let lookupCalled = false;
+    let mutations = 0;
+    mockPrismaTransaction(t, async (fn) =>
+      fn({
+        adDelivery: {
+          findUnique: async () => {
+            lookupCalled = true;
+            return { campaignId };
+          },
+          findFirst: async () => ({
+            id: deliveryId,
+            campaignId,
+            placement: 'home-job',
+            expiresAt: new Date(Date.now() + 60_000),
+            viewedAt: null,
+            clickedAt: null,
+          }),
+          update: async () => {
+            mutations++;
+          },
+        },
+        adCampaign: {
+          update: async () => {
+            mutations++;
+          },
+        },
+        syncOutbox: {
+          create: async () => {
+            mutations++;
+          },
+        },
+        $queryRaw: async () => [
+          {
+            authUserId,
+            fundedPaise: 1000n,
+            spentPaise: 0n,
+            deliveryState: state.deliveryState,
+            deletedAt: state.deletedAt,
+          },
+        ],
+      }),
+    );
+
+    const outcome = await recordAdDeliveryEvent(deliveryId, 'view');
+    assert.equal(lookupCalled, true);
+    assert.equal(mutations, 0);
+    assert.deepEqual(outcome, {
+      outcome: 'rejected',
+      chargePaise: 0n,
+      campaignId,
+      placement: 'home-job',
+      deliveryState: state.expectedState,
+    });
+  }
+});
