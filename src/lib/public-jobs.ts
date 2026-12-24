@@ -1,4 +1,7 @@
-import { publicJobPresentation } from './public-job-presentation.js';
+import {
+  normalizeJobLocations,
+  publicJobPresentation,
+} from './public-job-presentation.js';
 import { listPublicPapersForExamKey } from './public-papers.js';
 import { effectiveJobTrendingScore } from './job-trending-score.js';
 import { prismaRead } from '../db.js';
@@ -182,14 +185,7 @@ export function listPublicJobs(
           reviewed.employment_type.trim()
             ? reviewed.employment_type.trim()
             : null;
-        const locations = Array.isArray(reviewed?.locations)
-          ? reviewed.locations
-              .filter(
-                (location): location is string => typeof location === 'string',
-              )
-              .map((location) => location.trim())
-              .filter(Boolean)
-          : [];
+        const locations = normalizeJobLocations(reviewed?.locations);
         const { reviewedDetails: _, ...item } = publicJobPresentation(post);
         return {
           ...item,
