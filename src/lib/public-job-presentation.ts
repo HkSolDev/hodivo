@@ -66,6 +66,14 @@ export function safeYoutubeUrl(value: unknown): string | null {
   }
 }
 
+export function normalizeJobLocations(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((location): location is string => typeof location === 'string')
+    .map((location) => location.trim())
+    .filter(Boolean);
+}
+
 export function publicJobPresentation<
   T extends {
     postName: string;
@@ -108,6 +116,7 @@ export function publicJobPresentation<
       ? {
           reviewedDetails: {
             ...reviewed,
+            locations: normalizeJobLocations(reviewed.locations),
             official_site_url: officialPublicUrl(reviewed.official_site_url),
             apply_url: officialPublicUrl(reviewed.apply_url),
             ...(youtubeResources !== undefined
