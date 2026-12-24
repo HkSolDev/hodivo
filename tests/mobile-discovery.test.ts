@@ -239,7 +239,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
   );
 
   await t.test(
-    'displays verified organization and appointment data, while unknown fields stay Not specified',
+    'displays appointment and deadline data without a separate organization line on listing cards',
     async () => {
       const page = await browser.newPage();
       try {
@@ -247,9 +247,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
         await page.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         const card1 = page.locator('[data-job-card]').first();
-        await expect(card1.locator('[data-job-org]')).toContainText(
-          'Central Board of Indirect Taxes and Customs',
-        );
+        await expect(card1.locator('[data-job-org]')).toHaveCount(0);
         await expect(card1.locator('[data-job-appointment]')).toContainText(
           'Direct Recruitment',
         );
@@ -258,9 +256,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
         );
 
         const card2 = page.locator('[data-job-card]').nth(1);
-        await expect(card2.locator('[data-job-org]')).toContainText(
-          'Not specified',
-        );
+        await expect(card2.locator('[data-job-org]')).toHaveCount(0);
         await expect(card2.locator('[data-job-appointment]')).toHaveCount(0);
         await expect(card2.locator('[data-job-deadline]')).toContainText(
           'Deadline not specified',

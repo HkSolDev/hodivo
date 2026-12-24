@@ -1339,14 +1339,29 @@ test('structured qualification routes open behind the overview Read more control
 });
 
 test('qualification connectors stay with the following requirement', () => {
-  const render = (points: string[]) => renderToStaticMarkup(createElement(QualificationPoints, {
-    points,
-    singleClassName: 'single',
-    listClassName: 'list',
-  }));
-  assert.match(render(['plus', 'Computer knowledge']), /plus Computer knowledge/);
+  const render = (points: string[]) =>
+    renderToStaticMarkup(
+      createElement(QualificationPoints, {
+        points,
+        singleClassName: 'single',
+        listClassName: 'list',
+      }),
+    );
+  assert.match(
+    render(['plus', 'Computer knowledge']),
+    /plus Computer knowledge/,
+  );
   assert.match(render(['Degree or diploma', 'plus']), /plus/);
   assert.match(render(['plus', 'or']), /<li>plus<\/li><li>or<\/li>/);
   assert.match(render(['plus', 'plus']), /<li>plus<\/li><li>plus<\/li>/);
-  assert.match(render(['Degree or diploma', 'plus', 'Experience', 'plus', 'Computer knowledge']), /Read more/);
+  assert.match(
+    render([
+      'Degree or diploma',
+      'plus',
+      'Experience',
+      'plus',
+      'Computer knowledge',
+    ]),
+    /Read more/,
+  );
 });

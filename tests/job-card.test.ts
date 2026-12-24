@@ -58,13 +58,24 @@ test('listing cards remove only a recognizable advertisement reference', () => {
       }),
     );
 
-  const html = render('Example Agency — Operator (Code B2) (Advt. PBTI/2026/PS/02)');
+  const html = render(
+    'Example Agency — Operator (Code B2) (Advt. PBTI/2026/PS/02)',
+  );
   assert.match(html, /Example Agency — Operator \(Code B2\)<\/a>/);
   assert.doesNotMatch(html, /data-job-org|PBTI/);
-  assert.match(render('Operator [Advt. RC/1434/2026 - (ES2)]'), /Operator \(ES2\)<\/a>/);
-  assert.doesNotMatch(render('Operator [Advt. RC/1434/2026 - (ES2)]'), /RC\/1434/);
+  assert.match(
+    render('Operator [Advt. RC/1434/2026 - (ES2)]'),
+    /Operator \(ES2\)<\/a>/,
+  );
+  assert.doesNotMatch(
+    render('Operator [Advt. RC/1434/2026 - (ES2)]'),
+    /RC\/1434/,
+  );
   assert.match(render('Operator [No. 06/2026]'), /Operator \[No. 06\/2026\]/);
-  assert.match(render('Operator (Advt. 06/2026, post code B2)'), /post code B2/);
+  assert.match(
+    render('Operator (Advt. 06/2026, post code B2)'),
+    /post code B2/,
+  );
   assert.match(render('Operator [Advt. 06/2026)'), /Advt. 06\/2026/);
 });
 

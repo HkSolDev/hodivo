@@ -42,14 +42,12 @@ test('normalizeJobLocations filters non-arrays and blank/non-string entries', ()
 });
 
 test('normalizeJobLocations removes exact duplicates and redundant broader regions', () => {
-  assert.deepEqual(
-    normalizeJobLocations(['Ahmedabad, Gujarat', 'Gujarat']),
-    ['Ahmedabad, Gujarat'],
-  );
-  assert.deepEqual(
-    normalizeJobLocations(['Gujarat', 'Ahmedabad, Gujarat']),
-    ['Ahmedabad, Gujarat'],
-  );
+  assert.deepEqual(normalizeJobLocations(['Ahmedabad, Gujarat', 'Gujarat']), [
+    'Ahmedabad, Gujarat',
+  ]);
+  assert.deepEqual(normalizeJobLocations(['Gujarat', 'Ahmedabad, Gujarat']), [
+    'Ahmedabad, Gujarat',
+  ]);
   assert.deepEqual(normalizeJobLocations(['Delhi', 'delhi']), ['Delhi']);
   assert.deepEqual(
     normalizeJobLocations(['Ahmedabad, Gujarat', 'Surat, Gujarat']),
