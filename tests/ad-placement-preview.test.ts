@@ -353,18 +353,19 @@ test('adNetworkMeta and AdPlacementPreviewBox separate Google and Hodivo direct 
   assert.doesNotMatch(directMarkup, /Advertisement/);
 });
 
-test('Google slots never wrap HodivoPilotAd in home-overview-feed or home-bottom', () => {
+test('Google slots never wrap HodivoDirectAd in home-overview-feed or ad-placement-preview', () => {
   const feedSource = readFileSync(
     'components/jobs/home-overview-feed.tsx',
     'utf8',
   );
+  assert.doesNotMatch(feedSource, /HodivoPilotAd/);
   assert.doesNotMatch(
     feedSource,
-    /googleSlot\s*&&[\s\S]*?<HodivoPilotAd[\s\S]*?:\s*!googleSlot\s*\?/,
+    /googleSlot\s*&&[\s\S]*?<HodivoDirectAd[\s\S]*?:\s*!googleSlot\s*\?/,
   );
   assert.match(
     feedSource,
-    /googleSlot && showLiveAds \?\s*\(\s*<AdSenseDisplayAd[\s\S]*?googleSlot && localAdPreview \?\s*\(\s*<GoogleAdSlotPreview[\s\S]*?!googleSlot \?/,
+    /googleSlot && showLiveAds \?\s*\(\s*<AdSenseDisplayAd[\s\S]*?googleSlot && localAdPreview \?\s*\(\s*<GoogleAdSlotPreview[\s\S]*?!googleSlot \?\s*\(\s*<HodivoDirectAd/,
   );
 
   const previewSource = readFileSync(
@@ -372,6 +373,14 @@ test('Google slots never wrap HodivoPilotAd in home-overview-feed or home-bottom
     'utf8',
   );
   assert.doesNotMatch(previewSource, /HodivoPilotAd/);
+  assert.match(
+    previewSource,
+    /slotId \?\s*\(\s*<AdSenseDisplayAd slotId=\{slotId\} \/>\s*\)\s*:\s*googlePreview \?\s*\(\s*<GoogleAdSlotPreview \/>\s*\)\s*:\s*\(\s*<HodivoDirectAd/,
+  );
+  assert.match(
+    previewSource,
+    /\{isDirect \?\s*\(\s*isHodivoDirectPlacement\(placement\) \?\s*\(\s*<HodivoDirectAd/,
+  );
 });
 
 test('larger ad previews explain the audience and benefit', () => {

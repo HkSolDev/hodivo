@@ -1,9 +1,13 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
-import { hodivoDirectSize } from '../../lib/advertise/ad-placements';
+import {
+  hodivoDirectSize,
+  isHodivoDirectPlacement,
+} from '../../lib/advertise/ad-placements';
 import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
 import { AdvertisePlacementPromo } from '../ads/advertise-placement-link';
+import { HodivoDirectAd } from '../ads/hodivo-direct-ad';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import {
   isLocalAdPreviewEnabled,
@@ -115,11 +119,17 @@ export function AdPlacementPreviewBox({
       ) : googlePreview ? (
         <GoogleAdSlotPreview />
       ) : (
-        <AdvertisePlacementPromo
+        <HodivoDirectAd
           placement={placement}
-          className={styles.adPreviewSlot}
-          titleClassName={styles.adPreviewTitle}
-          detailClassName={styles.adPreviewNote}
+          size={hodivoDirectSize(placement)}
+          fallback={
+            <AdvertisePlacementPromo
+              placement={placement}
+              className={styles.adPreviewSlot}
+              titleClassName={styles.adPreviewTitle}
+              detailClassName={styles.adPreviewNote}
+            />
+          }
         />
       )}
     </aside>
@@ -224,8 +234,17 @@ export function DisplayAdPlacement({
       }
     >
       <p className={homeStyles.feedAdLabel}>{label}</p>
+      {/* Strict AdSense separation: only dedicated Hodivo Direct slots mount HodivoDirectAd. */}
       {isDirect ? (
-        <FeedPlacementPromo wide={wide} />
+        isHodivoDirectPlacement(placement) ? (
+          <HodivoDirectAd
+            placement={placement}
+            size={hodivoDirectSize(placement)}
+            fallback={<FeedPlacementPromo wide={wide} />}
+          />
+        ) : (
+          <FeedPlacementPromo wide={wide} />
+        )
       ) : preview ? (
         <GoogleAdSlotPreview />
       ) : (

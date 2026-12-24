@@ -166,9 +166,21 @@ Existing layout in [home-overview-feed.tsx](../components/jobs/home-overview-fee
 | **S2**  | `ffb6556`            | `deliveryState` / `deletedAt` schema, migration, CHECK constraints, locked transitions                                        |
 | **S3**  | `2e060c8`            | Owner pause/resume/delete & admin reject/restore APIs + UI, shared `<CampaignStatusBadge />`                                  |
 | **S4**  | `846cb5e`, `7cf76cd` | Strict Google AdSense vs. Hodivo Direct separation, `/papers` & `/mock-tests` slots, `data-ad-size`, `tsconfig.next.json` fix |
-| **S5a** | _in progress_        | Shared `lib/advertise/ad-placements.ts`, ledger hardening, public `/media` route                                              |
-| **S5b** | _pending_            | Multi-campaign selector, rate-limited routes, `Origin`/`Referer` guard, `410` click guard                                     |
-| **S5c** | _pending_            | Apple-style `hodivo-direct-ad.tsx` wired into dedicated Hodivo Direct slots only                                              |
+| **S5a** | `fc32dde`            | Shared `lib/advertise/ad-placements.ts`, ledger hardening, public `/media` route                                              |
+| **S5b** | `1c82d68`            | Multi-campaign selector, rate-limited routes, `Origin`/`Referer` guard, `410` click guard                                     |
+| **S5c** | _uncommitted_        | Apple-style `hodivo-direct-ad.tsx` wired into dedicated Hodivo Direct slots + `204` fast-path                                 |
+
+#### Verification snapshot (2026-12-25)
+
+- **Code & tests verified:** `pnpm typecheck`, `pnpm exec tsc -p tsconfig.next.json --noEmit`, `pnpm lint --max-warnings=0`, `pnpm exec prettier --check .`, 75/75 frontend tests (`hodivo-direct-ad`, `ad-placement-preview`, `papers-frontend`, `advertise-page`), and 15/15 backend tests (`ad-delivery-service`, `ad-delivery-routes`, `ad-delivery-ledger`, `ad-delivery-media`; 1 DB-gated ledger test skipped).
+- **Not yet verified (next session checklist):**
+  1. Commit S5c (+ this doc update) and push `feat/direct-ad-serving` (not pushed to `origin` yet).
+  2. Apply S2 migration `20261224232500_add_ad_campaign_delivery_state` on local Postgres, Neon primary, and `slave-db`.
+  3. Run live browser walkthrough (light, dark, mobile 360px, tablet, desktop) on `/`, `/papers`, `/papers/[examKey]/[paperSlug]`, `/advertise/my-ads`, `/advertise/my-ads/[id]`, and `/admin/ads`.
+  4. Verify `sync-worker` is running and consuming Redis before flipping `HODIVO_DIRECT_ADS_ENABLED=1`.
+  5. Note: `HODIVO_DIRECT_ADS_ENABLED` is a **new** server-only env var (unset by default = off). Set `HODIVO_DIRECT_ADS_ENABLED=1` on `aptus-api` (or local `.env`) to enable; set `0` anytime to stop instantly with zero frontend rebuild.
+  6. Note: `src/app.ts` uses `trustProxy: false`, so rely on Cloudflare/edge rate limiting for per-client IP limits behind Cloud Run / Coolify Nginx.
+  7. Pre-existing dirty file `content/affiliates/providers/amazon.json` is unrelated — keep untouched.
 
 #### Staged S5 breakdown
 
@@ -211,6 +223,11 @@ Existing layout in [home-overview-feed.tsx](../components/jobs/home-overview-fee
 ---
 
 ## Independent review log
+
+- **S5a, S5b & S5c implementation reviews:** `kiro-cli` (`claude-haiku-4.5`) — all `APPROVE WITH CHANGES`, zero real blockers after direct code verification:
+  - _S5a (16s, 0.14 credits):_ Confirmed `decideAdDeliveryCharge().chargePaise` always returns `bigint` in `lib/advertise/ad-delivery-charge.ts`.
+  - _S5b (21s, 0.22 credits):_ Confirmed `{ ...result, destination: undefined }` overwrites rather than leaks `destination`, and `recordAdDeliveryEvent()` omits `destination`. Logged `trustProxy: false` edge rate-limiting note.
+  - _S5c (18s, 0.15 credits):_ Confirmed `loadedImage` is keyed by unique UUID `delivery.deliveryId`, `reportWhenVisible()` returns `stop` for unmount cleanup, and `<form method="post">` submits synchronously with hidden `deliveryId`. Approved Apple-style CSS, light/dark tokens, responsiveness, CLS, focus outlines, and strict AdSense separation.
 
 - **S5 plan review:** `kiro-cli` (`claude-haiku-4.5`, 41s, 0.55 credits) + `opencode` (`hy4-flash-free`, 2m21s, stopped on free limit) — verdict: `APPROVE WITH CHANGES`, folded into S5a/S5b/S5c above:
   - _Accepted:_ Shared `lib/advertise/ad-placements.ts`, per-IP rate limiting on public `/placements`, `/views`, `/click`, `Origin` or `Referer` check on `<form method="post">`, `410` pre-redirect order, no `immutable` on 60s media cache, server-side flag gate to avoid wasted calls when off, and pre-launch checklist.

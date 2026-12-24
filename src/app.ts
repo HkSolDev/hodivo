@@ -181,7 +181,7 @@ export function buildApp(
   } else if (
     env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID &&
     isIsolatedAdDeliveryDatabase(process.env)
-  )
+  ) {
     registerAdDeliveryRoutes(app, {
       nodeEnv: env.NODE_ENV,
       campaignId: env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID,
@@ -189,6 +189,16 @@ export function buildApp(
       place: placePilotAd,
       record: recordPilotAd,
     });
+  } else {
+    // Fast-path 204 when HODIVO_DIRECT_ADS_ENABLED and the legacy pilot are off,
+    // so client HodivoDirectAd slots fall back cleanly without 404 console errors.
+    app.post(
+      '/api/ad-delivery/placements',
+      { bodyLimit: 1024 },
+      (_req, reply) =>
+        reply.header('cache-control', 'no-store').code(204).send(),
+    );
+  }
   if (env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET)
     registerRazorpayTestWebhook(app, env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET);
   registerRazorpayLiveWebhook(app);

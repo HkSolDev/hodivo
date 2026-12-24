@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { HodivoPilotAd } from '../ads/hodivo-pilot-ad';
+import { HodivoDirectAd } from '../ads/hodivo-direct-ad';
 import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import { ExamUpdateCard } from '../exam-updates/exam-update-card';
@@ -188,14 +188,11 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
                   ) : googleSlot && localAdPreview ? (
                     <GoogleAdSlotPreview />
                   ) : !googleSlot ? (
-                    localAdPreview ? (
-                      <HodivoPilotAd
-                        placement={`home-${pageType}`}
-                        fallback={<FeedPlacementPromo />}
-                      />
-                    ) : (
-                      <FeedPlacementPromo />
-                    )
+                    <HodivoDirectAd
+                      placement={`home-${pageType}`}
+                      size={hodivoDirectSize(`home-${pageType}`)}
+                      fallback={<FeedPlacementPromo />}
+                    />
                   ) : null}
                 </aside>
               </End>
