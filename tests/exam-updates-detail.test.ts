@@ -112,6 +112,24 @@ test('Legacy answer-key titles preserve the year and notice qualifier when short
   }
 });
 
+test('Exam update metadata does not repeat an identical recruitment title', () => {
+  const metadata = examUpdateDetailMetadata(
+    makeDetail({ title: 'KVS Recruitment' }),
+  );
+  assert.equal(metadata.title, 'KVS Recruitment');
+
+  const trimmed = examUpdateDetailMetadata(
+    makeDetail({
+      title: '   ',
+      recruitment: {
+        ...makeDetail().recruitment,
+        title: '  KVS Recruitment  ',
+      },
+    }),
+  );
+  assert.equal(trimmed.title, 'KVS Recruitment');
+});
+
 test('Exam update metadata preserves recruitment context for short titles', () => {
   const metadata = examUpdateDetailMetadata(
     makeDetail({ title: 'Final Result' }),

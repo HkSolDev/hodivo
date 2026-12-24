@@ -452,12 +452,16 @@ export function examUpdateDetailMetadata(
 ): Metadata {
   const maxTitleLength = 69 - ' | Hodivo'.length;
   const storedSeoTitle = update.seoTitle?.trim();
+  const recruitmentTitle = update.recruitment.title.trim();
   const noticeTitle =
     update.title
       .trim()
       .replace(/\s+available on the commission website$/i, '') ||
-    update.recruitment.title;
-  const titleWithRecruitment = `${noticeTitle} — ${update.recruitment.title}`;
+    recruitmentTitle;
+  const titleWithRecruitment =
+    noticeTitle.toLowerCase() === recruitmentTitle.toLowerCase()
+      ? noticeTitle
+      : `${noticeTitle} — ${recruitmentTitle}`;
   let title = titleWithRecruitment;
   if (storedSeoTitle) {
     title = storedSeoTitle;
