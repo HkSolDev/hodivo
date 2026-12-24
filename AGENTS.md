@@ -65,15 +65,163 @@ Run `agy models` before assigning work through Antigravity (AGY). Use the
 exact model ID with `agy --model <model-id>` and pass the scoped Task Packet.
 When the user names a model, use it if available. Otherwise select by task fit.
 
-| Model                    | AGY model ID                   | Suggested assignment                                           |
-| ------------------------ | ------------------------------ | -------------------------------------------------------------- |
-| Gemini Neon Medium       | `gemini-4-neon-medium`         | Cross-cutting implementation or design review                  |
-| Gemini Carbon Medium     | `gemini-4-carbon-medium`       | Backend implementation or integration review                   |
-| Gemini Helium Medium     | `gemini-helium-medium`         | Focused edits, browser checks, and regression verification     |
-| Gemini Hydrogen Medium   | `gemini-4-hydrogen-medium`     | Implementation planning, coding, and deeper review             |
-| Orchestrator (Neon)      | `gemini-pro-orchestrator-neon` | Coordination for an explicitly delegated multi-step assignment |
-| Claude Opus 5.5 Medium   | `claude-opus-5-5-medium`       | Complex design or independent review                           |
-| Claude Sonnet 5.5 Medium | `claude-sonnet-5-5-medium`     | Scoped implementation or independent review                    |
+# AGENTS.md — Multi-Agent Model Routing & Orchestration Policy
+
+## 1. Core Orchestration Principles
+
+You are the **Manager / Orchestrator Agent**. Your directive is to maximize code quality, execution speed, and quota efficiency across three toolchains:
+
+1. **Antigravity CLI (`agy`)**: Gemini 4 family + Claude 5.5 family (quota-managed Pro pool).
+2. **OpenAI Codex / ChatGPT (`codex`)**: Precision implementation, deep debugging, and cross-vendor verification.
+3. **OpenCode CLI (`opencode`) & DeepSeek API**: Zero-cost / low-cost high-throughput execution.
+4. **Kiro CLI (`kiro-cli`)**: Separate credit pool (`0.05x`–`1.30x` multipliers) for low-cost coding, quick checks, and alternate Claude/GLM/DeepSeek/Qwen capacity.
+
+### Mandatory Routing Laws
+
+1. **Minimum Viable Compute First**: Assign the lowest-cost model and lowest reasoning effort (`low` -> `medium` -> `high`) that can likely complete the task cleanly on the first pass. Escalate only when ambiguity is high, blast radius warrants it, or a verification check fails.
+2. **Quota Protection**: Offload boilerplate, repetitive edits, log parsing, test scaffolding, and bulk data scripts to **OpenCode free models**, **Direct DeepSeek API**, or **Gemini Helium** before spending **Claude Opus 5.5**, **Gemini Neon**, or **Codex High** quota.
+3. **Strict Worker / Verifier Separation**: Avoid using the same model to both write critical code and approve it. Pair distinct model families (e.g., Gemini Worker + Claude or Codex Verifier; OpenCode/DeepSeek Worker + Gemini Hydrogen/Carbon or Sonnet Verifier).
+4. **Data Privacy & Retention Guardrail**:
+   - **Generally safe for proprietary/private repo code**: `agy` models, `codex` models, Direct DeepSeek API, and OpenCode zero-retention models (`opencode/deepseek-v4.1-flash-free`, `opencode/hy4-flash-free`).
+   - **Public / non-sensitive / sanitized code only**: OpenCode telemetry-logged models (`opencode/nemotron-3.5-lightning-free`, `opencode/nemotron-3.5-super-vl-free`, and stealth models). Do not pass API keys, `.env` files, or proprietary business logic to them.
+
+---
+
+## 2. Reasoning Effort Calibration (`Low` vs. `Medium` vs. `High`)
+
+Every model below operates across three reasoning tiers. Assign the tier based on **ambiguity** and **blast radius**, not output length:
+
+- **`LOW` (Fast Execution / Known Path)**:
+  - **When to use**: Target file(s) are known, exact change is clear, single-file scope, low blast radius, and pass/fail verification is straightforward (lint, typecheck, single unit test).
+  - **Tasks**: Typo/copy fixes, CSS/UI tweaks, renaming symbols, adding type annotations, simple CRUD endpoints, boilerplate generation, formatting, running browser/DOM checks.
+- **`MEDIUM` (Standard Engineering / Default Tier)**:
+  - **When to use**: Normal multi-file feature work, moderate business logic, standard API integrations, writing comprehensive tests, or reviewing scoped diffs.
+  - **Tasks**: Building new components/routes, writing database queries/migrations, wiring state/API hooks, standard bug fixes with clear stack traces, refactoring single modules.
+- **`HIGH` (Deep Architecture / Unknown Root Cause / High Risk)**:
+  - **When to use**: Root cause is unknown, subtle concurrency/race conditions, cross-service architectural design, security/auth/payment logic, performance bottlenecks, or recovering from a failed `medium` attempt.
+  - **Tasks**: System architecture specs, multi-file core refactors, diagnosing intermittent production bugs, SQL/cache optimization, strict security and edge-case audits.
+
+---
+
+## 3. Master Model Capability & Assignment Matrix
+
+### A. Antigravity CLI (`agy`) — Primary Managed Pool
+
+#### 1. Orchestrator (Neon) — `gemini-pro-orchestrator-neon`
+
+- **Core Strength**: Multi-step task decomposition, dependency graph planning, sub-agent delegation, and state tracking. Avoid wasting its tokens writing bulk boilerplate directly.
+- **`low`**: Decomposing simple 2–3 step tasks (e.g., edit file -> run test -> summarize diff) and routing to Helium or OpenCode.
+- **`medium` (Default)**: Coordinating standard multi-file features, assigning parallel worker/verifier pairs, and synthesizing review feedback.
+- **`high`**: Complex end-to-end project orchestration across frontend, backend, infrastructure, and test suites where task dependencies and rollback safety matter most.
+
+#### 2. Gemini 4 Neon — `gemini-4-neon-[low|medium|high]`
+
+- **Core Strength**: Flagship cross-cutting intelligence; well-suited for connecting frontend, backend, edge caching, and system-wide patterns in a single pass.
+- **`low`**: Quick cross-file consistency checks, reviewing small PRs that touch 2–3 layers, or drafting concise technical specs.
+- **`medium`**: Cross-cutting feature implementation (e.g., full-stack feature spanning API + UI + state) and holistic design reviews.
+- **`high`**: High-stakes system architecture, major cross-repo refactors, complex state-machine design, and deep architectural audits.
+
+#### 3. Gemini 4 Hydrogen — `gemini-4-hydrogen-[low|medium|high]`
+
+- **Core Strength**: Primary daily coding workhorse; balanced speed, strong algorithmic reasoning, and reliable multi-file code generation.
+- **`low`**: Fast single-file helper functions, utility scripts, quick bug patches with known causes, and straightforward unit tests.
+- **`medium` (Default)**: Core feature implementation, implementation planning, refactoring modules, and thorough code review of worker outputs.
+- **`high`**: Algorithmic logic, complex data-structure transformations, tricky multi-file debugging, and deep code-quality reviews when preserving Opus quota.
+
+#### 4. Gemini 4 Carbon — `gemini-4-carbon-[low|medium|high]`
+
+- **Core Strength**: Backend specialist; strong at APIs, databases, cloud infrastructure, workers/edge routing, data pipelines, and system integrations.
+- **`low`**: Updating API schemas, environment configs, simple SQL queries, webhook handlers, or CLI/deploy scripts.
+- **`medium` (Default)**: Backend service implementation, REST/GraphQL endpoints, database migrations, caching layers, and integration testing.
+- **`high`**: Distributed data pipelines, high-concurrency backend bottlenecks, complex SQL query tuning, auth/security flows, and infrastructure failure analysis.
+
+#### 5. Gemini Helium — `gemini-helium-[low|medium|high]`
+
+- **Core Strength**: Lightweight, fast execution specialist; helps preserve heavy model quotas while handling rapid iterations and browser verification.
+- **`low` (Default)**: One-line/small-block edits, CSS/styling adjustments, copy updates, linting fixes, and quick DOM/browser verification checks.
+- **`medium`**: Scoped UI component edits, responsive layout fixes, end-to-end browser regression walkthroughs, and multi-file rename/cleanup passes.
+- **`high`**: Diagnosing tricky frontend rendering/CSS layout glitches, complex browser console/network trace checks, and multi-step UI regression verification.
+
+#### 6. Claude Opus 5.5 — `claude-opus-5-5-[low|medium|high]`
+
+- **Core Strength**: Heavyweight reasoning, nuanced architectural judgment, edge-case detection, and independent verification. Use selectively to conserve quota.
+- **`low`**: Targeted sanity-check review on a critical function or refining tricky technical documentation/prompts.
+- **`medium`**: Independent design review of Gemini-authored plans, reviewing high-impact diffs, and resolving nuanced logic bugs.
+- **`high`**: Hardest architectural decisions, stubborn bugs that defeated other models, security/financial-logic audits, and final sign-off on critical releases.
+
+#### 7. Claude Sonnet 5.5 — `claude-sonnet-5-5-[low|medium|high]`
+
+- **Core Strength**: Clean, idiomatic scoped implementation and reliable independent review without burning Opus quota.
+- **`low`**: Clean refactoring of a single file, writing clear docstrings/types, or quick code-style/readability review.
+- **`medium` (Default)**: Scoped feature implementation (1–4 files), writing thorough edge-case tests, and acting as the default independent verifier for Gemini Hydrogen/Carbon work.
+- **`high`**: Complex single-module algorithms, tricky asynchronous/race-condition fixes, and deep independent code audits when Opus is throttled.
+
+---
+
+### B. OpenAI Codex / ChatGPT (`codex`) — Precision & Cross-Vendor Pool
+
+#### 8. OpenAI Codex / GPT-5+ Coding Models — `codex --reasoning [low|medium|high]`
+
+- **Core Strength**: Surgical diff accuracy, terminal/test-loop execution, strict adherence to specs, and cross-vendor verification against Gemini/Claude.
+- **`low`**: Obvious, contained edits where file and line are known; generating shell commands, regexes, config files, and post-refactor cleanup/formatting.
+- **`medium` (Default)**: Standard feature implementation from an approved plan, reproducing and fixing ordinary test failures, and independent PR/diff verification of `agy` outputs.
+- **`high`**: Root-cause investigation when bug location is unknown, complex multi-file refactors, high-risk database/auth changes, and deep security/edge-case audits.
+
+---
+
+### C. OpenCode CLI (`opencode`) & DeepSeek API — Zero-Cost / High-Throughput Pool
+
+#### 9. DeepSeek V4.1 Flash Free — `opencode/deepseek-v4.1-flash-free` (Zero-Retention)
+
+- **Core Strength**: Strong zero-cost general coding worker inside OpenCode; zero data retention helps keep it suitable for private repositories.
+- **`low`**: Boilerplate CRUD generation, JSON/YAML/CSV schema mapping, basic unit tests, and simple script generation.
+- **`medium` (Default)**: Well-scoped utility modules, data parsers/scrapers, API client wrappers, and first-draft feature implementation (verify with Hydrogen/Sonnet/Codex).
+- **`high`**: Multi-step algorithmic scripts, complex regex/parsing pipelines, and localizing bugs in isolated modules before escalating to paid models.
+
+#### 10. Hy4 Flash Free — `opencode/hy4-flash-free` (Zero-Retention, 1M Context, Multimodal)
+
+- **Core Strength**: Large 1M-token context window + image input + zero retention; especially well-suited for ingesting huge logs, large codebases, or screenshots at zero cost.
+- **`low`**: Summarizing large build logs, finding where a symbol/route is defined across a big repo, or extracting text/structure from UI screenshots.
+- **`medium` (Default)**: Cross-file dependency mapping across large directories, analyzing long error stack traces, and checking UI screenshots against layout specs.
+- **`high`**: Whole-repo architectural summarization, tracing data flow across dozens of files, and diagnosing multi-service log dumps.
+
+#### 11. Nemotron 3.5 Lightning & Super VL Free — `opencode/nemotron-3.5-lightning-free` / `nemotron-3.5-super-vl-free`
+
+- **Core Strength**: Fast token generation (`Lightning`) and visual-language UI inspection (`Super VL`). **Constraint**: Telemetry-logged—restrict to public/non-sensitive code.
+- **`low` (Default)**: Rapid scaffolding of public templates, HTML/CSS component drafts, mock data generation, and quick visual layout checks (`Super VL`).
+- **`medium`**: Generating static landing pages, CSS animations, public utility scripts, and visual UI-to-code comparisons (`Super VL`).
+- **`high`**: Bulk synthetic test-case generation and multi-screen visual UI audits on non-sensitive frontend projects.
+
+#### 12. Direct DeepSeek API (Off-Peak UTC Batch Worker)
+
+- **Core Strength**: Very low-cost programmatic batch execution via scripts/pipelines without interactive chat limits.
+- **`low`**: Bulk text/JSON cleaning, metadata tagging, translation, and simple schema validation batches.
+- **`medium` (Default)**: Automated scraper/parser generation, batch unit-test generation across repositories, and offline data-enrichment pipelines.
+- **`high`**: Deep batch code-audit passes, complex data-extraction pipelines, and overnight automated refactoring runs.
+
+---
+
+## 4. Orchestrator Routing Decision Playbook
+
+When a new task arrives, the **Manager / Orchestrator** should run this 4-step routing check before writing code:
+
+1. **Step 1 — Check Privacy & Context Size**:
+   - Contains secrets / proprietary logic? -> Exclude Nemotron/stealth OpenCode models.
+   - Needs >200k tokens of logs/files read at once? -> Start with `opencode/hy4-flash-free` (`medium`/`high`) or `gemini-4-neon-medium` to extract the relevant context slice first.
+2. **Step 2 — Match Task Type to Primary Worker**:
+   - **Frontend / UI / CSS / Browser check**: `gemini-helium-low` (minor), `gemini-helium-medium` (standard), or `opencode/nemotron-3.5-super-vl-free` (public visual check).
+   - **Backend / API / DB / Cloud / Infra**: `gemini-4-carbon-medium` (escalate to `high` for concurrency/perf/security).
+   - **Core Feature / Daily Coding**: `gemini-4-hydrogen-medium` or `codex --reasoning medium` (or `opencode/deepseek-v4.1-flash-free` for self-contained modules).
+   - **Cross-Cutting Full-Stack Feature**: `gemini-4-neon-medium` (plan with `high` if ambiguous).
+   - **Boilerplate / Tests / Parsers / Scrapers**: `opencode/deepseek-v4.1-flash-free` (`medium`) or Direct DeepSeek API.
+3. **Step 3 — Set Reasoning Effort (`Low` / `Medium` / `High`)**:
+   - Known file + obvious edit -> **`low`**
+   - Standard feature / clear bug -> **`medium`**
+   - Unknown root cause / architecture / security / retry after failure -> **`high`**
+4. **Step 4 — Assign Cross-Family Verifier**:
+   - Low-risk `low` edits -> Automated lint/test + `gemini-helium-low` check.
+   - Standard `medium` features -> Pair **Gemini** worker with **`claude-sonnet-5-5-medium`** or **`codex --reasoning medium`** verifier.
+   - High-risk `high` architecture/security/core changes -> Pair **Gemini Neon / Carbon / Codex High** worker with **`claude-opus-5-5-high`** independent audit.
 
 #### Codex (ChatGPT) model selection
 
@@ -112,15 +260,33 @@ avoid MiniMax for large full-UI generations or strict no-tools artifact tasks
 (it stalled/returned no code and ignored no-tools constraints during the typing
 exam trial). Also remember OpenCode hits provider-wide rate limits periodically;
 when it does, switch to AGY `gemini-helium-medium` (focused checks) or
-`gemini-4-hydrogen-medium` (implementation/deeper review), or Codex
-`gpt-6-luna` / `gpt-6.1-terra`.
+`gemini-4-hydrogen-medium` (implementation/deeper review), Codex
+`gpt-6-luna` / `gpt-6.1-terra`, or Kiro CLI (`qwen3-coder-next` / `deepseek-3.2` / `claude-haiku-4.5`).
+
+#### Kiro CLI (`kiro-cli`) model selection
+
+Kiro CLI (`kiro-cli 3.14.0`) runs on its **own separate credit pool** — use it
+to offload work when AGY, Codex, or OpenCode limits are tight, starting with the
+lowest credit multiplier that fits the task. Check available models inside Kiro
+with `/model`.
+
+| Model             | Kiro model ID       | Credit usage | Strong points (best for)                                                              | Weak points / cautions                                                                 |
+| ----------------- | ------------------- | ------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Qwen3 Coder Next  | `qwen3-coder-next`  | `0.05x`      | **Cheapest** — boilerplate edits, small utility patches, test scaffolding, lint fixes | Experimental preview; keep Task Packets small and verify diffs/tests before accepting  |
+| MiniMax M2.1      | `minimax-m2.1`      | `0.15x`      | Lightweight helper tasks and quick scoped formatting/drafts                           | Experimental preview; avoid large full-UI generations or strict no-tools constraints   |
+| DeepSeek V3.2     | `deepseek-3.2`      | `0.25x`      | Low-cost scoped implementation, read-only diff review, edge-case checks               | Experimental preview; verify output with tests/typecheck                               |
+| MiniMax M2.5      | `minimax-m2.5`      | `0.25x`      | Medium scoped coding and straightforward backend/script tasks                         | Avoid large full-UI generations or strict no-tools artifact tasks (see caution above)  |
+| Claude Haiku 4.5  | `claude-haiku-4.5`  | `0.40x`      | Fast, low-cost independent checks, small refactors, and doc/schema sanity reviews     | Lighter reasoning — escalate complex multi-file reviews to Sonnet/Codex                |
+| GLM-5             | `glm-5`             | `0.50x`      | Scoped single-module implementation, API/tool wiring, and focused tests               | Keep Task Packets small to avoid truncation on large generations                       |
+| Auto              | `auto`              | `1.00x`      | Default Kiro routing when you don't want to pick a model manually                     | Costs more than `qwen3-coder-next` / `deepseek-3.2` / `haiku` for simple bounded tasks |
+| Claude Sonnet 4.5 | `claude-sonnet-4.5` | `1.30x`      | Strong independent review & scoped implementation using Kiro's separate quota pool    | **Highest Kiro credit cost** — reserve when AGY Claude quota is low or for hard diffs  |
 
 #### Quick task-to-model routing (save limits)
 
-- **Simple checklist, doc, or single-file sanity check:** OpenCode `nemotron-3.5-lightning-free` → Codex `gpt-6-luna` → AGY `gemini-helium-medium`
+- **Simple checklist, doc, or single-file sanity check:** OpenCode `nemotron-3.5-lightning-free` → Kiro `qwen3-coder-next` (`0.05x`) / `claude-haiku-4.5` (`0.40x`) → Codex `gpt-6-luna` → AGY `gemini-helium-medium`
 - **Visual / screenshot / diagram inspection:** OpenCode `nemotron-3.5-super-vl-free` → AGY `gemini-helium-medium`
-- **Scoped implementation (small Task Packet):** OpenCode `glm-5.3-flash-free` → AGY `gemini-helium-medium` / `gemini-4-hydrogen-medium`
-- **Independent diff / contract / edge-case review:** OpenCode `deepseek-v4-flash-free` → Codex `gpt-6.1-terra` → Codex `gpt-6.2-sol`
+- **Scoped implementation (small Task Packet):** OpenCode `glm-5.3-flash-free` → Kiro `qwen3-coder-next` (`0.05x`) / `deepseek-3.2` (`0.25x`) / `glm-5` (`0.50x`) → AGY `gemini-helium-medium` / `gemini-4-hydrogen-medium`
+- **Independent diff / contract / edge-case review:** OpenCode `deepseek-v4-flash-free` → Kiro `deepseek-3.2` (`0.25x`) / `claude-haiku-4.5` (`0.40x`) / `claude-sonnet-4.5` (`1.30x`) → Codex `gpt-6.1-terra` → Codex `gpt-6.2-sol`
 - **Complex cross-cutting / security / hard debugging:** Codex `gpt-6.3-astra` or AGY `claude-opus-5-5-medium` / `gemini-4-neon-medium`
 
 For headless Codex calls, note that sandboxed environments may block `~/.codex`
@@ -338,6 +504,10 @@ Postgres: notifications → web form (edu/category/DOB) → SQL filter → match
 - If any of these fields are missing or `null` in pasted user input, search the
   official recruitment notice or official board website on the internet to fill
   them accurately; if still unverified, leave `null` and never guess.
+- For AI-assisted job discovery and extraction, use the compact prompt in
+  [docs/RESEARCH_EXTRACTION_PROMPT.md](docs/RESEARCH_EXTRACTION_PROMPT.md) so
+  results match Hodivo's schema, SEO title rules, HTTPS logo validation,
+  deduplicated locations, and direct official `.pdf` paper links.
 
 ## How to work with this developer
 
