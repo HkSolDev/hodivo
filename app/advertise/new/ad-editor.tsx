@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
+  compressAdImage,
   persistAdDraft,
   readAdDraftResponse,
   type SavedAd,
@@ -113,13 +114,42 @@ export function AdEditorWorkspace({
 
   const uploadsRef = useRef(uploads);
   uploadsRef.current = uploads;
+  const jobIdRef = useRef<Record<AdSizeId, number>>({
+    tall: 0,
+    compact: 0,
+    wide: 0,
+  });
+  const abortRef = useRef<Record<AdSizeId, AbortController | null>>({
+    tall: null,
+    compact: null,
+    wide: null,
+  });
+  const pendingCompressionRef = useRef<
+    Record<AdSizeId, Promise<string | null> | null>
+  >({
+    tall: null,
+    compact: null,
+    wide: null,
+  });
+  const isMountedRef = useRef(true);
+
+  function revokeBlobUrl(url: string | undefined) {
+    if (url?.startsWith('blob:')) {
+      URL.revokeObjectURL(url);
+    }
+  }
 
   useEffect(() => {
+    isMountedRef.current = true;
+    const abortControllers = abortRef.current;
     return () => {
+      isMountedRef.current = false;
+      for (const { id } of AD_SIZES) {
+        abortControllers[id]?.abort();
+        abortControllers[id] = null;
+      }
       for (const upload of Object.values(uploadsRef.current)) {
-        if (upload) {
-          URL.revokeObjectURL(upload.url);
-        }
+        revokeBlobUrl(upload?.url);
       }
     };
   }, []);
@@ -132,27 +162,78 @@ export function AdEditorWorkspace({
       return;
     }
 
-    const nextUrl = URL.createObjectURL(file);
+    const jobId = ++jobIdRef.current[sizeId];
+    abortRef.current[sizeId]?.abort();
+    const controller = new AbortController();
+    abortRef.current[sizeId] = controller;
+
+    const previewUrl = URL.createObjectURL(file);
     setUploadErrors((prev) => ({ ...prev, [sizeId]: '' }));
     setUploads((prev) => {
-      const previous = prev[sizeId];
-      if (previous) {
-        URL.revokeObjectURL(previous.url);
-      }
+      revokeBlobUrl(prev[sizeId]?.url);
       return {
         ...prev,
-        [sizeId]: { url: nextUrl, name: file.name },
+        [sizeId]: { url: previewUrl, name: file.name },
       };
     });
+
+    const compression = (async (): Promise<string | null> => {
+      try {
+        const dataUrl = await compressAdImage(file, controller.signal);
+        if (!isMountedRef.current || jobIdRef.current[sizeId] !== jobId) {
+          return null;
+        }
+        setUploads((prev) => {
+          if (prev[sizeId]?.url === previewUrl) {
+            revokeBlobUrl(previewUrl);
+          }
+          return {
+            ...prev,
+            [sizeId]: { url: dataUrl, name: file.name },
+          };
+        });
+        return dataUrl;
+      } catch (err) {
+        if (
+          isMountedRef.current &&
+          jobIdRef.current[sizeId] === jobId &&
+          !controller.signal.aborted
+        ) {
+          const message =
+            err instanceof Error
+              ? err.message
+              : 'Could not prepare the selected image.';
+          setUploads((prev) => {
+            if (prev[sizeId]?.url === previewUrl) {
+              revokeBlobUrl(previewUrl);
+            }
+            return {
+              ...prev,
+              [sizeId]: null,
+            };
+          });
+          setUploadErrors((prev) => ({ ...prev, [sizeId]: message }));
+        }
+        return null;
+      } finally {
+        if (jobIdRef.current[sizeId] === jobId) {
+          pendingCompressionRef.current[sizeId] = null;
+          abortRef.current[sizeId] = null;
+        }
+      }
+    })();
+
+    pendingCompressionRef.current[sizeId] = compression;
   }
 
   function handleRemoveFile(sizeId: AdSizeId) {
+    jobIdRef.current[sizeId] += 1;
+    abortRef.current[sizeId]?.abort();
+    abortRef.current[sizeId] = null;
+    pendingCompressionRef.current[sizeId] = null;
     setUploadErrors((prev) => ({ ...prev, [sizeId]: '' }));
     setUploads((prev) => {
-      const previous = prev[sizeId];
-      if (previous) {
-        URL.revokeObjectURL(previous.url);
-      }
+      revokeBlobUrl(prev[sizeId]?.url);
       return {
         ...prev,
         [sizeId]: null,
@@ -207,6 +288,37 @@ export function AdEditorWorkspace({
     setSaveError('');
     setSaveNotice('');
     try {
+      const resolvedUploads: Record<AdSizeId, AdUploadSummary | null> = {
+        ...uploads,
+      };
+      if (format === 'image') {
+        const snapshotJobIds: Record<AdSizeId, number> = {
+          ...jobIdRef.current,
+        };
+        for (const { id } of AD_SIZES) {
+          const currentUpload = resolvedUploads[id];
+          if (!currentUpload) continue;
+          const pending = pendingCompressionRef.current[id];
+          if (pending) {
+            const dataUrl = await pending;
+            if (
+              !isMountedRef.current ||
+              jobIdRef.current[id] !== snapshotJobIds[id]
+            ) {
+              return;
+            }
+            if (!dataUrl) {
+              setSaveError('Fix the image error before saving.');
+              return;
+            }
+            resolvedUploads[id] = {
+              url: dataUrl,
+              name: currentUpload.name,
+            };
+          }
+        }
+      }
+
       saveId.current ??= crypto.randomUUID();
       await persistAdDraft(
         saveId.current,
@@ -218,8 +330,9 @@ export function AdEditorWorkspace({
           businessName,
           sizes,
         },
-        uploads,
+        resolvedUploads,
       );
+      if (!isMountedRef.current) return;
       window.history.replaceState(
         null,
         '',
@@ -228,11 +341,15 @@ export function AdEditorWorkspace({
       if (continueToSetup) setShowCampaignSetup(true);
       else setSaveNotice('Draft saved.');
     } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : 'Could not save your ad.',
-      );
+      if (isMountedRef.current) {
+        setSaveError(
+          error instanceof Error ? error.message : 'Could not save your ad.',
+        );
+      }
     } finally {
-      setSaving(null);
+      if (isMountedRef.current) {
+        setSaving(null);
+      }
     }
   }
 

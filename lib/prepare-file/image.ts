@@ -6,9 +6,13 @@ export async function fitImage(
   maximumKB: number,
   signal: AbortSignal,
   requirements?: ReturnType<typeof readRequirements>,
+  maxDimension = 1800,
 ) {
   const limit = maximumKB * 1000;
-  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(
+    1,
+    maxDimension / Math.max(bitmap.width, bitmap.height),
+  );
   const fixed = Boolean(requirements?.width);
   let width =
     requirements?.width || Math.max(1, Math.round(bitmap.width * scale));

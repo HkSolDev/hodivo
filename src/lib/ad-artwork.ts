@@ -113,6 +113,27 @@ export async function readAdCampaignArtwork(owner: string, id: string) {
   );
 }
 
+export async function removeAdDraftRevision(
+  owner: string,
+  id: string,
+  revision: string,
+): Promise<void> {
+  if (!adUuid.test(revision)) throw new Error('Invalid artwork revision.');
+  const config = privateR2Config();
+  if (config) {
+    const removed = await requestR2Object(
+      config,
+      'DELETE',
+      adArtworkPrefix('draft', owner, id) + revision,
+    );
+    if (!removed.ok && removed.status !== 404)
+      throw new Error('Could not remove draft artwork.');
+  }
+  await rm(join(adArtworkDirectory('draft', owner, id), revision), {
+    force: true,
+  });
+}
+
 export async function removeAdArtwork(
   kind: ArtworkKind,
   owner: string,
