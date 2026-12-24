@@ -48,6 +48,16 @@ function formatDate(raw: string | null): string | null {
   });
 }
 
+function listingTitle(postName: string): string {
+  const suffix = /\s+(?:\[([^\[\]]+)\]|\(([^()]+)\))\s*$/.exec(postName);
+  const reference = suffix?.[1] ?? suffix?.[2];
+  if (!suffix || !reference ||
+      !/^(?:advt\.?|advertisement)(?:\s+no\.?)?\s*:?\s+(?=[a-z\d./-]*\d)[a-z\d]+(?:[./-][a-z\d]+)*$/i.test(reference.trim())) {
+    return postName;
+  }
+  return postName.slice(0, suffix.index).trimEnd() || postName;
+}
+
 export function JobCard({
   job,
   batchStart,
@@ -56,6 +66,7 @@ export function JobCard({
   preview = false,
   summaryOnly = false,
   homeListing = false,
+  listing = false,
   matchSummary,
   actions,
 }: {
@@ -66,9 +77,23 @@ export function JobCard({
   preview?: boolean;
   summaryOnly?: boolean;
   homeListing?: boolean;
+  listing?: boolean;
   matchSummary?: ReactNode;
   actions?: ReactNode;
 }) {
+  const isListing = preview || homeListing || listing;
+  const title = isListing ? listingTitle(job.postName) : job.postName;
+  const organization = job.organization?.trim() || 'Not specified';
+  const normalizeName = (name: string) =>
+    ` ${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  const showOrganization =
+    !isListing || !normalizeName(title).includes(normalizeName(organization));
+  const organizationLine = showOrganization &&
+    (!preview || (job.organization?.trim() && !/^not specified$/i.test(organization))) && (
+      <p className={styles.organization} data-job-org>
+        {organization}
+      </p>
+    );
   const visitors = job.visitorCount ?? 0;
   const applyBy = formatDate(job.applicationLastDate);
   const detailHref = jobPath(job.id, job.slug);
@@ -96,10 +121,11 @@ export function JobCard({
   if (preview) {
     return (
       <article className={overview.row} data-job-card>
+        {organizationLine}
         <h3 className={overview.title} data-job-title>
           <Link href={detailHref}>
             <DepartmentLogo path={job.departmentLogoPath} />
-            {job.postName}
+            {title}
           </Link>
         </h3>
         <div className={overview.meta}>
@@ -148,7 +174,6 @@ export function JobCard({
     0,
     qualPoints.length - visibleQualPoints.length,
   );
-  const organization = job.organization?.trim() || 'Not specified';
   const appointmentType = job.appointmentType?.trim();
   const hasAppointmentType =
     Boolean(appointmentType) && !/^not specified$/i.test(appointmentType!);
@@ -165,19 +190,17 @@ export function JobCard({
   const body = (
     <>
       <div className={styles.primary}>
-        <p className={styles.organization} data-job-org>
-          {organization}
-        </p>
+        {organizationLine}
         <h3 className={styles.title} data-job-title>
           {compact ? (
             <>
               <DepartmentLogo path={job.departmentLogoPath} />
-              {job.postName}
+              {title}
             </>
           ) : (
             <Link href={detailHref}>
               <DepartmentLogo path={job.departmentLogoPath} />
-              {job.postName}
+              {title}
             </Link>
           )}
         </h3>

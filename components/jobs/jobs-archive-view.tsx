@@ -239,7 +239,7 @@ export async function JobsArchiveView({
 
   const cards = result?.data.map((job, index) => (
     <Fragment key={job.id}>
-      <JobCard job={job} />
+      <JobCard job={job} listing={!hub && !isClosed} />
       {result.data.length >= 6 &&
         (index === 3 || index === 8) &&
         (isClosed ? (
