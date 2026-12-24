@@ -77,6 +77,55 @@ test('listing cards remove only a recognizable advertisement reference', () => {
     /post code B2/,
   );
   assert.match(render('Operator [Advt. 06/2026)'), /Advt. 06\/2026/);
+  assert.match(
+    render(
+      'Consultant — TSA-Hybrid Cell, ICMR [Advt. D-11016/IFD Extramural/2026-27 (E-300443)]',
+    ),
+    />Consultant — TSA-Hybrid Cell, ICMR<\/a>/,
+  );
+  assert.match(
+    render(
+      'Assistant Professor — 48 Posts [Advt. No. 09/2026, Extended Window]',
+    ),
+    />Assistant Professor — 48 Posts<\/a>/,
+  );
+  assert.match(
+    render('Act Apprentice [Advt. No. RRC/ER/Act Apprentices/2026-27]'),
+    />Act Apprentice<\/a>/,
+  );
+  assert.match(
+    render('Graduate Apprentice [F(Re-Advertisement-Apprentice/1)IoT/KU/26]'),
+    />Graduate Apprentice<\/a>/,
+  );
+  assert.match(render('Operator (ES2)'), />Operator \(ES2\)<\/a>/);
+  assert.match(
+    render('Operator [10th/12th Pass]'),
+    />Operator \[10th\/12th Pass\]<\/a>/,
+  );
+  assert.match(
+    render('Operator [SC/ST/OBC]'),
+    />Operator \[SC\/ST\/OBC\]<\/a>/,
+  );
+  assert.match(
+    render('Operator [Advt. No. 02/2026 (ES2)]'),
+    />Operator \(ES2\)<\/a>/,
+  );
+  assert.match(
+    render('Operator [Advt. No. 02/2026 - ES2]'),
+    />Operator \[Advt\. No\. 02\/2026 - ES2\]<\/a>/,
+  );
+  assert.match(
+    render('Operator [Advt. No. 02/2026, Mechanical Trade]'),
+    />Operator \[Advt\. No\. 02\/2026, Mechanical Trade\]<\/a>/,
+  );
+  assert.match(
+    render('Operator [Advt. No. 02/2026, ES II]'),
+    />Operator \[Advt\. No\. 02\/2026, ES II\]<\/a>/,
+  );
+  assert.match(
+    render('Group C Posts [Advt. No. 02/2026 for the post of Clerk]'),
+    />Group C Posts \[Advt\. No\. 02\/2026 for the post of Clerk\]<\/a>/,
+  );
 });
 
 test('homepage job preview distinguishes a zero visitor count from an unknown count', () => {
