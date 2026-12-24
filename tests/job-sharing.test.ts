@@ -53,6 +53,22 @@ test('public previews use individual facts and an absolute shared image', () => 
   );
 });
 
+test('job metadata keeps qualification alternatives and experience readable', () => {
+  const metadata = jobMetadata({
+    id: 'consultant',
+    postName: 'Senior Consultant',
+    educationRequired: 'Senior Consultant: • Any one of: • Master’s degree • B.Tech. • plus • 7 years experience',
+  }, 'https://jobs.example');
+  assert.match(String(metadata.description), /Senior Consultant: Any one of: Master’s degree; B.Tech\.; plus 7 years experience/);
+  assert.doesNotMatch(String(metadata.description), /:;|; plus;/);
+  assert.equal(metadata.openGraph?.description, metadata.description);
+  assert.equal(metadata.twitter?.description, metadata.description);
+  const inlinePlus = jobMetadata({ id: 'two', postName: 'Role', educationRequired: 'Any one of: • Degree • Diploma • plus 7 years experience' });
+  assert.match(String(inlinePlus.description), /Degree; Diploma; plus 7 years experience/);
+  const missing = jobMetadata({ id: 'three', postName: 'Role', educationRequired: null });
+  assert.doesNotMatch(String(missing.description), /undefined|null/);
+});
+
 test('job metadata uses the reviewed SEO title and a job-specific image', () => {
   const metadata = jobMetadata(
     {
@@ -422,6 +438,12 @@ test('jobPostingJsonLd emits complete JobPosting with state/city mapping, suppor
     activeNow,
   );
   assert.ok(jsonLd);
+  const alternatives = jobPostingJsonLd(
+    { ...completeCityJob, educationRequired: 'Role: • Any one of: • Degree • Diploma • plus • 7 years experience' },
+    'https://hodivo.app',
+    activeNow,
+  );
+  assert.match(String(alternatives?.description), /Role: Any one of: Degree; Diploma; plus 7 years experience/);
   assert.equal(jsonLd['@type'], 'JobPosting');
   assert.equal(jsonLd.datePosted, '2026-11-06');
   assert.equal(jsonLd.validThrough, '2026-12-11');
