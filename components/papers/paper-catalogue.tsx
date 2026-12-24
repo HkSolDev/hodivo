@@ -46,6 +46,15 @@ export function PaperCatalogue({ hubs }: { hubs: PaperHubSummaryItem[] }) {
   const [sort, setSort] = useState<PaperHubSort>('az');
   const input = useRef<HTMLInputElement>(null);
   const matches = searchPaperHubs(hubs, query, sort);
+  const isUnfiltered = !query.trim();
+  const groups = sort === 'az' ? groupPaperHubsByLetter(matches) : [];
+  const promoAfterGroupIndex = isUnfiltered
+    ? groups.length >= 4
+      ? 1
+      : groups.length >= 2 && matches.length >= 6
+        ? 0
+        : -1
+    : -1;
 
   return (
     <>
@@ -97,34 +106,56 @@ export function PaperCatalogue({ hubs }: { hubs: PaperHubSummaryItem[] }) {
       </p>
       {sort === 'az' ? (
         <div className={styles.letterGroups}>
-          {groupPaperHubsByLetter(matches).map((group) => (
-            <section
-              key={group.letter}
-              className={styles.letterSection}
-              aria-labelledby={`papers-letter-${group.letter}`}
-            >
-              <h2
-                id={`papers-letter-${group.letter}`}
-                className={styles.letterHeading}
+          {groups.map((group, groupIndex) => (
+            <React.Fragment key={group.letter}>
+              <section
+                className={styles.letterSection}
+                aria-labelledby={`papers-letter-${group.letter}`}
               >
-                {group.letter}
-              </h2>
-              <div className={styles.hubGrid}>
-                {group.hubs.map((hub) => (
-                  <HubCard key={hub.examKey} hub={hub} />
-                ))}
-              </div>
-            </section>
+                <h2
+                  id={`papers-letter-${group.letter}`}
+                  className={styles.letterHeading}
+                >
+                  {group.letter}
+                </h2>
+                <div className={styles.hubGrid}>
+                  {group.hubs.map((hub) => (
+                    <HubCard key={hub.examKey} hub={hub} />
+                  ))}
+                </div>
+              </section>
+              {groupIndex === promoAfterGroupIndex ? (
+                <div className={styles.adBuffer}>
+                  <DisplayAdPlacement
+                    placement="paper-catalogue-promo"
+                    houseAd
+                  />
+                </div>
+              ) : null}
+            </React.Fragment>
           ))}
         </div>
       ) : (
         <div className={styles.hubGrid}>
-          {matches.map((hub) => (
-            <HubCard key={hub.examKey} hub={hub} />
+          {matches.map((hub, index) => (
+            <React.Fragment key={hub.examKey}>
+              <HubCard hub={hub} />
+              {isUnfiltered && matches.length >= 8 && index === 5 ? (
+                <div
+                  className={styles.adBuffer}
+                  style={{ gridColumn: '1 / -1' }}
+                >
+                  <DisplayAdPlacement
+                    placement="paper-catalogue-promo"
+                    houseAd
+                  />
+                </div>
+              ) : null}
+            </React.Fragment>
           ))}
         </div>
       )}
-      {!query.trim() && matches.length > 0 ? (
+      {isUnfiltered && matches.length > 0 ? (
         <DisplayAdPlacement
           placement="paper-catalogue"
           slotId={PAPERS_AD_SLOT}

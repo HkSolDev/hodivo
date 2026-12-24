@@ -1400,6 +1400,10 @@
   margin-block: var(--space-2);
 }
 
+.adPreviewFrame:has(:global(.adsbygoogle[data-ad-status='unfilled'])) {
+  display: none;
+}
+
 .adPreviewLabel {
   justify-self: start;
   margin: 0;

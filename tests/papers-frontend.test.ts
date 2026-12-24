@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import React from 'react';
 import { tsImport } from 'tsx/esm/api';
@@ -784,5 +785,41 @@ test('paperDetailMetadata builds clean descriptions without duplicates or wrong 
   assert.equal(
     clatBoth.description,
     'Read CLAT UG 2027 – Question Paper with Answer Key with fast mobile PDF preview.',
+  );
+});
+
+test('paper catalogue, hub, and detail pages separate Google AdSense and Hodivo Direct slots', async () => {
+  const [catalogue, hub, detail] = await Promise.all([
+    readFile(
+      new URL('../components/papers/paper-catalogue.tsx', import.meta.url),
+      'utf8',
+    ),
+    readFile(
+      new URL('../components/papers/paper-hub-catalogue.tsx', import.meta.url),
+      'utf8',
+    ),
+    readFile(
+      new URL('../app/papers/[examKey]/[paperSlug]/page.tsx', import.meta.url),
+      'utf8',
+    ),
+  ]);
+
+  assert.match(catalogue, /placement="paper-catalogue"/);
+  assert.match(catalogue, /slotId=\{PAPERS_AD_SLOT\}/);
+  assert.match(catalogue, /placement="paper-catalogue-promo"/);
+  assert.match(catalogue, /houseAd/);
+
+  assert.match(hub, /index === 5 \|\| index === 10/);
+  assert.match(hub, /slotId=\{PAPERS_AD_SLOT\}/);
+  assert.match(hub, /houseAd=\{index === 10\}/);
+  assert.match(hub, /placement="paper-hub-promo"/);
+
+  assert.match(
+    detail,
+    /className=\{styles\.adBuffer\}>\s*<DisplayAdPlacement placement="paper-detail" slotId=\{PAPERS_AD_SLOT\} \/>/,
+  );
+  assert.match(
+    detail,
+    /className=\{styles\.adBuffer\}>\s*<DisplayAdPlacement placement="paper-detail-promo" \/>/,
   );
 });

@@ -20,6 +20,8 @@ import {
   homeStudyResourceSlots,
 } from '@/frontend/home-view';
 import {
+  adNetworkMeta,
+  hodivoDirectSize,
   planHomeFeedAdPreview,
   FeedPlacementPromo,
   GoogleAdSlotPreview,
@@ -159,36 +161,42 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
         const recommendation = resources.get(index);
         const showAd = previewPlan?.adIndices.has(index) ?? false;
         const googleSlot = previewPlan?.googleAdIndices.has(index) ?? false;
+        const showDirectSlot = showAd && !googleSlot;
+        const showGoogleSlot =
+          showAd && googleSlot && (showLiveAds || localAdPreview);
+        const { network, label } = adNetworkMeta(!googleSlot);
         return (
           <Fragment key={item.id}>
             {renderItem(item)}
-            {showAd && (
+            {(showGoogleSlot || showDirectSlot) && (
               <End
                 className={styles.resourceRow}
                 data-ad-preview={localAdPreview ? 'true' : undefined}
                 data-ad-placement={`home-${pageType}`}
+                data-ad-size={
+                  googleSlot ? undefined : hodivoDirectSize(`home-${pageType}`)
+                }
               >
                 <aside
                   className={styles.feedAdFrame}
-                  aria-label="Advertisement"
+                  aria-label={label}
+                  data-ad-network={network}
                 >
-                  <p className={styles.feedAdLabel}>Advertisement</p>
-                  {showLiveAds && googleSlot ? (
+                  <p className={styles.feedAdLabel}>{label}</p>
+                  {googleSlot && showLiveAds ? (
                     <AdSenseDisplayAd slotId={HOME_FEED_AD_SLOT_ID} />
-                  ) : localAdPreview ? (
-                    <HodivoPilotAd
-                      placement={`home-${pageType}`}
-                      fallback={
-                        googleSlot ? (
-                          <GoogleAdSlotPreview />
-                        ) : (
-                          <FeedPlacementPromo />
-                        )
-                      }
-                    />
-                  ) : (
-                    <FeedPlacementPromo />
-                  )}
+                  ) : googleSlot && localAdPreview ? (
+                    <GoogleAdSlotPreview />
+                  ) : !googleSlot ? (
+                    localAdPreview ? (
+                      <HodivoPilotAd
+                        placement={`home-${pageType}`}
+                        fallback={<FeedPlacementPromo />}
+                      />
+                    ) : (
+                      <FeedPlacementPromo />
+                    )
+                  ) : null}
                 </aside>
               </End>
             )}

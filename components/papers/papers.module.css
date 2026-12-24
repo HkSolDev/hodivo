@@ -445,3 +445,7 @@
   margin-top: 0;
   max-width: min(100%, 24rem);
 }
+
+.adBuffer {
+  margin-block: var(--space-5);
+}

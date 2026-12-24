@@ -222,7 +222,9 @@ export default async function PaperDetailPage(props: {
         </p>
       )}
 
-      <DisplayAdPlacement placement="paper-detail" slotId={PAPERS_AD_SLOT} />
+      <div className={styles.adBuffer}>
+        <DisplayAdPlacement placement="paper-detail" slotId={PAPERS_AD_SLOT} />
+      </div>
 
       <CommunityPrompt placement="paper-detail" />
 
@@ -259,7 +261,9 @@ export default async function PaperDetailPage(props: {
         </section>
       ) : null}
       {previewQuestions.length + jobs.length >= 3 && (
-        <DisplayAdPlacement placement="paper-detail-promo" />
+        <div className={styles.adBuffer}>
+          <DisplayAdPlacement placement="paper-detail-promo" />
+        </div>
       )}
     </div>
   );
