@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { QualificationPoints } from '../components/jobs/qualification-points.tsx';
 import {
   JobDetailContent,
   type JobDetailData,
@@ -1335,4 +1336,17 @@ test('structured qualification routes open behind the overview Read more control
     preview,
     /<\/summary>[\s\S]*Degree from a recognized university[\s\S]*Three years of relevant experience/,
   );
+});
+
+test('qualification connectors stay with the following requirement', () => {
+  const render = (points: string[]) => renderToStaticMarkup(createElement(QualificationPoints, {
+    points,
+    singleClassName: 'single',
+    listClassName: 'list',
+  }));
+  assert.match(render(['plus', 'Computer knowledge']), /plus Computer knowledge/);
+  assert.match(render(['Degree or diploma', 'plus']), /plus/);
+  assert.match(render(['plus', 'or']), /<li>plus<\/li><li>or<\/li>/);
+  assert.match(render(['plus', 'plus']), /<li>plus<\/li><li>plus<\/li>/);
+  assert.match(render(['Degree or diploma', 'plus', 'Experience', 'plus', 'Computer knowledge']), /Read more/);
 });

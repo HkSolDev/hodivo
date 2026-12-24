@@ -25,7 +25,7 @@ function PointText({ point }: { point: string }) {
 }
 
 export function QualificationPoints({
-  points,
+  points: rawPoints,
   singleClassName,
   listClassName,
   collapsedClassName,
@@ -36,6 +36,14 @@ export function QualificationPoints({
   collapsedClassName?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const points: string[] = [];
+  for (const point of rawPoints) {
+    if (points.length && /^plus$/i.test(points[points.length - 1]) && !/^(?:plus|or)$/i.test(point)) {
+      points[points.length - 1] += ` ${point}`;
+    } else {
+      points.push(point);
+    }
+  }
 
   if (!points.length) return null;
 
