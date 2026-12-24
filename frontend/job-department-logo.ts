@@ -5,6 +5,30 @@ export function isJobDepartmentLogoPath(value: unknown): value is string {
   );
 }
 
+export function isJobDepartmentLogoUrl(value: unknown): value is string {
+  if (isJobDepartmentLogoPath(value)) return true;
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+    return (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      host.includes('.') &&
+      !host.includes(':') &&
+      !/^[0-9.]+$/.test(host) &&
+      host !== 'localhost' &&
+      !host.endsWith('.localhost') &&
+      !host.endsWith('.local') &&
+      !host.endsWith('.internal') &&
+      !host.endsWith('.test')
+    );
+  } catch {
+    return false;
+  }
+}
+
 // Only add exact keys with reviewed issuer evidence and bundled assets.
 const recruitmentIssuerLogos = new Map<string, string>();
 const paperExamIssuerLogos = new Map<string, string>();

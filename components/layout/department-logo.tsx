@@ -1,5 +1,7 @@
-import React from 'react';
-import { isJobDepartmentLogoPath } from '../../frontend/job-department-logo';
+'use client';
+
+import React, { useState } from 'react';
+import { isJobDepartmentLogoUrl } from '../../frontend/job-department-logo';
 import styles from './department-logo.module.css';
 
 export function DepartmentLogo({
@@ -9,9 +11,24 @@ export function DepartmentLogo({
   path?: string | null;
   size?: number;
 }) {
-  if (!isJobDepartmentLogoPath(path)) return null;
+  const [failedPath, setFailedPath] = useState<string | null>(null);
+  if (!isJobDepartmentLogoUrl(path) || failedPath === path) return null;
 
+  const isExternal = path.startsWith('https://');
   return (
-    <img className={styles.logo} src={path} alt="" width={size} height={size} />
+    <img
+      ref={(node) => {
+        if (node && node.complete && node.naturalWidth === 0) {
+          setFailedPath(path);
+        }
+      }}
+      className={styles.logo}
+      src={path}
+      alt=""
+      width={size}
+      height={size}
+      referrerPolicy={isExternal ? 'no-referrer' : undefined}
+      onError={() => setFailedPath(path)}
+    />
   );
 }

@@ -244,6 +244,23 @@ test('job rows show only a reviewed decorative department logo', () => {
       /<img[^>]*src="\/job-logos\/example.png"[^>]*alt=""/,
     );
     assert.doesNotMatch(render(null), /<img/);
-    assert.doesNotMatch(render('https://example.com/logo.png'), /<img/);
+    assert.match(
+      render('https://example.com/logo.png'),
+      /<img[^>]*src="https:\/\/example\.com\/logo\.png"/,
+    );
+    assert.match(
+      render('https://example.com/logo.png'),
+      /referrerPolicy="no-referrer"/i,
+    );
+    assert.doesNotMatch(render('http://example.com/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://127.0.0.1/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://[::1]/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://localhost./logo.png'), /<img/);
+    assert.doesNotMatch(render('https://service.local/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://service.local./logo.png'), /<img/);
+    assert.doesNotMatch(
+      render('https://user:pass@example.com/logo.png'),
+      /<img/,
+    );
   }
 });

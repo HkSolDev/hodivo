@@ -3,7 +3,7 @@ import {
   PostGroup,
   type Prisma,
 } from '../../generated/prisma/index.js';
-import { isJobDepartmentLogoPath } from '../../frontend/job-department-logo.js';
+import { isJobDepartmentLogoUrl } from '../../frontend/job-department-logo.js';
 import { isEligibilityRules } from '../schemas/eligibility-rules.js';
 import { slugifySegment } from './job-slug.js';
 import {
@@ -812,11 +812,11 @@ export function validateImportItem(
   const departmentLogoPath = post.departmentLogoPath;
   if (
     departmentLogoPath != null &&
-    !isJobDepartmentLogoPath(departmentLogoPath)
+    !isJobDepartmentLogoUrl(departmentLogoPath)
   ) {
     throw new ImportItemError(
       'invalid_department_logo',
-      'departmentLogoPath must refer to a reviewed image under /job-logos/.',
+      'departmentLogoPath must refer to a reviewed image under /job-logos/ or an HTTPS URL.',
     );
   }
 
