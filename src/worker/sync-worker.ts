@@ -1178,6 +1178,8 @@ export async function runBackfill(
   attempts: number;
   examPapers: number;
   recruitmentUpdates: number;
+  mockTestSets: number;
+  mockTestAttempts: number;
 }> {
   if (master === slave) {
     throw new Error('SLAVE_DATABASE_URL must differ from DATABASE_URL.');
@@ -1281,8 +1283,35 @@ export async function runBackfill(
     where: versionIds.length > 0 ? { id: { notIn: versionIds } } : {},
   });
 
+  const [masterMockTestSets, masterMockTestAttempts] = await Promise.all([
+    master.mockTestSet.findMany({ select: { id: true } }),
+    master.mockTestAttempt.findMany({ select: { id: true } }),
+  ]);
+  const mockTestSetIds = masterMockTestSets.map((row) => row.id);
+  const mockTestAttemptIds = masterMockTestAttempts.map((row) => row.id);
+
+  // Prune stale attempts then sets before upserting to avoid (examKey, setSlug)
+  // collisions and avoid deleting newly synced rows created during backfill.
+  await slave.mockTestAttempt.deleteMany({
+    where:
+      mockTestAttemptIds.length > 0
+        ? { id: { notIn: mockTestAttemptIds } }
+        : {},
+  });
+  await slave.mockTestSet.deleteMany({
+    where: mockTestSetIds.length > 0 ? { id: { notIn: mockTestSetIds } } : {},
+  });
+
+  for (const id of mockTestSetIds) {
+    await syncMockTestSet(id, master, slave);
+  }
+  for (const id of mockTestAttemptIds) {
+    await syncMockTestAttempt(id, master, slave);
+  }
+
   await notifyJobsRevalidated(env);
   await notifyPapersRevalidated(env);
+  await notifyMockTestsRevalidated(env);
 
   return {
     sources: sourceIds.length,
@@ -1290,6 +1319,8 @@ export async function runBackfill(
     attempts: attemptIds.length,
     examPapers: paperIds.length,
     recruitmentUpdates: updateIds.length,
+    mockTestSets: mockTestSetIds.length,
+    mockTestAttempts: mockTestAttemptIds.length,
   };
 }
 

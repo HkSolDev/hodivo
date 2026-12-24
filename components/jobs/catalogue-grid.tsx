@@ -74,7 +74,8 @@ export async function fetchPublicJobs(
     const response = await fetch(
       `${getJobsBackendUrl()}/api/jobs/visitors/counts?${params}`,
       {
-        next: { revalidate: 300 },
+        // Aligned with the 30-minute Cloudflare job-visitor refresh cron.
+        next: { revalidate: 1680 },
         signal: AbortSignal.timeout(1000),
       },
     );
