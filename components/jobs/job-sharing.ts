@@ -143,15 +143,16 @@ function formatJobFallbackTitle(
     .trimEnd()}…`;
 }
 
-function formatQualificationSummary(text: string | null | undefined): string | undefined {
+function formatQualificationSummary(
+  text: string | null | undefined,
+): string | undefined {
   const points = splitQualificationPoints(text);
   if (!points.length) return text?.trim() || undefined;
 
   return points.reduce((summary, point) => {
     if (!summary) return point;
-    const separator = /:$/.test(summary) || /\bplus$/i.test(summary)
-      ? ' '
-      : '; ';
+    const separator =
+      /:$/.test(summary) || /\b(?:plus|or|and)$/i.test(summary) ? ' ' : '; ';
     return summary + separator + point;
   }, '');
 }
