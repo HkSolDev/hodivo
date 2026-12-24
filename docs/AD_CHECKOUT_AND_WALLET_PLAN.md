@@ -17,7 +17,7 @@ Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for imp
 | **A2** | Server-side R2 `CopyObject` for campaign artwork | **Done** | `7ceaa32` |
 | **A3** | Preload Razorpay, prefill email, and polish editor/checkout UI | **Done** | `37c5bac` |
 | **A4** | Checkout recovery and confirmation states | **Done** | `4c2f507` |
-| **A5** | Money handling tightening and Plan A release gate | **Done** (pending commit) | — |
+| **A5** | Money handling tightening and Plan A release gate | **Done** | `290ff62` |
 | **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet | Parked | — |
 
 > **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. Plan B remains parked until Plan A ships and B1 written sign-offs are complete.
@@ -215,7 +215,7 @@ On a release-equivalent local stack, follow draft save → campaign creation →
 **Exit gate**  
 Approve Plan A for shipment after focused tests, lint, typecheck, and the end-to-end checks pass. After authorized deployment, verify the running frontend, API, and worker revisions and the approved checkout flow. Record live evidence before starting Plan B implementation.
 
-**Status & What Actually Happened — Done (pending commit)**
+**Status & What Actually Happened — Done (`290ff62`)**
 
 - *What changed:*
   - `lib/advertise/campaign-budget.ts` — Updated `formatCampaignMoney()` to round finite fractional paise (`Math.round`), return `'₹0.00'` for non-finite values and `-0`/`-0.2`, and split the minus sign before `BigInt` conversion (e.g., `-150` → `'-₹1.50'`). Updated `getCampaignDelivery()` to truncate finite paise (`0` for non-finite) and clamp `views`, `clicks`, and `viewsWithOneClick` to `0` below `CLICK_COST_PAISE` (`50`).
@@ -361,4 +361,4 @@ Approve launch after B1 sign-offs, both database migrations, worker replay, Test
 
 ---
 
-Plan A steps **A1–A4** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`). **A5** is implemented and pending commit. Plan B steps **B1–B5** remain parked until Plan A release checks and B1 written sign-offs are complete.
+Plan A steps **A1–A5** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`, `290ff62`). Plan B steps **B1–B5** remain parked until Plan A release checks and B1 written sign-offs are complete.
