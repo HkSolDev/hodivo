@@ -46,20 +46,20 @@ test('the reusable renderer uses the supplied display unit', () => {
   assert.match(html, /data-full-width-responsive="true"/);
   assert.match(
     html,
-    /<\/ins><div[^>]+>.*Your ad could appear here.*href="\/advertise"[^>]*>Preview your ad<\/a>/,
+    /<\/ins><div[^>]+>.*Show your ad here from ₹1.*href="\/advertise"[^>]*>Advertise from ₹1<\/a>/,
   );
 });
 
 test('the shared AdSense fallback mirrors the preview placement copy', () => {
   for (const [placement, headline] of [
-    ['sidebar', /Reach exam aspirants/],
-    ['bottom', /Have something exam aspirants would find useful/],
+    ['sidebar', /Promote on Hodivo/],
+    ['bottom', /Got something to promote/],
   ] as const) {
     const html = renderToStaticMarkup(
       createElement(AdSenseDisplayAd, { slotId: '1234567890', placement }),
     );
     assert.match(html, headline);
-    assert.match(html, /href="\/advertise"[^>]*>Preview your ad<\/a>/);
+    assert.match(html, /href="\/advertise"[^>]*>Advertise from ₹1<\/a>/);
   }
   const css = readFileSync(
     'components/ads/adsense-display-ad.module.css',
@@ -318,10 +318,10 @@ test('AdPlacementPreviewBox renders visitor-facing copy without AdSense scripts'
     createElement(AdPlacementPreviewBox, { placement: 'inline' }),
   );
   assert.match(markup, /Advertisement/);
-  assert.match(markup, /Your ad could appear here/);
-  assert.match(markup, /Have something exam aspirants would find useful/);
+  assert.match(markup, /Show your ad here from ₹1/);
+  assert.match(markup, /Got something to promote/);
   assert.doesNotMatch(markup, /Ad placement preview|safe tap|100 px/);
-  assert.match(markup, /href="\/advertise"[^>]*>Preview your ad<\/a>/);
+  assert.match(markup, /href="\/advertise"[^>]*>Advertise from ₹1<\/a>/);
   assert.match(markup, /data-ad-placement="inline"/);
   assert.doesNotMatch(markup, /googlesyndication|adsbygoogle|ca-pub-/i);
 });
@@ -333,10 +333,10 @@ test('larger ad previews explain the audience and benefit', () => {
   const bottom = renderToStaticMarkup(
     createElement(AdPlacementPreviewBox, { placement: 'bottom' }),
   );
-  assert.match(sidebar, /Reach exam aspirants/);
-  assert.match(sidebar, /Showcase your course, service, or study material/);
-  assert.match(bottom, /Have something exam aspirants would find useful/);
-  assert.match(bottom, /See how it could appear on Hodivo/);
+  assert.match(sidebar, /Promote on Hodivo/);
+  assert.match(sidebar, /YouTube channel, app, website, coaching, or product/);
+  assert.match(bottom, /Got something to promote/);
+  assert.match(bottom, /Goes live right after payment — pause anytime/);
 });
 
 test('Job Detail uses the responsive unit in the viewport-selected placement', () => {

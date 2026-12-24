@@ -9,7 +9,8 @@ import {
   removeAdDraftRevision,
   writeAdArtwork,
 } from '../src/lib/ad-artwork.js';
-import { parseAdDraft } from '../src/lib/ad-draft.js';
+import { decodeJpegDataUrl, parseAdDraft } from '../src/lib/ad-draft.js';
+import { AD_IMAGE_LIMIT_KB } from '../lib/advertise/ad-sizes.js';
 import { registerAdDraftRoutes } from '../src/routes/ad-drafts.js';
 
 const VALID_JPEG = `data:image/jpeg;base64,${Buffer.from([
@@ -476,4 +477,33 @@ test('GET /api/ad-drafts keeps committed artworkRemovedAt when post-commit R2 cl
   const body = res.json() as Array<{ draftId: string; headline: string }>;
   assert.equal(body.length, 1);
   assert.equal(body[0].draftId, activeDraftId);
+});
+
+test('decodeJpegDataUrl accepts valid JPEG data URLs and rejects bad prefixes, non-JPEG bytes, and oversize payloads', () => {
+  const decoded = decodeJpegDataUrl(VALID_JPEG);
+  assert.ok(Buffer.isBuffer(decoded));
+  assert.equal(decoded[0], 0xff);
+  assert.equal(decoded[1], 0xd8);
+  assert.equal(decoded.at(-2), 0xff);
+  assert.equal(decoded.at(-1), 0xd9);
+
+  assert.equal(decodeJpegDataUrl(null), null);
+  assert.equal(decodeJpegDataUrl(123), null);
+  assert.equal(
+    decodeJpegDataUrl(
+      `data:image/png;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0xff, 0xd9]).toString('base64')}`,
+    ),
+    null,
+  );
+  assert.equal(decodeJpegDataUrl('data:image/jpeg;base64,PHN2Zz4='), null);
+  const oversized = Buffer.alloc(AD_IMAGE_LIMIT_KB * 1000 + 1, 0);
+  oversized[0] = 0xff;
+  oversized[1] = 0xd8;
+  oversized[2] = 0xff;
+  oversized[oversized.length - 2] = 0xff;
+  oversized[oversized.length - 1] = 0xd9;
+  assert.equal(
+    decodeJpegDataUrl(`data:image/jpeg;base64,${oversized.toString('base64')}`),
+    null,
+  );
 });

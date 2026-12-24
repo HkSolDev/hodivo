@@ -48,8 +48,8 @@ export function CreateAdButton({ inEditor = false }: { inEditor?: boolean }) {
       )}
       <SignInDialog
         dialog={dialog}
-        title="Get ready to advertise on Hodivo"
-        message="Sign in to add your image and link and preview your ad."
+        title="Launch your ad on Hodivo"
+        message="Sign in to create and launch your ad from ₹1."
         returnPath={editorPath}
       >
         <button

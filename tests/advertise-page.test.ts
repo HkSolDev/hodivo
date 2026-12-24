@@ -13,7 +13,7 @@ test('advertising sample renders three contextual placement previews without an 
   assert.doesNotMatch(header, /mailto:|Privacy policy|Advertising terms/);
   assert.doesNotMatch(html, /facebook\.com\/profile\.php/);
   assert.match(html, /Create an ad.*Between exam results/);
-  assert.match(html, /Get ready to advertise on Hodivo/);
+  assert.match(html, /Launch your ad on Hodivo/);
   assert.match(html, /<dialog[^>]*aria-labelledby="[^"]+"/);
   assert.match(
     html,
@@ -50,7 +50,7 @@ test('footer links to the advertising policy and Terms carries the paid campaign
   );
   assert.match(
     terms.split('id="advertising"')[1],
-    /href="mailto:ads@alerts\.hodivo\.app\?subject=[^"]+">Apply to run a paid campaign/,
+    /no\s+pre-launch review queue[\s\S]*href="mailto:ads@alerts\.hodivo\.app\?subject=[^"]+">ads@alerts\.hodivo\.app<\/a>/,
   );
 });
 
@@ -611,4 +611,78 @@ test('the campaign budget shows the reach estimate before the single checkout ac
     /In Live Mode, Razorpay will charge the campaign amount if you confirm payment\. Your ad will not run while delivery is paused\.[\s\S]*mailto:ads@alerts\.hodivo\.app[\s\S]*Continue to checkout/,
   );
   assert.doesNotMatch(html, /Prepare checkout|Payment summary/);
+});
+
+test('CampaignList links each campaign headline to its detail page and shows private preview copy', async () => {
+  const { CampaignList } =
+    await import('../app/advertise/my-ads/campaign-list');
+  const html = renderToStaticMarkup(
+    createElement(CampaignList, {
+      campaigns: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          draftId: '22222222-2222-4222-8222-222222222222',
+          headline: 'Private preview campaign',
+          budgetPaise: 10000,
+          fundedPaise: 10000,
+          spentPaise: 0,
+          remainingPaise: 10000,
+          checkoutStarted: true,
+          status: 'funded',
+        },
+      ],
+    }),
+  );
+  assert.match(
+    html,
+    /<a href="\/advertise\/my-ads\/11111111-1111-4111-8111-111111111111"><strong>Private preview campaign<\/strong><\/a>/,
+  );
+  assert.doesNotMatch(html, /Ad delivery is currently paused\./);
+  assert.match(
+    html,
+    /Funded campaigns show in private preview here\. Direct site delivery is rolling out next\./,
+  );
+});
+
+test('CampaignDetailView renders status badge, destination link, size tabs, and artwork preview', async () => {
+  const { CampaignDetailView } =
+    await import('../app/advertise/my-ads/[id]/campaign-detail');
+  const html = renderToStaticMarkup(
+    createElement(CampaignDetailView, {
+      campaign: {
+        id: '11111111-1111-4111-8111-111111111111',
+        draftId: '22222222-2222-4222-8222-222222222222',
+        headline: 'Spring Coaching',
+        budgetPaise: 50000,
+        fundedPaise: 50000,
+        spentPaise: 10000,
+        remainingPaise: 40000,
+        qualifiedViews: 42,
+        qualifiedClicks: 3,
+        checkoutStarted: true,
+        status: 'funded',
+        format: 'image',
+        sizes: ['compact', 'wide'],
+        hasArtwork: true,
+        businessName: 'Hodivo Prep',
+        description: 'Daily mock tests',
+        destinationUrl: 'https://hodivo.app/papers',
+        destinationHostname: 'hodivo.app',
+      },
+    }),
+  );
+  assert.match(html, /href="\/advertise\/my-ads"/);
+  assert.match(html, /<h1>Spring Coaching<\/h1>/);
+  assert.match(html, />Funded</);
+  assert.match(
+    html,
+    /<a href="https:\/\/hodivo\.app\/papers" target="_blank" rel="noopener noreferrer">hodivo\.app<\/a>/,
+  );
+  assert.match(html, /role="tab"[^>]*>Compact banner<\/button>/);
+  assert.match(html, /role="tab"[^>]*>Wide banner<\/button>/);
+  assert.match(
+    html,
+    /src="\/api\/ad-campaigns\/11111111-1111-4111-8111-111111111111\/artwork\/compact"/,
+  );
+  assert.match(html, /Placement preview/);
 });

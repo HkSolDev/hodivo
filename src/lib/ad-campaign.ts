@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto';
+import { AD_SIZES } from '../../lib/advertise/ad-sizes.js';
 import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma, prismaRead } from '../db.js';
 import { publishAdvertiserChanges } from './ad-replica.js';
 import { recordSyncOutbox } from './sync-outbox.js';
 import { lockOwnedCampaign } from './ad-campaign-reservation.js';
+import { decodeJpegDataUrl } from './ad-draft.js';
 import {
   adUuid,
   copyAdDraftArtworkToCampaign,
   getAdDraftCutoff,
+  readAdCampaignArtwork,
   removeAdArtwork,
 } from './ad-artwork.js';
 
@@ -28,11 +31,7 @@ export function parseCampaignRequest(body: unknown) {
 
 type CampaignInput = NonNullable<ReturnType<typeof parseCampaignRequest>>;
 
-// Builds the UI-safe campaign summary. checkoutStarted is true only when a real
-// Razorpay order ID exists — either on paymentOrder.providerOrderId or, for
-// backward compatibility, on legacy razorpayOrderId (not on a preparing/rejected
-// reservation row) — so /confirm is only offered when an order can be checked.
-export function campaignSummary(row: {
+type CampaignSummaryRow = {
   id: string;
   draftId: string;
   creative: unknown;
@@ -43,7 +42,45 @@ export function campaignSummary(row: {
   qualifiedClicks?: number;
   razorpayOrderId: string | null;
   paymentOrder: { providerOrderId: string | null } | null;
-}) {
+};
+
+export const validAdSizes = new Set<string>(AD_SIZES.map(({ id }) => id));
+
+// Caps URL length at 2048 chars (common browser/proxy limit) and allows only
+// credential-free https: URLs so preview links stay safe to render.
+function safeHttpsDestination(value: unknown): {
+  destinationUrl: string;
+  destinationHostname: string;
+} {
+  if (typeof value !== 'string')
+    return { destinationUrl: '', destinationHostname: '' };
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 2048)
+    return { destinationUrl: '', destinationHostname: '' };
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol !== 'https:' ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password
+    ) {
+      return { destinationUrl: '', destinationHostname: '' };
+    }
+    return {
+      destinationUrl: trimmed,
+      destinationHostname: parsed.hostname,
+    };
+  } catch {
+    return { destinationUrl: '', destinationHostname: '' };
+  }
+}
+
+// Builds the UI-safe campaign summary. checkoutStarted is true only when a real
+// Razorpay order ID exists — either on paymentOrder.providerOrderId or, for
+// backward compatibility, on legacy razorpayOrderId (not on a preparing/rejected
+// reservation row) — so /confirm is only offered when an order can be checked.
+export function campaignSummary(row: CampaignSummaryRow) {
   const creative = row.creative;
   const headline =
     creative &&
@@ -72,6 +109,46 @@ export function campaignSummary(row: {
   };
 }
 
+// Extends campaignSummary with sanitized creative metadata so owners can
+// preview their saved campaign without exposing raw storage keys or unsafe URLs.
+export function campaignDetail(row: CampaignSummaryRow) {
+  const creative =
+    row.creative &&
+    typeof row.creative === 'object' &&
+    !Array.isArray(row.creative)
+      ? (row.creative as Record<string, unknown>)
+      : null;
+  const format =
+    creative?.format === 'image' ? ('image' as const) : ('text' as const);
+  const rawSizes = Array.isArray(creative?.sizes) ? creative.sizes : [];
+  const sizes = Array.from(
+    new Set(
+      rawSizes.filter(
+        (size): size is string =>
+          typeof size === 'string' && validAdSizes.has(size),
+      ),
+    ),
+  );
+  const hasArtwork = creative?.hasArtwork === true;
+  const businessName =
+    typeof creative?.businessName === 'string' ? creative.businessName : '';
+  const description =
+    typeof creative?.description === 'string' ? creative.description : '';
+  const { destinationUrl, destinationHostname } = safeHttpsDestination(
+    creative?.destinationUrl,
+  );
+  return {
+    ...campaignSummary(row),
+    format,
+    sizes,
+    hasArtwork,
+    businessName,
+    description,
+    destinationUrl,
+    destinationHostname,
+  };
+}
+
 // Lists the advertiser's campaigns from the read replica, including the linked
 // paymentOrder's providerOrderId so checkoutStarted reflects real Razorpay orders.
 export async function listLocalCampaigns(authUserId: string) {
@@ -81,6 +158,74 @@ export async function listLocalCampaigns(authUserId: string) {
     orderBy: { updatedAt: 'desc' },
   });
   return campaigns.map(campaignSummary);
+}
+
+// Loads a single campaign owned by authUserId from the read replica for private
+// preview, returning null when the ID is malformed or not owned by the caller.
+export async function getLocalCampaignDetail(
+  authUserId: string,
+  campaignId: string,
+) {
+  if (!adUuid.test(campaignId)) return null;
+  const row = await prismaRead.adCampaign.findFirst({
+    where: { id: campaignId, authUserId },
+    include: { paymentOrder: { select: { providerOrderId: true } } },
+  });
+  return row ? campaignDetail(row) : null;
+}
+
+// Reads and validates a single JPEG size variant from the owner's campaign
+// artwork snapshot, returning null when missing, unowned, or invalid.
+export async function getLocalCampaignArtwork(
+  authUserId: string,
+  campaignId: string,
+  size: string,
+): Promise<Buffer | null> {
+  if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
+  const row = await prismaRead.adCampaign.findFirst({
+    where: { id: campaignId, authUserId },
+    select: { creative: true },
+  });
+  const creative = row?.creative;
+  const hasArtwork =
+    creative !== null &&
+    typeof creative === 'object' &&
+    !Array.isArray(creative) &&
+    'hasArtwork' in creative &&
+    creative.hasArtwork === true;
+  if (!hasArtwork) return null;
+
+  let rawJson: string;
+  try {
+    rawJson = await readAdCampaignArtwork(authUserId, campaignId);
+  } catch (err) {
+    const code =
+      err instanceof Error && 'code' in err
+        ? (err as NodeJS.ErrnoException).code
+        : undefined;
+    if (code !== 'ENOENT') {
+      console.warn(
+        JSON.stringify({
+          event: 'ad_campaign_artwork_read_failed',
+          campaignId,
+          size,
+        }),
+      );
+    }
+    return null;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return null;
+  }
+  const value = (parsed as Record<string, unknown>)[size];
+  return decodeJpegDataUrl(value);
 }
 
 // After a DB transaction throws, deletes the copied campaign artwork only if the primary DB

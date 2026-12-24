@@ -4,7 +4,9 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { prisma } from '../src/db.js';
+import Fastify from 'fastify';
+import type { AppAuth } from '../src/auth/auth.js';
+import { prisma, prismaRead } from '../src/db.js';
 import {
   adArtworkDirectory,
   copyAdDraftArtworkToCampaign,
@@ -13,9 +15,13 @@ import {
   writeAdArtwork,
 } from '../src/lib/ad-artwork.js';
 import {
+  campaignDetail,
+  getLocalCampaignArtwork,
+  getLocalCampaignDetail,
   parseCampaignRequest,
   saveLocalCampaign,
 } from '../src/lib/ad-campaign.js';
+import { registerAdCampaignRoutes } from '../src/routes/ad-campaigns.js';
 import { R2CopyError } from '../src/lib/r2-client.js';
 
 function withEnv(
@@ -511,4 +517,338 @@ test('copyAdDraftArtworkToCampaign rejects with ENOENT on R2 404 NoSuchKey when 
       (err as NodeJS.ErrnoException).code === 'ENOENT',
   );
   assert.equal(fetchCalls, 1);
+});
+
+const VALID_JPEG = `data:image/jpeg;base64,${Buffer.from([
+  0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9,
+]).toString('base64')}`;
+
+function mockPrismaReadProp<K extends 'adCampaign'>(
+  t: test.TestContext,
+  key: K,
+  value: unknown,
+) {
+  const prevDesc = Object.getOwnPropertyDescriptor(prismaRead, key);
+  Object.defineProperty(prismaRead, key, {
+    value,
+    configurable: true,
+    writable: true,
+  });
+  t.after(() => {
+    if (prevDesc) {
+      Object.defineProperty(prismaRead, key, prevDesc);
+    } else {
+      Reflect.deleteProperty(prismaRead, key);
+    }
+  });
+}
+
+function fakeCampaignAuth(userId: string | null, origin: string): AppAuth {
+  return {
+    options: { baseURL: origin },
+    api: {
+      async getSession() {
+        if (!userId) return null;
+        return {
+          user: { id: userId },
+          session: { expiresAt: new Date(Date.now() + 60_000) },
+        };
+      },
+    },
+  } as unknown as AppAuth;
+}
+
+test('campaignDetail sanitizes creative fields and rejects non-https destination URLs', () => {
+  const baseRow = {
+    id: randomUUID(),
+    draftId: randomUUID(),
+    budgetPaise: 10000n,
+    fundedPaise: 10000n,
+    spentPaise: 0n,
+    qualifiedViews: 12,
+    qualifiedClicks: 2,
+    razorpayOrderId: null,
+    paymentOrder: { providerOrderId: 'order_123' },
+  };
+
+  const valid = campaignDetail({
+    ...baseRow,
+    creative: {
+      format: 'image',
+      headline: 'Mock tests',
+      description: 'Practice daily',
+      businessName: 'Hodivo',
+      destinationUrl: 'https://hodivo.app/papers?year=2026',
+      sizes: ['tall', 'unknown', 'wide', 'tall'],
+      hasArtwork: true,
+    },
+  });
+  assert.equal(valid.format, 'image');
+  assert.deepEqual(valid.sizes, ['tall', 'wide']);
+  assert.equal(valid.hasArtwork, true);
+  assert.equal(valid.businessName, 'Hodivo');
+  assert.equal(valid.description, 'Practice daily');
+  assert.equal(valid.destinationUrl, 'https://hodivo.app/papers?year=2026');
+  assert.equal(valid.destinationHostname, 'hodivo.app');
+
+  for (const badUrl of [
+    'http://hodivo.app',
+    'javascript:alert(1)',
+    'https://user:pass@hodivo.app',
+    'not a url',
+    123,
+  ]) {
+    const sanitized = campaignDetail({
+      ...baseRow,
+      creative: {
+        format: 'unexpected',
+        destinationUrl: badUrl,
+        sizes: ['invalid'],
+        hasArtwork: 'yes',
+      },
+    });
+    assert.equal(sanitized.format, 'text');
+    assert.deepEqual(sanitized.sizes, []);
+    assert.equal(sanitized.hasArtwork, false);
+    assert.equal(sanitized.destinationUrl, '');
+    assert.equal(sanitized.destinationHostname, '');
+  }
+});
+
+test('getLocalCampaignDetail enforces UUID validation and owner isolation', async (t) => {
+  const owner = 'owner-detail-1';
+  const campaignId = randomUUID();
+  let capturedWhere: unknown;
+
+  mockPrismaReadProp(t, 'adCampaign', {
+    findFirst: async (args: { where: unknown }) => {
+      capturedWhere = args.where;
+      if (
+        args.where &&
+        typeof args.where === 'object' &&
+        'authUserId' in args.where &&
+        args.where.authUserId === owner
+      ) {
+        return {
+          id: campaignId,
+          draftId: randomUUID(),
+          budgetPaise: 10000n,
+          fundedPaise: 10000n,
+          spentPaise: 0n,
+          qualifiedViews: 0,
+          qualifiedClicks: 0,
+          razorpayOrderId: null,
+          paymentOrder: null,
+          creative: {
+            format: 'text',
+            headline: 'Owner campaign',
+            destinationUrl: 'https://hodivo.app',
+            sizes: ['compact'],
+            hasArtwork: false,
+          },
+        };
+      }
+      return null;
+    },
+  });
+
+  assert.equal(await getLocalCampaignDetail(owner, 'not-a-uuid'), null);
+  assert.equal(capturedWhere, undefined);
+
+  assert.equal(await getLocalCampaignDetail('other-user', campaignId), null);
+  assert.deepEqual(capturedWhere, { id: campaignId, authUserId: 'other-user' });
+
+  const detail = await getLocalCampaignDetail(owner, campaignId);
+  assert.equal(detail?.id, campaignId);
+  assert.equal(detail?.headline, 'Owner campaign');
+  assert.equal(detail?.destinationHostname, 'hodivo.app');
+});
+
+test('getLocalCampaignArtwork returns JPEG bytes for owner and null for non-owner, text campaign, or bad size', async (t) => {
+  withEnv(t, {
+    AD_ARTWORK_R2_BUCKET: undefined,
+    AD_ARTWORK_R2_ACCESS_KEY_ID: undefined,
+    AD_ARTWORK_R2_SECRET_ACCESS_KEY: undefined,
+  });
+
+  const owner = `artwork-owner-${randomUUID()}`;
+  const campaignId = randomUUID();
+  const textCampaignId = randomUUID();
+  const ownerHash = createHash('sha256').update(owner).digest('hex');
+  t.after(async () => {
+    await rm(join(tmpdir(), 'hodivo-local-campaign-artwork', ownerHash), {
+      recursive: true,
+      force: true,
+    });
+  });
+
+  await writeAdArtwork(
+    'campaign',
+    owner,
+    campaignId,
+    'artwork.json',
+    JSON.stringify({ compact: VALID_JPEG }),
+  );
+
+  mockPrismaReadProp(t, 'adCampaign', {
+    findFirst: async (args: { where: { id: string; authUserId: string } }) => {
+      if (args.where.authUserId !== owner) return null;
+      if (args.where.id === campaignId) {
+        return { creative: { hasArtwork: true } };
+      }
+      if (args.where.id === textCampaignId) {
+        return { creative: { hasArtwork: false } };
+      }
+      return null;
+    },
+  });
+
+  assert.equal(await getLocalCampaignArtwork(owner, 'bad-id', 'compact'), null);
+  assert.equal(
+    await getLocalCampaignArtwork(owner, campaignId, 'invalid'),
+    null,
+  );
+  assert.equal(
+    await getLocalCampaignArtwork('other-user', campaignId, 'compact'),
+    null,
+  );
+  assert.equal(
+    await getLocalCampaignArtwork(owner, textCampaignId, 'compact'),
+    null,
+  );
+  assert.equal(await getLocalCampaignArtwork(owner, campaignId, 'tall'), null);
+
+  const bytes = await getLocalCampaignArtwork(owner, campaignId, 'compact');
+  assert.ok(Buffer.isBuffer(bytes));
+  assert.equal(bytes[0], 0xff);
+  assert.equal(bytes[1], 0xd8);
+});
+
+test('GET /api/ad-campaigns/:id and artwork routes enforce auth, 404s, and private JPEG headers', async (t) => {
+  withEnv(t, {
+    NODE_ENV: 'development',
+    HODIVO_LOCAL_AUTH: '1',
+    AD_ARTWORK_R2_BUCKET: undefined,
+    AD_ARTWORK_R2_ACCESS_KEY_ID: undefined,
+    AD_ARTWORK_R2_SECRET_ACCESS_KEY: undefined,
+  });
+
+  const owner = `route-owner-${randomUUID()}`;
+  const campaignId = randomUUID();
+  const ownerHash = createHash('sha256').update(owner).digest('hex');
+  t.after(async () => {
+    await rm(join(tmpdir(), 'hodivo-local-campaign-artwork', ownerHash), {
+      recursive: true,
+      force: true,
+    });
+  });
+
+  await writeAdArtwork(
+    'campaign',
+    owner,
+    campaignId,
+    'artwork.json',
+    JSON.stringify({ tall: VALID_JPEG }),
+  );
+
+  mockPrismaReadProp(t, 'adCampaign', {
+    findFirst: async (args: { where: { id: string; authUserId: string } }) => {
+      if (args.where.authUserId === owner && args.where.id === campaignId) {
+        return {
+          id: campaignId,
+          draftId: randomUUID(),
+          budgetPaise: 10000n,
+          fundedPaise: 10000n,
+          spentPaise: 0n,
+          qualifiedViews: 4,
+          qualifiedClicks: 1,
+          razorpayOrderId: null,
+          paymentOrder: null,
+          creative: {
+            format: 'image',
+            headline: 'Route campaign',
+            description: 'Preview me',
+            businessName: 'Hodivo',
+            destinationUrl: 'https://hodivo.app',
+            sizes: ['tall'],
+            hasArtwork: true,
+          },
+        };
+      }
+      return null;
+    },
+  });
+
+  const origin = 'https://hodivo.app';
+  const unauthApp = Fastify();
+  t.after(() => unauthApp.close());
+  registerAdCampaignRoutes(unauthApp, fakeCampaignAuth(null, origin));
+
+  assert.equal(
+    (
+      await unauthApp.inject({
+        method: 'GET',
+        url: `/api/ad-campaigns/${campaignId}`,
+      })
+    ).statusCode,
+    401,
+  );
+  assert.equal(
+    (
+      await unauthApp.inject({
+        method: 'GET',
+        url: `/api/ad-campaigns/${campaignId}/artwork/tall`,
+      })
+    ).statusCode,
+    401,
+  );
+
+  const authApp = Fastify();
+  t.after(() => authApp.close());
+  registerAdCampaignRoutes(authApp, fakeCampaignAuth(owner, origin));
+
+  assert.equal(
+    (await authApp.inject({ method: 'GET', url: '/api/ad-campaigns/bad-id' }))
+      .statusCode,
+    404,
+  );
+  assert.equal(
+    (
+      await authApp.inject({
+        method: 'GET',
+        url: `/api/ad-campaigns/${randomUUID()}`,
+      })
+    ).statusCode,
+    404,
+  );
+
+  const detailRes = await authApp.inject({
+    method: 'GET',
+    url: `/api/ad-campaigns/${campaignId}`,
+  });
+  assert.equal(detailRes.statusCode, 200);
+  assert.equal(detailRes.headers['cache-control'], 'private, no-store');
+  assert.equal(detailRes.json().headline, 'Route campaign');
+  assert.deepEqual(detailRes.json().sizes, ['tall']);
+
+  assert.equal(
+    (
+      await authApp.inject({
+        method: 'GET',
+        url: `/api/ad-campaigns/${campaignId}/artwork/bad`,
+      })
+    ).statusCode,
+    404,
+  );
+
+  const artRes = await authApp.inject({
+    method: 'GET',
+    url: `/api/ad-campaigns/${campaignId}/artwork/tall`,
+  });
+  assert.equal(artRes.statusCode, 200);
+  assert.equal(artRes.headers['content-type'], 'image/jpeg');
+  assert.equal(artRes.headers['x-content-type-options'], 'nosniff');
+  assert.equal(artRes.headers['cache-control'], 'private, no-store');
+  assert.equal(artRes.rawPayload[0], 0xff);
+  assert.equal(artRes.rawPayload[1], 0xd8);
 });

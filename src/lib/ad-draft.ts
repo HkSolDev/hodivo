@@ -23,6 +23,32 @@ const draftKeys = new Set([
 ]);
 const jpegDataUrl = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/;
 
+// Validates a base64 JPEG data URL against the size limit, round-trip base64
+// encoding, and JPEG SOI/EOI magic bytes so untrusted artwork cannot smuggle
+// non-JPEG payloads or oversized buffers into storage or image responses.
+export function decodeJpegDataUrl(value: unknown): Buffer | null {
+  if (typeof value !== 'string') return null;
+  const encoded = jpegDataUrl.exec(value)?.[1];
+  if (
+    !encoded ||
+    encoded.length > Math.ceil((AD_IMAGE_LIMIT_KB * 1000) / 3) * 4
+  )
+    return null;
+  const bytes = Buffer.from(encoded, 'base64');
+  if (
+    bytes.toString('base64') !== encoded ||
+    bytes.length > AD_IMAGE_LIMIT_KB * 1000 ||
+    bytes.length < 5 ||
+    bytes[0] !== 0xff ||
+    bytes[1] !== 0xd8 ||
+    bytes[2] !== 0xff ||
+    bytes.at(-2) !== 0xff ||
+    bytes.at(-1) !== 0xd9
+  )
+    return null;
+  return bytes;
+}
+
 export function parseAdDraft(body: unknown) {
   if (!isRecord(body) || Object.keys(body).some((key) => !draftKeys.has(key)))
     return null;
@@ -65,24 +91,7 @@ export function parseAdDraft(body: unknown) {
   const validatedArtwork: Record<string, string> = {};
   for (const [size, value] of images) {
     if (!sizeIds.has(size) || typeof value !== 'string') return null;
-    const encoded = jpegDataUrl.exec(value)?.[1];
-    if (
-      !encoded ||
-      encoded.length > Math.ceil((AD_IMAGE_LIMIT_KB * 1000) / 3) * 4
-    )
-      return null;
-    const bytes = Buffer.from(encoded, 'base64');
-    if (
-      bytes.toString('base64') !== encoded ||
-      bytes.length > AD_IMAGE_LIMIT_KB * 1000 ||
-      bytes.length < 5 ||
-      bytes[0] !== 0xff ||
-      bytes[1] !== 0xd8 ||
-      bytes[2] !== 0xff ||
-      bytes.at(-2) !== 0xff ||
-      bytes.at(-1) !== 0xd9
-    )
-      return null;
+    if (!decodeJpegDataUrl(value)) return null;
     validatedArtwork[size] = value;
   }
   return {

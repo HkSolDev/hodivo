@@ -6,7 +6,15 @@ This plan sits **between Plan A and Plan B** in [AD_CHECKOUT_AND_WALLET_PLAN.md]
 2. **Instant-active live serving on dedicated Hodivo ad slots** (no pre-launch review queue; starts showing as soon as payment is captured).
 3. **Owner controls (`active` ↔ `paused`, plus `delete`)** and **admin-only moderation (`rejected` takedown)**.
 
-> **Product decision (Hemant):** No pre-launch review queue. As soon as payment capture succeeds (`fundedPaise > spentPaise`), a campaign goes straight to `active` and begins serving on **Hodivo’s own dedicated ad slots**. **AdSense** keeps its own dedicated slots (`googleAdIndices` / AdSense placements) and is never overwritten by Hodivo direct ads. Owners can pause, resume, or delete their own campaigns; only an operator/admin can mark a campaign `rejected` (takedown).
+> **Product decisions (Hemant — locked):**
+>
+> - **Branch:** `feat/direct-ad-serving` (branched from `feat/seo-and-titles` / PR #165).
+> - **No pre-launch review queue:** As soon as payment capture succeeds (`fundedPaise > spentPaise`), a campaign goes straight to `active` and begins serving on **Hodivo’s own dedicated ad slots**. Update public copy (`public/llms.txt`, `lib/markdown-negotiation.ts`, `app/terms/page.tsx`) to state that ads go live automatically after payment and are subject to takedown only if annoying, misleading, or abusive.
+> - **AdSense vs. Direct separation:** **AdSense** keeps its own dedicated slots (`googleAdIndices` / AdSense placements) and is never overwritten by Hodivo direct ads.
+> - **Global slot matching + lightweight relevance:** Any active campaign can serve on **any dedicated Hodivo Direct Ad slot** across pages as long as its creative supports that slot’s size (`compact`, `tall`, or `wide`). When only one active campaign matches, show it across all matching slots. When multiple match, prefer campaigns whose headline/description/business name shares words with the current page/job context (random pick among matches; random fallback across all size-matching active campaigns when none match).
+> - **0% house-promo skip:** Always serve paid ads when at least one eligible active campaign exists (remove the pilot’s `Math.random() < 0.2` skip). Show `<FeedPlacementPromo />` only when no eligible campaign is available.
+> - **Pause-only for funded campaigns until Plan B wallet:** Hide and block **Delete** on funded campaigns while remaining balance > ₹0 (owners simply **Pause / Resume** to stop or restart delivery). Keep `deletedAt` nullable in the schema so delete unlocks cleanly once Plan B wallet refunds ship.
+> - **Admin-only moderation:** Only an operator/admin (`requireOperator()`) can mark a campaign `rejected` (takedown); owners cannot undo a rejection.
 
 ## Conventions for all steps
 
@@ -19,15 +27,17 @@ This plan sits **between Plan A and Plan B** in [AD_CHECKOUT_AND_WALLET_PLAN.md]
 
 ## Current state vs. target state
 
-| Area                   | Today (after Plan A)                                                   | Target (this plan)                                                                       |
-| ---------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **My ads display**     | Text-only `headline` + budget + hardcoded `"delivery paused"` note     | Private owner detail/preview using `AdPreviewCard` & `PlacementPreviews` + live controls |
-| **Launch gating**      | Locked to 1 `HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID` env var + local dev | Multi-campaign selector gated by server flag; goes `active` automatically on capture     |
-| **Campaign states**    | Derived `'awaiting-payment' \| 'funded'` only                          | Explicit `deliveryState` (`active \| paused \| rejected`) + soft-delete `deletedAt`      |
-| **Owner actions**      | None (cannot pause, resume, or delete)                                 | Pause / resume (`active ↔ paused`) and delete own campaign (`rejected` stays locked)     |
-| **Admin actions**      | None                                                                   | Operator-only `rejected` takedown (+ optional reason) using existing `requireOperator()` |
-| **AdSense vs. Direct** | Pilot wraps `GoogleAdSlotPreview` fallback inside `googleSlot`         | Separate dedicated fields: AdSense stays on `googleAdIndices`; direct ads use own slots  |
-| **Artwork serving**    | Base64 JSON embedded inside `POST /api/ad-delivery/placements`         | Owner-only private preview route + cached public `image/jpeg` route for live active ads  |
+| Area                   | Today (after Plan A)                                                   | Target (this plan)                                                                           |
+| ---------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **My ads display**     | Text-only `headline` + budget + hardcoded `"delivery paused"` note     | Private owner detail/preview using `AdPreviewCard` & `PlacementPreviews` + live controls     |
+| **Launch gating**      | Locked to 1 `HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID` env var + local dev | Multi-campaign selector gated by server flag; goes `active` automatically on capture         |
+| **Campaign states**    | Derived `'awaiting-payment' \| 'funded'` only                          | Explicit `deliveryState` (`active \| paused \| rejected`) + soft-delete `deletedAt`          |
+| **Owner actions**      | None (cannot pause, resume, or delete)                                 | Pause / resume (`active ↔ paused`); **Delete hidden/blocked while funded > ₹0** until Plan B |
+| **Admin actions**      | None                                                                   | Operator-only `rejected` takedown (+ optional reason) using existing `requireOperator()`     |
+| **Promo skip rate**    | Pilot skipped paid ads 20% of the time (`Math.random() < 0.2`)         | **0% skip** — always serve paid ads when eligible; show promo only when none are available   |
+| **Slot targeting**     | Pilot matched only 1 campaign on homepage                              | Any matching-size direct slot site-wide; keyword-match preference + random fair rotation     |
+| **AdSense vs. Direct** | Pilot wraps `GoogleAdSlotPreview` fallback inside `googleSlot`         | Separate dedicated fields: AdSense stays on `googleAdIndices`; direct ads use own slots      |
+| **Artwork serving**    | Base64 JSON embedded inside `POST /api/ad-delivery/placements`         | Owner-only private preview route + cached public `image/jpeg` route for live active ads      |
 
 ---
 
@@ -69,13 +79,13 @@ _(Eligibility to serve publicly is strictly: `fundedPaise > spentPaise && funded
 
 **State transitions (enforced server-side inside `prisma.$transaction` with `FOR UPDATE` row lock / conditional `WHERE`):**
 
-| Trigger / Actor                   | Allowed transition                                                         | Notes                                                                    |
-| --------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Payment capture (server)          | New funded campaign → `deliveryState='active'`                             | Starts serving immediately with zero pre-review step                     |
-| Owner: Pause                      | `active` → `paused` (`WHERE deliveryState='active' AND deletedAt IS NULL`) | Sets `pausedAt`; stops new delivery issuance & charges immediately       |
-| Owner: Resume                     | `paused` → `active` (`WHERE deliveryState='paused' AND deletedAt IS NULL`) | Clears `pausedAt`; **blocked (`409`) if `rejected` or deleted**          |
-| Owner: Delete                     | `active \| paused \| awaiting-payment` → soft-delete (`deletedAt = now()`) | Sets `paused` too and snapshots `unspentOnDeletePaise`; preserves ledger |
-| Admin (`requireOperator`): Reject | `active \| paused` → `rejected`                                            | Sets `rejectedAt` + plain-text `rejectedReason` (max 300 chars)          |
+| Trigger / Actor                   | Allowed transition                                                         | Notes                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Payment capture (server)          | New funded campaign → `deliveryState='active'`                             | Starts serving immediately with zero pre-review step                              |
+| Owner: Pause                      | `active` → `paused` (`WHERE deliveryState='active' AND deletedAt IS NULL`) | Sets `pausedAt`; stops new delivery issuance & charges immediately                |
+| Owner: Resume                     | `paused` → `active` (`WHERE deliveryState='paused' AND deletedAt IS NULL`) | Clears `pausedAt`; **blocked (`409`) if `rejected` or deleted**                   |
+| Owner: Delete (deferred funded)   | Unpaid / ₹0 balance only until Plan B wallet ships                         | Blocked (`409`) and hidden in UI while `fundedPaise > spentPaise` (pause instead) |
+| Admin (`requireOperator`): Reject | `active \| paused` → `rejected`                                            | Sets `rejectedAt` + plain-text `rejectedReason` (max 300 chars)                   |
 
 _(Using row-locked conditional transitions prevents an owner `resume` from racing with and overwriting a concurrent admin `reject`.)_
 
@@ -84,10 +94,10 @@ _(Using row-locked conditional transitions prevents an owner `resume` from racin
 - Update `src/lib/ad-replica.ts` (`syncAdvertiser()`) to copy the new columns on `adCampaign` upserts.
 - Every state change writes `recordSyncOutbox(tx, 'ADVERTISER', authUserId)` and calls `publishAdvertiserChanges(authUserId)`.
 
-**Important financial note on owner delete:**
+**Important financial note on owner delete (locked until Plan B):**
 
-- Deleting a **funded** campaign must NOT wipe `AdCampaignPaymentOrder`, `AdCampaignPaymentAttempt`, or `AdDelivery` rows (needed for tax/accounting, disputes, and Razorpay reconciliation).
-- **Owner delete with unused balance:** Soft-delete sets `unspentOnDeletePaise = fundedPaise - spentPaise` so unused balance never vanishes silently from the audit trail. Until **Plan B (wallet)** ships, the UI requires `{ confirmStopFunded: true }` and clearly warns: _"Deleting stops this ad immediately and hides it from My ads. Unused balance is not automatically refunded (recorded for operator review)."_ _(Alternative if preferred before S2: block deleting funded campaigns until balance reaches 0.)_
+- Until **Plan B (wallet)** ships, **hide Delete in the UI and return `409 Conflict` from `DELETE /api/ad-campaigns/:id` for any funded campaign with remaining balance > ₹0** — owners simply **Pause** to stop delivery without risking unused money.
+- Keep `deletedAt` and `unspentOnDeletePaise` nullable in the schema now so we do not need a second migration when Plan B unlocks soft-delete + wallet return. Never hard-delete rows that have `AdCampaignPaymentOrder`, `AdCampaignPaymentAttempt`, or `AdDelivery` history.
 - **`rejectedReason` constraints:** Plain text only (no HTML), trimmed, max **300 characters**, visible only to the owning advertiser and operators (rendered safely escaped in React).
 - Consider deleting R2 artwork only if no dispute/audit retention requirement applies — or keep it until a retention window elapses.
 
@@ -102,15 +112,14 @@ _(Using row-locked conditional transitions prevents an owner `resume` from racin
 - **Owner endpoints** (`src/routes/ad-campaigns.ts`, `requireSession(auth)` + owner check + origin check):
   - `POST /api/ad-campaigns/:id/pause` — `active` → `paused`
   - `POST /api/ad-campaigns/:id/resume` — `paused` → `active` (refuses `rejected` or `deletedAt != null`)
-  - `DELETE /api/ad-campaigns/:id` — sets `deletedAt = now()`; if `deliveryState === 'active'`, sets `paused` too so nothing can serve even under a race condition.
-  - Note: For **already-funded** campaigns being deleted, require an explicit `{ confirmStopFunded: true }` body flag so accidental clicks never destroy paid delivery.
+  - `DELETE /api/ad-campaigns/:id` — until Plan B wallet ships, returns `409` whenever `fundedPaise > spentPaise` ("Pause this campaign instead; deleting funded campaigns unlocks with wallet support"). For unpaid or zero-balance campaigns, sets `deletedAt = now()` and `paused` so nothing can serve under a race condition.
 - **Admin endpoint** (**new** `src/routes/admin-ad-campaigns.ts` or inside `src/routes/ad-campaigns.ts` using existing `requireOperator(auth, env)` from `src/auth/require-operator.ts` + `originCheck` matching `src/routes/review-drafts.ts`):
   - _Verified:_ `requireOperator()` already runs `auth.api.getSession({ query: { disableCookieCache: true, disableRefresh: true } })`, checks `emailVerified`, enforces the `APTUS_REVIEW_OPERATOR_EMAILS` allowlist on every request, sets `no-store, private`, and returns `401` / `403` / `503` cleanly. _(Note: its generic error copy mentions "job review"; consider generalizing wording if helpful.)_
-  - `GET /api/admin/ad-campaigns` — Lists live/paused/rejected funded campaigns for quick monitoring and takedown.
+  - `GET /api/admin/ad-campaigns` — Lists live/paused/rejected funded campaigns for quick monitoring and takedown (`?limit=50&offset=0`, default 50 recent).
   - `POST /api/admin/ad-campaigns/:id/reject` — Marks `deliveryState = 'rejected'`, saves `rejectedAt` and trimmed plain-text `rejectedReason` (≤300 chars), writes `SyncOutbox`, and publishes replica sync.
   - Optional: `POST /api/admin/ad-campaigns/:id/restore` — Admin-only un-reject if a takedown was a mistake.
 - **UI wiring:**
-  - Owner **Pause / Resume / Delete** buttons inside `/advertise/my-ads/[id]` (and quick Pause/Resume badge in `CampaignList`), showing clear **Active**, **Paused**, **Rejected (by Hodivo)**, or **Out of budget** states.
+  - Owner **Pause / Resume** buttons inside `/advertise/my-ads/[id]` (and quick Pause/Resume badge in `CampaignList`), showing clear **Live**, **Paused**, **Rejected (by Hodivo)**, or **Out of budget** states. Hide **Delete** for funded campaigns with remaining balance > ₹0 and show a short helper note (_"Pause to stop delivery anytime."_ — avoid promising a refund timeline until Plan B ships).
   - Minimal `/admin/ads` page (operator-only, matching existing `/admin` layout patterns) showing active/paused campaigns with artwork preview and a **Reject** button + reason input.
 
 ---
@@ -151,10 +160,15 @@ Existing layout in [home-overview-feed.tsx](../components/jobs/home-overview-fee
      - `deletedAt IS NULL`
      - `fundedPaise - spentPaise >= VIEW_COST_PAISE`
      - `creative->'sizes'` contains the requested slot size (`compact | tall | wide`)
-   - Fair rotation: simple weighted random or round-robin across eligible campaigns (no starvation, no single campaign hogging 100% of views).
+   - **0% house-promo skip:** Whenever at least one active eligible campaign matches the slot size, always serve a paid ad (remove the pilot’s `Math.random() < 0.2` skip). Return `204` (showing `<FeedPlacementPromo />`) only when no active campaign is eligible.
+   - **Matching & fair rotation (site-wide by size + keyword preference):**
+     - Accepts optional sanitized `contextText` (e.g., current job title / page heading, capped at ~200 chars, never used in SQL directly).
+     - Filters to eligible campaigns supporting the requested slot size (`compact | tall | wide`).
+     - If only 1 campaign matches, serves it across all matching slots.
+     - If multiple match, tokenizes `contextText` (lowercase alphanumeric words ≥3 chars, skipping an explicit `STOP_WORDS` set defined in `ad-delivery-service.ts`) and scores overlap against each campaign’s `headline`, `description`, and `businessName`. Picks randomly among the highest-scoring matches; if none overlap, picks randomly across all eligible size-matching campaigns.
    - **Security & in-flight billing rule:** Both `issueAdDelivery()` and `recordAdDeliveryEvent()` lock `AdCampaign FOR UPDATE` on **primary `prisma`** AND re-verify `deliveryState === 'active' && deletedAt === null` inside the transaction. If an owner pauses/deletes or an admin rejects a campaign _after_ a visitor loaded the page, `recordAdDeliveryEvent()` **refuses to debit** new views/clicks (no surprise post-pause or post-reject charges).
 3. **Click safety for `rejected` campaigns:**
-   - **Critical:** On `POST /api/ad-delivery/click`, if `deliveryState === 'rejected'`, do **not** 303-redirect the user to the advertiser's destination URL — log a structured rejection event (`deliveryId`, `campaignId`, `'campaign_rejected_at_click_time'`) and return `410 Gone`. (For `paused` or out-of-budget campaigns, redirecting without charging is harmless.)
+   - **Critical:** On `POST /api/ad-delivery/click`, check `deliveryState === 'rejected'` **before** calling `reply.redirect(...)`: do **not** redirect the user to the advertiser's destination URL — log a structured rejection event (`deliveryId`, `campaignId`, `status: 410`, `reason: 'campaign_rejected_at_click_time'`) and return `410 Gone`. (For `paused` or out-of-budget campaigns, redirecting without charging is harmless.)
 4. **Update client component:**
    - Rename/generalize `components/ads/hodivo-pilot-ad.tsx` → `hodivo-direct-ad.tsx` (keeping `ad-view-queue.ts` unchanged — it already deduplicates and batches delivery IDs cleanly across campaigns).
    - Switch `<img src>` from inline base64 data URL to `/api/ad-delivery/media/:campaignId/:size`.
@@ -172,6 +186,10 @@ Existing layout in [home-overview-feed.tsx](../components/jobs/home-overview-fee
 ---
 
 ## Independent review log
+
+- **Second review (updated plan):** `kiro-cli` (`claude-haiku-4.5`) — verdict: `APPROVE WITH CHANGES` (0.15 credits, 23s). Verified directly against source:
+  - _Accepted:_ Explicit check order on `POST /api/ad-delivery/click` (return `410` before `reply.redirect()`), explicit `STOP_WORDS` constant for keyword relevance, `?limit=50&offset=0` pagination on `GET /api/admin/ad-campaigns`, softer Pause helper copy (no promised wallet timeline), and action-oriented conversion copy for advertiser pages/slots.
+  - _Already handled / not needed:_ R2 decode errors already fail closed via `decodeJpegDataUrl()` → `404`; post-pause charges are already blocked (plan refuses to debit when `deliveryState !== 'active'`, so no deferred-pause charge happens); soft-delete replica lag is moot for funded campaigns while Delete stays blocked until Plan B.
 
 - **Reviewed by:** `kiro-cli` (`claude-haiku-4.5`) — verdict: `APPROVE WITH CHANGES`, folded in above:
   - In-flight delivery billing race → re-check `deliveryState === 'active' && deletedAt === null` inside `recordAdDeliveryEvent()` before debiting.

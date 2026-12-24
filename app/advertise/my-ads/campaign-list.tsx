@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import {
   formatCampaignMoney,
   getCampaignDelivery,
@@ -48,7 +49,9 @@ export function CampaignList({
           return (
             <li className={`${styles.adRow} ${styles.campaignRow}`} key={id}>
               <span>
-                <strong>{headline}</strong>
+                <Link href={`/advertise/my-ads/${encodeURIComponent(id)}`}>
+                  <strong>{headline}</strong>
+                </Link>
                 {campaign.status === 'funded' ? (
                   <small>
                     Total funded {formatCampaignMoney(campaign.fundedPaise)}
@@ -87,7 +90,10 @@ export function CampaignList({
           );
         })}
       </ul>
-      <p className={styles.subtitle}>Ad delivery is currently paused.</p>
+      <p className={styles.subtitle}>
+        Funded campaigns show in private preview here. Direct site delivery is
+        rolling out next.
+      </p>
     </section>
   );
 }

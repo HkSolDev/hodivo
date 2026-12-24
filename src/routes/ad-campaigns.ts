@@ -6,9 +6,12 @@ import {
 } from '../auth/require-session.js';
 import { adUuid, isLocalAdvertiserEnabled } from '../lib/ad-artwork.js';
 import {
+  getLocalCampaignArtwork,
+  getLocalCampaignDetail,
   listLocalCampaigns,
   parseCampaignRequest,
   saveLocalCampaign,
+  validAdSizes,
 } from '../lib/ad-campaign.js';
 
 import {
@@ -66,8 +69,8 @@ export function registerAdCampaignRoutes(
   const livePilot = razorpayLivePilot();
   const checkSession = createSessionGuard(auth);
   const preHandler: typeof checkSession = async (request, reply) => {
-    reply.header('cache-control', 'private, no-store');
     await checkSession(request, reply);
+    if (!reply.sent) reply.header('cache-control', 'private, no-store');
   };
 
   app.get('/api/ad-campaigns', { preHandler }, async (request, reply) => {
@@ -76,6 +79,58 @@ export function registerAdCampaignRoutes(
     if (!isLocalAdvertiserEnabled() && !livePilot) return [];
     return listLocalCampaigns(request.authUserId);
   });
+
+  app.get<{ Params: { id: string } }>(
+    '/api/ad-campaigns/:id',
+    { preHandler },
+    async (request, reply) => {
+      if (!request.authUserId)
+        return reply
+          .code(401)
+          .send({ error: 'Sign in to see your campaigns.' });
+      if (!adUuid.test(request.params.id))
+        return reply.code(404).send({ error: 'Campaign unavailable.' });
+      if (!isLocalAdvertiserEnabled() && !livePilot)
+        return reply.code(404).send({ error: 'Campaign unavailable.' });
+      const campaign = await getLocalCampaignDetail(
+        request.authUserId,
+        request.params.id,
+      );
+      return (
+        campaign ?? reply.code(404).send({ error: 'Campaign unavailable.' })
+      );
+    },
+  );
+
+  app.get<{ Params: { id: string; size: string } }>(
+    '/api/ad-campaigns/:id/artwork/:size',
+    { preHandler },
+    async (request, reply) => {
+      if (!request.authUserId)
+        return reply
+          .code(401)
+          .send({ error: 'Sign in to see your campaigns.' });
+      if (
+        !adUuid.test(request.params.id) ||
+        !validAdSizes.has(request.params.size)
+      )
+        return reply.code(404).send({ error: 'Artwork unavailable.' });
+      if (!isLocalAdvertiserEnabled() && !livePilot)
+        return reply.code(404).send({ error: 'Artwork unavailable.' });
+      const buffer = await getLocalCampaignArtwork(
+        request.authUserId,
+        request.params.id,
+        request.params.size,
+      );
+      if (!buffer)
+        return reply.code(404).send({ error: 'Artwork unavailable.' });
+      return reply
+        .header('content-type', 'image/jpeg')
+        .header('x-content-type-options', 'nosniff')
+        .header('cache-control', 'private, no-store')
+        .send(buffer);
+    },
+  );
 
   app.post(
     '/api/ad-campaigns',

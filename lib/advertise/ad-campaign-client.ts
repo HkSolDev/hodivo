@@ -1,3 +1,4 @@
+import type { AdSizeId } from './ad-sizes';
 import { readAdDraftResponse } from './ad-draft-client';
 
 export interface AdCampaignSummary {
@@ -14,6 +15,16 @@ export interface AdCampaignSummary {
   checkoutStarted: boolean;
 }
 
+export interface AdCampaignDetail extends AdCampaignSummary {
+  format: 'image' | 'text';
+  sizes: string[];
+  hasArtwork: boolean;
+  businessName: string;
+  description: string;
+  destinationUrl: string;
+  destinationHostname: string;
+}
+
 export async function saveAdCampaign(draftId: string, budgetPaise: number) {
   return readAdDraftResponse<AdCampaignSummary>(
     await fetch('/api/ad-campaigns', {
@@ -28,6 +39,19 @@ export async function listAdCampaigns(signal: AbortSignal) {
   return readAdDraftResponse<AdCampaignSummary[]>(
     await fetch('/api/ad-campaigns', { signal }),
   );
+}
+
+export async function getAdCampaign(
+  id: string,
+  signal?: AbortSignal,
+): Promise<AdCampaignDetail> {
+  return readAdDraftResponse<AdCampaignDetail>(
+    await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}`, { signal }),
+  );
+}
+
+export function adCampaignArtworkUrl(id: string, size: AdSizeId): string {
+  return `/api/ad-campaigns/${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
 }
 
 export interface CampaignPaymentResult {
