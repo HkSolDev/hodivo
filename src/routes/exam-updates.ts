@@ -16,11 +16,85 @@ import {
   ImportRequestError,
   isRecord,
 } from '../lib/researched-jobs-validation.js';
-import { publishPendingOutbox } from '../lib/sync-outbox.js';
+import { extractExamUpdates } from '../lib/exam-update-validation.js';
+import {
+  publishPendingOutbox,
+  recordRecruitmentUpdateSyncOutbox,
+} from '../lib/sync-outbox.js';
 import type { SyncEvent } from '../lib/sync-queue.js';
 
 const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
 const SLUG_SEGMENT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MAX_SEO_TITLE_LENGTH = 200;
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/u;
+
+interface ValidatedSeoTitleUpdate {
+  slug: string;
+  seoTitle: string | null;
+}
+
+type SeoTitleUpdateItemResult =
+  | { slug: string; action: 'not_found' }
+  | { slug: string; action: 'skipped'; id: string; seoTitle: string | null }
+  | { slug: string; action: 'updated'; id: string; seoTitle: string | null }
+  | { slug: string; action: 'failed'; error: string };
+
+function validateSeoTitleUpdates(body: unknown): ValidatedSeoTitleUpdate[] {
+  const rawUpdates = extractExamUpdates(body);
+  const seenSlugs = new Set<string>();
+  const validated: ValidatedSeoTitleUpdate[] = [];
+
+  for (let i = 0; i < rawUpdates.length; i += 1) {
+    const entry = rawUpdates[i];
+    if (!isRecord(entry)) {
+      throw new ImportRequestError(
+        400,
+        `updates[${i}] must be an object with slug and seoTitle.`,
+      );
+    }
+
+    const rawSlug = entry.slug;
+    if (typeof rawSlug !== 'string' || !isValidSlug(rawSlug)) {
+      throw new ImportRequestError(
+        400,
+        `updates[${i}].slug must be a valid slug.`,
+      );
+    }
+
+    if (seenSlugs.has(rawSlug)) {
+      throw new ImportRequestError(
+        400,
+        `Duplicate slug "${rawSlug}" in updates batch.`,
+      );
+    }
+    seenSlugs.add(rawSlug);
+
+    const rawSeoTitle = entry.seoTitle;
+    if (rawSeoTitle === null) {
+      validated.push({ slug: rawSlug, seoTitle: null });
+      continue;
+    }
+
+    if (typeof rawSeoTitle !== 'string' || CONTROL_CHARS.test(rawSeoTitle)) {
+      throw new ImportRequestError(
+        400,
+        `updates[${i}].seoTitle must be null or a non-empty string up to ${MAX_SEO_TITLE_LENGTH} characters.`,
+      );
+    }
+
+    const trimmed = rawSeoTitle.trim();
+    if (trimmed.length === 0 || trimmed.length > MAX_SEO_TITLE_LENGTH) {
+      throw new ImportRequestError(
+        400,
+        `updates[${i}].seoTitle must be between 1 and ${MAX_SEO_TITLE_LENGTH} characters when non-null.`,
+      );
+    }
+
+    validated.push({ slug: rawSlug, seoTitle: trimmed });
+  }
+
+  return validated;
+}
 
 export interface ExamUpdatesRouteDeps {
   database?: PrismaClient;
@@ -175,6 +249,104 @@ export function registerExamUpdatesRoutes(
           .code(500)
           .send({ error: 'Failed to link the post to the recruitment.' });
       }
+    },
+  );
+
+  app.post(
+    '/api/admin/exam-updates/seo-titles',
+    { onRequest: tokenGuard },
+    async (request, reply) => {
+      let updates: ValidatedSeoTitleUpdate[];
+      try {
+        updates = validateSeoTitleUpdates(request.body);
+      } catch (error) {
+        if (error instanceof ImportRequestError) {
+          return reply.code(error.statusCode).send({ error: error.message });
+        }
+        throw error;
+      }
+
+      const database = deps?.database ?? prisma;
+      const items: SeoTitleUpdateItemResult[] = [];
+      let updated = 0;
+      let skipped = 0;
+      let notFound = 0;
+      let failed = 0;
+
+      for (const item of updates) {
+        try {
+          const result = await database.$transaction(async (tx) => {
+            const existing = await tx.recruitmentUpdate.findUnique({
+              where: { slug: item.slug },
+              select: { id: true, slug: true, seoTitle: true },
+            });
+
+            if (!existing) {
+              return { slug: item.slug, action: 'not_found' } as const;
+            }
+
+            if (existing.seoTitle === item.seoTitle) {
+              return {
+                slug: item.slug,
+                action: 'skipped',
+                id: existing.id,
+                seoTitle: existing.seoTitle,
+              } as const;
+            }
+
+            await tx.recruitmentUpdate.update({
+              where: { id: existing.id },
+              data: { seoTitle: item.seoTitle },
+            });
+            await recordRecruitmentUpdateSyncOutbox(tx, existing.id);
+
+            return {
+              slug: item.slug,
+              action: 'updated',
+              id: existing.id,
+              seoTitle: item.seoTitle,
+            } as const;
+          });
+
+          items.push(result);
+          if (result.action === 'updated') updated += 1;
+          else if (result.action === 'skipped') skipped += 1;
+          else notFound += 1;
+        } catch (error) {
+          failed += 1;
+          items.push({
+            slug: item.slug,
+            action: 'failed',
+            error:
+              error instanceof Error && error.message
+                ? error.message
+                : 'Failed to update seoTitle.',
+          });
+        }
+      }
+
+      if (updated > 0) {
+        try {
+          await publishPendingOutbox({
+            database,
+            env,
+            entityTypes: ['RECRUITMENT_UPDATE'],
+            limit: Math.min(500, Math.max(100, updated)),
+            publishEvents: deps?.publishEvents,
+          });
+        } catch {
+          // Best-effort delivery; PENDING outbox rows remain durable for retry.
+        }
+      }
+
+      return reply.code(200).send({
+        total: updates.length,
+        updated,
+        skipped,
+        notFound,
+        failed,
+        items,
+      });
     },
   );
 
