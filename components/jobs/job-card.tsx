@@ -49,6 +49,8 @@ function formatDate(raw: string | null): string | null {
 }
 
 function listingTitle(postName: string): string {
+ const nested = /\s+\[advt\.?\s+(?:no\.?\s+)?[a-z\d]+(?:[./-][a-z\d]+)*\s*(?:-\s*)?\(([a-z\d]+)\)\]\s*$/i.exec(postName);
+  if (nested) return `${postName.slice(0, nested.index)} (${nested[1]})`;
   const suffix = /\s+(?:\[([^\[\]]+)\]|\(([^()]+)\))\s*$/.exec(postName);
   const reference = suffix?.[1] ?? suffix?.[2];
   if (!suffix || !reference ||
@@ -83,17 +85,11 @@ export function JobCard({
 }) {
   const isListing = preview || homeListing || listing;
   const title = isListing ? listingTitle(job.postName) : job.postName;
-  const organization = job.organization?.trim() || 'Not specified';
-  const normalizeName = (name: string) =>
-    ` ${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
-  const showOrganization =
-    !isListing || !normalizeName(title).includes(normalizeName(organization));
-  const organizationLine = showOrganization &&
-    (!preview || (job.organization?.trim() && !/^not specified$/i.test(organization))) && (
-      <p className={styles.organization} data-job-org>
-        {organization}
-      </p>
-    );
+  const organizationLine = !isListing && (
+    <p className={styles.organization} data-job-org>
+      {job.organization?.trim() || 'Not specified'}
+    </p>
+  );
   const visitors = job.visitorCount ?? 0;
   const applyBy = formatDate(job.applicationLastDate);
   const detailHref = jobPath(job.id, job.slug);
