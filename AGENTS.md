@@ -568,8 +568,6 @@ Every new public Hodivo feature must follow `docs/SEO_DISCOVERY_ARCHITECTURE.md`
   agreed boilerplate, hints, review, and tests. Explicit requests for full
   implementation override that default, but still explain and verify the work.
 
-</content>
-
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
