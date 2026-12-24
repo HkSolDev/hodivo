@@ -4,6 +4,24 @@ Ship **Plan A** first. Start **Plan B** after Plan A passes release verification
 
 Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for implementation checks. Run database tests with the local primary and replica URLs from that runbook. Treat skipped database tests as incomplete verification.
 
+## Conventions for all steps
+
+- Write short, plain-English comments on new or updated functions explaining what they do and why, so future readers understand the reasoning immediately.
+- After each step finishes, update this document with its commit SHA, what actually changed, why we did it that way, any intentional departures from the original plan, and remaining caveats.
+
+## Progress overview
+
+| Step | Scope | Status | Commit |
+| --- | --- | --- | --- |
+| **A1** | Draft R2 I/O outside transactions + eager image compression | **Done** | `8038eeb` |
+| **A2** | Server-side R2 `CopyObject` for campaign artwork | **Done** | `7ceaa32` |
+| **A3** | Preload Razorpay, prefill email, and polish editor/checkout UI | **Done** | `37c5bac` |
+| **A4** | Checkout recovery and confirmation states | **Next** | — |
+| **A5** | Money handling tightening and Plan A release gate | Pending | — |
+| **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet | Parked | — |
+
+> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. Plan B remains parked until Plan A ships and B1 written sign-offs are complete.
+
 ## Plan A · Ship first · Checkout, R2, and recovery fixes
 
 ### A1. Move draft R2 operations outside Neon transactions
@@ -29,6 +47,23 @@ On the local editor, save a draft, force the next storage write to fail, and rel
 **Exit gate**  
 Approve once failure injection and overlapping saves preserve the last committed revision and all R2 calls in the affected PUT and GET cleanup paths run outside the transaction.
 
+**Status & What Actually Happened — Done (`8038eeb`)**
+
+- *Commit:* `8038eeb` (`feat(ads): move draft R2 I/O out of transactions and compress eagerly`).
+- *What changed:*
+  - Moved draft R2 reads, writes, and cleanup outside `prisma.$transaction` in `src/routes/ad-drafts.ts`.
+  - Added `removeAdDraftRevision` in `src/lib/ad-artwork.ts`.
+  - Checked `response.ok` in `lib/advertise/ad-draft-client.ts`.
+  - Added route and unit tests in `scripts/ad-draft.test.ts` and page tests in `tests/advertise-page.test.ts`.
+  - Added eager browser-side image compression on file selection: optional 5th `maxDimension = 1800` parameter on `fitImage()` in `lib/prepare-file/image.ts`, `AD_IMAGE_TARGET_KB = 120` and exported `compressAdImage()` in `lib/advertise/ad-draft-client.ts`, and background compression with per-size stale-job guards and `Promise.all` wait on save in `app/advertise/new/ad-editor.tsx`.
+- *Why we did it this way:*
+  - Holding a Neon transaction open during R2 network I/O slows saves and risks locks or timeouts. Staging an immutable UUID revision outside the transaction and re-checking inside protects the last committed revision on failure or overlap.
+  - Compressing right when the user picks a photo (while keeping `URL.createObjectURL` for an instant preview) removes the wait on Save/Continue and shrinks uploads (~120 KB target per image) without changing the server's 200 KB limit.
+  - Reusing `fitImage()` with a default `maxDimension = 1800` keeps existing non-ad callers unchanged while keeping ad images crisp and fast.
+- *Verification & notes:*
+  - `scripts/ad-draft.test.ts` + `scripts/ad-draft-gate.test.ts` (12/12), `tests/advertise-page.test.ts` + `scripts/ad-draft.test.ts` (24/24), `pnpm typecheck`, ESLint `--max-warnings=0`. Local save confirmed on `http://localhost:8080/advertise/new`.
+  - Minor follow-up: log the catch error in `src/routes/ad-drafts.ts` cleanup/edge paths if still quiet; WebP conversion can be revisited later if smaller payloads are needed.
+
 ### A2. Promote draft artwork with server-side R2 copy
 
 **Goal**  
@@ -51,6 +86,23 @@ Create a campaign from an R2-backed draft and verify that its artwork matches th
 **Exit gate**  
 Approve after both storage paths pass and the rollback test proves a failed attempt cannot remove artwork belonging to a committed campaign.
 
+**Status & What Actually Happened — Done (`7ceaa32`)**
+
+- *Commit:* `7ceaa32` (`feat(ads): promote draft artwork with server-side R2 CopyObject`).
+- *What changed:*
+  - Added `R2CopyError`, `encodeR2CopySource`, `extractR2ErrorDetails`, `buildCopyErrorMessage`, and `copyR2Object` in `src/lib/r2-client.ts` (SigV4-signed `PUT` with encoded `x-amz-copy-source`, empty payload SHA-256, `redirect: 'error'`, and HTTP error + embedded `<Error>` / missing `<CopyObjectResult>` XML detection without leaking secrets).
+  - Added `copyAdDraftArtworkToCampaign` in `src/lib/ad-artwork.ts`: uses server-side R2 `CopyObject` when private R2 is configured; falls back to legacy local draft read + `writeAdArtwork` **only** when `R2CopyError.status === 404 && (!err.code || err.code === 'NoSuchKey')` so `NoSuchBucket` fails loudly; local-file mode uses `copyFile(..., constants.COPYFILE_EXCL)` + `chmod(0o600)`.
+  - Updated `saveLocalCampaign` in `src/lib/ad-campaign.ts` to copy artwork before `prisma.$transaction`, select `updatedAt` alongside `creative`, re-check the draft row inside the transaction, and clean up failed-attempt artwork via `cleanupUncommittedCampaignArtwork` only after confirming on primary that the campaign row was not committed.
+  - Added unit and rollback tests in `scripts/r2-client.test.ts` and `scripts/ad-campaign.test.ts`.
+  - Added plain-English comments explaining what each new and updated helper does.
+- *Why we did it this way:*
+  - Previously EC2 downloaded draft artwork JSON from R2 and re-uploaded it back to R2. Server-side `CopyObject` keeps the bytes inside R2 and avoids doubling EC2 bandwidth and latency.
+  - We chose `CopyObject` over global content-addressed `blobs/<sha256>.json` for now because per-owner isolation, reference-counting table migrations, and GC race safety add complexity for very small savings (~480 KB for 3 sizes; 2,000 campaigns ≈ 1 GB ≈ $0.015/month on R2).
+  - Restricting the fallback to `404` + missing/`NoSuchKey` prevents masking misconfigured buckets (`NoSuchBucket`). Checking the primary database before cleanup prevents deleting artwork belonging to a committed campaign after an ambiguous transaction error.
+- *Verification & notes:*
+  - `scripts/r2-client.test.ts`, `scripts/ad-campaign.test.ts`, `scripts/ad-artwork.test.ts` (20/20), `pnpm typecheck`, ESLint `--max-warnings=0`, `git diff --check`.
+  - Caveat: live R2 `CopyObject` is not exercised in local dev (local dev uses `/tmp/hodivo-local-ad-artwork/`). Verify on staging/prod R2 during release verification.
+
 ### A3. Preload Razorpay and preserve the last checkout check
 
 **Goal**  
@@ -67,6 +119,28 @@ In a fresh local browser session, open `/advertise/new` and watch Network. Confi
 
 **Exit gate**  
 Approve after the browser trace confirms preload, the pre-open eligibility check, and successful checkout with or without email.
+
+**Status & What Actually Happened — Done (`37c5bac`)**
+
+- *Commit:* `37c5bac` (`feat(ads): preload Razorpay checkout, prefill email, and polish editor/checkout UI`). Includes the user-requested frontend polish alongside A3.
+- *What changed:*
+  - `app/advertise/razorpay-checkout.ts` — Added optional `prefill?: { email?: string }` support (trimmed, omitted when empty) and kept single in-flight script loading with retry on failure.
+  - `app/advertise/new/campaign-setup.tsx` — Preloads `checkout.js` silently on mount and passes `prefillEmail` to `CampaignPayment`.
+  - `lib/advertise/session-email.ts` (**new**) — Added `extractSessionEmail`, `readOptionalCookie` (catches only `/outside a request scope/i` so unit/static renders stay safe while real errors and Next.js signals rethrow), and `fetchSignedInEmail` (fail-safe server lookup matching `app/profile/page.tsx`).
+  - `app/advertise/new/page.tsx`, `app/advertise/new/ad-editor.tsx`, `app/advertise/my-ads/page.tsx`, `app/advertise/my-ads/my-ads.tsx`, `app/advertise/my-ads/campaign-list.tsx` — Threaded `prefillEmail` and marked pages `export const dynamic = 'force-dynamic';`.
+  - `app/advertise/campaign-payment.tsx` — Waits for `loadRazorpayCheckout()` before calling `POST /checkout-status`; only sets `paymentPending(true)` once checkout is confirmed `'pending'` or `'ready'` (so a failed pre-open status check does not lock the button); renamed `'Retry checkout'` → `'Retry'`; updated `shouldOpen` so clicking **Prepare checkout** on **My ads** chains straight into opening Razorpay in **1 click** once `preparation === 'ready'` (still running `POST /checkout-status` immediately before opening); renders live progress + spinner inside the active button with `sr-only` `role="status"` announcements; hides the redundant idle caption on `/advertise/new` while keeping `'Awaiting payment'` + `'Check payment'` on **My ads**.
+  - `app/advertise/advertise.module.css` & `app/advertise/new/campaign-setup.module.css` — Replaced the chunky `#080808` 3D button lip with light/dark-safe Apple-style tokens from `public/css/tokens.css`, refined `.paymentPanel`, `.paymentStatus`, `.statusWarning`, `.statusDanger`, `.paymentAlert`, `.spinner`, `.fundedSummary`, and aligned **Back to ad** flush with the checkout action row (stacked cleanly on mobile).
+  - `app/advertise/new/ad-editor.tsx` & `app/advertise/new/ad-editor.module.css` — Added inline field-level errors (`submitAttempted`, `imagesError`, `sizesError`), `focusInvalidTarget()` to scroll/focus the first invalid field in visual order on Continue/Save draft, and reserved `saveError` strictly for real compression, network, or server failures.
+  - `tests/razorpay-checkout.test.ts` (**new**) — Covers single-script concurrent load, retry after error, already-loaded shortcut, `prefill` trim/omit, `extractSessionEmail`, and `fetchSignedInEmail`.
+- *Why we did it this way:*
+  - Preloading `checkout.js` on mount removes ~0.5–2 seconds from clicking checkout without delaying page render.
+  - Keeping `POST /checkout-status` immediately before opening prevents launching a stale or already-paid Razorpay modal.
+  - Waiting for `checkout.js` *before* calling `/checkout-status` avoids making a server round-trip only to fail loading the script, and deferring `paymentPending(true)` until the server confirms `'ready'` or `'pending'` keeps the button recoverable on transient errors.
+  - Chaining **Prepare checkout** → open Razorpay on **My ads** matches `/advertise/new` so advertisers get a consistent 1-click checkout experience while keeping the server safety check.
+  - Moving live progress inside the button and switching to inline editor validation + restrained `tokens.css` styling keeps the flow calm, clear, and trustworthy.
+- *Verification & notes:*
+  - `tests/advertise-page.test.ts`, `tests/razorpay-checkout.test.ts`, `tests/ad-campaign-client.test.ts` (22/22), `pnpm typecheck`, ESLint `--max-warnings=0`, `git diff --check`.
+  - Minor note: `prefillEmail` is resolved in Server Components (updates on navigation/load if an account switches client-side; Razorpay email prefill is optional and editable). `tests/razorpay-checkout.test.ts` uses query-parameter dynamic imports (`?case=...`); confirm it passes in CI as well.
 
 ### A4. Repair checkout recovery and confirmation states
 
@@ -128,7 +202,7 @@ Agree how Hodivo may sell, account for, refund, and reconcile ad credits before 
 
 **What changes**
 
-- `docs/AD_CHECKOUT_R2_WALLET_PLAN.md` (**new**, this document when saved) — Record counsel’s RBI closed-system assessment and Razorpay’s written position for credits usable only for Hodivo’s own ad services. Confirm treatment of transfers, cash redemption, and refunds to the original payment method. [RBI closed-system guidance](https://www.rbi.org.in/commonman/Upload/English/Notification/PDFs/16MC9102DB7D5FE742CCB5D0715A77F6666E.PDF#page=5)
+- `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` (this document) — Record counsel’s RBI closed-system assessment and Razorpay’s written position for credits usable only for Hodivo’s own ad services. Confirm treatment of transfers, cash redemption, and refunds to the original payment method. [RBI closed-system guidance](https://www.rbi.org.in/commonman/Upload/English/Notification/PDFs/16MC9102DB7D5FE742CCB5D0715A77F6666E.PDF#page=5)
 - In the same document, record the CA’s decisions on GST for advances, receipt vouchers, invoice timing, credit or refund vouchers, and how the customer-facing amount due is calculated. [CGST Act](https://cbic-gst.gov.in/hindi/CGST-bill-e.html) · [CBIC invoice rules](https://cbic-gst.gov.in/gst-invoice-rules.html)
 - Record the operating policy for partial and full refunds, disputes, already-spent credit, fees and losses, and who can approve adjustments. Specify signed webhook events, deduplication, out-of-order handling, holds and reversals, and reconciliation ownership. [Razorpay webhook documentation](https://razorpay.com/docs/webhooks) · [Razorpay dispute documentation](https://razorpay.com/docs/payments/disputes)
 
@@ -239,4 +313,4 @@ Approve launch after B1 sign-offs, both database migrations, worker replay, Test
 
 ---
 
-This document defines implementation and acceptance checks. No files were modified, and the checks were not run during planning.
+Plan A steps **A1–A3** are implemented and recorded above (`8038eeb`, `7ceaa32`, `37c5bac`). Steps **A4–A5** and Plan B steps **B1–B5** remain planned.
