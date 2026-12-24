@@ -12,8 +12,10 @@ const counts = new Intl.NumberFormat('en-IN');
 
 export function CampaignList({
   campaigns,
+  prefillEmail,
 }: {
   campaigns: AdCampaignSummary[];
+  prefillEmail?: string;
 }) {
   if (campaigns.length === 0) return null;
   const totals = campaigns.reduce(
@@ -75,7 +77,10 @@ export function CampaignList({
               ) : (
                 <>
                   <small>{formatCampaignMoney(budgetPaise)}</small>
-                  <CampaignPayment campaign={campaign} />
+                  <CampaignPayment
+                    campaign={campaign}
+                    prefillEmail={prefillEmail}
+                  />
                 </>
               )}
             </li>

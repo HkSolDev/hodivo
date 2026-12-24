@@ -5,6 +5,7 @@ import {
   type AdCampaignSummary,
 } from '@/lib/advertise/ad-campaign-client';
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { loadRazorpayCheckout } from '../razorpay-checkout';
 import {
   CLICK_COST_PAISE,
   MIN_CAMPAIGN_BUDGET_PAISE,
@@ -24,11 +25,13 @@ export function CampaignSetup({
   amount,
   onAmountChange,
   onBack,
+  prefillEmail,
 }: {
   draftId: string;
   amount: string;
   onAmountChange: (amount: string) => void;
   onBack: () => void;
+  prefillEmail?: string;
 }) {
   const [campaign, setCampaign] = useState<AdCampaignSummary>();
   const [saving, setSaving] = useState(false);
@@ -39,6 +42,11 @@ export function CampaignSetup({
     ? getCampaignDelivery(campaign.budgetPaise)
     : getCampaignBudget(amount);
   useEffect(() => heading.current?.focus(), []);
+  // Preload checkout.js on mount so modal opening is fast; ignore preload
+  // errors here and surface them only when the user actually clicks checkout.
+  useEffect(() => {
+    void loadRazorpayCheckout().catch(() => {});
+  }, []);
 
   async function createCampaign() {
     if (!budget) throw new Error('Enter a valid campaign budget.');
@@ -155,6 +163,7 @@ export function CampaignSetup({
           createCampaign={createCampaign}
           disabled={!budget}
           onBusyChange={setSaving}
+          prefillEmail={prefillEmail}
         />
       </div>
     </section>

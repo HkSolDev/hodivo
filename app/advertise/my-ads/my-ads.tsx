@@ -17,7 +17,13 @@ import { useWorkspace } from '@/components/providers/workspace-provider';
 import { CreateAdButton } from '../create-ad-button';
 import styles from '../advertise.module.css';
 
-function AdList({ showSimulator }: { showSimulator: boolean }) {
+function AdList({
+  showSimulator,
+  prefillEmail,
+}: {
+  showSimulator: boolean;
+  prefillEmail?: string;
+}) {
   const [ads, setAds] = useState<AdSummary[]>();
   const [campaigns, setCampaigns] = useState<AdCampaignSummary[]>([]);
   const [campaignsFailed, setCampaignsFailed] = useState(false);
@@ -55,7 +61,7 @@ function AdList({ showSimulator }: { showSimulator: boolean }) {
           Create an ad
         </Link>
       </header>
-      <CampaignList campaigns={campaigns} />
+      <CampaignList campaigns={campaigns} prefillEmail={prefillEmail} />
       {showSimulator && <CampaignSimulator />}
       {campaignsFailed && <p role="alert">Could not load your campaigns.</p>}
       {drafts.length > 0 && (
@@ -98,7 +104,13 @@ function AdList({ showSimulator }: { showSimulator: boolean }) {
   );
 }
 
-export function MyAds({ showSimulator }: { showSimulator: boolean }) {
+export function MyAds({
+  showSimulator,
+  prefillEmail,
+}: {
+  showSimulator: boolean;
+  prefillEmail?: string;
+}) {
   const { accountName, sessionChecked, sessionVersion } = useWorkspace();
   if (!sessionChecked) return <p role="status">Checking your sign-in…</p>;
   if (accountName === null)
@@ -108,5 +120,11 @@ export function MyAds({ showSimulator }: { showSimulator: boolean }) {
         <CreateAdButton inEditor />
       </>
     );
-  return <AdList key={sessionVersion} showSimulator={showSimulator} />;
+  return (
+    <AdList
+      key={sessionVersion}
+      showSimulator={showSimulator}
+      prefillEmail={prefillEmail}
+    />
+  );
 }
