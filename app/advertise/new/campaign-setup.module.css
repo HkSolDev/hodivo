@@ -56,11 +56,18 @@
   color: var(--muted);
 }
 
+/* Bottom action bar: keeps "Back to ad" flush with the checkout buttons on desktop. */
 .actions {
   align-items: flex-end;
   justify-content: space-between;
+  gap: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);
+}
+
+.actions > :global(.button) {
+  border-radius: 0.625rem;
+  min-height: var(--target);
 }
 
 @media (max-width: 30rem) {
@@ -70,5 +77,18 @@
 
   .amount {
     max-width: none;
+  }
+
+  /* Stack actions vertically with full-width tap targets on narrow screens. */
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .actions > :global(.button),
+  .actions :global(.button) {
+    width: 100%;
+    justify-content: center;
   }
 }

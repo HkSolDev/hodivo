@@ -6,10 +6,9 @@ import { recordSyncOutbox } from './sync-outbox.js';
 import { lockOwnedCampaign } from './ad-campaign-reservation.js';
 import {
   adUuid,
+  copyAdDraftArtworkToCampaign,
   getAdDraftCutoff,
-  readAdDraftArtwork,
   removeAdArtwork,
-  writeAdArtwork,
 } from './ad-artwork.js';
 
 export function parseCampaignRequest(body: unknown) {
@@ -29,6 +28,10 @@ export function parseCampaignRequest(body: unknown) {
 
 type CampaignInput = NonNullable<ReturnType<typeof parseCampaignRequest>>;
 
+// Builds the UI-safe campaign summary. checkoutStarted is true only when a real
+// Razorpay order ID exists — either on paymentOrder.providerOrderId or, for
+// backward compatibility, on legacy razorpayOrderId (not on a preparing/rejected
+// reservation row) — so /confirm is only offered when an order can be checked.
 export function campaignSummary(row: {
   id: string;
   draftId: string;
@@ -39,6 +42,7 @@ export function campaignSummary(row: {
   qualifiedViews?: number;
   qualifiedClicks?: number;
   razorpayOrderId: string | null;
+  paymentOrder: { providerOrderId: string | null } | null;
 }) {
   const creative = row.creative;
   const headline =
@@ -58,7 +62,9 @@ export function campaignSummary(row: {
     qualifiedViews: row.qualifiedViews ?? 0,
     qualifiedClicks: row.qualifiedClicks ?? 0,
     remainingPaise: Number(row.fundedPaise - row.spentPaise),
-    checkoutStarted: row.razorpayOrderId !== null,
+    checkoutStarted:
+      row.razorpayOrderId !== null ||
+      Boolean(row.paymentOrder?.providerOrderId),
     status:
       row.fundedPaise > 0n
         ? ('funded' as const)
@@ -66,14 +72,56 @@ export function campaignSummary(row: {
   };
 }
 
+// Lists the advertiser's campaigns from the read replica, including the linked
+// paymentOrder's providerOrderId so checkoutStarted reflects real Razorpay orders.
 export async function listLocalCampaigns(authUserId: string) {
   const campaigns = await prismaRead.adCampaign.findMany({
     where: { authUserId },
+    include: { paymentOrder: { select: { providerOrderId: true } } },
     orderBy: { updatedAt: 'desc' },
   });
   return campaigns.map(campaignSummary);
 }
 
+// After a DB transaction throws, deletes the copied campaign artwork only if the primary DB
+// confirms the campaign row was not saved; leaves it alone if saved or if the check fails.
+async function cleanupUncommittedCampaignArtwork(
+  authUserId: string,
+  id: string,
+) {
+  let existing: { id: string } | null;
+  try {
+    existing = await prisma.adCampaign.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+  } catch (err) {
+    console.warn(
+      JSON.stringify({
+        event: 'ad_campaign_cleanup_check_failed',
+        campaignId: id,
+        err: err instanceof Error ? err.message : String(err),
+      }),
+    );
+    return;
+  }
+  if (existing) return;
+  try {
+    await removeAdArtwork('campaign', authUserId, id);
+  } catch (err) {
+    console.warn(
+      JSON.stringify({
+        event: 'ad_campaign_cleanup_failed',
+        campaignId: id,
+        err: err instanceof Error ? err.message : String(err),
+      }),
+    );
+  }
+}
+
+// Reuses an existing campaign if present, copies draft artwork before opening the DB
+// transaction, then re-checks the draft row inside the transaction so stale or changed
+// drafts cannot be saved.
 export async function saveLocalCampaign(
   authUserId: string,
   input: CampaignInput,
@@ -82,13 +130,15 @@ export async function saveLocalCampaign(
   const budgetPaise = BigInt(input.budgetPaise);
   const where = { authUserId_draftId: { authUserId, draftId } };
   const current = await prisma.adCampaign.findUnique({ where });
+  // Updates an existing campaign's budget while locked, unless any payment
+  // reservation already exists so reserved order amounts stay consistent.
   async function updateBudget(id: string) {
     const result = await prisma.$transaction(async (transaction) => {
       const locked = await lockOwnedCampaign(transaction, authUserId, id);
       if (!locked) return null;
       const campaign = await transaction.adCampaign.findUniqueOrThrow({
         where: { id },
-        include: { paymentOrder: { select: { id: true } } },
+        include: { paymentOrder: { select: { providerOrderId: true } } },
       });
       if (locked.razorpayOrderId || campaign.paymentOrder)
         return campaignSummary(campaign);
@@ -96,6 +146,7 @@ export async function saveLocalCampaign(
       const updated = await transaction.adCampaign.update({
         where: { id },
         data: { budgetPaise },
+        include: { paymentOrder: { select: { providerOrderId: true } } },
       });
       await recordSyncOutbox(transaction, 'ADVERTISER', authUserId);
       return campaignSummary(updated);
@@ -105,6 +156,8 @@ export async function saveLocalCampaign(
   }
   if (current) return updateBudget(current.id);
 
+  // Fast-path check before copying artwork; the draft is re-checked inside the
+  // transaction below to prevent stale snapshots if the draft changed during the copy.
   const draft = await prisma.adDraft.findFirst({
     where: {
       authUserId,
@@ -113,7 +166,7 @@ export async function saveLocalCampaign(
       artworkRemovedAt: null,
       updatedAt: { gt: getAdDraftCutoff() },
     },
-    select: { creative: true },
+    select: { creative: true, updatedAt: true },
   });
   const creative = draft?.creative;
   if (!creative || typeof creative !== 'object' || Array.isArray(creative))
@@ -122,32 +175,86 @@ export async function saveLocalCampaign(
   const id = randomUUID();
   const { artworkKey, ...details } = creative;
   const hasArtwork = creative.format === 'image';
+  const capturedArtworkKey = typeof artworkKey === 'string' ? artworkKey : null;
   if (hasArtwork) {
-    if (typeof artworkKey !== 'string' || !adUuid.test(artworkKey)) return null;
-    const artwork = await readAdDraftArtwork(authUserId, draftId, artworkKey);
-    await writeAdArtwork('campaign', authUserId, id, 'artwork.json', artwork);
+    if (!capturedArtworkKey || !adUuid.test(capturedArtworkKey)) return null;
+    await copyAdDraftArtworkToCampaign(
+      authUserId,
+      draftId,
+      capturedArtworkKey,
+      id,
+    );
   }
 
   // A concurrent request reuses the winning snapshot. Never delete after an ambiguous DB failure.
-  const campaign = await prisma.$transaction(async (tx) => {
-    const saved = await tx.adCampaign.upsert({
-      where,
-      create: {
-        id,
-        authUserId,
-        draftId,
-        budgetPaise,
-        creative: { ...details, hasArtwork },
-      },
-      update: {},
+  let outcome;
+  try {
+    outcome = await prisma.$transaction(async (tx) => {
+      const existing = await tx.adCampaign.findUnique({ where });
+      if (existing) {
+        return { kind: 'existing' as const, campaign: existing };
+      }
+
+      const latestDraft = await tx.adDraft.findFirst({
+        where: {
+          authUserId,
+          draftId,
+          submittedAt: null,
+          artworkRemovedAt: null,
+          updatedAt: { gt: getAdDraftCutoff() },
+        },
+        select: { creative: true, updatedAt: true },
+      });
+      const latestCreative = latestDraft?.creative;
+      const draftMatches =
+        latestDraft !== null &&
+        latestDraft.updatedAt.getTime() === draft.updatedAt.getTime() &&
+        latestCreative !== null &&
+        typeof latestCreative === 'object' &&
+        !Array.isArray(latestCreative) &&
+        (hasArtwork
+          ? latestCreative.format === 'image' &&
+            latestCreative.artworkKey === capturedArtworkKey
+          : latestCreative.format !== 'image');
+      if (!draftMatches) {
+        return { kind: 'stale' as const };
+      }
+
+      const saved = await tx.adCampaign.upsert({
+        where,
+        create: {
+          id,
+          authUserId,
+          draftId,
+          budgetPaise,
+          creative: { ...details, hasArtwork },
+        },
+        update: {},
+      });
+      if (saved.id === id) await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+      return { kind: 'saved' as const, campaign: saved };
     });
-    if (saved.id === id) await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
-    return saved;
-  });
-  if (campaign.id === id) await publishAdvertiserChanges(authUserId);
-  if (hasArtwork && campaign.id !== id)
-    await removeAdArtwork('campaign', authUserId, id).catch(() => {});
-  return campaign.id === id
-    ? campaignSummary(campaign)
-    : updateBudget(campaign.id);
+  } catch (err) {
+    if (hasArtwork) {
+      await cleanupUncommittedCampaignArtwork(authUserId, id);
+    }
+    throw err;
+  }
+
+  if (outcome.kind === 'stale') {
+    if (hasArtwork) {
+      await removeAdArtwork('campaign', authUserId, id).catch(() => {});
+    }
+    return null;
+  }
+
+  if (outcome.kind === 'existing' || outcome.campaign.id !== id) {
+    if (hasArtwork) {
+      await removeAdArtwork('campaign', authUserId, id).catch(() => {});
+    }
+    return updateBudget(outcome.campaign.id);
+  }
+
+  await publishAdvertiserChanges(authUserId);
+  return campaignSummary({ ...outcome.campaign, paymentOrder: null });
 }

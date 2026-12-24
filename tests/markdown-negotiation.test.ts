@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import { NextRequest } from 'next/server';
 import {
@@ -7,6 +9,8 @@ import {
 } from '../lib/markdown-negotiation.js';
 import { proxy } from '../proxy.js';
 import { GET as mdGet } from '../app/md/[[...slug]]/route.js';
+import { GET as acpGet } from '../app/.well-known/acp.json/route.js';
+import nextConfig from '../next.config.js';
 
 test('prefersMarkdown respects media type quality and ordering', () => {
   assert.equal(prefersMarkdown('text/markdown'), true);
@@ -192,4 +196,76 @@ test('job Markdown reflects public API fields and reports an unavailable upstrea
     ).status,
     404,
   );
+});
+
+test('agent discovery exposes catalogues, advertising from ₹1, ACP manifest, and Link relations', async () => {
+  const home = await renderMarkdownForPath('/');
+  for (const needle of [
+    '/mock-tests',
+    '/papers',
+    '/exam-updates',
+    '/advertise',
+    '₹1',
+  ]) {
+    assert.ok(
+      home.markdown.includes(needle),
+      `Expected home markdown to include ${needle}`,
+    );
+  }
+
+  const acpProxyRes = proxy(
+    new NextRequest('http://localhost:8080/.well-known/acp.json', {
+      headers: { accept: 'text/markdown' },
+    }),
+  );
+  assert.equal(acpProxyRes.headers.has('x-middleware-rewrite'), false);
+
+  const acpRes = await acpGet();
+  assert.equal(acpRes.status, 200);
+  const acp = (await acpRes.json()) as {
+    protocol: { name: string; version: string };
+    api_base_url: string;
+    transports: string[];
+    capabilities: {
+      services: string[];
+      checkout_mode: string;
+      currency: string;
+      minimum_budget_paise: number;
+      advertise_url: string;
+    };
+  };
+  assert.equal(acp.protocol.name, 'acp');
+  assert.ok(acp.protocol.version.length > 0);
+  assert.match(acp.api_base_url, /^https:\/\//);
+  assert.ok(acp.transports.length > 0);
+  assert.ok(acp.capabilities.services.length > 0);
+  assert.equal(acp.capabilities.checkout_mode, 'human_web_redirect');
+  assert.equal(acp.capabilities.currency, 'INR');
+  assert.equal(acp.capabilities.minimum_budget_paise, 100);
+  assert.equal(acp.capabilities.advertise_url, 'https://hodivo.app/advertise');
+
+  const llmsTxt = fs.readFileSync(
+    path.join(process.cwd(), 'public/llms.txt'),
+    'utf8',
+  );
+  assert.ok(llmsTxt.includes('https://hodivo.app/mock-tests'));
+  assert.ok(llmsTxt.includes('₹1'));
+
+  const headerRules = await nextConfig.headers?.();
+  const rootRule = headerRules?.find((rule) => rule.source === '/');
+  const linkHeader = rootRule?.headers.find(
+    (h) => h.key.toLowerCase() === 'link',
+  )?.value;
+  assert.ok(linkHeader, 'Expected Link header rule on /');
+  for (const rel of [
+    'rel="api-catalog"',
+    'rel="service-desc"',
+    'rel="service-doc"',
+    'rel="describedby"',
+  ]) {
+    assert.ok(
+      linkHeader.includes(rel),
+      `Expected Link header on / to include ${rel}`,
+    );
+  }
 });

@@ -247,7 +247,23 @@ test(
         (await webhook(webhookBody('payment.failed'))).statusCode,
         204,
       );
-      assert.deepEqual((await confirm(callback)).json(), { state: 'captured' });
+      const expectedSummary = {
+        id: campaign.id,
+        draftId: campaign.draftId,
+        headline: 'Campaign',
+        budgetPaise: 125,
+        fundedPaise: 100,
+        spentPaise: 0,
+        qualifiedViews: 0,
+        qualifiedClicks: 0,
+        remainingPaise: 100,
+        checkoutStarted: true,
+        status: 'funded',
+      };
+      assert.deepEqual((await confirm(callback)).json(), {
+        state: 'captured',
+        campaign: expectedSummary,
+      });
       assert.equal(await outbox(), 1);
       candidate = { ...payment, status: 'authorized' };
       assert.equal((await confirm(callback)).statusCode, 200);
@@ -274,7 +290,10 @@ test(
       assert.equal((await attempts()).length, 2);
       duplicate = undefined;
       collectionCount = 1;
-      assert.deepEqual((await confirm()).json(), { state: 'captured' });
+      assert.deepEqual((await confirm()).json(), {
+        state: 'captured',
+        campaign: expectedSummary,
+      });
       const recorded = await attempts();
       assert.equal(recorded.length, 3);
       assert.ok(recorded.every(({ amountPaise }) => amountPaise === 100n));

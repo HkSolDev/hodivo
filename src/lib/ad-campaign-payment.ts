@@ -109,13 +109,15 @@ function reservedAmount(order: AdCampaignPaymentOrder) {
   return amount;
 }
 
+// Records verified Razorpay payment attempts, credits campaign funding once on
+// capture, and returns the updated primary campaign summary when captured.
 async function recordCampaignPayments(
   authUserId: string,
   order: AdCampaignPaymentOrder,
   payments: Awaited<ReturnType<Gateway['recoverPayments']>>,
 ) {
   const id = order.campaignId;
-  const statuses = await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     // Serialize Checkout, recovery, and webhook funding for this campaign.
     const campaign = await lockOwnedCampaign(tx, authUserId, id);
     if (!campaign) return null;
@@ -188,21 +190,34 @@ async function recordCampaignPayments(
         await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
       }
     }
-    return current.map(({ status }) => status);
+    const statuses = current.map(({ status }) => status);
+    const latestCampaign = statuses.includes('captured')
+      ? await tx.adCampaign.findUnique({
+          where: { id },
+          include: { paymentOrder: { select: { providerOrderId: true } } },
+        })
+      : null;
+    return { statuses, latestCampaign };
   });
-  if (!statuses) return null;
+  if (!result) return null;
+  const { statuses, latestCampaign } = result;
   if (statuses.includes('captured')) await publishAdvertiserChanges(authUserId);
-  return {
-    state: statuses.includes('captured')
-      ? ('captured' as const)
-      : statuses.includes('authorized') || statuses.includes('created')
-        ? ('pending' as const)
-        : statuses.includes('failed')
-          ? ('failed' as const)
-          : ('awaiting' as const),
-  };
+  const state = statuses.includes('captured')
+    ? ('captured' as const)
+    : statuses.includes('authorized') || statuses.includes('created')
+      ? ('pending' as const)
+      : statuses.includes('failed')
+        ? ('failed' as const)
+        : ('awaiting' as const);
+  const confirmedCampaign =
+    state === 'captured' && latestCampaign && latestCampaign.fundedPaise > 0n
+      ? campaignSummary(latestCampaign)
+      : undefined;
+  return confirmedCampaign ? { state, campaign: confirmedCampaign } : { state };
 }
 
+// Prepares or reads the Razorpay order reservation for a campaign and returns the
+// current campaign summary alongside checkout readiness.
 export async function campaignPayment(
   authUserId: string,
   id: string,
@@ -212,6 +227,7 @@ export async function campaignPayment(
 ) {
   const campaign = await prisma.adCampaign.findFirst({
     where: { id, authUserId },
+    include: { paymentOrder: { select: { providerOrderId: true } } },
   });
   if (!campaign) return null;
   if (campaign.fundedPaise > 0n)
@@ -239,7 +255,7 @@ export async function campaignPayment(
     ? order.creationAttempt
     : null;
   return {
-    campaign: campaignSummary(campaign),
+    campaign: campaignSummary({ ...campaign, paymentOrder: order }),
     order: providerOrderId ? { id: providerOrderId, key: gateway.key } : null,
     preparation: providerOrderId
       ? ('ready' as const)
@@ -250,6 +266,49 @@ export async function campaignPayment(
   };
 }
 
+// Returns true only for client/auth/validation rejections (400/401/403/404/422) where
+// Razorpay could not have created an order. Timeouts, 408, 429, 5xx, and parse/network
+// errors are treated as ambiguous so we reconcile by receipt instead of duplicating orders.
+function isDefinitiveOrderRejection(status?: number): boolean {
+  return (
+    status === 400 ||
+    status === 401 ||
+    status === 403 ||
+    status === 404 ||
+    status === 422
+  );
+}
+
+// Persists a resolved Razorpay providerOrderId with SyncOutbox in one transaction and
+// notifies the read replica so "My ads" sees checkoutStarted immediately.
+async function persistProviderOrder(
+  authUserId: string,
+  pendingAttempt: {
+    id: string;
+    providerOrderId: null;
+    creationAttempt: number;
+    creationRejected: false;
+  },
+  providerOrder: NonNullable<Awaited<ReturnType<Gateway['createOrder']>>>,
+) {
+  const updated = await prisma.$transaction(async (tx) => {
+    const result = await tx.adCampaignPaymentOrder.updateMany({
+      where: pendingAttempt,
+      data: {
+        providerOrderId: providerOrder.id,
+        providerStatus: providerOrder.status,
+      },
+    });
+    if (result.count === 1) {
+      await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+    }
+    return result.count === 1;
+  });
+  if (updated) await publishAdvertiserChanges(authUserId);
+}
+
+// Claims or reads the order reservation, creates or looks up the Razorpay order by
+// receipt, and handles definitive rejections vs. ambiguous failures safely.
 async function prepareCampaignOrder(
   authUserId: string,
   campaignId: string,
@@ -279,7 +338,7 @@ async function prepareCampaignOrder(
     id: order.id,
     providerOrderId: null,
     creationAttempt: order.creationAttempt,
-    creationRejected: false,
+    creationRejected: false as const,
   };
   try {
     // Only the request holding the creation claim can send a POST.
@@ -287,22 +346,29 @@ async function prepareCampaignOrder(
       ? await gateway.createOrder(order.receipt, amount)
       : await gateway.findOrder(order.receipt, amount);
     if (providerOrder) {
-      await prisma.adCampaignPaymentOrder.updateMany({
-        where: pendingAttempt,
-        data: {
-          providerOrderId: providerOrder.id,
-          providerStatus: providerOrder.status,
-        },
-      });
+      await persistProviderOrder(authUserId, pendingAttempt, providerOrder);
     }
   } catch (error) {
     if (!(error instanceof RazorpayRequestError)) throw error;
-    // Razorpay documents a create 401 as rejection before authentication.
-    if (created && error.status === 401)
-      await prisma.adCampaignPaymentOrder.updateMany({
-        where: pendingAttempt,
-        data: { creationRejected: true },
-      });
+    if (created) {
+      if (isDefinitiveOrderRejection(error.status)) {
+        await prisma.adCampaignPaymentOrder.updateMany({
+          where: pendingAttempt,
+          data: { creationRejected: true },
+        });
+      } else {
+        // Ambiguous failure: try immediate receipt lookup so an already-created order
+        // recovers to 'ready' without issuing a second POST.
+        try {
+          const reconciled = await gateway.findOrder(order.receipt, amount);
+          if (reconciled) {
+            await persistProviderOrder(authUserId, pendingAttempt, reconciled);
+          }
+        } catch {
+          // Leave creationRejected false ('preparing') so the next call reconciles again.
+        }
+      }
+    }
   }
 
   return prisma.adCampaignPaymentOrder.findUnique({

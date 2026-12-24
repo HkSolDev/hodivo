@@ -1,4 +1,4 @@
-import { paintImage } from '@/lib/prepare-file/canvas';
+import { fitImage } from '@/lib/prepare-file/image';
 import {
   AD_IMAGE_LIMIT_KB,
   AD_SIZES,
@@ -46,6 +46,64 @@ export async function deleteAdDraft(draftId: string) {
   );
 }
 
+const JPEG_DATA_URL_PREFIX = 'data:image/jpeg;base64,';
+const AD_IMAGE_TARGET_KB = 120;
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Could not encode a JPEG.'));
+      }
+    };
+    reader.onerror = () => {
+      reject(reader.error ?? new Error('Could not encode a JPEG.'));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function compressAdImage(
+  source: File | string,
+  signal?: AbortSignal,
+): Promise<string> {
+  let blob: Blob;
+  if (typeof source === 'string') {
+    const response = await fetch(source, signal ? { signal } : undefined);
+    if (!response.ok) throw new Error('Could not read the selected image.');
+    blob = await response.blob();
+  } else {
+    blob = source;
+  }
+
+  signal?.throwIfAborted();
+  const bitmap = await createImageBitmap(blob, {
+    imageOrientation: 'from-image',
+  });
+  try {
+    const result = await fitImage(
+      bitmap,
+      AD_IMAGE_TARGET_KB,
+      signal ?? new AbortController().signal,
+      undefined,
+      700,
+    );
+    if (result.blob.size > AD_IMAGE_LIMIT_KB * 1000) {
+      throw new Error('Choose a smaller image.');
+    }
+    const dataUrl = await blobToDataUrl(result.blob);
+    if (!dataUrl.startsWith(JPEG_DATA_URL_PREFIX)) {
+      throw new Error('Could not encode a JPEG.');
+    }
+    return dataUrl;
+  } finally {
+    bitmap.close();
+  }
+}
+
 export async function persistAdDraft(
   id: string,
   creative: Omit<SavedAd, 'artwork'>,
@@ -56,29 +114,11 @@ export async function persistAdDraft(
     for (const { id } of AD_SIZES) {
       const upload = uploads[id];
       if (!upload) continue;
-      if (upload.url.startsWith('data:image/jpeg;base64,')) {
+      if (upload.url.startsWith(JPEG_DATA_URL_PREFIX)) {
         artwork[id] = upload.url;
         continue;
       }
-      const response = await fetch(upload.url);
-      const bitmap = await createImageBitmap(await response.blob());
-      try {
-        const scale = Math.min(1, 700 / Math.max(bitmap.width, bitmap.height));
-        const { canvas } = paintImage(
-          bitmap,
-          Math.max(1, Math.round(bitmap.width * scale)),
-          Math.max(1, Math.round(bitmap.height * scale)),
-        );
-        const jpeg = canvas.toDataURL('image/jpeg', 0.72);
-        const prefix = 'data:image/jpeg;base64,';
-        if (!jpeg.startsWith(prefix))
-          throw new Error('Could not encode a JPEG.');
-        if (atob(jpeg.slice(prefix.length)).length > AD_IMAGE_LIMIT_KB * 1000)
-          throw new Error('Choose a smaller image.');
-        artwork[id] = jpeg;
-      } finally {
-        bitmap.close();
-      }
+      artwork[id] = await compressAdImage(upload.url);
     }
   }
 

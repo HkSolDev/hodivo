@@ -31,6 +31,34 @@ function isEmptyPlainObject(value: unknown): boolean {
   );
 }
 
+// Validates the optional checkout retry body: undefined or `{}` means a fresh
+// attempt, `{ retryAttempt: <positive 32-bit int> }` returns that number, and
+// any malformed, fractional, or out-of-range value returns null so the route
+// responds with 400 before touching Razorpay.
+export function parseRetryAttempt(body: unknown): number | undefined | null {
+  if (body === undefined || isEmptyPlainObject(body)) return undefined;
+  if (
+    body === null ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== 1 ||
+    !Object.hasOwn(body, 'retryAttempt') ||
+    !('retryAttempt' in body)
+  ) {
+    return null;
+  }
+  const value = body.retryAttempt;
+  if (
+    typeof value !== 'number' ||
+    !Number.isSafeInteger(value) ||
+    value < 1 ||
+    value >= 2_147_483_647
+  ) {
+    return null;
+  }
+  return value;
+}
+
 export function registerAdCampaignRoutes(
   app: FastifyInstance,
   auth: AppAuth | null,
@@ -107,26 +135,10 @@ export function registerAdCampaignRoutes(
             .send({ error: 'Razorpay checkout is unavailable.' });
         if (!adUuid.test(request.params.id))
           return reply.code(404).send({ error: 'Campaign unavailable.' });
-        let retryAttempt: number | undefined;
-        if (
-          action === 'checkout' &&
-          request.body !== undefined &&
-          !isEmptyPlainObject(request.body)
-        ) {
-          const body = request.body;
-          if (
-            !body ||
-            typeof body !== 'object' ||
-            Object.keys(body).length !== 1 ||
-            !('retryAttempt' in body) ||
-            typeof body.retryAttempt !== 'number' ||
-            !Number.isInteger(body.retryAttempt) ||
-            body.retryAttempt < 1 ||
-            body.retryAttempt >= 2_147_483_647
-          )
-            return reply.code(400).send({ error: 'Invalid checkout retry.' });
-          retryAttempt = body.retryAttempt;
-        }
+        const retryAttempt =
+          action === 'checkout' ? parseRetryAttempt(request.body) : undefined;
+        if (retryAttempt === null)
+          return reply.code(400).send({ error: 'Invalid checkout retry.' });
         try {
           if (action === 'confirm') {
             const callback =

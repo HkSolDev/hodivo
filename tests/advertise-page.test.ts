@@ -271,19 +271,59 @@ test('editor loading.tsx renders an accessible responsive skeleton', async () =>
 
 test('an image draft encodes artwork once and saves with PUT', async (t) => {
   const { persistAdDraft } = await import('../lib/advertise/ad-draft-client');
-  const jpeg = 'data:image/jpeg;base64,AAAA';
+  const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+  const expectedJpeg = `data:image/jpeg;base64,${Buffer.from(jpegBytes).toString('base64')}`;
   const close = t.mock.fn();
-  const toDataURL = t.mock.fn(() => jpeg);
+  const toBlob = t.mock.fn(
+    (callback: (blob: Blob | null) => void, type?: string) => {
+      callback(new Blob([jpegBytes], { type: type ?? 'image/jpeg' }));
+    },
+  );
+  const createImageBitmapMock = t.mock.fn(
+    async (source: ImageBitmapSource, options?: ImageBitmapOptions) => {
+      void source;
+      void options;
+      return {
+        width: 100,
+        height: 50,
+        close,
+      };
+    },
+  );
   const requests: (RequestInit | undefined)[] = [];
   t.mock.method(globalThis, 'fetch', async (_url, options) => {
     requests.push(options);
     return new Response(options ? '{}' : 'image');
   });
-  const context = { fillRect() {}, drawImage() {} };
+  class MockFileReader {
+    result: string | ArrayBuffer | null = null;
+    error: DOMException | null = null;
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    readAsDataURL(blob: Blob) {
+      void blob
+        .arrayBuffer()
+        .then((buffer) => {
+          const base64 = Buffer.from(buffer).toString('base64');
+          this.result = `data:${blob.type || 'application/octet-stream'};base64,${base64}`;
+          this.onload?.();
+        })
+        .catch(() => {
+          this.onerror?.();
+        });
+    }
+  }
+  const context = { fillStyle: '', fillRect() {}, drawImage() {} };
   const browserGlobals = {
-    createImageBitmap: async () => ({ width: 100, height: 50, close }),
+    createImageBitmap: createImageBitmapMock,
+    FileReader: MockFileReader,
     document: {
-      createElement: () => ({ getContext: () => context, toDataURL }),
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => context,
+        toBlob,
+      }),
     },
     window: new EventTarget(),
   };
@@ -307,10 +347,158 @@ test('an image draft encodes artwork once and saves with PUT', async (t) => {
     );
     assert.equal(requests[1]?.method, 'PUT');
     assert.deepEqual(JSON.parse(String(requests[1]?.body)).artwork, {
+      tall: expectedJpeg,
+    });
+    assert.equal(toBlob.mock.callCount(), 1);
+    assert.equal(close.mock.callCount(), 1);
+    assert.deepEqual(createImageBitmapMock.mock.calls[0]?.arguments[1], {
+      imageOrientation: 'from-image',
+    });
+  } finally {
+    for (const key of Object.keys(browserGlobals))
+      Reflect.deleteProperty(globalThis, key);
+  }
+});
+
+test('persistAdDraft skips re-encoding when passed a JPEG data URL', async (t) => {
+  const { persistAdDraft } = await import('../lib/advertise/ad-draft-client');
+  const jpeg = 'data:image/jpeg;base64,/9j/4A==';
+  const createImageBitmapMock = t.mock.fn();
+  const toBlob = t.mock.fn();
+  const requests: (RequestInit | undefined)[] = [];
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    requests.push(options);
+    return new Response('{}');
+  });
+  const browserGlobals = {
+    createImageBitmap: createImageBitmapMock,
+    document: {
+      createElement: () => ({ getContext: () => ({}), toBlob }),
+    },
+    window: new EventTarget(),
+  };
+  Object.assign(globalThis, browserGlobals);
+  try {
+    await persistAdDraft(
+      'draft-id',
+      {
+        format: 'image',
+        headline: 'Test ad',
+        description: '',
+        businessName: '',
+        destinationUrl: 'https://example.com',
+        sizes: ['tall'],
+      },
+      {
+        tall: { url: jpeg, name: 'test.jpg' },
+        compact: null,
+        wide: null,
+      },
+    );
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0]?.method, 'PUT');
+    assert.deepEqual(JSON.parse(String(requests[0]?.body)).artwork, {
       tall: jpeg,
     });
-    assert.equal(toDataURL.mock.callCount(), 1);
+    assert.equal(createImageBitmapMock.mock.callCount(), 0);
+    assert.equal(toBlob.mock.callCount(), 0);
+  } finally {
+    for (const key of Object.keys(browserGlobals))
+      Reflect.deleteProperty(globalThis, key);
+  }
+});
+
+test('compressAdImage rejects on non-ok fetch and oversized output', async (t) => {
+  const { compressAdImage } = await import('../lib/advertise/ad-draft-client');
+  const { AD_IMAGE_LIMIT_KB } = await import('../lib/advertise/ad-sizes');
+
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(null, { status: 404 }),
+  );
+  await assert.rejects(
+    () => compressAdImage('blob:missing'),
+    /Could not read the selected image\./,
+  );
+
+  const oversized = new Uint8Array(AD_IMAGE_LIMIT_KB * 1000 + 1);
+  const close = t.mock.fn();
+  const toBlob = t.mock.fn(
+    (callback: (blob: Blob | null) => void, type?: string) => {
+      callback(new Blob([oversized], { type: type ?? 'image/jpeg' }));
+    },
+  );
+  t.mock.method(globalThis, 'fetch', async () => new Response('image'));
+  const context = { fillStyle: '', fillRect() {}, drawImage() {} };
+  const browserGlobals = {
+    createImageBitmap: async () => ({ width: 100, height: 50, close }),
+    document: {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => context,
+        toBlob,
+      }),
+    },
+  };
+  Object.assign(globalThis, browserGlobals);
+  try {
+    await assert.rejects(
+      () => compressAdImage('blob:oversized'),
+      /Choose a smaller image\./,
+    );
     assert.equal(close.mock.callCount(), 1);
+  } finally {
+    for (const key of Object.keys(browserGlobals))
+      Reflect.deleteProperty(globalThis, key);
+  }
+});
+
+test('fitImage respects custom maxDimension', async (t) => {
+  const { fitImage } = await import('../lib/prepare-file/image');
+  const context = { fillStyle: '', fillRect() {}, drawImage() {} };
+  const toBlob = t.mock.fn(
+    (callback: (blob: Blob | null) => void, type?: string) => {
+      callback(
+        new Blob([new Uint8Array([1, 2, 3])], { type: type ?? 'image/jpeg' }),
+      );
+    },
+  );
+  const browserGlobals = {
+    document: {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => context,
+        toBlob,
+      }),
+    },
+  };
+  Object.assign(globalThis, browserGlobals);
+  try {
+    const bitmap = {
+      width: 3600,
+      height: 1800,
+      close() {},
+    } as unknown as ImageBitmap;
+    const defaultResult = await fitImage(
+      bitmap,
+      200,
+      new AbortController().signal,
+    );
+    assert.equal(defaultResult.width, 1800);
+    assert.equal(defaultResult.height, 900);
+
+    const customResult = await fitImage(
+      bitmap,
+      200,
+      new AbortController().signal,
+      undefined,
+      700,
+    );
+    assert.equal(customResult.width, 700);
+    assert.equal(customResult.height, 350);
   } finally {
     for (const key of Object.keys(browserGlobals))
       Reflect.deleteProperty(globalThis, key);

@@ -66,6 +66,7 @@ export interface RazorpayCheckoutCallback {
 
 export interface CampaignConfirmation {
   state: 'captured' | 'pending' | 'failed' | 'awaiting';
+  campaign?: AdCampaignSummary;
 }
 
 export async function checkCampaignPayment(

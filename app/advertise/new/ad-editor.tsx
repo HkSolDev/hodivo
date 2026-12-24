@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
+  compressAdImage,
   persistAdDraft,
   readAdDraftResponse,
   type SavedAd,
@@ -34,6 +35,7 @@ interface AdEditorWorkspaceProps {
   draftId?: string;
   initialDraft?: SavedAd;
   initialFormat?: AdFormat;
+  prefillEmail?: string;
 }
 
 const INITIAL_SELECTED_SIZES: Record<AdSizeId, boolean> = {
@@ -58,6 +60,7 @@ export function AdEditorWorkspace({
   draftId,
   initialDraft,
   initialFormat = 'image',
+  prefillEmail,
 }: AdEditorWorkspaceProps) {
   const baseId = useId();
   const [format, setFormat] = useState<AdFormat>(
@@ -79,6 +82,7 @@ export function AdEditorWorkspace({
     description: false,
     businessName: false,
   });
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<Record<AdSizeId, boolean>>(
     initialDraft
       ? {
@@ -113,13 +117,42 @@ export function AdEditorWorkspace({
 
   const uploadsRef = useRef(uploads);
   uploadsRef.current = uploads;
+  const jobIdRef = useRef<Record<AdSizeId, number>>({
+    tall: 0,
+    compact: 0,
+    wide: 0,
+  });
+  const abortRef = useRef<Record<AdSizeId, AbortController | null>>({
+    tall: null,
+    compact: null,
+    wide: null,
+  });
+  const pendingCompressionRef = useRef<
+    Record<AdSizeId, Promise<string | null> | null>
+  >({
+    tall: null,
+    compact: null,
+    wide: null,
+  });
+  const isMountedRef = useRef(true);
+
+  function revokeBlobUrl(url: string | undefined) {
+    if (url?.startsWith('blob:')) {
+      URL.revokeObjectURL(url);
+    }
+  }
 
   useEffect(() => {
+    isMountedRef.current = true;
+    const abortControllers = abortRef.current;
     return () => {
+      isMountedRef.current = false;
+      for (const { id } of AD_SIZES) {
+        abortControllers[id]?.abort();
+        abortControllers[id] = null;
+      }
       for (const upload of Object.values(uploadsRef.current)) {
-        if (upload) {
-          URL.revokeObjectURL(upload.url);
-        }
+        revokeBlobUrl(upload?.url);
       }
     };
   }, []);
@@ -132,27 +165,78 @@ export function AdEditorWorkspace({
       return;
     }
 
-    const nextUrl = URL.createObjectURL(file);
+    const jobId = ++jobIdRef.current[sizeId];
+    abortRef.current[sizeId]?.abort();
+    const controller = new AbortController();
+    abortRef.current[sizeId] = controller;
+
+    const previewUrl = URL.createObjectURL(file);
     setUploadErrors((prev) => ({ ...prev, [sizeId]: '' }));
     setUploads((prev) => {
-      const previous = prev[sizeId];
-      if (previous) {
-        URL.revokeObjectURL(previous.url);
-      }
+      revokeBlobUrl(prev[sizeId]?.url);
       return {
         ...prev,
-        [sizeId]: { url: nextUrl, name: file.name },
+        [sizeId]: { url: previewUrl, name: file.name },
       };
     });
+
+    const compression = (async (): Promise<string | null> => {
+      try {
+        const dataUrl = await compressAdImage(file, controller.signal);
+        if (!isMountedRef.current || jobIdRef.current[sizeId] !== jobId) {
+          return null;
+        }
+        setUploads((prev) => {
+          if (prev[sizeId]?.url === previewUrl) {
+            revokeBlobUrl(previewUrl);
+          }
+          return {
+            ...prev,
+            [sizeId]: { url: dataUrl, name: file.name },
+          };
+        });
+        return dataUrl;
+      } catch (err) {
+        if (
+          isMountedRef.current &&
+          jobIdRef.current[sizeId] === jobId &&
+          !controller.signal.aborted
+        ) {
+          const message =
+            err instanceof Error
+              ? err.message
+              : 'Could not prepare the selected image.';
+          setUploads((prev) => {
+            if (prev[sizeId]?.url === previewUrl) {
+              revokeBlobUrl(previewUrl);
+            }
+            return {
+              ...prev,
+              [sizeId]: null,
+            };
+          });
+          setUploadErrors((prev) => ({ ...prev, [sizeId]: message }));
+        }
+        return null;
+      } finally {
+        if (jobIdRef.current[sizeId] === jobId) {
+          pendingCompressionRef.current[sizeId] = null;
+          abortRef.current[sizeId] = null;
+        }
+      }
+    })();
+
+    pendingCompressionRef.current[sizeId] = compression;
   }
 
   function handleRemoveFile(sizeId: AdSizeId) {
+    jobIdRef.current[sizeId] += 1;
+    abortRef.current[sizeId]?.abort();
+    abortRef.current[sizeId] = null;
+    pendingCompressionRef.current[sizeId] = null;
     setUploadErrors((prev) => ({ ...prev, [sizeId]: '' }));
     setUploads((prev) => {
-      const previous = prev[sizeId];
-      if (previous) {
-        URL.revokeObjectURL(previous.url);
-      }
+      revokeBlobUrl(prev[sizeId]?.url);
       return {
         ...prev,
         [sizeId]: null,
@@ -184,22 +268,44 @@ export function AdEditorWorkspace({
     nextButton?.focus();
   }
 
+  // Smoothly scrolls to and focuses the first invalid control or section.
+  function focusInvalidTarget(elementId: string) {
+    const el = document.getElementById(elementId);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.focus();
+  }
+
+  // Validates form fields in visual order and persists the draft when valid.
   async function saveDraft(continueToSetup: boolean) {
     const sizes = AD_SIZES.filter(({ id }) => selectedSizes[id]).map(
       ({ id }) => id,
     );
-    const invalid =
-      validateHeadline(headline) ||
-      validateDestinationUrl(destinationUrl) ||
-      validateDescription(description) ||
-      validateBusinessName(businessName) ||
-      (!sizes.length && 'Select at least one card size.') ||
-      (format === 'image' &&
-        !Object.values(uploads).some(Boolean) &&
-        'Add an image for your ad.');
-    if (invalid) {
+    const hasUpload = Object.values(uploads).some(Boolean);
+    const firstInvalidId = validateHeadline(headline)
+      ? `${baseId}-headline`
+      : validateBusinessName(businessName)
+        ? `${baseId}-business`
+        : validateDestinationUrl(destinationUrl)
+          ? `${baseId}-destination`
+          : validateDescription(description)
+            ? `${baseId}-description`
+            : format === 'image' && !hasUpload
+              ? `${baseId}-images-section`
+              : !sizes.length
+                ? `${baseId}-sizes-section`
+                : '';
+
+    if (firstInvalidId) {
+      setSubmitAttempted(true);
+      setTouched({
+        headline: true,
+        destinationUrl: true,
+        description: true,
+        businessName: true,
+      });
       setSaveNotice('');
-      setSaveError(invalid);
+      setSaveError('');
+      focusInvalidTarget(firstInvalidId);
       return;
     }
 
@@ -207,6 +313,38 @@ export function AdEditorWorkspace({
     setSaveError('');
     setSaveNotice('');
     try {
+      const resolvedUploads: Record<AdSizeId, AdUploadSummary | null> = {
+        ...uploads,
+      };
+      if (format === 'image') {
+        const snapshotJobIds: Record<AdSizeId, number> = {
+          ...jobIdRef.current,
+        };
+        for (const { id } of AD_SIZES) {
+          const currentUpload = resolvedUploads[id];
+          if (!currentUpload) continue;
+          const pending = pendingCompressionRef.current[id];
+          if (pending) {
+            const dataUrl = await pending;
+            if (
+              !isMountedRef.current ||
+              jobIdRef.current[id] !== snapshotJobIds[id]
+            ) {
+              return;
+            }
+            if (!dataUrl) {
+              setSaveError('Fix the image error before saving.');
+              focusInvalidTarget(`${baseId}-images-section`);
+              return;
+            }
+            resolvedUploads[id] = {
+              url: dataUrl,
+              name: currentUpload.name,
+            };
+          }
+        }
+      }
+
       saveId.current ??= crypto.randomUUID();
       await persistAdDraft(
         saveId.current,
@@ -218,8 +356,9 @@ export function AdEditorWorkspace({
           businessName,
           sizes,
         },
-        uploads,
+        resolvedUploads,
       );
+      if (!isMountedRef.current) return;
       window.history.replaceState(
         null,
         '',
@@ -228,24 +367,42 @@ export function AdEditorWorkspace({
       if (continueToSetup) setShowCampaignSetup(true);
       else setSaveNotice('Draft saved.');
     } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : 'Could not save your ad.',
-      );
+      if (isMountedRef.current) {
+        setSaveError(
+          error instanceof Error ? error.message : 'Could not save your ad.',
+        );
+      }
     } finally {
-      setSaving(null);
+      if (isMountedRef.current) {
+        setSaving(null);
+      }
     }
   }
 
-  const headlineError = touched.headline ? validateHeadline(headline) : '';
-  const destinationError = touched.destinationUrl
-    ? validateDestinationUrl(destinationUrl)
-    : '';
-  const descriptionError = touched.description
-    ? validateDescription(description)
-    : '';
-  const businessError = touched.businessName
-    ? validateBusinessName(businessName)
-    : '';
+  const headlineError =
+    touched.headline || submitAttempted ? validateHeadline(headline) : '';
+  const destinationError =
+    touched.destinationUrl || submitAttempted
+      ? validateDestinationUrl(destinationUrl)
+      : '';
+  const descriptionError =
+    touched.description || submitAttempted
+      ? validateDescription(description)
+      : '';
+  const businessError =
+    touched.businessName || submitAttempted
+      ? validateBusinessName(businessName)
+      : '';
+  const imagesError =
+    submitAttempted &&
+    format === 'image' &&
+    !Object.values(uploads).some(Boolean)
+      ? 'Add an image for your ad.'
+      : '';
+  const sizesError =
+    submitAttempted && !AD_SIZES.some(({ id }) => selectedSizes[id])
+      ? 'Select at least one card size.'
+      : '';
 
   const destinationHostname = extractHostname(destinationUrl);
   const activeSizeConfig = getAdSizeById(activePreviewSize);
@@ -261,6 +418,7 @@ export function AdEditorWorkspace({
         amount={campaignAmount}
         onAmountChange={setCampaignAmount}
         onBack={() => setShowCampaignSetup(false)}
+        prefillEmail={prefillEmail}
       />
     );
   }
@@ -456,6 +614,8 @@ export function AdEditorWorkspace({
 
         {format === 'image' && (
           <section
+            id={`${baseId}-images-section`}
+            tabIndex={-1}
             className={styles.sectionCard}
             aria-labelledby={`${baseId}-images-heading`}
           >
@@ -466,6 +626,11 @@ export function AdEditorWorkspace({
               Upload a PNG, JPEG, or WebP image. One image is enough to preview
               all shapes, or upload separate artwork per size.
             </p>
+            {imagesError && (
+              <p role="alert" className={styles.fieldError}>
+                {imagesError}
+              </p>
+            )}
             <div className={styles.uploadList}>
               {AD_SIZES.map((size) => (
                 <CreativeUploadField
@@ -484,6 +649,8 @@ export function AdEditorWorkspace({
 
       <div className={styles.previewControls}>
         <section
+          id={`${baseId}-sizes-section`}
+          tabIndex={-1}
           className={styles.sectionCard}
           aria-labelledby={`${baseId}-sizes-heading`}
         >
@@ -493,6 +660,11 @@ export function AdEditorWorkspace({
           <p className={styles.sectionIntro}>
             Choose the card sizes you want to include.
           </p>
+          {sizesError && (
+            <p role="alert" className={styles.fieldError}>
+              {sizesError}
+            </p>
+          )}
           <div className={styles.sizeTiles}>
             {AD_SIZES.map((size) => (
               <label key={size.id} className={styles.sizeTile}>
@@ -610,15 +782,50 @@ export function AdEditorWorkspace({
               {saving === 'draft' ? 'Saving…' : 'Save draft for later'}
             </button>
           </div>
-          {saveNotice && <p role="status">{saveNotice}</p>}
-          {saveError && <p role="alert">{saveError}</p>}
+          {saveNotice && (
+            <p role="status" className={styles.saveNotice}>
+              {saveNotice}
+            </p>
+          )}
+          {saveError && (
+            <div role="alert" className={styles.saveAlert}>
+              <svg
+                className={styles.alertIcon}
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="6.25"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M8 4.75V8.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="8" cy="11.25" r="0.85" fill="currentColor" />
+              </svg>
+              <span>{saveError}</span>
+            </div>
+          )}
         </aside>
       </div>
     </div>
   );
 }
 
-function SavedDraftEditor({ draftId }: { draftId: string }) {
+function SavedDraftEditor({
+  draftId,
+  prefillEmail,
+}: {
+  draftId: string;
+  prefillEmail?: string;
+}) {
   const [draft, setDraft] = useState<SavedAd>();
   const [failed, setFailed] = useState(false);
 
@@ -643,18 +850,34 @@ function SavedDraftEditor({ draftId }: { draftId: string }) {
       </p>
     );
   if (!draft) return <p role="status">Loading draft…</p>;
-  return <AdEditorWorkspace draftId={draftId} initialDraft={draft} />;
+  return (
+    <AdEditorWorkspace
+      draftId={draftId}
+      initialDraft={draft}
+      prefillEmail={prefillEmail}
+    />
+  );
 }
 
-export function AdEditor({ draftId }: { draftId?: string }) {
+export function AdEditor({
+  draftId,
+  prefillEmail,
+}: {
+  draftId?: string;
+  prefillEmail?: string;
+}) {
   const { accountName, sessionChecked, sessionVersion } = useWorkspace();
 
   if (!sessionChecked) return <p role="status">Checking your sign-in…</p>;
   if (accountName === null) return <CreateAdButton inEditor />;
 
   return draftId ? (
-    <SavedDraftEditor key={`${sessionVersion}:${draftId}`} draftId={draftId} />
+    <SavedDraftEditor
+      key={`${sessionVersion}:${draftId}`}
+      draftId={draftId}
+      prefillEmail={prefillEmail}
+    />
   ) : (
-    <AdEditorWorkspace key={sessionVersion} />
+    <AdEditorWorkspace key={sessionVersion} prefillEmail={prefillEmail} />
   );
 }

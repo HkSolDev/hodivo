@@ -11,6 +11,7 @@ interface RazorpayOptions {
   amount: number;
   currency: 'INR';
   name: string;
+  prefill?: { email?: string };
   handler: (callback: RazorpayCheckoutCallback) => void;
   modal: { ondismiss: () => void };
   retry: { enabled: false };
@@ -19,6 +20,10 @@ interface RazorpayOptions {
 type RazorpayConstructor = new (options: RazorpayOptions) => { open(): void };
 let checkoutScript: Promise<RazorpayConstructor> | undefined;
 
+/**
+ * Loads Razorpay's `checkout.js` script once per page session, reusing any
+ * in-flight promise and clearing the cache on failure so a later retry works.
+ */
 export function loadRazorpayCheckout() {
   const browser = window as Window & { Razorpay?: RazorpayConstructor };
   if (browser.Razorpay) return Promise.resolve(browser.Razorpay);
@@ -51,22 +56,31 @@ export function loadRazorpayCheckout() {
   return checkoutScript;
 }
 
+/**
+ * Opens the Razorpay Checkout modal for a server-prepared order, optionally
+ * prefilling the signed-in user's email, and resolves with the callback or
+ * `undefined` if dismissed.
+ */
 export function openRazorpayCheckout(
   Razorpay: RazorpayConstructor,
   order: RazorpayCheckoutOrder,
+  prefillEmail?: string,
 ) {
+  const email = prefillEmail?.trim();
   return new Promise<RazorpayCheckoutCallback | undefined>((resolve) => {
-    new Razorpay({
+    const options: RazorpayOptions = {
       key: order.key,
       order_id: order.id,
       amount: order.amount,
       currency: order.currency,
       name: 'Hodivo',
+      ...(email ? { prefill: { email } } : {}),
       // Callbacks signal a fresh server check and carry no funding authority.
       handler: resolve,
       modal: { ondismiss: () => resolve(undefined) },
       // Route retries through a fresh provider status check outside the modal.
       retry: { enabled: false },
-    }).open();
+    };
+    new Razorpay(options).open();
   });
 }
