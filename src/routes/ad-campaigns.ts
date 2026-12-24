@@ -13,6 +13,12 @@ import {
   saveLocalCampaign,
   validAdSizes,
 } from '../lib/ad-campaign.js';
+import {
+  deleteOwnedCampaign,
+  pauseOwnedCampaign,
+  resumeOwnedCampaign,
+  type CampaignTransitionResult,
+} from '../lib/ad-campaign-state.js';
 
 import {
   campaignCheckoutStatus,
@@ -243,4 +249,120 @@ export function registerAdCampaignRoutes(
       },
     );
   }
+
+  // Runs an owner-initiated campaign state transition (pause, resume, delete)
+  // with consistent auth, UUID, feature-flag, and 503 error handling.
+  async function handleOwnerStateChange(
+    authUserId: string | undefined,
+    campaignId: string,
+    log: { error: (obj: Record<string, unknown>, msg: string) => void },
+    reply: {
+      code: (status: number) => { send: (body: unknown) => unknown };
+    },
+    run: (ownerId: string, id: string) => Promise<CampaignTransitionResult>,
+    onResult: (result: CampaignTransitionResult) => unknown,
+  ) {
+    if (!authUserId) {
+      return reply
+        .code(401)
+        .send({ error: 'Sign in to manage your campaigns.' });
+    }
+    if (
+      !adUuid.test(campaignId) ||
+      (!isLocalAdvertiserEnabled() && !livePilot)
+    ) {
+      return reply.code(404).send({ error: 'Campaign unavailable.' });
+    }
+    try {
+      const result = await run(authUserId, campaignId);
+      return onResult(result);
+    } catch {
+      log.error(
+        { event: 'ad_campaign_state_update_failed' },
+        'Campaign state update failed',
+      );
+      return reply
+        .code(503)
+        .send({ error: 'Could not update your campaign. Try again.' });
+    }
+  }
+
+  const stateRouteOptions = {
+    preHandler,
+    onRequest: createOriginGuard(auth),
+  };
+
+  app.post<{ Params: { id: string } }>(
+    '/api/ad-campaigns/:id/pause',
+    stateRouteOptions,
+    (request, reply) =>
+      handleOwnerStateChange(
+        request.authUserId,
+        request.params.id,
+        request.log,
+        reply,
+        pauseOwnedCampaign,
+        (result) => {
+          if (result.ok) return reply.code(200).send(result.campaign);
+          if (result.reason === 'not_found') {
+            return reply.code(404).send({ error: 'Campaign unavailable.' });
+          }
+          return reply
+            .code(409)
+            .send({ error: 'Only live campaigns can be paused.' });
+        },
+      ),
+  );
+
+  app.post<{ Params: { id: string } }>(
+    '/api/ad-campaigns/:id/resume',
+    stateRouteOptions,
+    (request, reply) =>
+      handleOwnerStateChange(
+        request.authUserId,
+        request.params.id,
+        request.log,
+        reply,
+        resumeOwnedCampaign,
+        (result) => {
+          if (result.ok) return reply.code(200).send(result.campaign);
+          if (result.reason === 'not_found') {
+            return reply.code(404).send({ error: 'Campaign unavailable.' });
+          }
+          return reply
+            .code(409)
+            .send({ error: 'This campaign cannot be resumed.' });
+        },
+      ),
+  );
+
+  app.delete<{ Params: { id: string } }>(
+    '/api/ad-campaigns/:id',
+    stateRouteOptions,
+    (request, reply) =>
+      handleOwnerStateChange(
+        request.authUserId,
+        request.params.id,
+        request.log,
+        reply,
+        deleteOwnedCampaign,
+        (result) => {
+          if (result.ok) {
+            return reply.code(200).send({ deletedId: request.params.id });
+          }
+          if (result.reason === 'not_found') {
+            return reply.code(404).send({ error: 'Campaign unavailable.' });
+          }
+          if (result.reason === 'funded_delete_blocked') {
+            return reply.code(409).send({
+              error:
+                'Pause this campaign instead; deleting funded campaigns unlocks with wallet support.',
+            });
+          }
+          return reply
+            .code(409)
+            .send({ error: 'Could not delete this campaign.' });
+        },
+      ),
+  );
 }

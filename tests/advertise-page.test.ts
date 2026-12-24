@@ -640,7 +640,7 @@ test('CampaignList links each campaign headline to its detail page and shows pri
   assert.doesNotMatch(html, /Ad delivery is currently paused\./);
   assert.match(
     html,
-    /Funded campaigns show in private preview here\. Direct site delivery is rolling out next\./,
+    /Live campaigns serve automatically once direct slots are enabled\. Pause or resume anytime from campaign details\./,
   );
 });
 
@@ -673,7 +673,7 @@ test('CampaignDetailView renders status badge, destination link, size tabs, and 
   );
   assert.match(html, /href="\/advertise\/my-ads"/);
   assert.match(html, /<h1>Spring Coaching<\/h1>/);
-  assert.match(html, />Funded</);
+  assert.match(html, />Live</);
   assert.match(
     html,
     /<a href="https:\/\/hodivo\.app\/papers" target="_blank" rel="noopener noreferrer">hodivo\.app<\/a>/,
@@ -685,4 +685,95 @@ test('CampaignDetailView renders status badge, destination link, size tabs, and 
     /src="\/api\/ad-campaigns\/11111111-1111-4111-8111-111111111111\/artwork\/compact"/,
   );
   assert.match(html, /Placement preview/);
+});
+
+test('CampaignDetailView owner controls handle live, paused, deletable, and rejected campaigns', async () => {
+  const { CampaignDetailView } =
+    await import('../app/advertise/my-ads/[id]/campaign-detail');
+  const baseCampaign = {
+    id: '11111111-1111-4111-8111-111111111111',
+    draftId: '22222222-2222-4222-8222-222222222222',
+    headline: 'Owner Controls Test',
+    budgetPaise: 50000,
+    fundedPaise: 50000,
+    spentPaise: 10000,
+    remainingPaise: 40000,
+    checkoutStarted: true,
+    status: 'funded' as const,
+    deliveryState: 'active' as const,
+    format: 'text' as const,
+    sizes: ['compact'],
+    hasArtwork: false,
+    businessName: 'Hodivo Prep',
+    description: 'Daily mock tests',
+    destinationUrl: 'https://hodivo.app/papers',
+    destinationHostname: 'hodivo.app',
+  };
+
+  const liveHtml = renderToStaticMarkup(
+    createElement(CampaignDetailView, { campaign: baseCampaign }),
+  );
+  assert.match(liveHtml, />Pause<\/button>/);
+  assert.doesNotMatch(liveHtml, />Resume<\/button>/);
+  assert.doesNotMatch(liveHtml, />Delete<\/button>/);
+  assert.match(liveHtml, /Pause to stop delivery anytime\./);
+
+  const pausedHtml = renderToStaticMarkup(
+    createElement(CampaignDetailView, {
+      campaign: { ...baseCampaign, deliveryState: 'paused' },
+    }),
+  );
+  assert.match(pausedHtml, />Resume<\/button>/);
+  assert.doesNotMatch(pausedHtml, />Pause<\/button>/);
+  assert.match(pausedHtml, /Pause to stop delivery anytime\./);
+
+  const deletableHtml = renderToStaticMarkup(
+    createElement(CampaignDetailView, {
+      campaign: {
+        ...baseCampaign,
+        status: 'awaiting-payment',
+        fundedPaise: 0,
+        spentPaise: 0,
+        remainingPaise: 0,
+        checkoutStarted: false,
+      },
+    }),
+  );
+  assert.match(deletableHtml, />Delete<\/button>/);
+  assert.doesNotMatch(deletableHtml, /Pause to stop delivery anytime\./);
+
+  const awaitingCheckoutStartedHtml = renderToStaticMarkup(
+    createElement(CampaignDetailView, {
+      campaign: {
+        ...baseCampaign,
+        status: 'awaiting-payment',
+        fundedPaise: 0,
+        spentPaise: 0,
+        remainingPaise: 0,
+        checkoutStarted: true,
+      },
+    }),
+  );
+  assert.doesNotMatch(awaitingCheckoutStartedHtml, />Delete<\/button>/);
+  assert.doesNotMatch(awaitingCheckoutStartedHtml, />Pause<\/button>/);
+  assert.doesNotMatch(
+    awaitingCheckoutStartedHtml,
+    /Pause to stop delivery anytime\./,
+  );
+
+  const rejectedHtml = renderToStaticMarkup(
+    createElement(CampaignDetailView, {
+      campaign: {
+        ...baseCampaign,
+        deliveryState: 'rejected',
+        rejectedReason: '<img src=x onerror=alert(1)> Bad ad',
+      },
+    }),
+  );
+  assert.match(rejectedHtml, /Rejected \(by Hodivo\)/);
+  assert.match(rejectedHtml, /This campaign was taken down by Hodivo\./);
+  assert.doesNotMatch(rejectedHtml, /<img src=x/);
+  assert.match(rejectedHtml, /&lt;img src=x onerror=alert\(1\)&gt; Bad ad/);
+  assert.doesNotMatch(rejectedHtml, />Resume<\/button>/);
+  assert.doesNotMatch(rejectedHtml, />Pause<\/button>/);
 });

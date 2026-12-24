@@ -30,6 +30,53 @@ export interface AdCampaignDetail extends AdCampaignSummary {
   destinationHostname: string;
 }
 
+export interface AdminAdCampaignItem extends AdCampaignDetail {
+  ownerEmail: string;
+  rejectedAt: string | null;
+}
+
+export interface AdminAdCampaignListResponse {
+  items: AdminAdCampaignItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export function getCampaignDisplayStatus(
+  campaign: Pick<
+    AdCampaignSummary,
+    'status' | 'deliveryState' | 'remainingPaise'
+  >,
+): {
+  key: 'awaiting-payment' | 'live' | 'paused' | 'rejected' | 'out-of-budget';
+  label: string;
+} {
+  if (campaign.status !== 'funded') {
+    return { key: 'awaiting-payment', label: 'Awaiting payment' };
+  }
+  if (campaign.deliveryState === 'rejected') {
+    return { key: 'rejected', label: 'Rejected (by Hodivo)' };
+  }
+  if (campaign.remainingPaise <= 0) {
+    return { key: 'out-of-budget', label: 'Out of budget' };
+  }
+  if (campaign.deliveryState === 'paused') {
+    return { key: 'paused', label: 'Paused' };
+  }
+  return { key: 'live', label: 'Live' };
+}
+
+export function canOwnerDeleteCampaign(
+  campaign: Pick<
+    AdCampaignSummary,
+    'fundedPaise' | 'spentPaise' | 'checkoutStarted'
+  >,
+): boolean {
+  return (
+    campaign.fundedPaise <= campaign.spentPaise && !campaign.checkoutStarted
+  );
+}
+
 export async function saveAdCampaign(draftId: string, budgetPaise: number) {
   return readAdDraftResponse<AdCampaignSummary>(
     await fetch('/api/ad-campaigns', {
@@ -57,6 +104,68 @@ export async function getAdCampaign(
 
 export function adCampaignArtworkUrl(id: string, size: AdSizeId): string {
   return `/api/ad-campaigns/${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+}
+
+export async function pauseAdCampaign(id: string): Promise<AdCampaignSummary> {
+  return readAdDraftResponse<AdCampaignSummary>(
+    await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/pause`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    }),
+  );
+}
+
+export async function resumeAdCampaign(id: string): Promise<AdCampaignSummary> {
+  return readAdDraftResponse<AdCampaignSummary>(
+    await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/resume`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    }),
+  );
+}
+
+export async function deleteAdCampaign(
+  id: string,
+): Promise<{ deletedId: string }> {
+  return readAdDraftResponse<{ deletedId: string }>(
+    await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    }),
+  );
+}
+
+export function adminAdCampaignArtworkUrl(id: string, size: AdSizeId): string {
+  return `/api/admin/ad-campaigns/${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+}
+
+export async function rejectAdminAdCampaign(
+  id: string,
+  reason?: string,
+): Promise<AdCampaignSummary> {
+  const trimmed = reason?.trim();
+  return readAdDraftResponse<AdCampaignSummary>(
+    await fetch(`/api/admin/ad-campaigns/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(trimmed ? { reason: trimmed } : {}),
+    }),
+  );
+}
+
+export async function restoreAdminAdCampaign(
+  id: string,
+): Promise<AdCampaignSummary> {
+  return readAdDraftResponse<AdCampaignSummary>(
+    await fetch(`/api/admin/ad-campaigns/${encodeURIComponent(id)}/restore`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    }),
+  );
 }
 
 export interface CampaignPaymentResult {

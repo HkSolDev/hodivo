@@ -185,27 +185,24 @@ export async function getLocalCampaignDetail(
   return row ? campaignDetail(row) : null;
 }
 
-// Reads and validates a single JPEG size variant from the owner's campaign
-// artwork snapshot, returning null when missing, unowned, or invalid.
-export async function getLocalCampaignArtwork(
-  authUserId: string,
-  campaignId: string,
-  size: string,
-): Promise<Buffer | null> {
-  if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
-  const row = await prismaRead.adCampaign.findFirst({
-    where: { id: campaignId, authUserId, deletedAt: null },
-    select: { creative: true },
-  });
-  const creative = row?.creative;
-  const hasArtwork =
+// Checks whether a campaign creative JSON payload marks uploaded artwork.
+function creativeHasArtwork(creative: unknown): boolean {
+  return (
     creative !== null &&
     typeof creative === 'object' &&
     !Array.isArray(creative) &&
     'hasArtwork' in creative &&
-    creative.hasArtwork === true;
-  if (!hasArtwork) return null;
+    creative.hasArtwork === true
+  );
+}
 
+// Reads, parses, and decodes a single JPEG size variant from campaign artwork
+// storage, returning null when missing or invalid.
+async function readAndDecodeCampaignArtwork(
+  authUserId: string,
+  campaignId: string,
+  size: string,
+): Promise<Buffer | null> {
   let rawJson: string;
   try {
     rawJson = await readAdCampaignArtwork(authUserId, campaignId);
@@ -237,6 +234,64 @@ export async function getLocalCampaignArtwork(
   }
   const value = (parsed as Record<string, unknown>)[size];
   return decodeJpegDataUrl(value);
+}
+
+// Reads and validates a single JPEG size variant from the owner's campaign
+// artwork snapshot, returning null when missing, unowned, or invalid.
+export async function getLocalCampaignArtwork(
+  authUserId: string,
+  campaignId: string,
+  size: string,
+): Promise<Buffer | null> {
+  if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
+  const row = await prismaRead.adCampaign.findFirst({
+    where: { id: campaignId, authUserId, deletedAt: null },
+    select: { creative: true },
+  });
+  if (!creativeHasArtwork(row?.creative)) return null;
+  return readAndDecodeCampaignArtwork(authUserId, campaignId, size);
+}
+
+// Reads and validates a single JPEG size variant for operator moderation,
+// looking up the campaign owner from the read replica without an authUserId filter.
+export async function getAdminCampaignArtwork(
+  campaignId: string,
+  size: string,
+): Promise<Buffer | null> {
+  if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
+  const row = await prismaRead.adCampaign.findFirst({
+    where: { id: campaignId, deletedAt: null },
+    select: { authUserId: true, creative: true },
+  });
+  if (!row || !creativeHasArtwork(row.creative)) return null;
+  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size);
+}
+
+// Lists non-deleted campaigns for operator moderation from the read replica,
+// including owner email and rejection timestamp alongside sanitized details.
+export async function listAdminAdCampaigns(limit: number, offset: number) {
+  const where = { deletedAt: null };
+  const [rows, total] = await Promise.all([
+    prismaRead.adCampaign.findMany({
+      where,
+      orderBy: { updatedAt: 'desc' },
+      take: limit,
+      skip: offset,
+      include: {
+        paymentOrder: { select: { providerOrderId: true } },
+        authUser: { select: { email: true } },
+      },
+    }),
+    prismaRead.adCampaign.count({ where }),
+  ]);
+
+  const items = rows.map((row) => ({
+    ...campaignDetail(row),
+    ownerEmail: row.authUser.email,
+    rejectedAt: row.rejectedAt ? row.rejectedAt.toISOString() : null,
+  }));
+
+  return { items, total, limit, offset };
 }
 
 // After a DB transaction throws, deletes the copied campaign artwork only if the primary DB

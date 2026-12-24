@@ -4,8 +4,10 @@ import {
   formatCampaignMoney,
   getCampaignDelivery,
 } from '@/lib/advertise/campaign-budget';
+import { getCampaignDisplayStatus } from '@/lib/advertise/ad-campaign-client';
 import type { AdCampaignSummary } from '@/lib/advertise/ad-campaign-client';
 import { CampaignPayment } from '../campaign-payment';
+import { CampaignStatusBadge } from '../campaign-status-badge';
 import { CampaignMetrics } from './campaign-metrics';
 import styles from '../advertise.module.css';
 
@@ -46,12 +48,14 @@ export function CampaignList({
         {campaigns.map((campaign) => {
           const { id, headline, budgetPaise } = campaign;
           const { views, clicks } = getCampaignDelivery(budgetPaise);
+          const displayStatus = getCampaignDisplayStatus(campaign);
           return (
             <li className={`${styles.adRow} ${styles.campaignRow}`} key={id}>
               <span>
                 <Link href={`/advertise/my-ads/${encodeURIComponent(id)}`}>
                   <strong>{headline}</strong>
                 </Link>
+                <CampaignStatusBadge status={displayStatus} />
                 {campaign.status === 'funded' ? (
                   <small>
                     Total funded {formatCampaignMoney(campaign.fundedPaise)}
@@ -79,7 +83,7 @@ export function CampaignList({
                 />
               ) : (
                 <>
-                  <small>{formatCampaignMoney(budgetPaise)}</small>
+                  <small>Budget {formatCampaignMoney(budgetPaise)}</small>
                   <CampaignPayment
                     campaign={campaign}
                     prefillEmail={prefillEmail}
@@ -91,8 +95,8 @@ export function CampaignList({
         })}
       </ul>
       <p className={styles.subtitle}>
-        Funded campaigns show in private preview here. Direct site delivery is
-        rolling out next.
+        Live campaigns serve automatically once direct slots are enabled. Pause
+        or resume anytime from campaign details.
       </p>
     </section>
   );

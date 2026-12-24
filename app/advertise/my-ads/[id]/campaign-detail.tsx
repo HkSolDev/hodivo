@@ -2,9 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   adCampaignArtworkUrl,
   getAdCampaign,
+  pauseAdCampaign,
+  resumeAdCampaign,
+  deleteAdCampaign,
+  getCampaignDisplayStatus,
+  canOwnerDeleteCampaign,
   type AdCampaignDetail,
 } from '@/lib/advertise/ad-campaign-client';
 import {
@@ -15,6 +21,7 @@ import {
 import { formatCampaignMoney } from '@/lib/advertise/campaign-budget';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { CampaignPayment } from '../../campaign-payment';
+import { CampaignStatusBadge } from '../../campaign-status-badge';
 import { CreateAdButton } from '../../create-ad-button';
 import { AdPreviewCard } from '../../new/ad-preview-card';
 import { PlacementPreviews } from '../../placement-previews';
@@ -30,14 +37,22 @@ function isAdSizeId(value: string): value is AdSizeId {
 export function CampaignDetailView({
   campaign,
   prefillEmail,
+  onUpdated,
+  onDeleted,
 }: {
   campaign: AdCampaignDetail;
   prefillEmail?: string;
+  onUpdated?: (updated: AdCampaignDetail) => void;
+  onDeleted?: () => void;
 }) {
   const savedSizes = campaign.sizes.filter(isAdSizeId);
   const [selectedSize, setSelectedSize] = useState<AdSizeId>(
     savedSizes[0] ?? 'compact',
   );
+  const [isPending, setIsPending] = useState(false);
+  const [error, setError] = useState<string>();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
   const activeSize = savedSizes.includes(selectedSize)
     ? selectedSize
     : (savedSizes[0] ?? 'compact');
@@ -47,6 +62,62 @@ export function CampaignDetailView({
       ? adCampaignArtworkUrl(campaign.id, activeSize)
       : null;
 
+  const displayStatus = getCampaignDisplayStatus(campaign);
+  const canDelete = canOwnerDeleteCampaign(campaign);
+  const canTogglePause =
+    campaign.status === 'funded' && campaign.deliveryState !== 'rejected';
+  const showOwnerControls = canTogglePause || canDelete;
+  const isPaused = campaign.deliveryState === 'paused';
+
+  const handlePause = async () => {
+    if (isPending) return;
+    setIsPending(true);
+    setError(undefined);
+    try {
+      const updated = await pauseAdCampaign(campaign.id);
+      if (onUpdated) {
+        onUpdated({ ...campaign, ...updated });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to pause campaign');
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  const handleResume = async () => {
+    if (isPending) return;
+    setIsPending(true);
+    setError(undefined);
+    try {
+      const updated = await resumeAdCampaign(campaign.id);
+      if (onUpdated) {
+        onUpdated({ ...campaign, ...updated });
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to resume campaign',
+      );
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (isPending) return;
+    setIsPending(true);
+    setError(undefined);
+    try {
+      await deleteAdCampaign(campaign.id);
+      onDeleted?.();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to delete campaign',
+      );
+      setIsPending(false);
+    }
+  };
+
   return (
     <>
       <Link className={styles.backLink} href="/advertise/my-ads">
@@ -55,16 +126,16 @@ export function CampaignDetailView({
 
       <header className={styles.detailHeader}>
         <h1>{campaign.headline}</h1>
-        <span
-          className={
-            campaign.status === 'funded'
-              ? `${styles.statusBadge} ${styles.statusBadgeFunded}`
-              : styles.statusBadge
-          }
-        >
-          {campaign.status === 'funded' ? 'Funded' : 'Awaiting payment'}
-        </span>
+        <CampaignStatusBadge status={displayStatus} />
       </header>
+
+      {campaign.deliveryState === 'rejected' && (
+        <div className={styles.rejectedNotice} role="status">
+          <p>This campaign was taken down by Hodivo.</p>
+          {/* Safe: React auto-escapes plain text. */}
+          {campaign.rejectedReason && <p>{campaign.rejectedReason}</p>}
+        </div>
+      )}
 
       {campaign.destinationUrl.startsWith('https://') && (
         <p className={styles.detailMeta}>
@@ -79,6 +150,10 @@ export function CampaignDetailView({
         </p>
       )}
 
+      {campaign.status === 'awaiting-payment' && (
+        <CampaignPayment campaign={campaign} prefillEmail={prefillEmail} />
+      )}
+
       <CampaignMetrics
         className={styles.campaignTotals}
         metrics={[
@@ -91,8 +166,88 @@ export function CampaignDetailView({
         ]}
       />
 
-      {campaign.status === 'awaiting-payment' && (
-        <CampaignPayment campaign={campaign} prefillEmail={prefillEmail} />
+      {showOwnerControls && (
+        <div className={styles.ownerControls}>
+          {error && (
+            <div className={styles.paymentAlert} role="alert">
+              <svg
+                className={styles.alertIcon}
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+              >
+                <path d="M8 0C3.6 0 0 3.6 0 8s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8zm1 12H7v-2h2v2zm0-3H7V4h2v5z" />
+              </svg>
+              <span>{error}</span>
+            </div>
+          )}
+          {canTogglePause &&
+            (isPaused ? (
+              <button
+                type="button"
+                className={styles.continueButton}
+                onClick={handleResume}
+                disabled={isPending}
+              >
+                {isPending && (
+                  <span className={styles.spinner} aria-hidden="true" />
+                )}
+                Resume
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={styles.continueButton}
+                onClick={handlePause}
+                disabled={isPending}
+              >
+                {isPending && (
+                  <span className={styles.spinner} aria-hidden="true" />
+                )}
+                Pause
+              </button>
+            ))}
+          {canDelete ? (
+            confirmDelete ? (
+              <div className={styles.deleteConfirmation}>
+                <p>Are you sure? This cannot be undone.</p>
+                <div className={styles.paymentActions}>
+                  <button
+                    type="button"
+                    className={`${styles.continueButton} ${styles.dangerButton}`}
+                    onClick={handleDelete}
+                    disabled={isPending}
+                  >
+                    {isPending && (
+                      <span className={styles.spinner} aria-hidden="true" />
+                    )}
+                    Confirm delete
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.continueButton} ${styles.secondaryButton}`}
+                    onClick={() => setConfirmDelete(false)}
+                    disabled={isPending}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={`${styles.continueButton} ${styles.quietDangerButton}`}
+                onClick={() => setConfirmDelete(true)}
+                disabled={isPending}
+              >
+                Delete
+              </button>
+            )
+          ) : canTogglePause ? (
+            <p className={styles.ownerControlsNote}>
+              Pause to stop delivery anytime.
+            </p>
+          ) : null}
+        </div>
       )}
 
       <section
@@ -176,6 +331,7 @@ function CampaignDetailLoader({
   campaignId: string;
   prefillEmail?: string;
 }) {
+  const router = useRouter();
   const [campaign, setCampaign] = useState<AdCampaignDetail>();
   const [error, setError] = useState<string>();
 
@@ -199,6 +355,14 @@ function CampaignDetailLoader({
     return () => controller.abort();
   }, [campaignId]);
 
+  const handleUpdated = (updated: AdCampaignDetail) => {
+    setCampaign(updated);
+  };
+
+  const handleDeleted = () => {
+    router.push('/advertise/my-ads');
+  };
+
   if (error) {
     return (
       <>
@@ -211,7 +375,14 @@ function CampaignDetailLoader({
   }
   if (!campaign) return <p role="status">Loading campaign…</p>;
 
-  return <CampaignDetailView campaign={campaign} prefillEmail={prefillEmail} />;
+  return (
+    <CampaignDetailView
+      campaign={campaign}
+      prefillEmail={prefillEmail}
+      onUpdated={handleUpdated}
+      onDeleted={handleDeleted}
+    />
+  );
 }
 
 export function CampaignDetail({
