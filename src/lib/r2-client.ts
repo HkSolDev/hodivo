@@ -38,6 +38,19 @@ export interface R2HeadResult {
   contentLength: number | null;
 }
 
+// Error thrown when an R2 CopyObject request fails via HTTP status or XML error body.
+export class R2CopyError extends Error {
+  readonly status: number;
+  readonly code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'R2CopyError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 export interface UploadPdfToR2Result {
   key: string;
   publicUrl: string;
@@ -346,6 +359,105 @@ function buildS3ObjectUrl(config: R2Config, key: string): URL {
     ? `${encodeURIComponent(config.bucket)}/${encodedKey}`
     : encodedKey;
   return new URL(`${endpoint}/${pathSuffix}`);
+}
+
+// Builds the URL-encoded x-amz-copy-source header value '/bucket/key' for same-bucket copies.
+export function encodeR2CopySource(
+  bucket: string | undefined,
+  key: string,
+): string {
+  const trimmedBucket = bucket?.trim();
+  if (!trimmedBucket) {
+    throw new Error('Missing R2 bucket for CopyObject source.');
+  }
+  const encodedSegments = validateRelativeKey(key).map((seg) =>
+    encodeURIComponent(seg),
+  );
+  return `/${encodeURIComponent(trimmedBucket)}/${encodedSegments.join('/')}`;
+}
+
+// Reads optional XML Code/Message fields from an error response without logging credentials.
+function extractR2ErrorDetails(body: string): {
+  code?: string;
+  message?: string;
+} {
+  const code = body.match(/<Code>([^<]+)<\/Code>/i)?.[1]?.trim();
+  const message = body
+    .match(/<Message>([^<]+)<\/Message>/i)?.[1]
+    ?.replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+  return {
+    ...(code ? { code } : {}),
+    ...(message ? { message } : {}),
+  };
+}
+
+// Formats a CopyObject error message from optional XML Code/Message details without logging credentials.
+function buildCopyErrorMessage(
+  destinationKey: string,
+  status: number,
+  details: { code?: string; message?: string },
+  reason?: string,
+): string {
+  const parts = [
+    details.code,
+    details.message,
+    !details.code && !details.message ? reason : undefined,
+  ].filter(Boolean);
+  const suffix = parts.length > 0 ? `: ${parts.join(' - ')}` : '';
+  return `R2 CopyObject failed for ${destinationKey} (status ${status})${suffix}`;
+}
+
+// Copies one object inside R2 using a signed PUT, checking both HTTP status and embedded XML errors.
+export async function copyR2Object(
+  config: R2Config,
+  sourceKey: string,
+  destinationKey: string,
+  options?: { signal?: AbortSignal; fetchImpl?: typeof fetch },
+): Promise<void> {
+  const url = buildS3ObjectUrl(config, destinationKey);
+  const copySource = encodeR2CopySource(config.bucket, sourceKey);
+  const headers = signS3Request({
+    method: 'PUT',
+    url,
+    headers: { 'x-amz-copy-source': copySource },
+    payloadSha256: sha256Hex(''),
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+    region: config.region,
+    service: config.service,
+  });
+
+  const fetchImpl = options?.fetchImpl ?? fetch;
+  const res = await fetchImpl(url, {
+    method: 'PUT',
+    headers,
+    redirect: 'error',
+    signal: options?.signal ?? AbortSignal.timeout(5000),
+  });
+  const body = await res.text();
+
+  if (!res.ok) {
+    const details = extractR2ErrorDetails(body);
+    throw new R2CopyError(
+      buildCopyErrorMessage(destinationKey, res.status, details),
+      res.status,
+      details.code,
+    );
+  }
+
+  if (/<Error\b/i.test(body) || !/<CopyObjectResult\b/i.test(body)) {
+    const details = extractR2ErrorDetails(body);
+    const fallbackReason = /<Error\b/i.test(body)
+      ? 'CopyObject returned an XML Error payload'
+      : 'CopyObject response missing CopyObjectResult';
+    throw new R2CopyError(
+      buildCopyErrorMessage(destinationKey, res.status, details, fallbackReason),
+      res.status,
+      details.code,
+    );
+  }
 }
 
 function formatAmzDate(date: Date): { amzDate: string; dateStamp: string } {

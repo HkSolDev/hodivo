@@ -1,6 +1,19 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { requestR2Object, resolveR2Config } from './r2-client.js';
+import {
+  chmod,
+  constants,
+  copyFile,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import {
+  copyR2Object,
+  R2CopyError,
+  requestR2Object,
+  resolveR2Config,
+} from './r2-client.js';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -111,6 +124,55 @@ export async function readAdCampaignArtwork(owner: string, id: string) {
     join(adArtworkDirectory('campaign', owner, id), revision),
     'utf8',
   );
+}
+
+// Copies the selected draft image revision to the campaign's artwork.json inside R2
+// without downloading it through the API, falls back to local disk for legacy drafts
+// when R2 returns NoSuchKey, and uses an exclusive local file copy when R2 is not configured.
+export async function copyAdDraftArtworkToCampaign(
+  owner: string,
+  draftId: string,
+  revision: string,
+  campaignId: string,
+): Promise<void> {
+  if (!adUuid.test(revision)) throw new Error('Invalid artwork revision.');
+  const sourceKey = adArtworkPrefix('draft', owner, draftId) + revision;
+  const destinationKey =
+    adArtworkPrefix('campaign', owner, campaignId) + 'artwork.json';
+  const config = privateR2Config();
+  if (config) {
+    try {
+      await copyR2Object(config, sourceKey, destinationKey);
+      return;
+    } catch (err) {
+      if (
+        err instanceof R2CopyError &&
+        err.status === 404 &&
+        (!err.code || err.code === 'NoSuchKey')
+      ) {
+        // Legacy local drafts can still be promoted from their original API host.
+        const artwork = await readFile(
+          join(adArtworkDirectory('draft', owner, draftId), revision),
+          'utf8',
+        );
+        await writeAdArtwork(
+          'campaign',
+          owner,
+          campaignId,
+          'artwork.json',
+          artwork,
+        );
+        return;
+      }
+      throw err;
+    }
+  }
+  const srcPath = join(adArtworkDirectory('draft', owner, draftId), revision);
+  const destDir = adArtworkDirectory('campaign', owner, campaignId);
+  const destPath = join(destDir, 'artwork.json');
+  await mkdir(destDir, { recursive: true, mode: 0o700 });
+  await copyFile(srcPath, destPath, constants.COPYFILE_EXCL);
+  await chmod(destPath, 0o600);
 }
 
 export async function removeAdDraftRevision(

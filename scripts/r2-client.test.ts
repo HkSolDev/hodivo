@@ -6,11 +6,14 @@ import test from 'node:test';
 import {
   BLOCKED_AGGREGATOR_HOSTS,
   MAX_DIAGRAM_IMAGE_BYTES,
+  R2CopyError,
   assertOfficialPdfUrl,
   buildDiagramR2Key,
   buildPaperR2Key,
   buildR2PublicUrl,
+  copyR2Object,
   detectDiagramImageFormat,
+  encodeR2CopySource,
   headR2Object,
   isBlockedAggregatorUrl,
   matchesExistingR2Hash,
@@ -634,4 +637,137 @@ test('headR2Object and uploadObjectToR2 refuse HTTP 307 redirects on HEAD and PU
   );
   assert.deepEqual(redirectMethods, ['HEAD', 'PUT']);
   assert.equal(targetHits, 0);
+});
+
+test('encodeR2CopySource encodes bucket and key segments and rejects missing bucket or unsafe keys', () => {
+  assert.equal(
+    encodeR2CopySource('private-artwork', 'draft/user 1/my file+v1.json'),
+    '/private-artwork/draft/user%201/my%20file%2Bv1.json',
+  );
+  assert.equal(
+    encodeR2CopySource('bucket with space', 'a/b%20c/d.json'),
+    '/bucket%20with%20space/a/b%2520c/d.json',
+  );
+
+  assert.throws(() => encodeR2CopySource(undefined, 'a/b.json'), /bucket/i);
+  assert.throws(() => encodeR2CopySource('   ', 'a/b.json'), /bucket/i);
+  assert.throws(() => encodeR2CopySource('bucket', '/leading.json'));
+  assert.throws(() => encodeR2CopySource('bucket', 'a/../b.json'));
+  assert.throws(() => encodeR2CopySource('bucket', 'a\\b.json'));
+});
+
+test('copyR2Object signs PUT with x-amz-copy-source and handles success, HTTP errors, and embedded XML errors', async () => {
+  const config = {
+    endpoint: 'https://r2.example.test',
+    bucket: 'private-artwork',
+    accessKeyId: 'test-access-key',
+    secretAccessKey: 'super-secret-copy-key-never-leak',
+    region: 'auto',
+    service: 's3',
+  };
+
+  let capturedMethod = '';
+  let capturedUrl = '';
+  let capturedRedirect = '';
+  let capturedHeaders: Record<string, string> = {};
+
+  const okFetch: typeof fetch = async (input, init) => {
+    capturedMethod = init?.method ?? '';
+    capturedUrl = String(input);
+    capturedRedirect = init?.redirect ?? '';
+    capturedHeaders = Object.fromEntries(new Headers(init?.headers).entries());
+    return new Response(
+      '<CopyObjectResult><LastModified>2026-12-24T00:00:00.000Z</LastModified><ETag>"etag123"</ETag></CopyObjectResult>',
+      { status: 200 },
+    );
+  };
+
+  await copyR2Object(config, 'draft/u1/rev 1.json', 'campaign/u1/artwork.json', {
+    fetchImpl: okFetch,
+  });
+
+  assert.equal(capturedMethod, 'PUT');
+  assert.equal(
+    capturedUrl,
+    'https://r2.example.test/private-artwork/campaign/u1/artwork.json',
+  );
+  assert.equal(capturedRedirect, 'error');
+  assert.equal(
+    capturedHeaders['x-amz-copy-source'],
+    '/private-artwork/draft/u1/rev%201.json',
+  );
+  assert.equal(capturedHeaders['x-amz-content-sha256'], sha256Hex(''));
+  assert.match(
+    capturedHeaders.authorization,
+    /SignedHeaders=[^,]*x-amz-copy-source/,
+  );
+
+  // HTTP error with XML Code/Message and no secret leak
+  await assert.rejects(
+    () =>
+      copyR2Object(config, 'draft/u1/missing.json', 'campaign/u1/artwork.json', {
+        fetchImpl: async () =>
+          new Response(
+            '<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message></Error>',
+            { status: 404 },
+          ),
+      }),
+    (err: unknown) => {
+      assert.ok(err instanceof R2CopyError);
+      assert.equal(err.status, 404);
+      assert.equal(err.code, 'NoSuchKey');
+      assert.equal(err.message.includes(config.secretAccessKey), false);
+      return true;
+    },
+  );
+
+  // 503 HTTP error
+  await assert.rejects(
+    () =>
+      copyR2Object(config, 'draft/u1/rev.json', 'campaign/u1/artwork.json', {
+        fetchImpl: async () =>
+          new Response(
+            '<Error><Code>ServiceUnavailable</Code><Message>Slow down</Message></Error>',
+            { status: 503 },
+          ),
+      }),
+    (err: unknown) => {
+      assert.ok(err instanceof R2CopyError);
+      assert.equal(err.status, 503);
+      assert.equal(err.code, 'ServiceUnavailable');
+      return true;
+    },
+  );
+
+  // HTTP 200 containing embedded <Error> XML
+  await assert.rejects(
+    () =>
+      copyR2Object(config, 'draft/u1/rev.json', 'campaign/u1/artwork.json', {
+        fetchImpl: async () =>
+          new Response(
+            '<?xml version="1.0"?><Error><Code>InternalError</Code><Message>Copy failed mid-stream</Message></Error>',
+            { status: 200 },
+          ),
+      }),
+    (err: unknown) => {
+      assert.ok(err instanceof R2CopyError);
+      assert.equal(err.status, 200);
+      assert.equal(err.code, 'InternalError');
+      return true;
+    },
+  );
+
+  // HTTP 200 missing <CopyObjectResult>
+  await assert.rejects(
+    () =>
+      copyR2Object(config, 'draft/u1/rev.json', 'campaign/u1/artwork.json', {
+        fetchImpl: async () => new Response('<UnknownResponse />', { status: 200 }),
+      }),
+    (err: unknown) => {
+      assert.ok(err instanceof R2CopyError);
+      assert.equal(err.status, 200);
+      assert.equal(err.code, undefined);
+      return true;
+    },
+  );
 });
