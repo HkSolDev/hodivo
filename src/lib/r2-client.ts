@@ -453,7 +453,12 @@ export async function copyR2Object(
       ? 'CopyObject returned an XML Error payload'
       : 'CopyObject response missing CopyObjectResult';
     throw new R2CopyError(
-      buildCopyErrorMessage(destinationKey, res.status, details, fallbackReason),
+      buildCopyErrorMessage(
+        destinationKey,
+        res.status,
+        details,
+        fallbackReason,
+      ),
       res.status,
       details.code,
     );

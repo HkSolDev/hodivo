@@ -30,10 +30,7 @@ export function applyPaymentConfirmationState(
   currentConfirmed: AdCampaignSummary | undefined,
   incoming: CampaignConfirmation,
 ): PaymentConfirmationTransition {
-  if (
-    currentConfirmed?.status === 'funded' &&
-    incoming.state !== 'captured'
-  ) {
+  if (currentConfirmed?.status === 'funded' && incoming.state !== 'captured') {
     return {
       confirmedCampaign: currentConfirmed,
       confirmation: 'captured',

@@ -5,10 +5,7 @@ import test from 'node:test';
 import Fastify from 'fastify';
 import type { AppAuth } from '../src/auth/auth.js';
 import { prisma, prismaRead } from '../src/db.js';
-import {
-  campaignSummary,
-  listLocalCampaigns,
-} from '../src/lib/ad-campaign.js';
+import { campaignSummary, listLocalCampaigns } from '../src/lib/ad-campaign.js';
 import {
   campaignCheckoutStatus,
   campaignPayment,

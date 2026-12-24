@@ -47,7 +47,18 @@ changes and follow any approval boundaries already established for the task.
 4. **Assign a fresh reviewer.** Give a different agent the `git diff` and the
    `AGENTS.md` rules. Ask it to check for duplicated logic, dead code, and edge
    cases. Assign confirmed fixes to the executor. Have the reviewer recheck the
-   final diff, run `pnpm typecheck` and `pnpm lint`, and report the results.
+   final diff, run `pnpm typecheck`, `pnpm lint`, and `pnpm exec prettier --check .`
+   (running `--write` on touched files when needed), and report the results.
+
+### Required formatting check
+
+Always run Prettier before committing or pushing any change so CI `static-checks`
+never fails on formatting:
+
+- Run `pnpm exec prettier --write <touched-files>` for edits, then verify with
+  `pnpm exec prettier --check .` (or `./node_modules/.bin/prettier --check .`
+  inside sandboxes where corepack blocks `pnpm`).
+- Do **not** reformat unrelated dirty files outside the current task.
 
 ### Parallel review and verification
 

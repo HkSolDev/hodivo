@@ -318,7 +318,12 @@ test('an image draft encodes artwork once and saves with PUT', async (t) => {
     createImageBitmap: createImageBitmapMock,
     FileReader: MockFileReader,
     document: {
-      createElement: () => ({ width: 0, height: 0, getContext: () => context, toBlob }),
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => context,
+        toBlob,
+      }),
     },
     window: new EventTarget(),
   };
@@ -407,7 +412,11 @@ test('compressAdImage rejects on non-ok fetch and oversized output', async (t) =
   const { compressAdImage } = await import('../lib/advertise/ad-draft-client');
   const { AD_IMAGE_LIMIT_KB } = await import('../lib/advertise/ad-sizes');
 
-  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }));
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(null, { status: 404 }),
+  );
   await assert.rejects(
     () => compressAdImage('blob:missing'),
     /Could not read the selected image\./,
@@ -425,7 +434,12 @@ test('compressAdImage rejects on non-ok fetch and oversized output', async (t) =
   const browserGlobals = {
     createImageBitmap: async () => ({ width: 100, height: 50, close }),
     document: {
-      createElement: () => ({ width: 0, height: 0, getContext: () => context, toBlob }),
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => context,
+        toBlob,
+      }),
     },
   };
   Object.assign(globalThis, browserGlobals);
@@ -446,12 +460,19 @@ test('fitImage respects custom maxDimension', async (t) => {
   const context = { fillStyle: '', fillRect() {}, drawImage() {} };
   const toBlob = t.mock.fn(
     (callback: (blob: Blob | null) => void, type?: string) => {
-      callback(new Blob([new Uint8Array([1, 2, 3])], { type: type ?? 'image/jpeg' }));
+      callback(
+        new Blob([new Uint8Array([1, 2, 3])], { type: type ?? 'image/jpeg' }),
+      );
     },
   );
   const browserGlobals = {
     document: {
-      createElement: () => ({ width: 0, height: 0, getContext: () => context, toBlob }),
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => context,
+        toBlob,
+      }),
     },
   };
   Object.assign(globalThis, browserGlobals);
@@ -461,7 +482,11 @@ test('fitImage respects custom maxDimension', async (t) => {
       height: 1800,
       close() {},
     } as unknown as ImageBitmap;
-    const defaultResult = await fitImage(bitmap, 200, new AbortController().signal);
+    const defaultResult = await fitImage(
+      bitmap,
+      200,
+      new AbortController().signal,
+    );
     assert.equal(defaultResult.width, 1800);
     assert.equal(defaultResult.height, 900);
 

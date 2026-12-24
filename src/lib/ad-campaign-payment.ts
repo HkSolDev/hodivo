@@ -210,14 +210,10 @@ async function recordCampaignPayments(
         ? ('failed' as const)
         : ('awaiting' as const);
   const confirmedCampaign =
-    state === 'captured' &&
-    latestCampaign &&
-    latestCampaign.fundedPaise > 0n
+    state === 'captured' && latestCampaign && latestCampaign.fundedPaise > 0n
       ? campaignSummary(latestCampaign)
       : undefined;
-  return confirmedCampaign
-    ? { state, campaign: confirmedCampaign }
-    : { state };
+  return confirmedCampaign ? { state, campaign: confirmedCampaign } : { state };
 }
 
 // Prepares or reads the Razorpay order reservation for a campaign and returns the

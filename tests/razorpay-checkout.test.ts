@@ -80,9 +80,8 @@ function setupBrowserDom(context: test.TestContext) {
 
 test('loadRazorpayCheckout reuses one in-flight promise and appends one script tag', async (context) => {
   const { windowObj, appendedScripts } = setupBrowserDom(context);
-  const { loadRazorpayCheckout } = await import(
-    '../app/advertise/razorpay-checkout?case=concurrent'
-  );
+  const { loadRazorpayCheckout } =
+    await import('../app/advertise/razorpay-checkout?case=concurrent');
 
   class MockRazorpay {
     open() {}
@@ -103,9 +102,8 @@ test('loadRazorpayCheckout reuses one in-flight promise and appends one script t
 
 test('loadRazorpayCheckout clears cached promise on error and succeeds on retry', async (context) => {
   const { windowObj, appendedScripts } = setupBrowserDom(context);
-  const { loadRazorpayCheckout } = await import(
-    '../app/advertise/razorpay-checkout?case=retry'
-  );
+  const { loadRazorpayCheckout } =
+    await import('../app/advertise/razorpay-checkout?case=retry');
 
   class MockRazorpay {
     open() {}
@@ -127,9 +125,8 @@ test('loadRazorpayCheckout clears cached promise on error and succeeds on retry'
 
 test('loadRazorpayCheckout returns window.Razorpay immediately when already loaded', async (context) => {
   const { windowObj, appendedScripts } = setupBrowserDom(context);
-  const { loadRazorpayCheckout } = await import(
-    '../app/advertise/razorpay-checkout?case=already-loaded'
-  );
+  const { loadRazorpayCheckout } =
+    await import('../app/advertise/razorpay-checkout?case=already-loaded');
 
   class MockRazorpay {
     open() {}

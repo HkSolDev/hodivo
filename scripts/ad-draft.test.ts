@@ -431,9 +431,7 @@ test('GET /api/ad-drafts keeps committed artworkRemovedAt when post-commit R2 cl
     try {
       const tx = {
         adDraft: {
-          updateMany: async (args: {
-            data: { artworkRemovedAt: Date };
-          }) => {
+          updateMany: async (args: { data: { artworkRemovedAt: Date } }) => {
             committedArtworkRemovedAt = args.data.artworkRemovedAt;
             return { count: 1 };
           },

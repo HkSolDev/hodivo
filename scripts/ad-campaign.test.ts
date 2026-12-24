@@ -184,9 +184,12 @@ test('copyAdDraftArtworkToCampaign uses server-side R2 CopyObject and falls back
         );
       }
       if (init?.method === 'PUT' && headers.get('x-amz-copy-source')) {
-        return new Response('<CopyObjectResult><ETag>"abc"</ETag></CopyObjectResult>', {
-          status: 200,
-        });
+        return new Response(
+          '<CopyObjectResult><ETag>"abc"</ETag></CopyObjectResult>',
+          {
+            status: 200,
+          },
+        );
       }
       if (init?.method === 'PUT') {
         return new Response(null, { status: 200 });
@@ -207,7 +210,10 @@ test('copyAdDraftArtworkToCampaign uses server-side R2 CopyObject and falls back
     requests[0].copySource,
     `/private-artwork/draft/${ownerHash}/${draftId}/${revision}`,
   );
-  assert.equal(requests.some((r) => r.method === 'GET'), false);
+  assert.equal(
+    requests.some((r) => r.method === 'GET'),
+    false,
+  );
 
   // 2. Non-404 HTTP error rethrows without local fallback
   const localDir = adArtworkDirectory('draft', owner, draftId);
@@ -258,7 +264,11 @@ test('saveLocalCampaign cleans up destination on proven uncommitted DB failure',
   const revision = randomUUID();
   const ownerHash = createHash('sha256').update(owner).digest('hex');
   const draftRoot = join(tmpdir(), 'hodivo-local-ad-artwork', ownerHash);
-  const campaignRoot = join(tmpdir(), 'hodivo-local-campaign-artwork', ownerHash);
+  const campaignRoot = join(
+    tmpdir(),
+    'hodivo-local-campaign-artwork',
+    ownerHash,
+  );
   t.after(async () => {
     await rm(draftRoot, { recursive: true, force: true });
     await rm(campaignRoot, { recursive: true, force: true });
@@ -367,7 +377,11 @@ test('saveLocalCampaign aborts and cleans up destination when draft changes befo
   const newRevision = randomUUID();
   const ownerHash = createHash('sha256').update(owner).digest('hex');
   const draftRoot = join(tmpdir(), 'hodivo-local-ad-artwork', ownerHash);
-  const campaignRoot = join(tmpdir(), 'hodivo-local-campaign-artwork', ownerHash);
+  const campaignRoot = join(
+    tmpdir(),
+    'hodivo-local-campaign-artwork',
+    ownerHash,
+  );
   t.after(async () => {
     await rm(draftRoot, { recursive: true, force: true });
     await rm(campaignRoot, { recursive: true, force: true });

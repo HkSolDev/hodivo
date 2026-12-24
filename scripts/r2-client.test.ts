@@ -682,9 +682,14 @@ test('copyR2Object signs PUT with x-amz-copy-source and handles success, HTTP er
     );
   };
 
-  await copyR2Object(config, 'draft/u1/rev 1.json', 'campaign/u1/artwork.json', {
-    fetchImpl: okFetch,
-  });
+  await copyR2Object(
+    config,
+    'draft/u1/rev 1.json',
+    'campaign/u1/artwork.json',
+    {
+      fetchImpl: okFetch,
+    },
+  );
 
   assert.equal(capturedMethod, 'PUT');
   assert.equal(
@@ -705,13 +710,18 @@ test('copyR2Object signs PUT with x-amz-copy-source and handles success, HTTP er
   // HTTP error with XML Code/Message and no secret leak
   await assert.rejects(
     () =>
-      copyR2Object(config, 'draft/u1/missing.json', 'campaign/u1/artwork.json', {
-        fetchImpl: async () =>
-          new Response(
-            '<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message></Error>',
-            { status: 404 },
-          ),
-      }),
+      copyR2Object(
+        config,
+        'draft/u1/missing.json',
+        'campaign/u1/artwork.json',
+        {
+          fetchImpl: async () =>
+            new Response(
+              '<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message></Error>',
+              { status: 404 },
+            ),
+        },
+      ),
     (err: unknown) => {
       assert.ok(err instanceof R2CopyError);
       assert.equal(err.status, 404);
@@ -761,7 +771,8 @@ test('copyR2Object signs PUT with x-amz-copy-source and handles success, HTTP er
   await assert.rejects(
     () =>
       copyR2Object(config, 'draft/u1/rev.json', 'campaign/u1/artwork.json', {
-        fetchImpl: async () => new Response('<UnknownResponse />', { status: 200 }),
+        fetchImpl: async () =>
+          new Response('<UnknownResponse />', { status: 200 }),
       }),
     (err: unknown) => {
       assert.ok(err instanceof R2CopyError);

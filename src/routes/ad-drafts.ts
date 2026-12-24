@@ -327,7 +327,12 @@ export function registerAdDraftRoutes(
           );
         } catch (err) {
           request.log.error(
-            { event: 'ad_draft_artwork_stage_failed', draftId, artworkKey, err },
+            {
+              event: 'ad_draft_artwork_stage_failed',
+              draftId,
+              artworkKey,
+              err,
+            },
             'Failed to stage draft artwork',
           );
           return reply

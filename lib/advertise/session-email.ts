@@ -50,7 +50,8 @@ export async function fetchSignedInEmail(
   if (!cookie) return undefined;
   try {
     const baseUrl =
-      backendUrl ?? (process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081');
+      backendUrl ??
+      (process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081');
     const response = await fetchImpl(`${baseUrl}/api/auth/get-session`, {
       headers: { cookie },
       cache: 'no-store',
