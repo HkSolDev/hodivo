@@ -1,0 +1,225 @@
+'use client';
+
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import type { HodivoDirectPlacement } from '../../lib/advertise/ad-placements';
+import type { AdSizeId } from '../../lib/advertise/ad-sizes';
+import { createAdViewQueue } from './ad-view-queue';
+import styles from './hodivo-direct-ad.module.css';
+
+export type HodivoDirectDelivery = {
+  deliveryId: string;
+  imageUrl: string | null;
+  headline: string;
+  description?: string;
+  businessName?: string;
+};
+
+// Shared page-level queue batches visible direct-ad views into /api/ad-delivery/views
+// and flushes on tab hide/page unload so rapid scrolling does not drop or duplicate bills.
+const views = createAdViewQueue(async (ids, background) => {
+  const res = await fetch('/api/ad-delivery/views', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids }),
+    keepalive: background,
+  });
+  if (!res.ok) throw new Error('Could not report ad views.');
+  const data: { results: Array<{ id: string; status: string }> } =
+    await res.json();
+  return data.results
+    .filter(({ status }) =>
+      ['counted', 'duplicate', 'rejected'].includes(status),
+    )
+    .map(({ id }) => id);
+});
+
+let flushBound = false;
+function enqueueView(id: string) {
+  if (!flushBound) {
+    flushBound = true;
+    const flush = () => void views.flushInBackground();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flush();
+    });
+    window.addEventListener('pagehide', flush);
+  }
+  views.enqueue(id);
+}
+
+// Counts a qualified view only after >=50% of the ad stays visible for 1s in an active tab.
+function reportWhenVisible(el: HTMLElement, deliveryId: string) {
+  if (typeof IntersectionObserver === 'undefined') return;
+  let visible = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const clear = () => (clearTimeout(timer), (timer = undefined));
+  const update = () => {
+    if (!visible || document.visibilityState !== 'visible') return clear();
+    timer ??= setTimeout(() => {
+      if (document.visibilityState === 'visible') enqueueView(deliveryId);
+      stop();
+    }, 1000);
+  };
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      visible = Boolean(
+        entry?.isIntersecting && entry.intersectionRatio >= 0.5,
+      );
+      update();
+    },
+    { threshold: 0.5 },
+  );
+  const stop = () => {
+    clear();
+    io.disconnect();
+    document.removeEventListener('visibilitychange', update);
+  };
+  document.addEventListener('visibilitychange', update);
+  io.observe(el);
+  return stop;
+}
+
+// Validates minimal placement payload shape before rendering untrusted API JSON.
+const isDelivery = (v: unknown): v is HodivoDirectDelivery =>
+  Boolean(
+    v &&
+    typeof v === 'object' &&
+    typeof (v as Record<string, unknown>).deliveryId === 'string' &&
+    typeof (v as Record<string, unknown>).headline === 'string',
+  );
+
+// Pure presentational card for all 3 Hodivo Direct sizes (tall/compact/wide);
+// exported separately so SSR tests can verify escaping and layout without fetching.
+export function HodivoDirectAdCard({
+  delivery,
+  size,
+  onImageLoad,
+  formRef,
+}: {
+  delivery: HodivoDirectDelivery;
+  size: AdSizeId;
+  onImageLoad?: () => void;
+  formRef?: Ref<HTMLFormElement>;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(
+    delivery.imageUrl && failedSrc !== delivery.imageUrl,
+  );
+  const cls = [styles.card, styles[size], !showImage && styles.textOnly]
+    .filter(Boolean)
+    .join(' ');
+  const body = (
+    <div className={styles.body}>
+      {delivery.businessName && (
+        <p className={styles.business}>{delivery.businessName}</p>
+      )}
+      <p className={styles.headline}>{delivery.headline}</p>
+      {size !== 'compact' && delivery.description && (
+        <p className={styles.description}>{delivery.description}</p>
+      )}
+    </div>
+  );
+  const cta = (
+    <button className={styles.cta} type="submit">
+      Learn more
+    </button>
+  );
+  return (
+    <form
+      ref={formRef}
+      className={cls}
+      action="/api/ad-delivery/click"
+      method="post"
+      data-ad-size={size}
+    >
+      <input type="hidden" name="deliveryId" value={delivery.deliveryId} />
+      {showImage && delivery.imageUrl && (
+        <div className={styles.media}>
+          <img
+            className={styles.image}
+            src={delivery.imageUrl}
+            alt={delivery.businessName || delivery.headline}
+            onLoad={onImageLoad}
+            // Also unblock viewability on image error so text fallback can still render cleanly.
+            onError={() => (setFailedSrc(delivery.imageUrl), onImageLoad?.())}
+          />
+        </div>
+      )}
+      {size === 'compact' ? (
+        <div className={styles.content}>
+          {body}
+          {cta}
+        </div>
+      ) : (
+        <>
+          {body}
+          {cta}
+        </>
+      )}
+    </form>
+  );
+}
+
+// Fetches a direct-ad placement from the server kill-switch endpoint (no NEXT_PUBLIC_* flag).
+// Falls back to the house promo on 204/error so disabling HODIVO_DIRECT_ADS_ENABLED needs no rebuild.
+export function HodivoDirectAd({
+  placement,
+  size,
+  contextText,
+  fallback,
+}: {
+  placement: HodivoDirectPlacement;
+  size: AdSizeId;
+  contextText?: string;
+  fallback: ReactNode;
+}) {
+  const [delivery, setDelivery] = useState<HodivoDirectDelivery>();
+  const [loadedImage, setLoadedImage] = useState<string>();
+  const form = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    const body = {
+      placement,
+      ...(contextText ? { contextText: contextText.slice(0, 200) } : {}),
+    };
+    void fetch('/api/ad-delivery/placements', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ac.signal,
+    })
+      .then(async (r) => {
+        if (r.status !== 200) return;
+        const json: unknown = await r.json();
+        if (!ac.signal.aborted && isDelivery(json)) setDelivery(json);
+      })
+      .catch(() => {});
+    return () => ac.abort();
+  }, [placement, contextText]);
+
+  useEffect(() => {
+    if (
+      !delivery ||
+      !form.current ||
+      (delivery.imageUrl && loadedImage !== delivery.deliveryId)
+    )
+      return;
+    return reportWhenVisible(form.current, delivery.deliveryId);
+  }, [delivery, loadedImage]);
+
+  if (!delivery) return fallback;
+  return (
+    <HodivoDirectAdCard
+      delivery={delivery}
+      size={size}
+      formRef={form}
+      onImageLoad={() => setLoadedImage(delivery.deliveryId)}
+    />
+  );
+}

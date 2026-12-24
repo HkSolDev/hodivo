@@ -2,20 +2,10 @@
 
 import React, { useEffect, useRef } from 'react';
 import Script from 'next/script';
-import {
-  AdvertisePlacementPromo,
-  type AdvertisePlacement,
-} from './advertise-placement-link';
 import { ADSENSE_PUBLISHER_ID } from './adsense';
 import styles from './adsense-display-ad.module.css';
 
-export function AdSenseDisplayAd({
-  slotId,
-  placement,
-}: {
-  slotId: string;
-  placement?: AdvertisePlacement;
-}) {
+export function AdSenseDisplayAd({ slotId }: { slotId: string }) {
   const requested = useRef(false);
   useEffect(() => {
     if (requested.current) return;
@@ -39,10 +29,6 @@ export function AdSenseDisplayAd({
         data-ad-slot={slotId}
         data-ad-format="auto"
         data-full-width-responsive="true"
-      />
-      <AdvertisePlacementPromo
-        className={styles.fallback}
-        placement={placement}
       />
     </>
   );

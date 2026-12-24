@@ -7,14 +7,16 @@ const advertisePlacementCopy: Record<
   AdvertisePlacement,
   { title: string; detail?: string }
 > = {
-  inline: { title: 'Your ad could appear here' },
+  inline: { title: 'Show your ad here from ₹1' },
   sidebar: {
-    title: 'Reach exam aspirants',
-    detail: 'Showcase your course, service, or study material.',
+    title: 'Promote on Hodivo',
+    detail:
+      'YouTube channel, app, website, coaching, or product. Live right after payment.',
   },
   bottom: {
-    title: 'Have something exam aspirants would find useful?',
-    detail: 'See how it could appear on Hodivo.',
+    title: 'Got something to promote?',
+    detail:
+      'Show your YouTube channel, app, website, coaching, or product across Hodivo from ₹1. Goes live right after payment — pause anytime.',
   },
 };
 
@@ -55,7 +57,7 @@ export function AdvertisePlacementPromo({
         </p>
       )}
       <a className="button" href="/advertise">
-        Preview your ad
+        Advertise from ₹1
       </a>
     </div>
   );

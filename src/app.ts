@@ -37,12 +37,21 @@ import {
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
 import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
-import { registerAdDeliveryRoutes } from './routes/ad-delivery.js';
+import { registerAdminAdCampaignRoutes } from './routes/admin-ad-campaigns.js';
+import {
+  registerAdDeliveryRoutes,
+  registerDirectAdDeliveryRoutes,
+} from './routes/ad-delivery.js';
+import { registerAdDeliveryMediaRoutes } from './routes/ad-delivery-media.js';
 import {
   isIsolatedAdDeliveryDatabase,
   placePilotAd,
   recordPilotAd,
 } from './lib/ad-delivery-pilot.js';
+import {
+  placeDirectAd,
+  recordDirectAdEvent,
+} from './lib/ad-delivery-service.js';
 import {
   registerRazorpayLiveWebhook,
   registerRazorpayTestWebhook,
@@ -158,10 +167,21 @@ export function buildApp(
   registerSavedJobsRoutes(app, appAuth);
   registerAdDraftRoutes(app, appAuth);
   registerAdCampaignRoutes(app, appAuth);
-  if (
+  registerAdminAdCampaignRoutes(app, appAuth, env);
+  registerAdDeliveryMediaRoutes(app, env);
+  if (env.HODIVO_DIRECT_ADS_ENABLED === '1') {
+    registerDirectAdDeliveryRoutes(app, {
+      origin:
+        typeof appAuth?.options.baseURL === 'string'
+          ? appAuth.options.baseURL
+          : env.SITE_URL,
+      place: placeDirectAd,
+      record: recordDirectAdEvent,
+    });
+  } else if (
     env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID &&
     isIsolatedAdDeliveryDatabase(process.env)
-  )
+  ) {
     registerAdDeliveryRoutes(app, {
       nodeEnv: env.NODE_ENV,
       campaignId: env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID,
@@ -169,6 +189,16 @@ export function buildApp(
       place: placePilotAd,
       record: recordPilotAd,
     });
+  } else {
+    // Fast-path 204 when HODIVO_DIRECT_ADS_ENABLED and the legacy pilot are off,
+    // so client HodivoDirectAd slots fall back cleanly without 404 console errors.
+    app.post(
+      '/api/ad-delivery/placements',
+      { bodyLimit: 1024 },
+      (_req, reply) =>
+        reply.header('cache-control', 'no-store').code(204).send(),
+    );
+  }
   if (env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET)
     registerRazorpayTestWebhook(app, env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET);
   registerRazorpayLiveWebhook(app);

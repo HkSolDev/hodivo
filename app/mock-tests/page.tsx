@@ -103,6 +103,11 @@ export default async function MockTestsCataloguePage() {
         ))}
       </div>
       <DisplayAdPlacement placement="mock-test-feed" slotId="3781520101" />
+      {exams.length >= 2 ? (
+        <div className={paperStyles.adBuffer}>
+          <DisplayAdPlacement placement="mock-test-promo" houseAd />
+        </div>
+      ) : null}
     </div>
   );
 }

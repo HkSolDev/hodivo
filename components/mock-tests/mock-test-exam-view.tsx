@@ -183,6 +183,10 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
             })}
         </div>
       </section>
+
+      <div className={paperStyles.adBuffer}>
+        <DisplayAdPlacement placement="mock-test-promo" houseAd />
+      </div>
     </div>
   );
 }

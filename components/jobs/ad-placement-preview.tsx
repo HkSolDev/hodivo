@@ -1,9 +1,13 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
+import {
+  hodivoDirectSize,
+  isHodivoDirectPlacement,
+} from '../../lib/advertise/ad-placements';
 import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
 import { AdvertisePlacementPromo } from '../ads/advertise-placement-link';
-import { HodivoPilotAd } from '../ads/hodivo-pilot-ad';
+import { HodivoDirectAd } from '../ads/hodivo-direct-ad';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import {
   isLocalAdPreviewEnabled,
@@ -17,6 +21,7 @@ import homeStyles from './home-overview.module.css';
 import styles from './job-detail-content.module.css';
 
 export {
+  hodivoDirectSize,
   isLocalAdPreviewEnabled,
   planExamUpdatesAdPreview,
   planHomeFeedAdPreview,
@@ -78,6 +83,15 @@ export function useLocalAdPreview(): boolean {
   );
 }
 
+export function adNetworkMeta(isDirect: boolean): {
+  network: 'hodivo' | 'google';
+  label: 'Sponsored' | 'Advertisement';
+} {
+  return isDirect
+    ? { network: 'hodivo', label: 'Sponsored' }
+    : { network: 'google', label: 'Advertisement' };
+}
+
 export function AdPlacementPreviewBox({
   placement,
   slotId,
@@ -87,25 +101,35 @@ export function AdPlacementPreviewBox({
   slotId?: string;
   googlePreview?: boolean;
 }) {
+  const isGoogle = Boolean(slotId || googlePreview);
+  const { network, label } = adNetworkMeta(!isGoogle);
   return (
     <aside
       id={slotId ? undefined : `ad-placement-preview-${placement}`}
       className={styles.adPreviewFrame}
-      aria-label="Advertisement"
+      aria-label={label}
+      data-ad-network={network}
       data-ad-preview={slotId ? undefined : 'true'}
       data-ad-placement={placement}
+      data-ad-size={!isGoogle ? hodivoDirectSize(placement) : undefined}
     >
-      <p className={styles.adPreviewLabel}>Advertisement</p>
+      <p className={styles.adPreviewLabel}>{label}</p>
       {slotId ? (
-        <AdSenseDisplayAd slotId={slotId} placement={placement} />
+        <AdSenseDisplayAd slotId={slotId} />
       ) : googlePreview ? (
         <GoogleAdSlotPreview />
       ) : (
-        <AdvertisePlacementPromo
+        <HodivoDirectAd
           placement={placement}
-          className={styles.adPreviewSlot}
-          titleClassName={styles.adPreviewTitle}
-          detailClassName={styles.adPreviewNote}
+          size={hodivoDirectSize(placement)}
+          fallback={
+            <AdvertisePlacementPromo
+              placement={placement}
+              className={styles.adPreviewSlot}
+              titleClassName={styles.adPreviewTitle}
+              detailClassName={styles.adPreviewNote}
+            />
+          }
         />
       )}
     </aside>
@@ -154,10 +178,13 @@ export function DisplayAdPlacement({
     | 'admit-card-detail'
     | 'exam-update-detail-promo'
     | 'paper-hub-feed'
+    | 'paper-hub-promo'
     | 'paper-catalogue'
+    | 'paper-catalogue-promo'
     | 'paper-detail'
     | 'paper-detail-promo'
     | 'mock-test-feed'
+    | 'mock-test-promo'
     | 'prepare-file-bottom';
   slotId?: string;
   houseAd?: boolean;
@@ -178,7 +205,12 @@ export function DisplayAdPlacement({
     placement === 'exam-update-detail-promo' ||
     placement === 'paper-detail-promo' ||
     placement === 'prepare-file-bottom' ||
-    placement === 'paper-catalogue';
+    placement === 'paper-catalogue' ||
+    placement === 'paper-catalogue-promo' ||
+    placement === 'paper-hub-promo' ||
+    placement === 'mock-test-promo';
+  const isDirect = houseAd || !slotId;
+  const { network, label } = adNetworkMeta(isDirect);
   const Placement = listFeed ? 'li' : 'aside';
   return (
     <Placement
@@ -190,32 +222,33 @@ export function DisplayAdPlacement({
       className={
         listFeed ? homeStyles.feedAdFrame : homeStyles.homeBottomAdFrame
       }
-      aria-label="Advertisement"
+      aria-label={label}
+      data-ad-network={network}
       data-ad-preview={preview ? 'true' : undefined}
       data-ad-placement={placement}
+      data-ad-size={isDirect ? hodivoDirectSize(placement) : undefined}
       style={
         placement === 'open-jobs-feed' || placement === 'closed-jobs-feed'
           ? { gridColumn: '1 / -1' }
           : undefined
       }
     >
-      <p className={homeStyles.feedAdLabel}>Advertisement</p>
-      {houseAd || !slotId ? (
-        <FeedPlacementPromo wide={wide} />
-      ) : preview ? (
-        placement === 'home-bottom' ? (
-          <HodivoPilotAd
+      <p className={homeStyles.feedAdLabel}>{label}</p>
+      {/* Strict AdSense separation: only dedicated Hodivo Direct slots mount HodivoDirectAd. */}
+      {isDirect ? (
+        isHodivoDirectPlacement(placement) ? (
+          <HodivoDirectAd
             placement={placement}
-            fallback={<GoogleAdSlotPreview />}
+            size={hodivoDirectSize(placement)}
+            fallback={<FeedPlacementPromo wide={wide} />}
           />
         ) : (
-          <GoogleAdSlotPreview />
+          <FeedPlacementPromo wide={wide} />
         )
+      ) : preview ? (
+        <GoogleAdSlotPreview />
       ) : (
-        <AdSenseDisplayAd
-          slotId={slotId}
-          placement={wide ? 'bottom' : 'inline'}
-        />
+        <AdSenseDisplayAd slotId={slotId} />
       )}
     </Placement>
   );

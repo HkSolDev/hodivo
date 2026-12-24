@@ -1005,15 +1005,23 @@ model AdCampaign {
   razorpayPaymentId String?                   @unique
   fundedPaise       BigInt                    @default(0)
   spentPaise        BigInt                    @default(0)
-  qualifiedViews    Int                       @default(0)
-  qualifiedClicks   Int                       @default(0)
-  createdAt         DateTime                  @default(now())
-  updatedAt         DateTime                  @updatedAt
-  authUser          AuthUser                  @relation(fields: [authUserId], references: [id], onDelete: Cascade)
-  paymentOrder      AdCampaignPaymentOrder?
-  deliveries        AdDelivery[]
+  qualifiedViews       Int                       @default(0)
+  qualifiedClicks      Int                       @default(0)
+  deliveryState        String                    @default("active")
+  pausedAt             DateTime?
+  rejectedAt           DateTime?
+  rejectedReason       String?                   @db.VarChar(300)
+  deletedAt            DateTime?
+  unspentOnDeletePaise BigInt?
+  createdAt            DateTime                  @default(now())
+  updatedAt            DateTime                  @updatedAt
+  authUser             AuthUser                  @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  paymentOrder         AdCampaignPaymentOrder?
+  deliveries           AdDelivery[]
 
   @@unique([authUserId, draftId])
+  @@index([deliveryState, deletedAt])
+  @@index([authUserId, deletedAt])
 }
 
 model AdDelivery {

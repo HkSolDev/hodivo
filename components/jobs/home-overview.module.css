@@ -272,6 +272,12 @@
   background: var(--page);
 }
 
+.feedAdFrame:has(:global(.adsbygoogle[data-ad-status='unfilled'])),
+.homeBottomAdFrame:has(:global(.adsbygoogle[data-ad-status='unfilled'])),
+.resourceRow:has(:global(.adsbygoogle[data-ad-status='unfilled'])) {
+  display: none;
+}
+
 .title a::after {
   position: absolute;
   inset: 0;

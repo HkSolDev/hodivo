@@ -145,7 +145,7 @@ const STATIC_PAGES: Record<string, string> = {
     '- **Timed Exam Typing Simulation (`/typing/exam`)**: Practice with reviewed duration and editing rules for available exams.',
     '- **How It Works (`/how-it-works`)**: Learn how deterministic eligibility matching and source-grounded extraction work.',
     `- [Free Photo Resizer & PDF Compressor](${RESIZE_PATH}): Available worldwide—resize photos, convert images to PDF, and compress PDFs privately in your browser (with custom KB/pixel controls plus Indian exam presets).`,
-    '- **Advertise on Hodivo (`/advertise`)**: Promote courses, coaching services, and exam prep resources with campaign budgets starting from just ₹1 (reviewed before delivery).',
+    '- **Advertise on Hodivo (`/advertise`)**: Create and launch your ad from ₹1 for any product, website, YouTube channel, app, coaching, or service (goes live automatically after payment; subject to takedown if annoying or abusive).',
     '- **Applicant Profile (`/profile`)**: Save education qualifications, category, and date of birth for instant eligibility checks.',
     '- **Matched Results (`/results`) & Saved Jobs (`/saved`)**: Track live notifications you qualify for.',
     '',

@@ -23,6 +23,8 @@ export async function issueAdDelivery(
     const [campaign] = await tx.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "AdCampaign"
       WHERE "id" = ${campaignId}::uuid
+        AND "deliveryState" = 'active'
+        AND "deletedAt" IS NULL
         AND "fundedPaise" - "spentPaise" >= ${BigInt(VIEW_COST_PAISE)}
       FOR UPDATE
     `;
@@ -38,25 +40,61 @@ export async function issueAdDelivery(
 export async function recordAdDeliveryEvent(
   deliveryId: string,
   event: DeliveryEvent,
-  allowedCampaignId: string,
+  allowedCampaignId?: string,
 ) {
-  if (!adUuid.test(deliveryId) || !adUuid.test(allowedCampaignId)) return null;
+  if (
+    !adUuid.test(deliveryId) ||
+    (allowedCampaignId !== undefined && !adUuid.test(allowedCampaignId))
+  ) {
+    return null;
+  }
 
   const result = await prisma.$transaction(async (tx) => {
+    let targetCampaignId = allowedCampaignId;
+    if (targetCampaignId === undefined) {
+      const lookup = await tx.adDelivery.findUnique({
+        where: { id: deliveryId },
+        select: { campaignId: true },
+      });
+      if (!lookup) return null;
+      targetCampaignId = lookup.campaignId;
+    }
+
     const [campaign] = await tx.$queryRaw<
-      { authUserId: string; fundedPaise: bigint; spentPaise: bigint }[]
+      {
+        authUserId: string;
+        fundedPaise: bigint;
+        spentPaise: bigint;
+        deliveryState: string;
+        deletedAt: Date | null;
+      }[]
     >`
-      SELECT "authUserId", "fundedPaise", "spentPaise" FROM "AdCampaign"
-      WHERE "id" = ${allowedCampaignId}::uuid
+      SELECT "authUserId", "fundedPaise", "spentPaise", "deliveryState", "deletedAt"
+      FROM "AdCampaign"
+      WHERE "id" = ${targetCampaignId}::uuid
       FOR UPDATE
     `;
     if (!campaign) return null;
 
     const delivery = await tx.adDelivery.findFirst({
-      where: { id: deliveryId, campaignId: allowedCampaignId },
+      where: { id: deliveryId, campaignId: targetCampaignId },
     });
     const now = new Date();
     if (!delivery || delivery.expiresAt <= now) return null;
+
+    if (campaign.deletedAt !== null || campaign.deliveryState !== 'active') {
+      return {
+        outcome: 'rejected' as const,
+        chargePaise: 0n,
+        authUserId: campaign.authUserId,
+        campaignId: targetCampaignId,
+        placement: delivery.placement,
+        deliveryState:
+          campaign.deletedAt !== null
+            ? ('deleted' as const)
+            : campaign.deliveryState,
+      };
+    }
 
     const decision = decideAdDeliveryCharge(
       event,
@@ -74,7 +112,7 @@ export async function recordAdDeliveryEvent(
         data: event === 'view' ? { viewedAt: now } : { clickedAt: now },
       });
       await tx.adCampaign.update({
-        where: { id: allowedCampaignId },
+        where: { id: targetCampaignId },
         data: {
           spentPaise: { increment: decision.chargePaise },
           ...(event === 'view'
@@ -88,8 +126,9 @@ export async function recordAdDeliveryEvent(
     return {
       ...decision,
       authUserId: campaign.authUserId,
-      campaignId: allowedCampaignId,
+      campaignId: targetCampaignId,
       placement: delivery.placement,
+      deliveryState: 'active' as const,
     };
   });
 

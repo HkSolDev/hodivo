@@ -7,7 +7,7 @@ import styles from './advertise.module.css';
 export const metadata = publicPageMetadata({
   title: 'Advertise on Hodivo',
   description:
-    'Explore advertising on Hodivo for courses, coaching, and exam preparation. Preview placements and learn what you need to prepare a campaign.',
+    'Promote any product, website, YouTube channel, app, coaching, or service on Hodivo from ₹1. Goes live right after payment — pause anytime.',
   pathname: '/advertise',
   robots: { index: true, follow: true },
 });
@@ -18,7 +18,10 @@ export default function AdvertisePage() {
       <header>
         <div className={styles.intro}>
           <h1>Advertise on Hodivo</h1>
-          <p>See how your ad could appear across Hodivo.</p>
+          <p>
+            Promote your product, website, YouTube channel, app, coaching, or
+            service from ₹1. Goes live right after payment — pause anytime.
+          </p>
         </div>
         <CreateAdButton />
       </header>

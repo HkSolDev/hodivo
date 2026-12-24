@@ -114,6 +114,11 @@ export function PaperHubCatalogue({
           </React.Fragment>
         ))}
       </ul>
+      {!filtered && visiblePapers.length >= 6 && visiblePapers.length <= 10 ? (
+        <div className={styles.adBuffer}>
+          <DisplayAdPlacement placement="paper-hub-promo" houseAd />
+        </div>
+      ) : null}
     </>
   );
 }

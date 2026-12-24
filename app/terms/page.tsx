@@ -71,10 +71,10 @@ export default function TermsPage() {
           placements and lets you create an ad.
         </p>
         <p className={styles.cardBody}>
-          <a href={applicationLink}>Apply to run a paid campaign</a> by emailing{' '}
-          {applicationEmail} with your name or business, ad text or image,
-          destination link, and proposed budget. Hodivo reviews requests and
-          confirms pricing, placement, and billing terms before payment.
+          Self-serve campaigns go live automatically after payment with no
+          pre-launch review queue. Hodivo may pause or reject an ad if it is
+          annoying, misleading, or abusive. For campaign or billing enquiries,
+          email <a href={applicationLink}>{applicationEmail}</a>.
         </p>
         <p className={styles.cardBody}>
           Use images and text you have permission to publish. Describe your

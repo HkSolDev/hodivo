@@ -9,6 +9,7 @@ import {
   PAPERS_AD_SLOT,
 } from '../components/ads/adsense';
 import {
+  adNetworkMeta,
   AdPlacementPreviewBox,
   isLocalAdPreviewEnabled,
   planExamUpdatesAdPreview,
@@ -38,38 +39,25 @@ test('live homepage ads are limited to the production Hodivo hostname', () => {
   );
 });
 
-test('the reusable renderer uses the supplied display unit', () => {
+test('the reusable renderer uses the supplied Google display unit without Hodivo promo fallback', () => {
   const html = renderToStaticMarkup(
     createElement(AdSenseDisplayAd, { slotId: '1234567890' }),
   );
   assert.match(html, /data-ad-slot="1234567890"/);
   assert.match(html, /data-full-width-responsive="true"/);
-  assert.match(
-    html,
-    /<\/ins><div[^>]+>.*Your ad could appear here.*href="\/advertise"[^>]*>Preview your ad<\/a>/,
-  );
+  assert.doesNotMatch(html, /Advertise from ₹1|Show your ad here/);
 });
 
-test('the shared AdSense fallback mirrors the preview placement copy', () => {
-  for (const [placement, headline] of [
-    ['sidebar', /Reach exam aspirants/],
-    ['bottom', /Have something exam aspirants would find useful/],
-  ] as const) {
-    const html = renderToStaticMarkup(
-      createElement(AdSenseDisplayAd, { slotId: '1234567890', placement }),
-    );
-    assert.match(html, headline);
-    assert.match(html, /href="\/advertise"[^>]*>Preview your ad<\/a>/);
-  }
+test('AdSenseDisplayAd collapses unfilled Google slots cleanly without .fallback', () => {
   const css = readFileSync(
     'components/ads/adsense-display-ad.module.css',
     'utf8',
   );
-  assert.match(css, /\.slot \+ \.fallback \{\s*display: none/);
   assert.match(
     css,
-    /\.slot\[data-ad-status='unfilled'\] \+ \.fallback \{\s*display: (?:block|grid)/,
+    /\.slot\[data-ad-status='unfilled'\]\s*\{\s*display:\s*none\s*!important;\s*\}/,
   );
+  assert.doesNotMatch(css, /\.fallback/);
 });
 
 test('a Google slot waits for an explicit unfilled status', () => {
@@ -218,7 +206,7 @@ test('Paper catalogue and detail use one Google unit and long details have a sep
   );
   assert.match(
     catalogue,
-    /\{!query\.trim\(\) && matches\.length > 0 \? \(\s*<DisplayAdPlacement\s+placement="paper-catalogue"\s+slotId={PAPERS_AD_SLOT}/,
+    /\{isUnfiltered && matches\.length > 0 \? \(\s*<DisplayAdPlacement\s+placement="paper-catalogue"\s+slotId={PAPERS_AD_SLOT}/,
   );
   const detail = readFileSync(
     'app/papers/[examKey]/[paperSlug]/page.tsx',
@@ -227,11 +215,11 @@ test('Paper catalogue and detail use one Google unit and long details have a sep
   assert.equal((detail.match(/<DisplayAdPlacement\b/g) ?? []).length, 2);
   assert.match(
     detail,
-    /previewQuestions\.length \+ jobs\.length >= 3 && \(\s*<DisplayAdPlacement placement="paper-detail-promo"/,
+    /previewQuestions\.length \+ jobs\.length >= 3 && \(\s*<div className={styles\.adBuffer}>\s*<DisplayAdPlacement placement="paper-detail-promo"/,
   );
   assert.match(
     detail,
-    /<PaperReaderTabs\b[\s\S]*?<DisplayAdPlacement\s+placement="paper-detail"\s+slotId={PAPERS_AD_SLOT}\s*\/>\s*<CommunityPrompt placement="paper-detail"/,
+    /<PaperReaderTabs\b[\s\S]*?<DisplayAdPlacement\s+placement="paper-detail"\s+slotId={PAPERS_AD_SLOT}\s*\/>\s*<\/div>\s*<CommunityPrompt placement="paper-detail"/,
   );
 });
 
@@ -317,13 +305,82 @@ test('AdPlacementPreviewBox renders visitor-facing copy without AdSense scripts'
   const markup = renderToStaticMarkup(
     createElement(AdPlacementPreviewBox, { placement: 'inline' }),
   );
-  assert.match(markup, /Advertisement/);
-  assert.match(markup, /Your ad could appear here/);
-  assert.match(markup, /Have something exam aspirants would find useful/);
+  assert.match(markup, /data-ad-network="hodivo"/);
+  assert.match(markup, /Sponsored/);
+  assert.match(markup, /Show your ad here from ₹1/);
+  assert.match(markup, /Got something to promote/);
   assert.doesNotMatch(markup, /Ad placement preview|safe tap|100 px/);
-  assert.match(markup, /href="\/advertise"[^>]*>Preview your ad<\/a>/);
+  assert.match(markup, /href="\/advertise"[^>]*>Advertise from ₹1<\/a>/);
   assert.match(markup, /data-ad-placement="inline"/);
   assert.doesNotMatch(markup, /googlesyndication|adsbygoogle|ca-pub-/i);
+});
+
+test('adNetworkMeta and AdPlacementPreviewBox separate Google and Hodivo direct networks', () => {
+  assert.deepEqual(adNetworkMeta(true), {
+    network: 'hodivo',
+    label: 'Sponsored',
+  });
+  assert.deepEqual(adNetworkMeta(false), {
+    network: 'google',
+    label: 'Advertisement',
+  });
+
+  const googleSlotMarkup = renderToStaticMarkup(
+    createElement(AdPlacementPreviewBox, {
+      placement: 'inline',
+      slotId: '1234567890',
+    }),
+  );
+  assert.match(googleSlotMarkup, /data-ad-network="google"/);
+  assert.match(googleSlotMarkup, /Advertisement/);
+  assert.doesNotMatch(googleSlotMarkup, /Sponsored/);
+
+  const googlePreviewMarkup = renderToStaticMarkup(
+    createElement(AdPlacementPreviewBox, {
+      placement: 'sidebar',
+      googlePreview: true,
+    }),
+  );
+  assert.match(googlePreviewMarkup, /data-ad-network="google"/);
+  assert.match(googlePreviewMarkup, /Advertisement/);
+  assert.doesNotMatch(googlePreviewMarkup, /Sponsored/);
+
+  const directMarkup = renderToStaticMarkup(
+    createElement(AdPlacementPreviewBox, { placement: 'sidebar' }),
+  );
+  assert.match(directMarkup, /data-ad-network="hodivo"/);
+  assert.match(directMarkup, /Sponsored/);
+  assert.doesNotMatch(directMarkup, /Advertisement/);
+});
+
+test('Google slots never wrap HodivoDirectAd in home-overview-feed or ad-placement-preview', () => {
+  const feedSource = readFileSync(
+    'components/jobs/home-overview-feed.tsx',
+    'utf8',
+  );
+  assert.doesNotMatch(feedSource, /HodivoPilotAd/);
+  assert.doesNotMatch(
+    feedSource,
+    /googleSlot\s*&&[\s\S]*?<HodivoDirectAd[\s\S]*?:\s*!googleSlot\s*\?/,
+  );
+  assert.match(
+    feedSource,
+    /googleSlot && showLiveAds \?\s*\(\s*<AdSenseDisplayAd[\s\S]*?googleSlot && localAdPreview \?\s*\(\s*<GoogleAdSlotPreview[\s\S]*?!googleSlot \?\s*\(\s*<HodivoDirectAd/,
+  );
+
+  const previewSource = readFileSync(
+    'components/jobs/ad-placement-preview.tsx',
+    'utf8',
+  );
+  assert.doesNotMatch(previewSource, /HodivoPilotAd/);
+  assert.match(
+    previewSource,
+    /slotId \?\s*\(\s*<AdSenseDisplayAd slotId=\{slotId\} \/>\s*\)\s*:\s*googlePreview \?\s*\(\s*<GoogleAdSlotPreview \/>\s*\)\s*:\s*\(\s*<HodivoDirectAd/,
+  );
+  assert.match(
+    previewSource,
+    /\{isDirect \?\s*\(\s*isHodivoDirectPlacement\(placement\) \?\s*\(\s*<HodivoDirectAd/,
+  );
 });
 
 test('larger ad previews explain the audience and benefit', () => {
@@ -333,10 +390,10 @@ test('larger ad previews explain the audience and benefit', () => {
   const bottom = renderToStaticMarkup(
     createElement(AdPlacementPreviewBox, { placement: 'bottom' }),
   );
-  assert.match(sidebar, /Reach exam aspirants/);
-  assert.match(sidebar, /Showcase your course, service, or study material/);
-  assert.match(bottom, /Have something exam aspirants would find useful/);
-  assert.match(bottom, /See how it could appear on Hodivo/);
+  assert.match(sidebar, /Promote on Hodivo/);
+  assert.match(sidebar, /YouTube channel, app, website, coaching, or product/);
+  assert.match(bottom, /Got something to promote/);
+  assert.match(bottom, /Goes live right after payment — pause anytime/);
 });
 
 test('Job Detail uses the responsive unit in the viewport-selected placement', () => {
@@ -482,4 +539,30 @@ test('planExamUpdatesAdPreview guards short lists and alternates up to three slo
   assert.deepEqual([...full.adIndices], [3, 8, 12]);
   assert.deepEqual([...full.houseAdIndices], [8]);
   assert.equal(full.showPreFooter, true);
+});
+
+test('hodivoDirectSize maps placements and AdPlacementPreviewBox tags only direct slots', async () => {
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const React = await import('react');
+  const { AdPlacementPreviewBox, hodivoDirectSize } =
+    await import('../components/jobs/ad-placement-preview');
+
+  assert.equal(hodivoDirectSize('sidebar'), 'tall');
+  assert.equal(hodivoDirectSize('home-bottom'), 'wide');
+  assert.equal(hodivoDirectSize('paper-detail-promo'), 'wide');
+  assert.equal(hodivoDirectSize('inline'), 'compact');
+  assert.equal(hodivoDirectSize('home-job'), 'compact');
+
+  const directSidebar = renderToStaticMarkup(
+    React.createElement(AdPlacementPreviewBox, { placement: 'sidebar' }),
+  );
+  assert.match(directSidebar, /data-ad-size="tall"/);
+
+  const googleSidebar = renderToStaticMarkup(
+    React.createElement(AdPlacementPreviewBox, {
+      placement: 'sidebar',
+      googlePreview: true,
+    }),
+  );
+  assert.doesNotMatch(googleSidebar, /data-ad-size=/);
 });
