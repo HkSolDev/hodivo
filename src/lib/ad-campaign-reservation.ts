@@ -5,22 +5,42 @@ import type {
   Prisma,
 } from '../../generated/prisma/index.js';
 
+export type LockedCampaignRow = {
+  authUserId: string;
+  budgetPaise: bigint;
+  fundedPaise: bigint;
+  spentPaise: bigint;
+  razorpayOrderId: string | null;
+  deliveryState: string;
+  pausedAt: Date | null;
+  deletedAt: Date | null;
+};
+
 export async function lockOwnedCampaign(
   transaction: Prisma.TransactionClient,
   authUserId: string,
   campaignId: string,
 ) {
-  // Budget edits and reservations take the same row lock before checking the order.
-  const [campaign] = await transaction.$queryRaw<
-    {
-      budgetPaise: bigint;
-      fundedPaise: bigint;
-      razorpayOrderId: string | null;
-    }[]
-  >`
-    SELECT "budgetPaise", "fundedPaise", "razorpayOrderId"
+  // Budget edits, checkout reservations, and delivery state transitions share
+  // this single FOR UPDATE row lock so concurrent updates serialize safely.
+  const [campaign] = await transaction.$queryRaw<LockedCampaignRow[]>`
+    SELECT "authUserId", "budgetPaise", "fundedPaise", "spentPaise", "razorpayOrderId", "deliveryState", "pausedAt", "deletedAt"
     FROM "AdCampaign"
     WHERE "id" = ${campaignId}::uuid AND "authUserId" = ${authUserId}
+    FOR UPDATE
+  `;
+  return campaign;
+}
+
+export async function lockCampaignById(
+  transaction: Prisma.TransactionClient,
+  campaignId: string,
+) {
+  // Admin moderation transitions lock by campaign ID across owners.
+  const [campaign] = await transaction.$queryRaw<LockedCampaignRow[]>`
+    SELECT "authUserId", "budgetPaise", "fundedPaise", "spentPaise", "razorpayOrderId", "deliveryState", "pausedAt", "deletedAt"
+    FROM "AdCampaign"
+    WHERE "id" = ${campaignId}::uuid
     FOR UPDATE
   `;
   return campaign;
@@ -38,7 +58,12 @@ export async function reserveCampaignOrder(
       authUserId,
       campaignId,
     );
-    if (!campaign || campaign.razorpayOrderId || campaign.fundedPaise > 0n)
+    if (
+      !campaign ||
+      campaign.deletedAt ||
+      campaign.razorpayOrderId ||
+      campaign.fundedPaise > 0n
+    )
       return null;
 
     const savedOrder = await transaction.adCampaignPaymentOrder.findUnique({

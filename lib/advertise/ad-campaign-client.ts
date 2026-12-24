@@ -1,6 +1,8 @@
 import type { AdSizeId } from './ad-sizes';
 import { readAdDraftResponse } from './ad-draft-client';
 
+export type AdCampaignDeliveryState = 'active' | 'paused' | 'rejected';
+
 export interface AdCampaignSummary {
   id: string;
   draftId: string;
@@ -13,6 +15,9 @@ export interface AdCampaignSummary {
   qualifiedClicks?: number;
   remainingPaise: number;
   checkoutStarted: boolean;
+  deliveryState?: AdCampaignDeliveryState;
+  pausedAt?: string | null;
+  rejectedReason?: string | null;
 }
 
 export interface AdCampaignDetail extends AdCampaignSummary {

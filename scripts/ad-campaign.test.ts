@@ -16,8 +16,10 @@ import {
 } from '../src/lib/ad-artwork.js';
 import {
   campaignDetail,
+  campaignSummary,
   getLocalCampaignArtwork,
   getLocalCampaignDetail,
+  listLocalCampaigns,
   parseCampaignRequest,
   saveLocalCampaign,
 } from '../src/lib/ad-campaign.js';
@@ -656,7 +658,11 @@ test('getLocalCampaignDetail enforces UUID validation and owner isolation', asyn
   assert.equal(capturedWhere, undefined);
 
   assert.equal(await getLocalCampaignDetail('other-user', campaignId), null);
-  assert.deepEqual(capturedWhere, { id: campaignId, authUserId: 'other-user' });
+  assert.deepEqual(capturedWhere, {
+    id: campaignId,
+    authUserId: 'other-user',
+    deletedAt: null,
+  });
 
   const detail = await getLocalCampaignDetail(owner, campaignId);
   assert.equal(detail?.id, campaignId);
@@ -851,4 +857,71 @@ test('GET /api/ad-campaigns/:id and artwork routes enforce auth, 404s, and priva
   assert.equal(artRes.headers['cache-control'], 'private, no-store');
   assert.equal(artRes.rawPayload[0], 0xff);
   assert.equal(artRes.rawPayload[1], 0xd8);
+});
+
+test('campaignSummary exposes deliveryState, pausedAt, and rejectedReason only when rejected, omitting internal fields', () => {
+  const pausedAt = new Date('2026-12-24T09:00:00.000Z');
+  const activeSummary = campaignSummary({
+    id: randomUUID(),
+    draftId: randomUUID(),
+    creative: { headline: 'Active ad' },
+    budgetPaise: 10000n,
+    fundedPaise: 0n,
+    spentPaise: 0n,
+    razorpayOrderId: null,
+    paymentOrder: null,
+    deliveryState: 'paused',
+    pausedAt,
+    rejectedReason: 'Should stay hidden unless rejected',
+  });
+  assert.equal(activeSummary.deliveryState, 'paused');
+  assert.equal(activeSummary.pausedAt, pausedAt.toISOString());
+  assert.equal(activeSummary.rejectedReason, null);
+  assert.equal('rejectedAt' in activeSummary, false);
+  assert.equal('deletedAt' in activeSummary, false);
+  assert.equal('unspentOnDeletePaise' in activeSummary, false);
+
+  const rejectedSummary = campaignSummary({
+    id: randomUUID(),
+    draftId: randomUUID(),
+    creative: { headline: 'Rejected ad' },
+    budgetPaise: 10000n,
+    fundedPaise: 0n,
+    spentPaise: 0n,
+    razorpayOrderId: null,
+    paymentOrder: null,
+    deliveryState: 'rejected',
+    pausedAt: null,
+    rejectedReason: 'Disallowed landing page',
+  });
+  assert.equal(rejectedSummary.deliveryState, 'rejected');
+  assert.equal(rejectedSummary.pausedAt, null);
+  assert.equal(rejectedSummary.rejectedReason, 'Disallowed landing page');
+});
+
+test('listLocalCampaigns, getLocalCampaignDetail, and getLocalCampaignArtwork filter deletedAt: null', async (t) => {
+  const owner = `owner-${randomUUID()}`;
+  const campaignId = randomUUID();
+  const calls: Array<{ method: string; where: Record<string, unknown> }> = [];
+
+  mockPrismaReadProp(t, 'adCampaign', {
+    findMany: async ({ where }: { where: Record<string, unknown> }) => {
+      calls.push({ method: 'findMany', where });
+      return [];
+    },
+    findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      calls.push({ method: 'findFirst', where });
+      return null;
+    },
+  });
+
+  await listLocalCampaigns(owner);
+  await getLocalCampaignDetail(owner, campaignId);
+  await getLocalCampaignArtwork(owner, campaignId, 'tall');
+
+  assert.equal(calls.length, 3);
+  for (const call of calls) {
+    assert.equal(call.where.authUserId, owner);
+    assert.equal(call.where.deletedAt, null);
+  }
 });

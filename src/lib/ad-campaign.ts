@@ -40,6 +40,9 @@ type CampaignSummaryRow = {
   spentPaise: bigint;
   qualifiedViews?: number;
   qualifiedClicks?: number;
+  deliveryState?: string;
+  pausedAt?: Date | null;
+  rejectedReason?: string | null;
   razorpayOrderId: string | null;
   paymentOrder: { providerOrderId: string | null } | null;
 };
@@ -89,6 +92,10 @@ export function campaignSummary(row: CampaignSummaryRow) {
     typeof creative.headline === 'string'
       ? creative.headline
       : 'Campaign';
+  const deliveryState =
+    row.deliveryState === 'paused' || row.deliveryState === 'rejected'
+      ? row.deliveryState
+      : ('active' as const);
   return {
     id: row.id,
     draftId: row.draftId,
@@ -106,6 +113,10 @@ export function campaignSummary(row: CampaignSummaryRow) {
       row.fundedPaise > 0n
         ? ('funded' as const)
         : ('awaiting-payment' as const),
+    deliveryState,
+    pausedAt: row.pausedAt ? row.pausedAt.toISOString() : null,
+    rejectedReason:
+      deliveryState === 'rejected' ? (row.rejectedReason ?? null) : null,
   };
 }
 
@@ -153,7 +164,7 @@ export function campaignDetail(row: CampaignSummaryRow) {
 // paymentOrder's providerOrderId so checkoutStarted reflects real Razorpay orders.
 export async function listLocalCampaigns(authUserId: string) {
   const campaigns = await prismaRead.adCampaign.findMany({
-    where: { authUserId },
+    where: { authUserId, deletedAt: null },
     include: { paymentOrder: { select: { providerOrderId: true } } },
     orderBy: { updatedAt: 'desc' },
   });
@@ -168,7 +179,7 @@ export async function getLocalCampaignDetail(
 ) {
   if (!adUuid.test(campaignId)) return null;
   const row = await prismaRead.adCampaign.findFirst({
-    where: { id: campaignId, authUserId },
+    where: { id: campaignId, authUserId, deletedAt: null },
     include: { paymentOrder: { select: { providerOrderId: true } } },
   });
   return row ? campaignDetail(row) : null;
@@ -183,7 +194,7 @@ export async function getLocalCampaignArtwork(
 ): Promise<Buffer | null> {
   if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
   const row = await prismaRead.adCampaign.findFirst({
-    where: { id: campaignId, authUserId },
+    where: { id: campaignId, authUserId, deletedAt: null },
     select: { creative: true },
   });
   const creative = row?.creative;
@@ -280,7 +291,7 @@ export async function saveLocalCampaign(
   async function updateBudget(id: string) {
     const result = await prisma.$transaction(async (transaction) => {
       const locked = await lockOwnedCampaign(transaction, authUserId, id);
-      if (!locked) return null;
+      if (!locked || locked.deletedAt) return null;
       const campaign = await transaction.adCampaign.findUniqueOrThrow({
         where: { id },
         include: { paymentOrder: { select: { providerOrderId: true } } },

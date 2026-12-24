@@ -71,9 +71,18 @@ On `AdCampaign`:
 - `deliveryState` (`String`, default `'active'`): `'active' | 'paused' | 'rejected'`
 - `pausedAt` (`DateTime?`)
 - `rejectedAt` (`DateTime?`)
-- `rejectedReason` (`String?`)
+- `rejectedReason` (`String?`, `@db.VarChar(300)`) — plain text, trimmed, max 300 chars; DB-enforced length.
 - `deletedAt` (`DateTime?`) — **soft delete**, never hard-delete rows that have `AdCampaignPaymentOrder` or `AdDelivery` history.
 - `unspentOnDeletePaise` (`BigInt?`) — snapshot of `fundedPaise - spentPaise` when soft-deleted with remaining balance, so operators always have an explicit audit trail of unused funds.
+- **Indexes:** `@@index([deliveryState, deletedAt])` (for S5 eligible-campaign lookup) and `@@index([authUserId, deletedAt])` (for My ads).
+- **SQL `CHECK` constraints (in the additive migration):**
+  - `CHECK ("deliveryState" IN ('active', 'paused', 'rejected'))`
+  - `CHECK ("deliveryState" <> 'rejected' OR "rejectedAt" IS NOT NULL)`
+  - `CHECK ("rejectedReason" IS NULL OR "rejectedAt" IS NOT NULL)`
+  - `CHECK ("rejectedAt" IS NULL OR "deliveryState" = 'rejected')` (allows admin Restore only when clearing `rejectedAt` + `rejectedReason` → `paused`)
+  - `CHECK ("deletedAt" IS NOT NULL OR "unspentOnDeletePaise" IS NULL)`
+- **Delete guard (closes late-webhook race):** Block owner `delete` (`409`) whenever `fundedPaise > spentPaise` **or** a payment reservation exists (`razorpayOrderId !== null` or `paymentOrder !== null`). Filter `deletedAt: null` in My ads list/detail/artwork reads.
+- **Deferred (not in S2):** Keep `authUserId` non-null + `onDelete: Cascade` for now (changing it to nullable `SetNull` would be a breaking change across `@@unique([authUserId, draftId])`, payment capture, and `syncAdvertiser`); revisit in a dedicated account-deletion/audit task.
 
 _(Eligibility to serve publicly is strictly: `fundedPaise > spentPaise && fundedPaise - spentPaise >= VIEW_COST_PAISE && deliveryState === 'active' && deletedAt === null`.)_
 
@@ -186,6 +195,12 @@ Existing layout in [home-overview-feed.tsx](../components/jobs/home-overview-fee
 ---
 
 ## Independent review log
+
+- **S2 schema review:** `kiro-cli` (`claude-haiku-4.5`) — verdict: `APPROVE WITH CHANGES` (0.55 credits, 39s). Cross-checked directly against `prisma/schema.prisma`, `src/lib/ad-campaign-payment.ts`, and `src/lib/ad-replica.ts`:
+  - _Accepted:_ SQL `CHECK` constraints for `deliveryState` / `rejectedAt` / `deletedAt` consistency (adjusted so `rejectedReason` stays optional when rejecting), `@db.VarChar(300)` on `rejectedReason`, and indexes `[deliveryState, deletedAt]` + `[authUserId, deletedAt]`.
+  - _Added during cross-check:_ Block owner delete when any payment reservation exists (`razorpayOrderId` / `paymentOrder`) to close the late-webhook-after-delete race; filter `deletedAt: null` in owner list/detail/artwork queries.
+  - _Deferred:_ Changing `authUserId` to nullable `onDelete: SetNull` is a breaking change across `@@unique([authUserId, draftId])`, payment capture, and `syncAdvertiser`; defer to a dedicated account-deletion task.
+  - _Already handled:_ `src/lib/ad-replica.ts` already spreads `{ ...campaign }` into `upsert`, so regenerated Prisma Client syncs all new columns automatically (verified by S2 tests).
 
 - **Second review (updated plan):** `kiro-cli` (`claude-haiku-4.5`) — verdict: `APPROVE WITH CHANGES` (0.15 credits, 23s). Verified directly against source:
   - _Accepted:_ Explicit check order on `POST /api/ad-delivery/click` (return `410` before `reply.redirect()`), explicit `STOP_WORDS` constant for keyword relevance, `?limit=50&offset=0` pagination on `GET /api/admin/ad-campaigns`, softer Pause helper copy (no promised wallet timeline), and action-oriented conversion copy for advertiser pages/slots.
