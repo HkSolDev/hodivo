@@ -112,6 +112,36 @@ test('Legacy answer-key titles preserve the year and notice qualifier when short
   }
 });
 
+test('Exam update metadata keeps full city-slip and exam-date titles intact instead of truncating the middle', () => {
+  const citySlip =
+    'UPPSC Medical Officer (2,158 Posts) Screening Exam City Intimation Slip 2026 Released';
+  const citySlipMeta = examUpdateDetailMetadata(
+    makeDetail({
+      title: citySlip,
+      recruitment: {
+        title:
+          'UPPSC Medical Officer (Ayurvedic & Unani) Screening Examination 2026',
+        cycleLabel: '2026',
+      },
+    }),
+  );
+  assert.equal(citySlipMeta.title, citySlip);
+
+  const examDates =
+    'RRB NTPC Undergraduate (CEN 07/2026) CBT-1 Exam Dates Announced (2–11 January 2027)';
+  const examDatesMeta = examUpdateDetailMetadata(
+    makeDetail({
+      title: examDates,
+      recruitment: {
+        title:
+          'RRB NTPC Undergraduate (10+2) Recruitment (CEN 07/2026 — 1,688 Posts)',
+        cycleLabel: '2026',
+      },
+    }),
+  );
+  assert.equal(examDatesMeta.title, examDates);
+});
+
 test('Exam update metadata does not repeat an identical recruitment title', () => {
   const metadata = examUpdateDetailMetadata(
     makeDetail({ title: 'KVS Recruitment' }),
