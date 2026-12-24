@@ -78,7 +78,7 @@ export function useLocalAdPreview(): boolean {
   );
 }
 
-const WIDE_DIRECT_PLACEMENTS = new Set<AdPreviewPlacement>([
+const WIDE_DIRECT_PLACEMENTS = new Set<string>([
   'home-bottom',
   'open-jobs-feed',
   'closed-jobs-feed',
@@ -92,7 +92,7 @@ const WIDE_DIRECT_PLACEMENTS = new Set<AdPreviewPlacement>([
   'bottom',
 ]);
 
-export function hodivoDirectSize(placement: AdPreviewPlacement): AdSizeId {
+export function hodivoDirectSize(placement: string): AdSizeId {
   if (placement === 'sidebar') return 'tall';
   if (WIDE_DIRECT_PLACEMENTS.has(placement)) return 'wide';
   return 'compact';
