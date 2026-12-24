@@ -2,11 +2,16 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
 import test from 'node:test';
-import { prisma } from '../src/db.js';
+import { prisma, prismaRead } from '../src/db.js';
+import {
+  campaignSummary,
+  listLocalCampaigns,
+} from '../src/lib/ad-campaign.js';
 import {
   campaignCheckoutStatus,
   campaignPayment,
 } from '../src/lib/ad-campaign-payment.js';
+import { syncAdvertiser } from '../src/lib/ad-replica.js';
 import { razorpayTestClient } from '../src/lib/razorpay-test.js';
 
 test(
@@ -232,6 +237,10 @@ test(
         delete process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
       else process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = originalSecret;
       await prisma.authUser.deleteMany({ where: { id: ownerId } });
+      if (prismaRead !== prisma) {
+        await prismaRead.authUser.deleteMany({ where: { id: ownerId } });
+        await prismaRead.$disconnect();
+      }
       await prisma.$disconnect();
     }
   },
@@ -339,6 +348,207 @@ test(
         delete process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
       else process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = originalSecret;
       await prisma.authUser.deleteMany({ where: { id: ownerId } });
+      if (prismaRead !== prisma) {
+        await prismaRead.authUser.deleteMany({ where: { id: ownerId } });
+        await prismaRead.$disconnect();
+      }
+      await prisma.$disconnect();
+    }
+  },
+);
+
+test('campaignSummary derives checkoutStarted from paymentOrder providerOrderId or legacy razorpayOrderId', () => {
+  const base = {
+    id: randomUUID(),
+    draftId: randomUUID(),
+    creative: { headline: 'Summary test' },
+    budgetPaise: 500n,
+    fundedPaise: 0n,
+    spentPaise: 0n,
+    razorpayOrderId: null,
+  };
+
+  assert.equal(
+    campaignSummary({ ...base, paymentOrder: null }).checkoutStarted,
+    false,
+  );
+  assert.equal(
+    campaignSummary({ ...base, paymentOrder: { providerOrderId: null } })
+      .checkoutStarted,
+    false,
+  );
+  assert.equal(
+    campaignSummary({
+      ...base,
+      paymentOrder: { providerOrderId: 'order_provider1' },
+    }).checkoutStarted,
+    true,
+  );
+  assert.equal(
+    campaignSummary({
+      ...base,
+      razorpayOrderId: 'order_legacy1',
+      paymentOrder: null,
+    }).checkoutStarted,
+    true,
+  );
+});
+
+test(
+  'definitive non-401 rejections allow retry while ambiguous createOrder failures reconcile by receipt',
+  {
+    skip: process.env.HODIVO_TEST_CAMPAIGN_RESERVATION !== '1',
+  },
+  async (context) => {
+    const database = new URL(process.env.DATABASE_URL ?? '');
+    assert.equal(database.hostname, '127.0.0.1');
+    assert.equal(database.port, '55432');
+    assert.equal(database.pathname, '/hodivo');
+
+    const originalKey = process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+    const originalSecret = process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+    process.env.HODIVO_RAZORPAY_TEST_KEY_ID = 'rzp_test_fixture';
+    process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = 'fixture-secret';
+
+    let postStatus = 400;
+    let postCalls = 0;
+    let findMode: 'empty' | 'throw' | 'found' = 'empty';
+    let lastReceipt = '';
+    const reconciledOrderId = 'order_' + randomUUID().replaceAll('-', '');
+    context.mock.method(
+      globalThis,
+      'fetch',
+      async (_input: string, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          postCalls++;
+          const body = JSON.parse(String(init.body)) as { receipt: string };
+          lastReceipt = body.receipt;
+          return new Response(null, { status: postStatus });
+        }
+        if (findMode === 'throw') return new Response(null, { status: 503 });
+        if (findMode === 'empty') return Response.json({ items: [] });
+        return Response.json({
+          items: [
+            {
+              id: reconciledOrderId,
+              receipt: lastReceipt,
+              amount: 100,
+              currency: 'INR',
+              status: 'created',
+            },
+          ],
+        });
+      },
+    );
+
+    const gateway = razorpayTestClient();
+    assert.ok(gateway);
+    const ownerId = randomUUID();
+    try {
+      await prisma.authUser.create({
+        data: {
+          id: ownerId,
+          name: 'Recovery fixture',
+          email: `${ownerId}@example.invalid`,
+        },
+      });
+      const campaign = await prisma.adCampaign.create({
+        data: {
+          authUserId: ownerId,
+          draftId: randomUUID(),
+          budgetPaise: 100n,
+          creative: {},
+        },
+      });
+      const prepare = (retryAttempt?: number) =>
+        campaignPayment(
+          ownerId,
+          campaign.id,
+          'checkout',
+          gateway,
+          retryAttempt,
+        );
+
+      // Definitive non-401 rejections mark creationRejected and permit retry.
+      let attempt: number | undefined;
+      for (const status of [400, 403, 404, 422]) {
+        postStatus = status;
+        const res = await prepare(attempt);
+        assert.equal(res?.preparation, 'rejected');
+        assert.equal(res?.campaign.checkoutStarted, false);
+        assert.ok(res?.retryAttempt);
+        attempt = res.retryAttempt;
+      }
+
+      // Ambiguous 500 with failing lookup stays 'preparing' without duplicate POST.
+      postStatus = 500;
+      findMode = 'throw';
+      const prep500 = await prepare(attempt);
+      assert.equal(prep500?.preparation, 'preparing');
+      assert.equal(prep500?.retryAttempt, null);
+      const callsBefore = postCalls;
+      // Ambiguous 408/429 on a fresh campaign with empty lookup stay 'preparing'.
+      const campaign2 = await prisma.adCampaign.create({
+        data: {
+          authUserId: ownerId,
+          draftId: randomUUID(),
+          budgetPaise: 100n,
+          creative: {},
+        },
+      });
+      postStatus = 408;
+      findMode = 'empty';
+      const prep408 = await campaignPayment(
+        ownerId,
+        campaign2.id,
+        'checkout',
+        gateway,
+      );
+      assert.equal(prep408?.preparation, 'preparing');
+      assert.equal(postCalls, callsBefore + 1);
+
+      // Ambiguous 429 where Razorpay actually created the order reconciles immediately to 'ready'.
+      const campaign3 = await prisma.adCampaign.create({
+        data: {
+          authUserId: ownerId,
+          draftId: randomUUID(),
+          budgetPaise: 100n,
+          creative: {},
+        },
+      });
+      postStatus = 429;
+      findMode = 'found';
+      const reconciled = await campaignPayment(
+        ownerId,
+        campaign3.id,
+        'checkout',
+        gateway,
+      );
+      assert.equal(reconciled?.preparation, 'ready');
+      assert.equal(reconciled?.order?.id, reconciledOrderId);
+      assert.equal(reconciled?.campaign.checkoutStarted, true);
+      assert.equal(postCalls, callsBefore + 2);
+
+      if (prismaRead !== prisma) {
+        await syncAdvertiser(ownerId, prisma, prismaRead);
+        const listed = await listLocalCampaigns(ownerId);
+        const synced3 = listed.find((c) => c.id === campaign3.id);
+        const synced2 = listed.find((c) => c.id === campaign2.id);
+        assert.equal(synced3?.checkoutStarted, true);
+        assert.equal(synced2?.checkoutStarted, false);
+      }
+    } finally {
+      if (originalKey === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_ID = originalKey;
+      if (originalSecret === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = originalSecret;
+      await prisma.authUser.deleteMany({ where: { id: ownerId } });
+      if (prismaRead !== prisma) {
+        await prismaRead.authUser.deleteMany({ where: { id: ownerId } });
+        await prismaRead.$disconnect();
+      }
       await prisma.$disconnect();
     }
   },

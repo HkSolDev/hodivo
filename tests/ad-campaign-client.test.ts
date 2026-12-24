@@ -47,3 +47,33 @@ test('ad campaign client always sends JSON content-type and object body on POST 
     }),
   );
 });
+
+test('checkCampaignPayment returns captured summary or pending state', async (context) => {
+  const originalFetch = globalThis.fetch;
+  const campaignSummary = {
+    id: '0ae2d8a5-3496-4d02-a51b-937ed9e797a4',
+    draftId: '1ae2d8a5-3496-4d02-a51b-937ed9e797a4',
+    headline: 'Test ad',
+    budgetPaise: 50000,
+    status: 'funded' as const,
+    fundedPaise: 50000,
+    spentPaise: 0,
+    remainingPaise: 50000,
+    checkoutStarted: true,
+  };
+  let nextResponse: unknown = { state: 'captured', campaign: campaignSummary };
+  globalThis.fetch = async () => Response.json(nextResponse);
+  context.after(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const captured = await checkCampaignPayment(campaignSummary.id);
+  assert.deepEqual(captured, {
+    state: 'captured',
+    campaign: campaignSummary,
+  });
+
+  nextResponse = { state: 'pending' };
+  const pending = await checkCampaignPayment(campaignSummary.id);
+  assert.deepEqual(pending, { state: 'pending' });
+});

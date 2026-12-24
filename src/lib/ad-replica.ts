@@ -11,6 +11,9 @@ export async function publishAdvertiserChanges(authUserId: string) {
     }).catch(() => {});
 }
 
+// Replicates an advertiser's drafts, campaigns, and payment orders from primary to
+// the read replica. Syncing paymentOrder lets "My ads" derive checkoutStarted
+// accurately from the replica without querying primary.
 export async function syncAdvertiser(
   authUserId: string,
   primary: PrismaClient = prisma,
@@ -27,7 +30,10 @@ export async function syncAdvertiser(
         (source) =>
           source.authUser.findUnique({
             where: { id: authUserId },
-            include: { adDrafts: true, adCampaigns: true },
+            include: {
+              adDrafts: true,
+              adCampaigns: { include: { paymentOrder: true } },
+            },
           }),
         { isolationLevel: 'RepeatableRead' },
       );
@@ -63,7 +69,8 @@ export async function syncAdvertiser(
           update: row,
         });
       }
-      for (const campaign of adCampaigns) {
+      const campaignsWithOrders: string[] = [];
+      for (const { paymentOrder, ...campaign } of adCampaigns) {
         const row = {
           ...campaign,
           creative: campaign.creative ?? Prisma.JsonNull,
@@ -73,7 +80,21 @@ export async function syncAdvertiser(
           create: row,
           update: row,
         });
+        if (paymentOrder) {
+          campaignsWithOrders.push(campaign.id);
+          await tx.adCampaignPaymentOrder.upsert({
+            where: { campaignId: campaign.id },
+            create: paymentOrder,
+            update: paymentOrder,
+          });
+        }
       }
+      await tx.adCampaignPaymentOrder.deleteMany({
+        where: {
+          campaign: { authUserId },
+          campaignId: { notIn: campaignsWithOrders },
+        },
+      });
     },
     { timeout: 30_000 },
   );

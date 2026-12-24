@@ -28,6 +28,9 @@ export function parseCampaignRequest(body: unknown) {
 
 type CampaignInput = NonNullable<ReturnType<typeof parseCampaignRequest>>;
 
+// Builds the UI-safe campaign summary. checkoutStarted is true only when a real
+// Razorpay order ID exists (not just a preparing/rejected reservation row) so /confirm
+// is only offered when an order can actually be checked.
 export function campaignSummary(row: {
   id: string;
   draftId: string;
@@ -38,6 +41,7 @@ export function campaignSummary(row: {
   qualifiedViews?: number;
   qualifiedClicks?: number;
   razorpayOrderId: string | null;
+  paymentOrder: { providerOrderId: string | null } | null;
 }) {
   const creative = row.creative;
   const headline =
@@ -57,7 +61,9 @@ export function campaignSummary(row: {
     qualifiedViews: row.qualifiedViews ?? 0,
     qualifiedClicks: row.qualifiedClicks ?? 0,
     remainingPaise: Number(row.fundedPaise - row.spentPaise),
-    checkoutStarted: row.razorpayOrderId !== null,
+    checkoutStarted:
+      row.razorpayOrderId !== null ||
+      Boolean(row.paymentOrder?.providerOrderId),
     status:
       row.fundedPaise > 0n
         ? ('funded' as const)
@@ -65,9 +71,12 @@ export function campaignSummary(row: {
   };
 }
 
+// Lists the advertiser's campaigns from the read replica, including the linked
+// paymentOrder's providerOrderId so checkoutStarted reflects real Razorpay orders.
 export async function listLocalCampaigns(authUserId: string) {
   const campaigns = await prismaRead.adCampaign.findMany({
     where: { authUserId },
+    include: { paymentOrder: { select: { providerOrderId: true } } },
     orderBy: { updatedAt: 'desc' },
   });
   return campaigns.map(campaignSummary);
@@ -120,13 +129,15 @@ export async function saveLocalCampaign(
   const budgetPaise = BigInt(input.budgetPaise);
   const where = { authUserId_draftId: { authUserId, draftId } };
   const current = await prisma.adCampaign.findUnique({ where });
+  // Updates an existing campaign's budget while locked, unless any payment
+  // reservation already exists so reserved order amounts stay consistent.
   async function updateBudget(id: string) {
     const result = await prisma.$transaction(async (transaction) => {
       const locked = await lockOwnedCampaign(transaction, authUserId, id);
       if (!locked) return null;
       const campaign = await transaction.adCampaign.findUniqueOrThrow({
         where: { id },
-        include: { paymentOrder: { select: { id: true } } },
+        include: { paymentOrder: { select: { providerOrderId: true } } },
       });
       if (locked.razorpayOrderId || campaign.paymentOrder)
         return campaignSummary(campaign);
@@ -134,6 +145,7 @@ export async function saveLocalCampaign(
       const updated = await transaction.adCampaign.update({
         where: { id },
         data: { budgetPaise },
+        include: { paymentOrder: { select: { providerOrderId: true } } },
       });
       await recordSyncOutbox(transaction, 'ADVERTISER', authUserId);
       return campaignSummary(updated);
@@ -243,5 +255,5 @@ export async function saveLocalCampaign(
   }
 
   await publishAdvertiserChanges(authUserId);
-  return campaignSummary(outcome.campaign);
+  return campaignSummary({ ...outcome.campaign, paymentOrder: null });
 }

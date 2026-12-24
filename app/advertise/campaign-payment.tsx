@@ -37,6 +37,8 @@ function paymentStatus(
   return 'Awaiting payment';
 }
 
+// Renders checkout preparation, Razorpay payment, and payment verification controls
+// for a campaign, keeping confirmed primary totals separate from preparation state.
 export function CampaignPayment({
   campaign,
   createCampaign,
@@ -51,13 +53,15 @@ export function CampaignPayment({
   prefillEmail?: string;
 }) {
   const [result, setResult] = useState<CampaignPaymentResult>();
+  const [confirmedCampaign, setConfirmedCampaign] =
+    useState<AdCampaignSummary>();
   const [pending, setPending] = useState<PendingAction>(null);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] =
     useState<CampaignConfirmation['state']>();
   const [paymentPending, setPaymentPending] = useState(false);
   const inFlight = useRef(false);
-  const current = result?.campaign ?? campaign;
+  const current = confirmedCampaign ?? result?.campaign ?? campaign;
   const preparation = result?.preparation ?? null;
   const isPreparing = preparation === 'preparing';
   const retryAttempt = result?.retryAttempt ?? undefined;
@@ -69,6 +73,8 @@ export function CampaignPayment({
         : 'Prepare checkout'
       : 'Retry';
 
+  // Runs checkout preparation, Razorpay modal opening, or payment confirmation while
+  // guarding against duplicate payment attempts when a payment is pending or captured.
   async function update(action: Exclude<PendingAction, null>) {
     if (inFlight.current || disabled) return;
     inFlight.current = true;
@@ -113,10 +119,16 @@ export function CampaignPayment({
         }
         const verified = await checkCampaignPayment(target.id, callback);
         setConfirmation(verified.state);
-        setPaymentPending(
-          verified.state === 'captured' ||
+        if (verified.state === 'captured') {
+          if (verified.campaign) setConfirmedCampaign(verified.campaign);
+          setPaymentPending(true);
+        } else if (verified.state === 'pending') {
+          setPaymentPending(true);
+        } else {
+          setPaymentPending(
             (await checkCampaignCheckout(target.id)).state === 'pending',
-        );
+          );
+        }
       }
     } catch (cause) {
       setError(
@@ -156,16 +168,18 @@ export function CampaignPayment({
     ? paymentStatus(pending, preparation, Boolean(createCampaign))
     : confirmation === 'captured'
       ? 'Payment verified'
-      : paymentPending
-        ? 'Check payment status before retrying'
-        : confirmation === 'failed'
-          ? 'Payment failed'
-          : paymentStatus(pending, preparation, Boolean(createCampaign));
+      : confirmation === 'pending'
+        ? 'Payment awaiting confirmation — check payment status before retrying'
+        : paymentPending
+          ? 'Check payment status before retrying'
+          : confirmation === 'failed'
+            ? 'Payment failed'
+            : paymentStatus(pending, preparation, Boolean(createCampaign));
   const statusTone = isBusy
     ? undefined
     : confirmation === 'captured'
       ? undefined
-      : paymentPending
+      : confirmation === 'pending' || paymentPending
         ? 'warning'
         : confirmation === 'failed'
           ? 'danger'
@@ -183,6 +197,7 @@ export function CampaignPayment({
   const showVisibleStatus =
     !isBusy &&
     (confirmation === 'captured' ||
+      confirmation === 'pending' ||
       paymentPending ||
       confirmation === 'failed' ||
       preparation === 'rejected' ||

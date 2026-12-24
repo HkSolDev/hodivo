@@ -16,8 +16,8 @@ Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for imp
 | **A1** | Draft R2 I/O outside transactions + eager image compression | **Done** | `8038eeb` |
 | **A2** | Server-side R2 `CopyObject` for campaign artwork | **Done** | `7ceaa32` |
 | **A3** | Preload Razorpay, prefill email, and polish editor/checkout UI | **Done** | `37c5bac` |
-| **A4** | Checkout recovery and confirmation states | **Next** | — |
-| **A5** | Money handling tightening and Plan A release gate | Pending | — |
+| **A4** | Checkout recovery and confirmation states | **Done** (pending commit) | — |
+| **A5** | Money handling tightening and Plan A release gate | **Next** | — |
 | **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet | Parked | — |
 
 > **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. Plan B remains parked until Plan A ships and B1 written sign-offs are complete.
@@ -168,6 +168,28 @@ In the local browser, force a provider rejection and recover the checkout. Then 
 **Exit gate**  
 Approve after the database tests run without skips and the browser demonstrates recovery from rejection and pending states without duplicate collection.
 
+**Status & What Actually Happened — Done (pending commit)**
+
+- *What changed:*
+  - `src/lib/ad-campaign.ts` — Updated `campaignSummary()` to require `paymentOrder: { providerOrderId: string | null } | null` and derive `checkoutStarted` from `row.razorpayOrderId !== null || Boolean(row.paymentOrder?.providerOrderId)`. Updated `listLocalCampaigns()`, `updateBudget()`, and `saveLocalCampaign()` (fresh create passes `paymentOrder: null`; edits still route through `updateBudget()` with `paymentOrder`). Kept `updateBudget()` locked whenever any reservation row exists.
+  - `src/lib/ad-replica.ts` — Updated `syncAdvertiser()` to read `adCampaigns` with `paymentOrder: true`, upsert `adCampaignPaymentOrder` on the replica right after upserting each campaign, and prune stale replica `adCampaignPaymentOrder` rows.
+  - `src/lib/ad-campaign-payment.ts` — Added `isDefinitiveOrderRejection()` (`400`, `401`, `403`, `404`, `422`) and `persistProviderOrder()` (`prisma.$transaction` + `recordSyncOutbox` + `publishAdvertiserChanges`). Updated `prepareCampaignOrder()` to mark `creationRejected: true` on definitive rejections and attempt immediate `gateway.findOrder(order.receipt, amount)` reconciliation on ambiguous failures (`408`, `429`, `5xx`, network/parse errors) without duplicate POSTs. Updated `recordCampaignPayments()` to return the primary `AdCampaignSummary` (`fundedPaise > 0n`) only when `state === 'captured'`. Updated `campaignPayment()` to include `paymentOrder` in `campaignSummary()`.
+  - `lib/advertise/ad-campaign-client.ts` — Added optional `campaign?: AdCampaignSummary` to `CampaignConfirmation`.
+  - `app/advertise/campaign-payment.tsx` — Added `confirmedCampaign` state applied immediately on `captured`, set `paymentPending(true)` directly on `pending` (blocking duplicate payment without an extra `/checkout-status` call), and displayed `'Payment awaiting confirmation — check payment status before retrying'` with `warning` tone and **Check payment**.
+  - `scripts/ad-campaign-order.test.ts`, `scripts/ad-campaign-confirm.test.ts`, `tests/ad-campaign-client.test.ts` — Covered `checkoutStarted` derivation, replica sync of `adCampaignPaymentOrder`, non-401 definitive rejections + retry, ambiguous failures (`500`/`408`/`429`) + immediate receipt reconciliation, `captured` summary return (plus replay and DB durability), `pending` without `campaign`, and client confirmation parsing.
+  - Plain-English comments added on new and updated functions explaining what they do and why.
+- *Why we did it this way:*
+  - Checking `providerOrderId` (or legacy `razorpayOrderId`) ensures `checkoutStarted` is only `true` when a real Razorpay order exists (because `/confirm` 404s when `providerOrderId` is null).
+  - Syncing `adCampaignPaymentOrder` in `syncAdvertiser()` lets **My ads** keep reading from the read replica (`prismaRead`) without stale `checkoutStarted: false` flags.
+  - Treating `400/401/403/404/422` as definitive rejections unblocks stuck checkouts cleanly, while keeping `408/429/5xx`/network/parse failures ambiguous and reconciling by `receipt` prevents duplicate Razorpay orders.
+  - Returning the updated primary `AdCampaignSummary` from `/confirm` on `captured` (only when `fundedPaise > 0n` inside the atomic transaction) updates the UI to **Funded** immediately without waiting for replica lag or page reload.
+- *Verification & reviews:*
+  - Reservation & confirm suite (`HODIVO_TEST_CAMPAIGN_RESERVATION=1` against local primary `127.0.0.1:55432` and replica `127.0.0.1:55433`): **9 passed, 0 failed, 0 skipped**.
+  - UI & client suite (`tests/advertise-page.test.ts`, `tests/razorpay-checkout.test.ts`, `tests/ad-campaign-client.test.ts`): **23 passed, 0 failed, 0 skipped**.
+  - Typecheck (`tsc --noEmit` + `tsc -p tsconfig.web.json --noEmit`), ESLint `--max-warnings=0`, and `git diff --check`: **0 errors/warnings**.
+  - Two independent cross-family reviews run on the diff: **Kiro `claude-haiku-4.5`** and **Kiro `deepseek-3.2`** (`opencode/deepseek-v4.1-flash-free` timed out at 120s). Every blocker raised by both models was checked directly against the source code and found to be already satisfied (atomic transaction, PK `id` filter in `updateMany`, campaign upserted before `paymentOrder` in replica sync, `readOrder` validates exact `receipt`/`amount`/`currency`, `saveLocalCampaign` routes edits through `updateBudget()`, `ad-campaign-confirm.test.ts` verifies `saved.fundedPaise === 100n` on primary). Two minor clarity nits noted (comment mentioning legacy `razorpayOrderId` compatibility, asserting `amount`/`currency` in the new test mock).
+  - Caveat: manual browser trace for rejection + pending → captured recovery can be exercised during the A5 release gate alongside Redis-unavailable recovery.
+
 ### A5. Tighten money handling and close the Plan A release gate
 
 **Goal**  
@@ -313,4 +335,4 @@ Approve launch after B1 sign-offs, both database migrations, worker replay, Test
 
 ---
 
-Plan A steps **A1–A3** are implemented and recorded above (`8038eeb`, `7ceaa32`, `37c5bac`). Steps **A4–A5** and Plan B steps **B1–B5** remain planned.
+Plan A steps **A1–A3** are committed (`8038eeb`, `7ceaa32`, `37c5bac`). **A4** is implemented and pending commit. **A5** and Plan B steps **B1–B5** remain planned.
