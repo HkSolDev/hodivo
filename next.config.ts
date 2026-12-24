@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
           {
             key: 'Link',
             value:
-              '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </api/openapi.json>; rel="service-desc", </how-it-works>; rel="service-doc"',
+              '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </api/openapi.json>; rel="service-desc", </how-it-works>; rel="service-doc", </llms.txt>; rel="describedby"; type="text/plain"',
           },
         ],
       },
