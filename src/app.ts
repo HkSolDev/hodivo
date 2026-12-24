@@ -38,13 +38,20 @@ import { registerProfileRoutes } from './routes/profile.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
 import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
 import { registerAdminAdCampaignRoutes } from './routes/admin-ad-campaigns.js';
-import { registerAdDeliveryRoutes } from './routes/ad-delivery.js';
+import {
+  registerAdDeliveryRoutes,
+  registerDirectAdDeliveryRoutes,
+} from './routes/ad-delivery.js';
 import { registerAdDeliveryMediaRoutes } from './routes/ad-delivery-media.js';
 import {
   isIsolatedAdDeliveryDatabase,
   placePilotAd,
   recordPilotAd,
 } from './lib/ad-delivery-pilot.js';
+import {
+  placeDirectAd,
+  recordDirectAdEvent,
+} from './lib/ad-delivery-service.js';
 import {
   registerRazorpayLiveWebhook,
   registerRazorpayTestWebhook,
@@ -162,7 +169,16 @@ export function buildApp(
   registerAdCampaignRoutes(app, appAuth);
   registerAdminAdCampaignRoutes(app, appAuth, env);
   registerAdDeliveryMediaRoutes(app, env);
-  if (
+  if (env.HODIVO_DIRECT_ADS_ENABLED === '1') {
+    registerDirectAdDeliveryRoutes(app, {
+      origin:
+        typeof appAuth?.options.baseURL === 'string'
+          ? appAuth.options.baseURL
+          : env.SITE_URL,
+      place: placeDirectAd,
+      record: recordDirectAdEvent,
+    });
+  } else if (
     env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID &&
     isIsolatedAdDeliveryDatabase(process.env)
   )
