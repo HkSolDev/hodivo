@@ -18,6 +18,49 @@ import {
 
 type PendingAction = 'prepare' | 'status' | 'check' | 'pay' | null;
 
+export type PaymentConfirmationTransition = {
+  confirmedCampaign: AdCampaignSummary | undefined;
+  confirmation: CampaignConfirmation['state'];
+  paymentPending: boolean | 'check-checkout-status';
+};
+
+// Applies an incoming payment confirmation response without letting a stale
+// non-captured response downgrade a campaign already confirmed as funded.
+export function applyPaymentConfirmationState(
+  currentConfirmed: AdCampaignSummary | undefined,
+  incoming: CampaignConfirmation,
+): PaymentConfirmationTransition {
+  if (
+    currentConfirmed?.status === 'funded' &&
+    incoming.state !== 'captured'
+  ) {
+    return {
+      confirmedCampaign: currentConfirmed,
+      confirmation: 'captured',
+      paymentPending: true,
+    };
+  }
+  if (incoming.state === 'captured') {
+    return {
+      confirmedCampaign: incoming.campaign ?? currentConfirmed,
+      confirmation: 'captured',
+      paymentPending: true,
+    };
+  }
+  if (incoming.state === 'pending') {
+    return {
+      confirmedCampaign: currentConfirmed,
+      confirmation: 'pending',
+      paymentPending: true,
+    };
+  }
+  return {
+    confirmedCampaign: currentConfirmed,
+    confirmation: incoming.state,
+    paymentPending: 'check-checkout-status',
+  };
+}
+
 function paymentStatus(
   pending: PendingAction,
   preparation: CampaignPaymentResult['preparation'],
@@ -118,16 +161,17 @@ export function CampaignPayment({
           setConfirmation(undefined);
         }
         const verified = await checkCampaignPayment(target.id, callback);
-        setConfirmation(verified.state);
-        if (verified.state === 'captured') {
-          if (verified.campaign) setConfirmedCampaign(verified.campaign);
-          setPaymentPending(true);
-        } else if (verified.state === 'pending') {
-          setPaymentPending(true);
-        } else {
+        const next = applyPaymentConfirmationState(confirmedCampaign, verified);
+        setConfirmation(next.confirmation);
+        if (next.confirmedCampaign !== confirmedCampaign) {
+          setConfirmedCampaign(next.confirmedCampaign);
+        }
+        if (next.paymentPending === 'check-checkout-status') {
           setPaymentPending(
             (await checkCampaignCheckout(target.id)).state === 'pending',
           );
+        } else {
+          setPaymentPending(next.paymentPending);
         }
       }
     } catch (cause) {

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
 import test from 'node:test';
+import Fastify from 'fastify';
+import type { AppAuth } from '../src/auth/auth.js';
 import { prisma, prismaRead } from '../src/db.js';
 import {
   campaignSummary,
@@ -13,6 +15,10 @@ import {
 } from '../src/lib/ad-campaign-payment.js';
 import { syncAdvertiser } from '../src/lib/ad-replica.js';
 import { razorpayTestClient } from '../src/lib/razorpay-test.js';
+import {
+  parseRetryAttempt,
+  registerAdCampaignRoutes,
+} from '../src/routes/ad-campaigns.js';
 
 test(
   'Razorpay order preparation shares one POST and recovers a lost response',
@@ -421,7 +427,13 @@ test(
       async (_input: string, init?: RequestInit) => {
         if (init?.method === 'POST') {
           postCalls++;
-          const body = JSON.parse(String(init.body)) as { receipt: string };
+          const body = JSON.parse(String(init.body)) as {
+            receipt: string;
+            amount: number;
+            currency: string;
+          };
+          assert.equal(body.amount, 100);
+          assert.equal(body.currency, 'INR');
           lastReceipt = body.receipt;
           return new Response(null, { status: postStatus });
         }
@@ -538,6 +550,158 @@ test(
         assert.equal(synced2?.checkoutStarted, false);
       }
     } finally {
+      if (originalKey === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_ID = originalKey;
+      if (originalSecret === undefined)
+        delete process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+      else process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = originalSecret;
+      await prisma.authUser.deleteMany({ where: { id: ownerId } });
+      if (prismaRead !== prisma) {
+        await prismaRead.authUser.deleteMany({ where: { id: ownerId } });
+        await prismaRead.$disconnect();
+      }
+      await prisma.$disconnect();
+    }
+  },
+);
+
+test(
+  'checkout route validates retryAttempt and refuses stale retries before provider creation',
+  {
+    skip: process.env.HODIVO_TEST_CAMPAIGN_RESERVATION !== '1',
+  },
+  async (context) => {
+    const database = new URL(process.env.DATABASE_URL ?? '');
+    assert.equal(database.hostname, '127.0.0.1');
+    assert.equal(database.port, '55432');
+    assert.equal(database.pathname, '/hodivo');
+
+    assert.equal(parseRetryAttempt(undefined), undefined);
+    assert.equal(parseRetryAttempt({}), undefined);
+    assert.equal(parseRetryAttempt({ retryAttempt: 1 }), 1);
+    for (const invalid of [
+      null,
+      [1],
+      { other: 1 },
+      { retryAttempt: 1, extra: 2 },
+      { retryAttempt: '1' },
+      { retryAttempt: 1.5 },
+      { retryAttempt: 0 },
+      { retryAttempt: -1 },
+      { retryAttempt: 2_147_483_647 },
+      { retryAttempt: Number.NaN },
+    ]) {
+      assert.equal(parseRetryAttempt(invalid), null);
+    }
+
+    const originalKey = process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
+    const originalSecret = process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET;
+    process.env.HODIVO_RAZORPAY_TEST_KEY_ID = 'rzp_test_fixture';
+    process.env.HODIVO_RAZORPAY_TEST_KEY_SECRET = 'fixture-secret';
+
+    let postCalls = 0;
+    context.mock.method(
+      globalThis,
+      'fetch',
+      async (_input: string, init?: RequestInit) => {
+        if (init?.method === 'POST') postCalls++;
+        return new Response(null, { status: 400 });
+      },
+    );
+
+    const origin = 'http://localhost:8080';
+    const ownerId = randomUUID();
+    const app = Fastify();
+    registerAdCampaignRoutes(app, {
+      options: { baseURL: origin },
+      api: {
+        getSession: async ({ headers }: { headers: Headers }) => {
+          const id = headers.get('x-fixture-user');
+          return id
+            ? {
+                user: { id },
+                session: { expiresAt: new Date(Date.now() + 60_000) },
+              }
+            : null;
+        },
+      },
+    } as unknown as AppAuth);
+
+    try {
+      await prisma.authUser.create({
+        data: {
+          id: ownerId,
+          name: 'Route retry fixture',
+          email: `${ownerId}@example.invalid`,
+        },
+      });
+      const campaign = await prisma.adCampaign.create({
+        data: {
+          authUserId: ownerId,
+          draftId: randomUUID(),
+          budgetPaise: 100n,
+          creative: {},
+        },
+      });
+
+      const sendCheckout = (payload?: unknown) =>
+        app.inject({
+          method: 'POST',
+          url: `/api/ad-campaigns/${campaign.id}/checkout`,
+          payload: payload as string | object | undefined,
+          headers: { origin, 'x-fixture-user': ownerId },
+        });
+
+      for (const badPayload of [
+        [1],
+        { other: 1 },
+        { retryAttempt: 1, extra: 2 },
+        { retryAttempt: '1' },
+        { retryAttempt: 1.5 },
+        { retryAttempt: 0 },
+        { retryAttempt: -1 },
+        { retryAttempt: 2_147_483_647 },
+      ]) {
+        const res = await sendCheckout(badPayload);
+        assert.equal(res.statusCode, 400);
+        assert.equal(postCalls, 0);
+      }
+
+      // Stale retryAttempt before any reservation exists is refused without provider POST.
+      const staleBefore = await sendCheckout({ retryAttempt: 1 });
+      assert.equal(staleBefore.statusCode, 404);
+      assert.equal(postCalls, 0);
+
+      // Missing/empty bodies start the initial attempt and return a retryAttempt.
+      const initial = await sendCheckout(undefined);
+      assert.equal(initial.statusCode, 200);
+      const initialBody = initial.json() as {
+        preparation: string;
+        retryAttempt: number;
+      };
+      assert.equal(initialBody.preparation, 'rejected');
+      assert.equal(postCalls, 1);
+
+      // Empty {} body returns the existing rejected state without a new POST.
+      const emptyRepeat = await sendCheckout({});
+      assert.equal(emptyRepeat.statusCode, 200);
+      assert.equal(postCalls, 1);
+
+      // Stale retryAttempt (different from initialBody.retryAttempt) refuses provider creation (0 new POSTs).
+      const staleAfter = await sendCheckout({
+        retryAttempt: initialBody.retryAttempt + 1,
+      });
+      assert.equal(staleAfter.statusCode, 200);
+      const staleAfterBody = staleAfter.json() as {
+        preparation: string;
+        retryAttempt: number;
+      };
+      assert.equal(staleAfterBody.preparation, 'rejected');
+      assert.equal(staleAfterBody.retryAttempt, initialBody.retryAttempt);
+      assert.equal(postCalls, 1);
+    } finally {
+      await app.close();
       if (originalKey === undefined)
         delete process.env.HODIVO_RAZORPAY_TEST_KEY_ID;
       else process.env.HODIVO_RAZORPAY_TEST_KEY_ID = originalKey;

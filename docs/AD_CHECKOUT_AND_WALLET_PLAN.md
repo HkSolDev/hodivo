@@ -16,8 +16,8 @@ Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for imp
 | **A1** | Draft R2 I/O outside transactions + eager image compression | **Done** | `8038eeb` |
 | **A2** | Server-side R2 `CopyObject` for campaign artwork | **Done** | `7ceaa32` |
 | **A3** | Preload Razorpay, prefill email, and polish editor/checkout UI | **Done** | `37c5bac` |
-| **A4** | Checkout recovery and confirmation states | **Done** (pending commit) | — |
-| **A5** | Money handling tightening and Plan A release gate | **Next** | — |
+| **A4** | Checkout recovery and confirmation states | **Done** | `4c2f507` |
+| **A5** | Money handling tightening and Plan A release gate | **Done** (pending commit) | — |
 | **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet | Parked | — |
 
 > **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. Plan B remains parked until Plan A ships and B1 written sign-offs are complete.
@@ -168,7 +168,7 @@ In the local browser, force a provider rejection and recover the checkout. Then 
 **Exit gate**  
 Approve after the database tests run without skips and the browser demonstrates recovery from rejection and pending states without duplicate collection.
 
-**Status & What Actually Happened — Done (pending commit)**
+**Status & What Actually Happened — Done (`4c2f507`)**
 
 - *What changed:*
   - `src/lib/ad-campaign.ts` — Updated `campaignSummary()` to require `paymentOrder: { providerOrderId: string | null } | null` and derive `checkoutStarted` from `row.razorpayOrderId !== null || Boolean(row.paymentOrder?.providerOrderId)`. Updated `listLocalCampaigns()`, `updateBudget()`, and `saveLocalCampaign()` (fresh create passes `paymentOrder: null`; edits still route through `updateBudget()` with `paymentOrder`). Kept `updateBudget()` locked whenever any reservation row exists.
@@ -214,6 +214,32 @@ On a release-equivalent local stack, follow draft save → campaign creation →
 
 **Exit gate**  
 Approve Plan A for shipment after focused tests, lint, typecheck, and the end-to-end checks pass. After authorized deployment, verify the running frontend, API, and worker revisions and the approved checkout flow. Record live evidence before starting Plan B implementation.
+
+**Status & What Actually Happened — Done (pending commit)**
+
+- *What changed:*
+  - `lib/advertise/campaign-budget.ts` — Updated `formatCampaignMoney()` to round finite fractional paise (`Math.round`), return `'₹0.00'` for non-finite values and `-0`/`-0.2`, and split the minus sign before `BigInt` conversion (e.g., `-150` → `'-₹1.50'`). Updated `getCampaignDelivery()` to truncate finite paise (`0` for non-finite) and clamp `views`, `clicks`, and `viewsWithOneClick` to `0` below `CLICK_COST_PAISE` (`50`).
+  - `src/routes/ad-campaigns.ts` — Extracted exported `parseRetryAttempt(body)` accepting `undefined`/`{}` (fresh attempt) or `{ retryAttempt: <safe int 1..2147483646> }`, returning `null` for malformed, array, extra-key, fractional, or out-of-range inputs so `POST /api/ad-campaigns/:id/checkout` responds `400` before touching Razorpay.
+  - `app/advertise/campaign-payment.tsx` — Extracted exported `applyPaymentConfirmationState(currentConfirmed, incoming)` and wired `CampaignPayment` to use it so a stale non-`captured` response never downgrades an already `funded` campaign.
+  - `src/lib/ad-campaign.ts` — Clarified the `campaignSummary()` comment on `checkoutStarted` to note backward compatibility with legacy `razorpayOrderId`. (A4 review nit.)
+  - `tests/ad-campaign-budget.test.ts` — Added negative, fractional, `-0`/`-0.2`, `NaN`/`Infinity` formatting tests and the `49`/`50`-paise delivery floor tests.
+  - `tests/campaign-payment.test.ts` (**new**) — Covered `applyPaymentConfirmationState()` (`pending`, `failed`, `awaiting`, `captured` with/without summary, and stale responses after capture) plus `CampaignPayment` SSR markup (`awaiting-payment` modes and `funded` summary).
+  - `scripts/ad-campaign-order.test.ts` — Asserted `body.amount === 100` and `body.currency === 'INR'` in the recovery POST mock (A4 review nit), and added a Fastify `app.inject` test for `parseRetryAttempt()` and `/api/ad-campaigns/:id/checkout` validation and stale `retryAttempt` handling (before reservation: `404`, 0 POSTs; after rejected reservation: `200` returning existing `rejected` state, 0 new POSTs).
+  - Plain-English comments added on all new and updated functions explaining what they do and why.
+- *Why we did it this way:*
+  - Splitting the negative sign and rounding before `BigInt()` fixes `₹0.-50` rendering bugs and prevents runtime crashes on fractional/non-finite inputs.
+  - Clamping all estimates to `0` below `50` paise prevents negative or misleading view/click counts below the cost of a single click.
+  - Extracting `parseRetryAttempt()` and `applyPaymentConfirmationState()` keeps route validation and stale-response protection easy to read and directly unit-testable without adding new npm dependencies.
+- *Verification & reviews:*
+  - `pnpm typecheck`: **0 errors**.
+  - `pnpm lint --max-warnings=0`: **0 errors, 0 warnings** (entire repo).
+  - `git diff --check`: **clean**.
+  - Full ad campaign & payment suite (`HODIVO_TEST_CAMPAIGN_RESERVATION=1` against isolated local primary `127.0.0.1:55432` and replica `127.0.0.1:55433`): **64 passed, 0 failed, 0 skipped**.
+  - Local stack health check: web (`http://localhost:8080/api/health`) and API (`http://127.0.0.1:8081/health`) both **ok**.
+  - Two independent cross-family reviews run on the diff:
+    - **Kiro `claude-haiku-4.5`**: **`VERDICT: PASS`** (`0.14` credits, 17s), zero blockers (minor nit: redundant `'retryAttempt' in body` after `Object.hasOwn`).
+    - **Kiro `deepseek-3.2`**: flagged two blockers that were verified directly against the code and found false (`Object.hasOwn({ retryAttempt: undefined }, 'retryAttempt')` is `true` and non-number still returns `null`; `AdCampaignSummary['status']` is strictly `'awaiting-payment' | 'funded'`, not `'exhausted'`). `Number.MAX_SAFE_INTEGER` is already tested in `tests/ad-campaign-budget.test.ts`.
+  - Remaining manual release checks before starting Plan B: end-to-end browser Test Mode checkout + Redis-unavailable capture/recovery walkthrough, live R2 `CopyObject` check on staging/prod (local dev uses `/tmp/hodivo-local-ad-artwork/`), and written B1 legal/tax/ops sign-offs.
 
 ## Plan B · Ship second · Hodivo-only ad credits and pay only the difference
 
@@ -335,4 +361,4 @@ Approve launch after B1 sign-offs, both database migrations, worker replay, Test
 
 ---
 
-Plan A steps **A1–A3** are committed (`8038eeb`, `7ceaa32`, `37c5bac`). **A4** is implemented and pending commit. **A5** and Plan B steps **B1–B5** remain planned.
+Plan A steps **A1–A4** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`). **A5** is implemented and pending commit. Plan B steps **B1–B5** remain parked until Plan A release checks and B1 written sign-offs are complete.

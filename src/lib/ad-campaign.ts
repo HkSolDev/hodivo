@@ -29,8 +29,9 @@ export function parseCampaignRequest(body: unknown) {
 type CampaignInput = NonNullable<ReturnType<typeof parseCampaignRequest>>;
 
 // Builds the UI-safe campaign summary. checkoutStarted is true only when a real
-// Razorpay order ID exists (not just a preparing/rejected reservation row) so /confirm
-// is only offered when an order can actually be checked.
+// Razorpay order ID exists — either on paymentOrder.providerOrderId or, for
+// backward compatibility, on legacy razorpayOrderId (not on a preparing/rejected
+// reservation row) — so /confirm is only offered when an order can be checked.
 export function campaignSummary(row: {
   id: string;
   draftId: string;

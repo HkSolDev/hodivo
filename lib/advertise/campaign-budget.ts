@@ -7,10 +7,15 @@ const rupees = new Intl.NumberFormat('en-IN', {
   currency: 'INR',
 });
 
+// Rounds fractional paise to an integer and splits the sign before BigInt conversion
+// so negative amounts format as '-₹1.50' (never '-₹0.00') and BigInt() never throws on floats or NaN.
 export function formatCampaignMoney(paise: number): string {
-  const amount = BigInt(paise);
+  const normalized = Number.isFinite(paise) ? Math.round(paise) : 0;
+  if (normalized === 0) return rupees.format(0);
+  const sign = normalized < 0 ? '-' : '';
+  const amount = BigInt(Math.abs(normalized));
   const fraction = (amount % 100n).toString().padStart(2, '0');
-  return rupees.format(amount / 100n).replace(/00$/, fraction);
+  return `${sign}${rupees.format(amount / 100n).replace(/00$/, fraction)}`;
 }
 
 export function getCampaignBudget(input: string) {
@@ -24,13 +29,25 @@ export function getCampaignBudget(input: string) {
   return getCampaignDelivery(paise);
 }
 
+// Computes estimated views and clicks from an integer paise budget. Below one
+// click's cost (50 paise), all delivery estimates clamp to zero so the UI never
+// shows negative or misleading counts.
 export function getCampaignDelivery(paise: number) {
+  const safePaise = Number.isFinite(paise) ? Math.trunc(paise) : 0;
+  if (safePaise < CLICK_COST_PAISE) {
+    return {
+      paise: safePaise,
+      views: 0,
+      clicks: 0,
+      viewsWithOneClick: 0,
+    };
+  }
   return {
-    paise,
-    views: Math.floor(paise / VIEW_COST_PAISE),
-    clicks: Math.floor(paise / CLICK_COST_PAISE),
+    paise: safePaise,
+    views: Math.floor(safePaise / VIEW_COST_PAISE),
+    clicks: Math.floor(safePaise / CLICK_COST_PAISE),
     // The click price already includes its billed view.
     viewsWithOneClick:
-      1 + Math.floor((paise - CLICK_COST_PAISE) / VIEW_COST_PAISE),
+      1 + Math.floor((safePaise - CLICK_COST_PAISE) / VIEW_COST_PAISE),
   };
 }

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   formatCampaignMoney,
   getCampaignBudget,
+  getCampaignDelivery,
 } from '../lib/advertise/campaign-budget';
 
 test('campaign budget shows separate limits on one shared balance', () => {
@@ -34,4 +35,44 @@ test('campaign budget rejects invalid or inexact amounts', () => {
     formatCampaignMoney(Number.MAX_SAFE_INTEGER),
     '₹9,00,71,99,25,47,409.91',
   );
+});
+
+test('formatCampaignMoney handles negative, fractional, and non-finite paise cleanly', () => {
+  assert.equal(formatCampaignMoney(-1), '-₹0.01');
+  assert.equal(formatCampaignMoney(-50), '-₹0.50');
+  assert.equal(formatCampaignMoney(-150), '-₹1.50');
+  assert.equal(formatCampaignMoney(-10050), '-₹100.50');
+  assert.equal(formatCampaignMoney(-0), '₹0.00');
+  assert.equal(formatCampaignMoney(-0.2), '₹0.00');
+  assert.equal(formatCampaignMoney(123.4), '₹1.23');
+  assert.equal(formatCampaignMoney(123.6), '₹1.24');
+  assert.equal(formatCampaignMoney(Number.NaN), '₹0.00');
+  assert.equal(formatCampaignMoney(Number.POSITIVE_INFINITY), '₹0.00');
+});
+
+test('getCampaignDelivery clamps estimates to zero below one click (50 paise)', () => {
+  assert.deepEqual(getCampaignDelivery(49), {
+    paise: 49,
+    views: 0,
+    clicks: 0,
+    viewsWithOneClick: 0,
+  });
+  assert.deepEqual(getCampaignDelivery(50), {
+    paise: 50,
+    views: 50,
+    clicks: 1,
+    viewsWithOneClick: 1,
+  });
+  assert.deepEqual(getCampaignDelivery(0), {
+    paise: 0,
+    views: 0,
+    clicks: 0,
+    viewsWithOneClick: 0,
+  });
+  assert.deepEqual(getCampaignDelivery(-10), {
+    paise: -10,
+    views: 0,
+    clicks: 0,
+    viewsWithOneClick: 0,
+  });
 });
