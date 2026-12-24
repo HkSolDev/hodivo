@@ -378,13 +378,67 @@ function formatPaperFallbackTitle(paper: PublicPaperDetailItem): string {
   return title;
 }
 
+function titleMentionsExam(title: string, examName: string): boolean {
+  const titleLower = title.toLowerCase();
+  const examLower = examName.trim().toLowerCase();
+  if (titleLower.includes(examLower)) return true;
+  const acronym = examName.match(/\(([A-Z0-9]{2,10})\)\s*$/)?.[1];
+  return Boolean(
+    acronym && new RegExp(`\\b${acronym}\\b`, 'i').test(title),
+  );
+}
+
+function formatPaperDescription(paper: PublicPaperDetailItem): string {
+  const title = paper.title.trim();
+  const hasYear = new RegExp(`\\b${paper.year}\\b`).test(title);
+  const contextParts: string[] = [];
+  if (!titleMentionsExam(title, paper.examName)) {
+    contextParts.push(paper.examName.trim());
+  }
+  if (!hasYear) {
+    contextParts.push(String(paper.year));
+  }
+  const context = contextParts.length ? ` (${contextParts.join(', ')})` : '';
+  const hasQuestionPaper = Boolean(
+    paper.questionPaperR2Url || paper.questionPaperOfficialUrl,
+  );
+  const hasAnswerKeyFile = Boolean(
+    paper.answerKeyR2Url || paper.answerKeyOfficialUrl,
+  );
+  const hasPdfPreview = hasQuestionPaper || hasAnswerKeyFile;
+  const titleHasQuestionPaper = /\bquestion[\s-]+paper\b|\bqp\b/i.test(title);
+  const titleHasAnswerKey = /\banswer[\s-]+key\b/i.test(title);
+  const statusLower = answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase();
+  const previewSuffix = hasPdfPreview ? ' with fast mobile PDF preview.' : '.';
+
+  if (paper.answerKeyStatus === 'NONE') {
+    const docPhrase =
+      hasQuestionPaper && !titleHasQuestionPaper
+        ? ' official question paper'
+        : '';
+    const pendingSuffix = titleHasAnswerKey ? '' : ' Answer key pending.';
+    return `Read ${title}${context}${docPhrase}${previewSuffix}${pendingSuffix}`;
+  }
+
+  const docPhrase =
+    hasQuestionPaper && !titleHasQuestionPaper
+      ? ' official question paper'
+      : '';
+  const keyPhrase = titleHasAnswerKey
+    ? ''
+    : docPhrase
+      ? ` and ${statusLower}`
+      : ` with ${statusLower}`;
+  return `Read ${title}${context}${docPhrase}${keyPhrase}${previewSuffix}`;
+}
+
 export function paperDetailMetadata(
   paper: PublicPaperDetailItem,
   origin?: string,
 ): Metadata {
   return publicPageMetadata({
     title: paper.seoTitle?.trim() || formatPaperFallbackTitle(paper),
-    description: `Read ${paper.title} (${paper.examName}, ${paper.year}) official question paper and ${answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase()} with fast mobile PDF preview.`,
+    description: formatPaperDescription(paper),
     pathname: `/papers/${paper.examKey}/${paper.slug}`,
     detailShareImage: true,
     origin: origin ?? process.env.SITE_URL,

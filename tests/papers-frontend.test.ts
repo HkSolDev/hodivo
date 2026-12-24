@@ -690,3 +690,99 @@ test('paperDetailMetadata avoids duplicating Question Paper, Answer Key, or year
   });
   assert.equal(withSeo.title, 'CLAT UG 2027 Question Paper & Answer Key PDF');
 });
+
+test('paperDetailMetadata builds clean descriptions without duplicates or wrong paper claims', () => {
+  const answerKeyOnly = paperDetailMetadata({
+    id: 'p4',
+    examKey: 'cbse-ctet',
+    slug: 'ctet-feb-2026-paper-1-final-answer-key-01-mar-2026-pdf',
+    examName: 'Central Teacher Eligibility Test (CTET)',
+    title:
+      'CBSE CTET Feb-2026 Official Final Answer Key PDF — Paper I (01 Mar 2026 Shift)',
+    year: 2026,
+    stageOrPaper: 'Paper I',
+    language: 'English / Hindi',
+    questionCount: null,
+    durationMinutes: null,
+    maxMarks: null,
+    questionPaperR2Url: null,
+    questionPaperOfficialUrl: null,
+    questionPaperSizeBytes: null,
+    answerKeyR2Url: null,
+    answerKeyOfficialUrl: 'https://ctet.nic.in/final-key.pdf',
+    answerKeySizeBytes: null,
+    answerKeyStatus: 'FINAL',
+    previewQuestions: null,
+    createdAt: '2026-03-02T00:00:00Z',
+    updatedAt: '2026-03-02T00:00:00Z',
+  });
+  assert.doesNotMatch(
+    String(answerKeyOnly.description),
+    /official question paper/i,
+  );
+  assert.doesNotMatch(
+    String(answerKeyOnly.description),
+    /final answer key.*final answer key/i,
+  );
+  assert.doesNotMatch(String(answerKeyOnly.description), /CTET\), 2026\)/);
+  assert.equal(
+    answerKeyOnly.description,
+    'Read CBSE CTET Feb-2026 Official Final Answer Key PDF — Paper I (01 Mar 2026 Shift) with fast mobile PDF preview.',
+  );
+
+  const pendingKey = paperDetailMetadata({
+    id: 'p5',
+    examKey: 'ssc-cgl',
+    slug: 'ssc-cgl-2025-tier-1',
+    examName: 'SSC CGL',
+    title: 'SSC CGL Tier-I Shift 1',
+    year: 2025,
+    stageOrPaper: 'Tier-I',
+    language: 'English / Hindi',
+    questionCount: 100,
+    durationMinutes: 60,
+    maxMarks: 200,
+    questionPaperR2Url: null,
+    questionPaperOfficialUrl: 'https://ssc.gov.in/qp.pdf',
+    questionPaperSizeBytes: null,
+    answerKeyR2Url: null,
+    answerKeyOfficialUrl: null,
+    answerKeySizeBytes: null,
+    answerKeyStatus: 'NONE',
+    previewQuestions: null,
+    createdAt: '2025-10-01T00:00:00Z',
+    updatedAt: '2025-10-01T00:00:00Z',
+  });
+  assert.equal(
+    pendingKey.description,
+    'Read SSC CGL Tier-I Shift 1 (2025) official question paper with fast mobile PDF preview. Answer key pending.',
+  );
+
+  const clatBoth = paperDetailMetadata({
+    id: 'p6',
+    examKey: 'clat-ug',
+    slug: '2027-clat-ug-question-paper-answer-key',
+    examName: 'CLAT UG',
+    title: 'CLAT UG 2027 – Question Paper with Answer Key',
+    year: 2027,
+    stageOrPaper: 'Undergraduate',
+    language: 'English',
+    questionCount: 120,
+    durationMinutes: 120,
+    maxMarks: 120,
+    questionPaperR2Url: null,
+    questionPaperOfficialUrl: 'https://consortiumofnlus.ac.in/clat-2027.pdf',
+    questionPaperSizeBytes: null,
+    answerKeyR2Url: null,
+    answerKeyOfficialUrl: null,
+    answerKeySizeBytes: null,
+    answerKeyStatus: 'PROVISIONAL',
+    previewQuestions: null,
+    createdAt: '2026-12-01T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+  });
+  assert.equal(
+    clatBoth.description,
+    'Read CLAT UG 2027 – Question Paper with Answer Key with fast mobile PDF preview.',
+  );
+});
