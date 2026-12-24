@@ -13,32 +13,32 @@ All live serving traffic for `hodivo.app` and `api.hodivo.app` runs on a single 
 
 ## 2. AWS Infrastructure (`ap-south-1`, Account `757952400757`)
 
-| Resource          | ID / Value                                       | Notes                                                               |
-| ----------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
-| EC2 Instance      | `i-01a92a5aeedafe243` (`hodivo-prod-ec2`)        | `t4g.small`, `ap-south-1a`, Ubuntu 24.04 ARM64 (`ami-0209a4f7d15e83b70`) |
-| Root Volume       | `20 GB gp3` (encrypted, `DeleteOnTermination`)   | `2.0 GiB` swapfile (`/swapfile`, `vm.swappiness=10`, `vm.overcommit_memory=1`) |
-| CPU Credits       | `standard`                                       | Prevents surprise T4g surplus burst charges                         |
-| Elastic IP        | `15.252.28.0` (`eipalloc-0e48862032b825580`)     | Whitelisted in Razorpay Live alongside `106.215.163.107` (rollback) |
-| Security Group    | `sg-0d483bba18af0dd2d` (`hodivo-ec2-sg`)         | **0 inbound ports open**; outbound `0.0.0.0/0`                      |
-| VPC / Subnet      | `vpc-0f481960dde02fa75` / `subnet-082e70037f732050f` | Default VPC (`172.31.0.0/16`)                                   |
-| Access / Shell    | IAM role `hodivo-ec2-ssm` (`AmazonSSMManagedInstanceCore`) | AWS SSM Session Manager only (no SSH key, port 22 closed) |
-| Metadata          | IMDSv2 required (`HttpTokens=required`)          | Hardened instance metadata                                          |
-| App Directory     | `/opt/hodivo` (`chmod 700`, `ubuntu:ubuntu`)     | Contains `docker-compose.prod.yml` and `.env.ec2` (`chmod 600`)     |
-| Estimated Cost    | `~$17.81/mo`                                     | `t4g.small` `~$12.26` + `20 GB gp3` `~$1.90` + EIP `~$3.65`         |
+| Resource       | ID / Value                                                 | Notes                                                                          |
+| -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| EC2 Instance   | `i-01a92a5aeedafe243` (`hodivo-prod-ec2`)                  | `t4g.small`, `ap-south-1a`, Ubuntu 24.04 ARM64 (`ami-0209a4f7d15e83b70`)       |
+| Root Volume    | `20 GB gp3` (encrypted, `DeleteOnTermination`)             | `2.0 GiB` swapfile (`/swapfile`, `vm.swappiness=10`, `vm.overcommit_memory=1`) |
+| CPU Credits    | `standard`                                                 | Prevents surprise T4g surplus burst charges                                    |
+| Elastic IP     | `15.252.28.0` (`eipalloc-0e48862032b825580`)               | Whitelisted in Razorpay Live alongside `106.215.163.107` (rollback)            |
+| Security Group | `sg-0d483bba18af0dd2d` (`hodivo-ec2-sg`)                   | **0 inbound ports open**; outbound `0.0.0.0/0`                                 |
+| VPC / Subnet   | `vpc-0f481960dde02fa75` / `subnet-082e70037f732050f`       | Default VPC (`172.31.0.0/16`)                                                  |
+| Access / Shell | IAM role `hodivo-ec2-ssm` (`AmazonSSMManagedInstanceCore`) | AWS SSM Session Manager only (no SSH key, port 22 closed)                      |
+| Metadata       | IMDSv2 required (`HttpTokens=required`)                    | Hardened instance metadata                                                     |
+| App Directory  | `/opt/hodivo` (`chmod 700`, `ubuntu:ubuntu`)               | Contains `docker-compose.prod.yml` and `.env.ec2` (`chmod 600`)                |
+| Estimated Cost | `~$17.81/mo`                                               | `t4g.small` `~$12.26` + `20 GB gp3` `~$1.90` + EIP `~$3.65`                    |
 
 ## 3. Containers & Memory Limits (`docker-compose.prod.yml`)
 
 Total `mem_limit`: **`1,664 MiB`** on `t4g.small` (`1.8 GiB` usable RAM + `2.0 GiB` swap). Idle/light-load usage measured **`~414 MiB`** total (`921 MiB` RAM available, `0 MB` swap used).
 
-| Container             | Image                                                        | `mem_limit` | Key Settings                                                                 |
-| --------------------- | ------------------------------------------------------------ | ----------- | ---------------------------------------------------------------------------- |
-| `hodivo-frontend`     | `ghcr.io/hksoldev/hodivo-frontend:<sha>`                     | `384m`      | `BACKEND_INTERNAL_URL=http://aptus-api:8080`, `next_cache:/app/.next/cache`  |
-| `hodivo-api`          | `ghcr.io/hksoldev/hodivo-api:<sha>`                          | `384m`      | `--max-old-space-size=256`, IPv4 DNS flags, `healthcheck` on `:8080/health`  |
-| `hodivo-sync-worker`  | `ghcr.io/hksoldev/hodivo-api:<sha>`                          | `256m`      | `--max-old-space-size=192`, `src/worker/sync-worker.ts`, no healthcheck      |
-| `hodivo-slave-db`     | `postgres:18-alpine`                                         | `384m`      | `shared_buffers=128MB`, `work_mem=4MB`, `max_connections=30`, internal only  |
-| `hodivo-redis-public` | `redis:7-alpine`                                             | `96m`       | AOF on, `--maxmemory 48mb --maxmemory-policy volatile-lru`                   |
-| `hodivo-redis-auth`   | `redis:7-alpine`                                             | `96m`       | AOF on, `--maxmemory 48mb --maxmemory-policy noeviction`                     |
-| `hodivo-cloudflared`  | `cloudflare/cloudflared:latest`                              | `64m`       | Outbound-only tunnel (`--no-autoupdate`)                                     |
+| Container             | Image                                    | `mem_limit` | Key Settings                                                                |
+| --------------------- | ---------------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| `hodivo-frontend`     | `ghcr.io/hksoldev/hodivo-frontend:<sha>` | `384m`      | `BACKEND_INTERNAL_URL=http://aptus-api:8080`, `next_cache:/app/.next/cache` |
+| `hodivo-api`          | `ghcr.io/hksoldev/hodivo-api:<sha>`      | `384m`      | `--max-old-space-size=256`, IPv4 DNS flags, `healthcheck` on `:8080/health` |
+| `hodivo-sync-worker`  | `ghcr.io/hksoldev/hodivo-api:<sha>`      | `256m`      | `--max-old-space-size=192`, `src/worker/sync-worker.ts`, no healthcheck     |
+| `hodivo-slave-db`     | `postgres:18-alpine`                     | `384m`      | `shared_buffers=128MB`, `work_mem=4MB`, `max_connections=30`, internal only |
+| `hodivo-redis-public` | `redis:7-alpine`                         | `96m`       | AOF on, `--maxmemory 48mb --maxmemory-policy volatile-lru`                  |
+| `hodivo-redis-auth`   | `redis:7-alpine`                         | `96m`       | AOF on, `--maxmemory 48mb --maxmemory-policy noeviction`                    |
+| `hodivo-cloudflared`  | `cloudflare/cloudflared:latest`          | `64m`       | Outbound-only tunnel (`--no-autoupdate`)                                    |
 
 All services use `json-file` log rotation (`10m` × 3). Zero host ports are published.
 
@@ -98,7 +98,7 @@ Workflow: [`.github/workflows/publish-ec2-images.yml`](../.github/workflows/publ
 - **Public endpoints (all `HTTP 200`, no `x-cloud-trace-context`):**
   - `https://hodivo.app/`, `https://hodivo.app/api/health`, `https://api.hodivo.app/health`, `https://api.hodivo.app/api/jobs?limit=5`, `https://hodivo.app/mock-tests`, `https://hodivo.app/indexnow-key.txt`, `https://hodivo.app/ads.txt`.
 - **Internal EC2 latency:** `/health` `0.28 ms`, `/api/jobs?limit=5` `20 ms`, `/` SSR `43 ms`, `/mock-tests` SSR `44 ms`.
-  - *(Note: Some Indian ISPs route Cloudflare free-tier traffic via European POPs like `MRS`/`CDG`, adding ~1s network RTT externally.)*
+  - _(Note: Some Indian ISPs route Cloudflare free-tier traffic via European POPs like `MRS`/`CDG`, adding ~1s network RTT externally.)_
 - **Data parity (`hodivo-slave-db`):** 59 Prisma migrations applied (`50` tables); backfill complete (`sources: 397`, `examVersions: 9`, `attempts: 7`, `examPapers: 290`, `recruitmentUpdates: 179`, `Post: 757`).
 - **Razorpay Live:** `GET https://api.razorpay.com/v1/orders?count=1` returned `HTTP 200` from EIP `15.252.28.0`.
 - **Auto-deploy verification:** Run `51432273691` (`175c108`) completed `success` (`build-and-push` `2m 29s`, `deploy-ec2` `1m 18s`).
