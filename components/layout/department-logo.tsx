@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { isJobDepartmentLogoUrl } from '../../frontend/job-department-logo';
 import styles from './department-logo.module.css';
 
@@ -12,23 +12,31 @@ export function DepartmentLogo({
   size?: number;
 }) {
   const [failedPath, setFailedPath] = useState<string | null>(null);
-  if (!isJobDepartmentLogoUrl(path) || failedPath === path) return null;
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const validPath = isJobDepartmentLogoUrl(path) ? path : null;
 
-  const isExternal = path.startsWith('https://');
+  useEffect(() => {
+    const node = imgRef.current;
+    if (validPath && node && node.complete && node.naturalWidth === 0) {
+      setFailedPath(validPath);
+    }
+  }, [validPath]);
+
+  if (!validPath || failedPath === validPath) return null;
+
+  const isExternal = validPath.startsWith('https://');
   return (
     <img
-      ref={(node) => {
-        if (node && node.complete && node.naturalWidth === 0) {
-          setFailedPath(path);
-        }
-      }}
+      ref={imgRef}
       className={styles.logo}
-      src={path}
+      src={validPath}
       alt=""
       width={size}
       height={size}
+      loading="lazy"
+      decoding="async"
       referrerPolicy={isExternal ? 'no-referrer' : undefined}
-      onError={() => setFailedPath(path)}
+      onError={() => setFailedPath(validPath)}
     />
   );
 }

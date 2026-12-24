@@ -252,9 +252,13 @@ test('job rows show only a reviewed decorative department logo', () => {
       render('https://example.com/logo.png'),
       /referrerPolicy="no-referrer"/i,
     );
+    assert.match(render('https://example.com/logo.png'), /loading="lazy"/);
+    assert.match(render('https://example.com/logo.png'), /decoding="async"/);
     assert.doesNotMatch(render('http://example.com/logo.png'), /<img/);
     assert.doesNotMatch(render('https://127.0.0.1/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://0x7f.1/logo.png'), /<img/);
     assert.doesNotMatch(render('https://[::1]/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://[::ffff:1.2.3.4]/logo.png'), /<img/);
     assert.doesNotMatch(render('https://localhost./logo.png'), /<img/);
     assert.doesNotMatch(render('https://service.local/logo.png'), /<img/);
     assert.doesNotMatch(render('https://service.local./logo.png'), /<img/);
