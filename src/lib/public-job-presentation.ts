@@ -68,10 +68,30 @@ export function safeYoutubeUrl(value: unknown): string | null {
 
 export function normalizeJobLocations(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  return value
-    .filter((location): location is string => typeof location === 'string')
-    .map((location) => location.trim())
-    .filter(Boolean);
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(trimmed);
+  }
+  const containedSegments = new Set<string>();
+  for (const loc of unique) {
+    const parts = loc.split(',').map((part) => part.trim().toLowerCase());
+    if (parts.length > 1) {
+      for (const part of parts) {
+        if (part) containedSegments.add(part);
+      }
+    }
+  }
+  return unique.filter((loc) => {
+    if (loc.includes(',')) return true;
+    return !containedSegments.has(loc.toLowerCase());
+  });
 }
 
 export function publicJobPresentation<

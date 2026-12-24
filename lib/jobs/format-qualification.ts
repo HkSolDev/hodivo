@@ -84,6 +84,26 @@ export function shortenQualificationPoint(point: string): string {
 }
 
 /**
+ * Joins a standalone "plus" connector line onto the following requirement
+ * so list views do not render an orphaned connector bullet.
+ */
+export function mergeQualificationConnectors(rawPoints: string[]): string[] {
+  const points: string[] = [];
+  for (const point of rawPoints) {
+    if (
+      points.length &&
+      /^plus$/i.test(points[points.length - 1]) &&
+      !/^(?:plus|or)$/i.test(point)
+    ) {
+      points[points.length - 1] += ` ${point}`;
+    } else {
+      points.push(point);
+    }
+  }
+  return points;
+}
+
+/**
  * Splits a bullet point into a scannable lead-in and body when a colon or
  * natural delimiter is present, aiding fast eye-tracking.
  */

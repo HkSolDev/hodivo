@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { splitLeadAndBody } from '@/lib/jobs/format-qualification';
+import {
+  mergeQualificationConnectors,
+  splitLeadAndBody,
+} from '@/lib/jobs/format-qualification';
 import styles from './qualification-points.module.css';
 
 const SHORT_QUALIFICATION_LIMIT = 160;
@@ -25,7 +28,7 @@ function PointText({ point }: { point: string }) {
 }
 
 export function QualificationPoints({
-  points,
+  points: rawPoints,
   singleClassName,
   listClassName,
   collapsedClassName,
@@ -36,6 +39,7 @@ export function QualificationPoints({
   collapsedClassName?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const points = mergeQualificationConnectors(rawPoints);
 
   if (!points.length) return null;
 

@@ -378,13 +378,72 @@ function formatPaperFallbackTitle(paper: PublicPaperDetailItem): string {
   return title;
 }
 
+function titleMentionsExam(title: string, examName: string): boolean {
+  const examLower = examName.trim().toLowerCase();
+  if (!examLower) return true;
+  if (title.toLowerCase().includes(examLower)) return true;
+  const acronym = examName.match(/\(([A-Z0-9]{2,10})\)\s*$/)?.[1];
+  return Boolean(acronym && new RegExp(`\\b${acronym}\\b`, 'i').test(title));
+}
+
+function truncateDescription(text: string, maxLength = 160): string {
+  if (text.length <= maxLength) return text;
+  const slice = text.slice(0, maxLength - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const trimmed = (lastSpace > 80 ? slice.slice(0, lastSpace) : slice)
+    .replace(/[,;:\s-]+$/, '')
+    .trimEnd();
+  return `${trimmed}…`;
+}
+
+function formatPaperDescription(paper: PublicPaperDetailItem): string {
+  const title = paper.title.trim();
+  const hasYear = title.includes(String(paper.year));
+  const contextParts: string[] = [];
+  if (!titleMentionsExam(title, paper.examName)) {
+    contextParts.push(paper.examName.trim());
+  }
+  if (!hasYear) {
+    contextParts.push(String(paper.year));
+  }
+  const context = contextParts.length ? ` (${contextParts.join(', ')})` : '';
+  const hasQuestionPaper = Boolean(
+    paper.questionPaperR2Url || paper.questionPaperOfficialUrl,
+  );
+  const hasAnswerKeyFile = Boolean(
+    paper.answerKeyR2Url || paper.answerKeyOfficialUrl,
+  );
+  const hasPdfPreview = hasQuestionPaper || hasAnswerKeyFile;
+  const titleHasQuestionPaper = /\bquestion[\s-]+paper\b|\bqp\b/i.test(title);
+  const titleHasAnswerKey = /\banswer[\s-]+key\b/i.test(title);
+  const docPhrase =
+    hasQuestionPaper && !titleHasQuestionPaper
+      ? ' official question paper'
+      : '';
+  const statusLower = answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase();
+  const keyPhrase =
+    paper.answerKeyStatus === 'NONE' || titleHasAnswerKey
+      ? ''
+      : docPhrase
+        ? ` and ${statusLower}`
+        : ` with ${statusLower}`;
+  const previewSuffix = hasPdfPreview ? ' with fast mobile PDF preview.' : '.';
+  const pendingSuffix =
+    paper.answerKeyStatus === 'NONE' && !titleHasAnswerKey
+      ? ' Answer key pending.'
+      : '';
+  return truncateDescription(
+    `Read ${title}${context}${docPhrase}${keyPhrase}${previewSuffix}${pendingSuffix}`,
+  );
+}
+
 export function paperDetailMetadata(
   paper: PublicPaperDetailItem,
   origin?: string,
 ): Metadata {
   return publicPageMetadata({
     title: paper.seoTitle?.trim() || formatPaperFallbackTitle(paper),
-    description: `Read ${paper.title} (${paper.examName}, ${paper.year}) official question paper and ${answerKeyStatusLabel(paper.answerKeyStatus).toLowerCase()} with fast mobile PDF preview.`,
+    description: formatPaperDescription(paper),
     pathname: `/papers/${paper.examKey}/${paper.slug}`,
     detailShareImage: true,
     origin: origin ?? process.env.SITE_URL,

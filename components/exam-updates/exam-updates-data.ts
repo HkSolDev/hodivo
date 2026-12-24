@@ -452,12 +452,16 @@ export function examUpdateDetailMetadata(
 ): Metadata {
   const maxTitleLength = 69 - ' | Hodivo'.length;
   const storedSeoTitle = update.seoTitle?.trim();
+  const recruitmentTitle = update.recruitment.title.trim();
   const noticeTitle =
     update.title
       .trim()
       .replace(/\s+available on the commission website$/i, '') ||
-    update.recruitment.title;
-  const titleWithRecruitment = `${noticeTitle} — ${update.recruitment.title}`;
+    recruitmentTitle;
+  const titleWithRecruitment =
+    noticeTitle.toLowerCase() === recruitmentTitle.toLowerCase()
+      ? noticeTitle
+      : `${noticeTitle} — ${recruitmentTitle}`;
   let title = titleWithRecruitment;
   if (storedSeoTitle) {
     title = storedSeoTitle;
@@ -474,22 +478,21 @@ export function examUpdateDetailMetadata(
       }
     }
     if (title.length > maxTitleLength) {
-      // Keep the year and answer-key qualifier together on older notices.
+      // Keep the year and answer-key qualifier together on older answer-key notices;
+      // leave other notice titles intact so key terms (e.g. city slip, exam dates) are not dropped.
       const answerKey = title.match(
         /\b(?:\d{4} )?(?:official )?(?:model|final|provisional|revised) answer key\b/i,
       )?.[0];
-      const headBudget = answerKey ? maxTitleLength - answerKey.length - 3 : 36;
-      const head = title.slice(0, headBudget);
-      const start = /\S/.test(title[headBudget] ?? '')
-        ? head.replace(/\s+\S*$/, '')
-        : head;
-      const tailStart = title.length - (maxTitleLength - start.length - 3);
-      const tail = title.slice(tailStart);
-      const end =
-        /\S/.test(title[tailStart - 1] ?? '') && /^\S/.test(tail)
-          ? tail.replace(/^\S*\s+/, '')
-          : tail.trimStart();
-      title = `${start.trimEnd()} … ${answerKey ?? end}`;
+      if (answerKey) {
+        const headBudget = maxTitleLength - answerKey.length - 3;
+        if (headBudget > 0) {
+          const head = title.slice(0, headBudget);
+          const start = /\S/.test(title[headBudget] ?? '')
+            ? head.replace(/\s+\S*$/, '')
+            : head;
+          title = `${start.trimEnd()} … ${answerKey}`;
+        }
+      }
     }
   }
   return publicPageMetadata({

@@ -20,13 +20,14 @@ const job: PublicJobItem = {
   source: { name: 'Example aggregator' },
 };
 
-test('homepage job preview shows only the linked title, vacancies, visitors and last date', () => {
+test('homepage job preview shows the role, vacancies, visitors and last date', () => {
   const html = renderToStaticMarkup(
     createElement(JobCard, {
       preview: true,
       job: {
         ...job,
         slug: 'technical-assistant',
+        postName: 'Technical Assistant (Electronics) [Advt. No. 71/12-2026]',
         organization: 'Example department',
         locations: ['Example city'],
         payLevel: 'Level 8',
@@ -36,15 +37,46 @@ test('homepage job preview shows only the linked title, vacancies, visitors and 
   );
   assert.match(
     html,
-    /href="\/jobs\/technical-assistant"[^>]*>Technical Assistant<\/a>/,
+    /href="\/jobs\/technical-assistant"[^>]*>Technical Assistant \(Electronics\)<\/a>/,
   );
+  assert.doesNotMatch(html, /data-job-org|Example department/);
   assert.match(html, /0 vacancies/);
   assert.match(html, /12 visitors/);
   assert.match(html, /Last date.*30 Nov 2026/);
   assert.doesNotMatch(
     html,
-    /Example department|Example city|Level 8|Diploma|Save|View details/,
+    /71\/12-2026|Example city|Level 8|Diploma|Save|View details/,
   );
+});
+
+test('listing cards remove only a recognizable advertisement reference', () => {
+  const render = (postName: string) =>
+    renderToStaticMarkup(
+      createElement(JobCard, {
+        listing: true,
+        job: { ...job, postName, organization: 'Example Agency' },
+      }),
+    );
+
+  const html = render(
+    'Example Agency — Operator (Code B2) (Advt. PBTI/2026/PS/02)',
+  );
+  assert.match(html, /Example Agency — Operator \(Code B2\)<\/a>/);
+  assert.doesNotMatch(html, /data-job-org|PBTI/);
+  assert.match(
+    render('Operator [Advt. RC/1434/2026 - (ES2)]'),
+    /Operator \(ES2\)<\/a>/,
+  );
+  assert.doesNotMatch(
+    render('Operator [Advt. RC/1434/2026 - (ES2)]'),
+    /RC\/1434/,
+  );
+  assert.match(render('Operator [No. 06/2026]'), /Operator \[No. 06\/2026\]/);
+  assert.match(
+    render('Operator (Advt. 06/2026, post code B2)'),
+    /post code B2/,
+  );
+  assert.match(render('Operator [Advt. 06/2026)'), /Advt. 06\/2026/);
 });
 
 test('homepage job preview distinguishes a zero visitor count from an unknown count', () => {
@@ -223,6 +255,27 @@ test('job rows show only a reviewed decorative department logo', () => {
       /<img[^>]*src="\/job-logos\/example.png"[^>]*alt=""/,
     );
     assert.doesNotMatch(render(null), /<img/);
-    assert.doesNotMatch(render('https://example.com/logo.png'), /<img/);
+    assert.match(
+      render('https://example.com/logo.png'),
+      /<img[^>]*src="https:\/\/example\.com\/logo\.png"/,
+    );
+    assert.match(
+      render('https://example.com/logo.png'),
+      /referrerPolicy="no-referrer"/i,
+    );
+    assert.match(render('https://example.com/logo.png'), /loading="lazy"/);
+    assert.match(render('https://example.com/logo.png'), /decoding="async"/);
+    assert.doesNotMatch(render('http://example.com/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://127.0.0.1/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://0x7f.1/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://[::1]/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://[::ffff:1.2.3.4]/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://localhost./logo.png'), /<img/);
+    assert.doesNotMatch(render('https://service.local/logo.png'), /<img/);
+    assert.doesNotMatch(render('https://service.local./logo.png'), /<img/);
+    assert.doesNotMatch(
+      render('https://user:pass@example.com/logo.png'),
+      /<img/,
+    );
   }
 });

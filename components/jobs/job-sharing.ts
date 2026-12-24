@@ -143,6 +143,20 @@ function formatJobFallbackTitle(
     .trimEnd()}…`;
 }
 
+function formatQualificationSummary(
+  text: string | null | undefined,
+): string | undefined {
+  const points = splitQualificationPoints(text);
+  if (!points.length) return text?.trim() || undefined;
+
+  return points.reduce((summary, point) => {
+    if (!summary) return point;
+    const separator =
+      /:$/.test(summary) || /\b(?:plus|or|and)$/i.test(summary) ? ' ' : '; ';
+    return summary + separator + point;
+  }, '');
+}
+
 export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const reviewed = job.reviewedDetails;
   const rawOrganization = reviewed?.recruiting_body ?? job.organization;
@@ -157,10 +171,7 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const vacancies = reviewed?.vacancies ?? job.vacancies;
   const deadline = reviewed?.application_last_date ?? job.applicationLastDate;
   const rawEducation = job.educationRequired ?? reviewed?.education_required;
-  const cleanEducation = (() => {
-    const points = splitQualificationPoints(rawEducation);
-    return points.length ? points.join('; ') : rawEducation;
-  })();
+  const cleanEducation = formatQualificationSummary(rawEducation);
   const description = [
     reviewed?.locations?.join(', '),
     cleanEducation,
@@ -647,10 +658,7 @@ export function jobPostingJsonLd(
   }
   const vacancies = reviewed?.vacancies ?? job.vacancies;
   const rawEducation = job.educationRequired ?? reviewed?.education_required;
-  const educationPoints = splitQualificationPoints(rawEducation);
-  const educationText = educationPoints.length
-    ? educationPoints.join('; ')
-    : rawEducation?.trim();
+  const educationText = formatQualificationSummary(rawEducation);
   const base = parseTrustedOriginUrl(origin ?? DEFAULT_PRODUCTION_ORIGIN);
   const url = jobShareUrl(job.id, base.origin);
 

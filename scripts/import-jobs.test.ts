@@ -105,8 +105,17 @@ test('job import validates optional SEO metadata and preserves omitted fields', 
     '/job-logos/commission.png',
   );
   assert.throws(() => validate({ seoTitle: ' ' }), /must contain text/);
+  assert.equal(
+    validate({ departmentLogoPath: 'https://example.com/logo.png' })
+      .departmentLogoPath,
+    'https://example.com/logo.png',
+  );
   assert.throws(
-    () => validate({ departmentLogoPath: 'https://example.com/logo.png' }),
+    () => validate({ departmentLogoPath: 'http://example.com/logo.png' }),
+    /reviewed image/,
+  );
+  assert.throws(
+    () => validate({ departmentLogoPath: 'https://localhost./logo.png' }),
     /reviewed image/,
   );
   assert.throws(
