@@ -44,8 +44,6 @@
     "@prisma/client-runtime-utils": "7.10.0",
     "@types/node": "^26.4.1",
     "@types/pdf-parse": "^1.1.5",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.0",
     "better-auth": "1.7.16",
     "dotenv": "^17.4.2",
     "fastify": "5.12.6",

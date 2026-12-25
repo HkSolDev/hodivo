@@ -139,6 +139,8 @@ export function Footer() {
             <span>Indian government jobs &amp; preparation tools.</span>
           </div>
           <div className={styles.brandMeta}>
+            <FooterLinkItem item={{ href: '/about', label: 'About' }} />
+            <FooterLinkItem item={{ href: '/contact', label: 'Contact' }} />
             <FooterLinkItem item={{ href: '/privacy', label: 'Privacy' }} />
             <FooterLinkItem item={{ href: '/terms', label: 'Terms' }} />
             <FooterLinkItem

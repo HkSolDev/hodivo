@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import { track } from '@vercel/analytics';
+import React from 'react';
 import {
   affiliateResourceCategory,
   type AffiliateOfferLinkItem,
@@ -140,75 +139,14 @@ function offerSubtitle(offer: AffiliateOfferLinkItem): string | null {
 export function AffiliateRecommendationCard({
   recommendation,
   extraOffers = [],
-  pagePath,
-  pageType,
   embedded = false,
   hideHeading = false,
   compactSingleOffer = false,
   feed = false,
   stageLabel = null,
 }: AffiliateRecommendationCardProps) {
-  const containerRef = useRef<HTMLElement | null>(null);
-  const trackedImpressionsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (!recommendation?.primary?.url) return;
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
-
-    const impressionKey = `${pagePath}::${recommendation.primary.id}`;
-    if (trackedImpressionsRef.current.has(impressionKey)) return;
-
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-          if (!timer && !trackedImpressionsRef.current.has(impressionKey)) {
-            timer = setTimeout(() => {
-              if (!trackedImpressionsRef.current.has(impressionKey)) {
-                trackedImpressionsRef.current.add(impressionKey);
-                track('affiliate_impression', {
-                  page: pagePath,
-                  pageType,
-                  mode: recommendation.mode,
-                  provider: recommendation.primary.provider,
-                  offerId: recommendation.primary.id,
-                });
-              }
-              observer.disconnect();
-            }, 1000);
-          }
-        } else if (timer) {
-          clearTimeout(timer);
-          timer = null;
-        }
-      },
-      { threshold: 0.5 },
-    );
-
-    observer.observe(node);
-    return () => {
-      if (timer) clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [pagePath, pageType, recommendation]);
-
   if (!recommendation?.primary?.url) {
     return null;
-  }
-
-  function handleOutboundClick(offer: AffiliateOfferLinkItem) {
-    if (!recommendation) return;
-    track('affiliate_outbound_click', {
-      page: pagePath,
-      pageType,
-      mode: recommendation.mode,
-      provider: offer.provider,
-      offerId: offer.id,
-      isSearchFallback: offer.isSearchFallback,
-    });
   }
 
   if (compactSingleOffer || feed) {
@@ -225,7 +163,6 @@ export function AffiliateRecommendationCard({
 
     return (
       <aside
-        ref={containerRef}
         className={feed ? styles.feed : styles.section}
         aria-label={headingText}
         data-affiliate-mode={recommendation.mode}
@@ -254,7 +191,6 @@ export function AffiliateRecommendationCard({
               href={href}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              onClick={() => handleOutboundClick(offer)}
             >
               {feed ? feedCtaLabel(offer, category) : compactCtaLabel(category)}
             </a>
@@ -287,7 +223,6 @@ export function AffiliateRecommendationCard({
 
   return (
     <aside
-      ref={containerRef}
       className={
         embedded ? `${styles.section} ${styles.embedded}` : styles.section
       }
@@ -345,7 +280,6 @@ export function AffiliateRecommendationCard({
                     href={offer.url}
                     target="_blank"
                     rel="noopener noreferrer sponsored"
-                    onClick={() => handleOutboundClick(offer)}
                   >
                     {standardCtaLabel(offer, category)}
                   </a>
