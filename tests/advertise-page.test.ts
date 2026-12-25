@@ -50,7 +50,7 @@ test('footer links to the advertising policy and Terms carries the paid campaign
   );
   assert.match(
     terms.split('id="advertising"')[1],
-    /no\s+pre-launch review queue[\s\S]*href="mailto:ads@alerts\.hodivo\.app\?subject=[^"]+">ads@alerts\.hodivo\.app<\/a>/,
+    /no\s+pre-launch review queue[\s\S]*href="mailto:contact@hodivo\.app\?subject=[^"]+">contact@hodivo\.app<\/a>/,
   );
 });
 
@@ -609,7 +609,7 @@ test('the campaign budget shows the reach estimate before the single checkout ac
   );
   assert.match(
     html,
-    /In Live Mode, Razorpay will charge the campaign amount if you confirm payment\. Your ad will not run while delivery is paused\.[\s\S]*mailto:ads@alerts\.hodivo\.app[\s\S]*Continue to checkout/,
+    /In Live Mode, Razorpay will charge the campaign amount if you confirm payment\. Your ad will not run while delivery is paused\.[\s\S]*mailto:contact@hodivo\.app[\s\S]*Continue to checkout/,
   );
   assert.doesNotMatch(html, /Prepare checkout|Payment summary/);
 });

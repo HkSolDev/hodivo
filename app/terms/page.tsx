@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import styles from '../privacy/legal.module.css';
 
-const applicationEmail = 'ads@alerts.hodivo.app';
+const applicationEmail = 'contact@hodivo.app';
 const applicationLink =
   `mailto:${applicationEmail}?subject=${encodeURIComponent('Hodivo ad campaign')}` +
   `&body=${encodeURIComponent('Name or business:\r\nAd text or attached image:\r\nDestination link:\r\nProposed budget:')}`;

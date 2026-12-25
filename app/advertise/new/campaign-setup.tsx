@@ -147,7 +147,7 @@ export function CampaignSetup({
       <p className={styles.fieldHelp}>
         In Live Mode, Razorpay will charge the campaign amount if you confirm
         payment. Your ad will not run while delivery is paused.{' '}
-        <a href="mailto:ads@alerts.hodivo.app">Contact billing support</a>.
+        <a href="mailto:contact@hodivo.app">Contact billing support</a>.
       </p>
       <div className={`${styles.draftActions} ${layout.actions}`}>
         <button
