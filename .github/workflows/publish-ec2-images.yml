@@ -140,7 +140,7 @@ jobs:
               "trap - EXIT",
               "rm -f .env.ec2.prev",
               "docker ps --format \"table {{.Names}}\\t{{.Status}}\"",
-              "docker image prune -af --filter \"until=168h\" || echo \"PRUNE_WARNING\""
+              "docker image prune -af || echo \"PRUNE_WARNING\""
             ]
           }' > /tmp/ssm-deploy.json
 
