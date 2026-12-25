@@ -269,3 +269,54 @@ Because there is **no pre-launch human review**, these risks must be explicitly 
    - _Mitigation:_ Acceptable at early traffic; once traffic grows, move eligible-campaign lookup to a short-TTL in-memory/Redis cache synced from `sync-worker`, keeping only final debit/settlement strictly serialized on primary Postgres.
 5. **Cross-origin & CSRF checks:** Keep `originCheck` on all owner pause/resume/delete and admin reject mutations, and enforce `cache-control: private, no-store` on owner preview/artwork endpoints.
 6. **Pre-existing `content/affiliates/providers/amazon.json`:** Unrelated; never touch in these steps.
+
+---
+
+## Multi-size ad creative & legacy fallback fix (2026-12-25)
+
+### Problem observed
+
+On the live homepage center **Results** column (`home-result` → `compact`), a funded **Hodivo Direct** campaign (`Hodivo` / `RUN YOUR AD` / `Learn more`) rendered **text-only with no image**, even though the advertiser had uploaded an image.
+
+### Investigation & multi-AI cross-check
+
+- **Daria** (AGY `gemini-helium-medium`, via `graphify query`), **Kiro CLI** (`claude-haiku-4.5`), and **OpenCode** (`opencode/deepseek-v4.1-flash-free`) independently traced the same root cause:
+  1. Draft upload validation (`ad-editor.tsx`, `src/lib/ad-draft.ts`) only required _at least one_ uploaded image across any size, and preview fell back via `resolvePreviewArtwork()`.
+  2. `ad-delivery-service.ts` emitted `/api/ad-delivery/media/<campaignId>/compact` whenever `creative.hasArtwork === true && creative.format === 'image'`.
+  3. `readAndDecodeCampaignArtwork()` in `src/lib/ad-campaign.ts` checked **only** `parsed[size]` with no fallback, returning `null` → `404`.
+  4. `HodivoDirectAdCard` caught `onError`, flipped `showImage` to `false`, and silently collapsed to `textOnly` (and `compact` hides `description`).
+- **Ruled out:** Placement-to-size mapping, R2/local copy (`src/lib/ad-artwork.ts`), CSP/CORS, auth, route matching, and CSS.
+- **Additional frontend/UX findings (Kiro `claude-haiku-4.5`):** Preview `.previewMediaBanner` width/aspect ratio differed from live `hodivo-direct-ad.module.css` for `compact`/`wide`, and `specLabel` text was vague (`"96px artwork height"`).
+- **Additional edge cases noted (DeepSeek `opencode/deepseek-v4.1-flash-free`, parked as follow-ups):**
+  - `HodivoDirectAdCard` calls `onImageLoad?.()` inside `onError`, so broken images can still count as billed views.
+  - `hasArtwork` is a global boolean rather than per-size coverage metadata.
+  - `parseAdDraft()` still accepts sparse `artwork` / unselected size keys to preserve backwards compatibility with existing drafts.
+
+### Design & changes applied
+
+Modeled after Instagram/Meta Ads Manager (upload once → generate crisp per-placement crops, with optional per-size overrides):
+
+1. **Canonical export specs & shared crop math (`lib/advertise/ad-sizes.ts`):**
+   - Kept `artworkHeightPx` strictly for CSS display height (`tall: null`, `compact: 96`, `wide: 96`).
+   - Added `exportWidthPx` / `exportHeightPx` for stored JPEG variants:
+     - `tall`: `600×500` (`6:5`)
+     - `compact`: `640×320` (`2:1` full-width native feed banner — upgraded from `96×96` thumbnail after pre-PR review)
+     - `wide`: `600×240` (`5:2` wide — `300×120px` 2× retina desktop side hero, full-width on `<520px` mobile)
+   - Updated `specLabel` to explicit dimensions and exported pure `computeCoverCrop()` (`object-fit: cover` center-crop coordinates).
+2. **Automatic per-size crop & store on save (`lib/advertise/ad-draft-client.ts`):**
+   - Added `cropAndCompressAdImage()` using `createImageBitmap` + offscreen canvas + `computeCoverCrop()` + existing `fitImage()` under `AD_IMAGE_LIMIT_KB`.
+   - Updated `persistAdDraft()` to iterate strictly over `creative.sizes` (no orphan keys for unselected sizes): exact-size JPEG data URLs pass straight through without re-encoding; missing selected sizes are automatically center-cropped from the advertiser's uploaded image to that banner's exact aspect ratio.
+3. **Scoped server-side fallback + structured diagnostics (`src/lib/ad-campaign.ts`):**
+   - Added `allowFallback = false` to `readAndDecodeCampaignArtwork()` with structured `console.warn` logs (`ad_campaign_artwork_fallback` and `ad_campaign_artwork_invalid`).
+   - Enabled `allowFallback = true` **only** in `getPublicCampaignArtwork()` so existing single-variant live campaigns render immediately instead of 404ing, while `getLocalCampaignArtwork()` and `getAdminCampaignArtwork()` stay exact.
+4. **Preview-to-live CSS parity (`app/advertise/new/ad-editor.module.css`, `components/ads/hodivo-direct-ad.module.css`):**
+   - Aligned `.previewWidthWide` (`max-width: 640px`), `.compact` (`width: 100%; aspect-ratio: 2 / 1` stacked banner on desktop/tablet/mobile), and `.wide` (`width: 300px; aspect-ratio: 5 / 2` side hero on desktop/tablet, full-width on `<520px` mobile).
+5. **Regression tests (`scripts/ad-delivery-media.test.ts`):**
+   - Added TDD tests covering live fallback (`tall` → `compact` returns `200 image/jpeg`), corrupt/invalid `artwork.json` (`404`), and pure `computeCoverCrop()` geometry.
+
+### House promo rotation share (Option B — 2026-12-25)
+
+- **Decision (Hemant):** Supersedes the earlier `0%` house-promo skip so new advertisers can still discover self-serve ads even while paid campaigns are active.
+- **Implementation (`src/lib/ad-delivery-service.ts`):** Exported `HOUSE_PROMO_SHARE = 0.25` (25% random share). `placeDirectAd()` checks `random() < HOUSE_PROMO_SHARE` **before** querying campaigns or calling `issueAdDelivery()`, returning `null` (`204`) so the frontend renders `<AdvertisePlacementPromo />` ("Advertise from ₹1") with **₹0** deducted from any campaign balance.
+- **Verified billing math (`lib/advertise/campaign-budget.ts`, `lib/advertise/ad-delivery-charge.ts`):** ₹0.01 per view (`VIEW_COST_PAISE = 1`), ₹0.50 total per click (`CLICK_COST_PAISE = 50`; ₹0.49 extra if view was already charged, ₹0 on queued view arriving after click, ₹0 on duplicates/paused/rejected/unfunded).
+- **Copy AI prompt helper (`lib/advertise/ad-sizes.ts`, `app/advertise/new/creative-upload-field.tsx`):** Added zero-cost `buildAdImagePrompt()` and a **`Copy AI prompt`** button (Hodivo's `button button-secondary` style) shown **only while an upload slot is empty** (`!upload`), hidden once the advertiser selects/uploads an image. Uses the exact target export canvas (`600×500`, `640×320`, `600×240`), aspect ratio, placement-specific composition (`wide` / `compact` / `tall`), verbatim headline/description/brand/domain, 10% safe-zone margins, WCAG AA+ contrast direction, and explicit negative constraints (no fake UI buttons, watermarks, or invented claims) so advertisers without a designer can generate sharp artwork in ChatGPT, Gemini, Ideogram, or Canva at ₹0 API cost.

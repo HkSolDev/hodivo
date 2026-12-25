@@ -140,11 +140,18 @@ export function pickEligibleCampaign(
   return topCandidates[Math.floor(Math.random() * topCandidates.length)];
 }
 
+// Reserve 25% of direct ad slot requests for Hodivo's own promo ("Advertise from ₹1")
+// (Hemant's 2026-12-25 Option B decision) so new advertisers keep seeing the CTA even
+// when paid campaigns are active, without issuing a delivery or deducting any balance.
+export const HOUSE_PROMO_SHARE = 0.25;
+
 /** Selects an eligible direct campaign for a placement and issues a delivery token. */
 export async function placeDirectAd(
   placement: HodivoDirectPlacement,
   contextText?: unknown,
+  random: () => number = Math.random,
 ) {
+  if (random() < HOUSE_PROMO_SHARE) return null;
   const size = hodivoDirectSize(placement);
   const candidates = await prismaRead.adCampaign.findMany({
     where: { deliveryState: 'active', deletedAt: null },

@@ -1,4 +1,4 @@
-import React, { useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   ACCEPTED_IMAGE_ACCEPT,
   type AdSizeConfig,
@@ -10,6 +10,7 @@ interface CreativeUploadFieldProps {
   size: AdSizeConfig;
   upload: AdUploadSummary | null;
   error: string;
+  imagePrompt?: string;
   onSelectFile: (file: File | null) => void;
   onRemove: () => void;
 }
@@ -18,12 +19,56 @@ export function CreativeUploadField({
   size,
   upload,
   error,
+  imagePrompt,
   onSelectFile,
   onRemove,
 }: CreativeUploadFieldProps) {
   const inputId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [promptState, setPromptState] = useState<'idle' | 'copied' | 'error'>(
+    'idle',
+  );
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleCopyPrompt() {
+    if (!imagePrompt) return;
+    try {
+      await navigator.clipboard.writeText(imagePrompt);
+      setPromptState('copied');
+    } catch {
+      setPromptState('error');
+    }
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setPromptState('idle');
+    }, 2000);
+  }
+
+  const copyButton = imagePrompt ? (
+    <button
+      type="button"
+      className="button button-secondary"
+      aria-label={`Copy AI image prompt for ${size.label.toLowerCase()}`}
+      onClick={() => void handleCopyPrompt()}
+    >
+      {promptState === 'copied'
+        ? 'Prompt copied'
+        : promptState === 'error'
+          ? 'Copy failed'
+          : 'Copy AI prompt'}
+    </button>
+  ) : null;
 
   return (
     <div className={styles.uploadSlot}>
@@ -79,17 +124,26 @@ export function CreativeUploadField({
           </div>
         </div>
       ) : (
-        <div className={styles.uploadActions}>
-          <button
-            type="button"
-            className="button button-secondary"
-            aria-label={`Add image for ${size.label.toLowerCase()}`}
-            aria-describedby={error ? errorId : undefined}
-            onClick={() => inputRef.current?.click()}
-          >
-            Add image
-          </button>
-        </div>
+        <>
+          <div className={styles.uploadActions}>
+            <button
+              type="button"
+              className="button button-secondary"
+              aria-label={`Add image for ${size.label.toLowerCase()}`}
+              aria-describedby={error ? errorId : undefined}
+              onClick={() => inputRef.current?.click()}
+            >
+              Add image
+            </button>
+            {copyButton}
+          </div>
+          {imagePrompt && (
+            <p className={styles.previewHint}>
+              No image? Copy the AI prompt for this exact size, create it in
+              ChatGPT or Gemini, then upload it here.
+            </p>
+          )}
+        </>
       )}
 
       {error && (

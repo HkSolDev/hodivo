@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import Fastify from 'fastify';
+import { computeCoverCrop } from '../lib/advertise/ad-sizes.js';
 import { prismaRead } from '../src/db.js';
 import { writeAdArtwork } from '../src/lib/ad-artwork.js';
 import { registerAdDeliveryMediaRoutes } from '../src/routes/ad-delivery-media.js';
@@ -216,4 +217,128 @@ test('ad delivery media route serves active funded artwork with 60s cache and no
     false,
   );
   assert.deepEqual(res.rawPayload, JPEG_BYTES);
+});
+
+test('ad delivery media route falls back to available artwork variant when requested size is missing', async (t) => {
+  withEnv(t, {
+    AD_ARTWORK_R2_BUCKET: undefined,
+    AD_ARTWORK_R2_ACCESS_KEY_ID: undefined,
+    AD_ARTWORK_R2_SECRET_ACCESS_KEY: undefined,
+  });
+
+  const owner = `media-fallback-${randomUUID()}`;
+  const campaignId = randomUUID();
+  const ownerHash = createHash('sha256').update(owner).digest('hex');
+  t.after(async () => {
+    await rm(join(tmpdir(), 'hodivo-local-campaign-artwork', ownerHash), {
+      recursive: true,
+      force: true,
+    });
+  });
+
+  await writeAdArtwork(
+    'campaign',
+    owner,
+    campaignId,
+    'artwork.json',
+    JSON.stringify({ tall: VALID_JPEG }),
+  );
+
+  mockPrismaReadAdCampaign(t, {
+    findFirst: async () => ({
+      authUserId: owner,
+      creative: { hasArtwork: true, sizes: ['tall', 'compact'] },
+      fundedPaise: 100n,
+      spentPaise: 0n,
+    }),
+  });
+
+  const app = Fastify();
+  t.after(() => app.close());
+  registerAdDeliveryMediaRoutes(app, { HODIVO_DIRECT_ADS_ENABLED: '1' });
+
+  const res = await app.inject({
+    method: 'GET',
+    url: `/api/ad-delivery/media/${campaignId}/compact`,
+  });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers['content-type'], 'image/jpeg');
+  assert.equal(res.headers['x-content-type-options'], 'nosniff');
+  assert.equal(res.headers['cache-control'], 'public, max-age=60');
+  assert.deepEqual(res.rawPayload, JPEG_BYTES);
+});
+
+test('ad delivery media route returns 404 when artwork.json is corrupt or invalid', async (t) => {
+  withEnv(t, {
+    AD_ARTWORK_R2_BUCKET: undefined,
+    AD_ARTWORK_R2_ACCESS_KEY_ID: undefined,
+    AD_ARTWORK_R2_SECRET_ACCESS_KEY: undefined,
+  });
+
+  const owner = `media-corrupt-${randomUUID()}`;
+  const ownerHash = createHash('sha256').update(owner).digest('hex');
+  t.after(async () => {
+    await rm(join(tmpdir(), 'hodivo-local-campaign-artwork', ownerHash), {
+      recursive: true,
+      force: true,
+    });
+  });
+
+  mockPrismaReadAdCampaign(t, {
+    findFirst: async () => ({
+      authUserId: owner,
+      creative: { hasArtwork: true, sizes: ['tall', 'compact'] },
+      fundedPaise: 100n,
+      spentPaise: 0n,
+    }),
+  });
+
+  const app = Fastify();
+  t.after(() => app.close());
+  registerAdDeliveryMediaRoutes(app, { HODIVO_DIRECT_ADS_ENABLED: '1' });
+
+  for (const raw of ['{not json', '[]', JSON.stringify({ compact: 'bad' })]) {
+    const campaignId = randomUUID();
+    await writeAdArtwork('campaign', owner, campaignId, 'artwork.json', raw);
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/ad-delivery/media/${campaignId}/compact`,
+    });
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.headers['cache-control'], 'no-store');
+  }
+});
+
+test('computeCoverCrop returns centered cover coordinates for wide, tall, and exact ratios', () => {
+  // Wide -> square (1200x600 into 384x384): crop width to 600, centered at sx=300
+  assert.deepEqual(computeCoverCrop(1200, 600, 384, 384), {
+    sx: 300,
+    sy: 0,
+    sw: 600,
+    sh: 600,
+  });
+
+  // Tall -> wide (500x1000 into 600x240): target ratio 2.5, crop height to 200, centered at sy=400
+  assert.deepEqual(computeCoverCrop(500, 1000, 600, 240), {
+    sx: 0,
+    sy: 400,
+    sw: 500,
+    sh: 200,
+  });
+
+  // Exact ratio match (1200x1000 into 600x500): full source frame
+  assert.deepEqual(computeCoverCrop(1200, 1000, 600, 500), {
+    sx: 0,
+    sy: 0,
+    sw: 1200,
+    sh: 1000,
+  });
+
+  // Invalid dimensions fall back safely
+  assert.deepEqual(computeCoverCrop(0, 500, 600, 500), {
+    sx: 0,
+    sy: 0,
+    sw: 1,
+    sh: 500,
+  });
 });
