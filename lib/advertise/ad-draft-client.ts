@@ -2,6 +2,8 @@ import { fitImage } from '@/lib/prepare-file/image';
 import {
   AD_IMAGE_LIMIT_KB,
   AD_SIZES,
+  computeCoverCrop,
+  getAdSizeById,
   type AdFormat,
   type AdSizeId,
   type AdUploadSummary,
@@ -66,19 +68,23 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+async function loadImageBlob(
+  source: File | string,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  if (typeof source === 'string') {
+    const response = await fetch(source, signal ? { signal } : undefined);
+    if (!response.ok) throw new Error('Could not read the selected image.');
+    return response.blob();
+  }
+  return source;
+}
+
 export async function compressAdImage(
   source: File | string,
   signal?: AbortSignal,
 ): Promise<string> {
-  let blob: Blob;
-  if (typeof source === 'string') {
-    const response = await fetch(source, signal ? { signal } : undefined);
-    if (!response.ok) throw new Error('Could not read the selected image.');
-    blob = await response.blob();
-  } else {
-    blob = source;
-  }
-
+  const blob = await loadImageBlob(source, signal);
   signal?.throwIfAborted();
   const bitmap = await createImageBitmap(blob, {
     imageOrientation: 'from-image',
@@ -104,6 +110,62 @@ export async function compressAdImage(
   }
 }
 
+// Pre-crops each upload to the target placement's exact export dimensions before
+// JPEG compression so saved variants match live slots sharply and stay under the size cap.
+export async function cropAndCompressAdImage(
+  source: File | string,
+  targetSizeId: AdSizeId,
+  signal?: AbortSignal,
+): Promise<string> {
+  const blob = await loadImageBlob(source, signal);
+  signal?.throwIfAborted();
+  const bitmap = await createImageBitmap(blob, {
+    imageOrientation: 'from-image',
+  });
+  const canvas = document.createElement('canvas');
+  let croppedBitmap: ImageBitmap | null = null;
+  try {
+    const { exportWidthPx: targetWidth, exportHeightPx: targetHeight } =
+      getAdSizeById(targetSizeId);
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      throw new Error('Could not prepare the image canvas.');
+    }
+    const { sx, sy, sw, sh } = computeCoverCrop(
+      bitmap.width,
+      bitmap.height,
+      targetWidth,
+      targetHeight,
+    );
+    context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+    signal?.throwIfAborted();
+    croppedBitmap = await createImageBitmap(canvas);
+    const result = await fitImage(
+      croppedBitmap,
+      AD_IMAGE_TARGET_KB,
+      signal ?? new AbortController().signal,
+      undefined,
+      targetWidth,
+    );
+    if (result.blob.size > AD_IMAGE_LIMIT_KB * 1000) {
+      throw new Error('Choose a smaller image.');
+    }
+    const dataUrl = await blobToDataUrl(result.blob);
+    if (!dataUrl.startsWith(JPEG_DATA_URL_PREFIX)) {
+      throw new Error('Could not encode a JPEG.');
+    }
+    return dataUrl;
+  } finally {
+    croppedBitmap?.close();
+    canvas.width = 0;
+    bitmap.close();
+  }
+}
+
+// Generates a cropped JPEG only for selected sizes (using each size's custom upload
+// or the first uploaded image as a Meta/Instagram-style fallback) to avoid orphan keys.
 export async function persistAdDraft(
   id: string,
   creative: Omit<SavedAd, 'artwork'>,
@@ -111,14 +173,19 @@ export async function persistAdDraft(
 ) {
   const artwork: SavedAd['artwork'] = {};
   if (creative.format === 'image') {
-    for (const { id } of AD_SIZES) {
-      const upload = uploads[id];
-      if (!upload) continue;
-      if (upload.url.startsWith(JPEG_DATA_URL_PREFIX)) {
-        artwork[id] = upload.url;
+    const fallbackUpload =
+      AD_SIZES.map((size) => uploads[size.id]).find(
+        (upload) => upload !== null,
+      ) ?? null;
+    for (const sizeId of creative.sizes) {
+      const exactUpload = uploads[sizeId];
+      if (exactUpload?.url.startsWith(JPEG_DATA_URL_PREFIX)) {
+        artwork[sizeId] = exactUpload.url;
         continue;
       }
-      artwork[id] = await compressAdImage(upload.url);
+      const sourceUpload = exactUpload ?? fallbackUpload;
+      if (!sourceUpload) continue;
+      artwork[sizeId] = await cropAndCompressAdImage(sourceUpload.url, sizeId);
     }
   }
 

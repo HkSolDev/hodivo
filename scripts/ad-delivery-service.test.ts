@@ -5,6 +5,7 @@ import Fastify from 'fastify';
 import { VIEW_COST_PAISE } from '../lib/advertise/campaign-budget.js';
 import { prisma, prismaRead } from '../src/db.js';
 import {
+  HOUSE_PROMO_SHARE,
   STOP_WORDS,
   pickEligibleCampaign,
   placeDirectAd,
@@ -190,7 +191,7 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
       }),
   );
 
-  const placed = await placeDirectAd('sidebar', 'railways alp');
+  const placed = await placeDirectAd('sidebar', 'railways alp', () => 0.99);
   assert.deepEqual(placed, {
     deliveryId,
     size: 'tall',
@@ -201,7 +202,7 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
   });
 
   // Returns null when no eligible campaign exists for requested placement size.
-  assert.equal(await placeDirectAd('home-job'), null);
+  assert.equal(await placeDirectAd('home-job', undefined, () => 0.99), null);
 
   // Returns null when issueAdDelivery cannot lock an active funded campaign.
   mockProperty(
@@ -217,7 +218,29 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
         $queryRaw: async () => [],
       }),
   );
-  assert.equal(await placeDirectAd('sidebar'), null);
+  assert.equal(await placeDirectAd('sidebar', undefined, () => 0.99), null);
+});
+
+test('placeDirectAd returns null for house promo rotation share without querying or billing', async (t) => {
+  assert.equal(HOUSE_PROMO_SHARE, 0.25);
+  let findManyCalls = 0;
+  let txCalls = 0;
+
+  mockProperty(t, prismaRead, 'adCampaign', {
+    findMany: async () => {
+      findManyCalls++;
+      return [];
+    },
+  });
+  mockProperty(t, prisma, '$transaction', async () => {
+    txCalls++;
+    return null;
+  });
+
+  const placed = await placeDirectAd('sidebar', 'ssc cgl', () => 0);
+  assert.equal(placed, null);
+  assert.equal(findManyCalls, 0);
+  assert.equal(txCalls, 0);
 });
 
 test('recordDirectAdEvent omits destination when rejected and validates https destination for active/paused', async (t) => {

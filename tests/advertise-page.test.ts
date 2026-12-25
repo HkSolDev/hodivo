@@ -350,7 +350,8 @@ test('an image draft encodes artwork once and saves with PUT', async (t) => {
       tall: expectedJpeg,
     });
     assert.equal(toBlob.mock.callCount(), 1);
-    assert.equal(close.mock.callCount(), 1);
+    // Both the source bitmap and the cropped canvas bitmap must be closed.
+    assert.equal(close.mock.callCount(), 2);
     assert.deepEqual(createImageBitmapMock.mock.calls[0]?.arguments[1], {
       imageOrientation: 'from-image',
     });

@@ -200,11 +200,14 @@ function creativeHasArtwork(creative: unknown): boolean {
 }
 
 // Reads, parses, and decodes a single JPEG size variant from campaign artwork
-// storage, returning null when missing or invalid.
+// storage. allowFallback is enabled only on public delivery so existing
+// single-variant live campaigns keep rendering instead of 404ing while owner
+// and admin lookups remain exact.
 async function readAndDecodeCampaignArtwork(
   authUserId: string,
   campaignId: string,
   size: string,
+  allowFallback = false,
 ): Promise<Buffer | null> {
   let rawJson: string;
   try {
@@ -230,13 +233,58 @@ async function readAndDecodeCampaignArtwork(
   try {
     parsed = JSON.parse(rawJson);
   } catch {
+    console.warn(
+      JSON.stringify({
+        event: 'ad_campaign_artwork_invalid',
+        campaignId,
+        size,
+        reason: 'invalid_json',
+      }),
+    );
     return null;
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    console.warn(
+      JSON.stringify({
+        event: 'ad_campaign_artwork_invalid',
+        campaignId,
+        size,
+        reason: 'invalid_shape',
+      }),
+    );
     return null;
   }
-  const value = (parsed as Record<string, unknown>)[size];
-  return decodeJpegDataUrl(value);
+  const record = parsed as Record<string, unknown>;
+  const exact = decodeJpegDataUrl(record[size]);
+  if (exact) return exact;
+
+  if (allowFallback) {
+    for (const { id } of AD_SIZES) {
+      if (id === size) continue;
+      const fallback = decodeJpegDataUrl(record[id]);
+      if (fallback) {
+        console.warn(
+          JSON.stringify({
+            event: 'ad_campaign_artwork_fallback',
+            campaignId,
+            requestedSize: size,
+            fallbackSize: id,
+          }),
+        );
+        return fallback;
+      }
+    }
+  }
+
+  console.warn(
+    JSON.stringify({
+      event: 'ad_campaign_artwork_invalid',
+      campaignId,
+      size,
+      reason: 'missing_variants',
+    }),
+  );
+  return null;
 }
 
 // Reads and validates a single JPEG size variant from the owner's campaign
@@ -303,7 +351,7 @@ export async function getPublicCampaignArtwork(
       ? row.creative.sizes
       : null;
   if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
-  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size);
+  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size, true);
 }
 
 // Lists non-deleted campaigns for operator moderation from the read replica,

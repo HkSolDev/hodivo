@@ -11,6 +11,7 @@ import { useWorkspace } from '@/components/providers/workspace-provider';
 import { CreateAdButton } from '../create-ad-button';
 import {
   AD_SIZES,
+  buildAdImagePrompt,
   BUSINESS_NAME_MAX_LENGTH,
   DESCRIPTION_MAX_LENGTH,
   HEADLINE_MAX_LENGTH,
@@ -638,6 +639,12 @@ export function AdEditorWorkspace({
                   size={size}
                   upload={uploads[size.id]}
                   error={uploadErrors[size.id]}
+                  imagePrompt={buildAdImagePrompt(size.id, {
+                    headline,
+                    description,
+                    businessName,
+                    destinationUrl,
+                  })}
                   onSelectFile={(file) => handleSelectFile(size.id, file)}
                   onRemove={() => handleRemoveFile(size.id)}
                 />

@@ -241,10 +241,12 @@
 
 .sizeTile {
   display: flex;
-  align-items: flex-start;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
   min-height: var(--target);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--small-radius);
   background: var(--surface);
@@ -429,6 +431,19 @@
   height: 96px;
 }
 
+.previewWidthCompact .previewMediaBanner {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+}
+
+.previewWidthWide .previewMediaBanner {
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+}
+
 .previewPlaceholder {
   display: flex;
   align-items: center;
@@ -548,10 +563,6 @@
 @media (min-width: 760px) {
   .fieldPair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sizeTiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .tabLabelFull {

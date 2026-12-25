@@ -10,6 +10,8 @@ export interface AdSizeConfig {
   placementNote: string;
   aspectRatio: string | null;
   artworkHeightPx: number | null;
+  exportWidthPx: number;
+  exportHeightPx: number;
   previewMaxWidthPx: number;
 }
 
@@ -42,30 +44,36 @@ export const AD_SIZES: readonly AdSizeConfig[] = [
     id: 'tall',
     label: 'Tall card',
     shortLabel: 'Tall',
-    specLabel: '6:5 (600×500 example)',
+    specLabel: '6:5 (600×500)',
     placementNote: 'Job detail sidebar',
     aspectRatio: '6 / 5',
     artworkHeightPx: null,
+    exportWidthPx: 600,
+    exportHeightPx: 500,
     previewMaxWidthPx: 304,
   },
   {
     id: 'compact',
     label: 'Compact banner',
     shortLabel: 'Compact',
-    specLabel: '96px artwork height',
+    specLabel: '2:1 banner (640×320)',
     placementNote: 'Between exam results',
-    aspectRatio: null,
+    aspectRatio: '2 / 1',
     artworkHeightPx: 96,
+    exportWidthPx: 640,
+    exportHeightPx: 320,
     previewMaxWidthPx: 384,
   },
   {
     id: 'wide',
     label: 'Wide banner',
     shortLabel: 'Wide',
-    specLabel: '96px artwork height, wide',
+    specLabel: '5:2 wide (600×240)',
     placementNote: 'Below Papers catalogue',
-    aspectRatio: null,
+    aspectRatio: '5 / 2',
     artworkHeightPx: 96,
+    exportWidthPx: 600,
+    exportHeightPx: 240,
     previewMaxWidthPx: 640,
   },
 ];
@@ -159,4 +167,107 @@ export function resolvePreviewArtwork(
   return null;
 }
 
+// Computes a centered object-fit: cover crop rectangle so every exported banner
+// fills its target aspect ratio cleanly without stretching or letterboxing.
+export function computeCoverCrop(
+  srcWidth: number,
+  srcHeight: number,
+  targetWidth: number,
+  targetHeight: number,
+): { sx: number; sy: number; sw: number; sh: number } {
+  const validInputs =
+    Number.isFinite(srcWidth) &&
+    srcWidth > 0 &&
+    Number.isFinite(srcHeight) &&
+    srcHeight > 0 &&
+    Number.isFinite(targetWidth) &&
+    targetWidth > 0 &&
+    Number.isFinite(targetHeight) &&
+    targetHeight > 0;
+  const safeSrcW = Number.isFinite(srcWidth) && srcWidth > 0 ? srcWidth : 1;
+  const safeSrcH = Number.isFinite(srcHeight) && srcHeight > 0 ? srcHeight : 1;
+  if (!validInputs) {
+    return { sx: 0, sy: 0, sw: safeSrcW, sh: safeSrcH };
+  }
+
+  const srcRatio = safeSrcW / safeSrcH;
+  const targetRatio = targetWidth / targetHeight;
+
+  if (srcRatio > targetRatio) {
+    const sw = Math.min(safeSrcW, Math.max(1, safeSrcH * targetRatio));
+    const sx = Math.max(0, (safeSrcW - sw) / 2);
+    return { sx, sy: 0, sw, sh: safeSrcH };
+  }
+
+  if (srcRatio < targetRatio) {
+    const sh = Math.min(safeSrcH, Math.max(1, safeSrcW / targetRatio));
+    const sy = Math.max(0, (safeSrcH - sh) / 2);
+    return { sx: 0, sy, sw: safeSrcW, sh };
+  }
+
+  return { sx: 0, sy: 0, sw: safeSrcW, sh: safeSrcH };
+}
+
 export const AD_IMAGE_LIMIT_KB = 200;
+
+export interface AdImagePromptDetails {
+  headline: string;
+  description?: string;
+  businessName?: string;
+  destinationUrl?: string;
+}
+
+/**
+ * Builds a high-converting, copy-ready image-generation prompt tailored to a
+ * banner's exact export dimensions, placement context, and advertiser copy so
+ * advertisers with no designer can produce sharp, legible ad artwork in any
+ * external AI tool (ChatGPT, Gemini, Canva, Ideogram, etc.) at ₹0 API cost.
+ */
+export function buildAdImagePrompt(
+  sizeId: AdSizeId,
+  details: AdImagePromptDetails,
+): string {
+  const size = getAdSizeById(sizeId);
+  const ratio = size.specLabel.split(' ')[0];
+  const headline = details.headline.trim() || '[Your headline here]';
+  const business = details.businessName?.trim();
+  const description = details.description?.trim();
+  const domain = extractHostname(details.destinationUrl ?? '');
+
+  const isWide = sizeId === 'wide';
+  const isCompact = sizeId === 'compact';
+  const layoutGuidance = isWide
+    ? 'Horizontal split composition: primary headline and brand cue on the left 65%, clean relevant visual motif on the right 35%.'
+    : isCompact
+      ? 'Scroll-stopping feed card composition: bold headline in the upper-left focal area with a crisp supporting visual accent on the right, optimized for quick mobile thumb-scroll reading.'
+      : 'Vertical card composition: brand cue at top, bold 2–3 line headline in the upper-middle third, supporting visual in the lower third, clear breathing room on all sides.';
+
+  const lines = [
+    `Role: You are a senior performance-marketing art director designing a high-CTR digital display ad.`,
+    `Deliverable: One finished, ready-to-publish PNG/JPEG ad creative.`,
+    `Exact Canvas: ${size.exportWidthPx}×${size.exportHeightPx} px (strict ${ratio} aspect ratio).`,
+    `Placement Context: ${size.placementNote} on Hodivo (an Indian government exam, jobs, and mock-test platform viewed mostly on mobile in bright light).`,
+    '',
+    'Exact Text to Render (spell verbatim, zero typos, zero extra invented copy):',
+    `- Primary headline (dominant, highest contrast, readable at thumbnail size): "${headline}"`,
+  ];
+  if (description) {
+    lines.push(
+      `- Supporting line (secondary size, concise, crisp): "${description}"`,
+    );
+  }
+  if (business) {
+    lines.push(`- Brand name (clean subtle label): ${business}`);
+  }
+  if (domain) {
+    lines.push(`- Destination domain (small trust cue): ${domain}`);
+  }
+  lines.push(
+    '',
+    `Composition: ${layoutGuidance}`,
+    'Safe Zone: Keep all text and logos at least 10% inside every edge so nothing clips under responsive object-fit: cover cropping.',
+    'Visual Direction: Clean modern editorial aesthetic, strong foreground/background contrast (WCAG AA+ legibility), single clear focal point, restrained 2–3 color palette that stands out cleanly against both white and dark UI surfaces, crisp geometric sans-serif typography.',
+    'Do NOT include: watermarks, stock-photo badges, fake UI buttons or fake play icons, blurry gradients, cluttered collages, tiny unreadable footnotes, distorted letters, or any unrequested claims/discounts.',
+  );
+  return lines.join('\n');
+}
