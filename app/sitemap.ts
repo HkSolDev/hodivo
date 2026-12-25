@@ -91,6 +91,8 @@ export function buildSitemapEntries(
     { url: new URL('/papers', baseOrigin).href },
     { url: new URL('/mock-tests', baseOrigin).href },
     { url: new URL('/how-it-works', baseOrigin).href },
+    { url: new URL('/about', baseOrigin).href },
+    { url: new URL('/contact', baseOrigin).href },
     { url: new URL('/advertise', baseOrigin).href },
     { url: new URL('/privacy', baseOrigin).href },
     { url: new URL('/terms', baseOrigin).href },
