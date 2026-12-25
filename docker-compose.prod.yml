@@ -120,6 +120,7 @@ services:
       AFFILIATE_ENABLED: ${AFFILIATE_ENABLED:-false}
       AFFILIATE_DISABLED_PROVIDERS: ${AFFILIATE_DISABLED_PROVIDERS:-}
       AFFILIATE_EXCLUDED_EXAM_KEYS: ${AFFILIATE_EXCLUDED_EXAM_KEYS:-}
+      HODIVO_DIRECT_ADS_ENABLED: ${HODIVO_DIRECT_ADS_ENABLED:-1}
     depends_on:
       slave-db:
         condition: service_healthy
@@ -179,6 +180,9 @@ services:
       SITE_URL: ${SITE_URL:-https://hodivo.app}
       INGEST_TOKEN: ${INGEST_TOKEN:?Set INGEST_TOKEN in .env.ec2}
       INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      AFFILIATE_ENABLED: ${AFFILIATE_ENABLED:-false}
+      AFFILIATE_DISABLED_PROVIDERS: ${AFFILIATE_DISABLED_PROVIDERS:-}
+      AFFILIATE_EXCLUDED_EXAM_KEYS: ${AFFILIATE_EXCLUDED_EXAM_KEYS:-}
     volumes:
       - next_cache:/app/.next/cache
     depends_on:
