@@ -3,7 +3,7 @@ import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import { COMMUNITY_PLATFORMS } from '@/frontend/community-links';
 import styles from '../privacy/legal.module.css';
 
-const contactEmail = 'ads@alerts.hodivo.app';
+const contactEmail = 'contact@hodivo.app';
 
 export const metadata = publicPageMetadata({
   title: 'Contact Hodivo',

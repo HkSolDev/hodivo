@@ -118,7 +118,7 @@ export default function PrivacyPage() {
           <h2 className={styles.sectionTitle}>Privacy enquiries</h2>
           <p className={styles.body}>
             For privacy questions or requests, email{' '}
-            <a href="mailto:ads@alerts.hodivo.app">ads@alerts.hodivo.app</a>.
+            <a href="mailto:contact@hodivo.app">contact@hodivo.app</a>.
           </p>
         </section>
       </div>
