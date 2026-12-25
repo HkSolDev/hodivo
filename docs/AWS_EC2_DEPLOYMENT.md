@@ -82,7 +82,7 @@ Workflow: [`.github/workflows/publish-ec2-images.yml`](../.github/workflows/publ
      - Runs `up -d --no-deps --wait --wait-timeout 120 aptus-api frontend`, then `up -d --no-deps sync-worker` (no `--wait`, since `sync-worker` disables Docker healthcheck).
      - Polls `hodivo-sync-worker` logs for `sync-worker listening on hodivo:sync:v1`.
      - On any failure, automatically restores `.env.ec2.prev`, restarts previous containers, and logs `ROLLBACK_OK` or `ROLLBACK_FAILED`.
-     - After success, runs `docker image prune -af --filter "until=168h" || echo "PRUNE_WARNING"`.
+     - After success, runs `docker image prune -af || echo "PRUNE_WARNING"`.
 
 ### Caveats for Future Changes
 
