@@ -9,6 +9,7 @@ import {
   extractStudyRecommendations,
   validateStudyRecommendation,
 } from '../lib/study-resource-validation.js';
+import { publishPendingOutbox } from '../lib/sync-outbox.js';
 
 export function registerImportStudyResourcesRoute(
   app: FastifyInstance,
@@ -54,6 +55,12 @@ export function registerImportStudyResourcesRoute(
           });
         }
       }
+      // A failed publish stays pending in the outbox and is retried later.
+      await publishPendingOutbox({
+        database,
+        env,
+        entityTypes: ['SOURCE'],
+      }).catch(() => undefined);
       const failed = results.filter((r) => r.status === 'FAILED').length;
       return reply.send({
         succeeded: results.length - failed,

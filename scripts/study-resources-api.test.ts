@@ -17,9 +17,10 @@ function fakeDatabase() {
   const offers = new Map<string, { resourceId: string; url: string }>();
   const links = new Map<string, string>();
   const tx = {
+    syncOutbox: { create: async () => ({}) },
     post: {
       findUnique: async ({ where }: { where: { id: string } }) =>
-        where.id === 'post-1' ? { id: 'post-1' } : null,
+        where.id === 'post-1' ? { id: 'post-1', sourceId: 's1' } : null,
     },
     studyResourceProvider: { upsert: async () => ({}) },
     studyResourceOffer: {

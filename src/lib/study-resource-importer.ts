@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/index.js';
 import { buildAmazonProductUrl } from './affiliate-recommendations.js';
 import { ImportRequestError } from './researched-jobs-validation.js';
+import { recordSourceSyncOutbox } from './sync-outbox.js';
 import type { StudyRecommendationInput } from './study-resource-validation.js';
 
 const PROVIDER_KEY = 'amazon';
@@ -17,7 +18,7 @@ export async function saveStudyRecommendation(
   return database.$transaction(async (tx) => {
     const post = await tx.post.findUnique({
       where: { id: input.postId },
-      select: { id: true },
+      select: { id: true, sourceId: true },
     });
     if (!post) throw new ImportRequestError(404, 'No job has this postId.');
 
@@ -52,6 +53,7 @@ export async function saveStudyRecommendation(
       update: shown,
       create: { ...link, ...shown },
     });
+    await recordSourceSyncOutbox(tx, post.sourceId);
     return { resourceId: offer.resourceId };
   });
 }
