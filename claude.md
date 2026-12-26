@@ -6,6 +6,17 @@ Follow the project-wide rules in `.cursor/rules/aptus-coding-safety.mdc` for
 scope, security, privacy, quality, and the required change checklist. The
 Hodivo-specific architecture and learning guidance below remains in force.
 
+## Agents and pull requests
+
+- Before assigning work to another agent or opening a PR, read `AGENTS.md`.
+- No automatic AI review on pull requests; review only when the developer asks.
+- Before pushing, run the Prettier check on every file in the PR.
+- Use the team in `docs/agents/MODEL_ROUTING.md` without being asked, and say
+  in one line who got what.
+- For every task, ask the developer for four things before starting, unless
+  already given: goal, limit, proof, and stop point. They are learning to brief
+  AI this way.
+
 ## What this is
 
 An eligibility-matching tool for Indian government job notifications (SSC, PSU,
@@ -63,7 +74,15 @@ infra speculatively because a company "might" use it. See
   it — do not add these speculatively. Vector search is the wrong tool for
   eligibility matching regardless of scale: eligibility is exact
   numeric/categorical comparison, not semantic similarity.
-- Hosting: Vercel (`hodivo.app` frontend) + Coolify/Docker on `akash9568` (`aptus-api`, `hodivo-sync-worker`, `hodivo-slave-db`) + Neon PostgreSQL
+- Hosting: Cloudflare Tunnel → one AWS EC2 server running Docker Compose (frontend, API, sync worker, replica database, Redis) + Neon PostgreSQL for writes; scraping runs on `akash9568`. See `docs/AWS_EC2_DEPLOYMENT.md`
+
+## Email
+
+- Send outreach from `contact@hodivo.app` through Brevo. Never send it from
+  the developer's personal Gmail.
+- Cloudflare Email Routing forwards incoming mail for `contact@hodivo.app`.
+- Keep cold outreach off Resend. Resend sends job alerts from
+  `alerts.hodivo.app`, and its 100-emails-a-day quota is shared.
 
 ## Hard rules for extraction schema
 

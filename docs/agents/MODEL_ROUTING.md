@@ -1,0 +1,91 @@
+# Model routing
+
+The team list, for whoever is assigning work. Pick from here without asking the
+user. Small fixes use the defaults in the root `AGENTS.md`.
+
+Lists checked on 2026-12-26. No model was test-called, and the picks are starting
+recommendations. Run `agy models` or `opencode models`, or open `/model` in
+Codex, before an assignment. If a model is missing or rate limited, take the next
+one in the same cell below.
+
+## Pick by work and level
+
+| Work                              | `low`                 | `medium`                  | `high`                         |
+| --------------------------------- | --------------------- | ------------------------- | ------------------------------ |
+| Search, logs, summaries           | Haiku 5.5, Hy4 Flash  | Haiku 5.5, Hy4 Flash      | Sonnet 5.6, Neon               |
+| Boilerplate, tests, scripts       | DeepSeek Flash, Qwen3 | DeepSeek Flash, Helium    | Hydrogen                       |
+| Backend, API, database            | Hydrogen              | Carbon, Hydrogen          | Carbon, GPT-6.2 Sol, Opus      |
+| Other feature code                | Hydrogen              | Hydrogen, Sonnet 5.6      | GPT-6.2 Sol, Neon, Opus        |
+| UI, CSS, browser checks           | Helium                | Helium, GPT-6.1 Terra     | GPT-6.1 Terra                  |
+| Independent review                | GPT-6 Luna            | GPT-6.1 Terra, Sonnet 5.6 | GPT-6.2 Sol, Opus              |
+| Architecture, security, hard bugs | Not suitable          | Opus                      | GPT-6.3 Astra, Fable 5.2, Opus |
+
+- `low`: the change and the file are known, and a command can prove the result.
+- `medium`: ordinary feature work and clear bugs. Start here if unsure.
+- `high`: unknown cause, design decisions, security, money, concurrency, or a
+  failed `medium` attempt. Go above `high` only after `high` fails.
+
+## Models
+
+**Codex** (subscription): `codex exec -m <id> -c model_reasoning_effort=<level>`.
+Set the level every time.
+
+- `gpt-6.3-astra`: hardest engineering, security, root cause. Use sparingly.
+- `gpt-6.2-sol`: everyday coding and multi-file review.
+- `gpt-6.1-terra`: scoped review, screenshots, UI debugging, computer use.
+- `gpt-6-luna`: cheap, high-volume and simple checks.
+
+**Claude Code:** `claude -p --model <id> --effort <level>`, or a subagent with
+`model` and `effort`. Levels `low` to `max`.
+
+- `claude-fable-5-2`: strongest; demanding, long-running work.
+- `claude-opus-5-6`: architecture, long coding tasks, deep review.
+- `claude-sonnet-5-6`: balanced coding, review and management.
+- `claude-haiku-5-5`: fast and cheap search, sorting, extraction.
+
+**Antigravity (AGY):** `agy --model <id>`.
+
+- `gemini-4-hydrogen-<low|medium|high>`: daily coding.
+- `gemini-helium-<low|medium|high>`: fast focused checks and browser work.
+
+These are on the user's other account, which has hit its limit. Use them only
+when `agy models` lists them:
+
+- Gemini Neon (`low` to `xhigh`): cross-cutting, full-stack work.
+- Gemini Carbon (`low` to `high`): backend, infrastructure, pipelines.
+- Claude Opus 5.5 (`low`, `medium`, `high`, `max`) and Claude Sonnet 5.5
+  (levels not listed): where this file says Opus or Sonnet.
+- Gemini Orchestrator: planner plus executor; set each role's level in `/model`.
+
+**Kiro** (own credits): `kiro-cli chat --model <id> --effort <level>`. Cheapest
+first: `qwen3-coder-next`, `minimax-m2.1`, `deepseek-3.2`, `minimax-m2.5`,
+`claude-haiku-4.5`, `glm-5`, `claude-sonnet-4.5`.
+
+**OpenCode free models:** `opencode run -m opencode/<id>#<level>`. Give them
+`low`, `medium` and `high` work. The local catalog does not show every level, so
+check the picker; "catalog" below is what it showed.
+
+| ID                            | Private code | Catalog levels       | Best for                       |
+| ----------------------------- | ------------ | -------------------- | ------------------------------ |
+| `deepseek-v4.1-flash-free`    | Yes          | `low`, `high`, `max` | Scoped code and review         |
+| `hy4-flash-free`              | Yes          | `none`, `high`       | Large context, images          |
+| `mimo-v2.6-flash-free`        | Yes          | None listed          | Multimodal coding              |
+| `muse-ember-1.1-free`         | No           | `minimal` to `max`   | Large context; kept 30 days    |
+| `flint-v1.1-free`             | No           | None listed          | Tool-calling code              |
+| `nemotron-3.5-super-vl-free`  | No           | `none` to `xhigh`    | Screenshots and layout; logged |
+| `nemotron-3.5-lightning-free` | No           | None listed          | Fast simple checks; logged     |
+| `big-pickle`, `iceman-free`   | No           | None listed          | Unknown models; low risk only  |
+
+`jev-1.13-free` (a decision model) and `tidepool-alpha-free` are not in the CLI
+list and have no assigned work.
+
+## Rules
+
+- **Private code** means anything not already public. Send it only to Claude
+  Code, Codex, AGY, Kiro, or an OpenCode model marked "Yes". Never send secrets
+  or `.env` files to any model.
+- **Cheapest that can pass first time.** Free models and Kiro's low multipliers
+  go before Astra, Fable or Opus.
+- **Reviewer from a different model family** than the coder.
+- Other providers, including paid OpenCode providers, are not on the team until
+  the user approves them.
