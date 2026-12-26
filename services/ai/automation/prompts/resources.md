@@ -18,7 +18,7 @@ Return ONLY {"papers":[{"title":str,"year":int,"stageOrPaper":str|null,"language
 ## VIDEO_QUERIES
 
 You are writing requests for the YouTube Data API search.list method, to find free lessons for this job's syllabus.
-Write at most 4 requests, each for a different syllabus subject, most exam-relevant first. Skip interview and profile preparation.
+Write one request for every syllabus subject (at most 8, most exam-relevant first). Skip interview and profile preparation.
 
 - "q": plain search terms, 3 to 7 words, the way a student types: the subject or its best-known topic plus "complete lecture" or
   "one shot". Use a well-known exam name only when it helps (RJS, RPSC, UGC NET). Never a person, office or long job title.
@@ -28,7 +28,7 @@ Write at most 4 requests, each for a different syllabus subject, most exam-relev
 
 ## VIDEOS
 
-Below are real YouTube search results. Pick at most 5 that would genuinely help prepare for this job, each for a different topic.
+Below are real YouTube search results. Pick videos so that every syllabus subject has one: the best single video per subject, at most 8 in total.
 Judge by title, channel, description, views and length. Prefer full lessons from established teaching channels over very short clips. Reject promotions, news, shorts, unrelated subjects and videos for a different exam.
 Fewer is better than a weak match. Use only videoId values from the list.
 Set "topic" to the exact syllabus subject the video teaches. Cover as many different subjects as you can; skip a video that fits none.

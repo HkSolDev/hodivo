@@ -5,9 +5,9 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 API = "https://www.googleapis.com/youtube/v3/"
-# By default a project gets 100 search calls a day, so each job uses few.
+# By default a project gets 100 search calls a day, so one job may use at most this many.
 # https://developers.google.com/youtube/v3/determine_quota_cost
-MAX_QUERIES = 4
+MAX_QUERIES = 8
 # https://developers.google.com/youtube/v3/docs/search/list
 SEARCH = {"part": "snippet", "type": "video", "maxResults": 15, "regionCode": "IN", "relevanceLanguage": "hi", "safeSearch": "strict", "videoEmbeddable": "true"}
 
@@ -59,4 +59,4 @@ def picked_videos(rows, found, dropped):
         videos.append({"url": url, "title": video["title"], "channel": video["channel"],
                        # The job page filters videos by this list.
                        "topics": [row["topic"]] if isinstance(row.get("topic"), str) else []})
-    return videos[:5]
+    return videos[:MAX_QUERIES]
