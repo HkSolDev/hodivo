@@ -42,15 +42,17 @@ Verified email addresses only, unsubscribed people left out. In order:
 2. Saved job closing within 3 days (one reminder).
 3. New jobs that fit qualification and age (needs a profile).
 4. Other new jobs, closing soonest first.
-5. New mock tests, those for a saved or applied exam first.
+5. Other new results and admit cards.
 
 At most 8 items. Nothing new means no email. Closed jobs are never sent. Without a profile, step 3 is
 skipped and the email links to the profile page.
 
-## Also try
+## Also try (promotion)
 
-One per email, in turn, not counted in the 8: photo and signature resize (`/tools/prepare-file`),
-mock test, typing practice, previous papers.
+At most 2, below the updates, not counted in the 8. New papers and mock tests come first, those for a
+saved or applied exam before others. With none new, photo and signature resize
+(`/tools/prepare-file`), typing practice, mock tests and previous papers take turns. No email is sent
+with promotion only.
 
 ## AI
 
