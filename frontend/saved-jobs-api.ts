@@ -62,7 +62,7 @@ export function isValidIsoDateTime(value: unknown): value is string {
   return !Number.isNaN(Date.parse(value));
 }
 
-function validateSavedJobItem(raw: unknown): SavedJobItem {
+export function validateSavedJobItem(raw: unknown): SavedJobItem {
   if (!isRecord(raw)) {
     throw new Error('Aptus returned an invalid saved job format.');
   }

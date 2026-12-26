@@ -1,0 +1,4187 @@
+{
+  "exam": {
+    "groupId": "ssc",
+    "groupLabel": "SSC",
+    "examKey": "ssc-cgl",
+    "examName": "SSC CGL",
+    "examFullName": "Staff Selection Commission Combined Graduate Level Examination"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+    "setSlug": "2024-tier-2-paper-1-2025-01-20",
+    "title": "SSC CGL 2024 Tier-II Paper 1 · 20 Jan 2025 (141 questions)",
+    "examCycleYear": 2024,
+    "stageId": "tier-2",
+    "stageLabel": "Tier II",
+    "paperTypeId": "paper-1",
+    "paperTypeLabel": "Paper 1",
+    "sittingDate": "2025-01-20",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "ssc-cgl-2024-t2-p1-20250120-q2",
+    "ssc-cgl-2024-t2-p1-q3",
+    "ssc-cgl-2024-t2-p1-20250120-q4",
+    "ssc-cgl-2024-t2-p1-q5",
+    "ssc-cgl-2024-t2-p1-20250120-q6",
+    "ssc-cgl-2024-t2-p1-q7",
+    "ssc-cgl-2024-t2-p1-20250120-q8",
+    "ssc-cgl-2024-t2-p1-20250120-q9",
+    "ssc-cgl-2024-t2-p1-20250120-q10",
+    "ssc-cgl-2024-t2-p1-20250120-q11",
+    "ssc-cgl-2024-t2-p1-20250120-q12",
+    "ssc-cgl-2024-t2-p1-20250120-q13",
+    "ssc-cgl-2024-t2-p1-20250120-q14",
+    "ssc-cgl-2024-t2-p1-20250120-q15",
+    "ssc-cgl-2024-t2-p1-20250120-q16",
+    "ssc-cgl-2024-t2-p1-20250120-q18",
+    "ssc-cgl-2024-t2-p1-20250120-q19",
+    "ssc-cgl-2024-t2-p1-20250120-q20",
+    "ssc-cgl-2024-t2-p1-20250120-q21",
+    "ssc-cgl-2024-t2-p1-20250120-q22",
+    "ssc-cgl-2024-t2-p1-20250120-q23",
+    "ssc-cgl-2024-t2-p1-20250120-q24",
+    "ssc-cgl-2024-t2-p1-20250120-q25",
+    "ssc-cgl-2024-t2-p1-20250120-q26",
+    "ssc-cgl-2024-t2-p1-20250120-q27",
+    "ssc-cgl-2024-t2-p1-20250120-q28",
+    "ssc-cgl-2024-t2-p1-20250120-q29",
+    "ssc-cgl-2024-t2-p1-20250120-q30",
+    "ssc-cgl-2024-t2-p1-20250120-q32",
+    "ssc-cgl-2024-t2-p1-20250120-q33",
+    "ssc-cgl-2024-t2-p1-20250120-q34",
+    "ssc-cgl-2024-t2-p1-20250120-q35",
+    "ssc-cgl-2024-t2-p1-20250120-q38",
+    "ssc-cgl-2024-t2-p1-20250120-q39",
+    "ssc-cgl-2024-t2-p1-20250120-q40",
+    "ssc-cgl-2024-t2-p1-20250120-q41",
+    "ssc-cgl-2024-t2-p1-20250120-q42",
+    "ssc-cgl-2024-t2-p1-20250120-q43",
+    "ssc-cgl-2024-t2-p1-20250120-q44",
+    "ssc-cgl-2024-t2-p1-q45",
+    "ssc-cgl-2024-t2-p1-20250120-q46",
+    "ssc-cgl-2024-t2-p1-20250120-q47",
+    "ssc-cgl-2024-t2-p1-20250120-q49",
+    "ssc-cgl-2024-t2-p1-20250120-q50",
+    "ssc-cgl-2024-t2-p1-20250120-q51",
+    "ssc-cgl-2024-t2-p1-20250120-q53",
+    "ssc-cgl-2024-t2-p1-20250120-q54",
+    "ssc-cgl-2024-t2-p1-20250120-q56",
+    "ssc-cgl-2024-t2-p1-20250120-q58",
+    "ssc-cgl-2024-t2-p1-20250120-q59",
+    "ssc-cgl-2024-t2-p1-20250120-q60",
+    "ssc-cgl-2024-t2-p1-20250120-q61",
+    "ssc-cgl-2024-t2-p1-20250120-q62",
+    "ssc-cgl-2024-t2-p1-20250120-q63",
+    "ssc-cgl-2024-t2-p1-q64",
+    "ssc-cgl-2024-t2-p1-20250120-q65",
+    "ssc-cgl-2024-t2-p1-20250120-q66",
+    "ssc-cgl-2024-t2-p1-20250120-q67",
+    "ssc-cgl-2024-t2-p1-20250120-q68",
+    "ssc-cgl-2024-t2-p1-20250120-q69",
+    "ssc-cgl-2024-t2-p1-20250120-q70",
+    "ssc-cgl-2024-t2-p1-20250120-q71",
+    "ssc-cgl-2024-t2-p1-q72",
+    "ssc-cgl-2024-t2-p1-20250120-q73",
+    "ssc-cgl-2024-t2-p1-20250120-q74",
+    "ssc-cgl-2024-t2-p1-20250120-q75",
+    "ssc-cgl-2024-t2-p1-q76",
+    "ssc-cgl-2024-t2-p1-20250120-q77",
+    "ssc-cgl-2024-t2-p1-20250120-q78",
+    "ssc-cgl-2024-t2-p1-20250120-q79",
+    "ssc-cgl-2024-t2-p1-20250120-q80",
+    "ssc-cgl-2024-t2-p1-20250120-q81",
+    "ssc-cgl-2024-t2-p1-20250120-q82",
+    "ssc-cgl-2024-t2-p1-20250120-q83",
+    "ssc-cgl-2024-t2-p1-20250120-q84",
+    "ssc-cgl-2024-t2-p1-20250120-q85",
+    "ssc-cgl-2024-t2-p1-20250120-q86",
+    "ssc-cgl-2024-t2-p1-20250120-q87",
+    "ssc-cgl-2024-t2-p1-20250120-q88",
+    "ssc-cgl-2024-t2-p1-20250120-q89",
+    "ssc-cgl-2024-t2-p1-20250120-q90",
+    "ssc-cgl-2024-t2-p1-20250120-q91",
+    "ssc-cgl-2024-t2-p1-20250120-q92",
+    "ssc-cgl-2024-t2-p1-20250120-q93",
+    "ssc-cgl-2024-t2-p1-20250120-q94",
+    "ssc-cgl-2024-t2-p1-20250120-q95",
+    "ssc-cgl-2024-t2-p1-20250120-q96",
+    "ssc-cgl-2024-t2-p1-20250120-q97",
+    "ssc-cgl-2024-t2-p1-20250120-q98",
+    "ssc-cgl-2024-t2-p1-20250120-q99",
+    "ssc-cgl-2024-t2-p1-20250120-q100",
+    "ssc-cgl-2024-t2-p1-20250120-q101",
+    "ssc-cgl-2024-t2-p1-20250120-q102",
+    "ssc-cgl-2024-t2-p1-20250120-q103",
+    "ssc-cgl-2024-t2-p1-20250120-q104",
+    "ssc-cgl-2024-t2-p1-20250120-q105",
+    "ssc-cgl-2024-t2-p1-20250120-q106",
+    "ssc-cgl-2024-t2-p1-20250120-q107",
+    "ssc-cgl-2024-t2-p1-20250120-q108",
+    "ssc-cgl-2024-t2-p1-20250120-q109",
+    "ssc-cgl-2024-t2-p1-20250120-q110",
+    "ssc-cgl-2024-t2-p1-20250120-q111",
+    "ssc-cgl-2024-t2-p1-20250120-q112",
+    "ssc-cgl-2024-t2-p1-20250120-q113",
+    "ssc-cgl-2024-t2-p1-20250120-q114",
+    "ssc-cgl-2024-t2-p1-20250120-q115",
+    "ssc-cgl-2024-t2-p1-20250120-q116",
+    "ssc-cgl-2024-t2-p1-20250120-q117",
+    "ssc-cgl-2024-t2-p1-20250120-q118",
+    "ssc-cgl-2024-t2-p1-20250120-q119",
+    "ssc-cgl-2024-t2-p1-20250120-q120",
+    "ssc-cgl-2024-t2-p1-20250120-q121",
+    "ssc-cgl-2024-t2-p1-20250120-q122",
+    "ssc-cgl-2024-t2-p1-20250120-q123",
+    "ssc-cgl-2024-t2-p1-20250120-q124",
+    "ssc-cgl-2024-t2-p1-20250120-q125",
+    "ssc-cgl-2024-t2-p1-20250120-q126",
+    "ssc-cgl-2024-t2-p1-20250120-q127",
+    "ssc-cgl-2024-t2-p1-20250120-q128",
+    "ssc-cgl-2024-t2-p1-20250120-q129",
+    "ssc-cgl-2024-t2-p1-20250120-q130",
+    "ssc-cgl-2024-t2-p1-20250120-q131",
+    "ssc-cgl-2024-t2-p1-20250120-q132",
+    "ssc-cgl-2024-t2-p1-20250120-q133",
+    "ssc-cgl-2024-t2-p1-20250120-q134",
+    "ssc-cgl-2024-t2-p1-20250120-q135",
+    "ssc-cgl-2024-t2-p1-20250120-q136",
+    "ssc-cgl-2024-t2-p1-20250120-q137",
+    "ssc-cgl-2024-t2-p1-20250120-q138",
+    "ssc-cgl-2024-t2-p1-20250120-q139",
+    "ssc-cgl-2024-t2-p1-20250120-q140",
+    "ssc-cgl-2024-t2-p1-20250120-q141",
+    "ssc-cgl-2024-t2-p1-20250120-q142",
+    "ssc-cgl-2024-t2-p1-20250120-q143",
+    "ssc-cgl-2024-t2-p1-20250120-q144",
+    "ssc-cgl-2024-t2-p1-20250120-q145",
+    "ssc-cgl-2024-t2-p1-20250120-q146",
+    "ssc-cgl-2024-t2-p1-20250120-q147",
+    "ssc-cgl-2024-t2-p1-20250120-q148",
+    "ssc-cgl-2024-t2-p1-20250120-q149",
+    "ssc-cgl-2024-t2-p1-20250120-q150"
+  ],
+  "questions": [
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q2",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 2,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "pipes-and-cisterns",
+      "language": "en",
+      "prompt": "A tank when full can be emptied by an outlet pipe A in 5.6 hours, while an\ninlet pipe B can fill the same empty tank in 7 hours. If pipes A and B are\nturned on alternatively for 1 hour each starting with pipe A when the tank is\nfull, how long will it take to empty the tank?",
+      "options": [
+        {
+          "id": "a",
+          "text": "56 hours"
+        },
+        {
+          "id": "b",
+          "text": "55 hours"
+        },
+        {
+          "id": "c",
+          "text": "48 hours"
+        },
+        {
+          "id": "d",
+          "text": "47 hours"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q4",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 4,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "In a circle centered at O, a diameter AB is extended to a point C outside the circle. CD is a tangent at point D on the circle. If CD = 7√3 cm and ∠ DBC = 120°, then the length of the diameter of the circle is equal to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "16 cm"
+        },
+        {
+          "id": "b",
+          "text": "20 cm"
+        },
+        {
+          "id": "c",
+          "text": "18 cm"
+        },
+        {
+          "id": "d",
+          "text": "14 cm"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q6",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 6,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "If cos 27° = p/q, then find the value of cosec 27° - cos 63°.",
+      "options": [
+        {
+          "id": "a",
+          "text": "p/(q√(q² - p²))"
+        },
+        {
+          "id": "b",
+          "text": "p²/(q√(q² - p²))"
+        },
+        {
+          "id": "c",
+          "text": "q/(p√(q² - p²))"
+        },
+        {
+          "id": "d",
+          "text": "q²/(p√(q² - p²))"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q8",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 8,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "Simplify (5z - 7y)² + (7z + 5y)² - 49z²",
+      "options": [
+        {
+          "id": "a",
+          "text": "30z² + 83y²"
+        },
+        {
+          "id": "b",
+          "text": "35z² + 70y²"
+        },
+        {
+          "id": "c",
+          "text": "26z² + 82y²"
+        },
+        {
+          "id": "d",
+          "text": "25z² + 74y²"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q9",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 9,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "Let PQR be a right angled triangle, right-angled at R. Let PQ = 29 cm, QR = 21 cm and ∠ Q = θ. Find the value of cos²θ - sin²θ.",
+      "options": [
+        {
+          "id": "a",
+          "text": "41/841"
+        },
+        {
+          "id": "b",
+          "text": "841/41"
+        },
+        {
+          "id": "c",
+          "text": "840/40"
+        },
+        {
+          "id": "d",
+          "text": "40/840"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q10",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 10,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simplification-powers-and-surds",
+      "language": "en",
+      "prompt": "((a^5 × b³ × c^7))/((a^4 × b^8 × c^9)) in simplified form is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "(a^{-1}) × (b^4) × (c^{-5})"
+        },
+        {
+          "id": "b",
+          "text": "(a^1) × (b^{-5}) × (c^{-2})"
+        },
+        {
+          "id": "c",
+          "text": "(a^{-3}) × (b^{-10}) × (c^{-4})"
+        },
+        {
+          "id": "d",
+          "text": "(a^6) × (b^6) × (c^{-4})"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q11",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 11,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "divisibility-and-remainders",
+      "language": "en",
+      "prompt": "Which number among 38211, 38121, 32118, and 31128 is divisible by 24?",
+      "options": [
+        {
+          "id": "a",
+          "text": "32118"
+        },
+        {
+          "id": "b",
+          "text": "38121"
+        },
+        {
+          "id": "c",
+          "text": "38211"
+        },
+        {
+          "id": "d",
+          "text": "31128"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q12",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 12,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "races",
+      "language": "en",
+      "prompt": "P and Q take part in 400 m race. P runs at 12 km/hr. P gives Q a start of 20\nm and still beats him by 13 seconds. The speed of Q is:\n(Round up to two decimal places.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "10.87 km/hr"
+        },
+        {
+          "id": "b",
+          "text": "10.29 km/hr"
+        },
+        {
+          "id": "c",
+          "text": "11.38 km/hr"
+        },
+        {
+          "id": "d",
+          "text": "11.61 km/hr"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q13",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 13,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "The ratio of the ages of two friends is 4 : 3 which will become 6 : 5 after 4\nyears. What will be the sum of their ages (in years) after 22 years from\nnow?",
+      "options": [
+        {
+          "id": "a",
+          "text": "50"
+        },
+        {
+          "id": "b",
+          "text": "52"
+        },
+        {
+          "id": "c",
+          "text": "56"
+        },
+        {
+          "id": "d",
+          "text": "58"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q14",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 14,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "trigonometry",
+      "language": "en",
+      "prompt": "If sin A = 5/13, then find the value of (cos A - 2tan A)/(sin A + 3tan A).",
+      "options": [
+        {
+          "id": "a",
+          "text": "11/255"
+        },
+        {
+          "id": "b",
+          "text": "13/255"
+        },
+        {
+          "id": "c",
+          "text": "12/255"
+        },
+        {
+          "id": "d",
+          "text": "14/255"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q15",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 15,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "profit-and-loss",
+      "language": "en",
+      "prompt": "A man sells a mobile phone for ₹680 and loses something. If he had sold it\nfor ₹1070, his gain would have been double the former loss. The cost price\n(in ₹) of the mobile phone is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "820"
+        },
+        {
+          "id": "b",
+          "text": "830"
+        },
+        {
+          "id": "c",
+          "text": "810"
+        },
+        {
+          "id": "d",
+          "text": "800"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q16",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 16,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "cone-and-frustum",
+      "language": "en",
+      "prompt": "If the diameter of the base of a cone is 56 cm and its curved surface area is\n3080 cm2, then what will be its volume (in cm3)? (Use π = 22/7)",
+      "options": [
+        {
+          "id": "a",
+          "text": "12250"
+        },
+        {
+          "id": "b",
+          "text": "14670"
+        },
+        {
+          "id": "c",
+          "text": "17248"
+        },
+        {
+          "id": "d",
+          "text": "15391"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q18",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 18,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "Find the median of the following data.\nClass interval 0 – 20 20 – 40 40 – 60 60 – 80 80 - 100\nFrequency 9 16 24 15 4",
+      "options": [
+        {
+          "id": "a",
+          "text": "55"
+        },
+        {
+          "id": "b",
+          "text": "50"
+        },
+        {
+          "id": "c",
+          "text": "58"
+        },
+        {
+          "id": "d",
+          "text": "47.5"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q19",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 19,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "Two years ago, the population of a town was 9487500. Due to migration to\nbig cities, it decreases every year at the rate of 8%. The present population\nof the town is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "8070120"
+        },
+        {
+          "id": "b",
+          "text": "8030220"
+        },
+        {
+          "id": "c",
+          "text": "9060110"
+        },
+        {
+          "id": "d",
+          "text": "7060320"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q20",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 20,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ratio-and-proportion",
+      "language": "en",
+      "prompt": "Adi and Dia together have ₹1,440. If\nof Adi's amount is equal to\nof\nDia's amount, how much amount does Dia have?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹464"
+        },
+        {
+          "id": "b",
+          "text": "₹540"
+        },
+        {
+          "id": "c",
+          "text": "₹512"
+        },
+        {
+          "id": "d",
+          "text": "₹480"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q21",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 21,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "hcf-and-lcm",
+      "language": "en",
+      "prompt": "The LCM of 2³ × 9² × 13, 2² × 13² × 19 and 9³ × 13² × 19² is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "2³ × 9³ × 13² × 19²"
+        },
+        {
+          "id": "b",
+          "text": "2² × 9³ × 13 × 19²"
+        },
+        {
+          "id": "c",
+          "text": "2² × 9² × 13² × 19³"
+        },
+        {
+          "id": "d",
+          "text": "2³ × 9² × 13² × 19"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q22",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 22,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "mixtures-and-alligation",
+      "language": "en",
+      "prompt": "8 kg of maize costing ₹51 per kg, is mixed with 9 kg of maize costing ₹68\nper kg. The average per kg price of mixed maize is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹60"
+        },
+        {
+          "id": "b",
+          "text": "₹61"
+        },
+        {
+          "id": "c",
+          "text": "₹59"
+        },
+        {
+          "id": "d",
+          "text": "₹58"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q23",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 23,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "simple-interest",
+      "language": "en",
+      "prompt": "Find the simple interest (in ₹) on ₹2000 at 6.5% per annum rate of interest\nfor the period from 13 February 2023 to 27 April 2023",
+      "options": [
+        {
+          "id": "a",
+          "text": "24"
+        },
+        {
+          "id": "b",
+          "text": "25"
+        },
+        {
+          "id": "c",
+          "text": "26"
+        },
+        {
+          "id": "d",
+          "text": "27"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q24",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 24,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "The age of some students is given in years as 12, 13, 16, 18,14, 19, 13, 17,\n15 and 11. The median age (in years) of the students is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "14"
+        },
+        {
+          "id": "b",
+          "text": "14.5"
+        },
+        {
+          "id": "c",
+          "text": "13.5"
+        },
+        {
+          "id": "d",
+          "text": "15"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q25",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 25,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "discount-and-marked-price",
+      "language": "en",
+      "prompt": "Murlidhar, the owner of a grocery store, offers a discount scheme 'buy 5\nwater bottles get 1 for free' to his customers. What is the effective\npercentage discount offered by Murlidhar? (correct up to two decimal\nplaces)",
+      "options": [
+        {
+          "id": "a",
+          "text": "13.33%"
+        },
+        {
+          "id": "b",
+          "text": "16.67%"
+        },
+        {
+          "id": "c",
+          "text": "13.67%"
+        },
+        {
+          "id": "d",
+          "text": "20.00%"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q26",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 26,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "The present ages of Sweeta and Suman are in the ratio 4 : 5",
+      "options": [
+        {
+          "id": "a",
+          "text": "1.8 years"
+        },
+        {
+          "id": "b",
+          "text": "12 years"
+        },
+        {
+          "id": "c",
+          "text": "20 years"
+        },
+        {
+          "id": "d",
+          "text": "16 years"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q27",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 27,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "ages",
+      "language": "en",
+      "prompt": "Amit gets 6% increase in his sale amount in the first year and 20% in the\nsecond year, with that his present sale is ₹254400, what was his sale (in ₹)\ntwo years ago?",
+      "options": [
+        {
+          "id": "a",
+          "text": "240000"
+        },
+        {
+          "id": "b",
+          "text": "180000"
+        },
+        {
+          "id": "c",
+          "text": "200000"
+        },
+        {
+          "id": "d",
+          "text": "212000"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q28",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 28,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "Akshay places three identical rings of diameter 21 cm in such a manner that each one touches the other two rings. He observes that there is a space enclosed by the circles. What is the area (in cm²) of this portion? (Take π = 22/7)\n\nNote – Rounded off to nearest 2 decimal places and √3 = 1.732",
+      "options": [
+        {
+          "id": "a",
+          "text": "20.65"
+        },
+        {
+          "id": "b",
+          "text": "17.70"
+        },
+        {
+          "id": "c",
+          "text": "18.25"
+        },
+        {
+          "id": "d",
+          "text": "24.12"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q29",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 29,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "circles-chords-and-tangents",
+      "language": "en",
+      "prompt": "In a circle with centre O, an arc ABC subtends an angle of 134° at the\ncentre of the circle. The chord AB is produced to a point P. ∠CBP is equal\nto:",
+      "options": [
+        {
+          "id": "a",
+          "text": "45°"
+        },
+        {
+          "id": "b",
+          "text": "67°"
+        },
+        {
+          "id": "c",
+          "text": "89°"
+        },
+        {
+          "id": "d",
+          "text": "113°"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q30",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 30,
+      "sectionId": "quantitative-aptitude",
+      "topicId": "quadrilaterals-and-polygons",
+      "language": "en",
+      "prompt": "The ratio between the length and the breadth of a rectangular park is 3 : 2,\nand the perimeter of the park is 120 m. Find the area (in m²) of the park.",
+      "options": [
+        {
+          "id": "a",
+          "text": "968"
+        },
+        {
+          "id": "b",
+          "text": "454"
+        },
+        {
+          "id": "c",
+          "text": "144"
+        },
+        {
+          "id": "d",
+          "text": "864"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q32",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 32,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "A question is followed by two statements numbered (I) and (II). You have to\ndecide whether the data provided in the statements are sufficient to answer\nthe question. Read both the statements and select the appropriate option.\nQuestion:\nShourya delivered parcels to five locations A, B, C, D and E while\nprioritising delivery of heavier parcels first. Which location was delivered in\nthe end?\nStatements:\n(I) The parcel for location C was heavier than all other parcels.\n(II) The parcel for location D was lighter than the parcels assigned to\nlocations B and A.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in statements (I) and (II) together are sufficient to answer the question."
+        },
+        {
+          "id": "b",
+          "text": "Data in statement (II) alone is sufficient to answer the question, whereas data in\nstatement (I) alone is not."
+        },
+        {
+          "id": "c",
+          "text": "Data in statement (I) alone is sufficient to answer the question, whereas data in\nstatement (II) alone is not."
+        },
+        {
+          "id": "d",
+          "text": "Data in statements (I) and (II) together are not sufficient to answer the question."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q33",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 33,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-inferences",
+      "language": "en",
+      "prompt": "Read the following information and answer the question which follows.\n“Like seasoned gardeners, Gardener G practices crop rotation to maintain\nsoil fertility, leading to thriving and diverse plant growth.\"\nWhich of the following can be inferred from the given statement? (An\ninference is something which is not directly stated but can be derived from\nthe given facts/information in the statement)\n1. The thriving and diverse plant growth in Gardener G's garden is likely\ninfluenced by the practice of crop rotation.\n2. Gardener G is consulted by other gardeners in the area for best\ngardening practices.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only (I) can be inferred."
+        },
+        {
+          "id": "b",
+          "text": "Both (I) and (II) can be inferred."
+        },
+        {
+          "id": "c",
+          "text": "Only (II) can be inferred."
+        },
+        {
+          "id": "d",
+          "text": "Neither (I) nor (II) can be inferred."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q34",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 34,
+      "sectionId": "reasoning",
+      "topicId": "number-analogy",
+      "language": "en",
+      "prompt": "Four number-pairs have been given, out of which three are alike in some\nmanner and one is different. Select the one that is different.\n(NOTE: Operations should be performed on the whole numbers, without\nbreaking down the numbers into their constituent digits. E.g. 13 –\nOperations on 13 such as adding/subtracting/multiplying etc. to 13 can be\nperformed. Breaking down 13 into 1 and 3 and then performing\nmathematical operations on 1 and 3 is not allowed.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "286 - 11"
+        },
+        {
+          "id": "b",
+          "text": "104 - 4"
+        },
+        {
+          "id": "c",
+          "text": "494 - 19"
+        },
+        {
+          "id": "d",
+          "text": "521 - 20"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q35",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 35,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘CURB’ is coded as ‘3517’ and ‘BOAT’ is coded\nas ‘4638’. What is the code for ‘B’ in the given code language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q38",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 38,
+      "sectionId": "reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "What will come in the place of the question mark (?) in the following\nequation, if ‘+’ and ‘−’ are interchanged and ‘×’ and ‘÷’ are interchanged?\n98 ÷ 7 + 288 × 2 − 144 × 3 − 152 ÷ 2 + 120 = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "774"
+        },
+        {
+          "id": "b",
+          "text": "671"
+        },
+        {
+          "id": "c",
+          "text": "632"
+        },
+        {
+          "id": "d",
+          "text": "743"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q39",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 39,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Select the number from among the given options that can replace the\nquestion mark (?) in the following series.\n98, 50, 26, 14, ?, 5",
+      "options": [
+        {
+          "id": "a",
+          "text": "10"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "c",
+          "text": "6"
+        },
+        {
+          "id": "d",
+          "text": "8"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q40",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 40,
+      "sectionId": "reasoning",
+      "topicId": "word-formation",
+      "language": "en",
+      "prompt": "How many six-lettered meaningful words can be formed using all these letters but each letter only once in the word.\nR F I\nG E D",
+      "options": [
+        {
+          "id": "a",
+          "text": "One"
+        },
+        {
+          "id": "b",
+          "text": "Four"
+        },
+        {
+          "id": "c",
+          "text": "Three"
+        },
+        {
+          "id": "d",
+          "text": "Two"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q41",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 41,
+      "sectionId": "reasoning",
+      "topicId": "word-and-event-ordering",
+      "language": "en",
+      "prompt": "Select the correct option that indicates the arrangement of the following\nwords in a logical and meaningful order.\n1. Set goals 2. Budget 3. Review 4. Invest 5. Assess",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 5, 2, 4, 3"
+        },
+        {
+          "id": "b",
+          "text": "5, 2, 4, 3, 1"
+        },
+        {
+          "id": "c",
+          "text": "3, 5, 1, 2, 4"
+        },
+        {
+          "id": "d",
+          "text": "5, 1, 2, 3, 4"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q42",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 42,
+      "sectionId": "reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "A question is given, followed by two statements labelled I and II. Identify\nwhich of the statements is/are sufficient to answer the question.\nQuestion:\nFive houses of five different colours (blue, green, yellow, red and violet),\nwith equal space between every two adjacent houses, are constructed in a\nrow facing north. Which coloured house is exactly in the middle of the\nrow?\nStatements:\n(I) Green and yellow coloured houses are constructed at the extreme ends\nof the row.\n(II) Violet and blue coloured houses are immediate neighbouring houses of\ngreen and yellow coloured houses, respectively.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in Statements I and II together is not sufficient to answer the question"
+        },
+        {
+          "id": "b",
+          "text": "Data in Statement I alone is sufficient to answer the question while data in Statement\nII is not"
+        },
+        {
+          "id": "c",
+          "text": "Data in Statement II alone is sufficient to answer the question while data in Statement\nI is not"
+        },
+        {
+          "id": "d",
+          "text": "Data in Statements I and II together is sufficient to answer the question"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q43",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 43,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "In a certain code language,\nP + Q means ‘P is the mother of Q’,\nP – Q means ‘P is the brother of Q’,\nP x Q means ‘P is the wife of Q’ and\nP ÷ Q means ‘P is the father of Q’.\nBased on the above, how is U related to Z if ‘U – V + W ÷ Y x Z’?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wife's Father's Mother's Brother"
+        },
+        {
+          "id": "b",
+          "text": "Wife's Mother's Mother's Brother"
+        },
+        {
+          "id": "c",
+          "text": "Wife's Mother's Mother's Father"
+        },
+        {
+          "id": "d",
+          "text": "Wife's Father's Mother's Father"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q44",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 44,
+      "sectionId": "reasoning",
+      "topicId": "cause-and-effect",
+      "language": "en",
+      "prompt": "Given below is a statement (Cause) followed by possible effects numbered\nI, II and III. Read the ‘Cause’ carefully and decide which of the three can be\npossible effect/s.\nCause – Heavy rains yesterday in City X have caused flooding in many\nareas including the railway station and airport.\nEffect I – Railways has announced a delay in the departure of three trains\nscheduled to start from City X this morning.\nEffect II – A number of flights were unable to land in the airport of City X\nlast evening.\nEffect III – Finance ministry has extended the date for filing tax returns by a\nmonth.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only II is a possible effect."
+        },
+        {
+          "id": "b",
+          "text": "Both II and III are possible effects."
+        },
+        {
+          "id": "c",
+          "text": "Both I and II are possible effects."
+        },
+        {
+          "id": "d",
+          "text": "Only I is a possible effect."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q46",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 46,
+      "sectionId": "reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "Which of the following letter-clusters should replace # and % so that the\npattern and relationship followed between the letter-cluster pair on the left\nside of :: is the same as that on the right side of ::?\n# : ORW :: RUZ : %",
+      "options": [
+        {
+          "id": "a",
+          "text": "# = UYD % = KNS"
+        },
+        {
+          "id": "b",
+          "text": "# = VYD % = LNS"
+        },
+        {
+          "id": "c",
+          "text": "# = VYD % = KNS"
+        },
+        {
+          "id": "d",
+          "text": "# = VYD % = KNK"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q47",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 47,
+      "sectionId": "reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "In a certain code language,\nA + B means ‘A is the mother of B’,\nA – B means ‘A is the brother of B’,\nA x B means ‘A is the wife of B’ and\nA ÷ B means ‘A is the father of B’.\nBased on the above, how is U related to Z if ‘U – V x W ÷ Y + Z’?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mother's father's father"
+        },
+        {
+          "id": "b",
+          "text": "Mother's father's brother"
+        },
+        {
+          "id": "c",
+          "text": "Mother's mother's brother"
+        },
+        {
+          "id": "d",
+          "text": "Mother's mother's father"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q49",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 49,
+      "sectionId": "reasoning",
+      "topicId": "direction-sense",
+      "language": "en",
+      "prompt": "Seven people A, B, C, D, E, F and G, scored different marks (out of 100) in\nan exam. G scored the lowest marks. B scored second highest marks,\nwhich were 80. A scored 72. E scored more than F but less than C. Marks\nscored by C were a multiple of 11 and less than 70. The sum of marks\nscored by C and F was 120. What is the score of F?",
+      "options": [
+        {
+          "id": "a",
+          "text": "56"
+        },
+        {
+          "id": "b",
+          "text": "50"
+        },
+        {
+          "id": "c",
+          "text": "54"
+        },
+        {
+          "id": "d",
+          "text": "55"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q50",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 50,
+      "sectionId": "reasoning",
+      "topicId": "digit-and-letter-ordering",
+      "language": "en",
+      "prompt": "Each of the digits in the number 3571869 is arranged in\nascending order from left to right. The position(s) of how many\ndigits will remain unchanged as compared to that/those in the\noriginal number?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two"
+        },
+        {
+          "id": "b",
+          "text": "One"
+        },
+        {
+          "id": "c",
+          "text": "None"
+        },
+        {
+          "id": "d",
+          "text": "Three"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q51",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 51,
+      "sectionId": "reasoning",
+      "topicId": "odd-one-out",
+      "language": "en",
+      "prompt": "Three of the following four pairs are alike in a certain way and thus form a\ngroup. Which is the pair that does not belong to that group?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹¥$£ - Currency"
+        },
+        {
+          "id": "b",
+          "text": "ABCD - Letters"
+        },
+        {
+          "id": "c",
+          "text": "×+−÷ - Text"
+        },
+        {
+          "id": "d",
+          "text": "1234 - Numbers"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q53",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 53,
+      "sectionId": "reasoning",
+      "topicId": "syllogisms-and-conclusions",
+      "language": "en",
+      "prompt": "Read the given statements and conclusions carefully. Assuming that the\ninformation given in the statements is true, even if it appears to be at\nvariance with commonly known facts, decide which of the given\nconclusion(s) logically follow(s) from the statements.\nStatements:\nAll dolls are robots.\nSome robots are toys.\nSome toys are cycles.\nConclusions:\n(I) Some toys are dolls.\n(II) No cycle is a robot.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only conclusion (II) is true."
+        },
+        {
+          "id": "b",
+          "text": "Only conclusion (I) is true."
+        },
+        {
+          "id": "c",
+          "text": "Both conclusions (I) and (II) are true."
+        },
+        {
+          "id": "d",
+          "text": "Neither conclusion (I) nor (II) is true."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q54",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 54,
+      "sectionId": "reasoning",
+      "topicId": "statements-and-courses-of-action",
+      "language": "en",
+      "prompt": "In this question, a statement is followed by two courses of action,\nnumbered I and II. You must assume everything in the statement to be true\nand on the basis of the information given in the statement, decide which of\nthe course of action/s logically follows for pursuing.\nStatement: Many people have complained to the Finance Ministry\nregarding a delay in receiving refunds of their Income Tax returns.\nCourses of action:\nThe Finance Ministry must institute an enquiry into the complaints received\nregarding delay in income tax refunds.\nThe Finance Ministry must compensate the income tax payees by paying\ninterest on their refunds for the duration of the delay.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Neither I nor II follows."
+        },
+        {
+          "id": "b",
+          "text": "Only I follows."
+        },
+        {
+          "id": "c",
+          "text": "Both I and II follow."
+        },
+        {
+          "id": "d",
+          "text": "Only II follows."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q56",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 56,
+      "sectionId": "reasoning",
+      "topicId": "analogy",
+      "language": "en",
+      "prompt": "17 is related to 159 following a certain logic. Following the same logic, 11 is\nrelated to 105. To which of the following is 13 related, following the same\nlogic?\n(NOTE : Operations should be performed on the whole numbers, without\nbreaking down the numbers into its constituent digits. E.g. 13 – Operations\non 13 such as adding /subtracting / multiplying etc. to 13 can be performed.\nBreaking down 13 into 1 and 3 and then performing mathematical\noperations on 1 and 3 is not allowed.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "116"
+        },
+        {
+          "id": "b",
+          "text": "103"
+        },
+        {
+          "id": "c",
+          "text": "123"
+        },
+        {
+          "id": "d",
+          "text": "109"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q58",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 58,
+      "sectionId": "reasoning",
+      "topicId": "coding-and-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘he enjoys music’ is coded as ‘lo po jo’ and\n‘music and dance’ is coded as ‘kb jo fk’. How is ‘music’ coded in the given\nlanguage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "jo"
+        },
+        {
+          "id": "b",
+          "text": "po"
+        },
+        {
+          "id": "c",
+          "text": "lo"
+        },
+        {
+          "id": "d",
+          "text": "fk"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q59",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 59,
+      "sectionId": "reasoning",
+      "topicId": "word-and-event-ordering",
+      "language": "en",
+      "prompt": "Select the correct option that indicates the arrangement of the following\nwords in a logical and meaningful order.\n1. Plant\n2. Pollination\n3. Seed\n4. Seedling\n5. Fruit",
+      "options": [
+        {
+          "id": "a",
+          "text": "3, 4, 1, 2, 5"
+        },
+        {
+          "id": "b",
+          "text": "3, 4, 1, 5, 2"
+        },
+        {
+          "id": "c",
+          "text": "4, 1, 2, 5, 3"
+        },
+        {
+          "id": "d",
+          "text": "4, 3, 1, 2, 5"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q60",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 60,
+      "sectionId": "reasoning",
+      "topicId": "seating-arrangements",
+      "language": "en",
+      "prompt": "M, N, O, X, Y and Z are sitting around a circular table facing the centre (but\nnot necessarily in the same order). O is an immediate neighbour of Y. Z sits\nsecond to the right of O. X is the immediate neighbour of both M and N. M\nis not an immediate neighbour of O. Who sits to the immediate left of Y?",
+      "options": [
+        {
+          "id": "a",
+          "text": "X"
+        },
+        {
+          "id": "b",
+          "text": "O"
+        },
+        {
+          "id": "c",
+          "text": "N"
+        },
+        {
+          "id": "d",
+          "text": "M"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q61",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 61,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in indirect speech.\nHe said, \"I shall need a copy of the documents.\"",
+      "options": [
+        {
+          "id": "a",
+          "text": "He said that he will need a copy of the documents."
+        },
+        {
+          "id": "b",
+          "text": "He said that he shall need a copy of the document."
+        },
+        {
+          "id": "c",
+          "text": "He said that he is going to need a copy of the document."
+        },
+        {
+          "id": "d",
+          "text": "He said that he would need a copy of the documents."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q62",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 62,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Sentences of a paragraph are given below. While the first and the last\nsentences (1 and 6) are in the correct order, the sentences in between are\njumbled up. Arrange the sentences in the correct order to form a\nmeaningful and coherent paragraph.\n1. There are some backward areas in Andhra Pradesh.\nA. Rayalaseema is one of them.\nB. Massive degradation of natural resources and extensive changes in land\nuse have resulted in poor crop productivity in Rayalaseema.\nC. The National Soil Survey and Land use planning organisation is doing\nits job by giving suggestions to the farmers of Rayalaseema.\nD. Soil Organic Carbon (SOC), which is crucial for maintaining soil quality,\nhas decreased by 84% in the region. Poor soil fertility and soil degradation,\nlike in Rayalaseema region, are the major causes of food shortage.\n6. The advice is about which crops are to be cultivated and which not.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CBAD"
+        },
+        {
+          "id": "b",
+          "text": "DCBA"
+        },
+        {
+          "id": "c",
+          "text": "CDBA"
+        },
+        {
+          "id": "d",
+          "text": "ABDC"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q63",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 63,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the most appropriate option that can substitute the underlined\nwords in the given sentence.\nThe nation has chosen the government by the people over\nmonarchy.",
+      "options": [
+        {
+          "id": "a",
+          "text": "democracy"
+        },
+        {
+          "id": "b",
+          "text": "oligarchy"
+        },
+        {
+          "id": "c",
+          "text": "theocracy"
+        },
+        {
+          "id": "d",
+          "text": "autocracy"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q65",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 65,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate idiom to fill in the blank.\nA lot of people are still ______ over the GDP issue.",
+      "options": [
+        {
+          "id": "a",
+          "text": "over the fence"
+        },
+        {
+          "id": "b",
+          "text": "sitting on the fence"
+        },
+        {
+          "id": "c",
+          "text": "by the fence"
+        },
+        {
+          "id": "d",
+          "text": "breaking a leg"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q66",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 66,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nPrescription safety glasses provide the _________________ tailored\nprotection for individuals with vision correction needs.",
+      "options": [
+        {
+          "id": "a",
+          "text": "finer"
+        },
+        {
+          "id": "b",
+          "text": "more finely"
+        },
+        {
+          "id": "c",
+          "text": "finest"
+        },
+        {
+          "id": "d",
+          "text": "fine"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q67",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 67,
+      "sectionId": "english",
+      "topicId": "spelling",
+      "language": "en",
+      "prompt": "Select the correct spelling of the incorrectly spelt word in the given\nsentence.\nGood characteristics are indispensible to succeed in life.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Indespensable"
+        },
+        {
+          "id": "b",
+          "text": "Indespensible"
+        },
+        {
+          "id": "c",
+          "text": "Indispenscible"
+        },
+        {
+          "id": "d",
+          "text": "Indispensable"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q68",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 68,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given\ngroup of words.\nSomeone who loves and admires himself the most",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recluse"
+        },
+        {
+          "id": "b",
+          "text": "Narcissist"
+        },
+        {
+          "id": "c",
+          "text": "Altruist"
+        },
+        {
+          "id": "d",
+          "text": "Omniscient"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q69",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 69,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "A sentence has been split up into segments and given below in jumbled\norder. While the first and the last segments of the sentence (1 and 6) are in\nthe correct order, the segments in between are jumbled up. Arrange the\nsegments in the correct order to form a meaningful and coherent sentence.\n1) An outstanding feature of the 21st century has been\nP) greater security and education which\nQ) the improvement of the income and\nR) living conditions of the\nS) working man leading to\n6) has meant greater political power.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Q, R, S, P"
+        },
+        {
+          "id": "b",
+          "text": "S, P, Q, R"
+        },
+        {
+          "id": "c",
+          "text": "S, R, Q, P"
+        },
+        {
+          "id": "d",
+          "text": "P, R, Q, S"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q70",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 70,
+      "sectionId": "english",
+      "topicId": "sentence-rearrangement",
+      "language": "en",
+      "prompt": "Parts of a sentence are given below in jumbled order. Arrange the parts in\nthe correct order to form a meaningful sentence.\nThrough the dense forest, / the hikers / trekked / for hours / before reaching\n/ the mountain peak.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Through the dense forest for hours trekked the hikers before reaching the mountain\npeak."
+        },
+        {
+          "id": "b",
+          "text": "The hikers trekked for hours through the dense forest before reaching the mountain\npeak."
+        },
+        {
+          "id": "c",
+          "text": "Before reaching the mountain peak, the hikers through the dense forest trekked for\nhours."
+        },
+        {
+          "id": "d",
+          "text": "The hikers for hours through the dense forest trekked before reaching the mountain\npeak."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q71",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 71,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the option that can be used as a one-word substitute for the given\ngroup of words.\nSomeone who walks on foot",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pedestrian"
+        },
+        {
+          "id": "b",
+          "text": "Auditor"
+        },
+        {
+          "id": "c",
+          "text": "Decanter"
+        },
+        {
+          "id": "d",
+          "text": "Stalker"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q73",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 73,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe blueberries in the basket are blue.\nThe denotation of the word ‘blue’ is ___________.",
+      "options": [
+        {
+          "id": "a",
+          "text": "gloominess"
+        },
+        {
+          "id": "b",
+          "text": "sadness"
+        },
+        {
+          "id": "c",
+          "text": "a colour"
+        },
+        {
+          "id": "d",
+          "text": "negativity"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q74",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 74,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in reported speech.\nThe soldier said to his fellow soldiers, \"I have buried our brave comrade\nhere.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The soldier told his fellow soldiers that he had buried their brave comrade there."
+        },
+        {
+          "id": "b",
+          "text": "The soldier told us that I had buried their brave comrade here."
+        },
+        {
+          "id": "c",
+          "text": "The soldier told his fellow soldiers that I had buried our brave comrade there."
+        },
+        {
+          "id": "d",
+          "text": "The soldier told us that he had buried our brave comrade there."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q75",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 75,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the word given below.\nAmeliorate",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recondite"
+        },
+        {
+          "id": "b",
+          "text": "Motto"
+        },
+        {
+          "id": "c",
+          "text": "Exacerbate"
+        },
+        {
+          "id": "d",
+          "text": "Succour"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q77",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 77,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the following sentence in passive voice.\nAfter we come to power at the Centre, we will conduct a countrywide caste\ncensus.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A countrywide caste census should be conducted by us when we come to power at\nthe Centre."
+        },
+        {
+          "id": "b",
+          "text": "A countrywide caste census will be conducted by us as and when we come to power\nat the Centre."
+        },
+        {
+          "id": "c",
+          "text": "A countrywide caste census will be conducted by us after we come to power at the\nCentre."
+        },
+        {
+          "id": "d",
+          "text": "A countrywide caste census will have been conducted by us after we come to power\nat the Centre."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q78",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 78,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The following sentence has been split into four segments. Identify the\nsegment that contains a grammatical error.\nI, you and she/ have been working happily/ in the same company and in the\nsame branch/ for the last nine years.",
+      "options": [
+        {
+          "id": "a",
+          "text": "have been working happily"
+        },
+        {
+          "id": "b",
+          "text": "I, you and she"
+        },
+        {
+          "id": "c",
+          "text": "in the same company and in the same branch"
+        },
+        {
+          "id": "d",
+          "text": "for the last nine years"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q79",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 79,
+      "sectionId": "english",
+      "topicId": "synonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate synonym of the given word.\nCharisma",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reputation"
+        },
+        {
+          "id": "b",
+          "text": "Charm"
+        },
+        {
+          "id": "c",
+          "text": "Atmosphere"
+        },
+        {
+          "id": "d",
+          "text": "Influence"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q80",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 80,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive\nvoice.\nScientists have recently discovered a new species of marine life\nin the unexplored depths of the ocean.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new species of marine life was recently being discovered in the unexplored depths\nof the ocean by scientists."
+        },
+        {
+          "id": "b",
+          "text": "A new species of marine life has recently been discovered in the unexplored depths\nof the ocean by scientists."
+        },
+        {
+          "id": "c",
+          "text": "A new species of marine life had recently been discovered in the unexplored depths\nof the ocean by scientists."
+        },
+        {
+          "id": "d",
+          "text": "A new species of marine life was recently discovered in the unexplored depths of the\nocean by scientists."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q81",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 81,
+      "sectionId": "english",
+      "topicId": "one-word-substitution",
+      "language": "en",
+      "prompt": "Select the most appropriate option that can substitute the underlined\nwords in the given sentence.\nIn the makeshift place of activity, debate or conflict, there were hundreds of\npeople with the queen's team of advisors and servants sitting within the\nring against the wall.",
+      "options": [
+        {
+          "id": "a",
+          "text": "dormitory"
+        },
+        {
+          "id": "b",
+          "text": "casino"
+        },
+        {
+          "id": "c",
+          "text": "arena"
+        },
+        {
+          "id": "d",
+          "text": "aviary"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q82",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 82,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThe comedian's jokes were so funny that the entire audience erupted in\n__________.",
+      "options": [
+        {
+          "id": "a",
+          "text": "latter"
+        },
+        {
+          "id": "b",
+          "text": "later"
+        },
+        {
+          "id": "c",
+          "text": "loiter"
+        },
+        {
+          "id": "d",
+          "text": "laughter"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q83",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 83,
+      "sectionId": "english",
+      "topicId": "direct-and-indirect-speech",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in indirect speech.\nKanhaiya said to me, “Do you want to sing?”",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kanhaiya said that I would sing or not."
+        },
+        {
+          "id": "b",
+          "text": "Kanhaiya said that whether I would sing."
+        },
+        {
+          "id": "c",
+          "text": "Kanhaiya asked me if I wanted to sing."
+        },
+        {
+          "id": "d",
+          "text": "Kanhaiya enquires if I want to sing."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q84",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 84,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Complete the dialogue for Person B using the correct idiom.\nPerson A: We are all going to the club this weekend. Do you want to come?\nPerson B: Thank you for asking. But I don’t like clubs. It’s ______.",
+      "options": [
+        {
+          "id": "a",
+          "text": "my cup of coffee"
+        },
+        {
+          "id": "b",
+          "text": "not my cup of coffee"
+        },
+        {
+          "id": "c",
+          "text": "not my cup of tea"
+        },
+        {
+          "id": "d",
+          "text": "not my cup, not my tea"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q85",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 85,
+      "sectionId": "english",
+      "topicId": "active-and-passive-voice",
+      "language": "en",
+      "prompt": "Select the option that expresses the given sentence in passive voice.\nDon't park your car here.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Let your car be parked here."
+        },
+        {
+          "id": "b",
+          "text": "Let not your car be parked here."
+        },
+        {
+          "id": "c",
+          "text": "Let your car not be parked here."
+        },
+        {
+          "id": "d",
+          "text": "Have not your car be parked here."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q86",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 86,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate option to fill in the blank.\nThis is the ___________ book that I have read till now.",
+      "options": [
+        {
+          "id": "a",
+          "text": "most interesting"
+        },
+        {
+          "id": "b",
+          "text": "more interesting"
+        },
+        {
+          "id": "c",
+          "text": "interesting"
+        },
+        {
+          "id": "d",
+          "text": "better interest"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q87",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 87,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "Select the most appropriate article to fill in the blank.\nRabindranath Tagore, ________ poet, was famous for his poetical work,\nGitanjali.",
+      "options": [
+        {
+          "id": "a",
+          "text": "a"
+        },
+        {
+          "id": "b",
+          "text": "the"
+        },
+        {
+          "id": "c",
+          "text": "an"
+        },
+        {
+          "id": "d",
+          "text": "no article required"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q88",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 88,
+      "sectionId": "english",
+      "topicId": "error-spotting",
+      "language": "en",
+      "prompt": "The given sentence is divided into four segments. Identify the segment that\ncontains a grammatical error.\nWhen I returned to the office, / no work was left / as my friend Rahul / has\ndone everything.",
+      "options": [
+        {
+          "id": "a",
+          "text": "When I returned to the office,"
+        },
+        {
+          "id": "b",
+          "text": "as my friend Rahul"
+        },
+        {
+          "id": "c",
+          "text": "has done everything"
+        },
+        {
+          "id": "d",
+          "text": "no work was left"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q89",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 89,
+      "sectionId": "english",
+      "topicId": "antonyms",
+      "language": "en",
+      "prompt": "Select the most appropriate ANTONYM of the given word.\nMelancholy",
+      "options": [
+        {
+          "id": "a",
+          "text": "Miserable"
+        },
+        {
+          "id": "b",
+          "text": "Pleasant"
+        },
+        {
+          "id": "c",
+          "text": "Profitable"
+        },
+        {
+          "id": "d",
+          "text": "Mechanical"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q90",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 90,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe greatest disease in the West today is not TB or leprosy; it is being unwanted, unloved,\nand uncared for. We can cure (1)________ diseases with medicine, but the only cure for\nloneliness, despair, and hopelessness is love. There are many in the world who are\n(2)________ for a piece of bread but there are many more dying for a little love. The poverty\nin the West is a different kind of poverty – it is not only a poverty of (3)________ but also of\n(4)________. There's a hunger for affection as there is a hunger for God.\nSubQuestion No : 30\n\nSelect the most appropriate option to fill in blank 1.",
+      "options": [
+        {
+          "id": "a",
+          "text": "masculine"
+        },
+        {
+          "id": "b",
+          "text": "stubborn"
+        },
+        {
+          "id": "c",
+          "text": "radical"
+        },
+        {
+          "id": "d",
+          "text": "physical"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q91",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 91,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe greatest disease in the West today is not TB or leprosy; it is being unwanted, unloved,\nand uncared for. We can cure (1)________ diseases with medicine, but the only cure for\nloneliness, despair, and hopelessness is love. There are many in the world who are\n(2)________ for a piece of bread but there are many more dying for a little love. The poverty\nin the West is a different kind of poverty – it is not only a poverty of (3)________ but also of\n(4)________. There's a hunger for affection as there is a hunger for God.\nSubQuestion No : 31\n\nSelect the most appropriate option to fill in blank 2.",
+      "options": [
+        {
+          "id": "a",
+          "text": "neglecting"
+        },
+        {
+          "id": "b",
+          "text": "disregarding"
+        },
+        {
+          "id": "c",
+          "text": "dying"
+        },
+        {
+          "id": "d",
+          "text": "ignoring"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q92",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 92,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe greatest disease in the West today is not TB or leprosy; it is being unwanted, unloved,\nand uncared for. We can cure (1)________ diseases with medicine, but the only cure for\nloneliness, despair, and hopelessness is love. There are many in the world who are\n(2)________ for a piece of bread but there are many more dying for a little love. The poverty\nin the West is a different kind of poverty – it is not only a poverty of (3)________ but also of\n(4)________. There's a hunger for affection as there is a hunger for God.\nSubQuestion No : 32\n\nSelect the most appropriate option to fill in blank 3.",
+      "options": [
+        {
+          "id": "a",
+          "text": "lavishness"
+        },
+        {
+          "id": "b",
+          "text": "loneliness"
+        },
+        {
+          "id": "c",
+          "text": "profusion"
+        },
+        {
+          "id": "d",
+          "text": "abundance"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q93",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 93,
+      "sectionId": "english",
+      "topicId": "cloze-test",
+      "language": "en",
+      "prompt": "[Passage]\nIn the following passage, some words have been deleted. Read the passage carefully and\nselect the most appropriate option to fill in each blank.\nThe greatest disease in the West today is not TB or leprosy; it is being unwanted, unloved,\nand uncared for. We can cure (1)________ diseases with medicine, but the only cure for\nloneliness, despair, and hopelessness is love. There are many in the world who are\n(2)________ for a piece of bread but there are many more dying for a little love. The poverty\nin the West is a different kind of poverty – it is not only a poverty of (3)________ but also of\n(4)________. There's a hunger for affection as there is a hunger for God.\nSubQuestion No : 33\n\nSelect the most appropriate option to fill in blank 4.",
+      "options": [
+        {
+          "id": "a",
+          "text": "covetous"
+        },
+        {
+          "id": "b",
+          "text": "spirituality"
+        },
+        {
+          "id": "c",
+          "text": "educate"
+        },
+        {
+          "id": "d",
+          "text": "materialistic"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q94",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 94,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nReading is an important communication skill that has many benefits and it has great impact\non a person's life. We should develop a reading habit as it allows us to learn new information\nand gives us access to a wide range of opportunities and ideas. So, reading regularly not only\nbroadens our aspect and knowledge but also improves our intelligence, perspective,\njudgement and understanding of the world. It helps to stimulate creativity and imagination, to\nrelieve the stress and pressure, and to provide a source of entertainment. The major benefit\nof reading is to develop the analytical and critical skills of a reader. The former involves\ngathering information and breaking it down into parts for better understanding, while the latter\ninvolves evaluating the same information and making judgments based on evidence. Reading\na book or any content improves our language and vocabulary, so we can easily comprehend\nthe words and their use in the context. It also helps in cognitive development in young\nchildren so at the primary level, children are more involved in reading rather than writing.\nSubQuestion No : 34\n\nCognitive development in a child is related to:",
+      "options": [
+        {
+          "id": "a",
+          "text": "social development"
+        },
+        {
+          "id": "b",
+          "text": "mental development"
+        },
+        {
+          "id": "c",
+          "text": "environmental development"
+        },
+        {
+          "id": "d",
+          "text": "technical development"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q95",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 95,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nReading is an important communication skill that has many benefits and it has great impact\non a person's life. We should develop a reading habit as it allows us to learn new information\nand gives us access to a wide range of opportunities and ideas. So, reading regularly not only\nbroadens our aspect and knowledge but also improves our intelligence, perspective,\njudgement and understanding of the world. It helps to stimulate creativity and imagination, to\nrelieve the stress and pressure, and to provide a source of entertainment. The major benefit\nof reading is to develop the analytical and critical skills of a reader. The former involves\ngathering information and breaking it down into parts for better understanding, while the latter\ninvolves evaluating the same information and making judgments based on evidence. Reading\na book or any content improves our language and vocabulary, so we can easily comprehend\nthe words and their use in the context. It also helps in cognitive development in young\nchildren so at the primary level, children are more involved in reading rather than writing.\nSubQuestion No : 35\n\nWhich skill is used by a reader when he gathers information and breaks it\ndown in a logical pattern to solve a problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Speaking skill"
+        },
+        {
+          "id": "b",
+          "text": "Analytical skill"
+        },
+        {
+          "id": "c",
+          "text": "Reasoning skill"
+        },
+        {
+          "id": "d",
+          "text": "Critical skill"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q96",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 96,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nReading is an important communication skill that has many benefits and it has great impact\non a person's life. We should develop a reading habit as it allows us to learn new information\nand gives us access to a wide range of opportunities and ideas. So, reading regularly not only\nbroadens our aspect and knowledge but also improves our intelligence, perspective,\njudgement and understanding of the world. It helps to stimulate creativity and imagination, to\nrelieve the stress and pressure, and to provide a source of entertainment. The major benefit\nof reading is to develop the analytical and critical skills of a reader. The former involves\ngathering information and breaking it down into parts for better understanding, while the latter\ninvolves evaluating the same information and making judgments based on evidence. Reading\na book or any content improves our language and vocabulary, so we can easily comprehend\nthe words and their use in the context. It also helps in cognitive development in young\nchildren so at the primary level, children are more involved in reading rather than writing.\nSubQuestion No : 36\n\nAccording to the passage, what is the role of reading?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To give strength to the body"
+        },
+        {
+          "id": "b",
+          "text": "To learn new information to avail opportunity"
+        },
+        {
+          "id": "c",
+          "text": "To not to share information"
+        },
+        {
+          "id": "d",
+          "text": "To make environment healthy"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q97",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 97,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nReading is an important communication skill that has many benefits and it has great impact\non a person's life. We should develop a reading habit as it allows us to learn new information\nand gives us access to a wide range of opportunities and ideas. So, reading regularly not only\nbroadens our aspect and knowledge but also improves our intelligence, perspective,\njudgement and understanding of the world. It helps to stimulate creativity and imagination, to\nrelieve the stress and pressure, and to provide a source of entertainment. The major benefit\nof reading is to develop the analytical and critical skills of a reader. The former involves\ngathering information and breaking it down into parts for better understanding, while the latter\ninvolves evaluating the same information and making judgments based on evidence. Reading\na book or any content improves our language and vocabulary, so we can easily comprehend\nthe words and their use in the context. It also helps in cognitive development in young\nchildren so at the primary level, children are more involved in reading rather than writing.\nSubQuestion No : 37\n\nWhich skill is used by a reader when he evaluates the same information\nand makes judgments based on evidence?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Analytical skill"
+        },
+        {
+          "id": "b",
+          "text": "Drawing skill"
+        },
+        {
+          "id": "c",
+          "text": "Technical skill"
+        },
+        {
+          "id": "d",
+          "text": "Critical skill"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q98",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 98,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe extraction of indigo dye involves harvesting the small, green leaves of the Indigofera\nplant before its flowers bloom. These leaves undergo a process of soaking in water and\nchurning until a navy blue froth is released. The upper portion of the resulting mixture is\ndrained for irrigation, while the leaves are repurposed as fertilizer. After allowing the water\nand fine sediment to settle for a day, the liquid is separated from the sediment. The obtained\ndeep blue paste is then subjected to filtration to remove dirt and impurities, followed by\ncompression into cakes and drying for several days. Once dried, the indigo is ready for use as\na dye. Lime (Ca(OH)₂) can be added to the initial water and leaves mixture, and various\nnatural sugars can be dissolved into the paste to enhance the extraction process.\nSubQuestion No : 38\n\nSelect the most appropriate synonym of the word 'impurities' from the\noptions given below.",
+      "options": [
+        {
+          "id": "a",
+          "text": "cleanliness"
+        },
+        {
+          "id": "b",
+          "text": "purity"
+        },
+        {
+          "id": "c",
+          "text": "scum"
+        },
+        {
+          "id": "d",
+          "text": "pureness"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q99",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 99,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe extraction of indigo dye involves harvesting the small, green leaves of the Indigofera\nplant before its flowers bloom. These leaves undergo a process of soaking in water and\nchurning until a navy blue froth is released. The upper portion of the resulting mixture is\ndrained for irrigation, while the leaves are repurposed as fertilizer. After allowing the water\nand fine sediment to settle for a day, the liquid is separated from the sediment. The obtained\ndeep blue paste is then subjected to filtration to remove dirt and impurities, followed by\ncompression into cakes and drying for several days. Once dried, the indigo is ready for use as\na dye. Lime (Ca(OH)₂) can be added to the initial water and leaves mixture, and various\nnatural sugars can be dissolved into the paste to enhance the extraction process.\nSubQuestion No : 39\n\nIn the extraction process described, what is the purpose of allowing the\nwater and fine sediment at the bottom of the tank to settle for a day?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To enhance the aroma of the indigo dye"
+        },
+        {
+          "id": "b",
+          "text": "To create a unique texture in the final indigo paste"
+        },
+        {
+          "id": "c",
+          "text": "To facilitate the separation of liquid from sediment"
+        },
+        {
+          "id": "d",
+          "text": "To promote the growth of additional indigo leaves"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q100",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 100,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe extraction of indigo dye involves harvesting the small, green leaves of the Indigofera\nplant before its flowers bloom. These leaves undergo a process of soaking in water and\nchurning until a navy blue froth is released. The upper portion of the resulting mixture is\ndrained for irrigation, while the leaves are repurposed as fertilizer. After allowing the water\nand fine sediment to settle for a day, the liquid is separated from the sediment. The obtained\ndeep blue paste is then subjected to filtration to remove dirt and impurities, followed by\ncompression into cakes and drying for several days. Once dried, the indigo is ready for use as\na dye. Lime (Ca(OH)₂) can be added to the initial water and leaves mixture, and various\nnatural sugars can be dissolved into the paste to enhance the extraction process.\nSubQuestion No : 40\n\nWhat is the overall tone of the passage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Informative and instructional"
+        },
+        {
+          "id": "b",
+          "text": "Emotional and sentimental"
+        },
+        {
+          "id": "c",
+          "text": "Critical and analytical"
+        },
+        {
+          "id": "d",
+          "text": "Humorous and light-hearted"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q101",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 101,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nThe extraction of indigo dye involves harvesting the small, green leaves of the Indigofera\nplant before its flowers bloom. These leaves undergo a process of soaking in water and\nchurning until a navy blue froth is released. The upper portion of the resulting mixture is\ndrained for irrigation, while the leaves are repurposed as fertilizer. After allowing the water\nand fine sediment to settle for a day, the liquid is separated from the sediment. The obtained\ndeep blue paste is then subjected to filtration to remove dirt and impurities, followed by\ncompression into cakes and drying for several days. Once dried, the indigo is ready for use as\na dye. Lime (Ca(OH)₂) can be added to the initial water and leaves mixture, and various\nnatural sugars can be dissolved into the paste to enhance the extraction process.\nSubQuestion No : 41\n\nWhat is the central theme of the passage describing the extraction process\nof indigo dye from the Indigofera plant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The cultivation and growth cycle of the Indigofera plant"
+        },
+        {
+          "id": "b",
+          "text": "The various uses of indigo dye in different industries"
+        },
+        {
+          "id": "c",
+          "text": "The impact of lime and natural sugars on the indigo extraction process"
+        },
+        {
+          "id": "d",
+          "text": "The intricate process of harvesting and processing indigo leaves"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q102",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 102,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nEngaging in regular physical activity is not only beneficial for physical well-being but also has\na profound impact on mental health. Studies have shown that exercise releases endorphins,\nchemicals in the brain that act as natural painkillers and mood elevators. Additionally,\nconsistent exercise has been linked to reduced symptoms of anxiety and depression.\nContrary to common misconceptions, it doesn't require intense workouts; even moderate\nactivities like walking or yoga can contribute to improved mental well-being. Making exercise\na regular part of one's routine not only supports physical fitness but also nurtures a positive\nand resilient mindset.\nSubQuestion No : 42\n\nWhich of the following is a fact mentioned in the\npassage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exercise releases endorphins, contributing to improved mental well-being."
+        },
+        {
+          "id": "b",
+          "text": "Exercise requires intense workouts for mental health benefits."
+        },
+        {
+          "id": "c",
+          "text": "Regular exercise has no impact on mental health."
+        },
+        {
+          "id": "d",
+          "text": "Only intense physical activities are linked to reduced anxiety and depression."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q103",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 103,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nEngaging in regular physical activity is not only beneficial for physical well-being but also has\na profound impact on mental health. Studies have shown that exercise releases endorphins,\nchemicals in the brain that act as natural painkillers and mood elevators. Additionally,\nconsistent exercise has been linked to reduced symptoms of anxiety and depression.\nContrary to common misconceptions, it doesn't require intense workouts; even moderate\nactivities like walking or yoga can contribute to improved mental well-being. Making exercise\na regular part of one's routine not only supports physical fitness but also nurtures a positive\nand resilient mindset.\nSubQuestion No : 43\n\nDetermine the tone of the passage by choosing the\noption that reflects the overall emotional quality of the\nwriting.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Critical"
+        },
+        {
+          "id": "b",
+          "text": "Humorous"
+        },
+        {
+          "id": "c",
+          "text": "Informative"
+        },
+        {
+          "id": "d",
+          "text": "Dramatic"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q104",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 104,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nEngaging in regular physical activity is not only beneficial for physical well-being but also has\na profound impact on mental health. Studies have shown that exercise releases endorphins,\nchemicals in the brain that act as natural painkillers and mood elevators. Additionally,\nconsistent exercise has been linked to reduced symptoms of anxiety and depression.\nContrary to common misconceptions, it doesn't require intense workouts; even moderate\nactivities like walking or yoga can contribute to improved mental well-being. Making exercise\na regular part of one's routine not only supports physical fitness but also nurtures a positive\nand resilient mindset.\nSubQuestion No : 44\n\nSelect the option that provides an accurate summary of\nthe main points discussed in the passage.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Engaging in regular physical activity positively impacts mental health by releasing\nendorphins and reducing symptoms of anxiety and depression."
+        },
+        {
+          "id": "b",
+          "text": "The passage discusses the negative effects of technology on health."
+        },
+        {
+          "id": "c",
+          "text": "Exercise requires intense workouts for mental health benefits."
+        },
+        {
+          "id": "d",
+          "text": "Exercise only impacts physical well-being, not mental health."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q105",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 105,
+      "sectionId": "english",
+      "topicId": "reading-comprehension",
+      "language": "en",
+      "prompt": "[Passage]\nRead the given passage and answer the questions that follow.\nEngaging in regular physical activity is not only beneficial for physical well-being but also has\na profound impact on mental health. Studies have shown that exercise releases endorphins,\nchemicals in the brain that act as natural painkillers and mood elevators. Additionally,\nconsistent exercise has been linked to reduced symptoms of anxiety and depression.\nContrary to common misconceptions, it doesn't require intense workouts; even moderate\nactivities like walking or yoga can contribute to improved mental well-being. Making exercise\na regular part of one's routine not only supports physical fitness but also nurtures a positive\nand resilient mindset.\nSubQuestion No : 45\n\nSelect the most appropriate title for the given passage.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Impact of Technology on Health"
+        },
+        {
+          "id": "b",
+          "text": "The Benefits of Mindfulness Meditation"
+        },
+        {
+          "id": "c",
+          "text": "The Importance of a Balanced Diet"
+        },
+        {
+          "id": "d",
+          "text": "Importance of Regular Physical Activities"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q106",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 106,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which theme encapsulates Wings India 2024, the Aviation Expo, that was\ninaugurated by Union Minister for Civil Aviation in January 2024?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aviation Expo-Wings India in Amrit Kaal: Shaping the Future of Indian Civil Aviation."
+        },
+        {
+          "id": "b",
+          "text": "Aviation and Sustainable Development in the Indian Aerospace: Future possibilities in\nAmrit Kaal."
+        },
+        {
+          "id": "c",
+          "text": "Advancements in Aerospace: A Glimpse into India's Aviation Future in Amrit Kaal."
+        },
+        {
+          "id": "d",
+          "text": "Connecting India to the World in Amrit Kaal: Setting the Stage for India Civil Aviation\n@2047."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q107",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 107,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "The equation F = k(q_1 × q_2/r²) is representation of:\n\n(Where F is the attractive or repulsive electric force of two point charges q_1 and q_2 and r is the distance between two charges)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Coulomb's law"
+        },
+        {
+          "id": "b",
+          "text": "Biot-Savart law"
+        },
+        {
+          "id": "c",
+          "text": "Charle's law"
+        },
+        {
+          "id": "d",
+          "text": "Ohm's law"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q108",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 108,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following is NOT the qualification for the appointment of\njudges of supreme court?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An advocate of high court for at least ten years"
+        },
+        {
+          "id": "b",
+          "text": "A distinguished judge in the opinion of the President"
+        },
+        {
+          "id": "c",
+          "text": "A judge of high court for at least five years"
+        },
+        {
+          "id": "d",
+          "text": "An advocate of supreme court for at least ten years"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q109",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which letter code indicates mid-latitude desert climate in Köppen climate\nclassification?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dw"
+        },
+        {
+          "id": "b",
+          "text": "Cfa"
+        },
+        {
+          "id": "c",
+          "text": "BWk"
+        },
+        {
+          "id": "d",
+          "text": "EF"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q110",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "The Kushan emperor Kanishka, who ruled from the late first to the early/\nmid-second century AD was the ____________ Kushan ruler.",
+      "options": [
+        {
+          "id": "a",
+          "text": "second"
+        },
+        {
+          "id": "b",
+          "text": "third"
+        },
+        {
+          "id": "c",
+          "text": "fourth"
+        },
+        {
+          "id": "d",
+          "text": "fifth"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q111",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 111,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Which endemic species of owl of Central India is listed as Endangered in\nthe IUCN Red List since 2018?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Long-eared Owlet"
+        },
+        {
+          "id": "b",
+          "text": "Barn Owlet"
+        },
+        {
+          "id": "c",
+          "text": "Forest Owlet"
+        },
+        {
+          "id": "d",
+          "text": "Snowy Owlet"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q112",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 112,
+      "sectionId": "general-awareness",
+      "topicId": "art-and-culture",
+      "language": "en",
+      "prompt": "In which year was the fluid mosaic model proposed by Singer and\nNicolson? The model commonly represented cell membrane structure and\ndynamics.",
+      "options": [
+        {
+          "id": "a",
+          "text": "1960"
+        },
+        {
+          "id": "b",
+          "text": "1981"
+        },
+        {
+          "id": "c",
+          "text": "1993"
+        },
+        {
+          "id": "d",
+          "text": "1972"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q113",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 113,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "What is the primary goal of the International Comparison Programme (ICP),\nled by the United Nations Statistics Division (UNSD)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To implement statistical offices globally"
+        },
+        {
+          "id": "b",
+          "text": "To calculate Purchasing Power Parities (PPPs) and price level indices"
+        },
+        {
+          "id": "c",
+          "text": "To produce unemployment estimates globally"
+        },
+        {
+          "id": "d",
+          "text": "To collect data on international trade"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q114",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 114,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which amino acid is a precursor to serotonin, a neurotransmitter that\nregulates your appetite, sleep and mood?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tryptophan"
+        },
+        {
+          "id": "b",
+          "text": "Isoleucine"
+        },
+        {
+          "id": "c",
+          "text": "Valine"
+        },
+        {
+          "id": "d",
+          "text": "Methionine"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q115",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 115,
+      "sectionId": "general-awareness",
+      "topicId": "transport-and-institutions",
+      "language": "en",
+      "prompt": "Which of the following is the headquarters of the South Central Zone of\nIndian Railways?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jabalpur"
+        },
+        {
+          "id": "b",
+          "text": "Secunderabad"
+        },
+        {
+          "id": "c",
+          "text": "Hajipur"
+        },
+        {
+          "id": "d",
+          "text": "Bilaspur"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q116",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 116,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "According to Census of India 2011, what was the recorded population\ngrowth rate of Hindu religion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "16.8%"
+        },
+        {
+          "id": "b",
+          "text": "14,3%"
+        },
+        {
+          "id": "c",
+          "text": "18.5%"
+        },
+        {
+          "id": "d",
+          "text": "11.7%"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q117",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 117,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "What is the name of the software launched by the National Minorities\nDevelopment and Finance Corporation (NMDFC) for digitising loan\naccounting processes and integrating the MIS portal, including the release\nof mobile apps for Android and IOS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LOAN-X (Loan Accounting Network for NMDFC)"
+        },
+        {
+          "id": "b",
+          "text": "MILAN (Minority Loan Accounting for NMDFC)"
+        },
+        {
+          "id": "c",
+          "text": "DIGIT (Digital Integration for Government Transactions)"
+        },
+        {
+          "id": "d",
+          "text": "MILAP (Minority Loan Accounting Software for Projects)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q118",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 118,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Which of the following is NOT an antecedent river in India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ganga"
+        },
+        {
+          "id": "b",
+          "text": "Yamuna"
+        },
+        {
+          "id": "c",
+          "text": "Kosi"
+        },
+        {
+          "id": "d",
+          "text": "Indus"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q119",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 119,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which substance is commonly used as an acid-base indicator, which turns\nred in acidic solutions and blue in basic solutions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Litmus paper"
+        },
+        {
+          "id": "b",
+          "text": "Methyl orange"
+        },
+        {
+          "id": "c",
+          "text": "Phenol"
+        },
+        {
+          "id": "d",
+          "text": "Bromothymol blue"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q120",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 120,
+      "sectionId": "general-awareness",
+      "topicId": "modern-history",
+      "language": "en",
+      "prompt": "In which of the following years did Mahatma Gandhi lead the Satyagraha\nand hunger strike for the first time in India?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1917"
+        },
+        {
+          "id": "b",
+          "text": "1919"
+        },
+        {
+          "id": "c",
+          "text": "1918"
+        },
+        {
+          "id": "d",
+          "text": "1920"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q121",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 121,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "In which of the following cases did the Supreme court of India give a ruling\nthat, 'in case of any conflict between the fundamental rights and the\ndirective principles, the former would prevail'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Champakam Doraijan Case, 1951"
+        },
+        {
+          "id": "b",
+          "text": "Keshvananda Bharti Case, 1973"
+        },
+        {
+          "id": "c",
+          "text": "Golaknath Case. 1967"
+        },
+        {
+          "id": "d",
+          "text": "Minerva Mills Case, 1980"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q122",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 122,
+      "sectionId": "general-awareness",
+      "topicId": "ancient-and-medieval-history",
+      "language": "en",
+      "prompt": "Who was the first sultan (in the recorded history of the Dargah Sharif) to\nvisit the shrine of khwaja Muinuddin Chisti?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jalaluddin Khilji"
+        },
+        {
+          "id": "b",
+          "text": "Balban"
+        },
+        {
+          "id": "c",
+          "text": "Alauddin Khilji"
+        },
+        {
+          "id": "d",
+          "text": "Muhammad bin Tughluq"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q123",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 123,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which international treaty was adopted in 1992 to combat global warming\nand prepare for its effects?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vienna Convention for the Protection of the Ozone Layer"
+        },
+        {
+          "id": "b",
+          "text": "Minamata Convention on Mercury"
+        },
+        {
+          "id": "c",
+          "text": "Stockholm Convention on Persistent Organic Pollutants"
+        },
+        {
+          "id": "d",
+          "text": "United Nations Framework Convention on Climate Change"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q124",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 124,
+      "sectionId": "general-awareness",
+      "topicId": "sports",
+      "language": "en",
+      "prompt": "Who set a new Guinness World Record for the fastest badminton shot,\nmeasuring a speed of 565 km/hr in July 2023?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kidambi Srikanth"
+        },
+        {
+          "id": "b",
+          "text": "Saina Nehwal"
+        },
+        {
+          "id": "c",
+          "text": "PV Sindhu"
+        },
+        {
+          "id": "d",
+          "text": "Satwiksairaj Rankireddy"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q125",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 125,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "When did James Chadwick prove the existence of the neutron – an\nelementary particle devoid of any electric charge?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1920"
+        },
+        {
+          "id": "b",
+          "text": "1932"
+        },
+        {
+          "id": "c",
+          "text": "1941"
+        },
+        {
+          "id": "d",
+          "text": "1955"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q126",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 126,
+      "sectionId": "general-awareness",
+      "topicId": "indian-polity",
+      "language": "en",
+      "prompt": "Who among the following was the President of India when India launched\nits first Nuclear test in Pokhran?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dr APJ Abdul Kalam"
+        },
+        {
+          "id": "b",
+          "text": "Giani Zail Singh"
+        },
+        {
+          "id": "c",
+          "text": "VV Giri"
+        },
+        {
+          "id": "d",
+          "text": "Fakhruddin ali Ahmed"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q127",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 127,
+      "sectionId": "general-awareness",
+      "topicId": "physics",
+      "language": "en",
+      "prompt": "Who discovered the laws of levers and pulleys, which allow us to move\nheavy objects using small forces?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Archimedes"
+        },
+        {
+          "id": "b",
+          "text": "Pythagoras"
+        },
+        {
+          "id": "c",
+          "text": "Eudoxus"
+        },
+        {
+          "id": "d",
+          "text": "Democritus"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q128",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 128,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "The productivity of which of the following crops had initially increased due\nto the Green Revolution?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rice and cotton"
+        },
+        {
+          "id": "b",
+          "text": "Wheat and sugarcane"
+        },
+        {
+          "id": "c",
+          "text": "Rice and pulses"
+        },
+        {
+          "id": "d",
+          "text": "Wheat and rice"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q129",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 129,
+      "sectionId": "general-awareness",
+      "topicId": "chemistry",
+      "language": "en",
+      "prompt": "Which of the following best defines liberalisation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The process of maintaining existing government regulations and restrictions on\neconomic activities."
+        },
+        {
+          "id": "b",
+          "text": "The process of reducing or removing government regulations and restrictions on\neconomic activities."
+        },
+        {
+          "id": "c",
+          "text": "The process of increasing government regulations and restrictions on economic\nactivities."
+        },
+        {
+          "id": "d",
+          "text": "The process of enforcing strict government control over economic activities."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q130",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 130,
+      "sectionId": "general-awareness",
+      "topicId": "sports",
+      "language": "en",
+      "prompt": "In which sport did India defeat Pakistan 2-1 to lift the Men's Junior Asia\nCup in 2023, overtaking them in winning the maximum titles at the\nprestigious event?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Basketball"
+        },
+        {
+          "id": "b",
+          "text": "Hockey"
+        },
+        {
+          "id": "c",
+          "text": "Football"
+        },
+        {
+          "id": "d",
+          "text": "Badminton"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q131",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 131,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "Which file extension is most commonly used for executable installation\nfiles on a Windows system?",
+      "options": [
+        {
+          "id": "a",
+          "text": ".exe"
+        },
+        {
+          "id": "b",
+          "text": ".mp3"
+        },
+        {
+          "id": "c",
+          "text": ".txt"
+        },
+        {
+          "id": "d",
+          "text": ".jpg"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q132",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 132,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "ROM is primarily used for which of the following purposes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Random data access"
+        },
+        {
+          "id": "b",
+          "text": "Temporary data storage"
+        },
+        {
+          "id": "c",
+          "text": "Storing files for permanent access"
+        },
+        {
+          "id": "d",
+          "text": "Storing the BIOS or firmware"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q133",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 133,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "What is the purpose of enabling passwords on a PC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "For improving the data signal strength"
+        },
+        {
+          "id": "b",
+          "text": "For providing an additional layer of security"
+        },
+        {
+          "id": "c",
+          "text": "For reducing the installed applications"
+        },
+        {
+          "id": "d",
+          "text": "For printing of the data in the PC"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q134",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 134,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "Which of the following actions can typically be performed in the Outbox?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viewing archived emails"
+        },
+        {
+          "id": "b",
+          "text": "Deleting received emails"
+        },
+        {
+          "id": "c",
+          "text": "Editing emails that are yet to be sent"
+        },
+        {
+          "id": "d",
+          "text": "Managing contact lists"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q135",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 135,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which of the following scenarios correctly illustrates the interdependence\nof system software and application software?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An antivirus program relying on system utilities to perform disk scans and remove\nmalware."
+        },
+        {
+          "id": "b",
+          "text": "A word processor functioning independently without the need for an operating\nsystem."
+        },
+        {
+          "id": "c",
+          "text": "An operating system requiring a media player to manage hardware resources."
+        },
+        {
+          "id": "d",
+          "text": "A device driver operating as application software to provide printing functionality."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q136",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 136,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which keyboard shortcut is used to increase the indent in a paragraph in\nMS Word 2010?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ctrl + U"
+        },
+        {
+          "id": "b",
+          "text": "Ctrl + D"
+        },
+        {
+          "id": "c",
+          "text": "Ctrl + M"
+        },
+        {
+          "id": "d",
+          "text": "Ctrl + K"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q137",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 137,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-powerpoint",
+      "language": "en",
+      "prompt": "How can you exit a slide show and return to editing mode in MS\nPowerPoint?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Press Ctrl + S"
+        },
+        {
+          "id": "b",
+          "text": "Press Esc"
+        },
+        {
+          "id": "c",
+          "text": "Press Spacebar"
+        },
+        {
+          "id": "d",
+          "text": "Press Alt + Tab"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q138",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 138,
+      "sectionId": "computer-knowledge",
+      "topicId": "encryption-and-data-integrity",
+      "language": "en",
+      "prompt": "The _________ method is commonly used to verify the integrity of data.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hashing"
+        },
+        {
+          "id": "b",
+          "text": "Caching"
+        },
+        {
+          "id": "c",
+          "text": "Duplication"
+        },
+        {
+          "id": "d",
+          "text": "Compression"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q139",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 139,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-powerpoint",
+      "language": "en",
+      "prompt": "What are the correct steps for creating a blank presentation in MS\nPowerPoint?",
+      "options": [
+        {
+          "id": "a",
+          "text": "File -> New -> Blank Presentation"
+        },
+        {
+          "id": "b",
+          "text": "File -> Blank Presentation -> New"
+        },
+        {
+          "id": "c",
+          "text": "New -> Blank Presentation -> File"
+        },
+        {
+          "id": "d",
+          "text": "Blank Presentation -> New -> File"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q140",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 140,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-word",
+      "language": "en",
+      "prompt": "Which option in MS Word allows a user to align text within a document to\nthe left, center, right, or justify it across the page?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Font Style: Changes the appearance of text but does not affect its alignment"
+        },
+        {
+          "id": "b",
+          "text": "Paragraph Alignment: Adjusts the alignment of text to the left, center, right, or\njustifies it"
+        },
+        {
+          "id": "c",
+          "text": "Line Spacing: Adjusts the space between lines of text but does not affect text\nalignment"
+        },
+        {
+          "id": "d",
+          "text": "Text Direction: Changes the orientation of the text, such as vertical or horizontal, but\nnot its alignment"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q141",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 141,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "What type of media is commonly used for WAN communication?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HDMI Cable"
+        },
+        {
+          "id": "b",
+          "text": "Twisted Pair Cable"
+        },
+        {
+          "id": "c",
+          "text": "Fiber Optic Cable"
+        },
+        {
+          "id": "d",
+          "text": "Coaxial Cable"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q142",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 142,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "What happens when a user inserts a new row into an MS Excel worksheet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The existing rows are shifted to the right."
+        },
+        {
+          "id": "b",
+          "text": "The existing data in the row is overwritten."
+        },
+        {
+          "id": "c",
+          "text": "The existing rows are shifted down."
+        },
+        {
+          "id": "d",
+          "text": "The new row is added at the bottom of the worksheet."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q143",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 143,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "Why do desktop and laptop operating systems require more advanced\nmemory management techniques than embedded systems?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They utilise more hardware resources and need dynamic memory allocation."
+        },
+        {
+          "id": "b",
+          "text": "Memory management is not necessary for desktop and laptop operating systems."
+        },
+        {
+          "id": "c",
+          "text": "They run only one application at a time, simplifying memory management."
+        },
+        {
+          "id": "d",
+          "text": "They rely on static memory allocation due to limited hardware resources."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q144",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 144,
+      "sectionId": "computer-knowledge",
+      "topicId": "microsoft-excel",
+      "language": "en",
+      "prompt": "What does the function COUNT() do in MS Excel 2010?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prints the number of cells"
+        },
+        {
+          "id": "b",
+          "text": "Counts the number of cells"
+        },
+        {
+          "id": "c",
+          "text": "Duplicates the number of cells"
+        },
+        {
+          "id": "d",
+          "text": "Stores the number of cells"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q145",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 145,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "In a Local Area Network (LAN), which of the following is most commonly\nused to ensure that data packets are efficiently forwarded to the correct\ndevice, based on its MAC address?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Router"
+        },
+        {
+          "id": "b",
+          "text": "Bridge"
+        },
+        {
+          "id": "c",
+          "text": "Hub"
+        },
+        {
+          "id": "d",
+          "text": "Layer 3 Switch"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q146",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 146,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "Which of the following statements about the Central Processing Unit (CPU)\nis/are correct?\nThe CPU is often referred to as the 'brain' of the computer.\nThe CPU consists of three main units: the control unit (CU), arithmetic\nlogic unit (ALU), and cache memory.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Neither 1 nor 2"
+        },
+        {
+          "id": "b",
+          "text": "Only 2"
+        },
+        {
+          "id": "c",
+          "text": "Only 1"
+        },
+        {
+          "id": "d",
+          "text": "Both 1 and 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q147",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 147,
+      "sectionId": "computer-knowledge",
+      "topicId": "memory-and-storage",
+      "language": "en",
+      "prompt": "What is the size of each ASCII character in bits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 bits"
+        },
+        {
+          "id": "b",
+          "text": "16 bits"
+        },
+        {
+          "id": "c",
+          "text": "8 bits"
+        },
+        {
+          "id": "d",
+          "text": "5 bits"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q148",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 148,
+      "sectionId": "computer-knowledge",
+      "topicId": "cyber-security",
+      "language": "en",
+      "prompt": "What is a common sign that a computer might be infected with a virus?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Improved system security"
+        },
+        {
+          "id": "b",
+          "text": "Unusual system slowdowns and unexpected errors"
+        },
+        {
+          "id": "c",
+          "text": "Faster system boot times"
+        },
+        {
+          "id": "d",
+          "text": "Increased hard drive space"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q149",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 149,
+      "sectionId": "computer-knowledge",
+      "topicId": "networking-and-email",
+      "language": "en",
+      "prompt": "In a multipart email message, what does the boundary parameter in the\nContent-Type header signify?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It defines the length of the email message."
+        },
+        {
+          "id": "b",
+          "text": "It separates the email's body from the attachments."
+        },
+        {
+          "id": "c",
+          "text": "It marks the start and end of each part in a multipart message."
+        },
+        {
+          "id": "d",
+          "text": "It limits the file size of each attachment."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "ssc-cgl-2024-t2-p1-20250120-q150",
+      "sourcePaperId": "ssc-cgl-2024-t2-p1-20250120",
+      "sourceQuestionNumber": 150,
+      "sectionId": "computer-knowledge",
+      "topicId": "operating-systems-and-shortcuts",
+      "language": "en",
+      "prompt": "What is the role of User Account Control (UAC) in Windows when\nmodifying system settings?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To monitor memory usage and performance"
+        },
+        {
+          "id": "b",
+          "text": "To adjust display settings"
+        },
+        {
+          "id": "c",
+          "text": "To automate software updates"
+        },
+        {
+          "id": "d",
+          "text": "To prompt for permission before making system-wide changes"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    }
+  ]
+}

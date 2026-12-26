@@ -1,13 +1,36 @@
 'use client';
 
+import { JobActionIcon } from './job-action-icon';
 import React, { useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import styles from './job-detail-section.module.css';
 import { useDesignReview } from './design-review-state';
 
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
 export function JobDetailSection({
+  id,
   title,
   children,
 }: {
+  id?: string;
   title: string;
   children: ReactNode;
 }) {
@@ -51,15 +74,20 @@ export function JobDetailSection({
 
   return (
     <details
+      id={id}
       ref={detailsRef}
       className={styles.section}
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary ref={summaryRef}>
-        <span>{title}</span>
-        <span className={styles.toggleText} aria-hidden="true">
-          {open ? 'Hide details' : 'Show details'}
+        <span className={styles.title}>{title}</span>
+        <span className={styles.toggleButton} aria-hidden="true">
+          <span>
+            {open ? 'Hide' : 'Show'}
+            <span className={styles.toggleSuffix}> details</span>
+          </span>
+          <ChevronIcon open={open} />
         </span>
       </summary>
       <div className={styles.content}>{children}</div>
@@ -97,7 +125,84 @@ export function JobPreviewSaveButton({ id }: { id?: string }) {
         else setLocalSaved((value) => !value);
       }}
     >
-      {saved ? 'Saved for this preview' : 'Save job'}
+      <JobActionIcon name="save" />
+      <span>{saved ? 'Saved for this preview' : 'Save job'}</span>
     </button>
+  );
+}
+
+/**
+ * Horizontal job shelf with wrap-around stepper buttons so desktop and touch users
+ * immediately see more openings and cycle from last back to first.
+ */
+export function SimilarJobsShelf({
+  id,
+  title,
+  viewAllHref,
+  viewAllLabel = 'View all open jobs →',
+  classNames,
+  children,
+}: {
+  id: string;
+  title: string;
+  viewAllHref: string;
+  viewAllLabel?: string;
+  classNames: {
+    section: string;
+    header: string;
+    actions: string;
+    stepButton: string;
+    rail: string;
+  };
+  children: ReactNode;
+}) {
+  const railRef = useRef<HTMLDivElement>(null);
+
+  function step(direction: -1 | 1) {
+    const rail = railRef.current;
+    if (!rail) return;
+    const maxScroll = rail.scrollWidth - rail.clientWidth;
+    if (maxScroll <= 4) return;
+    const card = rail.firstElementChild as HTMLElement | null;
+    const delta = card ? card.offsetWidth + 16 : rail.clientWidth * 0.8;
+    if (direction === 1 && rail.scrollLeft >= maxScroll - 8) {
+      rail.scrollTo({ left: 0, behavior: 'smooth' });
+    } else if (direction === -1 && rail.scrollLeft <= 8) {
+      rail.scrollTo({ left: maxScroll, behavior: 'smooth' });
+    } else {
+      rail.scrollBy({ left: direction * delta, behavior: 'smooth' });
+    }
+  }
+
+  return (
+    <section id={id} className={classNames.section}>
+      <div className={classNames.header}>
+        <h2>{title}</h2>
+        <div className={classNames.actions}>
+          <button
+            type="button"
+            className={classNames.stepButton}
+            aria-label="Scroll similar jobs left"
+            onClick={() => step(-1)}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className={classNames.stepButton}
+            aria-label="Scroll similar jobs right"
+            onClick={() => step(1)}
+          >
+            ›
+          </button>
+          <Link href={viewAllHref} className="small">
+            {viewAllLabel}
+          </Link>
+        </div>
+      </div>
+      <div ref={railRef} className={classNames.rail}>
+        {children}
+      </div>
+    </section>
   );
 }

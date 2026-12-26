@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { MyAdsLink } from '@/components/auth/my-ads-link';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { ProfileReview } from '@/components/profile/profile-review';
+import { ProfileJobsSection } from '@/components/results/profile-jobs-section';
 import { headers } from 'next/headers';
 import {
   ProfileAccess,
@@ -26,7 +29,12 @@ export default async function ProfilePage() {
     process.env.APTUS_LOCAL_REVIEW === '1' &&
     process.env.NODE_ENV === 'development'
   )
-    return <ProfileReview />;
+    return (
+      <>
+        <ProfileReview />
+        <Link href="/saved">Saved jobs</Link>
+      </>
+    );
   const cookie = (await headers()).get('cookie');
   let signedIn = false;
   if (cookie) {
@@ -52,10 +60,14 @@ export default async function ProfilePage() {
       // A failed verification must never reveal the private form.
     }
   }
-  if (!signedIn) return <SignedOutProfile />;
+  if (!signedIn || !cookie) return <SignedOutProfile />;
   return (
     <ProfileAccess>
       <ProfileForm />
+      <ProfileJobsSection />
+      <Link href="/profile/mock-test-history">Mock test history</Link>
+      <Link href="/saved">Saved jobs</Link>
+      <MyAdsLink className="button button-secondary" />
     </ProfileAccess>
   );
 }

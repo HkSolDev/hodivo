@@ -1,70 +1,183 @@
+import { fetchJobDetail } from './job-detail-data';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { jobMetadata } from '../../../components/jobs/job-sharing';
+import { notFound, permanentRedirect } from 'next/navigation';
+import {
+  DEFAULT_PRODUCTION_ORIGIN,
+  jobDetailJsonLd,
+  jobMetadata,
+  jobPath,
+  trustedPublicOrigin,
+} from '../../../components/jobs/job-sharing';
+import { type JobsApiResponse } from '../../../components/jobs/catalogue-grid';
+import { fetchPublicJobsRevalidated } from '../../../components/jobs/jobs-server-cache';
+import type { PublicJobItem } from '../../../components/jobs/job-card';
 import {
   JobDetailContent,
+  JobExamUpdatesSection,
+  SimilarJobsSectionFallback,
+  SimilarJobsSectionShelf,
   type JobDetailData,
 } from '../../../components/jobs/job-detail-content';
+import { fetchExamUpdatesForJob } from '../../../components/exam-updates/exam-updates-data';
+import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
 
-async function fetchJobDetail(id: string): Promise<JobDetailData | null> {
-  const backendUrl =
-    process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-  try {
-    const res = await fetch(
-      `${backendUrl}/api/jobs/${encodeURIComponent(id)}`,
-      {
-        next: { revalidate: 60 },
-      },
-    );
-    if (!res.ok) return null;
-    return (await res.json()) as JobDetailData;
-  } catch {
-    return null;
-  }
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return [];
+}
+
+function pickSimilarOpenJobs(
+  current: JobDetailData,
+  candidates: PublicJobItem[],
+): PublicJobItem[] {
+  const org = (
+    current.reviewedDetails?.recruiting_body ??
+    current.organization ??
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const edu = (current.educationRequired ?? '').trim().toLowerCase();
+  return candidates
+    .filter((item) => item.id !== current.id)
+    .sort((a, b) => {
+      const aOrg = org && (a.organization ?? '').toLowerCase().includes(org);
+      const bOrg = org && (b.organization ?? '').toLowerCase().includes(org);
+      if (aOrg !== bOrg) return aOrg ? -1 : 1;
+      const aEdu = edu && (a.educationRequired ?? '').toLowerCase() === edu;
+      const bEdu = edu && (b.educationRequired ?? '').toLowerCase() === edu;
+      return aEdu === bEdu ? 0 : aEdu ? -1 : 1;
+    })
+    .slice(0, 6);
 }
 
 export async function generateMetadata(props: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
-  const job = await fetchJobDetail(params.id);
-  if (!job) {
+  const result = await fetchJobDetail(params.id);
+  if (result.status === 'not_found') {
     return {
-      title: 'Job Details | Aptus',
-      description: 'View government job eligibility details on Aptus.',
+      title: 'Job Not Found',
+      description:
+        'The requested government job notification could not be found on Hodivo.',
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
-  return jobMetadata(job, process.env.SITE_URL);
+  if (result.status === 'unavailable') {
+    throw new Error('Job details temporarily unavailable');
+  }
+  const metadata = jobMetadata(
+    result.job,
+    trustedPublicOrigin(process.env.SITE_URL, {
+      allowLocalhost: false,
+      fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
+    }),
+  );
+  if (result.job.designReview) {
+    return {
+      ...metadata,
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+  return metadata;
+}
+
+async function SimilarJobsSection({ job }: { job: JobDetailData }) {
+  const listing = await fetchPublicJobsRevalidated<JobsApiResponse>(
+    1,
+    {
+      q: '',
+      qualification: '',
+      sort: 'newest',
+      status: 'open',
+    },
+    3600,
+  );
+  const similarJobs = listing?.data
+    ? pickSimilarOpenJobs(job, listing.data)
+    : [];
+  return <SimilarJobsSectionShelf jobs={similarJobs} showEmptyFallback />;
+}
+
+async function ExamUpdatesSection({ jobSlug }: { jobSlug: string }) {
+  const examUpdates = await fetchExamUpdatesForJob(jobSlug);
+  return <JobExamUpdatesSection examUpdates={examUpdates} />;
 }
 
 export default async function JobDetailPage(props: {
   params: Promise<{ id: string }>;
 }) {
   const params = await props.params;
-  const job = await fetchJobDetail(params.id);
+  const result = await fetchJobDetail(params.id);
 
-  if (!job) {
-    return (
-      <section className="job-detail">
-        <nav aria-label="Breadcrumb">
-          <Link href="/#jobs" className="button button-secondary">
-            ← Back to all jobs
-          </Link>
-        </nav>
-        <h1>Job details</h1>
-        <div className="notice">
-          <p>
-            Detailed job facts are being connected via the backend JSON API (
-            <code>GET /api/jobs/:id</code>).
-          </p>
-          <p>
-            You can browse all current notifications on the{' '}
-            <Link href="/#jobs">all jobs page</Link>.
-          </p>
-        </div>
-      </section>
-    );
+  if (result.status === 'not_found') {
+    notFound();
   }
 
-  return <JobDetailContent job={job} />;
+  if (result.status === 'unavailable') {
+    throw new Error('Job details temporarily unavailable');
+  }
+
+  if (result.job.slug && params.id !== result.job.slug) {
+    permanentRedirect(jobPath(result.job.id, result.job.slug));
+  }
+
+  const origin =
+    trustedPublicOrigin(process.env.SITE_URL, {
+      allowLocalhost: false,
+      fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
+    }) ?? DEFAULT_PRODUCTION_ORIGIN;
+  const schemas = !result.job.designReview
+    ? jobDetailJsonLd(result.job, origin)
+    : [];
+  const recommendation = !result.job.designReview
+    ? resolveAffiliateRecommendation({
+        examKey: result.job.examKey,
+        postName: result.job.postName,
+        title: result.job.postName,
+        organization:
+          result.job.organization ?? result.job.source?.name ?? null,
+      })
+    : null;
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+          }}
+        />
+      ))}
+      <JobDetailContent
+        job={result.job}
+        similarJobsSlot={
+          !result.job.designReview ? (
+            <Suspense fallback={<SimilarJobsSectionFallback />}>
+              <SimilarJobsSection job={result.job} />
+            </Suspense>
+          ) : null
+        }
+        examUpdatesSlot={
+          !result.job.designReview && result.job.slug ? (
+            <Suspense fallback={null}>
+              <ExamUpdatesSection jobSlug={result.job.slug} />
+            </Suspense>
+          ) : null
+        }
+        recommendation={recommendation}
+      />
+    </>
+  );
 }

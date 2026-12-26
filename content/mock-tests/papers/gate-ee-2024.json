@@ -1,0 +1,707 @@
+{
+  "exam": {
+    "groupId": "gate",
+    "groupLabel": "GATE",
+    "examKey": "gate-ee",
+    "examName": "GATE Electrical (EE)"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "gate-ee-2024",
+    "setSlug": "2024",
+    "title": "GATE Electrical Engineering 2024 (22 MCQs)",
+    "examCycleYear": 2024,
+    "stageId": "gate-ee",
+    "stageLabel": "GATE EE",
+    "paperTypeId": "ee",
+    "paperTypeLabel": "Electrical Engineering",
+    "sittingDate": "2024-02-11",
+    "shift": null,
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "gate-ee-2024-q1",
+    "gate-ee-2024-q5",
+    "gate-ee-2024-q6",
+    "gate-ee-2024-q7",
+    "gate-ee-2024-q13",
+    "gate-ee-2024-q14",
+    "gate-ee-2024-q17",
+    "gate-ee-2024-q18",
+    "gate-ee-2024-q20",
+    "gate-ee-2024-q26",
+    "gate-ee-2024-q27",
+    "gate-ee-2024-q28",
+    "gate-ee-2024-q29",
+    "gate-ee-2024-q30",
+    "gate-ee-2024-q33",
+    "gate-ee-2024-q34",
+    "gate-ee-2024-q56",
+    "gate-ee-2024-q58",
+    "gate-ee-2024-q59",
+    "gate-ee-2024-q60",
+    "gate-ee-2024-q61",
+    "gate-ee-2024-q65"
+  ],
+  "questions": [
+    {
+      "id": "gate-ee-2024-q1",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 1,
+      "sectionId": "engineering-mathematics",
+      "topicId": "linear-algebra",
+      "language": "en",
+      "prompt": "Which one of the following matrices has an inverse?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[1  4  8\n0  4  2\n0.5  2  4]"
+        },
+        {
+          "id": "b",
+          "text": "[1  2  3\n2  4  6\n3  2  9]"
+        },
+        {
+          "id": "c",
+          "text": "[1  4  8\n0  4  2\n1  2  4]"
+        },
+        {
+          "id": "d",
+          "text": "[1  4  8\n0  4  2\n3  12  24]"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Option :A\n\n \ndet=0\n  \n\nCannot have inverse.\n\nOption :B\n\n \ndet=0\n  \n\nCannot have inverse.\n\nOption : D\n\n \ndet=0\n  \n\nIt cannot have inverse.\n\nOption : C\n\n \n|A| ≠ 0\n  \n\n ∴  It has inverse."
+    },
+    {
+      "id": "gate-ee-2024-q5",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 5,
+      "sectionId": "signals-and-systems",
+      "topicId": "introduction-of-c-t-and-d-t-signals",
+      "language": "en",
+      "prompt": "Suppose signal  y(t)  is obtained by the time-reversal of signal  x(t) , i.e.,  y(t)=x(-t) ,  -∞  \\< t \\< ∞ . Which one of the following options is always true for the convolution of  x(t)  and  y(t)  ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is an even signal."
+        },
+        {
+          "id": "b",
+          "text": "It is an odd signal."
+        },
+        {
+          "id": "c",
+          "text": "It is a causal signal."
+        },
+        {
+          "id": "d",
+          "text": "It is an anti-causal signal."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "& z(t)=x[t] * y[t] \n\n& z(t)=x[t] * x[-t]\n\n  \n\nReplace  t  with  -t \n\n \n\n& z[-t]=x[-t]^* x[t] \n\n& z[-t]=x[t] * x[-t] \n\n& z[-t]=z[t]\n\n  \n\neven function."
+    },
+    {
+      "id": "gate-ee-2024-q6",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 6,
+      "sectionId": "signals-and-systems",
+      "topicId": "laplace-transform",
+      "language": "en",
+      "prompt": "If  u(t)  is the unit step function, then the region of convergence (ROC) of the Laplace transform of the signal\n\n \nx(t)=e^t²[u(t-1)-u(t-10)]\n  \n\nis",
+      "options": [
+        {
+          "id": "a",
+          "text": "-∞ < Re(s) < ∞"
+        },
+        {
+          "id": "b",
+          "text": "Re(s) ≥ 10"
+        },
+        {
+          "id": "c",
+          "text": "Re(s) ≤ 1"
+        },
+        {
+          "id": "d",
+          "text": "1 ≤ Re(s) ≤ 10"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Since  x(t)  is finite duration signal. So ROC will be  -∞ < σ < ∞ ."
+    },
+    {
+      "id": "gate-ee-2024-q7",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 7,
+      "sectionId": "electrical-machines",
+      "topicId": "three-phase-induction-machines",
+      "language": "en",
+      "prompt": "A three phase,  50 ~Hz, 6  pole induction motor runs at  960 rpm . The stator copper loss, core loss, and the rotational loss of the motor can be neglected. the percentage efficiency of the motor is",
+      "options": [
+        {
+          "id": "a",
+          "text": "92"
+        },
+        {
+          "id": "b",
+          "text": "94"
+        },
+        {
+          "id": "c",
+          "text": "96"
+        },
+        {
+          "id": "d",
+          "text": "98"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "s=(1000-960)/1000=0.04\n  \n\n (Rotor output)/(Rotor input)=1-s \n\n η=1-0.04=0.96  or  96 %"
+    },
+    {
+      "id": "gate-ee-2024-q13",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 13,
+      "sectionId": "electrical-and-electronic-measurements",
+      "topicId": "instrument-transformers",
+      "language": "en",
+      "prompt": "The table lists two instrument transformers and their features:\n\nInstrument Transformers  Features\n(P) Primary is connected in parallel to the grid\n(X) Current Transformer (CT)  (Q) Open circuited secondary is not desirable\n(Y) Potential Transformer (PT)  (R) Primary current is the line current\n(S) Secondary burden affects the primary current\n\nThe correct matching of the two column is",
+      "options": [
+        {
+          "id": "a",
+          "text": "X  matches with  P  and  Q ; Y  matches with  R  and  S ."
+        },
+        {
+          "id": "b",
+          "text": "X  matches with  P  and  R ; Y  matches with  Q  and  S ."
+        },
+        {
+          "id": "c",
+          "text": "X  matches with  Q  and  R ; Y  matches with  P  and  S ."
+        },
+        {
+          "id": "d",
+          "text": "X  matches with  Q  and  S ; Y  matches with  P  and  R ."
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2024-q14",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 14,
+      "sectionId": "digital-electronics",
+      "topicId": "boolean-algebra-and-minimization",
+      "language": "en",
+      "prompt": "Simplified form of the Boolean function:\n\n \nF(P, Q, R, S)=P̄ Q̄+P̄ Q S+P Q̄ R̄ S̄+P Q̄ R S̄\n  \n\nis",
+      "options": [
+        {
+          "id": "a",
+          "text": "P̄ S+Q̄ S̄"
+        },
+        {
+          "id": "b",
+          "text": "P̄ Q̄+Q̄ S̄"
+        },
+        {
+          "id": "c",
+          "text": "P̄ Q+R S̄"
+        },
+        {
+          "id": "d",
+          "text": "P S̄+Q R̄"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "Minimize function  =Q̄ S̄+P̄ S"
+    },
+    {
+      "id": "gate-ee-2024-q17",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 17,
+      "sectionId": "power-electronics",
+      "topicId": "power-semiconductor-devices-and-commutation-techniques",
+      "language": "en",
+      "prompt": "If the following switching devices have similar power ratings, which one of them is the fastest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SCR"
+        },
+        {
+          "id": "b",
+          "text": "GTO"
+        },
+        {
+          "id": "c",
+          "text": "IGBT"
+        },
+        {
+          "id": "d",
+          "text": "Power MOSFET"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2024-q18",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 18,
+      "sectionId": "power-electronics",
+      "topicId": "phase-controlled-rectifiers",
+      "language": "en",
+      "prompt": "A single-phase triac based  A C  voltage controller feeds a series  R L  load. The input  A C  supply is  230 ~V, 50 ~Hz . The values of  R  and  L  are  10 Ω  and  18.37 mH , respectively. The minimum triggering angle of the triac to obtain controllable output voltage is",
+      "options": [
+        {
+          "id": "a",
+          "text": "15^°"
+        },
+        {
+          "id": "b",
+          "text": "30^°"
+        },
+        {
+          "id": "c",
+          "text": "45^°"
+        },
+        {
+          "id": "d",
+          "text": "60^°"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "Output voltage is controlled if\n\n \nα>θ\n  \n\nGiven:  f=50 ~Hz, R=10 Ω, L=18.37 mH \n\n \n\n& θ=tan ⁻¹((ω L)/R) \n\n& θ=tan ⁻¹((2 π × 50 × 18.37 × 10⁻³)/10)\n\n  \n\n \nθ=29.989^°\n  \n\nSo,  α_(min)  can be  30^° ."
+    },
+    {
+      "id": "gate-ee-2024-q20",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 20,
+      "sectionId": "engineering-mathematics",
+      "topicId": "complex-variables",
+      "language": "en",
+      "prompt": "Which of the following complex functions is/are analytic on the complex plane?",
+      "options": [
+        {
+          "id": "a",
+          "text": "f(z)=j Re(z)"
+        },
+        {
+          "id": "b",
+          "text": "f(z)=Im(z)"
+        },
+        {
+          "id": "c",
+          "text": "f(z)=e^(|z|)"
+        },
+        {
+          "id": "d",
+          "text": "f(z)=z²-z"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "& Let us take(a),  f(z)=z²-z \n\n& u+i v=x²-y²+i(2 x y)-x-i y \n\n& ⇒  u=x²-y²-x, V=2 x y-y\n\n  \n\nNow by  C-R  equation,\n\n uₓ=V_y  and  u_y=-Vₓ \n\n ⇒  (2 x-1)=(2 x-1)  and  -2 y=-(2 y) \n\ni.e. C-R equation are satisfied."
+    },
+    {
+      "id": "gate-ee-2024-q26",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 26,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "Consider a vector  ū=2 x̂+ŷ+2 ẑ , where  x̂, ŷ, ẑ  represent unit vector along the coordinate axes  x, y, z  respectively. The directional derivative of the function  f(x, y, z)=2 ln (x y)+ln (y z)+3 ln (x z)  at the point  (x, y, z)=(1,1,1)  in the direction of  ū  is",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "7/(5 √2)"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        },
+        {
+          "id": "d",
+          "text": "21"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "We know that: directional derivative of ' f ' at  P(1,1,1)  in the direction of  a⃗  is given by\n\n \n\nDirectional derivative & =∇ f · â/|ā| \n\n∇ f & =î (∂ f)/(∂ x)+ĵ (∂ f)/(∂ y)+k̂ (∂ f)/(∂ z) \n\n∇ f & =i 5/x+j 3/y+k 4/z \n\n(∇ f)_((1,1,1)) & =5 i+3 j+4 k\n\n  \n\n ∴  Directional derivative  =bar(∇ f) · ā/|ā|=(5 i+3 j+4 k) · (2 i+j+2 k)/(√(2²+1²+2²))=21/3=7"
+    },
+    {
+      "id": "gate-ee-2024-q27",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 27,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "The input  x(t)  and the output  y(t)  of a system are related as\n\n \ny(t)=e^(-t) ∫_(-∞)^t e^τ x(τ) d τ,  -∞ < t < ∞\n  \n\nThe system is",
+      "options": [
+        {
+          "id": "a",
+          "text": "nonlinear"
+        },
+        {
+          "id": "b",
+          "text": "linear and time-invariant"
+        },
+        {
+          "id": "c",
+          "text": "linear but not time-invariant"
+        },
+        {
+          "id": "d",
+          "text": "noncasual"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "System will follow law of superposition. Therefore, system will be linear.\n\n Time-invariance check:\n\n \ny(t-t₀)=e^-(t-t₀) ∫_(-∞)^t-t₀ e^τ · x(τ) d τ\n  \n\nFor input  x(t-t₀) , output will be\n\n \ny(t)=e^(-t) ∫_(-∞)^t e^τ · x(τ-t₀) d τ\n  \n\nPut  τ-tₒ=k , then  d τ=d k  and for  τ=t, k=t-t₀ \n\n \n\n& =e^(-t) ∫_(-∞)^t-t₀ e^k+t₀ · x(k) d k \n\n& =e^(-t) × e^(t o) × ∫_(-∞)^t-t₀ eᵏ · x(k) d k=e^-(t-t₀) × ∫_(-∞)^t-t₀ eᵏ · x(k) d k \n\n& =e^-(t-t₀) × ∫_(-∞)^t-t₀ e^τ · x(τ) d τ\n\n  \n\nSince,\n\n \ny(t)=y(t-t₀)\n  \n\nSo, the system is time-invariant."
+    },
+    {
+      "id": "gate-ee-2024-q28",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 28,
+      "sectionId": "signals-and-systems",
+      "topicId": "introduction-of-c-t-and-d-t-signals",
+      "language": "en",
+      "prompt": "Consider the discrete-time system  T₁  and  T₂  defined as follows:\n\n  \n\n& {T₁ x}[n]=x[0]+x[1]+...+x[n] \n\n& {T₂ x}[n]=x[0]+1/2 x[1]+...+1/2ⁿ x[n]\n\n  \n\n \nWhich one of the following statement is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "T₁  and  T₂  are BIBO stable."
+        },
+        {
+          "id": "b",
+          "text": "T₁  and  T₂  are not BIBO stable."
+        },
+        {
+          "id": "c",
+          "text": "T₁  is BIBO stable but  T₂  is not BIBO stable."
+        },
+        {
+          "id": "d",
+          "text": "T₁  is not BIBO stable but  T₂  is BIBO stable."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "{T₁ x}[n] & =x[0]+x[1]+...+x[n] \n\n{T₁ x}[n]⁻ & =∑_(K=0)ⁿ x[K]\n\n  \n\nLet,\n\n \n\nx[K] & =u[K] \n\n\\mid x[K] & =|u[K]| \n\n|{T₁ x}[n]| & =|∑_(K=0)ⁿ u[K]|=∑_(K=0)ⁿ 1=n\n\n  \n\n \\mid[.T₁ x(n)|_(n=∞)=∞.  system is not BIBO stable\n\n \n\n{T₂ x}[n] & =x[0]+1/2 x[1]+...+1/2ⁿ x[n] \n\n& =∑_(K=0)ⁿ(1/2)^K x(K)\n\n  \n\nLet,\n\n \n\nx(K) & =u[K] \n\n|x[K]| & =\\mid u[K] \n\n{T₂ x}[n] & =∑_(K=0)ⁿ|(1/2)^K u(K)| \n\n{T₂ x}[n] & =∑_(K=0)ⁿ(1/2)^K \n\n\\mid[.T₂ x(n)|_(n=∞). & =∑_(K=0)^∞(1/2)^K=1/(1-1/2)=2 stable\n\n  \n\n T₁  is not BIBO stable but  T₂  is  BIBO  stable."
+    },
+    {
+      "id": "gate-ee-2024-q29",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 29,
+      "sectionId": "signals-and-systems",
+      "topicId": "z-transform",
+      "language": "en",
+      "prompt": "If the Z-transform of a finite-duration discrete-time signal  x[n]  is  X(z) , then the  Z -transform of the signal  y[n]=x[2 n]  is",
+      "options": [
+        {
+          "id": "a",
+          "text": "Y(z)=X(z²)"
+        },
+        {
+          "id": "b",
+          "text": "Y(z)=1/2[X(z^(-1 / 2))+X(-z^(-1 / 2))]"
+        },
+        {
+          "id": "c",
+          "text": "Y(z)=1/2[X(z^(1 / 2))+X(-z^(1 / 2))]"
+        },
+        {
+          "id": "d",
+          "text": "Y(z)=1/2[X(z²)+X(-z²)]"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "Y(z)=∑_(n=-∞)^∞ y(n) z⁻ⁿ=∑_(n=-∞)^∞ x(2 n) z⁻ⁿ\n  \n\nLet\n\n \n2 n=m\n  \n\nthen\n\n \n\nn & =m/2=∑_(m=even-int.) x(m) z^(-m / 2) \n\n& =∑_(m=-∞)^∞[(x(m)+(-1)^m x(m))/2] z^(-m / 2)\n\n  \n\n \n\n& =1/2[∑_(m=-∞)^∞ x(m) z^(-m / 2)+∑_(m=-∞)^∞(-1)^m x(m) z^(-m / 2)] \n\n& =1/2[∑_(m=-∞)^∞ x(m)(z^(1 / 2))^(-m)+∑_(m=-∞)^∞ x(m)(-z^(1 / 2))^m] \n\n& =1/2[x(z^(1 / 2))+x(-z^(1 / 2))]"
+    },
+    {
+      "id": "gate-ee-2024-q30",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 30,
+      "sectionId": "electrical-machines",
+      "topicId": "synchronous-machines",
+      "language": "en",
+      "prompt": "A 3-phase.  11 kV .10  MVA synchronous generator is connected to an inductive load of power factor  (√3 / 2)  via a lossless line with a per-phase inductive reactance of  5 Ω . The per-phase synchronous reactance of the generator is  30 Ω  with negligible armature resistance. If the generator is producing the rated current at the rated voltage, then the power factor at the terminal of the generator is",
+      "options": [
+        {
+          "id": "a",
+          "text": "0.63 lagging"
+        },
+        {
+          "id": "b",
+          "text": "0.87 lagging"
+        },
+        {
+          "id": "c",
+          "text": "0.63 leading"
+        },
+        {
+          "id": "d",
+          "text": "0.87 leading"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "pF=√3/2=30^° lagging \n \n\nE & =√((V cos 30+I R)²+(V sin 30^°+I X)²) \n\nE & =√((V cos +I R)²+(V sin +I X)) \n\n(11 ~K)/√3 & =√((V · √3/2)²+(V/2+524.86(5))²) \n\n((11 ~K)/√3)² & =V² · 3/4+(V/2+2624.319)² \n\n((11 ~K)/√3)² & =3/4 V²+V²/4+2624.319 ~V+2624.319² \n\nV_t & =4618.105 ~V \n\n(I Z)² & =E²+V²-2 E V cos δ \n\n(2624.319)² & =((11 ~K)/√3)²+(4618.105)²-2((11 ~K)/√3)(4618.105) cos δ \n\nδ & =20.96 \n\npF & =cos (20.96+30)=0.629 lagging"
+    },
+    {
+      "id": "gate-ee-2024-q33",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 33,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "Let  f(t)  be a real-valued function whose second derivative is positive for  -∞ \\< t \\<∞ . Which of the following statements is/are always true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "f(t)  has at least one local minimum."
+        },
+        {
+          "id": "b",
+          "text": "f(t)  cannot have two distinct local minima."
+        },
+        {
+          "id": "c",
+          "text": "f(t)  has at least one local maximum."
+        },
+        {
+          "id": "d",
+          "text": "The minimum value of  f(t)  cannot be negative."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "f^(′ ′)(t) > 0\n  \n\nIf  t ∈(-∞, ∞) \n\n ⇒ f(t)  is a parabola open upwards. So, it has only one minima at its stationary point.\n\n ∴ f(t)  cannot have two distinct local minima."
+    },
+    {
+      "id": "gate-ee-2024-q34",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 34,
+      "sectionId": "engineering-mathematics",
+      "topicId": "differential-equations",
+      "language": "en",
+      "prompt": "Consider the function  f(t)=(max (0, t))²  for  -∞\\< t\\<∞ , where  max (a, b)  denotes the maximum of  a  and  b . Which of the following statements is/are true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "f(t)  is not differentiable."
+        },
+        {
+          "id": "b",
+          "text": "f(t)  is differentiable and its derivative is continuous."
+        },
+        {
+          "id": "c",
+          "text": "f(t)  is differentiable but its derivative is not continuous."
+        },
+        {
+          "id": "d",
+          "text": "f(t)  and its derivative are differentiable."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "∴ f(x)  is differential and  f^(′)(x)  is continuous but  f^(′)(x)  is not continuous."
+    },
+    {
+      "id": "gate-ee-2024-q56",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 56,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "If → ’ denotes increasing order of intensity, then the meaning of the words\n[talk →  shout →  scream] is analogous to [please →  ________ →  pander].\n\nWhich one of the given options is appropriate to fill the blank?",
+      "options": [
+        {
+          "id": "a",
+          "text": "flatter"
+        },
+        {
+          "id": "b",
+          "text": "flutter"
+        },
+        {
+          "id": "c",
+          "text": "fritter"
+        },
+        {
+          "id": "d",
+          "text": "frizzle"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2024-q58",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 58,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "The decimal number system uses the characters  0,1,2, ... ., 8,9 , and the octal number system uses the characters  0,1,2, ... , 6,7 .\n\nFor example, the decimal number  12(=1 × 10¹+2 × 10⁰)  is expressed as  14(=1 × 8¹+4 × 8⁰)  in the octal number system.\n\nThe decimal number 108 in the octal number system is",
+      "options": [
+        {
+          "id": "a",
+          "text": "168"
+        },
+        {
+          "id": "b",
+          "text": "108"
+        },
+        {
+          "id": "c",
+          "text": "150"
+        },
+        {
+          "id": "d",
+          "text": "154"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "(108)₁₀ & =(154)₈ \n\n154 & =1 × 8²+5 × 8¹+4 × 8⁰ \n\n& =64+40+4 × 1 \n\n& =108"
+    },
+    {
+      "id": "gate-ee-2024-q59",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 59,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "A shopkeeper buys shirts from a producer and sells them at  20 %  profit. A customer has to pay ₹  3,186.00  including  18 %  taxes, per shirt. At what price did the shopkeeper buy each shirt from the producer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2,500.00"
+        },
+        {
+          "id": "b",
+          "text": "1,975.40"
+        },
+        {
+          "id": "c",
+          "text": "2,250.00"
+        },
+        {
+          "id": "d",
+          "text": "2,548.80"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "x × 120/100 × 118/100 & =3186 \n\nx & =(100 × 100 × 3186)/(120 × 118) \n\nx & =2250"
+    },
+    {
+      "id": "gate-ee-2024-q60",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 60,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "If, for non-zero real variables  x, y  and real parameter  a>1 ,\n\n \nx: y=(a+1):(a-1),\n  \n\nthen, the ratio  (x²-y²):(x²+y²)  is",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 a:(a²+1)"
+        },
+        {
+          "id": "b",
+          "text": "a:(a²+1)"
+        },
+        {
+          "id": "c",
+          "text": "2 a:(a²-1)"
+        },
+        {
+          "id": "d",
+          "text": "a:(a²-1)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "x: y & =(a+1):(a-1) \n\nx/y & =(a+1)/(a-1) \n\n(x²-y²)/(x²+y²) & =((x/y)²-1)/((x/y)²+1)\n\n  \n\n \n\n& =(((a+1)/(a-1))²-1)/(((a+1)/(a-1))²-1) \n\n& =((a+1)²-(a-1)²)/((a+1)²+(a-1)²) \n\n& =(4 a)/(2 a²+2)=(2 a)/(a²+1)"
+    },
+    {
+      "id": "gate-ee-2024-q61",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 61,
+      "sectionId": "general-aptitude",
+      "topicId": "verbal-ability",
+      "language": "en",
+      "prompt": "In the given text, the blanks are numbered (i)-(iv). Select the best match for all the blanks.\n Following a row __(i)__ the shopkeeper __(ii)__ the price of a frying pan, the cook stood __(iii)__ a row to withdraw cash __(iv)__ the ATM booth.",
+      "options": [
+        {
+          "id": "a",
+          "text": "(i) with; (ii) over; (iii) at; (iv) with"
+        },
+        {
+          "id": "b",
+          "text": "(i) at; (ii) over; (iii) over; (iv) in"
+        },
+        {
+          "id": "c",
+          "text": "(i) with; (ii) over; (iii) in; (iv) at"
+        },
+        {
+          "id": "d",
+          "text": "(i) over; (ii) with; (iii) over; (iv) at"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2024-q65",
+      "sourcePaperId": "gate-ee-2024",
+      "sourceQuestionNumber": 65,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "A surveyor has to measure the horizontal distance from her position to a distant reference point C. Using her position as the center, a  200 ~m  horizontal line segment is drawn with the two endpoints  A  and  B . Points  A, B  and  C  are not collinear. Each of the angles  ∠ C A B  and  ∠ CBA  are measured as  87.8^° . The distance (in  m  ) of the reference point  C  from her position is nearest to",
+      "options": [
+        {
+          "id": "a",
+          "text": "2603"
+        },
+        {
+          "id": "b",
+          "text": "2606"
+        },
+        {
+          "id": "c",
+          "text": "2306"
+        },
+        {
+          "id": "d",
+          "text": "2063"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "tan θ=(C x)/(A x) \n\n tan 87.8=(C x)/100 \n\n C x=100 × tan 87.8 \n\n =2603"
+    }
+  ]
+}

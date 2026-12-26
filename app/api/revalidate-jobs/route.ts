@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import {
   fetchPublicJobs,
@@ -5,11 +6,17 @@ import {
   JOBS_CACHE_TAG,
 } from '@/components/jobs/catalogue-grid';
 import type { JobFilters } from '@/frontend/public-job-filters';
+import { isSafeJobId } from '@/components/jobs/job-sharing';
+import { paperHubCacheTag } from '@/components/papers/papers-data';
+import {
+  parseExamUpdateRevalidationQuery,
+  parseMockTestRevalidationQuery,
+  parsePaperRevalidationQuery,
+} from '@/src/lib/notify-jobs-revalidation';
 
 // Internal endpoint: after a publication commits, the API notifies this
 // route with the same Bearer convention as /api/internal/ingest
-// (INGEST_TOKEN). Delivery is idempotent: repeated calls only re-mark the
-// shared jobs tag stale and re-warm the same page-one entries.
+// (INGEST_TOKEN).
 function authorized(request: Request): boolean {
   const token = process.env.INGEST_TOKEN;
   if (!token) return false;
@@ -36,10 +43,69 @@ export async function POST(request: Request) {
       { status: 401, headers: { 'cache-control': 'no-store' } },
     );
   }
+  const params = new URL(request.url).searchParams;
+  if (params.has('scope')) {
+    const scope = params.get('scope');
+    const paths =
+      scope === 'mock-tests'
+        ? parseMockTestRevalidationQuery(params)
+        : scope === 'exam-updates'
+          ? parseExamUpdateRevalidationQuery(params)
+          : parsePaperRevalidationQuery(params);
+    if (!paths) {
+      return Response.json(
+        {
+          error:
+            scope === 'mock-tests'
+              ? 'Invalid mock-test revalidation parameters.'
+              : scope === 'exam-updates'
+                ? 'Invalid exam-update revalidation parameters.'
+                : 'Invalid paper revalidation parameters.',
+        },
+        { status: 400, headers: { 'cache-control': 'no-store' } },
+      );
+    }
+    const examKey = params.get('examKey');
+    if (scope === 'papers' && examKey) {
+      revalidateTag(paperHubCacheTag(examKey), { expire: 0 });
+    }
+    for (const path of paths) {
+      revalidatePath(path);
+      if (/^\/(?:exam-updates\/[^/]+|papers\/[^/]+\/[^/]+)$/.test(path)) {
+        revalidatePath(`${path}/share-image`);
+      }
+    }
+    return Response.json(
+      { revalidated: paths },
+      { headers: { 'cache-control': 'no-store' } },
+    );
+  }
+  const jobIds = params.getAll('jobId');
+  const jobId = jobIds[0];
+  if (
+    params.size !== jobIds.length ||
+    jobIds.length > 1 ||
+    (jobId !== undefined && (jobId !== jobId.trim() || !isSafeJobId(jobId)))
+  ) {
+    return Response.json(
+      { error: 'Supply at most one valid jobId.' },
+      { status: 400, headers: { 'cache-control': 'no-store' } },
+    );
+  }
+  if (jobId !== undefined) {
+    const path = `/jobs/${jobId}`;
+    revalidatePath(path);
+    revalidatePath(`${path}/share-image`);
+    return Response.json(
+      { revalidated: path },
+      { headers: { 'cache-control': 'no-store' } },
+    );
+  }
   // Clear the whole shared `jobs` group, so the warming fetches below —
   // and the next reader of any identity — fetch fresh upstream data
   // instead of being served the previous entry.
   invalidateJobsCache();
+  revalidatePath('/sitemap.xml');
   // Warm only common page-one entries, through the same fetch path and
   // cache identity as real readers. A warming failure stays visible in
   // `warmed` and never turns into a cached empty success.

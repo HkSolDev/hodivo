@@ -5,118 +5,290 @@ import {
   useSyncExternalStore,
   useTransition,
   useEffect,
+  useRef,
+  type FormEvent,
+  type ReactNode,
 } from 'react';
 import Form from 'next/form';
+import { SearchField } from '../ui/search-field';
+import { SearchSubmitButton } from './search-submit-button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type HomeView, homeSearchParams } from '@/frontend/home-view';
-import { HomeViewFields } from './home-layout-controls';
+import {
+  decideSearch,
+  idleSearch,
+  interruptSearch,
+  noteSearchLocation,
+  type SearchFeedback,
+  type SearchOutcome,
+} from '@/frontend/search-pending';
+import {
+  HomeViewFields,
+  LAYOUT_CHANGE_EVENT,
+  useSyncedHomeView,
+} from './home-layout-controls';
 import styles from './job-search-controls.module.css';
 import {
+  INDIAN_STATES,
   JOB_QUALIFICATIONS,
+  PUBLIC_SORT_OPTIONS,
   type JobFilters,
 } from '@/frontend/public-job-filters';
 
 const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
+const SEARCH_INPUT_ID = 'job-search-q';
+const SORT_OPTIONS = PUBLIC_SORT_OPTIONS;
 
-export function JobSearchControls({
+function scrollActivePill(rail: HTMLElement | null) {
+  if (!rail || rail.scrollWidth <= rail.clientWidth) return;
+  const active = rail.querySelector<HTMLElement>('[aria-pressed="true"]');
+  active?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
+export function JobSearchRegion({
   filters,
   view,
+  page,
+  outcome,
+  children,
+  results,
+  basePath = '/',
 }: {
   filters: JobFilters;
   view: HomeView;
+  page: number;
+  outcome: SearchOutcome;
+  children?: ReactNode;
+  results: ReactNode;
+  basePath?: '/' | '/jobs';
 }) {
-  const [mobileExpanded, setMobileExpanded] = useState<boolean | null>(null);
-  const hasQualification = Boolean(filters.qualification);
-  const activeCount = hasQualification ? 1 : 0;
-  const isExpanded = mobileExpanded ?? hasQualification;
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const [draft, setDraft] = useState(filters.q);
+  const [pendingQualification, setPendingQualification] = useState<
+    string | null
+  >(null);
+  const [feedback, setFeedback] = useState<SearchFeedback>(idleSearch);
+  const feedbackRef = useRef(feedback);
+  const qualRailRef = useRef<HTMLDivElement>(null);
+  const dirtyDraft = useRef(false);
+  const restoreDraft = useRef(false);
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     clientSnapshot,
     serverSnapshot,
   );
+  const syncedView = useSyncedHomeView(view);
+  const pending = feedback.pendingHref !== null;
+  const activeQualification =
+    pending && pendingQualification !== null
+      ? pendingQualification
+      : filters.qualification;
+  const qualificationOptions = [
+    { value: '', label: 'All' },
+    ...JOB_QUALIFICATIONS,
+  ] as const;
+  feedbackRef.current = feedback;
+
+  useEffect(() => {
+    scrollActivePill(qualRailRef.current);
+  }, [activeQualification]);
+
+  useEffect(() => {
+    // Sort, layout, and page can change while the committed query stays the
+    // same. Those navigations must still replace an unsubmitted draft.
+    if (pending && !restoreDraft.current) return;
+    if (restoreDraft.current || !dirtyDraft.current) setDraft(filters.q);
+    dirtyDraft.current = false;
+    restoreDraft.current = false;
+  }, [
+    filters.q,
+    filters.qualification,
+    filters.sort,
+    filters.state,
+    view.layout,
+    view.recLayout,
+    view.recSort,
+    view.reviewProfile,
+    page,
+    pending,
+  ]);
+
+  useEffect(() => {
+    setFeedback((current) =>
+      noteSearchLocation(current, window.location.href, outcome),
+    );
+  }, [filters, view, page, outcome]);
+
+  useEffect(() => {
+    const onInterrupt = () => {
+      restoreDraft.current = true;
+      feedbackRef.current = idleSearch;
+      setFeedback(interruptSearch());
+    };
+    window.addEventListener('popstate', onInterrupt);
+    window.addEventListener(LAYOUT_CHANGE_EVENT, onInterrupt);
+    return () => {
+      window.removeEventListener('popstate', onInterrupt);
+      window.removeEventListener(LAYOUT_CHANGE_EVENT, onInterrupt);
+    };
+  }, []);
+
+  function submitHref(href: string) {
+    const decision = decideSearch(
+      feedbackRef.current,
+      href,
+      window.location.href,
+    );
+    if (decision.kind === 'ignore') return;
+    dirtyDraft.current = false;
+    if (decision.kind === 'cancel') {
+      // A new navigation discards Next's in-flight one, so the older search
+      // cannot commit over the page the user just asked to keep.
+      feedbackRef.current = idleSearch;
+      setFeedback(idleSearch);
+      const stay = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      startTransition(() => {
+        router.push(stay, { scroll: false });
+      });
+      return;
+    }
+    feedbackRef.current = decision.feedback;
+    setFeedback(decision.feedback);
+    startTransition(() => {
+      router.push(href, { scroll: false });
+    });
+  }
+
+  function submitQualification(nextQualification: JobFilters['qualification']) {
+    const params = homeSearchParams(
+      {
+        q: draft,
+        qualification: nextQualification,
+        sort: filters.sort,
+        ...(filters.state ? { state: filters.state } : {}),
+      },
+      1,
+      syncedView,
+    );
+    const query = params.toString();
+    setPendingQualification(nextQualification);
+    submitHref(query ? `${basePath}?${query}` : basePath);
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    // String-action <Form> navigates outside a transition, so useFormStatus
+    // stays idle. preventDefault and push inside our own bookkeeping.
+    event.preventDefault();
+    setPendingQualification(null);
+    const params = homeSearchParams(
+      {
+        q: draft,
+        qualification: filters.qualification,
+        sort: filters.sort,
+        ...(filters.state ? { state: filters.state } : {}),
+      },
+      1,
+      syncedView,
+    );
+    const query = params.toString();
+    submitHref(query ? `${basePath}?${query}` : basePath);
+  }
+
+  function clearDraft() {
+    if (feedbackRef.current.pendingHref) dirtyDraft.current = true;
+    setDraft('');
+    document.getElementById(SEARCH_INPUT_ID)?.focus();
+  }
 
   return (
     <>
       <Form
-        action="/"
+        action={basePath}
         scroll={false}
         className={styles.search}
-        key={`${filters.q}:${filters.qualification}`}
+        onSubmit={onSubmit}
       >
+        <p className="sr-only" role="status" aria-live="polite">
+          {feedback.notice}
+        </p>
         <input type="hidden" name="sort" value={filters.sort} />
-        <HomeViewFields view={view} />
-        <label className={styles.searchLabel}>
-          Search all jobs
-          <input
+        {filters.state && (
+          <input type="hidden" name="state" value={filters.state} />
+        )}
+        <HomeViewFields view={syncedView} />
+        <div className={styles.query}>
+          <label className={styles.searchLabel} htmlFor={SEARCH_INPUT_ID}>
+            Search all jobs
+          </label>
+          <SearchField
+            id={SEARCH_INPUT_ID}
             className={styles.input}
             name="q"
-            type="search"
-            defaultValue={filters.q}
+            value={draft}
             maxLength={100}
-            placeholder="Exam, role or organization"
+            placeholder="Search SSC, Railway, UPSSSC, BPSC, Banking…"
+            onChange={(event) => {
+              if (feedbackRef.current.pendingHref) dirtyDraft.current = true;
+              setDraft(event.target.value);
+            }}
+            onClear={hydrated && draft.length > 0 ? clearDraft : undefined}
           />
-        </label>
-
-        <div
-          className={`${styles.mobileFilterToggle}${hydrated ? ` ${styles.enhanced}` : ''}`}
-        >
-          <button
-            type="button"
-            className={styles.filterButton}
-            aria-expanded={isExpanded}
-            aria-controls="secondary-filters"
-            onClick={() => setMobileExpanded(!isExpanded)}
-          >
-            <span>Filters{activeCount > 0 ? ` (${activeCount})` : ''}</span>
-            <span className={styles.filterChevron} aria-hidden="true">
-              {isExpanded ? '▴' : '▾'}
-            </span>
-          </button>
         </div>
 
-        <div
-          id="secondary-filters"
-          className={`${styles.secondaryFilters}${hydrated ? ` ${styles.enhanced}` : ''}${isExpanded ? ` ${styles.isExpanded}` : ''}`}
-        >
-          <label className={styles.qualificationLabel}>
+        <SearchSubmitButton pending={pending} />
+
+        <div className={styles.pillGroup}>
+          <span id="qualification-filter-label" className={styles.pillLabel}>
             Qualification
-            <select
-              className={styles.select}
-              name="qualification"
-              defaultValue={filters.qualification}
-              onChange={(event) => event.currentTarget.form?.requestSubmit()}
-            >
-              <option value="">All qualifications</option>
-              {JOB_QUALIFICATIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-              <option value="ITI" disabled>
-                ITI — not available yet
-              </option>
-            </select>
-          </label>
-        </div>
-
-        <button className={`button ${styles.submit}`} type="submit">
-          Search
-        </button>
-      </Form>
-      {(filters.q || filters.qualification) && (
-        <div className={styles.feedback}>
-          <p>Searching all jobs. Clear your search to return to browsing.</p>
-          <Link
-            className={styles.clear}
-            href={`/?${homeSearchParams({ ...filters, q: '', qualification: '' }, 1, view)}`}
+          </span>
+          <div
+            ref={qualRailRef}
+            className={styles.pillRail}
+            role="group"
+            aria-labelledby="qualification-filter-label"
           >
-            Clear search and filter
-          </Link>
+            {qualificationOptions.map((option) => {
+              const isActive = activeQualification === option.value;
+              const isPendingPill =
+                pending && pendingQualification === option.value;
+              return (
+                <button
+                  key={option.value || 'all'}
+                  type="submit"
+                  name="qualification"
+                  value={option.value}
+                  className={`control-pill ${styles.pill}`}
+                  aria-pressed={isActive}
+                  data-pending={isPendingPill ? 'true' : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    submitQualification(option.value);
+                  }}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
+      </Form>
+      {children}
+      <div
+        className={pending ? styles.resultsPending : styles.resultsShell}
+        aria-busy={pending || undefined}
+        data-search-pending={pending ? 'true' : 'false'}
+      >
+        {pending && (
+          <p className={styles.resultsNote} aria-hidden="true">
+            Updating results
+          </p>
+        )}
+        {results}
+      </div>
     </>
   );
 }
@@ -124,61 +296,210 @@ export function JobSearchControls({
 export function JobSortControl({
   filters,
   view,
+  basePath = '/',
 }: {
   filters: JobFilters;
   view: HomeView;
+  basePath?: '/' | '/jobs';
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [sortValue, setSortValue] = useState(filters.sort);
+  const [stateValue, setStateValue] = useState(filters.state ?? '');
+  const syncedView = useSyncedHomeView(view);
 
   useEffect(() => {
     setSortValue(filters.sort);
   }, [filters.sort]);
 
+  useEffect(() => {
+    setStateValue(filters.state ?? '');
+  }, [filters.state]);
+
   return (
-    <Form action="/" scroll={false} className={styles.sort}>
+    <Form action={basePath} scroll={false} className={styles.sort}>
       <input type="hidden" name="q" value={filters.q} />
       <input type="hidden" name="qualification" value={filters.qualification} />
-      <HomeViewFields view={view} />
-      <label>
-        Sort
-        <select
-          className={styles.sortSelect}
-          name="sort"
+      <HomeViewFields view={syncedView} />
+      <div className={styles.sortBar}>
+        <span className={styles.pillLabel}>Sort</span>
+        <div
+          className={styles.pillRail}
+          role="group"
           aria-label="Sort all jobs"
           aria-busy={isPending}
+        >
+          {SORT_OPTIONS.map((option) => {
+            const active = sortValue === option.value;
+            return (
+              <button
+                key={option.value}
+                type="submit"
+                name="sort"
+                value={option.value}
+                className={`control-pill ${styles.pill}`}
+                aria-pressed={active}
+                disabled={isPending}
+                data-pending={isPending && active ? 'true' : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (sortValue === option.value || isPending) return;
+                  setSortValue(option.value);
+                  startTransition(() => {
+                    const params = homeSearchParams(
+                      { ...filters, sort: option.value },
+                      1,
+                      syncedView,
+                    );
+                    router.push(`${basePath}?${params}#jobs`, {
+                      scroll: false,
+                    });
+                  });
+                }}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+        <Link href="/exam-updates" className={`control-pill ${styles.pill}`}>
+          <span className="desktop-label">Exam updates</span>
+          <span className="mobile-label">Updates</span>
+        </Link>
+        <StateSelectField
+          id="home-state-filter"
+          name="state"
+          value={stateValue}
           disabled={isPending}
-          value={sortValue}
-          onChange={(event) => {
-            const nextSort = event.target.value as JobFilters['sort'];
-            setSortValue(nextSort);
+          options={[
+            { value: '', label: 'All states' },
+            ...INDIAN_STATES.map((stateName) => ({
+              value: stateName,
+              label: stateName,
+            })),
+          ]}
+          onChange={(nextState) => {
+            setStateValue(nextState);
             startTransition(() => {
               const params = homeSearchParams(
-                { ...filters, sort: nextSort },
+                {
+                  ...filters,
+                  ...(nextState ? { state: nextState } : { state: '' }),
+                },
                 1,
-                view,
+                syncedView,
               );
-              router.push(`/?${params}#jobs`, { scroll: false });
+              router.push(`${basePath}?${params}#jobs`, { scroll: false });
             });
           }}
-        >
-          <option value="newest">Newest</option>
-          <option value="soonest">Deadline: soonest first</option>
-          <option value="furthest">Deadline: furthest first</option>
-        </select>
+        />
         {isPending && (
           <span className={styles.updating} role="status">
             <span className={styles.spinner} aria-hidden="true" />
             Updating…
           </span>
         )}
-      </label>
-      <noscript>
-        <button className="button button-secondary" type="submit">
-          Apply sort
-        </button>
-      </noscript>
+      </div>
     </Form>
+  );
+}
+
+function StateSelectField({
+  id,
+  name,
+  value,
+  disabled,
+  options,
+  onChange,
+}: {
+  id: string;
+  name?: string;
+  value: string;
+  disabled?: boolean;
+  options: ReadonlyArray<{ value: string; label: string }>;
+  onChange: (value: string) => void;
+}) {
+  const currentLabel =
+    options.find((opt) => opt.value === value)?.label ?? 'All states';
+  return (
+    <div className={styles.stateGroup}>
+      <label className={styles.pillLabel} htmlFor={id}>
+        State
+      </label>
+      <span
+        className={styles.stateWrap}
+        data-active={value ? 'true' : undefined}
+      >
+        <span className={styles.stateFace} aria-hidden="true">
+          <span className={styles.stateLabelText}>{currentLabel}</span>
+          <svg className={styles.stateChevron} viewBox="0 0 12 12">
+            <path
+              d="M3 4.5 6 7.5 9 4.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+        <select
+          id={id}
+          name={name}
+          aria-label="Filter jobs by state"
+          className={styles.stateSelectOverlay}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          {options.map((opt) => (
+            <option key={opt.value || 'all'} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </span>
+    </div>
+  );
+}
+
+export interface StateNavOption {
+  value: string;
+  label: string;
+  href: string;
+}
+
+export function StateSelectNav({
+  id = 'hub-state-filter',
+  value,
+  options,
+}: {
+  id?: string;
+  value: string;
+  options: readonly StateNavOption[];
+}) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [selected, setSelected] = useState(value);
+
+  useEffect(() => {
+    setSelected(value);
+  }, [value]);
+
+  return (
+    <StateSelectField
+      id={id}
+      value={selected}
+      disabled={isPending}
+      options={options}
+      onChange={(nextValue) => {
+        const target = options.find((opt) => opt.value === nextValue);
+        if (!target || nextValue === value) return;
+        setSelected(nextValue);
+        startTransition(() => {
+          router.push(target.href);
+        });
+      }}
+    />
   );
 }

@@ -194,7 +194,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       try {
         for (const width of [360, 390, 430, 834, 1440]) {
           await page.setViewportSize({ width, height: 900 });
-          await page.goto(origin, { waitUntil: 'networkidle' });
+          await page.goto(origin, { waitUntil: 'load' });
 
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth > window.innerWidth,
@@ -239,31 +239,25 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
   );
 
   await t.test(
-    'displays verified organization and appointment data, while unknown fields stay Not specified',
+    'displays appointment and deadline data without a separate organization line on listing cards',
     async () => {
       const page = await browser.newPage();
       try {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto(origin, { waitUntil: 'networkidle' });
+        await page.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         const card1 = page.locator('[data-job-card]').first();
-        await expect(card1.locator('[data-job-org]')).toContainText(
-          'Central Board of Indirect Taxes and Customs',
-        );
+        await expect(card1.locator('[data-job-org]')).toHaveCount(0);
         await expect(card1.locator('[data-job-appointment]')).toContainText(
           'Direct Recruitment',
         );
         await expect(card1.locator('[data-job-deadline]')).toContainText(
-          'Apply by 20 Nov 2026',
+          'Last date 20 Nov 2026',
         );
 
         const card2 = page.locator('[data-job-card]').nth(1);
-        await expect(card2.locator('[data-job-org]')).toContainText(
-          'Not specified',
-        );
-        await expect(card2.locator('[data-job-appointment]')).toContainText(
-          'Not specified',
-        );
+        await expect(card2.locator('[data-job-org]')).toHaveCount(0);
+        await expect(card2.locator('[data-job-appointment]')).toHaveCount(0);
         await expect(card2.locator('[data-job-deadline]')).toContainText(
           'Deadline not specified',
         );
@@ -274,38 +268,43 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
   );
 
   await t.test(
-    'collapsible secondary filter toggles accessibly with active count and keyboard',
+    'qualification pill rail stays visible, scannable, and active on mobile without overflow',
     async () => {
       const page = await browser.newPage();
       try {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto(origin, { waitUntil: 'networkidle' });
+        await page.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
-        const toggle = page.getByRole('button', { name: /Filters/i });
-        await expect(toggle).toBeVisible();
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        const qualGroup = page.getByRole('group', { name: 'Qualification' });
+        await expect(qualGroup).toBeVisible();
 
-        // Expand via keyboard Enter
-        await toggle.focus();
-        await page.keyboard.press('Enter');
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-        const qualSelect = page.getByRole('combobox', {
-          name: 'Qualification',
+        const allPill = qualGroup.getByRole('button', {
+          name: 'All',
+          exact: true,
         });
-        await expect(qualSelect).toBeVisible();
+        const gradPill = qualGroup.getByRole('button', {
+          name: 'Graduation',
+          exact: true,
+        });
+        await expect(allPill).toHaveAttribute('aria-pressed', 'true');
+        await expect(gradPill).toHaveAttribute('aria-pressed', 'false');
 
-        // Select qualification
-        await qualSelect.selectOption('BACHELORS');
+        const pillBox = await gradPill.boundingBox();
+        assert.ok(
+          pillBox && pillBox.height >= 44,
+          'Mobile pill meets 44px target',
+        );
+        assert.equal(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth > innerWidth,
+          ),
+          false,
+        );
+
+        await gradPill.click();
         await expect(page).toHaveURL(/qualification=BACHELORS/);
-
-        // After navigation with active qualification, filter count is 1 and expanded
-        const toggleAfter = page.getByRole('button', { name: /Filters/i });
-        await expect(toggleAfter).toContainText('Filters (1)');
+        await expect(gradPill).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('[data-job-card]')).toHaveCount(1);
-        await toggleAfter.click();
-        await expect(toggleAfter).toHaveAttribute('aria-expanded', 'false');
-        await expect(qualSelect).toBeHidden();
       } finally {
         await page.close();
       }
@@ -318,7 +317,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       const guestPage = await browser.newPage();
       try {
         await guestPage.setViewportSize({ width: 390, height: 844 });
-        await guestPage.goto(origin, { waitUntil: 'networkidle' });
+        await guestPage.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         // Guest: clicking Save navigates to sign-in
         const saveLink = guestPage
@@ -337,7 +336,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       });
       const authedPage = await authedContext.newPage();
       try {
-        await authedPage.goto(origin, { waitUntil: 'networkidle' });
+        await authedPage.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
 
         const saveBtn = authedPage
           .locator('[data-job-card]')
@@ -384,7 +383,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       try {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(`${origin}/?q=Inspector&qualification=BACHELORS`, {
-          waitUntil: 'networkidle',
+          waitUntil: 'domcontentloaded',
         });
 
         await expect(
@@ -393,7 +392,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
         await expect(page.locator('[data-job-card]')).toHaveCount(1);
 
         // Refresh
-        await page.reload({ waitUntil: 'networkidle' });
+        await page.reload({ waitUntil: 'domcontentloaded' });
         await expect(
           page.getByRole('searchbox', { name: 'Search all jobs' }),
         ).toHaveValue('Inspector');
@@ -408,7 +407,7 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
         await expect(page).toHaveURL(/jobs\/post-full/);
 
         // Back navigation
-        await page.goBack({ waitUntil: 'networkidle' });
+        await page.goBack({ waitUntil: 'domcontentloaded' });
         await expect(page).toHaveURL(/q=Inspector/);
         await expect(
           page.getByRole('searchbox', { name: 'Search all jobs' }),
@@ -427,11 +426,11 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
     });
     try {
       const page = await context.newPage();
-      await page.goto(origin);
-      const select = page.locator('select[name="qualification"]');
-      await expect(select).toBeVisible();
-      await select.selectOption('BACHELORS');
-      await page.getByRole('button', { name: 'Search', exact: true }).click();
+      await page.goto(`${origin}/jobs`);
+      await page
+        .getByRole('group', { name: 'Qualification' })
+        .getByRole('button', { name: 'Graduation', exact: true })
+        .click();
       await expect(page).toHaveURL(/qualification=BACHELORS/);
     } finally {
       await context.close();

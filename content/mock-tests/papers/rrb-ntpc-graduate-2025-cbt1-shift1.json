@@ -1,0 +1,3063 @@
+{
+  "exam": {
+    "groupId": "rrb",
+    "groupLabel": "RRB",
+    "examKey": "rrb-ntpc-graduate",
+    "examName": "RRB NTPC Graduate"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+    "setSlug": "2025-cbt1-16mar-9am",
+    "title": "RRB NTPC Graduate 2025 CBT-1 · 16 Mar 2026, 9:00 AM–10:30 AM (98 questions)",
+    "examCycleYear": 2025,
+    "stageId": "cbt-1",
+    "stageLabel": "CBT-1",
+    "paperTypeId": "cbt-1",
+    "paperTypeLabel": "CBT-1",
+    "sittingDate": "2026-03-16",
+    "shift": "09:00-10:30",
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q1",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q2",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q3",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q4",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q5",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q6",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q7",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q8",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q9",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q10",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q11",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q12",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q13",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q14",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q15",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q16",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q17",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q18",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q19",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q20",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q21",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q22",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q23",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q24",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q25",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q26",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q27",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q28",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q29",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q30",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q31",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q32",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q33",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q34",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q35",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q36",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q37",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q38",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q39",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q40",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q42",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q43",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q44",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q45",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q46",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q47",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q48",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q49",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q50",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q51",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q52",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q53",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q54",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q55",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q56",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q57",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q58",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q59",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q60",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q61",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q62",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q63",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q64",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q65",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q66",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q67",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q68",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q69",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q70",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q71",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q72",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q73",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q74",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q75",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q76",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q77",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q78",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q79",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q80",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q81",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q82",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q83",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q85",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q86",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q87",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q88",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q89",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q90",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q91",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q92",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q93",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q94",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q95",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q96",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q97",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q98",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q99",
+    "rrb-ntpc-graduate-2025-cbt1-shift1-q100"
+  ],
+  "questions": [
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q1",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 1,
+      "sectionId": "mathematics",
+      "topicId": "average",
+      "language": "en",
+      "prompt": "There are 78 members in group A, 22 members in group B and 34 members in group C. All the members of these groups went to a restaurant. The average amounts spent on each member of groups A, B and C are ₹136, ₹383 and ₹457, respectively. The overall average amount (in ₹) spent per member is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "256"
+        },
+        {
+          "id": "b",
+          "text": "255"
+        },
+        {
+          "id": "c",
+          "text": "258"
+        },
+        {
+          "id": "d",
+          "text": "261"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Weighted average = (78×136 + 22×383 + 34×457) / (78+22+34) = 34572/134 = 258."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q2",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 2,
+      "sectionId": "general-awareness",
+      "topicId": "computer-awareness",
+      "language": "en",
+      "prompt": "Which sector uses computers for online transactions, payroll processing, inventory control, and data analysis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Research"
+        },
+        {
+          "id": "b",
+          "text": "Business and Commerce"
+        },
+        {
+          "id": "c",
+          "text": "Service Industry"
+        },
+        {
+          "id": "d",
+          "text": "Manufacturing Plants"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Business and commerce uses computers for online transactions, payroll, inventory control and data analysis."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q3",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 3,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "coding-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘CARD’ is coded as ‘4628’ and ‘NEAT’ is coded as ‘3574’. What is the code for ‘A’ in that language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "As per the official provisional answer key, option B (4) is marked correct. The printed code pairs are internally inconsistent and may be revised in the final key."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q4",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 4,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "letter-cluster",
+      "language": "en",
+      "prompt": "Which of the following letter-clusters should replace # and % so that the pattern and relationship followed between the letter-cluster pair on the left side of :: is the same as that on the right side of :: ? # : IGC :: TRN : %",
+      "options": [
+        {
+          "id": "a",
+          "text": "# = LGY; % = QJH"
+        },
+        {
+          "id": "b",
+          "text": "# = LJK; % = QNJ"
+        },
+        {
+          "id": "c",
+          "text": "# = JKF; % = QJH"
+        },
+        {
+          "id": "d",
+          "text": "# = LJF; % = QOK"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Each letter is moved 3 places backward: LJF → IGC and TRN → QOK."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q5",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 5,
+      "sectionId": "general-awareness",
+      "topicId": "science",
+      "language": "en",
+      "prompt": "Which postulate of Dalton's Atomic Theory was proven wrong by the discovery of subatomic particles?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Isotopes of the same element have different masses."
+        },
+        {
+          "id": "b",
+          "text": "Atoms of different elements have different masses."
+        },
+        {
+          "id": "c",
+          "text": "Atoms retain their identity in chemical reactions."
+        },
+        {
+          "id": "d",
+          "text": "Matter consists of indivisible atoms."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Dalton said matter consists of indivisible atoms; discovery of subatomic particles (electrons, protons, neutrons) disproved this."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q6",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 6,
+      "sectionId": "general-awareness",
+      "topicId": "science",
+      "language": "en",
+      "prompt": "Working of hydraulic lift and hydraulic brakes is based on:",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pascal’s law"
+        },
+        {
+          "id": "b",
+          "text": "Coulomb's law"
+        },
+        {
+          "id": "c",
+          "text": "Faraday's law"
+        },
+        {
+          "id": "d",
+          "text": "Gay-Lussac’s law"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Hydraulic lifts and brakes work on Pascal’s law of transmission of fluid pressure."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q7",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 7,
+      "sectionId": "general-awareness",
+      "topicId": "history",
+      "language": "en",
+      "prompt": "The Group of Forty who advised and assisted the Sultan in administering the Delhi Sultanate was established by which of the following rulers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Qutbuddin Aibak"
+        },
+        {
+          "id": "b",
+          "text": "Balban"
+        },
+        {
+          "id": "c",
+          "text": "Alauddin Khalji"
+        },
+        {
+          "id": "d",
+          "text": "Iltutmish"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "The Group of Forty (Chalisa) was established by Iltutmish to advise the Sultan."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q8",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 8,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-operation",
+      "language": "en",
+      "prompt": "This question is based on the five, three-digit numbers given below. (Left) 458 652 748 351 591 (Right) (Example- 697 – First digit = 6, second digit = 9 and third digit = 7) NOTE - All operations to be done from left to right. What will be the resultant if third digit of the highest number is multiplied with the third digit of lowest number?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "5"
+        },
+        {
+          "id": "d",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Highest number is 748 (third digit 8); lowest is 351 (third digit 1). Product = 8×1 = 8."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q9",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 9,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "symbol-series",
+      "language": "en",
+      "prompt": "Refer to the following number and symbol series and answer the question that follows. Counting to be done from left to right only. All numbers are single-digit numbers only. (Left) © 3 @ 8 5 1 £ 1 6 1 5 7 2 8 # € £ © € © 1 3 (Right) How many such numbers are there each of which is immediately preceded by a symbol and also immediately followed by a symbol?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "0"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Only the number 3 in “© 3 @” is immediately preceded and followed by symbols. Hence the count is 1."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q10",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 10,
+      "sectionId": "mathematics",
+      "topicId": "height-and-distance",
+      "language": "en",
+      "prompt": "A tower stands vertically on the ground. From a point on the ground which is 28.6 m away from the foot of a tower, the angle of elevation of the top of the tower is found to be 45°. Find the height of the tower.",
+      "options": [
+        {
+          "id": "a",
+          "text": "28.6 m"
+        },
+        {
+          "id": "b",
+          "text": "26.6 m"
+        },
+        {
+          "id": "c",
+          "text": "24.6 m"
+        },
+        {
+          "id": "d",
+          "text": "22.6 m"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Height = distance × tan 45° = 28.6 × 1 = 28.6 m."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q11",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 11,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "seating-arrangement",
+      "language": "en",
+      "prompt": "P, Q, R, S, T, U and V sit around a circular table facing the centre. Only one person sits between U and P when counted from the right of U. Only one person sits between P and R. Only one person sits between U and Q. Only two people sit between V and R. Only one person sits between T and Q. How many people sit between T and V when counted from the left of T",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Arranging the seven people with the given clues leaves one person between T and V."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q12",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 12,
+      "sectionId": "general-awareness",
+      "topicId": "art-and-culture",
+      "language": "en",
+      "prompt": "In which language was the Sangam literature of South India, composed between 300 BCE and 300 CE, primarily written?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pali"
+        },
+        {
+          "id": "b",
+          "text": "Prakrit"
+        },
+        {
+          "id": "c",
+          "text": "Sanskrit"
+        },
+        {
+          "id": "d",
+          "text": "Tamil"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Sangam literature (300 BCE–300 CE) was composed primarily in Tamil."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q13",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 13,
+      "sectionId": "mathematics",
+      "topicId": "percentage",
+      "language": "en",
+      "prompt": "20% of a number is more than 20% of 620 by 210. The number is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "1770"
+        },
+        {
+          "id": "b",
+          "text": "1670"
+        },
+        {
+          "id": "c",
+          "text": "1520"
+        },
+        {
+          "id": "d",
+          "text": "1720"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "20% of the number = 20% of 620 + 210 = 124 + 210 = 334, so the number = 334×5 = 1670."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q14",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 14,
+      "sectionId": "mathematics",
+      "topicId": "problem-on-ages",
+      "language": "en",
+      "prompt": "At present, Sharad is three times as old as his son, and his daughter is 3 years younger than the son. If the sum of the ages of these three people 3 years ago was 63 years, then Sharad's present age (in years) is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "35"
+        },
+        {
+          "id": "b",
+          "text": "55"
+        },
+        {
+          "id": "c",
+          "text": "50"
+        },
+        {
+          "id": "d",
+          "text": "45"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Let son = x, Sharad = 3x, daughter = x−3. Three years ago: (3x−3)+(x−3)+(x−6)=63 ⇒ 5x=75 ⇒ x=15; Sharad = 45 years."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q15",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 15,
+      "sectionId": "mathematics",
+      "topicId": "speed-time-distance",
+      "language": "en",
+      "prompt": "A train travelling at 60 km/hr crosses another train travelling in the opposite direction at 84 km/hr in 30 seconds. What is the combined length (in m) of both the trains?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1000"
+        },
+        {
+          "id": "b",
+          "text": "1300"
+        },
+        {
+          "id": "c",
+          "text": "1100"
+        },
+        {
+          "id": "d",
+          "text": "1200"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Relative speed = 60+84 = 144 km/h = 40 m/s. Combined length = 40×30 = 1200 m."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q16",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 16,
+      "sectionId": "mathematics",
+      "topicId": "quadratic-equations",
+      "language": "en",
+      "prompt": "If both the roots of the quadratic equation A(8x² + 4) + Bx + 4x² − 8 = 0 and 3A(2x² + 1) + Kx + 3x² − 6 = 0 are common, then what is the value of 9B² − 16K²?",
+      "options": [
+        {
+          "id": "a",
+          "text": "−1"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "1"
+        },
+        {
+          "id": "d",
+          "text": "2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "The coefficients are proportional: (8A+4)/(6A+3)=4/3 and (4A−8)/(3A−6)=4/3, so B/K=4/3 ⇒ 3B=4K. Hence 9B²−16K²=0."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q17",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 17,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "odd-one-out",
+      "language": "en",
+      "prompt": "Based on the alphabetical order, three of the following four are alike in a certain way and thus form a group. Which one does not belong to that group? (Note: The odd one out is not based on the number of consonants or vowels or their position in the letter cluster)",
+      "options": [
+        {
+          "id": "a",
+          "text": "UWR"
+        },
+        {
+          "id": "b",
+          "text": "SUP"
+        },
+        {
+          "id": "c",
+          "text": "KMG"
+        },
+        {
+          "id": "d",
+          "text": "EGB"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "In UWR, SUP and EGB the letter shifts are +2, −5; in KMG they are +2, −6, so KMG is the odd one out."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q18",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 18,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "What was the main purpose of the India–MERCOSUR Preferential Trade Agreement discussions held in New Delhi on 16 October 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To promote trade and investment"
+        },
+        {
+          "id": "b",
+          "text": "To standardize education systems"
+        },
+        {
+          "id": "c",
+          "text": "To establish a common currency"
+        },
+        {
+          "id": "d",
+          "text": "To coordinate defense policies"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "The India–MERCOSUR PTA discussions in New Delhi (16 Oct 2025) aimed to promote trade and investment."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q19",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 19,
+      "sectionId": "general-awareness",
+      "topicId": "static-gk",
+      "language": "en",
+      "prompt": "What was the route length of Indian Railways in 2019-2020?",
+      "options": [
+        {
+          "id": "a",
+          "text": "67,415 km"
+        },
+        {
+          "id": "b",
+          "text": "66,918 km"
+        },
+        {
+          "id": "c",
+          "text": "66,935 km"
+        },
+        {
+          "id": "d",
+          "text": "67,956 km"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Indian Railways’ route length in 2019-20 was 67,956 km."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q20",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 20,
+      "sectionId": "general-awareness",
+      "topicId": "computer-awareness",
+      "language": "en",
+      "prompt": "A file name is highlighted, and you want to copy it to another folder while keeping it in the original folder as well. Which pair of steps matches this task?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Press Ctrl + S, then Ctrl + V"
+        },
+        {
+          "id": "b",
+          "text": "Press Ctrl + C, then Ctrl + B"
+        },
+        {
+          "id": "c",
+          "text": "Press Ctrl + C, then Ctrl + V"
+        },
+        {
+          "id": "d",
+          "text": "Press Ctrl + X, then Ctrl + V"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Ctrl + C copies the file and Ctrl + V pastes it in another folder while retaining the original."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q21",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 21,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "According to the Banking Laws (Amendment) Act, 2025, the threshold for ‘substantial interest’ in a bank was revised from ₹5 lakh to which of the following amounts?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹2 crore"
+        },
+        {
+          "id": "b",
+          "text": "₹50 lakh"
+        },
+        {
+          "id": "c",
+          "text": "₹1 crore"
+        },
+        {
+          "id": "d",
+          "text": "₹5 crore"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "The Banking Laws (Amendment) Act, 2025 revised the “substantial interest” threshold from ₹5 lakh to ₹2 crore."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q22",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 22,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "coding-decoding",
+      "language": "en",
+      "prompt": "In a certain code language, ‘BELI’ is coded as ‘6315’ and ‘EVIL’ is coded as ‘9653’. What is the code for ‘V’ in the given code language?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "c",
+          "text": "9"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "As per the official provisional answer key, option C (9) is marked correct. The printed code pairs do not follow a consistent letter-to-digit mapping and may be revised in the final key."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q23",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 23,
+      "sectionId": "mathematics",
+      "topicId": "geometry",
+      "language": "en",
+      "prompt": "In a triangle PQR, ∠QOR = 130°, where O is the in-centre of triangle PQR. The measure of ∠QPR is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "70°"
+        },
+        {
+          "id": "b",
+          "text": "80°"
+        },
+        {
+          "id": "c",
+          "text": "50°"
+        },
+        {
+          "id": "d",
+          "text": "60°"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "For the in-centre O, ∠QOR = 90° + ∠QPR/2 ⇒ 130° = 90° + ∠QPR/2 ⇒ ∠QPR = 80°."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q24",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 24,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-operation",
+      "language": "en",
+      "prompt": "This question is based on the five, three-digit numbers given below. (Left) 318 745 472 123 672 (Right) (Example: 697 – First digit = 6, second digit = 9 and third digit = 7) (NOTE: All operations to be done from left to right.) If all the numbers are arranged in the ascending order, the position of how many numbers will remain unchanged?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "0"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Ascending order: 123, 318, 472, 672, 745. Only 472 stays in the same position (3rd)."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q25",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 25,
+      "sectionId": "general-awareness",
+      "topicId": "history",
+      "language": "en",
+      "prompt": "Which of the following prominent leaders led the Bardoli Satyagraha (1928)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sardar Vallabhbhai Patel"
+        },
+        {
+          "id": "b",
+          "text": "Gopalakrishna Gokhale"
+        },
+        {
+          "id": "c",
+          "text": "Bal Gangadhar Tilak"
+        },
+        {
+          "id": "d",
+          "text": "C. Rajagopalachari"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "The Bardoli Satyagraha (1928) was led by Sardar Vallabhbhai Patel."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q26",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 26,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "Which of the following sectors observed a negative growth rate in Real GVA (Gross Value Added) during Q1 of FY 2025-26 as per the report published by NSO and MoSPI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Construction"
+        },
+        {
+          "id": "b",
+          "text": "Mining & Quarrying"
+        },
+        {
+          "id": "c",
+          "text": "Agriculture and Allied"
+        },
+        {
+          "id": "d",
+          "text": "Tertiary Sector"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "As per NSO/MoSPI data for Q1 FY 2025-26, Mining & Quarrying recorded negative growth in real GVA."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q27",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 27,
+      "sectionId": "general-awareness",
+      "topicId": "history",
+      "language": "en",
+      "prompt": "The weekly journal Young India was associated with whom among the following?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jawaharlal Nehru"
+        },
+        {
+          "id": "b",
+          "text": "Mahatma Gandhi"
+        },
+        {
+          "id": "c",
+          "text": "Gopal Krishna Gokhale"
+        },
+        {
+          "id": "d",
+          "text": "Bal Gangadhar Tilak"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "“Young India” was a weekly journal associated with Mahatma Gandhi."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q28",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 28,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "When was the India European Free Trade Association (EFTA) Trade and Economic Partnership Agreement (TEPA) signed, which came into effect on 1 October 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "September 2025"
+        },
+        {
+          "id": "b",
+          "text": "January 2025"
+        },
+        {
+          "id": "c",
+          "text": "August 2024"
+        },
+        {
+          "id": "d",
+          "text": "March 2024"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "The India–EFTA TEPA was signed in March 2024 and came into effect on 1 October 2025."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q29",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 29,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "Consider the following statements about Thawar Chand Gehlot. 1. He is the first person from Madhya Pradesh to serve as the Governor of Karnataka. 2. He is the 19th Governor of Karnataka. Which of the above statements is/are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "Only 1"
+        },
+        {
+          "id": "c",
+          "text": "Neither 1 nor 2"
+        },
+        {
+          "id": "d",
+          "text": "Only 2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Thawar Chand Gehlot is the first person from Madhya Pradesh to become Governor of Karnataka and is its 19th Governor; both statements are correct."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q30",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 30,
+      "sectionId": "general-awareness",
+      "topicId": "history",
+      "language": "en",
+      "prompt": "Which Harappan city, around 2500 BCE, is noted for its dockyard, indicating advanced architectural planning for trade?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mohenjodaro"
+        },
+        {
+          "id": "b",
+          "text": "Lothal"
+        },
+        {
+          "id": "c",
+          "text": "Kalibangan"
+        },
+        {
+          "id": "d",
+          "text": "Dholavira"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Lothal, a Harappan site, is noted for its dockyard."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q31",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 31,
+      "sectionId": "general-awareness",
+      "topicId": "science",
+      "language": "en",
+      "prompt": "Consider a hypothetical population of rabbits experiencing logistic growth. If the carrying capacity of their environment is 1000 individuals and the current population is 500, what would you expect to happen to the population?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The population will continue to grow exponentially without any constraints."
+        },
+        {
+          "id": "b",
+          "text": "The population growth will slow down and eventually stabilize near the carrying capacity."
+        },
+        {
+          "id": "c",
+          "text": "The population will experience a sudden crash followed by a rapid rebound."
+        },
+        {
+          "id": "d",
+          "text": "The population will decline rapidly due to resource depletion."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "In logistic growth, at half the carrying capacity (500 of 1000) growth slows and the population stabilises near the carrying capacity."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q32",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 32,
+      "sectionId": "mathematics",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "The mean marks of the following distribution is:\n\nMarks Obtained | No. of Students\n81 | 15\n35 | 4\n73 | 3\n56 | 16",
+      "options": [
+        {
+          "id": "a",
+          "text": "51"
+        },
+        {
+          "id": "b",
+          "text": "74"
+        },
+        {
+          "id": "c",
+          "text": "60"
+        },
+        {
+          "id": "d",
+          "text": "65"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Mean = (81×15 + 35×4 + 73×3 + 56×16) / (15+4+3+16) = 2470/38 = 65."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q33",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 33,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "direction-sense",
+      "language": "en",
+      "prompt": "Manoj starts from Point A and drives 25 km towards South. He then takes a left turn, drives 17 km, turns left and drives 28 km. He then takes a left turn and drives 20 km. He takes a final left turn, drives 3 km and stops at Point P. How far (shortest distance) and towards which direction should he drive in order to reach Point A again? (All turns are 90 degrees turns only unless specified)",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 km to the east"
+        },
+        {
+          "id": "b",
+          "text": "2 km to the west"
+        },
+        {
+          "id": "c",
+          "text": "2 km to the east"
+        },
+        {
+          "id": "d",
+          "text": "3 km to the west"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Net displacement: 25 km south − 28 km north + 3 km south = 0; 17 km east − 20 km west = 3 km west. To return to A, he must drive 3 km east."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q34",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 34,
+      "sectionId": "general-awareness",
+      "topicId": "polity",
+      "language": "en",
+      "prompt": "The 86th Amendment added a new Fundamental Duty related to which of the following?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Safeguarding public property"
+        },
+        {
+          "id": "b",
+          "text": "Defending the nation"
+        },
+        {
+          "id": "c",
+          "text": "Protecting environment"
+        },
+        {
+          "id": "d",
+          "text": "Educating children"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "The 86th Amendment added the Fundamental Duty to provide opportunities for education to children aged 6–14 years (Article 51A(k))."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q35",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 35,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "analogy",
+      "language": "en",
+      "prompt": "VASE is related to ZEOA in a certain way based on the English alphabetical order. In the same way, DIKW is related to HMGS. To which of the following is LQCO related, following the same logic",
+      "options": [
+        {
+          "id": "a",
+          "text": "QVZL"
+        },
+        {
+          "id": "b",
+          "text": "PUYK"
+        },
+        {
+          "id": "c",
+          "text": "OTXJ"
+        },
+        {
+          "id": "d",
+          "text": "QUXL"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "The pattern is +4, +4, −4, −4. LQCO → P, U, Y, K ⇒ PUYK."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q36",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 36,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "The summer solstice occurs when the Sun is directly overhead at which of the following latitudes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tropic of Capricorn"
+        },
+        {
+          "id": "b",
+          "text": "Tropic of Cancer"
+        },
+        {
+          "id": "c",
+          "text": "Equator"
+        },
+        {
+          "id": "d",
+          "text": "Arctic Circle"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "On the summer solstice, the Sun is directly overhead at the Tropic of Cancer."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q37",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 37,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "In a certain code language, A @ B means ‘A is the son of B’, A # B means ‘A is the sister of B’, A + B means ‘A is the wife of B’ and A % B means ‘A is the father of B’. Based on the above, how is E related to B if ‘E + R @ D % N # B’?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sister"
+        },
+        {
+          "id": "b",
+          "text": "Mother"
+        },
+        {
+          "id": "c",
+          "text": "Brother's wife"
+        },
+        {
+          "id": "d",
+          "text": "Wife"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "E is the wife of R; R is the son of D, and B is another child of D. Thus E is B’s brother’s wife."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q38",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 38,
+      "sectionId": "mathematics",
+      "topicId": "algebra",
+      "language": "en",
+      "prompt": "If (y − 12) = 4√5, then find the value of √(y − 3) − 1/√(y − 3).",
+      "options": [
+        {
+          "id": "a",
+          "text": "6"
+        },
+        {
+          "id": "b",
+          "text": "9"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "8"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "y−3 = 9+4√5 = (√5+2)², so √(y−3)=√5+2. Then 1/(√5+2)=√5−2, and the expression equals (√5+2)−(√5−2)=4."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q39",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 39,
+      "sectionId": "mathematics",
+      "topicId": "number-system",
+      "language": "en",
+      "prompt": "What is the maximum value that must be assigned to A so that the 8-digit number 816A0408 is divisible by 4?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "c",
+          "text": "4"
+        },
+        {
+          "id": "d",
+          "text": "9"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Divisibility by 4 depends on the last two digits, which are 08 and already divisible by 4. The maximum value for A is 9."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q40",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 40,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "data-sufficiency",
+      "language": "en",
+      "prompt": "In this question, a question is followed by two statements numbered (I) and (II). You have to decide whether the data provided in the statements are sufficient to answer the question. Read both the statements and decide the appropriate answer. Q. Five students – Isha, Kavita, Meenal, Nisha, and Priti – scored different marks. Who scored the second highest? (I) Meenal scored more than Isha but less than Nisha. (II) Priti scored more than Meenal but less than Nisha.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data in Statement II alone is sufficient to answer the question while data in Statement I is not"
+        },
+        {
+          "id": "b",
+          "text": "Both statements I and II together (and not statement I alone or statement II alone) are sufficient to answer the question"
+        },
+        {
+          "id": "c",
+          "text": "Both statements I and II together are NOT sufficient to answer the question"
+        },
+        {
+          "id": "d",
+          "text": "Data in Statement I alone is sufficient to answer the question while data in Statement II is not"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Together the statements give Nisha > Priti > Meenal > Isha, but Kavita’s position is unknown, so the second highest cannot be determined."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q42",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 42,
+      "sectionId": "general-awareness",
+      "topicId": "science",
+      "language": "en",
+      "prompt": "What is the primary function of the water vascular system in echinoderms, such as starfish?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sensory perception"
+        },
+        {
+          "id": "b",
+          "text": "Reproduction"
+        },
+        {
+          "id": "c",
+          "text": "Locomotion and feeding"
+        },
+        {
+          "id": "d",
+          "text": "Gas exchange"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "The water vascular system of echinoderms aids locomotion and feeding."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q43",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 43,
+      "sectionId": "mathematics",
+      "topicId": "simplification",
+      "language": "en",
+      "prompt": "(∛6859 / ∜256) × (2/57) × 168 = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "38"
+        },
+        {
+          "id": "b",
+          "text": "37"
+        },
+        {
+          "id": "c",
+          "text": "30"
+        },
+        {
+          "id": "d",
+          "text": "28"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "∛6859=19 and ∜256=4. So (19/4)×(2/57)×168 = (1/6)×168 = 28."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q44",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 44,
+      "sectionId": "general-awareness",
+      "topicId": "history",
+      "language": "en",
+      "prompt": "Which of the following administrative innovations is attributed to Alauddin Khilji’s reign?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Establishment of iqta system"
+        },
+        {
+          "id": "b",
+          "text": "Creation of mansabdari system"
+        },
+        {
+          "id": "c",
+          "text": "Foundation of Diwan-i-Arz for military reforms"
+        },
+        {
+          "id": "d",
+          "text": "Regulation of market prices and rationing"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Alauddin Khilji regulated market prices and rationing as an administrative reform."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q45",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 45,
+      "sectionId": "mathematics",
+      "topicId": "time-and-work",
+      "language": "en",
+      "prompt": "Three printing machines, P, Q and R, when each is working alone, can print one lakh books in, respectively, 8 hours, 16 hours and 24 hours. These machines print books in turns of one hour each, starting with P, followed by Q and then by R. However, after a total of 9 hours, P stops functioning, but Q and R continue working alternately for an hour each, with Q working during the 10th hour, till the printing of all the one lakh books is completed. In how many hours in all did machines Q and R complete printing the remaining books",
+      "options": [
+        {
+          "id": "a",
+          "text": "15"
+        },
+        {
+          "id": "b",
+          "text": "9"
+        },
+        {
+          "id": "c",
+          "text": "12"
+        },
+        {
+          "id": "d",
+          "text": "6"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "In 9 hours (three P-Q-R cycles) work done = 3(1/8+1/16+1/24)=11/16. Remaining = 5/16. Q+R together do 1/16+1/24=5/48 per 2-hour cycle, so 3 cycles = 6 hours."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q46",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 46,
+      "sectionId": "mathematics",
+      "topicId": "ratio-and-proportion",
+      "language": "en",
+      "prompt": "Find the third proportional to the numbers 16 and 24.",
+      "options": [
+        {
+          "id": "a",
+          "text": "32"
+        },
+        {
+          "id": "b",
+          "text": "40"
+        },
+        {
+          "id": "c",
+          "text": "36"
+        },
+        {
+          "id": "d",
+          "text": "30"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "16 : 24 :: 24 : x ⇒ x = 24×24/16 = 36."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q47",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 47,
+      "sectionId": "mathematics",
+      "topicId": "percentage",
+      "language": "en",
+      "prompt": "Girish scored 572 marks in an examination and was 30 marks short of 28% of maximum marks. In the same examination, his friend scored 473 marks. What is the percentage of marks scored by his friend",
+      "options": [
+        {
+          "id": "a",
+          "text": "23%"
+        },
+        {
+          "id": "b",
+          "text": "24%"
+        },
+        {
+          "id": "c",
+          "text": "21%"
+        },
+        {
+          "id": "d",
+          "text": "22%"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "28% of maximum marks = 572+30 = 602 ⇒ maximum marks = 2150. Friend’s percentage = 473/2150×100 = 22%."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q48",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 48,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "What should come in place of the question mark (?) in the given series? 89 87 84 79 72 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "57"
+        },
+        {
+          "id": "b",
+          "text": "59"
+        },
+        {
+          "id": "c",
+          "text": "63"
+        },
+        {
+          "id": "d",
+          "text": "61"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Differences are −2, −3, −5, −7; the next difference is −11, giving 72−11 = 61."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q49",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 49,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-operation",
+      "language": "en",
+      "prompt": "Below are given two sets of numbers. In each set of numbers, a certain mathematical operation on the first number results in the second number. Similarly, certain mathematical operation on the second number results in the third number and so on. Which of the given options follows the same set of operations as in question? (NOTE – A two/three-digit number cannot be broken into individual digits for operations, e.g., if 37 is followed by 10, the operation cannot be 3+7 as a two-digit number cannot be broken into individual digits.) 7 - 21 - 31 - 62; 9 - 27 - 37 - 74",
+      "options": [
+        {
+          "id": "a",
+          "text": "6-18-28-76"
+        },
+        {
+          "id": "b",
+          "text": "12-36-46-82"
+        },
+        {
+          "id": "c",
+          "text": "11-33-43-86"
+        },
+        {
+          "id": "d",
+          "text": "8-32-42-84"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "The operation is ×3, +10, ×2. For 11: 11×3=33, 33+10=43, 43×2=86 ⇒ 11-33-43-86."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q50",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 50,
+      "sectionId": "mathematics",
+      "topicId": "profit-and-loss",
+      "language": "en",
+      "prompt": "A dealer buys two articles X and Y for ₹500 each. He marks each of them at the same price. He sells X by giving two successive discounts of 50% and 28% and still earns ₹958 as profit. If he sells Y at a single discount of 77%, then what is the profit percentage on Y?",
+      "options": [
+        {
+          "id": "a",
+          "text": "85.3%"
+        },
+        {
+          "id": "b",
+          "text": "86%"
+        },
+        {
+          "id": "c",
+          "text": "85%"
+        },
+        {
+          "id": "d",
+          "text": "86.3%"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Selling price of X = 0.5×0.72M = 0.36M; profit 958 ⇒ 0.36M = 1458 ⇒ M = 4050. Selling price of Y = 0.23×4050 = 931.5; profit% = (431.5/500)×100 = 86.3%."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q51",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 51,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "In 2025, which Indian High Court issued the pioneering 'Policy Regarding the Use of AI Tools in District Judiciary', becoming the first in the country to frame comprehensive guidelines for artificial intelligence (AI) use in judicial work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kerala High Court"
+        },
+        {
+          "id": "b",
+          "text": "Bombay High Court"
+        },
+        {
+          "id": "c",
+          "text": "Delhi High Court"
+        },
+        {
+          "id": "d",
+          "text": "Madras High Court"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "The Kerala High Court issued the first comprehensive policy on use of AI tools in the district judiciary."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q52",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 52,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "letter-cluster",
+      "language": "en",
+      "prompt": "Which of the following letter-number clusters will replace the question mark “?” in the given series to make it logically complete? VPG 7, ZTK 11, DXO 15, HBS 19, ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MGX 23"
+        },
+        {
+          "id": "b",
+          "text": "LFW 23"
+        },
+        {
+          "id": "c",
+          "text": "LEU 23"
+        },
+        {
+          "id": "d",
+          "text": "LGY 24"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Each letter advances by 4 and the number increases by 4. Next cluster: LFW 23."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q53",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 53,
+      "sectionId": "mathematics",
+      "topicId": "mensuration",
+      "language": "en",
+      "prompt": "Find the area of a quadrilateral ABCD whose area is twice the area of a triangle PQR. The sides of triangle PQR are in the ratio 4:5:6 and the perimeter of the triangle is 90 cm (use √7 = 2.6).",
+      "options": [
+        {
+          "id": "a",
+          "text": "702 cm²"
+        },
+        {
+          "id": "b",
+          "text": "763 cm²"
+        },
+        {
+          "id": "c",
+          "text": "698 cm²"
+        },
+        {
+          "id": "d",
+          "text": "656 cm²"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Sides are 24, 30, 36 cm (ratio 4:5:6, perimeter 90). Heron’s area of triangle = 135√7 cm²; quadrilateral area = 270√7 = 270×2.6 = 702 cm²."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q54",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 54,
+      "sectionId": "general-awareness",
+      "topicId": "polity",
+      "language": "en",
+      "prompt": "Which of the following is a Tibeto-Burman language included in the Eighth Schedule of the Indian Constitution?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bodo"
+        },
+        {
+          "id": "b",
+          "text": "Santhali"
+        },
+        {
+          "id": "c",
+          "text": "Maithili"
+        },
+        {
+          "id": "d",
+          "text": "Konkani"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Bodo is a Tibeto-Burman language listed in the Eighth Schedule."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q55",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 55,
+      "sectionId": "general-awareness",
+      "topicId": "computer-awareness",
+      "language": "en",
+      "prompt": "Which major technological advancement characterizes the fourth generation of computers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Integrated circuits"
+        },
+        {
+          "id": "b",
+          "text": "Vacuum tubes"
+        },
+        {
+          "id": "c",
+          "text": "Transistors"
+        },
+        {
+          "id": "d",
+          "text": "Microprocessors"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Fourth-generation computers are characterised by microprocessors."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q56",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 56,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "seating-arrangement",
+      "language": "en",
+      "prompt": "Seven people F, G, H, I, V, W, and X are sitting around a circular table facing the centre of the table. I sits second to the right of W. I sits third to the left of F. V sits third to the left of X. G is an immediate neighbour of both W and F. How many people sit between H and G when counted from the left of H",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two"
+        },
+        {
+          "id": "b",
+          "text": "One"
+        },
+        {
+          "id": "c",
+          "text": "Zero"
+        },
+        {
+          "id": "d",
+          "text": "Three"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "A valid circular arrangement is W–G–F–X–H–I–V. Counting left of H gives I, V and W between H and G, i.e. three people."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q57",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 57,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "syllogism",
+      "language": "en",
+      "prompt": "Read the given statements and conclusions carefully. Assuming that the information given in the statements is true, even if it appears to be at variance with commonly known facts, decide which of the given conclusions logically follow(s) from the statements. Statements: All bananas are apples. All apples are grapes. Some grapes are oranges. Conclusions: (I) All grapes are bananas. (II) All oranges are apples.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only conclusion (II) follows"
+        },
+        {
+          "id": "b",
+          "text": "Neither conclusion (I) nor (II) follows"
+        },
+        {
+          "id": "c",
+          "text": "Both conclusions (I) and (II) follow"
+        },
+        {
+          "id": "d",
+          "text": "Only conclusion (I) follows"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Neither conclusion follows: some grapes being oranges does not make all grapes bananas or all oranges apples."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q58",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 58,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "floor-puzzle",
+      "language": "en",
+      "prompt": "A, B, C, D, E and F live on six different floors of the same building. The lowermost floor in the building is numbered 1, the floor above it is numbered 2 and so on till the topmost floor, which is numbered 6. Only two people live below C. Only two people live between B and C. A lives above E but below C. F does not live above D. Who lives immediately below B?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D"
+        },
+        {
+          "id": "b",
+          "text": "A"
+        },
+        {
+          "id": "c",
+          "text": "F"
+        },
+        {
+          "id": "d",
+          "text": "C"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "C is on floor 3, B on floor 6, E on floor 1, A on floor 2, F on floor 4 and D on floor 5. D lives immediately below B."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q59",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 59,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "floor-puzzle",
+      "language": "en",
+      "prompt": "A, B, C, D, E and F live on six different floors of the same building. The lowermost floor in the building is numbered 1, the floor above it is numbered 2, and so on till the topmost floor is numbered 6. Only five people live above D. Only two people live above A. C lives below F but above A. B does not live on an even numbered floor. How many people live below C?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two"
+        },
+        {
+          "id": "b",
+          "text": "Three"
+        },
+        {
+          "id": "c",
+          "text": "Four"
+        },
+        {
+          "id": "d",
+          "text": "One"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "D=1, A=4, C=5, F=6, E=2, B=3. Four people live below C (floors 1–4)."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q60",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 60,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "letter-cluster",
+      "language": "en",
+      "prompt": "Which of the given letter-number clusters will replace the question mark (?) in the following series to make it logically complete? FZN 4 XRF 6 PJX 9 HBP 13 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "XHD 19"
+        },
+        {
+          "id": "b",
+          "text": "ZKW 21"
+        },
+        {
+          "id": "c",
+          "text": "ZTH 18"
+        },
+        {
+          "id": "d",
+          "text": "LFR 17"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Each letter moves 8 places backward and the number increases by 2, 3, 4, 5. Next: ZTH 18."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q61",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 61,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-operation",
+      "language": "en",
+      "prompt": "Select the set in which the numbers are related in the same way as are the numbers of the following sets. (NOTE : Operations should be performed on the whole numbers, without breaking down the numbers into their constituent digits. E.g. 13 – Operations on 13 such as adding / subtracting / multiplying etc. to 13 can be performed. Breaking down 13 into 1 and 3 and then performing mathematical operations on 1 and 3 is not allowed.) (6,3,14) (14,8,27)",
+      "options": [
+        {
+          "id": "a",
+          "text": "(19,12,36)"
+        },
+        {
+          "id": "b",
+          "text": "(14,87,26)"
+        },
+        {
+          "id": "c",
+          "text": "(6,15,21)"
+        },
+        {
+          "id": "d",
+          "text": "(16,25,31)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "The pattern is third = first + second + 5. 19+12+5 = 36, matching (19,12,36)."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q62",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 62,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "Which cultural and musical group celebrated its 10th anniversary in December 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Robir Kiran"
+        },
+        {
+          "id": "b",
+          "text": "India Panorama"
+        },
+        {
+          "id": "c",
+          "text": "Kala Mandir"
+        },
+        {
+          "id": "d",
+          "text": "Satyajit Ray Society"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Robir Kiran celebrated its 10th anniversary in December 2025."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q63",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 63,
+      "sectionId": "mathematics",
+      "topicId": "boats-and-streams",
+      "language": "en",
+      "prompt": "A boat can row 36 km downstream in the same time as it takes to row 24 km upstream. If the speed of the stream is 3 km/h, what is the speed of the boat in still water?",
+      "options": [
+        {
+          "id": "a",
+          "text": "21 km/h"
+        },
+        {
+          "id": "b",
+          "text": "18 km/h"
+        },
+        {
+          "id": "c",
+          "text": "15 km/h"
+        },
+        {
+          "id": "d",
+          "text": "12 km/h"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "36/(b+3) = 24/(b−3) ⇒ 36b−108 = 24b+72 ⇒ 12b = 180 ⇒ b = 15 km/h."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q64",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 64,
+      "sectionId": "mathematics",
+      "topicId": "compound-interest",
+      "language": "en",
+      "prompt": "Anand has ₹1407 with him. He divides this amount between his two sons, Anil and Ashok, and asks them to invest their respective shares at a compound interest rate of 10% per annum, compounded annually. It is observed that Anil’s investment amounts to the same value after 15 years as Ashok’s investment does after 16 years. How much (in ₹) did Anand give to Ashok?",
+      "options": [
+        {
+          "id": "a",
+          "text": "520"
+        },
+        {
+          "id": "b",
+          "text": "737"
+        },
+        {
+          "id": "c",
+          "text": "670"
+        },
+        {
+          "id": "d",
+          "text": "837"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Anil×1.1^15 = Ashok×1.1^16 ⇒ Anil = 1.1×Ashok. Total 2.1×Ashok = 1407 ⇒ Ashok = ₹670."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q65",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 65,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-system",
+      "language": "en",
+      "prompt": "Each of the digits in the number 15762349 is arranged in ascending order from left to right. The position of how many digits will remain unchanged as compared to that in the original number?",
+      "options": [
+        {
+          "id": "a",
+          "text": "None"
+        },
+        {
+          "id": "b",
+          "text": "One"
+        },
+        {
+          "id": "c",
+          "text": "Two"
+        },
+        {
+          "id": "d",
+          "text": "Three"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Ascending: 1 2 3 4 5 6 7 9. Only 1 (first) and 9 (last) remain in their original positions: two digits."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q66",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 66,
+      "sectionId": "general-awareness",
+      "topicId": "polity",
+      "language": "en",
+      "prompt": "Administrators of the Andaman and Nicobar Islands and Puducherry are designated as _________.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Governor"
+        },
+        {
+          "id": "b",
+          "text": "Administrator"
+        },
+        {
+          "id": "c",
+          "text": "Chief Minister"
+        },
+        {
+          "id": "d",
+          "text": "Lieutenant Governor"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "The administrators of Andaman & Nicobar Islands and Puducherry are designated Lieutenant Governors."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q67",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 67,
+      "sectionId": "mathematics",
+      "topicId": "mensuration",
+      "language": "en",
+      "prompt": "Find the area of a regular hexagon whose side measures 14√3 cm.",
+      "options": [
+        {
+          "id": "a",
+          "text": "441√3 cm²"
+        },
+        {
+          "id": "b",
+          "text": "509√3 cm²"
+        },
+        {
+          "id": "c",
+          "text": "882√3 cm²"
+        },
+        {
+          "id": "d",
+          "text": "294√3 cm²"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Area of a regular hexagon = (3√3/2)s² = (3√3/2)×(14√3)² = (3√3/2)×588 = 882√3 cm²."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q68",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 68,
+      "sectionId": "mathematics",
+      "topicId": "ratio-and-proportion",
+      "language": "en",
+      "prompt": "If a : b = 2 : 3, then (7a³ − 2b³) : (b³ − a³) =",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 : 19"
+        },
+        {
+          "id": "b",
+          "text": "3 : 14"
+        },
+        {
+          "id": "c",
+          "text": "3 : 11"
+        },
+        {
+          "id": "d",
+          "text": "13 : 6"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Put a=2, b=3: (7×8 − 2×27) : (27 − 8) = (56−54):19 = 2:19."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q69",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 69,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "letter-cluster",
+      "language": "en",
+      "prompt": "EGDH is related to FIFI in a certain way based on the English alphabetical order. In the same way, JMHL is related to KOJM. To which of the following is NPRS related, following the same logic?",
+      "options": [
+        {
+          "id": "a",
+          "text": "OOPT"
+        },
+        {
+          "id": "b",
+          "text": "ORTT"
+        },
+        {
+          "id": "c",
+          "text": "ORST"
+        },
+        {
+          "id": "d",
+          "text": "OSST"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "The shifts are +1, +2, +2, +1. Applying to NPRS gives O, R, T, T ⇒ ORTT."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q70",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 70,
+      "sectionId": "general-awareness",
+      "topicId": "polity",
+      "language": "en",
+      "prompt": "Which legislation forms the legal basis for the creation and operation of the Central Administrative Tribunal (CAT)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Tribunals Reforms Act, 1980"
+        },
+        {
+          "id": "b",
+          "text": "The Judiciary Act, 1971"
+        },
+        {
+          "id": "c",
+          "text": "The Administrative Tribunals Act, 1985"
+        },
+        {
+          "id": "d",
+          "text": "The Service Matters Act, 1990"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "The Central Administrative Tribunal was established under the Administrative Tribunals Act, 1985."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q71",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 71,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-operation",
+      "language": "en",
+      "prompt": "Select the set in which the numbers are related in the same way as are the numbers of the following sets. (NOTE : Operations should be performed on the whole numbers, without breaking down the numbers into their constituent digits. E.g. 13 – Operations on 13 such as adding / subtracting / multiplying etc. to 13 can be performed. Breaking down 13 into 1 and 3 and then performing mathematical operations on 1 and 3 is not allowed.) (20, 46, 2) (32, 136, 24)",
+      "options": [
+        {
+          "id": "a",
+          "text": "(6, 42, 10)"
+        },
+        {
+          "id": "b",
+          "text": "(13, 25, 1)"
+        },
+        {
+          "id": "c",
+          "text": "(32, 93, 11)"
+        },
+        {
+          "id": "d",
+          "text": "(17, 78, 16)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "The pattern is second = 2×first + 3×third. 2×6+3×10 = 42, matching (6,42,10)."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q72",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 72,
+      "sectionId": "general-awareness",
+      "topicId": "polity",
+      "language": "en",
+      "prompt": "After a Constitution Amendment Bill relating to the Directive Principles of State Policy is passed by the Parliament, what is the next mandatory constitutional step for it to become a law?",
+      "options": [
+        {
+          "id": "a",
+          "text": "President’s Assent"
+        },
+        {
+          "id": "b",
+          "text": "Notification in the Gazette"
+        },
+        {
+          "id": "c",
+          "text": "Ratification by State Legislatures"
+        },
+        {
+          "id": "d",
+          "text": "Approval by the Supreme Court"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "After passing a Constitution Amendment Bill, the next mandatory step is the President’s assent."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q73",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 73,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "odd-one-out",
+      "language": "en",
+      "prompt": "Based on the English alphabetical order, three of the following four are alike in a certain way and thus form a group. Which is the one that does not belong to that group? (Note: The odd one out is not based on the number of consonants/vowels or their position in the letter cluster.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "BXS"
+        },
+        {
+          "id": "b",
+          "text": "DZV"
+        },
+        {
+          "id": "c",
+          "text": "PLG"
+        },
+        {
+          "id": "d",
+          "text": "WSN"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "BXS, PLG and WSN follow −4, −5 letter shifts; DZV follows −4, −4, so DZV is the odd one out."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q74",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 74,
+      "sectionId": "mathematics",
+      "topicId": "simplification",
+      "language": "en",
+      "prompt": "Evaluate: (-9) - (-56) ÷ (-14) + (-4) × 7",
+      "options": [
+        {
+          "id": "a",
+          "text": "-43"
+        },
+        {
+          "id": "b",
+          "text": "-44"
+        },
+        {
+          "id": "c",
+          "text": "-40"
+        },
+        {
+          "id": "d",
+          "text": "-41"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "(-9) − [(-56)÷(-14)] + [(-4)×7] = -9 − 4 − 28 = -41."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q75",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 75,
+      "sectionId": "mathematics",
+      "topicId": "number-system",
+      "language": "en",
+      "prompt": "The sum of two numbers is 56. Their difference is 1/7 of their sum. Their LCM is:",
+      "options": [
+        {
+          "id": "a",
+          "text": "72"
+        },
+        {
+          "id": "b",
+          "text": "84"
+        },
+        {
+          "id": "c",
+          "text": "63"
+        },
+        {
+          "id": "d",
+          "text": "96"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Difference = (1/7)×56 = 8; numbers are (56+8)/2=32 and 24. LCM(32,24) = 96."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q76",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 76,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "blood-relations",
+      "language": "en",
+      "prompt": "In a certain code language, A + B means ‘A is the mother of B’ A - B means ‘A is the wife of B’ A × B means ‘A is the sister of B’ A ÷ B means ‘A is the father of B’ Based on the above, how is S related to P if ‘S - K ÷ T × V + P’?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Father’s mother"
+        },
+        {
+          "id": "b",
+          "text": "Mother’s mother"
+        },
+        {
+          "id": "c",
+          "text": "Mother’s sister"
+        },
+        {
+          "id": "d",
+          "text": "Father’s sister"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "S is the wife of K and mother of V; V is the mother of P. Therefore S is P’s mother’s mother."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q77",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 77,
+      "sectionId": "mathematics",
+      "topicId": "simple-interest",
+      "language": "en",
+      "prompt": "At what rate (in percentage) per year will a sum of money double itself in 16 years on simple interest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4.25"
+        },
+        {
+          "id": "b",
+          "text": "12.5"
+        },
+        {
+          "id": "c",
+          "text": "6.25"
+        },
+        {
+          "id": "d",
+          "text": "8.25"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "For doubling, SI = P in 16 years ⇒ R = 100/16 = 6.25% per annum."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q78",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 78,
+      "sectionId": "general-awareness",
+      "topicId": "history",
+      "language": "en",
+      "prompt": "Which European power was the last to arrive in India and the last to leave during the pre-independence period?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Americans"
+        },
+        {
+          "id": "b",
+          "text": "Dutch"
+        },
+        {
+          "id": "c",
+          "text": "French"
+        },
+        {
+          "id": "d",
+          "text": "Portuguese"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "The Portuguese were the last European power to leave India (Goa, 1961)."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q79",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 79,
+      "sectionId": "mathematics",
+      "topicId": "profit-and-loss",
+      "language": "en",
+      "prompt": "P sells an item to Q at 50% profit. Q sells the same item to R at 60% loss. If R paid ₹ 3234 for the item, then at what price (in ₹) is the item purchased by P?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5393"
+        },
+        {
+          "id": "b",
+          "text": "5391"
+        },
+        {
+          "id": "c",
+          "text": "5390"
+        },
+        {
+          "id": "d",
+          "text": "5387"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Let P’s cost be x. Q buys at 1.5x and sells at 40% of that = 0.6x = 3234 ⇒ x = ₹5390."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q80",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 80,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "syllogism",
+      "language": "en",
+      "prompt": "Read the given statements and conclusions carefully. Assuming that the information given in the statements is true, even if it appears to be at variance with commonly known facts, decide which of the given conclusions logically follow(s) from the statements. Statements: Some canals are rivers. Some rivers are oceans. Some oceans are ponds. Conclusions: (I) All ponds are rivers. (II) All oceans are canals.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Neither conclusion (I) nor (II) follows"
+        },
+        {
+          "id": "b",
+          "text": "Only conclusion (I) follows"
+        },
+        {
+          "id": "c",
+          "text": "Only conclusion (II) follows"
+        },
+        {
+          "id": "d",
+          "text": "Both conclusions (I) and (II) follow"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Neither conclusion follows: the statements only give some relations and do not establish all ponds are rivers or all oceans are canals."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q81",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 81,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "mathematical-operations",
+      "language": "en",
+      "prompt": "If ‘A’ stands for ‘÷’, ‘B’ stands for ‘×’, ‘C’ stands for ‘+’ and ‘D’ stands for ‘−’, then what will come in place of the question mark (?) in the following equation? 20 D 8 A 2 C 1 B 5 = ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "22"
+        },
+        {
+          "id": "b",
+          "text": "23"
+        },
+        {
+          "id": "c",
+          "text": "21"
+        },
+        {
+          "id": "d",
+          "text": "20"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "20 − 8 ÷ 2 + 1 × 5 = 20 − 4 + 5 = 21."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q82",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 82,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "number-series",
+      "language": "en",
+      "prompt": "What should come in place of ‘?’ in the given series? 32 52 68 80 88 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "94"
+        },
+        {
+          "id": "b",
+          "text": "92"
+        },
+        {
+          "id": "c",
+          "text": "96"
+        },
+        {
+          "id": "d",
+          "text": "90"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Differences are 20, 16, 12, 8; the next difference is 4, so the next term is 88+4 = 92."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q83",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 83,
+      "sectionId": "mathematics",
+      "topicId": "time-and-work",
+      "language": "en",
+      "prompt": "Two taps can fill a cistern in 4 hours and 38 hours respectively. A third tap can empty it in 38 hours. How long (in hours) will it take to fill one-fourth of the empty cistern, if all of them are opened together?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3"
+        },
+        {
+          "id": "b",
+          "text": "4"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "Net rate = 1/4 + 1/38 − 1/38 = 1/4 per hour. Filling one-fourth takes (1/4)/(1/4) = 1 hour."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q85",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 85,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "In December 2025, the Finance Minister called on states to manage their debt within the limits prescribed under which fiscal framework?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FRBM"
+        },
+        {
+          "id": "b",
+          "text": "Monetary Policy"
+        },
+        {
+          "id": "c",
+          "text": "GST"
+        },
+        {
+          "id": "d",
+          "text": "NITI Aayog"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "The Finance Minister urged states to keep debt within FRBM (Fiscal Responsibility and Budget Management) limits."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q86",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 86,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "At the 2025 ICC Champions Trophy held in Dubai, which country did India defeat to secure their seventh ICC title in men’s senior cricket?",
+      "options": [
+        {
+          "id": "a",
+          "text": "South Africa"
+        },
+        {
+          "id": "b",
+          "text": "Australia"
+        },
+        {
+          "id": "c",
+          "text": "New Zealand"
+        },
+        {
+          "id": "d",
+          "text": "England"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "India defeated New Zealand in the 2025 ICC Champions Trophy final in Dubai."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q87",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 87,
+      "sectionId": "general-awareness",
+      "topicId": "polity",
+      "language": "en",
+      "prompt": "Which of the following Articles of the Indian Constitution directs the State to ensure equal pay for equal work for both men and women?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Article 14"
+        },
+        {
+          "id": "b",
+          "text": "Article 39(d)"
+        },
+        {
+          "id": "c",
+          "text": "Article 15"
+        },
+        {
+          "id": "d",
+          "text": "Article 42(b)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Article 39(d) directs the State to ensure equal pay for equal work for men and women."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q88",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 88,
+      "sectionId": "general-intelligence-reasoning",
+      "topicId": "seating-arrangement",
+      "language": "en",
+      "prompt": "Each of P, Q, R, S, T, U and V has an exam on a different day of a week starting from Monday and ending on Sunday of the same week. Only five people have exams between V and T. Only two people have exams between R and T. Q has the exam immediately after R. S has the exam immediately before P but after T. How many people have exams between P and U?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two"
+        },
+        {
+          "id": "b",
+          "text": "Four"
+        },
+        {
+          "id": "c",
+          "text": "Three"
+        },
+        {
+          "id": "d",
+          "text": "One"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "Order: Mon T, Tue S, Wed P, Thu R, Fri Q, Sat U, Sun V. Two people (R and Q) have exams between P and U."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q89",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 89,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "Which two neighbors combined have a land border with India longer than China’s border?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bhutan and Afghanistan"
+        },
+        {
+          "id": "b",
+          "text": "Pakistan and Nepal"
+        },
+        {
+          "id": "c",
+          "text": "Bangladesh and Pakistan"
+        },
+        {
+          "id": "d",
+          "text": "Nepal and Myanmar"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Bangladesh and Pakistan together have a land border with India far longer than the India–China border."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q90",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 90,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "What is the name of the powerful non-nuclear bomb unveiled by Turkey at the 17th International Defence Industry Fair (IDEF) in July 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nebula"
+        },
+        {
+          "id": "b",
+          "text": "Gazap"
+        },
+        {
+          "id": "c",
+          "text": "Phantom-X"
+        },
+        {
+          "id": "d",
+          "text": "Titan"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Turkey unveiled the non-nuclear bomb “Gazap” at the 17th IDEF in July 2025."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q91",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 91,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "In which of the following states is the slash and burn agriculture known as ‘Kuruwa’?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Madhya Pradesh"
+        },
+        {
+          "id": "b",
+          "text": "Rajasthan"
+        },
+        {
+          "id": "c",
+          "text": "Arunachal Pradesh"
+        },
+        {
+          "id": "d",
+          "text": "Jharkhand"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_provisional",
+      "explanation": "“Kuruwa” slash-and-burn agriculture is practised in Jharkhand."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q92",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 92,
+      "sectionId": "mathematics",
+      "topicId": "partnership",
+      "language": "en",
+      "prompt": "Three friends X, Y and Z started a business by investing a sum of money in the ratio of 4 : 2 : 5. After 6 months, X withdraws half of his capital. If the sum invested by Z is ₹23,000, then out of a total annual profit of ₹37,000, what is the difference between X's and Y's profit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹4255"
+        },
+        {
+          "id": "b",
+          "text": "₹5015"
+        },
+        {
+          "id": "c",
+          "text": "₹3700"
+        },
+        {
+          "id": "d",
+          "text": "₹3065"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Effective capital ratio X:Y:Z = (18400×6 + 9200×6) : (9200×12) : (23000×12) = 3:2:5. Profit difference = (3−2)/10 × 37000 = ₹3700."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q93",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 93,
+      "sectionId": "general-awareness",
+      "topicId": "computer-awareness",
+      "language": "en",
+      "prompt": "Which of the following best represents a customized application software?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Payroll management system for a company"
+        },
+        {
+          "id": "b",
+          "text": "Image viewer"
+        },
+        {
+          "id": "c",
+          "text": "Spreadsheet software"
+        },
+        {
+          "id": "d",
+          "text": "Media player"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "A payroll management system built for a company is customized application software."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q94",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 94,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "Which institution released the policy report titled Internationalisation of Higher Education in India: Prospects, Potential, and Policy Recommendations in December 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NITI Aayog"
+        },
+        {
+          "id": "b",
+          "text": "Ministry of Education"
+        },
+        {
+          "id": "c",
+          "text": "All India Council for Technical Education"
+        },
+        {
+          "id": "d",
+          "text": "University Grants Commission"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "NITI Aayog released the December 2025 policy report on internationalisation of higher education in India."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q95",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 95,
+      "sectionId": "general-awareness",
+      "topicId": "current-affairs",
+      "language": "en",
+      "prompt": "Under the Union Budget 2025–26, the FDI limit in the insurance sector was increased from:",
+      "options": [
+        {
+          "id": "a",
+          "text": "49% to 74%"
+        },
+        {
+          "id": "b",
+          "text": "51% to 100%"
+        },
+        {
+          "id": "c",
+          "text": "74% to 100%"
+        },
+        {
+          "id": "d",
+          "text": "26% to 49%"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Union Budget 2025-26 raised the FDI limit in insurance from 74% to 100%."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q96",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 96,
+      "sectionId": "general-awareness",
+      "topicId": "geography",
+      "language": "en",
+      "prompt": "The splitting of the ancient Indo–Brahma river into the Indus, Ganga, and Brahmaputra drainage systems is believed to have been primarily caused by which geological event?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Volcanic eruptions"
+        },
+        {
+          "id": "b",
+          "text": "Pleistocene upheaval"
+        },
+        {
+          "id": "c",
+          "text": "Glacial melting"
+        },
+        {
+          "id": "d",
+          "text": "River capture by erosion"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "The Pleistocene upheaval is believed to have split the ancient Indo-Brahma river into the Indus, Ganga and Brahmaputra systems."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q97",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 97,
+      "sectionId": "mathematics",
+      "topicId": "statistics",
+      "language": "en",
+      "prompt": "If the median of a data is 61.54 less than its mode, then the median of the data exceeds its mean by _____. (Use the empirical formula to find the answer)",
+      "options": [
+        {
+          "id": "a",
+          "text": "32.03"
+        },
+        {
+          "id": "b",
+          "text": "30.77"
+        },
+        {
+          "id": "c",
+          "text": "36.77"
+        },
+        {
+          "id": "d",
+          "text": "28.47"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Mode = 3 Median − 2 Mean. Mode − Median = 61.54 ⇒ Median − Mean = 61.54/2 = 30.77."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q98",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 98,
+      "sectionId": "general-awareness",
+      "topicId": "economy",
+      "language": "en",
+      "prompt": "Which sector's share in GDP increased significantly by 1990, reflecting a shift in the Indian economy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Industry"
+        },
+        {
+          "id": "b",
+          "text": "Services"
+        },
+        {
+          "id": "c",
+          "text": "Mining"
+        },
+        {
+          "id": "d",
+          "text": "Agriculture"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_provisional",
+      "explanation": "By 1990, the share of industry in India’s GDP had increased significantly, reflecting the shift in the economy."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q99",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 99,
+      "sectionId": "general-awareness",
+      "topicId": "economy",
+      "language": "en",
+      "prompt": "Which of the following is a tertiary activity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Steel making"
+        },
+        {
+          "id": "b",
+          "text": "Shoe shining"
+        },
+        {
+          "id": "c",
+          "text": "Extracting minerals"
+        },
+        {
+          "id": "d",
+          "text": "Metal working"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_provisional",
+      "explanation": "Shoe shining is a service activity and hence a tertiary activity."
+    },
+    {
+      "id": "rrb-ntpc-graduate-2025-cbt1-shift1-q100",
+      "sourcePaperId": "rrb-ntpc-graduate-2025-cbt1-shift1",
+      "sourceQuestionNumber": 100,
+      "sectionId": "mathematics",
+      "topicId": "average",
+      "language": "en",
+      "prompt": "The average of 13 numbers is 8. If each number is multiplied by 7, then what will the new average be:",
+      "options": [
+        {
+          "id": "a",
+          "text": "13"
+        },
+        {
+          "id": "b",
+          "text": "8"
+        },
+        {
+          "id": "c",
+          "text": "56"
+        },
+        {
+          "id": "d",
+          "text": "7"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_provisional",
+      "explanation": "Multiplying each observation by 7 multiplies the average by 7: 8×7 = 56."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+.promo {
+  container-type: inline-size;
+}
+
+.wideCopy {
+  display: none;
+}
+
+@container (min-width: 32rem) {
+  .compactCopy {
+    display: none;
+  }
+
+  .wideCopy {
+    display: block;
+  }
+}

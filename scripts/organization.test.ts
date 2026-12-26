@@ -56,7 +56,26 @@ await test('organization crosses ingestion and public API without source fallbac
     assert(typeof run === 'function');
     const result: unknown = Reflect.apply(run, undefined, [
       {
+        source: prisma.source,
         post: {
+          create: ({ data }: { data: Record<string, unknown> }) => {
+            const created = { id: `fixture-${rows.length}`, ...data, source };
+            rows.push(created);
+            return Promise.resolve(created);
+          },
+          update: ({
+            where,
+            data,
+          }: {
+            where: { id: string };
+            data: Record<string, unknown>;
+          }) => {
+            const idx = rows.findIndex((r) => r.id === where.id);
+            if (idx >= 0) rows[idx] = { ...rows[idx], ...data };
+            return Promise.resolve(rows[idx] ?? null);
+          },
+          createMany: prisma.post.createMany,
+          deleteMany: prisma.post.deleteMany,
           count: ({ where }: { where: unknown }) => {
             search = where;
             return Promise.resolve(rows.length);
@@ -65,6 +84,12 @@ await test('organization crosses ingestion and public API without source fallbac
             selection = select;
             return Promise.resolve(rows);
           },
+        },
+        syncOutbox: {
+          create: () => Promise.resolve(),
+        },
+        notificationOutboxEvent: {
+          createMany: () => Promise.resolve({ count: 0 }),
         },
       },
     ]);
@@ -139,6 +164,12 @@ await test('organization crosses ingestion and public API without source fallbac
               educationRequired: { contains: 'Research', mode: 'insensitive' },
             },
             { organization: { contains: 'Research', mode: 'insensitive' } },
+            {
+              reviewedDetails: {
+                path: ['locations'],
+                array_contains: ['Research'],
+              },
+            },
           ],
         },
       ],

@@ -1,0 +1,50 @@
+import React from 'react';
+import Link from 'next/link';
+import {
+  answerKeyStatusLabel,
+  type PublicPaperSummaryItem,
+} from './papers-data';
+import styles from './papers.module.css';
+
+export function JobPapersCard({
+  papers,
+  examKey,
+}: {
+  papers: PublicPaperSummaryItem[];
+  examKey?: string | null;
+}) {
+  if (!papers.length) return null;
+
+  return (
+    <div>
+      <ul className={`${styles.paperList} ${styles.jobPaperList}`}>
+        {papers.slice(0, 6).map((paper) => (
+          <li key={paper.id}>
+            <Link
+              href={`/papers/${paper.examKey}/${paper.slug}`}
+              className={styles.cardLink}
+            >
+              <strong>{paper.title}</strong>
+              <span className={styles.metaRow}>
+                <span>{paper.year}</span>
+                {paper.stageOrPaper ? (
+                  <span>· {paper.stageOrPaper}</span>
+                ) : null}
+                <span className={styles.badge}>
+                  {answerKeyStatusLabel(paper.answerKeyStatus)}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {examKey ? (
+        <p className={`small ${styles.jobPaperBrowse}`}>
+          <Link href={`/papers/${examKey}`}>
+            Browse all {papers[0]?.examName ?? examKey} previous year papers →
+          </Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}

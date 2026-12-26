@@ -1,0 +1,127 @@
+{
+  "id": "ssc-cgl-tier-2-paper-1-2024-v1",
+  "examKey": "ssc-cgl",
+  "stageId": "tier-2",
+  "paperTypeId": "paper-1",
+  "version": "2024.1",
+  "coveredCycles": [2024],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CGLE_2024_06_24.pdf",
+  "sourceReference": "Notice of CGLE 2024 (Scheme of Tier-II Examination, Paper-I Session-I & Session-II) and CGLE-24 Final Result Write-up",
+  "sources": [
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CGLE_2024_06_24.pdf",
+      "reference": "Scheme of Tier-II Examination — Paper-I (Session-I: Section-I, Section-II, Section-III Module-I; Session-II: Section-III Module-II DEST) and Negative Marking provisions",
+      "supports": [
+        "Section I (Maths 30 + Reasoning 30 = 60 Qs, 60 min shared)",
+        "Section II (English 45 + General Awareness 25 = 70 Qs, 60 min shared)",
+        "Section III Module I (Computer Knowledge 20 Qs, 15 min, qualifying)",
+        "Session II DEST (1 data-entry task, 15 min, separate qualifying session)",
+        "Session I MCQ marking: +3 correct, -1 incorrect, 0 unattempted"
+      ]
+    },
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/CGLE%20-24%20Final%20Result%20Writeup_12325.pdf",
+      "reference": "CGLE-24 Final Result Write-up — Merit calculation (Section-I + Section-II = 390 marks) and qualifying evaluation of CKT & DEST",
+      "supports": [
+        "Paper-I merit total = 390 marks (Section-I 180 + Section-II 210)",
+        "Computer Knowledge (60 raw marks) is mandatory qualifying-only and excluded from 390 merit total",
+        "Category- and post-dependent qualifying thresholds for CKT and DEST"
+      ]
+    }
+  ],
+  "overallDurationSeconds": 8100,
+  "timedGroups": [
+    {
+      "groupId": "section-1",
+      "label": "Section I (Mathematical Abilities & Reasoning)",
+      "order": 1,
+      "durationSeconds": 3600,
+      "allowRevisit": false,
+      "sectionIds": ["quantitative-aptitude", "reasoning"]
+    },
+    {
+      "groupId": "section-2",
+      "label": "Section II (English & General Awareness)",
+      "order": 2,
+      "durationSeconds": 3600,
+      "allowRevisit": false,
+      "sectionIds": ["english", "general-awareness"]
+    },
+    {
+      "groupId": "section-3-ckt",
+      "label": "Section III, Module I (Computer Knowledge)",
+      "order": 3,
+      "durationSeconds": 900,
+      "allowRevisit": false,
+      "sectionIds": ["computer-knowledge"]
+    }
+  ],
+  "sections": [
+    {
+      "sectionId": "quantitative-aptitude",
+      "label": "Mathematical Abilities",
+      "timedGroupId": "section-1",
+      "questionQuota": 30,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "reasoning",
+      "label": "Reasoning and General Intelligence",
+      "timedGroupId": "section-1",
+      "questionQuota": 30,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "english",
+      "label": "English Language and Comprehension",
+      "timedGroupId": "section-2",
+      "questionQuota": 45,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "general-awareness",
+      "label": "General Awareness",
+      "timedGroupId": "section-2",
+      "questionQuota": 25,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "computer-knowledge",
+      "label": "Computer Knowledge",
+      "timedGroupId": "section-3-ckt",
+      "questionQuota": 20,
+      "qualifyingOnly": true,
+      "qualifyingThresholdPolicy": "varies-by-category-and-post",
+      "durationSeconds": null,
+      "allowRevisit": false
+    }
+  ],
+  "separateSessions": [
+    {
+      "sessionId": "session-2-dest",
+      "label": "Session II — Data Entry Speed Test (DEST)",
+      "taskCount": 1,
+      "durationSeconds": 900,
+      "qualifyingOnly": true,
+      "qualifyingThresholdPolicy": "varies-by-category-and-post"
+    }
+  ],
+  "markingScale": 100,
+  "correctAwardScaled": 300,
+  "incorrectPenaltyScaled": 100,
+  "blankAwardScaled": 0,
+  "unresolvedDetails": [
+    "PwBD/scribe compensatory time variants (+20 min per hour) not yet encoded as selectable timing variants",
+    "Per-category and CPT-post higher-standard CKT/DEST cutoff percentages require user category + target post selection before displaying a pass/fail verdict",
+    "Dropped-question and multi-shift normalization formulas remain out of scope for V0 local scoring"
+  ]
+}

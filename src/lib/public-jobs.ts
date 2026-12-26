@@ -1,17 +1,29 @@
-import { prisma } from '../db.js';
+import {
+  normalizeJobLocations,
+  publicJobPresentation,
+} from './public-job-presentation.js';
+import { listPublicPapersForExamKey } from './public-papers.js';
+import { effectiveJobTrendingScore } from './job-trending-score.js';
+import { prismaRead } from '../db.js';
 import type { Prisma } from '../../generated/prisma/index.js';
 import type { JobFilters } from '../../frontend/public-job-filters.js';
-import { activeApplicationWhere } from './application-deadline.js';
+import {
+  activeApplicationWhere,
+  closedApplicationWhere,
+} from './application-deadline.js';
 
 // Shared by the JSON API and HTML catalogue; never select user/profile data.
 export const publicFields = {
   id: true,
+  slug: true,
   postName: true,
+  departmentLogoPath: true,
   organization: true,
   postGroup: true,
   payLevel: true,
   vacancies: true,
   applicationLastDate: true,
+  officialPostedDate: true,
   ageAsOnDate: true,
   minAge: true,
   maxAge: true,
@@ -36,9 +48,22 @@ export function listPublicJobs(
   page: number,
   pageSize: number,
   filters?: JobFilters,
-  database: typeof prisma = prisma,
+  database: typeof prismaRead = prismaRead,
+  now = new Date(),
+  trendingScores?: ReadonlyMap<string, number>,
 ) {
-  const conditions: Prisma.PostWhereInput[] = [activeApplicationWhere()];
+  const useRankedFeed =
+    filters?.sort === 'newest' || filters?.sort === 'popular';
+  const status =
+    filters?.sort === 'popular' ? 'open' : (filters?.status ?? 'open');
+  const conditions: Prisma.PostWhereInput[] =
+    status === 'all'
+      ? []
+      : [
+          status === 'closed'
+            ? closedApplicationWhere(now)
+            : activeApplicationWhere(now),
+        ];
   if (filters?.q) {
     const keyword = filters.q.replace(/[\\%_]/g, '\\$&');
     conditions.push({
@@ -46,6 +71,27 @@ export function listPublicJobs(
         { postName: { contains: keyword, mode: 'insensitive' } },
         { educationRequired: { contains: keyword, mode: 'insensitive' } },
         { organization: { contains: keyword, mode: 'insensitive' } },
+        {
+          reviewedDetails: {
+            path: ['locations'],
+            array_contains: [filters.q],
+          },
+        },
+      ],
+    });
+  }
+  if (filters?.state) {
+    const stateKeyword = filters.state.replace(/[\\%_]/g, '\\$&');
+    conditions.push({
+      OR: [
+        { postName: { contains: stateKeyword, mode: 'insensitive' } },
+        { organization: { contains: stateKeyword, mode: 'insensitive' } },
+        {
+          reviewedDetails: {
+            path: ['locations'],
+            array_contains: [filters.state],
+          },
+        },
       ],
     });
   }
@@ -66,7 +112,7 @@ export function listPublicJobs(
   // Sorting applies to the entire matching set before pagination.
   // Unknown values (missing deadline / unknown first publication) sort last.
   const orderBy: Prisma.PostOrderByWithRelationInput[] = filters
-    ? filters.sort === 'newest'
+    ? filters.sort === 'newest' || filters.sort === 'popular'
       ? [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }]
       : [
           {
@@ -82,27 +128,72 @@ export function listPublicJobs(
   return database.$transaction(
     async (db) => {
       const totalItems = await db.post.count({ where });
-      const posts = await db.post.findMany({
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        where,
-        orderBy,
-        select: {
-          ...publicFields,
-          reviewedDetails: true,
-        },
-      });
-      const data = posts.map((post) => {
+      const skip = (page - 1) * pageSize;
+      const select = {
+        ...publicFields,
+        examKey: true,
+        reviewedDetails: true,
+      } as const;
+      const posts = await (async () => {
+        if (!useRankedFeed || !trendingScores?.size) {
+          return db.post.findMany({
+            skip,
+            take: pageSize,
+            where,
+            orderBy,
+            select,
+          });
+        }
+        const candidates = await db.post.findMany({
+          where,
+          orderBy,
+          select: { id: true, publishedAt: true },
+        });
+        const nowMs = now.getTime();
+        // Stable sort keeps publication time and ID as tie-breakers.
+        candidates.sort(
+          (a, b) =>
+            effectiveJobTrendingScore(
+              b.id,
+              b.publishedAt,
+              trendingScores,
+              nowMs,
+            ) -
+            effectiveJobTrendingScore(
+              a.id,
+              a.publishedAt,
+              trendingScores,
+              nowMs,
+            ),
+        );
+        const rankedIds = candidates
+          .slice(skip, skip + pageSize)
+          .map(({ id }) => id);
+        const ranked = rankedIds.length
+          ? await db.post.findMany({ where: { id: { in: rankedIds } }, select })
+          : [];
+        const byId = new Map(ranked.map((job) => [job.id, job]));
+        return rankedIds.flatMap((id) => {
+          const job = byId.get(id);
+          return job ? [job] : [];
+        });
+      })();
+      const data = posts.map((post, index) => {
         const reviewed = post.reviewedDetails as Record<string, unknown> | null;
         const appointmentType =
           typeof reviewed?.employment_type === 'string' &&
           reviewed.employment_type.trim()
             ? reviewed.employment_type.trim()
             : null;
-        const { reviewedDetails: _, ...item } = post;
+        const locations = normalizeJobLocations(reviewed?.locations);
+        const { reviewedDetails: _, ...item } = publicJobPresentation(post);
         return {
           ...item,
           appointmentType,
+          locations,
+          ...(filters?.sort === 'popular'
+            ? { popularityRank: skip + index + 1 }
+            : {}),
         };
       });
       return {
@@ -115,19 +206,29 @@ export function listPublicJobs(
         },
       };
     },
-    { isolationLevel: 'RepeatableRead', maxWait: 10_000, timeout: 5000 },
+    { isolationLevel: 'RepeatableRead', maxWait: 10_000, timeout: 15_000 },
   );
 }
 
-export function getPublicJob(id: string, database: typeof prisma = prisma) {
-  return database.post.findUnique({
-    where: { id },
-    select: {
-      ...publicFields,
-      reviewedDetails: true,
-      eligibilityRules: true,
-      categoryRelaxationApplies: true,
-      categoryRelaxationRules: true,
-    },
-  });
+export async function getPublicJob(
+  idOrSlug: string,
+  database: typeof prismaRead = prismaRead,
+) {
+  const select = {
+    ...publicFields,
+    seoTitle: true,
+    examKey: true,
+    reviewedDetails: true,
+    eligibilityRules: true,
+    categoryRelaxationApplies: true,
+    categoryRelaxationRules: true,
+  } satisfies Prisma.PostSelect;
+  const job =
+    (await database.post.findUnique({ where: { id: idOrSlug }, select })) ??
+    (await database.post.findUnique({ where: { slug: idOrSlug }, select }));
+  if (!job) return null;
+  const papers = job.examKey
+    ? await listPublicPapersForExamKey(job.examKey, database)
+    : [];
+  return { ...publicJobPresentation(job), papers };
 }

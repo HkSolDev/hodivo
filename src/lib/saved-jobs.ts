@@ -1,5 +1,10 @@
+import { publicJobPresentation } from './public-job-presentation.js';
 import { prisma } from '../db.js';
 import { publicFields, type PublicJob } from './public-jobs.js';
+import {
+  publishPendingOutbox,
+  recordUserJobTrackingSyncOutbox,
+} from './sync-outbox.js';
 
 export interface SavedJobItem extends PublicJob {
   savedAt: string;
@@ -44,7 +49,7 @@ export async function listSavedJobs(
       });
 
       const data: SavedJobItem[] = rows.map((row) => ({
-        ...row.post,
+        ...publicJobPresentation(row.post),
         savedAt: row.savedAt.toISOString(),
       }));
 
@@ -72,25 +77,54 @@ export async function saveJobForUser(
     return { ok: false, error: 'Invalid job ID', status: 400 };
   }
 
-  const post = await prisma.post.findUnique({
-    where: { id: jobId },
-    select: { id: true },
-  });
+  const result = await prisma.$transaction(async (db) => {
+    // Serialize Save and Apply transitions for the same (authUserId, jobId) pair.
+    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${authUserId}), hashtext(${jobId}))`;
 
-  if (!post) {
-    return { ok: false, error: 'Job not found', status: 404 };
+    const post = await db.post.findUnique({
+      where: { id: jobId },
+      select: { id: true },
+    });
+
+    if (!post) {
+      return { ok: false as const, error: 'Job not found', status: 404 };
+    }
+
+    const alreadyApplied = await db.appliedJob.findUnique({
+      where: { authUserId_postId: { authUserId, postId: jobId } },
+      select: { id: true },
+    });
+
+    if (alreadyApplied) {
+      return {
+        ok: false as const,
+        error: 'This job is already marked as applied.',
+        status: 409,
+      };
+    }
+
+    // A database conflict is a successful repeat save, including simultaneous first saves.
+    await db.savedJob.createMany({
+      data: [{ authUserId, postId: jobId }],
+      skipDuplicates: true,
+    });
+    const saved = await db.savedJob.findUniqueOrThrow({
+      where: { authUserId_postId: { authUserId, postId: jobId } },
+    });
+    await recordUserJobTrackingSyncOutbox(db, authUserId);
+
+    return { ok: true as const, savedAt: saved.savedAt.toISOString() };
+  });
+  if (result.ok) {
+    await publishUserTrackingBestEffort();
   }
+  return result;
+}
 
-  // A database conflict is a successful repeat save, including simultaneous first saves.
-  await prisma.savedJob.createMany({
-    data: [{ authUserId, postId: jobId }],
-    skipDuplicates: true,
-  });
-  const saved = await prisma.savedJob.findUniqueOrThrow({
-    where: { authUserId_postId: { authUserId, postId: jobId } },
-  });
-
-  return { ok: true, savedAt: saved.savedAt.toISOString() };
+async function publishUserTrackingBestEffort() {
+  await publishPendingOutbox({
+    entityTypes: ['USER_JOB_TRACKING'],
+  }).catch(() => {});
 }
 
 export async function deleteSavedJobForUser(
@@ -101,12 +135,22 @@ export async function deleteSavedJobForUser(
     return { ok: false, error: 'Invalid job ID', status: 400 };
   }
 
-  await prisma.savedJob.deleteMany({
-    where: {
-      authUserId,
-      postId: jobId,
-    },
+  const deleted = await prisma.$transaction(async (db) => {
+    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${authUserId}), hashtext(${jobId}))`;
+    const res = await db.savedJob.deleteMany({
+      where: {
+        authUserId,
+        postId: jobId,
+      },
+    });
+    if (res.count > 0) {
+      await recordUserJobTrackingSyncOutbox(db, authUserId);
+    }
+    return res.count;
   });
+  if (deleted > 0) {
+    await publishUserTrackingBestEffort();
+  }
 
   return { ok: true };
 }

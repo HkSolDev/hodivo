@@ -1,7 +1,19 @@
 import type { NextConfig } from 'next';
+import { vendorRoot } from './lib/prepare-file/vendor';
+
+const staticToolCacheControl =
+  'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800, stale-if-error=604800';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/': ['./content/affiliates/**/*'],
+    '/jobs': ['./content/affiliates/**/*'],
+    '/jobs/**': ['./content/affiliates/**/*'],
+    '/exam-updates': ['./content/affiliates/**/*'],
+    '/exam-updates/**': ['./content/affiliates/**/*'],
+    '/papers/**': ['./content/affiliates/**/*'],
+  },
   devIndicators: process.env.APTUS_LOCAL_REVIEW === '1' ? false : undefined,
   distDir:
     process.env.APTUS_LOCAL_REVIEW === '1' ? '.next-design-review' : '.next',
@@ -10,6 +22,68 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/auth.md',
+        headers: [
+          { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      },
+      {
+        source: '/',
+        headers: [
+          {
+            key: 'Link',
+            value:
+              '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", </api/openapi.json>; rel="service-desc", </how-it-works>; rel="service-doc", </llms.txt>; rel="describedby"; type="text/plain"',
+          },
+        ],
+      },
+      {
+        source: '/:policy(privacy|terms)',
+        headers: [
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=86400',
+          },
+        ],
+      },
+      {
+        source: `${vendorRoot}/:path*`,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/tools/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: staticToolCacheControl,
+          },
+        ],
+      },
+      {
+        source: '/typing',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: staticToolCacheControl,
+          },
+        ],
+      },
+      {
+        source: '/typing/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: staticToolCacheControl,
+          },
+        ],
+      },
       {
         source: '/admin/:path*',
         headers: [
@@ -72,6 +146,15 @@ const nextConfig: NextConfig = {
         destination: `${backendUrl}/api/:path*`,
       },
     ];
+  },
+  // NodeNext imports keep the .js suffix. Webpack must map those specifiers
+  // back to the TypeScript sources. https://webpack.js.org/configuration/resolve/#resolveextensionalias
+  webpack(config) {
+    config.resolve.extensionAlias = {
+      ...config.resolve.extensionAlias,
+      '.js': ['.js', '.ts', '.tsx'],
+    };
+    return config;
   },
 };
 

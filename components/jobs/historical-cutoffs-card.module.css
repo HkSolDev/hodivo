@@ -1,0 +1,72 @@
+.list {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table caption,
+.table th,
+.table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.table caption {
+  text-align: left;
+  font-weight: 650;
+}
+
+.table thead {
+  background: var(--surface-subtle);
+}
+
+.table td,
+.table tbody th {
+  border-top: 1px solid var(--line);
+}
+
+.table .note {
+  white-space: normal;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .list {
+    gap: var(--space-2);
+  }
+
+  .tableWrap {
+    container-type: inline-size;
+  }
+
+  .table caption,
+  .table th,
+  .table td {
+    padding: 0.25rem;
+    line-height: 1.35;
+  }
+
+  .table :is(thead th, td:not(.note)) {
+    white-space: normal;
+  }
+
+  .table :is(caption, .note) > span {
+    display: block;
+    max-inline-size: calc(100cqi - 0.5rem);
+    white-space: normal;
+  }
+}

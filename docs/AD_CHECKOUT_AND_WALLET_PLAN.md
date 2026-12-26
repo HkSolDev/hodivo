@@ -1,0 +1,364 @@
+# Hodivo ad checkout, R2 recovery, and ad-credit wallet
+
+Ship **Plan A** first. Start **Plan B** after Plan A passes release verification and the wallet’s legal, tax, and operating decisions are approved. Direct ad serving, private owner previews, owner pause/resume/delete, admin-only reject, and separate AdSense vs. direct ad slots are planned in [AD_SERVING_AND_DISPLAY_PLAN.md](AD_SERVING_AND_DISPLAY_PLAN.md). Each step has its own acceptance checks and approval gate. Paths marked **new** are proposed implementation targets.
+
+Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for implementation checks. Run database tests with the local primary and replica URLs from that runbook. Treat skipped database tests as incomplete verification.
+
+## Conventions for all steps
+
+- Write short, plain-English comments on new or updated functions explaining what they do and why, so future readers understand the reasoning immediately.
+- After each step finishes, update this document with its commit SHA, what actually changed, why we did it that way, any intentional departures from the original plan, and remaining caveats.
+
+## Progress overview
+
+| Step      | Scope                                                          | Status   | Commit    |
+| --------- | -------------------------------------------------------------- | -------- | --------- |
+| **A1**    | Draft R2 I/O outside transactions + eager image compression    | **Done** | `8038eeb` |
+| **A2**    | Server-side R2 `CopyObject` for campaign artwork               | **Done** | `7ceaa32` |
+| **A3**    | Preload Razorpay, prefill email, and polish editor/checkout UI | **Done** | `37c5bac` |
+| **A4**    | Checkout recovery and confirmation states                      | **Done** | `4c2f507` |
+| **A5**    | Money handling tightening and Plan A release gate              | **Done** | `290ff62` |
+| **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet           | Parked   | —         |
+
+> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. Plan B remains parked until Plan A ships and B1 written sign-offs are complete.
+
+## Plan A · Ship first · Checkout, R2, and recovery fixes
+
+### A1. Move draft R2 operations outside Neon transactions
+
+**Goal**  
+Keep draft saves and cleanup correct when R2 fails or requests overlap, without holding a Neon transaction open during object I/O.
+
+**What changes**
+
+- `src/routes/ad-drafts.ts` and `src/lib/ad-draft.ts` — Move the R2 reads and writes for `PUT /api/ad-drafts/:draftId` outside the transaction. Keep immutable UUID revision keys. Stage the new revision, then recheck ownership and the expected revision in the transaction before publishing its pointer. A losing or failed save may clean up only its own staged object. Preserve the committed revision through a failed save.
+- `src/routes/ad-drafts.ts` — For GET-triggered cleanup, commit the guarded row changes first, then delete the detached keys. Log the actual error with the operation and draft identifier in the relevant catches. Keep cleanup errors separate from the outcome of an already-committed save.
+- `lib/advertise/ad-draft-client.ts` and `app/advertise/new/ad-editor.tsx` — Check `response.ok` in the `persistAdDraft` path and propagate non-2xx responses into the editor’s save-error state.
+- `scripts/ad-draft.test.ts` — Cover failed R2 read/write, overlapping saves, rollback cleanup, and a failed post-commit delete.
+
+**How to verify**
+
+```sh
+pnpm exec node --import tsx --test scripts/ad-draft.test.ts scripts/ad-draft-gate.test.ts
+```
+
+On the local editor, save a draft, force the next storage write to fail, and reload. The editor must report the failed save and load the last committed revision. Inspect the server log for the underlying storage error. In the cleanup test, assert that deletion runs after commit and targets only detached keys.
+
+**Exit gate**  
+Approve once failure injection and overlapping saves preserve the last committed revision and all R2 calls in the affected PUT and GET cleanup paths run outside the transaction.
+
+**Status & What Actually Happened — Done (`8038eeb`)**
+
+- _Commit:_ `8038eeb` (`feat(ads): move draft R2 I/O out of transactions and compress eagerly`).
+- _What changed:_
+  - Moved draft R2 reads, writes, and cleanup outside `prisma.$transaction` in `src/routes/ad-drafts.ts`.
+  - Added `removeAdDraftRevision` in `src/lib/ad-artwork.ts`.
+  - Checked `response.ok` in `lib/advertise/ad-draft-client.ts`.
+  - Added route and unit tests in `scripts/ad-draft.test.ts` and page tests in `tests/advertise-page.test.ts`.
+  - Added eager browser-side image compression on file selection: optional 5th `maxDimension = 1800` parameter on `fitImage()` in `lib/prepare-file/image.ts`, `AD_IMAGE_TARGET_KB = 120` and exported `compressAdImage()` in `lib/advertise/ad-draft-client.ts`, and background compression with per-size stale-job guards and `Promise.all` wait on save in `app/advertise/new/ad-editor.tsx`.
+- _Why we did it this way:_
+  - Holding a Neon transaction open during R2 network I/O slows saves and risks locks or timeouts. Staging an immutable UUID revision outside the transaction and re-checking inside protects the last committed revision on failure or overlap.
+  - Compressing right when the user picks a photo (while keeping `URL.createObjectURL` for an instant preview) removes the wait on Save/Continue and shrinks uploads (~120 KB target per image) without changing the server's 200 KB limit.
+  - Reusing `fitImage()` with a default `maxDimension = 1800` keeps existing non-ad callers unchanged while keeping ad images crisp and fast.
+- _Verification & notes:_
+  - `scripts/ad-draft.test.ts` + `scripts/ad-draft-gate.test.ts` (12/12), `tests/advertise-page.test.ts` + `scripts/ad-draft.test.ts` (24/24), `pnpm typecheck`, ESLint `--max-warnings=0`. Local save confirmed on `http://localhost:8080/advertise/new`.
+  - Minor follow-up: log the catch error in `src/routes/ad-drafts.ts` cleanup/edge paths if still quiet; WebP conversion can be revisited later if smaller payloads are needed.
+
+### A2. Promote draft artwork with server-side R2 copy
+
+**Goal**  
+Create campaign artwork from the selected draft revision using R2 CopyObject while preserving the local-file path.
+
+**What changes**
+
+- `src/lib/r2-client.ts` — Add a same-bucket CopyObject helper using `signS3Request`, including the encoded `x-amz-copy-source` in the signature. Check the response for both HTTP failures and an embedded copy error.
+- `src/lib/ad-campaign.ts` — In `saveLocalCampaign()`, copy the selected immutable draft revision to `campaign/.../artwork.json` before the database transaction. Preserve the local-file fallback. Recheck the draft revision when committing the campaign and clean up only the destination owned by that failed attempt if the transaction throws. Keep the source revision available to the draft.
+- `scripts/r2-client.test.ts` and `scripts/ad-campaign.test.ts` — Cover signed copy requests, encoded keys, copy errors, local fallback, and cleanup after a transaction failure.
+
+**How to verify**
+
+```sh
+pnpm exec node --import tsx --test scripts/r2-client.test.ts scripts/ad-campaign.test.ts
+```
+
+Create a campaign from an R2-backed draft and verify that its artwork matches the selected source revision. Repeat with local-file storage. Inject a database failure after a successful copy and check that the failed attempt’s destination is removed, the source remains readable, and no campaign points to the removed object.
+
+**Exit gate**  
+Approve after both storage paths pass and the rollback test proves a failed attempt cannot remove artwork belonging to a committed campaign.
+
+**Status & What Actually Happened — Done (`7ceaa32`)**
+
+- _Commit:_ `7ceaa32` (`feat(ads): promote draft artwork with server-side R2 CopyObject`).
+- _What changed:_
+  - Added `R2CopyError`, `encodeR2CopySource`, `extractR2ErrorDetails`, `buildCopyErrorMessage`, and `copyR2Object` in `src/lib/r2-client.ts` (SigV4-signed `PUT` with encoded `x-amz-copy-source`, empty payload SHA-256, `redirect: 'error'`, and HTTP error + embedded `<Error>` / missing `<CopyObjectResult>` XML detection without leaking secrets).
+  - Added `copyAdDraftArtworkToCampaign` in `src/lib/ad-artwork.ts`: uses server-side R2 `CopyObject` when private R2 is configured; falls back to legacy local draft read + `writeAdArtwork` **only** when `R2CopyError.status === 404 && (!err.code || err.code === 'NoSuchKey')` so `NoSuchBucket` fails loudly; local-file mode uses `copyFile(..., constants.COPYFILE_EXCL)` + `chmod(0o600)`.
+  - Updated `saveLocalCampaign` in `src/lib/ad-campaign.ts` to copy artwork before `prisma.$transaction`, select `updatedAt` alongside `creative`, re-check the draft row inside the transaction, and clean up failed-attempt artwork via `cleanupUncommittedCampaignArtwork` only after confirming on primary that the campaign row was not committed.
+  - Added unit and rollback tests in `scripts/r2-client.test.ts` and `scripts/ad-campaign.test.ts`.
+  - Added plain-English comments explaining what each new and updated helper does.
+- _Why we did it this way:_
+  - Previously EC2 downloaded draft artwork JSON from R2 and re-uploaded it back to R2. Server-side `CopyObject` keeps the bytes inside R2 and avoids doubling EC2 bandwidth and latency.
+  - We chose `CopyObject` over global content-addressed `blobs/<sha256>.json` for now because per-owner isolation, reference-counting table migrations, and GC race safety add complexity for very small savings (~480 KB for 3 sizes; 2,000 campaigns ≈ 1 GB ≈ $0.015/month on R2).
+  - Restricting the fallback to `404` + missing/`NoSuchKey` prevents masking misconfigured buckets (`NoSuchBucket`). Checking the primary database before cleanup prevents deleting artwork belonging to a committed campaign after an ambiguous transaction error.
+- _Verification & notes:_
+  - `scripts/r2-client.test.ts`, `scripts/ad-campaign.test.ts`, `scripts/ad-artwork.test.ts` (20/20), `pnpm typecheck`, ESLint `--max-warnings=0`, `git diff --check`.
+  - Caveat: live R2 `CopyObject` is not exercised in local dev (local dev uses `/tmp/hodivo-local-ad-artwork/`). Verify on staging/prod R2 during release verification.
+
+### A3. Preload Razorpay and preserve the last checkout check
+
+**Goal**  
+Reduce modal startup time while preserving the server’s immediate pre-open checkout decision.
+
+**What changes**
+
+- `app/advertise/new/campaign-setup.tsx` and `app/advertise/razorpay-checkout.ts` — Preload `checkout.js` on `CampaignSetup` mount via the shared loader. Reuse an in-flight load and allow a retry after failure.
+- `app/advertise/campaign-payment.tsx` and `lib/advertise/ad-campaign-client.ts` — Keep `POST /checkout-status` immediately before opening the modal. Wait for script readiness before that final check. Open only on the server’s eligible response. Add the signed-in user’s email to Razorpay `prefill` when available, using the authenticated page data from `app/advertise/new/page.tsx` and `app/advertise/my-ads/page.tsx` where needed.
+
+**How to verify**
+
+In a fresh local browser session, open `/advertise/new` and watch Network. Confirm one `checkout.js` load begins when setup mounts. Select checkout and confirm `POST /checkout-status` is the final application request before the modal opens. Repeat with a blocked status response, one failed script load followed by retry, and an account without an email. Check that the modal opens only for eligible checkout and that prefill is optional.
+
+**Exit gate**  
+Approve after the browser trace confirms preload, the pre-open eligibility check, and successful checkout with or without email.
+
+**Status & What Actually Happened — Done (`37c5bac`)**
+
+- _Commit:_ `37c5bac` (`feat(ads): preload Razorpay checkout, prefill email, and polish editor/checkout UI`). Includes the user-requested frontend polish alongside A3.
+- _What changed:_
+  - `app/advertise/razorpay-checkout.ts` — Added optional `prefill?: { email?: string }` support (trimmed, omitted when empty) and kept single in-flight script loading with retry on failure.
+  - `app/advertise/new/campaign-setup.tsx` — Preloads `checkout.js` silently on mount and passes `prefillEmail` to `CampaignPayment`.
+  - `lib/advertise/session-email.ts` (**new**) — Added `extractSessionEmail`, `readOptionalCookie` (catches only `/outside a request scope/i` so unit/static renders stay safe while real errors and Next.js signals rethrow), and `fetchSignedInEmail` (fail-safe server lookup matching `app/profile/page.tsx`).
+  - `app/advertise/new/page.tsx`, `app/advertise/new/ad-editor.tsx`, `app/advertise/my-ads/page.tsx`, `app/advertise/my-ads/my-ads.tsx`, `app/advertise/my-ads/campaign-list.tsx` — Threaded `prefillEmail` and marked pages `export const dynamic = 'force-dynamic';`.
+  - `app/advertise/campaign-payment.tsx` — Waits for `loadRazorpayCheckout()` before calling `POST /checkout-status`; only sets `paymentPending(true)` once checkout is confirmed `'pending'` or `'ready'` (so a failed pre-open status check does not lock the button); renamed `'Retry checkout'` → `'Retry'`; updated `shouldOpen` so clicking **Prepare checkout** on **My ads** chains straight into opening Razorpay in **1 click** once `preparation === 'ready'` (still running `POST /checkout-status` immediately before opening); renders live progress + spinner inside the active button with `sr-only` `role="status"` announcements; hides the redundant idle caption on `/advertise/new` while keeping `'Awaiting payment'` + `'Check payment'` on **My ads**.
+  - `app/advertise/advertise.module.css` & `app/advertise/new/campaign-setup.module.css` — Replaced the chunky `#080808` 3D button lip with light/dark-safe Apple-style tokens from `public/css/tokens.css`, refined `.paymentPanel`, `.paymentStatus`, `.statusWarning`, `.statusDanger`, `.paymentAlert`, `.spinner`, `.fundedSummary`, and aligned **Back to ad** flush with the checkout action row (stacked cleanly on mobile).
+  - `app/advertise/new/ad-editor.tsx` & `app/advertise/new/ad-editor.module.css` — Added inline field-level errors (`submitAttempted`, `imagesError`, `sizesError`), `focusInvalidTarget()` to scroll/focus the first invalid field in visual order on Continue/Save draft, and reserved `saveError` strictly for real compression, network, or server failures.
+  - `tests/razorpay-checkout.test.ts` (**new**) — Covers single-script concurrent load, retry after error, already-loaded shortcut, `prefill` trim/omit, `extractSessionEmail`, and `fetchSignedInEmail`.
+- _Why we did it this way:_
+  - Preloading `checkout.js` on mount removes ~0.5–2 seconds from clicking checkout without delaying page render.
+  - Keeping `POST /checkout-status` immediately before opening prevents launching a stale or already-paid Razorpay modal.
+  - Waiting for `checkout.js` _before_ calling `/checkout-status` avoids making a server round-trip only to fail loading the script, and deferring `paymentPending(true)` until the server confirms `'ready'` or `'pending'` keeps the button recoverable on transient errors.
+  - Chaining **Prepare checkout** → open Razorpay on **My ads** matches `/advertise/new` so advertisers get a consistent 1-click checkout experience while keeping the server safety check.
+  - Moving live progress inside the button and switching to inline editor validation + restrained `tokens.css` styling keeps the flow calm, clear, and trustworthy.
+- _Verification & notes:_
+  - `tests/advertise-page.test.ts`, `tests/razorpay-checkout.test.ts`, `tests/ad-campaign-client.test.ts` (22/22), `pnpm typecheck`, ESLint `--max-warnings=0`, `git diff --check`.
+  - Minor note: `prefillEmail` is resolved in Server Components (updates on navigation/load if an account switches client-side; Razorpay email prefill is optional and editable). `tests/razorpay-checkout.test.ts` uses query-parameter dynamic imports (`?case=...`); confirm it passes in CI as well.
+
+### A4. Repair checkout recovery and confirmation states
+
+**Goal**  
+Let advertisers recover a checkout after provider failures or delayed capture without duplicate orders or stale campaign totals.
+
+**What changes**
+
+- `src/lib/ad-campaign.ts` — Derive `checkoutStarted` from the `AdCampaignPaymentOrder` relation in campaign summaries. Update the primary and replica summary queries that supply it.
+- `src/lib/ad-campaign-payment.ts`, `src/lib/ad-campaign-reservation.ts`, and `src/lib/razorpay-test.ts` — Make definitive non-401 `createOrder` rejections recoverable through the existing reservation and retry mechanism. For ambiguous outcomes such as a timeout, reconcile by the saved receipt before allowing another creation attempt.
+- `src/routes/ad-campaigns.ts` and `lib/advertise/ad-campaign-client.ts` — Return an updated `AdCampaignSummary` from a `captured` confirmation only after funding has committed or been verified as already applied. Read the response summary from primary so replica lag cannot make it stale.
+- `app/advertise/campaign-payment.tsx` — Apply the returned summary immediately. Show `pending` as awaiting confirmation, offer **Check payment**, and prevent a second payment while the existing outcome is unresolved.
+- `scripts/ad-campaign-order.test.ts`, `scripts/ad-campaign-confirm.test.ts`, `scripts/ad-campaign-payment.test.ts`, and `tests/ad-campaign-client.test.ts` — Cover the order relation, provider rejection and recovery, ambiguous creation, pending confirmation, and capture replay.
+
+**How to verify**
+
+With `DATABASE_URL` set to the isolated local primary:
+
+```sh
+HODIVO_TEST_CAMPAIGN_RESERVATION=1 pnpm exec node --import tsx --test --test-concurrency=1 scripts/ad-campaign-order.test.ts scripts/ad-campaign-confirm.test.ts scripts/ad-campaign-payment.test.ts tests/ad-campaign-client.test.ts
+```
+
+In the local browser, force a provider rejection and recover the checkout. Then simulate pending confirmation followed by capture. Verify that **Check payment** updates funding immediately and repeated confirmation leaves funding credited once.
+
+**Exit gate**  
+Approve after the database tests run without skips and the browser demonstrates recovery from rejection and pending states without duplicate collection.
+
+**Status & What Actually Happened — Done (`4c2f507`)**
+
+- _What changed:_
+  - `src/lib/ad-campaign.ts` — Updated `campaignSummary()` to require `paymentOrder: { providerOrderId: string | null } | null` and derive `checkoutStarted` from `row.razorpayOrderId !== null || Boolean(row.paymentOrder?.providerOrderId)`. Updated `listLocalCampaigns()`, `updateBudget()`, and `saveLocalCampaign()` (fresh create passes `paymentOrder: null`; edits still route through `updateBudget()` with `paymentOrder`). Kept `updateBudget()` locked whenever any reservation row exists.
+  - `src/lib/ad-replica.ts` — Updated `syncAdvertiser()` to read `adCampaigns` with `paymentOrder: true`, upsert `adCampaignPaymentOrder` on the replica right after upserting each campaign, and prune stale replica `adCampaignPaymentOrder` rows.
+  - `src/lib/ad-campaign-payment.ts` — Added `isDefinitiveOrderRejection()` (`400`, `401`, `403`, `404`, `422`) and `persistProviderOrder()` (`prisma.$transaction` + `recordSyncOutbox` + `publishAdvertiserChanges`). Updated `prepareCampaignOrder()` to mark `creationRejected: true` on definitive rejections and attempt immediate `gateway.findOrder(order.receipt, amount)` reconciliation on ambiguous failures (`408`, `429`, `5xx`, network/parse errors) without duplicate POSTs. Updated `recordCampaignPayments()` to return the primary `AdCampaignSummary` (`fundedPaise > 0n`) only when `state === 'captured'`. Updated `campaignPayment()` to include `paymentOrder` in `campaignSummary()`.
+  - `lib/advertise/ad-campaign-client.ts` — Added optional `campaign?: AdCampaignSummary` to `CampaignConfirmation`.
+  - `app/advertise/campaign-payment.tsx` — Added `confirmedCampaign` state applied immediately on `captured`, set `paymentPending(true)` directly on `pending` (blocking duplicate payment without an extra `/checkout-status` call), and displayed `'Payment awaiting confirmation — check payment status before retrying'` with `warning` tone and **Check payment**.
+  - `scripts/ad-campaign-order.test.ts`, `scripts/ad-campaign-confirm.test.ts`, `tests/ad-campaign-client.test.ts` — Covered `checkoutStarted` derivation, replica sync of `adCampaignPaymentOrder`, non-401 definitive rejections + retry, ambiguous failures (`500`/`408`/`429`) + immediate receipt reconciliation, `captured` summary return (plus replay and DB durability), `pending` without `campaign`, and client confirmation parsing.
+  - Plain-English comments added on new and updated functions explaining what they do and why.
+- _Why we did it this way:_
+  - Checking `providerOrderId` (or legacy `razorpayOrderId`) ensures `checkoutStarted` is only `true` when a real Razorpay order exists (because `/confirm` 404s when `providerOrderId` is null).
+  - Syncing `adCampaignPaymentOrder` in `syncAdvertiser()` lets **My ads** keep reading from the read replica (`prismaRead`) without stale `checkoutStarted: false` flags.
+  - Treating `400/401/403/404/422` as definitive rejections unblocks stuck checkouts cleanly, while keeping `408/429/5xx`/network/parse failures ambiguous and reconciling by `receipt` prevents duplicate Razorpay orders.
+  - Returning the updated primary `AdCampaignSummary` from `/confirm` on `captured` (only when `fundedPaise > 0n` inside the atomic transaction) updates the UI to **Funded** immediately without waiting for replica lag or page reload.
+- _Verification & reviews:_
+  - Reservation & confirm suite (`HODIVO_TEST_CAMPAIGN_RESERVATION=1` against local primary `127.0.0.1:55432` and replica `127.0.0.1:55433`): **9 passed, 0 failed, 0 skipped**.
+  - UI & client suite (`tests/advertise-page.test.ts`, `tests/razorpay-checkout.test.ts`, `tests/ad-campaign-client.test.ts`): **23 passed, 0 failed, 0 skipped**.
+  - Typecheck (`tsc --noEmit` + `tsc -p tsconfig.web.json --noEmit`), ESLint `--max-warnings=0`, and `git diff --check`: **0 errors/warnings**.
+  - Two independent cross-family reviews run on the diff: **Kiro `claude-haiku-4.5`** and **Kiro `deepseek-3.2`** (`opencode/deepseek-v4.1-flash-free` timed out at 120s). Every blocker raised by both models was checked directly against the source code and found to be already satisfied (atomic transaction, PK `id` filter in `updateMany`, campaign upserted before `paymentOrder` in replica sync, `readOrder` validates exact `receipt`/`amount`/`currency`, `saveLocalCampaign` routes edits through `updateBudget()`, `ad-campaign-confirm.test.ts` verifies `saved.fundedPaise === 100n` on primary). Two minor clarity nits noted (comment mentioning legacy `razorpayOrderId` compatibility, asserting `amount`/`currency` in the new test mock).
+  - Caveat: manual browser trace for rejection + pending → captured recovery can be exercised during the A5 release gate alongside Redis-unavailable recovery.
+
+### A5. Tighten money handling and close the Plan A release gate
+
+**Goal**  
+Make money formatting, delivery estimates, and retry inputs predictable and verify the complete checkout path.
+
+**What changes**
+
+- `lib/advertise/campaign-budget.ts` — Format negative paise with one leading sign and normalize fractional paise to an integer before rendering. Clamp estimates for budgets below 50 paise to zero.
+- `src/routes/ad-campaigns.ts` and `scripts/ad-campaign-order.test.ts` — Validate supplied `retryAttempt` values against the existing positive safe-integer and reservation rules. Cover missing, malformed, fractional, out-of-range, and stale values before provider creation.
+- `tests/ad-campaign-budget.test.ts` and `tests/campaign-payment.test.ts` (**new**) — Cover negative and fractional paise, the 49/50-paise boundary, and `CampaignPayment` transitions through preparing, rejected, pending, and captured, including a stale response after capture. Include the draft R2 failure test from A1 in the release check.
+
+**How to verify**
+
+```sh
+pnpm typecheck
+pnpm lint --max-warnings=0
+HODIVO_TEST_CAMPAIGN_RESERVATION=1 pnpm exec node --import ./tests/css-module-hook.mjs --import tsx --test --test-concurrency=1 scripts/ad-draft.test.ts scripts/r2-client.test.ts scripts/ad-campaign.test.ts scripts/ad-campaign-order.test.ts scripts/ad-campaign-confirm.test.ts scripts/ad-campaign-payment.test.ts tests/ad-campaign-budget.test.ts tests/ad-campaign-client.test.ts tests/campaign-payment.test.ts
+git diff --check
+```
+
+On a release-equivalent local stack, follow draft save → campaign creation → Razorpay Test Mode confirmation → **My ads**. Repeat with Redis unavailable at capture, restore Redis, and use **Check payment** to exercise the existing recovery path. Verify one primary credit, outbox publication, worker consumption, and replica readback separately.
+
+**Exit gate**  
+Approve Plan A for shipment after focused tests, lint, typecheck, and the end-to-end checks pass. After authorized deployment, verify the running frontend, API, and worker revisions and the approved checkout flow. Record live evidence before starting Plan B implementation.
+
+**Status & What Actually Happened — Done (`290ff62`)**
+
+- _What changed:_
+  - `lib/advertise/campaign-budget.ts` — Updated `formatCampaignMoney()` to round finite fractional paise (`Math.round`), return `'₹0.00'` for non-finite values and `-0`/`-0.2`, and split the minus sign before `BigInt` conversion (e.g., `-150` → `'-₹1.50'`). Updated `getCampaignDelivery()` to truncate finite paise (`0` for non-finite) and clamp `views`, `clicks`, and `viewsWithOneClick` to `0` below `CLICK_COST_PAISE` (`50`).
+  - `src/routes/ad-campaigns.ts` — Extracted exported `parseRetryAttempt(body)` accepting `undefined`/`{}` (fresh attempt) or `{ retryAttempt: <safe int 1..2147483646> }`, returning `null` for malformed, array, extra-key, fractional, or out-of-range inputs so `POST /api/ad-campaigns/:id/checkout` responds `400` before touching Razorpay.
+  - `app/advertise/campaign-payment.tsx` — Extracted exported `applyPaymentConfirmationState(currentConfirmed, incoming)` and wired `CampaignPayment` to use it so a stale non-`captured` response never downgrades an already `funded` campaign.
+  - `src/lib/ad-campaign.ts` — Clarified the `campaignSummary()` comment on `checkoutStarted` to note backward compatibility with legacy `razorpayOrderId`. (A4 review nit.)
+  - `tests/ad-campaign-budget.test.ts` — Added negative, fractional, `-0`/`-0.2`, `NaN`/`Infinity` formatting tests and the `49`/`50`-paise delivery floor tests.
+  - `tests/campaign-payment.test.ts` (**new**) — Covered `applyPaymentConfirmationState()` (`pending`, `failed`, `awaiting`, `captured` with/without summary, and stale responses after capture) plus `CampaignPayment` SSR markup (`awaiting-payment` modes and `funded` summary).
+  - `scripts/ad-campaign-order.test.ts` — Asserted `body.amount === 100` and `body.currency === 'INR'` in the recovery POST mock (A4 review nit), and added a Fastify `app.inject` test for `parseRetryAttempt()` and `/api/ad-campaigns/:id/checkout` validation and stale `retryAttempt` handling (before reservation: `404`, 0 POSTs; after rejected reservation: `200` returning existing `rejected` state, 0 new POSTs).
+  - Plain-English comments added on all new and updated functions explaining what they do and why.
+- _Why we did it this way:_
+  - Splitting the negative sign and rounding before `BigInt()` fixes `₹0.-50` rendering bugs and prevents runtime crashes on fractional/non-finite inputs.
+  - Clamping all estimates to `0` below `50` paise prevents negative or misleading view/click counts below the cost of a single click.
+  - Extracting `parseRetryAttempt()` and `applyPaymentConfirmationState()` keeps route validation and stale-response protection easy to read and directly unit-testable without adding new npm dependencies.
+- _Verification & reviews:_
+  - `pnpm typecheck`: **0 errors**.
+  - `pnpm lint --max-warnings=0`: **0 errors, 0 warnings** (entire repo).
+  - `git diff --check`: **clean**.
+  - Full ad campaign & payment suite (`HODIVO_TEST_CAMPAIGN_RESERVATION=1` against isolated local primary `127.0.0.1:55432` and replica `127.0.0.1:55433`): **64 passed, 0 failed, 0 skipped**.
+  - Local stack health check: web (`http://localhost:8080/api/health`) and API (`http://127.0.0.1:8081/health`) both **ok**.
+  - Two independent cross-family reviews run on the diff:
+    - **Kiro `claude-haiku-4.5`**: **`VERDICT: PASS`** (`0.14` credits, 17s), zero blockers (minor nit: redundant `'retryAttempt' in body` after `Object.hasOwn`).
+    - **Kiro `deepseek-3.2`**: flagged two blockers that were verified directly against the code and found false (`Object.hasOwn({ retryAttempt: undefined }, 'retryAttempt')` is `true` and non-number still returns `null`; `AdCampaignSummary['status']` is strictly `'awaiting-payment' | 'funded'`, not `'exhausted'`). `Number.MAX_SAFE_INTEGER` is already tested in `tests/ad-campaign-budget.test.ts`.
+  - Remaining manual release checks before starting Plan B: end-to-end browser Test Mode checkout + Redis-unavailable capture/recovery walkthrough, live R2 `CopyObject` check on staging/prod (local dev uses `/tmp/hodivo-local-ad-artwork/`), and written B1 legal/tax/ops sign-offs.
+
+## Plan B · Ship second · Hodivo-only ad credits and pay only the difference
+
+### B1. Approve the legal, tax, and operating model
+
+**Goal**  
+Agree how Hodivo may sell, account for, refund, and reconcile ad credits before implementing wallet behavior.
+
+**What changes**
+
+- `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` (this document) — Record counsel’s RBI closed-system assessment and Razorpay’s written position for credits usable only for Hodivo’s own ad services. Confirm treatment of transfers, cash redemption, and refunds to the original payment method. [RBI closed-system guidance](https://www.rbi.org.in/commonman/Upload/English/Notification/PDFs/16MC9102DB7D5FE742CCB5D0715A77F6666E.PDF#page=5)
+- In the same document, record the CA’s decisions on GST for advances, receipt vouchers, invoice timing, credit or refund vouchers, and how the customer-facing amount due is calculated. [CGST Act](https://cbic-gst.gov.in/hindi/CGST-bill-e.html) · [CBIC invoice rules](https://cbic-gst.gov.in/gst-invoice-rules.html)
+- Record the operating policy for partial and full refunds, disputes, already-spent credit, fees and losses, and who can approve adjustments. Specify signed webhook events, deduplication, out-of-order handling, holds and reversals, and reconciliation ownership. [Razorpay webhook documentation](https://razorpay.com/docs/webhooks) · [Razorpay dispute documentation](https://razorpay.com/docs/payments/disputes)
+
+**How to verify**
+
+Walk counsel, the CA, Razorpay, and the operations owner through four cases using concrete rupee amounts: unused top-up refund, partial refund after spend, chargeback after delivery, and a refund webhook delivered twice. Record the expected customer balance, campaign funds, tax documents, and operations action for each.
+
+**Exit gate**  
+Obtain written sign-off and freeze the approved balance, tax, refund, and dispute semantics before schema work.
+
+### B2. Add a Neon credit account, append-only ledger, and replica projection
+
+**Goal**  
+Make every change in available ad credit, campaign allocation, spend, or held funds auditable and replay-safe.
+
+**What changes**
+
+- `prisma/schema.prisma` and `prisma/migrations/<timestamp>_add_ad_credit_ledger/migration.sql` (**new migration**, timestamp assigned at implementation) — Add an advertiser-owned `AdCreditAccount` and append-only `AdCreditLedgerEntry` for top-up, allocation, spend, release, hold, and reversal. Use integer INR paise, database constraints, and unique business-event identifiers. Define opening balances for existing advertisers without converting legacy campaign funds into new wallet credit.
+- `src/lib/ad-credit-ledger.ts` (**new**) and `src/lib/sync-outbox.ts` — Post entries and balance changes in one Neon primary transaction with the outbox record. Keep corrections as compensating entries. Define an owner-scoped read projection.
+- `src/worker/sync-worker.ts` and `scripts/sync-worker.test.ts` — Apply the projection to the slave DB through the existing Redis Streams consumer. Make replay idempotent and prevent older events from overwriting newer balances.
+- `scripts/ad-credit-ledger.test.ts` (**new**) — Test ledger arithmetic, constraints, duplicate events, transaction rollback, and reconciliation between ledger totals and projected balances.
+
+**How to verify**
+
+```sh
+pnpm dev:local setup
+pnpm exec prisma validate
+pnpm exec node --import tsx --test --test-concurrency=1 scripts/ad-credit-ledger.test.ts scripts/sync-worker.test.ts
+```
+
+Verify the migration on both local databases. Hold the worker while posting a credit, then resume and replay the event. Check the primary ledger, worker application, and owner-scoped slave DB balance independently.
+
+**Exit gate**  
+Approve after the schema and event contract are frozen, primary totals reconcile from ledger entries, and the replica converges after interruption and replay.
+
+### B3. Allocate atomically and collect only the shortfall
+
+**Goal**  
+Fund the full campaign budget once while charging Razorpay only for the difference and preserving available credit when checkout is cancelled.
+
+**What changes**
+
+- `prisma/schema.prisma` and `prisma/migrations/<timestamp>_add_ad_credit_checkout/migration.sql` (**new migration**, timestamp assigned at implementation) — Persist the frozen campaign budget, quoted wallet contribution, exact Razorpay shortfall, and payment purpose on the order path. Preserve legacy order handling.
+- `src/lib/ad-credit-ledger.ts`, `src/lib/ad-campaign-reservation.ts`, `src/lib/ad-campaign-payment.ts`, and `src/routes/ad-campaigns.ts` — Make funding decisions against primary under consistent account and campaign locks. When credit covers the full budget, allocate it immediately and skip provider order creation. For a shortfall, freeze the quote and create a Razorpay order for that amount while leaving existing credit available. After verified capture, post the top-up once and allocate the full budget in the same transaction when sufficient funds remain.
+- `src/routes/razorpay-test-webhook.ts` and `src/lib/razorpay-test.ts` — Reuse the verified payment path for confirmation and webhooks. Route by payment purpose and mode, deduplicate captures, and apply the B1 refund and dispute rules with compensating ledger entries.
+- `scripts/ad-credit-checkout.test.ts` (**new**) — Cover exact balance, shortfall, cancellation, two concurrent campaigns, mismatched capture, refund and dispute replays, and credit consumed between quote and capture.
+
+If another campaign spends available credit while the modal is open, credit the verified top-up once and return a state that calls for a fresh quote when the full budget can no longer be allocated. Keep the campaign unfunded until full allocation succeeds.
+
+**How to verify**
+
+```sh
+pnpm exec node --import tsx --test --test-concurrency=1 scripts/ad-credit-checkout.test.ts scripts/ad-credit-ledger.test.ts scripts/ad-campaign-confirm.test.ts
+```
+
+With a ₹700 wallet and a ₹1,000 budget, check that Razorpay receives ₹300. Cancel and confirm ₹700 remains available. Complete a fresh checkout and verify one ₹300 credit and one ₹1,000 allocation. Race two campaigns against the same ₹700 balance and inspect primary ledger totals and both campaign states.
+
+**Exit gate**  
+Approve after concurrent tests prove that available credit cannot be double-spent, capture cannot credit twice, and a campaign cannot become funded for less than its full budget.
+
+### B4. Drain in-flight delivery before releasing credit
+
+**Goal**  
+Pause delivery safely and return unused allocation to the wallet only after outstanding delivery charges are resolved.
+
+**What changes**
+
+- `src/lib/ad-delivery-pilot.ts`, `src/lib/ad-delivery-ledger.ts`, and `src/routes/ad-delivery.ts` — Stop issuing new tokens when a campaign pauses. Account for outstanding tokens using their validity window and settled or expired state. Accept eligible in-flight charges once against allocated funds and reject late or replayed charges according to the frozen token contract.
+- `src/routes/ad-campaigns.ts`, `src/lib/ad-campaign.ts`, and `src/lib/ad-credit-ledger.ts` — Serialize pause, settlement, release, and resume with the same funding locks. Release residual allocation once after all outstanding tokens settle or expire. Before resume, verify or restore sufficient allocation through the funding path.
+- `scripts/ad-delivery-routes.test.ts`, `scripts/ad-delivery-ledger.test.ts`, and `scripts/ad-credit-ledger.test.ts` — Cover token issuance racing with pause, settlement racing with release, expiry, repeated release, and resume after release.
+
+**How to verify**
+
+```sh
+pnpm exec node --import tsx --test --test-concurrency=1 scripts/ad-delivery-routes.test.ts scripts/ad-delivery-ledger.test.ts scripts/ad-credit-ledger.test.ts
+```
+
+Issue two tokens, pause, settle one, expire the other, and request release twice. Check that new issuance stops immediately, the settled charge appears once, and the wallet receives the residual once. Spend the released credit elsewhere and verify resume requires the necessary funding.
+
+**Exit gate**  
+Approve after the delivery owner signs off on token settlement and expiry rules and the race tests show that released amounts cannot be charged or released again.
+
+### B5. Show credit and amount due, then verify the advertiser flow
+
+**Goal**  
+Let advertisers understand and control credit use from campaign setup through payment, pause, release, and resume.
+
+**What changes**
+
+- `app/advertise/new/campaign-setup.tsx`, `app/advertise/campaign-payment.tsx`, and `lib/advertise/ad-campaign-client.ts` — Show available ad credit, the credit applied to the campaign, and the Razorpay amount due. Use the server quote for payment decisions, refresh an invalidated quote, and use a direct funding action when the amount due is zero.
+- `app/advertise/my-ads/page.tsx`, `app/advertise/my-ads/my-ads.tsx`, and `app/advertise/my-ads/campaign-list.tsx` — Show the owner-scoped wallet projection and campaign balances. Add pause, release, and resume controls with clear feedback while delivery drains or balances sync.
+- `tests/ad-credit-wallet-browser.test.ts` (**new**) and `scripts/ad-credit-checkout.test.ts` — Cover the visible split between credit and Razorpay, wallet-only funding, cancellation, pending capture, replay, release, and concurrent attempts from two tabs.
+
+**How to verify**
+
+```sh
+pnpm typecheck
+pnpm lint --max-warnings=0
+pnpm test:web
+pnpm exec node --import tsx --test --test-concurrency=1 scripts/ad-credit-ledger.test.ts scripts/ad-credit-checkout.test.ts scripts/ad-delivery-routes.test.ts scripts/ad-delivery-ledger.test.ts scripts/sync-worker.test.ts
+git diff --check
+```
+
+On the release-equivalent local stack, verify the flow in `/advertise/new` and `/advertise/my-ads` with wallet-only, shortfall, and cancelled checkouts. Race two tabs, then pause a funded campaign with an outstanding token and verify its release after settlement. Interrupt the worker and confirm that the UI displays committed payment results accurately and that wallet balances converge after the worker resumes.
+
+**Exit gate**  
+Approve launch after B1 sign-offs, both database migrations, worker replay, Test Mode capture and refund checks, and end-to-end browser verification are recorded. After authorized deployment, verify running revisions and webhook delivery before approving a controlled live transaction.
+
+---
+
+Plan A steps **A1–A5** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`, `290ff62`). Plan B steps **B1–B5** remain parked until Plan A release checks and B1 written sign-offs are complete.

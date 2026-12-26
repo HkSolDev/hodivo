@@ -1,0 +1,109 @@
+# Hodivo Mock Test Data Contract
+
+This document defines the canonical data contract for Hodivo's mock-test and previous-year question bank across fixtures, importers, PostgreSQL (`prisma/schema.prisma`), and the versioned rule registry (`src/lib/mock-test-rules.ts`).
+
+All future exam research, extraction, and import batches must follow these rules.
+
+---
+
+## 1. Stable, Separate Identities
+
+Never overload one identifier for multiple concepts:
+
+| Identifier          | Purpose                                    | Existing SSC CGL Example         |
+| ------------------- | ------------------------------------------ | -------------------------------- |
+| `examKey`           | Exam family / catalogue key                | `ssc-cgl`                        |
+| `sourcePaperId`     | Exact source paper or sitting              | `ssc-cgl-2024-t2-p1`             |
+| `setSlug`           | Practice set / route slug                  | `2024-tier-2-paper-1`            |
+| `questionId` (`id`) | Globally unique question record            | `ssc-cgl-2024-t2-p1-q3`          |
+| `ruleVersionId`     | Versioned exam scheme in the rule registry | `ssc-cgl-tier-2-paper-1-2024-v1` |
+
+- Keep `sourceQuestionNumber` (the original printed question number) separate from `questionId`.
+- Preserve existing IDs (`ssc-cgl-2024-t2-p1`, `2024-tier-2-paper-1`, `ssc-cgl-2024-t2-p1-q3`, `ssc-cgl-tier-2-paper-1-2024-v1`).
+
+---
+
+## 2. Source Paper & Sitting Rules
+
+- Give every distinct sitting, shift, or booklet its own `sourcePaperId` when its questions or official identity differ.
+- Construct new `sourcePaperId` values from exam, cycle, tier, paper, and available sitting/shift or booklet information.
+- If a shift is unknown, leave `shift` as `null` and assign a stable `sourcePaperId`. Never merge two papers merely because both have `shift: null`.
+- Filling in a missing `sittingDate` or `shift` later must **not** rename `sourcePaperId` or `questionId` values already referenced by questions or attempts.
+
+---
+
+## 3. Question, Option, and Translation Rules
+
+- Preserve `officialQuestionId` and official option IDs when available.
+- For bilingual papers, use `officialQuestionId` or `translationGroupId` to link translated copies of the same question so a generated mock cannot count both as separate questions.
+- Preserve original question order for exact previous-year paper sets.
+- Section sets (`section-<sectionId>`) and topic sets (`topic-<sectionId>--<topicId>`) reference existing `questionId` records rather than duplicating questions.
+- Optional diagram fields (`diagramUrl`, `diagramSvg`, `diagramAlt`) are supported on both questions and individual options:
+  - `diagramUrl`: preferred for raster/PDF crops hosted on R2/HTTPS CDN (or root-relative `/...`). Blocked aggregator hosts, credentials, `javascript:`/`data:`, and protocol-relative URLs are rejected; `http://localhost` / `http://127.0.0.1` are allowed only outside production (`NODE_ENV !== 'production'`).
+  - `diagramSvg`: optional sanitized inline SVG markup (capped at 32,768 bytes / 32 KB UTF-8 to avoid bloating PostgreSQL and `questionSnapshots`). Rendered exclusively via `<img src="data:image/svg+xml;charset=utf-8,...">`, never `dangerouslySetInnerHTML`. Prefer `diagramUrl` for PDF crops.
+  - `diagramAlt`: optional accessible alt text. Diagram-only options may have empty `text` when `diagramUrl` or `diagramSvg` is provided.
+  - Plain options without diagrams omit `diagramUrl`, `diagramSvg`, and `diagramAlt` keys instead of storing `null`/`undefined`.
+
+---
+
+## 4. Paper Origin vs. Answer Provenance
+
+Track **paper origin** and **answer provenance** (`answerSource`) independently:
+
+- An official paper can have a coaching-derived answer.
+- A coaching mock can have a publisher-supplied answer.
+
+Supported `AnswerSource` values in `src/lib/mock-tests.ts`:
+
+- `official_final` — use **only** when the answer is matched to the official final answer key for that exact paper and question.
+- `official_provisional` — use when matched only to an official provisional/tentative key.
+- `derived` — use for coaching solutions, independently solved answers, or unverified keys.
+
+Keep provider name, source URLs, and verification evidence in the import manifest or accompanying metadata.
+
+---
+
+## 5. `ExamPaper` Linking & Idempotent Imports
+
+- Link `MockQuestion.examPaperId` to an existing `ExamPaper` record **only** after the paper's identity is verified.
+- Keep `examCycleYear`, `sittingDate`, `language`, and `shift` as separate fields.
+- Re-running an import must be idempotent: preserve an existing question's source attribution and answer verification status; send conflicts (changed prompt, options, or answer key) for manual review rather than silently overwriting.
+
+---
+
+## 6. Versioned Rule Registry & Attempt Binding
+
+- Store shared timing, section quotas, and scaled-integer marking in `ExamRuleVersion` (`src/lib/mock-test-rules.ts` / `content/mock-tests/rules/`).
+- One `ExamRuleVersion` may cover multiple sittings or cycles whose official scheme matches.
+- A historical paper references its historical rule. A generated mock uses the rule selected at start.
+- A curated weighted MCQ set can store a complete `questionWeights` map keyed by stable question ID in its rule version. The scorer multiplies the scaled correct, incorrect, and blank amounts by each question’s weight. Weighted rule versions are immutable and scoped to the matching exam, stage, paper type, and verified cycle.
+- Persist `ruleVersionId` and the exact ordered `questionIds` snapshot on `MockTestAttempt` at start.
+
+### Which rule applies (decided 2026-12-16)
+
+- **One exam key per exam.** All cycles of an exam live under one `examKey` (e.g. `ssc-cgl`). Each question keeps its own cycle and `sourcePaperId`, so section and topic practice can mix years.
+- **Untimed practice needs no rule.** It is count-only (correct / incorrect / skipped).
+- **Generated mocks and marks use the latest verified rule** for that exam/tier/paper (today `ssc-cgl-tier-2-paper-1-2024-v1`). Older questions keep their source and answer key but earn marks under that rule.
+- **Never apply the latest rule to an older cycle without checking the official notice.** `coveredCycles` lists only cycles verified to match. If SSC changes the scheme, add a new version (e.g. `...-2025-v2`) and leave earlier IDs untouched.
+- **Different tier or paper type** (Tier I, Paper II) always gets its own rule.
+- **Per-cycle historical rules** are only needed if exact historical papers are scored "as originally set". This is optional and not planned for V0.
+
+---
+
+## 7. Current Schema & Importer Status (Important for Researchers)
+
+`importAllCuratedPapers` (`src/lib/mock-test-importer.ts`), `POST /api/admin/import-mock-tests`, and `scripts/import-mock-tests.ts --http` import curated question banks across multiple exams (`ssc-cgl`, `upsc-epfo`, `gate-ee`, `ssc-gd`, `rrb-ntpc-graduate`, etc.), commit `SyncOutbox(MOCK_TEST_SET)` atomically on Neon, sync via `src/worker/sync-worker.ts` to `SLAVE_DATABASE_URL` (`hodivo-slave-db`), and trigger ISR revalidation + IndexNow. Researchers must still account for these schema limits rather than emitting unsupported columns directly into DB imports:
+
+1. **`MockQuestion` missing metadata columns:** `prisma/schema.prisma` currently stores `id`, `sourcePaperId`, `examPaperId`, `sourceQuestionNumber`, `section`, `topic`, `language`, `prompt`, `diagramUrl`, `diagramSvg`, `diagramAlt`, `options` (JSON items supporting optional `diagramUrl`, `diagramSvg`, `diagramAlt`), `correctOptionId`, `correctOptionIds`, `explanation`, `answerSource`, and `revision`. It does **not** yet have columns for `officialQuestionId`, `questionType`, `passageRef`, `diagramRef`, or `translationGroupId` (though these exist in `StoredQuestionRecord` in `src/lib/mock-tests.ts`).
+2. **No `MockSourcePaper` table in Prisma:** Source paper metadata (`examCycleYear`, `sittingDate`, `shift`, `verificationStatus`, `questionPaperRef`, `answerKeyRef`, provider/manifest links) lives in JSON fixtures / `SET_SOURCE_METADATA` (`src/lib/mock-test-db-attempts.ts`) and is not yet persisted in its own Prisma model.
+3. **No `official_provisional` / coaching-provider distinction in DB:** `AnswerSource` supports `official_final`, `official_provisional`, and `derived`, but `MockQuestion` has no separate `paperOrigin` or `provider` column; keep those in the import manifest until added.
+4. **Rule binding on import (`src/lib/mock-test-importer.ts`):** Only papers with `answerSource === 'official_final'` auto-bind an `ExamRuleVersion` unless configured otherwise; `official_provisional` / `derived` sets stay `isCountOnly: true` (`ruleVersionId: null`), and new exams/sets require `EXAM_CATALOGUE_METADATA` / `SET_SOURCE_METADATA` entries in `src/lib/mock-test-db-attempts.ts` plus API deployment before `POST /api/admin/import-mock-tests`.
+
+---
+
+## 8. Caching & Revalidation Policy
+
+- **Public catalogues (`/mock-tests` and `/mock-tests/[examKey]`):** Response data contains no user/session state and uses 6-hour ISR (`export const revalidate = 21600` + `next: { revalidate: 21600 }`). After `POST /api/admin/import-mock-tests` or `scripts/import-mock-tests.ts` commits a set change, `notifyMockTestsRevalidated()` triggers `POST /api/revalidate-jobs?scope=mock-tests[&examKey=...]`, which calls `revalidatePath('/mock-tests')` and `revalidatePath('/mock-tests/<examKey>')`.
+- **Origin query projection:** `getExamPage()` selects only `{ id, section, topic }` from `MockQuestion`, and `resolveDbSetQuestions()` filters `section-*` and `topic-*` sets directly in PostgreSQL using the same `allIds` eligibility criteria so displayed counts and started attempts match 1:1.
+- **Session-gated practice (`/mock-tests/[examKey]/[setSlug]` and attempt APIs):** Remains dynamic (`await connection()`, `cache: 'no-store'`, `Cache-Control: no-store`) and must never be cached at CDN/Cloudflare.
+- See [the shared deployment & caching guide](VERCEL_AND_TUNNEL_DEPLOYMENT.md#7-caching-rules-route-inventory--skeleton-sizing) for the full route table, Cloudflare scoping rules, and first-viewport skeleton guidelines.

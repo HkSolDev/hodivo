@@ -1,0 +1,672 @@
+.page .createButton {
+  justify-content: center;
+  margin-top: var(--space-3);
+  box-shadow: var(--shadow-md);
+}
+
+@media (hover: hover) {
+  .page .createButton:hover:not(:active) {
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.page .createButton:active {
+  box-shadow: var(--shadow-xs);
+}
+
+.page {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: clamp(1rem, 4vw, 2.5rem) var(--space-7);
+}
+
+.page :is(h1, h2, h3) {
+  margin: 0;
+}
+
+.page :is(header, section, .intro) > p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+}
+
+.publicPage .createButton:is(:hover, :focus-visible) {
+  color: var(--on-accent);
+}
+
+.page .preview {
+  max-width: 30rem;
+  margin-top: var(--space-4);
+}
+
+.creative {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: var(--small-radius);
+}
+
+.wide .creative {
+  aspect-ratio: 8.9 / 1;
+  max-height: 140px;
+}
+
+.result {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+.placements {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.jobPreview,
+.paperExamples {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.paperExamples {
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .page > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+  }
+
+  .page .createButton {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    width: auto;
+    margin-top: 0;
+  }
+
+  .placements {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .paperExamples {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1050px) {
+  .jobPreview {
+    grid-template-columns: minmax(0, 1fr) min(19rem, 60%);
+    align-items: start;
+  }
+
+  .jobAd .creative {
+    height: auto;
+    aspect-ratio: 6 / 5;
+  }
+}
+
+.publicPage .preview {
+  max-width: none;
+}
+
+.publicPage .artwork {
+  display: block;
+  min-width: 0;
+}
+
+.publicPage .creative {
+  height: auto;
+  aspect-ratio: 3 / 1;
+}
+
+@media (width < 760px) {
+  .publicPage .createButton {
+    width: 100%;
+  }
+}
+
+@media (min-width: 760px) {
+  .publicPage > header > .createButton {
+    align-self: start;
+  }
+
+  .publicPage .jobPreview {
+    grid-template-columns: minmax(0, 1fr) min(19rem, 48%);
+    align-items: start;
+  }
+
+  .publicPage .jobAd .creative {
+    aspect-ratio: 6 / 5;
+  }
+
+  .publicPage .wide .creative {
+    aspect-ratio: 8.9 / 1;
+  }
+}
+
+@media (760px <= width < 1050px) {
+  .publicPage .placements {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.editorFields {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 36rem;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.editorFields label {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.editorFields p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.actionRow,
+.adRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.actionRow {
+  flex-wrap: wrap;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin: var(--space-1) 0 0;
+}
+
+.adGroup {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.adList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.adList li + li {
+  border-top: 1px solid var(--line);
+}
+
+.adRow {
+  color: var(--ink);
+  padding: var(--space-3) var(--space-4);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.campaignRow {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.campaignRow > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.campaignRow > span:first-child small {
+  flex-basis: 100%;
+}
+
+.adGroup .campaignTotals {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin: 0;
+}
+
+.campaignRow .campaignStats {
+  flex: 1 1 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin: 0;
+}
+
+.adRow small {
+  display: block;
+  color: var(--muted);
+}
+
+a.adRow:hover strong {
+  text-decoration: underline;
+}
+
+/* Checkout panel container: stacks status caption, buttons, and alerts cleanly. */
+.paymentPanel {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Keep My ads campaign rows uncrowded by placing checkout controls on their own row. */
+.campaignRow .paymentPanel {
+  flex: 1 1 100%;
+  justify-items: start;
+  margin-top: var(--space-1);
+}
+
+/* Calm status caption above the payment actions. */
+.paymentStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.statusWarning {
+  color: var(--warning);
+}
+
+.statusDanger {
+  color: var(--danger);
+}
+
+/* Subtle 6px dot used for warning and failed payment states. */
+.statusDot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* Visually hidden text kept for screen-reader status announcements. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Inline spinner shown inside the active button while a request is in flight. */
+.spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  animation: paymentSpin 0.7s linear infinite;
+}
+
+@keyframes paymentSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Button row inside checkout: even gap, no JSX text spacers, shared baseline. */
+.paymentActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.paymentActions :global(.button) {
+  border-radius: 0.625rem;
+  min-height: var(--target);
+}
+
+/* Soft bordered callout rendered only when a checkout or verification error occurs. */
+.paymentAlert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0.625rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+  border-radius: 0.625rem;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.alertIcon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.0625rem;
+}
+
+/* Compact tabular-nums summary pill shown after a campaign is funded. */
+.fundedSummary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--soft);
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined primary checkout button using light/dark-safe Hodivo tokens. */
+button.continueButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--ink);
+  color: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  min-height: var(--target);
+  padding-inline: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-xs);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+button.continueButton:hover:not(:disabled) {
+  opacity: 0.88;
+  box-shadow: var(--shadow-sm);
+}
+
+button.continueButton:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+button.continueButton:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+button.continueButton:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button.secondaryButton {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--control-line);
+  box-shadow: none;
+}
+
+button.secondaryButton:hover:not(:disabled) {
+  background: var(--soft);
+  opacity: 1;
+  box-shadow: none;
+}
+
+button.quietDangerButton {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  box-shadow: none;
+}
+
+button.quietDangerButton:hover:not(:disabled) {
+  background: var(--danger-bg);
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* Respect reduced-motion preferences for spinner and button feedback. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+
+  button.continueButton {
+    transition: none;
+  }
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  justify-self: start;
+}
+
+.backLink:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.detailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.statusBadgeFunded {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent);
+}
+
+.statusBadgeLive {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--accent);
+}
+
+.statusBadgePaused {
+  border-color: color-mix(in srgb, var(--muted) 40%, transparent);
+  color: var(--muted);
+}
+
+.statusBadgeRejected {
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.statusBadgeOutOfBudget {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.ownerControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ownerControls > .paymentAlert,
+.ownerControls > .rejectedNotice,
+.deleteConfirmation {
+  flex: 1 1 100%;
+}
+
+.ownerControlsNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.deleteConfirmation {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.deleteConfirmation p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+
+.rejectedNotice {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  border-radius: 0.625rem;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.rejectedNotice p {
+  margin: 0;
+}
+
+button.dangerButton {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.accessGate {
+  max-width: 36rem;
+  margin: 4rem auto;
+  justify-items: center;
+  text-align: center;
+}
+
+.adminList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.adminCard {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.adminThumb {
+  display: block;
+  max-width: 18rem;
+  max-height: 9rem;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--small-radius);
+  border: 1px solid var(--line);
+}
+
+.adminRejectForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.adminRejectField {
+  flex: 1 1 18rem;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.adminRejectForm input {
+  width: 100%;
+  min-height: var(--target);
+  padding-inline: 0.75rem;
+  border: 1px solid var(--control-line, var(--line));
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.detailSection {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.detailMeta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.sizeTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sizeTab {
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sizeTabActive {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+}

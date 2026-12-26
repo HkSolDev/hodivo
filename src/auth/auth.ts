@@ -1,9 +1,11 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import {
   APIError,
+  createAuthEndpoint,
   createAuthMiddleware,
   getSessionFromCtx,
 } from 'better-auth/api';
+import { setSessionCookie } from 'better-auth/cookies';
 import { genericOAuth } from 'better-auth/plugins';
 import { google } from 'better-auth/social-providers';
 import { prismaAdapter } from '@better-auth/prisma-adapter';
@@ -25,11 +27,8 @@ const discardedTokens = {
 export function authOptions(
   config: AuthConfig,
   database = prisma,
+  secondaryStorage?: BetterAuthOptions['secondaryStorage'],
 ): BetterAuthOptions {
-  const googleProfile = google({
-    clientId: config.googleClientId,
-    clientSecret: config.googleClientSecret,
-  });
   return {
     appName: 'Aptus',
     baseURL: config.origin,
@@ -40,6 +39,7 @@ export function authOptions(
       provider: 'postgresql',
       transaction: true,
     }),
+    ...(secondaryStorage ? { secondaryStorage } : {}),
     logger: { disabled: true },
     telemetry: { enabled: false },
     rateLimit: createAuthRateLimit(),
@@ -73,37 +73,69 @@ export function authOptions(
       ...(supportsPasskeys(config.origin)
         ? [passkeyPlugin(config.origin)]
         : []),
-      genericOAuth({
-        config: [
-          {
-            providerId: 'google',
-            name: 'Google',
-            clientId: config.googleClientId,
-            clientSecret: config.googleClientSecret,
-            discoveryUrl:
-              'https://accounts.google.com/.well-known/openid-configuration',
-            requireIdTokenVerification: true,
-            // Require an ID token; generic OIDC verifies it before this mapping runs.
-            getUserInfo: async (tokens) => {
-              if (!tokens.idToken) return null;
-              const profile = (await googleProfile.getUserInfo(tokens))?.data;
-              return profile
-                ? {
-                    ...profile,
-                    emailVerified: profile.email_verified,
-                    image: profile.picture,
-                  }
-                : null;
+      config.localDummy
+        ? {
+            id: 'local-dummy',
+            endpoints: {
+              localSignIn: createAuthEndpoint(
+                '/local-sign-in',
+                { method: 'POST' },
+                async (ctx) => {
+                  const email = 'student@hodivo.test';
+                  const user = await database.authUser.upsert({
+                    where: { email },
+                    update: {},
+                    create: {
+                      email,
+                      name: 'Local Student',
+                      emailVerified: true,
+                    },
+                  });
+                  const session =
+                    await ctx.context.internalAdapter.createSession(user.id);
+                  if (!session) throw new APIError('INTERNAL_SERVER_ERROR');
+                  await setSessionCookie(ctx, { session, user });
+                  throw ctx.redirect('/mock-tests');
+                },
+              ),
             },
-            pkce: true,
-            scopes: ['openid', 'email', 'profile'],
-            accessType: 'online',
-            prompt: 'select_account',
-            allowIdpInitiated: false,
-            disableProviderLogout: true,
-          },
-        ],
-      }),
+          }
+        : genericOAuth({
+            config: [
+              {
+                providerId: 'google',
+                name: 'Google',
+                clientId: config.googleClientId,
+                clientSecret: config.googleClientSecret,
+                discoveryUrl:
+                  'https://accounts.google.com/.well-known/openid-configuration',
+                requireIdTokenVerification: true,
+                // Require an ID token; generic OIDC verifies it before this mapping runs.
+                getUserInfo: async (tokens) => {
+                  if (!tokens.idToken) return null;
+                  const profile = (
+                    await google({
+                      clientId: config.googleClientId,
+                      clientSecret: config.googleClientSecret,
+                    }).getUserInfo(tokens)
+                  )?.data;
+                  return profile
+                    ? {
+                        ...profile,
+                        emailVerified: profile.email_verified,
+                        image: profile.picture,
+                      }
+                    : null;
+                },
+                pkce: true,
+                scopes: ['openid', 'email', 'profile'],
+                accessType: 'online',
+                prompt: 'select_account',
+                allowIdpInitiated: false,
+                disableProviderLogout: true,
+              },
+            ],
+          }),
     ],
     databaseHooks: {
       account: {
@@ -156,9 +188,11 @@ export function authOptions(
           ctx.context.secret,
         );
         if (!token) return;
-        // The pinned library swallows read/deletion errors. Revoke in PostgreSQL or fail honestly.
+        // The pinned library swallows read/deletion errors. Revoke in the session store or fail honestly.
         try {
-          await database.authSession.deleteMany({ where: { token } });
+          if (secondaryStorage)
+            await ctx.context.internalAdapter.deleteSession(token);
+          else await database.authSession.deleteMany({ where: { token } });
         } catch {
           throw new APIError('SERVICE_UNAVAILABLE', {
             message: 'Could not sign out. Please try again.',
@@ -171,8 +205,12 @@ export function authOptions(
   };
 }
 
-export function createAuth(config: AuthConfig, database = prisma) {
-  return betterAuth(authOptions(config, database));
+export function createAuth(
+  config: AuthConfig,
+  database = prisma,
+  secondaryStorage?: BetterAuthOptions['secondaryStorage'],
+) {
+  return betterAuth(authOptions(config, database, secondaryStorage));
 }
 
 export type AppAuth = ReturnType<typeof createAuth>;

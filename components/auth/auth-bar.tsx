@@ -7,6 +7,7 @@ import { useWorkspace } from '@/components/providers/workspace-provider';
 import { Passkeys } from './passkeys';
 import { GoogleIcon } from './auth-icons';
 import { AccountMenu } from './account-menu';
+import { startGoogleSignIn } from '@/frontend/google-sign-in';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -34,7 +35,7 @@ async function authRequest(
     });
   } catch {
     throw new Error(
-      'Couldn’t reach Aptus. Check your connection and try again.',
+      'Couldn’t reach Hodivo. Check your connection and try again.',
     );
   }
   const data: unknown = await response.json().catch(() => null);
@@ -129,7 +130,10 @@ export function AuthBar({
   useEffect(() => {
     if (hiddenHeader) return;
     void checkSession();
+    const refreshOnFocus = () => void checkSession();
+    window.addEventListener('focus', refreshOnFocus);
     return () => {
+      window.removeEventListener('focus', refreshOnFocus);
       sessionRequestRef.current += 1;
     };
   }, [checkSession, hiddenHeader, pathname]);
@@ -138,55 +142,7 @@ export function AuthBar({
     setError(null);
     setLoading(true);
     try {
-      let response: Response;
-      try {
-        response = await fetch('/api/auth/sign-in/social', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider: 'google' }),
-          credentials: 'same-origin',
-          signal: AbortSignal.timeout(15000),
-        });
-      } catch (networkError) {
-        if (
-          networkError instanceof DOMException &&
-          networkError.name === 'TimeoutError'
-        ) {
-          throw new Error(
-            'The sign-in request took too long. Check your connection and try again.',
-          );
-        }
-        throw new Error(
-          'Couldn’t reach Aptus. Check your connection and try again.',
-        );
-      }
-
-      const data: unknown = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const message =
-          isRecord(data) && typeof data.error === 'string'
-            ? data.error
-            : failedSignIn;
-        throw new Error(message);
-      }
-
-      if (!isRecord(data) || typeof data.url !== 'string') {
-        throw new Error(failedSignIn);
-      }
-
-      let target: URL;
-      try {
-        target = new URL(data.url);
-      } catch {
-        throw new Error(failedSignIn);
-      }
-
-      if (target.protocol !== 'https:' && target.protocol !== 'http:') {
-        throw new Error(failedSignIn);
-      }
-
-      window.location.assign(target.href);
+      await startGoogleSignIn();
     } catch (err) {
       setLoading(false);
       setError(
@@ -248,10 +204,13 @@ export function AuthBar({
           isOperator={isOperator}
         />
       ) : userName !== null ? (
-        <div id="auth-user">
-          <span id="auth-user-name" className="small">
-            {userName ? `Signed in as ${userName}` : 'Signed in'}
-          </span>{' '}
+        <div id="auth-user" className="signin-account-row">
+          <div className="signin-account-meta">
+            <span className="small muted">Signed in as</span>
+            <p id="auth-user-name" className="signin-account-name">
+              {userName || 'Your account'}
+            </p>
+          </div>
           <button
             id={presentation === 'header' ? 'sign-out' : 'account-sign-out'}
             type="button"

@@ -5,9 +5,14 @@ import React, {
   useContext,
   useState,
   useCallback,
+  useEffect,
   useRef,
   type ReactNode,
 } from 'react';
+import {
+  readPendingApplyIntent,
+  takeResourceReturnPath,
+} from '../../frontend/google-sign-in';
 import type {
   Profile,
   MatchResponse,
@@ -18,8 +23,12 @@ import {
   saveJobApi,
   unsaveJobApi,
 } from '../../frontend/saved-jobs-api';
+import { applyJobApi } from '../../frontend/applied-jobs-api';
+
+import { useAdvertiserStatus } from '@/lib/advertise/use-advertiser-status';
 
 interface WorkspaceContextValue {
+  isAdvertiser: boolean;
   accountId: string | null;
   setAccountId: (id: string | null) => void;
   sessionVersion: number;
@@ -43,12 +52,17 @@ interface WorkspaceContextValue {
   checkSavedStatus: (jobIds: string[]) => void;
   saveJob: (jobId: string) => Promise<boolean>;
   unsaveJob: (jobId: string) => Promise<boolean>;
+  appliedJobIds: Set<string>;
+  appliedVersion: number;
+  isJobApplied: (jobId: string) => boolean;
+  applyJob: (jobId: string) => Promise<string>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [accountId, setAccountIdState] = useState<string | null>(null);
+  const isAdvertiser = useAdvertiserStatus(accountId);
   const identityRef = useRef<string | null>(null);
   const generationRef = useRef(0);
   const [sessionVersion, setSessionVersion] = useState(0);
@@ -62,6 +76,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [results, setResultsState] = useState<MatchResponse | null>(null);
   const [isStale, setIsStale] = useState<boolean>(false);
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
+  const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
+  const [appliedVersion, setAppliedVersion] = useState(0);
   const [checkedJobIds, setCheckedJobIds] = useState<Set<string>>(new Set());
 
   const pendingStatusIdsRef = useRef<Set<string>>(new Set());
@@ -104,6 +120,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const isJobSaved = useCallback(
     (jobId: string) => savedJobIds.has(jobId),
     [savedJobIds],
+  );
+
+  const isJobApplied = useCallback(
+    (jobId: string) => appliedJobIds.has(jobId),
+    [appliedJobIds],
   );
 
   const isJobStatusChecked = useCallback(
@@ -221,6 +242,36 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [updateSavedJob],
   );
 
+  const applyJob = useCallback(async (jobId: string): Promise<string> => {
+    if (!identityRef.current) throw new Error('Please sign in again.');
+    const generation = generationRef.current;
+    const version = (jobVersionsRef.current.get(jobId) ?? 0) + 1;
+    jobVersionsRef.current.set(jobId, version);
+
+    const result = await applyJobApi(jobId);
+    if (
+      generation !== generationRef.current ||
+      jobVersionsRef.current.get(jobId) !== version
+    ) {
+      throw new Error('Your session changed. Please try again.');
+    }
+
+    checkedIdsRef.current.add(jobId);
+    setCheckedJobIds(new Set(checkedIdsRef.current));
+    setSavedJobIds((prev) => {
+      const next = new Set(prev);
+      next.delete(jobId);
+      return next;
+    });
+    setAppliedJobIds((prev) => {
+      const next = new Set(prev);
+      next.add(jobId);
+      return next;
+    });
+    setAppliedVersion((v) => v + 1);
+    return result.appliedAt;
+  }, []);
+
   const clearWorkspace = useCallback(() => {
     generationRef.current += 1;
     setSessionVersion(generationRef.current);
@@ -229,6 +280,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setResultsState(null);
     setIsStale(false);
     setSavedJobIds(new Set());
+    setAppliedJobIds(new Set());
+    setAppliedVersion(0);
     setCheckedJobIds(new Set());
     setSavedStatusError(null);
     checkedIdsRef.current.clear();
@@ -249,9 +302,32 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [clearWorkspace],
   );
 
+  useEffect(() => {
+    if (
+      !sessionChecked ||
+      accountName === null ||
+      typeof window === 'undefined'
+    )
+      return;
+    const intent = readPendingApplyIntent();
+    const resourcePath = takeResourceReturnPath();
+    const localCallback =
+      process.env.NODE_ENV === 'development' &&
+      process.env.NEXT_PUBLIC_HODIVO_LOCAL_SIGN_IN === '1' &&
+      window.location.pathname === '/mock-tests';
+    const returnPath =
+      intent?.returnPath ??
+      (window.location.pathname === '/' || localCallback ? resourcePath : null);
+    const currentPath = window.location.pathname + window.location.search;
+    if (returnPath && currentPath !== returnPath) {
+      window.location.assign(returnPath);
+    }
+  }, [sessionChecked, accountName]);
+
   return (
     <WorkspaceContext.Provider
       value={{
+        isAdvertiser,
         accountId,
         setAccountId,
         sessionVersion,
@@ -275,6 +351,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         checkSavedStatus,
         saveJob,
         unsaveJob,
+        appliedJobIds,
+        appliedVersion,
+        isJobApplied,
+        applyJob,
       }}
     >
       {children}
@@ -283,6 +363,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 }
 
 const defaultWorkspaceValue: WorkspaceContextValue = {
+  isAdvertiser: false,
   accountId: null,
   setAccountId: () => {},
   sessionVersion: 0,
@@ -306,6 +387,10 @@ const defaultWorkspaceValue: WorkspaceContextValue = {
   checkSavedStatus: () => {},
   saveJob: async () => false,
   unsaveJob: async () => false,
+  appliedJobIds: new Set<string>(),
+  appliedVersion: 0,
+  isJobApplied: () => false,
+  applyJob: async () => '',
 };
 
 export function useWorkspace(): WorkspaceContextValue {

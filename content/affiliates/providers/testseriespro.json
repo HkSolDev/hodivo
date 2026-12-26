@@ -1,0 +1,223 @@
+{
+  "provider": "testseriespro",
+  "defaultAffiliateUrl": "https://testseriespro.com/?ref=hksoldev",
+  "referralParam": "ref=hksoldev",
+  "offers": [
+    {
+      "id": "ssc-exams-testseriespro-package",
+      "offerTitle": "SSC Exams Mock Test Package (CGL, CHSL, GD, MTS & CPO)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-cgl",
+      "examKeys": [
+        "ssc-cgl",
+        "ssc-chsl",
+        "ssc-gd",
+        "ssc-gd-constable",
+        "ssc-mts",
+        "ssc-cpo",
+        "ssc-stenographer",
+        "ssc-selection-post"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/ssc-exams-mock-test/?ref=hksoldev",
+      "ctaLabel": "Browse SSC mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "railway-exams-testseriespro-package",
+      "offerTitle": "Railway Exams Mock Test Package (RRB NTPC, Group D & ALP)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "rrb-ntpc",
+      "examKeys": [
+        "rrb-ntpc",
+        "rrb-ntpc-ug",
+        "rrb-ntpc-undergraduate",
+        "rrb-group-d",
+        "rrb-alp"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/railway-exams-mock-test/?ref=hksoldev",
+      "ctaLabel": "Browse Railway mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "banking-exams-testseriespro-package",
+      "offerTitle": "Banking Exams Mock Test Package (IBPS, RRB & SBI)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ibps-po",
+      "examKeys": [
+        "ibps-po",
+        "ibps-clerk",
+        "ibps-rrb-clerk",
+        "ibps-rrb-po",
+        "sbi-po",
+        "sbi-clerk"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/banking-exams-mock-test/?ref=hksoldev",
+      "ctaLabel": "Browse Banking mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "civil-services-testseriespro-package",
+      "offerTitle": "UPSC & State PSC Mock Test Package",
+      "resourceType": "TEST_SERIES",
+      "examKey": "upsc-cse",
+      "examKeys": [
+        "upsc-cse",
+        "upsc-epfo",
+        "bpsc-cce",
+        "bpsc-aedo",
+        "uppsc-pcs",
+        "uppsc-apo",
+        "uppsc-ro-aro",
+        "mpsc-group-c",
+        "wbpsc-clerkship",
+        "opsc-aso",
+        "appsc-group-2"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/civil-services-exams-mock-tests/?ref=hksoldev",
+      "ctaLabel": "Browse Civil Services mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "teaching-exams-testseriespro-package",
+      "offerTitle": "Teaching & NET Mock Test Package (CTET, STET, KVS & UGC NET)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ctet",
+      "examKeys": [
+        "ctet",
+        "uptet",
+        "htet",
+        "reet",
+        "bihar-stet",
+        "bpsc-tre",
+        "up-tgt",
+        "up-pgt",
+        "kvs-nvs",
+        "ugc-net"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/teaching-exam-mock-test/?ref=hksoldev",
+      "ctaLabel": "Browse Teaching mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "defence-police-testseriespro-package",
+      "offerTitle": "Defence & Police Exams Mock Test Package (CDS, NDA, AFCAT & Police)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "upsc-cds",
+      "examKeys": [
+        "upsc-cds",
+        "upsc-nda",
+        "upsc-capf",
+        "afcat",
+        "army-agniveer",
+        "crpf-constable",
+        "up-police-constable",
+        "up-police-si",
+        "delhi-police-constable",
+        "mp-police-constable",
+        "mp-police-driver",
+        "uksssc-police-constable"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/defense-and-police-exams-mock-test/?ref=hksoldev",
+      "ctaLabel": "Browse Defence & Police mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "graduate-engineering-testseriespro-package",
+      "offerTitle": "Engineering Exams Mock Test Package (GATE, SSC JE & RRB JE)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "gate-civil-ce",
+      "examKeys": [
+        "gate-civil-ce",
+        "gate-mechanical-me",
+        "gate-me",
+        "gate-electrical-ee",
+        "gate-electronics-ec",
+        "gate-computer-science-cs",
+        "gate-data-science-da",
+        "ssc-je",
+        "rrb-je",
+        "dsssb-je-electrical",
+        "rssb-je"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/graduate-engineering-mock-test/?ref=hksoldev",
+      "ctaLabel": "Browse Engineering mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "finance-regulatory-testseriespro-package",
+      "offerTitle": "Finance & Regulatory Exams Mock Test Package (RBI, SIDBI & NABARD)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "rbi-grade-b",
+      "examKeys": [
+        "rbi-grade-a",
+        "rbi-grade-b",
+        "sidbi-grade-a",
+        "sidbi-grade-b",
+        "nabard-grade-a"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/finance-mock-test/?ref=hksoldev",
+      "ctaLabel": "Browse Regulatory mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "psu-research-testseriespro-package",
+      "offerTitle": "PSU & Research Exams Mock Test Package (BHEL & BARC)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "bhel-engineer-trainee",
+      "examKeys": ["bhel-engineer-trainee", "barc-oces-dgfs"],
+      "trackedUrl": "https://testseriespro.com/product/psus-and-research-exam-preparation/?ref=hksoldev",
+      "ctaLabel": "Browse PSU mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "law-arts-commerce-testseriespro-package",
+      "offerTitle": "Law & Judiciary Exams Mock Test Package",
+      "resourceType": "TEST_SERIES",
+      "examKey": "clat-ug",
+      "examKeys": ["clat-ug", "clat-pg", "uppsc-civil-judge"],
+      "trackedUrl": "https://testseriespro.com/product/law-arts-and-commerce-mock-tests/?ref=hksoldev",
+      "ctaLabel": "Browse Law mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "central-government-testseriespro-package",
+      "offerTitle": "Government Recruitment Mock Test Package (DSSSB, CET & PET)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "dsssb-mts",
+      "examKeys": [
+        "dsssb-mts",
+        "bssc-inter-level",
+        "upsssc-pet",
+        "rssb-cet-12th-level",
+        "rajasthan-cet-graduates",
+        "haryana-cet-group-d",
+        "allahabad-high-court-ro"
+      ],
+      "trackedUrl": "https://testseriespro.com/product/mock-tests-for-government-exams/?ref=hksoldev",
+      "ctaLabel": "Browse mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    }
+  ]
+}

@@ -49,11 +49,13 @@ await test('direct calls cannot select extra providers, ID-token login or return
     assert.equal(response.statusCode, 400);
     assert.equal(response.headers['set-cookie'], undefined);
   }
+  assert.equal((await app.inject('/api/auth/local-sign-in')).statusCode, 404);
   for (const url of [
     '/api/auth/link-social',
     '/api/auth/get-access-token',
     '/api/auth/revoke-sessions',
     '/api/auth/sign-up/email',
+    '/api/auth/local-sign-in',
   ]) {
     const response = await app.inject({
       method: 'POST',

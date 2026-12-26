@@ -3,18 +3,45 @@ WORKDIR /app
 RUN corepack enable
 
 # Frontend build does not need Prisma generation or backend credentials.
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY next.config.ts tsconfig.next.json ./
 COPY app ./app
 COPY components ./components
+COPY lib/advertise ./lib/advertise
+COPY lib/typing ./lib/typing
+COPY lib/jobs ./lib/jobs
+COPY lib/prepare-file ./lib/prepare-file
+COPY lib/markdown-negotiation.ts ./lib/markdown-negotiation.ts
+COPY lib/build-prerender-fallback.ts ./lib/build-prerender-fallback.ts
+COPY lib/seo-registry.ts ./lib/seo-registry.ts
+COPY src/lib/indexnow.ts ./src/lib/indexnow.ts
+COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
+COPY src/lib/affiliate-recommendations.ts ./src/lib/affiliate-recommendations.ts
+COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts
+COPY src/lib/mock-test-display.ts ./src/lib/mock-test-display.ts
+COPY src/lib/mock-test-nat.ts ./src/lib/mock-test-nat.ts
+COPY src/lib/mock-test-diagrams.ts ./src/lib/mock-test-diagrams.ts
+COPY src/lib/mock-test-rules.ts ./src/lib/mock-test-rules.ts
+COPY src/lib/mock-test-timed-demo.ts ./src/lib/mock-test-timed-demo.ts
+COPY content/affiliates ./content/affiliates
+COPY content/exam-papers/ssc-gd-2025-02-07-shift-1.json ./content/exam-papers/
+COPY content/mock-tests/rules ./content/mock-tests/rules
+COPY proxy.ts ./proxy.ts
 COPY frontend ./frontend
 COPY public/css ./public/css
+COPY public/job-logos ./public/job-logos
+COPY public/ads.txt ./public/ads.txt
+COPY public/auth.md ./public/auth.md
+COPY public/llms.txt ./public/llms.txt
+COPY public/study-planner-*.webp ./public/
+COPY public/prepare-file ./public/prepare-file
 
 # Next serializes API rewrites at build time; use the stable private API alias.
 ARG BACKEND_INTERNAL_URL=http://aptus-api:8080
 ENV BACKEND_INTERNAL_URL=$BACKEND_INTERNAL_URL NEXT_TELEMETRY_DISABLED=1
-RUN pnpm next:build --webpack
+RUN pnpm next:build
 
 FROM node:24-alpine AS runtime
 WORKDIR /app
@@ -23,6 +50,9 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/content/affiliates ./content/affiliates
+COPY --from=build --chown=node:node /app/content/mock-tests/rules ./content/mock-tests/rules
+RUN mkdir -p /app/.next/cache && chown node:node /app/.next/cache
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \

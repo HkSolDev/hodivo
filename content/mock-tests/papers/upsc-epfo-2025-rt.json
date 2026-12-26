@@ -1,0 +1,3745 @@
+{
+  "exam": {
+    "groupId": "upsc",
+    "groupLabel": "UPSC",
+    "examKey": "upsc-epfo",
+    "examName": "UPSC EPFO"
+  },
+  "sourcePaper": {
+    "sourcePaperId": "upsc-epfo-2025-rt",
+    "setSlug": "2025-eo-ao-apfc",
+    "title": "UPSC EPFO Combined EO/AO & APFC · 30 Nov 2025 (120 questions)",
+    "examCycleYear": 2025,
+    "stageId": "recruitment-test",
+    "stageLabel": "Recruitment Test",
+    "paperTypeId": "eo-ao-apfc",
+    "paperTypeLabel": "Combined EO/AO & APFC",
+    "sittingDate": "2025-11-30",
+    "shift": "Series A",
+    "verificationStatus": "pending"
+  },
+  "questionIds": [
+    "upsc-epfo-2025-rt-q1",
+    "upsc-epfo-2025-rt-q2",
+    "upsc-epfo-2025-rt-q3",
+    "upsc-epfo-2025-rt-q4",
+    "upsc-epfo-2025-rt-q5",
+    "upsc-epfo-2025-rt-q6",
+    "upsc-epfo-2025-rt-q7",
+    "upsc-epfo-2025-rt-q8",
+    "upsc-epfo-2025-rt-q9",
+    "upsc-epfo-2025-rt-q10",
+    "upsc-epfo-2025-rt-q11",
+    "upsc-epfo-2025-rt-q12",
+    "upsc-epfo-2025-rt-q13",
+    "upsc-epfo-2025-rt-q14",
+    "upsc-epfo-2025-rt-q15",
+    "upsc-epfo-2025-rt-q16",
+    "upsc-epfo-2025-rt-q17",
+    "upsc-epfo-2025-rt-q18",
+    "upsc-epfo-2025-rt-q19",
+    "upsc-epfo-2025-rt-q20",
+    "upsc-epfo-2025-rt-q21",
+    "upsc-epfo-2025-rt-q22",
+    "upsc-epfo-2025-rt-q23",
+    "upsc-epfo-2025-rt-q24",
+    "upsc-epfo-2025-rt-q25",
+    "upsc-epfo-2025-rt-q26",
+    "upsc-epfo-2025-rt-q27",
+    "upsc-epfo-2025-rt-q28",
+    "upsc-epfo-2025-rt-q29",
+    "upsc-epfo-2025-rt-q30",
+    "upsc-epfo-2025-rt-q31",
+    "upsc-epfo-2025-rt-q32",
+    "upsc-epfo-2025-rt-q33",
+    "upsc-epfo-2025-rt-q34",
+    "upsc-epfo-2025-rt-q35",
+    "upsc-epfo-2025-rt-q36",
+    "upsc-epfo-2025-rt-q37",
+    "upsc-epfo-2025-rt-q38",
+    "upsc-epfo-2025-rt-q39",
+    "upsc-epfo-2025-rt-q40",
+    "upsc-epfo-2025-rt-q41",
+    "upsc-epfo-2025-rt-q42",
+    "upsc-epfo-2025-rt-q43",
+    "upsc-epfo-2025-rt-q44",
+    "upsc-epfo-2025-rt-q45",
+    "upsc-epfo-2025-rt-q46",
+    "upsc-epfo-2025-rt-q47",
+    "upsc-epfo-2025-rt-q48",
+    "upsc-epfo-2025-rt-q49",
+    "upsc-epfo-2025-rt-q50",
+    "upsc-epfo-2025-rt-q51",
+    "upsc-epfo-2025-rt-q52",
+    "upsc-epfo-2025-rt-q53",
+    "upsc-epfo-2025-rt-q54",
+    "upsc-epfo-2025-rt-q55",
+    "upsc-epfo-2025-rt-q56",
+    "upsc-epfo-2025-rt-q57",
+    "upsc-epfo-2025-rt-q58",
+    "upsc-epfo-2025-rt-q59",
+    "upsc-epfo-2025-rt-q60",
+    "upsc-epfo-2025-rt-q61",
+    "upsc-epfo-2025-rt-q62",
+    "upsc-epfo-2025-rt-q63",
+    "upsc-epfo-2025-rt-q64",
+    "upsc-epfo-2025-rt-q65",
+    "upsc-epfo-2025-rt-q66",
+    "upsc-epfo-2025-rt-q67",
+    "upsc-epfo-2025-rt-q68",
+    "upsc-epfo-2025-rt-q69",
+    "upsc-epfo-2025-rt-q70",
+    "upsc-epfo-2025-rt-q71",
+    "upsc-epfo-2025-rt-q72",
+    "upsc-epfo-2025-rt-q73",
+    "upsc-epfo-2025-rt-q74",
+    "upsc-epfo-2025-rt-q75",
+    "upsc-epfo-2025-rt-q76",
+    "upsc-epfo-2025-rt-q77",
+    "upsc-epfo-2025-rt-q78",
+    "upsc-epfo-2025-rt-q79",
+    "upsc-epfo-2025-rt-q80",
+    "upsc-epfo-2025-rt-q81",
+    "upsc-epfo-2025-rt-q82",
+    "upsc-epfo-2025-rt-q83",
+    "upsc-epfo-2025-rt-q84",
+    "upsc-epfo-2025-rt-q85",
+    "upsc-epfo-2025-rt-q86",
+    "upsc-epfo-2025-rt-q87",
+    "upsc-epfo-2025-rt-q88",
+    "upsc-epfo-2025-rt-q89",
+    "upsc-epfo-2025-rt-q90",
+    "upsc-epfo-2025-rt-q91",
+    "upsc-epfo-2025-rt-q92",
+    "upsc-epfo-2025-rt-q93",
+    "upsc-epfo-2025-rt-q94",
+    "upsc-epfo-2025-rt-q95",
+    "upsc-epfo-2025-rt-q96",
+    "upsc-epfo-2025-rt-q97",
+    "upsc-epfo-2025-rt-q98",
+    "upsc-epfo-2025-rt-q99",
+    "upsc-epfo-2025-rt-q100",
+    "upsc-epfo-2025-rt-q101",
+    "upsc-epfo-2025-rt-q102",
+    "upsc-epfo-2025-rt-q103",
+    "upsc-epfo-2025-rt-q104",
+    "upsc-epfo-2025-rt-q105",
+    "upsc-epfo-2025-rt-q106",
+    "upsc-epfo-2025-rt-q107",
+    "upsc-epfo-2025-rt-q108",
+    "upsc-epfo-2025-rt-q109",
+    "upsc-epfo-2025-rt-q110",
+    "upsc-epfo-2025-rt-q111",
+    "upsc-epfo-2025-rt-q112",
+    "upsc-epfo-2025-rt-q113",
+    "upsc-epfo-2025-rt-q114",
+    "upsc-epfo-2025-rt-q115",
+    "upsc-epfo-2025-rt-q116",
+    "upsc-epfo-2025-rt-q117",
+    "upsc-epfo-2025-rt-q118",
+    "upsc-epfo-2025-rt-q119",
+    "upsc-epfo-2025-rt-q120"
+  ],
+  "questions": [
+    {
+      "id": "upsc-epfo-2025-rt-q1",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 1,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Read the following passage carefully and answer the questions that follow, keeping in mind the contents of the passage alone :\n\nPassage\n\nAfrica is on the move. At least 20 million (i) __________ live outside the continent, a three-fold increase since 1990. Europe accounts for about half of African (ii) __________ outside Africa, but its share has steadily declined since 1990. America, China, Saudi Arabia and Turkey have all seen surges in their African-born populations. It may seem otherworldly to predict that this will continue, given the fierce backlash against (iii) __________ across the West. Notwithstanding pushback, African (iv) __________ is an unstoppable force that will long outlast today's populists and help define the 21st century. Demography is one cause. It is well-known that in the developed world the number of people of working age will decline, exacerbating labour shortages. What is less widely appreciated is that emerging countries that are associated with exporting people, such as Mexico and the Philippines, are also getting older and richer — meaning smaller shares of their populations will, in future, wish to emigrate in search of work. In Africa, by contrast, the working-age population is forecast to increase by around 700 million people by 2050. Another cause is economics. Many African countries are entering a phase in their development in which people are still poor enough to wish to leave but, for the first time, rich enough to be able to travel long distances. African countries create only around a fifth of the number of formal jobs required to absorb their expanding workforce.\n\nIn the above passage there are four blanks numbered (i), (ii), (iii) and (iv). Select the option from those given below in which the most appropriate term has been used for each of the blanks respectively :",
+      "options": [
+        {
+          "id": "a",
+          "text": "(i) immigrants; (ii) migration; (iii) emigrants; (iv) immigration"
+        },
+        {
+          "id": "b",
+          "text": "(i) emigrants; (ii) migrants; (iii) immigration; (iv) migration"
+        },
+        {
+          "id": "c",
+          "text": "(i) immigrants; (ii) emigrants; (iii) immigration; (iv) migrants"
+        },
+        {
+          "id": "d",
+          "text": "(i) emigrants; (ii) migrants; (iii) migration; (iv) emigration"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. (i) emigrants; (ii) migrants; (iii) immigration; (iv) migration. The item is one question with four blanks, and every option is a complete set of four fillers, so it is decided by whichever blank you can settle most firmly and then by elimination. English has three nouns for a person who moves country and they differ by point of view, not by meaning. An emigrant is seen leaving; an immigrant is seen arriving; a migrant is the neutral word that names the person without taking either side."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q2",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 2,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Read the following passage carefully and answer the questions that follow, keeping in mind the contents of the passage alone :\n\nPassage\n\nAfrica is on the move. At least 20 million (i) __________ live outside the continent, a three-fold increase since 1990. Europe accounts for about half of African (ii) __________ outside Africa, but its share has steadily declined since 1990. America, China, Saudi Arabia and Turkey have all seen surges in their African-born populations. It may seem otherworldly to predict that this will continue, given the fierce backlash against (iii) __________ across the West. Notwithstanding pushback, African (iv) __________ is an unstoppable force that will long outlast today's populists and help define the 21st century. Demography is one cause. It is well-known that in the developed world the number of people of working age will decline, exacerbating labour shortages. What is less widely appreciated is that emerging countries that are associated with exporting people, such as Mexico and the Philippines, are also getting older and richer — meaning smaller shares of their populations will, in future, wish to emigrate in search of work. In Africa, by contrast, the working-age population is forecast to increase by around 700 million people by 2050. Another cause is economics. Many African countries are entering a phase in their development in which people are still poor enough to wish to leave but, for the first time, rich enough to be able to travel long distances. African countries create only around a fifth of the number of formal jobs required to absorb their expanding workforce.\n\nWhich of the following sentences with respect to the passage is/are correct ?\n1. All rich western nations have been seeing an increase in emigration from Africa over the past few decades.\n2. Over the past thirty-five odd years, the number of African origin people living outside Africa has gone up by a factor of three.\n3. The fierce resistance to labour incursion into the West will temper emigration from Africa in the 21st century.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3"
+        },
+        {
+          "id": "d",
+          "text": "2 only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 2 only. The Directions that head this set confine the answer to the contents of the passage alone, so each of the three statements has to be matched against a sentence in the passage - not against what is generally true of migration. Statement 2 is correct. The passage opens with 'At least 20 million ______ live outside the continent, a three-fold increase since 1990'."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q3",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 3,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Read the following passage carefully and answer the questions that follow, keeping in mind the contents of the passage alone :\n\nPassage\n\nAfrica is on the move. At least 20 million (i) __________ live outside the continent, a three-fold increase since 1990. Europe accounts for about half of African (ii) __________ outside Africa, but its share has steadily declined since 1990. America, China, Saudi Arabia and Turkey have all seen surges in their African-born populations. It may seem otherworldly to predict that this will continue, given the fierce backlash against (iii) __________ across the West. Notwithstanding pushback, African (iv) __________ is an unstoppable force that will long outlast today's populists and help define the 21st century. Demography is one cause. It is well-known that in the developed world the number of people of working age will decline, exacerbating labour shortages. What is less widely appreciated is that emerging countries that are associated with exporting people, such as Mexico and the Philippines, are also getting older and richer — meaning smaller shares of their populations will, in future, wish to emigrate in search of work. In Africa, by contrast, the working-age population is forecast to increase by around 700 million people by 2050. Another cause is economics. Many African countries are entering a phase in their development in which people are still poor enough to wish to leave but, for the first time, rich enough to be able to travel long distances. African countries create only around a fifth of the number of formal jobs required to absorb their expanding workforce.\n\nWith reference to the passage, which of the following are factors that can be seen to be determining the movement of Africans to other countries to seek work ?\n1. Younger populations in developing countries like the Philippines and Mexico\n2. Only about 20 per cent of the required jobs being available within African nations\n3. Fierce backlash from Western countries given the increasing immigration load\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3"
+        },
+        {
+          "id": "d",
+          "text": "2 only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 2 only. The passage names its causes explicitly and in order. 'Demography is one cause.' 'Another cause is economics.' Everything the item offers has to be checked against those two paragraphs, and against nothing else, because the Directions confine the answer to the passage's contents. Statement 2 is correct. The economics paragraph ends: 'African countries create only around a fifth of the number of formal jobs required to absorb their expanding workforce."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q4",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 4,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Read the following passage carefully and answer the questions that follow, keeping in mind the contents of the passage alone :\n\nPassage\n\nAfrica is on the move. At least 20 million (i) __________ live outside the continent, a three-fold increase since 1990. Europe accounts for about half of African (ii) __________ outside Africa, but its share has steadily declined since 1990. America, China, Saudi Arabia and Turkey have all seen surges in their African-born populations. It may seem otherworldly to predict that this will continue, given the fierce backlash against (iii) __________ across the West. Notwithstanding pushback, African (iv) __________ is an unstoppable force that will long outlast today's populists and help define the 21st century. Demography is one cause. It is well-known that in the developed world the number of people of working age will decline, exacerbating labour shortages. What is less widely appreciated is that emerging countries that are associated with exporting people, such as Mexico and the Philippines, are also getting older and richer — meaning smaller shares of their populations will, in future, wish to emigrate in search of work. In Africa, by contrast, the working-age population is forecast to increase by around 700 million people by 2050. Another cause is economics. Many African countries are entering a phase in their development in which people are still poor enough to wish to leave but, for the first time, rich enough to be able to travel long distances. African countries create only around a fifth of the number of formal jobs required to absorb their expanding workforce.\n\nWhich one of the following options most appropriately describes the phrase “exacerbating labour shortages” ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increasing labour shortages"
+        },
+        {
+          "id": "b",
+          "text": "Worsening the problem of labour shortages"
+        },
+        {
+          "id": "c",
+          "text": "Mitigating the issue of labour shortages"
+        },
+        {
+          "id": "d",
+          "text": "Intractably unburdening labour shortages"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Worsening the problem of labour shortages. To exacerbate is to make an existing bad situation worse. The word comes from Latin exacerbare, to irritate or embitter, from acerbus, harsh - and that origin is still audible in the way English uses it. The object of 'exacerbate' is almost always a problem, an illness, a tension or a shortage: something already unwelcome, which the new factor aggravates. You exacerbate a wound, a crisis, a rivalry; you do not exacerbate a harvest or a profit."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q5",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 5,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Read the following passage carefully and answer the questions that follow, keeping in mind the contents of the passage alone :\n\nPassage\n\nAfrica is on the move. At least 20 million (i) __________ live outside the continent, a three-fold increase since 1990. Europe accounts for about half of African (ii) __________ outside Africa, but its share has steadily declined since 1990. America, China, Saudi Arabia and Turkey have all seen surges in their African-born populations. It may seem otherworldly to predict that this will continue, given the fierce backlash against (iii) __________ across the West. Notwithstanding pushback, African (iv) __________ is an unstoppable force that will long outlast today's populists and help define the 21st century. Demography is one cause. It is well-known that in the developed world the number of people of working age will decline, exacerbating labour shortages. What is less widely appreciated is that emerging countries that are associated with exporting people, such as Mexico and the Philippines, are also getting older and richer — meaning smaller shares of their populations will, in future, wish to emigrate in search of work. In Africa, by contrast, the working-age population is forecast to increase by around 700 million people by 2050. Another cause is economics. Many African countries are entering a phase in their development in which people are still poor enough to wish to leave but, for the first time, rich enough to be able to travel long distances. African countries create only around a fifth of the number of formal jobs required to absorb their expanding workforce.\n\nWhich one of the following is the figure of speech in the expression “Africa is on the move” ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Personification"
+        },
+        {
+          "id": "b",
+          "text": "Irony"
+        },
+        {
+          "id": "c",
+          "text": "Anthropomorphism"
+        },
+        {
+          "id": "d",
+          "text": "Antithesis"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Personification. Personification is the figure of speech in which a thing that is not a person - an object, a place, an abstraction, a force of nature - is written about as though it were one. 'Africa is on the move' does exactly that. A continent cannot move; being on the move is something a person, an army or a crowd does."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q6",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 6,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Fill in the blanks in the following sentences with the most appropriate options given below :\n\nThe evening looked ________ against the stretched out sky.",
+      "options": [
+        {
+          "id": "a",
+          "text": "red, beautiful and soul-quenching"
+        },
+        {
+          "id": "b",
+          "text": "beautiful, red and soul-quenching"
+        },
+        {
+          "id": "c",
+          "text": "soul-quenching, beautiful and red"
+        },
+        {
+          "id": "d",
+          "text": "beautiful, soul-quenching and red"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. beautiful, soul-quenching and red. All four options contain the same three adjectives. Nothing separates them but sequence, so the item is a single test of the order in which English strings adjectives before or after a noun - what grammars call the royal order of adjectives. That order runs, broadly: opinion, size, physical quality, shape, age, colour, origin, material, type, purpose. Two of its rungs decide this item. First, opinion before colour."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q7",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 7,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Fill in the blanks in the following sentences with the most appropriate options given below :\n\nSummers _________ be really hot at times, so make sure you stay hydrated.",
+      "options": [
+        {
+          "id": "a",
+          "text": "can"
+        },
+        {
+          "id": "b",
+          "text": "could"
+        },
+        {
+          "id": "c",
+          "text": "might"
+        },
+        {
+          "id": "d",
+          "text": "may"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. can. All four options are modal verbs of possibility, so the item turns on which kind of possibility the sentence is expressing. English separates two kinds. General or theoretical possibility says what is true of a class of situations - what happens from time to time, what is capable of happening. Particular or epistemic possibility says how likely one specific event is, on the evidence available now. 'Can' is the modal of the first kind; 'may', 'might' and 'could' belong to the second."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q8",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 8,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Fill in the blanks in the following sentences with the most appropriate options given below :\n\nI was wondering which festival _________ we celebrate together this year ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "will"
+        },
+        {
+          "id": "b",
+          "text": "might"
+        },
+        {
+          "id": "c",
+          "text": "shall"
+        },
+        {
+          "id": "d",
+          "text": "do"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. shall. The sentence is a deliberative question - one in which the speaker is not predicting what will happen but proposing that a decision be made jointly. English has a dedicated form for that: 'shall' with a first-person subject, singular or plural. 'Shall we dance ?' 'What shall I tell him ?' 'Which route shall we take ?' In every case the speaker is inviting the hearer to settle something, not forecasting it. Everything in this sentence points that way. The subject is 'we'."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q9",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 9,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Fill in the blanks in the following sentences with the most appropriate options given below :\n\nI was _________ exhausted by the end of the week spent in the library doing research work.",
+      "options": [
+        {
+          "id": "a",
+          "text": "exceedingly"
+        },
+        {
+          "id": "b",
+          "text": "inordinately"
+        },
+        {
+          "id": "c",
+          "text": "very"
+        },
+        {
+          "id": "d",
+          "text": "completely"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. completely. The item turns on a single distinction in English adjectives: gradable against non-gradable. A gradable adjective names a quality that comes in degrees. Tired is gradable - one can be slightly tired, quite tired, very tired, extremely tired. Non-gradable adjectives already sit at the end of their scale, and 'exhausted' is one of them. It does not mean tired; it means tired to the point where no more tiredness is available."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q10",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 10,
+      "sectionId": "english",
+      "topicId": "fill-in-the-blanks",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : Fill in the blanks in the following sentences with the most appropriate options given below :\n\nThey _________ be very far away. I saw them a little while ago.",
+      "options": [
+        {
+          "id": "a",
+          "text": "shall not"
+        },
+        {
+          "id": "b",
+          "text": "cannot"
+        },
+        {
+          "id": "c",
+          "text": "should not"
+        },
+        {
+          "id": "d",
+          "text": "ought not"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. cannot. The second sentence is doing the work: 'I saw them a little while ago.' That is evidence, and the first sentence is the conclusion the speaker draws from it. The item is therefore about deduction, and specifically about negative deduction - the modal that says a thing is impossible in the light of what is known. English assigns that job to 'cannot'."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q11",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 11,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following items a phrase has been given with a word that is underlined, followed by four words or group of words. Select the option that is closest in meaning to the given word :\n\nThe fact that the deliberations were carried out in a cordial manner pleased the old guard very much.",
+      "options": [
+        {
+          "id": "a",
+          "text": "joust"
+        },
+        {
+          "id": "b",
+          "text": "convivial"
+        },
+        {
+          "id": "c",
+          "text": "jocular"
+        },
+        {
+          "id": "d",
+          "text": "zestful"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. convivial. The word underlined in the printed stem is 'cordial', and the item asks for the option closest to it in meaning. Cordial means warm, friendly and sincere in manner. It comes from Latin cor, cordis - the heart - and the sense of warmth coming from the heart is still the whole of the word: a cordial welcome, cordial relations between two governments, a cordial handshake. Applied to deliberations, it says that the discussion was conducted in an atmosphere of goodwill."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q12",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 12,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following items a phrase has been given with a word that is underlined, followed by four words or group of words. Select the option that is closest in meaning to the given word :\n\nHis views on the matter have been impugned by those evaluating his role in the community as its erstwhile ruler.",
+      "options": [
+        {
+          "id": "a",
+          "text": "challenged"
+        },
+        {
+          "id": "b",
+          "text": "belittled"
+        },
+        {
+          "id": "c",
+          "text": "enhanced"
+        },
+        {
+          "id": "d",
+          "text": "endured"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. challenged. The word underlined in the printed stem is 'impugned'. To impugn is to call something into question - to dispute its truth, its validity or the integrity of the person behind it. The root is Latin impugnare, from in- (against) and pugnare (to fight), the same pugnare that gives English pugnacious and repugnant. The fighting sense has narrowed over time into a specific kind of attack: an attack by way of challenge, made in argument."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q13",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 13,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following items a phrase has been given with a word that is underlined, followed by four words or group of words. Select the option that is closest in meaning to the given word :\n\nHis ad hominem comments on his colleague were considered egregious by those present.",
+      "options": [
+        {
+          "id": "a",
+          "text": "extensively elaborate"
+        },
+        {
+          "id": "b",
+          "text": "flagrant and shocking"
+        },
+        {
+          "id": "c",
+          "text": "out of context"
+        },
+        {
+          "id": "d",
+          "text": "impromptu and unintended"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. flagrant and shocking. Two kinds of emphasis are printed in this stem and they mean different things. 'Ad hominem' is set in italic, which is the ordinary convention for a Latin phrase and is not a signal that the phrase is being tested. The word underlined - and the underline is what marks the target of the item - is 'egregious'. Egregious means outstandingly bad; conspicuously and shockingly wrong. The word has an unusual history that explains its force."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q14",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 14,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following items a phrase has been given with a word that is underlined, followed by four words or group of words. Select the option that is closest in meaning to the given word :\n\nOnce he began to savour the taste of true wealth, he abandoned all his erstwhile ideas regarding social welfare and was subsequently labelled an apostate.",
+      "options": [
+        {
+          "id": "a",
+          "text": "an arrogant and haughty person"
+        },
+        {
+          "id": "b",
+          "text": "a self-important person"
+        },
+        {
+          "id": "c",
+          "text": "a renouncer of held beliefs"
+        },
+        {
+          "id": "d",
+          "text": "an affluent person"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. a renouncer of held beliefs. An apostate is a person who abandons a belief, a faith or a set of principles that he formerly held. The word comes through Latin from Greek apostates, one who stands away or deserts his post - apo (away from) and histanai (to stand). It began in religious use, for a person who renounced his faith, and English has long extended it to political and ideological desertion: a party loyalist who repudiates the cause is called an apostate in exactly the same sense."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q15",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 15,
+      "sectionId": "english",
+      "topicId": "vocabulary-and-usage",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following items a phrase has been given with a word that is underlined, followed by four words or group of words. Select the option that is closest in meaning to the given word :\n\nThe debate around the corporeity of the soul presents a compelling paradox.",
+      "options": [
+        {
+          "id": "a",
+          "text": "the quality of physical existence"
+        },
+        {
+          "id": "b",
+          "text": "collective consciousness"
+        },
+        {
+          "id": "c",
+          "text": "embodied in divinity"
+        },
+        {
+          "id": "d",
+          "text": "corpuscular existence"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. the quality of physical existence. The word underlined in the printed stem is 'corporeity'. Corporeity is the quality or state of having a body - of being material, of existing physically rather than only in thought or spirit. It is formed from Latin corpus, corporis, a body, and it is the abstract noun matching the adjective 'corporeal', which means bodily or material."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q16",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 16,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following sentences prepositions or phrasal verbs have been used, which have been underlined in each instance respectively. Select the sentence(s) wherein the use of the proposition or phrasal verb is/are correct :\n\n1. The delivery reached its destination just about time.\n2. The evidence presented by Shyam states something different than what is being presented by Ram.\n3. That is the difference of somebody doing his duty and not doing his duty.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 only"
+        },
+        {
+          "id": "d",
+          "text": "None of the above"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. None of the above. Each numbered sentence carries one underlined item, and the item asks which of them use that preposition correctly. All three are wrong, so the escape option is the answer - and on an item of this shape the escape option has to be treated as a live candidate rather than as the box nobody ticks. Sentence 1 underlines 'about', in 'reached its destination just about time'."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q17",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 17,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following sentences prepositions or phrasal verbs have been used, which have been underlined in each instance respectively. Select the sentence(s) wherein the use of the proposition or phrasal verb is/are correct :\n\n1. Amidst the scuffle and the resultant confusion, the thief managed to slip away.\n2. There was not a single person amongst those assembled who was willing to become the leader.\n3. Among the members of the community the local doctor was the one who was most respected.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2 and 3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 1, 2 and 3. The three underlined words are 'Amidst' in sentence 1, 'amongst' in sentence 2 and 'Among' in sentence 3, and each is used correctly. English distinguishes two prepositions here, and the distinction is about what follows them, not about which form is used. Amid, and its variant amidst, mean in the middle of something that is not counted - a mass, a substance, a situation, an atmosphere. One writes amid the confusion, amid the rubble, amid growing concern, amid the noise."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q18",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 18,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following sentences prepositions or phrasal verbs have been used, which have been underlined in each instance respectively. Select the sentence(s) wherein the use of the proposition or phrasal verb is/are correct :\n\n1. Raj's apartment was three floors underneath the Subramanian residence.\n2. There was little space below the tin roof and the scaffolding for the squirrel to hide in.\n3. Inside the box was the secret he had been searching for all his life.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 only"
+        },
+        {
+          "id": "b",
+          "text": "1 and 2"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3"
+        },
+        {
+          "id": "d",
+          "text": "None of the above"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 3 only. The three underlined words are 'underneath' in sentence 1, 'below' in sentence 2 and 'Inside' in sentence 3. Sentence 3 is correct and is the easiest to settle. 'Inside the box was the secret he had been searching for all his life' places a thing within an enclosure, which is precisely what 'inside' does. The sentence is also an inversion - the prepositional phrase leads and the verb precedes the subject - but that is a normal literary word order in English and does not affect the preposition."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q19",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 19,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following sentences prepositions or phrasal verbs have been used, which have been underlined in each instance respectively. Select the sentence(s) wherein the use of the proposition or phrasal verb is/are correct :\n\n1. The ship put in at the first available port to repair its damaged hull.\n2. The advertisement was put out for wide circulation.\n3. The matter had become so urgent that it could not be put off for another day.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2 and 3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 1, 2 and 3. All three underlined items are phrasal verbs built on 'put', and each is used in one of its established senses. Sentence 1: 'The ship put in at the first available port to repair its damaged hull.' To put in, said of a vessel, is to enter a port or harbour, usually for supplies, shelter or repair. It is the standard nautical idiom and it takes 'at' before the place - a ship puts in at Kochi, puts in at the nearest harbour."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q20",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 20,
+      "sectionId": "english",
+      "topicId": "idioms-and-phrases",
+      "language": "en",
+      "prompt": "Directions (For the next five items) : In the following sentences prepositions or phrasal verbs have been used, which have been underlined in each instance respectively. Select the sentence(s) wherein the use of the proposition or phrasal verb is/are correct :\n\n1. It is widely acknowledged that he takes after his aunt.\n2. He was reluctant to take in any more responsibility.\n3. He assured the client that he would take out the matter at the first given opportunity.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 only"
+        },
+        {
+          "id": "d",
+          "text": "None of the above"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. 1 only. The three underlined items are phrasal verbs on the stem 'take', and only the first is used correctly. Sentence 1 is correct. 'To take after' means to resemble a parent or an older relative in looks or in character, and it is used of family likeness and of nothing else: she takes after her mother, he takes after his uncle."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q21",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 21,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "The rebellions that broke out at regular intervals against the British authorities in the hill region of Visakhapatnam, popularly known as the Gudem area, were due to which of the following reason(s) ?\n1. The feudal affinities of the muttadars with the Bhupathi family of Golconda zamindari\n2. Placing the ex-zamindari family on the seat of Golconda\n3. British authorities' refusal to grant annual maintenance for the Bhupathi family\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1 and 2. The Madras District Gazetteer for Vizagapatam, compiled by W. Francis in 1907, records the risings in the Golconda or Gudem hills from the 1830s to 1891, and it settles all three statements. It spells the names Golgonda and Bhupati. Statement 1 is correct. The muttadars, or hill sirdars, stood in a feudal relation to the Bhupatis, and that bond drove the risings."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q22",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 22,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Consider the following :\n1. Deccan Revolt\n2. Santhal Rebellion\n3. Kherwar Movement\n4. Rampa Rebellion\nWhich of the following is the correct chronological order of the above (starting with the earliest) ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1-2-3-4"
+        },
+        {
+          "id": "b",
+          "text": "4-3-2-1"
+        },
+        {
+          "id": "c",
+          "text": "2-3-1-4"
+        },
+        {
+          "id": "d",
+          "text": "1-3-2-4"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. 2-3-1-4. The four dates are 1855, 1874, 1875 and 1879. The Santhal Rebellion, whose declaration is conventionally dated to 30 June 1855, was suppressed in 1856. The Kherwar Movement of 1874 was a reform movement among the Santhals that turned into resistance to the revenue settlement. The Deccan Revolt broke out in May and June 1875. The Rampa Rebellion began in March 1879 and was suppressed in 1880. Even the later Rampa rising of 1922-24 would still come last."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q23",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 23,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements about Home Rule Movement is/are correct ?\n1. The advocates of the Home Rule Movement believed in constitutional methods and were opposed to violence and revolutionary action.\n2. In 1917, the two Home Rule Leagues of Lokmanya Tilak and Annie Besant worked in cooperation with each other.\n3. Annie Besant confined her activities to the Bombay Presidency and the Central Provinces and the rest of India was left to Lokmanya Tilak.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 only"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1 and 2. Statement 1 is correct. The Leagues sought self-government within the Empire by constitutional propaganda: meetings, lectures, pamphlets, newspapers, reading rooms and the enrolment of members. Neither organised or endorsed violence, and both insisted they were not revolutionary bodies. Statement 2 is correct. The two Leagues stayed formally separate to avoid friction between their followings, but worked in concert."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q24",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 24,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Which of the following statements regarding the Freedom Struggle from 1920 to 1935 is/are correct ?\n1. In Bihar and Bengal, the Non-Cooperation Movement owed its effectiveness to the participation of peasants.\n2. In Bihar they were organised against the planters under the banner of Kisan Sabha.\n3. In Midnapore in Bengal, Mahishya peasants rallied against the taxes of the Union Board under the leadership of Birendranath Sasmal.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1 only"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1, 2 and 3. The three statements are one argument: a general claim followed by two illustrations. The 'they' of statement 2 refers back to the peasants of statement 1. Statement 1: the boycott programme was framed for towns and the professions, and in Bihar and Bengal the movement's effectiveness is conventionally explained by peasant participation rather than by that programme on its own. Statement 2: in Bihar the peasants were organised against the planters under the Kisan Sabha banner."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q25",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 25,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Which of the following statements about Bharata's Natyashastra is/are correct ?\n1. It is dated by scholars between the second century BCE and the second century CE.\n2. It analyses theatrical spectacle as an amalgam of speech, vocal and instrumental music, gesture, mime, etc.\n3. The ground it covers is less extensive than Aristotle's Poetics, its nearest ancient Greek counterpart.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 only"
+        },
+        {
+          "id": "b",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "c",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "d",
+          "text": "1 and 3 only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 1 and 2 only. Statement 1 is correct. The first complete compilation of the Natyashastra is conventionally placed between about 200 BCE and 200 CE, the range the statement attributes to scholars. Wider estimates run from 500 BCE to 500 CE. Statement 2 is correct. The treatise handles a performance as a composite art of speech, gesture, costume, vocal and instrumental music and dance, all aimed at producing rasa in the spectator. Statement 3 reverses the comparison."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q26",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 26,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Who amongst the following discovered the rock art of Bhimbetka ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Archibald Carlleyle"
+        },
+        {
+          "id": "b",
+          "text": "Alexander Cunningham"
+        },
+        {
+          "id": "c",
+          "text": "V.S. Wakankar"
+        },
+        {
+          "id": "d",
+          "text": "Mortimer Wheeler"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. V.S. Wakankar. Wakankar. Vishnu Shridhar Wakankar, travelling by train through the Vindhyan country south of Bhopal, saw rock formations that reminded him of the painted shelters of Spain and France. He returned with a team and reported the prehistoric shelters in 1957, later classifying the paintings into seven periods and arguing that the earliest were Upper Palaeolithic. Bhimbetka was not wholly unknown before him. W. Kincaid mentioned it in 1888, but as a Buddhist site, with no notion of its paintings."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q27",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 27,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following is the correct chronological order in the evolution of Indian painting (starting with the earliest) ?\n1. Mahajanaka Jataka, Ajanta\n2. Bhimbetka rock art\n3. Royal portrait, Sittannavasal cave\n4. Heavenly musicians, Brihadishvara temple\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2, 3, 4"
+        },
+        {
+          "id": "b",
+          "text": "2, 1, 3, 4"
+        },
+        {
+          "id": "c",
+          "text": "2, 4, 3, 1"
+        },
+        {
+          "id": "d",
+          "text": "3, 1, 4, 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 2, 1, 3, 4. (b) 2, 1, 3, 4 - Bhimbetka rock art, the Mahajanaka Jataka at Ajanta, the royal portrait at Sittannavasal, and the heavenly musicians at the Brihadishvara temple. Bhimbetka is prehistoric, with work from the Upper Palaeolithic and Mesolithic onwards, tens of thousands of years older than anything else in the list. The Mahajanaka Jataka, the story of a king who renounces his kingdom, fills a wall of Cave 1 at Ajanta, painted under Vakataka patronage in the fifth century CE."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q28",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 28,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following temples in India is referred to as the “Black Pagoda” ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jagannath Temple, Puri"
+        },
+        {
+          "id": "b",
+          "text": "Sun Temple, Konark"
+        },
+        {
+          "id": "c",
+          "text": "Kamakhya Temple, Guwahati"
+        },
+        {
+          "id": "d",
+          "text": "Kandariya Mahadeva Temple, Khajuraho"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Sun Temple, Konark. The name comes from European sailors in the Bay of Bengal, who used two temples on the Odisha coast as landmarks and told them apart by colour. Konark, built of dark khondalite and laterite near the shore, was the Black Pagoda; the lime-plastered Jagannath temple at Puri was the White Pagoda. 'Pagoda' was then the general European word for an Indian temple. Narasimhadeva I of the Eastern Ganga dynasty built Konark about 1250 CE and dedicated it to Surya."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q29",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 29,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Which of the following statements with reference to Mahayana (Buddhism) is/are correct ?\n1. Female deities are benevolent saviours and protectors who embody Buddhist virtues.\n2. In Prajñāpāramitā texts, knowledge is visualised in feminine form, as a deity called Prajñāpāramitā.\n3. Prajñāpāramitā is described as the source of the omniscience of all the Buddhas and the mother of all the Buddhas.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "b",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "c",
+          "text": "2 only"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1, 2 and 3. The three statements describe one development: the rise of female deities in Mahayana, and of one in particular. Statement 1 is correct. The characteristic role of Mahayana goddesses is to save and protect, and each embodies a Buddhist virtue: Tara rescues from dangers, Vasudhara grants abundance, Marici protects on journeys, Parnashabari relieves disease. Wrathful female forms belong chiefly to the later Vajrayana, and even there they are read as protective. Statement 2 is correct."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q30",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 30,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Consider the following statements regarding Social Protection in India :\n1. The World Social Protection Report (WSPR) 2024 – 26 released by the International Labour Organization estimates that India's social protection coverage has doubled from 2021 to 2024.\n2. The Ministry of Labour and Employment estimates that nearly 65% of the population are now covered by at least one form of social protection, whether in cash or in kind, through Central Government schemes.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Both 1 and 2. Both statements come from the same announcement. Statement 1 is correct. The ILO's World Social Protection Report 2024-26 puts India's coverage at 48.8 per cent in 2024, against 24.4 per cent in 2021, an exact doubling. The Ministry of Labour and Employment's release led with that fact and credited the rise to the extension of health insurance, pensions and employment support. Statement 2 is correct."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q31",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 31,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "The classification of Micro, Small and Medium enterprises is based on which of the following factors ?\n1. Annual turnover\n2. Number of workers\n3. Investment in plant and machinery or equipment\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "b",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "c",
+          "text": "2 only"
+        },
+        {
+          "id": "d",
+          "text": "1 and 3 only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 1 and 3 only. Enterprises are classified on two factors only: investment in plant and machinery or equipment, and annual turnover. The number of workers is not a criterion. The MSMED Act, 2006 originally used investment alone, measuring manufacturing by plant and machinery and services by equipment. Notification S.O. 2119(E) of 26 June 2020, in force from 1 July 2020, replaced this with one composite criterion for both sectors: investment and turnover together. 'Composite' matters."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q32",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 32,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Fiscal Health Index 2025 published by the NITI Aayog provides a comprehensive assessment of fiscal health of 18 major States based on which of the following key sub-indices ?\n1. Quality of expenditure\n2. Debt index\n3. Debt sustainability\n4. Fiscal prudence\n5. Revenue mobilisation\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 3 and 5 only"
+        },
+        {
+          "id": "b",
+          "text": "2 and 4 only"
+        },
+        {
+          "id": "c",
+          "text": "2, 4 and 5 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2, 3, 4 and 5"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 1, 2, 3, 4 and 5. The Fiscal Health Index rests on exactly five sub-indices, and the item lists all five: quality of expenditure, debt index, debt sustainability, fiscal prudence and revenue mobilisation. Quality of expenditure looks at the composition of spending, capital and developmental against routine. Revenue mobilisation measures a State's capacity to raise its own revenue. Fiscal prudence covers the size and financing of the deficit and adherence to fiscal rules."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q33",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 33,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "The contribution of the services sector in Gross Value Added at current prices in the Indian economy in 2024 – 25 is estimated to be :",
+      "options": [
+        {
+          "id": "a",
+          "text": "25%"
+        },
+        {
+          "id": "b",
+          "text": "35%"
+        },
+        {
+          "id": "c",
+          "text": "45%"
+        },
+        {
+          "id": "d",
+          "text": "55%"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 55%. The Economic Survey 2024-25 puts the services sector's share of gross value added at 55.3 per cent for 2024-25, up from 50.6 per cent in 2013-14. With the options spaced ten points apart, 55 per cent is the only one within reach. Gross value added is output at basic prices, before product taxes and subsidies. Agriculture and allied activities take close to a sixth of it, and industry (manufacturing, mining, construction and utilities) a little under a third."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q34",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 34,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Consider the following statements regarding Pradhan Mantri MUDRA Yojana :\n1. The average ticket size of loan disbursed has more than doubled between FY 2016 and FY 2025.\n2. Since its launch in 2015, Maharashtra has recorded the highest disbursal among States.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1 only. Statement 1 is correct. The Government's account of the scheme's first decade records the average ticket size rising from about Rs 38,000 in 2015-16 to about Rs 72,000 in 2022-23 and about Rs 1.02 lakh in 2024-25, which it calls nearly tripled. That is well past a doubling, so a claim weaker than the record is safe to accept. Statement 2 is wrong. Tamil Nadu, not Maharashtra, leads disbursal since 2015."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q35",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 35,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Consider the following statements :\n1. NISHTHA is an integrated teacher training programme that has been extended to cover teachers at all stages of school education.\n2. PM POSHAN covers only those school children who are studying in classes I-VI in Government and Government-aided schools.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1 only. Statement 1 is correct. NISHTHA, the National Initiative for School Heads' and Teachers' Holistic Advancement, was launched on 21 August 2019 as an integrated teacher training programme for the elementary stage. NISHTHA 2.0 (29 July 2021) covered secondary and senior secondary teachers, NISHTHA 3.0 (7 September 2021) foundational literacy and numeracy from pre-primary to class V, and a further module on early childhood care and education extended it to pre-primary teachers and anganwadi workers."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q36",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 36,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Consider the following statements :\n1. India's bio-economy contributes about 4·25 % to the GDP in India.\n2. BioE3 promotes regenerative bio-manufacturing and supports a circular bio-economy aligned with India's net-zero goals.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Both 1 and 2. Statement 1 is correct. India's bioeconomy grew from about 10 billion dollars in 2014 to about 165.7 billion dollars in 2024 and is recorded as contributing 4.25 per cent of gross domestic product, matching the statement to the decimal. The raised middle dot in the printed figure is simply a decimal point. Statement 2 is correct and reproduces the official description almost word for word."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q37",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 37,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which of the following Development Financial Institutions were set up in India between 1950s and 1960s ?\n1. Industrial Finance Corporation of India (IFCI)\n2. Industrial Credit and Investment Corporation of India (ICICI)\n3. Industrial Development Bank of India (IDBI)\n4. National Bank for Financing Infrastructure and Development (NaBFID)\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3 only"
+        },
+        {
+          "id": "b",
+          "text": "1 and 4 only"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2, 3 and 4"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. 2 and 3 only. ICICI was established on 5 January 1955, a joint venture promoted at the World Bank's initiative with the Government of India and Indian industry. IDBI was established on 1 July 1964, initially as a wholly owned subsidiary of the Reserve Bank of India. Both fall inside the window. NaBFID was established in 2021, far outside it. The item turns on IFCI. It was India's first development financial institution, set up in 1948 under the Industrial Finance Corporation Act of that year."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q38",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 38,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Core inflation includes which of the following ?\n1. Food prices\n2. Energy prices\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Neither 1 nor 2. Core inflation is defined by what it leaves out. As the Economic Survey defines it, core inflation is measured by excluding food and energy items from headline consumer price inflation, so neither entry is included. The exclusion is what makes the measure useful. Food and fuel prices are the most volatile parts of the index, moved by the monsoon, a cold snap, a shipping disruption or an oil cartel's decision."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q39",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 39,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements are correct ?\n1. The Chief Justice of India is the highest Administrative Officer of the Supreme Court of India.\n2. The administrative powers for determining the work structure of the Supreme Court and its Registry are exclusively vested in the Chief Justice of India.\n3. A person who has been a Judge of the Supreme Court of India can practice after retirement only in the Supreme Court of India and not in any other court within India.\n4. A designated Senior Advocate of the Supreme Court of India is not entitled to appear in the Supreme Court of India without an Advocate-on-Record.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "3 and 4 only"
+        },
+        {
+          "id": "d",
+          "text": "2 and 4 only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 2 and 4 only. Statement 3 is wrong. Article 124(7) bars anyone who has held office as a Supreme Court Judge from pleading or acting in any court or before any authority in India. The bar is total; the statement borrows, in garbled form, the High Court rule of Article 220. Options (b) and (c) fall. Statement 4 is correct. Under the Supreme Court Rules, 2013, a senior advocate shall not appear without an Advocate-on-Record. Option (a) falls. Statement 2 is correct."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q40",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 40,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Consider the following statements :\n1. The Supreme Court of India and High Courts have exclusive original jurisdiction in disputes amongst two or more States.\n2. Only the Supreme Court of India, High Courts and District Courts have the power to issue Writs.\n3. Chief Minister of a State has absolutely no role in the entire appointment process of a High Court Judge.\n4. Local customs and conventions which do not contradict a Statute or the Constitution are recognised and taken into account by Courts while administering justice in certain spheres.\nHow many of the above statements is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One"
+        },
+        {
+          "id": "b",
+          "text": "Two"
+        },
+        {
+          "id": "c",
+          "text": "Three"
+        },
+        {
+          "id": "d",
+          "text": "Four"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. One. The options give no help, so decide each statement and count: only statement 4 survives. Statement 1 is wrong. Article 131 gives the Supreme Court exclusive original jurisdiction in disputes between the Union and States or between States; the High Courts are exactly what it excludes. Statement 2 is wrong. Writs issue from the Supreme Court under Article 32 and the High Courts under Article 226; District Courts have no writ jurisdiction. Statement 3 is wrong."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q41",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 41,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Consider the following statements about Electronic Voting Machine (EVM) in India :\n1. The first use of EVMs in a Lok Sabha election was in the year 2004, when EVMs were deployed nationwide.\n2. Votes are recorded in Control Units and VVPATs at exactly the same time.\n3. Two PSUs, namely Bharat Electronics Ltd., and Electronics Corporation of India Ltd. have been engaged by the Election Commission of India to design and manufacture the EVMs.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 3 only. Statement 1 is wrong. 2004 was the first Lok Sabha election with EVMs in all 543 constituencies, but not the first use: EVMs were used in 45 parliamentary constituencies in 1999. A statement is correct only if all of it is. Statement 2 is wrong twice. No vote is recorded in a VVPAT: it prints a slip with the candidate's serial number, name and symbol, visible for seven seconds before it is cut into a sealed box, and keeps no tally. Nor are the events simultaneous."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q42",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 42,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements about National e-Vidhan Application (NeVA) is/are correct ?\n1. It is a Mission Mode Project (MMP) under the Digital India Programme (DIP) of the Government of India.\n2. This application is based on the principle of ‘One Nation – One Application’.\n3. It has been developed by the Parliament Secretariat.\n4. Its core aim is for end-to-end digitalisation of all the functions of the State Legislatures.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 4"
+        },
+        {
+          "id": "c",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "4 only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 1, 2 and 4. Statement 1 is correct. NeVA runs as a Mission Mode Project under Digital India. Such projects are the time-bound, outcome-defined units into which the national e-governance effort is broken up, each with a nodal ministry. Statement 2 is correct. 'One Nation One Application' is the project's stated principle: every House works on the same software, so members get one interface and every House's papers take one comparable digital form. Statement 3 is wrong, and the item is built on it."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q43",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 43,
+      "sectionId": "history-and-freedom-struggle",
+      "topicId": "indian-history-and-heritage",
+      "language": "en",
+      "prompt": "Support for Marginalized Individuals for Livelihood and Enterprise (SMILE) Scheme is meant for the rehabilitation of :\n1. Transgender persons\n2. Persons engaged in the act of Begging\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Both 1 and 2. SMILE is an umbrella scheme of the Ministry of Social Justice and Empowerment, launched in February 2022, built by putting two existing central sector schemes under one roof. Entry 1 is correct. The transgender sub-scheme funds scholarships, skill development and medical support including gender-affirmation care, and runs the Garima Greh shelter homes, which provide accommodation, food, medical care, recreation and skilling. Entry 2 is correct."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q44",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 44,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Consider the following statements about Global Alliance of National Human Rights Institutions (GANHRI) :\n1. It works in accordance with UN Paris Principle.\n2. Fully compliant and partially compliant members are accredited as ‘A’ and ‘B’ respectively.\n3. National Human Rights Commission (NHRC), India has been accredited/ classified under ‘A’ in the year 2025.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "d",
+          "text": "1 only"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1 and 2 only. Statement 1 is correct. GANHRI accredits national institutions against the Paris Principles (independence, a broad mandate, pluralism, adequate resources, powers of investigation), endorsed by the UN General Assembly in 1993. The singular 'Principle' is only a wording slip. Statement 2 is correct. The Sub-Committee on Accreditation's own words are: 'A: Fully compliant with the Paris Principles; B: Partially compliant with the Paris Principles.' Statement 3 is wrong."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q45",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 45,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Match List-I with List-II and select the answer using the codes given below the Lists :\nList-I\n(Provision of the Constitution of India)\nA. Provisions related to Parliament\nB. Legislative powers of the Governor\nC. Borrowings by the Government of India\nD. Cooperative Societies\nList-II\n(Part of the Constitution of India)\n1. Part-VI\n2. Part-IX B\n3. Part-XII\n4. Part-V\nCodes :",
+      "options": [
+        {
+          "id": "a",
+          "text": "A-4, B-3, C-1, D-2"
+        },
+        {
+          "id": "b",
+          "text": "A-2, B-1, C-3, D-4"
+        },
+        {
+          "id": "c",
+          "text": "A-2, B-3, C-1, D-4"
+        },
+        {
+          "id": "d",
+          "text": "A-4, B-1, C-3, D-2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. A-4, B-1, C-3, D-2. A goes to Part V, 'The Union', whose second chapter is Parliament, Articles 79 to 122. B goes to Part VI, 'The States', which holds the Governor's office and the State Legislature, including Article 213, the Governor's power to promulgate ordinances when the Legislature is not in session. C goes to Part XII, 'Finance, Property, Contracts and Suits'."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q46",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 46,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Who amongst the following is not a member of the GST Council ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prime Minister of India"
+        },
+        {
+          "id": "b",
+          "text": "Union Finance Minister"
+        },
+        {
+          "id": "c",
+          "text": "Union Minister of State (Finance)"
+        },
+        {
+          "id": "d",
+          "text": "A Minister nominated by each State Government"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Prime Minister of India. The question asks who is not a member. Article 279A(2), inserted by the Constitution (One Hundred and First Amendment) Act, 2016, sets out the whole membership: (a) the Union Finance Minister, as Chairperson; (b) the Union Minister of State in charge of Revenue or Finance; (c) the Minister in charge of Finance or Taxation, or any other Minister, nominated by each State Government. Options (b), (c) and (d) reproduce those three clauses in order. The Prime Minister appears in none of them."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q47",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 47,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following statements with reference to the RTI Act is/are correct ?\n1. The Chief Information Commissioner and other Information Commissioners are appointed by the President of India on the recommendation of a committee headed by the Chief Justice of India.\n2. While the Chief Information Commissioner is not eligible for reappointment after completion of the term of five years, other Information Commissioners are eligible for reappointment.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Neither 1 nor 2. Statement 1 is wrong. The President appoints, but under Section 12(3) the recommending committee is chaired by the Prime Minister, with the Leader of Opposition in the Lok Sabha and a Union Cabinet Minister he nominates. The Chief Justice of India has no role; the statement borrows him from committees such as those for the CBI Director and the Lokpal. Statement 2 is wrong on both limbs."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q48",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 48,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Consider the following statements with reference to the Constitution of India :\n1. The Parliament can make laws on matters enumerated in the Union List and/or the Concurrent List.\n2. The Parliament can make laws on any matter not enumerated in the Concurrent List or the State List.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Both 1 and 2. Statement 1 is correct. Article 246(1) gives Parliament exclusive power over List I, the Union List, and Article 246(2) gives it power, shared with the States, over List III, the Concurrent List. A law may rest on entries in either list or both, so 'and/or' is accurate. Statement 2 is correct and is Article 248 nearly verbatim: 'Parliament has exclusive power to make any law with respect to any matter not enumerated in the Concurrent List or State List."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q49",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 49,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Consider the following statements :\n1. Only the Supreme Court of India is vested with the power to punish for contempt of itself.\n2. Both the Supreme Court of India and High Courts have advisory jurisdiction.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Neither 1 nor 2. Each statement misplaces a court's power: one makes a shared power exclusive, the other shares an exclusive one. Statement 1 is wrong because of 'Only'. Article 129 makes the Supreme Court a court of record with power to punish contempt of itself, and Article 215 says the same of every High Court. The Contempt of Courts Act, 1971 also lets a High Court act for contempt of the courts subordinate to it. Statement 2 is wrong because advisory jurisdiction is not shared."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q50",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 50,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Which of the following subjects/provisions fall(s) under the Directive Principles of State Policy of the Constitution of India ?\n1. Uniform Civil Code for all persons living in India\n2. Provision for early childhood care and education to children up to the age of 14 years\n3. Promotion of international peace and security\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1 only"
+        },
+        {
+          "id": "d",
+          "text": "3 only"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 3 only. Entry 3 is exact: Article 51 is headed 'Promotion of international peace and security'. Entry 2 is wrong. Article 45 now covers early childhood care and education until children complete the age of six. The fourteen-year figure belonged to the original Article 45; the Constitution (Eighty-sixth Amendment) Act, 2002 moved free and compulsory education for ages six to fourteen into Article 21A as a fundamental right. Entry 1 is wrong."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q51",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 51,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following correctly stands for the acronym AWACS ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Advanced Warning and Critical Scanning"
+        },
+        {
+          "id": "b",
+          "text": "Arial Warfare and Case Study"
+        },
+        {
+          "id": "c",
+          "text": "Airborne Warfare and Critical Solutions"
+        },
+        {
+          "id": "d",
+          "text": "Airborne Warning and Control System"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Airborne Warning and Control System. Each word describes part of the machine. Airborne: the radar rides on an aircraft. A ground radar is cut off by the curvature of the earth and by terrain, so low fliers and cruise missiles slip under its horizon. Lifted to nine or ten kilometres, the same radar pushes its horizon hundreds of kilometres out and looks down on targets. Warning: it detects and tracks aircraft, ships and missiles at long range."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q52",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 52,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "As a countermeasure to drone swarm attack, an effective way is to use electromagnetic (EM) drone jamming to disrupt the GPS and communication system of the drones. Which one among the following is the correct frequency range used for EM drone jamming ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Far-infrared frequency"
+        },
+        {
+          "id": "b",
+          "text": "Microwave frequency"
+        },
+        {
+          "id": "c",
+          "text": "Visible frequency"
+        },
+        {
+          "id": "d",
+          "text": "Infrared frequency"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Microwave frequency. A jammer must work in the same band as the link it attacks, so the answer is fixed by the frequencies drones use. GPS civil signals arrive at about 1.58 GHz and 1.23 GHz; command, control and video links use licence-free bands at about 2.4 GHz and 5.8 GHz, with some control links near 900 MHz. All of these lie in the microwave region, roughly 300 MHz to 300 GHz. The jammer radiates noise in that band strongly enough to swamp the drone's receiver."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q53",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 53,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which one among the following is the correct method employed by GPS to find the location of a target ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trilateration method, which measures lengths of sides of triangle with target location as one of the heads of the triangle"
+        },
+        {
+          "id": "b",
+          "text": "Dilation method, which measures distance of target location from two already known landmarks"
+        },
+        {
+          "id": "c",
+          "text": "Measurement of the distance of target from the designated geostationary satellite"
+        },
+        {
+          "id": "d",
+          "text": "Measurement of the distance of target from the designated polar satellite"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Trilateration method, which measures lengths of sides of triangle with target location as one of the heads of the triangle. Trilateration is the name of the method GPS uses. Each satellite broadcasts a coded signal with its exact transmission time and orbital data. Travel time multiplied by the speed of light gives the distance, which places the receiver on a sphere around that satellite. A second sphere cuts it in a circle, and a third narrows that to two points, one of them absurd. A fourth satellite solves the error of the receiver's cheap quartz clock, so four in view is the working minimum."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q54",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 54,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Which one among the following is the correct nature of the substance filling up the pleural cavity, the space between the lungs and the chest ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Liquid"
+        },
+        {
+          "id": "b",
+          "text": "Dry air"
+        },
+        {
+          "id": "c",
+          "text": "Humid air"
+        },
+        {
+          "id": "d",
+          "text": "Fatty muscle"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Liquid. The lung is wrapped in a double membrane: the visceral pleura on the lung and the parietal pleura lining the chest wall and diaphragm. In a healthy adult only a few millilitres of serous pleural fluid lie between them, on the order of ten to twenty millilitres in all. That film does two jobs. It lubricates, so the layers slide without friction through some twelve to twenty breaths a minute. And it couples the lung to the chest wall by surface tension, like water between two glass plates."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q55",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 55,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following statements with regard to fatty acids is correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Most fatty acids have carboxyl group at one end and methyl group at the other end."
+        },
+        {
+          "id": "b",
+          "text": "Saturated fatty acids carry even number of double bonds between carbon atoms."
+        },
+        {
+          "id": "c",
+          "text": "Saturated fatty acids carry odd number of double bonds between carbon atoms."
+        },
+        {
+          "id": "d",
+          "text": "Monounsaturated fatty acids carry as many hydrogen atoms as they can."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Most fatty acids have carboxyl group at one end and methyl group at the other end. A fatty acid is a carboxylic acid with a long hydrocarbon tail. The carboxyl group, –COOH, makes it an acid and is the end that reacts, esterifying to glycerol to form fats; carbons are numbered C1, C2 from here. The chain ends in a methyl group, –CH3, the omega carbon from which omega-3 and omega-6 are counted. 'Most' is an honest hedge, since dicarboxylic, hydroxy and branched-chain acids exist. The other options misuse one word."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q56",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 56,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following are the primary reactants of photochemical smog ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sulphur Hexafluoride and Soot"
+        },
+        {
+          "id": "b",
+          "text": "Carbon Monoxide and Ozone"
+        },
+        {
+          "id": "c",
+          "text": "Nitric Oxide and Unburnt Hydrocarbons"
+        },
+        {
+          "id": "d",
+          "text": "Peroxy Radicals and Sub-oxides"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Nitric Oxide and Unburnt Hydrocarbons. These are the two primary pollutants, emitted directly, that sunlight acts on. Inside an engine the heat makes nitrogen and oxygen from the air combine into nitric oxide. No engine burns all its fuel, so unburnt hydrocarbons leave the exhaust too, along with vapour from fuel handling and solvents. Sunlight does the rest. Nitric oxide oxidises to nitrogen dioxide; ultraviolet light splits that into nitric oxide and a free oxygen atom, which joins molecular oxygen to make ozone."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q57",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 57,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following is known as Carbolic acid ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phenol"
+        },
+        {
+          "id": "b",
+          "text": "Alcohol"
+        },
+        {
+          "id": "c",
+          "text": "Ether"
+        },
+        {
+          "id": "d",
+          "text": "Acetone"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Phenol. Carbolic acid is the old name for phenol, C6H5OH: a hydroxyl group attached directly to a benzene ring. It behaves as an acid because the ring pulls electron density from the oxygen. When the hydrogen leaves, the negative charge on the phenoxide ion spreads round the ring, making it far more stable than an ordinary alkoxide. So phenol turns blue litmus faintly red and dissolves in sodium hydroxide to give sodium phenoxide."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q58",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 58,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which one among the following is the primary commercial use of Amines ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Development of explosives"
+        },
+        {
+          "id": "b",
+          "text": "Synthesis of medicines and fibres"
+        },
+        {
+          "id": "c",
+          "text": "Development of batteries"
+        },
+        {
+          "id": "d",
+          "text": "Stem cell therapy"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Synthesis of medicines and fibres. Amines are derivatives of ammonia in which one, two or three hydrogens are replaced by carbon groups, leaving a reactive, basic nitrogen. That makes them valuable less as end products than as building blocks. Medicines: a basic nitrogen is one of the commonest features of drug molecules, and it lets drugs be dispensed as soluble, stable salts such as hydrochlorides."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q59",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 59,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following with regard to ChatGPT is correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is based on large language model (LLM)"
+        },
+        {
+          "id": "b",
+          "text": "It is a predictive Artificial Intelligence"
+        },
+        {
+          "id": "c",
+          "text": "It is a high level scientific computer language"
+        },
+        {
+          "id": "d",
+          "text": "It is a chatting software"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. It is based on large language model (LLM). The name says so: GPT stands for Generative Pre-trained Transformer, and a transformer trained on a very large body of text is a large language model. In effect, the model learns from enormous amounts of text how language fits together: which word is likely to follow which, in what context. 'Transformer' is the neural network architecture, published in 2017, whose attention mechanism weighs every part of the input against every other part."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q60",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 60,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "For training and deploying complex models in Artificial Intelligence, which one among the following is preferred ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Central Processing Units"
+        },
+        {
+          "id": "b",
+          "text": "Graphics Processing Units"
+        },
+        {
+          "id": "c",
+          "text": "Read Only Memory"
+        },
+        {
+          "id": "d",
+          "text": "Solid State Drives"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Graphics Processing Units. Almost everything inside a neural network is matrix multiplication: multiply blocks of numbers, add a bias, apply a simple function, and repeat for every layer and every example in the batch. These multiplications do not depend on one another, so they can all run at the same time. A central processing unit has a few powerful cores built for one complicated instruction stream."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q61",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 61,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following correctly stands for SSL encryption with regard to banking websites ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Secure Socket Layer encryption"
+        },
+        {
+          "id": "b",
+          "text": "Superior Safety Level encryption"
+        },
+        {
+          "id": "c",
+          "text": "Server-to-Server Linked encryption"
+        },
+        {
+          "id": "d",
+          "text": "Safety Server Level encryption"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Secure Socket Layer encryption. SSL is the Secure Sockets Layer, the protocol behind the padlock on a bank's website; the booklet prints 'Socket' in the singular. A socket is the endpoint of a network connection, an address paired with a port. SSL sits as a layer between the application, such as a browser, and the transport connection below, so data is encrypted in transit without rewriting the application. In a banking session it does three things."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q62",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 62,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following statements with regard to the solid state drive (SSD) is/are correct ?\n1. Spinning speed of SSD is zero.\n2. SSD consumes more energy compared to hard disk drive (HDD).\n3. SSD could be used as virtual memory when RAM is insufficient.\n4. SSD can replace the processor.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "1 and 3"
+        },
+        {
+          "id": "c",
+          "text": "3 and 4"
+        },
+        {
+          "id": "d",
+          "text": "2 and 4"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 1 and 3. Statement 1 is correct. An SSD stores data in flash memory and has no moving parts, so its spinning speed is literally zero. A hard disk's platters turn at, commonly, 5,400 or 7,200 revolutions per minute, and the head waits for the sector to come round. Without that delay, SSD access takes microseconds, not milliseconds. Statement 2 is wrong. On any ordinary comparison an SSD uses less energy: a hard disk's biggest power draws are the spindle motor and the head actuator, which an SSD lacks."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q63",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 63,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following could be a permanent memory of a computer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hard Disk"
+        },
+        {
+          "id": "b",
+          "text": "CPU"
+        },
+        {
+          "id": "c",
+          "text": "RAM"
+        },
+        {
+          "id": "d",
+          "text": "Motherboard"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Hard Disk. 'Permanent memory' here means non-volatile storage, whose contents survive the machine being switched off. Of the four options, only the hard disk is memory of that kind. A hard disk records data as magnetised regions on rotating platters, and magnetisation needs no power to persist. That makes it secondary storage: large, non-volatile, slower than main memory, and where programs and data live when not in use."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q64",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 64,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which one among the following is the primary environmental concern associated with permafrost thawing in the Arctic ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Displacement of the indigenous communities"
+        },
+        {
+          "id": "b",
+          "text": "Release of Methane and Carbon dioxide"
+        },
+        {
+          "id": "c",
+          "text": "Spread of invasive species"
+        },
+        {
+          "id": "d",
+          "text": "Increase of UV radiation"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Release of Methane and Carbon dioxide. Permafrost is ground at or below freezing for at least two consecutive years. It holds the remains of plants and animals that never fully decayed, and across the northern region this store is estimated at more than a thousand gigatonnes of organic carbon, more than the atmosphere currently holds. Thaw restarts microbial decay."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q65",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 65,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one among the following determines the Hardness Index of fresh water ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Total concentration of the Ca2+ and Mg2+ ions in the fresh water"
+        },
+        {
+          "id": "b",
+          "text": "Difference of the pH value of the fresh water with respect to sulphuric acid"
+        },
+        {
+          "id": "c",
+          "text": "The pH value of fresh water measured at room temperature and at one atmospheric pressure"
+        },
+        {
+          "id": "d",
+          "text": "The molar ratio of D2O to H2O in fresh water"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Total concentration of the Ca2+ and Mg2+ ions in the fresh water. Hardness measures dissolved divalent metal ions, which in fresh water are overwhelmingly calcium and magnesium. Rain picks up carbon dioxide, turns weakly acidic, and dissolves both out of limestone, chalk, dolomite or gypsum; water from granite country stays soft. Hard water wastes soap, forming an insoluble scum instead of a lather, and deposits scale in kettles, geysers, pipes and boilers, where scale wastes fuel and can be dangerous."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q66",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 66,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "The length of candle B is 3 times the length of candle A. The speed of burning of Candle B is 4 times the speed of burning of Candle A. A party begins with the lighting of these two candles. The party ends when the heights of these candles become equal. If the numerical value of length (in metre) of the burnt away portion of Candle A and the speed (in metre per hour) of its burning are same, how long, in hours, did the party continue ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1/2"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "1 1/4"
+        },
+        {
+          "id": "d",
+          "text": "1 1/2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 1. One hour, and the step that decides it is the last sentence of the stem, not the ratios at the beginning. Set up the symbols. Let candle A have length L metres and burn at v metres per hour. Then candle B has length 3L and burns at 4v. WHEN DO THE HEIGHTS BECOME EQUAL? After t hours, A stands at L − vt and B at 3L − 4vt. The party ends when those are equal: L − vt = 3L − 4vt 3vt = 2L t = 2L / (3v). THE CONDITION THAT FIXES THE ANSWER."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q67",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 67,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Five prime numbers are arranged in ascending order. The ratio of the product of the first three of them to that of the last three of them is 35 : 323. What is the difference between the smallest and the largest numbers ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8"
+        },
+        {
+          "id": "b",
+          "text": "10"
+        },
+        {
+          "id": "c",
+          "text": "12"
+        },
+        {
+          "id": "d",
+          "text": "14"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 14. The whole problem collapses once you notice that the middle prime cancels. Call the five primes p1 < p2 < p3 < p4 < p5. The first three multiply to p1·p2·p3 and the last three to p3·p4·p5, and p3 appears in BOTH products, since with five numbers the first three and the last three overlap in the third. So (p1·p2·p3) / (p3·p4·p5) = (p1·p2) / (p4·p5) = 35 / 323. Now factorise the two sides. 35 = 5 × 7. 323 = 17 × 19 (a useful one to recognise: 323 = 324 − 1 = 18² − 1 = 17 × 19)."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q68",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 68,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "In a movie hall, there are three categories of seats : Diamond, Gold and Silver. On a week day, the prices per ticket in these categories are ₹ 500, ₹ 300 and ₹ 200, respectively. But on weekends, the prices are raised to ₹ 800, ₹ 500 and ₹ 300, respectively. There are exactly 10 Diamond seats and the number of Silver seats is double the number of Gold seats. If the hall goes house full in all the shows, which of the following is the excess earning made per show on a weekend ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 20,000"
+        },
+        {
+          "id": "b",
+          "text": "₹ 23,000"
+        },
+        {
+          "id": "c",
+          "text": "₹ 26,000"
+        },
+        {
+          "id": "d",
+          "text": "₹ 30,000"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. ₹ 23,000. Work with the EXTRA charged on each class rather than with the two takings, and then use the fact that seats come in whole numbers. Step 1: the extra per ticket. Diamond rises from ₹ 500 to ₹ 800, an extra ₹ 300. Gold rises from ₹ 300 to ₹ 500, an extra ₹ 200. Silver rises from ₹ 200 to ₹ 300, an extra ₹ 100. Step 2: the seats. Diamond seats are exactly 10. Let the Gold seats be G; then the Silver seats are 2G. Step 3: the excess earning of a full house on a weekend."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q69",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 69,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "How many digits are there in 6^25 ? (It is given that log10 2 = 0·3010 and log10 3 = 0·4771)",
+      "options": [
+        {
+          "id": "a",
+          "text": "20"
+        },
+        {
+          "id": "b",
+          "text": "21"
+        },
+        {
+          "id": "c",
+          "text": "22"
+        },
+        {
+          "id": "d",
+          "text": "23"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 20. The rule. For a positive number N, the number of digits in N is the integer part of log to base 10 of N, plus one. The reason is that a 20-digit number lies between 10^19 and 10^20, so its logarithm lies between 19 and 20: the integer part of the logarithm is one less than the digit count, always. The working. log 6^25 = 25 × log 6 log 6 = log (2 × 3) = log 2 + log 3 = 0·3010 + 0·4771 = 0·7781 25 × 0·7781 = 19·4525 Integer part = 19, so the number of digits = 19 + 1 = 20."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q70",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 70,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "In a business, A, B and C had invested in the ratio of 2 : 3 : 5, but they all earned the same amount of profit at the end. If the profit is proportional to the amount as well as the duration of the investment, what will be the ratio of duration of their investments ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5 : 3 : 2"
+        },
+        {
+          "id": "b",
+          "text": "2 : 3 : 5"
+        },
+        {
+          "id": "c",
+          "text": "10 : 15 : 6"
+        },
+        {
+          "id": "d",
+          "text": "15 : 10 : 6"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 15 : 10 : 6. The governing relation. The stem states it: profit is proportional to the amount invested AND to the duration of the investment. So for each partner, profit is proportional to (capital × time). This product is the partner's 'capital-months', and it is the only quantity that matters in a partnership problem. Setting up. Let the capitals be 2k, 3k and 5k and the durations t1, t2 and t3. All three earned the SAME profit, so their products are equal: 2k·t1 = 3k·t2 = 5k·t3."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q71",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 71,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "If five persons take five hours to paint five walls of equal area, how many hours will 7 persons take to paint 7 walls of equal area, provided both the sets of walls are identical ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "8"
+        },
+        {
+          "id": "b",
+          "text": "7"
+        },
+        {
+          "id": "c",
+          "text": "6"
+        },
+        {
+          "id": "d",
+          "text": "5"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 5. The number of hours does not change, because the number of painters and the number of walls change together. The quickest route: one person, one wall. Five persons paint five walls in five hours. Since the walls are identical and of equal area, share the work out: each of the five painters takes one wall, and finishes it in five hours. So ONE person paints ONE wall in FIVE hours, and that is the fact the whole question rests on."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q72",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 72,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "If 2nd February, 2025 was Sunday, which day was it on 1st February, 2024 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Saturday"
+        },
+        {
+          "id": "b",
+          "text": "Monday"
+        },
+        {
+          "id": "c",
+          "text": "Thursday"
+        },
+        {
+          "id": "d",
+          "text": "Friday"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Thursday. Two steps, and the second is where the leap year has to be handled. STEP 1: move within February 2025. The 2nd of February 2025 was a Sunday, so the 1st of February 2025, being the day before, was a SATURDAY. STEP 2: move back one year, from 1 February 2025 to 1 February 2024. Count the days in that interval: it runs from 1 February 2024 to 1 February 2025 and therefore CONTAINS 29 February 2024, because 2024 is a leap year. So the interval is 366 days, not 365."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q73",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 73,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "A train starts from station A at 9 AM and reaches station B at 2 PM. Another train starts from station B at 11 AM and reaches station A at 3 PM. On their way, they meet at a point P. The distances from station A to P and from station B to P bear the ratio :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 : 2"
+        },
+        {
+          "id": "b",
+          "text": "2 : 1"
+        },
+        {
+          "id": "c",
+          "text": "2 : 3"
+        },
+        {
+          "id": "d",
+          "text": "3 : 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 2 : 1. Distance A to P is twice distance B to P. Set the distance between the stations as D. Train 1 runs A to B from 9 AM to 2 PM, that is 5 hours, so its speed is D/5. Train 2 runs B to A from 11 AM to 3 PM, that is 4 hours, so its speed is D/4. The head start. Train 2 leaves two hours after train 1. In those two hours train 1 covers 2 × D/5 = 2D/5, so when train 2 starts, the gap between them is D − 2D/5 = 3D/5. Closing the gap."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q74",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 74,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "If x percent of a is same as y percent of b, then what percent of a is z percent of b ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "zx/y"
+        },
+        {
+          "id": "b",
+          "text": "xy/z"
+        },
+        {
+          "id": "c",
+          "text": "yz/x"
+        },
+        {
+          "id": "d",
+          "text": "x/yz"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. zx/y. That is, z per cent of b is (zx/y) per cent of a. Translate the given condition into an equation. 'x percent of a is same as y percent of b' means (x/100) × a = (y/100) × b. The hundreds cancel, leaving xa = yb, and therefore b = xa/y. Now work out what is asked. 'z percent of b' is (z/100) × b = (z/100) × (xa/y) = (zx/y) × (a/100). Read the last expression carefully. It says that the quantity equals (zx/y) hundredths of a, and 'p hundredths of a' is exactly what 'p per cent of a' means."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q75",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 75,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Consider the following Assertion and Reason :\nAssertion : 15% discount on the marked price of an item is more than the discount of 10% on the marked price of the same item and a subsequent (successive) discount of 5%.\nReason : The subsequent (successive) discount is on the discounted amount.\nWhich one of the following is correct with regard to the above Assertion and Reason ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both the assertion and the reason are individually true and the reason is a correct explanation of the assertion."
+        },
+        {
+          "id": "b",
+          "text": "Both the assertion and the reason are individually true, but the reason is not a correct explanation of the assertion."
+        },
+        {
+          "id": "c",
+          "text": "Assertion is true, but Reason is false."
+        },
+        {
+          "id": "d",
+          "text": "Assertion is false, but Reason is true."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Both the assertion and the reason are individually true and the reason is a correct explanation of the assertion. Test each part separately, then test whether the second accounts for the first. THE ASSERTION IS TRUE. Take the marked price as ₹ 100, which is what makes discount arithmetic easy. Single discount of 15 per cent: the customer pays 100 − 15 = ₹ 85, and the discount is ₹ 15. Successive discounts of 10 per cent and then 5 per cent: the first takes the price to ₹ 90; the second is 5 per cent OF 90, that is ₹ 4·50, so the customer pays ₹ 85·50 and the total discount is ₹ 14·50."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q76",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 76,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Three distinct positive integers a, b and c are such that b – a = c – b and a + b + c = 12. What is the maximum number of such possible sets (a, b, c) ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "2"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "4"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. 3. There are exactly three such sets: (1, 4, 7), (2, 4, 6) and (3, 4, 5). Read the first condition. b − a = c − b says the gap from a to b equals the gap from b to c: the three numbers are in ARITHMETIC PROGRESSION, with b in the middle. Rearranged, it gives 2b = a + c. Use the second condition. a + b + c = 12. Substituting a + c = 2b gives 2b + b = 12, so 3b = 12 and b = 4. The middle number is fixed before anything else is decided."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q77",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 77,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "Find the missing term in the following alpha-numeric series :\nC – 24, H – 19, M – 14, ? , W – 4",
+      "options": [
+        {
+          "id": "a",
+          "text": "S – 7"
+        },
+        {
+          "id": "b",
+          "text": "R – 9"
+        },
+        {
+          "id": "c",
+          "text": "S – 18"
+        },
+        {
+          "id": "d",
+          "text": "R – 17"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. R – 9. Treat the letters and the numbers as two separate series running side by side; each moves by five, in opposite directions. THE LETTERS. Convert them to their positions in the alphabet: C = 3, H = 8, M = 13, ? , W = 23. The steps are 3 to 8, and 8 to 13: plus five each time. The next term is 13 + 5 = 18, and the eighteenth letter is R. Check it against the last term: 18 + 5 = 23, which is W, exactly as printed. The letter is R. THE NUMBERS. 24, 19, 14, ? , 4."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q78",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 78,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "How many three-digit numbers are there that have the middle digit as the sum of the first digit and the third digit ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "40"
+        },
+        {
+          "id": "b",
+          "text": "45"
+        },
+        {
+          "id": "c",
+          "text": "50"
+        },
+        {
+          "id": "d",
+          "text": "55"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 45. Name the digits. Let the three-digit number be written as a b c, where a is the hundreds digit, b the tens digit and c the units digit. The condition is b = a + c. The restrictions. Since the number has three digits, a runs from 1 to 9: it cannot be 0. The units digit c runs from 0 to 9. The middle digit b is not free: it is fixed by a and c. But b must itself be a single digit, so a + c cannot exceed 9."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q79",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 79,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "The scores of 16 students in a test are as follows: 19, 4, 17, 7, 15, 2, 18, 11, 15, 17, 19, 4, 3, 2, 6, 9. What is the difference between their arithmetic mean and the median ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1·0"
+        },
+        {
+          "id": "b",
+          "text": "0·8"
+        },
+        {
+          "id": "c",
+          "text": "0·5"
+        },
+        {
+          "id": "d",
+          "text": "0·2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. 0·5. The mean is 10·5, the median is 10, and the difference is 0·5. THE ARITHMETIC MEAN. Add the sixteen scores: 19 + 4 = 23; + 17 = 40; + 7 = 47; + 15 = 62; + 2 = 64; + 18 = 82; + 11 = 93; + 15 = 108; + 17 = 125; + 19 = 144; + 4 = 148; + 3 = 151; + 2 = 153; + 6 = 159; + 9 = 168. The total is 168, and there are 16 scores, so the mean is 168 ÷ 16 = 10·5."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q80",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 80,
+      "sectionId": "quantitative-aptitude-and-reasoning",
+      "topicId": "aptitude-and-reasoning",
+      "language": "en",
+      "prompt": "Two unbiased dice, each marked 1 to 6 on their faces, are rolled simultaneously. What is the probability that the sum of the outcomes on the top faces of both dice is 7 or 10 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0·15"
+        },
+        {
+          "id": "b",
+          "text": "0·20"
+        },
+        {
+          "id": "c",
+          "text": "0·25"
+        },
+        {
+          "id": "d",
+          "text": "0·30"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. 0·25. The sample space. Two distinguishable dice, each with six faces, give 6 × 6 = 36 equally likely outcomes. Treating the dice as distinguishable is essential: (2, 5) and (5, 2) are two different outcomes, and counting them as one is the commonest error in this whole topic. Outcomes with a sum of 7. There are six: (1,6), (2,5), (3,4), (4,3), (5,2) and (6,1)."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q81",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 81,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which one of the following is not a currently existing Scheme under the Employees' Provident Funds and Miscellaneous Provisions Act, 1952 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Employees' Provident Fund Scheme, 1952"
+        },
+        {
+          "id": "b",
+          "text": "Employees' Deposit-Linked Insurance Scheme, 1976"
+        },
+        {
+          "id": "c",
+          "text": "Employees' Pension Scheme, 1995"
+        },
+        {
+          "id": "d",
+          "text": "Employees' Family Pension Scheme, 1971"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Employees' Family Pension Scheme, 1971. The item asks which Scheme is not in force. The Act pays nothing itself; it empowers the Central Government to frame Schemes, and three are in force, each under its own section: the Employees' Provident Fund Scheme, 1952 under section 5; the Employees' Pension Scheme, 1995 under section 6A; and the Employees' Deposit-Linked Insurance Scheme, 1976 under section 6C. The 1971 Scheme was framed under section 6A as first inserted in 1971, and it paid only a family pension on death in service."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q82",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 82,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "The Employees' Provident Funds and Miscellaneous Provisions Act, 1952, does not apply to which one of the following establishments registered under the Co-operative Societies Act, 1912 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Establishments employing fewer than 50 persons and operating without the aid of power."
+        },
+        {
+          "id": "b",
+          "text": "Establishments employing fewer than 70 persons and operating with the aid of power."
+        },
+        {
+          "id": "c",
+          "text": "Establishments employing more than 50 persons or operating without the aid of power."
+        },
+        {
+          "id": "d",
+          "text": "Establishments employing fewer than 20 persons or operating without the aid of power."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Establishments employing fewer than 50 persons and operating without the aid of power. Section 16(1)(a) says the Act shall not apply 'to any establishment registered under the Co-operative Societies Act, 1912 (2 of 1912), or under any other law for the time being in force in any State relating to co-operative societies, employing less than fifty persons and working without the aid of power'. The item is built from three parts of that clause. The threshold is fifty, not twenty or seventy. The comparator is less than fifty, so a society of fifty or more is covered."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q83",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 83,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Mr. X earns wages of ₹ 20,000 per month. What will be the contributions to the ESI Scheme under the Employees' State Insurance Act, 1948 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Employer's contribution ₹ 350; Employees' contribution ₹ 950"
+        },
+        {
+          "id": "b",
+          "text": "Employer's contribution ₹ 650; Employees' contribution ₹ 150"
+        },
+        {
+          "id": "c",
+          "text": "Employer's contribution ₹ 950; Employees' contribution ₹ 350"
+        },
+        {
+          "id": "d",
+          "text": "Employer's contribution ₹ 150; Employees' contribution ₹ 650"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Employer's contribution ₹ 650; Employees' contribution ₹ 150. First, coverage. Rule 50 of the ESI (Central) Rules, 1950 sets the wage ceiling at ₹ 21,000 a month since 1 January 2017. Mr. X's ₹ 20,000 is under it, so he is an employee under section 2(9) and contributions are due on his whole wage. Second, the rates. Contributions are payable under section 39 at rates set in rule 51. From 1 July 2019: employer 3.25 per cent, employee 0.75 per cent, total 4 per cent. Employer: 3.25% × 20,000 = ₹ 650. Employee: 0.75% × 20,000 = ₹ 150. Total ₹ 800."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q84",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 84,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which one of the following is not a benefit provided to an employee under the Employees' State Insurance Act, 1948 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sickness benefit"
+        },
+        {
+          "id": "b",
+          "text": "Maternity benefit"
+        },
+        {
+          "id": "c",
+          "text": "Disablement benefit"
+        },
+        {
+          "id": "d",
+          "text": "Health benefit"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Health benefit. The item asks which is not a benefit. Section 46(1) is a closed list of six: (a) sickness benefit, (b) maternity benefit, (c) disablement benefit, (d) dependants' benefit, (e) medical benefit, (f) funeral expenses. 'Health benefit' is not among them. The benefit that delivers health care is called medical benefit: medical treatment for and attendance on insured persons, through the Corporation's dispensaries, hospitals and panel practitioners, and it extends to the family."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q85",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 85,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Consider the following statements in reference to the Payment of Wages Act, 1936 :\n1. Wages may be paid in current coins.\n2. Wage period can be fixed for weekly payment.\n3. Wages are to be paid before the expiry of the seventh day after the last day of the wage period in establishments employing more than 1000 persons.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 and 2 only"
+        },
+        {
+          "id": "b",
+          "text": "1 only"
+        },
+        {
+          "id": "c",
+          "text": "2 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2 and 3"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1 and 2 only. Statement 1 is correct. Section 6 says all wages shall be paid in current coin or currency notes, by cheque, or by credit to the employee's bank account. Coin is the first mode named. Statement 2 is correct. Section 4 requires wage-periods to be fixed and says none shall exceed one month. That is only a ceiling, so daily, weekly and fortnightly periods are lawful. Statement 3 is wrong; it is inverted."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q86",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 86,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which of the following deductions from wages can be made under the Payment of Wages Act, 1936 ?\n1. Deductions for amenities and services supplied by the employer\n2. Deductions for recovery of advances\n3. Deductions for payments to co-operative societies\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 and 3 only"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1, 2 and 3"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. 1, 2 and 3. Section 7(1) of the Payment of Wages Act, 1936 says wages shall be paid without deductions of any kind except those the Act authorises. Section 7(2) is the list of authorised heads, and all three entries are on it. Entry 1 is section 7(2)(e): deductions for amenities and services supplied by the employer, as the appropriate Government or a specified officer authorises. Entry 2 is section 7(2)(f): recovery of advances of whatever nature, or adjustment of over-payments of wages."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q87",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 87,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Loss of one eye without complication, the other being normal, is considered as what kind of injury under Schedule I of the Employees' Compensation Act, 1923 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Permanent total disablement"
+        },
+        {
+          "id": "b",
+          "text": "Permanent partial disablement"
+        },
+        {
+          "id": "c",
+          "text": "Temporary partial disablement"
+        },
+        {
+          "id": "d",
+          "text": "Will be decided based on medical examination"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Permanent partial disablement. Schedule I to the Employees' Compensation Act, 1923 has two parts. Part I lists six injuries deemed to cause permanent total disablement, each at 100 per cent loss of earning capacity. Its only eye entry is loss of sight so severe that the claimant cannot do any work for which eyesight is essential. Part II lists injuries deemed to cause permanent partial disablement, each with a percentage. Serial 25 is 'Loss of one eye, without complication, the other being normal': 40 per cent."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q88",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 88,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "A person ‘X’ , aged 48 years, was working in a mine where he met a fatal accident while working underground. He was receiving monthly wage of ₹ 12,000 when this unfortunate incident occurred. What is the amount of compensation payable to him under the Employees' Compensation Act, 1923 ? (Relevant factor being 159·80)",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹ 6,40,680"
+        },
+        {
+          "id": "b",
+          "text": "₹ 8,30,700"
+        },
+        {
+          "id": "c",
+          "text": "₹ 9,58,800"
+        },
+        {
+          "id": "d",
+          "text": "₹ 10,43,760"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. ₹ 9,58,800. Death is governed by section 4(1)(a): 50 per cent of monthly wages multiplied by the relevant factor, or ₹ 1,20,000, whichever is more. The Act applies: a person employed underground in a mine is an employee under Schedule II, and the accident arose out of and in the course of his employment, so section 3 makes the employer liable. The wage: section 4(1B) lets the Central Government notify the monthly wage to be used, ₹ 15,000 by S.O. 71(E) of 3 January 2020."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q89",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 89,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "In which one of the following judgments did the Supreme Court lay down the ‘Triple test’ in respect of the definition of ‘industry’ under the Industrial Disputes Act, 1947 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "State of Bombay v. the Hospital Mazdoor Sabha, AIR 1960 SC 610"
+        },
+        {
+          "id": "b",
+          "text": "Bangalore Water Supply and Sewerage Board v. R. Rajappa, AIR 1978 SC 548"
+        },
+        {
+          "id": "c",
+          "text": "State of U.P. v. Jai Bir Singh, (2005)5 SCC 1"
+        },
+        {
+          "id": "d",
+          "text": "M/s Bharti Airtel Limited v. A.S. Raghavendra [Civil Appeal No. 5187 of 2023]"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Bangalore Water Supply and Sewerage Board v. R. Rajappa, AIR 1978 SC 548. R. Rajappa, AIR 1978 SC 548. A seven-judge Bench laid down the triple test here for 'industry' under section 2(j) of the Industrial Disputes Act, 1947. The definition ('any business, trade, undertaking, manufacture or calling of employers', and more) is so circular that its limits had to be set by the courts."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q90",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 90,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which one of the following industries is not a public utility service under the First Schedule of the Industrial Disputes Act, 1947 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chemical Fertilizer Industry"
+        },
+        {
+          "id": "b",
+          "text": "Pyrites Mining"
+        },
+        {
+          "id": "c",
+          "text": "Manufacturing of Alumina and Aluminium"
+        },
+        {
+          "id": "d",
+          "text": "Tea Plantation"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Tea Plantation. The item asks which industry is not on the list. The First Schedule to the Industrial Disputes Act, 1947 lists industries the appropriate Government may declare public utility services under section 2(n)(vi), by notification, if public emergency or public interest requires, for up to six months at a time. Options (a), (b) and (c) are all entries: Pyrites Mining at 20, Manufacturing of Alumina and Aluminium at 30, and Chemical Fertilizer industry at 33. Tea plantation appears nowhere."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q91",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 91,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "The mandate of giving a notice of six weeks as provided under the Industrial Disputes Act, 1947 is/are applicable to which of the following categories of people ?\n1. Workmen employed in public utility service, before going for a strike\n2. Employers carrying out public utility service, before declaring lock-out\n3. Workmen employed in any service, before going for a strike\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "1 only"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. 1 and 2. The six-week notice is in section 22 of the Industrial Disputes Act, 1947, which applies only to public utility services but binds both sides. Under section 22(1), no person employed in a public utility service shall go on strike in breach of contract (a) without giving notice of strike within six weeks before striking, (b) within fourteen days of giving such notice, (c) before the date specified in it, or (d) during conciliation before a conciliation officer and seven days after."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q92",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 92,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "In which of the following situations will gratuity be payable to Mr. ‘X’ under the Payment of Gratuity Act, 1972 ?\n1. Mr. ‘X’ resigns from the industry after rendering continuous service for six years\n2. Mr. ‘X’ dies due to an accident in the industry after rendering continuous service for two years\n3. Mr. ‘X’ retires from the industry after rendering continuous service for five years\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 only"
+        },
+        {
+          "id": "b",
+          "text": "1, 2 and 3"
+        },
+        {
+          "id": "c",
+          "text": "1 and 3 only"
+        },
+        {
+          "id": "d",
+          "text": "1 and 2 only"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 1, 2 and 3. Section 4(1) of the Payment of Gratuity Act, 1972: gratuity is payable on termination after continuous service of not less than five years, (a) on superannuation, (b) on retirement or resignation, or (c) on death or disablement due to accident or disease. The first proviso says five years' service 'shall not be necessary' where termination is due to death or disablement."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q93",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 93,
+      "sectionId": "industrial-relations-and-labour-laws",
+      "topicId": "labour-laws-and-industrial-relations",
+      "language": "en",
+      "prompt": "Which one of the following is not a right provided to a registered Trade Union under Chapter III of the Trade Unions Act, 1926 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Constitution of a separate fund for political purposes"
+        },
+        {
+          "id": "b",
+          "text": "Giving membership to a person aged 17 years"
+        },
+        {
+          "id": "c",
+          "text": "Committing a tortious act in contemplation of a trade dispute, by an agent of the Trade Union, without the knowledge of the executive of Trade Union"
+        },
+        {
+          "id": "d",
+          "text": "Making changes in the employment contract through an act done in contemplation of a trade dispute"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Making changes in the employment contract through an act done in contemplation of a trade dispute. The item asks which is not a right under Chapter III (sections 15 to 28, 'Rights and Liabilities of Registered Trade Unions'). Three options map onto a section; this one maps onto none. Section 18(1) gives an immunity from suit: no civil suit lies against a registered union, its office-bearers or members for an act in contemplation or furtherance of a trade dispute 'on the ground only' that it induces a breach of a contract of employment or interferes with another's trade or labour."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q94",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 94,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "In which one of the following circumstances, can Ms. ‘X’, who is a government servant not claim maternity benefit of twenty-six weeks as prescribed under the Maternity Benefit Act, 1961 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "She has one surviving child and is a commissioning mother"
+        },
+        {
+          "id": "b",
+          "text": "She has one surviving child and acts as a surrogate"
+        },
+        {
+          "id": "c",
+          "text": "She has no surviving child and is a commissioning mother"
+        },
+        {
+          "id": "d",
+          "text": "She has no surviving child and faces a miscarriage"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. She has no surviving child and faces a miscarriage. Miscarriage fails on every reading. Under the Maternity Benefit Act, 1961 it falls outside the twenty-six-week rule altogether: section 9 gives six weeks' leave with wages after a miscarriage or medical termination, whatever the number of surviving children. The stem calls Ms. 'X' a government servant, which brings in the Central Civil Services (Leave) Rules, 1972. Rule 43 gives 180 days' maternity leave to a woman with fewer than two surviving children."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q95",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 95,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "How many nursing breaks does the Maternity Benefit Act, 1961 prescribe for a woman who returns to work after her delivery ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two breaks in addition to the interval for rest allowed to her"
+        },
+        {
+          "id": "b",
+          "text": "Two breaks within the interval for rest allowed to her"
+        },
+        {
+          "id": "c",
+          "text": "Three breaks in addition to the interval for rest allowed to her"
+        },
+        {
+          "id": "d",
+          "text": "One break within the interval for rest allowed to her"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Two breaks in addition to the interval for rest allowed to her. Section 11 of the Maternity Benefit Act, 1961 settles both halves: every woman who returns to duty after delivery shall, 'in addition to the interval for rest' allowed to her, be allowed two breaks of the prescribed duration for nursing the child until it is fifteen months old. The 'in addition' is the substance. Every worker already has a rest interval; section 55 of the Factories Act, 1948, for instance, requires at least half an hour after five hours of work."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q96",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 96,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "The principle of inventory valuation – “cost or net realisable value, whichever is lower” is based on :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Accrual Concept"
+        },
+        {
+          "id": "b",
+          "text": "Matching Concept"
+        },
+        {
+          "id": "c",
+          "text": "Money Measurement Concept"
+        },
+        {
+          "id": "d",
+          "text": "Convention of Conservatism"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Convention of Conservatism. The rule is the textbook application of conservatism, or prudence: anticipate no profit, but provide for all possible losses. Say an item cost ₹ 100. If it could now sell for ₹ 130, the unrealised gain of ₹ 30 is not recognised; stock stays at ₹ 100 until the goods are sold. If it could sell for only ₹ 80, the loss of ₹ 20 is recognised at once and stock is written down to ₹ 80. Gains wait and losses are booked immediately, and only conservatism treats the two differently."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q97",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 97,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following is not a ‘fundamental accounting assumption’ in the preparation of financial statements ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Matching concept"
+        },
+        {
+          "id": "b",
+          "text": "Going concern"
+        },
+        {
+          "id": "c",
+          "text": "Accrual"
+        },
+        {
+          "id": "d",
+          "text": "Consistency"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Matching concept. The item asks which is not a fundamental accounting assumption, a term with fixed content. AS 1, Disclosure of Accounting Policies, names exactly three. Going concern: the enterprise is normally viewed as continuing in operation for the foreseeable future, with neither the intention nor the need to liquidate or materially curtail its operations. Consistency: accounting policies stay the same from one period to another."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q98",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 98,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following is a revenue expenditure ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Overhaul expenses of a second hand machinery purchased"
+        },
+        {
+          "id": "b",
+          "text": "Legal fees to acquire a property"
+        },
+        {
+          "id": "c",
+          "text": "Amount spent for replacement of worn-out portion of a machine"
+        },
+        {
+          "id": "d",
+          "text": "Expenses in connection with obtaining a license for running the cinema hall"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Amount spent for replacement of worn-out portion of a machine. The test is whether spending brings in or enhances an enduring benefit, or merely maintains one already there. Capital expenditure acquires a fixed asset, brings it into working condition, or adds to its capacity or life, and it goes to the balance sheet. Revenue expenditure is incurred in ordinary business, its benefit is used up within the period, and it is charged to profit and loss. Replacing a worn-out part is the classic revenue item."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q99",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 99,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "When purchase of an asset is treated as an expense, in the accounting context, it is called :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Error of principle"
+        },
+        {
+          "id": "b",
+          "text": "Error of omission"
+        },
+        {
+          "id": "c",
+          "text": "Error of commission"
+        },
+        {
+          "id": "d",
+          "text": "Compensating error"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Error of principle. Treating an asset purchase as an expense debits a revenue account where a capital account belonged. The entry made is, say, Repairs A/c Dr. To Cash; the entry due was Machinery A/c Dr. To Cash. Both are complete double entries of the right amount; only the class of account is wrong. Two consequences follow. The trial balance still agrees, because it tests only arithmetical equality, so the error can reach the final accounts unnoticed."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q100",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 100,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "In accounting context, which one of the following statements is correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reserve created is a charge against profits."
+        },
+        {
+          "id": "b",
+          "text": "Capital reserves are normally created out of distributable profits."
+        },
+        {
+          "id": "c",
+          "text": "General reserve can be used only for some specific purposes."
+        },
+        {
+          "id": "d",
+          "text": "‘Provision’ is a charge against profit."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. ‘Provision’ is a charge against profit. The item turns on the line between a charge against profit and an appropriation of profit. A charge must be deducted in arriving at profit. It is debited to the profit and loss account, made whether or not there are profits, and not discretionary. A provision is exactly that: an amount written off or retained for depreciation, renewals or loss in asset value, or for a known liability whose amount cannot be determined with substantial accuracy."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q101",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 101,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following statements is correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Agreement of trial balance is a conclusive proof of the accuracy."
+        },
+        {
+          "id": "b",
+          "text": "Suspense account opened in a trial balance is a permanent account."
+        },
+        {
+          "id": "c",
+          "text": "At the end of the accounting year, all the nominal accounts of the ledger book are balanced."
+        },
+        {
+          "id": "d",
+          "text": "A ledger is known as the principal book of accounts."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. A ledger is known as the principal book of accounts. The journal and the subsidiary books (purchases day book, sales day book, returns books, bills books, cash book) are books of original entry: each transaction is recorded there first, in date order. From them the entries are posted to the ledger, where they are grouped by account, one for each customer, supplier, asset, expense and item of income."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q102",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 102,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following statements is not correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Capital account has a debit balance."
+        },
+        {
+          "id": "b",
+          "text": "Discount column of cash book records cash discount."
+        },
+        {
+          "id": "c",
+          "text": "Under traditional approach, rent outstanding is a personal account."
+        },
+        {
+          "id": "d",
+          "text": "Cash sales are not recorded in the sales day book."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Capital account has a debit balance. The item asks which statement is not correct. Under the business entity concept the business is separate from its owner, so capital introduced is a liability of the business to him. It is credited when introduced and with profit and interest on capital, and debited with drawings and losses. Normally the credits win, so the capital account has a credit balance on the liabilities side."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q103",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 103,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "Which one of the following is correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Operating profit = Net profit – Non-operating expenses – Non-operating incomes"
+        },
+        {
+          "id": "b",
+          "text": "Operating profit = Net profit + Non-operating expenses + Non-operating incomes"
+        },
+        {
+          "id": "c",
+          "text": "Operating profit = Net profit + Non-operating expenses – Non-operating incomes"
+        },
+        {
+          "id": "d",
+          "text": "Operating profit = Net profit – Non-operating expenses + Non-operating incomes"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Operating profit = Net profit + Non-operating expenses – Non-operating incomes. All four options use the same three terms; only the two signs differ. Operating profit is profit from the main trading activity, and net profit is what remains after everything, so: Net profit = Operating profit – Non-operating expenses + Non-operating incomes. To go back from net to operating profit, undo each step: add back the non-operating expenses that were subtracted, and take out the non-operating incomes that were added. Check with numbers."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q104",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 104,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following costs is generally not included in computing the cost of inventory ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Administration overheads"
+        },
+        {
+          "id": "b",
+          "text": "All cost of purchase"
+        },
+        {
+          "id": "c",
+          "text": "Normal wastage of materials"
+        },
+        {
+          "id": "d",
+          "text": "Storage cost assuming a special storage is required as part of production process"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Administration overheads. The item asks which cost is not included, and AS 2, Valuation of Inventories, answers it. The cost of inventories comprises the costs of purchase, the costs of conversion, and other costs incurred in bringing the inventories to their present location and condition. A cost enters inventory only if it was needed to get the goods to where and what they are."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q105",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 105,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following will be the adjustment journal entry if the rent received in advance is ₹ 2,000 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Debit profit and loss account and Credit rent account"
+        },
+        {
+          "id": "b",
+          "text": "Debit rent received account and Credit rent received in advance account"
+        },
+        {
+          "id": "c",
+          "text": "Debit rent received in advance account and Credit rent received account"
+        },
+        {
+          "id": "d",
+          "text": "Debit rent account and Credit profit and loss account"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Debit rent received account and Credit rent received in advance account. Rent received in advance is income collected but not yet earned. During the year the whole receipt was credited to the rent received account, a nominal account. At the year end ₹ 2,000 of it belongs to the next period, so two things must happen. This year's income must fall by ₹ 2,000: debit the rent received account, since an income account is reduced by a debit. A liability of ₹ 2,000 must arise, because the tenant has paid for use not yet given: credit the rent received in advance account."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q106",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 106,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "In case of contract of insurance, the principle which states that it is the duty of the insured to take reasonable steps to minimize the loss or damage to the insured property is called :",
+      "options": [
+        {
+          "id": "a",
+          "text": "Principle of Subrogation"
+        },
+        {
+          "id": "b",
+          "text": "Principle of Utmost Good Faith"
+        },
+        {
+          "id": "c",
+          "text": "Principle of Co-operation"
+        },
+        {
+          "id": "d",
+          "text": "Principle of Mitigation"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Principle of Mitigation. The duty in the stem, taking reasonable steps to minimise loss or damage to the insured property, is the principle of mitigation, also called loss minimisation. When a loss occurs, the insured may not stand by and let it grow because the property is insured. He must act as a prudent uninsured person would: put out the fire, call the fire brigade, move undamaged stock out of the flood, secure a forced door, protect the salvage from the weather."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q107",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 107,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which one of the following is not a Contract of Indemnity ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Contract of Fire Insurance"
+        },
+        {
+          "id": "b",
+          "text": "Contract of Life Insurance"
+        },
+        {
+          "id": "c",
+          "text": "Contract of Marine Insurance"
+        },
+        {
+          "id": "d",
+          "text": "Contract of Motor Insurance"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Contract of Life Insurance. The item asks which is not a contract of indemnity. Indemnity makes good an actual loss and no more: the insured is put back where he was just before the loss. If a warehouse insured for ₹ 50 lakh suffers ₹ 12 lakh of fire damage, the claim is ₹ 12 lakh. Fire, marine and motor insurance work this way. Life insurance cannot, because human life cannot be valued in money."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q108",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 108,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which one of the following statements about audit documentation is not correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Audit documentation includes audit programmes."
+        },
+        {
+          "id": "b",
+          "text": "Audit file and audit documentation are the same."
+        },
+        {
+          "id": "c",
+          "text": "Audit documentation includes summaries of significant matters."
+        },
+        {
+          "id": "d",
+          "text": "Audit documentation may be recorded on paper or electronic or any other media."
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Audit file and audit documentation are the same. The item asks which statement is not correct. SA 230, Audit Documentation, defines the two terms separately. Audit documentation is the record of audit procedures performed, relevant audit evidence obtained, and conclusions reached; it is sometimes called working papers. An audit file is one or more folders or other storage media, physical or electronic, containing the records that make up the documentation for a specific engagement. The documentation is the content; the file is the container."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q109",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 109,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "In the context of auditing, the primary objective of vouching is :",
+      "options": [
+        {
+          "id": "a",
+          "text": "To detect errors in financial statements"
+        },
+        {
+          "id": "b",
+          "text": "To evaluate internal controls"
+        },
+        {
+          "id": "c",
+          "text": "To verify the authenticity of transactions"
+        },
+        {
+          "id": "d",
+          "text": "To assess management performance"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. To verify the authenticity of transactions. Vouching is examining the documentary evidence behind an entry in the books. A voucher is any such evidence: invoice, receipt, counterfoil, contract, minute, bank statement, goods received note. The auditor traces the entry to its voucher and asks whether the transaction is genuine; is the entity's own and not, say, a director's personal expense; was properly authorised; is correctly recorded in amount, date, account and period; and rests on evidence not altered, duplicated or used before."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q110",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 110,
+      "sectionId": "general-accounting-principles",
+      "topicId": "accounting-and-financial-statements",
+      "language": "en",
+      "prompt": "Which one of the following is not the objective of verification in auditing ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Checking the historical accuracy of accounts"
+        },
+        {
+          "id": "b",
+          "text": "Verification of the existence of the assets"
+        },
+        {
+          "id": "c",
+          "text": "Verification of the valuation of the assets"
+        },
+        {
+          "id": "d",
+          "text": "Verification of the authority of the acquisition of the assets"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. Checking the historical accuracy of accounts. The item asks which is not an objective of verification. Verification is the auditor's satisfaction about the assets and liabilities in the balance sheet at the year end. Its objectives are existence, ownership and title (including the authority for acquisition), valuation, possession, and freedom from encumbrance, with presentation and disclosure added in modern formulations."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q111",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 111,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Shri Jatin Goswami, a Padma Bhushan awardee in the year 2025, is an exponent of which one of the following dance forms ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bharatanatyam"
+        },
+        {
+          "id": "b",
+          "text": "Sattriya"
+        },
+        {
+          "id": "c",
+          "text": "Kathakali"
+        },
+        {
+          "id": "d",
+          "text": "Kathak"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Sattriya. Shri Jatin Goswami, widely addressed as Nrityacharya, is the foremost exponent of Sattriya, the classical dance of Assam, and was among the 2025 Padma Bhushan awardees for Art, from Assam. He trained in, taught and choreographed the form, carried it across India and abroad, and was among those whose advocacy won it classical status. He received the Sangeet Natak Akademi Award in 2004 and the Padma Shri in 2008."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q112",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 112,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Two Indian Serviceman were posthumously conferred with the Dag Hammarskjöld medal in the year 2025 by which one of the following international organisations ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "United Nations Organization (UNO)"
+        },
+        {
+          "id": "b",
+          "text": "Organization for Security and Co-operation in Europe (OSCE)"
+        },
+        {
+          "id": "c",
+          "text": "Nordic Defence Cooperation (NORDEFCO)"
+        },
+        {
+          "id": "d",
+          "text": "Stockholm International Peace Research Institute (SIPRI)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. United Nations Organization (UNO). The Dag Hammarskjöld Medal is a United Nations award, created by Security Council resolution 1121 of 1997. It honours, posthumously, military personnel, police and civilians who lose their lives in a UN peacekeeping operation, and is presented each year at UN Headquarters in New York on 29 May, the International Day of United Nations Peacekeepers."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q113",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 113,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Consider the following statements :\n1. Space Exploration Technologies Corp. is commonly known as SpaceX.\n2. ‘Falcon’ is a space vehicle developed by SpaceX whereas ‘Dragon’ is a space vehicle developed by ‘NASA’.\nWhich of the statements given above is/are correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. 1 only. Statement 1 is correct. Space Exploration Technologies Corp. is the company's registered name, and SpaceX its universal contraction. Elon Musk founded it in 2002, and it is headquartered at Starbase in Texas. Statement 2 is wrong in its second half. Falcon is SpaceX's family of launch vehicles (Falcon 1, Falcon 9, Falcon Heavy), but Dragon is also SpaceX's."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q114",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 114,
+      "sectionId": "science-and-computer",
+      "topicId": "science-tech-and-computing",
+      "language": "en",
+      "prompt": "Which of the following statements relating to 2026 FIFA Men's Football World Cup is/are correct ?\n1. USA, Mexico and Canada will jointly host the event.\n2. 48 teams shall participate in the event.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Both 1 and 2. Statement 1 is correct. The 2026 tournament was awarded in June 2018 to the United Bid of Canada, Mexico and the United States, which beat Morocco at the FIFA Congress in Moscow. It is the first World Cup with three hosts. Most matches, including the final, are in the United States, and Mexico becomes the first country to host or co-host the men's World Cup three times, after 1970 and 1986. Statement 2 is correct."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q115",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 115,
+      "sectionId": "indian-polity",
+      "topicId": "constitution-and-governance",
+      "language": "en",
+      "prompt": "Prime Minister Paetongtarn Shinawatra was removed by Thailand's Constitutional Court in the year 2025 over a leaked phone call with a senior statesperson of which neighbouring country ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Myanmar"
+        },
+        {
+          "id": "b",
+          "text": "Cambodia"
+        },
+        {
+          "id": "c",
+          "text": "Laos"
+        },
+        {
+          "id": "d",
+          "text": "Vietnam"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. Cambodia. The leaked call was with Hun Sen, Cambodia's former Prime Minister and President of its Senate. After a border clash between Thai and Cambodian forces in late May 2025, Paetongtarn telephoned him on 15 June 2025 to calm matters. The recording leaked on 18 June. She called him 'uncle' and spoke of a Thai regional army commander in terms her critics read as disloyal to her own military."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q116",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 116,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which of the following statements relating to the ‘Scheme for Promotion of Registration of Employers and Employees (SPREE) 2025’ is/are correct ?\n1. SPREE is approved by the Employees' State Insurance Corporation (ESIC).\n2. SPREE provides a one-time opportunity for unregistered employers and employees – including contractual and temporary workers.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Both 1 and 2. Both statements come almost word for word from the scheme's announcement. Statement 1 is correct. The Scheme for Promotion of Registration of Employers and Employees, 2025 was approved by the Employees' State Insurance Corporation, the body constituted under section 3 of the Employees' State Insurance Act, 1948, at a meeting of the Corporation, which the Union Minister for Labour and Employment chairs. It ran from 1 July to 31 December 2025, extended by a month to 31 January 2026."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q117",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 117,
+      "sectionId": "current-events-and-general-knowledge",
+      "topicId": "general-knowledge-and-current-affairs",
+      "language": "en",
+      "prompt": "‘Zero Defect, Zero Effect’ is an initiative of which one among the following Ministries of the Government of India ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ministry of Heavy Industries"
+        },
+        {
+          "id": "b",
+          "text": "Ministry of Education"
+        },
+        {
+          "id": "c",
+          "text": "Ministry of Skill Development and Entrepreneurship"
+        },
+        {
+          "id": "d",
+          "text": "Ministry of Micro, Small and Medium Enterprises"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "derived",
+      "explanation": "D. Ministry of Micro, Small and Medium Enterprises. 'Zero Defect, Zero Effect' is the idea behind the ZED certification scheme of the MSME ministry. The phrase entered policy in the Prime Minister's Independence Day address of 2014 as the standard Indian manufacturing should hold itself to. Zero Defect is about quality: products that leave no defect for a customer, or an importing country, to reject."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q118",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 118,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which of the following statements relating to the recent steps taken by the “Employees' Provident Fund Organization (EPFO)” is/are correct ?\n1. EPFO has enhanced member services by increasing the auto-settlement limit for advance claims from the existing ₹ 1 lakh to ₹ 3 lakh.\n2. EPFO first introduced auto-settlement of advance claims during the COVID-19 pandemic.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither I nor 2"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "derived",
+      "explanation": "B. 2 only. Statement 1 is wrong in one figure. The limit did start at ₹ 1 lakh, but the announcement of 24 June 2025 raised it to ₹ 5 lakh, not ₹ 3 lakh, with claims disbursed within three days of submission. There was no ₹ 3 lakh step: the limit ran from ₹ 50,000 to ₹ 1 lakh and then to ₹ 5 lakh. Statement 2 is correct. Auto-settlement was introduced during the COVID-19 pandemic to get money to members quickly, and was later extended to advances for illness, education, marriage and housing."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q119",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 119,
+      "sectionId": "social-security",
+      "topicId": "social-security-schemes-and-acts",
+      "language": "en",
+      "prompt": "Which of the following statements relating to the recent steps taken by the Government of India under the ‘Employment Linked Incentive (ELI) Scheme’ is/are correct ?\n1. ELI Scheme has an outlay of about ₹ 1 lakh crore.\n2. Establishments registered with the EPFO are required to hire at least two additional employees (with fewer than 50 employees) or five additional employees (with 50 or more employees), on a sustained basis for at least six months, to avail benefits under the ELI Scheme.\nSelect the answer using the codes given below :",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 only"
+        },
+        {
+          "id": "b",
+          "text": "2 only"
+        },
+        {
+          "id": "c",
+          "text": "Both 1 and 2"
+        },
+        {
+          "id": "d",
+          "text": "Neither 1 nor 2"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "derived",
+      "explanation": "C. Both 1 and 2. Statement 1 is correct. The Union Cabinet approved the Employment Linked Incentive Scheme on 1 July 2025 with an outlay of ₹ 99,446 crore, which is 'about ₹ 1 lakh crore'; the hedge is what makes the statement accurate. Statement 2 is correct and reproduces Part B almost word for word. EPFO-registered establishments must hire at least two additional employees if they have fewer than 50 employees, or at least five if they have 50 or more, sustained for at least six months."
+    },
+    {
+      "id": "upsc-epfo-2025-rt-q120",
+      "sourcePaperId": "upsc-epfo-2025-rt",
+      "sourceQuestionNumber": 120,
+      "sectionId": "indian-economy",
+      "topicId": "economy-and-development",
+      "language": "en",
+      "prompt": "The Union Cabinet had approved a new Framework on Currency Swap Arrangement with which regional bloc for the period 2024 – 2027 ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "South Asian Association for Regional Cooperation (SAARC)"
+        },
+        {
+          "id": "b",
+          "text": "African Union (AU)"
+        },
+        {
+          "id": "c",
+          "text": "Association of Southeast Asian Nations (ASEAN)"
+        },
+        {
+          "id": "d",
+          "text": "European Union (EU)"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "derived",
+      "explanation": "A. South Asian Association for Regional Cooperation (SAARC). The Framework on Currency Swap Arrangement for 2024 to 2027 is the SAARC currency swap framework. A central bank short of foreign exchange for an import bill, a maturing obligation or a balance-of-payments squeeze can draw a foreign currency from a partner central bank against its own, agreeing to reverse the exchange at a set date and rate. It is a backstop line of liquidity, not aid. The facility began on 15 November 2012 with India as provider and is renewed in three-year frameworks."
+    }
+  ]
+}

@@ -1,16 +1,68 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
+import { prismaRead } from './db.js';
+import { registerTypingPracticeRoutes } from './routes/typing-practice.js';
+import { registerTypingAttemptsRoutes } from './routes/typing-attempts.js';
+import { registerTypingLeaderboardRoutes } from './routes/typing-leaderboard.js';
+import { registerTypingExamRoutes } from './routes/typing-exams.js';
 import { registerHealthRoute } from './routes/health.js';
+import { createPublicJobsCache } from './lib/public-jobs-cache.js';
+import { createPublicPapersCache } from './lib/public-papers-cache.js';
 import { registerPublicRoutes } from './routes/public.js';
+import { registerPublicPapersRoutes } from './routes/papers.js';
+import { registerMockTestRoutes } from './routes/mock-tests.js';
 import { handleMatch } from './routes/match.js';
 import { handleExplain } from './routes/explain.js';
 import { handleIngest } from './routes/ingest.js';
 import { registerReviewDraftRoutes } from './routes/review-drafts.js';
+import {
+  registerSyncRetryRoutes,
+  type SyncRetryRouteDeps,
+} from './routes/sync-retry.js';
+import {
+  registerImportJobsRoutes,
+  type ImportJobsRouteDeps,
+} from './routes/import-jobs.js';
+import {
+  registerImportPapersRoutes,
+  type ImportPapersRouteDeps,
+} from './routes/import-papers.js';
+import {
+  registerImportMockTestsRoutes,
+  type ImportMockTestsRouteDeps,
+} from './routes/import-mock-tests.js';
+import {
+  registerExamUpdatesRoutes,
+  type ExamUpdatesRouteDeps,
+} from './routes/exam-updates.js';
 import { registerProfileRoutes } from './routes/profile.js';
+import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
+import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
+import { registerAdminAdCampaignRoutes } from './routes/admin-ad-campaigns.js';
+import {
+  registerAdDeliveryRoutes,
+  registerDirectAdDeliveryRoutes,
+} from './routes/ad-delivery.js';
+import { registerAdDeliveryMediaRoutes } from './routes/ad-delivery-media.js';
+import {
+  isIsolatedAdDeliveryDatabase,
+  placePilotAd,
+  recordPilotAd,
+} from './lib/ad-delivery-pilot.js';
+import {
+  placeDirectAd,
+  recordDirectAdEvent,
+} from './lib/ad-delivery-service.js';
+import {
+  registerRazorpayLiveWebhook,
+  registerRazorpayTestWebhook,
+} from './routes/razorpay-test-webhook.js';
+import { registerAdDraftRoutes } from './routes/ad-drafts.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
 import { readAuthConfig } from './auth/config.js';
 import { registerAuthRoutes } from './auth/routes.js';
 import { requireSession } from './auth/require-session.js';
+import { createAuthSecondaryStorage } from './auth/secondary-storage.js';
 import { requireIngestToken } from './auth/require-ingest-token.js';
 import {
   logSecurityEvent,
@@ -23,6 +75,13 @@ export function buildApp(
   auth?: AppAuth,
   env: NodeJS.ProcessEnv = process.env,
   database?: Parameters<typeof registerPublicRoutes>[1],
+  typingDatabase?: Parameters<typeof registerTypingPracticeRoutes>[1],
+  examCatalogue?: Parameters<typeof registerTypingExamRoutes>[1],
+  adminDeps?: SyncRetryRouteDeps &
+    ImportJobsRouteDeps &
+    ImportPapersRouteDeps &
+    ImportMockTestsRouteDeps &
+    ExamUpdatesRouteDeps,
 ) {
   const app = Fastify({
     ...safeLoggingOptions,
@@ -57,13 +116,96 @@ export function buildApp(
   });
 
   registerHealthRoute(app);
-  registerPublicRoutes(app, database);
+  const publicJobsCache = env.JOBS_REDIS_URL
+    ? createPublicJobsCache(env.JOBS_REDIS_URL)
+    : undefined;
+  if (publicJobsCache) {
+    app.addHook('onClose', (_app, done) => {
+      publicJobsCache.close();
+      done();
+    });
+  }
+  const publicPapersCache = env.JOBS_REDIS_URL
+    ? createPublicPapersCache(env.JOBS_REDIS_URL)
+    : undefined;
+  if (publicPapersCache) {
+    app.addHook('onClose', (_app, done) => {
+      publicPapersCache.close();
+      done();
+    });
+  }
+  registerPublicRoutes(
+    app,
+    database,
+    publicJobsCache?.readDetail,
+    publicJobsCache?.readListing,
+    publicJobsCache?.readVisitorCounts,
+  );
+  registerPublicPapersRoutes(app, database, publicPapersCache);
+  registerTypingPracticeRoutes(app, typingDatabase);
+  registerTypingExamRoutes(app, examCatalogue);
   const config = auth ? null : readAuthConfig(env);
-  const appAuth = auth ?? (config ? createAuth(config) : null);
-  if (appAuth) registerAuthRoutes(app, appAuth);
+  const authStorage = config?.authRedisUrl
+    ? createAuthSecondaryStorage(config.authRedisUrl)
+    : undefined;
+  if (authStorage) {
+    app.addHook('onClose', (_app, done) => {
+      authStorage.close();
+      done();
+    });
+  }
+  const appAuth =
+    auth ?? (config ? createAuth(config, undefined, authStorage) : null);
+  if (appAuth) registerAuthRoutes(app, appAuth, config?.localDummy);
   registerReviewDraftRoutes(app, appAuth, env);
+  registerSyncRetryRoutes(app, env, adminDeps);
+  registerImportJobsRoutes(app, env, adminDeps);
+  registerImportPapersRoutes(app, env, adminDeps);
+  registerImportMockTestsRoutes(app, env, adminDeps);
+  registerExamUpdatesRoutes(app, env, database, adminDeps);
   registerProfileRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
+  registerAdDraftRoutes(app, appAuth);
+  registerAdCampaignRoutes(app, appAuth);
+  registerAdminAdCampaignRoutes(app, appAuth, env);
+  registerAdDeliveryMediaRoutes(app, env);
+  if (env.HODIVO_DIRECT_ADS_ENABLED === '1') {
+    registerDirectAdDeliveryRoutes(app, {
+      origin:
+        typeof appAuth?.options.baseURL === 'string'
+          ? appAuth.options.baseURL
+          : env.SITE_URL,
+      place: placeDirectAd,
+      record: recordDirectAdEvent,
+    });
+  } else if (
+    env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID &&
+    isIsolatedAdDeliveryDatabase(process.env)
+  ) {
+    registerAdDeliveryRoutes(app, {
+      nodeEnv: env.NODE_ENV,
+      campaignId: env.HODIVO_AD_DELIVERY_PILOT_CAMPAIGN_ID,
+      origin: env.SITE_URL,
+      place: placePilotAd,
+      record: recordPilotAd,
+    });
+  } else {
+    // Fast-path 204 when HODIVO_DIRECT_ADS_ENABLED and the legacy pilot are off,
+    // so client HodivoDirectAd slots fall back cleanly without 404 console errors.
+    app.post(
+      '/api/ad-delivery/placements',
+      { bodyLimit: 1024 },
+      (_req, reply) =>
+        reply.header('cache-control', 'no-store').code(204).send(),
+    );
+  }
+  if (env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET)
+    registerRazorpayTestWebhook(app, env.HODIVO_RAZORPAY_TEST_WEBHOOK_SECRET);
+  registerRazorpayLiveWebhook(app);
+  registerAppliedJobsRoutes(app, appAuth);
+  registerTypingAttemptsRoutes(app, appAuth);
+  registerTypingLeaderboardRoutes(app, appAuth);
+  registerMockTestRoutes(app, appAuth, undefined, database ?? prismaRead);
   const options = { schema: { body: { type: 'object' } } };
   const protectedOptions = {
     ...options,
@@ -100,7 +242,7 @@ export function buildApp(
   app.post<{ Body: Parameters<typeof handleIngest>[0]['body'] }>(
     '/api/internal/ingest',
     { ...options, onRequest: requireIngestToken(env) },
-    handleIngest,
+    (request, reply) => handleIngest(request, reply, env),
   );
   return app;
 }

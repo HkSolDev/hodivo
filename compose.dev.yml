@@ -1,0 +1,38 @@
+name: hodivo-dev
+
+x-database: &database
+  image: postgres:18-alpine
+  environment:
+    POSTGRES_USER: hodivo
+    POSTGRES_PASSWORD: hodivo-dev
+    POSTGRES_DB: hodivo
+  healthcheck:
+    test: ['CMD-SHELL', 'pg_isready -U hodivo -d hodivo']
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  primary:
+    <<: *database
+    ports: ['127.0.0.1:55432:5432']
+    volumes: [primary-data:/var/lib/postgresql]
+  replica:
+    <<: *database
+    ports: ['127.0.0.1:55433:5432']
+    volumes: [replica-data:/var/lib/postgresql]
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports: ['127.0.0.1:56379:6379']
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  primary-data:
+  replica-data:
+  redis-data:

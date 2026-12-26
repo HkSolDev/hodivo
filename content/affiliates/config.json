@@ -1,0 +1,16 @@
+{
+  "excludedExamKeys": [],
+  "examKeyAliases": {
+    "cbse-ctet": "ctet",
+    "cbse-ctet-december": "ctet",
+    "bseb-bihar-stet": "bihar-stet",
+    "bseb-bihar-stet-2026": "bihar-stet",
+    "ssc-cpo-si": "ssc-cpo",
+    "dsssb-mts-810-26": "dsssb-mts",
+    "gate-mechanical-me": "gate-me",
+    "upessc-pgt": "up-pgt",
+    "upessc-up-pgt": "up-pgt",
+    "upessc-tgt": "up-tgt",
+    "upessc-up-tgt": "up-tgt"
+  }
+}

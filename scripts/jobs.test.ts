@@ -86,6 +86,14 @@ await test('public jobs HTTP contract', async (t) => {
                   id: 'job-21',
                   postName: 'Assistant',
                   applicationLastDate: null,
+                  source: {
+                    name: 'Fixture source',
+                    url: 'https://fixture.gov.in/notice',
+                    notificationPdfUrl: null,
+                    officialSiteUrl: null,
+                    applyUrl: null,
+                    fetchedAt: null,
+                  },
                 },
               ]);
             },
@@ -151,7 +159,7 @@ await test('public jobs HTTP contract', async (t) => {
         assert.equal(response.status, 200);
         assert.deepEqual(await response.json(), {
           data: [],
-          pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
+          pagination: { page: 1, pageSize: 30, totalItems: 0, totalPages: 0 },
         });
       } finally {
         transaction.restore();

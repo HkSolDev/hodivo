@@ -1,0 +1,20 @@
+.trigger {
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+  appearance: none;
+}
+
+.status {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.success {
+  color: var(--accent-ink, var(--ink));
+  font-weight: 500;
+}
+
+.error {
+  color: var(--danger);
+}

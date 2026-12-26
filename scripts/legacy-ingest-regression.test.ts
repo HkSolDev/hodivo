@@ -221,7 +221,7 @@ test(
       afterReplacement.source.name,
       'Updated Illustrative State Service Commission',
     );
-    assert.equal(afterReplacement.posts.length, 2);
+    assert.equal(afterReplacement.posts.length, 4);
 
     const engineer = afterReplacement.posts.find(
       (p) => p.postName === 'Illustrative Valid Engineer',
@@ -257,9 +257,11 @@ test(
     assert.equal(mixedBody.skipped.length, 2);
 
     const afterMixed = await takeSnapshot();
-    assert.equal(afterMixed.posts.length, 1);
-    assert.equal(afterMixed.posts[0].postName, 'Illustrative Sole Valid Post');
-    assert.equal(afterMixed.posts[0].vacancies, 1);
+    assert.equal(afterMixed.posts.length, 5);
+    const soleValid = afterMixed.posts.find(
+      (p) => p.postName === 'Illustrative Sole Valid Post',
+    );
+    assert.equal(soleValid?.vacancies, 1);
     assert.equal(afterMixed.source.rawHash, 'hash-mixed-v3');
 
     // Existing empty-array behavior with unchanged hash: skippedAsUnchanged: true, full snapshot preserved.
@@ -317,5 +319,37 @@ test(
       beforeEmptyChangedPosts,
       'Complete post snapshot including IDs must be preserved when empty posts array is submitted with changed hash',
     );
+
+    // Import containing only post A updates A in place and preserves omitted post B.
+    const partialRes = await postPayload({
+      source_url: sourceUrl,
+      source_name: 'Updated Name After Empty Send',
+      raw_hash: 'hash-partial-a-only-v5',
+      posts: [
+        {
+          post_name: 'Illustrative Assistant Engineer',
+          vacancies: 42,
+          application_last_date: null,
+          age_as_on_date: null,
+          min_age: 21,
+          max_age: 32,
+          education_required: null,
+          post_group: null,
+          pay_level: null,
+          min_education_level: null,
+          min_marks_percent: null,
+          category_relaxation_applies: null,
+          category_relaxation_rules: null,
+        },
+      ],
+    });
+    assert.equal(partialRes.statusCode, 200);
+    const afterPartial = await takeSnapshot();
+    assert.equal(afterPartial.posts.length, beforeEmptyChangedPosts.length);
+    const updatedA = afterPartial.posts.find((p) => p.id === seededPost1.id);
+    const preservedB = afterPartial.posts.find((p) => p.id === seededPost2.id);
+    assert.equal(updatedA?.vacancies, 42);
+    assert.equal(preservedB?.postName, 'Illustrative Junior Officer');
+    assert.equal(preservedB?.vacancies, 5);
   },
 );

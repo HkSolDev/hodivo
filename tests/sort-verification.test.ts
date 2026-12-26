@@ -231,6 +231,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       env: {
         ...process.env,
         BACKEND_INTERNAL_URL: `http://127.0.0.1:${address.port}`,
+        APTUS_JOBS_CACHE_SECONDS: '0',
       },
       stdio: 'pipe',
     },
@@ -343,7 +344,7 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       const page: Page = await context.newPage();
 
       try {
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
 
         // Default order is Newest (first publication desc, equal timestamps
@@ -355,19 +356,23 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
         const gate = createGate();
         activeGate = gate;
 
-        const sortSelect = page.getByRole('combobox', {
+        const sortGroup = page.getByRole('group', {
           name: 'Sort all jobs',
+        });
+        const closingSoon = sortGroup.getByRole('button', {
+          name: 'Closing soon',
+          exact: true,
         });
         const startTime = Date.now();
 
         // Trigger selection
-        await sortSelect.selectOption('furthest');
+        await closingSoon.click();
 
         // Assert 1: Synchronous / Prompt visual feedback while server response is held
-        await expect(sortSelect).toHaveValue('furthest');
-        await expect(sortSelect).toHaveAttribute('aria-busy', 'true');
+        await expect(closingSoon).toHaveAttribute('aria-pressed', 'true');
+        await expect(sortGroup).toHaveAttribute('aria-busy', 'true');
         // The sort control is disabled while pending; cards stay usable.
-        await expect(sortSelect).toBeDisabled();
+        await expect(closingSoon).toBeDisabled();
         const updatingBadge = page.getByText('Updating…');
         await expect(updatingBadge).toBeVisible();
 
@@ -389,15 +394,15 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
         activeGate = null;
 
         // Assert 3: Destination URL and updated cards reconcile
-        await expect(page).toHaveURL(/sort=furthest/);
-        await expect(sortSelect).not.toHaveAttribute('aria-busy', 'true');
+        await expect(page).toHaveURL(/sort=soonest/);
+        await expect(sortGroup).not.toHaveAttribute('aria-busy', 'true');
         await expect(updatingBadge).not.toBeVisible();
 
         const finalCards = await getVisibleCardIds(page);
         assert.deepEqual(
           finalCards,
-          ['job-d', 'job-b1', 'job-b2', 'job-a', 'job-n1', 'job-n2'],
-          'Final cards must strictly match furthest order with stable ties and null deadline sorted last',
+          SOONEST,
+          'Final cards must strictly match soonest order with stable ties and null deadline sorted last',
         );
 
         const totalCompletionTime = Date.now() - startTime;
@@ -421,33 +426,42 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       const page: Page = await browser.newPage();
       try {
         await installCardObserver(page);
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
         await page.evaluate(() => {
           (window as unknown as { __cardStates: unknown[] }).__cardStates = [];
         });
-        const sortSelect = page.getByRole('combobox', {
+        const sortGroup = page.getByRole('group', {
           name: 'Sort all jobs',
+        });
+        const closingSoon = sortGroup.getByRole('button', {
+          name: 'Closing soon',
+          exact: true,
+        });
+        const latestBtn = sortGroup.getByRole('button', {
+          name: 'Top',
+          exact: true,
         });
         // First gated use of soonest in this server run: it reaches the API.
         const gateSoonest = createGate();
         gateMap.set('soonest', gateSoonest);
         const baseS = gateArrivals.get('soonest') ?? 0;
-        await sortSelect.selectOption('soonest');
+        await closingSoon.click();
         await waitForGateArrival('soonest', baseS + 1);
         // While pending, the control is disabled, so a rapid second change
         // cannot be issued at all; the race the old test forced is now
         // prevented by design. Cards remain mounted throughout.
-        await expect(sortSelect).toBeDisabled();
-        await expect(sortSelect).toHaveValue('soonest');
+        await expect(closingSoon).toBeDisabled();
+        await expect(latestBtn).toBeDisabled();
+        await expect(closingSoon).toHaveAttribute('aria-pressed', 'true');
         assert.deepEqual(await getVisibleCardIds(page), NEWEST);
         gateSoonest.release();
         await expect(page).toHaveURL(/sort=soonest/);
-        await expect(sortSelect).not.toBeDisabled();
-        await expect(sortSelect).not.toHaveAttribute('aria-busy', 'true');
+        await expect(closingSoon).not.toBeDisabled();
+        await expect(sortGroup).not.toHaveAttribute('aria-busy', 'true');
         assert.deepEqual(await getVisibleCardIds(page), SOONEST);
         // A follow-up change after completion works and settles exactly.
-        await sortSelect.selectOption('newest');
+        await latestBtn.click();
         await expect(page).toHaveURL(/sort=newest/);
         assert.deepEqual(await getVisibleCardIds(page), NEWEST);
         const states = await getCardStates(page);
@@ -472,21 +486,25 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
     async () => {
       const page: Page = await browser.newPage();
       try {
-        await page.goto(origin);
+        await page.goto(`${origin}/jobs`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
-        const sortSelect = page.getByRole('combobox', {
+        const sortGroup = page.getByRole('group', {
           name: 'Sort all jobs',
         });
-        // A q filter creates a fresh cache identity, so this gated furthest
+        const closingSoon = sortGroup.getByRole('button', {
+          name: 'Closing soon',
+          exact: true,
+        });
+        // A q filter creates a fresh cache identity, so this gated soonest
         // request really reaches the fixture API.
-        await page.goto(`${origin}/?q=Junior`);
+        await page.goto(`${origin}/jobs?q=Junior`);
         await expect(page.locator('article[data-job-card]')).toHaveCount(6);
-        const gateFurthest = createGate();
-        gateMap.set('furthest', gateFurthest);
-        const baseF = gateArrivals.get('furthest') ?? 0;
-        await sortSelect.selectOption('furthest');
-        await waitForGateArrival('furthest', baseF + 1);
-        await expect(sortSelect).toBeDisabled();
+        const gateSoonest = createGate();
+        gateMap.set('soonest', gateSoonest);
+        const baseS = gateArrivals.get('soonest') ?? 0;
+        await closingSoon.click();
+        await waitForGateArrival('soonest', baseS + 1);
+        await expect(closingSoon).toBeDisabled();
         // Existing cards and their job links stay usable while pending:
         // open the first visible job without waiting for the sort.
         const firstCardLink = page
@@ -497,13 +515,26 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
         // Click while the sort response is still held.
         await firstCardLink.click();
         await expect(page).toHaveURL(new RegExp(pendingHref + '$'));
-        gateFurthest.release();
+        gateSoonest.release();
         // Back: URL, selected option and displayed order must agree with
         // each other, whichever sort the restored URL names.
         await page.goBack();
         const restoredSort =
           new URL(page.url()).searchParams.get('sort') ?? 'newest';
-        await expect(sortSelect).toHaveValue(restoredSort);
+        const sortLabelByValue = {
+          newest: 'Top',
+          popular: 'Trending',
+          soonest: 'Closing soon',
+          furthest: 'Closing last',
+        } as const;
+        await expect(
+          sortGroup.getByRole('button', {
+            name: sortLabelByValue[
+              restoredSort as keyof typeof sortLabelByValue
+            ],
+            exact: true,
+          }),
+        ).toHaveAttribute('aria-pressed', 'true');
         const expectedOrder =
           restoredSort === 'furthest'
             ? FURTHEST
@@ -522,68 +553,41 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
   await t.test('3. Reload, Deep Links, and Back/Forward history', async () => {
     const page: Page = await browser.newPage();
 
-    // Deep link directly to ?sort=furthest
-    await page.goto(`${origin}/?sort=furthest#jobs`);
-    const sortSelect = page.getByRole('combobox', { name: 'Sort all jobs' });
-    await expect(sortSelect).toHaveValue('furthest');
-    assert.deepEqual(await getVisibleCardIds(page), [
-      'job-d',
-      'job-b1',
-      'job-b2',
-      'job-a',
-      'job-n1',
-      'job-n2',
-    ]);
+    // Deep link directly to ?sort=soonest
+    await page.goto(`${origin}/jobs?sort=soonest#jobs`);
+    const sortGroup = page.getByRole('group', { name: 'Sort all jobs' });
+    const closingSoon = sortGroup.getByRole('button', {
+      name: 'Closing soon',
+      exact: true,
+    });
+    const latest = sortGroup.getByRole('button', {
+      name: 'Top',
+      exact: true,
+    });
+    await expect(closingSoon).toHaveAttribute('aria-pressed', 'true');
+    assert.deepEqual(await getVisibleCardIds(page), SOONEST);
 
     // Reload
     await page.reload();
-    await expect(sortSelect).toHaveValue('furthest');
-    assert.deepEqual(await getVisibleCardIds(page), [
-      'job-d',
-      'job-b1',
-      'job-b2',
-      'job-a',
-      'job-n1',
-      'job-n2',
-    ]);
+    await expect(closingSoon).toHaveAttribute('aria-pressed', 'true');
+    assert.deepEqual(await getVisibleCardIds(page), SOONEST);
 
-    // Change to soonest
-    await sortSelect.selectOption('soonest');
-    await expect(page).toHaveURL(/sort=soonest/);
-    assert.deepEqual(await getVisibleCardIds(page), [
-      'job-a',
-      'job-b1',
-      'job-b2',
-      'job-d',
-      'job-n1',
-      'job-n2',
-    ]);
+    // Change to newest
+    await latest.click();
+    await expect(page).toHaveURL(/sort=newest/);
+    assert.deepEqual(await getVisibleCardIds(page), NEWEST);
 
     // Back button
     await page.goBack();
-    await expect(page).toHaveURL(/sort=furthest/);
-    await expect(sortSelect).toHaveValue('furthest');
-    assert.deepEqual(await getVisibleCardIds(page), [
-      'job-d',
-      'job-b1',
-      'job-b2',
-      'job-a',
-      'job-n1',
-      'job-n2',
-    ]);
+    await expect(page).toHaveURL(/sort=soonest/);
+    await expect(closingSoon).toHaveAttribute('aria-pressed', 'true');
+    assert.deepEqual(await getVisibleCardIds(page), SOONEST);
 
     // Forward button
     await page.goForward();
-    await expect(page).toHaveURL(/sort=soonest/);
-    await expect(sortSelect).toHaveValue('soonest');
-    assert.deepEqual(await getVisibleCardIds(page), [
-      'job-a',
-      'job-b1',
-      'job-b2',
-      'job-d',
-      'job-n1',
-      'job-n2',
-    ]);
+    await expect(page).toHaveURL(/sort=newest/);
+    await expect(latest).toHaveAttribute('aria-pressed', 'true');
+    assert.deepEqual(await getVisibleCardIds(page), NEWEST);
 
     await page.close();
   });
@@ -596,32 +600,26 @@ test('JobSortControl: Latency Gating, Stale Retention, Adversarial Race Safety, 
       });
       const noJsPage: Page = await noJsContext.newPage();
 
-      await noJsPage.goto(origin);
-      const sortSelect = noJsPage.getByRole('combobox', {
+      await noJsPage.goto(`${origin}/jobs`);
+      const sortGroup = noJsPage.getByRole('group', {
         name: 'Sort all jobs',
       });
-      await expect(sortSelect).toHaveValue('newest');
+      await expect(
+        sortGroup.getByRole('button', { name: 'Top', exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
       assert.deepEqual(await getVisibleCardIds(noJsPage), NEWEST);
 
-      // Select furthest and submit via noscript button
-      await sortSelect.selectOption('furthest');
-      const applyButton = noJsPage.getByRole('button', { name: 'Apply sort' });
-      await expect(applyButton).toBeVisible();
-      await applyButton.click();
+      // Click Closing soon pill directly in no-JS native form
+      await sortGroup
+        .getByRole('button', { name: 'Closing soon', exact: true })
+        .click();
 
-      // Native form submission navigates to /?sort=furthest
-      await expect(noJsPage).toHaveURL(/sort=furthest/);
+      // Native form submission navigates to /?sort=soonest
+      await expect(noJsPage).toHaveURL(/sort=soonest/);
       await expect(
-        noJsPage.getByRole('combobox', { name: 'Sort all jobs' }),
-      ).toHaveValue('furthest');
-      assert.deepEqual(await getVisibleCardIds(noJsPage), [
-        'job-d',
-        'job-b1',
-        'job-b2',
-        'job-a',
-        'job-n1',
-        'job-n2',
-      ]);
+        sortGroup.getByRole('button', { name: 'Closing soon', exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      assert.deepEqual(await getVisibleCardIds(noJsPage), SOONEST);
 
       await noJsContext.close();
     },

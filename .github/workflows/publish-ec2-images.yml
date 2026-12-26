@@ -1,0 +1,176 @@
+name: Publish EC2 ARM64 Images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'deployment/api.Dockerfile'
+      - 'deployment/frontend.Dockerfile'
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'frontend/**'
+      - 'src/**'
+      - 'prisma/**'
+      - 'content/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'next.config.ts'
+      - 'proxy.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'patches/**'
+      - '.github/workflows/publish-ec2-images.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-ec2-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    outputs:
+      prefix: ${{ steps.meta.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute lowercase GHCR image prefix
+        id: meta
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "prefix=ghcr.io/${OWNER}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image (linux/arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/api.Dockerfile
+          platforms: linux/arm64
+          push: true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/hodivo-api:${{ github.sha }}
+            ${{ steps.meta.outputs.prefix }}/hodivo-api:latest
+
+      - name: Build and push Frontend image (linux/arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/frontend.Dockerfile
+          platforms: linux/arm64
+          push: true
+          build-args: |
+            BACKEND_INTERNAL_URL=http://aptus-api:8080
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/hodivo-frontend:${{ github.sha }}
+            ${{ steps.meta.outputs.prefix }}/hodivo-frontend:latest
+
+  deploy-ec2:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-south-1
+      EC2_INSTANCE_ID: i-01a92a5aeedafe243
+      API_IMAGE: ${{ needs.build-and-push.outputs.prefix }}/hodivo-api:${{ github.sha }}
+      FRONTEND_IMAGE: ${{ needs.build-and-push.outputs.prefix }}/hodivo-frontend:${{ github.sha }}
+    steps:
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::757952400757:role/hodivo-github-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy pinned SHA images via SSM
+        run: |
+          set -euo pipefail
+          if [[ ! "$API_IMAGE" =~ ^ghcr\.io/[a-z0-9._-]+/hodivo-api:[0-9a-f]{40}$ ]]; then
+            echo "Invalid API_IMAGE: $API_IMAGE" >&2
+            exit 1
+          fi
+          if [[ ! "$FRONTEND_IMAGE" =~ ^ghcr\.io/[a-z0-9._-]+/hodivo-frontend:[0-9a-f]{40}$ ]]; then
+            echo "Invalid FRONTEND_IMAGE: $FRONTEND_IMAGE" >&2
+            exit 1
+          fi
+
+          jq -n --arg api "$API_IMAGE" --arg fe "$FRONTEND_IMAGE" '{
+            commands: [
+              "set -eu",
+              "exec 9>/tmp/hodivo-deploy.lock",
+              "flock -n 9 || { echo \"DEPLOY_ALREADY_RUNNING\" >&2; exit 1; }",
+              "cd /opt/hodivo",
+              "grep -q ^APTUS_API_IMAGE= .env.ec2",
+              "grep -q ^HODIVO_FRONTEND_IMAGE= .env.ec2",
+              ("API_IMG=" + ($api | @sh)),
+              ("FE_IMG=" + ($fe | @sh)),
+              "cp -p .env.ec2 .env.ec2.prev",
+              "rollback() { ec=$?; if [ -f .env.ec2.prev ]; then echo \"ROLLING_BACK\" >&2; mv -f .env.ec2.prev .env.ec2; chown ubuntu:ubuntu .env.ec2; chmod 600 .env.ec2; if docker compose -f docker-compose.prod.yml --env-file .env.ec2 up -d --no-deps --wait --wait-timeout 90 aptus-api frontend && docker compose -f docker-compose.prod.yml --env-file .env.ec2 up -d --no-deps sync-worker; then echo \"ROLLBACK_OK\" >&2; else echo \"ROLLBACK_FAILED\" >&2; fi; fi; exit $ec; }",
+              "trap rollback EXIT",
+              "sed -i \"s|^APTUS_API_IMAGE=.*|APTUS_API_IMAGE=$API_IMG|\" .env.ec2",
+              "sed -i \"s|^HODIVO_FRONTEND_IMAGE=.*|HODIVO_FRONTEND_IMAGE=$FE_IMG|\" .env.ec2",
+              "chown ubuntu:ubuntu .env.ec2 && chmod 600 .env.ec2",
+              "docker compose -f docker-compose.prod.yml --env-file .env.ec2 pull --quiet aptus-api sync-worker frontend",
+              "docker compose -f docker-compose.prod.yml --env-file .env.ec2 up -d --no-deps --wait --wait-timeout 120 aptus-api frontend",
+              "docker compose -f docker-compose.prod.yml --env-file .env.ec2 up -d --no-deps sync-worker",
+              "for _ in $(seq 1 12); do docker logs --since 2m hodivo-sync-worker 2>&1 | grep -q \"sync-worker listening on hodivo:sync:v1\" && break; sleep 2; done",
+              "docker logs --since 2m hodivo-sync-worker 2>&1 | grep -q \"sync-worker listening on hodivo:sync:v1\" || { echo \"SYNC_WORKER_NOT_LISTENING\" >&2; exit 1; }",
+              "trap - EXIT",
+              "rm -f .env.ec2.prev",
+              "docker ps --format \"table {{.Names}}\\t{{.Status}}\"",
+              "docker image prune -af || echo \"PRUNE_WARNING\""
+            ]
+          }' > /tmp/ssm-deploy.json
+
+          CMD_ID=$(aws ssm send-command \
+            --region "$AWS_REGION" \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --timeout-seconds 360 \
+            --parameters file:///tmp/ssm-deploy.json \
+            --query "Command.CommandId" \
+            --output text)
+          echo "SSM Command ID: $CMD_ID"
+
+          STATUS="Pending"
+          for _ in $(seq 1 80); do
+            sleep 5
+            STATUS=$(aws ssm get-command-invocation \
+              --region "$AWS_REGION" \
+              --command-id "$CMD_ID" \
+              --instance-id "$EC2_INSTANCE_ID" \
+              --query "Status" \
+              --output text 2>/dev/null || echo "Pending")
+            case "$STATUS" in
+              Success|Failed|Cancelled|TimedOut) break ;;
+            esac
+          done
+
+          aws ssm get-command-invocation \
+            --region "$AWS_REGION" \
+            --command-id "$CMD_ID" \
+            --instance-id "$EC2_INSTANCE_ID" \
+            --query "{Status:Status,Stdout:StandardOutputContent,Stderr:StandardErrorContent}"
+          test "$STATUS" = "Success"

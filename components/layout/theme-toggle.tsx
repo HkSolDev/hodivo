@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useServerInsertedHTML } from 'next/navigation';
 
 type Theme = 'light' | 'dark';
 
@@ -17,10 +18,23 @@ function storedTheme(): Theme | null {
 
 function currentTheme(): Theme {
   const explicit = document.documentElement.getAttribute('data-theme');
-  if (explicit === 'light' || explicit === 'dark') return explicit;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+  return explicit === 'dark' ? 'dark' : 'light';
+}
+
+export function ThemeInitScript() {
+  const inserted = useRef(false);
+  useServerInsertedHTML(() => {
+    if (inserted.current) return null;
+    inserted.current = true;
+    return (
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){try{var t=localStorage.getItem("${storageKey}");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`,
+        }}
+      />
+    );
+  });
+  return null;
 }
 
 export function ThemeToggle() {
@@ -28,19 +42,11 @@ export function ThemeToggle() {
 
   useEffect(() => {
     const stored = storedTheme();
-    if (stored) document.documentElement.setAttribute('data-theme', stored);
+    document.documentElement.setAttribute(
+      'data-theme',
+      stored === 'dark' ? 'dark' : 'light',
+    );
     setTheme(currentTheme());
-
-    const device = window.matchMedia('(prefers-color-scheme: dark)');
-    function followDevice(event: MediaQueryListEvent) {
-      // An explicit choice (data-theme, set even when storage is
-      // unavailable) must not be overridden by the device.
-      if (document.documentElement.hasAttribute('data-theme')) return;
-      if (storedTheme()) return;
-      setTheme(event.matches ? 'dark' : 'light');
-    }
-    device.addEventListener('change', followDevice);
-    return () => device.removeEventListener('change', followDevice);
   }, []);
 
   function toggleTheme() {

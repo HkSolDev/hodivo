@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from 'next';
+import { ADSENSE_PUBLISHER_ID } from '@/components/ads/adsense';
+import { AnalyticsNotice } from '@/components/analytics/analytics-notice';
+import { ThemeInitScript } from '@/components/layout/theme-toggle';
 import { WorkspaceProvider } from '@/components/providers/workspace-provider';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { SkipLink } from '@/components/layout/skip-link';
 import { DesignReviewProvider } from '@/components/jobs/design-review-state';
+import {
+  HOME_SEO_DESCRIPTION,
+  HOME_SEO_TITLE,
+} from '@/components/jobs/job-sharing';
 
 import '@/public/css/tokens.css';
 import '@/public/css/base.css';
@@ -21,11 +28,24 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Aptus — Find your next possibility',
-    template: '%s | Aptus',
+    default: HOME_SEO_TITLE,
+    template: '%s | Hodivo',
   },
-  description:
-    'Compare your education and age with government job notifications, understand the saved requirements, and verify the source.',
+  description: HOME_SEO_DESCRIPTION,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  other: {
+    'google-adsense-account': ADSENSE_PUBLISHER_ID,
+  },
 };
 
 export default function RootLayout({
@@ -47,15 +67,8 @@ export default function RootLayout({
   );
   return (
     <html lang="en-IN" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(function(){try{var t=localStorage.getItem("aptus-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();',
-          }}
-        />
-      </head>
       <body>
+        <ThemeInitScript />
         <SkipLink />
         <WorkspaceProvider>
           {review ? (
@@ -64,6 +77,7 @@ export default function RootLayout({
             content
           )}
         </WorkspaceProvider>
+        <AnalyticsNotice />
       </body>
     </html>
   );

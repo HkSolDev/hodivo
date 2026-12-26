@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { JobActionIcon } from './job-action-icon';
 import Link from 'next/link';
 import { useDesignReview } from './design-review-state';
 
@@ -95,12 +96,19 @@ export function HomeReviewState({
   );
 }
 
-export function HomeSaveAction({ id }: { id: string }) {
+export function HomeSaveAction({
+  id,
+  iconOnly,
+}: {
+  id: string;
+  iconOnly?: boolean;
+}) {
   const review = useContext(ReviewContext);
   if (!review?.ready)
     return (
       <Link className="home-save" href="/sign-in">
-        Save
+        {iconOnly && <JobActionIcon name="save" />}
+        <span className={iconOnly ? 'sr-only' : undefined}>Save</span>
       </Link>
     );
   const saved = review.saved.includes(id);
@@ -111,7 +119,10 @@ export function HomeSaveAction({ id }: { id: string }) {
       aria-pressed={saved}
       onClick={() => review.save(id)}
     >
-      {saved ? 'Saved ✓' : 'Save'}
+      {iconOnly && <JobActionIcon name="save" />}
+      <span className={iconOnly ? 'sr-only' : undefined}>
+        {saved ? 'Saved ✓' : 'Save'}
+      </span>
     </button>
   );
 }

@@ -6,12 +6,21 @@ import {
   ReviewSubmissionError,
 } from './reviewed-ingest.js';
 import {
+  AutonomousIngestError,
+  ingestAutonomousNotice,
+} from './autonomous-ingest.js';
+import {
   type EducationLevel,
   type PostGroup,
   Prisma,
 } from '../../generated/prisma/index.js';
 import { validatePost } from '../../scripts/validate-post.js';
 import { notifyJobsRevalidated } from '../lib/notify-jobs-revalidation.js';
+import {
+  publishPendingSourceOutbox,
+  recordSourceSyncOutbox,
+} from '../lib/sync-outbox.js';
+import { matchPostWithinNotice } from '../lib/post-identity-matcher.js';
 import {
   isEligibilityRules,
   type EligibilityRules,
@@ -22,6 +31,7 @@ interface IngestPost {
   recruiting_body?: string | null;
   vacancies: number | null;
   application_last_date: string | null;
+  official_posted_date?: string | null;
   age_as_on_date: string | null;
   min_age: number | null;
   max_age: number | null;
@@ -37,6 +47,7 @@ interface IngestPost {
 }
 
 interface IngestRequestBody {
+  kind?: string;
   reviewed_candidate_json?: string;
   approval?: unknown;
   source_url?: string;
@@ -47,20 +58,36 @@ interface IngestRequestBody {
   apply_url?: string | null;
   source_text?: string;
   posts?: IngestPost[];
+  [key: string]: unknown;
 }
 
 export async function handleIngest(
   req: FastifyRequest<{ Body: IngestRequestBody }>,
   res: FastifyReply,
+  env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
   try {
     const body = req.body ?? {};
+
+    if (body.kind === 'autonomous_notice') {
+      try {
+        sendJson(res, 200, await ingestAutonomousNotice(body, prisma, env));
+      } catch (error) {
+        sendJson(res, error instanceof AutonomousIngestError ? 400 : 503, {
+          error: 'Autonomous publication rejected',
+        });
+      }
+      return;
+    }
 
     if ('reviewed_candidate_json' in body || 'approval' in body) {
       try {
         const published = await ingestReviewedCandidate(body);
         // Publication has committed; cache refresh is best-effort after it.
-        await notifyJobsRevalidated();
+        await Promise.all(
+          published.post_ids.map((id) => notifyJobsRevalidated(env, id)),
+        );
+        await notifyJobsRevalidated(env);
         sendJson(res, 200, published);
       } catch (error) {
         // Safe to resend the identical approved draft after transient failures.
@@ -168,36 +195,10 @@ export async function handleIngest(
       return;
     }
 
-    const source = await prisma.source.upsert({
-      where: { url: body.source_url },
-      update: {
-        name: body.source_name,
-        rawHash: body.raw_hash ?? null,
-        notificationPdfUrl: body.notification_pdf_url ?? null,
-        officialSiteUrl: body.official_site_url ?? null,
-        applyUrl: body.apply_url ?? null,
-      },
-      create: {
-        url: body.source_url,
-        name: body.source_name,
-        rawHash: body.raw_hash ?? null,
-        notificationPdfUrl: body.notification_pdf_url ?? null,
-        officialSiteUrl: body.official_site_url ?? null,
-        applyUrl: body.apply_url ?? null,
-      },
-    });
-
-    // An empty posts array almost always means the LLM call failed or
-    // returned garbage upstream — never treat that as "this notification
-    // now has zero posts" and wipe out previously good data.
-    if (body.posts.length === 0) {
-      sendJson(res, 200, { sourceId: source.id, created: 0, skipped: [] });
-      return;
-    }
-
+    const { posts, source_url: sourceUrl, source_name: sourceName } = body;
     const sourceText = body.source_text ?? '';
     const skipped: string[] = [];
-    const toCreate: Prisma.PostCreateManyInput[] = [];
+    const toCreate: Omit<Prisma.PostCreateManyInput, 'sourceId'>[] = [];
 
     for (const raw of body.posts) {
       if (!raw.post_name || !raw.post_name.trim()) {
@@ -217,7 +218,6 @@ export async function handleIngest(
 
       const organization = raw.recruiting_body?.trim() || null;
       toCreate.push({
-        sourceId: source.id,
         postName: raw.post_name.trim(),
         organization:
           organization && sourceText.includes(organization)
@@ -231,6 +231,11 @@ export async function handleIngest(
         applicationLastDate: raw.application_last_date
           ? new Date(raw.application_last_date)
           : null,
+        officialPostedDate:
+          typeof raw.official_posted_date === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(raw.official_posted_date)
+            ? new Date(`${raw.official_posted_date}T00:00:00.000Z`)
+            : null,
         ageAsOnDate: raw.age_as_on_date ? new Date(raw.age_as_on_date) : null,
         educationRequired: raw.education_required,
         minEducationLevel: raw.min_education_level,
@@ -248,12 +253,69 @@ export async function handleIngest(
     // matching old rows to new ones isn't attempted here (that's the
     // separate dedup task). Replacing the set atomically keeps this
     // idempotent: a retry or duplicate send never leaves duplicate Posts.
-    await prisma.$transaction([
-      prisma.post.deleteMany({ where: { sourceId: source.id } }),
-      prisma.post.createMany({ data: toCreate }),
-    ]);
+    const { source, affectedJobs } = await prisma.$transaction(async (db) => {
+      const source = await db.source.upsert({
+        where: { url: sourceUrl },
+        update: {
+          name: sourceName,
+          rawHash: body.raw_hash ?? null,
+          notificationPdfUrl: body.notification_pdf_url ?? null,
+          officialSiteUrl: body.official_site_url ?? null,
+          applyUrl: body.apply_url ?? null,
+        },
+        create: {
+          url: sourceUrl,
+          name: sourceName,
+          rawHash: body.raw_hash ?? null,
+          notificationPdfUrl: body.notification_pdf_url ?? null,
+          officialSiteUrl: body.official_site_url ?? null,
+          applyUrl: body.apply_url ?? null,
+        },
+      });
+      const existingPosts = await db.post.findMany({
+        where: { sourceId: source.id },
+        orderBy: { id: 'asc' },
+        select: { id: true, postName: true },
+      });
+      const affectedJobs = existingPosts.map(({ id }) => ({ id }));
+      // An empty extraction can mean the upstream extractor failed.
+      if (posts.length === 0) return { source, affectedJobs };
 
-    await notifyJobsRevalidated();
+      let remaining = [...existingPosts];
+      for (const post of toCreate) {
+        const match = matchPostWithinNotice(
+          { postName: post.postName, postCode: null },
+          remaining.map((p) => ({
+            id: p.id,
+            postName: p.postName,
+            postCode: null,
+          })),
+        );
+        if (match.outcome === 'match') {
+          const { publishedAt: _legacyPublishedAt, ...updateFields } = post;
+          await db.post.update({
+            where: { id: match.postId },
+            data: updateFields,
+          });
+          remaining = remaining.filter((p) => p.id !== match.postId);
+        } else {
+          await db.post.create({
+            data: { ...post, sourceId: source.id },
+          });
+        }
+      }
+
+      await recordSourceSyncOutbox(db, source.id);
+      return { source, affectedJobs };
+    });
+
+    await publishPendingSourceOutbox({ database: prisma, env }).catch(
+      () => undefined,
+    );
+    await Promise.all(
+      affectedJobs.map(({ id }) => notifyJobsRevalidated(env, id)),
+    );
+    if (posts.length || affectedJobs.length) await notifyJobsRevalidated(env);
     sendJson(res, 200, {
       sourceId: source.id,
       created: toCreate.length,

@@ -1,0 +1,211 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  slave-db:
+    image: postgres:18-alpine
+    container_name: hodivo-slave-db
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 384m
+    command:
+      [
+        'postgres',
+        '-c',
+        'shared_buffers=128MB',
+        '-c',
+        'work_mem=4MB',
+        '-c',
+        'max_connections=30',
+      ]
+    environment:
+      POSTGRES_USER: ${SLAVE_POSTGRES_USER:-aptus}
+      POSTGRES_PASSWORD: ${SLAVE_POSTGRES_PASSWORD:?Set SLAVE_POSTGRES_PASSWORD in .env.ec2}
+      POSTGRES_DB: ${SLAVE_POSTGRES_DB:-aptus_slave}
+    volumes:
+      - slave_db_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${SLAVE_POSTGRES_USER:-aptus} -d ${SLAVE_POSTGRES_DB:-aptus_slave}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis-public:
+    image: redis:7-alpine
+    container_name: hodivo-redis-public
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 96m
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--maxmemory',
+        '48mb',
+        '--maxmemory-policy',
+        'volatile-lru',
+      ]
+    volumes:
+      - redis_public_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis-auth:
+    image: redis:7-alpine
+    container_name: hodivo-redis-auth
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 96m
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--maxmemory',
+        '48mb',
+        '--maxmemory-policy',
+        'noeviction',
+      ]
+    volumes:
+      - redis_auth_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  aptus-api:
+    image: ${APTUS_API_IMAGE:?Set APTUS_API_IMAGE (pinned sha tag recommended) in .env.ec2}
+    container_name: hodivo-api
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 384m
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '8080'
+      NODE_OPTIONS: --max-old-space-size=256
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env.ec2}
+      SLAVE_DATABASE_URL: postgresql://${SLAVE_POSTGRES_USER:-aptus}:${SLAVE_POSTGRES_PASSWORD}@slave-db:5432/${SLAVE_POSTGRES_DB:-aptus_slave}
+      JOBS_REDIS_URL: redis://redis-public:6379
+      TYPING_REDIS_URL: redis://redis-public:6379
+      SYNC_REDIS_URL: redis://redis-public:6379
+      NOTIFICATION_REDIS_URL: redis://redis-public:6379
+      AUTH_REDIS_URL: redis://redis-auth:6379
+      FRONTEND_REVALIDATE_URL: http://frontend:3000/api/revalidate-jobs
+      SITE_URL: ${SITE_URL:-https://hodivo.app}
+      INGEST_TOKEN: ${INGEST_TOKEN:?Set INGEST_TOKEN in .env.ec2}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      INDEXNOW_ENABLED: ${INDEXNOW_ENABLED:-}
+      AUTH_ENABLED: ${AUTH_ENABLED:-true}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-https://hodivo.app}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env.ec2}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED: ${HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED:-0}
+      HODIVO_RAZORPAY_LIVE_KEY_ID: ${HODIVO_RAZORPAY_LIVE_KEY_ID:-}
+      HODIVO_RAZORPAY_LIVE_KEY_SECRET: ${HODIVO_RAZORPAY_LIVE_KEY_SECRET:-}
+      HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET: ${HODIVO_RAZORPAY_LIVE_WEBHOOK_SECRET:-}
+      AFFILIATE_ENABLED: ${AFFILIATE_ENABLED:-false}
+      AFFILIATE_DISABLED_PROVIDERS: ${AFFILIATE_DISABLED_PROVIDERS:-}
+      AFFILIATE_EXCLUDED_EXAM_KEYS: ${AFFILIATE_EXCLUDED_EXAM_KEYS:-}
+      HODIVO_DIRECT_ADS_ENABLED: ${HODIVO_DIRECT_ADS_ENABLED:-1}
+    depends_on:
+      slave-db:
+        condition: service_healthy
+      redis-public:
+        condition: service_healthy
+      redis-auth:
+        condition: service_healthy
+
+  sync-worker:
+    image: ${APTUS_API_IMAGE:?Set APTUS_API_IMAGE (pinned sha tag recommended) in .env.ec2}
+    container_name: hodivo-sync-worker
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 256m
+    command:
+      [
+        'node',
+        '--dns-result-order=ipv4first',
+        '--no-network-family-autoselection',
+        '--import',
+        'tsx',
+        'src/worker/sync-worker.ts',
+      ]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=192
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env.ec2}
+      SLAVE_DATABASE_URL: postgresql://${SLAVE_POSTGRES_USER:-aptus}:${SLAVE_POSTGRES_PASSWORD}@slave-db:5432/${SLAVE_POSTGRES_DB:-aptus_slave}
+      JOBS_REDIS_URL: redis://redis-public:6379
+      SYNC_REDIS_URL: redis://redis-public:6379
+      NOTIFICATION_REDIS_URL: redis://redis-public:6379
+      FRONTEND_REVALIDATE_URL: http://frontend:3000/api/revalidate-jobs
+      SITE_URL: ${SITE_URL:-https://hodivo.app}
+      INGEST_TOKEN: ${INGEST_TOKEN:?Set INGEST_TOKEN in .env.ec2}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      INDEXNOW_ENABLED: ${INDEXNOW_ENABLED:-}
+    healthcheck:
+      disable: true
+    depends_on:
+      slave-db:
+        condition: service_healthy
+      redis-public:
+        condition: service_healthy
+
+  frontend:
+    image: ${HODIVO_FRONTEND_IMAGE:?Set HODIVO_FRONTEND_IMAGE (pinned sha tag recommended) in .env.ec2}
+    container_name: hodivo-frontend
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 384m
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: '3000'
+      NODE_OPTIONS: --max-old-space-size=256
+      BACKEND_INTERNAL_URL: http://aptus-api:8080
+      SITE_URL: ${SITE_URL:-https://hodivo.app}
+      INGEST_TOKEN: ${INGEST_TOKEN:?Set INGEST_TOKEN in .env.ec2}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      AFFILIATE_ENABLED: ${AFFILIATE_ENABLED:-false}
+      AFFILIATE_DISABLED_PROVIDERS: ${AFFILIATE_DISABLED_PROVIDERS:-}
+      AFFILIATE_EXCLUDED_EXAM_KEYS: ${AFFILIATE_EXCLUDED_EXAM_KEYS:-}
+    volumes:
+      - next_cache:/app/.next/cache
+    depends_on:
+      aptus-api:
+        condition: service_healthy
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: hodivo-cloudflared
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 64m
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env.ec2}
+    depends_on:
+      frontend:
+        condition: service_healthy
+      aptus-api:
+        condition: service_healthy
+
+volumes:
+  slave_db_data:
+  redis_public_data:
+  redis_auth_data:
+  next_cache:

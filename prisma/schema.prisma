@@ -12,12 +12,18 @@ datasource db {
   provider = "postgresql"
 }
 
+enum AccountTag {
+  STUDENT
+  ADVERTISER
+}
+
 // Login identity is separate from eligibility details.
 model AuthUser {
   id            String   @id @default(cuid())
   name          String
   email         String   @unique
   emailVerified Boolean  @default(false)
+  accountTags   AccountTag[] @default([])
   image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -25,7 +31,12 @@ model AuthUser {
   sessions      AuthSession[]
   accounts      AuthAccount[]
   passkeys      AuthPasskey[]
+  adDrafts      AdDraft[]
+  adCampaigns   AdCampaign[]
   savedJobs     SavedJob[]
+  appliedJobs   AppliedJob[]
+  typingAttempts TypingAttempt[]
+  notificationDeliveries NotificationDelivery[]
 }
 
 // Public verification material only; private keys stay with the authenticator.
@@ -137,7 +148,8 @@ model Source {
   officialSiteUrl    String?
   applyUrl           String?
 
-  posts Post[]
+  posts             Post[]
+  automationRecords AutomatedNoticeRecord[]
 }
 
 enum EducationLevel {
@@ -161,6 +173,8 @@ model Post {
   sourceId                  String
   source                    Source          @relation(fields: [sourceId], references: [id])
   postName                  String
+  seoTitle                  String?
+  departmentLogoPath        String?
   organization              String?
   postGroup                 PostGroup?
   payLevel                  String?
@@ -192,10 +206,116 @@ model Post {
   // publication paths; never overwritten on update. Null means the row
   // predates this field and its first-publication time is unknown.
   publishedAt               DateTime?
+  // Recruiting authority's original notice/advertisement publication date
+  // (calendar date only). Null when unverified; never inferred from fetchedAt
+  // or publishedAt.
+  officialPostedDate        DateTime? @db.Date
+  // Readable canonical URL slug locked with recruitment year (e.g.
+  // "appsc-group-ii-services-2026-usvdaqll"). Nullable for safe rollout.
+  slug                      String?   @unique
+  // Shared normalized exam identifier linking posts to ExamPaper hubs (e.g. "upsc-nda").
+  examKey                   String?
+  // Recruitment cycle this post belongs to; independent of update publication.
+  recruitmentId             String?
+  recruitment               Recruitment? @relation(fields: [recruitmentId], references: [id], onDelete: SetNull)
+  recruitmentUpdatePosts    RecruitmentUpdatePost[]
   savedBy                   SavedJob[]
+  appliedBy                 AppliedJob[]
+  notificationEvents        NotificationOutboxEvent[]
+  studyRecommendations      PostStudyRecommendation[]
+  examPapers                ExamPaper[]
 
   @@unique([extractionCandidateId, candidatePostIndex])
   @@index([publishedAt])
+  @@index([examKey])
+  @@index([recruitmentId])
+}
+
+// One recruitment cycle (e.g. SSC CGL 2025) that posts and updates attach to.
+model Recruitment {
+  id                      String              @id @default(cuid())
+  identityKey             String              @unique
+  issuerKey               String
+  title                   String
+  cycleLabel              String
+  advertisementNumber     String?
+  officialNotificationUrl String?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  posts                   Post[]
+  updates                 RecruitmentUpdate[]
+
+  @@index([issuerKey])
+  @@index([title])
+}
+
+enum RecruitmentUpdateKind {
+  RESULT
+  ADMIT_CARD
+  CITY_DETAILS
+}
+
+enum RecruitmentUpdateScope {
+  RECRUITMENT_WIDE
+  POST_SCOPED
+  LIMITED_OR_UNRESOLVED
+}
+
+enum RecruitmentUpdateStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+}
+
+// A result, admit card, or city-details notice attached to one recruitment.
+model RecruitmentUpdate {
+  id                  String                  @id @default(cuid())
+  recruitmentId       String
+  recruitment         Recruitment             @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  // Immutable once created so public URLs never move on replay.
+  slug                String                  @unique
+  sourceItemKey       String
+  kind                RecruitmentUpdateKind
+  scope               RecruitmentUpdateScope
+  stage               String?
+  title               String
+  seoTitle            String?
+  summary             String
+  officialNoticeUrl   String
+  officialPublishedAt DateTime?
+  verifiedAt          DateTime?
+  status              RecruitmentUpdateStatus @default(DRAFT)
+  publishedAt         DateTime?
+  supersedesUpdateId  String?
+  supersedesUpdate    RecruitmentUpdate?      @relation("RecruitmentUpdateSupersedes", fields: [supersedesUpdateId], references: [id], onDelete: SetNull)
+  supersededBy        RecruitmentUpdate[]     @relation("RecruitmentUpdateSupersedes")
+  details             Json
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  posts               RecruitmentUpdatePost[]
+  notificationEvents  NotificationOutboxEvent[]
+
+  @@unique([recruitmentId, sourceItemKey])
+  @@index([status, publishedAt])
+  @@index([recruitmentId, status])
+  @@index([kind, status])
+}
+
+// Explicit post applicability for POST_SCOPED/LIMITED_OR_UNRESOLVED updates.
+model RecruitmentUpdatePost {
+  updateId String
+  update   RecruitmentUpdate @relation(fields: [updateId], references: [id], onDelete: Cascade)
+  postId   String
+  post     Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([updateId, postId])
+  @@index([postId])
+}
+
+/// Transactional cache version for the default public jobs listing.
+model JobsListingRevision {
+  singleton Boolean @id @default(true)
+  revision  String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
 }
 
 // Account-owned saved jobs shortlist, independent of profile completion.
@@ -211,6 +331,19 @@ model SavedJob {
   @@index([authUserId, savedAt])
 }
 
+// Account-owned applied jobs history, independent of profile completion.
+model AppliedJob {
+  id         String   @id @default(cuid())
+  authUserId String
+  authUser   AuthUser @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  postId     String
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  appliedAt  DateTime @default(now())
+
+  @@unique([authUserId, postId])
+  @@index([authUserId, appliedAt])
+}
+
 // Offline extraction drafts. Public browsing and matching read Post, not this table.
 model ExtractionCandidate {
   id            String   @id @default(cuid())
@@ -224,8 +357,43 @@ model ExtractionCandidate {
   evidenceUnits Json
   createdAt     DateTime @default(now())
   publishedPosts Post[]
+  automationRecords AutomatedNoticeRecord[]
 
   @@index([bundleId, createdAt])
+}
+
+// Durable autonomous acceptance, retry/backoff, enrichment, and audit lineage records.
+// Only accepted records publish or update rows in Post.
+model AutomatedNoticeRecord {
+  id                    String               @id @default(cuid())
+  bundleId              String
+  evidenceFingerprint   String
+  extractionVersion     String
+  decision              String
+  publicationStatus     String
+  persistenceAllowed    Boolean              @default(false)
+  reasonCodes           Json
+  retryCount            Int                  @default(0)
+  backoffSeconds        Int                  @default(0)
+  nextRetryAt           DateTime?
+  noticeIdentity        Json
+  readerSummary         Json?
+  officialSyllabus      Json?
+  historicalCutoffs     Json?
+  youtubeResources      Json?
+  visionRecovery        Json?
+  enrichmentCandidates  Json?
+  auditLineage          Json
+  sourceId              String?
+  source                Source?              @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  extractionCandidateId String?
+  extractionCandidate   ExtractionCandidate? @relation(fields: [extractionCandidateId], references: [id], onDelete: SetNull)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  @@unique([bundleId, evidenceFingerprint])
+  @@index([bundleId, updatedAt])
+  @@index([decision, nextRetryAt])
 }
 
 // Private held-candidate review workflow: items, immutable human revisions, and validation tasks.
@@ -287,4 +455,634 @@ model ValidationTask {
 
   @@index([status, claimExpiresAt])
   @@index([reviewRevisionId, validatorVersion])
+}
+
+enum TypingContentStatus {
+  DRAFT
+  PUBLISHED
+  RETIRED
+}
+
+enum TypingBackspacePolicy {
+  UNRESTRICTED
+  DISABLED
+  CURRENT_WORD_ONLY
+}
+
+enum TypingPassageSourceKind {
+  OFFICIAL_PREVIOUS_YEAR
+  RECONSTRUCTED
+  PRACTICE
+}
+
+model TypingExam {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  organization String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  versions     TypingExamVersion[]
+}
+
+model TypingExamVersion {
+  id               String   @id @default(cuid())
+  examId           String
+  exam             TypingExam @relation(fields: [examId], references: [id], onDelete: Restrict)
+  versionKey       String
+  label            String
+  language         String
+  status           TypingContentStatus @default(DRAFT)
+  examYear         Int?
+  durationSeconds  Int?
+  backspacePolicy  TypingBackspacePolicy?
+  editingPolicy    String?
+  scoringMethod    String?
+  targetWpm        Int?
+  maxErrorPercent  Float?
+  targetKeystrokes Int?
+  instructions     String?
+  ruleSourceUrl    String?
+  ruleSourceNote   String?
+  reviewedAt       DateTime?
+  publishedAt      DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  passages         TypingPassage[]
+  attempts         TypingAttempt[]
+
+  @@unique([examId, versionKey])
+  @@index([examId, status])
+}
+
+model TypingPassage {
+  id            String   @id @default(cuid())
+  examVersionId String
+  examVersion   TypingExamVersion @relation(fields: [examVersionId], references: [id], onDelete: Restrict)
+  contentKey    String
+  revision      Int
+  title         String
+  text          String
+  contentHash   String
+  sourceKind    TypingPassageSourceKind
+  status        TypingContentStatus @default(DRAFT)
+  examYear      Int?
+  shift         String?
+  sourceUrl     String?
+  sourceNote    String?
+  reviewedAt    DateTime?
+  publishedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  attempts      TypingAttempt[]
+
+  @@unique([examVersionId, contentKey, revision])
+  @@index([examVersionId, status])
+}
+
+enum TypingAttemptMode {
+  PRACTICE
+  EXAM
+}
+
+// Per-user typing attempt history across Practice and Exam modes for a passage.
+model TypingAttempt {
+  id                 String             @id @default(cuid())
+  authUserId         String
+  authUser           AuthUser           @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  passageId          String
+  passage            TypingPassage      @relation(fields: [passageId], references: [id], onDelete: Restrict)
+  passageContentHash String
+  mode               TypingAttemptMode
+  examVersionId      String?
+  examVersion        TypingExamVersion? @relation(fields: [examVersionId], references: [id], onDelete: SetNull)
+  grossWpm           Float
+  netWpm             Float
+  accuracy           Float
+  errorPercent       Float
+  keystrokes         Int
+  backspaceCount     Int                @default(0)
+  durationMs         Int
+  passedRule         Boolean?
+  createdAt          DateTime           @default(now())
+
+  @@index([authUserId, passageId, createdAt])
+  @@index([authUserId, createdAt])
+  @@index([passageId, mode, createdAt])
+}
+
+model TypingCacheRevision {
+  singleton Boolean @id @default(true)
+  revision  String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+}
+
+model TypingAttemptCacheRevision {
+  passageId String
+  kind      String
+  scope     String
+  revision  String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  @@id([passageId, kind, scope])
+}
+
+enum SyncOutboxStatus {
+  PENDING
+  SENT
+}
+
+// Durable Neon outbox for read-copy sync events. Pending rows are written in
+// the same transaction as the source/post mutation, independent of Redis.
+model SyncOutbox {
+  id               String           @id @default(cuid())
+  entityType       String
+  entityId         String
+  status           SyncOutboxStatus @default(PENDING)
+  createdAt        DateTime         @default(now())
+  sentAt           DateTime?
+  appliedToSlaveAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId, status])
+  @@index([entityType, appliedToSlaveAt, createdAt])
+}
+
+model LocalSyncCheckpoint {
+  key           String   @id
+  syncedThrough DateTime
+  updatedAt     DateTime @updatedAt
+}
+
+enum NotificationOutboxEventType {
+  JOB_PUBLISHED
+  PAPER_PUBLISHED
+  ANSWER_KEY_PUBLISHED
+  ADMIT_CARD_PUBLISHED
+  RESULT_PUBLISHED
+  CITY_DETAILS_PUBLISHED
+}
+
+enum NotificationOutboxStatus {
+  PENDING
+  DISPATCHED
+  COMPLETED
+  FAILED
+}
+
+// Durable Neon outbox for notification fanout events. Pending rows are written
+// in the same transaction as the source publication, independent of Redis.
+model NotificationOutboxEvent {
+  id                String                      @id @default(cuid())
+  postId            String?
+  post              Post?                       @relation(fields: [postId], references: [id], onDelete: Restrict)
+  paperId           String?
+  paper             ExamPaper?                  @relation(fields: [paperId], references: [id], onDelete: Restrict)
+  noticeId          String?
+  notice            RecruitmentUpdate?          @relation(fields: [noticeId], references: [id], onDelete: Restrict)
+  eventType         NotificationOutboxEventType
+  dedupeKey         String                      @unique
+  status            NotificationOutboxStatus    @default(PENDING)
+  createdAt            DateTime                    @default(now())
+  dispatchedAt         DateTime?
+  transferredToSlaveAt DateTime?
+  fanoutCompletedAt    DateTime?
+  deliveries           NotificationDelivery[]
+
+  @@index([status, createdAt])
+  @@index([status, dispatchedAt])
+  @@index([transferredToSlaveAt, createdAt])
+  @@index([postId])
+  @@index([paperId])
+  @@index([noticeId])
+  @@index([fanoutCompletedAt])
+}
+
+enum NotificationChannel {
+  EMAIL
+}
+
+enum NotificationDeliveryStatus {
+  QUEUED
+  CLAIMED
+  SENT
+  SKIPPED
+  FAILED
+}
+
+enum NotificationDeliveryAttemptOutcome {
+  ATTEMPTING
+  ACCEPTED
+  SKIPPED_CAPACITY
+  QUOTA_REJECTED
+  AMBIGUOUS
+  ERROR
+}
+
+// Durable per-user delivery row created by the fanout worker from a committed
+// NotificationOutboxEvent. Unique per (eventId, userId, channel).
+// Note: SENT means the email provider accepted the send request (not inbox delivery).
+model NotificationDelivery {
+  id                     String                        @id @default(cuid())
+  eventId                String
+  event                  NotificationOutboxEvent       @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  userId                 String
+  user                   AuthUser                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel                NotificationChannel           @default(EMAIL)
+  status                 NotificationDeliveryStatus    @default(QUEUED)
+  attemptCount           Int                           @default(0)
+  claimedAt              DateTime?
+  provider               String?
+  providerMessageId      String?
+  acceptedAt             DateTime?
+  reconciliationRequired Boolean                       @default(false)
+  sentAt                 DateTime?
+  lastError              String?
+  createdAt              DateTime                      @default(now())
+  updatedAt              DateTime                      @updatedAt
+  attempts               NotificationDeliveryAttempt[]
+
+  @@unique([eventId, userId, channel])
+  @@index([status, createdAt])
+  @@index([userId, status])
+  @@index([provider, acceptedAt])
+}
+
+model NotificationDeliveryAttempt {
+  id                String                             @id @default(cuid())
+  deliveryId        String
+  delivery          NotificationDelivery               @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  provider          String
+  outcome           NotificationDeliveryAttemptOutcome
+  providerMessageId String?
+  errorMessage      String?
+  createdAt         DateTime                           @default(now())
+
+  @@index([deliveryId, createdAt])
+}
+
+enum ImportBatchStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ImportItemStatus {
+  SUCCEEDED
+  FAILED
+}
+
+// Durable idempotency + per-item outcome state for HTTP batch job imports.
+model ImportJobBatch {
+  id             String            @id @default(cuid())
+  idempotencyKey String            @unique
+  payloadHash    String
+  totalItems     Int
+  status         ImportBatchStatus @default(IN_PROGRESS)
+  leaseOwner     String?
+  leaseExpiresAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  items          ImportJobItem[]
+}
+
+model ImportJobItem {
+  id          String           @id @default(cuid())
+  batchId     String
+  batch       ImportJobBatch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  itemIndex   Int
+  bundleIndex Int
+  postIndex   Int?
+  status      ImportItemStatus
+  action      String?
+  sourceId    String?
+  postId      String?
+  postName    String?
+  errorCode   String?
+  error       String?
+  createdAt   DateTime         @default(now())
+
+  @@unique([batchId, itemIndex])
+  @@index([batchId, status])
+}
+
+enum AnswerKeyStatus {
+  NONE
+  PROVISIONAL
+  FINAL
+}
+
+model ExamPaper {
+  id                       String          @id @default(cuid())
+  examKey                  String
+  jobId                    String?
+  job                      Post?           @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  slug                     String
+  examName                 String
+  title                    String
+  seoTitle                 String?
+  year                     Int
+  stageOrPaper             String?
+  language                 String?
+  questionCount            Int?
+  durationMinutes          Int?
+  maxMarks                 Int?
+  questionPaperReaderUrl   String?
+  questionPaperR2Url       String?
+  questionPaperOfficialUrl String?
+  questionPaperHash        String?
+  questionPaperSizeBytes   Int?
+  answerKeyReaderUrl       String?
+  answerKeyR2Url           String?
+  answerKeyOfficialUrl     String?
+  answerKeyHash            String?
+  answerKeySizeBytes       Int?
+  answerKeyStatus          AnswerKeyStatus @default(NONE)
+  previewQuestions         Json?
+  autoCheckEnabled         Boolean         @default(true)
+  isPublished              Boolean         @default(true)
+  notificationEvents       NotificationOutboxEvent[]
+  mockQuestions            MockQuestion[]
+  createdAt                DateTime        @default(now())
+  updatedAt                DateTime        @updatedAt
+
+  @@unique([examKey, slug])
+  @@index([examKey])
+  @@index([jobId])
+}
+
+/// Transactional cache version for public exam papers and hub responses.
+model ExamPaperCacheRevision {
+  singleton Boolean @id @default(true)
+  revision  String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+}
+
+model ExamRuleVersion {
+  id                 String            @id
+  examKey            String
+  tierSlug           String
+  paperSlug          String
+  version            Int
+  coveredCycles      Json
+  verificationStatus String
+  officialSources    Json
+  config             Json
+  isPublished        Boolean           @default(false)
+  sets               MockTestSet[]
+  attempts           MockTestAttempt[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@unique([examKey, tierSlug, paperSlug, version])
+  @@index([examKey, tierSlug, paperSlug])
+}
+
+model MockQuestion {
+  id                   String     @id
+  sourcePaperId        String
+  examPaperId          String?
+  examPaper            ExamPaper? @relation(fields: [examPaperId], references: [id], onDelete: SetNull)
+  sourceQuestionNumber Int
+  section              String
+  topic                String
+  language             String     @default("en")
+  prompt               String
+  diagramUrl           String?
+  diagramSvg           String?
+  diagramAlt           String?
+  options              Json
+  correctOptionId      String
+  correctOptionIds     String[]   @default([])
+  answerMatchMode      String     @default("exact")
+  questionType         String     @default("single-choice")
+  natMin               Float?
+  natMax               Float?
+  explanation          String
+  answerSource         String
+  revision             Int        @default(1)
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  @@unique([sourcePaperId, sourceQuestionNumber, language])
+  @@index([sourcePaperId])
+  @@index([section, topic])
+  @@index([examPaperId])
+}
+
+model StudyResource {
+  id           String                    @id @default(cuid())
+  title        String
+  category     String
+  internalPath String?                   @unique
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  offers       StudyResourceOffer[]
+  posts        PostStudyRecommendation[]
+  matches      StudyResourceMatch[]
+}
+
+/// Lets jobs, papers, and exam notices reuse the same resource for a matching exam stage.
+model StudyResourceMatch {
+  id         String        @id @default(cuid())
+  resourceId String
+  resource   StudyResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  examKey    String
+  stage      String?
+  subject    String?
+  language   String?
+  paperSlug  String?
+  reason     String
+  position   Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  // The migration owns scope uniqueness so PostgreSQL treats null scope fields as equal.
+  @@index([examKey, position])
+  @@index([resourceId])
+}
+
+model StudyResourceProvider {
+  key    String               @id
+  name   String
+  active Boolean              @default(true)
+  offers StudyResourceOffer[]
+}
+
+model StudyResourceOffer {
+  id             String                @id @default(cuid())
+  resourceId     String
+  resource       StudyResource         @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  providerKey    String
+  provider       StudyResourceProvider @relation(fields: [providerKey], references: [key], onDelete: Restrict)
+  // Provider listing ID or a normalized key for a verified retailer search.
+  offerKey       String
+  productId      String?
+  searchQuery    String?
+  destinationUrl String
+  priceMinor     Int?
+  currency       String?               @db.Char(3)
+  active         Boolean               @default(true)
+  verifiedAt     DateTime
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([providerKey, offerKey])
+  @@index([resourceId])
+}
+
+model PostStudyRecommendation {
+  postId     String
+  post       Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   StudyResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  reason     String
+  position   Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@id([postId, resourceId])
+  @@index([postId, position])
+  @@index([resourceId])
+}
+
+model MockTestSet {
+  id            String            @id
+  examKey       String
+  setSlug       String
+  title         String
+  seoTitle      String?
+  questionIds   Json
+  ruleVersionId String?
+  ruleVersion   ExamRuleVersion?  @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+  isCountOnly   Boolean           @default(true)
+  attempts      MockTestAttempt[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([examKey, setSlug])
+  @@index([examKey])
+}
+
+model MockTestAttempt {
+  id                String           @id @default(cuid())
+  setId             String
+  set               MockTestSet      @relation(fields: [setId], references: [id], onDelete: Cascade)
+  ownerToken        String
+  questionIds       Json
+  questionSnapshots Json
+  ruleVersionId     String?
+  ruleVersion       ExamRuleVersion? @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+  selections        Json             @default("{}")
+  status            String           @default("in_progress")
+  result            Json?
+  priorAttemptId    String?
+  finalizedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([setId])
+  @@index([ownerToken])
+}
+
+model AdDraft {
+  authUserId String
+  draftId    String   @db.Uuid
+  creative   Json
+  submittedAt DateTime?
+  artworkRemovedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  authUser   AuthUser @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+
+  @@id([authUserId, draftId])
+}
+
+
+model AdCampaign {
+  id                String                    @id @default(uuid()) @db.Uuid
+  authUserId        String
+  draftId           String                    @db.Uuid
+  creative          Json
+  budgetPaise       BigInt
+  razorpayOrderId   String?                   @unique
+  razorpayPaymentId String?                   @unique
+  fundedPaise       BigInt                    @default(0)
+  spentPaise        BigInt                    @default(0)
+  qualifiedViews       Int                       @default(0)
+  qualifiedClicks      Int                       @default(0)
+  deliveryState        String                    @default("active")
+  pausedAt             DateTime?
+  rejectedAt           DateTime?
+  rejectedReason       String?                   @db.VarChar(300)
+  deletedAt            DateTime?
+  unspentOnDeletePaise BigInt?
+  createdAt            DateTime                  @default(now())
+  updatedAt            DateTime                  @updatedAt
+  authUser             AuthUser                  @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  paymentOrder         AdCampaignPaymentOrder?
+  deliveries           AdDelivery[]
+
+  @@unique([authUserId, draftId])
+  @@index([deliveryState, deletedAt])
+  @@index([authUserId, deletedAt])
+}
+
+model AdDelivery {
+  id          String     @id @default(uuid()) @db.Uuid
+  campaignId  String     @db.Uuid
+  placement   String
+  expiresAt   DateTime
+  viewedAt    DateTime?
+  clickedAt   DateTime?
+  campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([expiresAt])
+}
+
+enum AdCampaignPaymentOrderStatus {
+  created
+  attempted
+  paid
+}
+
+enum AdCampaignPaymentAttemptStatus {
+  created
+  authorized
+  captured
+  refunded
+  failed
+}
+
+enum AdCampaignPaymentMode {
+  TEST
+  LIVE
+}
+
+model AdCampaignPaymentOrder {
+  mode AdCampaignPaymentMode @default(TEST)
+  id              String                        @id @default(uuid()) @db.Uuid
+  campaignId      String                        @unique @db.Uuid
+  receipt         String                        @unique @db.VarChar(40)
+  providerOrderId String?                       @unique
+  amountPaise     BigInt
+  currency        String                        @default("INR") @db.VarChar(3)
+  providerStatus  AdCampaignPaymentOrderStatus?
+  creationAttempt Int                           @default(1)
+  creationRejected Boolean                      @default(false)
+  acceptedPaymentId String?
+  createdAt       DateTime                      @default(now())
+  updatedAt       DateTime                      @updatedAt
+  campaign        AdCampaign                    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  attempts        AdCampaignPaymentAttempt[]
+}
+
+model AdCampaignPaymentAttempt {
+  id                String                         @id @default(uuid()) @db.Uuid
+  orderId           String                         @db.Uuid
+  providerPaymentId String                         @unique
+  providerStatus    AdCampaignPaymentAttemptStatus
+  amountPaise       BigInt
+  createdAt         DateTime                       @default(now())
+  updatedAt         DateTime                       @updatedAt
+  order             AdCampaignPaymentOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }

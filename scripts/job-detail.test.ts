@@ -13,6 +13,8 @@ await test('anonymous public job detail contract', async (t) => {
   const job = {
     id: 'fixture-job',
     postName: 'Fictional Assistant',
+    departmentLogoPath: '/job-logos/commission.png',
+    seoTitle: 'Fictional Assistant Recruitment',
     organization: null,
     educationRequired: null,
     minAge: null,
@@ -34,9 +36,9 @@ await test('anonymous public job detail contract', async (t) => {
     },
     source: {
       name: 'Fictional notification source',
-      url: 'https://example.org/notice',
-      notificationPdfUrl: 'https://example.org/notice.pdf',
-      applyUrl: 'https://example.org/apply',
+      url: 'https://fixture.gov.in/notice',
+      notificationPdfUrl: 'https://fixture.gov.in/notice.pdf',
+      applyUrl: 'https://fixture.gov.in/apply',
       officialSiteUrl: null,
       fetchedAt: '2026-10-01T00:00:00.000Z',
     },
@@ -62,18 +64,23 @@ await test('anonymous public job detail contract', async (t) => {
     async () => {
       const response = await app.inject('/api/jobs/fixture-job');
       assert.equal(response.statusCode, 200);
-      assert.deepEqual(response.json(), job);
+      assert.deepEqual(response.json(), { ...job, papers: [] });
       assert.equal(response.headers['cache-control'], 'no-store');
       assert.deepEqual(query, {
         where: { id: 'fixture-job' },
         select: {
           id: true,
+          slug: true,
+          examKey: true,
           postName: true,
+          departmentLogoPath: true,
+          seoTitle: true,
           organization: true,
           postGroup: true,
           payLevel: true,
           vacancies: true,
           applicationLastDate: true,
+          officialPostedDate: true,
           ageAsOnDate: true,
           minAge: true,
           maxAge: true,

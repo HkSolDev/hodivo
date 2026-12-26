@@ -60,10 +60,41 @@ await test(
     await sql.connect();
     try {
       await sql.query(`CREATE SCHEMA "${schema}"`);
+      await sql.query(
+        `CREATE TYPE "${schema}"."SyncOutboxStatus" AS ENUM ('PENDING', 'SENT')`,
+      );
+      await sql.query(
+        `CREATE TYPE "${schema}"."NotificationOutboxEventType" AS ENUM ('JOB_PUBLISHED', 'PAPER_PUBLISHED', 'ANSWER_KEY_PUBLISHED', 'ADMIT_CARD_PUBLISHED', 'RESULT_PUBLISHED', 'CITY_DETAILS_PUBLISHED')`,
+      );
+      await sql.query(
+        `CREATE TYPE "${schema}"."NotificationOutboxStatus" AS ENUM ('PENDING', 'DISPATCHED', 'COMPLETED', 'FAILED')`,
+      );
       for (const table of ['Source', 'ExtractionCandidate', 'Post'])
         await sql.query(
           `CREATE TABLE "${schema}"."${table}" (LIKE public."${table}" INCLUDING ALL)`,
         );
+      await sql.query(`CREATE TABLE "${schema}"."SyncOutbox" (
+        "id" TEXT NOT NULL PRIMARY KEY,
+        "entityType" TEXT NOT NULL,
+        "entityId" TEXT NOT NULL,
+        "status" "${schema}"."SyncOutboxStatus" NOT NULL DEFAULT 'PENDING',
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "sentAt" TIMESTAMP(3),
+        "appliedToSlaveAt" TIMESTAMP(3)
+      )`);
+      await sql.query(`CREATE TABLE "${schema}"."NotificationOutboxEvent" (
+        "id" TEXT NOT NULL PRIMARY KEY,
+        "postId" TEXT,
+        "paperId" TEXT,
+        "noticeId" TEXT,
+        "eventType" "${schema}"."NotificationOutboxEventType" NOT NULL,
+        "dedupeKey" TEXT NOT NULL UNIQUE,
+        "status" "${schema}"."NotificationOutboxStatus" NOT NULL DEFAULT 'PENDING',
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "dispatchedAt" TIMESTAMP(3),
+        "transferredToSlaveAt" TIMESTAMP(3),
+        "fanoutCompletedAt" TIMESTAMP(3)
+      )`);
       const fixture: unknown = JSON.parse(
         execFileSync(
           'services/ai/.venv/bin/python',

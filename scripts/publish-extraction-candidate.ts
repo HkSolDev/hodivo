@@ -1,6 +1,11 @@
 import { pathToFileURL } from 'node:url';
 import { prisma } from '../src/db.js';
 import {
+  publishPendingSourceOutbox,
+  recordSourceSyncOutbox,
+} from '../src/lib/sync-outbox.js';
+import { recordJobNotificationOutbox } from '../src/lib/notification-outbox.js';
+import {
   EducationLevel,
   PostGroup,
   Prisma,
@@ -30,7 +35,7 @@ export async function publishExtractionCandidate(
     reviewNote.length > 2000
   )
     throw new Error('Publication requires an identified reviewed draft');
-  return database.$transaction(
+  const { saved } = await database.$transaction(
     async (db) => {
       const candidate = await db.extractionCandidate.findUniqueOrThrow({
         where: { id: candidateId },
@@ -96,6 +101,7 @@ export async function publishExtractionCandidate(
           maxAge: numberOrNull(details.max_age),
           vacancies: numberOrNull(details.vacancies),
           applicationLastDate: dateOrNull(details.application_last_date),
+          officialPostedDate: dateOrNull(details.official_posted_date),
           ageAsOnDate: dateOrNull(details.age_as_on_date),
           educationRequired: stringOrNull(details.education_required),
           minEducationLevel:
@@ -119,25 +125,32 @@ export async function publishExtractionCandidate(
           publishedAt: new Date(),
           reviewNote: reviewNote.trim(),
         };
-        saved.push(
-          await db.post.upsert({
-            where: {
-              extractionCandidateId_candidatePostIndex: {
-                extractionCandidateId: candidate.id,
-                candidatePostIndex: index,
-              },
+        const upsertedPost = await db.post.upsert({
+          where: {
+            extractionCandidateId_candidatePostIndex: {
+              extractionCandidateId: candidate.id,
+              candidatePostIndex: index,
             },
-            update: {},
-            create: data,
-            select: { id: true, postName: true },
-          }),
-        );
+          },
+          update: {},
+          create: data,
+          select: { id: true, postName: true },
+        });
+        if (db !== (database as unknown)) {
+          await recordJobNotificationOutbox(db, upsertedPost.id);
+        }
+        saved.push(upsertedPost);
       }
-      return saved;
+      if (db !== (database as unknown)) {
+        await recordSourceSyncOutbox(db, source.id);
+      }
+      return { sourceId: source.id, saved };
     },
     // Multi-post publication includes several remote database round trips.
     { isolationLevel: 'Serializable', timeout: 60000 },
   );
+  await publishPendingSourceOutbox({ database }).catch(() => undefined);
+  return saved;
 }
 
 if (

@@ -9,7 +9,11 @@ import {
   publicSession,
 } from './http.js';
 
-export function registerAuthRoutes(app: FastifyInstance, auth: AppAuth) {
+export function registerAuthRoutes(
+  app: FastifyInstance,
+  auth: AppAuth,
+  localDummy?: true,
+) {
   const origin = auth.options.baseURL;
   if (typeof origin !== 'string')
     throw new Error('Auth requires a fixed canonical origin.');
@@ -106,6 +110,27 @@ export function registerAuthRoutes(app: FastifyInstance, auth: AppAuth) {
         return authFailure(reply, 503);
       }
     };
+    if (localDummy) {
+      const path = '/api/auth/local-sign-in';
+      scope.get(path, { schema: noQuery }, (_request, reply) =>
+        reply
+          .header('x-robots-tag', 'noindex, nofollow')
+          .type('text/html; charset=utf-8')
+          .send(
+            '<!doctype html><html lang="en"><meta charset="utf-8"><title>Local sign-in</title><h1>Hodivo local sign-in</h1><form method="post" enctype="text/plain"><button>Continue as Local Student</button></form></html>',
+          ),
+      );
+      scope.post(path, { ...post, schema: noQuery }, async (request, reply) => {
+        const response = await auth.handler(authRequest(request, origin, {}));
+        if (response.status !== 302)
+          return authFailure(
+            reply,
+            response.status >= 500 ? 503 : response.status,
+          );
+        forwardCookies(response, reply);
+        return reply.code(303).redirect('/mock-tests');
+      });
+    }
     scope.post(
       '/api/auth/sign-in/social',
       {

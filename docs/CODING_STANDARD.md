@@ -18,6 +18,9 @@ Before continuing after a new chat or context reset:
    and follow the project rules instead. Skills never override security or scope.
 5. Resume only the recorded active slice. Preserve unrelated developer changes.
 
+For missed recruitments, failed worker runs, or job publication, follow the
+[worker recovery runbook](WORKER_RECOVERY_AND_PUBLICATION.md#manual-recovery-of-missed-recruitments).
+
 Use Ponytail for simple solutions, incremental-implementation for small slices,
 and documentation-and-adrs for decisions. For verification, use the relevant
 testing and code/security-review skills. Official Better Auth guidance is a
@@ -58,6 +61,18 @@ Prefer names that explain the code. Comment only non-obvious reasons, security
 constraints, concurrency invariants, or a necessary workaround. Do not narrate
 every line, leave commented-out code, or describe implementation as verified
 when it has not been tested. Keep explanations for the reviewer in documentation.
+
+## Frontend DRY, Component Reuse & Apple-HIG Consistency
+
+- **Always reuse existing components, helpers, and CSS first.** Before writing any new card, list, button, tab, pagination, or fetch/filter logic, inspect `components/` and `frontend/` and reuse what already exists (`CatalogueGrid`, `HomeLayoutList`, `JobCard`, `.button`, `.sort-options`, `publicPageMetadata`, `PUBLIC_SORT_OPTIONS`, `INDIAN_STATES`, `StateSelectField`, `StateSelectNav`, `searchStyles.pillRail`, etc.).
+- **Parameterize instead of duplicating.** When a new route needs a slight variation (such as `/jobs` vs `/jobs/closed` or a different `basePath`/`title`), parameterize the shared component rather than creating parallel markup or styles. Keep navigation/footer link lists data-driven arrays instead of repeated JSX.
+- **Minimal diff & consistent Apple-HIG feel.** Keep changes as small as possible so less JavaScript ships, bundles stay fast, and typography, spacing, and controls stay uniform across every page.
+- **Global CSS specificity & spacing invariants (Do Not Regress):**
+  - `public/css/layout.css` styles bare `nav` (`align-items: center; font-weight: 500;`) and `.site-footer` (`display: flex`). Custom CSS-Module `<nav>` grids (such as `footer.module.css` `.directory`) MUST reset `align-items: start; font-weight: 400;` and keep `.site-footer` on `<footer>` only so typing views continue hiding footers.
+  - `public/css/components.css` styles bare `select` (`margin-top: var(--space-2); min-height: var(--target)`). Compact pill selects MUST use `StateSelectField`'s overlay pattern (`.stateWrap`/`.stateFace`/`.stateSelectOverlay` with `margin: 0; min-height: 0; opacity: 0; font-size: 1rem`) so pills stay vertically centered and mobile Safari doesn't zoom.
+  - Vertical bottom clearance above the footer belongs to `footer.footer` (`margin-top`); page and grid wrappers (`.catalogue`, `.home-page`) keep bottom spacing at `0` so margins never stack into multi-hundred-pixel gaps.
+  - Mobile floating `.primary-navigation` sits fixed at the bottom (`< 760px`); keep compact mobile spacing above it (`tests/next-navigation.test.ts` asserts footer links remain strictly above `.primary-navigation`).
+  - **Next.js 16 `<head>` rule:** Never place `next/script` (`<Script>`) inside JSX `<head>` (triggers client-render script warning); inject pre-hydration scripts via `ThemeInitScript` (`useServerInsertedHTML` in `components/layout/theme-toggle.tsx`).
 
 ## Honest checks and handoff
 

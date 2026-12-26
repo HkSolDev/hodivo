@@ -1,0 +1,323 @@
+{
+  "provider": "testbook",
+  "referralInvite": {
+    "code": "QYS6V6",
+    "url": "https://testbook.com/invite/QYS6V6",
+    "ctaLabel": "Testbook",
+    "active": true,
+    "note": "Verified live at https://testbook.com/invite/QYS6V6 (12% referral discount); routes Testbook primary clicks through the invite link and keeps exam mock-test pages as secondary links."
+  },
+  "offers": [
+    {
+      "id": "ssc-chsl-testbook-series",
+      "offerTitle": "SSC CHSL Tier 1 & Tier 2 Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-chsl",
+      "trackedUrl": "https://testbook.com/ssc-chsl/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "rrb-ntpc-ug-testbook-series",
+      "offerTitle": "RRB NTPC Undergraduate Mock Tests, PYPs & Study Material",
+      "resourceType": "TEST_SERIES",
+      "examKey": "rrb-ntpc-ug",
+      "examKeys": ["rrb-ntpc-ug", "rrb-ntpc-undergraduate"],
+      "trackedUrl": "https://testbook.com/prep/study-material/rrb-ntpc-ug",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "rrb-ntpc-testbook-series",
+      "offerTitle": "RRB NTPC Graduate Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "rrb-ntpc",
+      "trackedUrl": "https://testbook.com/rrb-ntpc/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ibps-clerk-testbook-series",
+      "offerTitle": "IBPS Clerk Prelims & Mains Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ibps-clerk",
+      "trackedUrl": "https://testbook.com/ibps-clerk/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ibps-rrb-clerk-testbook-series",
+      "offerTitle": "IBPS RRB Clerk / Office Assistant Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ibps-rrb-clerk",
+      "trackedUrl": "https://testbook.com/ibps-rrb-clerk/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ibps-rrb-po-testbook-series",
+      "offerTitle": "IBPS RRB PO Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ibps-rrb-po",
+      "trackedUrl": "https://testbook.com/ibps-rrb-po/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ssc-cgl-testbook-series",
+      "offerTitle": "SSC CGL Tier 1 & Tier 2 Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-cgl",
+      "trackedUrl": "https://testbook.com/ssc-cgl/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ssc-gd-constable-testbook-series",
+      "offerTitle": "SSC GD Constable Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-gd-constable",
+      "examKeys": ["ssc-gd-constable", "ssc-gd"],
+      "trackedUrl": "https://testbook.com/ssc-gd-constable/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ssc-mts-testbook-series",
+      "offerTitle": "SSC MTS & Havaldar Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-mts",
+      "trackedUrl": "https://testbook.com/ssc-mts/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ssc-cpo-testbook-series",
+      "offerTitle": "SSC CPO SI Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-cpo",
+      "trackedUrl": "https://testbook.com/ssc-cpo/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ssc-stenographer-testbook-series",
+      "offerTitle": "SSC Stenographer Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-stenographer",
+      "trackedUrl": "https://testbook.com/ssc-stenographer/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ssc-selection-post-testbook-series",
+      "offerTitle": "SSC Selection Post Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-selection-post",
+      "trackedUrl": "https://testbook.com/ssc-selection-post/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ssc-je-civil-testbook-series",
+      "offerTitle": "SSC JE Civil Mock Test Series (Paper 1 & Paper 2)",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ssc-je",
+      "discipline": "civil",
+      "trackedUrl": "https://testbook.com/ssc-je-ce/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "rrb-alp-testbook-series",
+      "offerTitle": "RRB ALP CBT 1, CBT 2 & CBAT Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "rrb-alp",
+      "trackedUrl": "https://testbook.com/rrb-alp/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "rrb-group-d-testbook-series",
+      "offerTitle": "RRB Group D Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "rrb-group-d",
+      "trackedUrl": "https://testbook.com/rrb-group-d/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "up-police-si-testbook-series",
+      "offerTitle": "UP Police SI Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "up-police-si",
+      "trackedUrl": "https://testbook.com/up-police-si/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "up-police-constable-testbook-series",
+      "offerTitle": "UP Police Constable Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "up-police-constable",
+      "trackedUrl": "https://testbook.com/up-police-constable/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "delhi-police-constable-testbook-series",
+      "offerTitle": "Delhi Police Constable Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "delhi-police-constable",
+      "trackedUrl": "https://testbook.com/delhi-police-constable/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ctet-testbook-series",
+      "offerTitle": "CTET Paper 1 & Paper 2 Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ctet",
+      "trackedUrl": "https://testbook.com/ctet/test-series?language=hindi",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "ugc-net-testbook-series",
+      "offerTitle": "UGC NET Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "ugc-net",
+      "trackedUrl": "https://testbook.com/ugc-net/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "sbi-po-testbook-series",
+      "offerTitle": "SBI PO Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "sbi-po",
+      "trackedUrl": "https://testbook.com/sbi-po/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "sbi-clerk-testbook-series",
+      "offerTitle": "SBI Clerk Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "sbi-clerk",
+      "trackedUrl": "https://testbook.com/sbi-clerk/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "rbi-grade-b-testbook-series",
+      "offerTitle": "RBI Grade B Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "rbi-grade-b",
+      "trackedUrl": "https://testbook.com/rbi-grade-b/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "upsc-cse-testbook-series",
+      "offerTitle": "UPSC Civil Services (CSE) Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "upsc-cse",
+      "trackedUrl": "https://testbook.com/upsc-civil-services/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "upsc-epfo-testbook-series",
+      "offerTitle": "UPSC EPFO APFC Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "upsc-epfo",
+      "trackedUrl": "https://testbook.com/upsc-epfo/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "upsc-cds-testbook-series",
+      "offerTitle": "UPSC CDS Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "upsc-cds",
+      "trackedUrl": "https://testbook.com/cds/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "afcat-testbook-series",
+      "offerTitle": "AFCAT Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "afcat",
+      "trackedUrl": "https://testbook.com/afcat/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    },
+    {
+      "id": "dsssb-mts-testbook-series",
+      "offerTitle": "DSSSB MTS Mock Test Series",
+      "resourceType": "TEST_SERIES",
+      "examKey": "dsssb-mts",
+      "trackedUrl": "https://testbook.com/dsssb-mts/test-series",
+      "ctaLabel": "View mock tests",
+      "mode": "MIXED",
+      "isFree": false,
+      "active": true
+    }
+  ]
+}

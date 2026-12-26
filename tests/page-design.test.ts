@@ -60,8 +60,25 @@ test('review-only recommendation, saved, and profile pages fit mobile, tablet an
   t.after(() => browser.close());
   const page = await browser.newPage();
   await page.route('**/api/auth/**', (route) =>
-    route.fulfill({ json: { user: null, enabled: false } }),
+    route.fulfill({ json: { enabled: false } }),
   );
+  await page.route('**/api/auth/get-session', (route) =>
+    route.fulfill({
+      json: { user: { id: 'review-user', name: 'Review User' } },
+    }),
+  );
+
+  const serverOnlyPage = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await serverOnlyPage.goto(`${origin}/results`);
+    await expect(
+      serverOnlyPage.getByRole('searchbox', {
+        name: 'Search recommended jobs',
+      }),
+    ).toBeDisabled();
+  } finally {
+    await serverOnlyPage.close();
+  }
 
   for (const width of [390, 834, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -94,6 +111,7 @@ test('review-only recommendation, saved, and profile pages fit mobile, tablet an
     const search = page.getByRole('searchbox', {
       name: 'Search recommended jobs',
     });
+    await expect(search).toBeEnabled();
     await search.focus();
     await page.keyboard.press('Tab');
     await expect(
@@ -123,12 +141,11 @@ test('review-only recommendation, saved, and profile pages fit mobile, tablet an
       .first()
       .getByRole('button', { name: 'Save', exact: true })
       .click();
-    await page
-      .getByRole('link', {
-        name: width < 760 ? 'Saved' : 'Saved jobs',
-        exact: true,
-      })
-      .click();
+    await expect(
+      cards.first().getByRole('button', { name: 'Saved ✓', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await page.getByLabel('Your account', { exact: true }).click();
+    await page.getByRole('link', { name: 'Saved jobs', exact: true }).click();
     await expect(
       page.getByRole('searchbox', { name: 'Search saved jobs' }),
     ).toBeVisible();

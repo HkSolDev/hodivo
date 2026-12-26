@@ -8,8 +8,14 @@ downloads
 .next/
 *.tsbuildinfo
 .env
+.env.hodivo-dev-auth
+.env.hodivo-dev-razorpay
+.hodivo-dev-token
+.hodivo-dev-auth-secret
 
 .venv
 __pycache__
 *.zip
 .next-design-review/
+graphify-out/
+tools/mock-test-extractor/work/
