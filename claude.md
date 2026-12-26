@@ -12,7 +12,8 @@ Hodivo-specific architecture and learning guidance below remains in force.
 - No automatic AI review on pull requests; review only when the developer asks.
 - Before pushing, run the Prettier check on every file in the PR.
 - Use the team in `docs/agents/MODEL_ROUTING.md` without being asked, and say
-  in one line who got what.
+  in one line who got what. Always have team members do reviews and
+  fact-checks, from a different model family than the author.
 - For every task, ask the developer for four things before starting, unless
   already given: goal, limit, proof, and stop point. They are learning to brief
   AI this way.

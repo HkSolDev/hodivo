@@ -1,0 +1,23 @@
+{
+  "title": "SJVN Apprentice Recruitment 2026 (Advt. 128/2026 — 100 Seats, HP Domicile)",
+  "organization": "SJVN Limited (Satluj Jal Vidyut Nigam)",
+  "total_vacancies": 100,
+  "published_date": "2026-11-18",
+  "last_date": "2026-12-28",
+  "min_age": 18,
+  "max_age": 30,
+  "age_as_of_date": null,
+  "qualification": "Graduate (B.E./B.Tech in Civil/Electrical/Mechanical/IT), Diploma, or 10th + ITI (NCVT/SCVT) in relevant trades",
+  "application_fees": [
+    {
+      "category": "General, OBC",
+      "amount_inr": 100
+    },
+    {
+      "category": "SC, ST, EWS, PwBD",
+      "amount_inr": 0
+    }
+  ],
+  "location": "Himachal Pradesh",
+  "official_url": "https://sjvn.nic.in/"
+}

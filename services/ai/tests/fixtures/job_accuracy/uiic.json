@@ -1,0 +1,23 @@
+{
+  "title": "UIIC Assistant Recruitment 2026 (400 Vacancies)",
+  "organization": "United India Insurance Company Limited (UIIC)",
+  "total_vacancies": 400,
+  "published_date": "2026-12-24",
+  "last_date": "2027-01-14",
+  "min_age": 21,
+  "max_age": 30,
+  "age_as_of_date": "2026-11-30",
+  "qualification": "Graduation in any discipline from a recognized university; proficiency in the regional language of the applied State/UT",
+  "application_fees": [
+    {
+      "category": "SC, ST, PwBD, Permanent UIIC Employees",
+      "amount_inr": 250
+    },
+    {
+      "category": "All Other Categories",
+      "amount_inr": 1000
+    }
+  ],
+  "location": "All India",
+  "official_url": "https://www.uiic.co.in/"
+}

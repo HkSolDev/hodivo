@@ -1,0 +1,23 @@
+{
+  "title": "JKSSB Junior Assistant (334) & Junior Secretariat Assistant (75) Recruitment 2026-27 [Advt. 13 of 2026]",
+  "organization": "Jammu and Kashmir Services Selection Board (JKSSB), Jammu / Srinagar",
+  "total_vacancies": 409,
+  "published_date": "2026-12-24",
+  "last_date": "2027-02-03",
+  "min_age": 18,
+  "max_age": 40,
+  "age_as_of_date": "2026-01-01",
+  "qualification": "Graduation from a recognized University; typewriting at 35 words per minute or more",
+  "application_fees": [
+    {
+      "category": "OM, OBC, RBA, ALC/IB",
+      "amount_inr": 700
+    },
+    {
+      "category": "SC, ST-1, ST-2, EWS, PwBD",
+      "amount_inr": 600
+    }
+  ],
+  "location": "Jammu and Kashmir",
+  "official_url": "https://jkssb.nic.in/"
+}
