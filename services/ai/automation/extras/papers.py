@@ -34,3 +34,11 @@ def validated_papers(rows, facts, dropped):
             seen.add((key, paper_slug))
             papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": item["questionPaperUrl"], "questionPaperReaderUrl": None, "answerKeyOfficialUrl": answer, "answerKeyReaderUrl": None, "answerKeyStatus": "NONE" if not answer else "FINAL" if re.search(r"\bfinal\b", title, re.I) else "PROVISIONAL", "isPublished": True})
     return papers
+
+
+def written_exam_unlikely(facts):
+    # Contract posts rarely hold a written exam, so there are no past papers to search for.
+    return bool(facts) and all(
+        "contract" in str(f.get("employment_type")).lower()
+        and not re.search(r"written|\bexam|\bcbt\b|computer based", str(f.get("selection_process")), re.I)
+        for f in facts)

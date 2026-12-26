@@ -26,7 +26,7 @@ Omit `--publish` to collect, check and prepare files without importing jobs. `--
 | `extras/syllabus.py`                          | Validates syllabus and cutoffs; drops a cutoff with no source.                                    |
 | `extras/link_checks.py`                       | Checks that a link is HTTPS, not a search page, and a PDF where needed.                           |
 | `extras/papers.py`                            | Validates question papers and creates their import records and slugs.                             |
-| `extras/videos.py`                            | Validates YouTube links and reads their oEmbed titles.                                            |
+| `extras/videos.py`                            | Searches the YouTube API and keeps only videos picked from the results.                           |
 | `extras/study.py`                             | Checks study resource links and removes query parameters.                                         |
 | `publish/hold_rules.py`                       | Holds duplicate advertisements and posts restricted to serving staff.                             |
 | `publish/logos.py`                            | Applies final date checks and validates department logos.                                         |

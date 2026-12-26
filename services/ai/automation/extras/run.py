@@ -9,9 +9,10 @@ import pathlib
 import tempfile
 from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.extras.syllabus import validated_syllabus
-from services.ai.automation.extras.videos import validated_videos
+from services.ai.automation.extras.videos import candidates, picked_videos, queries
 from services.ai.automation.extras.study import validated_study
-from services.ai.automation.extras.papers import validated_papers
+from services.ai.automation.extras.papers import validated_papers, written_exam_unlikely
+from services.ai.automation.collect.site_catalogue import load_env
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 
@@ -25,17 +26,26 @@ def process(index, bundle, today):
     for p in posts:
         rd = p.get("reviewedDetails") or {}
         source = bundle.get("source") or {}
-        facts.append({"display_title": p.get("display_title") or rd.get("display_title") or p.get("postName"), "postName": p.get("postName"), "organization": p.get("organization") or source.get("name"), "examKey": p.get("examKey"), "qualification": p.get("qualification") or p.get("educationRequired"), "selection_process": p.get("selection_process") or rd.get("selection_process"), "notice_url": source.get("url")})
+        facts.append({"display_title": p.get("display_title") or rd.get("display_title") or p.get("postName"), "postName": p.get("postName"), "organization": p.get("organization") or source.get("name"), "examKey": p.get("examKey"), "qualification": p.get("qualification") or p.get("educationRequired"), "employment_type": rd.get("employment_type"), "selection_process": p.get("selection_process") or rd.get("selection_process"), "notice_url": source.get("url")})
     result = {"officialSyllabus": [], "historicalCutoffs": [], "youtubeResources": []}
     counts = {"syllabus": 0, "cutoffs": 0, "papers": 0, "videos": 0, "study": 0}
     # Syllabus runs before videos because video search needs its topics.
     for step in ("SYLLABUS", "PAPERS", "VIDEOS", "STUDY"):
+        if step == "PAPERS" and written_exam_unlikely(facts):
+            continue
         prompt = PROMPTS[step] + "\n\nToday: " + today + "\nJob facts: " + json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
-        if step == "VIDEOS":
-            prompt += "\nSyllabus found: " + json.dumps(result["officialSyllabus"], ensure_ascii=False)
+        runner_failures = []
         try:
-            runner_failures = []
+            if step == "VIDEOS":
+                key = os.environ.get("YOUTUBE_API_KEY") or load_env().get("YOUTUBE_API_KEY")
+                if not key:
+                    raise ValueError("missing YOUTUBE_API_KEY")
+                found = candidates(queries(result["officialSyllabus"], facts), key)
+                prompt += "\nSearch results: " + json.dumps(list(found.values()), ensure_ascii=False)
             value, _ = invoke(agy, codex, prompt, runner_failures)
+            if step == "VIDEOS":
+                check = PROMPTS["VIDEO_CHECK"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nPicks: " + json.dumps([{**row, **found[row["videoId"]]} for row in value.get("youtubeResources", []) if isinstance(row, dict) and isinstance(row.get("videoId"), str) and row["videoId"] in found], ensure_ascii=False)
+                value, _ = invoke(codex, agy, check, runner_failures)
             if step == "SYLLABUS":
                 syllabus, cutoffs = validated_syllabus(value, dropped)
                 result["officialSyllabus"] = syllabus
@@ -55,7 +65,7 @@ def process(index, bundle, today):
                 rows = value.get("youtubeResources", []) if isinstance(value, dict) else None
                 if not isinstance(rows, list):
                     raise ValueError("expected youtubeResources list")
-                result["youtubeResources"] = validated_videos(rows, dropped)
+                result["youtubeResources"] = picked_videos(rows, found, dropped)
                 counts["videos"] = len(result["youtubeResources"])
                 if runner_failures:
                     failures.append({"bundle": index, "step": step, "error": "runner fallback used", "runnerFailures": runner_failures})

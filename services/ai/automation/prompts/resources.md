@@ -3,7 +3,9 @@
 ## SYLLABUS
 
 Find the syllabus or selection pattern for this exact job: the official notice first, then the job sites candidates use.
-If selection is interview only and no syllabus is published, say so with empty lists. Do not use another exam's syllabus.
+Do not use another exam's syllabus.
+If no syllabus is published (common for contract and interview posts), list what candidates and their communities recommend preparing,
+and set stage to "Suggested preparation" on those rows.
 Cutoffs: only real past cutoffs of this same recruitment and post.
 Return ONLY {"officialSyllabus":[{"stage":str|null,"subject":str,"marks":str|null,"topics":[str]}],"historicalCutoffs":[{"examYear":int,"post":str|null,"stage":str|null,"cutoffs":{"UR":number},"sourceUrl":str}],"sourceUrl":str|null}.
 
@@ -15,9 +17,16 @@ Return ONLY {"papers":[{"title":str,"year":int,"stageOrPaper":str|null,"language
 
 ## VIDEOS
 
-Find free YouTube videos that teach the syllabus topics given below (use the post's subject if there is no syllabus).
-Prefer videos or playlists candidates recommend, in Hindi or English. At most 5, each for a different topic. Only links you opened.
-Return ONLY {"youtubeResources":[{"url":str,"title":str,"channel":str|null,"topic":str}]}.
+Below are real YouTube search results. Pick at most 5 that would genuinely help prepare for this job, each for a different topic.
+Judge by title, channel and description. Reject promotions, news, shorts, unrelated subjects and videos for a different exam.
+Fewer is better than a weak match. Use only videoId values from the list.
+Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
+
+## VIDEO_CHECK
+
+Another model picked these YouTube videos for this job. Remove every one a candidate would not find useful for it.
+Use only videoId values from the picks.
+Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
 
 ## STUDY
 
