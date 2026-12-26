@@ -44,3 +44,16 @@ Without `--publish` nothing is written to the site.
 
 - "Confirmed" by the checker is its own word; only links and a few dates are verified by code.
 - Codex and AGY can read local files; a hostile web page could try to misuse that. Settle this before running on a server.
+
+## To look at later (parked on 2026-12-26)
+
+- **Book recommendations on job pages.** The worker saves books to `*.study.json`; the site does not show them.
+  - Tables exist: `StudyResource`, `StudyResourceMatch`, `StudyResourceProvider`, `StudyResourceOffer`,
+    `PostStudyRecommendation`. No upload API was found, and no site code was found that reads them.
+  - The job page takes recommendations from `content/affiliates/providers/amazon.json`, or builds a general
+    Amazon search card.
+  - `scripts/sync-amazon-study-resources.mjs` (branch `backup/uncommitted-dec26`) copies 13 listed books into the tables.
+  - Choose: use the tables (upload API and page change), or send books inside the job data (page change only).
+- **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
+- **Linking a result or admit card when its job appears later.**
+- **Running on a schedule, with a daily report.**
