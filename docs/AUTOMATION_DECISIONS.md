@@ -4,13 +4,13 @@ Last updated: 2026-12-26. Add a row when a decision changes; do not delete the o
 
 ## One run
 
-`python3 services/ai/run_jobs.py --state Rajasthan --prompts <Prompts.md> [--publish]`
+`python3 services/ai/automation/run.py --state Rajasthan --prompts <Prompts.md> [--publish]`
 
-1. `collect_trial.py` finds openings (trends first, then a separate hidden-jobs search) and drops what is already on the site.
-2. `enrich_jobs.py` fills each job with the owner's prompt, has a second model check it, settles differences.
-3. `run_jobs.py` applies code checks and hold rules.
-4. `add_resources.py` adds syllabus, cutoffs, papers, videos and a study list.
-5. With `--publish`, jobs are imported once, then papers.
+1. `services/ai/automation/collect/run.py` finds openings through `collect/trends.py` (trends first, then a separate hidden-jobs search) and drops what is already on the site.
+2. `services/ai/automation/fill/run.py` fills each job with the owner's prompt, has a second model check it, settles differences.
+3. `services/ai/automation/run.py` applies code checks and hold rules from `publish/hold_rules.py` and `publish/logos.py`.
+4. `services/ai/automation/extras/run.py` adds syllabus, cutoffs, papers, videos and a study list.
+5. With `--publish`, jobs are imported once, then papers. The full module map is in `services/ai/automation/README.md`.
 
 Without `--publish` nothing is written to the site.
 

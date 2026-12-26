@@ -1,4 +1,4 @@
-<!-- The three prompts enrich_jobs.py adds around the owner's job prompt. Edit here; keep the "## " headings. -->
+<!-- The three prompts fill/check adds around the owner's job prompt. Edit here; keep the "## " headings. -->
 
 ## COLLECT
 
