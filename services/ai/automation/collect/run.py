@@ -15,6 +15,7 @@ from services.ai.automation.collect.site_catalogue import is_official, load_env,
 from services.ai.automation.collect.facts import norm_adv, norm_date
 from services.ai.automation.collect.duplicates import pick_candidates, unproven, confirm_last_dates, vote_facts, past_walk_in, write_report
 from services.ai.automation.collect.trends import fetch_trends
+from services.ai.automation.collect.verify_site import find_official
 from services.ai.automation.collect.facts import EXTRACT_SPEC
 
 def main():
@@ -52,7 +53,7 @@ def main():
     )
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         leads = [l for rows in pool.map(lambda t: cli.agy_json(ask + t)[: args.max_items // 2], topics) for l in rows if isinstance(l, dict)]
-    items, docs = [], {}
+    items, docs, searches = [], {}, 0
     for l in leads:
         url = resolve_url(l.get("notice_url")) if l.get("notice_url") else None
         it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": url, "location": l.get("location"), "facts": {}, "disputes": {}, "readers": {"agy": l}}
@@ -79,6 +80,13 @@ def main():
             site = l.get("website_url") if is_official(l.get("website_url")) else None
             if not is_official(url):
                 url = it["notice_url"] = site
+            # Each search takes minutes, so only a few held leads get one.
+            if not url and searches < 3:
+                searches += 1
+                found = find_official(cli, l)
+                if found:
+                    site, url = found
+                    it["notice_url"], it["verified_site"] = url, site
             if not url:
                 it["status"], it["reason"] = "hold", "no_official_link"
                 continue

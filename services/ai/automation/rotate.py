@@ -70,6 +70,10 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         sys.exit("the last cycle is still working")
+    if args.publish:
+        # Jobs an earlier cycle prepared but could not publish go out first.
+        subprocess.run([sys.executable, str(ROOT / "services/ai/automation/run.py"), "--retry-pending",
+                        "--today", datetime.date.today().isoformat()], cwd=ROOT)
     failed = cycle(args)
     if failed:
         sys.exit(f"failed: {', '.join(failed)}")

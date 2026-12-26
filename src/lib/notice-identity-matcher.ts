@@ -62,6 +62,7 @@ const SHARED_PORTAL_PATHS = new Set([
   '/vacancy',
   '/notices',
   '/notifications',
+  '/job-notifications',
   '/current-openings',
   '/latest-jobs',
 ]);

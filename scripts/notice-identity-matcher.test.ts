@@ -521,3 +521,25 @@ test('N6-generic-id: /careers?id=careers without advt or notice-specific doc ret
     reason: 'missing_advt_on_shared_portal',
   });
 });
+
+test('two BEL units listing on one job-notifications page are not one conflicting notice', () => {
+  const existing: ExistingNoticeSource[] = [
+    {
+      id: 'src_bel_milcom',
+      issuer: 'BEL Military Communication SBU, Bengaluru Complex',
+      advertisementNumber: '383/HR/MIL.COM.&NWCS',
+      url: 'https://bel-india.in/job-notifications',
+    },
+  ];
+
+  const result = matchNotice(
+    {
+      issuer: 'Bharat Electronics Limited (BEL), Chennai Unit',
+      advertisementNumber: 'BEL/CHN/APP/2026-27',
+      url: 'https://bel-india.in/job-notifications',
+    },
+    existing,
+  );
+
+  assert.equal(result.outcome, 'distinct');
+});
