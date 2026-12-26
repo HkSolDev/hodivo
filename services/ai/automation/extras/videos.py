@@ -56,5 +56,7 @@ def picked_videos(rows, found, dropped):
             dropped.append({"step": "VIDEOS", "url": None, "reason": "picked a video that was not in the search results"})
             continue
         url = "https://www.youtube.com/watch?v=" + video["videoId"]
-        videos.append({"url": url, "title": video["title"], "channel": video["channel"], "topic": row.get("topic")})
+        videos.append({"url": url, "title": video["title"], "channel": video["channel"],
+                       # The job page filters videos by this list.
+                       "topics": [row["topic"]] if isinstance(row.get("topic"), str) else []})
     return videos[:5]
