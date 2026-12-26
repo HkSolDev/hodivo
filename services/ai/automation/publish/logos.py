@@ -3,7 +3,7 @@
 import json
 import urllib.request
 from services.ai.automation.publish.find_logo import find_logo
-from services.ai.automation.publish.hold_rules import hold_back
+from services.ai.automation.publish.hold_rules import hold_back, hold_blank
 
 SITE = "https://hodivo.app"
 
@@ -34,7 +34,7 @@ def usable_logo(url):
 def prepare(path, today):
     """Last code checks: still open, not repeated, and a logo that really loads."""
     data = json.loads(path.read_text())
-    for reason in hold_back(data):
+    for reason in hold_back(data) + hold_blank(data):
         print(f"held: {reason}")
     # Reusing a logo is a nicety: a slow site must not stop jobs from publishing.
     logos = {}
