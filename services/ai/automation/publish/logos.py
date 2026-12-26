@@ -37,11 +37,13 @@ def prepare(path, today):
     for reason in hold_back(data):
         print(f"held: {reason}")
     # Reusing a logo is a nicety: a slow site must not stop jobs from publishing.
-    try:
-        logos = known_logos()
-    except (OSError, ValueError) as error:
-        print(f"known logos unavailable: {error}")
-        logos = {}
+    logos = {}
+    for attempt in range(1, 4):
+        try:
+            logos = known_logos()
+            break
+        except (OSError, ValueError) as error:
+            print(f"known logos attempt {attempt} failed: {error}")
     for bundle in data["bundles"]:
         bundle["posts"] = [p for p in bundle.get("posts", [])
                            if not p.get("applicationLastDate") or p["applicationLastDate"][:10] >= today]
