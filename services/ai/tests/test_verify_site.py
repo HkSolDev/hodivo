@@ -159,7 +159,7 @@ class PlainHttpTest(unittest.TestCase):
 
     def test_a_link_that_cannot_be_opened_is_still_kept(self):
         with mock.patch.object(f.socket, "getaddrinfo", return_value=self.PUBLIC), \
-             mock.patch.object(public_fetch, "connect_checked", side_effect=OSError("refused")):
+             mock.patch.object(f, "connect_checked", side_effect=OSError("refused")):
             self.assertEqual(f.fetch("http://dept.gov.in/n", read_body=False), ("http://dept.gov.in/n", b""))
             self.assertIsNone(f.fetch("http://dept.gov.in/n"))
 
