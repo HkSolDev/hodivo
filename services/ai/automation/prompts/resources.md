@@ -17,11 +17,14 @@ Return ONLY {"papers":[{"title":str,"year":int,"stageOrPaper":str|null,"language
 
 ## VIDEO_QUERIES
 
-Write at most 3 YouTube search queries that will find free lessons for the most important syllabus topics of this job.
-The YouTube API matches plain search terms, so write them the way a student types: 3 to 7 words, the subject plus a word like
-"complete lecture", "one shot" or "in Hindi". Add the exam name only if it is well known on YouTube (RPSC, SSC CGL, UGC NET).
-Never put a person's name, an office, an advertisement number or a long job title in a query.
-Return ONLY {"queries":[str]}.
+You are writing requests for the YouTube Data API search.list method, to find free lessons for this job's syllabus.
+Write at most 4 requests, each for a different syllabus subject, most exam-relevant first. Skip interview and profile preparation.
+
+- "q": plain search terms, 3 to 7 words, the way a student types: the subject or its best-known topic plus "complete lecture" or
+  "one shot". Use a well-known exam name only when it helps (RJS, RPSC, UGC NET). Never a person, office or long job title.
+- "relevanceLanguage": "hi" or "en", whichever has better teaching on this subject.
+- "videoDuration": "long" (over 20 minutes) for full lessons, "medium" (4 to 20) for a single tool or rule, "any" if unsure.
+  Return ONLY {"queries":[{"q":str,"relevanceLanguage":str,"videoDuration":str}]}.
 
 ## VIDEOS
 

@@ -7,16 +7,24 @@ from urllib.request import urlopen
 API = "https://www.googleapis.com/youtube/v3/"
 # By default a project gets 100 search calls a day, so each job uses few.
 # https://developers.google.com/youtube/v3/determine_quota_cost
-MAX_QUERIES = 3
+MAX_QUERIES = 4
 # https://developers.google.com/youtube/v3/docs/search/list
 SEARCH = {"part": "snippet", "type": "video", "maxResults": 15, "regionCode": "IN", "relevanceLanguage": "hi", "safeSearch": "strict", "videoEmbeddable": "true"}
 
 
+# The only request options the AI may set, with the values the API accepts.
+CHOICES = {"relevanceLanguage": ("hi", "en"), "videoDuration": ("any", "medium", "long")}
+
+
 def queries(written, syllabus):
     asked = written.get("queries") if isinstance(written, dict) else None
-    usable = [q.strip()[:80] for q in asked or [] if isinstance(q, str) and q.strip()]
-    subjects = [row["subject"] for row in syllabus if isinstance(row, dict) and row.get("subject")]
-    return (usable or [f"{subject} lecture" for subject in subjects])[:MAX_QUERIES]
+    requests = []
+    for row in asked or []:
+        if isinstance(row, dict) and isinstance(row.get("q"), str) and row["q"].strip():
+            options = {name: row[name] for name, allowed in CHOICES.items() if row.get(name) in allowed}
+            requests.append({"q": row["q"].strip()[:80], **options})
+    fallback = [{"q": f"{row['subject']} lecture"} for row in syllabus if isinstance(row, dict) and row.get("subject")]
+    return (requests or fallback)[:MAX_QUERIES]
 
 
 def get(path, params, key):
@@ -27,7 +35,7 @@ def get(path, params, key):
 def candidates(search_queries, key):
     found = {}
     for query in search_queries:
-        for item in get("search", {**SEARCH, "q": query}, key):
+        for item in get("search", {**SEARCH, **query}, key):
             video_id = item["id"]["videoId"]
             snippet = item["snippet"]
             found.setdefault(video_id, {"videoId": video_id, "title": snippet["title"], "channel": snippet["channelTitle"], "about": snippet["description"][:160]})

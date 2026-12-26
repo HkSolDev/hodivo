@@ -46,10 +46,10 @@ def process(index, bundle, today, only=None):
                 ask = PROMPTS["VIDEO_QUERIES"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nSyllabus: " + json.dumps(result["officialSyllabus"], ensure_ascii=False)
                 written, _ = invoke(agy, codex, ask, runner_failures)
                 found = candidates(queries(written, result["officialSyllabus"]), key)
-                prompt += "\nSearch results: " + json.dumps(list(found.values()), ensure_ascii=False)
+                prompt += "\nSyllabus: " + json.dumps(result["officialSyllabus"], ensure_ascii=False) + "\nSearch results: " + json.dumps(list(found.values()), ensure_ascii=False)
             value, _ = invoke(agy, codex, prompt, runner_failures)
             if step == "VIDEOS":
-                check = PROMPTS["VIDEO_CHECK"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nPicks: " + json.dumps([{**row, **found[row["videoId"]]} for row in value.get("youtubeResources", []) if isinstance(row, dict) and isinstance(row.get("videoId"), str) and row["videoId"] in found], ensure_ascii=False)
+                check = PROMPTS["VIDEO_CHECK"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nSyllabus: " + json.dumps(result["officialSyllabus"], ensure_ascii=False) + "\nPicks: " + json.dumps([{**row, **found[row["videoId"]]} for row in value.get("youtubeResources", []) if isinstance(row, dict) and isinstance(row.get("videoId"), str) and row["videoId"] in found], ensure_ascii=False)
                 value, _ = invoke(codex, agy, check, runner_failures)
             if step == "STUDY" and isinstance(value, dict) and value.get("resources"):
                 check = PROMPTS["STUDY_CHECK"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nProducts: " + json.dumps(value["resources"], ensure_ascii=False)
