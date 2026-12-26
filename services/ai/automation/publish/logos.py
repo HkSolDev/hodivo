@@ -2,6 +2,7 @@
 
 import json
 import urllib.request
+from services.ai.automation.publish.find_logo import find_logo
 from services.ai.automation.publish.hold_rules import hold_back
 
 SITE = "https://hodivo.app"
@@ -41,7 +42,10 @@ def prepare(path, today):
                            if not p.get("applicationLastDate") or p["applicationLastDate"][:10] >= today]
         for post in bundle["posts"]:
             logo = logos.get(str(post.get("organization")).lower()) or post.get("departmentLogoPath")
-            post["departmentLogoPath"] = logo if logo in logos.values() or usable_logo(logo) else None
+            if not (logo in logos.values() or usable_logo(logo)):
+                found = find_logo(post.get("organization") or bundle.get("source", {}).get("name"))
+                logo = found if usable_logo(found) else None
+            post["departmentLogoPath"] = logo
     data["bundles"] = [b for b in data["bundles"] if b["posts"]]
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     return sum(len(b["posts"]) for b in data["bundles"])

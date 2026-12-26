@@ -55,7 +55,7 @@ def main():
     print(f"== {count} posts ready in {ready}")
     if new and not count:
         sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
-    # Exam updates stand on their own, after job data is complete. They are never published from here yet.
+    # Exam updates stand on their own, after job data is complete. --publish sends them after the jobs they link to.
     updates = subprocess.run([sys.executable, "-m", "services.ai.automation.updates.run", "--prompts", args.prompts,
                               "--today", args.today, "--out", f"outputs/run-{stamp}-updates.json"], cwd=ROOT, timeout=3600)
     if updates.returncode:
@@ -70,6 +70,10 @@ def main():
                                     "scripts/import-papers.mjs", papers, "--http", API])
     elif count:
         print("not published (no --publish)")
+    found_updates = f"outputs/run-{stamp}-updates.json"
+    if args.publish and not updates.returncode:
+        step("publish updates", ["node", "--env-file=.env", "--no-network-family-autoselection",
+                                 "services/ai/automation/publish/updates_import.mjs", found_updates, API])
 
 
 if __name__ == "__main__":

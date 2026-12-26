@@ -26,6 +26,8 @@ Omit `--publish` to collect, check and prepare files without importing jobs. `--
 | `extras/syllabus.py`                          | Validates syllabus and cutoffs; drops a cutoff with no source.                                    |
 | `extras/link_checks.py`                       | Checks that a link is HTTPS, not a search page, and a PDF where needed.                           |
 | `extras/papers.py`                            | Validates question papers and creates their import records and slugs.                             |
+| `publish/find_logo.py`                        | Asks the AI for a logo when no job of that recruiter has one.                                     |
+| `publish/updates_import.mjs`                  | Uploads updates and links them to their jobs.                                                     |
 | `updates/run.py`                              | Finds, checks and relates results, admit cards and city slips; never imports.                     |
 | `updates/find.py`                             | Uses the owner's section 02 prompt with trends and known jobs.                                    |
 | `updates/check.py`                            | A second model confirms each official notice; code checks date and link.                          |
