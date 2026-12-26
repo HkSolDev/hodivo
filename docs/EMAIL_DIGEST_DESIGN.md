@@ -17,7 +17,7 @@ provider keys. It is planned for about a month, so everything on it runs in Dock
 
 - Collection every 6 hours: national jobs plus 4 to 5 states in rotation, trending states first.
 - Email at 8 am and 7 pm IST. Past about 250 users, drop to one a day (free limit is about 550 a day).
-- Brevo only for now (300 a day); Resend or Mailtrap can be added with a setting.
+- Resend first (100 a day, shared with other mail), then Brevo (300 a day) once Resend is full. Brevo needs the server's IP allowed or its IP blocking off. Mailtrap is not set up.
 - A test mode sends only to the owner. The older alert sending stays off, so nobody gets an item twice.
 
 ## Route on AWS

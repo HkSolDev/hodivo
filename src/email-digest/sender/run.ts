@@ -27,7 +27,7 @@ async function main(argv: string[], env: NodeJS.ProcessEnv) {
   const path = env.DIGEST_DB_PATH || 'outputs/email-digest.sqlite';
   if (!takeRunLock(`${path}.lock`)) throw new Error('Another run is working.');
 
-  const providers = (env.DIGEST_EMAIL_PROVIDERS || 'brevo')
+  const providers = (env.DIGEST_EMAIL_PROVIDERS || 'resend,brevo')
     .split(',')
     .map((name) => name.trim())
     .filter((name) => ['brevo', 'resend', 'mailtrap'].includes(name)) as (

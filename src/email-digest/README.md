@@ -44,7 +44,7 @@ node --env-file=.env --import tsx src/email-digest/sender/run.ts --send         
 | `DIGEST_TOKEN`           | Same value as on AWS.                                           |
 | `DIGEST_LAUNCH_DATE`     | `YYYY-MM-DD`. Nothing published earlier is mailed.              |
 | `DIGEST_DB_PATH`         | Send record. Default `outputs/email-digest.sqlite`. Back it up. |
-| `DIGEST_EMAIL_PROVIDERS` | Default `brevo`. Comma list, tried in order.                    |
+| `DIGEST_EMAIL_PROVIDERS` | Default `resend,brevo`. Comma list, tried in order.             |
 | `BREVO_API_KEY`          | Or `RESEND_API_KEY` / `MAILTRAP_API_TOKEN` when added.          |
 | `NOTIFICATION_FROM`      | `Hodivo Alerts <updates@alerts.hodivo.app>`                     |
 
