@@ -11,7 +11,7 @@ log="$home/hodivo-logs/digest-$stamp.log"
 db="$home/hodivo-data/email-digest.sqlite"
 export DIGEST_DB_PATH="$db"
 status=0
-node --env-file=.env --no-network-family-autoselection --import tsx src/email-digest/sender/run.ts --send >>"$log" 2>&1 || status=$?
+node --env-file=.env --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/email-digest/sender/run.ts --send >>"$log" 2>&1 || status=$?
 # Backed up even after a partly failed run: it still holds who was mailed.
 if [ -f "$db" ]; then
   cp "$db" "$home/hodivo-data/email-digest-$stamp.sqlite"
