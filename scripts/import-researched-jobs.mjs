@@ -158,6 +158,8 @@ function collectBundles(parsedValues) {
         if (Array.isArray(raw.applicationsNotYetOpen)) {
           result.push(...raw.applicationsNotYetOpen);
         }
+      } else if (Array.isArray(raw.bundles)) {
+        result.push(...raw.bundles);
       } else if (raw.source || Array.isArray(raw.posts)) {
         result.push(raw);
       }

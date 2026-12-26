@@ -13,6 +13,7 @@ import {
   publicPageMetadata,
   stripBrandSuffix,
   trustedPublicOrigin,
+  displayJobName,
 } from '../components/jobs/job-sharing';
 import { buildRobots, PRIVATE_DISALLOW_PATHS } from '../app/robots';
 import {
@@ -659,5 +660,17 @@ test('jobPostingJsonLd emits complete JobPosting with state/city mapping, suppor
       activeNow,
     ),
     null,
+  );
+});
+
+test('displayJobName drops the advertisement number only', () => {
+  assert.equal(
+    displayJobName('SRF [Advt. No. F.No.- A-30/120/2026-Admn-I (NDMA)]'),
+    'SRF',
+  );
+  assert.equal(displayJobName('Operator (ES2)'), 'Operator (ES2)');
+  assert.equal(
+    displayJobName('Clerk [Post Code 26062] (Advt. No. 16/2026)'),
+    'Clerk [Post Code 26062]',
   );
 });

@@ -22,6 +22,7 @@ import {
   type SyncEntityType,
   type SyncEvent,
 } from '../lib/sync-queue.js';
+import { readStudyBooks, writeStudyBooks } from './sync-study-books.js';
 
 export const SYNC_GROUP_NAME = 'hodivo-sync-workers';
 export const DEFAULT_SYNC_RECLAIM_IDLE_MS = 30_000;
@@ -51,6 +52,7 @@ type MasterSnapshotClient = Pick<
   PrismaClient,
   | 'source'
   | 'recruitment'
+  | 'postStudyRecommendation'
   | 'examPaper'
   | 'recruitmentUpdate'
   | 'mockTestSet'
@@ -247,10 +249,12 @@ export async function syncSourceContent(
       return {
         source: null,
         recruitments: [],
+        studyBooks: [],
         masterEvents: [] as NotificationOutboxEvent[],
       };
     }
     const postIds = source.posts.map((post) => post.id);
+    const studyBooks = await readStudyBooks(tx, postIds);
     const recruitmentIds = [
       ...new Set(
         source.posts
@@ -274,10 +278,10 @@ export async function syncSourceContent(
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           })
         : [];
-    return { source, recruitments, masterEvents };
+    return { source, recruitments, studyBooks, masterEvents };
   });
 
-  const { source, recruitments, masterEvents } = snapshot;
+  const { source, recruitments, studyBooks, masterEvents } = snapshot;
   if (!source) {
     await slave.$transaction([
       slave.post.deleteMany({ where: { sourceId } }),
@@ -320,6 +324,8 @@ export async function syncSourceContent(
         update: row,
       });
     }
+
+    await writeStudyBooks(tx, postIds, studyBooks);
 
     await tx.post.deleteMany({
       where: {

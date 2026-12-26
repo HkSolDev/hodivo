@@ -1,5 +1,6 @@
 import { recordShareImage } from '../../../../components/layout/record-share-image';
 import { fetchJobDetail } from '../job-detail-data';
+import { jobDisplayName } from '../../../../components/jobs/job-sharing';
 
 export const revalidate = 3600;
 
@@ -17,5 +18,9 @@ export async function GET(
 
   const job = result.job;
   const department = job.reviewedDetails?.recruiting_body || job.organization;
-  return recordShareImage(job.postName, department, job.departmentLogoPath);
+  return recordShareImage(
+    jobDisplayName(job),
+    department,
+    job.departmentLogoPath,
+  );
 }

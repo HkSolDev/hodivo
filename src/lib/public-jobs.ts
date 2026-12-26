@@ -11,6 +11,7 @@ import {
   activeApplicationWhere,
   closedApplicationWhere,
 } from './application-deadline.js';
+import { studyBooksSelect, toStudyBooks } from './public-study-books.js';
 
 // Shared by the JSON API and HTML catalogue; never select user/profile data.
 export const publicFields = {
@@ -222,6 +223,7 @@ export async function getPublicJob(
     eligibilityRules: true,
     categoryRelaxationApplies: true,
     categoryRelaxationRules: true,
+    studyRecommendations: studyBooksSelect,
   } satisfies Prisma.PostSelect;
   const job =
     (await database.post.findUnique({ where: { id: idOrSlug }, select })) ??
@@ -230,5 +232,7 @@ export async function getPublicJob(
   const papers = job.examKey
     ? await listPublicPapersForExamKey(job.examKey, database)
     : [];
-  return { ...publicJobPresentation(job), papers };
+  const { studyRecommendations, ...fields } = job;
+  const studyBooks = toStudyBooks(studyRecommendations);
+  return { ...publicJobPresentation(fields), papers, studyBooks };
 }

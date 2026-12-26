@@ -54,6 +54,83 @@ export function stripBrandSuffix(value: string): string {
   return current;
 }
 
+const ADVT_SEGMENT =
+  '(?:act\\s+apprentices?|[a-z\\d]+(?:\\s+[a-z][a-z\\d]{2,})?)';
+const ADVT_REF_RE = new RegExp(
+  `^(?:advt\\.?|advertisement)(?:\\s+no\\.?)?\\s*:?\\s+(?=[a-z\\d./\\s-]*\\d)${ADVT_SEGMENT}(?:[./-]${ADVT_SEGMENT})*(?:\\s*\\(E-\\d+\\))?(?:\\s*,\\s*(?:extended\\s+window|corrigendum|revised|re-?advertisement))?$`,
+  'i',
+);
+const NOTICE_CODE_RE =
+  /^(?:[a-z]\(\s*re-?advertisement[^)]*\)\s*)?(?=[a-z\d./-]*\d)[a-z\d]+(?:[./-][a-z\d]+)+$/i;
+const E_OFFICE_FILE_ID_RE = /^E-\d+$/i;
+
+// Strips only recognizable advertisement reference suffixes for display. The stored
+// postName keeps them: they identify the post. Real codes (ES2, trade) survive.
+export function displayJobName(postName: string): string {
+  const nested =
+    /\s+\[advt\.?\s+(?:no\.?\s+)?[a-z\d]+(?:[./-][a-z\d]+)*(?:\s+[a-z][a-z\d]{2,})?(?:[./-][a-z\d]+)*\s*(?:-\s*)?\(([a-z\d-]+)\)\]\s*$/i.exec(
+      postName,
+    );
+  if (nested) {
+    // Drop government e-office file IDs like (E-300443); keep post codes like (ES2).
+    if (E_OFFICE_FILE_ID_RE.test(nested[1])) {
+      return postName.slice(0, nested.index).trimEnd() || postName;
+    }
+    return `${postName.slice(0, nested.index)} (${nested[1]})`;
+  }
+  // Long file numbers such as "F.No.- A-30/120/2026-Admn-I (NDMA)" are references.
+  // A comma, a spaced dash or slash, or "for" means extra words that may tell posts apart.
+  const fileNumber = /\s+\[advt\b[^\[\]]*\/[^\[\]]*\]\s*$/i.exec(postName);
+  if (fileNumber && !/,|\s[-/]\s|\bfor\b/i.test(fileNumber[0])) {
+    return postName.slice(0, fileNumber.index).trimEnd() || postName;
+  }
+  const suffix = /\s+(?:\[([^\[\]]+)\]|\(([^()]+)\))\s*$/.exec(postName);
+  if (!suffix) return postName;
+  const bracket = suffix[1];
+  if (bracket !== undefined) {
+    const trimmed = bracket.trim();
+    if (
+      !ADVT_REF_RE.test(trimmed) &&
+      !(/\(\s*re-?advertisement/i.test(bracket) && NOTICE_CODE_RE.test(trimmed))
+    ) {
+      return postName;
+    }
+    return postName.slice(0, suffix.index).trimEnd() || postName;
+  }
+  const reference = suffix[2];
+  if (
+    !/^(?:advt\.?|advertisement)(?:\s+no\.?)?\s*:?\s+(?=[a-z\d./-]*\d)[a-z\d]+(?:[./-][a-z\d]+)*$/i.test(
+      reference.trim(),
+    )
+  ) {
+    return postName;
+  }
+  return postName.slice(0, suffix.index).trimEnd() || postName;
+}
+
+// Google cuts snippets to the screen width; this keeps the important words visible.
+const DESCRIPTION_LIMIT = 155;
+
+function clipText(value: string, limit: number): string {
+  const text = value.trim();
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const lastSpace = cut.slice(0, -1).lastIndexOf(' ');
+  return `${cut.slice(0, lastSpace > limit / 2 ? lastSpace : limit - 1).replace(/[\s,;:·—-]+$/, '')}…`;
+}
+
+// A reviewed plain-language name wins; postName identifies the post and stays as stored.
+export function jobDisplayName(job: {
+  postName: string;
+  reviewedDetails?: unknown;
+}): string {
+  const reviewed = job.reviewedDetails as { display_title?: unknown } | null;
+  return typeof reviewed?.display_title === 'string' &&
+    reviewed.display_title.trim()
+    ? reviewed.display_title.trim()
+    : displayJobName(job.postName);
+}
+
 export function parseTrustedOriginUrl(
   origin: string,
   options: { allowLocalhost?: boolean } = {},
@@ -161,7 +238,7 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const reviewed = job.reviewedDetails;
   const rawOrganization = reviewed?.recruiting_body ?? job.organization;
   const postName =
-    stripBrandSuffix(job.postName) || 'Government Job Notification';
+    stripBrandSuffix(jobDisplayName(job)) || 'Government Job Notification';
   const organization = rawOrganization
     ? stripBrandSuffix(rawOrganization)
     : undefined;
@@ -172,17 +249,18 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const deadline = reviewed?.application_last_date ?? job.applicationLastDate;
   const rawEducation = job.educationRequired ?? reviewed?.education_required;
   const cleanEducation = formatQualificationSummary(rawEducation);
-  const description = [
-    reviewed?.locations?.join(', '),
-    cleanEducation,
+  const details = [
+    postName,
     vacancies != null
       ? `${vacancies} ${vacancies === 1 ? 'vacancy' : 'vacancies'}`
       : null,
-    deadline ? `Application deadline: ${deadline.slice(0, 10)}` : null,
-    'View job details and verify the official notification.',
+    deadline ? `Last date: ${deadline.slice(0, 10)}` : null,
+    reviewed?.locations?.[0],
+    cleanEducation,
   ]
     .filter(Boolean)
     .join(' · ');
+  const description = clipText(details, DESCRIPTION_LIMIT);
   if (!origin) return { title, description };
   const base = parseTrustedOriginUrl(origin);
   const url = jobShareUrl(job.id, base.origin, job.slug);
@@ -649,7 +727,7 @@ export function jobPostingJsonLd(
   const rawOrganization =
     reviewed?.recruiting_body ?? job.organization ?? job.source?.name;
   const postName =
-    stripBrandSuffix(job.postName) || 'Government Job Notification';
+    stripBrandSuffix(jobDisplayName(job)) || 'Government Job Notification';
   const organization = rawOrganization
     ? stripBrandSuffix(rawOrganization)
     : undefined;
@@ -660,7 +738,7 @@ export function jobPostingJsonLd(
   const rawEducation = job.educationRequired ?? reviewed?.education_required;
   const educationText = formatQualificationSummary(rawEducation);
   const base = parseTrustedOriginUrl(origin ?? DEFAULT_PRODUCTION_ORIGIN);
-  const url = jobShareUrl(job.id, base.origin);
+  const url = jobShareUrl(job.id, base.origin, job.slug);
 
   const descriptionParts = [
     organization ? `Recruiting body: ${organization}` : null,
@@ -732,9 +810,9 @@ export function jobDetailJsonLd(
   now = new Date(),
 ): Array<Record<string, unknown>> {
   const base = parseTrustedOriginUrl(origin ?? DEFAULT_PRODUCTION_ORIGIN);
-  const url = jobShareUrl(job.id, base.origin);
+  const url = jobShareUrl(job.id, base.origin, job.slug);
   const postName =
-    stripBrandSuffix(job.postName) || 'Government Job Notification';
+    stripBrandSuffix(jobDisplayName(job)) || 'Government Job Notification';
   const organization = stripBrandSuffix(
     job.reviewedDetails?.recruiting_body ?? job.organization ?? '',
   );

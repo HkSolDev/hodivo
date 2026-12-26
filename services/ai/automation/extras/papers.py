@@ -1,0 +1,44 @@
+"""Builds stable slugs for verified exam paper records."""
+
+import re
+from services.ai.automation.extras.link_checks import pdf
+
+def slug(*parts):
+    return re.sub(r"-+", "-", "-".join(re.sub(r"[^a-z0-9]+", "-", str(x or "").lower()).strip("-") for x in parts if x)).strip("-")[:100]
+
+
+def validated_papers(rows, facts, dropped):
+    papers, seen = [], set()
+    for item in rows:
+        if not isinstance(item, dict) or not pdf(item.get("questionPaperUrl")):
+            dropped.append({"step": "PAPERS", "url": item.get("questionPaperUrl") if isinstance(item, dict) else None, "reason": "question paper is not an HTTPS PDF"})
+            continue
+        year, title = item.get("year"), item.get("title")
+        if not isinstance(year, int) or isinstance(year, bool) or not isinstance(title, str) or not title:
+            dropped.append({"step": "PAPERS", "url": item.get("questionPaperUrl"), "reason": "invalid year or title"})
+            continue
+        answer = item.get("answerKeyUrl")
+        if answer and not pdf(answer):
+            dropped.append({"step": "PAPERS", "url": answer, "reason": "answer key is not an HTTPS PDF"})
+            answer = None
+        stage, language = item.get("stageOrPaper"), item.get("language")
+        for fact in facts:
+            key = fact.get("examKey")
+            name = fact.get("display_title") or fact.get("organization") or fact.get("postName")
+            if not key or not name:
+                dropped.append({"step": "PAPERS", "url": item.get("questionPaperUrl"), "reason": "post lacks examKey or examName"})
+                continue
+            paper_slug = slug(key, year, stage, language)
+            if (key, paper_slug) in seen:
+                continue
+            seen.add((key, paper_slug))
+            papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": item["questionPaperUrl"], "questionPaperReaderUrl": None, "answerKeyOfficialUrl": answer, "answerKeyReaderUrl": None, "answerKeyStatus": "NONE" if not answer else "FINAL" if re.search(r"\bfinal\b", title, re.I) else "PROVISIONAL", "isPublished": True})
+    return papers
+
+
+def written_exam_unlikely(facts):
+    # Contract posts rarely hold a written exam, so there are no past papers to search for.
+    return bool(facts) and all(
+        "contract" in str(f.get("employment_type")).lower()
+        and not re.search(r"written|\bexam|\bcbt\b|computer based", str(f.get("selection_process")), re.I)
+        for f in facts)

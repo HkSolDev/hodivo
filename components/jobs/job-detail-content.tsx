@@ -29,8 +29,9 @@ import type {
 } from '../papers/papers-data';
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { StudyBooks, type StudyBook } from './study-books';
 import { AdPlacementPreview } from './ad-placement-preview';
-import { jobPath } from './job-sharing';
+import { jobDisplayName, jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
   examUpdatePublicationDate,
@@ -153,6 +154,7 @@ export interface JobDetailData {
   id: string;
   slug?: string | null;
   examKey?: string | null;
+  studyBooks?: StudyBook[] | null;
   papers?: PublicPaperSummaryItem[] | null;
   postName: string;
   organization?: string | null;
@@ -920,7 +922,7 @@ export function JobDetailContent({
   const contentId = 'job-details';
   const navSections: JobNavSection[] = [
     { id: 'qualification', label: 'Qualification' },
-    ...(recommendation || studyResourcesSlot
+    ...(recommendation || studyResourcesSlot || job.studyBooks?.length
       ? [{ id: 'study-resources', label: 'Study resources' }]
       : []),
     ...(hasDates || hasFees
@@ -1049,7 +1051,7 @@ export function JobDetailContent({
         </div>
         <h1>
           <DepartmentLogo path={job.departmentLogoPath} size={44} />
-          {job.postName}
+          {jobDisplayName(job)}
         </h1>
         <div className={styles.heroMetadata}>
           {job.designReview ? (
@@ -1440,22 +1442,25 @@ export function JobDetailContent({
             ) : null}
           </section>
 
-          {recommendation || studyResourcesSlot ? (
+          {recommendation || studyResourcesSlot || job.studyBooks?.length ? (
             <section
               id="study-resources"
               className={styles.card}
               aria-labelledby="study-resources-heading"
             >
               <h2 id="study-resources-heading">Recommended study resources</h2>
-              {studyResourcesSlot ?? (
-                <AffiliateRecommendationCard
-                  recommendation={recommendation}
-                  pagePath={jobPath(job.id, job.slug)}
-                  pageType="job"
-                  embedded
-                  hideHeading
-                />
-              )}
+              {studyResourcesSlot ??
+                (job.studyBooks?.length ? (
+                  <StudyBooks books={job.studyBooks} />
+                ) : (
+                  <AffiliateRecommendationCard
+                    recommendation={recommendation}
+                    pagePath={jobPath(job.id, job.slug)}
+                    pageType="job"
+                    embedded
+                    hideHeading
+                  />
+                ))}
             </section>
           ) : null}
 

@@ -10,6 +10,7 @@ import {
   jobApplicationDaysRemaining,
   jobDeadlineUrgency,
   jobPath,
+  jobDisplayName,
 } from './job-sharing';
 import { DepartmentLogo } from '../layout/department-logo';
 import { SaveJobButton } from './save-job-button';
@@ -48,54 +49,6 @@ function formatDate(raw: string | null): string | null {
   });
 }
 
-const ADVT_SEGMENT =
-  '(?:act\\s+apprentices?|[a-z\\d]+(?:\\s+[a-z][a-z\\d]{2,})?)';
-const ADVT_REF_RE = new RegExp(
-  `^(?:advt\\.?|advertisement)(?:\\s+no\\.?)?\\s*:?\\s+(?=[a-z\\d./\\s-]*\\d)${ADVT_SEGMENT}(?:[./-]${ADVT_SEGMENT})*(?:\\s*\\(E-\\d+\\))?(?:\\s*,\\s*(?:extended\\s+window|corrigendum|revised|re-?advertisement))?$`,
-  'i',
-);
-const NOTICE_CODE_RE =
-  /^(?:[a-z]\(\s*re-?advertisement[^)]*\)\s*)?(?=[a-z\d./-]*\d)[a-z\d]+(?:[./-][a-z\d]+)+$/i;
-const E_OFFICE_FILE_ID_RE = /^E-\d+$/i;
-
-// Strips only recognizable advertisement/file reference suffixes on listing cards.
-// Keeps full postName in Postgres, detail pages, SEO metadata, and real disambiguators (ES2, trade, etc.).
-function listingTitle(postName: string): string {
-  const nested =
-    /\s+\[advt\.?\s+(?:no\.?\s+)?[a-z\d]+(?:[./-][a-z\d]+)*(?:\s+[a-z][a-z\d]{2,})?(?:[./-][a-z\d]+)*\s*(?:-\s*)?\(([a-z\d-]+)\)\]\s*$/i.exec(
-      postName,
-    );
-  if (nested) {
-    // Drop government e-office file IDs like (E-300443); keep post codes like (ES2).
-    if (E_OFFICE_FILE_ID_RE.test(nested[1])) {
-      return postName.slice(0, nested.index).trimEnd() || postName;
-    }
-    return `${postName.slice(0, nested.index)} (${nested[1]})`;
-  }
-  const suffix = /\s+(?:\[([^\[\]]+)\]|\(([^()]+)\))\s*$/.exec(postName);
-  if (!suffix) return postName;
-  const bracket = suffix[1];
-  if (bracket !== undefined) {
-    const trimmed = bracket.trim();
-    if (
-      !ADVT_REF_RE.test(trimmed) &&
-      !(/\(\s*re-?advertisement/i.test(bracket) && NOTICE_CODE_RE.test(trimmed))
-    ) {
-      return postName;
-    }
-    return postName.slice(0, suffix.index).trimEnd() || postName;
-  }
-  const reference = suffix[2];
-  if (
-    !/^(?:advt\.?|advertisement)(?:\s+no\.?)?\s*:?\s+(?=[a-z\d./-]*\d)[a-z\d]+(?:[./-][a-z\d]+)*$/i.test(
-      reference.trim(),
-    )
-  ) {
-    return postName;
-  }
-  return postName.slice(0, suffix.index).trimEnd() || postName;
-}
-
 export function JobCard({
   job,
   batchStart,
@@ -120,7 +73,7 @@ export function JobCard({
   actions?: ReactNode;
 }) {
   const isListing = preview || homeListing || listing;
-  const title = isListing ? listingTitle(job.postName) : job.postName;
+  const title = jobDisplayName(job);
   const organizationLine = !isListing && (
     <p className={styles.organization} data-job-org>
       {job.organization?.trim() || 'Not specified'}
