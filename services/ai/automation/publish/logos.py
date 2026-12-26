@@ -9,7 +9,7 @@ SITE = "https://hodivo.app"
 
 def get(url):
     request = urllib.request.Request(url, headers={"User-Agent": "HodivoWorker/1.0"})
-    return urllib.request.urlopen(request, timeout=30)
+    return urllib.request.urlopen(request, timeout=90)
 
 def known_logos():
     logos, page = {}, 1
@@ -36,7 +36,12 @@ def prepare(path, today):
     data = json.loads(path.read_text())
     for reason in hold_back(data):
         print(f"held: {reason}")
-    logos = known_logos()
+    # Reusing a logo is a nicety: a slow site must not stop jobs from publishing.
+    try:
+        logos = known_logos()
+    except (OSError, ValueError) as error:
+        print(f"known logos unavailable: {error}")
+        logos = {}
     for bundle in data["bundles"]:
         bundle["posts"] = [p for p in bundle.get("posts", [])
                            if not p.get("applicationLastDate") or p["applicationLastDate"][:10] >= today]
