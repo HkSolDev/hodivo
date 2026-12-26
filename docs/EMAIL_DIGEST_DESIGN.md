@@ -23,7 +23,8 @@ provider keys. It is planned for about a month, so everything on it runs in Dock
 `GET /api/admin/email-digest?cursor=…`, with `Authorization: Bearer <DIGEST_TOKEN>`. This is a
 separate token from `INGEST_TOKEN`, because the route returns email addresses. It returns, in pages,
 each verified and subscribed user's `userId`, `email`, `name` and matching items: jobs, exam updates,
-results and previous papers, each with its type, id, title, date and link.
+results, previous papers and new mock tests, each with its type, id, title, date and link. No second
+call is needed for links.
 
 A public unsubscribe route takes a signed link from the email. AWS stores who unsubscribed and leaves
 them out.
@@ -41,6 +42,7 @@ Verified email addresses only, unsubscribed people left out. In order:
 2. Saved job closing within 3 days (one reminder).
 3. New jobs that fit qualification and age (needs a profile).
 4. Other new jobs, closing soonest first.
+5. New mock tests, those for a saved or applied exam first.
 
 At most 8 items. Nothing new means no email. Closed jobs are never sent. Without a profile, step 3 is
 skipped and the email links to the profile page.
@@ -55,9 +57,15 @@ mock test, typing practice, previous papers.
 The AI writes the subject and one opening line from the item titles. It never receives names or email
 addresses. Job names, dates and links come from the database. If the AI fails, a fixed subject is used.
 
-## Send record (old server)
+## Stored on the old server
 
-A SQLite file in a Docker volume: `userId`, `itemType`, `itemId`, `sendDate`, `slot`, `status`,
+One SQLite file in a Docker volume, with two tables.
+
+`Item` is what exists to send: `itemType`, `itemId`, `title`, `link`, `closingDate`, `firstSeenAt`. It is
+refreshed from the AWS route, not from what a collection run remembers uploading, so items added by hand
+are included and failed uploads are not. `firstSeenAt` shows what each of the 4 daily runs added.
+
+`Sent` is who got what: `userId`, `itemType`, `itemId`, `sendDate`, `slot`, `status`,
 `provider`, `sentAt`. Unique on (`userId`, `itemType`, `itemId`). Code checks it, not the AI. Rows are
 written as `CLAIMED` before sending, then marked `SENT` or `FAILED`.
 
