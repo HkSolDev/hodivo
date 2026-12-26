@@ -5,7 +5,7 @@ import type {
 } from '../../lib/notification-provider.js';
 import type { DigestItem } from '../digest-items.js';
 import type { DigestUser } from '../digest-users.js';
-import { renderEmail } from './email-template.js';
+import { renderEmail, shortDate } from './email-template.js';
 import { pickItems, toolOfTheDay } from './pick-items.js';
 import { keyOf, type Slot, type openSendRecord } from './send-record.js';
 import type { Wording } from './write-email.js';
@@ -116,7 +116,11 @@ export async function runDigest(options: {
       continue;
     }
 
-    const titles = picked.updates.map((item) => item.title);
+    const titles = picked.updates.map((item) =>
+      item.closingDate
+        ? `${item.title} (apply by ${shortDate(item.closingDate)})`
+        : item.title,
+    );
     const cacheKey = titles.join('\n');
     const wording = wordings.get(cacheKey) ?? (await options.write(titles));
     wordings.set(cacheKey, wording);
@@ -126,6 +130,8 @@ export async function runDigest(options: {
       name: user.name,
       wording,
       updates: picked.updates,
+      siteUrl,
+      today: slot.date,
       alsoTry: picked.promoted.length
         ? picked.promoted
         : [toolOfTheDay(slot.date, siteUrl)],
@@ -139,7 +145,10 @@ export async function runDigest(options: {
 
     const email: EmailMessage = {
       deliveryId: createHash('sha256')
-        .update(`${user.userId}|${keys.map(keyOf).join()}|${slot.date}`)
+        .update(
+          // A repeated test must not be swallowed as a duplicate by the provider.
+          `${user.userId}|${keys.map(keyOf).join()}|${slot.date}|${mode === 'test' ? now.getTime() : ''}`,
+        )
         .digest('hex')
         .slice(0, 32),
       from: options.from,

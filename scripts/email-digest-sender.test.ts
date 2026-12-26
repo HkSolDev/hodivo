@@ -73,9 +73,9 @@ test('nothing is sent twice, in the same slot or the next', async () => {
   await run(MORNING);
   await run(MORNING);
   assert.equal(mail.length, 1);
-  assert.equal(mail[0].text.match(/\/jobs\//g)?.length, 8);
+  assert.equal(new Set(mail[0].text.match(/\/jobs\/j\d/g)).size, 8);
   await run(EVENING);
-  assert.equal(mail[1].text.match(/\/jobs\//g)?.length, 2);
+  assert.equal(new Set(mail[1].text.match(/\/jobs\/j\d/g)).size, 2);
   const third = await run('2026-12-28T02:30:00Z');
   assert.equal(third.nothingNew, 1);
 });
@@ -83,7 +83,7 @@ test('nothing is sent twice, in the same slot or the next', async () => {
 test('a saved job is mentioned only when it is closing, once', async () => {
   const { run, mail } = setup([job('saved', '2026-12-29')], ['saved']);
   await run(MORNING);
-  assert.match(mail[0].text, /Closing 2026-12-29: Job saved/);
+  assert.match(mail[0].text, /\[APPLY BY 29 DEC\] Job saved/);
   await run(EVENING);
   assert.equal(mail.length, 1);
 });
@@ -147,13 +147,13 @@ test('a thrown send error counts as unsure, not lost or resent', async () => {
 
 test('invented numbers and links are refused', async () => {
   const titles = ['Clerk recruitment 2027'];
-  const wording = (subject: string) => ({ subject, intro: 'New updates.' });
+  const wording = (subject: string) => ({ ...FALLBACK, subject });
   assert.ok(isSafeWording(wording('Clerk recruitment 2027'), titles));
   assert.ok(!isSafeWording(wording('500 new posts'), titles));
   assert.ok(!isSafeWording(wording('See www.example.test'), titles));
   const rejected = await writeWording(titles, async (_agent, prompt) =>
     prompt.startsWith('Write')
-      ? '{"subject":"Clerk jobs","intro":"New."}'
+      ? '{"subject":"Clerk jobs","preview":"New.","headline":"new","intro":"New."}'
       : '{"ok":false}',
   );
   assert.deepEqual(rejected, FALLBACK);

@@ -23,14 +23,20 @@ the route answers 503.
 
 ## Sender (`sender/`)
 
-| File                | Job                                                                |
-| ------------------- | ------------------------------------------------------------------ |
-| `run.ts`            | Command line, settings, run lock.                                  |
-| `run-digest.ts`     | Fetches items and users, then picks, writes, records and sends.    |
-| `pick-items.ts`     | Ranking and limits: 8 updates, 2 papers or mock tests, or a tool.  |
-| `send-record.ts`    | SQLite file of what exists and who got what.                       |
-| `write-email.ts`    | AGY writes the subject and opening, Codex checks (or the reverse). |
-| `email-template.ts` | HTML and text of the email.                                        |
+Every digest uses the owner's roundup design (from `aptus-ui/scripts/send-roundup-email.ts`): change
+the layout only on their request. AGY writes the subject, preview, headline and intro; names, dates
+and links come from the database.
+
+| File                | Job                                                               |
+| ------------------- | ----------------------------------------------------------------- |
+| `run.ts`            | Command line, settings, run lock.                                 |
+| `run-digest.ts`     | Fetches items and users, then picks, writes, records and sends.   |
+| `pick-items.ts`     | Ranking and limits: 8 updates, 2 papers or mock tests, or a tool. |
+| `send-record.ts`    | SQLite file of what exists and who got what.                      |
+| `write-email.ts`    | AGY writes the text, Codex checks (or the reverse).               |
+| `email-parts.ts`    | Colours, cards, rows and buttons.                                 |
+| `share-card.ts`     | WhatsApp and Telegram sharing, community links.                   |
+| `email-template.ts` | Lays the email out.                                               |
 
 ```bash
 node --env-file=.env --import tsx src/email-digest/sender/run.ts                      # dry run
