@@ -19,3 +19,6 @@ __pycache__
 .next-design-review/
 graphify-out/
 tools/mock-test-extractor/work/
+
+# Email digest send record
+outputs/*.sqlite*

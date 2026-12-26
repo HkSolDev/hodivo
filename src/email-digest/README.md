@@ -21,6 +21,36 @@ Closed jobs are never included.
 Set `DIGEST_TOKEN` (32 to 512 letters, digits, `_` or `-`), different from `INGEST_TOKEN`. Without it
 the route answers 503.
 
+## Sender (`sender/`)
+
+| File                | Job                                                                |
+| ------------------- | ------------------------------------------------------------------ |
+| `run.ts`            | Command line, settings, run lock.                                  |
+| `run-digest.ts`     | Fetches items and users, then picks, writes, records and sends.    |
+| `pick-items.ts`     | Ranking and limits: 8 updates, 2 papers or mock tests, or a tool.  |
+| `send-record.ts`    | SQLite file of what exists and who got what.                       |
+| `write-email.ts`    | AGY writes the subject and opening, Codex checks (or the reverse). |
+| `email-template.ts` | HTML and text of the email.                                        |
+
+```bash
+node --env-file=.env --import tsx src/email-digest/sender/run.ts                      # dry run
+node --env-file=.env --import tsx src/email-digest/sender/run.ts --test-to you@x.com  # one test email
+node --env-file=.env --import tsx src/email-digest/sender/run.ts --send               # real users
+```
+
+| Setting                  | Meaning                                                         |
+| ------------------------ | --------------------------------------------------------------- |
+| `DIGEST_API_URL`         | `https://api.hodivo.app`                                        |
+| `DIGEST_TOKEN`           | Same value as on AWS.                                           |
+| `DIGEST_LAUNCH_DATE`     | `YYYY-MM-DD`. Nothing published earlier is mailed.              |
+| `DIGEST_DB_PATH`         | Send record. Default `outputs/email-digest.sqlite`. Back it up. |
+| `DIGEST_EMAIL_PROVIDERS` | Default `brevo`. Comma list, tried in order.                    |
+| `BREVO_API_KEY`          | Or `RESEND_API_KEY` / `MAILTRAP_API_TOKEN` when added.          |
+| `NOTIFICATION_FROM`      | `Hodivo Alerts <updates@alerts.hodivo.app>`                     |
+
+A "maybe sent" email stays `CLAIMED` in the `sent` table and is not sent again.
+
 ## Not built yet
 
-The sender on the old server: the send record, picking, the AI subject line, the email and the schedule.
+The Docker setup and the 8 am and 7 pm schedule on the old server, the daily copy of the send record,
+and the daily report.
