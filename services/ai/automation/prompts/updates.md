@@ -8,8 +8,12 @@ Postponements and cancellations are not supported kinds; leave them out.
 
 ## CHECK
 
+If an official page or PDF cannot be opened or read, confirm each value on other popular job or news sites for the same recruitment
+instead of dropping it. Never describe a value confirmed that way as official.
+
 Another model collected these exam updates. Open each officialNoticeUrl yourself and confirm the kind, the exam cycle and the publication date.
-Remove any field you cannot support. Return ONLY {"confirmed":[slug],"rejected":[{"slug":str,"reason":str}],"updates":[the confirmed updates, corrected]}.
+Remove any field you cannot support.
+Links must open the page where a candidate sees this result or download, not the board's homepage. Find that page if needed. Return ONLY {"confirmed":[slug],"rejected":[{"slug":str,"reason":str}],"updates":[the confirmed updates, corrected]}.
 
 ## RELATE
 

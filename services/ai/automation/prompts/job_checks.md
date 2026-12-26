@@ -17,6 +17,9 @@ Extra rules for this unattended run. They override anything above about review, 
 
 ## CHECK
 
+If an official page or PDF cannot be opened or read, confirm each value on other popular job or news sites for the same recruitment
+instead of dropping it. Never describe a value confirmed that way as official.
+
 You are an independent checker. Search the internet yourself and verify this bundle. You did not collect it.
 
 Go through this list for every post, one by one:
