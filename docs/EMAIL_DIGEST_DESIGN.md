@@ -4,33 +4,34 @@ Status: design only, written on 2026-12-26. Nothing here is built.
 
 ## Who does what
 
-| Where      | Job                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
-| Old server | Cron: collects jobs, uploads them to AWS, asks AWS who to email, writes the subject with AI, sends.  |
-| AWS        | Runs the site, picks each person's items, records what was sent. Holds the email tables in local DB. |
-| Neon       | Users, jobs, saved and applied jobs. No new tables.                                                  |
+| Where      | Job                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------- |
+| Old server | Cron: collects and uploads jobs, asks AWS who to email, picks, writes, sends, records. |
+| AWS        | Runs the site. One protected route returns users and their matching items.             |
+| Neon       | Users, jobs, saved and applied jobs. No new tables.                                    |
 
 The old server holds no database password. It holds the digest token, the upload token and the email
-provider keys.
+provider keys. It is planned for about a month, so everything on it runs in Docker and can be moved.
 
 ## Schedule
 
 - Collection every 6 hours: national jobs plus 4 to 5 states in rotation, trending states first.
 - Email at 8 am and 7 pm IST. Past about 250 users, drop to one a day (free limit is about 550 a day).
 
-## Routes on AWS
+## Route on AWS
 
-All need `Authorization: Bearer <DIGEST_TOKEN>`. This is a separate token from `INGEST_TOKEN`, because
-these routes return email addresses.
+`GET /api/admin/email-digest?cursor=…`, with `Authorization: Bearer <DIGEST_TOKEN>`. This is a
+separate token from `INGEST_TOKEN`, because the route returns email addresses. It returns, in pages,
+each verified and subscribed user's `userId`, `email`, `name` and matching items: jobs, exam updates,
+results and previous papers, each with its type, id, title, date and link.
 
-1. `POST /api/admin/email-digest/claim` with `{ "date": "2026-12-27", "slot": "MORNING", "limit": 50 }`
-   Picks items for people not yet handled in this slot, records them as `CLAIMED`, and returns
-   `userId`, `email`, `name`, the items (title, date, link) and the promotion. A second call for the
-   same people returns nothing, so two runs cannot send twice.
-2. `POST /api/admin/email-digest/result` with `userId`, `date`, `slot`, `status` (`SENT` or `FAILED`)
-   and `provider`. Failed items become available again.
+A public unsubscribe route takes a signed link from the email. AWS stores who unsubscribed and leaves
+them out.
 
-A public unsubscribe route takes a signed link from the email.
+## When mail goes
+
+Publishing only puts an item on the site. Mail goes at 8 am and 7 pm, with whatever that person has not
+received yet.
 
 ## Picking (code, not AI)
 
@@ -54,23 +55,25 @@ mock test, typing practice, previous papers.
 The AI writes the subject and one opening line from the item titles. It never receives names or email
 addresses. Job names, dates and links come from the database. If the AI fails, a fixed subject is used.
 
-## Tables (AWS local PostgreSQL)
+## Send record (old server)
 
-- `DigestItem`: `userId`, `itemType`, `itemId`, `sendDate`, `slot`, `status`, `provider`, `sentAt`.
-  Unique on (`userId`, `itemType`, `itemId`): no job is sent twice to one person.
-- `DigestOptOut`: `userId`, `createdAt`.
+A SQLite file in a Docker volume: `userId`, `itemType`, `itemId`, `sendDate`, `slot`, `status`,
+`provider`, `sentAt`. Unique on (`userId`, `itemType`, `itemId`). Code checks it, not the AI. Rows are
+written as `CLAIMED` before sending, then marked `SENT` or `FAILED`.
 
-Delete `DigestItem` rows after 6 months. The server disk had no AWS snapshots on 2026-12-26: set up
-backups before relying on these tables.
+A volume keeps the file through restarts and container rebuilds, not through disk failure or a deleted
+volume, so copy it off the server daily. When the job moves to another server, move this file with it.
+Delete rows after 6 months, not sooner, or an item still open could be sent again.
 
 ## When something fails
 
 | Failure                        | What happens                                                            |
 | ------------------------------ | ----------------------------------------------------------------------- |
 | AWS not reachable              | Nothing is sent; the next slot picks the items up.                      |
-| All email providers fail       | Reported as `FAILED`; the items are offered again.                      |
+| All email providers fail       | Marked `FAILED`; the items are picked again.                            |
 | Old server stops after sending | Items stay `CLAIMED` and are not sent again. A daily report lists them. |
-| Daily provider limit reached   | Stop claiming; the rest go first next time.                             |
+| Daily provider limit reached   | Stop; the people not reached go first next time.                        |
+| Two runs at once               | A file lock lets only one run; the unique rule blocks repeats.          |
 
 ## Later
 
