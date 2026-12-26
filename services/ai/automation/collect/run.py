@@ -15,7 +15,7 @@ from services.ai.automation.collect.site_catalogue import is_official, load_env,
 from services.ai.automation.collect.facts import norm_adv, norm_date
 from services.ai.automation.collect.duplicates import pick_candidates, unproven, confirm_last_dates, vote_facts, past_walk_in, write_report
 from services.ai.automation.collect.trends import fetch_trends
-from services.ai.automation.collect.verify_site import find_official
+from services.ai.automation.collect.verify_site import find_official_notice
 from services.ai.automation.collect.facts import EXTRACT_SPEC
 
 def main():
@@ -78,14 +78,15 @@ def main():
                     it["status"], it["matched_slug"] = "already_on_site", slug
                     continue
             site = l.get("website_url") if is_official(l.get("website_url")) else None
+            raw = None
             if not is_official(url):
                 url = it["notice_url"] = site
             # Each search takes minutes, so only a few held leads get one.
             if not url and searches < 3:
                 searches += 1
-                found = find_official(cli, l)
+                found = find_official_notice(cli, l)
                 if found:
-                    site, url = found
+                    site, url, raw = found
                     it["notice_url"], it["verified_site"] = url, site
             if not url:
                 it["status"], it["reason"] = "hold", "no_official_link"
@@ -94,15 +95,25 @@ def main():
             exact = is_official(apply) and urllib.parse.urlparse(apply).path not in ("", "/")
             home = site or "{0.scheme}://{0.netloc}/".format(urllib.parse.urlparse(url))
             it["apply_url"], it["apply_kind"] = (apply, "exact") if exact else (home, "official_website")
-            raw = fetch_bytes(url)
+            if raw is None:
+                raw = fetch_bytes(url)
             is_pdf = bool(raw and raw.startswith(b"%PDF"))
-            try:
-                gp = [{"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(raw).decode()}}, {"text": EXTRACT_SPEC}] if is_pdf else [{"text": f"Read {url}\n{EXTRACT_SPEC}"}]
-                gd, ok = cli.gemini_json(gp, None if is_pdf else [{"url_context": {}}])
-                if isinstance(gd, dict) and (is_pdf or ok):
-                    it["readers"]["gemini"] = gd
-            except Exception as e:
-                cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
+            if raw:
+                try:
+                    gp = [{"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(raw).decode()}}, {"text": EXTRACT_SPEC}] if is_pdf else [{"text": f"{EXTRACT_SPEC}\nNotice text:\n{html_text(raw)}"}]
+                    gd, _ = cli.gemini_json(gp)
+                    if isinstance(gd, dict):
+                        it["readers"]["gemini"] = gd
+                except Exception as e:
+                    cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
+            else:
+                # Google fetches the page itself, which still reads sites that refuse this server.
+                try:
+                    gd, ok = cli.gemini_json([{"text": f"Read {url}\n{EXTRACT_SPEC}"}], [{"url_context": {}}])
+                    if ok and isinstance(gd, dict):
+                        it["readers"]["gemini"] = gd
+                except Exception as e:
+                    cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
             if raw:
                 try:
                     mp = [{"type": "input_file", "filename": "n.pdf", "file_data": "data:application/pdf;base64," + base64.b64encode(raw).decode()}, {"type": "input_text", "text": EXTRACT_SPEC}] if is_pdf else [{"type": "input_text", "text": f"Notice text:\n{html_text(raw)}\n\n{EXTRACT_SPEC}"}]

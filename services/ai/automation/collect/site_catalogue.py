@@ -4,13 +4,12 @@ import html
 import json
 import pathlib
 import re
-import urllib.error
 import urllib.parse
 import urllib.request
 
-CAT_URL = "https://hodivo.app/api/jobs?limit=100&page={}"
+from services.ai.automation.collect.public_fetch import UA, fetch
 
-UA = "Mozilla/5.0 (compatible; HodivoTrialBot/1.0)"
+CAT_URL = "https://hodivo.app/api/jobs?limit=100&page={}"
 
 BAD_HOSTS = (
     "sarkariresult", "freejobalert", "testbook", "adda247", "careerpower",
@@ -70,29 +69,9 @@ def parse_json(text, want_array=False):
                 continue
     raise ValueError("no valid JSON found")
 
-class _NoRedir(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
 def resolve_url(url):
-    if not isinstance(url, str) or not url.startswith("http"):
-        return None
-    opener, cur = urllib.request.build_opener(_NoRedir), url
-    for _ in range(4):
-        try:
-            with opener.open(urllib.request.Request(cur, headers={"User-Agent": UA}), timeout=15) as r:
-                loc = r.headers.get("Location")
-                if not loc:
-                    return cur
-                cur = urllib.parse.urljoin(cur, loc)
-        except urllib.error.HTTPError as e:
-            loc = e.headers.get("Location") if e.headers else None
-            if not loc:
-                return cur
-            cur = urllib.parse.urljoin(cur, loc)
-        except Exception:
-            return cur
-    return cur
+    result = fetch(url, read_body=False)
+    return result[0] if result else None
 
 KNOWN_HOSTS = set()
 
@@ -106,13 +85,8 @@ def is_official(url):
     return host.removeprefix("www.") in KNOWN_HOSTS or any(host == t or host.endswith("." + t) for t in OFFICIAL_TLDS)
 
 def fetch_bytes(url):
-    limit = 15 * 1024 * 1024
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=25) as r:
-            data = r.read(limit + 1)
-        return data if len(data) <= limit else None
-    except Exception:
-        return None
+    result = fetch(url)
+    return result[1] if result else None
 
 def html_text(raw):
     s = raw.decode("utf-8", "replace")

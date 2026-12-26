@@ -8,6 +8,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import uuid
 if not __package__:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 from services.ai.automation.publish import pending
@@ -38,6 +39,8 @@ def retry_pending(today):
     for ready in pending.take():
         print(f"== retrying {ready}", flush=True)
         try:
+            if not pending.start(ready):
+                continue
             if prepare(ROOT / ready, today):
                 publish_jobs(ready)
             pending.done(ready)
@@ -59,16 +62,19 @@ def main():
         parser.error("--state and --prompts are required")
 
     (ROOT / "outputs").mkdir(exist_ok=True)
-    lock = open(ROOT / "outputs" / ".run_jobs.lock", "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        sys.exit("another run is already working")
+    with open(ROOT / "outputs" / ".run_jobs.lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("another run is already working")
+        run_locked(args)
 
+
+def run_locked(args):
     if args.retry_pending:
         return retry_pending(args.today)
 
-    stamp = f"{args.state.lower().replace(' ', '-')}-{datetime.datetime.now():%Y%m%d-%H%M}"
+    stamp = f"{args.state.lower().replace(' ', '-')}-{datetime.datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex}"
     found, ready = f"outputs/run-{stamp}-found.json", f"outputs/run-{stamp}-jobs.json"
     step("collect", [sys.executable, "-m", "services.ai.automation.collect.run", "--state", args.state,
                      "--today", args.today, "--max-items", args.max_items, "--out", found])
