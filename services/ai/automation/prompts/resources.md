@@ -44,6 +44,7 @@ Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
 
 Find up to 3 products on Amazon India (amazon.in) that candidates and their communities recommend for preparing for this job: books, guides, solved papers or practice sets.
 Open each product page and confirm the title, author and that it matches this job's subjects. Only amazon.in/dp/ product pages; no search pages.
+helpsWith is shown on the job page: one plain line of at most 80 characters naming the subjects the book covers, e.g. "Covers Constitutional Law and High Court writs".
 Return ONLY {"resources":[{"title":str,"provider":"Amazon India","url":str,"asin":str,"helpsWith":str,"recommendedBy":str|null}]}.
 
 ## STUDY_CHECK

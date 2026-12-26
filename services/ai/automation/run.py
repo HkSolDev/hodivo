@@ -74,6 +74,12 @@ def main():
     if args.publish and not updates.returncode:
         step("publish updates", ["node", "--env-file=.env", "--no-network-family-autoselection",
                                  "services/ai/automation/publish/updates_import.mjs", found_updates, API])
+    # Last, because books only add to jobs that are already live.
+    if count and args.publish:
+        books = subprocess.run(["node", "--env-file=.env", "--no-network-family-autoselection",
+                                "services/ai/automation/publish/books_import.mjs", ready, API], cwd=ROOT, timeout=3600)
+        if books.returncode:
+            print("book upload failed; jobs are published")
 
 
 if __name__ == "__main__":
