@@ -17,17 +17,15 @@ provider keys. It is planned for about a month, so everything on it runs in Dock
 
 - Collection every 6 hours: national jobs plus 4 to 5 states in rotation, trending states first.
 - Email at 8 am and 7 pm IST. Past about 250 users, drop to one a day (free limit is about 550 a day).
+- Providers in order: Mailtrap, then Brevo, then Resend (its 100 a day is shared with alerts).
+- A test mode sends only to the owner. The older alert sending stays off, so nobody gets an item twice.
 
 ## Route on AWS
 
-`GET /api/admin/email-digest?cursor=…`, with `Authorization: Bearer <DIGEST_TOKEN>`. This is a
-separate token from `INGEST_TOKEN`, because the route returns email addresses. It returns, in pages,
-each verified and subscribed user's `userId`, `email`, `name` and matching items: jobs, exam updates,
-results, previous papers and new mock tests, each with its type, id, title, date and link. No second
-call is needed for links.
-
-A public unsubscribe route takes a signed link from the email. AWS stores who unsubscribed and leaves
-them out.
+`GET /api/admin/email-digest?since=…&cursor=…`, with `Authorization: Bearer <DIGEST_TOKEN>`. This is a
+separate token from `INGEST_TOKEN`, because the route returns email addresses. It returns the items
+(jobs, exam updates, papers, mock tests, each with its link) and, in pages, verified job seekers with
+their saved and applied job IDs. See `src/email-digest/README.md`.
 
 ## When mail goes
 
@@ -36,16 +34,19 @@ received yet.
 
 ## Picking (code, not AI)
 
-Verified email addresses only, unsubscribed people left out. In order:
+Everyone gets the same items: there is not enough profile data to tell what suits whom. Matching by
+qualification and age can be added later. In order:
 
-1. Result or admit card for a saved or applied job.
-2. Saved job closing within 3 days (one reminder).
-3. New jobs that fit qualification and age (needs a profile).
-4. Other new jobs, closing soonest first.
-5. Other new results and admit cards.
+1. Updates for a saved or applied job.
+2. Saved job closing within 3 days (one reminder, recorded separately from the job itself).
+3. New jobs, closing soonest first.
+4. Other new results and admit cards.
 
-At most 8 items. Nothing new means no email. Closed jobs are never sent. Without a profile, step 3 is
-skipped and the email links to the profile page.
+At most 8 items. Nothing new means no email. Closed jobs are never sent. Only items published since
+launch day are sent, so the first email does not carry old ones.
+
+No unsubscribe link for now (owner's decision on 2026-12-26). The risk: email providers expect one for
+promotional mail and can suspend an account after spam reports, which would also stop alerts.
 
 ## Also try (promotion)
 
@@ -77,13 +78,13 @@ Delete rows after 6 months, not sooner, or an item still open could be sent agai
 
 ## When something fails
 
-| Failure                        | What happens                                                            |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| AWS not reachable              | Nothing is sent; the next slot picks the items up.                      |
-| All email providers fail       | Marked `FAILED`; the items are picked again.                            |
-| Old server stops after sending | Items stay `CLAIMED` and are not sent again. A daily report lists them. |
-| Daily provider limit reached   | Stop; the people not reached go first next time.                        |
-| Two runs at once               | A file lock lets only one run; the unique rule blocks repeats.          |
+| Failure                        | What happens                                                              |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| AWS not reachable              | Nothing is sent; the next slot picks the items up.                        |
+| All email providers fail       | Marked `FAILED` and retried up to 3 times, then listed in a daily report. |
+| Old server stops after sending | Items stay `CLAIMED` and are not sent again. The daily report lists them. |
+| Daily provider limit reached   | Stop; the people not reached go first next time.                          |
+| Two runs at once               | A file lock lets only one run; the unique rule blocks repeats.            |
 
 ## Later
 
