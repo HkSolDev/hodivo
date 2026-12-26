@@ -6,6 +6,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 export PATH="$home/.local/node24/bin:$home/.local/bin:/snap/bin:/usr/local/bin:/usr/bin:/bin"
 # The old server has no IPv6 route, and the publish steps would otherwise try it first.
 export NODE_OPTIONS=--dns-result-order=ipv4first
+export PYTHONPATH="$root/deployment/old-server/ipv4"
 mkdir -p "$home/hodivo-logs"
 cd "$root"
 stamp=$(date +%Y%m%d-%H%M%S)
