@@ -106,6 +106,7 @@ services:
       FRONTEND_REVALIDATE_URL: http://frontend:3000/api/revalidate-jobs
       SITE_URL: ${SITE_URL:-https://hodivo.app}
       INGEST_TOKEN: ${INGEST_TOKEN:?Set INGEST_TOKEN in .env.ec2}
+      DIGEST_TOKEN: ${DIGEST_TOKEN:-}
       INDEXNOW_KEY: ${INDEXNOW_KEY:-}
       INDEXNOW_ENABLED: ${INDEXNOW_ENABLED:-}
       AUTH_ENABLED: ${AUTH_ENABLED:-true}

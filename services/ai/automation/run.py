@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--today", default=datetime.date.today().isoformat())
     parser.add_argument("--max-items", default="12")
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--no-updates", action="store_true")
     args = parser.parse_args()
 
     (ROOT / "outputs").mkdir(exist_ok=True)
@@ -56,9 +57,11 @@ def main():
     if new and not count:
         sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
     # Exam updates stand on their own, after job data is complete. --publish sends them after the jobs they link to.
-    updates = subprocess.run([sys.executable, "-m", "services.ai.automation.updates.run", "--prompts", args.prompts,
-                              "--today", args.today, "--out", f"outputs/run-{stamp}-updates.json"], cwd=ROOT, timeout=3600)
-    if updates.returncode:
+    updates = None
+    if not args.no_updates:
+        updates = subprocess.run([sys.executable, "-m", "services.ai.automation.updates.run", "--prompts", args.prompts,
+                                  "--today", args.today, "--out", f"outputs/run-{stamp}-updates.json"], cwd=ROOT, timeout=3600)
+    if updates and updates.returncode:
         print("exam updates failed; job files are not affected")
     if count and args.publish:
         step("publish", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
@@ -71,7 +74,7 @@ def main():
     elif count:
         print("not published (no --publish)")
     found_updates = f"outputs/run-{stamp}-updates.json"
-    if args.publish and not updates.returncode:
+    if args.publish and updates and not updates.returncode:
         step("publish updates", ["node", "--env-file=.env", "--no-network-family-autoselection",
                                  "services/ai/automation/publish/updates_import.mjs", found_updates, API])
     # Last, because books only add to jobs that are already live.

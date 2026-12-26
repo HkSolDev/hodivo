@@ -309,6 +309,7 @@ export async function sendDeliveryWithFallback(options: {
   email: EmailMessage;
   env: NodeJS.ProcessEnv;
   fetchFn?: typeof fetch;
+  order?: readonly EmailProviderName[];
   checkCapacity?: (
     provider: EmailProviderName,
   ) => Promise<{ available: boolean; reason?: string }>;
@@ -316,7 +317,7 @@ export async function sendDeliveryWithFallback(options: {
 }): Promise<SendFallbackResult> {
   const fetchFn = options.fetchFn ?? fetch;
 
-  for (const provider of EMAIL_PROVIDER_ORDER) {
+  for (const provider of options.order ?? EMAIL_PROVIDER_ORDER) {
     const key = getProviderKey(provider, options.env);
     if (!key) continue;
 

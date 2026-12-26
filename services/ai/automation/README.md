@@ -1,5 +1,16 @@
 # Job automation
 
+## Whole India
+
+```sh
+python3 services/ai/automation/rotate.py --prompts <Prompts.md> [--publish]
+```
+
+Each cycle runs national (central government) jobs, then the next 5 of 36 states and UTs, so every one is
+reached in 8 cycles (2 days at one cycle every 6 hours). `outputs/rotation.json` remembers the next state.
+Exam updates are searched once per cycle and trends are reused for 5 hours. A cycle takes about 3 hours;
+a second one cannot start while it runs. Nothing schedules it yet.
+
 Run the same orchestration CLI from the repository root:
 
 ```sh
