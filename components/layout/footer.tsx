@@ -142,6 +142,9 @@ export function Footer() {
             <FooterLinkItem item={{ href: '/about', label: 'About' }} />
             <FooterLinkItem item={{ href: '/contact', label: 'Contact' }} />
             <FooterLinkItem item={{ href: '/privacy', label: 'Privacy' }} />
+            <FooterLinkItem
+              item={{ href: '/privacy#analytics', label: 'Cookie choice' }}
+            />
             <FooterLinkItem item={{ href: '/terms', label: 'Terms' }} />
             <FooterLinkItem
               item={{ href: '/terms#advertising', label: 'Advertising policy' }}
