@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Fastify from 'fastify';
 import { prisma } from '../src/db.js';
+import { studyBooksSelect } from '../src/lib/public-study-books.js';
 import { registerPublicRoutes } from '../src/routes/public.js';
 
 await test('anonymous public job detail contract', async (t) => {
@@ -64,7 +65,7 @@ await test('anonymous public job detail contract', async (t) => {
     async () => {
       const response = await app.inject('/api/jobs/fixture-job');
       assert.equal(response.statusCode, 200);
-      assert.deepEqual(response.json(), { ...job, papers: [] });
+      assert.deepEqual(response.json(), { ...job, papers: [], studyBooks: [] });
       assert.equal(response.headers['cache-control'], 'no-store');
       assert.deepEqual(query, {
         where: { id: 'fixture-job' },
@@ -101,6 +102,7 @@ await test('anonymous public job detail contract', async (t) => {
           eligibilityRules: true,
           categoryRelaxationApplies: true,
           categoryRelaxationRules: true,
+          studyRecommendations: studyBooksSelect,
         },
       });
     },
