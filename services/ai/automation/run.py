@@ -46,8 +46,6 @@ def main():
                             "--prompts", args.prompts, "--today", args.today, "--limit", "50", "--out", ready])
     count = prepare(ROOT / ready, args.today)
     new = sum(i.get("status") == "would_publish" for i in json.loads((ROOT / found).read_text())["items"])
-    if new and not count:
-        sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
     if count:
         # Extras never block a job: a failure here still publishes the job itself.
         extras = subprocess.run([sys.executable, "-m", "services.ai.automation.extras.run", "--jobs", ready,
@@ -55,6 +53,13 @@ def main():
         if extras.returncode:
             print("extras failed, continuing with job details only")
     print(f"== {count} posts ready in {ready}")
+    if new and not count:
+        sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
+    # Exam updates stand on their own, after job data is complete. They are never published from here yet.
+    updates = subprocess.run([sys.executable, "-m", "services.ai.automation.updates.run", "--prompts", args.prompts,
+                              "--today", args.today, "--out", f"outputs/run-{stamp}-updates.json"], cwd=ROOT, timeout=3600)
+    if updates.returncode:
+        print("exam updates failed; job files are not affected")
     if count and args.publish:
         step("publish", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
                          "scripts/import-researched-jobs.mjs", ready, "--http", API])

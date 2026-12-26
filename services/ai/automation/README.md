@@ -26,8 +26,14 @@ Omit `--publish` to collect, check and prepare files without importing jobs. `--
 | `extras/syllabus.py`                          | Validates syllabus and cutoffs; drops a cutoff with no source.                                    |
 | `extras/link_checks.py`                       | Checks that a link is HTTPS, not a search page, and a PDF where needed.                           |
 | `extras/papers.py`                            | Validates question papers and creates their import records and slugs.                             |
+| `updates/run.py`                              | Finds, checks and relates results, admit cards and city slips; never imports.                     |
+| `updates/find.py`                             | Uses the owner's section 02 prompt with trends and known jobs.                                    |
+| `updates/check.py`                            | A second model confirms each official notice; code checks date and link.                          |
+| `updates/relate.py`                           | Records which known job each update belongs to.                                                   |
+| `updates/validate.mjs`                        | Runs the site's update validation on the result.                                                  |
+| `prompts/updates.md`                          | Holds the find, check and relate instructions.                                                    |
 | `extras/videos.py`                            | Searches the YouTube API and keeps only videos picked from the results.                           |
-| `extras/study.py`                             | Checks study resource links and removes query parameters.                                         |
+| `extras/study.py`                             | Keeps only Amazon India product pages and adds the affiliate tag.                                 |
 | `publish/hold_rules.py`                       | Holds duplicate advertisements and posts restricted to serving staff.                             |
 | `publish/logos.py`                            | Applies final date checks and validates department logos.                                         |
 | `__init__.py` and package `__init__.py` files | Mark the automation folders as normal Python packages.                                            |

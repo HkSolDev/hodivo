@@ -19,7 +19,7 @@ HERE = pathlib.Path(__file__).resolve().parents[1]
 PROMPTS = {x.split("\n", 1)[0].strip(): x.split("\n", 1)[1].strip()
            for x in (HERE / "prompts/resources.md").read_text().split("\n## ")[1:]}
 
-def process(index, bundle, today):
+def process(index, bundle, today, only=None):
     posts = bundle.get("posts") or []
     dropped, failures, papers, review = [], [], [], []
     facts = []
@@ -28,9 +28,12 @@ def process(index, bundle, today):
         source = bundle.get("source") or {}
         facts.append({"display_title": p.get("display_title") or rd.get("display_title") or p.get("postName"), "postName": p.get("postName"), "organization": p.get("organization") or source.get("name"), "examKey": p.get("examKey"), "qualification": p.get("qualification") or p.get("educationRequired"), "employment_type": rd.get("employment_type"), "selection_process": p.get("selection_process") or rd.get("selection_process"), "notice_url": source.get("url")})
     result = {"officialSyllabus": [], "historicalCutoffs": [], "youtubeResources": []}
+    if only:
+        saved = bundle.get("enrichment") or {}
+        result = {name: saved.get(name) or [] for name in result}
     counts = {"syllabus": 0, "cutoffs": 0, "papers": 0, "videos": 0, "study": 0}
     # Syllabus runs before videos because video search needs its topics.
-    for step in ("SYLLABUS", "PAPERS", "VIDEOS", "STUDY"):
+    for step in only or ("SYLLABUS", "PAPERS", "VIDEOS", "STUDY"):
         if step == "PAPERS" and written_exam_unlikely(facts):
             continue
         prompt = PROMPTS[step] + "\n\nToday: " + today + "\nJob facts: " + json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
@@ -40,11 +43,16 @@ def process(index, bundle, today):
                 key = os.environ.get("YOUTUBE_API_KEY") or load_env().get("YOUTUBE_API_KEY")
                 if not key:
                     raise ValueError("missing YOUTUBE_API_KEY")
-                found = candidates(queries(result["officialSyllabus"], facts), key)
+                ask = PROMPTS["VIDEO_QUERIES"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nSyllabus: " + json.dumps(result["officialSyllabus"], ensure_ascii=False)
+                written, _ = invoke(agy, codex, ask, runner_failures)
+                found = candidates(queries(written, result["officialSyllabus"]), key)
                 prompt += "\nSearch results: " + json.dumps(list(found.values()), ensure_ascii=False)
             value, _ = invoke(agy, codex, prompt, runner_failures)
             if step == "VIDEOS":
                 check = PROMPTS["VIDEO_CHECK"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nPicks: " + json.dumps([{**row, **found[row["videoId"]]} for row in value.get("youtubeResources", []) if isinstance(row, dict) and isinstance(row.get("videoId"), str) and row["videoId"] in found], ensure_ascii=False)
+                value, _ = invoke(codex, agy, check, runner_failures)
+            if step == "STUDY" and isinstance(value, dict) and value.get("resources"):
+                check = PROMPTS["STUDY_CHECK"] + "\nJob facts: " + json.dumps(facts, ensure_ascii=False) + "\nProducts: " + json.dumps(value["resources"], ensure_ascii=False)
                 value, _ = invoke(codex, agy, check, runner_failures)
             if step == "SYLLABUS":
                 syllabus, cutoffs = validated_syllabus(value, dropped)
@@ -95,6 +103,7 @@ def main():
     p.add_argument("--jobs", required=True)
     p.add_argument("--today", required=True)
     p.add_argument("--limit", type=int)
+    p.add_argument("--only", choices=["VIDEOS"], help="redo one step and keep the other results")
     a = p.parse_args()
     datetime.date.fromisoformat(a.today)
     if a.limit is not None and a.limit < 0:
@@ -104,7 +113,7 @@ def main():
     bundles = data["bundles"][:a.limit]
     papers, study, failures, dropped, totals = [], [], [], [], {k: 0 for k in ("syllabus", "cutoffs", "papers", "videos", "study")}
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        tasks = [pool.submit(process, i, b, a.today) for i, b in enumerate(bundles)]
+        tasks = [pool.submit(process, i, b, a.today, [a.only] if a.only else None) for i, b in enumerate(bundles)]
         for task in tasks:
             ps, ss, fs, ds, cs = task.result()
             papers.extend(ps)
@@ -127,6 +136,10 @@ def main():
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
+    if a.only:
+        # The papers, study and log files belong to steps that did not run.
+        print(f"videos={totals['videos']} failure_records={len(failures)}")
+        return
     for suffix, value in (("papers", {"papers": papers, "allowEmpty": False}), ("study", study), ("resources.log", {"failures": failures, "droppedLinks": dropped})):
         output = path.with_name(path.stem + "." + suffix + ".json")
         output.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
