@@ -30,7 +30,7 @@ import type {
 import { CommunityPrompt } from '../community/community-prompt';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
 import { AdPlacementPreview } from './ad-placement-preview';
-import { jobPath } from './job-sharing';
+import { jobDisplayName, jobPath } from './job-sharing';
 import {
   examUpdateKindLabel,
   examUpdatePublicationDate,
@@ -1049,7 +1049,7 @@ export function JobDetailContent({
         </div>
         <h1>
           <DepartmentLogo path={job.departmentLogoPath} size={44} />
-          {job.postName}
+          {jobDisplayName(job)}
         </h1>
         <div className={styles.heroMetadata}>
           {job.designReview ? (

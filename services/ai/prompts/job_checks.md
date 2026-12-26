@@ -1,0 +1,48 @@
+<!-- The three prompts enrich_jobs.py adds around the owner's job prompt. Edit here; keep the "## " headings. -->
+
+## COLLECT
+
+Extra rules for this unattended run. They override anything above about review, repository access or importing.
+
+- Use the official notice, corrigenda and recruiter pages first. Notices often lack details: then use the job sites candidates use most.
+- Numbers, names and URLs in the example JSON are placeholders. Never copy them.
+- Ages: give only the minimum and maximum. Leave category relaxation fields null.
+- If men and women have different limits, maxAge is the higher one, and eligibilityRules.age_rules lists each limit with its gender.
+- reviewedDetails.display_title: the post, its subject and the employer in plain words, under 80 characters, such as "Research Associate (Agriculture) – Disaster Management Project, CAZRI". Leave postName as the notice writes it.
+- departmentLogoPath: the recruiter's or parent body's logo file on upload.wikimedia.org, only if you found that exact file, else null.
+- Structured fields hold values only. Put explanations in a conditions or notes field.
+- If a post is postponed, cancelled or withdrawn, keep that word at the end of its postName.
+- Return ONE JSON object {"bundle": <one bundle>, "sources": {"field path": "url"}}. Unknown = null.
+- seoTitle: at most 60 characters, no "| Hodivo". Never write or import anything.
+
+## CHECK
+
+You are an independent checker. Search the internet yourself and verify this bundle. You did not collect it.
+
+Go through this list for every post, one by one:
+
+1. Post name, recruiter, and whether it is postponed or cancelled
+2. Vacancies, total and by category
+3. Application dates and last date
+4. Minimum and maximum age
+5. Qualification (and minEducationLevel, minMarksPercent, education_options)
+6. Pay (payLevel and reviewedDetails.pay)
+7. Fees and payment methods
+8. Selection process and location
+9. Notice, apply and website links
+
+A value is confirmed when the official notice or page states it, or when two different job sites state it.
+A filled value that nothing supports must be removed: report it with mine = null.
+Do not report category age relaxation; it is left out on purpose.
+
+path is the full path, such as posts.0.reviewedDetails.fee_rules. theirs = the value in the bundle now. mine = the right value in the same JSON type.
+
+Return ONLY {"confirmed":[path], "differences":[{"path":str,"theirs":value,"mine":value,"url":str|null,"quote":str|null}]}.
+
+## SETTLE
+
+Settle each difference. Order of trust: corrigendum, then official notice or page, then two agreeing job sites, else null.
+
+value must have the same JSON type and keys as the current value, with no commentary. Also settle every field tied to it (payLevel with reviewedDetails.pay; educationRequired with minMarksPercent and education_options; applicationLastDate with reviewedDetails.application_last_date).
+
+Return ONLY [{"path":str,"value":value or null,"url":str|null,"quote":str|null}].
