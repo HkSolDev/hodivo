@@ -24,4 +24,3 @@ echo 'precedence ::ffff:0:0/96  100' | sudo tee -a /etc/gai.conf
 ```
 
 `collect.sh`, `digest.sh` and `ipv4/sitecustomize.py` also prefer IPv4, in case the line is missing.
-
