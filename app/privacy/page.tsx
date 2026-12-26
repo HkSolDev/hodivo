@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AnalyticsChoice } from '@/components/analytics/analytics-notice';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import styles from './legal.module.css';
 
@@ -18,7 +19,7 @@ export default function PrivacyPage() {
         <p className={styles.subtitle}>
           Browse jobs, exam updates, and papers without signing in.
         </p>
-        <p className={styles.updated}>Last updated 25 December 2026</p>
+        <p className={styles.updated}>Last updated 26 December 2026</p>
       </header>
 
       <div className={styles.sections}>
@@ -52,13 +53,42 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className={styles.card}>
+        <section className={styles.card} id="analytics">
           <h2 className={styles.sectionTitle}>How does Hodivo count views?</h2>
           <p className={styles.body}>
             Hodivo uses Cloudflare to count aggregate page views and keep the
-            site fast and secure. No Vercel Analytics or Speed Insights are used
-            on Hodivo.
+            site fast and secure.
           </p>
+          <p className={styles.body}>
+            If you accept, Hodivo also uses Google Analytics to understand which
+            pages people use. It stays off until you accept. Google Analytics
+            then sets the <code>_ga</code> and <code>_ga_*</code> cookies, which
+            hold a random browser ID for up to two years. Google receives that
+            ID, the page path, the site that sent you here, your approximate
+            location, and your browser and device type.
+          </p>
+          <p className={styles.body}>
+            Hodivo removes search text, filters, and attempt IDs from the page
+            address before it is sent. It does not send your name, email
+            address, date of birth, category, or eligibility details, and it
+            does not measure your profile, results, saved jobs, or sign-in
+            pages. Advertising features in Google Analytics are off.
+          </p>
+          <p className={styles.body}>
+            Read{' '}
+            <a
+              href="https://policies.google.com/technologies/partner-sites"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              how Google uses information from sites that use its services
+            </a>
+            . You can change your choice here at any time. Declining stops
+            Google Analytics and deletes its cookies from this browser. This
+            choice does not change advertising cookies, which are described
+            below.
+          </p>
+          <AnalyticsChoice />
         </section>
 
         <section className={styles.highlightCard} id="advertising-and-cookies">
