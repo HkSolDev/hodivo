@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { ADSENSE_PUBLISHER_ID } from '@/components/ads/adsense';
+import { AdSenseScript } from '../components/ads/adsense-script';
 import { AnalyticsNotice } from '@/components/analytics/analytics-notice';
 import { ThemeInitScript } from '@/components/layout/theme-toggle';
 import { WorkspaceProvider } from '@/components/providers/workspace-provider';
@@ -77,6 +78,7 @@ export default function RootLayout({
     <html lang="en-IN" suppressHydrationWarning>
       <body>
         <ThemeInitScript />
+        <AdSenseScript />
         <SkipLink />
         <WorkspaceProvider>
           {review ? (
