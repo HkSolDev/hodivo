@@ -31,6 +31,6 @@ def hold_blank(data):
     held = []
     for bundle in data["bundles"]:
         posts = bundle.get("posts", [])
-        bundle["posts"] = [p for p in posts if any(p.get(field) is not None for field in DETAILS)]
+        bundle["posts"] = [p for p in posts if any(p.get(field) not in (None, "") for field in DETAILS)]
         held += [f"{p['postName']}: no details found" for p in posts if p not in bundle["posts"]]
     return held

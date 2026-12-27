@@ -34,6 +34,16 @@ def publish_jobs(ready):
                                 "scripts/import-papers.mjs", papers, "--http", API])
 
 
+def upload_books(ready):
+    try:
+        books = subprocess.run(["node", "--env-file=.env", "--no-network-family-autoselection",
+                                "services/ai/automation/publish/books_import.mjs", ready, API], cwd=ROOT, timeout=3600)
+    except subprocess.TimeoutExpired:
+        books = None
+    if books is None or books.returncode:
+        print("book upload failed; jobs are published")
+
+
 def retry_pending(today):
     """Publishes job files an earlier run left behind. One failing file does not stop the others."""
     for ready in pending.take():
@@ -41,9 +51,12 @@ def retry_pending(today):
         try:
             if not pending.start(ready):
                 continue
-            if prepare(ROOT / ready, today):
+            count = prepare(ROOT / ready, today)
+            if count:
                 publish_jobs(ready)
             pending.done(ready)
+            if count:
+                upload_books(ready)
         except (Exception, SystemExit) as error:
             print(f"retry failed: {error}")
 
@@ -109,14 +122,12 @@ def run_locked(args):
     if args.publish and updates and not updates.returncode:
         step("publish updates", ["node", "--env-file=.env", "--no-network-family-autoselection",
                                  "services/ai/automation/publish/updates_import.mjs", found_updates, API])
-    # Last, because books only add to jobs that are already live.
-    if count and args.publish:
-        books = subprocess.run(["node", "--env-file=.env", "--no-network-family-autoselection",
-                                "services/ai/automation/publish/books_import.mjs", ready, API], cwd=ROOT, timeout=3600)
-        if books.returncode:
-            print("book upload failed; jobs are published")
+    # Cleared before books: a slow book upload must not make published jobs go out again.
     if args.publish:
         pending.done(ready)
+    # Last, because books only add to jobs that are already live.
+    if count and args.publish:
+        upload_books(ready)
 
 
 if __name__ == "__main__":

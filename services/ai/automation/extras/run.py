@@ -139,12 +139,14 @@ def main():
     log = {"failures": failures, "droppedLinks": dropped, "outcomes": outcomes}
     if a.only and log_path.exists():
         previous = json.loads(log_path.read_text())
-        updated = {(row["bundle"], row["step"]) for row in outcomes}
+        # Syllabus has no outcome row, so the rerun rows are named from the request itself.
+        updated = {(row.get("bundle"), a.only) for key in log for row in previous.get(key, [])}
         log = {key: [row for row in previous.get(key, []) if (row.get("bundle"), row.get("step")) not in updated]
                + rows for key, rows in log.items()}
     log_path.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n")
-    if not a.only:
-        for suffix, value in (("papers", {"papers": papers, "allowEmpty": False}), ("study", study)):
+    for suffix, value in (("papers", {"papers": papers, "allowEmpty": False}), ("study", study)):
+        # A single-step rerun rewrites only that step's own file.
+        if not a.only or a.only.lower() == suffix:
             output = path.with_name(path.stem + "." + suffix + ".json")
             output.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
     summary = {a.only.lower(): totals[a.only.lower()]} if a.only else totals
