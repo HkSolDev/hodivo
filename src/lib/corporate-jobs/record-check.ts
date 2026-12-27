@@ -1,4 +1,5 @@
 import type { CheckResult, CorporateJobState } from './types.js';
+import { isPastVisibility } from './visibility.js';
 
 // What one read of the company page does to a stored job.
 export function recordCheck(
@@ -7,10 +8,17 @@ export function recordCheck(
   now: Date,
 ): CorporateJobState {
   const checked = { ...job, lastCheckedAt: now };
+  // Age takes a job off whatever the read says. The row is kept, not deleted:
+  // saved jobs still point to it, and a deleted one would return as new.
+  const past = isPastVisibility(job, now);
 
   // A failed read is not proof the job closed, so only the count changes.
   if (result === 'FAILED') {
-    return { ...checked, failedChecks: job.failedChecks + 1 };
+    return {
+      ...checked,
+      status: past && job.status === 'LIVE' ? 'EXPIRED' : job.status,
+      failedChecks: job.failedChecks + 1,
+    };
   }
 
   // ponytail: one successful read without the job closes it. If company pages
@@ -26,7 +34,7 @@ export function recordCheck(
 
   return {
     ...checked,
-    status: job.status === 'REMOVED' ? 'LIVE' : job.status,
+    status: past ? 'EXPIRED' : job.status === 'REMOVED' ? 'LIVE' : job.status,
     removedAt: null,
     lastSeenAt: now,
     failedChecks: 0,

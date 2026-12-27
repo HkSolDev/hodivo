@@ -39,6 +39,21 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - The three rules are written, one per file, in `src/lib/corporate-jobs/`.
   Deliberate shortcuts carry a `ponytail:` comment that says when to revisit.
 
+- The daily check now also retires jobs: after 14 days a job is marked expired
+  whatever the read finds, and never returns to live. The row is kept.
+
+- Collection instruction for the automation drafted in
+  `docs/CORPORATE_JOBS_COLLECTION.md`; still under discussion.
+
+- AGY finds companies and career pages; job feeds are used where they exist.
+- Page title and meta description are built from job data, not stored.
+
+- No content hash: a job is read once, by its ID or page address. Later edits
+  by the employer are missed until the job leaves after 14 days.
+
+- The website, when built, also hides anything older than 14 days, in case the
+  automation stops running.
+
 ## Still open
 
 - Migration; saved and applied jobs; preparation videos.

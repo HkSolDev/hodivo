@@ -149,3 +149,12 @@ await test('findExistingJob falls back to URL only when an ID is missing', () =>
     undefined,
   );
 });
+
+await test('after 14 days any check takes a job off, and it never comes back', () => {
+  const late = day(VISIBLE_DAYS);
+  for (const result of ['SEEN', 'FAILED'] as const) {
+    assert.equal(recordCheck(makeJob(), result, late).status, 'EXPIRED');
+  }
+  const gone = recordCheck(makeJob({ status: 'EXPIRED' }), 'GONE', late);
+  assert.notEqual(recordCheck(gone, 'SEEN', late).status, 'LIVE');
+});
