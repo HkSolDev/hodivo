@@ -22,4 +22,5 @@ tools/mock-test-extractor/work/
 
 # Email digest send record
 outputs/*.sqlite*
+deployment/old-server/agy-tool-serve.sh
 /outputs/corporate/

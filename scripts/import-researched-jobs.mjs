@@ -49,6 +49,8 @@ const { resolvePostVacancyFields, prepareMergedPostVacancies } =
 const cliArgs = process.argv.slice(2);
 const dryRun = cliArgs.includes('--dry-run');
 const allowEmpty = cliArgs.includes('--allow-empty');
+// For unattended runs: nobody is there to correct a label, and the server refuses the whole job for one.
+const dropBadCategories = cliArgs.includes('--drop-bad-categories');
 const httpFlagIndex = cliArgs.indexOf('--http');
 const batchSizeFlagIndex = cliArgs.indexOf('--batch-size');
 const httpFlagEnabled = httpFlagIndex !== -1;
@@ -599,6 +601,23 @@ async function warnPotentialDuplicates(
   }
 }
 
+async function withoutBadCategories() {
+  const { normalizeCategoryWiseVacancies } =
+    await import('../src/lib/vacancy-normalization.ts');
+  for (const post of bundles.flatMap((bundle) => bundle?.posts ?? [])) {
+    const details = post?.reviewedDetails;
+    if (!details?.category_wise_vacancies) continue;
+    try {
+      normalizeCategoryWiseVacancies(details.category_wise_vacancies);
+    } catch (error) {
+      delete details.category_wise_vacancies;
+      console.warn(
+        `  [WARN category-breakdown-dropped] "${post.postName}": ${error.message}`,
+      );
+    }
+  }
+}
+
 async function runHttpImport() {
   const baseUrl = (
     httpBaseUrlArg ||
@@ -692,6 +711,7 @@ async function runHttpImport() {
 
 async function main() {
   if (httpFlagEnabled) {
+    if (dropBadCategories) await withoutBadCategories();
     await runHttpImport();
     return;
   }

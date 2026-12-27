@@ -40,24 +40,36 @@ class PaperLinkTests(unittest.TestCase):
 
 
 def answers(*searches, key="papers", check=None):
-    """Stands in for Codex: searches answer in order; a check confirms what it was given."""
+    """Stands in for both runners: searches answer in order; a check confirms what it was given."""
     queue = list(searches)
+    listed = []
 
-    def reply(runner, prompt, answer=None):
+    def reply(primary, fallback, prompt, failures):
         if "\nResults: " in prompt:
             if isinstance(check, Exception):
                 raise check
-            return check.pop(0) if check else {key: json.loads(prompt.split("\nResults: ")[1])}
+            return check.pop(0) if check else {key: json.loads(prompt.split("\nResults: ")[1])}, "agy"
+        if "\nLinks: " in prompt:
+            return listed.pop(0), "agy"
         found = queue.pop(0)
+        if key == "papers" and not isinstance(found, Exception):
+            listed.append(found)
+            found = {"pages": ["https://a.in/list"]}
         if isinstance(found, Exception):
             raise found
-        return found
+        return found, "agy"
 
     return reply
 
 
-@patch("services.ai.automation.extras.search.run")
+@patch("services.ai.automation.extras.search.invoke")
 class ResourceSearchTests(unittest.TestCase):
+    def setUp(self):
+        patcher = patch("services.ai.automation.extras.search.pdf_links",
+                        return_value=[{"url": PAPER["questionPaperUrl"]}])
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def process(self, step):
         return run.process(7, job(), "2026-12-27", [step])
 
@@ -67,15 +79,17 @@ class ResourceSearchTests(unittest.TestCase):
         papers, _, failures, _, _, outcomes = self.process("PAPERS")
         self.assertEqual(papers[0]["examKey"], "clerk")
         self.assertEqual(outcomes, [{"bundle": 7, "step": "PAPERS", "outcome": "found"}])
-        self.assertEqual(runner.call_count, 2)  # one search, one confirmation
+        self.assertEqual(runner.call_count, 3)  # pages, choice, confirmation
         self.assertEqual(failures, [])
+        # Codex finds the pages, AGY chooses, Codex checks.
+        self.assertEqual([c.args[0].__name__ for c in runner.call_args_list], ["codex", "agy", "codex_medium"])
 
     @patch("services.ai.automation.extras.papers.pdf", side_effect=[False, True])
     def test_a_rejected_paper_gets_one_more_search_on_other_sites(self, pdf, runner):
         runner.side_effect = answers({"papers": [PAPER]}, {"papers": [PAPER]})
         papers, _, _, dropped, _, _ = self.process("PAPERS")
         self.assertEqual((len(papers), len(dropped)), (1, 1))
-        self.assertIn("second search", runner.call_args_list[2].args[1])
+        self.assertIn("second search", runner.call_args_list[3].args[2])
 
     def test_no_more_than_two_searches(self, runner):
         empty = {"papers": []}
@@ -88,7 +102,7 @@ class ResourceSearchTests(unittest.TestCase):
                 runner.side_effect = answers(*searches)
                 _, _, _, _, _, outcomes = self.process("PAPERS")
                 self.assertEqual(outcomes[0]["outcome"], expected)
-                self.assertEqual(runner.call_count, 2)
+                self.assertEqual(runner.call_count, 4 if expected == "none_after_two_searches" else 3)
 
     def test_a_failed_confirmation_publishes_nothing(self, runner):
         runner.side_effect = answers({"resources": [BOOK]}, {"resources": []}, key="resources",

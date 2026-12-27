@@ -38,7 +38,7 @@ def attempt(name, cmd):
 def publish_jobs(ready):
     """Returns False if the upload itself failed, so the file stays queued for a retry."""
     accepted = attempt("publish", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
-                     "scripts/import-researched-jobs.mjs", ready, "--http", API])
+                     "scripts/import-researched-jobs.mjs", ready, "--http", API, "--drop-bad-categories"])
     papers = ready.replace(".json", ".papers.json")
     # Papers are separate records with their own endpoint, sent after their jobs exist.
     if (ROOT / papers).exists() and json.loads((ROOT / papers).read_text())["papers"]:
@@ -89,10 +89,12 @@ def main():
         parser.error("--state and --prompts are required")
 
     (ROOT / "outputs").mkdir(exist_ok=True)
-    # Two runs at once would publish the same job file twice and share one AI quota.
-    with open(ROOT / "outputs" / ".run_jobs.lock", "w") as lock:
+    # Retrying takes every waiting file, so it runs alone. Different areas may run side by side, never the same one twice.
+    area = "retry" if args.retry_pending else args.state.lower().replace(" ", "-")
+    with open(ROOT / "outputs" / ".run_jobs.lock", "w") as every, open(ROOT / "outputs" / f".run_jobs-{area}.lock", "w") as own:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(every, (fcntl.LOCK_EX if args.retry_pending else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+            fcntl.flock(own, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             sys.exit("another run is already working")
         run_locked(args)
@@ -115,9 +117,12 @@ def run_locked(args):
     new = sum(i.get("status") == "would_publish" for i in json.loads((ROOT / found).read_text())["items"])
     if count:
         # Extras never block a job: a failure here still publishes the job itself.
-        extras = subprocess.run([sys.executable, "-m", "services.ai.automation.extras.run", "--jobs", ready,
-                                 "--today", args.today], cwd=ROOT, timeout=3600)
-        if extras.returncode:
+        try:
+            failed = subprocess.run([sys.executable, "-m", "services.ai.automation.extras.run", "--jobs", ready,
+                                     "--today", args.today], cwd=ROOT, timeout=10800).returncode
+        except subprocess.TimeoutExpired:
+            failed = True
+        if failed:
             print("extras failed, continuing with job details only")
     print(f"== {count} posts ready in {ready}")
     # Exam updates stand on their own, after job data is complete. --publish sends them after the jobs they link to.

@@ -66,6 +66,17 @@ def public_address(address):
     return ip.is_global and not ip.is_multicast and not ip.is_reserved
 
 
+def public_addresses(host, port):
+    """The host's addresses, only if every one of them is on the public internet; otherwise None."""
+    try:
+        addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        if addresses and all(public_address(answer[4][0]) for answer in addresses):
+            return addresses
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def connect_checked(addresses, timeout):
     last_error = None
     for family, kind, protocol, _, address in addresses:
@@ -99,23 +110,21 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
         self.sock = self._context.wrap_socket(connect_checked(self.addresses, self.timeout), server_hostname=self.host)
 
 
-def fetch(url, *, read_body=True):
+def fetch(url, *, read_body=True, max_bytes=None, statuses=None):
     """Return the final URL and its bounded body, or None.
 
     With read_body=False a public link that errors or refuses the bot is still returned: government
     sites often do, and only a private or unresolvable address disqualifies it.
     """
+    max_bytes = max_bytes or MAX_BYTES
     for _ in range(4):
         parsed = web_url(url)
         if parsed is None:
             return None
         secure = parsed.scheme == "https"
         host, port = parsed.hostname, parsed.port or (443 if secure else 80)
-        try:
-            addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-            if not addresses or not all(public_address(answer[4][0]) for answer in addresses):
-                return None
-        except (OSError, ValueError):
+        addresses = public_addresses(host, port)
+        if not addresses:
             return None
         try:
             connection = (PinnedHTTPSConnection if secure else PinnedHTTPConnection)(host, port, addresses)
@@ -126,10 +135,12 @@ def fetch(url, *, read_body=True):
                     if response.status in REDIRECTS:
                         url = joined_url(url, response.getheader("Location"))
                         continue
+                    if statuses is not None:
+                        statuses.append(response.status)
                     if not 200 <= response.status < 300:
                         return None if read_body else (url, b"")
-                    body = response.read(MAX_BYTES + 1) if read_body else b""
-                    return (url, body) if len(body) <= MAX_BYTES else None
+                    body = response.read(max_bytes + 1) if read_body else b""
+                    return (url, body) if len(body) <= max_bytes else None
             finally:
                 connection.close()
         except (OSError, ValueError, http.client.HTTPException):
