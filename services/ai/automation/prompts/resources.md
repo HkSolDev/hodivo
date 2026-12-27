@@ -61,19 +61,21 @@ Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
 
 ## STUDY
 
-Find up to 3 products on Amazon India (amazon.in) that candidates and their communities recommend for preparing for this job: books, guides, solved papers or practice sets.
-Start with recommendations from exam-preparation communities.
-Open each product page and confirm the title, author and that it matches this job's subjects. Only amazon.in/dp/ product pages; no search pages.
-helpsWith is shown on the job page: one plain line of at most 80 characters naming the subjects the book covers, e.g. "Covers Constitutional Law and High Court writs".
-None found = empty list.
-Return ONLY {"resources":[{"title":str,"provider":"Amazon India","url":str,"asin":str,"helpsWith":str,"recommendedBy":str|null}]}.
+Search the web: which books and other preparation material do candidates recommend for this job or its exam? Search exam communities, toppers' posts and coaching booklists. A post without its own community shares subjects with common exams of the same kind, so use recommendations for those subjects.
+Return up to 3 things that can be bought: books, guides, solved papers, practice sets or anything else they rate as important.
+Do not open Amazon to prove a product is sold there: the site searches Amazon by name.
+title is the exact product name. author is the author, publisher or brand. Name only what you saw recommended, and put that page in recommendedBy.
+url is an amazon.in/dp/ product page only if a search already showed you one; otherwise null.
+helpsWith is shown on the job page: one plain line of at most 80 characters naming what it helps with, e.g. "Covers Constitutional Law and High Court writs".
+Return ONLY {"resources":[{"title":str,"author":str|null,"provider":"Amazon India","url":str|null,"helpsWith":str,"recommendedBy":str}]}.
 
 ## STUDY_RETRY
 
-This is a second search. Look beyond exam-preparation communities. Search publisher catalogues and independent bookseller sites for relevant titles and editions, then confirm each product on Amazon India. Keep the same output format and Amazon India link requirements.
+This is a second search. Look beyond exam-preparation communities: toppers' blogs, coaching-institute booklists, publisher catalogues and bookseller sites. Keep the same output format.
 
 ## STUDY_CHECK
 
-Another model picked these Amazon India products for this job. Open each product page yourself.
-Remove any that does not open, is a different title than stated, is an outdated edition or does not help with this job.
-Return ONLY {"resources":[the products you confirmed, unchanged apart from corrected titles]}.
+Another model picked these products for this job. Search for each one yourself.
+Remove any that does not exist under that name, is an outdated edition, does not help with this job or has no recommendation you can find.
+If a url does not open or shows a different product, set it to null and keep the product.
+Return ONLY {"resources":[the products you confirmed, otherwise unchanged apart from corrected titles]}.

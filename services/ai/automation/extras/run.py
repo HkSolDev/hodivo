@@ -22,8 +22,24 @@ PROMPTS = {x.split("\n", 1)[0].strip(): x.split("\n", 1)[1].strip()
 
 # A slow job gives up on its remaining extras instead of holding up the others.
 TIME_LIMIT = 8 * 60
+MAX_EXAMS = 3
 
 OUTCOMES = ("found", "none_after_two_searches", "search_failed")
+
+
+def paper_rows(today, facts, dropped, failures, deadline):
+    """One search per exam: a notice with several exams must not share one exam's papers with the rest."""
+    exams = {}
+    for fact in facts:
+        if fact.get("examKey"):
+            exams.setdefault(fact["examKey"], []).append(fact)
+    rows = []
+    for group in list(exams.values())[:MAX_EXAMS]:
+        about = "\nJob facts: " + json.dumps(group, ensure_ascii=False, separators=(",", ":"))
+        prompt = PROMPTS["PAPERS"] + "\n\nToday: " + today + about
+        check = PROMPTS["PAPERS_CHECK"] + about + "\nResults: "
+        rows += search("PAPERS", prompt, PROMPTS["PAPERS_RETRY"], check, group, dropped, failures, deadline)
+    return rows
 
 
 def process(index, bundle, today, only=None):
@@ -82,14 +98,15 @@ def process(index, bundle, today, only=None):
                 result["officialSyllabus"] = syllabus
                 result["historicalCutoffs"] = cutoffs
                 counts["syllabus"], counts["cutoffs"] = len(syllabus), len(cutoffs)
+            elif step == "PAPERS":
+                rows = paper_rows(today, facts, step_dropped, runner_failures, deadline)
+                counts["papers"] = len(rows)
+                papers.extend(rows)
             else:
                 check = PROMPTS[step + "_CHECK"] + job_facts + "\nResults: "
                 rows = search(step, prompt, PROMPTS[step + "_RETRY"], check, facts, step_dropped, runner_failures, deadline)
                 counts[step.lower()] = len(rows)
-                if step == "PAPERS":
-                    papers.extend(rows)
-                else:
-                    review.extend(rows)
+                review.extend(rows)
         except Exception as exc:
             error = str(exc)
             if step == "SYLLABUS":
