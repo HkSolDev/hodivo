@@ -19,10 +19,11 @@ MUSE_URL = "https://api.meta.ai/v1/responses"
 # Unattended AGY cannot approve a command: it is denied and prints nothing, yet exits 0.
 # Allowing commands instead would let a hostile web page run them.
 NO_COMMANDS = ("Use only your web search and page reading tools. Never run terminal commands, scripts or code; "
-               "if a page will not open, skip it.\n\n")
+               "if a page will not open, skip it. If you have a read_page tool, open each page or PDF with it "
+               "before using its address or its facts.\n\n")
 
 # Models under one limit fail together: every Gemini model in AGY shares one, its Claude models do not.
-GROUPS = {"codex_medium": "codex"}
+GROUPS = {"codex_medium": "codex", "agy_low": "agy", "codex_image": "codex"}
 BLOCKED = {}
 LIMIT = re.compile(r"RESOURCE_EXHAUSTED|quota|usage limit|rate limit|\b429\b", re.I)
 RESETS = re.compile(r"resets in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?", re.I)
@@ -151,13 +152,13 @@ def parse(text):
                 pass
     raise ValueError("no JSON object in response")
 
-def run(cmd, prompt, answer=None):
-    with tempfile.TemporaryDirectory() as cwd:
-        out = pathlib.Path(cwd) / "answer.txt"
+def run(cmd, prompt, answer=None, cwd=None):
+    with tempfile.TemporaryDirectory() as temp:
+        out = pathlib.Path(temp) / "answer.txt"
         try:
             p = subprocess.run(cmd(prompt, out), input=None, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                               cwd=cwd, timeout=360, check=True)
+                               cwd=cwd or temp, timeout=360, check=True)
             # Kiro colours its output, and the colour codes contain brackets that look like JSON.
             return parse(out.read_text() if answer and out.exists() else ANSI.sub("", p.stdout))
         except Exception as e:
@@ -170,6 +171,9 @@ def agy(prompt, out):
 
 def agy_claude(prompt, out):
     return ["claude-sonnet-5-5-low" if a == "gemini-helium-medium" else a for a in agy(prompt, out)]
+
+def agy_low(prompt, out):
+    return ["gemini-helium-low" if a == "gemini-helium-medium" else a for a in agy(prompt, out)]
 
 def codex(prompt, out):
     return ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", str(out), prompt]

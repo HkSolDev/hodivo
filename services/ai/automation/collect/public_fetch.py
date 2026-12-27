@@ -99,12 +99,13 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
         self.sock = self._context.wrap_socket(connect_checked(self.addresses, self.timeout), server_hostname=self.host)
 
 
-def fetch(url, *, read_body=True):
+def fetch(url, *, read_body=True, max_bytes=None):
     """Return the final URL and its bounded body, or None.
 
     With read_body=False a public link that errors or refuses the bot is still returned: government
     sites often do, and only a private or unresolvable address disqualifies it.
     """
+    max_bytes = max_bytes or MAX_BYTES
     for _ in range(4):
         parsed = web_url(url)
         if parsed is None:
@@ -128,8 +129,8 @@ def fetch(url, *, read_body=True):
                         continue
                     if not 200 <= response.status < 300:
                         return None if read_body else (url, b"")
-                    body = response.read(MAX_BYTES + 1) if read_body else b""
-                    return (url, body) if len(body) <= MAX_BYTES else None
+                    body = response.read(max_bytes + 1) if read_body else b""
+                    return (url, body) if len(body) <= max_bytes else None
             finally:
                 connection.close()
         except (OSError, ValueError, http.client.HTTPException):

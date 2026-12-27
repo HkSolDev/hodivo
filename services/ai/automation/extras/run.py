@@ -12,6 +12,7 @@ from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.extras.syllabus import validated_syllabus
 from services.ai.automation.extras.videos import candidates, picked_videos, queries
 from services.ai.automation.extras.web_videos import web_videos
+from services.ai.automation.extras.paper_check import checked_papers
 from services.ai.automation.extras.search import rows_for, search
 from services.ai.automation.collect.site_catalogue import load_env
 
@@ -40,7 +41,7 @@ def paper_rows(today, facts, dropped, failures, deadline):
         check = PROMPTS["PAPERS_CHECK"] + about
         pick = PROMPTS["PAPERS_PICK"] + about
         rows += search("PAPERS", prompt, PROMPTS["PAPERS_RETRY"], check, group, dropped, failures, deadline, pick)
-    return rows
+    return checked_papers(rows, PROMPTS["PAPERS_READ"], deadline, dropped, failures)
 
 
 def process(index, bundle, today, only=None):
