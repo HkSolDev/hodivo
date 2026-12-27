@@ -99,8 +99,14 @@ def posted_within_days(posted_date, days, today=None):
     return -1 <= age <= days
 
 
-def allowed_url(url, domains):
-    """True for credential-free https URLs on a company domain (or subdomain) or greenhouse.io."""
+def board_job_url(source, board, job_id):
+    if source == "keka":
+        return f"https://{board}.keka.com/careers/jobdetails/{job_id}"
+    return f"https://apply.workable.com/{board}/j/{job_id}"
+
+
+def allowed_url(url, domains, board=None, source="greenhouse"):
+    """Shared recruiting hosts need a tenant check even if listed in domains."""
     if not isinstance(url, str) or not url or _BAD_URL_CHARS.search(url):
         return False
     try:
@@ -110,23 +116,31 @@ def allowed_url(url, domains):
     if parsed.scheme != "https" or parsed.username is not None or parsed.password is not None or not parsed.hostname:
         return False
     host = parsed.hostname.lower().rstrip(".")
-    allowed = {d.lower().strip().strip(".") for d in domains if isinstance(d, str) and d.strip()} | {"greenhouse.io"}
+    if host == "keka.com" or host.endswith(".keka.com"):
+        return source == "keka" and bool(board) and parsed.netloc == f"{board}.keka.com"
+    if host == "workable.com" or host.endswith(".workable.com"):
+        return (source == "workable" and bool(board) and parsed.netloc == "apply.workable.com"
+                and parsed.path.startswith(f"/{board}/"))
+    if host == "greenhouse.io" or host.endswith(".greenhouse.io"):
+        return source == "greenhouse" and (board is None or parsed.path.lower().startswith(f"/{board.lower()}/"))
+    allowed = {d.lower().strip().strip(".") for d in domains if isinstance(d, str) and d.strip()}
     return any(host == d or host.endswith("." + d) for d in allowed)
 
 
-def apply_url_matches_job(url, domains, board, job_id):
-    """Return a hold reason if url is disallowed, lacks job_id, or leaves /<board>/ on greenhouse.io."""
-    if not allowed_url(url, domains):
-        return f"applyUrl redirected to disallowed host: {url}"
+def apply_url_matches_job(url, domains, board, job_id, source="greenhouse"):
+    """Require the job on its own board, even after a redirect."""
+    if not allowed_url(url, domains, board, source):
+        return f"applyUrl disallowed host or board /{board}/: {url}"
     job_key = str(job_id) if job_id is not None else ""
+    if source in ("keka", "workable"):
+        # IDs in tracking parameters or longer IDs cannot identify the posting.
+        parsed = urllib.parse.urlsplit(url)
+        route = parsed._replace(query="", fragment="").geturl().removesuffix("/")
+        if not job_key or route != board_job_url(source, board, job_key):
+            return f"applyUrl does not match board and employerJobId {job_key}: {url}"
+        return ""
     if not job_key or job_key not in url:
         return f"applyUrl missing employerJobId {job_key}: {url}"
-    parsed = urllib.parse.urlsplit(url)
-    host = (parsed.hostname or "").lower().rstrip(".")
-    if host == "greenhouse.io" or host.endswith(".greenhouse.io"):
-        board_seg = (board or "").strip("/").lower()
-        if not board_seg or not parsed.path.lower().startswith(f"/{board_seg}/"):
-            return f"applyUrl on greenhouse.io must start with /{board_seg}/: {url}"
     return ""
 
 
@@ -181,11 +195,41 @@ def clean_job(raw):
     return out
 
 
-def check_job(raw, page_text, domains, days=3, today=None):
+_WORK_MODE_WORDS = {
+    "ONSITE": r"on[- ]?site|in[- ]office|work(?:ing)? from (?:the |our )?office|office[- ]based",
+    "HYBRID": r"hybrid",
+    "REMOTE": r"remote|work(?:ing)? from home",
+}
+_NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven")
+
+
+def drop_unstated(job, page_text):
+    """Remove work mode and office days the page never states; the AI guessed both from the city."""
+    words = _WORK_MODE_WORDS.get(job.get("workMode"))
+    if words and not re.search(words, page_text, re.I):
+        del job["workMode"]
+    for key in ("experienceMinYears", "experienceMaxYears"):
+        years = job.get(key)
+        if _is_number(years):
+            word = f"|{_NUMBER_WORDS[int(years)]}" if years in range(8) else ""
+            # The number must sit beside "years", as in "3+ years" or "3 to 5 yrs".
+            said = rf"\b(?:{years:g}{word})\b[^.\n]{{0,25}}?(?:years?|yrs?)\b"
+            if not re.search(said, page_text, re.I):
+                del job[key]
+    days = job.get("officeDaysPerWeek")
+    if _is_number(days) and days in range(8):
+        number = rf"(?:{int(days)}|{_NUMBER_WORDS[int(days)]})"
+        said = rf"\b{number}[\s-]+days?[\s-]+(?:(?:a|per|each|in a)[\s-]+week|working|(?:in|from) (?:the |our )?office|on[- ]?site)"
+        if not re.search(said, page_text, re.I):
+            del job["officeDaysPerWeek"]
+
+
+def check_job(raw, page_text, domains, days=3, today=None, board=None, source="greenhouse"):
     """Clean a candidate job and return (cleaned_job, hold_reasons)."""
     if not isinstance(raw, dict):
         return {}, ["job record must be an object"]
     job = clean_job(raw)
+    drop_unstated(job, page_text or "")
     reasons = []
     ref = today if today is not None else datetime.now(timezone.utc).date()
 
@@ -210,8 +254,13 @@ def check_job(raw, page_text, domains, days=3, today=None):
 
     for key in ("sourceUrl", "applyUrl"):
         val = job.get(key)
-        if _is_text(val, TEXT_LIMITS[key]) and not allowed_url(val, domains):
-            reasons.append(f"{key} host is not allowed")
+        if _is_text(val, TEXT_LIMITS[key]):
+            if source in ("keka", "workable"):
+                reason = apply_url_matches_job(val, domains, board, job.get("employerJobId"), source)
+                if reason:
+                    reasons.append(reason.replace("applyUrl", key, 1))
+            elif not allowed_url(val, domains, board, source):
+                reasons.append(f"{key} host is not allowed")
 
     for key, limit in TEXT_LIMITS.items():
         if key in REQUIRED or key not in job:

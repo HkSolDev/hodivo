@@ -14,6 +14,21 @@ export const shownStages = {
   ],
 };
 
+// The same rule as shownStages, for rows already in memory.
+export const hasShownStage = (
+  stages: {
+    retiredAt: Date | null;
+    videos: { retiredAt: Date | null; video: { hiddenAt: Date | null } }[];
+    links: { retiredAt: Date | null }[];
+  }[],
+) =>
+  stages.some(
+    (stage) =>
+      !stage.retiredAt &&
+      (stage.videos.some((v) => !v.retiredAt && !v.video.hiddenAt) ||
+        stage.links.some((link) => !link.retiredAt)),
+  );
+
 export async function listRoles(db: PrismaClient, now = new Date()) {
   const roles = await db.corporateRole.findMany({
     where: { stages: { some: shownStages } },

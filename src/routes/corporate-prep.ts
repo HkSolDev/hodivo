@@ -8,6 +8,7 @@ import {
   registerBatchRoute,
 } from '../lib/corporate-jobs/batch-route.js';
 import { setVideoHidden } from '../lib/corporate-jobs/hide-video.js';
+import { listRolePaths } from '../lib/corporate-jobs/list-role-paths.js';
 import { parseRoadmap } from '../lib/corporate-jobs/parse-roadmap.js';
 import { parseCorporateVideo } from '../lib/corporate-jobs/parse-video.js';
 import { refreshVideo } from '../lib/corporate-jobs/refresh-video.js';
@@ -69,26 +70,6 @@ export function registerCorporatePrepRoutes(
   // path and which videos are due a refresh.
   // ponytail: returns everything at once. Page it past a few hundred roles.
   app.get('/api/internal/corporate-roles', { onRequest }, async () => ({
-    roles: await prisma.corporateRole.findMany({
-      select: {
-        field: true,
-        name: true,
-        stages: {
-          where: { retiredAt: null },
-          orderBy: { position: 'asc' },
-          select: {
-            key: true,
-            title: true,
-            videos: {
-              where: { retiredAt: null },
-              select: {
-                video: { select: { youtubeId: true, refreshedAt: true } },
-              },
-            },
-          },
-        },
-      },
-      orderBy: [{ field: 'asc' }, { name: 'asc' }],
-    }),
+    roles: await listRolePaths(prisma),
   }));
 }

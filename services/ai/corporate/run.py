@@ -6,45 +6,55 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-from services.ai.corporate.checks import allowed_url, apply_url_matches_job, check_job, posted_within_days
+from services.ai.corporate.checks import apply_url_matches_job, check_job, posted_within_days
 from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
 from services.ai.corporate.feed import USER_AGENT, fetch_board
+from services.ai.corporate.pages import UnmatchedLargePage, job_posting, list_jobs
 from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
+from services.ai.corporate.runners import RunnerPool
 
 COMPANIES_PATH = Path(__file__).with_name("companies.json")
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "corporate"
 CACHE_PATH = OUTPUT_DIR / "cache.json"
 LOCATIONS_PATH = OUTPUT_DIR / "locations.json"
+SEEN_PATH = OUTPUT_DIR / "seen.json"
 LOCATION_KEYS = ("countryCode", "region", "city")
 
 
 class _AllowedRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def __init__(self, domains):
-        self.domains = domains
+    def __init__(self, validate):
+        self.validate = validate
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         resolved = urllib.parse.urljoin(req.full_url, newurl)
-        if not allowed_url(resolved, self.domains):
-            raise urllib.error.URLError(f"redirect host not allowed: {resolved}")
+        # Reject cross-tenant redirects before making the next request.
+        reason = self.validate(resolved)
+        if reason:
+            raise urllib.error.URLError(reason)
         return super().redirect_request(req, fp, code, msg, headers, resolved)
 
 
-def check_apply_link(url, domains, board, job_id, timeout=15):
+def check_apply_link(url, domains, board, job_id, timeout=15, source="greenhouse"):
     """Confirm the apply link opens via HEAD/GET and ends on an allowed URL matching board and job_id."""
-    if not allowed_url(url, domains):
-        return False, "applyUrl host is not allowed"
-    opener = urllib.request.build_opener(_AllowedRedirectHandler(domains))
+    def validate(target):
+        return apply_url_matches_job(target, domains, board, job_id, source)
+
+    reason = validate(url)
+    if reason:
+        return False, reason
+    opener = urllib.request.build_opener(_AllowedRedirectHandler(validate))
     for method in ("HEAD", "GET"):
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method=method)
         try:
             with opener.open(req, timeout=timeout) as resp:
                 if not (200 <= resp.status < 400):
                     return False, f"applyUrl returned HTTP {resp.status}"
-                reason = apply_url_matches_job(resp.geturl(), domains, board, job_id)
+                reason = validate(resp.geturl())
                 if reason:
                     return False, reason
                 return True, ""
@@ -122,18 +132,37 @@ def select_companies(companies, name_filter):
     return [c for c in companies if c["name"].lower() == needle or c["board"].lower() == needle]
 
 
+def update_page_state(seen, state, url, *, pending=None, mark_seen=False, defer=False, retry=False):
+    if retry and url in state["seen"]:
+        state["seen"].remove(url)
+    if pending is not None and pending in state["pending"]:
+        state["pending"].remove(pending)
+    if url in state["deferred"]:
+        state["deferred"].remove(url)
+    if defer:
+        state["deferred"].append(url)
+    if mark_seen and url not in state["seen"]:
+        state["seen"].append(url)
+    if not state["pending"]:
+        state["complete"] = True
+    write_json_atomic(SEEN_PATH, seen)
+
+
 def main(argv=None):
     # Remove secrets from the environment before any AI subprocess can inherit them.
     token = os.environ.pop("INGEST_TOKEN", "")
     os.environ.pop("INGEST_TOKEN_FILE", None)
 
-    parser = argparse.ArgumentParser(description="Collect fresh corporate jobs from Greenhouse feeds.")
+    parser = argparse.ArgumentParser(description="Collect fresh corporate jobs from public job boards.")
     parser.add_argument("--days", type=int, default=3, help="Max posting age in days (default: 3).")
     parser.add_argument("--per-company", type=int, default=3, help="Max postings per company (default: 3).")
     parser.add_argument("--company", default="", help="Only run one company by name or board.")
+    parser.add_argument("--include-existing", action="store_true", help="Extract existing undated page jobs (dry run only).")
     parser.add_argument("--publish", action="store_true", help="POST ready jobs to local HODIVO_API.")
     args = parser.parse_args(argv)
 
+    if args.publish and args.include_existing:
+        parser.error("--include-existing cannot be used with --publish")
     api = require_local_api() if args.publish else None
     if args.publish and not token:
         raise SystemExit("INGEST_TOKEN is required with --publish")
@@ -158,27 +187,78 @@ def main(argv=None):
     locations = load_json_file(LOCATIONS_PATH, {})
     if not isinstance(locations, dict):
         locations = {}
+    seen = load_json_file(SEEN_PATH, {})
+    if not isinstance(seen, dict):
+        seen = {}
     ready, held, skipped, failures, link_cache = [], [], [], [], {}
-    consecutive_ai_failures = 0
+    ready_pages = {}
+    pool = RunnerPool()
+    job_reports = []
     stopped_early = False
 
     for company in companies:
         if stopped_early:
             break
+        source = company.get("source", "greenhouse")
+        state = None
+        initial = False
         try:
-            postings = fetch_board(company["board"])
+            if source == "page":
+                listed = list_jobs(company, pool.invoke)
+                # An empty read must not become the baseline, or every old job looks new next time.
+                if not listed:
+                    raise RuntimeError("no job links found")
+                state = seen.get(company["board"])
+                if not isinstance(state, dict) or not isinstance(state.get("seen"), list) or not isinstance(state.get("pending"), list) or not isinstance(state.get("complete"), bool):
+                    state = {"seen": [], "pending": list(listed), "complete": False}
+                    seen[company["board"]] = state
+                    write_json_atomic(SEEN_PATH, seen)
+                deferred = state.setdefault("deferred", [])
+                if not state["complete"] and not state["pending"]:
+                    update_page_state(seen, state, "")
+                initial = not state["complete"]
+                candidates = list(state["pending"]) if initial else [j for j in listed if args.include_existing or j["url"] not in state["seen"]]
+                candidates.sort(key=lambda item: deferred.index(item["url"]) + 1 if item["url"] in deferred else 0)
+                candidates.sort(key=lambda item: item.get("postedDate") or "", reverse=True)
+                postings = []
+                for item in candidates:
+                    if item.get("postedDate") and not posted_within_days(item["postedDate"], args.days):
+                        update_page_state(seen, state, item["url"], pending=item if initial else None, mark_seen=True)
+                candidates = [item for item in candidates if not item.get("postedDate") or posted_within_days(item["postedDate"], args.days)]
+                for item in candidates[:max(0, args.per_company)]:
+                    try:
+                        posting = job_posting(company, item)
+                    except Exception as err:
+                        skipped.append(f"{company['name']}: job page failed ({err})")
+                        dead = isinstance(err, UnmatchedLargePage) or isinstance(err, urllib.error.HTTPError) and err.code in (404, 410)
+                        update_page_state(seen, state, item["url"], pending=item if initial and dead else None, mark_seen=dead, defer=not dead)
+                        continue
+                    postings.append(posting)
+                    fresh_dated = posting["postedDate"] and posted_within_days(posting["postedDate"], args.days)
+                    mark_seen = (initial and not posting["postedDate"] and not args.include_existing) or (posting["postedDate"] and not fresh_dated)
+                    update_page_state(seen, state, item["url"], pending=item if initial else None, mark_seen=mark_seen)
+                chosen = [p for p in postings if (p["postedDate"] and posted_within_days(p["postedDate"], args.days)) or
+                          (not p["postedDate"] and (args.include_existing or not initial))]
+            else:
+                postings = fetch_board(company)
+                fresh = [p for p in postings if posted_within_days(p["postedDate"], args.days)]
+                fresh.sort(key=lambda p: p["postedDate"], reverse=True)
+                chosen = fresh[:max(0, args.per_company)]
+            print(f"{company['name']}: {len(postings)} read, checking {len(chosen)}")
+            # A source that returns nothing must show in the report, not pass as a quiet run.
+            if company.get("source") != "page" and not postings:
+                skipped.append(f"{company['name']}: the job board returned no jobs")
         except Exception as err:
-            msg = f"{company['name']}: feed read failed ({err})"
+            msg = f"{company['name']}: source read failed ({err})"
             print(f"skip: {msg}")
             skipped.append(msg)
             continue
 
-        fresh = [p for p in postings if posted_within_days(p["postedDate"], args.days)]
-        fresh.sort(key=lambda p: p["postedDate"], reverse=True)
-        chosen = fresh[: max(0, args.per_company)]
-        print(f"{company['name']}: {len(postings)} dated, {len(fresh)} within {args.days}d, checking {len(chosen)}")
-
         for posting in chosen:
+            listed_url = posting.get("listedUrl", posting["url"])
+            ready_start, held_start = len(ready), len(held)
+            started = time.monotonic()
+            attempt_start = len(pool.attempts)
             page_text = format_page_text(company, posting)
             key = cache_key(company, posting, version)
             if key in cache:
@@ -186,17 +266,19 @@ def main(argv=None):
                 print(f"  cached: {posting['employerTitle']} ({posting['employerJobId']})")
             else:
                 try:
-                    entries = extract_and_check(company, posting, roles, failures)
+                    entries = extract_and_check(company, posting, roles, failures, invoke_fn=pool.invoke)
                 except RuntimeError as err:
-                    consecutive_ai_failures += 1
                     held.append(
                         {
                             "job": {"company": company["name"], "employerJobId": posting["employerJobId"], "employerTitle": posting["employerTitle"], "sourceUrl": posting["url"]},
                             "reasons": [f"AI failed: {err}"],
                         }
                     )
-                    if consecutive_ai_failures >= 2:
-                        print("stopping: both AIs failed twice in a row")
+                    job_reports.append({"jobId": posting["employerJobId"], "company": company["name"], "seconds": round(time.monotonic() - started, 3), "attempts": pool.attempts[attempt_start:]})
+                    if state is not None:
+                        update_page_state(seen, state, listed_url, defer=True, retry=True)
+                    if pool.exhausted():
+                        print("stopping: all AI tools failed twice in a row")
                         stopped_early = True
                         break
                     continue
@@ -207,9 +289,11 @@ def main(argv=None):
                             "reasons": [f"extraction error: {err}"],
                         }
                     )
+                    job_reports.append({"jobId": posting["employerJobId"], "company": company["name"], "seconds": round(time.monotonic() - started, 3), "attempts": pool.attempts[attempt_start:]})
+                    if state is not None:
+                        update_page_state(seen, state, listed_url, defer=True, retry=True)
                     continue
-                consecutive_ai_failures = 0
-                if not any(str(p).startswith("checker failed") for e in entries for p in e.get("problems", [])):
+                if not any(str(p).startswith(("checker failed", "correction failed")) for e in entries for p in e.get("problems", [])):
                     cache[key] = entries
                     write_json_atomic(CACHE_PATH, cache)
 
@@ -219,15 +303,17 @@ def main(argv=None):
                 raw_job = dict(entry["job"]) if isinstance(entry.get("job"), dict) else entry.get("job")
                 if isinstance(raw_job, dict) and raw_job and idx < len(saved_locs) and isinstance(saved_locs[idx], dict):
                     apply_saved_location(raw_job, saved_locs[idx])
-                cleaned, code_reasons = check_job(raw_job, page_text, company["domains"], days=args.days)
+                cleaned, code_reasons = check_job(raw_job, page_text, company["domains"], days=args.days,
+                                                  board=company["board"], source=source)
                 reasons = list(dict.fromkeys(code_reasons + [str(p) for p in entry.get("problems", []) if str(p).strip()]))
                 if reasons:
                     held.append({"job": cleaned, "reasons": reasons})
                     continue
                 apply_url = cleaned["applyUrl"]
-                link_key = (apply_url, company["board"], cleaned["employerJobId"])
+                link_key = (apply_url, source, company["board"], cleaned["employerJobId"])
                 if link_key not in link_cache:
-                    link_cache[link_key] = check_apply_link(apply_url, company["domains"], company["board"], cleaned["employerJobId"])
+                    link_cache[link_key] = (True, "") if source == "page" else check_apply_link(
+                        apply_url, company["domains"], company["board"], cleaned["employerJobId"], source=source)
                 ok, link_reason = link_cache[link_key]
                 if not ok:
                     held.append({"job": cleaned, "reasons": [link_reason]})
@@ -235,6 +321,20 @@ def main(argv=None):
                 if record_location(locations, loc_key, idx, cleaned):
                     write_json_atomic(LOCATIONS_PATH, locations)
                 ready.append(cleaned)
+                role = {"name": cleaned["role"], "field": cleaned["field"]}
+                if role not in roles:
+                    roles.append(role)
+            job_reports.append({"jobId": posting["employerJobId"], "company": company["name"], "seconds": round(time.monotonic() - started, 3), "attempts": pool.attempts[attempt_start:], "tools": [{"extractor": entry.get("extractor"), "checker": entry.get("checker")} for entry in entries]})
+            if state is not None:
+                # Only a publishing run marks a job handled, or a preview would hide it from the next one.
+                if args.publish:
+                    update_page_state(seen, state, listed_url, defer=True)
+                    if len(held) == held_start:
+                        for index in range(ready_start, len(ready)):
+                            ready_pages[index] = (company["board"], listed_url)
+            if pool.exhausted():
+                stopped_early = True
+                break
 
     now = datetime.now(timezone.utc)
     out_path = OUTPUT_DIR / f"{now.strftime('%Y%m%dT%H%M%SZ')}.json"
@@ -245,13 +345,22 @@ def main(argv=None):
         "ready": ready,
         "held": held,
         "skippedCompanies": skipped,
-        "aiFailures": failures,
+        "aiFailures": pool.failures + failures,
+        "jobs": job_reports,
     }
     write_json_atomic(out_path, report)
     print(f"wrote {out_path}: {len(ready)} ready, {len(held)} held, {len(skipped)} skipped")
 
     if args.publish and ready:
-        publish_jobs(ready, api, token)
+        outcomes = publish_jobs(ready, api, token)
+        for index, (board, url) in ready_pages.items():
+            related = [i for i, value in ready_pages.items() if value == (board, url)]
+            accepted = {i for i in related if len([item for item in outcomes if item.get("index") == i]) == 1 and any(item.get("index") == i and item.get("outcome") in ("created", "updated", "rejected") for item in outcomes)}
+            if all(i in accepted for i in related) and url not in seen[board]["seen"]:
+                seen[board]["seen"].append(url)
+                if url in seen[board]["deferred"]:
+                    seen[board]["deferred"].remove(url)
+                write_json_atomic(SEEN_PATH, seen)
 
 
 if __name__ == "__main__":

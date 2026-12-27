@@ -14,6 +14,7 @@ import {
   publishPendingNotificationOutbox,
 } from '../lib/notification-outbox.js';
 import {
+  notifyCorporateRevalidated,
   notifyExamUpdatesRevalidated,
   notifyJobsRevalidated,
   notifyMockTestsRevalidated,
@@ -1065,11 +1066,32 @@ export async function applySyncEvent(
       await syncAdvertiser(event.entityId, master, slave);
       return;
     case 'CORPORATE_COMPANY':
-      await syncCorporateCompany(event.entityId, master, slave);
+    case 'CORPORATE_ROLE': {
+      const changed =
+        event.entityType === 'CORPORATE_COMPANY'
+          ? await syncCorporateCompany(event.entityId, master, slave)
+          : await syncCorporateRole(event.entityId, master, slave);
+      if (changed.paths.length) {
+        const index =
+          event.entityType === 'CORPORATE_COMPANY'
+            ? '/corporate/jobs'
+            : '/corporate/prepare';
+        // Revalidation and search notifications must not roll back a successful sync.
+        for (let offset = 0; offset < changed.paths.length; offset += 99) {
+          const paths = changed.paths.slice(offset, offset + 99);
+          const targets = new Set(paths);
+          await notifyCorporateRevalidated(
+            env,
+            offset === 0 ? [index, ...paths] : paths,
+            [
+              ...(offset === 0 ? [index] : []),
+              ...changed.indexable.filter((path) => targets.has(path)),
+            ],
+          ).catch(() => undefined);
+        }
+      }
       return;
-    case 'CORPORATE_ROLE':
-      await syncCorporateRole(event.entityId, master, slave);
-      return;
+    }
     case 'USER_JOB_TRACKING':
       await syncUserJobTracking(event.entityId, master, slave);
       return;

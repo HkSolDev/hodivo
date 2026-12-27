@@ -241,3 +241,44 @@ export async function notifyExamUpdatesRevalidated(
   }
   return ok;
 }
+
+export function parseCorporateRevalidationQuery(
+  params: URLSearchParams,
+): string[] | null {
+  const paths = params.getAll('path');
+  if (
+    params.getAll('scope').length !== 1 ||
+    params.get('scope') !== 'corporate' ||
+    params.size !== paths.length + 1 ||
+    paths.length === 0 ||
+    paths.length > 100 ||
+    paths.some(
+      (path) =>
+        !/^\/corporate\/(jobs|prepare)(\/[a-z0-9-]{1,128})?$/i.test(path),
+    )
+  )
+    return null;
+  return [...new Set([...paths, '/sitemap.xml'])];
+}
+
+export async function notifyCorporateRevalidated(
+  env: NodeJS.ProcessEnv,
+  paths: string[],
+  indexable: string[],
+): Promise<boolean> {
+  if (!paths.length) return true;
+  const ok = await postRevalidation(
+    env,
+    (endpoint) => {
+      endpoint.searchParams.set('scope', 'corporate');
+      for (const path of paths) endpoint.searchParams.append('path', path);
+    },
+    3000,
+    'corporate',
+  );
+  if (ok && indexable.length) {
+    // IndexNow is best effort after replica sync and revalidation.
+    await submitIndexNowUrls(indexable, { env }).catch(() => undefined);
+  }
+  return ok;
+}

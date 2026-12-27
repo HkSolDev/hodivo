@@ -1,12 +1,14 @@
-"""Reads open jobs from a company's Greenhouse public board feed."""
+"""Read one public job board into the collector's common posting format."""
 
-from datetime import date
+from datetime import date, datetime
 import html
 from html.parser import HTMLParser
 import json
 import re
-import urllib.parse
 import urllib.request
+
+from services.ai.corporate.checks import board_job_url
+from services.ai.corporate.publish import _NoRedirectHandler
 
 USER_AGENT = "job-feed-reader/0.1"
 FEED_URL = "https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"
@@ -69,22 +71,23 @@ def _iso_date(value):
         return None
 
 
-def parse_jobs(data):
-    """Convert a Greenhouse JSON payload to postings; raise on malformed or partial feeds."""
+def _job_list(data):
     if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
         raise ValueError("feed payload missing jobs list")
-    raw_jobs = data["jobs"]
+    rows = data["jobs"]
     meta = data.get("meta")
-    if (
-        isinstance(meta, dict)
-        and isinstance(meta.get("total"), int)
-        and not isinstance(meta["total"], bool)
-        and len(raw_jobs) != meta["total"]
-    ):
-        raise RuntimeError(f"partial feed read: got {len(raw_jobs)} of {meta['total']}")
+    total = meta.get("total") if isinstance(meta, dict) else data.get("total")
+    if total is not None and type(total) is not int:
+        raise ValueError("invalid feed total")
+    if total is not None and len(rows) != total:
+        raise RuntimeError(f"partial feed read: got {len(rows)} of {total}")
+    return rows
 
+
+def parse_jobs(data):
+    """Convert a Greenhouse JSON payload to postings; raise on malformed or partial feeds."""
     postings = []
-    for item in raw_jobs:
+    for item in _job_list(data):
         if not isinstance(item, dict) or not {"id", "title", "absolute_url", "content"}.issubset(item):
             raise ValueError("incomplete job entry in feed")
         job_id, title, url, content = item["id"], item["title"], item["absolute_url"], item["content"]
@@ -112,14 +115,176 @@ def parse_jobs(data):
     return postings
 
 
-def fetch_board(board, timeout=30):
-    """Fetch and parse one Greenhouse board; raise on any failed or partial read."""
-    if not isinstance(board, str) or not board.strip():
-        raise ValueError("board name is required")
-    url = FEED_URL.format(board=urllib.parse.quote(board.strip(), safe=""))
+def _token(value):
+    # These values become host labels or path segments in requests.
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,62}", value):
+        raise ValueError("invalid board or posting identifier")
+    return value
+
+
+def _string(value):
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError("invalid job text field")
+    return value.strip()
+
+
+def _items(value):
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError("expected a list of job details")
+    return value
+
+
+def _locations(row, source):
+    if source == "keka":
+        places = _items(row.get("jobLocations"))
+        fields = ("name", "city", "state", "countryCode")
+    else:
+        places = _items(row.get("locations")) or [row]
+        fields = ("city", "region", "state", "country", "countryCode")
+    for place in places:
+        if not isinstance(place, dict) or not isinstance(place.get("hidden", False), bool):
+            raise ValueError("invalid job location")
+        if not place.get("hidden"):
+            parts = dict.fromkeys(_string(place.get(key)) for key in fields)
+            yield ", ".join(filter(None, parts))
+
+
+def _keka_facts(row):
+    salary = row.get("salaryRange")
+    pay = ""
+    if salary is not None:
+        if not isinstance(salary, dict):
+            raise ValueError("invalid salary range")
+        pay = _string(salary.get("salaryRangeFormat"))
+        currency = _string(salary.get("currency"))
+        amounts = [salary.get(key) for key in ("minimum", "maximum")]
+        if any(n is not None and type(n) not in (int, float) for n in amounts):
+            raise ValueError("invalid salary bounds")
+        if not pay and any(n is not None for n in amounts):
+            pay = f"{currency} " + " - ".join(str(n) for n in amounts if n is not None)
+    # Keka's numeric job type and salary period have no documented mapping, so
+    # neither is shown to the AI.
+    return {
+        "Department": _string(row.get("departmentName")),
+        "Experience": _string(row.get("experience")),
+        "Salary": _string(row.get("salaryRangeFormat")) or pay,
+        "Skills": ", ".join(_string(skill) for skill in _items(row.get("skillNames"))),
+    }
+
+
+def _workable_facts(row):
+    department = row.get("department")
+    if isinstance(department, list):
+        department = ", ".join(_string(part) for part in department)
+    remote = row.get("telecommuting")
+    if remote is not None and not isinstance(remote, bool):
+        raise ValueError("invalid telecommuting flag")
+    return {
+        "Department": _string(department),
+        "Experience": _string(row.get("experience")),
+        "Education": _string(row.get("education")),
+        "Employment type": _string(row.get("employment_type")),
+        "Telecommuting": remote,
+    }
+
+
+def _parse_board(data, board, source, extras=None):
+    keka = source == "keka"
+    if not keka:
+        data = _job_list(data)
+    if not isinstance(data, list):
+        raise ValueError("expected Keka job list")
+
+    postings = {}
+    locations = {}
+    for row in data:
+        if not isinstance(row, dict) or "description" not in row or not _string(row.get("title")):
+            raise ValueError("incomplete job in board feed")
+        key = row.get("id" if keka else "shortcode")
+        # Keka sends its id as a number.
+        key = _token(str(key) if keka and type(key) is int else key)
+        description = html_to_text(_string(row["description"]))
+        facts = _keka_facts(row) if keka else {**_workable_facts(row), **(extras or {}).get(key, {})}
+        places = list(_locations(row, source))
+        published = _string(row.get("publishedOn" if keka else "published_on"))
+        if not published:
+            continue
+        posted = _iso_date(published)
+        if not posted:
+            raise ValueError("invalid publication date")
+        if len(published) > 10:
+            datetime.fromisoformat(published.replace("Z", "+00:00"))
+        # Workable repeats a shortcode per city. Keep every visible location in feed order.
+        locations.setdefault(key, {}).update(dict.fromkeys(filter(None, places)))
+        lines = [f"{label}: {value}" for label, value in facts.items() if value not in (None, "")]
+        posting = {
+            "employerJobId": key,
+            "employerTitle": row["title"],
+            "url": board_job_url(source, board, key),
+            "postedDate": posted,
+            "updatedAt": published,
+            "text": "\n".join([*lines, description]),
+        }
+        if key in postings and (keka or postings[key] != posting):
+            raise ValueError("conflicting job identity")
+        postings[key] = posting
+    for key, posting in postings.items():
+        posting["location"] = "; ".join(locations[key])
+        if posting["location"]:
+            posting["text"] = f"Location: {posting['location']}\n{posting['text']}"
+    return list(postings.values())
+
+
+def workable_extras(table):
+    """Pay and hybrid/remote by shortcode from jobs.md; the JSON feed has neither."""
+    extras = {}
+    for line in table.splitlines():
+        cells = [cell.strip() for cell in line.split("|")[1:-1]]
+        code = re.search(r"/jobs/view/([\w-]+)\.md", line)
+        # Columns: Title, Department, Location, Type, Salary, Posted, Details.
+        if code and len(cells) == 7:
+            facts = extras[code[1]] = {}
+            if re.search(r"\d", cells[4]):
+                facts["Salary"] = cells[4]
+            # Only what the employer marks: no mark does not prove on-site.
+            mode = re.search(r"\((Hybrid|Remote)\)", cells[2])
+            if mode:
+                facts["Workplace"] = mode[1]
+    return extras
+
+
+def _get(url, timeout):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        if resp.status < 200 or resp.status >= 300:
+    # The fixed public feed endpoints must never redirect to another tenant.
+    with urllib.request.build_opener(_NoRedirectHandler()).open(req, timeout=timeout) as resp:
+        if resp.status != 200:
             raise RuntimeError(f"feed returned HTTP {resp.status}")
-        body = resp.read()
-    return parse_jobs(json.loads(body.decode("utf-8")))
+        return resp.read().decode("utf-8")
+
+
+def fetch_board(company, timeout=30):
+    """Fail the whole company read if a board is malformed or only partly available."""
+    if not isinstance(company, dict):
+        raise ValueError("company configuration is required")
+    board = _token(company.get("board"))
+    source = company.get("source", "greenhouse")
+    if source == "greenhouse":
+        url = FEED_URL.format(board=board)
+    elif source == "keka":
+        if "_" in board or board.endswith("-"):
+            raise ValueError("invalid Keka subdomain")
+        embed = _token(company.get("embedId"))
+        url = f"https://{board}.keka.com/careers/api/embedjobs/default/active/{embed}"
+    elif source == "workable":
+        url = f"https://apply.workable.com/api/v1/widget/accounts/{board}?details=true"
+    else:
+        raise ValueError("unknown job board source")
+    data = json.loads(_get(url, timeout))
+    if source == "greenhouse":
+        return parse_jobs(data)
+    extras = workable_extras(_get(f"https://apply.workable.com/{board}/jobs.md", timeout)) if source == "workable" else None
+    return _parse_board(data, board, source, extras)

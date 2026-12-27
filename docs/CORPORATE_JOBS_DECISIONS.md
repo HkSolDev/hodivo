@@ -250,7 +250,7 @@ apply on the company's page. First version: two weeks from the go-ahead.
 | AI results are cached atomically per `board:jobId:updated_at` in `outputs/corporate/cache.json` | Reruns cost no AI calls and crashes lose little work                                              |
 | Publish checks refuse any API host outside `localhost`/`127.0.0.1`                              | Keeps this first slice isolated to local testing                                                  |
 | Apply links are checked via HEAD/GET with redirect host checks against company/`greenhouse.io`  | Ensures links open and stay on trusted domains before marking jobs ready                          |
-| One correction round runs when the checker reports problems; cache key hashes prompts           | Lets the extractor fix real gaps once; holds only if issues remain; refreshes on edits            |
+| Up to two correction rounds use different writers; cache key hashes prompts                     | Allows a second independent fix; holds if issues remain; refreshes on edits                       |
 | No-search Codex, token env cleared, no publish redirects, apply id/board check, saved places    | AI tools can still read local files, so this must be solved before it runs unattended on a server |
 
 ## Left for V1
@@ -261,3 +261,109 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Changed after review: once someone sets the email boxes (EMAIL_CHOSEN),
   sign-in and saving never change them. An account with no section tag still
   gets government email. Only job pages set the section cookie.
+
+## Search discovery (27 December)
+
+- Corporate pages are listed in `llms.txt` and allowed in robots rules.
+- The sync worker sends IndexNow only pages whose content changed. A job kept
+  out of search, or a role with nothing to show, is not sent.
+- A failed send never fails a sync, and is not retried yet.
+- Known gap: a shared video or a changed job can also change other role and job
+  pages, and those are not sent. The sitemap still lists them.
+
+## Automation plan (27 December)
+
+- AI reads career pages; no scraper per site. Code reads a job feed where one
+  exists. The owner thinks AI reads varied pages better.
+- The owner's city list is in `services/ai/corporate/cities.json`, in four daily
+  runs. Testing starts with Bengaluru.
+- The server team is Codex, Kiro, AGY and OpenCode, not Claude, each task with
+  fallbacks on other tools.
+- One learning path per role, improved over time. About 3 videos a stage is a
+  guide, not a limit.
+- A failure never stops a run. SQLite holds the retry list: it ships with
+  Python, so nothing new is installed.
+- The collection doc now lists what went wrong in the government automation, so
+  the corporate one is built against it, and how roles are named, so one kind of
+  work has one learning path.
+- `GET /api/internal/corporate-roles` now returns the whole learning path.
+  Saving retires what is left out, so adding one video could have wiped the rest.
+- Extract with Kiro then Codex, check with Codex then Kiro. In a test with a
+  secret file, Codex and AGY read it by default and OpenCode's service ignored
+  its deny rules. Codex with its shell off and Kiro with no tools did not.
+  OpenCode's stricter mode could not be tested at its free limit.
+
+## Keka and Workable feeds (27 December)
+
+- Achira Labs and Leucine use their public Keka and Workable feeds. Both
+  supply the same posting fields as Greenhouse so extraction and quote checks
+  can reuse the existing pipeline. Keep numeric codes uninterpreted.
+- Merge visible Workable locations by shortcode before applying the job limit.
+  Check each link and redirect against the company's tenant and job ID because
+  unrelated employers share these recruiting services.
+- A test on Leucine held a five-city job: the checker reported the other cities
+  as missing, and hybrid was written as on-site. The checker is now told that
+  each city is its own record, and hybrid/remote and pay are read from
+  Workable's `jobs.md`. Keka's numeric job type is no longer shown to the AI.
+
+## Page sources
+
+Career pages without feeds use numbered employer-domain links selected by AI. The first complete read establishes a persisted baseline across capped runs; later undated jobs are remembered only after a terminal backend result or a dry-run decision.
+
+- The checker holds a job only for a wrong value, or a missed limit on who can
+  apply or missed pay. A correct record with a small detail missing is published;
+  holding it cost good jobs.
+
+- Page listing dates must be grounded in visible text; old listings are remembered
+  without downloads and newest dated jobs are read first. Oversized job pages
+  use matching JSON-LD; unmatched pages are skipped. Failed extractions retry,
+  while 404/410 links leave the baseline. A second correction uses a different
+  writer and another independent check.
+- Kiro lists a page's jobs first. Codex at low effort returned none from a page
+  with 13. An empty list is checked by the other tool and is never remembered
+  as a company's first read.
+
+## Review of the first real jobs (28 December 2026)
+
+Checking each job against the employer's page found errors the AI checker passed.
+
+- Code removes work mode and office days that the page never states.
+- Code reads "Posted" or "Updated" on the job page. An unclear date such as
+  04/05/2026 is ignored; a bare month counts as its last day.
+- A very large page whose job data has under 1000 characters of description is
+  held: it was only a legal notice.
+- The extraction instruction keeps "or" skill lists as choices, keeps required
+  experience, never treats on-target earnings as salary, and keeps level codes.
+
+Lessons taken from government automation PRs 177 to 182 (a silent empty
+answer looked like success; checked records lost fields):
+
+- A correction is laid over the earlier record, so fields it leaves out stay. It
+  removes a value by sending null, and the checker reads the result again.
+- A job board that returns no jobs is written in the run report.
+
+## Building preparation paths (28 December 2026)
+
+- `paths.py` builds paths for named roles, three at a time, and saves them in
+  `outputs/corporate/paths/`. It sends nothing to the site.
+- The AI gets web search and page reading only. With those switches, neither
+  Codex nor Kiro could read a planted secret file. Retest after changing them.
+- Code takes each video's title and channel from YouTube and opens each link.
+  What cannot be confirmed is dropped. A different tool checks the whole path.
+- No browser is installed: the AI's own search is enough until a page we need
+  cannot be read without one.
+
+## Running on the server (28 December 2026)
+
+The owner asked for it to run on its own and publish.
+
+- `deployment/old-server/corporate.sh` runs 4 times a day, one run at a time,
+  on its own schedule, so government collection and email are not switched on.
+- Publishing is allowed to this machine or `https://api.hodivo.app` only.
+- Kiro reached its monthly limit, leaving one tool, and a writer never checks
+  itself. Gemini (already paid for by the government automation) is the second.
+  It is an API call, so it can read no file. Spend is capped per run.
+- A learning path is sent only if the checker passes it after at most one
+  correction, and only for a role with no path, so stored stages are not retired.
+- Code also drops experience years not written beside "years", and skips a job
+  page that never names the job. A contact form had passed as a job.

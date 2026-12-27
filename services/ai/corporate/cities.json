@@ -1,0 +1,103 @@
+{
+  "testCity": {
+    "country": "IN",
+    "city": "Bengaluru"
+  },
+  "runs": [
+    {
+      "timeIst": "03:30",
+      "countries": {
+        "ES": ["Madrid", "Barcelona"],
+        "FR": ["Paris", "Lyon", "Toulouse"],
+        "IT": ["Milan", "Rome"],
+        "SE": ["Stockholm"],
+        "FI": ["Helsinki"],
+        "DK": ["Copenhagen"],
+        "NO": ["Oslo"],
+        "CH": ["Zurich", "Geneva", "Basel"],
+        "PL": ["Warsaw", "Kraków"],
+        "CZ": ["Prague"],
+        "HU": ["Budapest"],
+        "RO": ["Bucharest"]
+      }
+    },
+    {
+      "timeIst": "09:30",
+      "countries": {
+        "GB": ["London", "Manchester", "Birmingham", "Edinburgh"],
+        "IE": ["Dublin"],
+        "NL": ["Amsterdam", "Rotterdam", "Eindhoven"],
+        "DE": ["Munich", "Frankfurt", "Berlin", "Hamburg", "Stuttgart"],
+        "AE": ["Dubai", "Abu Dhabi"],
+        "SA": ["Riyadh", "Jeddah", "Dammam", "Dhahran"],
+        "QA": ["Doha"],
+        "IL": ["Tel Aviv"],
+        "TR": ["Istanbul"],
+        "ZA": ["Johannesburg", "Cape Town"],
+        "EG": ["Cairo"],
+        "NG": ["Lagos"],
+        "KE": ["Nairobi"]
+      }
+    },
+    {
+      "timeIst": "15:30",
+      "countries": {
+        "US": [
+          "New York City",
+          "San Francisco Bay Area",
+          "Los Angeles",
+          "Chicago",
+          "Dallas-Fort Worth",
+          "Houston",
+          "Washington D.C.",
+          "Boston",
+          "Seattle",
+          "Atlanta"
+        ],
+        "CA": ["Toronto", "Montreal", "Vancouver", "Calgary"],
+        "MX": ["Mexico City", "Monterrey", "Guadalajara"],
+        "BR": ["São Paulo", "Rio de Janeiro"],
+        "AR": ["Buenos Aires"],
+        "CO": ["Bogotá"],
+        "CL": ["Santiago"]
+      }
+    },
+    {
+      "timeIst": "21:30",
+      "countries": {
+        "IN": [
+          "Bengaluru",
+          "Mumbai",
+          "Navi Mumbai",
+          "Thane",
+          "Gurugram",
+          "Noida",
+          "New Delhi",
+          "Pune",
+          "Hyderabad",
+          "Chennai"
+        ],
+        "CN": [
+          "Shanghai",
+          "Beijing",
+          "Shenzhen",
+          "Guangzhou",
+          "Hangzhou",
+          "Chengdu"
+        ],
+        "JP": ["Tokyo", "Osaka", "Nagoya"],
+        "KR": ["Seoul", "Incheon", "Busan"],
+        "SG": ["Singapore"],
+        "MY": ["Kuala Lumpur"],
+        "TH": ["Bangkok"],
+        "ID": ["Jakarta"],
+        "VN": ["Ho Chi Minh City", "Hanoi"],
+        "PH": ["Manila"],
+        "TW": ["Taipei", "Hsinchu"],
+        "HK": ["Hong Kong"],
+        "AU": ["Sydney", "Melbourne", "Brisbane", "Perth"],
+        "NZ": ["Auckland"]
+      }
+    }
+  ]
+}
