@@ -1144,6 +1144,7 @@ model CorporateCompany {
   logoPath            String?
   size                String?
   countryCode         String?
+  // Google allows job markup only with the company's authorization.
   googleJobsPermitted Boolean        @default(false)
   removalRequestedAt  DateTime?
   // Undated jobs count as new only after this first full read of the company.
@@ -1154,6 +1155,8 @@ model CorporateCompany {
   jobs                CorporateJob[]
 }
 
+// Kept apart from Post: government eligibility fields do not apply here.
+// Closed jobs stay as rows so people who saved them still see them.
 model CorporateJob {
   id        String             @id @default(cuid())
   companyId String
@@ -1205,6 +1208,7 @@ model CorporateJob {
   publishedAt      DateTime  @default(now())
   lastSeenAt       DateTime  @default(now())
   lastCheckedAt    DateTime  @default(now())
+  // A failed read is not proof the job closed; it must never remove it.
   failedChecks     Int       @default(0)
   removedAt        DateTime?
   contentChangedAt DateTime  @default(now())
