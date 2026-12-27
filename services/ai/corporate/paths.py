@@ -149,6 +149,15 @@ def roles_from_reports():
     return roles
 
 
+def path_file(role):
+    return PATHS_DIR / f"{re.sub(r'[^a-z0-9]+', '-', role.lower()).strip('-')}.json"
+
+
+def last_tried(role):
+    file = path_file(role)
+    return file.stat().st_mtime if file.exists() else 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Build preparation paths locally; nothing is sent to the site.")
     parser.add_argument("--role", action="append", default=[], help="a role name seen in the collected jobs")
@@ -163,14 +172,15 @@ def main(argv=None):
     chosen = [(role, field, list(skills)) for (role, field), skills in found if role.lower() in wanted]
     # A stored path is left alone: sending a new one would retire its stages.
     chosen = [c for c in chosen if (role_key(c[0]), c[1]) not in done]
-    chosen += [(role, field, list(skills)) for (role, field), skills in found
-               if (role_key(role), field) not in done and role.lower() not in wanted][:args.missing]
+    waiting = [(role, field, list(skills)) for (role, field), skills in found
+               if (role_key(role), field) not in done and role.lower() not in wanted]
+    # Never-tried roles first, then the longest-waiting, so one failing role cannot block the rest.
+    chosen += sorted(waiting, key=lambda item: last_tried(item[0]))[:args.missing]
     # Two spellings of one role in the same run would overwrite each other's path.
     chosen = list({(role_key(c[0]), c[1]): c for c in chosen}.values())
     with ThreadPoolExecutor(max_workers=3) as pool:
         for path in pool.map(lambda item: build_path(*item), chosen):
-            slug = re.sub(r"[^a-z0-9]+", "-", path["role"].lower()).strip("-")
-            write_json_atomic(PATHS_DIR / f"{slug}.json", path)
+            write_json_atomic(path_file(path["role"]), path)
             if args.publish and not path["problems"] and path["stages"]:
                 try:
                     publish_path(path, token=token)
