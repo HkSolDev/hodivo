@@ -107,6 +107,7 @@ Without `--publish` nothing is written to the site.
 | `rotate.py`                                                       | One cycle: India, then the next 5 states.                                                         |
 | `publish/pending.py`                                              | Queue of job files still to publish; retried three times.                                         |
 | `publish/video_backfill.py`                                       | Adds videos later to jobs published without them.                                                 |
+| `site_api.py`                                                     | Reads our own site's API, retrying a stalled download.                                            |
 | `publish/live_jobs.py`, `publish/same_notice.py`                  | Match the importer's idea of the same notice and post.                                            |
 | `publish/titles.py`                                               | Keeps search titles filled and different from each other.                                         |
 | `updates/publish.py`, `updates/dedupe.py`, `updates/published.py` | Run exam updates on their own and skip ones already on the site.                                  |
