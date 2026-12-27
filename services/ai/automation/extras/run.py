@@ -21,7 +21,7 @@ PROMPTS = {x.split("\n", 1)[0].strip(): x.split("\n", 1)[1].strip()
            for x in (HERE / "prompts/resources.md").read_text().split("\n## ")[1:]}
 
 # A slow job gives up on its remaining extras instead of holding up the others.
-TIME_LIMIT = 8 * 60
+TIME_LIMIT = 15 * 60
 MAX_EXAMS = 3
 
 OUTCOMES = ("found", "none_after_two_searches", "search_failed")
@@ -59,7 +59,7 @@ def process(index, bundle, today, only=None):
     # A job goes live with its videos, so they run before the time limit can cut them off.
     # Syllabus is first because the video search needs its topics.
     deadline = time.monotonic() + TIME_LIMIT
-    for step in only or ("SYLLABUS", "VIDEOS", "PAPERS", "STUDY"):
+    for step in only or ("SYLLABUS", "VIDEOS", "STUDY", "PAPERS"):
         if time.monotonic() > deadline:
             failures.append({"bundle": index, "step": step, "error": "time limit reached", "runnerFailures": []})
             continue

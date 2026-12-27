@@ -62,6 +62,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - A job search that neither AI answered fails the state, and the next cycle runs that state once more. Before, it looked like a state with no jobs.
 
+- Paper search uses AGY first, Codex as backup. It was Codex only, and on a test exam that publishes its papers Codex found none while AGY found twenty. Papers run last, and a job's time limit is 15 minutes, because AGY is slower.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.

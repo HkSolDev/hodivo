@@ -115,9 +115,12 @@ def run_locked(args):
     new = sum(i.get("status") == "would_publish" for i in json.loads((ROOT / found).read_text())["items"])
     if count:
         # Extras never block a job: a failure here still publishes the job itself.
-        extras = subprocess.run([sys.executable, "-m", "services.ai.automation.extras.run", "--jobs", ready,
-                                 "--today", args.today], cwd=ROOT, timeout=3600)
-        if extras.returncode:
+        try:
+            failed = subprocess.run([sys.executable, "-m", "services.ai.automation.extras.run", "--jobs", ready,
+                                     "--today", args.today], cwd=ROOT, timeout=10800).returncode
+        except subprocess.TimeoutExpired:
+            failed = True
+        if failed:
             print("extras failed, continuing with job details only")
     print(f"== {count} posts ready in {ready}")
     # Exam updates stand on their own, after job data is complete. --publish sends them after the jobs they link to.
