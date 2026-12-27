@@ -158,3 +158,7 @@ await test('after 14 days any check takes a job off, and it never comes back', (
   const gone = recordCheck(makeJob({ status: 'EXPIRED' }), 'GONE', late);
   assert.notEqual(recordCheck(gone, 'SEEN', late).status, 'LIVE');
 });
+
+await test('a job does not show before its publish time', () => {
+  assert.equal(isVisible(makeJob(), new Date(day0.getTime() - 1)), false);
+});

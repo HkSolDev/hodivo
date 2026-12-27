@@ -46,7 +46,8 @@ apply on the company's page. First version: two weeks from the go-ahead.
   `docs/CORPORATE_JOBS_COLLECTION.md`; still under discussion.
 
 - AGY finds companies and career pages; job feeds are used where they exist.
-- Page title and meta description are built from job data, not stored.
+- Page title and meta description: first planned to be built from job data;
+  later changed to stored fields (below).
 
 - No content hash: a job is read once, by its ID or page address. Later edits
   by the employer are missed until the job leaves after 14 days.
@@ -54,7 +55,25 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - The website, when built, also hides anything older than 14 days, in case the
   automation stops running.
 
+- No approval step for companies: the AI finds and adds them, returns data in
+  the schema's shape, and the backend checks it before saving.
+- A job never shows before its publish time.
+
+- No content hash. Job ID and page address match known jobs; the AI compares
+  with stored jobs where those do not settle it.
+
+- Gateway step 1: `parse-job.ts` treats everything sent as untrusted, rejects
+  wrong or unknown values and builds the location key itself.
+
+- Separate `seoTitle` and `seoDescription`, written by the AI, plus a plain
+  `title` beside the company's exact `employerTitle`. Replaces the earlier idea
+  of building page titles from job data.
+
+- The automation prompt carries every length limit (seoTitle 70,
+  seoDescription 170 and the rest) and the rules for spelling names, so a job is
+  not refused for a limit the AI was never told.
+
 ## Still open
 
-- Migration; saved and applied jobs; preparation videos.
+- Migration, saving accepted jobs, the endpoint; saved and applied jobs; preparation videos.
 - Screen design, ads, EU consent, first companies.

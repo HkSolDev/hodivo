@@ -9,5 +9,9 @@ export function isPastVisibility(job: CorporateJobState, now: Date): boolean {
 }
 
 export function isVisible(job: CorporateJobState, now: Date): boolean {
-  return job.status === 'LIVE' && !isPastVisibility(job, now);
+  return (
+    job.status === 'LIVE' &&
+    job.publishedAt.getTime() <= now.getTime() &&
+    !isPastVisibility(job, now)
+  );
 }

@@ -1165,10 +1165,15 @@ model CorporateJob {
   sourceUrl     String
   slug          String             @unique
   status        CorporateJobStatus @default(LIVE)
-  title         String
-  field         CorporateJobField
-  role          String?
-  summary       String
+  // title is the plain-words name users see; employerTitle is the company's
+  // exact one, so a person can find the same job on the company page.
+  title          String
+  employerTitle  String
+  seoTitle       String
+  seoDescription String
+  field          CorporateJobField
+  role           String?
+  summary        String
   applyUrl      String
 
   // One row per city. locationKey is built from the three fields below, or is
