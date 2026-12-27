@@ -116,7 +116,8 @@ pages. Use the company's job feed when it has one, otherwise read its page.
 > - Job: `employerJobId`, `role`, `employmentType`, `workingHours`,
 >   `postedDate`, `closingDate`.
 > - Requirements: `eligibilityQuote` (the employer's sentence),
->   `experienceMinYears` (number), `education`, `mustHaveSkills`,
+>   `experienceMinYears` and `experienceMaxYears` (numbers; for "2 to 5 years"
+>   send 2 and 5, for "3+ years" send only the minimum), `education`, `mustHaveSkills`,
 >   `goodToHaveSkills`, `languages`, `licences` (lists).
 > - Offer: `salaryMin`, `salaryMax` (numbers), `salaryCurrency` (three
 >   letters), `salaryPeriod`, `commission`, `benefits` (one text),
@@ -130,6 +131,14 @@ pages. Use the company's job feed when it has one, otherwise read its page.
 > - `workMode`: ONSITE, HYBRID, REMOTE.
 > - `remoteScope`: WORLDWIDE, LIMITED, UNKNOWN.
 > - `salaryPeriod`: HOUR, DAY, MONTH, YEAR.
+> - `employmentType`: FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP. Read the whole
+>   job post to decide; a temporary or fixed-term job is CONTRACT. If the post
+>   does not make it clear, leave it out. Do not guess.
+>
+> Checking is your job. The site checks only the shape of the data and saves it;
+> it does not confirm that a job, link, company or visa statement is real. Send
+> only what you have read on the employer's own page. Send `visaSponsorship`
+> only when the employer says it, either way.
 >
 > `sourceUrl` is the page of this one job. If the job has no page of its own,
 > give `employerJobId`.

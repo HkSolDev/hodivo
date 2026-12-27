@@ -1,0 +1,62 @@
+// Read endpoints for the corporate pages. No sign-in, served from the read copy.
+import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { PrismaClient } from '../../generated/prisma/index.js';
+import { prismaRead } from '../db.js';
+import { readJob } from '../lib/corporate-jobs/job-detail.js';
+import { listFilters, listJobs } from '../lib/corporate-jobs/list-jobs.js';
+import { parseJobQuery } from '../lib/corporate-jobs/parse-job-query.js';
+import { listRoles, readRolePath } from '../lib/corporate-jobs/role-path.js';
+import { idFromRoleSlug } from '../lib/corporate-jobs/role-slug.js';
+
+export function registerCorporatePublicRoutes(
+  app: FastifyInstance,
+  db: PrismaClient = prismaRead,
+) {
+  // Short, so an expired or hidden item leaves quickly.
+  const cached = (reply: FastifyReply) =>
+    reply.header('cache-control', 'public, max-age=60');
+  const notFound = (reply: FastifyReply) =>
+    reply.code(404).send({ error: 'Not Found' });
+
+  app.get('/api/corporate/jobs', async (request, reply) => {
+    const { searchParams } = new URL(request.url, 'http://localhost');
+    const parsed = parseJobQuery(searchParams);
+    if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
+    cached(reply);
+    return listJobs(db, parsed.query);
+  });
+
+  app.get('/api/corporate/filters', async (_request, reply) => {
+    cached(reply);
+    return listFilters(db);
+  });
+
+  app.get<{ Params: { slug: string } }>(
+    '/api/corporate/jobs/:slug',
+    async (request, reply) => {
+      const result = await readJob(db, request.params.slug);
+      if (result === 'missing') return notFound(reply);
+      if (result === 'gone') {
+        return reply.code(410).send({ error: 'This job is no longer listed.' });
+      }
+      cached(reply);
+      return result;
+    },
+  );
+
+  app.get('/api/corporate/roles', async (_request, reply) => {
+    cached(reply);
+    return { roles: await listRoles(db) };
+  });
+
+  app.get<{ Params: { slug: string } }>(
+    '/api/corporate/roles/:slug',
+    async (request, reply) => {
+      const id = idFromRoleSlug(request.params.slug);
+      const role = id && (await readRolePath(db, id));
+      if (!role) return notFound(reply);
+      cached(reply);
+      return role;
+    },
+  );
+}

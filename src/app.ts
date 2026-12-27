@@ -68,6 +68,8 @@ import { createAuthSecondaryStorage } from './auth/secondary-storage.js';
 import { requireIngestToken } from './auth/require-ingest-token.js';
 import { registerCorporateIngestRoute } from './routes/corporate-jobs-ingest.js';
 import { registerCorporatePrepRoutes } from './routes/corporate-prep.js';
+import { registerCorporatePublicRoutes } from './routes/corporate-public.js';
+import { registerCorporateTrackingRoutes } from './routes/corporate-tracking.js';
 import {
   logSecurityEvent,
   registerRequestLogging,
@@ -252,5 +254,7 @@ export function buildApp(
   );
   registerCorporateIngestRoute(app, env);
   registerCorporatePrepRoutes(app, env);
+  registerCorporatePublicRoutes(app);
+  registerCorporateTrackingRoutes(app, appAuth);
   return app;
 }

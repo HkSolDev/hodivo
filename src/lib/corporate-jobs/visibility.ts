@@ -4,7 +4,10 @@ export const VISIBLE_DAYS = 14;
 const VISIBLE_MS = VISIBLE_DAYS * 86_400_000;
 
 // Counted from first publish only, so seeing a job again never extends it.
-export function isPastVisibility(job: CorporateJobState, now: Date): boolean {
+export function isPastVisibility(
+  job: Pick<CorporateJobState, 'publishedAt'>,
+  now: Date,
+): boolean {
   return now.getTime() - job.publishedAt.getTime() >= VISIBLE_MS;
 }
 

@@ -137,4 +137,12 @@ await test('rejects what the database cannot hold and impossible numbers', () =>
   assert.equal(parse({ title: 'a\u0000b' }).ok, false);
   assert.equal(parse({ mustHaveSkills: ['a\u0000b'] }).ok, false);
   assert.equal(parse({ experienceMinYears: 61 }).ok, false);
+  assert.equal(
+    parse({ experienceMinYears: 5, experienceMaxYears: 2 }).ok,
+    false,
+  );
+  assert.equal(
+    parse({ experienceMinYears: 2, experienceMaxYears: 5 }).ok,
+    true,
+  );
 });

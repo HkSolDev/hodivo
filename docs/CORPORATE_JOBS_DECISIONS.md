@@ -111,10 +111,50 @@ apply on the company's page. First version: two weeks from the go-ahead.
 
 ## Still open
 
-- The website must skip a stage whose videos are all hidden and has no reading.
-
 - Removal requests: parked while the site is small. A request stops new jobs
   but does not hide stored ones, so those would be removed by hand.
 - No endpoint yet for reporting that a job has gone from the company page.
-- Saved and applied jobs.
+- No rate limit or server cache on the public job search. Add one before
+  launch if traffic or the number of jobs makes it needed.
 - Screen design, ads, EU consent, first companies.
+
+## Read side for the website (27 December)
+
+- Public read endpoints under `/api/corporate/`, listed in
+  `CORPORATE_JOBS_API.md`. They read the read copy and cache for one minute, so
+  expired jobs and hidden videos leave quickly.
+- One card per company and title, with its cities, as agreed. Filters apply
+  before grouping, so a card lists only the matching cities.
+- A job that states no experience stays in an experience filter.
+- A removed or expired job answers 410; an unknown address 404.
+- Role pages are addressed as `name-id`, so no new column is needed. A stage
+  with no visible video and no reading is skipped; a role with no stage is not
+  listed.
+- Saved and applied share one table, `CorporateJobTracking`, written and read on
+  the primary so a person sees their change at once. It is not copied to the
+  read copy.
+- Hidden jobs are not stored on the server; the website keeps them in the
+  browser. Change this if hiding should follow the account.
+
+## Search changes for V0 (27 December)
+
+- Work mode (remote, hybrid, on-site) replaces the remote-only filter, because
+  people also search for hybrid. A role filter is added.
+- Search covers job title, company, role and skill. Skill matching ignores
+  capitals and needs one hand-written query, with no new column or tool.
+- `experienceMaxYears` is stored so a range can be shown. The experience filter
+  still uses only the minimum: someone with more years may still apply.
+- A card for several cities shows pay or work mode only when all cities agree.
+- Verification is the automation's job. The site checks shape only, so pages
+  must not say "verified".
+
+- Job type is one of four fixed values, decided by the automation from the post
+  and left empty when unclear. Unstated jobs are hidden only when a type filter
+  is chosen.
+- Corporate pages carry no link to government jobs for now: government jobs are
+  India only. Add it per country later.
+
+## Left for V1
+
+- "Report a problem" on the job page.
+- "Mark done" progress on the account. In V0 the browser keeps it.

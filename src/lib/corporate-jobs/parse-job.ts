@@ -1,6 +1,7 @@
 // The gateway's entrance check: everything the automation sends is untrusted.
 import { cleanUrl, safeUrl } from './clean-url.js';
 import { FIELDS } from './fields.js';
+import { JOB_TYPES } from './job-types.js';
 import { locationKey } from './location-key.js';
 import { fieldReader } from './read-fields.js';
 import { roleKey } from './role-key.js';
@@ -15,7 +16,7 @@ export const ACCEPTED = new Set(
   `company employerJobId sourceUrl applyUrl title employerTitle seoTitle
   seoDescription field role summary
   countryCode region city employmentType workMode remoteScope remoteRegions
-  eligibilityQuote visaSponsorship experienceMinYears education mustHaveSkills
+  eligibilityQuote visaSponsorship experienceMinYears experienceMaxYears education mustHaveSkills
   goodToHaveSkills languages licences benefits workingHours officeDaysPerWeek
   salaryMin salaryMax salaryCurrency salaryPeriod commission postedDate
   closingDate`.split(/\s+/),
@@ -73,13 +74,14 @@ function readJob(input: Record<string, unknown>, errors: string[]) {
     region,
     city,
     locationKey: locationKey(countryCode, region, city),
-    employmentType: read.text('employmentType'),
+    employmentType: read.oneOf('employmentType', JOB_TYPES),
     workMode: read.oneOf('workMode', WORK_MODES),
     remoteScope: read.oneOf('remoteScope', REMOTE_SCOPES),
     remoteRegions: read.list('remoteRegions'),
     eligibilityQuote: read.text('eligibilityQuote', 1000),
     visaSponsorship: read.flag('visaSponsorship'),
     experienceMinYears: read.amount('experienceMinYears'),
+    experienceMaxYears: read.amount('experienceMaxYears'),
     education: read.text('education', 500),
     mustHaveSkills: read.list('mustHaveSkills'),
     goodToHaveSkills: read.list('goodToHaveSkills'),
@@ -165,6 +167,14 @@ export function parseCorporateJob(
   }
   if (job.experienceMinYears !== null && job.experienceMinYears > 60) {
     errors.push('experienceMinYears');
+  }
+  // The top of a "2 to 5 years" range. Shown to people, never used to hide a job.
+  if (
+    job.experienceMaxYears !== null &&
+    (job.experienceMaxYears > 60 ||
+      job.experienceMaxYears < (job.experienceMinYears ?? 0))
+  ) {
+    errors.push('experienceMaxYears');
   }
   if (
     job.officeDaysPerWeek !== null &&

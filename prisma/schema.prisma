@@ -37,6 +37,7 @@ model AuthUser {
   appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
   notificationDeliveries NotificationDelivery[]
+  corporateJobs  CorporateJobTracking[]
 }
 
 // Public verification material only; private keys stay with the authenticator.
@@ -1193,6 +1194,7 @@ model CorporateJob {
   eligibilityQuote   String?
   visaSponsorship    Boolean?
   experienceMinYears Float?
+  experienceMaxYears Float?
   education          String?
   mustHaveSkills     String[]
   goodToHaveSkills   String[]
@@ -1219,6 +1221,8 @@ model CorporateJob {
   removedAt        DateTime?
   contentChangedAt DateTime  @default(now())
   indexable        Boolean   @default(true)
+
+  tracking         CorporateJobTracking[]
 
   @@unique([companyId, employerJobId, locationKey])
   // Employers reuse a page for a new opening, so the page address is unique only
@@ -1325,4 +1329,18 @@ model CorporateStageLink {
   retiredAt DateTime?
 
   @@unique([stageId, url])
+}
+
+// What a signed-in person did with a job. One row holds both marks, so saving
+// and applying never fight each other. Read and written on the primary only.
+model CorporateJobTracking {
+  id         String       @id @default(cuid())
+  authUserId String
+  authUser   AuthUser     @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  jobId      String
+  job        CorporateJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  savedAt    DateTime?
+  appliedAt  DateTime?
+
+  @@unique([authUserId, jobId])
 }
