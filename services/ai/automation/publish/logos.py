@@ -1,24 +1,20 @@
 """Applies final date and validated logo checks before publication."""
 
 import json
-import urllib.request
 from services.ai.automation.collect.public_fetch import fetch
 from services.ai.automation.publish.find_logo import find_logo
 from services.ai.automation.publish.hold_rules import hold_back, hold_blank
 from services.ai.automation.publish.live_jobs import live_jobs
 from services.ai.automation.publish.same_notice import distinct_names, saved_name
 from services.ai.automation.publish.titles import distinct_titles
+from services.ai.automation.site_api import get_json
 
 SITE = "https://hodivo.app"
-
-def get(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "HodivoWorker/1.0"})
-    return urllib.request.urlopen(request, timeout=90)
 
 def known_logos():
     logos, page = {}, 1
     while page <= 20:
-        rows = json.load(get(f"{SITE}/api/jobs?limit=100&page={page}"))["data"]
+        rows = get_json(f"{SITE}/api/jobs?limit=100&page={page}")["data"]
         if not rows:
             break
         for row in rows:
@@ -51,12 +47,10 @@ def prepare(path, today):
         print(f"held: {reason}")
     # Reusing a logo is a nicety: a slow site must not stop jobs from publishing.
     logos = {}
-    for attempt in range(1, 4):
-        try:
-            logos = known_logos()
-            break
-        except (OSError, ValueError) as error:
-            print(f"known logos attempt {attempt} failed: {error}")
+    try:
+        logos = known_logos()
+    except (OSError, ValueError) as error:
+        print(f"known logos unavailable: {error}")
     # One search for each recruiter, however many posts it has.
     searched = {}
     for bundle in data["bundles"]:
@@ -74,7 +68,7 @@ def prepare(path, today):
     data["bundles"] = [b for b in data["bundles"] if b["posts"]]
     # A slow site must not stop jobs from publishing: the importer still refuses what it cannot place.
     try:
-        live = live_jobs(get, SITE)
+        live = live_jobs(SITE)
     except (OSError, ValueError, KeyError) as error:
         print(f"live jobs unavailable: {error}")
         live = []
