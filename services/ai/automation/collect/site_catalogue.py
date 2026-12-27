@@ -123,11 +123,20 @@ def html_text(raw):
 def tokens(s):
     return {w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) > 1 and w not in STOP}
 
+def _catalogue_page(page, attempts=3):
+    # The run cannot tell new jobs from published ones without this, so one slow reply must not end it.
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(CAT_URL.format(page), headers={"User-Agent": UA}), timeout=60) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except (OSError, ValueError):
+            if attempt == attempts:
+                raise
+
 def fetch_catalogue():
     seen, items, page = set(), [], 1
     while True:
-        with urllib.request.urlopen(urllib.request.Request(CAT_URL.format(page), headers={"User-Agent": UA}), timeout=30) as r:
-            d = json.loads(r.read().decode("utf-8", "replace"))
+        d = _catalogue_page(page)
         rows, total = d.get("data") or [], (d.get("pagination") or {}).get("totalItems", 0)
         before = len(seen)
         for row in rows:
