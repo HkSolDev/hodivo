@@ -8,6 +8,8 @@ Hodivo-specific architecture and learning guidance below remains in force.
 
 ## Agents and pull requests
 
+- Follow "Team workflow for every task" in `AGENTS.md`: plan, implement,
+  independent review, check. Code stays DRY, short and clearly organised.
 - Before assigning work to another agent or opening a PR, read `AGENTS.md`.
 - No automatic AI review on pull requests; review only when the developer asks.
 - Before pushing, run the Prettier check on every file in the PR.
