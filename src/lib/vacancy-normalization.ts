@@ -50,6 +50,7 @@ const STANDARD_VERTICAL_ALIASES: Readonly<
   unreserved: 'UR',
   'unreserved (ur)': 'UR',
   general: 'UR',
+  'general (oc)': 'UR',
   gen: 'UR',
   'general / ur': 'UR',
   'general/ur': 'UR',

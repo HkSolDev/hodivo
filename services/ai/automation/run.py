@@ -38,7 +38,7 @@ def attempt(name, cmd):
 def publish_jobs(ready):
     """Returns False if the upload itself failed, so the file stays queued for a retry."""
     accepted = attempt("publish", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
-                     "scripts/import-researched-jobs.mjs", ready, "--http", API])
+                     "scripts/import-researched-jobs.mjs", ready, "--http", API, "--drop-bad-categories"])
     papers = ready.replace(".json", ".papers.json")
     # Papers are separate records with their own endpoint, sent after their jobs exist.
     if (ROOT / papers).exists() and json.loads((ROOT / papers).read_text())["papers"]:

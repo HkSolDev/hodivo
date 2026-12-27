@@ -76,6 +76,15 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - A confirmed exam update is held back when its notice link is dead: not found, or a refused folder. Other refusals and timeouts pass, because some government sites refuse bots; the worker does not pose as a browser.
 
+- A vacancy category list the site cannot read is dropped at upload and the job still publishes (`--drop-bad-categories`, worker only).
+
+## Ideas from similar projects (read on 2026-12-28, not tested here)
+
+- Watch official result and notice pages with code, store the links seen, and use AI only for new ones ([git scraping](https://simonwillison.net/2020/Oct/9/git-scraping/), [changedetection.io](https://github.com/dgtlmoon/changedetection.io)). Would find updates the trend search misses and spend no model quota on unchanged pages.
+- Record counts, timing, rejections and failures per run, and alert on zero results or a sharp drop ([ts-jobspy](https://github.com/alpharomercoma/ts-jobspy)). Today a run that quietly got worse is found only by reading logs.
+- Keep the exact source passage for each fact and check it is there ([LangExtract](https://github.com/google/langextract)). Partly done by the fill check.
+- Bounded retries with backup models ([LiteLLM routing](https://docs.litellm.ai/docs/router/learn/reliability)). Already done.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
