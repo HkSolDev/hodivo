@@ -8,6 +8,11 @@ from services.ai.automation.collect.site_catalogue import BAD_HOSTS
 
 # The owner's prompt covers the last five days, including today.
 WINDOW_DAYS = 4
+BATCH = 8
+HOME_PATHS = ("", "/index.html", "/index.php", "/index.aspx", "/default.aspx", "/home")
+# The checker returns shortened copies, and the importer refuses an update without these.
+IDENTITY = ("recruitment", "recruitmentIdentityConfirmed", "sourceItemKey", "scope", "stage", "publicationStatus",
+            "verifiedAt", "seoTitle", "supersedesUpdateId")
 
 
 def recent(update, today):
@@ -20,21 +25,43 @@ def recent(update, today):
 
 def official_link(update):
     url = urlparse(str(update.get("officialNoticeUrl")))
+    # A home page does not show the reader the notice.
+    if url.path.lower().rstrip("/") in HOME_PATHS:
+        return False
     return url.scheme == "https" and not any(b in (url.hostname or "") for b in BAD_HOSTS)
 
 
 def check(updates, rules, today, failures):
     if not updates:
         return [], []
-    prompt = rules + "\n\nToday: " + today + "\nUpdates:\n" + json.dumps(updates, ensure_ascii=False)
-    answer, _ = invoke(codex, agy, prompt, failures)
-    confirmed = set(answer.get("confirmed", []))
-    rejected = list(answer.get("rejected", []))
+    rejected, checked, answered = [], [], 0
+    # A long list does not finish inside one runner's time limit.
+    for start in range(0, len(updates), BATCH):
+        batch = updates[start:start + BATCH]
+        prompt = rules + "\n\nToday: " + today + "\nUpdates:\n" + json.dumps(batch, ensure_ascii=False)
+        try:
+            answer, _ = invoke(codex, agy, prompt, failures)
+        except RuntimeError as error:
+            failures.append(f"check: {error}")
+            continue
+        answered += 1
+        rejected += answer.get("rejected", [])
+        # A slug is only confirmed by the answer to the batch that held it.
+        originals = {u["slug"]: u for u in batch}
+        confirmed = set(answer.get("confirmed", [])) & set(originals)
+        for update in answer.get("updates", []):
+            if update.get("slug") not in confirmed:
+                rejected.append({"slug": update.get("slug"), "reason": "not confirmed"})
+                continue
+            original = originals[update["slug"]]
+            checked.append({**{k: original[k] for k in IDENTITY if k in original}, **update})
+    if not answered:
+        raise RuntimeError("exam update check failed for every batch")
     kept = []
-    for update in answer.get("updates", []):
-        if update.get("slug") in confirmed and recent(update, today) and official_link(update):
+    for update in checked:
+        if recent(update, today) and official_link(update):
             # Job links are made later from verified ids, never from a model's guess.
             kept.append({**update, "postIds": []})
         else:
-            rejected.append({"slug": update.get("slug"), "reason": "not confirmed, too old or not an official link"})
+            rejected.append({"slug": update.get("slug"), "reason": "too old or not an official link"})
     return kept, rejected

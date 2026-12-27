@@ -9,12 +9,19 @@ def event(update):
     return (key, update.get("kind"), day) if key and day else None
 
 
+# Recruitment keys are invented by the model, so the notice link is compared as well.
+def notice(update):
+    url = update.get("officialNoticeUrl")
+    day = str(update.get("officialPublishedAt") or "")[:10]
+    return (url, update.get("kind"), day) if url and day else None
+
+
 def new_only(updates, published):
-    seen = {event(row) for row in published} - {None}
+    seen = {key(row) for row in published for key in (event, notice)} - {None}
     kept = []
     for update in updates:
-        key = event(update)
-        if key not in seen:
+        keys = {event(update), notice(update)} - {None}
+        if not keys & seen:
             kept.append(update)
-            seen.add(key)
+            seen |= keys
     return kept

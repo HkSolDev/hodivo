@@ -19,7 +19,7 @@ def main():
     out = f"outputs/run-updates-{datetime.datetime.now():%Y%m%d-%H%M%S}-updates.json"
     # check=True: a failed search must not go on to publish a half-written file.
     subprocess.run([sys.executable, "-m", "services.ai.automation.updates.run", "--prompts", args.prompts,
-                    "--today", args.today, "--out", out], cwd=ROOT, timeout=3600, check=True)
+                    "--today", args.today, "--out", out], cwd=ROOT, timeout=7200, check=True)
     if args.publish:
         subprocess.run(["node", "--env-file=.env", "--no-network-family-autoselection",
                         "services/ai/automation/publish/updates_import.mjs", out, API], cwd=ROOT, timeout=3600, check=True)

@@ -32,6 +32,13 @@ def read_position():
         return 0
 
 
+def read_retry():
+    try:
+        return [s for s in json.loads(CURSOR.read_text())["retry"] if s in STATES]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
 def run_one(target, args):
     command = [sys.executable, str(ROOT / "services/ai/automation/run.py"), "--state", target,
                "--prompts", args.prompts, "--today", datetime.date.today().isoformat()]
@@ -42,17 +49,24 @@ def run_one(target, args):
 
 
 def cycle(args, run=run_one):
-    position = read_position()
-    targets = [NATIONAL, *next_states(position, args.states)]
-    failed = []
+    position, retry = read_position(), read_retry()
+    fresh = next_states(position, args.states)
+    targets = [NATIONAL, *(s for s in retry if s not in fresh), *fresh]
+    failed, again, done = [], [], 0
     for number, target in enumerate(targets):
         print(f"=== {target} ({number + 1} of {len(targets)})", flush=True)
         if not run(target, args):
             failed.append(target)
+            # One more try only, so a state that always fails cannot grow every cycle.
+            if target != NATIONAL and target not in retry:
+                again.append(target)
+        retry_done = targets[1:number + 1]
+        done += target in fresh
         # Saved after each state, so a stopped cycle resumes there; a failing state does not block the rest.
         if number:
             CURSOR.parent.mkdir(exist_ok=True)
-            CURSOR.write_text(json.dumps({"next": (position + number) % len(STATES)}))
+            waiting = [s for s in retry if s not in retry_done]
+            CURSOR.write_text(json.dumps({"next": (position + done) % len(STATES), "retry": waiting + again}))
     return failed
 
 
