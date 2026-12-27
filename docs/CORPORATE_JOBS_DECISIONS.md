@@ -283,3 +283,6 @@ apply on the company's page. First version: two weeks from the go-ahead.
   guide, not a limit.
 - A failure never stops a run. SQLite holds the retry list: it ships with
   Python, so nothing new is installed.
+- The collection doc now lists what went wrong in the government automation, so
+  the corporate one is built against it, and how roles are named, so one kind of
+  work has one learning path.

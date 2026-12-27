@@ -19,6 +19,29 @@ Bengaluru only, and no schedule runs until the owner says.
 - Record the time taken, the tool used and every failure, and report which
   cities were covered and which were missed.
 
+## Lessons from the government automation
+
+Each of these went wrong, or is still weak, there. Build against them.
+
+- **Forbid commands in every AI prompt.** AGY asked to run one, was refused,
+  printed nothing and reported success.
+- **Silence is a failure, not an empty list.** A search no AI answered looked
+  like a place with no jobs. Retry it and report it.
+- **Never let a model confirm its own result.**
+- **One failure holds one item.** A logo lookup, a video or one refused record
+  must not stop jobs from publishing.
+- **Publish jobs first.** Videos and other extras follow; slow extras delayed
+  jobs that were closing.
+- **Do not retry what cannot work.** A record the server refused stays refused
+  until it changes.
+- **Know the importer's rules before sending.** Same-named jobs were refused.
+- **One AI time limit, in one place,** longer than the tool's own. Today AGY is
+  told to wait 9 minutes and is stopped after 6.
+- **Time every step and report every run.** The government run is slow and it
+  cannot be shown which step is to blame.
+- **Web pages are hostile input.** The AI tools can read local files, so solve
+  that before running unattended.
+
 ## Finding companies
 
 For each city, AI searches by field for companies and their career pages, from
@@ -262,6 +285,18 @@ One JSON object per job and city. The rules are enforced in
 - Never send `status`, `slug`, `publishedAt` or `locationKey`; the backend sets
   them. Unknown names reject the job.
 
+## Naming roles
+
+A role is the kind of work, without level, company or tool: "Senior React
+Developer" is the role "Frontend Developer", with React kept as a skill. Field
+and role together decide which learning path a job gets.
+
+- Give the AI the stored roles with their fields, and make it pick one that
+  fits. Create a role only when none does.
+- Add a role created during a run to that list at once.
+- Work that needs different preparation stays apart, such as Backend Developer
+  and System Architect.
+
 ## Preparation videos
 
 Each role has its own learning path: ordered stages, each with videos, reading
@@ -279,9 +314,12 @@ Improve the path that exists; do not write it again:
 
 1. `GET /api/internal/corporate-roles` lists roles, their stages and videos.
 2. **AI picks the best videos** for each stage, using both community
-   recommendations and a search with the YouTube Data API. If the API is not
-   working, over its limit or not set up, carry on with community picks alone.
-   A few strong videos beat many results.
+   recommendations and a search with the YouTube Data API, in English. If the
+   API is not working, over its limit or not set up, carry on with AI web search
+   alone. A few strong videos beat many results. Reuse
+   `services/ai/automation/extras/` (`videos.py`, `web_videos.py`,
+   `video_cache.py`); its search is set to India and Hindi, falls back only at
+   the daily limit, and shares that limit with government jobs.
 3. Code confirms each video exists and takes its title, channel and thumbnail
    from YouTube (`https://www.youtube.com/oembed`, which needs no key, or the
    API). Never from the AI's memory or a community post.
