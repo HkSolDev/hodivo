@@ -64,6 +64,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - Paper search uses AGY first, Codex as backup. It was Codex only, and on a test exam that publishes its papers Codex found none while AGY found twenty. Papers run last, and a job's time limit is 15 minutes, because AGY is slower.
 
+- Kiro is the third backup, after AGY and Codex, and spends its own credits. It may only search and read web pages; it cannot read PDFs. OpenCode is not used by the worker: unattended it ran commands on the server without asking.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.

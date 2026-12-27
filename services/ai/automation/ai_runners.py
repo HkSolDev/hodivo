@@ -3,6 +3,7 @@
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -92,6 +93,7 @@ class Client:
         runners = (
             ("agy", ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "5m", "-p", NO_COMMANDS + prompt]),
             ("codex", ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", answer, prompt]),
+            ("kiro", kiro(prompt, None)),
         )
         answered = False
         try:
@@ -102,7 +104,7 @@ class Client:
                     r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=330, cwd=cwd)
                     if r.returncode != 0:
                         raise RuntimeError((r.stderr or r.stdout or f"exit {r.returncode}")[-300:])
-                    out = pathlib.Path(answer).read_text(encoding="utf-8") if name == "codex" else r.stdout
+                    out = pathlib.Path(answer).read_text(encoding="utf-8") if name == "codex" else ANSI.sub("", r.stdout)
                     rows = parse_json(out, want_array=True)
                     answered = True
                     if rows:
@@ -115,6 +117,8 @@ class Client:
             return []
         finally:
             shutil.rmtree(cwd, ignore_errors=True)
+
+ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]")
 
 # Command-line models wrap JSON in prose, so take the first value that decodes.
 def parse(text):
@@ -134,7 +138,8 @@ def run(cmd, prompt, answer=None):
             p = subprocess.run(cmd(prompt, out), input=None, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                                cwd=cwd, timeout=360, check=True)
-            return parse(out.read_text() if answer and out.exists() else p.stdout)
+            # Kiro colours its output, and the colour codes contain brackets that look like JSON.
+            return parse(out.read_text() if answer and out.exists() else ANSI.sub("", p.stdout))
         except Exception as e:
             raise RuntimeError(f"{cmd.__name__}: {e}") from e
 
@@ -144,11 +149,15 @@ def agy(prompt, out):
 def codex(prompt, out):
     return ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", str(out), prompt]
 
-# Callers pass two model families, so one outage or usage limit does not stop a run.
+# Only the two web tools are trusted: unattended Kiro then refuses commands and files outside its folder.
+def kiro(prompt, out):
+    return ["kiro-cli", "chat", "--no-interactive", "--trust-tools=web_search,web_fetch", "--model", "claude-haiku-4.5", NO_COMMANDS + prompt]
+
+# Callers pass two model families, and Kiro is the last resort, so one outage or usage limit does not stop a run.
 def invoke(primary, fallback, prompt, failures):
-    for runner in (primary, fallback):
+    for runner in (primary, fallback, kiro):
         try:
             return run(runner, prompt, runner is codex), runner.__name__
         except Exception as e:
             failures.append(str(e))
-    raise RuntimeError("both runners failed")
+    raise RuntimeError("all runners failed")
