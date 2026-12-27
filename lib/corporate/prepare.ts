@@ -9,9 +9,6 @@ export const TIER_LABELS: Record<CorporateTier, string> = {
   DEEP: 'Deep dive',
 };
 
-export const roleIdFromSlug = (slug: string) =>
-  slug.slice(slug.lastIndexOf('-') + 1);
-
 export const stageDoneKey = (roleId: string, stageKey: string) =>
   `${roleId}:${stageKey}`;
 

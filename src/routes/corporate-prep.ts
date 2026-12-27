@@ -3,23 +3,22 @@
 import type { FastifyInstance } from 'fastify';
 import { requireIngestToken } from '../auth/require-ingest-token.js';
 import { prisma } from '../db.js';
-import { registerBatchRoute } from '../lib/corporate-jobs/batch-route.js';
+import {
+  publishCorporateChanges,
+  registerBatchRoute,
+} from '../lib/corporate-jobs/batch-route.js';
 import { setVideoHidden } from '../lib/corporate-jobs/hide-video.js';
 import { parseRoadmap } from '../lib/corporate-jobs/parse-roadmap.js';
 import { parseCorporateVideo } from '../lib/corporate-jobs/parse-video.js';
 import { refreshVideo } from '../lib/corporate-jobs/refresh-video.js';
 import { saveRoadmap } from '../lib/corporate-jobs/save-roadmap.js';
-import { publishPendingOutbox } from '../lib/sync-outbox.js';
 
 export function registerCorporatePrepRoutes(
   app: FastifyInstance,
   env: NodeJS.ProcessEnv,
 ) {
   const onRequest = requireIngestToken(env);
-  const publish = () =>
-    publishPendingOutbox({ env, entityTypes: ['CORPORATE_ROLE'] }).catch(
-      () => undefined,
-    );
+  const publish = () => publishCorporateChanges(env, 'CORPORATE_ROLE');
 
   app.post<{ Body: Record<string, unknown> }>(
     '/api/internal/corporate-roadmaps',

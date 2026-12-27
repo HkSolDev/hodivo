@@ -7,6 +7,20 @@ import type { SaveResult } from './save-job.js';
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
+export async function publishCorporateChanges(
+  env: NodeJS.ProcessEnv,
+  entityType: OutboxEntityType,
+  publish = publishPendingOutbox,
+) {
+  // A shared video can queue more roles than one batch. Leave failures pending for retry.
+  for (;;) {
+    const batch = await publish({ env, entityTypes: [entityType] }).catch(
+      () => undefined,
+    );
+    if (!batch?.synced || !batch.markedSent || !batch.remainingPending) return;
+  }
+}
+
 export function registerBatchRoute<T>(
   app: FastifyInstance,
   env: NodeJS.ProcessEnv,
@@ -59,12 +73,7 @@ export function registerBatchRoute<T>(
           results.push({ index, outcome: 'failed' });
         }
       }
-      // If Redis is down the events stay pending in the database for later.
-      if (changed) {
-        await publishPendingOutbox({ env, entityTypes: [entityType] }).catch(
-          () => undefined,
-        );
-      }
+      if (changed) await publishCorporateChanges(env, entityType);
       return { results };
     },
   );

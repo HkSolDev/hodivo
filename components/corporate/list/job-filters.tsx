@@ -2,6 +2,7 @@ import Form from 'next/form';
 import Link from 'next/link';
 import { countryName, label } from '@/lib/corporate/format';
 import type { CorporateFilters } from '@/lib/corporate/types';
+import { JOB_TYPES, WORK_MODES } from '@/src/lib/corporate-jobs/job-types';
 import { Icon } from '../shared/icons';
 import { ModeButtons, ShowJobsButton } from './form-buttons';
 
@@ -14,10 +15,10 @@ const POSTED: Option[] = [
   ['3', 'Last 3 days'],
   ['7', 'Last 7 days'],
 ];
-const asChips = (values: string[]): Option[] =>
+const asChips = (values: readonly string[]): Option[] =>
   values.map((v) => [v.toLowerCase(), label(v)]);
-const WORK_MODES = asChips(['REMOTE', 'HYBRID', 'ONSITE']);
-const JOB_TYPES = asChips(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERNSHIP']);
+const WORK_MODE_CHIPS = asChips(WORK_MODES);
+const JOB_TYPE_CHIPS = asChips(JOB_TYPES);
 const VISA: Option[] = [['true', 'Visa sponsored']];
 
 // A GET form (next/form, so the skeleton shows): works without JavaScript,
@@ -42,7 +43,7 @@ export function CorporateJobFilters({
   ].map((c) => [c, c]);
   const chosen = (n: string) => query.get(n)?.split(',').filter(Boolean) ?? [];
   const workMode = query.get('workMode') ?? '';
-  const modeButtons: Option[] = [['', 'All'], ...WORK_MODES];
+  const modeButtons: Option[] = [['', 'All'], ...WORK_MODE_CHIPS];
   const workModes = chosen('workMode');
   const jobTypes = chosen('type');
   const field = query.get('field') ?? '';
@@ -75,8 +76,8 @@ export function CorporateJobFilters({
     ['days', 'Posted', 'Any time', days, POSTED],
   ];
   const groups: [string, string, Option[], string[]][] = [
-    ['workMode', 'Work mode', WORK_MODES, workModes],
-    ['type', 'Job type', JOB_TYPES, jobTypes],
+    ['workMode', 'Work mode', WORK_MODE_CHIPS, workModes],
+    ['type', 'Job type', JOB_TYPE_CHIPS, jobTypes],
     ['visa', 'Visa', VISA, visa ? ['true'] : []],
   ];
 

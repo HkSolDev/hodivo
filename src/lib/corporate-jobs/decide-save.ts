@@ -2,9 +2,9 @@
 // every save rule is testable without a database.
 import { findExistingJob } from './find-existing-job.js';
 import type { CorporateJobIdentity } from './types.js';
+import { DAY_MS, startOfUtcDay } from './visibility.js';
 
 const MAX_POSTED_AGE_DAYS = 3;
-const DAY_MS = 86_400_000;
 
 type Incoming = CorporateJobIdentity & {
   postedDate: Date | null;
@@ -23,7 +23,7 @@ export function decideSave<T extends CorporateJobIdentity>(
   const job = findExistingJob(stored, incoming);
   if (job) return { action: 'seen', job };
 
-  const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
+  const today = startOfUtcDay(now);
   if (incoming.closingDate && incoming.closingDate.getTime() < today) {
     return { action: 'reject', reason: 'closed' };
   }

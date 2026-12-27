@@ -2,8 +2,15 @@
 // ticked box; the API takes one comma list.
 const SINGLE = ['q', 'field', 'country', 'city', 'role', 'experience', 'days'];
 const MANY = ['workMode', 'type'];
+const STRICT_PAGE = /^[1-9]\d*$/;
 
 export type PageParams = Record<string, string | string[] | undefined>;
+
+export function parsePage(value: string | null | undefined): number | null {
+  if (typeof value !== 'string' || !STRICT_PAGE.test(value)) return null;
+  const page = Number(value);
+  return Number.isSafeInteger(page) ? page : null;
+}
 
 export function listQuery(params: PageParams): URLSearchParams {
   const query = new URLSearchParams();

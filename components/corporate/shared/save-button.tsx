@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { useTracking } from './tracking-provider';
+import { CorporateSignInLink } from './sign-in-link';
 import { Icon } from './icons';
 
 export function SaveButton({ jobId, title }: { jobId: string; title: string }) {
@@ -13,14 +13,13 @@ export function SaveButton({ jobId, title }: { jobId: string; title: string }) {
 
   if (!signedIn) {
     return (
-      <Link
-        href="/sign-in"
+      <CorporateSignInLink
         className="corp-save"
-        aria-label={`Save ${title} (sign in)`}
+        ariaLabel={`Save ${title} (sign in)`}
       >
         <Icon name="bookmark" />
         <span className="corp-action-label">Save</span>
-      </Link>
+      </CorporateSignInLink>
     );
   }
   return (

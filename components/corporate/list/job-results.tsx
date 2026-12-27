@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { readJobList } from '@/lib/corporate/api';
 import { countryName } from '@/lib/corporate/format';
 import { pageHref } from '@/lib/corporate/list-query';
+import { plural } from '@/lib/corporate/prepare';
 import { CorporateJobCard } from './job-card';
 
 export async function JobResults({ query }: { query: URLSearchParams }) {
@@ -36,7 +37,7 @@ export async function JobResults({ query }: { query: URLSearchParams }) {
     <>
       <div className="corp-results-bar">
         <h2 className="corp-count">
-          {totalItems} open {totalItems === 1 ? 'role' : 'roles'}
+          {plural(totalItems, 'open role', 'open roles')}
           {placeLabel}
         </h2>
       </div>

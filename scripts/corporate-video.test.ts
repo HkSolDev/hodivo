@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { publishCorporateChanges } from '../src/lib/corporate-jobs/batch-route.js';
+import { DEFAULT_OUTBOX_BATCH_LIMIT } from '../src/lib/sync-outbox.js';
 import { parseRoadmap } from '../src/lib/corporate-jobs/parse-roadmap.js';
 import {
   VIDEO_ACCEPTED,
@@ -38,6 +40,38 @@ const roadmap = {
   role: 'Frontend Developer',
   stages: [stage],
 };
+
+await test('publishes every batch for a shared video and stops on a failed or stalled batch', async () => {
+  for (const mode of ['success', 'partial', 'stalled', 'error']) {
+    let pending = DEFAULT_OUTBOX_BATCH_LIMIT * 2 + 1;
+    const batches: (readonly string[] | undefined)[] = [];
+    await publishCorporateChanges({}, 'CORPORATE_ROLE', async (options) => {
+      batches.push(options?.entityTypes);
+      if (mode === 'error' || batches.length > 3)
+        throw new Error('outbox unavailable');
+      const selected = Math.min(pending, DEFAULT_OUTBOX_BATCH_LIMIT);
+      const markedSent =
+        mode === 'stalled' ? 0 : mode === 'partial' ? 1 : selected;
+      pending -= markedSent;
+      return {
+        synced: mode !== 'partial',
+        selected,
+        markedSent,
+        remainingPending: pending,
+        distinctEntities: selected,
+        distinctSources: 0,
+        distinctExamPapers: 0,
+        distinctRecruitmentUpdates: 0,
+      };
+    });
+    assert.deepEqual(
+      batches,
+      Array(mode === 'success' ? 3 : 1).fill(['CORPORATE_ROLE']),
+      mode,
+    );
+    if (mode === 'success') assert.equal(pending, 0);
+  }
+});
 
 await test('one role has one key however it is typed', () => {
   const key = roleKey('Frontend Developer');

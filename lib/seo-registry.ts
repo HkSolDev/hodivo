@@ -15,6 +15,7 @@ export type SeoContentFamily =
   | 'home'
   | 'jobs'
   | 'job-hubs'
+  | 'corporate'
   | 'exam-updates'
   | 'papers'
   | 'mock-tests'
@@ -97,6 +98,56 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     indexNowEligible: true,
     googleIndexingApiEligible: true,
     notes: 'Individual recruitment posting with JobPosting JSON-LD.',
+  },
+  {
+    id: 'corporate-jobs-index',
+    pattern: '/corporate/jobs',
+    family: 'corporate',
+    indexable: true,
+    inSitemap: true,
+    indexNowEligible: true,
+    googleIndexingApiEligible: false,
+    notes: 'Public corporate jobs catalogue.',
+  },
+  {
+    id: 'corporate-jobs-detail',
+    pattern: '/corporate/jobs/[slug]',
+    family: 'corporate',
+    indexable: true,
+    inSitemap: true,
+    indexNowEligible: true,
+    googleIndexingApiEligible: false,
+    notes: 'Individual corporate job posting with JobPosting JSON-LD.',
+  },
+  {
+    id: 'corporate-prepare-index',
+    pattern: '/corporate/prepare',
+    family: 'corporate',
+    indexable: true,
+    inSitemap: true,
+    indexNowEligible: true,
+    googleIndexingApiEligible: false,
+    notes: 'Public corporate role preparation catalogue.',
+  },
+  {
+    id: 'corporate-prepare-detail',
+    pattern: '/corporate/prepare/[slug]',
+    family: 'corporate',
+    indexable: true,
+    inSitemap: true,
+    indexNowEligible: true,
+    googleIndexingApiEligible: false,
+    notes: 'Individual corporate role preparation learning path.',
+  },
+  {
+    id: 'corporate-saved',
+    pattern: '/corporate/saved',
+    family: 'private-user',
+    indexable: false,
+    inSitemap: false,
+    indexNowEligible: false,
+    googleIndexingApiEligible: false,
+    notes: 'Signed-in user saved and applied corporate jobs.',
   },
   {
     id: 'exam-updates-index',
@@ -384,6 +435,7 @@ const PRIVATE_PREFIXES = [
   '/internal/',
   '/typing/progress',
   '/mock-tests/timed-demo',
+  '/corporate/saved',
 ] as const;
 
 const MOCK_TEST_DEEP_SESSION_RE = /^\/mock-tests\/[^/]+\/[^/]+\/.+/;

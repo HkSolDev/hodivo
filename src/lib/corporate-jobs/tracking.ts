@@ -3,7 +3,7 @@
 import type { PrismaClient } from '../../../generated/prisma/index.js';
 import { addInterest } from '../interests.js';
 import { cardSelect, toCard } from './job-card.js';
-import { isPastVisibility } from './visibility.js';
+import { isVisible } from './visibility.js';
 
 export type Marks = { saved?: boolean; applied?: boolean };
 
@@ -62,14 +62,28 @@ export async function listTracking(
     // A company that asked to be removed is not shown here either.
     where: { authUserId, job: { company: { removalRequestedAt: null } } },
     include: {
-      job: { select: { ...cardSelect, status: true, applyUrl: true } },
+      job: {
+        select: {
+          ...cardSelect,
+          status: true,
+          closingDate: true,
+          applyUrl: true,
+        },
+      },
     },
     orderBy: { id: 'desc' },
     take: 200,
   });
   return rows.map(
-    ({ savedAt, appliedAt, job: { status, applyUrl, ...job } }) => {
-      const removed = status !== 'LIVE' || isPastVisibility(job, now);
+    ({
+      savedAt,
+      appliedAt,
+      job: { status, closingDate, applyUrl, ...job },
+    }) => {
+      const removed = !isVisible(
+        { status, closingDate, publishedAt: job.publishedAt },
+        now,
+      );
       return {
         ...toCard(job),
         // Do not expose apply links for removed jobs.

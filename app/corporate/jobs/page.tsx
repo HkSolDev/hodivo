@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Suspense } from 'react';
+import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import { CorporateJobFilters } from '@/components/corporate/list/job-filters';
 import {
   JobResults,
@@ -11,6 +12,7 @@ import { readFilters } from '@/lib/corporate/api';
 import {
   listQuery,
   pageHref,
+  parsePage,
   type PageParams,
 } from '@/lib/corporate/list-query';
 
@@ -20,16 +22,20 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const query = listQuery(await searchParams);
-  const filtered = [...query.keys()].some((name) => name !== 'page');
-  const page = Number(query.get('page') ?? 1);
-  return {
-    title: 'Corporate jobs',
+  const rawPage = query.get('page');
+  const parsedPage = parsePage(rawPage);
+  const page = parsedPage ?? 1;
+  const badPage = rawPage !== null && parsedPage === null;
+  const filtered = [...query.keys()].some((name) => name !== 'page') || badPage;
+  return publicPageMetadata({
+    title: page > 1 ? `Corporate jobs — Page ${page}` : 'Corporate jobs',
     description:
       'Fresh jobs from company career pages. See who can apply, then apply on the employer’s page.',
-    alternates: { canonical: pageHref(new URLSearchParams(), page) },
+    pathname: pageHref(new URLSearchParams(), page),
+    origin: process.env.SITE_URL,
     // Every mix of filters is a new address; only the plain pages are indexed.
     robots: filtered ? { index: false, follow: true } : undefined,
-  };
+  });
 }
 
 export default async function CorporateJobsPage({ searchParams }: Props) {
@@ -43,6 +49,7 @@ export default async function CorporateJobsPage({ searchParams }: Props) {
   const guess = (await headers()).get('cf-ipcountry');
   if (
     params.country === undefined &&
+    !query.has('city') &&
     filters.places.some((place) => place.countryCode === guess)
   ) {
     query.set('country', guess!);

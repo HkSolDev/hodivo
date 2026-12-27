@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Fastify from 'fastify';
+import { readJob } from '../src/lib/corporate-jobs/job-detail.js';
+import { listTracking } from '../src/lib/corporate-jobs/tracking.js';
 import { parseJobQuery } from '../src/lib/corporate-jobs/parse-job-query.js';
 import {
   idFromRoleSlug,
@@ -83,6 +85,45 @@ await test('only live, recent jobs of companies that stayed are shown', () => {
     lte: now,
   });
   assert.deepEqual(where.company, { removalRequestedAt: null });
+  assert.deepEqual(where.OR, [
+    { closingDate: null },
+    { closingDate: { gte: new Date('2026-12-27') } },
+  ]);
+});
+
+await test('closing day stays open until the next UTC midnight, then only saved history remains', async () => {
+  const closingDate = new Date('2026-12-27');
+  const job = {
+    publishedAt: closingDate,
+    closingDate,
+    status: 'LIVE',
+    company: { removalRequestedAt: null },
+    role: { name: 'Developer', id: 'abc123', stages: [] },
+    applyUrl: 'https://example.org/apply',
+    salaryMin: null,
+    salaryMax: null,
+  };
+  const db = {
+    corporateJob: { findUnique: async () => job, findMany: async () => [] },
+    corporateJobTracking: {
+      findMany: async () =>
+        [job, { ...job, closingDate: null }].map((job) => ({
+          savedAt: closingDate,
+          appliedAt: null,
+          job,
+        })),
+    },
+  } as unknown as PrismaClient;
+  const last = new Date('2026-12-27T23:59:59.999Z');
+  const next = new Date('2026-12-28T00:00:00Z');
+  assert.equal(typeof (await readJob(db, 'developer', last)), 'object');
+  assert.equal(await readJob(db, 'developer', next), 'gone');
+  const [closed, open] = await listTracking(db, 'student', next);
+  assert.equal(closed.removed, true);
+  assert.equal('applyUrl' in closed, false);
+  assert.equal(open.removed, false);
+  assert.equal(open.applyUrl, job.applyUrl);
+  assert.equal('closingDate' in open, false);
 });
 
 await test('a role address is readable and still finds its role', () => {

@@ -376,3 +376,11 @@
     padding-bottom: var(--space-3);
   }
 }
+@media (max-width: 759px) {
+  .corp-search-country select,
+  .corp-select-wrap select,
+  .corp-search-box input,
+  .corp-filter-field input[type='number'] {
+    font-size: 1rem;
+  }
+}

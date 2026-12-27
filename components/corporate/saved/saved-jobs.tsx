@@ -9,6 +9,7 @@ import type {
   CorporateTrackedJob,
 } from '@/lib/corporate/types';
 import { Icon } from '../shared/icons';
+import { CorporateSignInLink } from '../shared/sign-in-link';
 import { track } from '../shared/tracking-provider';
 
 type Tab = 'saved' | 'applied';
@@ -98,7 +99,7 @@ function SavedJobCard({
   busy: boolean;
   error?: string;
   onApply: (job: CorporateTrackedJob) => void;
-  onRemove: (job: CorporateTrackedJob) => void;
+  onRemove: (job: CorporateTrackedJob, trigger: HTMLButtonElement) => void;
 }) {
   const removeLabel =
     tab === 'saved'
@@ -124,7 +125,7 @@ function SavedJobCard({
             className="corp-button corp-button-quiet corp-saved-remove"
             aria-label={removeLabel}
             disabled={busy}
-            onClick={() => onRemove(job)}
+            onClick={(event) => onRemove(job, event.currentTarget)}
           >
             Remove
           </button>
@@ -167,7 +168,7 @@ function SavedJobCard({
           className="corp-saved-trash"
           aria-label={removeLabel}
           disabled={busy}
-          onClick={() => onRemove(job)}
+          onClick={(event) => onRemove(job, event.currentTarget)}
         >
           <Icon name="trash" />
         </button>
@@ -193,6 +194,10 @@ export function SavedJobs() {
     saved: null,
     applied: null,
   });
+  const activeTabRef = useRef<Tab>(tab);
+  useEffect(() => {
+    activeTabRef.current = tab;
+  }, [tab]);
 
   useEffect(() => {
     if (!sessionChecked || accountName === null) {
@@ -269,7 +274,10 @@ export function SavedJobs() {
       .finally(() => setBusy(job.id, false));
   };
 
-  const handleRemove = async (job: CorporateTrackedJob) => {
+  const handleRemove = async (
+    job: CorporateTrackedJob,
+    trigger: HTMLButtonElement,
+  ) => {
     const activeTab = tab;
     const errorKey = `${activeTab}:${job.id}`;
     setBusy(job.id, true);
@@ -289,7 +297,13 @@ export function SavedJobs() {
         [errorKey]: 'Could not remove. Try again.',
       }));
     } else {
-      tabRefs.current[activeTab]?.focus();
+      const focused = document.activeElement;
+      if (
+        activeTabRef.current === activeTab &&
+        (focused === trigger || focused === document.body || focused === null)
+      ) {
+        tabRefs.current[activeTab]?.focus();
+      }
       setJobs((prev) =>
         prev
           ? prev.flatMap((item) => {
@@ -315,9 +329,9 @@ export function SavedJobs() {
         <p className="corp-muted">
           Keep track of the roles you save or apply to.
         </p>
-        <Link href="/sign-in" className="corp-button">
+        <CorporateSignInLink className="corp-button">
           Sign in
-        </Link>
+        </CorporateSignInLink>
       </div>
     );
   }
@@ -411,7 +425,7 @@ export function SavedJobs() {
               busy={busyIds.has(job.id)}
               error={removeErrors[`${tab}:${job.id}`]}
               onApply={handleApply}
-              onRemove={(item) => void handleRemove(item)}
+              onRemove={(item, trigger) => void handleRemove(item, trigger)}
             />
           ))
         )}

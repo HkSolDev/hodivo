@@ -3,7 +3,7 @@ import type { PrismaClient } from '../../../generated/prisma/index.js';
 import { cardSelect, toCard } from './job-card.js';
 import { shownStages } from './role-path.js';
 import { roleSlug } from './role-slug.js';
-import { isPastVisibility } from './visibility.js';
+import { isVisible } from './visibility.js';
 import { visibleWhere } from './visible-where.js';
 
 const RELATED = 4;
@@ -30,14 +30,7 @@ export async function readJob(
     },
   });
   if (!job) return 'missing';
-  if (
-    job.status !== 'LIVE' ||
-    job.company.removalRequestedAt ||
-    job.publishedAt > now ||
-    isPastVisibility(job, now)
-  ) {
-    return 'gone';
-  }
+  if (job.company.removalRequestedAt || !isVisible(job, now)) return 'gone';
 
   const visible = visibleWhere(now);
   const sameCard = { companyId: job.companyId, title: job.title };

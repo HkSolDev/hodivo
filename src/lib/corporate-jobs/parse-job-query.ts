@@ -1,13 +1,16 @@
 // The filters of the jobs page. Unknown names are ignored, because shared links
 // carry tracking extras; a known name with a bad value is refused.
 import { FIELDS } from './fields.js';
-import { JOB_TYPES, type JobType } from './job-types.js';
+import {
+  JOB_TYPES,
+  WORK_MODES,
+  type JobType,
+  type WorkMode,
+} from './job-types.js';
 import { idFromRoleSlug } from './role-slug.js';
 import { VISIBLE_DAYS } from './visibility.js';
 
 export const MAX_PAGE = 500;
-const WORK_MODES = ['REMOTE', 'HYBRID', 'ONSITE'] as const;
-type WorkMode = (typeof WORK_MODES)[number];
 
 export type JobQuery = {
   q?: string;

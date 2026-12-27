@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import { RoleProgressNote } from '@/components/corporate/prepare/role-progress';
 import { Icon } from '@/components/corporate/shared/icons';
 import { readRoles } from '@/lib/corporate/api';
 import { label } from '@/lib/corporate/format';
 import type { PageParams } from '@/lib/corporate/list-query';
-import { plural, roleIdFromSlug } from '@/lib/corporate/prepare';
+import { plural } from '@/lib/corporate/prepare';
 import type { CorporateRoleSummary } from '@/lib/corporate/types';
+import { idFromRoleSlug } from '@/src/lib/corporate-jobs/role-slug';
 
 type Props = { searchParams: Promise<PageParams> };
 
@@ -20,13 +22,14 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const q = readQuery(await searchParams);
-  return {
+  return publicPageMetadata({
     title: 'Prepare for a role',
     description:
       'Pick a corporate role to see stages, videos, reading links, and practice checkpoints.',
-    alternates: { canonical: '/corporate/prepare' },
+    pathname: '/corporate/prepare',
+    origin: process.env.SITE_URL,
     robots: q ? { index: false, follow: true } : undefined,
-  };
+  });
 }
 
 export default async function CorporatePreparePage({ searchParams }: Props) {
@@ -125,7 +128,9 @@ export default async function CorporatePreparePage({ searchParams }: Props) {
                       <span className="corp-prep-role-meta">
                         {plural(role.stages, 'stage')} ·{' '}
                         {plural(role.jobs, 'job')}
-                        <RoleProgressNote roleId={roleIdFromSlug(role.slug)} />
+                        <RoleProgressNote
+                          roleId={idFromRoleSlug(role.slug) ?? role.slug}
+                        />
                       </span>
                     </Link>
                   </li>

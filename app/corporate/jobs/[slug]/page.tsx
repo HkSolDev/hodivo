@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import { JobActions } from '@/components/corporate/job/job-actions';
 import { JobFacts } from '@/components/corporate/job/job-facts';
 import { RelatedJobs } from '@/components/corporate/job/related-jobs';
 import { ShareButton } from '@/components/corporate/job/share-button';
 import { TrackingProvider } from '@/components/corporate/shared/tracking-provider';
 import { readJob } from '@/lib/corporate/api';
+import { corporateJobJsonLd } from '@/lib/corporate/job-jsonld';
 import {
   ageText,
   dateText,
@@ -27,12 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const found = await load(slug);
   if (!found) return { title: 'Job not listed', robots: { index: false } };
-  return {
+  return publicPageMetadata({
     title: found.job.seoTitle,
     description: found.job.seoDescription,
-    alternates: { canonical: `/corporate/jobs/${found.job.slug}` },
+    pathname: `/corporate/jobs/${found.job.slug}`,
+    origin: process.env.SITE_URL,
     robots: found.job.indexable ? undefined : { index: false },
-  };
+  });
 }
 
 export default async function CorporateJobDetail({ params }: Props) {
@@ -48,9 +51,19 @@ export default async function CorporateJobDetail({ params }: Props) {
       .join(' · ') || 'Location not stated';
   const age = ageText(job);
   const listedLabel = job.postedDate ? `Posted ${age.toLowerCase()}` : age;
+  const schemas = corporateJobJsonLd(job, process.env.SITE_URL);
 
   return (
     <article className="corp-job">
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+          }}
+        />
+      ))}
       <Link href="/corporate/jobs" className="corp-back">
         <Icon name="back" size={16} />
         <span>All jobs</span>

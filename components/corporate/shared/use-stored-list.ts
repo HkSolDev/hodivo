@@ -51,9 +51,10 @@ export function useStoredList(key: string, maxItems = 500) {
       try {
         localStorage.setItem(key, JSON.stringify(next));
       } catch {
-        return;
+        return false;
       }
       window.dispatchEvent(new Event(eventName));
+      return true;
     },
     [key, maxItems, eventName, read],
   );

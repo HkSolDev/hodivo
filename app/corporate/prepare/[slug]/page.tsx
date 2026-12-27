@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import { RoleJobCard } from '@/components/corporate/prepare/role-job-card';
 import {
   RoleProgressBar,
@@ -11,7 +12,8 @@ import {
 import { StageVideo } from '@/components/corporate/prepare/stage-video';
 import { Icon } from '@/components/corporate/shared/icons';
 import { readRole, readRoles } from '@/lib/corporate/api';
-import { plural, roleIdFromSlug, stageDoneKey } from '@/lib/corporate/prepare';
+import { plural, stageDoneKey } from '@/lib/corporate/prepare';
+import { idFromRoleSlug } from '@/src/lib/corporate-jobs/role-slug';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,11 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const role = await loadRole(slug);
   if (!role) return { title: 'Role not found', robots: { index: false } };
-  return {
+  return publicPageMetadata({
     title: `${role.name} learning path`,
     description: `${plural(role.stages.length, 'stage')} to prepare for ${role.name} roles, with videos, reading, and practice checkpoints.`,
-    alternates: { canonical: `/corporate/prepare/${role.slug}` },
-  };
+    pathname: `/corporate/prepare/${role.slug}`,
+    origin: process.env.SITE_URL,
+  });
 }
 
 export default async function CorporateRolePage({ params }: Props) {
@@ -37,7 +40,7 @@ export default async function CorporateRolePage({ params }: Props) {
   ]);
   if (!role) notFound();
 
-  const roleId = roleIdFromSlug(role.slug);
+  const roleId = idFromRoleSlug(role.slug) ?? role.slug;
   const stageKeys = role.stages.map((stage) => stage.key);
   const totalJobs =
     roleList?.roles.find((entry) => entry.slug === role.slug)?.jobs ??

@@ -230,11 +230,12 @@ apply on the company's page. First version: two weeks from the go-ahead.
   verification and advertiser rules.
 - Profile lets signed-in users change both choices through `GET` and `PUT`
   `/api/interests`, and sign-in return paths now allow `/corporate/`.
-- **Release ordering:** both databases (primary and read copy) need migrations
-  `20261227180000_add_interest_tags` and
-  `20261227180100_backfill_government_tag` BEFORE new tags reach old code.
-  They are split because PostgreSQL cannot use a new enum value in the same
-  transaction that adds it.
+- **Release ordering:** the old code cannot read the new tag values. So:
+  apply the migrations (they only add values) to both databases; pause the
+  digest; deploy the API and worker; then run
+  `scripts/sql/backfill-government-tag.sql` on both databases; resume the
+  digest. Rolling back after that needs the new tags removed first. Do not send
+  corporate imports until the new worker is listening.
 
 ## First collector slice (27 December)
 

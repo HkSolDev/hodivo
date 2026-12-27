@@ -1,6 +1,7 @@
 'use client';
 
 // Local stage-completion state stored in localStorage under hodivo_corp_done.
+import { useState } from 'react';
 import { DONE_KEY, plural, stageDoneKey } from '@/lib/corporate/prepare';
 import { Icon } from '../shared/icons';
 import { useStoredList } from '../shared/use-stored-list';
@@ -76,21 +77,37 @@ export function StageDoneButton({
 }) {
   const { items, toggle } = useStoredList(DONE_KEY);
   const isDone = items.includes(entryKey);
+  const [announcement, setAnnouncement] = useState('');
   return (
-    <button
-      type="button"
-      className={
-        isDone
-          ? 'corp-button corp-prep-done-btn is-done'
-          : 'corp-button corp-button-quiet corp-prep-done-btn'
-      }
-      aria-pressed={isDone}
-      aria-label={
-        isDone ? `Mark ${stageTitle} as not done` : `Mark ${stageTitle} as done`
-      }
-      onClick={() => toggle(entryKey)}
-    >
-      {isDone ? 'Done ✓' : 'Mark done'}
-    </button>
+    <>
+      <button
+        type="button"
+        className={
+          isDone
+            ? 'corp-button corp-prep-done-btn is-done'
+            : 'corp-button corp-button-quiet corp-prep-done-btn'
+        }
+        aria-pressed={isDone}
+        aria-label={
+          isDone
+            ? `Mark ${stageTitle} as not done`
+            : `Mark ${stageTitle} as done`
+        }
+        onClick={() => {
+          if (toggle(entryKey)) {
+            setAnnouncement(
+              isDone
+                ? `${stageTitle} marked as not done.`
+                : `${stageTitle} marked as done.`,
+            );
+          }
+        }}
+      >
+        {isDone ? 'Done ✓' : 'Mark done'}
+      </button>
+      <span className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </span>
+    </>
   );
 }

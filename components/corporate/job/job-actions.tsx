@@ -2,9 +2,9 @@
 
 // Save and Apply. Government SaveJobButton uses different tables, so it is not
 // reused; both rules are the same: tracking needs an account, applying does not.
-import Link from 'next/link';
 import { useId, useRef } from 'react';
 import { SaveButton } from '../shared/save-button';
+import { CorporateSignInLink } from '../shared/sign-in-link';
 import { track, useTracking } from '../shared/tracking-provider';
 import { Icon } from '../shared/icons';
 
@@ -90,9 +90,9 @@ export function JobActions({
                 Sign in to keep a record of the jobs you apply to, so you do not
                 lose track or apply twice.
               </p>
-              <Link href="/sign-in" className="corp-button">
+              <CorporateSignInLink className="corp-button">
                 Sign in to track it
-              </Link>
+              </CorporateSignInLink>
               {renderApplyLink(true)}
               <form method="dialog">
                 <button className="corp-text-button">Cancel</button>

@@ -41,6 +41,10 @@
 .corp-prep-search:focus-within {
   border-color: var(--accent);
 }
+.corp-prep-search:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .corp-prep-search input {
   flex: 1 1 auto;
   min-width: 0;
@@ -51,7 +55,7 @@
   border: 0;
   color: var(--ink);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .corp-prep-search input:focus-visible {
   outline: none;
