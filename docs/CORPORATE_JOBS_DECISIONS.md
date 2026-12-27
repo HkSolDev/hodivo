@@ -106,6 +106,9 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - A video is stored once and placed in stages, each place with its own reason
   and level. A path is saved whole; what is dropped is retired, not deleted.
 
+- AI picks the videos for each stage, from community recommendations, the
+  YouTube API, using both; community picks alone if the API is down. Code confirms each video with YouTube before sending.
+
 ## Still open
 
 - The website must skip a stage whose videos are all hidden and has no reading.
