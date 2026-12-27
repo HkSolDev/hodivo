@@ -286,3 +286,5 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - The collection doc now lists what went wrong in the government automation, so
   the corporate one is built against it, and how roles are named, so one kind of
   work has one learning path.
+- `GET /api/internal/corporate-roles` now returns the whole learning path.
+  Saving retires what is left out, so adding one video could have wiped the rest.

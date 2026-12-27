@@ -308,8 +308,9 @@ Improve the path that exists; do not write it again:
   and add skills that new jobs ask for.
 - About 3 good videos make a stage enough, but this is not a limit. Add, replace
   or move one when a better video is found, placing it among the earlier ones.
-- Send the complete path, because anything left out is retired. **Until the
-  roles endpoint returns the whole path, never save over an existing one.** A frontend developer's stages are not a nurse's. The path belongs to
+- Send the complete path, because anything left out is retired. The roles call
+  returns it whole. Each video comes wrapped as `video` beside its `why` and
+  `tier`; send those values side by side, without `refreshedAt` or `hidden`. A frontend developer's stages are not a nurse's. The path belongs to
   the role, so every such job shows it and it stays after the job has gone.
 
 1. `GET /api/internal/corporate-roles` lists roles, their stages and videos.
@@ -386,6 +387,5 @@ read copy would not hear of it.
 Planned, not built (the automation must not assume them):
 
 - Reading a company's stored jobs before reading its pages.
-- Returning the whole learning path from `GET /api/internal/corporate-roles`.
 - Reporting a job that has gone, only after a complete read of the company.
 - Saving company size, website and country.
