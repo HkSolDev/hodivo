@@ -1,0 +1,32 @@
+[
+  {
+    "name": "GitLab",
+    "board": "gitlab",
+    "careersUrl": "https://about.gitlab.com/jobs/",
+    "domains": ["gitlab.com"]
+  },
+  {
+    "name": "Fin",
+    "board": "intercom",
+    "careersUrl": "https://fin.ai/careers",
+    "domains": ["fin.ai", "intercom.com"]
+  },
+  {
+    "name": "HelloFresh",
+    "board": "hellofresh",
+    "careersUrl": "https://careers.hellofresh.com/",
+    "domains": ["hellofresh.com", "hellofreshgroup.com"]
+  },
+  {
+    "name": "Monzo",
+    "board": "monzo",
+    "careersUrl": "https://monzo.com/careers",
+    "domains": ["monzo.com"]
+  },
+  {
+    "name": "Adyen",
+    "board": "adyen",
+    "careersUrl": "https://careers.adyen.com/",
+    "domains": ["adyen.com"]
+  }
+]

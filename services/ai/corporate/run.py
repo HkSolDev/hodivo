@@ -1,0 +1,258 @@
+"""CLI entry point for the corporate job collector."""
+
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from services.ai.corporate.checks import allowed_url, apply_url_matches_job, check_job, posted_within_days
+from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
+from services.ai.corporate.feed import USER_AGENT, fetch_board
+from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
+
+COMPANIES_PATH = Path(__file__).with_name("companies.json")
+OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "corporate"
+CACHE_PATH = OUTPUT_DIR / "cache.json"
+LOCATIONS_PATH = OUTPUT_DIR / "locations.json"
+LOCATION_KEYS = ("countryCode", "region", "city")
+
+
+class _AllowedRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, domains):
+        self.domains = domains
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        resolved = urllib.parse.urljoin(req.full_url, newurl)
+        if not allowed_url(resolved, self.domains):
+            raise urllib.error.URLError(f"redirect host not allowed: {resolved}")
+        return super().redirect_request(req, fp, code, msg, headers, resolved)
+
+
+def check_apply_link(url, domains, board, job_id, timeout=15):
+    """Confirm the apply link opens via HEAD/GET and ends on an allowed URL matching board and job_id."""
+    if not allowed_url(url, domains):
+        return False, "applyUrl host is not allowed"
+    opener = urllib.request.build_opener(_AllowedRedirectHandler(domains))
+    for method in ("HEAD", "GET"):
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method=method)
+        try:
+            with opener.open(req, timeout=timeout) as resp:
+                if not (200 <= resp.status < 400):
+                    return False, f"applyUrl returned HTTP {resp.status}"
+                reason = apply_url_matches_job(resp.geturl(), domains, board, job_id)
+                if reason:
+                    return False, reason
+                return True, ""
+        except urllib.error.HTTPError as err:
+            if method == "HEAD" and err.code in (308, 400, 403, 405, 501):
+                continue
+            return False, f"applyUrl returned HTTP {err.code}"
+        except (OSError, ValueError, urllib.error.URLError) as err:
+            return False, f"applyUrl check failed: {err}"
+    return False, "applyUrl check failed"
+
+
+def load_json_file(path, default):
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        print(f"warning: could not read {path}: {err}")
+        return default
+
+
+def write_json_atomic(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, ensure_ascii=False, indent=2)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def cache_key(company, posting, version=None):
+    """A renamed company or a changed job or prompt is read again."""
+    prompt_id = version if version is not None else prompt_hash()
+    return f"{company['board']}:{company['name']}:{posting['employerJobId']}:{posting.get('updatedAt') or posting['postedDate']}:{prompt_id}"
+
+
+def location_store_key(board, posting):
+    return json.dumps([board, str(posting["employerJobId"]), posting.get("location") or ""])
+
+
+def apply_saved_location(job, saved):
+    """Overwrite countryCode, region and city on job to match an earlier run."""
+    for key in LOCATION_KEYS:
+        if key in saved:
+            job[key] = saved[key]
+        else:
+            job.pop(key, None)
+
+
+def record_location(locations, key, index, cleaned):
+    """Store cleaned location fields at position `index` if not already saved."""
+    slots = locations.get(key)
+    if not isinstance(slots, list):
+        slots = []
+        locations[key] = slots
+    if index < len(slots) and isinstance(slots[index], dict):
+        return False
+    while len(slots) <= index:
+        slots.append(None)
+    slots[index] = {k: cleaned[k] for k in LOCATION_KEYS if isinstance(cleaned.get(k), str) and cleaned[k].strip()}
+    return True
+
+
+def select_companies(companies, name_filter):
+    if not name_filter:
+        return companies
+    needle = name_filter.strip().lower()
+    return [c for c in companies if c["name"].lower() == needle or c["board"].lower() == needle]
+
+
+def main(argv=None):
+    # Remove secrets from the environment before any AI subprocess can inherit them.
+    token = os.environ.pop("INGEST_TOKEN", "")
+    os.environ.pop("INGEST_TOKEN_FILE", None)
+
+    parser = argparse.ArgumentParser(description="Collect fresh corporate jobs from Greenhouse feeds.")
+    parser.add_argument("--days", type=int, default=3, help="Max posting age in days (default: 3).")
+    parser.add_argument("--per-company", type=int, default=3, help="Max postings per company (default: 3).")
+    parser.add_argument("--company", default="", help="Only run one company by name or board.")
+    parser.add_argument("--publish", action="store_true", help="POST ready jobs to local HODIVO_API.")
+    args = parser.parse_args(argv)
+
+    api = require_local_api() if args.publish else None
+    if args.publish and not token:
+        raise SystemExit("INGEST_TOKEN is required with --publish")
+
+    companies = select_companies(json.loads(COMPANIES_PATH.read_text(encoding="utf-8")), args.company)
+    if not companies:
+        raise SystemExit(f"No company matched {args.company!r}")
+
+    roles = []
+    if args.publish:
+        roles = fetch_roles(api, token)
+    elif token:
+        try:
+            roles = fetch_roles(token=token)
+        except ValueError as err:
+            print(f"warning: skipping role fetch: {err}")
+
+    version = prompt_hash()
+    cache = load_json_file(CACHE_PATH, {})
+    if not isinstance(cache, dict):
+        cache = {}
+    locations = load_json_file(LOCATIONS_PATH, {})
+    if not isinstance(locations, dict):
+        locations = {}
+    ready, held, skipped, failures, link_cache = [], [], [], [], {}
+    consecutive_ai_failures = 0
+    stopped_early = False
+
+    for company in companies:
+        if stopped_early:
+            break
+        try:
+            postings = fetch_board(company["board"])
+        except Exception as err:
+            msg = f"{company['name']}: feed read failed ({err})"
+            print(f"skip: {msg}")
+            skipped.append(msg)
+            continue
+
+        fresh = [p for p in postings if posted_within_days(p["postedDate"], args.days)]
+        fresh.sort(key=lambda p: p["postedDate"], reverse=True)
+        chosen = fresh[: max(0, args.per_company)]
+        print(f"{company['name']}: {len(postings)} dated, {len(fresh)} within {args.days}d, checking {len(chosen)}")
+
+        for posting in chosen:
+            page_text = format_page_text(company, posting)
+            key = cache_key(company, posting, version)
+            if key in cache:
+                entries = cache[key]
+                print(f"  cached: {posting['employerTitle']} ({posting['employerJobId']})")
+            else:
+                try:
+                    entries = extract_and_check(company, posting, roles, failures)
+                except RuntimeError as err:
+                    consecutive_ai_failures += 1
+                    held.append(
+                        {
+                            "job": {"company": company["name"], "employerJobId": posting["employerJobId"], "employerTitle": posting["employerTitle"], "sourceUrl": posting["url"]},
+                            "reasons": [f"AI failed: {err}"],
+                        }
+                    )
+                    if consecutive_ai_failures >= 2:
+                        print("stopping: both AIs failed twice in a row")
+                        stopped_early = True
+                        break
+                    continue
+                except Exception as err:
+                    held.append(
+                        {
+                            "job": {"company": company["name"], "employerJobId": posting["employerJobId"], "employerTitle": posting["employerTitle"], "sourceUrl": posting["url"]},
+                            "reasons": [f"extraction error: {err}"],
+                        }
+                    )
+                    continue
+                consecutive_ai_failures = 0
+                if not any(str(p).startswith("checker failed") for e in entries for p in e.get("problems", [])):
+                    cache[key] = entries
+                    write_json_atomic(CACHE_PATH, cache)
+
+            loc_key = location_store_key(company["board"], posting)
+            saved_locs = locations.get(loc_key) if isinstance(locations.get(loc_key), list) else []
+            for idx, entry in enumerate(entries):
+                raw_job = dict(entry["job"]) if isinstance(entry.get("job"), dict) else entry.get("job")
+                if isinstance(raw_job, dict) and raw_job and idx < len(saved_locs) and isinstance(saved_locs[idx], dict):
+                    apply_saved_location(raw_job, saved_locs[idx])
+                cleaned, code_reasons = check_job(raw_job, page_text, company["domains"], days=args.days)
+                reasons = list(dict.fromkeys(code_reasons + [str(p) for p in entry.get("problems", []) if str(p).strip()]))
+                if reasons:
+                    held.append({"job": cleaned, "reasons": reasons})
+                    continue
+                apply_url = cleaned["applyUrl"]
+                link_key = (apply_url, company["board"], cleaned["employerJobId"])
+                if link_key not in link_cache:
+                    link_cache[link_key] = check_apply_link(apply_url, company["domains"], company["board"], cleaned["employerJobId"])
+                ok, link_reason = link_cache[link_key]
+                if not ok:
+                    held.append({"job": cleaned, "reasons": [link_reason]})
+                    continue
+                if record_location(locations, loc_key, idx, cleaned):
+                    write_json_atomic(LOCATIONS_PATH, locations)
+                ready.append(cleaned)
+
+    now = datetime.now(timezone.utc)
+    out_path = OUTPUT_DIR / f"{now.strftime('%Y%m%dT%H%M%SZ')}.json"
+    report = {
+        "createdAt": now.isoformat(),
+        "published": args.publish,
+        "stoppedEarly": stopped_early,
+        "ready": ready,
+        "held": held,
+        "skippedCompanies": skipped,
+        "aiFailures": failures,
+    }
+    write_json_atomic(out_path, report)
+    print(f"wrote {out_path}: {len(ready)} ready, {len(held)} held, {len(skipped)} skipped")
+
+    if args.publish and ready:
+        publish_jobs(ready, api, token)
+
+
+if __name__ == "__main__":
+    main()

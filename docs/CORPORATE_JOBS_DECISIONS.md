@@ -236,6 +236,22 @@ apply on the company's page. First version: two weeks from the go-ahead.
   They are split because PostgreSQL cannot use a new enum value in the same
   transaction that adds it.
 
+## First collector slice (27 December)
+
+| Decision                                                                                        | Why                                                                                               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Prompts are read at runtime from `docs/CORPORATE_JOBS_COLLECTION.md`                            | Keeps one source of truth; prompt edits never drift from the script                               |
+| First slice reads Greenhouse feeds only (`companies.json`: 5 companies)                         | Validates the pipeline with structured, low-risk feeds before scraping arbitrary pages            |
+| Undated jobs are skipped in this slice                                                          | First-full-read state tracking belongs in a later slice                                           |
+| Partial or failed feed reads raise and skip that company                                        | Prevents incomplete reads from looking valid                                                      |
+| Code overrides company, job ID, employer title, source/apply links and posted date              | Identity and source facts come from the feed, never the AI                                        |
+| AGY extracts (Codex fallback); Codex checks (AGY fallback); stops after 2 double failures       | Two model families reduce blind spots; stopping avoids burning runs during usage limits           |
+| AI results are cached atomically per `board:jobId:updated_at` in `outputs/corporate/cache.json` | Reruns cost no AI calls and crashes lose little work                                              |
+| Publish checks refuse any API host outside `localhost`/`127.0.0.1`                              | Keeps this first slice isolated to local testing                                                  |
+| Apply links are checked via HEAD/GET with redirect host checks against company/`greenhouse.io`  | Ensures links open and stay on trusted domains before marking jobs ready                          |
+| One correction round runs when the checker reports problems; cache key hashes prompts           | Lets the extractor fix real gaps once; holds only if issues remain; refreshes on edits            |
+| No-search Codex, token env cleared, no publish redirects, apply id/board check, saved places    | AI tools can still read local files, so this must be solved before it runs unattended on a server |
+
 ## Left for V1
 
 - "Report a problem" on the job page.

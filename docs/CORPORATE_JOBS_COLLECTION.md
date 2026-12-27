@@ -32,7 +32,10 @@ pages. Use the company's job feed when it has one, otherwise read its page.
 5. A job ID or page address we already have, for the same city, is the same job.
    A new job ID is always a new job. Where neither settles it, the AI compares
    the job with the company's stored jobs and decides.
-6. One AI extracts, a different AI checks.
+6. One AI extracts, a different AI checks. If the checker reports problems,
+   send the extractor the same prompt with its earlier record and those
+   problems to fix only what the page supports, reapply code overrides, and
+   check once more. Hold the job only if problems remain.
 7. Send the result to the backend, which saves it, marks jobs gone from the
    page as removed, and marks jobs expired 14 days after we first published
    them. An edit never restarts the 14 days.
@@ -155,11 +158,16 @@ saved.
 
 ## Instruction for the checking AI
 
-> You are given the page text and the extracted record. Report every value the
-> page does not support, and every stated value the record left out,
-> especially pay, dates, places, remote limits and must-have against
-> good-to-have, and every value over its length limit. Do not fill anything in
-> yourself.
+> You are given the page text and the extracted record. Report only wrong or
+> unsupported values, and missed facts that change a decision (pay, dates,
+> places, remote limits, experience, must-have against good-to-have). Do not
+> fill anything in yourself.
+>
+> - The summary is 3 to 5 short points and need not repeat everything.
+> - Do not judge lengths; code does.
+> - `field`, `workMode`, `remoteScope`, `salaryPeriod`, `employmentType` and
+>   `role` are our own labels, so judge meaning, not wording.
+> - SEO text need not list every city.
 
 ## Checks by code
 
