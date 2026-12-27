@@ -24,6 +24,21 @@ class RotationTest(unittest.TestCase):
             self.assertEqual(failed[0], ["Bihar"])
             self.assertEqual(json.loads(rotate.CURSOR.read_text())["next"], 40 % len(rotate.STATES))
 
+    def test_a_failed_state_runs_first_next_cycle_and_only_once(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(rotate, "CURSOR", pathlib.Path(folder) / "c.json"):
+            seen = []
+
+            def run(target, _args):
+                seen.append(target)
+                return target != "Bihar"
+
+            args = argparse.Namespace(states=5)
+            rotate.cycle(args, run)
+            del seen[:]
+            rotate.cycle(args, run)
+            self.assertEqual(seen[:2], [rotate.NATIONAL, "Bihar"])
+            self.assertEqual(json.loads(rotate.CURSOR.read_text()), {"next": 10, "retry": []})
+
     def test_a_damaged_cursor_starts_again(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(rotate, "CURSOR", pathlib.Path(folder) / "c.json"):
             rotate.CURSOR.write_text("not json")

@@ -14,10 +14,15 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1
 
 MUSE_URL = "https://api.meta.ai/v1/responses"
 
+# Unattended AGY cannot approve a command: it is denied and prints nothing, yet exits 0.
+# Allowing commands instead would let a hostile web page run them.
+NO_COMMANDS = ("Use only your web search and page reading tools. Never run terminal commands, scripts or code; "
+               "if a page will not open, skip it.\n\n")
+
 class Client:
     def __init__(self, gkey, mkey, skey, budget):
         self.gkey, self.mkey, self.skey, self.budget = gkey, mkey, skey, budget
-        self.cost, self.failures, self.stopped, self.agy_calls = 0.0, [], False, 0
+        self.cost, self.failures, self.stopped, self.agy_calls, self.unanswered = 0.0, [], False, 0, 0
 
     def scrub(self, msg):
         s = str(msg)
@@ -85,9 +90,10 @@ class Client:
         cwd = tempfile.mkdtemp()
         answer = os.path.join(cwd, "answer.txt")
         runners = (
-            ("agy", ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "5m", "-p", prompt]),
+            ("agy", ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "5m", "-p", NO_COMMANDS + prompt]),
             ("codex", ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", answer, prompt]),
         )
+        answered = False
         try:
             for name, cmd in runners:
                 if name == "agy":
@@ -98,11 +104,14 @@ class Client:
                         raise RuntimeError((r.stderr or r.stdout or f"exit {r.returncode}")[-300:])
                     out = pathlib.Path(answer).read_text(encoding="utf-8") if name == "codex" else r.stdout
                     rows = parse_json(out, want_array=True)
+                    answered = True
                     if rows:
                         return rows
                     raise RuntimeError("empty list")
                 except Exception as e:
                     self.failures.append({"step": "search_" + name, "error": self.scrub(e)[:300]})
+            # An empty list is an answer; only no answer at all counts as a failed search.
+            self.unanswered += not answered
             return []
         finally:
             shutil.rmtree(cwd, ignore_errors=True)
@@ -130,7 +139,7 @@ def run(cmd, prompt, answer=None):
             raise RuntimeError(f"{cmd.__name__}: {e}") from e
 
 def agy(prompt, out):
-    return ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "9m", "-p", prompt]
+    return ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "9m", "-p", NO_COMMANDS + prompt]
 
 def codex(prompt, out):
     return ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", str(out), prompt]

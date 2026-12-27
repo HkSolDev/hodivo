@@ -31,7 +31,7 @@ def main():
     trends = fetch_trends(client)
     jobs = [{"id": str(j["id"]), "postName": j.get("postName"), "organization": j.get("organization")} for j in fetch_catalogue()]
     failures = list(client.failures)
-    found = find(owner, rules["FIND"], args.today, trends, jobs, failures)
+    found = find(owner, rules["FIND"], args.today, trends, jobs, failures, rules["TREND"])
     kept, rejected = check(found, rules["CHECK"], args.today, failures)
     try:
         fresh = new_only(kept, published_updates())
