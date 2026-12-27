@@ -261,3 +261,25 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Changed after review: once someone sets the email boxes (EMAIL_CHOSEN),
   sign-in and saving never change them. An account with no section tag still
   gets government email. Only job pages set the section cookie.
+
+## Search discovery (27 December)
+
+- Corporate pages are listed in `llms.txt` and allowed in robots rules.
+- The sync worker sends IndexNow only pages whose content changed. A job kept
+  out of search, or a role with nothing to show, is not sent.
+- A failed send never fails a sync, and is not retried yet.
+- Known gap: a shared video or a changed job can also change other role and job
+  pages, and those are not sent. The sitemap still lists them.
+
+## Automation plan (27 December)
+
+- AI reads career pages; no scraper per site. Code reads a job feed where one
+  exists. The owner thinks AI reads varied pages better.
+- The owner's city list is in `services/ai/corporate/cities.json`, in four daily
+  runs. Testing starts with Bengaluru.
+- The server team is Codex, Kiro, AGY and OpenCode, not Claude, each task with
+  fallbacks on other tools.
+- One learning path per role, improved over time. About 3 videos a stage is a
+  guide, not a limit.
+- A failure never stops a run. SQLite holds the retry list: it ships with
+  Python, so nothing new is installed.

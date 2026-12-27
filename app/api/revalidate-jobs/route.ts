@@ -9,6 +9,7 @@ import type { JobFilters } from '@/frontend/public-job-filters';
 import { isSafeJobId } from '@/components/jobs/job-sharing';
 import { paperHubCacheTag } from '@/components/papers/papers-data';
 import {
+  parseCorporateRevalidationQuery,
   parseExamUpdateRevalidationQuery,
   parseMockTestRevalidationQuery,
   parsePaperRevalidationQuery,
@@ -47,20 +48,24 @@ export async function POST(request: Request) {
   if (params.has('scope')) {
     const scope = params.get('scope');
     const paths =
-      scope === 'mock-tests'
-        ? parseMockTestRevalidationQuery(params)
-        : scope === 'exam-updates'
-          ? parseExamUpdateRevalidationQuery(params)
-          : parsePaperRevalidationQuery(params);
+      scope === 'corporate'
+        ? parseCorporateRevalidationQuery(params)
+        : scope === 'mock-tests'
+          ? parseMockTestRevalidationQuery(params)
+          : scope === 'exam-updates'
+            ? parseExamUpdateRevalidationQuery(params)
+            : parsePaperRevalidationQuery(params);
     if (!paths) {
       return Response.json(
         {
           error:
-            scope === 'mock-tests'
-              ? 'Invalid mock-test revalidation parameters.'
-              : scope === 'exam-updates'
-                ? 'Invalid exam-update revalidation parameters.'
-                : 'Invalid paper revalidation parameters.',
+            scope === 'corporate'
+              ? 'Invalid corporate revalidation parameters.'
+              : scope === 'mock-tests'
+                ? 'Invalid mock-test revalidation parameters.'
+                : scope === 'exam-updates'
+                  ? 'Invalid exam-update revalidation parameters.'
+                  : 'Invalid paper revalidation parameters.',
         },
         { status: 400, headers: { 'cache-control': 'no-store' } },
       );

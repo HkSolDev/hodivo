@@ -25,6 +25,7 @@ const MAX_ATTEMPTS = 3;
 const PRIVATE_PATH_PREFIXES = [
   '/profile',
   '/saved',
+  '/corporate/saved',
   '/results',
   '/sign-in',
   '/auth/',

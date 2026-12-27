@@ -147,6 +147,7 @@ await test('copying a role to the read database never deletes', async () => {
     corporateRole: {
       findUnique: async () => ({
         id: 'r1',
+        name: 'Developer',
         stages: [
           {
             id: 's1',
@@ -160,7 +161,7 @@ await test('copying a role to the read database never deletes', async () => {
   // No delete functions exist here, so a delete would throw.
   const tx = {
     $executeRaw: log('lock'),
-    corporateRole: { createMany: log('role') },
+    corporateRole: { findUnique: async () => null, createMany: log('role') },
     corporateRoleStage: { upsert: log('stage') },
     corporateVideo: { upsert: log('video') },
     corporateStageVideo: { upsert: log('placement') },

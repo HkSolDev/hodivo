@@ -105,7 +105,7 @@ await test('the read copy is locked before reading, and drops deleted rows', asy
   const log = (name: string) => async () => calls.push(name);
   let company: object | null = {
     id: 'c1',
-    jobs: [{ id: 'j1', role: { id: 'r1' } }],
+    jobs: [{ id: 'j1', slug: 'job-one', indexable: false, role: { id: 'r1' } }],
   };
   const master = {
     corporateCompany: {
@@ -115,6 +115,7 @@ await test('the read copy is locked before reading, and drops deleted rows', asy
   const tx = {
     $executeRaw: log('lock'),
     corporateCompany: {
+      findUnique: async () => null,
       upsert: log('company'),
       deleteMany: log('dropCompany'),
     },

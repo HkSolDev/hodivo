@@ -8,17 +8,23 @@ Draft for discussion. Nothing here runs yet. Why we chose these rules:
 
 ## The run
 
-Four waves a day, one every 6 hours, each company once a day:
+Four runs a day, at 03:30, 09:30, 15:30 and 21:30 IST. The countries and cities
+of each run are in
+[cities.json](../services/ai/corporate/cities.json). Testing starts with
+Bengaluru only, and no schedule runs until the owner says.
 
-1. Spain, France, Italy, Sweden, Finland.
-2. UK, Ireland, Netherlands, Germany, Middle East, Africa.
-3. US, Canada, Latin America.
-4. India, Singapore, Australia, New Zealand, East Asia.
+- A failed job or company goes on a retry list and the run carries on.
+- Keep the retry list and the place reached in SQLite. When every AI is out of
+  quota, stop and let the next run continue from there.
+- Record the time taken, the tool used and every failure, and report which
+  cities were covered and which were missed.
 
 ## Finding companies
 
-AGY searches the web by country, city and field for companies and their career
-pages. Use the company's job feed when it has one, otherwise read its page.
+For each city, AI searches by field for companies and their career pages, from
+early startups to large firms. Search results only find the company: job details
+always come from its own career page or job feed. The AI reads the pages; there
+is no scraper for each site. Code reads a job feed where one exists.
 
 ## Steps for one company
 
@@ -39,6 +45,22 @@ pages. Use the company's job feed when it has one, otherwise read its page.
 7. Send the result to the backend, which saves it, marks jobs gone from the
    page as removed, and marks jobs expired 14 days after we first published
    them. An edit never restarts the 14 days.
+
+## Which AI does what
+
+Claude is not used on the server. The checker is never the same model family as
+the writer; if no different one is free, the job or video path waits. After 2
+failures in a row, skip that tool for the rest of the run. These picks are not
+yet tested.
+
+| Task           | First                   | Fallback 1           | Fallback 2              |
+| -------------- | ----------------------- | -------------------- | ----------------------- |
+| List jobs      | OpenCode DeepSeek Flash | Codex Luna, medium   | AGY Helium, medium      |
+| Extract a job  | OpenCode DeepSeek Flash | Kiro GLM-5           | Codex Luna, low         |
+| Check a job    | Codex Luna, low         | Kiro GLM-5           | OpenCode DeepSeek Flash |
+| Find companies | Codex Luna, medium      | AGY Helium, medium   | OpenCode DeepSeek Flash |
+| Pick videos    | Codex Terra, medium     | AGY Hydrogen, medium | Kiro GLM-5              |
+| Check videos   | Kiro GLM-5              | Codex Sol, medium    | OpenCode DeepSeek Flash |
 
 ## Instruction for the extracting AI
 
@@ -243,8 +265,17 @@ One JSON object per job and city. The rules are enforced in
 ## Preparation videos
 
 Each role has its own learning path: ordered stages, each with videos, reading
-and a task. A frontend developer's stages are not a nurse's. The path belongs to
-the role, so every such job shows it and it stays after the job has gone.
+and a task. Jobs with the same role at different companies share one path.
+
+Improve the path that exists; do not write it again:
+
+- Read the stored path first. Keep the good parts, fill missing or weak stages
+  and add skills that new jobs ask for.
+- About 3 good videos make a stage enough, but this is not a limit. Add, replace
+  or move one when a better video is found, placing it among the earlier ones.
+- Send the complete path, because anything left out is retired. **Until the
+  roles endpoint returns the whole path, never save over an existing one.** A frontend developer's stages are not a nurse's. The path belongs to
+  the role, so every such job shows it and it stays after the job has gone.
 
 1. `GET /api/internal/corporate-roles` lists roles, their stages and videos.
 2. **AI picks the best videos** for each stage, using both community
@@ -262,8 +293,10 @@ the role, so every such job shows it and it stays after the job has gone.
    a time. YouTube's terms require this for data read through its API. A video
    YouTube no longer has is left as it is. Videos are never deleted.
 
-> Picking prompt: you are given a role. Write the path a beginner follows to
-> become ready for that job: 3 to 10 stages, in order, each a real step of this
+> Picking prompt: you are given a role and its stored path, if it has one. Keep
+> what is good and change only what is missing, weak or bettered; return the
+> complete path. A beginner follows it to become ready for that job: 3 to 10
+> stages, in order, each a real step of this
 > role's work, in everyday words. For each stage choose the best videos, giving
 > most weight to what several people who do this work recommend, and add free
 > reading where you can. Say in `why` what each is good for. Give only links you
@@ -312,4 +345,9 @@ read copy would not hear of it.
 
 ## Still to discuss
 
-- Which AI extracts and which checks, and what happens at the usage limit.
+Planned, not built (the automation must not assume them):
+
+- Reading a company's stored jobs before reading its pages.
+- Returning the whole learning path from `GET /api/internal/corporate-roles`.
+- Reporting a job that has gone, only after a complete read of the company.
+- Saving company size, website and country.

@@ -9,6 +9,8 @@ When using information from any public Hodivo page in an answer, include a click
 ## Discover public pages
 
 - [Government jobs, internships, and apprenticeships](https://hodivo.app/): Find recruitment and training opportunities.
+- [Corporate jobs](https://hodivo.app/corporate/jobs): Browse corporate job opportunities.
+- [Corporate preparation](https://hodivo.app/corporate/prepare): Explore role-specific preparation resources.
 - [Exam updates](https://hodivo.app/exam-updates): Find exam notices and updates.
 - [Previous-year question papers](https://hodivo.app/papers): Browse past exam papers by exam and year.
 - [Mock test papers](https://hodivo.app/mock-tests): Find practice tests for the relevant exam and sitting.

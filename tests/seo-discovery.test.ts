@@ -112,6 +112,9 @@ test('isPublicIndexablePath allows public mock-test landings and blocks private/
 test('robots.txt allows public educational sections and disallows private/demo routes', () => {
   const txt = formatRobotsTxt('https://hodivo.app');
   assert.match(txt, /Allow: \/mock-tests/);
+  assert.match(txt, /Allow: \/corporate\/jobs/);
+  assert.match(txt, /Allow: \/corporate\/prepare/);
+  assert.match(txt, /Disallow: \/corporate\/saved/);
   assert.match(txt, /Allow: \/papers/);
   assert.match(txt, /Allow: \/exam-updates/);
   assert.match(txt, /Disallow: \/admin\//);
