@@ -11,8 +11,18 @@ stamp=$(date +%Y%m%d-%H%M%S)
 log="$home/hodivo-logs/digest-$stamp.log"
 db="$home/hodivo-data/email-digest.sqlite"
 export DIGEST_DB_PATH="$db"
+send() {
+  node --env-file=.env --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/email-digest/sender/run.ts --send >>"$log" 2>&1
+}
 status=0
-node --env-file=.env --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/email-digest/sender/run.ts --send >>"$log" 2>&1 || status=$?
+send || {
+  # One retry, an hour later. Safe: everyone is recorded before their email goes out,
+  # so this run only reaches people the first one did not.
+  echo "failed; trying again in one hour" >>"$log"
+  sleep 3600
+  . deployment/old-server/wait-for-network.sh
+  send || status=$?
+}
 # Backed up even after a partly failed run: it still holds who was mailed.
 if [ -f "$db" ]; then
   cp "$db" "$home/hodivo-data/email-digest-$stamp.sqlite"
