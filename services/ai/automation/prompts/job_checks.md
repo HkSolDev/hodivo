@@ -13,7 +13,7 @@ Extra rules for this unattended run. They override anything above about review, 
 - Structured fields hold values only. Put explanations in a conditions or notes field.
 - If a post is postponed, cancelled or withdrawn, keep that word at the end of its postName.
 - Return ONE JSON object {"bundle": <one bundle>, "sources": {"field path": "url"}}. Unknown = null.
-- seoTitle: at most 60 characters, no "| Hodivo". Never write or import anything.
+- seoTitle: at most 60 characters, no "| Hodivo". Write it as a student searches: employer short name, post, year, number of posts, such as "IIT Delhi Administrative Assistant 2026 – 39 Posts". If two jobs would share it, add the project or the last date. Leave out any number the notice does not state. Never write or import anything.
 
 ## CHECK
 

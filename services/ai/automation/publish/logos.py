@@ -4,6 +4,8 @@ import json
 import urllib.request
 from services.ai.automation.publish.find_logo import find_logo
 from services.ai.automation.publish.hold_rules import hold_back, hold_blank
+from services.ai.automation.publish.live_titles import live_titles
+from services.ai.automation.publish.titles import distinct_titles
 
 SITE = "https://hodivo.app"
 
@@ -54,5 +56,12 @@ def prepare(path, today):
                 logo = found if usable_logo(found) else None
             post["departmentLogoPath"] = logo
     data["bundles"] = [b for b in data["bundles"] if b["posts"]]
+    # A title clash is cosmetic: a slow site must not stop jobs from publishing.
+    try:
+        taken = live_titles(get, SITE)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"live titles unavailable: {error}")
+        taken = {}
+    distinct_titles([post for b in data["bundles"] for post in b["posts"]], taken)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     return sum(len(b["posts"]) for b in data["bundles"])

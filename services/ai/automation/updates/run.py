@@ -8,7 +8,9 @@ from services.ai.automation.ai_runners import Client
 from services.ai.automation.collect.site_catalogue import fetch_catalogue, load_env
 from services.ai.automation.collect.trends import fetch_trends
 from services.ai.automation.updates.check import check
+from services.ai.automation.updates.dedupe import new_only
 from services.ai.automation.updates.find import find
+from services.ai.automation.updates.published import published_updates
 from services.ai.automation.updates.relate import relate
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
@@ -31,6 +33,12 @@ def main():
     failures = list(client.failures)
     found = find(owner, rules["FIND"], args.today, trends, jobs, failures)
     kept, rejected = check(found, rules["CHECK"], args.today, failures)
+    try:
+        fresh = new_only(kept, published_updates())
+        print(f"already on the site: {len(kept) - len(fresh)}")
+        kept = fresh
+    except (OSError, ValueError) as error:
+        print(f"could not read published updates: {error}")
     out = pathlib.Path(args.out)
     out.write_text(json.dumps({"updates": kept}, ensure_ascii=False, indent=2) + "\n")
     out.with_name(out.stem + ".relations.json").write_text(json.dumps(relate(kept, rules["RELATE"], jobs, failures), ensure_ascii=False, indent=2) + "\n")
