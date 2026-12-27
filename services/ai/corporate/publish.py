@@ -37,7 +37,8 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 
 def _request_json(url, token, method="GET", payload=None, timeout=30):
-    headers = {"Authorization": f"Bearer {token}"}
+    # Cloudflare refuses Python's default User-Agent (error 1010), so say who we are.
+    headers = {"Authorization": f"Bearer {token}", "User-Agent": "hodivo-collector/1.0"}
     data = None
     if payload is not None:
         headers["Content-Type"] = "application/json"

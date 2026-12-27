@@ -30,7 +30,7 @@ case ${1-} in
     # Two processes follow, each with its own cap, so this is 0.50 USD a run.
     export CORPORATE_GEMINI_BUDGET=0.25
     log="$home/hodivo-logs/corporate-$(date +%Y%m%d-%H%M%S).log"
-    python3 -m services.ai.corporate.run --days 30 --per-company 5 --publish >"$log" 2>&1 || :
+    python3 -m services.ai.corporate.run --days 3 --per-company 5 --publish >"$log" 2>&1 || :
     python3 -m services.ai.corporate.paths --missing 2 --publish >>"$log" 2>&1
     ;;
   *) echo "usage: $0 run|on|off|status" >&2; exit 2 ;;

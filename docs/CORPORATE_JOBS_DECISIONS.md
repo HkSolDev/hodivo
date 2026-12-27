@@ -367,3 +367,6 @@ The owner asked for it to run on its own and publish.
   correction, and only for a role with no path, so stored stages are not retired.
 - Code also drops experience years not written beside "years", and skips a job
   page that never names the job. A contact form had passed as a job.
+- First live publish (28 December 2026): Cloudflare refused Python's default
+  User-Agent (error 1010), so the collector names itself. The site accepts a new
+  job only if posted within 3 days, so the scheduled run now asks for 3, not 30.
