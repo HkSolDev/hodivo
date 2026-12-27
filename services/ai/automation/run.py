@@ -89,10 +89,12 @@ def main():
         parser.error("--state and --prompts are required")
 
     (ROOT / "outputs").mkdir(exist_ok=True)
-    # Two runs at once would publish the same job file twice and share one AI quota.
-    with open(ROOT / "outputs" / ".run_jobs.lock", "w") as lock:
+    # Retrying takes every waiting file, so it runs alone. Different areas may run side by side, never the same one twice.
+    area = "retry" if args.retry_pending else args.state.lower().replace(" ", "-")
+    with open(ROOT / "outputs" / ".run_jobs.lock", "w") as every, open(ROOT / "outputs" / f".run_jobs-{area}.lock", "w") as own:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(every, (fcntl.LOCK_EX if args.retry_pending else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+            fcntl.flock(own, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             sys.exit("another run is already working")
         run_locked(args)

@@ -72,6 +72,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - Before a paper is kept, code opens the PDF and gives a model its text, or a picture of page 1 if it is a scan. Code drops it only when those pages show another exam or year. A paper nobody could check is kept, as before, and counted as unchecked.
 
+- `rotate.py --parallel 2` runs two states side by side, after India has run alone. It is off by default: it spends the AI limits faster, and one full run has to show the jobs are no worse first.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
