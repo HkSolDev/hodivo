@@ -56,6 +56,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 - An empty exam update list after a failed runner is now a failed search, so the run says so.
 - Job sites are searched for every job, mainly to find the exact application page. The button never points at a job site.
 
+- Each of the top ten trends also gets its own update search, because one long prompt skipped most of them. A home page is refused as a notice link, even if that loses a real update.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
