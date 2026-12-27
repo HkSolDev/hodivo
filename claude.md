@@ -189,6 +189,10 @@ future frontend code alike. Not a backend-only rule.
 
 ## Comments
 
+- For corporate jobs work, comment every important decision or rule in the
+  code, and record what was decided, changed and why in
+  `docs/CORPORATE_JOBS_DECISIONS.md` in the same commit.
+
 - Default to no comments. Well-named functions/variables should explain
   themselves.
 - Only comment the WHY when it's non-obvious: a hidden constraint, a
