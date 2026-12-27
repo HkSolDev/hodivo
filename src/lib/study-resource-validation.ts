@@ -6,7 +6,8 @@ const MAX_ITEMS = 50;
 export type StudyRecommendationInput = {
   postId: string;
   title: string;
-  asin: string;
+  asin: string | null;
+  searchQuery: string | null;
   reason: string;
   position: number;
 };
@@ -39,7 +40,8 @@ export function validateStudyRecommendation(
   if (!isRecord(item)) {
     throw new ImportRequestError(400, 'Each item must be an object.');
   }
-  if (!isValidAsin(item.asin)) {
+  const asin = item.asin ?? null;
+  if (asin !== null && !isValidAsin(asin)) {
     throw new ImportRequestError(400, 'asin must be a valid Amazon ID.');
   }
   const position = item.position ?? 0;
@@ -54,7 +56,9 @@ export function validateStudyRecommendation(
   return {
     postId: text(item.postId, 'postId', 64),
     title: text(item.title, 'title', 200),
-    asin: item.asin.trim().toUpperCase(),
+    asin: asin === null ? null : asin.trim().toUpperCase(),
+    searchQuery:
+      asin === null ? text(item.searchQuery, 'searchQuery', 150) : null,
     reason: text(item.reason, 'reason', 300),
     position,
   };
