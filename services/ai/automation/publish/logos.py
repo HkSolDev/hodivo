@@ -4,6 +4,9 @@ import json
 import urllib.request
 from services.ai.automation.publish.find_logo import find_logo
 from services.ai.automation.publish.hold_rules import hold_back, hold_blank
+from services.ai.automation.publish.live_jobs import live_jobs
+from services.ai.automation.publish.same_notice import distinct_names, saved_name
+from services.ai.automation.publish.titles import distinct_titles
 
 SITE = "https://hodivo.app"
 
@@ -54,5 +57,17 @@ def prepare(path, today):
                 logo = found if usable_logo(found) else None
             post["departmentLogoPath"] = logo
     data["bundles"] = [b for b in data["bundles"] if b["posts"]]
+    # A slow site must not stop jobs from publishing: the importer still refuses what it cannot place.
+    try:
+        live = live_jobs(get, SITE)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"live jobs unavailable: {error}")
+        live = []
+    for bundle in data["bundles"]:
+        saved_name(bundle, live)
+        distinct_names(bundle["posts"])
+    taken = {str(j.get("seoTitle")).lower(): (str(j.get("postName")).lower(), str(j.get("organization")).lower())
+             for j in live if j.get("seoTitle")}
+    distinct_titles([post for b in data["bundles"] for post in b["posts"]], taken)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     return sum(len(b["posts"]) for b in data["bundles"])

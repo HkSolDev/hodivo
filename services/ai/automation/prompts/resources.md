@@ -16,6 +16,14 @@ Start with the recruiting body's official site and exam archive.
 Never a paper from a different exam. None found = empty list.
 Return ONLY {"papers":[{"title":str,"year":int,"stageOrPaper":str|null,"language":str|null,"questionPaperUrl":str,"answerKeyUrl":str|null}]}.
 
+## PAPERS_CHECK
+
+Another model says these PDFs are previous year papers or answer keys for this job. Open each PDF yourself.
+Keep a row only if the question paper is a real paper from a past exam of this same recruitment and post, for the stated year.
+Remove mock tests, model or sample papers, practice sets, syllabus files and papers of any other exam.
+Set answerKeyUrl to null unless it really is the answer key of that paper. Any host is fine if the file is genuine.
+Return ONLY {"papers":[the rows you confirmed, unchanged apart from corrected titles and years]}.
+
 ## PAPERS_RETRY
 
 This is a second search. Look beyond the recruiting body's site and exam archive. Search exam-preparation sites, public archives and candidate communities for direct PDFs of this exact exam. Keep the same output format and PDF requirements.
@@ -30,6 +38,12 @@ Write one request for every syllabus subject (at most 8, most exam-relevant firs
 - "relevanceLanguage": "hi" or "en", whichever has better teaching on this subject.
 - "videoDuration": "long" (over 20 minutes) for full lessons, "medium" (4 to 20) for a single tool or rule, "any" if unsure.
   Return ONLY {"queries":[{"q":str,"relevanceLanguage":str,"videoDuration":str}]}.
+
+## VIDEO_WEB
+
+The YouTube search limit is used up. Search the web for free YouTube lessons on these topics that students and exam communities recommend for this job.
+Give up to 3 full lesson videos per topic, only links you actually saw in a page or search result. Never write a link from memory.
+Return ONLY {"urls":[str]}.
 
 ## VIDEOS
 

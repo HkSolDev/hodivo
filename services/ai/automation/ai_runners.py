@@ -123,7 +123,7 @@ def run(cmd, prompt, answer=None):
         try:
             p = subprocess.run(cmd(prompt, out), input=None, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                               cwd=cwd, timeout=600, check=True)
+                               cwd=cwd, timeout=360, check=True)
             return parse(out.read_text() if answer and out.exists() else p.stdout)
         except Exception as e:
             raise RuntimeError(f"{cmd.__name__}: {e}") from e

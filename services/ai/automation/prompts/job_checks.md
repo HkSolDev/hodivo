@@ -9,11 +9,13 @@ Extra rules for this unattended run. They override anything above about review, 
 - Ages: give only the minimum and maximum. Leave category relaxation fields null.
 - If men and women have different limits, maxAge is the higher one, and eligibilityRules.age_rules lists each limit with its gender.
 - reviewedDetails.display_title: the post, its subject and the employer in plain words, under 80 characters, such as "Research Associate (Agriculture) – Disaster Management Project, CAZRI". Leave postName as the notice writes it.
+- reviewedDetails.post_code: the post number or code the notice prints for this post, such as "05", else null. Never number posts yourself.
+- source.name: the recruiter's full official name with no abbreviation in brackets.
 - departmentLogoPath: the recruiter's or parent body's logo file on upload.wikimedia.org, only if you found that exact file, else null.
 - Structured fields hold values only. Put explanations in a conditions or notes field.
 - If a post is postponed, cancelled or withdrawn, keep that word at the end of its postName.
 - Return ONE JSON object {"bundle": <one bundle>, "sources": {"field path": "url"}}. Unknown = null.
-- seoTitle: at most 60 characters, no "| Hodivo". Never write or import anything.
+- seoTitle: at most 60 characters, no "| Hodivo". Write it as a student searches: employer short name, post, year, number of posts, such as "IIT Delhi Administrative Assistant 2026 – 39 Posts". If two jobs would share it, add the project or the last date. Leave out any number the notice does not state. Never write or import anything.
 
 ## CHECK
 

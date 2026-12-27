@@ -66,7 +66,7 @@ class PendingTest(unittest.TestCase):
         self.assertEqual((temp.parent, destination), (self.file.parent, self.file))
         self.assertNotEqual(temp, destination)
         self.assertEqual(pending.read(), {"a.json": 0})
-        self.assertEqual(list(self.file.parent.iterdir()), [self.file])
+        self.assertEqual([p for p in self.file.parent.iterdir() if p.suffix != ".lock"], [self.file])
 
     def test_runs_in_the_same_second_use_distinct_outputs_and_queue_entries(self):
         def step(name, command):

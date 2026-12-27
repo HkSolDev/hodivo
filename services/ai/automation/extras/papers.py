@@ -1,10 +1,22 @@
 """Builds stable slugs for verified exam paper records."""
 
 import re
+from urllib.parse import urlparse
+from services.ai.automation.collect.site_catalogue import OFFICIAL_TLDS
 from services.ai.automation.extras.link_checks import pdf
 
 def slug(*parts):
     return re.sub(r"-+", "-", "-".join(re.sub(r"[^a-z0-9]+", "-", str(x or "").lower()).strip("-") for x in parts if x)).strip("-")[:100]
+
+
+def official(url):
+    host = (urlparse(url or "").hostname or "").lower()
+    return any(host.endswith("." + tld) for tld in OFFICIAL_TLDS)
+
+
+def links(url):
+    """The site previews any link; only a government or institute copy is also filed as official."""
+    return url, url if official(url) else None
 
 
 def validated_papers(rows, facts, dropped):
@@ -32,5 +44,7 @@ def validated_papers(rows, facts, dropped):
             if (key, paper_slug) in seen:
                 continue
             seen.add((key, paper_slug))
-            papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": item["questionPaperUrl"], "questionPaperReaderUrl": None, "answerKeyOfficialUrl": answer, "answerKeyReaderUrl": None, "answerKeyStatus": "NONE" if not answer else "FINAL" if re.search(r"\bfinal\b", title, re.I) else "PROVISIONAL", "isPublished": True})
+            paper_reader, paper_official = links(item["questionPaperUrl"])
+            answer_reader, answer_official = links(answer) if answer else (None, None)
+            papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": paper_official, "questionPaperReaderUrl": paper_reader, "answerKeyOfficialUrl": answer_official, "answerKeyReaderUrl": answer_reader, "answerKeyStatus": "NONE" if not answer else "FINAL" if re.search(r"\bfinal\b", title, re.I) else "PROVISIONAL", "isPublished": True})
     return papers

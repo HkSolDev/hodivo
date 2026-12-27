@@ -11,7 +11,7 @@ import sys
 import uuid
 if not __package__:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
-from services.ai.automation.publish import pending
+from services.ai.automation.publish import pending, video_backfill
 from services.ai.automation.publish.logos import prepare
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -24,14 +24,27 @@ def step(name, cmd):
     if done.returncode:
         sys.exit(f"{name} failed, nothing published")
 
+def attempt(name, cmd):
+    """Like step, but the run goes on: one rejected record must not strand everything after it."""
+    print(f"== {name}", flush=True)
+    done = subprocess.run(cmd, cwd=ROOT, timeout=3600, stdout=subprocess.PIPE, text=True)
+    print(done.stdout or "", end="", flush=True)
+    if done.returncode:
+        print(f"{name} had failures")
+    # The summary line means the server answered every item: its rejections are final.
+    return not done.returncode or "import complete:" in (done.stdout or "")
+
+
 def publish_jobs(ready):
-    step("publish", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
+    """Returns False if the upload itself failed, so the file stays queued for a retry."""
+    accepted = attempt("publish", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
                      "scripts/import-researched-jobs.mjs", ready, "--http", API])
     papers = ready.replace(".json", ".papers.json")
     # Papers are separate records with their own endpoint, sent after their jobs exist.
     if (ROOT / papers).exists() and json.loads((ROOT / papers).read_text())["papers"]:
-        step("publish papers", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
-                                "scripts/import-papers.mjs", papers, "--http", API])
+        accepted = attempt("publish papers", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
+                                "scripts/import-papers.mjs", papers, "--http", API]) and accepted
+    return accepted
 
 
 def upload_books(ready):
@@ -52,9 +65,10 @@ def retry_pending(today):
             if not pending.start(ready):
                 continue
             count = prepare(ROOT / ready, today)
-            if count:
-                publish_jobs(ready)
-            pending.done(ready)
+            if not count or publish_jobs(ready):
+                pending.done(ready)
+                if count:
+                    video_backfill.remember(ready)
             if count:
                 upload_books(ready)
         except (Exception, SystemExit) as error:
@@ -112,8 +126,9 @@ def run_locked(args):
                                   "--today", args.today, "--out", f"outputs/run-{stamp}-updates.json"], cwd=ROOT, timeout=3600)
     if updates and updates.returncode:
         print("exam updates failed; job files are not affected")
+    accepted = True
     if count and args.publish:
-        publish_jobs(ready)
+        accepted = publish_jobs(ready)
     elif count:
         print("not published (no --publish)")
     found_updates = f"outputs/run-{stamp}-updates.json"
@@ -121,14 +136,18 @@ def run_locked(args):
         step("publish updates", ["node", "--env-file=.env", "--no-network-family-autoselection",
                                  "services/ai/automation/publish/updates_import.mjs", found_updates, API])
     # Cleared before books: a slow book upload must not make published jobs go out again.
-    if args.publish:
+    if args.publish and accepted:
         pending.done(ready)
+        if count:
+            video_backfill.remember(ready)
     # Last, because books only add to jobs that are already live.
     if count and args.publish:
         upload_books(ready)
     # Reported at the end: exiting earlier skipped the exam updates, which do not depend on these jobs.
     if new and not count:
         sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
+    if not accepted:
+        sys.exit(f"upload did not finish; {ready} stays queued for a retry")
 
 
 if __name__ == "__main__":

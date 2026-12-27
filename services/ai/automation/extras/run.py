@@ -5,11 +5,13 @@ import concurrent.futures
 import datetime
 import json
 import os
+import time
 import pathlib
 import tempfile
 from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.extras.syllabus import validated_syllabus
 from services.ai.automation.extras.videos import candidates, picked_videos, queries
+from services.ai.automation.extras.web_videos import web_videos
 from services.ai.automation.extras.search import rows_for, search
 from services.ai.automation.collect.site_catalogue import load_env
 
@@ -17,6 +19,9 @@ HERE = pathlib.Path(__file__).resolve().parents[1]
 
 PROMPTS = {x.split("\n", 1)[0].strip(): x.split("\n", 1)[1].strip()
            for x in (HERE / "prompts/resources.md").read_text().split("\n## ")[1:]}
+
+# A slow job gives up on its remaining extras instead of holding up the others.
+TIME_LIMIT = 8 * 60
 
 OUTCOMES = ("found", "none_after_two_searches", "search_failed")
 
@@ -35,8 +40,13 @@ def process(index, bundle, today, only=None):
         result = {name: saved.get(name) or [] for name in result}
     counts = {"syllabus": 0, "cutoffs": 0, "papers": 0, "videos": 0, "study": 0}
     job_facts = "\nJob facts: " + json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
-    # Syllabus runs before videos because video search needs its topics.
-    for step in only or ("SYLLABUS", "PAPERS", "VIDEOS", "STUDY"):
+    # A job goes live with its videos, so they run before the time limit can cut them off.
+    # Syllabus is first because the video search needs its topics.
+    deadline = time.monotonic() + TIME_LIMIT
+    for step in only or ("SYLLABUS", "VIDEOS", "PAPERS", "STUDY"):
+        if time.monotonic() > deadline:
+            failures.append({"bundle": index, "step": step, "error": "time limit reached", "runnerFailures": []})
+            continue
         prompt = PROMPTS[step] + "\n\nToday: " + today + job_facts
         runner_failures, step_dropped = [], []
         error = None
@@ -49,7 +59,10 @@ def process(index, bundle, today, only=None):
                 ask = PROMPTS["VIDEO_QUERIES"] + job_facts + syllabus
                 written, _ = invoke(agy, codex, ask, runner_failures)
                 rows_for(written, "queries")
-                found = candidates(queries(written, result["officialSyllabus"]), key)
+                asked, limited = queries(written, result["officialSyllabus"]), []
+                found = candidates(asked, key, limited=limited)
+                if limited:
+                    found = {**web_videos(PROMPTS["VIDEO_WEB"] + job_facts, asked, runner_failures), **found}
                 videos = []
                 if found:
                     prompt += syllabus + "\nSearch results: " + json.dumps(list(found.values()), ensure_ascii=False)
@@ -59,6 +72,8 @@ def process(index, bundle, today, only=None):
                     check = PROMPTS["VIDEO_CHECK"] + job_facts + syllabus + "\nPicks: " + json.dumps(picks, ensure_ascii=False)
                     value, _ = invoke(codex, agy, check, runner_failures)
                     videos = picked_videos(rows_for(value, "youtubeResources"), found, step_dropped)
+                if limited and not videos:
+                    raise RuntimeError("HTTP Error 429: YouTube search limit reached and no other video found")
                 result["youtubeResources"] = videos
                 counts["videos"] = len(videos)
             elif step == "SYLLABUS":
@@ -68,8 +83,8 @@ def process(index, bundle, today, only=None):
                 result["historicalCutoffs"] = cutoffs
                 counts["syllabus"], counts["cutoffs"] = len(syllabus), len(cutoffs)
             else:
-                check = PROMPTS["STUDY_CHECK"] + job_facts + "\nProducts: "
-                rows = search(step, prompt, PROMPTS[step + "_RETRY"], check, facts, step_dropped, runner_failures)
+                check = PROMPTS[step + "_CHECK"] + job_facts + "\nResults: "
+                rows = search(step, prompt, PROMPTS[step + "_RETRY"], check, facts, step_dropped, runner_failures, deadline)
                 counts[step.lower()] = len(rows)
                 if step == "PAPERS":
                     papers.extend(rows)
