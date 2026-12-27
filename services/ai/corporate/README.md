@@ -1,13 +1,12 @@
 # Corporate job collector (first slice)
 
-Reads recent jobs from Greenhouse feeds, extracts structured records with AGY
-(Codex fallback), checks them with the other model (no fallback to the same
-model), runs deterministic code checks matching
+Reads recent jobs from Greenhouse feeds, extracts structured records with Kiro
+(Codex fallback), checks them with a different model, runs deterministic code checks matching
 `src/lib/corporate-jobs/parse-job.ts`, and writes a report to
 `outputs/corporate/<timestamp>.json`.
 
-AI tools can still read local files, so this must be solved before it runs
-unattended on a server.
+The AIs run with their shell and tools off (`runners.py`), because job pages are
+untrusted. Retest with a secret file after upgrading a tool or changing a flag.
 
 Prompts are read at runtime from `docs/CORPORATE_JOBS_COLLECTION.md` — never
 copied into code.
@@ -38,8 +37,8 @@ python3 -m services.ai.corporate.run --days 3 --per-company 3 --publish
 AI results are cached atomically in `outputs/corporate/cache.json` keyed by
 `board:employerJobId:updated_at:promptHash` so reruns skip completed AI calls.
 Saved location fields are kept in `outputs/corporate/locations.json` so reruns
-keep the same `countryCode`, `region` and `city`. The run stops when both AIs
-fail twice in a row.
+keep the same `countryCode`, `region` and `city`. A tool that fails twice in a row is
+skipped, and the run stops when none is left.
 
 ## Tests
 

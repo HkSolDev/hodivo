@@ -73,17 +73,18 @@ is no scraper for each site. Code reads a job feed where one exists.
 
 Claude is not used on the server. The checker is never the same model family as
 the writer; if no different one is free, the job or video path waits. After 2
-failures in a row, skip that tool for the rest of the run. These picks are not
-yet tested.
+failures in a row, skip that tool for the rest of the run.
 
-| Task           | First                   | Fallback 1           | Fallback 2              |
-| -------------- | ----------------------- | -------------------- | ----------------------- |
-| List jobs      | OpenCode DeepSeek Flash | Codex Luna, medium   | AGY Helium, medium      |
-| Extract a job  | OpenCode DeepSeek Flash | Kiro GLM-5           | Codex Luna, low         |
-| Check a job    | Codex Luna, low         | Kiro GLM-5           | OpenCode DeepSeek Flash |
-| Find companies | Codex Luna, medium      | AGY Helium, medium   | OpenCode DeepSeek Flash |
-| Pick videos    | Codex Terra, medium     | AGY Hydrogen, medium | Kiro GLM-5              |
-| Check videos   | Kiro GLM-5              | Codex Sol, medium    | OpenCode DeepSeek Flash |
+| Task           | First               | Fallback                     |
+| -------------- | ------------------- | ---------------------------- |
+| Extract a job  | Kiro GLM-5          | Codex Luna, low              |
+| Check a job    | Codex Luna, low     | Kiro GLM-5                   |
+| Find companies | Codex Luna, medium  | Kiro GLM-5 (search untested) |
+| Pick videos    | Codex Terra, medium | Kiro GLM-5                   |
+| Check videos   | Kiro GLM-5          | Codex Sol, medium            |
+
+AGY and OpenCode do not read web pages yet: both read a secret test file when
+asked. Any AI that reads a page runs with its shell and add-on tools off.
 
 ## Instruction for the extracting AI
 

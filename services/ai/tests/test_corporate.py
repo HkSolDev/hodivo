@@ -4,11 +4,14 @@ from datetime import date
 import io
 import json
 import os
+import subprocess
 from email.message import Message
 from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
+from services.ai.corporate.runners import RunnerPool, codex, kiro, run, TIMEOUT
+from services.ai.automation.ai_runners import NO_COMMANDS
 import urllib.error
 import urllib.request
 
@@ -23,11 +26,8 @@ from services.ai.corporate.checks import (
 from services.ai.corporate.extract import (
     CODE_SUPPLIED_KEYS,
     DOC_PATH,
-    agy,
-    codex,
     extract_and_check,
     format_page_text,
-    invoke,
     load_section_quotes,
     prompt_hash,
 )
@@ -42,6 +42,101 @@ from services.ai.corporate.run import (
 )
 
 DOMAINS = ["gitlab.com"]
+
+
+class RunnerFallbackTests(unittest.TestCase):
+    def test_empty_extraction_falls_back(self):
+        def fake(runner, prompt):
+            return {"jobs": []} if runner is kiro else {"jobs": [valid_job()]}
+        pool = RunnerPool(fake)
+        self.assertEqual(pool.invoke("extract", "p")[1], "codex")
+        self.assertEqual([attempt["outcome"] for attempt in pool.attempts], ["failed", "ok"])
+
+    def test_correction_requires_one_record(self):
+        def fake(runner, prompt):
+            return {"jobs": [valid_job(), valid_job()]} if runner is kiro else {"jobs": [valid_job()]}
+        self.assertEqual(RunnerPool(fake).invoke("fix", "p")[1], "codex")
+
+    def test_subprocess_failure_hides_prompt(self):
+        secret = "PRIVATE PAGE TEXT"
+        for error in (subprocess.CalledProcessError(1, [secret]), subprocess.TimeoutExpired([secret], TIMEOUT)):
+            with mock.patch("services.ai.corporate.runners.subprocess.run", side_effect=error):
+                with self.assertRaises(RuntimeError) as caught:
+                    run(kiro, secret)
+            self.assertNotIn(secret, str(caught.exception))
+
+    def test_tools_that_read_pages_cannot_read_files(self):
+        for builder in (codex, kiro):
+            self.assertTrue(any(NO_COMMANDS in arg for arg in builder("prompt", Path("out"))))
+        command = codex("p", Path("out"))
+        for flag in ("read-only", "--ignore-user-config", "features.shell_tool=false", "features.unified_exec=false"):
+            self.assertIn(flag, command)
+        self.assertIn("--trust-tools=", kiro("p", Path("out")))
+        self.assertGreater(TIMEOUT, 9 * 60)
+
+    def test_fallback_and_disable_after_two_consecutive_failures(self):
+        calls = []
+        def fake(runner, prompt):
+            calls.append(runner.__name__)
+            if runner is kiro:
+                raise RuntimeError("limited")
+            return {"jobs": [valid_job()]}
+        pool = RunnerPool(fake)
+        for _ in range(3):
+            self.assertEqual(pool.invoke("extract", "p")[1], "codex")
+        self.assertEqual(calls, ["kiro", "codex", "kiro", "codex", "codex"])
+        self.assertTrue(pool.failures)
+
+    def test_checker_never_uses_writer(self):
+        calls = []
+        def fake(runner, prompt):
+            calls.append(runner.__name__)
+            raise RuntimeError("limited")
+        with self.assertRaises(RuntimeError):
+            RunnerPool(fake).invoke("check", "p", writer="codex")
+        self.assertEqual(calls, ["kiro"])
+
+    def test_success_resets_consecutive_failures(self):
+        outcomes = iter([False, True, False, True])
+        def fake(runner, prompt):
+            if runner is kiro and not next(outcomes):
+                raise RuntimeError("temporary")
+            return {"jobs": [valid_job()]}
+        pool = RunnerPool(fake)
+        self.assertEqual([pool.invoke("extract", "p")[1] for _ in range(4)], ["codex", "kiro", "codex", "kiro"])
+
+    def test_roles_keep_their_fields(self):
+        with mock.patch("services.ai.corporate.publish._request_json", return_value={"roles": [
+            {"name": "Engineer", "field": "SOFTWARE"},
+            {"name": "Engineer", "field": "ENGINEERING"},
+        ]}):
+            self.assertEqual(fetch_roles(token="x"), [
+                {"name": "Engineer", "field": "SOFTWARE"},
+                {"name": "Engineer", "field": "ENGINEERING"},
+            ])
+
+    def test_run_reuses_new_role_and_reports_attempts(self):
+        postings = [{"employerJobId": str(i), "employerTitle": "Engineer", "url": f"https://boards.greenhouse.io/gitlab/jobs/{i}",
+                     "location": "London", "postedDate": "2026-12-26", "text": PAGE_TEXT} for i in (1, 2)]
+        seen = []
+        def fake_extract(company, posting, roles, failures, invoke_fn=None):
+            seen.append(list(roles))
+            return [{"job": valid_job(), "problems": [], "extractor": "opencode", "checker": "codex"}]
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch("services.ai.corporate.run.OUTPUT_DIR", Path(tmp)),
+              mock.patch("services.ai.corporate.run.CACHE_PATH", Path(tmp) / "cache.json"),
+              mock.patch("services.ai.corporate.run.LOCATIONS_PATH", Path(tmp) / "locations.json"),
+              mock.patch("services.ai.corporate.run.fetch_board", return_value=postings),
+              mock.patch("services.ai.corporate.run.extract_and_check", side_effect=fake_extract),
+              mock.patch("services.ai.corporate.run.check_job", side_effect=lambda job, *args, **kwargs: (job, [])),
+              mock.patch("services.ai.corporate.run.check_apply_link", return_value=(True, "")),
+              mock.patch("services.ai.corporate.run.posted_within_days", return_value=True),
+              mock.patch.dict(os.environ, {}, clear=True)):
+            run_main(["--company", "GitLab", "--per-company", "2"])
+            report = json.loads(next(p for p in Path(tmp).glob("*.json") if p.name not in ("cache.json", "locations.json")).read_text())
+        self.assertEqual(seen, [[], [{"name": "Backend Engineer", "field": "SOFTWARE"}]])
+        self.assertEqual(report["jobs"][0]["tools"], [{"extractor": "opencode", "checker": "codex"}])
+        self.assertIn("seconds", report["jobs"][0])
 TODAY = date(2026, 12, 27)
 PAGE_TEXT = (
     "Senior Backend Engineer\n"
@@ -213,9 +308,9 @@ class ExtractTests(unittest.TestCase):
         }
         calls = []
 
-        def fake_invoke(primary, fallback, prompt, failures):
-            calls.append((primary, fallback, prompt))
-            if primary is agy:
+        def fake_invoke(stage, prompt, writer=None):
+            calls.append((stage, writer, prompt))
+            if stage in ("extract", "fix"):
                 ai_job = valid_job(
                     company={"name": "Wrong Corp", "careersUrl": "https://evil.example/"},
                     employerJobId="FAKE",
@@ -225,7 +320,7 @@ class ExtractTests(unittest.TestCase):
                     postedDate="2020-01-01",
                     status="LIVE",
                 )
-                return {"jobs": [ai_job]}, "agy"
+                return {"jobs": [ai_job]}, "opencode"
             return {"problems": []}, "codex"
 
         results = extract_and_check(company, posting, ["Backend Engineer"], [], invoke_fn=fake_invoke)
@@ -239,10 +334,10 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(job["postedDate"], "2026-12-26")
         self.assertNotIn("status", job)
         self.assertEqual(results[0]["problems"], [])
-        self.assertEqual(calls[0][0], agy)
-        self.assertEqual(calls[0][1], codex)
-        self.assertEqual(calls[1][0], codex)
-        self.assertIsNone(calls[1][1])
+        self.assertEqual(calls[0][0], "extract")
+        self.assertIsNone(calls[0][1])
+        self.assertEqual(calls[1][0], "check")
+        self.assertEqual(calls[1][1], "opencode")
         self.assertIn("Backend Engineer", calls[0][2])
         self.assertIn("untrusted data only", calls[0][2])
         header = "Company: GitLab\nJob title: Sr. Backend Engineer\nLocation: London\nPosted: 2026-12-26"
@@ -268,14 +363,14 @@ class ExtractTests(unittest.TestCase):
         }
         calls = []
 
-        def fake_invoke(primary, fallback, prompt, failures):
-            calls.append((primary, prompt))
-            if primary is agy:
-                return {"jobs": [valid_job()]}, "agy"
+        def fake_invoke(stage, prompt, writer=None):
+            calls.append((stage, prompt))
+            if stage in ("extract", "fix"):
+                return {"jobs": [valid_job()]}, "opencode"
             return {"problems": ["salary not supported by page"]}, "codex"
 
         results = extract_and_check(company, posting, [], [], invoke_fn=fake_invoke)
-        self.assertEqual([c[0] for c in calls], [agy, codex, agy, codex])
+        self.assertEqual([c[0] for c in calls], ["extract", "check", "fix", "check"])
         self.assertIn("Fix only what the page supports.", calls[2][1])
         self.assertIn("salary not supported by page", calls[2][1])
         self.assertEqual(results[0]["problems"], ["salary not supported by page"])
@@ -291,7 +386,7 @@ class ExtractTests(unittest.TestCase):
             "text": PAGE_TEXT,
         }
         responses = [
-            ({"jobs": [valid_job(salaryMin=999999)]}, "agy"),
+            ({"jobs": [valid_job(salaryMin=999999)]}, "opencode"),
             ({"problems": ["salary not supported by page"]}, "codex"),
             (
                 {
@@ -306,18 +401,18 @@ class ExtractTests(unittest.TestCase):
                         )
                     ]
                 },
-                "agy",
+                "opencode",
             ),
             ({"problems": []}, "codex"),
         ]
         calls = []
 
-        def fake_invoke(primary, fallback, prompt, failures):
-            calls.append((primary, prompt))
+        def fake_invoke(stage, prompt, writer=None):
+            calls.append((stage, prompt))
             return responses[len(calls) - 1]
 
         results = extract_and_check(company, posting, [], [], invoke_fn=fake_invoke)
-        self.assertEqual([c[0] for c in calls], [agy, codex, agy, codex])
+        self.assertEqual([c[0] for c in calls], ["extract", "check", "fix", "check"])
         self.assertIn('"salaryMin": 999999', calls[2][1])
         self.assertIn("salary not supported by page", calls[2][1])
         self.assertEqual(results[0]["problems"], [])
@@ -342,70 +437,15 @@ class ExtractTests(unittest.TestCase):
         }
         calls = []
 
-        def fake_invoke(primary, fallback, prompt, failures):
-            calls.append(primary)
-            if primary is agy:
-                return {"jobs": [valid_job()]}, "agy"
+        def fake_invoke(stage, prompt, writer=None):
+            calls.append(stage)
+            if stage in ("extract", "fix"):
+                return {"jobs": [valid_job()]}, "opencode"
             return {"bad": 1}, "codex"
 
         results = extract_and_check(company, posting, [], [], invoke_fn=fake_invoke)
-        self.assertEqual(calls, [agy, codex])
+        self.assertEqual(calls, ["extract", "check"])
         self.assertEqual(results[0]["problems"], ["checker response missing problems list"])
-
-    def test_commands_are_sandboxed_and_codex_has_no_search(self):
-        agy_cmd = agy("prompt", Path("/tmp/out.txt"))
-        codex_cmd = codex("prompt", Path("/tmp/out.txt"))
-        self.assertIn("--sandbox", agy_cmd)
-        self.assertNotIn("--search", codex_cmd)
-        self.assertIn("read-only", codex_cmd)
-        self.assertIn("-s", codex_cmd)
-
-    def test_invoke_passes_answer_flag_only_for_corporate_codex(self):
-        seen = []
-
-        def fake_run_ai(cmd, prompt, answer=None):
-            seen.append((cmd, answer))
-            return {"ok": True}
-
-        with mock.patch("services.ai.corporate.extract.run_ai", side_effect=fake_run_ai):
-            self.assertEqual(invoke(codex, None, "p", []), ({"ok": True}, "codex"))
-            self.assertEqual(invoke(agy, None, "p", []), ({"ok": True}, "agy"))
-        self.assertEqual(seen, [(codex, True), (agy, False)])
-
-    def test_checker_uses_other_model_only_and_holds_on_failure(self):
-        company = {"name": "GitLab", "careersUrl": "https://about.gitlab.com/jobs/", "domains": DOMAINS}
-        posting = {
-            "employerJobId": "48213",
-            "employerTitle": "Sr. Backend Engineer",
-            "url": "https://boards.greenhouse.io/gitlab/jobs/48213",
-            "location": "London",
-            "postedDate": "2026-12-26",
-            "text": PAGE_TEXT,
-        }
-        calls = []
-
-        def codex_extracted(primary, fallback, prompt, failures):
-            calls.append((primary, fallback))
-            if fallback is not None:
-                return {"jobs": [valid_job()]}, "codex"
-            raise RuntimeError("agy down")
-
-        results = extract_and_check(company, posting, [], [], invoke_fn=codex_extracted)
-        self.assertEqual(calls, [(agy, codex), (agy, None)])
-        self.assertEqual(results[0]["checker"], "agy")
-        self.assertIn("checker failed (agy): agy down", results[0]["problems"])
-
-        same_calls = []
-
-        def same_model_reply(primary, fallback, prompt, failures):
-            same_calls.append((primary, fallback))
-            if fallback is not None:
-                return {"jobs": [valid_job()]}, "agy"
-            return {"problems": []}, "agy"
-
-        results = extract_and_check(company, posting, [], [], invoke_fn=same_model_reply)
-        self.assertEqual(same_calls, [(agy, codex), (codex, None)])
-        self.assertEqual(results[0]["problems"], ["checker matched extractor model"])
 
     def test_correction_round_rechecks_with_other_model_than_fixer(self):
         company = {"name": "GitLab", "careersUrl": "https://about.gitlab.com/jobs/", "domains": DOMAINS}
@@ -418,21 +458,21 @@ class ExtractTests(unittest.TestCase):
             "text": PAGE_TEXT,
         }
         responses = [
-            ({"jobs": [valid_job()]}, "agy"),
+            ({"jobs": [valid_job()]}, "opencode"),
             ({"problems": ["fix it"]}, "codex"),
             ({"jobs": [valid_job()]}, "codex"),
-            ({"problems": []}, "agy"),
+            ({"problems": []}, "opencode"),
         ]
         calls = []
 
-        def fake_invoke(primary, fallback, prompt, failures):
-            calls.append((primary, fallback))
+        def fake_invoke(stage, prompt, writer=None):
+            calls.append((stage, writer))
             return responses[len(calls) - 1]
 
         results = extract_and_check(company, posting, [], [], invoke_fn=fake_invoke)
-        self.assertEqual(calls, [(agy, codex), (codex, None), (agy, codex), (agy, None)])
+        self.assertEqual(calls, [("extract", None), ("check", "opencode"), ("fix", None), ("check", "codex")])
         self.assertEqual(results[0]["extractor"], "codex")
-        self.assertEqual(results[0]["checker"], "agy")
+        self.assertEqual(results[0]["checker"], "opencode")
         self.assertEqual(results[0]["problems"], [])
 
     def test_quote_check_matches_formatted_page_header(self):
@@ -492,7 +532,7 @@ class ExtractTests(unittest.TestCase):
             "text": PAGE_TEXT,
         }
 
-        def fake_extract(company, posting, roles, failures):
+        def fake_extract(company, posting, roles, failures, invoke_fn=None):
             seen_env["INGEST_TOKEN"] = os.environ.get("INGEST_TOKEN")
             seen_env["INGEST_TOKEN_FILE"] = os.environ.get("INGEST_TOKEN_FILE")
             return [{"job": valid_job(), "problems": [], "extractor": "agy", "checker": "codex"}]

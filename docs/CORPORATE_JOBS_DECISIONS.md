@@ -288,3 +288,7 @@ apply on the company's page. First version: two weeks from the go-ahead.
   work has one learning path.
 - `GET /api/internal/corporate-roles` now returns the whole learning path.
   Saving retires what is left out, so adding one video could have wiped the rest.
+- Extract with Kiro then Codex, check with Codex then Kiro. In a test with a
+  secret file, Codex and AGY read it by default and OpenCode's service ignored
+  its deny rules. Codex with its shell off and Kiro with no tools did not.
+  OpenCode's stricter mode could not be tested at its free limit.

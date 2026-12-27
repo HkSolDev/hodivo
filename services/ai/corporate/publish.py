@@ -57,8 +57,10 @@ def fetch_roles(base_url=None, token=None, timeout=30):
     roles = []
     for row in data.get("roles", []) if isinstance(data, dict) else []:
         name = row.get("name") if isinstance(row, dict) else None
-        if isinstance(name, str) and name.strip() and name.strip() not in roles:
-            roles.append(name.strip())
+        field = row.get("field") if isinstance(row, dict) else None
+        role = {"name": name.strip(), "field": field} if isinstance(name, str) and name.strip() and isinstance(field, str) and field.strip() else None
+        if role and role not in roles:
+            roles.append(role)
     return roles
 
 

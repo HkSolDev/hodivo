@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,6 +15,7 @@ from services.ai.corporate.checks import allowed_url, apply_url_matches_job, che
 from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
 from services.ai.corporate.feed import USER_AGENT, fetch_board
 from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
+from services.ai.corporate.runners import RunnerPool
 
 COMPANIES_PATH = Path(__file__).with_name("companies.json")
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "corporate"
@@ -159,7 +161,8 @@ def main(argv=None):
     if not isinstance(locations, dict):
         locations = {}
     ready, held, skipped, failures, link_cache = [], [], [], [], {}
-    consecutive_ai_failures = 0
+    pool = RunnerPool()
+    job_reports = []
     stopped_early = False
 
     for company in companies:
@@ -179,6 +182,8 @@ def main(argv=None):
         print(f"{company['name']}: {len(postings)} dated, {len(fresh)} within {args.days}d, checking {len(chosen)}")
 
         for posting in chosen:
+            started = time.monotonic()
+            attempt_start = len(pool.attempts)
             page_text = format_page_text(company, posting)
             key = cache_key(company, posting, version)
             if key in cache:
@@ -186,17 +191,17 @@ def main(argv=None):
                 print(f"  cached: {posting['employerTitle']} ({posting['employerJobId']})")
             else:
                 try:
-                    entries = extract_and_check(company, posting, roles, failures)
+                    entries = extract_and_check(company, posting, roles, failures, invoke_fn=pool.invoke)
                 except RuntimeError as err:
-                    consecutive_ai_failures += 1
                     held.append(
                         {
                             "job": {"company": company["name"], "employerJobId": posting["employerJobId"], "employerTitle": posting["employerTitle"], "sourceUrl": posting["url"]},
                             "reasons": [f"AI failed: {err}"],
                         }
                     )
-                    if consecutive_ai_failures >= 2:
-                        print("stopping: both AIs failed twice in a row")
+                    job_reports.append({"jobId": posting["employerJobId"], "company": company["name"], "seconds": round(time.monotonic() - started, 3), "attempts": pool.attempts[attempt_start:]})
+                    if pool.exhausted():
+                        print("stopping: all AI tools failed twice in a row")
                         stopped_early = True
                         break
                     continue
@@ -207,9 +212,9 @@ def main(argv=None):
                             "reasons": [f"extraction error: {err}"],
                         }
                     )
+                    job_reports.append({"jobId": posting["employerJobId"], "company": company["name"], "seconds": round(time.monotonic() - started, 3), "attempts": pool.attempts[attempt_start:]})
                     continue
-                consecutive_ai_failures = 0
-                if not any(str(p).startswith("checker failed") for e in entries for p in e.get("problems", [])):
+                if not any(str(p).startswith(("checker failed", "correction failed")) for e in entries for p in e.get("problems", [])):
                     cache[key] = entries
                     write_json_atomic(CACHE_PATH, cache)
 
@@ -235,6 +240,13 @@ def main(argv=None):
                 if record_location(locations, loc_key, idx, cleaned):
                     write_json_atomic(LOCATIONS_PATH, locations)
                 ready.append(cleaned)
+                role = {"name": cleaned["role"], "field": cleaned["field"]}
+                if role not in roles:
+                    roles.append(role)
+            job_reports.append({"jobId": posting["employerJobId"], "company": company["name"], "seconds": round(time.monotonic() - started, 3), "attempts": pool.attempts[attempt_start:], "tools": [{"extractor": entry.get("extractor"), "checker": entry.get("checker")} for entry in entries]})
+            if pool.exhausted():
+                stopped_early = True
+                break
 
     now = datetime.now(timezone.utc)
     out_path = OUTPUT_DIR / f"{now.strftime('%Y%m%dT%H%M%SZ')}.json"
@@ -245,7 +257,8 @@ def main(argv=None):
         "ready": ready,
         "held": held,
         "skippedCompanies": skipped,
-        "aiFailures": failures,
+        "aiFailures": pool.failures + failures,
+        "jobs": job_reports,
     }
     write_json_atomic(out_path, report)
     print(f"wrote {out_path}: {len(ready)} ready, {len(held)} held, {len(skipped)} skipped")

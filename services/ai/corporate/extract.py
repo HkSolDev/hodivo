@@ -4,56 +4,14 @@ import hashlib
 import json
 from pathlib import Path
 
-from services.ai.automation.ai_runners import run as run_ai
 from services.ai.corporate.checks import clean_job, clean_source_url
+from services.ai.corporate.runners import RunnerPool
 
 DOC_PATH = Path(__file__).resolve().parents[3] / "docs" / "CORPORATE_JOBS_COLLECTION.md"
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 CODE_SUPPLIED_KEYS = frozenset(
     {"company", "employerJobId", "sourceUrl", "applyUrl", "postedDate", "employerTitle"}
 )
-
-
-def agy(prompt, out):
-    """Sandboxed AGY command for untrusted job page text."""
-    return ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "9m", "-p", prompt]
-
-
-def codex(prompt, out):
-    """Read-only Codex command without web search for untrusted job page text."""
-    return [
-        "codex",
-        "exec",
-        "--skip-git-repo-check",
-        "-s",
-        "read-only",
-        "-m",
-        "gpt-6-luna",
-        "-c",
-        "model_reasoning_effort=low",
-        "-o",
-        str(out),
-        prompt,
-    ]
-
-
-def invoke(primary, fallback, prompt, failures):
-    """Run primary (and optional fallback) via ai_runners.run, reading answer.txt for codex."""
-    runners = (primary,) if fallback is None else (primary, fallback)
-    for runner in runners:
-        try:
-            return run_ai(runner, prompt, runner is codex), runner.__name__
-        except Exception as err:
-            failures.append(str(err))
-    raise RuntimeError("checker runner failed" if fallback is None else "both runners failed")
-
-
-def _other_runner(extractor_name):
-    if extractor_name == agy.__name__:
-        return codex
-    if extractor_name == codex.__name__:
-        return agy
-    raise ValueError(f"unknown extractor runner: {extractor_name}")
 
 
 def load_section_quotes(heading, doc_path=DOC_PATH):
@@ -102,13 +60,15 @@ def format_page_text(company, posting):
 def build_extract_prompt(company, posting, roles, doc_path=DOC_PATH, page_text=None):
     """Assemble the extractor prompt from the doc, company context, existing roles and page text."""
     instructions = load_section_quotes("Instruction for the extracting AI", doc_path)
-    role_block = ", ".join(roles) if roles else "(none yet)"
+    role_block = json.dumps(roles, ensure_ascii=False) if roles else "(none yet)"
     text = page_text if page_text is not None else format_page_text(company, posting)
     return (
         f"{instructions}\n\n"
         f"Company name: {company['name']}\n"
         f"Company careers page: {company['careersUrl']}\n"
-        f"Existing role names (reuse one when it fits): {role_block}\n"
+        f"Existing roles and fields: {role_block}\n"
+        "Choose a fitting stored role in its field; create one only if none fits. "
+        "Roles describe work without level, company or tool; keep roles needing different preparation separate.\n"
         f"Employer job ID: {posting['employerJobId']}\n"
         f"Employer title: {posting['employerTitle']}\n"
         f"Feed location: {posting['location']}\n"
@@ -167,13 +127,12 @@ def _apply_code_overrides(raw_job, company, posting):
     return job
 
 
-def _check_record(job, page_text, extractor_name, failures, invoke_fn, doc_path):
-    checker = _other_runner(extractor_name)
+def _check_record(job, page_text, extractor_name, invoke_fn, doc_path):
     check_prompt = build_check_prompt(job, page_text, doc_path=doc_path)
     try:
-        checked, checker_name = invoke_fn(checker, None, check_prompt, failures)
+        checked, checker_name = invoke_fn("check", check_prompt, writer=extractor_name)
     except Exception as err:
-        return [f"checker failed ({checker.__name__}): {err}"], checker.__name__, False
+        return [f"checker failed: {err}"], None, False
     if checker_name == extractor_name:
         return ["checker matched extractor model"], checker_name, False
     if not isinstance(checked, dict) or not isinstance(checked.get("problems"), list):
@@ -182,11 +141,12 @@ def _check_record(job, page_text, extractor_name, failures, invoke_fn, doc_path)
     return problems, checker_name, True
 
 
-def extract_and_check(company, posting, roles, failures, invoke_fn=invoke, doc_path=DOC_PATH):
-    """Extract with AGY (Codex fallback), check with only the other model, and allow one fix round."""
+def extract_and_check(company, posting, roles, failures, invoke_fn=None, doc_path=DOC_PATH):
+    """Extract, independently check, and allow one correction round."""
+    invoke_fn = invoke_fn or RunnerPool().invoke
     page_text = format_page_text(company, posting)
     extract_prompt = build_extract_prompt(company, posting, roles, doc_path=doc_path, page_text=page_text)
-    extracted, extractor_name = invoke_fn(agy, codex, extract_prompt, failures)
+    extracted, extractor_name = invoke_fn("extract", extract_prompt)
     if not isinstance(extracted, dict) or not isinstance(extracted.get("jobs"), list):
         raise ValueError("extractor response missing jobs list")
 
@@ -197,14 +157,18 @@ def extract_and_check(company, posting, roles, failures, invoke_fn=invoke, doc_p
             continue
         item_extractor = extractor_name
         job = _apply_code_overrides(raw, company, posting)
-        problems, checker_name, checked_ok = _check_record(job, page_text, item_extractor, failures, invoke_fn, doc_path)
+        problems, checker_name, checked_ok = _check_record(job, page_text, item_extractor, invoke_fn, doc_path)
         if problems and checked_ok:
             fix_prompt = build_fix_prompt(extract_prompt, job, problems)
-            fixed, fix_extractor = invoke_fn(agy, codex, fix_prompt, failures)
-            fixed_jobs = fixed.get("jobs") if isinstance(fixed, dict) else None
-            if isinstance(fixed_jobs, list) and len(fixed_jobs) == 1 and isinstance(fixed_jobs[0], dict):
-                job = _apply_code_overrides(fixed_jobs[0], company, posting)
-                item_extractor = fix_extractor
-                problems, checker_name, _ = _check_record(job, page_text, item_extractor, failures, invoke_fn, doc_path)
+            try:
+                fixed, fix_extractor = invoke_fn("fix", fix_prompt)
+            except RuntimeError as err:
+                problems.append(f"correction failed: {err}")
+            else:
+                fixed_jobs = fixed.get("jobs") if isinstance(fixed, dict) else None
+                if isinstance(fixed_jobs, list) and len(fixed_jobs) == 1 and isinstance(fixed_jobs[0], dict):
+                    job = _apply_code_overrides(fixed_jobs[0], company, posting)
+                    item_extractor = fix_extractor
+                    problems, checker_name, _ = _check_record(job, page_text, item_extractor, invoke_fn, doc_path)
         results.append({"job": job, "problems": problems, "extractor": item_extractor, "checker": checker_name})
     return results
