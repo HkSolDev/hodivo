@@ -57,14 +57,19 @@ def prepare(path, today):
             break
         except (OSError, ValueError) as error:
             print(f"known logos attempt {attempt} failed: {error}")
+    # One search for each recruiter, however many posts it has.
+    searched = {}
     for bundle in data["bundles"]:
         bundle["posts"] = [p for p in bundle.get("posts", [])
                            if not p.get("applicationLastDate") or p["applicationLastDate"][:10] >= today]
         for post in bundle["posts"]:
             logo = logos.get(str(post.get("organization")).lower()) or post.get("departmentLogoPath")
             if not (logo in logos.values() or usable_logo(logo)):
-                found = find_logo(post.get("organization") or bundle.get("source", {}).get("name"))
-                logo = found if usable_logo(found) else None
+                name = post.get("organization") or bundle.get("source", {}).get("name")
+                if name not in searched:
+                    found = find_logo(name)
+                    searched[name] = found if usable_logo(found) else None
+                logo = searched[name]
             post["departmentLogoPath"] = logo
     data["bundles"] = [b for b in data["bundles"] if b["posts"]]
     # A slow site must not stop jobs from publishing: the importer still refuses what it cannot place.

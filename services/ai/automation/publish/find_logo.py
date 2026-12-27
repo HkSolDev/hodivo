@@ -10,8 +10,10 @@ ASK = ("Find the official logo or emblem of this recruiter: \"{}\". Look in this
 
 
 def find_logo(organisation):
+    failures = []
     try:
-        answer, _ = invoke(agy, codex, ASK.format(organisation), [])
+        answer, _ = invoke(agy, codex, ASK.format(organisation), failures)
         return answer.get("logoUrl")
     except (RuntimeError, AttributeError):
+        print(f"logo search failed for {organisation}: {'; '.join(failures)[:200]}")
         return None
