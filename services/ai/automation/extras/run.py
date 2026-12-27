@@ -37,8 +37,9 @@ def paper_rows(today, facts, dropped, failures, deadline):
     for group in list(exams.values())[:MAX_EXAMS]:
         about = "\nJob facts: " + json.dumps(group, ensure_ascii=False, separators=(",", ":"))
         prompt = PROMPTS["PAPERS"] + "\n\nToday: " + today + about
-        check = PROMPTS["PAPERS_CHECK"] + about + "\nResults: "
-        rows += search("PAPERS", prompt, PROMPTS["PAPERS_RETRY"], check, group, dropped, failures, deadline)
+        check = PROMPTS["PAPERS_CHECK"] + about
+        pick = PROMPTS["PAPERS_PICK"] + about
+        rows += search("PAPERS", prompt, PROMPTS["PAPERS_RETRY"], check, group, dropped, failures, deadline, pick)
     return rows
 
 

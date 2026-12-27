@@ -4,6 +4,7 @@ import json
 import time
 
 from services.ai.automation.ai_runners import agy, codex, invoke
+from services.ai.automation.extras.paper_pages import pdf_links
 from services.ai.automation.extras.papers import validated_papers
 from services.ai.automation.extras.study import validated_study
 
@@ -14,7 +15,14 @@ def rows_for(value, key):
     return value[key]
 
 
-def search(step, prompt, retry, check, facts, dropped, failures, deadline=float("inf")):
+def picked(rows, links):
+    """A model may only choose from the links the code read off the pages, never write its own."""
+    known = {link["url"] for link in links}
+    return [{**row, "answerKeyUrl": row.get("answerKeyUrl") if row.get("answerKeyUrl") in known else None}
+            for row in rows if isinstance(row, dict) and row.get("questionPaperUrl") in known]
+
+
+def search(step, prompt, retry, check, facts, dropped, failures, deadline=float("inf"), pick=None):
     """Two tries at most."""
     # On one test exam Codex found no papers at either effort and AGY found twenty; books still work on Codex.
     pair = (agy, codex) if step == "PAPERS" else (codex, agy)
@@ -25,12 +33,25 @@ def search(step, prompt, retry, check, facts, dropped, failures, deadline=float(
             break
         phase = "discovery"
         try:
-            rows = rows_for(invoke(*pair, request, failures)[0], key)
+            # Codex's pages opened from the server far more often than AGY's, so it looks first and AGY retries.
+            finder = (codex, agy) if pick and request == prompt else pair
+            found = invoke(*finder, request, failures)[0]
+            if pick:
+                links = pdf_links(rows_for(found, "pages"))
+                if not links:
+                    continue
+                phase = "choosing"
+                listed = "\nLinks: " + json.dumps(links, ensure_ascii=False)
+                rows = picked(rows_for(invoke(*pair, pick + listed, failures)[0], key), links)
+                checker, evidence = (codex, agy), listed + "\nResults: "
+            else:
+                rows, checker, evidence = rows_for(found, key), pair, ""
             if rows:
                 phase = "verification"
-                # A fresh session opens each result again, without the search's reasoning.
-                value = invoke(*pair, check + json.dumps(rows, ensure_ascii=False), failures)[0]
-                rows = validate(rows_for(value, key), facts, dropped)
+                # A fresh session checks each result again, without the search's reasoning.
+                value = invoke(*checker, check + evidence + json.dumps(rows, ensure_ascii=False), failures)[0]
+                rows = rows_for(value, key)
+                rows = validate(picked(rows, links) if pick else rows, facts, dropped)
         except Exception as error:
             failures.append(f"{phase}: {error}")
             continue

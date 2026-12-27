@@ -66,6 +66,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - Kiro is the third backup, after AGY and Codex, and spends its own credits. It may only search and read web pages; it cannot read PDFs. OpenCode is not used by the worker: unattended it ran commands on the server without asking.
 
+- For papers the code opens the listing pages and reads the PDF links, because AGY on the old server cannot open pages. A model only chooses from those links, and the code checks each file is a PDF. No model reads the PDF itself.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
