@@ -5,6 +5,7 @@ import concurrent.futures
 import datetime
 import json
 import os
+import time
 import pathlib
 import tempfile
 from services.ai.automation.ai_runners import agy, codex, invoke
@@ -17,6 +18,9 @@ HERE = pathlib.Path(__file__).resolve().parents[1]
 
 PROMPTS = {x.split("\n", 1)[0].strip(): x.split("\n", 1)[1].strip()
            for x in (HERE / "prompts/resources.md").read_text().split("\n## ")[1:]}
+
+# A slow job gives up on its remaining extras instead of holding up the others.
+TIME_LIMIT = 8 * 60
 
 OUTCOMES = ("found", "none_after_two_searches", "search_failed")
 
@@ -36,7 +40,11 @@ def process(index, bundle, today, only=None):
     counts = {"syllabus": 0, "cutoffs": 0, "papers": 0, "videos": 0, "study": 0}
     job_facts = "\nJob facts: " + json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
     # Syllabus runs before videos because video search needs its topics.
+    deadline = time.monotonic() + TIME_LIMIT
     for step in only or ("SYLLABUS", "PAPERS", "VIDEOS", "STUDY"):
+        if time.monotonic() > deadline:
+            failures.append({"bundle": index, "step": step, "error": "time limit reached", "runnerFailures": []})
+            continue
         prompt = PROMPTS[step] + "\n\nToday: " + today + job_facts
         runner_failures, step_dropped = [], []
         error = None
@@ -69,7 +77,7 @@ def process(index, bundle, today, only=None):
                 counts["syllabus"], counts["cutoffs"] = len(syllabus), len(cutoffs)
             else:
                 check = PROMPTS[step + "_CHECK"] + job_facts + "\nResults: "
-                rows = search(step, prompt, PROMPTS[step + "_RETRY"], check, facts, step_dropped, runner_failures)
+                rows = search(step, prompt, PROMPTS[step + "_RETRY"], check, facts, step_dropped, runner_failures, deadline)
                 counts[step.lower()] = len(rows)
                 if step == "PAPERS":
                     papers.extend(rows)
