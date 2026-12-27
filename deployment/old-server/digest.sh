@@ -6,6 +6,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 export PATH="$home/.local/node24/bin:$home/.local/bin:/snap/bin:/usr/local/bin:/usr/bin:/bin"
 mkdir -p "$home/hodivo-logs" "$home/hodivo-data"
 cd "$root"
+. deployment/old-server/wait-for-network.sh
 stamp=$(date +%Y%m%d-%H%M%S)
 log="$home/hodivo-logs/digest-$stamp.log"
 db="$home/hodivo-data/email-digest.sqlite"

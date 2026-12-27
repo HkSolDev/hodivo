@@ -9,5 +9,6 @@ export NODE_OPTIONS=--dns-result-order=ipv4first
 export PYTHONPATH="$root/deployment/old-server/ipv4"
 mkdir -p "$home/hodivo-logs"
 cd "$root"
+. deployment/old-server/wait-for-network.sh
 stamp=$(date +%Y%m%d-%H%M%S)
 python3 services/ai/automation/rotate.py --prompts "$home/hodivo-data/Prompts.md" --publish >"$home/hodivo-logs/collect-$stamp.log" 2>&1
