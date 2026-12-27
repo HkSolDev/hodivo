@@ -553,10 +553,10 @@
   background: rgb(0 0 0 / 45%);
 }
 
-/* Two corporate destinations fill the phone bar evenly instead of five slots. */
+/* Three corporate destinations fill the phone bar evenly instead of five slots. */
 @media (max-width: 759px) {
   .app-header .primary-navigation.corp-navigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .app-header .corp-navigation a {
     justify-content: center;

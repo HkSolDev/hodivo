@@ -452,11 +452,15 @@ export function PrimaryNavigation() {
   const isPapersPage = isPaperModeActive(pathname, '/papers');
 
   // Corporate jobs are worldwide; the government links are India only, so they
-  // are not shown here. Prepare joins when that page exists.
+  // are not shown here.
   if (pathname.startsWith('/corporate')) {
+    const prepareActive =
+      pathname === '/corporate/prepare' ||
+      pathname.startsWith('/corporate/prepare/');
     const savedActive =
       pathname === '/corporate/saved' ||
       pathname.startsWith('/corporate/saved/');
+    const jobsActive = !prepareActive && !savedActive;
     return (
       <nav
         className="primary-navigation corp-navigation"
@@ -464,9 +468,15 @@ export function PrimaryNavigation() {
       >
         <Link
           href="/corporate/jobs"
-          aria-current={!savedActive ? 'page' : undefined}
+          aria-current={jobsActive ? 'page' : undefined}
         >
           Jobs
+        </Link>
+        <Link
+          href="/corporate/prepare"
+          aria-current={prepareActive ? 'page' : undefined}
+        >
+          Prepare
         </Link>
         <Link
           href="/corporate/saved"

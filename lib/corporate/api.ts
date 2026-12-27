@@ -3,6 +3,8 @@ import type {
   CorporateFilters,
   CorporateJobPage,
   CorporateList,
+  CorporateRolePage,
+  CorporateRoleSummary,
 } from './types.js';
 
 const backend = () =>
@@ -28,3 +30,6 @@ export const readJobList = (query: URLSearchParams) => {
 export const readFilters = () => read<CorporateFilters>('filters');
 export const readJob = (slug: string) =>
   read<CorporateJobPage>(`jobs/${encodeURIComponent(slug)}`);
+export const readRoles = () => read<{ roles: CorporateRoleSummary[] }>('roles');
+export const readRole = (slug: string) =>
+  read<CorporateRolePage>(`roles/${encodeURIComponent(slug)}`);

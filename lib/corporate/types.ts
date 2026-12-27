@@ -72,5 +72,54 @@ export type CorporateJobPage = {
   otherPlaces: CorporatePlace[];
   similar: CorporateCard[];
   fromCompany: CorporateCard[];
-  prepare: { role: string; stages: string[] };
+  prepare: { role: string; slug: string; stages: string[] };
+};
+
+export type CorporateRoleSummary = {
+  name: string;
+  field: string;
+  slug: string;
+  stages: number;
+  jobs: number;
+};
+
+export type CorporateTier = 'START' | 'CORE' | 'DEEP';
+
+export type CorporateStageVideo = {
+  youtubeId: string;
+  title: string;
+  channelTitle: string;
+  thumbnailUrl: string;
+  language: string;
+  durationSeconds: number | null;
+  why: string;
+  tier: CorporateTier;
+};
+
+export type CorporateStageLink = {
+  type: string;
+  title: string;
+  source: string;
+  url: string;
+  why: string;
+  tier: CorporateTier;
+};
+
+export type CorporateRoleStage = {
+  key: string;
+  title: string;
+  summary: string;
+  whyItMatters: string;
+  skills: string[];
+  checkpoint: string | null;
+  videos: CorporateStageVideo[];
+  links: CorporateStageLink[];
+};
+
+export type CorporateRolePage = {
+  name: string;
+  field: string;
+  slug: string;
+  stages: CorporateRoleStage[];
+  jobs: CorporateCard[];
 };

@@ -96,7 +96,15 @@ export default async function CorporateJobDetail({ params }: Props) {
 
       {prepare.stages.length > 0 && (
         <section className="corp-card corp-block" aria-labelledby="prepare">
-          <h2 id="prepare">Prepare for this role</h2>
+          <div className="corp-section-head">
+            <h2 id="prepare">Prepare for this role</h2>
+            <Link
+              href={`/corporate/prepare/${prepare.slug}`}
+              className="corp-text-link"
+            >
+              Full role path →
+            </Link>
+          </div>
           <ol className="corp-stage-grid">
             {prepare.stages.map((stage, index) => (
               <li key={`${index}-${stage}`}>

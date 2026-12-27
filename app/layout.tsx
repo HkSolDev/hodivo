@@ -25,6 +25,7 @@ import '@/public/css/corporate.css';
 import '@/public/css/corporate-filters.css';
 import '@/public/css/corporate-job.css';
 import '@/public/css/corporate-saved.css';
+import '@/public/css/corporate-prepare.css';
 
 export const viewport: Viewport = {
   width: 'device-width',

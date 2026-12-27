@@ -2,35 +2,10 @@
 
 // "Hide" is the person's own choice, kept only in this browser. The card itself
 // is rendered on the server and passed in, so search engines still read it.
-import { useSyncExternalStore } from 'react';
 import { Icon } from '../shared/icons';
+import { useStoredList } from '../shared/use-stored-list';
 
 const KEY = 'hodivo_corp_hidden';
-const EVENT = 'hodivo-corp-hidden';
-
-const stored = () => {
-  try {
-    return localStorage.getItem(KEY) ?? '[]';
-  } catch {
-    return '[]';
-  }
-};
-const parse = (text: string): string[] => {
-  try {
-    const value: unknown = JSON.parse(text);
-    return Array.isArray(value) ? value.map(String) : [];
-  } catch {
-    return [];
-  }
-};
-const subscribe = (changed: () => void) => {
-  window.addEventListener(EVENT, changed);
-  window.addEventListener('storage', changed);
-  return () => {
-    window.removeEventListener(EVENT, changed);
-    window.removeEventListener('storage', changed);
-  };
-};
 
 export function HideableCard({
   cardKey,
@@ -43,25 +18,18 @@ export function HideableCard({
   save: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const hidden = parse(useSyncExternalStore(subscribe, stored, () => '[]'));
+  const { items: hidden, toggle } = useStoredList(KEY);
   const isHidden = hidden.includes(cardKey);
-  const toggle = () => {
-    const next = isHidden
-      ? hidden.filter((key) => key !== cardKey)
-      : [...hidden, cardKey].slice(-500);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      return;
-    }
-    window.dispatchEvent(new Event(EVENT));
-  };
 
   if (isHidden) {
     return (
       <div className="corp-card corp-card-hidden">
         <span className="corp-muted">Hidden: {title}</span>
-        <button type="button" className="corp-hide corp-undo" onClick={toggle}>
+        <button
+          type="button"
+          className="corp-hide corp-undo"
+          onClick={() => toggle(cardKey)}
+        >
           Undo
         </button>
       </div>
@@ -77,7 +45,7 @@ export function HideableCard({
           className="corp-hide"
           aria-label={`Hide ${title}`}
           title="Hide job"
-          onClick={toggle}
+          onClick={() => toggle(cardKey)}
         >
           <Icon name="eyeOff" />
         </button>

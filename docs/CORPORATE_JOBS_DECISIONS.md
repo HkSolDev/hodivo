@@ -199,6 +199,12 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Saved page: Saved and Applied tabs, built on the existing tracking list; the
   only backend change is sending the apply link (never for a removed job).
 
+- Prepare pages (corporate only): everything shown was already stored per stage.
+  One stage opens at a time using the browser's own details element. YouTube
+  loads only after a click. "Mark done" is kept in this browser for now.
+- Videos use YouTube's own player with its full controls. Liking, comments and
+  subscribing need YouTube itself, so each card has "Watch on YouTube".
+
 ## Left for V1
 
 - "Report a problem" on the job page.
