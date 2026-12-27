@@ -1,6 +1,6 @@
 """Unit tests for the first slice of the corporate job collector (no network or AI calls)."""
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 import io
 import json
 import os
@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 from services.ai.corporate.feed import workable_extras
+from services.ai.corporate.pages import job_posting
 from services.ai.corporate.runners import RunnerPool, codex, kiro, run, TIMEOUT
 from services.ai.automation.ai_runners import NO_COMMANDS
 import urllib.error
@@ -88,6 +89,14 @@ class RunnerFallbackTests(unittest.TestCase):
             self.assertEqual(pool.invoke("extract", "p")[1], "codex")
         self.assertEqual(calls, ["kiro", "codex", "kiro", "codex", "codex"])
         self.assertTrue(pool.failures)
+
+    def test_empty_job_list_gets_a_second_opinion(self):
+        def fake(runner, prompt):
+            return {"jobs": [] if runner is kiro else [{"link": 1}]}
+        self.assertEqual(RunnerPool(fake).invoke("list", "p")[1], "codex")
+        empty = RunnerPool(lambda runner, prompt: {"jobs": []})
+        self.assertEqual(empty.invoke("list", "p")[0], {"jobs": []})
+        self.assertFalse(empty.failures)
 
     def test_checker_never_uses_writer(self):
         calls = []
@@ -429,9 +438,9 @@ class ExtractTests(unittest.TestCase):
         self.assertIn("seoTitle 70", extract_quotes)
         self.assertIn("Use exactly these names", extract_quotes)
         for phrase in (
-            "Report only wrong or unsupported values",
-            "missed facts that change a decision",
-            "experience, must-have against good-to-have",
+            "a value that is wrong or that the page does not support",
+            "a missing limit on who can apply or work there",
+            "A missing skill, benefit or summary detail is not a problem",
             "3 to 5 short points",
             "Do not judge lengths; code does.",
             "judge meaning, not wording",
@@ -507,15 +516,16 @@ class ExtractTests(unittest.TestCase):
         calls = []
 
         def fake_invoke(stage, prompt, writer=None):
-            calls.append((stage, prompt))
+            calls.append((stage, prompt, writer))
             if stage in ("extract", "fix"):
-                return {"jobs": [valid_job()]}, "opencode"
-            return {"problems": ["salary not supported by page"]}, "codex"
+                return {"jobs": [valid_job()]}, "codex" if stage == "fix" and writer == "opencode" else "opencode"
+            return {"problems": ["salary not supported by page"]}, "opencode" if writer == "codex" else "codex"
 
         results = extract_and_check(company, posting, [], [], invoke_fn=fake_invoke)
-        self.assertEqual([c[0] for c in calls], ["extract", "check", "fix", "check"])
+        self.assertEqual([c[0] for c in calls], ["extract", "check", "fix", "check", "fix", "check"])
         self.assertIn("Fix only what the page supports.", calls[2][1])
         self.assertIn("salary not supported by page", calls[2][1])
+        self.assertEqual([calls[i][2] for i in (2, 3, 4, 5)], [None, "opencode", "opencode", "codex"])
         self.assertEqual(results[0]["problems"], ["salary not supported by page"])
 
     def test_correction_round_clears_problems_and_reapplies_overrides(self):
@@ -739,6 +749,236 @@ class BoardDetailTests(unittest.TestCase):
                  "| A | E | B (Hybrid) | Full-time | INR 1,000,000-2,000,000 | 2026-10-29 | [View](https://apply.workable.com/x/jobs/view/AB12.md) |\n"
                  "| C | E | B | Full-time | \u2014 | 2026-10-29 | [View](https://apply.workable.com/x/jobs/view/CD34.md) |\n")
         self.assertEqual(workable_extras(table), {"AB12": {"Salary": "INR 1,000,000-2,000,000", "Workplace": "Hybrid"}, "CD34": {}})
+
+
+
+class PageSourceTests(unittest.TestCase):
+    def test_listing_dates_must_be_grounded_and_not_future(self):
+        from services.ai.corporate.pages import list_jobs
+        company = {"careersUrl": "https://example.com/careers", "domains": ["example.com"]}
+        html = '<p>3 days ago</p><a href="/a">A</a><a href="/b">B</a><a href="/c">C</a>'
+        expected = (datetime.now(timezone.utc).date() - timedelta(days=3)).isoformat()
+        answer = {"jobs": [{"link": 1, "title": "A", "dateText": "3 days ago", "postedDate": expected}, {"link": 2, "title": "B", "dateText": "invented", "postedDate": "2026-12-27"}, {"link": 3, "title": "C", "dateText": "3 days ago", "postedDate": "2999-01-01"}]}
+        with mock.patch("services.ai.corporate.pages.download", return_value=(html, company["careersUrl"])):
+            jobs = list_jobs(company, lambda stage, prompt: (answer, "codex"))
+        self.assertEqual([j.get("postedDate") for j in jobs], [expected, None, None])
+
+    def test_json_ld_matches_job_and_builds_large_page_text(self):
+        from services.ai.corporate.pages import job_posting
+        company = {"board": "example", "domains": ["example.com"]}
+        url = "https://example.com/jobs/2"
+        entries = [{"@type": "JobPosting", "title": "Other", "url": "/jobs/1", "datePosted": "2020-01-01"}, {"@type": "JobPosting", "title": "Engineer", "url": "/jobs/2", "datePosted": "2026-12-25", "description": "<p>Build things</p>", "jobLocation": {"address": "London"}}]
+        html = '<script type="application/ld+json">' + json.dumps(entries) + '</script><p>' + 'x' * 60001 + '</p>'
+        with mock.patch("services.ai.corporate.pages.download", return_value=(html, url)):
+            posting = job_posting(company, {"url": url, "title": "Engineer"})
+        self.assertEqual(posting["postedDate"], "2026-12-25")
+        self.assertIn("Build things", posting["text"])
+        self.assertNotIn("x" * 60001, posting["text"])
+        entries[1]["url"] = "/jobs/3"
+        entries[1]["title"] = "Another"
+        html = '<script type="application/ld+json">' + json.dumps(entries) + '</script><p>' + 'x' * 60001 + '</p>'
+        with mock.patch("services.ai.corporate.pages.download", return_value=(html, url)):
+            with self.assertRaisesRegex(ValueError, "matching JSON-LD"):
+                job_posting(company, {"url": url, "title": "Engineer"})
+
+    def test_list_selects_only_numbered_own_links(self):
+        from services.ai.corporate.pages import list_jobs
+        company = {"careersUrl": "https://example.com/careers", "domains": ["example.com"]}
+        html = '<a href="/job?id=one">Engineer</a><a href="https://evil.test/job">Bad</a>'
+        with mock.patch("services.ai.corporate.pages.download", return_value=(html, company["careersUrl"])):
+            jobs = list_jobs(company, lambda stage, prompt: ({"jobs": [{"link": 1, "title": "Engineer"}, {"link": 1, "title": "Duplicate"}, {"link": 2, "title": "Fake"}]}, "codex"))
+        self.assertEqual(jobs, [{"url": "https://example.com/job?id=one", "title": "Engineer"}])
+
+    def test_job_date_and_query_identity(self):
+        from services.ai.corporate.pages import job_posting
+        company = {"board": "example", "domains": ["example.com"]}
+        html = '<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-12-25"}</script><p>Job description</p>'
+        with mock.patch("services.ai.corporate.pages.download", return_value=(html, "https://example.com/job?id=one")):
+            posting = job_posting(company, {"url": "https://example.com/job?id=one", "title": "Engineer"})
+        self.assertEqual(posting["postedDate"], "2026-12-25")
+        self.assertIn(posting["employerJobId"], posting["url"])
+        self.assertIn("id=one", posting["employerJobId"])
+        self.assertEqual(posting["text"], "Job description")
+
+    def test_list_runner_accepts_empty(self):
+        pool = RunnerPool(run_fn=lambda runner, prompt: {"jobs": []})
+        self.assertEqual(pool.invoke("list", "prompt")[0], {"jobs": []})
+
+    def test_capped_baseline_retries_failures_and_preserves_new_urls(self):
+        company = {"name": "Example", "board": "example", "source": "page", "careersUrl": "https://example.com/careers", "domains": ["example.com"]}
+        jobs = [{"url": f"https://example.com/jobs/{n}", "title": f"Job {n}"} for n in (1, 2, 3)]
+        attempts = []
+        extracts = []
+
+        def posting(_, item):
+            attempts.append(item["url"])
+            if len(attempts) == 1:
+                raise OSError("failed")
+            return {"employerJobId": item["url"].rsplit("/", 1)[-1], "employerTitle": item["title"], "url": item["url"], "location": "", "postedDate": None, "updatedAt": "hash", "text": "job"}
+
+        def extract(_, item, roles, failures, invoke_fn=None):
+            extracts.append(item["url"])
+            return [{"job": valid_job(), "problems": [], "extractor": "kiro", "checker": "codex"}]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            companies = root / "companies.json"
+            companies.write_text(json.dumps([company]))
+            with (mock.patch("services.ai.corporate.run.COMPANIES_PATH", companies),
+                  mock.patch("services.ai.corporate.run.OUTPUT_DIR", root),
+                  mock.patch("services.ai.corporate.run.CACHE_PATH", root / "cache.json"),
+                  mock.patch("services.ai.corporate.run.LOCATIONS_PATH", root / "locations.json"),
+                  mock.patch("services.ai.corporate.run.SEEN_PATH", root / "seen.json"),
+                  mock.patch("services.ai.corporate.run.list_jobs", side_effect=[jobs[:2], jobs, jobs, jobs]),
+                  mock.patch("services.ai.corporate.run.job_posting", side_effect=posting),
+                  mock.patch("services.ai.corporate.run.extract_and_check", side_effect=extract),
+                  mock.patch("services.ai.corporate.run.check_job", return_value=(valid_job(), [])),
+                  mock.patch("services.ai.corporate.run.check_apply_link", return_value=(True, "")),
+                  mock.patch.dict(os.environ, {}, clear=True)):
+                for _ in range(4):
+                    run_main(["--per-company", "1"])
+                state = json.loads((root / "seen.json").read_text())["example"]
+        self.assertEqual(extracts, [jobs[2]["url"]])
+        self.assertTrue(state["complete"])
+        self.assertEqual(set(state["seen"]), {item["url"] for item in jobs})
+        self.assertEqual(attempts, [jobs[0]["url"], jobs[1]["url"], jobs[0]["url"], jobs[2]["url"]])
+
+    def test_download_honours_robots_and_rejects_foreign_url(self):
+        from services.ai.corporate.pages import download
+        with mock.patch("services.ai.corporate.pages._read", return_value=("User-agent: *\nDisallow: /private", "https://example.com/robots.txt")) as read:
+            with self.assertRaises(ValueError):
+                download("https://example.com/private/job", ["example.com"])
+            self.assertEqual(read.call_count, 1)
+            with self.assertRaises(ValueError):
+                download("https://evil.test/job", ["example.com"])
+            self.assertEqual(read.call_count, 1)
+
+    def test_publish_result_indices_across_batches_and_invalid_result(self):
+        from services.ai.corporate.publish import publish_jobs
+        response = {"results": [{"index": 0, "outcome": "created"}, {"outcome": "created"}]}
+        with mock.patch("services.ai.corporate.publish.BATCH_SIZE", 1), mock.patch("services.ai.corporate.publish._request_json", return_value=response):
+            outcomes = publish_jobs([valid_job(), valid_job()], "http://localhost:8081", "token")
+        self.assertEqual([item["index"] for item in outcomes], [0, None, 1, None])
+
+
+    def test_dated_initial_extraction_failure_and_publish_failure_retry(self):
+        company = {"name": "Example", "board": "example", "source": "page", "careersUrl": "https://example.com/careers", "domains": ["example.com"]}
+        item = {"url": "https://example.com/job/123", "title": "Engineer"}
+        posting = {"employerJobId": "/job/123", "employerTitle": "Engineer", "url": item["url"], "location": "", "postedDate": "2026-12-27", "updatedAt": "hash", "text": "job"}
+        entry = [{"job": valid_job(), "problems": [], "extractor": "kiro", "checker": "codex"}]
+        for publish in (False, True):
+            with self.subTest(publish=publish), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                companies = root / "companies.json"
+                companies.write_text(json.dumps([company]))
+                extractions = [entry, entry] if publish else [RuntimeError("AI failed"), entry]
+                outcomes = [[{"index": 0, "outcome": "failed"}], [{"index": 0, "outcome": "created"}]]
+                with (mock.patch("services.ai.corporate.run.COMPANIES_PATH", companies),
+                      mock.patch("services.ai.corporate.run.OUTPUT_DIR", root),
+                      mock.patch("services.ai.corporate.run.CACHE_PATH", root / "cache.json"),
+                      mock.patch("services.ai.corporate.run.LOCATIONS_PATH", root / "locations.json"),
+                      mock.patch("services.ai.corporate.run.SEEN_PATH", root / "seen.json"),
+                      mock.patch("services.ai.corporate.run.list_jobs", return_value=[item]),
+                      mock.patch("services.ai.corporate.run.job_posting", return_value=posting),
+                      mock.patch("services.ai.corporate.run.posted_within_days", return_value=True),
+                      mock.patch("services.ai.corporate.run.extract_and_check", side_effect=extractions),
+                      mock.patch("services.ai.corporate.run.check_job", return_value=(valid_job(), [])),
+                      mock.patch("services.ai.corporate.run.fetch_roles", return_value=[]),
+                      mock.patch("services.ai.corporate.run.publish_jobs", side_effect=outcomes),
+                      mock.patch.dict(os.environ, {"INGEST_TOKEN": "token"} if publish else {}, clear=True)):
+                    args = ["--per-company", "1"] + (["--publish"] if publish else [])
+                    run_main(args)
+                    state = json.loads((root / "seen.json").read_text())["example"]
+                    self.assertNotIn(item["url"], state["seen"])
+                    if publish:
+                        os.environ["INGEST_TOKEN"] = "token"
+                    run_main(args)
+                    state = json.loads((root / "seen.json").read_text())["example"]
+                    self.assertIn(item["url"], state["seen"])
+
+    def test_page_state_sorts_skips_old_retries_failure_and_drops_dead_links(self):
+        company = {"name": "Example", "board": "example", "source": "page", "careersUrl": "https://example.com/careers", "domains": ["example.com"]}
+        today = datetime.now(timezone.utc).date()
+        jobs = [{"url": f"https://example.com/{name}", "title": name, **({"postedDate": (today - timedelta(days=age)).isoformat()} if age is not None else {})} for name, age in (("old", 10), ("fresh", 0), ("dead", None), ("undated", None), ("oversized", None))]
+        attempts = []
+        def posting(_, item):
+            attempts.append(item["title"])
+            if item["title"] == "dead":
+                raise urllib.error.HTTPError(item["url"], 404, "gone", {}, None)
+            if item["title"] == "oversized":
+                from services.ai.corporate.pages import UnmatchedLargePage
+                raise UnmatchedLargePage("no matching JSON-LD")
+            return {"employerJobId": item["title"], "employerTitle": item["title"], "url": item["url"], "location": "", "postedDate": item.get("postedDate"), "updatedAt": "hash", "text": "job"}
+        entry = [{"job": valid_job(), "problems": [], "extractor": "kiro", "checker": "codex"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            companies = root / "companies.json"
+            companies.write_text(json.dumps([company]))
+            with (mock.patch("services.ai.corporate.run.COMPANIES_PATH", companies), mock.patch("services.ai.corporate.run.OUTPUT_DIR", root),
+                  mock.patch("services.ai.corporate.run.CACHE_PATH", root / "cache.json"), mock.patch("services.ai.corporate.run.LOCATIONS_PATH", root / "locations.json"),
+                  mock.patch("services.ai.corporate.run.SEEN_PATH", root / "seen.json"), mock.patch("services.ai.corporate.run.list_jobs", return_value=jobs),
+                  mock.patch("services.ai.corporate.run.job_posting", side_effect=posting), mock.patch("services.ai.corporate.run.extract_and_check", side_effect=[entry, RuntimeError("failed"), entry]),
+                  mock.patch("services.ai.corporate.run.check_job", return_value=(valid_job(), [])), mock.patch.dict(os.environ, {}, clear=True)):
+                run_main(["--include-existing", "--per-company", "5"])
+                state = json.loads((root / "seen.json").read_text())["example"]
+                self.assertTrue(state["complete"])
+                self.assertIn(jobs[0]["url"], state["seen"])
+                self.assertIn(jobs[2]["url"], state["seen"])
+                self.assertIn(jobs[4]["url"], state["seen"])
+                self.assertNotIn(jobs[3]["url"], state["seen"])
+                run_main(["--per-company", "4"])
+                state = json.loads((root / "seen.json").read_text())["example"]
+                self.assertIn(jobs[3]["url"], state["seen"])
+        self.assertEqual(attempts, ["fresh", "dead", "undated", "oversized", "undated"])
+
+    def test_empty_read_is_no_baseline_and_failed_job_retries(self):
+        company = {"name": "Example", "board": "example", "source": "page", "careersUrl": "https://example.com/careers", "domains": ["example.com"]}
+        item = {"url": "https://example.com/job", "title": "Engineer"}
+        posting = {"employerJobId": "/job", "employerTitle": "Engineer", "url": item["url"], "location": "", "postedDate": None, "updatedAt": "hash", "text": "job"}
+        entry = [{"job": valid_job(), "problems": [], "extractor": "kiro", "checker": "codex"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            companies = root / "companies.json"
+            companies.write_text(json.dumps([company]))
+            with (mock.patch("services.ai.corporate.run.COMPANIES_PATH", companies), mock.patch("services.ai.corporate.run.OUTPUT_DIR", root),
+                  mock.patch("services.ai.corporate.run.CACHE_PATH", root / "cache.json"), mock.patch("services.ai.corporate.run.LOCATIONS_PATH", root / "locations.json"),
+                  mock.patch("services.ai.corporate.run.SEEN_PATH", root / "seen.json"), mock.patch("services.ai.corporate.run.list_jobs", side_effect=[[], [item], [item], [item]]),
+                  mock.patch("services.ai.corporate.run.job_posting", return_value=posting), mock.patch("services.ai.corporate.run.extract_and_check", side_effect=[entry, RuntimeError("failed"), entry]) as extract,
+                  mock.patch("services.ai.corporate.run.check_job", return_value=(valid_job(), [])), mock.patch.dict(os.environ, {}, clear=True)):
+                (root / "seen.json").write_text(json.dumps({"example": {"seen": [], "pending": [], "complete": False}}))
+                run_main([])
+                self.assertFalse(json.loads((root / "seen.json").read_text())["example"]["complete"])
+                # Continue from a company whose first read did finish.
+                (root / "seen.json").write_text(json.dumps({"example": {"seen": [], "pending": [], "complete": True}}))
+                run_main([])
+                (root / "cache.json").unlink()
+                run_main(["--include-existing"])
+                state = json.loads((root / "seen.json").read_text())["example"]
+                self.assertNotIn(item["url"], state["seen"])
+                run_main([])
+                self.assertEqual(extract.call_count, 3)
+
+    def test_fragment_job_id_is_distinct_and_in_url(self):
+        from services.ai.corporate.pages import job_posting
+        company = {"board": "example", "domains": ["example.com"]}
+        ids = []
+        for url in ("https://example.com/#/jobs/1", "https://example.com/#/jobs/2"):
+            with mock.patch("services.ai.corporate.pages.download", return_value=("<p>Job</p>", url)):
+                posting = job_posting(company, {"url": url, "title": "Engineer"})
+            self.assertIn(posting["employerJobId"], url)
+            ids.append(posting["employerJobId"])
+        self.assertNotEqual(*ids)
+
+
+class RedirectedJobTests(unittest.TestCase):
+    def test_job_is_identified_by_the_address_it_redirects_to(self):
+        company = {"board": "x", "careersUrl": "https://x.in/careers", "domains": ["x.in"]}
+        with mock.patch("services.ai.corporate.pages.download", return_value=("<p>Chemist</p>", "https://x.in/chemist")):
+            posting = job_posting(company, {"url": "https://x.in/chemist.html", "title": "Chemist"})
+        self.assertEqual((posting["url"], posting["employerJobId"]), ("https://x.in/chemist", "/chemist"))
+        with mock.patch("services.ai.corporate.pages.download", return_value=("<p>All</p>", "https://x.in/careers")):
+            with self.assertRaises(ValueError):
+                job_posting(company, {"url": "https://x.in/gone.html", "title": "Gone"})
 
 
 if __name__ == "__main__":

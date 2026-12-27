@@ -250,7 +250,7 @@ apply on the company's page. First version: two weeks from the go-ahead.
 | AI results are cached atomically per `board:jobId:updated_at` in `outputs/corporate/cache.json` | Reruns cost no AI calls and crashes lose little work                                              |
 | Publish checks refuse any API host outside `localhost`/`127.0.0.1`                              | Keeps this first slice isolated to local testing                                                  |
 | Apply links are checked via HEAD/GET with redirect host checks against company/`greenhouse.io`  | Ensures links open and stay on trusted domains before marking jobs ready                          |
-| One correction round runs when the checker reports problems; cache key hashes prompts           | Lets the extractor fix real gaps once; holds only if issues remain; refreshes on edits            |
+| Up to two correction rounds use different writers; cache key hashes prompts                     | Allows a second independent fix; holds if issues remain; refreshes on edits                       |
 | No-search Codex, token env cleared, no publish redirects, apply id/board check, saved places    | AI tools can still read local files, so this must be solved before it runs unattended on a server |
 
 ## Left for V1
@@ -305,3 +305,20 @@ apply on the company's page. First version: two weeks from the go-ahead.
   as missing, and hybrid was written as on-site. The checker is now told that
   each city is its own record, and hybrid/remote and pay are read from
   Workable's `jobs.md`. Keka's numeric job type is no longer shown to the AI.
+
+## Page sources
+
+Career pages without feeds use numbered employer-domain links selected by AI. The first complete read establishes a persisted baseline across capped runs; later undated jobs are remembered only after a terminal backend result or a dry-run decision.
+
+- The checker holds a job only for a wrong value, or a missed limit on who can
+  apply or missed pay. A correct record with a small detail missing is published;
+  holding it cost good jobs.
+
+- Page listing dates must be grounded in visible text; old listings are remembered
+  without downloads and newest dated jobs are read first. Oversized job pages
+  use matching JSON-LD; unmatched pages are skipped. Failed extractions retry,
+  while 404/410 links leave the baseline. A second correction uses a different
+  writer and another independent check.
+- Kiro lists a page's jobs first. Codex at low effort returned none from a page
+  with 13. An empty list is checked by the other tool and is never remembered
+  as a company's first read.

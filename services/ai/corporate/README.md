@@ -1,6 +1,6 @@
 # Corporate job collector (first slice)
 
-Reads recent jobs from Greenhouse, Keka and Workable feeds, extracts structured records with Kiro
+Reads recent jobs from Greenhouse, Keka and Workable feeds and company careers pages, extracts structured records with Kiro
 (Codex fallback), checks them with a different model, runs deterministic code checks matching
 `src/lib/corporate-jobs/parse-job.ts`, and writes a report to
 `outputs/corporate/<timestamp>.json`.
@@ -20,8 +20,17 @@ In `companies.json`, use the employer's own domains and careers URL. Set
 - `keka` uses the subdomain and requires the careers widget's `embedId`.
 - `workable` uses the account slug. Repeated shortcodes share one posting
   with all visible locations.
+- `page` reads the careers page; use a short unique `board` slug.
 
-The collector skips undated jobs. A failed or malformed feed skips that
+Page listings use grounded dates to process newest jobs first and skip old jobs
+without downloading them. Oversized pages use the matching JSON-LD job; missing
+matches are skipped. Failed extractions are retried, and 404/410 links leave the
+baseline queue. The checker permits at most two corrections by different tools.
+
+Feed sources skip undated jobs. Page sources remember the first complete list in
+`outputs/corporate/seen.json` and process undated jobs newly appearing afterward.
+Use `--include-existing` to inspect existing undated page jobs in dry runs; it
+cannot be combined with `--publish`. A failed or malformed feed skips that
 company for the run. Keep shared recruiting hosts out of `domains` because
 the collector checks each job link against the configured tenant.
 
@@ -64,9 +73,10 @@ python3 -m unittest services/ai/tests/test_corporate.py
 
 ## Not built yet
 
+- List-page jobs without their own link are skipped.
+- Pagination is not followed.
+
 - Finding companies
-- Pages without a feed
-- Undated jobs
 - Marking removed jobs
 - Schedule
 - Videos

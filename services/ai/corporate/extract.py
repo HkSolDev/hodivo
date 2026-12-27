@@ -142,7 +142,7 @@ def _check_record(job, page_text, extractor_name, invoke_fn, doc_path):
 
 
 def extract_and_check(company, posting, roles, failures, invoke_fn=None, doc_path=DOC_PATH):
-    """Extract, independently check, and allow one correction round."""
+    """Extract, independently check, and allow up to two correction rounds."""
     invoke_fn = invoke_fn or RunnerPool().invoke
     page_text = format_page_text(company, posting)
     extract_prompt = build_extract_prompt(company, posting, roles, doc_path=doc_path, page_text=page_text)
@@ -158,17 +158,24 @@ def extract_and_check(company, posting, roles, failures, invoke_fn=None, doc_pat
         item_extractor = extractor_name
         job = _apply_code_overrides(raw, company, posting)
         problems, checker_name, checked_ok = _check_record(job, page_text, item_extractor, invoke_fn, doc_path)
-        if problems and checked_ok:
+        previous_fixer = None
+        for _ in range(2):
+            if not problems or not checked_ok:
+                break
             fix_prompt = build_fix_prompt(extract_prompt, job, problems)
             try:
-                fixed, fix_extractor = invoke_fn("fix", fix_prompt)
+                fixed, fix_extractor = invoke_fn("fix", fix_prompt, writer=previous_fixer)
             except RuntimeError as err:
                 problems.append(f"correction failed: {err}")
-            else:
-                fixed_jobs = fixed.get("jobs") if isinstance(fixed, dict) else None
-                if isinstance(fixed_jobs, list) and len(fixed_jobs) == 1 and isinstance(fixed_jobs[0], dict):
-                    job = _apply_code_overrides(fixed_jobs[0], company, posting)
-                    item_extractor = fix_extractor
-                    problems, checker_name, _ = _check_record(job, page_text, item_extractor, invoke_fn, doc_path)
+                break
+            if fix_extractor == previous_fixer:
+                problems.append("correction matched previous fixer")
+                break
+            fixed_jobs = fixed.get("jobs") if isinstance(fixed, dict) else None
+            if not (isinstance(fixed_jobs, list) and len(fixed_jobs) == 1 and isinstance(fixed_jobs[0], dict)):
+                break
+            job = _apply_code_overrides(fixed_jobs[0], company, posting)
+            item_extractor = previous_fixer = fix_extractor
+            problems, checker_name, checked_ok = _check_record(job, page_text, item_extractor, invoke_fn, doc_path)
         results.append({"job": job, "problems": problems, "extractor": item_extractor, "checker": checker_name})
     return results

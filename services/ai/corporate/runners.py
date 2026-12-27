@@ -49,7 +49,9 @@ class RunnerPool:
         self.attempts = []
 
     def invoke(self, stage, prompt, writer=None):
-        chain = (kiro, codex) if stage in ("extract", "fix") else (codex, kiro)
+        # Codex at low effort returned no jobs from a page listing 13, so Kiro lists first.
+        chain = (kiro, codex) if stage in ("list", "extract", "fix") else (codex, kiro)
+        empty = None
         for runner in chain:
             name = runner.__name__
             if name == writer or self.counts.get(name, 0) >= 2:
@@ -57,18 +59,24 @@ class RunnerPool:
             start = time.monotonic()
             try:
                 result = self.run(runner, prompt)
-                required = "jobs" if stage in ("extract", "fix") else "problems"
+                required = "jobs" if stage in ("list", "extract", "fix") else "problems"
                 if not isinstance(result, dict) or not isinstance(result.get(required), list):
                     raise ValueError(f"response missing {required} list")
-                if required == "jobs" and (not result["jobs"] or not all(isinstance(job, dict) for job in result["jobs"]) or (stage == "fix" and len(result["jobs"]) != 1)):
+                if required == "jobs" and ((stage != "list" and not result["jobs"]) or not all(isinstance(job, dict) for job in result["jobs"]) or (stage == "fix" and len(result["jobs"]) != 1)):
                     raise ValueError("invalid jobs list")
                 self.counts[name] = 0
                 self.attempts.append({"stage": stage, "tool": name, "seconds": round(time.monotonic() - start, 3), "outcome": "ok"})
+                if stage == "list" and not result["jobs"]:
+                    # Not a failure, but one model saying "no jobs" needs a second opinion.
+                    empty = result, name
+                    continue
                 return result, name
             except Exception as err:
                 self.counts[name] = self.counts.get(name, 0) + 1
                 self.failures.append(f"{name}: {err}")
                 self.attempts.append({"stage": stage, "tool": name, "seconds": round(time.monotonic() - start, 3), "outcome": "failed"})
+        if empty:
+            return empty
         raise RuntimeError(f"no {stage} tool available")
 
     def exhausted(self):

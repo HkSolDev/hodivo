@@ -43,5 +43,54 @@
     "board": "leucine",
     "careersUrl": "https://leucine.ai/careers/",
     "domains": ["leucine.ai"]
+  },
+  {
+    "name": "EarthSync",
+    "source": "page",
+    "board": "earthsync",
+    "careersUrl": "https://earthsync.io/careers",
+    "domains": ["earthsync.io"]
+  },
+  {
+    "name": "Endl",
+    "source": "page",
+    "board": "endl",
+    "careersUrl": "https://www.endl.io/careers/",
+    "domains": ["endl.io"]
+  },
+  {
+    "name": "Aventiq Innovations",
+    "source": "page",
+    "board": "aventiq",
+    "careersUrl": "https://www.aventiqinnovations.com/careers.php",
+    "domains": ["aventiqinnovations.com"]
+  },
+  {
+    "name": "Bioplus Life Sciences",
+    "source": "page",
+    "board": "bioplus",
+    "careersUrl": "https://www.bioplus.in/careers",
+    "domains": ["bioplus.in"]
+  },
+  {
+    "name": "Chilukury Industries",
+    "source": "page",
+    "board": "chilukury",
+    "careersUrl": "https://chilukuryindustries.com/careers",
+    "domains": ["chilukuryindustries.com"]
+  },
+  {
+    "name": "IKEA",
+    "source": "page",
+    "board": "ikea",
+    "careersUrl": "https://jobs.ikea.com/en/location/bangalore-jobs/22908/1269750-1267701-1277333/4/1",
+    "domains": ["jobs.ikea.com"]
+  },
+  {
+    "name": "Microsoft",
+    "source": "page",
+    "board": "microsoft",
+    "careersUrl": "https://careers.microsoft.com/v2/global/en/locations/bengaluru.html",
+    "domains": ["microsoft.com"]
   }
 ]

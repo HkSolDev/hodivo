@@ -81,11 +81,14 @@ def publish_jobs(jobs, base_url=None, token=None, timeout=60):
             timeout=timeout,
         )
         for item in reply.get("results", []) if isinstance(reply, dict) else []:
-            idx = item.get("index", 0)
-            job = batch[idx] if isinstance(idx, int) and 0 <= idx < len(batch) else {}
+            if not isinstance(item, dict):
+                continue
+            idx = item.get("index")
+            valid_index = type(idx) is int and 0 <= idx < len(batch)
+            job = batch[idx] if valid_index else {}
             label = f"{(job.get('company') or {}).get('name', '?')} / {job.get('title', '?')}"
             outcome = item.get("outcome", "unknown")
             errors = f" ({', '.join(map(str, item['errors']))})" if item.get("errors") else ""
             print(f"  {outcome}: {label}{errors}")
-            outcomes.append(item)
+            outcomes.append({**item, "index": start + idx if valid_index else None})
     return outcomes
