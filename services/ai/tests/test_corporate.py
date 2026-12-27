@@ -50,6 +50,16 @@ from services.ai.corporate.run import (
 DOMAINS = ["gitlab.com"]
 
 
+def run_publishing(args):
+    """A publishing run with the network replaced; only such a run marks jobs as handled."""
+    accept = lambda jobs, *a, **k: [{"index": i, "outcome": "created"} for i in range(len(jobs))]
+    with (mock.patch("services.ai.corporate.run.publish_jobs", side_effect=accept),
+          mock.patch("services.ai.corporate.run.fetch_roles", return_value=[]),
+          mock.patch("services.ai.corporate.run.check_apply_link", return_value=(True, "")),
+          mock.patch.dict(os.environ, {"INGEST_TOKEN": "t"})):
+        run_main([*args, "--publish"])
+
+
 class RunnerFallbackTests(unittest.TestCase):
     def test_empty_extraction_falls_back(self):
         def fake(runner, prompt):
@@ -843,7 +853,7 @@ class PageSourceTests(unittest.TestCase):
                   mock.patch("services.ai.corporate.run.check_apply_link", return_value=(True, "")),
                   mock.patch.dict(os.environ, {}, clear=True)):
                 for _ in range(4):
-                    run_main(["--per-company", "1"])
+                    run_publishing(["--per-company", "1"])
                 state = json.loads((root / "seen.json").read_text())["example"]
         self.assertEqual(extracts, [jobs[2]["url"]])
         self.assertTrue(state["complete"])
@@ -901,7 +911,8 @@ class PageSourceTests(unittest.TestCase):
                         os.environ["INGEST_TOKEN"] = "token"
                     run_main(args)
                     state = json.loads((root / "seen.json").read_text())["example"]
-                    self.assertIn(item["url"], state["seen"])
+                    # A preview never marks a job handled, so a publishing run still sends it.
+                    self.assertEqual(item["url"] in state["seen"], publish)
 
     def test_page_state_sorts_skips_old_retries_failure_and_drops_dead_links(self):
         company = {"name": "Example", "board": "example", "source": "page", "careersUrl": "https://example.com/careers", "domains": ["example.com"]}
@@ -933,10 +944,10 @@ class PageSourceTests(unittest.TestCase):
                 self.assertIn(jobs[2]["url"], state["seen"])
                 self.assertIn(jobs[4]["url"], state["seen"])
                 self.assertNotIn(jobs[3]["url"], state["seen"])
-                run_main(["--per-company", "4"])
+                run_publishing(["--per-company", "4"])
                 state = json.loads((root / "seen.json").read_text())["example"]
                 self.assertIn(jobs[3]["url"], state["seen"])
-        self.assertEqual(attempts, ["fresh", "dead", "undated", "oversized", "undated"])
+        self.assertEqual(attempts, ["fresh", "dead", "undated", "oversized", "fresh", "undated"])
 
     def test_empty_read_is_no_baseline_and_failed_job_retries(self):
         company = {"name": "Example", "board": "example", "source": "page", "careersUrl": "https://example.com/careers", "domains": ["example.com"]}

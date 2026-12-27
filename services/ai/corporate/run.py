@@ -326,9 +326,8 @@ def main(argv=None):
                     roles.append(role)
             job_reports.append({"jobId": posting["employerJobId"], "company": company["name"], "seconds": round(time.monotonic() - started, 3), "attempts": pool.attempts[attempt_start:], "tools": [{"extractor": entry.get("extractor"), "checker": entry.get("checker")} for entry in entries]})
             if state is not None:
-                if not args.publish and (len(ready) > ready_start or len(held) > held_start):
-                    update_page_state(seen, state, listed_url, mark_seen=True)
-                elif args.publish:
+                # Only a publishing run marks a job handled, or a preview would hide it from the next one.
+                if args.publish:
                     update_page_state(seen, state, listed_url, defer=True)
                     if len(held) == held_start:
                         for index in range(ready_start, len(ready)):
