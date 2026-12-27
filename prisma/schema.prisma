@@ -1087,6 +1087,29 @@ model AdCampaignPaymentAttempt {
   @@index([orderId])
 }
 
+enum CorporateJobField {
+  SOFTWARE
+  DATA
+  DESIGN
+  PRODUCT
+  ENGINEERING
+  MANUFACTURING
+  CONSTRUCTION
+  SALES
+  MARKETING
+  FINANCE
+  HR
+  LEGAL
+  OPERATIONS
+  LOGISTICS
+  CUSTOMER_SUPPORT
+  HEALTHCARE
+  EDUCATION
+  RETAIL
+  HOSPITALITY
+  OTHER
+}
+
 enum CorporateJobStatus {
   LIVE
   EXPIRED
@@ -1135,16 +1158,15 @@ model CorporateJob {
   id        String             @id @default(cuid())
   companyId String
   company   CorporateCompany   @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  // The employer's job ID, or the source URL when there is none.
-  sourceKey String
-  slug      String             @unique
-  status    CorporateJobStatus @default(LIVE)
-  title     String
-  field     String
-  role      String?
-  summary   String
-  sourceUrl String
-  applyUrl  String
+  employerJobId String?
+  sourceUrl     String
+  slug          String             @unique
+  status        CorporateJobStatus @default(LIVE)
+  title         String
+  field         CorporateJobField
+  role          String?
+  summary       String
+  applyUrl      String
 
   // Null on any field below means the employer did not say.
   employmentType     String?
@@ -1183,7 +1205,8 @@ model CorporateJob {
 
   locations CorporateJobLocation[]
 
-  @@unique([companyId, sourceKey])
+  @@unique([companyId, employerJobId])
+  @@unique([companyId, sourceUrl])
   @@index([status, publishedAt])
   @@index([field, status, publishedAt])
 }
