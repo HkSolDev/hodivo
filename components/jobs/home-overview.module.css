@@ -203,6 +203,18 @@
   overflow-wrap: anywhere;
 }
 
+.title img {
+  max-inline-size: 2.25em;
+  max-block-size: 2.25em;
+}
+
+.employer {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
 .title a,
 .title a:hover {
   color: inherit;

@@ -11,6 +11,7 @@ import {
   jobDeadlineUrgency,
   jobPath,
   jobDisplayName,
+  listJobName,
 } from './job-sharing';
 import { DepartmentLogo } from '../layout/department-logo';
 import { SaveJobButton } from './save-job-button';
@@ -74,6 +75,13 @@ export function JobCard({
 }) {
   const isListing = preview || homeListing || listing;
   const title = jobDisplayName(job);
+  // "Staff Nurse" alone does not say where; skip it when the name already does.
+  const organization = job.organization?.trim();
+  const employer =
+    organization &&
+    !listJobName(title).toLowerCase().includes(organization.toLowerCase())
+      ? organization
+      : null;
   const organizationLine = !isListing && (
     <p className={styles.organization} data-job-org>
       {job.organization?.trim() || 'Not specified'}
@@ -108,10 +116,11 @@ export function JobCard({
       <article className={overview.row} data-job-card>
         <h3 className={overview.title} data-job-title>
           <Link href={detailHref}>
-            <DepartmentLogo path={job.departmentLogoPath} />
-            {title}
+            <DepartmentLogo path={job.departmentLogoPath} size={36} />
+            {listJobName(title)}
           </Link>
         </h3>
+        {employer && <p className={overview.employer}>{employer}</p>}
         <div className={overview.meta}>
           <div className={overview.details}>
             {vacancies}
