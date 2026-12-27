@@ -294,8 +294,9 @@ test('PUT /api/ad-drafts/:draftId returns 409 and cleans up only its staged revi
     return new Response(null, { status: 500 });
   }) as typeof fetch);
 
-  const initialUpdatedAt = new Date('2026-12-20T00:00:00Z');
-  const newerUpdatedAt = new Date('2026-12-24T00:00:00Z');
+  // Relative to now: drafts expire after a few days, so fixed dates turn this into a 404.
+  const initialUpdatedAt = new Date(Date.now() - 2 * 86_400_000);
+  const newerUpdatedAt = new Date(Date.now() - 86_400_000);
 
   stubProp(t, prisma, 'adDraft', {
     findUnique: async () => ({
