@@ -36,7 +36,10 @@ apply on the company's page. First version: two weeks from the go-ahead.
   never removing a job, and no duplicates when an employer ID appears later.
   `src/lib/corporate-job-rules.ts` holds the empty functions.
 
+- The three rules are written, one per file, in `src/lib/corporate-jobs/`.
+  Deliberate shortcuts carry a `ponytail:` comment that says when to revisit.
+
 ## Still open
 
-- Tests and migration; saved and applied jobs; preparation videos.
+- Migration; saved and applied jobs; preparation videos.
 - Screen design, ads, EU consent, first companies.

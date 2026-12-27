@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { findExistingJob } from '../src/lib/corporate-jobs/find-existing-job.js';
+import { recordCheck } from '../src/lib/corporate-jobs/record-check.js';
+import type {
+  CorporateJobIdentity,
+  CorporateJobState,
+} from '../src/lib/corporate-jobs/types.js';
 import {
   VISIBLE_DAYS,
-  findExistingJob,
   isVisible,
-  recordCheck,
-  type CorporateJobIdentity,
-  type CorporateJobState,
-} from '../src/lib/corporate-job-rules.js';
+} from '../src/lib/corporate-jobs/visibility.js';
 
 const day0 = new Date('2026-12-01T00:00:00.000Z');
 const day = (days: number) => new Date(day0.getTime() + days * 86_400_000);
