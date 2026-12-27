@@ -54,6 +54,8 @@ def main():
     )
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         leads = [l for rows in pool.map(lambda t: cli.agy_json(ask + t)[: args.max_items // 2], topics) for l in rows if isinstance(l, dict)]
+    if not leads and cli.unanswered == len(topics):
+        sys.exit(f"job search failed, neither AGY nor Codex answered: {cli.failures[-1]['error'][:200]}")
     items, docs, searches = [], {}, 0
     for l in leads:
         url = resolve_url(l.get("notice_url")) if l.get("notice_url") else None

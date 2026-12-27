@@ -60,6 +60,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - Logos may come from the recruiter's own site or a web search, not only Wikimedia, because most jobs had none. The owner chose to include Pinterest; code checks the file is a picture, not whose it is.
 
+- A job search that neither AI answered fails the state, and the next cycle runs that state once more. Before, it looked like a state with no jobs.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
