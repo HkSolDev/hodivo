@@ -11,8 +11,8 @@ import {
   jobDeadlineUrgency,
   jobPath,
   jobDisplayName,
-  listJobName,
 } from './job-sharing';
+import { listJobName } from './list-job-name';
 import { DepartmentLogo } from '../layout/department-logo';
 import { SaveJobButton } from './save-job-button';
 
