@@ -125,6 +125,7 @@ def main():
     bundles = data["bundles"][:a.limit]
     papers, study, failures, dropped, totals = [], [], [], [], {k: 0 for k in ("syllabus", "cutoffs", "papers", "videos", "study")}
     outcomes = []
+    # Two at a time: each job starts model processes, and the server and the usage limits are small.
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         tasks = [pool.submit(process, i, b, a.today, [a.only] if a.only else None) for i, b in enumerate(bundles)]
         for task in tasks:
@@ -140,6 +141,7 @@ def main():
     for paper in papers:
         unique.setdefault((paper["examKey"], paper["slug"]), paper)
     papers = list(unique.values())
+    # The job file is what gets published, so it is replaced whole or not at all.
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".")
     try:
         with os.fdopen(fd, "w") as f:

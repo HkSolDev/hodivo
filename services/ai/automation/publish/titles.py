@@ -31,6 +31,7 @@ def distinct_titles(posts, taken):
         base = post.get("seoTitle") or " ".join(
             str(x) for x in (post.get("postName"), "–", post.get("organization")) if x)
         title = fit(base)
+        # Search results cut titles at about this length, so the suffix takes room from the base, not from the end.
         for suffix in suffixes(post):
             if taken.get(title.lower(), who(post)) == who(post):
                 break

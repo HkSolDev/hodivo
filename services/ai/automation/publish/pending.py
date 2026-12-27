@@ -21,6 +21,7 @@ def locked(file):
         yield
 
 
+# A broken queue is set aside, not deleted, so its entries can still be recovered by hand.
 def read(file=None):
     file = file or FILE
     try:
@@ -38,6 +39,7 @@ def read(file=None):
 def write(entries, file=None):
     file = file or FILE
     file.parent.mkdir(exist_ok=True)
+    # Written aside and renamed, so a killed run never leaves half a file.
     temp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=file.parent, delete=False)
     path = pathlib.Path(temp.name)
     try:

@@ -1,6 +1,7 @@
 """Drops updates the site already has. A new slug alone does not make an update new."""
 
 
+# One recruitment, kind and day is one event, however its title or slug is worded.
 def event(update):
     recruitment = update.get("recruitment") or {}
     day = str(update.get("officialPublishedAt") or "")[:10]

@@ -91,6 +91,7 @@ def confirm_last_dates(cli, items):
                 it["disputes"].pop("last_date", None)
                 break
 
+# A number is kept only when two readers agree and one can quote it; otherwise it stays empty.
 def vote_facts(readers):
     facts, disputes = {}, {}
     for k in FACTS:
