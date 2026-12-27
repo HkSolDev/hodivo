@@ -1086,3 +1086,116 @@ model AdCampaignPaymentAttempt {
 
   @@index([orderId])
 }
+
+enum CorporateJobStatus {
+  LIVE
+  EXPIRED
+  REMOVED
+}
+
+enum CorporateWorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum CorporateRemoteScope {
+  WORLDWIDE
+  LIMITED
+  UNKNOWN
+}
+
+enum CorporateSalaryPeriod {
+  HOUR
+  DAY
+  MONTH
+  YEAR
+}
+
+model CorporateCompany {
+  id                  String         @id @default(cuid())
+  name                String
+  slug                String         @unique
+  careersUrl          String         @unique
+  website             String?
+  logoPath            String?
+  size                String?
+  countryCode         String?
+  googleJobsPermitted Boolean        @default(false)
+  removalRequestedAt  DateTime?
+  // Undated jobs count as new only after this first full read of the company.
+  firstFullScanAt     DateTime?
+  lastCheckedAt       DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  jobs                CorporateJob[]
+}
+
+model CorporateJob {
+  id        String             @id @default(cuid())
+  companyId String
+  company   CorporateCompany   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  // The employer's job ID, or the source URL when there is none.
+  sourceKey String
+  slug      String             @unique
+  status    CorporateJobStatus @default(LIVE)
+  title     String
+  field     String
+  role      String?
+  summary   String
+  sourceUrl String
+  applyUrl  String
+
+  // Null on any field below means the employer did not say.
+  employmentType     String?
+  workMode           CorporateWorkMode?
+  remoteScope        CorporateRemoteScope?
+  // Countries or regions allowed when remoteScope is LIMITED.
+  remoteRegions      String[]
+  eligibilityQuote   String?
+  visaSponsorship    Boolean?
+  experienceMinYears Float?
+  education          String?
+  mustHaveSkills     String[]
+  goodToHaveSkills   String[]
+  languages          String[]
+  licences           String[]
+  benefits           String?
+  workingHours       String?
+  officeDaysPerWeek  Int?
+  salaryMin          Decimal?               @db.Decimal(14, 2)
+  salaryMax          Decimal?               @db.Decimal(14, 2)
+  salaryCurrency     String?
+  salaryPeriod       CorporateSalaryPeriod?
+  commission         String?
+  postedDate         DateTime?              @db.Date
+  closingDate        DateTime?              @db.Date
+
+  firstSeenAt      DateTime  @default(now())
+  // Set once: the 14 days of visibility are counted from here and never restart.
+  publishedAt      DateTime  @default(now())
+  lastSeenAt       DateTime  @default(now())
+  lastCheckedAt    DateTime  @default(now())
+  failedChecks     Int       @default(0)
+  removedAt        DateTime?
+  contentChangedAt DateTime  @default(now())
+  indexable        Boolean   @default(true)
+
+  locations CorporateJobLocation[]
+
+  @@unique([companyId, sourceKey])
+  @@index([status, publishedAt])
+  @@index([field, status, publishedAt])
+}
+
+model CorporateJobLocation {
+  id          String       @id @default(cuid())
+  jobId       String
+  job         CorporateJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  countryCode String
+  region      String?
+  city        String?
+
+  @@index([jobId])
+  @@index([countryCode, city])
+}
