@@ -165,6 +165,8 @@ def main(argv=None):
     chosen = [c for c in chosen if (role_key(c[0]), c[1]) not in done]
     chosen += [(role, field, list(skills)) for (role, field), skills in found
                if (role_key(role), field) not in done and role.lower() not in wanted][:args.missing]
+    # Two spellings of one role in the same run would overwrite each other's path.
+    chosen = list({(role_key(c[0]), c[1]): c for c in chosen}.values())
     with ThreadPoolExecutor(max_workers=3) as pool:
         for path in pool.map(lambda item: build_path(*item), chosen):
             slug = re.sub(r"[^a-z0-9]+", "-", path["role"].lower()).strip("-")

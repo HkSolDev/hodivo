@@ -73,13 +73,6 @@
     "domains": ["bioplus.in"]
   },
   {
-    "name": "Chilukury Industries",
-    "source": "page",
-    "board": "chilukury",
-    "careersUrl": "https://chilukuryindustries.com/careers",
-    "domains": ["chilukuryindustries.com"]
-  },
-  {
     "name": "IKEA",
     "source": "page",
     "board": "ikea",

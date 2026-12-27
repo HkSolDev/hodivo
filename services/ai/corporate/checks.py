@@ -208,6 +208,14 @@ def drop_unstated(job, page_text):
     words = _WORK_MODE_WORDS.get(job.get("workMode"))
     if words and not re.search(words, page_text, re.I):
         del job["workMode"]
+    for key in ("experienceMinYears", "experienceMaxYears"):
+        years = job.get(key)
+        if _is_number(years):
+            word = f"|{_NUMBER_WORDS[int(years)]}" if years in range(8) else ""
+            # The number must sit beside "years", as in "3+ years" or "3 to 5 yrs".
+            said = rf"\b(?:{years:g}{word})\b[^.\n]{{0,25}}?(?:years?|yrs?)\b"
+            if not re.search(said, page_text, re.I):
+                del job[key]
     days = job.get("officeDaysPerWeek")
     if _is_number(days) and days in range(8):
         number = rf"(?:{int(days)}|{_NUMBER_WORDS[int(days)]})"

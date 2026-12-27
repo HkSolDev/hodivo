@@ -801,7 +801,7 @@ class PageSourceTests(unittest.TestCase):
     def test_list_selects_only_numbered_own_links(self):
         from services.ai.corporate.pages import list_jobs
         company = {"careersUrl": "https://example.com/careers", "domains": ["example.com"]}
-        html = '<a href="/job?id=one">Engineer</a><a href="https://evil.test/job">Bad</a>'
+        html = '<a href="/job?id=one">Engineer</a><a href="https://evil.test/job">Bad</a><h1>Engineer</h1>'
         with mock.patch("services.ai.corporate.pages.download", return_value=(html, company["careersUrl"])):
             jobs = list_jobs(company, lambda stage, prompt: ({"jobs": [{"link": 1, "title": "Engineer"}, {"link": 1, "title": "Duplicate"}, {"link": 2, "title": "Fake"}]}, "codex"))
         self.assertEqual(jobs, [{"url": "https://example.com/job?id=one", "title": "Engineer"}])
@@ -809,13 +809,13 @@ class PageSourceTests(unittest.TestCase):
     def test_job_date_and_query_identity(self):
         from services.ai.corporate.pages import job_posting
         company = {"board": "example", "domains": ["example.com"]}
-        html = '<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-12-25"}</script><p>Job description</p>'
+        html = '<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-12-25"}</script><p>Job description</p><h1>Engineer</h1>'
         with mock.patch("services.ai.corporate.pages.download", return_value=(html, "https://example.com/job?id=one")):
             posting = job_posting(company, {"url": "https://example.com/job?id=one", "title": "Engineer"})
         self.assertEqual(posting["postedDate"], "2026-12-25")
         self.assertIn(posting["employerJobId"], posting["url"])
         self.assertIn("id=one", posting["employerJobId"])
-        self.assertEqual(posting["text"], "Job description")
+        self.assertEqual(posting["text"], "Job description\nEngineer")
 
     def test_list_runner_accepts_empty(self):
         pool = RunnerPool(run_fn=lambda runner, prompt: {"jobs": []})
@@ -981,7 +981,7 @@ class PageSourceTests(unittest.TestCase):
         company = {"board": "example", "domains": ["example.com"]}
         ids = []
         for url in ("https://example.com/#/jobs/1", "https://example.com/#/jobs/2"):
-            with mock.patch("services.ai.corporate.pages.download", return_value=("<p>Job</p>", url)):
+            with mock.patch("services.ai.corporate.pages.download", return_value=("<p>Engineer</p>", url)):
                 posting = job_posting(company, {"url": url, "title": "Engineer"})
             self.assertIn(posting["employerJobId"], url)
             ids.append(posting["employerJobId"])

@@ -215,6 +215,10 @@ def job_posting(company, job):
             raise ValueError("the page data has no real job description")  # retried, not dropped
         fields = ("title", "description", "jobLocation", "employmentType", "datePosted", "validThrough", "baseSalary")
         text = "\n".join(f"{key}: {html_to_text(value) if key == 'description' and isinstance(value, str) else json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else value}" for key in fields if (value := entry.get(key)) is not None)
+    # A careers list can point at a contact form; a real job page names the job.
+    squash = lambda value: "".join(c for c in value.casefold() if c.isalnum())
+    if squash(job["title"]) not in squash(text + str(entry.get("title") if entry else "")):
+        raise ValueError("job page does not name the job")
     # Sites redirect to the real address (Bioplus drops ".html"), so identify the job by where it ended.
     url = clean_source_url(final_url)
     if url == clean_source_url(company.get("careersUrl", "")):

@@ -365,3 +365,5 @@ The owner asked for it to run on its own and publish.
   It is an API call, so it can read no file. Spend is capped per run.
 - A learning path is sent only if the checker passes it after at most one
   correction, and only for a role with no path, so stored stages are not retired.
+- Code also drops experience years not written beside "years", and skips a job
+  page that never names the job. A contact form had passed as a job.
