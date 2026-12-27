@@ -50,6 +50,12 @@ The worker sends checked Amazon products to `POST /api/admin/import-study-resour
 study resource tables. The sync worker copies them to the read replica and the job page lists them.
 A job with none keeps the general Amazon card. Nothing removes an old product yet.
 
+## Unattended search and apply links (2026-12-27)
+
+- AGY on the old server was denied a command it wanted and printed nothing with exit 0, so exam updates stayed at zero. Every AGY prompt now forbids commands.
+- An empty exam update list after a failed runner is now a failed search, so the run says so.
+- Job sites are searched for every job, mainly to find the exact application page. The button never points at a job site.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.

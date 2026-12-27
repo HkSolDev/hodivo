@@ -14,6 +14,11 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1
 
 MUSE_URL = "https://api.meta.ai/v1/responses"
 
+# Unattended AGY cannot approve a command: it is denied and prints nothing, yet exits 0.
+# Allowing commands instead would let a hostile web page run them.
+NO_COMMANDS = ("Use only your web search and page reading tools. Never run terminal commands, scripts or code; "
+               "if a page will not open, skip it.\n\n")
+
 class Client:
     def __init__(self, gkey, mkey, skey, budget):
         self.gkey, self.mkey, self.skey, self.budget = gkey, mkey, skey, budget
@@ -85,7 +90,7 @@ class Client:
         cwd = tempfile.mkdtemp()
         answer = os.path.join(cwd, "answer.txt")
         runners = (
-            ("agy", ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "5m", "-p", prompt]),
+            ("agy", ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "5m", "-p", NO_COMMANDS + prompt]),
             ("codex", ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", answer, prompt]),
         )
         try:
@@ -130,7 +135,7 @@ def run(cmd, prompt, answer=None):
             raise RuntimeError(f"{cmd.__name__}: {e}") from e
 
 def agy(prompt, out):
-    return ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "9m", "-p", prompt]
+    return ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "9m", "-p", NO_COMMANDS + prompt]
 
 def codex(prompt, out):
     return ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", str(out), prompt]
