@@ -12,7 +12,7 @@ LOGS = pathlib.Path.home() / "hodivo-logs"
 def summary(text):
     areas = len(re.findall(r"^=== .+ \(\d+ of \d+\)$", text, re.M))
     # Both job and paper uploads print this line.
-    uploads = re.findall(r"HTTP import complete: succeeded=(\d+), failed=(\d+)", text)
+    uploads = re.findall(r"(?:HTTP|Paper) import complete: succeeded=(\d+), failed=(\d+)", text)
     updates = re.findall(r"^found=(\d+) confirmed=(\d+) rejected=\d+ failures=(\d+)", text, re.M)
     failed = re.search(r"^failed: (.+)$", text, re.M)
     return {
