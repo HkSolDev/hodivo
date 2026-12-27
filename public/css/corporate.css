@@ -1,0 +1,565 @@
+/* Corporate job pages. Colours, radii and spacing come only from tokens.css
+   so light and dark follow the rest of the site. */
+
+/* Hide the page-wide focus ring on #main for corporate pages only. */
+#main:has(.corp-page, .corp-job):focus,
+#main:has(.corp-page, .corp-job):focus-visible {
+  outline: none;
+}
+
+.corp-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-width: 61rem;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding-block: var(--space-5) var(--space-7);
+}
+@media (min-width: 760px) {
+  .corp-page {
+    gap: var(--space-5);
+  }
+}
+.corp-page > a {
+  justify-self: start;
+}
+
+/* Typography */
+.corp-page-header {
+  display: grid;
+  gap: var(--space-1);
+}
+.corp-page-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.corp-subtitle {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.corp-muted {
+  color: var(--muted);
+}
+.corp-icon {
+  flex: none;
+}
+
+/* Results summary and single-column list */
+.corp-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.corp-count {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.corp-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* Cards */
+.corp-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+}
+@media (min-width: 760px) {
+  .corp-card {
+    padding: var(--space-5);
+  }
+}
+
+.corp-job-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+.corp-job-card:hover {
+  border-color: var(--accent);
+}
+.corp-card-body {
+  display: contents;
+}
+.corp-job-card h3 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+/* Whole card opens the job; title stays the real accessible link. */
+.corp-job-card h3 a {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.corp-job-card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.corp-job-card h3 a:hover {
+  color: var(--accent);
+}
+.corp-company {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.corp-meta-row {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+@media (min-width: 640px) {
+  .corp-job-card .corp-meta-row {
+    grid-column: 1;
+    margin-top: var(--space-1);
+  }
+}
+.corp-location {
+  display: contents;
+}
+.corp-pay {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.corp-pay-missing {
+  display: none;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Tablet and desktop aligned rows */
+@media (min-width: 760px) {
+  .corp-job-card {
+    grid-template-columns: minmax(0, 1fr) 10rem 9.25rem;
+    grid-template-rows: auto auto auto;
+    column-gap: var(--space-3);
+    padding: var(--space-4);
+  }
+  .corp-job-card h3 {
+    font-size: 1.125rem;
+  }
+  .corp-job-card .corp-company {
+    font-size: 0.875rem;
+  }
+  .corp-job-card .corp-meta-row {
+    display: contents;
+  }
+  .corp-job-card .corp-location {
+    grid-column: 1;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+    row-gap: 0.125rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .corp-job-card .corp-pay {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    min-width: 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .corp-job-card .corp-pay-missing {
+    display: block;
+  }
+  .corp-job-card .corp-meta-age {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .corp-job-card .corp-card-actions {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+}
+@media (min-width: 1000px) {
+  .corp-list {
+    gap: var(--space-2);
+  }
+  .corp-job-card {
+    grid-template-columns: minmax(0, 1fr) 10rem 10.25rem 7rem 9.25rem;
+    grid-template-rows: auto auto;
+    align-items: center;
+  }
+  .corp-job-card h3 {
+    align-self: end;
+  }
+  .corp-job-card .corp-company {
+    align-self: start;
+  }
+  .corp-job-card .corp-location {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-self: center;
+  }
+  .corp-job-card .corp-pay {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .corp-job-card .corp-meta-age {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .corp-job-card .corp-card-actions {
+    grid-column: 5;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Card actions (above stretched card link) */
+.corp-card-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+@media (min-width: 640px) {
+  .corp-card-actions {
+    grid-row: 1 / span 3;
+  }
+}
+.corp-save,
+.corp-hide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target);
+  min-height: var(--target);
+  padding-inline: var(--space-2);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--job-radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.corp-save:hover,
+.corp-hide:hover {
+  background: var(--soft);
+  border-color: var(--line);
+}
+.corp-save[aria-pressed='true'] {
+  background: var(--accent-surface);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.corp-hide {
+  background: var(--page);
+  color: var(--muted);
+  padding-inline: 0;
+}
+.corp-hide:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+.corp-undo {
+  padding-inline: var(--space-3);
+  color: var(--accent);
+}
+.corp-card-actions .corp-action-label {
+  display: none;
+}
+@media (min-width: 640px) {
+  .corp-card-actions .corp-save {
+    padding-inline: var(--space-3);
+  }
+  .corp-card-actions .corp-action-label {
+    display: inline;
+  }
+}
+.corp-card-hidden {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  font-size: 0.875rem;
+}
+
+/* Shimmering skeleton matching card layout */
+.corp-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+}
+.corp-skeleton-main {
+  display: contents;
+}
+.corp-skeleton-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+.corp-skeleton span {
+  display: block;
+  border-radius: var(--small-radius);
+  background: var(--soft);
+}
+.corp-skeleton-title {
+  grid-column: 1;
+  grid-row: 1;
+  height: 1.5rem;
+  width: min(18rem, 85%);
+}
+.corp-skeleton-company {
+  grid-column: 1;
+  grid-row: 2;
+  height: 1rem;
+  width: min(10rem, 55%);
+  margin-top: 0.125rem;
+}
+.corp-skeleton-meta {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  height: 0.875rem;
+  width: min(24rem, 92%);
+  margin-top: var(--space-2);
+}
+.corp-skeleton .corp-skeleton-btn,
+.corp-skeleton .corp-skeleton-icon {
+  height: var(--target);
+  width: var(--target);
+  border-radius: var(--job-radius);
+}
+@media (min-width: 640px) {
+  .corp-skeleton-actions {
+    grid-row: 1 / span 3;
+  }
+  .corp-skeleton-meta {
+    grid-column: 1;
+    margin-top: var(--space-1);
+  }
+  .corp-skeleton .corp-skeleton-btn {
+    width: 5.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corp-skeleton span {
+    background: linear-gradient(
+      90deg,
+      var(--soft) 25%,
+      var(--soft-hover) 50%,
+      var(--soft) 75%
+    );
+    background-size: 200% 100%;
+    animation: corp-shimmer 1.4s ease-in-out infinite;
+  }
+}
+@keyframes corp-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Empty state & pagination */
+.corp-empty {
+  justify-items: center;
+  text-align: center;
+  padding-block: var(--space-7);
+}
+.corp-empty h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.corp-empty p {
+  font-size: 0.875rem;
+  max-width: 28rem;
+}
+.corp-empty .corp-button {
+  margin-top: var(--space-2);
+}
+.corp-pages {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+/* Buttons */
+.corp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding-inline: var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--job-radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.corp-button:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
+}
+.corp-button-quiet {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.corp-button-quiet:hover {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.corp-text-button {
+  width: 100%;
+  min-height: var(--target);
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* Jumped-to headings must not hide under the top bar. */
+.corp-page [id],
+.corp-job [id] {
+  scroll-margin-top: 6rem;
+}
+
+/* Dialog */
+.corp-dialog {
+  margin: auto;
+  max-width: min(24rem, calc(100% - 2rem));
+  padding: var(--space-5);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+.corp-dialog[open] {
+  display: grid;
+  gap: var(--space-3);
+}
+.corp-dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.corp-dialog p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.corp-dialog .corp-button {
+  width: 100%;
+}
+.corp-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+/* Two corporate destinations fill the phone bar evenly instead of five slots. */
+@media (max-width: 759px) {
+  .app-header .primary-navigation.corp-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-header .corp-navigation a {
+    justify-content: center;
+    width: 100%;
+  }
+}

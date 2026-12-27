@@ -57,16 +57,23 @@ export async function listTracking(
     // A company that asked to be removed is not shown here either.
     where: { authUserId, job: { company: { removalRequestedAt: null } } },
     include: {
-      job: { select: { ...cardSelect, status: true } },
+      job: { select: { ...cardSelect, status: true, applyUrl: true } },
     },
     orderBy: { id: 'desc' },
     take: 200,
   });
-  return rows.map(({ savedAt, appliedAt, job: { status, ...job } }) => ({
-    ...toCard(job),
-    savedAt,
-    appliedAt,
-    // The page shows these as "Removed".
-    removed: status !== 'LIVE' || isPastVisibility(job, now),
-  }));
+  return rows.map(
+    ({ savedAt, appliedAt, job: { status, applyUrl, ...job } }) => {
+      const removed = status !== 'LIVE' || isPastVisibility(job, now);
+      return {
+        ...toCard(job),
+        // Do not expose apply links for removed jobs.
+        ...(removed ? {} : { applyUrl }),
+        savedAt,
+        appliedAt,
+        // The page shows these as "Removed".
+        removed,
+      };
+    },
+  );
 }

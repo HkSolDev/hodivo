@@ -64,6 +64,8 @@ pages. Use the company's job feed when it has one, otherwise read its page.
 > - posted date, closing date, apply link
 > - summary: in simple English and your own words, what the person will do and
 >   what they need. Do not copy the description.
+>   Write it as 3 to 5 short points, one per line (a new line between them),
+>   because the job page shows each line as a bullet.
 >
 > Write the summary for people first, so search engines can read it too. The
 > first sentence says the role, company and city in one plain line. Use the

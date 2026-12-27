@@ -1,0 +1,284 @@
+/* Saved and applied corporate jobs. Uses tokens.css for light and dark. */
+.corp-saved-page {
+  max-width: 53rem;
+}
+
+.corp-saved-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: calc(var(--job-radius) + 0.125rem);
+}
+
+.corp-saved-tab {
+  min-height: var(--target);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: calc(var(--job-radius) - 0.125rem);
+  background: transparent;
+  color: var(--muted);
+  font: 500 0.875rem/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.corp-saved-tab:hover {
+  color: var(--ink);
+}
+.corp-saved-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.corp-saved-tab[aria-selected='true'] {
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+:root[data-theme='dark'] .corp-saved-tab[aria-selected='true'] {
+  background: var(--soft-hover);
+}
+
+.corp-saved-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.corp-saved-card {
+  gap: var(--space-2);
+}
+.corp-saved-info {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.corp-saved-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.corp-saved-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.corp-saved-title a {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.corp-saved-title a:hover {
+  color: var(--accent);
+}
+.corp-saved-meta {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.corp-saved-note {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.corp-saved-card-removed .corp-saved-title {
+  color: var(--muted);
+}
+.corp-saved-card-removed .corp-saved-meta {
+  color: var(--muted);
+  font-weight: 400;
+}
+.corp-saved-badge {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--danger);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.corp-saved-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+.corp-saved-apply {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+.corp-saved-trash {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--job-radius);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.corp-saved-trash:hover {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.corp-saved-trash:disabled,
+.corp-saved-remove:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.corp-saved-remove {
+  width: 100%;
+  color: var(--muted);
+}
+.corp-saved-error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+
+/* Loading shape matching the saved card layout */
+.corp-saved-skeleton {
+  gap: var(--space-2);
+}
+.corp-saved-skeleton span {
+  display: block;
+  border-radius: var(--small-radius);
+  background: var(--soft);
+}
+.corp-saved-skel-title {
+  height: 1.5rem;
+  width: min(18rem, 85%);
+}
+.corp-saved-skel-meta {
+  height: 0.875rem;
+  width: min(15rem, 70%);
+}
+.corp-saved-skel-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+.corp-saved-skel-btn {
+  flex: 1 1 auto;
+  height: var(--target);
+  border-radius: var(--job-radius);
+}
+.corp-saved-skel-icon {
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  border-radius: var(--job-radius);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corp-saved-skeleton span {
+    background: linear-gradient(
+      90deg,
+      var(--soft) 25%,
+      var(--soft-hover) 50%,
+      var(--soft) 75%
+    );
+    background-size: 200% 100%;
+    animation: corp-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@media (min-width: 760px) {
+  .corp-saved-page {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+  .corp-saved-page > .corp-page-header {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .corp-saved-page > .corp-saved-tabs {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    justify-self: end;
+  }
+  .corp-saved-tab {
+    padding-inline: var(--space-4);
+    white-space: nowrap;
+  }
+  .corp-saved-page > .corp-saved-list,
+  .corp-saved-page > .corp-empty {
+    grid-column: 1 / -1;
+  }
+  .corp-saved-card,
+  .corp-saved-skeleton {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-5);
+  }
+  .corp-saved-info {
+    gap: var(--space-1);
+  }
+  .corp-saved-head {
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .corp-saved-title {
+    font-size: 1.125rem;
+  }
+  .corp-saved-actions,
+  .corp-saved-skel-actions {
+    padding-top: 0;
+  }
+  .corp-saved-apply,
+  .corp-saved-remove,
+  .corp-saved-skel-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 7rem;
+  }
+  .corp-saved-skel-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .corp-saved-skel-meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .corp-saved-skel-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .corp-saved-error {
+    grid-column: 1 / -1;
+  }
+}

@@ -154,6 +154,51 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Corporate pages carry no link to government jobs for now: government jobs are
   India only. Add it per country later.
 
+## List and detail pages (27 December)
+
+- Filters are a plain form, so each search has its own link and works without
+  JavaScript. Filtered pages are not indexed.
+- The bottom bar has one tab, "Jobs". Saved and Prepare join when built.
+- Missing facts show "Not stated", faintly. They are not hidden.
+- The description is shown as points, one line each from the automation.
+- A removed job answers 404, not 410, because Next pages cannot send 410.
+- Government links are not shown in the corporate navigation.
+
+- The look follows the owner's list and detail designs, with the system font
+  (no web fonts) and the site's colour tokens.
+- Server renders the page, filters and cards. Only Save, Hide and the Apply
+  window run in the browser. The list shows a skeleton while jobs load; later
+  pages and job pages are not streamed, so a missing one still answers 404.
+- Hide is kept in the browser. On phones the filters sit behind one button.
+
+- The job page follows the owner's design: one column of cards, Apply and Save
+  inside the title card on all screens. A pinned phone bar was tried and
+  dropped. Share sits at the bottom right. A two-column layout was
+  tried and dropped. Corporate pages have their own short footer with no
+  government links.
+
+- Government or corporate interest (agreed direction, not built): read it from
+  what a signed-in person saves and applies to; both sides means "both".
+  Signed-out visitors are served by the page they are on.
+
+- Filters are one "Filters" panel on every screen (a bottom sheet on phones),
+  using the browser's popover, so there is no custom focus or scroll code. It
+  replaces the row of drop-down pills, which wrapped badly. Browsers from before
+  2023 cannot open the panel; search and country still work there.
+- The city list follows the country only after a search. Kept simple for now.
+- Corporate components are grouped as `list/`, `job/` and `shared/`, with a map
+  in `components/corporate/README.md`.
+
+- Desktop list is aligned rows (title, place, pay, age, actions) so jobs can be
+  compared down a column. A card grid and a side preview were considered.
+- Quick links "All, Remote, Hybrid, On-site" sit under the search box. The
+  reviewer would have waited for more jobs; the owner wants filtering in view.
+  They are submit buttons, so unsent search text and country go with them.
+- No field categories or sidebar until there are many more jobs.
+
+- Saved page: Saved and Applied tabs, built on the existing tracking list; the
+  only backend change is sending the apply link (never for a removed job).
+
 ## Left for V1
 
 - "Report a problem" on the job page.
