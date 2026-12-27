@@ -27,14 +27,16 @@ def step(name, cmd):
 def attempt(name, cmd):
     """Like step, but the run goes on: one rejected record must not strand everything after it."""
     print(f"== {name}", flush=True)
-    done = subprocess.run(cmd, cwd=ROOT, timeout=3600)
+    done = subprocess.run(cmd, cwd=ROOT, timeout=3600, stdout=subprocess.PIPE, text=True)
+    print(done.stdout or "", end="", flush=True)
     if done.returncode:
         print(f"{name} had failures")
-    return not done.returncode
+    # The summary line means the server answered every item: its rejections are final.
+    return not done.returncode or "import complete:" in (done.stdout or "")
 
 
 def publish_jobs(ready):
-    """Returns False if anything was rejected, so the file stays queued for a retry."""
+    """Returns False if the upload itself failed, so the file stays queued for a retry."""
     accepted = attempt("publish", ["node", "--env-file=.env", "--import", "tsx", "--no-network-family-autoselection",
                      "scripts/import-researched-jobs.mjs", ready, "--http", API])
     papers = ready.replace(".json", ".papers.json")
@@ -141,7 +143,7 @@ def run_locked(args):
     if new and not count:
         sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
     if not accepted:
-        sys.exit(f"some records were rejected; {ready} stays queued for a retry")
+        sys.exit(f"upload did not finish; {ready} stays queued for a retry")
 
 
 if __name__ == "__main__":
