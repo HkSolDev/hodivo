@@ -3,6 +3,7 @@ export type CorporatePlace = {
   slug: string;
   city: string | null;
   countryCode: string | null;
+  indexable?: boolean;
 };
 
 export type CorporateCard = {

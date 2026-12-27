@@ -97,7 +97,7 @@ export async function listJobs(
             },
           ],
         },
-        select: { ...cardSelect, companyId: true },
+        select: { ...cardSelect, companyId: true, indexable: true },
         orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
       })
     : [];
@@ -108,13 +108,14 @@ export async function listJobs(
     );
     // A job can leave between the two reads; its card is then dropped.
     if (!same.length) return [];
-    const { companyId: _internal, ...first } = same[0];
+    const { companyId: _internal, indexable: _each, ...first } = same[0];
     return {
       ...toSharedCard(toCard(first), same.map(toCard)),
-      places: same.map(({ slug, city, countryCode }) => ({
+      places: same.map(({ slug, city, countryCode, indexable }) => ({
         slug,
         city,
         countryCode,
+        indexable,
       })),
     };
   });

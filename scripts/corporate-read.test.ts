@@ -8,6 +8,8 @@ import {
 } from '../src/lib/corporate-jobs/role-slug.js';
 import { visibleWhere } from '../src/lib/corporate-jobs/visible-where.js';
 import { toSharedCard } from '../src/lib/corporate-jobs/shared-card.js';
+import type { PrismaClient } from '../generated/prisma/index.js';
+import { registerCorporatePublicRoutes } from '../src/routes/corporate-public.js';
 import { registerCorporateTrackingRoutes } from '../src/routes/corporate-tracking.js';
 
 const card = (over: object) => ({
@@ -105,4 +107,39 @@ await test('saved jobs need a signed-in user', async () => {
     assert.equal(response.statusCode, 503, url);
   }
   await app.close();
+});
+
+await test('limits public corporate routes per cf-connecting-ip only', async () => {
+  const app = Fastify();
+  const db = {
+    corporateRole: { findMany: async () => [] },
+  } as unknown as PrismaClient;
+  registerCorporatePublicRoutes(app, db, 2);
+  app.get('/other', async () => ({ ok: true }));
+  try {
+    const get = (url: string, ip?: string) =>
+      app.inject({
+        method: 'GET',
+        url,
+        headers: ip ? { 'cf-connecting-ip': ip } : undefined,
+      });
+
+    const roles = '/api/corporate/roles';
+    assert.equal((await get(roles, '203.0.113.1')).statusCode, 200);
+    assert.equal((await get(roles, '203.0.113.1')).statusCode, 200);
+    const blocked = await get(roles, '203.0.113.1');
+    assert.equal(blocked.statusCode, 429);
+    assert.ok(Number(blocked.headers['retry-after']) >= 1);
+    const body: unknown = blocked.json();
+    assert.ok(typeof body === 'object' && body !== null && 'error' in body);
+
+    assert.equal((await get('/other', '203.0.113.1')).statusCode, 200);
+    assert.equal((await get(roles, '203.0.113.2')).statusCode, 200);
+
+    for (let i = 0; i < 4; i++) {
+      assert.equal((await get(roles)).statusCode, 200);
+    }
+  } finally {
+    await app.close();
+  }
 });

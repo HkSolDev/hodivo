@@ -205,6 +205,15 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Videos use YouTube's own player with its full controls. Liking, comments and
   subscribing need YouTube itself, so each card has "Watch on YouTube".
 
+## Rate limit, sitemap and legal (27 December)
+
+- Public corporate reads limit each `cf-connecting-ip` to 120 requests per
+  minute; requests without that header (server rendering) are not limited.
+- The sitemap lists `/corporate/jobs`, `/corporate/prepare` and their pages when
+  non-empty, failing open so corporate issues never break the main sitemap.
+- Privacy and terms pages cover corporate job tracking, browser-only state,
+  country estimate, YouTube player/thumbnails, email updates and AI summaries.
+
 ## Left for V1
 
 - "Report a problem" on the job page.
