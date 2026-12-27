@@ -65,6 +65,14 @@ Saved location fields are kept in `outputs/corporate/locations.json` so reruns
 keep the same `countryCode`, `region` and `city`. A tool that fails twice in a row is
 skipped, and the run stops when none is left.
 
+## Preparation paths
+
+```sh
+python3 -m services.ai.corporate.paths --role "Backend Developer" --role "Accountant"
+```
+
+Saves one path per role in `outputs/corporate/paths/` for review. Nothing is sent.
+
 ## Tests
 
 ```sh

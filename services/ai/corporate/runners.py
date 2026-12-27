@@ -1,11 +1,12 @@
 """Isolated command runners and per-run fallback state."""
 
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import time
 
-from services.ai.automation.ai_runners import NO_COMMANDS, parse
+from services.ai.automation.ai_runners import NO_COMMANDS, Client, parse
 
 TIMEOUT = 600
 
@@ -29,7 +30,26 @@ def kiro(prompt, out):
     return ["kiro-cli", "chat", "--no-interactive", "--model", "glm-5", "--trust-tools=", NO_COMMANDS + prompt]
 
 
+# A plain API call: it reads only the prompt, so no file on this machine is at risk.
+_gemini = None
+
+
+def use_gemini_key():
+    """Take the key out of the environment, so the command line tools never inherit it."""
+    global _gemini
+    key = os.environ.pop("GEMINI_API_KEY", "")
+    if key:
+        _gemini = Client(key, "", "", float(os.environ.get("CORPORATE_GEMINI_BUDGET", "0.50")))
+    return _gemini is not None
+
+
+def gemini(prompt, out):
+    return _gemini.gemini_json([{"text": prompt}])[0]
+
+
 def run(runner, prompt):
+    if runner is gemini:
+        return gemini(prompt, None)
     with tempfile.TemporaryDirectory() as cwd:
         out = Path(cwd) / "answer.txt"
         try:
@@ -44,13 +64,14 @@ def run(runner, prompt):
 class RunnerPool:
     def __init__(self, run_fn=run):
         self.run = run_fn
+        self.extra = (gemini,) if use_gemini_key() else ()
         self.counts = {}
         self.failures = []
         self.attempts = []
 
     def invoke(self, stage, prompt, writer=None):
         # Codex at low effort returned no jobs from a page listing 13, so Kiro lists first.
-        chain = (kiro, codex) if stage in ("list", "extract", "fix") else (codex, kiro)
+        chain = (kiro, codex, *self.extra) if stage in ("list", "extract", "fix") else (codex, *self.extra, kiro)
         empty = None
         for runner in chain:
             name = runner.__name__
@@ -80,4 +101,4 @@ class RunnerPool:
         raise RuntimeError(f"no {stage} tool available")
 
     def exhausted(self):
-        return all(self.counts.get(r.__name__, 0) >= 2 for r in (kiro, codex))
+        return all(self.counts.get(r.__name__, 0) >= 2 for r in (kiro, codex, *self.extra))

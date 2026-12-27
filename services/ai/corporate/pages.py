@@ -1,9 +1,11 @@
 """Read ordinary careers pages without site-specific scraping rules."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+import calendar
 import hashlib
 from html.parser import HTMLParser
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -158,15 +160,59 @@ def _matching_job(scripts, url, title):
     return matches[0] if len(matches) == 1 else None
 
 
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_DATE_WORDS = (r"(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}|\d{1,2}(?:st|nd|rd|th)? [A-Za-z]{3,9},? \d{4}"
+               r"|[A-Za-z]{3,9} \d{1,2},? \d{4}|[A-Za-z]{3,9},? \d{4})")
+
+
+def _read_date(words):
+    """A date as written on a page, or None when unsure. A bare month means its last day."""
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", words):
+        return _parse_date(words)
+    if "/" in words:
+        first, second, year = map(int, words.split("/"))
+        if first <= 12 and second <= 12 and first != second:
+            return None  # 04/05 could be April or May.
+        day, month = (first, second) if first > 12 or first == second else (second, first)
+    else:
+        parts = words.replace(",", "").split()
+        year = int(parts[-1])
+        names = [p for p in parts[:-1] if p[:3].lower() in _MONTHS]
+        if not names:
+            return None
+        month = _MONTHS.index(names[0][:3].lower()) + 1
+        numbers = [int(re.match(r"\d+", p)[0]) for p in parts[:-1] if p[0].isdigit()]
+        day = numbers[0] if numbers else calendar.monthrange(year, month)[1]
+        if not numbers and (year, month) == (date.today().year, date.today().month):
+            day = date.today().day  # the current month must not read as a future date
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def page_date(text):
+    """The date a job page shows for itself. A recent "Updated" proves nothing: the job may be old."""
+    for label in (r"(?:date posted|posted(?: on)?)", r"(?:last updated|updated(?: on)?)"):
+        for match in re.finditer(rf"\b{label}\s*:?\s*{_DATE_WORDS}", text, re.I):
+            found = _read_date(match[1])
+            if found and (label.startswith("(?:date posted") or (date.today() - found).days > 30):
+                return found.isoformat()
+    return None
+
+
 def job_posting(company, job):
     html, final_url = download(job["url"], company["domains"])
     text, _, scripts = parse_page(html, job["url"], company["domains"])
     entry = _matching_job(scripts, final_url, job["title"])
     posted = _iso_date(entry.get("datePosted")) if entry else None
-    posted = posted or job.get("postedDate")
+    posted = posted or page_date(text) or job.get("postedDate")
     if len(text) > 60000:
         if not entry:
             raise UnmatchedLargePage("page exceeds 60000 characters and has no matching JSON-LD JobPosting")
+        # ponytail: a length cut-off; a description this short was only the legal notice (Microsoft).
+        if len(html_to_text(str(entry.get("description") or ""))) < 1000:
+            raise ValueError("the page data has no real job description")  # retried, not dropped
         fields = ("title", "description", "jobLocation", "employmentType", "datePosted", "validThrough", "baseSalary")
         text = "\n".join(f"{key}: {html_to_text(value) if key == 'description' and isinstance(value, str) else json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else value}" for key in fields if (value := entry.get(key)) is not None)
     # Sites redirect to the real address (Bioplus drops ".html"), so identify the job by where it ended.

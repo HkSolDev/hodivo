@@ -245,6 +245,9 @@ def main(argv=None):
                 fresh.sort(key=lambda p: p["postedDate"], reverse=True)
                 chosen = fresh[:max(0, args.per_company)]
             print(f"{company['name']}: {len(postings)} read, checking {len(chosen)}")
+            # A source that returns nothing must show in the report, not pass as a quiet run.
+            if company.get("source") != "page" and not postings:
+                skipped.append(f"{company['name']}: the job board returned no jobs")
         except Exception as err:
             msg = f"{company['name']}: source read failed ({err})"
             print(f"skip: {msg}")

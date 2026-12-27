@@ -195,11 +195,33 @@ def clean_job(raw):
     return out
 
 
+_WORK_MODE_WORDS = {
+    "ONSITE": r"on[- ]?site|in[- ]office|work(?:ing)? from (?:the |our )?office|office[- ]based",
+    "HYBRID": r"hybrid",
+    "REMOTE": r"remote|work(?:ing)? from home",
+}
+_NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven")
+
+
+def drop_unstated(job, page_text):
+    """Remove work mode and office days the page never states; the AI guessed both from the city."""
+    words = _WORK_MODE_WORDS.get(job.get("workMode"))
+    if words and not re.search(words, page_text, re.I):
+        del job["workMode"]
+    days = job.get("officeDaysPerWeek")
+    if _is_number(days) and days in range(8):
+        number = rf"(?:{int(days)}|{_NUMBER_WORDS[int(days)]})"
+        said = rf"\b{number}[\s-]+days?[\s-]+(?:(?:a|per|each|in a)[\s-]+week|working|(?:in|from) (?:the |our )?office|on[- ]?site)"
+        if not re.search(said, page_text, re.I):
+            del job["officeDaysPerWeek"]
+
+
 def check_job(raw, page_text, domains, days=3, today=None, board=None, source="greenhouse"):
     """Clean a candidate job and return (cleaned_job, hold_reasons)."""
     if not isinstance(raw, dict):
         return {}, ["job record must be an object"]
     job = clean_job(raw)
+    drop_unstated(job, page_text or "")
     reasons = []
     ref = today if today is not None else datetime.now(timezone.utc).date()
 

@@ -322,3 +322,46 @@ Career pages without feeds use numbered employer-domain links selected by AI. Th
 - Kiro lists a page's jobs first. Codex at low effort returned none from a page
   with 13. An empty list is checked by the other tool and is never remembered
   as a company's first read.
+
+## Review of the first real jobs (28 December 2026)
+
+Checking each job against the employer's page found errors the AI checker passed.
+
+- Code removes work mode and office days that the page never states.
+- Code reads "Posted" or "Updated" on the job page. An unclear date such as
+  04/05/2026 is ignored; a bare month counts as its last day.
+- A very large page whose job data has under 1000 characters of description is
+  held: it was only a legal notice.
+- The extraction instruction keeps "or" skill lists as choices, keeps required
+  experience, never treats on-target earnings as salary, and keeps level codes.
+
+Lessons taken from government automation PRs 177 to 182 (a silent empty
+answer looked like success; checked records lost fields):
+
+- A correction is laid over the earlier record, so fields it leaves out stay. It
+  removes a value by sending null, and the checker reads the result again.
+- A job board that returns no jobs is written in the run report.
+
+## Building preparation paths (28 December 2026)
+
+- `paths.py` builds paths for named roles, three at a time, and saves them in
+  `outputs/corporate/paths/`. It sends nothing to the site.
+- The AI gets web search and page reading only. With those switches, neither
+  Codex nor Kiro could read a planted secret file. Retest after changing them.
+- Code takes each video's title and channel from YouTube and opens each link.
+  What cannot be confirmed is dropped. A different tool checks the whole path.
+- No browser is installed: the AI's own search is enough until a page we need
+  cannot be read without one.
+
+## Running on the server (28 December 2026)
+
+The owner asked for it to run on its own and publish.
+
+- `deployment/old-server/corporate.sh` runs 4 times a day, one run at a time,
+  on its own schedule, so government collection and email are not switched on.
+- Publishing is allowed to this machine or `https://api.hodivo.app` only.
+- Kiro reached its monthly limit, leaving one tool, and a writer never checks
+  itself. Gemini (already paid for by the government automation) is the second.
+  It is an API call, so it can read no file. Spend is capped per run.
+- A learning path is sent only if the checker passes it after at most one
+  correction, and only for a role with no path, so stored stages are not retired.

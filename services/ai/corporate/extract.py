@@ -106,6 +106,7 @@ def build_fix_prompt(extract_prompt, record, problems):
         f"{extract_prompt}\n\n"
         "A checker reported problems with your earlier record below. Fix only what the page supports.\n"
         'Answer strictly with JSON: {"jobs": [ ... ]} with the single corrected record for this city.\n'
+        "Set a wrong value to null and keep everything else as it is.\n"
         "--- EARLIER RECORD START ---\n"
         f"{json.dumps(record, ensure_ascii=False, indent=2)}\n"
         "--- EARLIER RECORD END ---\n\n"
@@ -174,7 +175,8 @@ def extract_and_check(company, posting, roles, failures, invoke_fn=None, doc_pat
             fixed_jobs = fixed.get("jobs") if isinstance(fixed, dict) else None
             if not (isinstance(fixed_jobs, list) and len(fixed_jobs) == 1 and isinstance(fixed_jobs[0], dict)):
                 break
-            job = _apply_code_overrides(fixed_jobs[0], company, posting)
+            # A correction often returns only what changed; a removed value comes back as null.
+            job = _apply_code_overrides({**job, **fixed_jobs[0]}, company, posting)
             item_extractor = previous_fixer = fix_extractor
             problems, checker_name, checked_ok = _check_record(job, page_text, item_extractor, invoke_fn, doc_path)
         results.append({"job": job, "problems": problems, "extractor": item_extractor, "checker": checker_name})

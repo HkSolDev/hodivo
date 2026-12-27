@@ -11,7 +11,10 @@ import tempfile
 import unittest
 from unittest import mock
 from services.ai.corporate.feed import workable_extras
-from services.ai.corporate.pages import job_posting
+from services.ai.corporate.checks import drop_unstated
+from services.ai.corporate.paths import clean_stage
+from services.ai.corporate.publish import publish_path, role_key
+from services.ai.corporate.pages import job_posting, page_date
 from services.ai.corporate.runners import RunnerPool, codex, kiro, run, TIMEOUT
 from services.ai.automation.ai_runners import NO_COMMANDS
 import urllib.error
@@ -551,6 +554,7 @@ class ExtractTests(unittest.TestCase):
                             sourceUrl="https://evil.example/job",
                             applyUrl="https://evil.example/apply",
                             postedDate="2020-01-01",
+                            salaryMin=None,
                         )
                     ]
                 },
@@ -719,8 +723,11 @@ class PublishTests(unittest.TestCase):
     def test_refuses_non_localhost_api(self):
         self.assertEqual(require_local_api("http://localhost:8081/"), "http://localhost:8081")
         self.assertEqual(require_local_api("http://127.0.0.1:8081"), "http://127.0.0.1:8081")
+        self.assertEqual(require_local_api("https://api.hodivo.app/"), "https://api.hodivo.app")
         for bad in (
-            "https://api.hodivo.app",
+            "http://api.hodivo.app",
+            "https://api.hodivo.app.evil.com",
+            "https://hodivo.app",
             "https://example.com",
             "http://localhost.evil.com:8081",
             "http://user@localhost:8081",
@@ -767,7 +774,7 @@ class PageSourceTests(unittest.TestCase):
         from services.ai.corporate.pages import job_posting
         company = {"board": "example", "domains": ["example.com"]}
         url = "https://example.com/jobs/2"
-        entries = [{"@type": "JobPosting", "title": "Other", "url": "/jobs/1", "datePosted": "2020-01-01"}, {"@type": "JobPosting", "title": "Engineer", "url": "/jobs/2", "datePosted": "2026-12-25", "description": "<p>Build things</p>", "jobLocation": {"address": "London"}}]
+        entries = [{"@type": "JobPosting", "title": "Other", "url": "/jobs/1", "datePosted": "2020-01-01"}, {"@type": "JobPosting", "title": "Engineer", "url": "/jobs/2", "datePosted": "2026-12-25", "description": "<p>Build things</p>" + "<p>More work.</p>" * 100, "jobLocation": {"address": "London"}}]
         html = '<script type="application/ld+json">' + json.dumps(entries) + '</script><p>' + 'x' * 60001 + '</p>'
         with mock.patch("services.ai.corporate.pages.download", return_value=(html, url)):
             posting = job_posting(company, {"url": url, "title": "Engineer"})
@@ -979,6 +986,55 @@ class RedirectedJobTests(unittest.TestCase):
         with mock.patch("services.ai.corporate.pages.download", return_value=("<p>All</p>", "https://x.in/careers")):
             with self.assertRaises(ValueError):
                 job_posting(company, {"url": "https://x.in/gone.html", "title": "Gone"})
+
+
+class ReviewFindingTests(unittest.TestCase):
+    def test_page_date_formats_and_unclear_ones(self):
+        for text, want in (("Date posted: 24/12/2026", "2026-12-24"), ("Updated 12 Aug 2026, 1:38 PM", "2026-08-12"),
+                           ("Posted\nMay 2026", "2026-05-31"), ("Posted on December 3, 2026", "2026-12-03"),
+                           ("Posted: 04/05/2026", None), ("Founded May 2019", None),
+                           ("Posted: 04/05/2026 Posted: 25 Dec 2026", "2026-12-25"), (f"Updated {date.today().isoformat()}", None)):
+            self.assertEqual(page_date(text), want, text)
+
+    def test_work_mode_and_office_days_need_words_on_the_page(self):
+        job = {"workMode": "ONSITE", "officeDaysPerWeek": 5}
+        drop_unstated(job, "Bengaluru. 5 years of experience.")
+        self.assertEqual(job, {})
+        job = {"workMode": "HYBRID", "officeDaysPerWeek": 6}
+        drop_unstated(job, "Hybrid role with a six-day working week")
+        self.assertEqual(job, {"workMode": "HYBRID", "officeDaysPerWeek": 6})
+
+
+class CorrectionMergeTests(unittest.TestCase):
+    def test_correction_keeps_omitted_fields_and_drops_nulled_ones(self):
+        company = {"name": "Example", "careersUrl": "https://example.com/careers"}
+        posting = {"employerJobId": "1", "employerTitle": "Engineer", "url": "https://example.com/1", "location": "", "postedDate": None, "text": "job"}
+        answers = [({"jobs": [{"title": "Engineer", "education": "BE", "benefits": "made up"}]}, "kiro"),
+                   ({"problems": ["benefits not on page"]}, "codex"), ({"jobs": [{"benefits": None}]}, "kiro"), ({"problems": []}, "codex")]
+        entry = extract_and_check(company, posting, [], [], invoke_fn=lambda *a, **k: answers.pop(0))[0]
+        self.assertEqual((entry["job"]["education"], "benefits" in entry["job"]), ("BE", False))
+
+
+class PathStageTests(unittest.TestCase):
+    def test_only_confirmed_videos_and_links_stay_with_youtube_titles(self):
+        raw = {"key": "SQL Basics", "title": "SQL", "summary": "s", "whyItMatters": "w",
+               "videos": [{"youtubeId": "aaaaaaaaaaa", "title": "invented", "why": "w", "tier": "START"},
+                          {"youtubeId": "bbbbbbbbbbb", "why": "w", "tier": "START"}],
+               "links": [{"type": "DOCS", "title": "d", "url": "https://a.example", "why": "w", "tier": "CORE"},
+                         {"type": "DOCS", "title": "d", "url": "https://dead.example", "why": "w", "tier": "CORE"}]}
+        stage = clean_stage(raw, find=lambda i: {"title": "Real", "channel": "C"} if i[0] == "a" else None,
+                            check_link=lambda url: "dead" not in url)
+        self.assertEqual((stage["key"], [v["title"] for v in stage["videos"]], [l["url"] for l in stage["links"]]),
+                         ("sql-basics", ["Real"], ["https://a.example"]))
+
+
+class PathPublishTests(unittest.TestCase):
+    def test_role_variants_match_and_a_rejected_path_raises(self):
+        self.assertEqual(role_key("Front-end Developer"), role_key("frontend developer"))
+        self.assertNotEqual(role_key("C++ Developer"), role_key("C Developer"))
+        with mock.patch("services.ai.corporate.publish._request_json", return_value={"outcome": "rejected", "errors": ["role"]}):
+            with self.assertRaises(RuntimeError):
+                publish_path({"field": "SOFTWARE", "role": "X", "stages": []}, token="t")
 
 
 if __name__ == "__main__":
