@@ -10,9 +10,13 @@ def slug(*parts):
 
 
 def official(url):
-    """Uploaded links are shown as official, so a coaching site's copy must never pass."""
-    host = (urlparse(url).hostname or "").lower()
+    host = (urlparse(url or "").hostname or "").lower()
     return any(host.endswith("." + tld) for tld in OFFICIAL_TLDS)
+
+
+def links(url):
+    """The site previews any link; only a government or institute copy is also filed as official."""
+    return url, url if official(url) else None
 
 
 def validated_papers(rows, facts, dropped):
@@ -21,16 +25,13 @@ def validated_papers(rows, facts, dropped):
         if not isinstance(item, dict) or not pdf(item.get("questionPaperUrl")):
             dropped.append({"step": "PAPERS", "url": item.get("questionPaperUrl") if isinstance(item, dict) else None, "reason": "question paper is not an HTTPS PDF"})
             continue
-        if not official(item["questionPaperUrl"]):
-            dropped.append({"step": "PAPERS", "url": item["questionPaperUrl"], "reason": "not on an official domain"})
-            continue
         year, title = item.get("year"), item.get("title")
         if not isinstance(year, int) or isinstance(year, bool) or not isinstance(title, str) or not title:
             dropped.append({"step": "PAPERS", "url": item.get("questionPaperUrl"), "reason": "invalid year or title"})
             continue
         answer = item.get("answerKeyUrl")
-        if answer and not (pdf(answer) and official(answer)):
-            dropped.append({"step": "PAPERS", "url": answer, "reason": "answer key is not an official HTTPS PDF"})
+        if answer and not pdf(answer):
+            dropped.append({"step": "PAPERS", "url": answer, "reason": "answer key is not an HTTPS PDF"})
             answer = None
         stage, language = item.get("stageOrPaper"), item.get("language")
         for fact in facts:
@@ -43,5 +44,7 @@ def validated_papers(rows, facts, dropped):
             if (key, paper_slug) in seen:
                 continue
             seen.add((key, paper_slug))
-            papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": item["questionPaperUrl"], "questionPaperReaderUrl": None, "answerKeyOfficialUrl": answer, "answerKeyReaderUrl": None, "answerKeyStatus": "NONE" if not answer else "FINAL" if re.search(r"\bfinal\b", title, re.I) else "PROVISIONAL", "isPublished": True})
+            paper_reader, paper_official = links(item["questionPaperUrl"])
+            answer_reader, answer_official = links(answer) if answer else (None, None)
+            papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": paper_official, "questionPaperReaderUrl": paper_reader, "answerKeyOfficialUrl": answer_official, "answerKeyReaderUrl": answer_reader, "answerKeyStatus": "NONE" if not answer else "FINAL" if re.search(r"\bfinal\b", title, re.I) else "PROVISIONAL", "isPublished": True})
     return papers

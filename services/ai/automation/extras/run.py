@@ -68,7 +68,7 @@ def process(index, bundle, today, only=None):
                 result["historicalCutoffs"] = cutoffs
                 counts["syllabus"], counts["cutoffs"] = len(syllabus), len(cutoffs)
             else:
-                check = PROMPTS["STUDY_CHECK"] + job_facts + "\nProducts: "
+                check = PROMPTS[step + "_CHECK"] + job_facts + "\nResults: "
                 rows = search(step, prompt, PROMPTS[step + "_RETRY"], check, facts, step_dropped, runner_failures)
                 counts[step.lower()] = len(rows)
                 if step == "PAPERS":

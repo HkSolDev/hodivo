@@ -16,9 +16,17 @@ Start with the recruiting body's official site and exam archive.
 Never a paper from a different exam. None found = empty list.
 Return ONLY {"papers":[{"title":str,"year":int,"stageOrPaper":str|null,"language":str|null,"questionPaperUrl":str,"answerKeyUrl":str|null}]}.
 
+## PAPERS_CHECK
+
+Another model says these PDFs are previous year papers or answer keys for this job. Open each PDF yourself.
+Keep a row only if the question paper is a real paper from a past exam of this same recruitment and post, for the stated year.
+Remove mock tests, model or sample papers, practice sets, syllabus files and papers of any other exam.
+Set answerKeyUrl to null unless it really is the answer key of that paper. Any host is fine if the file is genuine.
+Return ONLY {"papers":[the rows you confirmed, unchanged apart from corrected titles and years]}.
+
 ## PAPERS_RETRY
 
-This is a second search. Look beyond the recruiting body's site and exam archive. Use exam-preparation sites and candidate communities only to learn where the official copy is; return only PDFs hosted on a government or institute domain. Keep the same output format and PDF requirements.
+This is a second search. Look beyond the recruiting body's site and exam archive. Search exam-preparation sites, public archives and candidate communities for direct PDFs of this exact exam. Keep the same output format and PDF requirements.
 
 ## VIDEO_QUERIES
 

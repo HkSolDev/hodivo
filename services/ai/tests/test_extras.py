@@ -12,11 +12,11 @@ import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
-from services.ai.automation.extras.papers import official
+from services.ai.automation.extras.papers import links
 from services.ai.automation.extras import run, videos
 
 
-PAPER = {"title": "Clerk exam", "year": 2024, "questionPaperUrl": "https://example.gov.in/paper.pdf"}
+PAPER = {"title": "Clerk exam", "year": 2024, "questionPaperUrl": "https://example.test/paper.pdf"}
 BOOK = {"title": "Clerk exam guide", "url": "https://amazon.in/title/dp/B012345678"}
 VIDEO_QUERIES = {"queries": [{"q": "clerk syllabus complete lecture"}]}
 
@@ -30,14 +30,25 @@ def youtube_error(code):
     return HTTPError("https://example.test", code, "API error", {}, None)
 
 
-class OfficialPaperTests(unittest.TestCase):
-    def test_a_coaching_site_copy_is_not_official(self):
-        self.assertTrue(official("https://uppsc.up.nic.in/paper.pdf"))
-        self.assertFalse(official("https://www.adda247.com/paper.pdf"))
-        self.assertFalse(official("https://gov.in.example.com/paper.pdf"))
+class PaperLinkTests(unittest.TestCase):
+    def test_only_a_government_copy_is_filed_as_official(self):
+        url = "https://uppsc.up.nic.in/paper.pdf"
+        self.assertEqual(links(url), (url, url))
+        url = "https://cdn.prepp.in/paper.pdf"
+        self.assertEqual(links(url), (url, None))
+
+
+def confirm_all(runner, other, prompt, failures):
+    """Stands in for the second model, which would otherwise be a real AI call."""
+    return {"papers": json.loads(prompt.split("\nResults: ")[1])}, "codex"
 
 
 class ResourceSearchTests(unittest.TestCase):
+    def setUp(self):
+        verifier = patch("services.ai.automation.extras.search.invoke", side_effect=confirm_all)
+        verifier.start()
+        self.addCleanup(verifier.stop)
+
     def process(self, step):
         return run.process(7, job(), "2026-12-27", [step])
 
@@ -64,7 +75,7 @@ class ResourceSearchTests(unittest.TestCase):
         first, second = runner.call_args_list
         self.assertIs(first.args[0], run.agy)
         self.assertIs(second.args[0], run.codex)
-        self.assertIn("exam-preparation sites and candidate communities", second.args[1])
+        self.assertIn("public archives and candidate communities", second.args[1])
 
     @patch("services.ai.automation.extras.search.run")
     def test_paper_outcome_distinguishes_empty_and_failed_searches(self, runner):
@@ -103,7 +114,8 @@ class ResourceSearchTests(unittest.TestCase):
                     self.assertIs(runner.call_args.args[0], run.codex)
                     self.assertIn("publisher catalogues", runner.call_args.args[1])
                 verify.assert_called_once()
-                self.assertIs(verify.call_args.args[0], run.codex)
+                # Confirmed by whichever model did not do the search.
+                self.assertIs(verify.call_args.args[0], run.codex if len(responses) == 1 else run.agy)
 
     @patch("services.ai.automation.extras.search.invoke", side_effect=RuntimeError("review timed out"))
     @patch("services.ai.automation.extras.search.run", side_effect=[{"resources": [BOOK]}, {"resources": []}])
