@@ -332,8 +332,11 @@ test('Mobile discovery: compact layouts, accessible filters, truth in fields, an
       // Authenticated context
       const authedContext = await browser.newContext({
         viewport: { width: 390, height: 844 },
-        extraHTTPHeaders: { cookie: 'aptus-test-session=authed' },
       });
+      // A real cookie: a forced Cookie header is dropped once the page sets one.
+      await authedContext.addCookies([
+        { name: 'aptus-test-session', value: 'authed', url: origin },
+      ]);
       const authedPage = await authedContext.newPage();
       try {
         await authedPage.goto(`${origin}/jobs`, { waitUntil: 'networkidle' });
