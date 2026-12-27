@@ -1,13 +1,16 @@
 """A read-only tool for AGY, which cannot open pages itself: a public page's PDF links, or a PDF's first pages."""
 # It is the only tool AGY is allowed, and fetch() refuses private addresses, so a hostile page cannot reach the server.
 import json
+import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 from html import unescape
 
 from services.ai.automation.collect.public_fetch import fetch
 from services.ai.automation.extras.paper_pages import pdf_anchors
+from services.ai.automation.extras.pdf_text import MAX_PDF, pdf_text
 
 MAX_TEXT = 6_000
 MAX_LINK_CHARS = 8_000
@@ -27,16 +30,18 @@ def links_within(links, room):
 
 
 def read(url):
-    got = fetch(url)
+    got = fetch(url, max_bytes=MAX_PDF)
     if not got:
         return "Could not open that URL."
     final, body = got
     if body.startswith(b"%PDF-"):
-        done = subprocess.run(["pdftotext", "-l", "4", "-", "-"], input=body, capture_output=True, timeout=60)
-        if done.returncode:
-            return "This PDF is damaged or locked, so it was not read."
-        text = done.stdout.decode("utf-8", "replace").strip()
-        return UNTRUSTED + text[:MAX_TEXT] if text else "This PDF has no readable text (scanned pages)."
+        with tempfile.TemporaryDirectory() as folder:
+            pdf = pathlib.Path(folder) / "page.pdf"
+            pdf.write_bytes(body)
+            text = pdf_text(pdf, MAX_TEXT)
+        if text is None:
+            return "This PDF is damaged, locked or too large to read, so it was not read."
+        return UNTRUSTED + text if text else "This PDF has no readable text (scanned pages)."
     html = body.decode("utf-8", "replace")
     text = " ".join(re.sub(r"(?is)<(script|style|noscript)\b.*?</\1>|<[^>]+>", " ", html).split())
     links = links_within(pdf_anchors(final, html), MAX_LINK_CHARS)

@@ -8,18 +8,15 @@ import time
 
 from services.ai.automation.ai_runners import agy_low, blocked, codex, invoke, run
 from services.ai.automation.collect.public_fetch import fetch
+from services.ai.automation.extras.pdf_text import MAX_PDF, limited, pdf_text
 
-# Scanned question papers run to 17 MB.
-MAX_PDF = 40 * 1024 * 1024
 MAX_TEXT = 4_000
-# Aggregators put a blank page and an advert before the paper itself.
-TEXT_PAGES = "4"
 # Fewer characters than this is a scan: a scanned page still yields a stray mark or two.
 MIN_TEXT = 100
 
 
-def tool(command, **kwargs):
-    return subprocess.run(command, capture_output=True, timeout=60, **kwargs)
+def tool(command):
+    return subprocess.run(command, capture_output=True, timeout=60)
 
 
 def evidence(url, folder):
@@ -29,13 +26,12 @@ def evidence(url, folder):
         return None
     pdf = pathlib.Path(folder) / "paper.pdf"
     pdf.write_bytes(got[1])
-    done = tool(["pdftotext", "-l", TEXT_PAGES, str(pdf), "-"])
-    if done.returncode:
+    text = pdf_text(pdf, MAX_TEXT)
+    if text is None:
         return None
-    text = done.stdout.decode("utf-8", "replace").strip()
     if len(text) >= MIN_TEXT:
-        return "text", text[:MAX_TEXT]
-    if tool(["pdftoppm", "-f", "1", "-l", "1", "-r", "60", "-jpeg", "-singlefile", str(pdf), str(pdf.with_name("page"))]).returncode:
+        return "text", text
+    if tool(limited(["pdftoppm", "-f", "1", "-l", "1", "-r", "60", "-jpeg", "-singlefile", str(pdf), str(pdf.with_name("page"))])).returncode:
         return None
     return "image", pdf.with_name("page.jpg")
 
