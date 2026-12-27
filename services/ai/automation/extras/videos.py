@@ -1,6 +1,8 @@
 """Finds videos with the YouTube API, so the AI picks from real results instead of recalling links."""
 
 import json
+import time
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
@@ -27,22 +29,30 @@ def queries(written, syllabus):
     return (requests or fallback)[:MAX_QUERIES]
 
 
-def get(path, params, key):
-    with urlopen(API + path + "?" + urlencode({**params, "key": key}), timeout=20) as response:
-        return json.loads(response.read().decode()).get("items", [])
+def get(path, params, key, *, sleep=time.sleep):
+    url = API + path + "?" + urlencode({**params, "key": key})
+    for delay in (1, 2, 4, None):
+        try:
+            with urlopen(url, timeout=20) as response:
+                return json.loads(response.read().decode()).get("items", [])
+        except HTTPError as error:
+            if error.code != 429 or delay is None:
+                raise
+            error.close()
+            sleep(delay)
 
 
-def candidates(search_queries, key):
+def candidates(search_queries, key, *, sleep=time.sleep):
     found = {}
     for query in search_queries:
-        for item in get("search", {**SEARCH, **query}, key):
+        for item in get("search", {**SEARCH, **query}, key, sleep=sleep):
             video_id = item["id"]["videoId"]
             snippet = item["snippet"]
             found.setdefault(video_id, {"videoId": video_id, "title": snippet["title"], "channel": snippet["channelTitle"], "about": snippet["description"][:160]})
     ids = list(found)
     # Views and length cost 1 unit per 50 videos and help the AI spot shorts and weak uploads.
     for start in range(0, len(ids), 50):
-        for item in get("videos", {"part": "statistics,contentDetails", "id": ",".join(ids[start:start + 50])}, key):
+        for item in get("videos", {"part": "statistics,contentDetails", "id": ",".join(ids[start:start + 50])}, key, sleep=sleep):
             found[item["id"]].update(views=item.get("statistics", {}).get("viewCount"), length=item.get("contentDetails", {}).get("duration"))
     return found
 

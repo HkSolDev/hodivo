@@ -20,3 +20,17 @@ def hold_back(data):
         kept.append({**bundle, "posts": open_to_all})
     data["bundles"] = kept
     return held
+
+
+# The importer rejects a post with none of these; dropping it here keeps the publish report honest.
+# A listing page often yields such blanks for a recruitment already read properly from its notice.
+DETAILS = ("vacancies", "applicationLastDate", "educationRequired", "minEducationLevel", "minAge", "maxAge")
+
+
+def hold_blank(data):
+    held = []
+    for bundle in data["bundles"]:
+        posts = bundle.get("posts", [])
+        bundle["posts"] = [p for p in posts if any(p.get(field) not in (None, "") for field in DETAILS)]
+        held += [f"{p['postName']}: no details found" for p in posts if p not in bundle["posts"]]
+    return held

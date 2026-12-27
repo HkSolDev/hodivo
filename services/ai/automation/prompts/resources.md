@@ -12,8 +12,13 @@ Return ONLY {"officialSyllabus":[{"stage":str|null,"subject":str,"marks":str|nul
 ## PAPERS
 
 Find previous year question papers and answer keys of this same recruitment and post. Only direct PDF links that you opened.
+Start with the recruiting body's official site and exam archive.
 Never a paper from a different exam. None found = empty list.
 Return ONLY {"papers":[{"title":str,"year":int,"stageOrPaper":str|null,"language":str|null,"questionPaperUrl":str,"answerKeyUrl":str|null}]}.
+
+## PAPERS_RETRY
+
+This is a second search. Look beyond the recruiting body's site and exam archive. Search exam-preparation sites, public archives and candidate communities for direct PDFs of this exact exam. Keep the same output format and PDF requirements.
 
 ## VIDEO_QUERIES
 
@@ -43,9 +48,15 @@ Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
 ## STUDY
 
 Find up to 3 products on Amazon India (amazon.in) that candidates and their communities recommend for preparing for this job: books, guides, solved papers or practice sets.
+Start with recommendations from exam-preparation communities.
 Open each product page and confirm the title, author and that it matches this job's subjects. Only amazon.in/dp/ product pages; no search pages.
 helpsWith is shown on the job page: one plain line of at most 80 characters naming the subjects the book covers, e.g. "Covers Constitutional Law and High Court writs".
+None found = empty list.
 Return ONLY {"resources":[{"title":str,"provider":"Amazon India","url":str,"asin":str,"helpsWith":str,"recommendedBy":str|null}]}.
+
+## STUDY_RETRY
+
+This is a second search. Look beyond exam-preparation communities. Search publisher catalogues and independent bookseller sites for relevant titles and editions, then confirm each product on Amazon India. Keep the same output format and Amazon India link requirements.
 
 ## STUDY_CHECK
 
