@@ -18,7 +18,7 @@ Return ONLY {"papers":[{"title":str,"year":int,"stageOrPaper":str|null,"language
 
 ## PAPERS_RETRY
 
-This is a second search. Look beyond the recruiting body's site and exam archive. Search exam-preparation sites, public archives and candidate communities for direct PDFs of this exact exam. Keep the same output format and PDF requirements.
+This is a second search. Look beyond the recruiting body's site and exam archive. Use exam-preparation sites and candidate communities only to learn where the official copy is; return only PDFs hosted on a government or institute domain. Keep the same output format and PDF requirements.
 
 ## VIDEO_QUERIES
 

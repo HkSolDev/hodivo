@@ -1,10 +1,18 @@
 """Builds stable slugs for verified exam paper records."""
 
 import re
+from urllib.parse import urlparse
+from services.ai.automation.collect.site_catalogue import OFFICIAL_TLDS
 from services.ai.automation.extras.link_checks import pdf
 
 def slug(*parts):
     return re.sub(r"-+", "-", "-".join(re.sub(r"[^a-z0-9]+", "-", str(x or "").lower()).strip("-") for x in parts if x)).strip("-")[:100]
+
+
+def official(url):
+    """Uploaded links are shown as official, so a coaching site's copy must never pass."""
+    host = (urlparse(url).hostname or "").lower()
+    return any(host.endswith("." + tld) for tld in OFFICIAL_TLDS)
 
 
 def validated_papers(rows, facts, dropped):
@@ -13,13 +21,16 @@ def validated_papers(rows, facts, dropped):
         if not isinstance(item, dict) or not pdf(item.get("questionPaperUrl")):
             dropped.append({"step": "PAPERS", "url": item.get("questionPaperUrl") if isinstance(item, dict) else None, "reason": "question paper is not an HTTPS PDF"})
             continue
+        if not official(item["questionPaperUrl"]):
+            dropped.append({"step": "PAPERS", "url": item["questionPaperUrl"], "reason": "not on an official domain"})
+            continue
         year, title = item.get("year"), item.get("title")
         if not isinstance(year, int) or isinstance(year, bool) or not isinstance(title, str) or not title:
             dropped.append({"step": "PAPERS", "url": item.get("questionPaperUrl"), "reason": "invalid year or title"})
             continue
         answer = item.get("answerKeyUrl")
-        if answer and not pdf(answer):
-            dropped.append({"step": "PAPERS", "url": answer, "reason": "answer key is not an HTTPS PDF"})
+        if answer and not (pdf(answer) and official(answer)):
+            dropped.append({"step": "PAPERS", "url": answer, "reason": "answer key is not an official HTTPS PDF"})
             answer = None
         stage, language = item.get("stageOrPaper"), item.get("language")
         for fact in facts:

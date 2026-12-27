@@ -12,10 +12,11 @@ import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
+from services.ai.automation.extras.papers import official
 from services.ai.automation.extras import run, videos
 
 
-PAPER = {"title": "Clerk exam", "year": 2024, "questionPaperUrl": "https://example.test/paper.pdf"}
+PAPER = {"title": "Clerk exam", "year": 2024, "questionPaperUrl": "https://example.gov.in/paper.pdf"}
 BOOK = {"title": "Clerk exam guide", "url": "https://amazon.in/title/dp/B012345678"}
 VIDEO_QUERIES = {"queries": [{"q": "clerk syllabus complete lecture"}]}
 
@@ -27,6 +28,13 @@ def job():
 
 def youtube_error(code):
     return HTTPError("https://example.test", code, "API error", {}, None)
+
+
+class OfficialPaperTests(unittest.TestCase):
+    def test_a_coaching_site_copy_is_not_official(self):
+        self.assertTrue(official("https://uppsc.up.nic.in/paper.pdf"))
+        self.assertFalse(official("https://www.adda247.com/paper.pdf"))
+        self.assertFalse(official("https://gov.in.example.com/paper.pdf"))
 
 
 class ResourceSearchTests(unittest.TestCase):
@@ -56,7 +64,7 @@ class ResourceSearchTests(unittest.TestCase):
         first, second = runner.call_args_list
         self.assertIs(first.args[0], run.agy)
         self.assertIs(second.args[0], run.codex)
-        self.assertIn("public archives and candidate communities", second.args[1])
+        self.assertIn("exam-preparation sites and candidate communities", second.args[1])
 
     @patch("services.ai.automation.extras.search.run")
     def test_paper_outcome_distinguishes_empty_and_failed_searches(self, runner):
