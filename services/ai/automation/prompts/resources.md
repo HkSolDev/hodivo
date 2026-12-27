@@ -39,6 +39,12 @@ Write one request for every syllabus subject (at most 8, most exam-relevant firs
 - "videoDuration": "long" (over 20 minutes) for full lessons, "medium" (4 to 20) for a single tool or rule, "any" if unsure.
   Return ONLY {"queries":[{"q":str,"relevanceLanguage":str,"videoDuration":str}]}.
 
+## VIDEO_WEB
+
+The YouTube search limit is used up. Search the web for free YouTube lessons on these topics that students and exam communities recommend for this job.
+Give up to 3 full lesson videos per topic, only links you actually saw in a page or search result. Never write a link from memory.
+Return ONLY {"urls":[str]}.
+
 ## VIDEOS
 
 Below are real YouTube search results. Pick videos so that every syllabus subject has one: the best single video per subject, at most 8 in total.

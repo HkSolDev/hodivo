@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
+from services.ai.automation.extras import video_cache
 from services.ai.automation.extras.papers import links
 from services.ai.automation.extras import run, videos
 
@@ -141,6 +142,8 @@ class VideoSearchTests(unittest.TestCase):
             stdout = io.StringIO()
             with patch.object(sys, "argv", argv), contextlib.redirect_stdout(stdout), patch.object(
                 run, "candidates", functools.partial(videos.candidates, sleep=sleep)
+            ), patch.object(run, "web_videos", return_value={}), patch.object(
+                video_cache, "FILE", pathlib.Path(temp) / "cache.json"
             ):
                 run.main()
             log = json.loads(log_path.read_text())

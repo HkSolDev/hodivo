@@ -11,6 +11,7 @@ import tempfile
 from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.extras.syllabus import validated_syllabus
 from services.ai.automation.extras.videos import candidates, picked_videos, queries
+from services.ai.automation.extras.web_videos import web_videos
 from services.ai.automation.extras.search import rows_for, search
 from services.ai.automation.collect.site_catalogue import load_env
 
@@ -58,7 +59,10 @@ def process(index, bundle, today, only=None):
                 ask = PROMPTS["VIDEO_QUERIES"] + job_facts + syllabus
                 written, _ = invoke(agy, codex, ask, runner_failures)
                 rows_for(written, "queries")
-                found = candidates(queries(written, result["officialSyllabus"]), key)
+                asked, limited = queries(written, result["officialSyllabus"]), []
+                found = candidates(asked, key, limited=limited)
+                if limited:
+                    found = {**web_videos(PROMPTS["VIDEO_WEB"] + job_facts, asked, runner_failures), **found}
                 videos = []
                 if found:
                     prompt += syllabus + "\nSearch results: " + json.dumps(list(found.values()), ensure_ascii=False)
@@ -68,6 +72,8 @@ def process(index, bundle, today, only=None):
                     check = PROMPTS["VIDEO_CHECK"] + job_facts + syllabus + "\nPicks: " + json.dumps(picks, ensure_ascii=False)
                     value, _ = invoke(codex, agy, check, runner_failures)
                     videos = picked_videos(rows_for(value, "youtubeResources"), found, step_dropped)
+                if limited and not videos:
+                    raise RuntimeError("HTTP Error 429: YouTube search limit reached and no other video found")
                 result["youtubeResources"] = videos
                 counts["videos"] = len(videos)
             elif step == "SYLLABUS":

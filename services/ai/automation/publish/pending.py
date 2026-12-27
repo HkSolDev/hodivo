@@ -1,5 +1,7 @@
 """Remembers job files that were ready but not published, so a later cycle retries them."""
 
+import contextlib
+import fcntl
 import json
 import os
 import pathlib
@@ -10,53 +12,69 @@ MAX_ATTEMPTS = 3
 FILE = pathlib.Path(__file__).resolve().parents[4] / "outputs" / "pending-publish.json"
 
 
-def read():
+@contextlib.contextmanager
+def locked(file):
+    """Every change reads then writes, so two processes at once would lose an entry."""
+    file.parent.mkdir(exist_ok=True)
+    with open(file.with_name(file.name + ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def read(file=None):
+    file = file or FILE
     try:
-        entries = json.loads(FILE.read_text(encoding="utf-8"))
+        entries = json.loads(file.read_text(encoding="utf-8"))
         if not isinstance(entries, dict) or any(type(n) is not int or n < 0 for n in entries.values()):
             raise ValueError("invalid pending queue")
         return entries
     except FileNotFoundError:
         return {}
     except (ValueError, RecursionError):
-        FILE.replace(FILE.with_name(f"{FILE.name}.corrupt-{uuid.uuid4().hex}"))
+        file.replace(file.with_name(f"{file.name}.corrupt-{uuid.uuid4().hex}"))
         return {}
 
 
-def write(entries):
-    FILE.parent.mkdir(exist_ok=True)
-    temp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=FILE.parent, delete=False)
+def write(entries, file=None):
+    file = file or FILE
+    file.parent.mkdir(exist_ok=True)
+    temp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=file.parent, delete=False)
     path = pathlib.Path(temp.name)
     try:
         with temp:
             temp.write(json.dumps(entries, indent=1) + "\n")
-        os.replace(path, FILE)
+        os.replace(path, file)
     finally:
         path.unlink(missing_ok=True)
 
 
-def add(path):
-    entries = read()
-    entries.setdefault(path, 0)
-    write(entries)
+def add(path, file=None):
+    file = file or FILE
+    with locked(file):
+        entries = read(file)
+        entries.setdefault(path, 0)
+        write(entries, file)
 
 
-def done(path):
-    entries = read()
-    if entries.pop(path, None) is not None:
-        write(entries)
+def done(path, file=None):
+    file = file or FILE
+    with locked(file):
+        entries = read(file)
+        if entries.pop(path, None) is not None:
+            write(entries, file)
 
 
-def take():
-    entries = read()
-    return [path for path, attempts in entries.items() if attempts < MAX_ATTEMPTS]
+def take(file=None):
+    return [path for path, attempts in read(file).items() if attempts < MAX_ATTEMPTS]
 
 
-def start(path):
+def start(path, file=None):
     """Count an attempt before processing so a crashing file cannot retry forever."""
-    entries = read()
-    if path not in entries or entries[path] >= MAX_ATTEMPTS:
-        return False
-    entries[path] += 1
-    write(entries)
-    return True
+    file = file or FILE
+    with locked(file):
+        entries = read(file)
+        if path not in entries or entries[path] >= MAX_ATTEMPTS:
+            return False
+        entries[path] += 1
+        write(entries, file)
+        return True

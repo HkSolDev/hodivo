@@ -5,6 +5,7 @@ import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
+from services.ai.automation.extras.video_cache import cached
 
 API = "https://www.googleapis.com/youtube/v3/"
 # By default a project gets 100 search calls a day, so one job may use at most this many.
@@ -42,10 +43,25 @@ def get(path, params, key, *, sleep=time.sleep):
             sleep(delay)
 
 
-def candidates(search_queries, key, *, sleep=time.sleep):
+def candidates(search_queries, key, *, sleep=time.sleep, limited=None):
+    """Queries the daily limit refused are added to `limited`; the others are still used."""
     found = {}
+    limited = [] if limited is None else limited
+
+    def search(query):
+        if limited:
+            return []
+        try:
+            return get("search", {**SEARCH, **query}, key, sleep=sleep)
+        except HTTPError as error:
+            # The daily limit arrives as 429, or as 403 with a quota reason.
+            if error.code != 429 and not (error.code == 403 and b"quota" in error.read().lower()):
+                raise
+            limited.append(query)
+            return []
+
     for query in search_queries:
-        for item in get("search", {**SEARCH, **query}, key, sleep=sleep):
+        for item in cached(query, lambda: search(query)):
             video_id = item["id"]["videoId"]
             snippet = item["snippet"]
             found.setdefault(video_id, {"videoId": video_id, "title": snippet["title"], "channel": snippet["channelTitle"], "about": snippet["description"][:160]})

@@ -1,6 +1,7 @@
 """Finds and filters Google Trends topics related to government recruitment."""
 
 import json
+import os
 import pathlib
 import re
 import time
@@ -34,7 +35,10 @@ def fetch_trends(cli):
             if JOB_RE.search(query + " " + " ".join(breakdown)):
                 out.append({"query": query, "search_volume": trend.get("search_volume"), "trend_breakdown": breakdown})
         CACHE.parent.mkdir(exist_ok=True)
-        CACHE.write_text(json.dumps(out[:15], ensure_ascii=False), encoding="utf-8")
+        # Exam updates read this while a job run may be writing it.
+        temp = CACHE.with_name(f"{CACHE.name}.{os.getpid()}")
+        temp.write_text(json.dumps(out[:15], ensure_ascii=False), encoding="utf-8")
+        os.replace(temp, CACHE)
         return out[:15]
     except Exception as error:
         cli.failures.append({"step": "trends", "error": cli.scrub(error)})

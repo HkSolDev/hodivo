@@ -31,13 +31,12 @@ def read_position():
         return 0
 
 
-def run_one(target, args, with_updates):
+def run_one(target, args):
     command = [sys.executable, str(ROOT / "services/ai/automation/run.py"), "--state", target,
                "--prompts", args.prompts, "--today", datetime.date.today().isoformat()]
     if args.publish:
         command.append("--publish")
-    if not with_updates:
-        command.append("--no-updates")
+    command.append("--no-updates")
     return subprocess.run(command, cwd=ROOT).returncode == 0
 
 
@@ -47,8 +46,7 @@ def cycle(args, run=run_one):
     failed = []
     for number, target in enumerate(targets):
         print(f"=== {target} ({number + 1} of {len(targets)})", flush=True)
-        # Results and admit cards are national, so one search per cycle, after the jobs they link to.
-        if not run(target, args, number == len(targets) - 1):
+        if not run(target, args):
             failed.append(target)
         # Saved after each state, so a stopped cycle resumes there; a failing state does not block the rest.
         if number:
@@ -74,7 +72,17 @@ def main():
         # Jobs an earlier cycle prepared but could not publish go out first.
         subprocess.run([sys.executable, str(ROOT / "services/ai/automation/run.py"), "--retry-pending",
                         "--today", datetime.date.today().isoformat()], cwd=ROOT)
+    # Results and admit cards are national and need no new job, so they run beside the first area.
+    command = [sys.executable, "-m", "services.ai.automation.updates.publish", "--prompts", args.prompts,
+               "--today", datetime.date.today().isoformat()]
+    updates = subprocess.Popen(command + (["--publish"] if args.publish else []), cwd=ROOT)
     failed = cycle(args)
+    if args.publish:
+        # After the new jobs, so they get the day's searches first.
+        subprocess.run([sys.executable, "-m", "services.ai.automation.publish.video_backfill",
+                        "--today", datetime.date.today().isoformat()], cwd=ROOT)
+    if updates.wait():
+        failed.append("exam updates")
     if failed:
         sys.exit(f"failed: {', '.join(failed)}")
 
