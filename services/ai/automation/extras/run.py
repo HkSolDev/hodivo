@@ -39,9 +39,10 @@ def process(index, bundle, today, only=None):
         result = {name: saved.get(name) or [] for name in result}
     counts = {"syllabus": 0, "cutoffs": 0, "papers": 0, "videos": 0, "study": 0}
     job_facts = "\nJob facts: " + json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
-    # Syllabus runs before videos because video search needs its topics.
+    # A job goes live with its videos, so they run before the time limit can cut them off.
+    # Syllabus is first because the video search needs its topics.
     deadline = time.monotonic() + TIME_LIMIT
-    for step in only or ("SYLLABUS", "PAPERS", "VIDEOS", "STUDY"):
+    for step in only or ("SYLLABUS", "VIDEOS", "PAPERS", "STUDY"):
         if time.monotonic() > deadline:
             failures.append({"bundle": index, "step": step, "error": "time limit reached", "runnerFailures": []})
             continue

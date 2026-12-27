@@ -110,9 +110,6 @@ def run_locked(args):
         pending.add(ready)
     count = prepare(ROOT / ready, args.today)
     new = sum(i.get("status") == "would_publish" for i in json.loads((ROOT / found).read_text())["items"])
-    # Jobs go live first; papers and videos take far longer and are added by a second publish.
-    if count and args.publish:
-        publish_jobs(ready)
     if count:
         # Extras never block a job: a failure here still publishes the job itself.
         extras = subprocess.run([sys.executable, "-m", "services.ai.automation.extras.run", "--jobs", ready,
