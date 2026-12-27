@@ -15,6 +15,7 @@ def reshape(old, new):
         return old
     return new
 
+# A path that does not exist is ignored: a reviewer may correct fields, never invent them.
 def setpath(obj, path, value):
     # Reviewers write posts[0].x, posts.0.x or drop the post prefix altogether.
     bits = re.sub(r"\[(\d+)\]", r".\1", path).split(".")
