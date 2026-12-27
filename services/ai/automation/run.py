@@ -89,6 +89,7 @@ def main():
         parser.error("--state and --prompts are required")
 
     (ROOT / "outputs").mkdir(exist_ok=True)
+    # Two runs at once would publish the same job file twice and share one AI quota.
     with open(ROOT / "outputs" / ".run_jobs.lock", "w") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

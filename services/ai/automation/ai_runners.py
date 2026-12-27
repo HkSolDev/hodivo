@@ -107,6 +107,7 @@ class Client:
         finally:
             shutil.rmtree(cwd, ignore_errors=True)
 
+# Command-line models wrap JSON in prose, so take the first value that decodes.
 def parse(text):
     dec = json.JSONDecoder()
     for i, ch in enumerate(text):
@@ -134,6 +135,7 @@ def agy(prompt, out):
 def codex(prompt, out):
     return ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", str(out), prompt]
 
+# Callers pass two model families, so one outage or usage limit does not stop a run.
 def invoke(primary, fallback, prompt, failures):
     for runner in (primary, fallback):
         try:

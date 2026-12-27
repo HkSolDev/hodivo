@@ -1,6 +1,6 @@
 # Job automation: how it works and why
 
-Last updated: 2026-12-26. Add a row when a decision changes; do not delete the old reason.
+Last updated: 2026-12-27. The current overview and work history are in `services/ai/automation/README.md`. Add a row when a decision changes; do not delete the old reason.
 
 ## One run
 
@@ -35,24 +35,23 @@ Without `--publish` nothing is written to the site.
 | postName keeps the notice's wording; display_title is the readable name                | postName identifies the post on re-import                                                    | The live page needs the frontend change to show display_title |
 | Study resources are written to a file only                                             | The site has no import for them                                                              | Manual step                                                   |
 
-## Not built yet
+## Built since this table (2026-12-27)
 
-- Exam updates (result, admit card, city slip): look from trends and from jobs already on the site, link only on same recruiter, advertisement or post, and year. Parked until job data is complete.
-- Schedule on the server, daily report, date-change and correction update types.
+Exam updates, the 6-hourly schedule and the product import are running. The daily failure report is still missing.
 
 ## Known weak points
 
 - "Confirmed" by the checker is its own word; only links and a few dates are verified by code.
 - Codex and AGY can read local files; a hostile web page could try to misuse that. Settle this before running on a server.
 
-## Book recommendations (built on 2026-12-26, not deployed)
+## Book recommendations
 
-The worker sends checked Amazon books to `POST /api/admin/import-study-resources`, which fills the
+The worker sends checked Amazon products to `POST /api/admin/import-study-resources`, which fills the
 study resource tables. The sync worker copies them to the read replica and the job page lists them.
-A job with no books keeps the general Amazon card. Nothing removes an old book yet.
+A job with none keeps the general Amazon card. Nothing removes an old product yet.
 
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
 - **Linking a result or admit card when its job appears later.**
-- **Running on a schedule, with a daily report.**
+- **A daily report of the scheduled runs.**

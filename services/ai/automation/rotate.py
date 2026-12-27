@@ -24,6 +24,7 @@ def next_states(position, count):
     return [STATES[(position + step) % len(STATES)] for step in range(count)]
 
 
+# A damaged cursor restarts the rotation: repeating a state is harmless, a crash would stop every later cycle.
 def read_position():
     try:
         return int(json.loads(CURSOR.read_text())["next"]) % len(STATES)

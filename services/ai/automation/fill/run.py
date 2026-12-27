@@ -22,6 +22,7 @@ def process(item, section, args_today):
         got, _ = invoke(agy, codex, section + tail, evidence["runner_failures"])
         bundle = got["bundle"]
         evidence["sources"] = got.get("sources", {})
+        # Read before the check and settlement can reword the name and lose the warning.
         flagged = [bool(re.search(r"postponed|cancell?ed|withdrawn", x.get("postName", ""), re.I)) for x in bundle.get("posts", [])]
         review = CHECK + "\nSources used so far: " + json.dumps(evidence["sources"]) + "\nBundle:\n" + json.dumps(bundle, ensure_ascii=False)
         checked, _ = invoke(codex, agy, review, evidence["runner_failures"])

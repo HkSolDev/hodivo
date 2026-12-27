@@ -9,7 +9,7 @@ export interface StudyBook {
 export function StudyBooks({ books }: { books: StudyBook[] }) {
   return (
     <details className={styles.accordion} open>
-      <summary className={styles.summary}>Preparation books</summary>
+      <summary className={styles.summary}>Preparation picks</summary>
       {books.map((book) => (
         <div key={book.url} className={styles.accordionBody}>
           <div className={styles.row}>
@@ -23,7 +23,9 @@ export function StudyBooks({ books }: { books: StudyBook[] }) {
               target="_blank"
               rel="noopener noreferrer sponsored"
             >
-              Check price on Amazon →
+              {book.url.includes('/s?k=')
+                ? 'Search on Amazon →'
+                : 'Check price on Amazon →'}
             </a>
           </div>
         </div>

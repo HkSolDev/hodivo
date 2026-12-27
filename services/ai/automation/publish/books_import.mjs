@@ -1,4 +1,4 @@
-// Sends the checked Amazon books to the jobs they belong to on the site.
+// Sends the checked Amazon products to the jobs they belong to on the site.
 // Usage: node --env-file=.env publish/books_import.mjs <jobs.json> <base-url> [--dry-run]
 import fs from 'node:fs';
 
@@ -36,6 +36,7 @@ for (const post of bundles.flatMap((bundle) => bundle.posts)) {
         postId: job.id,
         title: book.title.slice(0, 200),
         asin: book.asin,
+        searchQuery: book.searchQuery,
         reason: book.helpsWith.slice(0, 300),
         position,
       }),
