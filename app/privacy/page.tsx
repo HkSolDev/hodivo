@@ -58,7 +58,10 @@ export default function PrivacyPage() {
             you submitted one.
           </p>
           <p className={styles.body}>
-            If you sign in, Hodivo may email you job and exam updates. Write to{' '}
+            If you sign in, Hodivo may email you job and exam updates. Hodivo
+            remembers which job section you are interested in to choose those
+            emails, and you can change that on your{' '}
+            <Link href="/profile">profile</Link>. Write to{' '}
             <a href="mailto:contact@hodivo.app">contact@hodivo.app</a> to stop
             them.
           </p>
@@ -150,9 +153,10 @@ export default function PrivacyPage() {
           </p>
           <p className={styles.body}>
             Hodivo also uses first-party functional cookies: sign-in session
-            cookies to keep you logged in, and <code>hodivo_mock_owner</code>,
-            which stores an anonymous browser token so guests can keep their
-            mock-test attempts.
+            cookies to keep you logged in, <code>hodivo_mock_owner</code>, which
+            stores an anonymous browser token so guests can keep their mock-test
+            attempts, and <code>hodivo_section</code>, which remembers whether
+            you are browsing government or corporate jobs.
           </p>
         </section>
 

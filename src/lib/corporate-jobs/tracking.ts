@@ -1,6 +1,7 @@
 // Saved and applied jobs. Primary database only: a person must see their own
 // change at once.
 import type { PrismaClient } from '../../../generated/prisma/index.js';
+import { addInterest } from '../interests.js';
 import { cardSelect, toCard } from './job-card.js';
 import { isPastVisibility } from './visibility.js';
 
@@ -32,6 +33,9 @@ export async function setTracking(
       savedAt: next(marks.saved, old?.savedAt),
       appliedAt: next(marks.applied, old?.appliedAt),
     };
+    const newlyMarked =
+      (!old?.savedAt && !!data.savedAt) ||
+      (!old?.appliedAt && !!data.appliedAt);
     if (!data.savedAt && !data.appliedAt) {
       await tx.corporateJobTracking.deleteMany({
         where: { authUserId, jobId },
@@ -42,6 +46,7 @@ export async function setTracking(
         create: { authUserId, jobId, ...data },
         update: data,
       });
+      if (newlyMarked) await addInterest(tx, authUserId, 'CORPORATE');
     }
     return { saved: !!data.savedAt, applied: !!data.appliedAt };
   });

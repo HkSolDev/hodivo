@@ -15,6 +15,9 @@ datasource db {
 enum AccountTag {
   STUDENT
   ADVERTISER
+  GOVERNMENT
+  CORPORATE
+  EMAIL_CHOSEN
 }
 
 // Login identity is separate from eligibility details.

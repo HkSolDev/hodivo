@@ -214,7 +214,33 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Privacy and terms pages cover corporate job tracking, browser-only state,
   country estimate, YouTube player/thumbnails, email updates and AI summaries.
 
+## Interest tags for email targeting (27 December)
+
+- `GOVERNMENT` and `CORPORATE` were added to `AccountTag` so email digests go
+  to the right people. A person can carry both.
+- Navigation writes a `hodivo_section` cookie (`government` or `corporate`,
+  skipping `/sign-in`, `/auth` and `/profile`). Only the Google sign-in
+  callback and local dummy sign-in apply it; passkey sign-in and session
+  refresh do not. New accounts without the cookie receive `GOVERNMENT`.
+  Tagging failures never block sign-in.
+- Saving or applying to a government job adds `GOVERNMENT`, and newly marking a
+  corporate job saved or applied adds `CORPORATE`. Repeat marks do not re-add
+  a tag the person turned off.
+- `listDigestUsers` requires `GOVERNMENT` in addition to the existing
+  verification and advertiser rules.
+- Profile lets signed-in users change both choices through `GET` and `PUT`
+  `/api/interests`, and sign-in return paths now allow `/corporate/`.
+- **Release ordering:** both databases (primary and read copy) need migrations
+  `20261227180000_add_interest_tags` and
+  `20261227180100_backfill_government_tag` BEFORE new tags reach old code.
+  They are split because PostgreSQL cannot use a new enum value in the same
+  transaction that adds it.
+
 ## Left for V1
 
 - "Report a problem" on the job page.
 - "Mark done" progress on the account. In V0 the browser keeps it.
+
+- Changed after review: once someone sets the email boxes (EMAIL_CHOSEN),
+  sign-in and saving never change them. An account with no section tag still
+  gets government email. Only job pages set the section cookie.

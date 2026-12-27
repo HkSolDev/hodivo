@@ -37,6 +37,7 @@ import {
 import { registerEmailDigestRoute } from './email-digest/digest-route.js';
 import { registerImportStudyResourcesRoute } from './routes/import-study-resources.js';
 import { registerProfileRoutes } from './routes/profile.js';
+import { registerInterestsRoutes } from './routes/interests.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
 import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
 import { registerAdminAdCampaignRoutes } from './routes/admin-ad-campaigns.js';
@@ -172,6 +173,7 @@ export function buildApp(
   registerImportStudyResourcesRoute(app, env, adminDeps?.database);
   registerEmailDigestRoute(app, env, adminDeps?.database);
   registerProfileRoutes(app, appAuth);
+  registerInterestsRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
   registerAdDraftRoutes(app, appAuth);
   registerAdCampaignRoutes(app, appAuth);

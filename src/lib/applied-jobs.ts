@@ -1,4 +1,5 @@
 import { prisma } from '../db.js';
+import { addInterest } from './interests.js';
 import { publicJobPresentation } from './public-job-presentation.js';
 import { publicFields, type PublicJob } from './public-jobs.js';
 import { JOB_ID_REGEX } from './saved-jobs.js';
@@ -95,10 +96,11 @@ export async function applyJobForUser(
       return { ok: false as const, error: 'Job not found', status: 404 };
     }
 
-    await db.appliedJob.createMany({
+    const created = await db.appliedJob.createMany({
       data: [{ authUserId, postId: jobId }],
       skipDuplicates: true,
     });
+    if (created.count > 0) await addInterest(db, authUserId, 'GOVERNMENT');
 
     const applied = await db.appliedJob.findUniqueOrThrow({
       where: { authUserId_postId: { authUserId, postId: jobId } },

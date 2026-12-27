@@ -32,7 +32,7 @@ export function takeResourceReturnPath(): string | null {
     const target = new URL(path, location.origin);
     if (target.origin !== location.origin) return null;
     if (
-      !/^\/(?:advertise(?:\/new)?\/?$|(?:papers|exam-updates|results)\/)/.test(
+      !/^\/(?:advertise(?:\/new)?\/?$|(?:papers|exam-updates|results|corporate)\/)/.test(
         target.pathname,
       )
     ) {

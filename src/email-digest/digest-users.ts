@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/index.js';
+import { governmentWhere } from '../lib/interests.js';
 
 export type DigestUser = {
   userId: string;
@@ -10,7 +11,7 @@ export type DigestUser = {
 
 const PAGE_SIZE = 100;
 
-/** Signed-up job seekers with a verified address. Advertiser-only accounts are left out. */
+/** Signed-up government job seekers with a verified address. See governmentWhere for who that is. */
 export async function listDigestUsers(
   database: PrismaClient,
   cursor: string | null,
@@ -18,10 +19,7 @@ export async function listDigestUsers(
   const rows = await database.authUser.findMany({
     where: {
       emailVerified: true,
-      OR: [
-        { accountTags: { has: 'STUDENT' } },
-        { NOT: { accountTags: { has: 'ADVERTISER' } } },
-      ],
+      ...governmentWhere,
       ...(cursor ? { id: { gt: cursor } } : {}),
     },
     orderBy: { id: 'asc' },

@@ -446,10 +446,28 @@ function NavDisclosureMenu({
   );
 }
 
+// Only job pages say which jobs someone is after; privacy, sign-in and the like
+// leave the last answer alone.
+const GOVERNMENT_PATH =
+  /^\/($|(jobs|exam-updates|results|papers|mock-tests|typing)(\/|$))/;
+
+function sectionForPathname(
+  pathname: string,
+): 'government' | 'corporate' | null {
+  if (/^\/corporate(\/|$)/.test(pathname)) return 'corporate';
+  return GOVERNMENT_PATH.test(pathname) ? 'government' : null;
+}
+
 export function PrimaryNavigation() {
   const pathname = usePathname() ?? '';
   const active = resolveActiveNavHref(pathname);
   const isPapersPage = isPaperModeActive(pathname, '/papers');
+
+  useEffect(() => {
+    const section = sectionForPathname(pathname);
+    if (!section) return;
+    document.cookie = `hodivo_section=${section}; path=/; max-age=3600; samesite=lax`;
+  }, [pathname]);
 
   // Corporate jobs are worldwide; the government links are India only, so they
   // are not shown here.
