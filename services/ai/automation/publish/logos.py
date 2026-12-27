@@ -2,6 +2,7 @@
 
 import json
 import urllib.request
+from services.ai.automation.collect.public_fetch import fetch
 from services.ai.automation.publish.find_logo import find_logo
 from services.ai.automation.publish.hold_rules import hold_back, hold_blank
 from services.ai.automation.publish.live_jobs import live_jobs
@@ -26,13 +27,22 @@ def known_logos():
         page += 1
     return logos
 
+IMAGE_STARTS = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
+
+
+# Error pages are often XML, and RIFF also holds sound and video.
+def picture(body):
+    head = body.lstrip()[:1000]
+    return (head.startswith(IMAGE_STARTS) or (head.startswith(b"RIFF") and head[8:12] == b"WEBP")
+            or head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in head))
+
+
 def usable_logo(url):
-    if not str(url).startswith("https://upload.wikimedia.org/"):
+    if not isinstance(url, str) or not url.startswith("https://"):
         return False
-    try:
-        return get(url).headers.get_content_type().startswith("image/")
-    except OSError:
-        return False
+    # The address comes from a model reading web pages: fetch only public hosts, and check the bytes are a picture.
+    got = fetch(url)
+    return bool(got and got[0].startswith("https://") and picture(got[1]))
 
 def prepare(path, today):
     """Last code checks: still open, not repeated, and a logo that really loads."""

@@ -19,6 +19,15 @@ class PrepareTest(unittest.TestCase):
                  mock.patch.object(logos, "live_jobs", return_value=[]):
                 self.assertEqual(logos.prepare(path, "2026-12-26"), 1)
 
+    def test_only_a_real_https_picture_is_a_logo(self):
+        url = "https://college.ac.in/logo.png"
+        with mock.patch.object(logos, "fetch", return_value=(url, b"\x89PNG....")):
+            self.assertTrue(logos.usable_logo(url))
+            self.assertFalse(logos.usable_logo("http://college.ac.in/logo.png"))
+        for body in (b"<!DOCTYPE html>", b'<?xml version="1.0"?><Error/>', b"RIFF0000WAVE"):
+            with mock.patch.object(logos, "fetch", return_value=(url, body)):
+                self.assertFalse(logos.usable_logo(url))
+
 
 if __name__ == "__main__":
     unittest.main()
