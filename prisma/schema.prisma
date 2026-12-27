@@ -1168,6 +1168,13 @@ model CorporateJob {
   summary       String
   applyUrl      String
 
+  // One row per city. locationKey is built from the three fields below, or is
+  // "remote"; it is never null, so the unique rules also cover jobs with no city.
+  locationKey String
+  countryCode String?
+  region      String?
+  city        String?
+
   // Null on any field below means the employer did not say.
   employmentType     String?
   workMode           CorporateWorkMode?
@@ -1203,22 +1210,9 @@ model CorporateJob {
   contentChangedAt DateTime  @default(now())
   indexable        Boolean   @default(true)
 
-  locations CorporateJobLocation[]
-
-  @@unique([companyId, employerJobId])
-  @@unique([companyId, sourceUrl])
+  @@unique([companyId, employerJobId, locationKey])
+  @@unique([companyId, sourceUrl, locationKey])
+  @@index([countryCode, city])
   @@index([status, publishedAt])
   @@index([field, status, publishedAt])
-}
-
-model CorporateJobLocation {
-  id          String       @id @default(cuid())
-  jobId       String
-  job         CorporateJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  countryCode String
-  region      String?
-  city        String?
-
-  @@index([jobId])
-  @@index([countryCode, city])
 }
