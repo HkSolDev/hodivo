@@ -1,5 +1,6 @@
 import unittest
 
+from services.ai.automation.publish.same_notice import distinct_names, saved_name
 from services.ai.automation.publish.titles import distinct_titles
 from services.ai.automation.updates.dedupe import new_only
 
@@ -26,6 +27,25 @@ class TitlesTest(unittest.TestCase):
         posts = [{"postName": "Driver", "organization": "AIIMS"}]
         distinct_titles(posts, {})
         self.assertEqual(posts[0]["seoTitle"], "Driver – AIIMS")
+
+
+class SameNoticeTest(unittest.TestCase):
+    def test_the_saved_recruiter_name_is_reused_for_a_known_pdf(self):
+        bundle = {"source": {"name": "NITHR (ICMR)", "notificationPdfUrl": "https://x/a.pdf"}}
+        saved_name(bundle, [{"source": {"name": "ICMR NITHR", "notificationPdfUrl": "https://x/a.pdf"}}])
+        self.assertEqual(bundle["source"]["name"], "ICMR NITHR")
+
+    def test_a_name_used_in_two_projects_gets_the_project(self):
+        posts = [{"postName": "Technician, Post-0%d" % n, "reviewedDetails": {"display_title": f"Technician – {p}, ICMR"}}
+                 for n, p in ((2, "EMRS"), (1, "AES"))]
+        distinct_names(posts)
+        self.assertEqual([p["postName"] for p in posts], ["Technician", "Technician – AES"])
+
+
+    def test_names_differing_only_in_brackets_move_the_difference_outside(self):
+        posts = [{"postName": "Scientist (Medical)"}, {"postName": "Scientist (Non-Medical)"}]
+        distinct_names(posts)
+        self.assertEqual([p["postName"] for p in posts], ["Scientist (Medical)", "Scientist – Non-Medical"])
 
 
 class UpdatesTest(unittest.TestCase):

@@ -16,7 +16,7 @@ class PrepareTest(unittest.TestCase):
             with mock.patch.object(logos, "known_logos", side_effect=TimeoutError("slow")), \
                  mock.patch.object(logos, "hold_back", return_value=[]), \
                  mock.patch.object(logos, "find_logo", return_value=None), \
-                 mock.patch.object(logos, "live_titles", return_value={}):
+                 mock.patch.object(logos, "live_jobs", return_value=[]):
                 self.assertEqual(logos.prepare(path, "2026-12-26"), 1)
 
 
