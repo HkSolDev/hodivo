@@ -105,8 +105,6 @@ def run_locked(args):
         if extras.returncode:
             print("extras failed, continuing with job details only")
     print(f"== {count} posts ready in {ready}")
-    if new and not count:
-        sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
     # Exam updates stand on their own, after job data is complete. --publish sends them after the jobs they link to.
     updates = None
     if not args.no_updates:
@@ -128,6 +126,9 @@ def run_locked(args):
     # Last, because books only add to jobs that are already live.
     if count and args.publish:
         upload_books(ready)
+    # Reported at the end: exiting earlier skipped the exam updates, which do not depend on these jobs.
+    if new and not count:
+        sys.exit(f"{new} new jobs were found but none is ready: see {ready.replace('.json', '.evidence.json')}")
 
 
 if __name__ == "__main__":
