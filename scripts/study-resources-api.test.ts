@@ -80,6 +80,23 @@ test('saves a book once, with the affiliate tag, however often it is sent', asyn
   );
 });
 
+test('a product without an Amazon ID gets a search link, saved once', async (t) => {
+  const store = fakeDatabase();
+  const post = server(t, store.database);
+  const named = {
+    ...book,
+    asin: undefined,
+    searchQuery: 'Example Guide Author',
+  };
+  await post({ recommendations: [named] });
+  await post({ recommendations: [named] });
+  assert.equal(store.offers.size, 1);
+  assert.equal(
+    store.offers.get('search:example guide author')?.url,
+    'https://www.amazon.in/s?k=Example%20Guide%20Author&tag=hodivo-21',
+  );
+});
+
 test('a bad item fails alone', async (t) => {
   const store = fakeDatabase();
   const post = server(t, store.database);

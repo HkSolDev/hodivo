@@ -1,5 +1,8 @@
 import type { PrismaClient } from '../../generated/prisma/index.js';
-import { buildAmazonProductUrl } from './affiliate-recommendations.js';
+import {
+  buildAmazonProductUrl,
+  buildAmazonSearchUrl,
+} from './affiliate-recommendations.js';
 import { ImportRequestError } from './researched-jobs-validation.js';
 import { recordSourceSyncOutbox } from './sync-outbox.js';
 import type { StudyRecommendationInput } from './study-resource-validation.js';
@@ -11,10 +14,13 @@ export async function saveStudyRecommendation(
   input: StudyRecommendationInput,
   amazonTag: string,
 ): Promise<{ resourceId: string }> {
-  const destinationUrl = buildAmazonProductUrl(input.asin, amazonTag);
+  const destinationUrl = input.asin
+    ? buildAmazonProductUrl(input.asin, amazonTag)
+    : buildAmazonSearchUrl(input.searchQuery ?? '', amazonTag);
   if (!destinationUrl) {
-    throw new ImportRequestError(400, 'asin must be a valid Amazon ID.');
+    throw new ImportRequestError(400, 'No Amazon link can be built.');
   }
+  const listing = input.asin ?? `search:${input.searchQuery?.toLowerCase()}`;
   return database.$transaction(async (tx) => {
     const post = await tx.post.findUnique({
       where: { id: input.postId },
@@ -28,16 +34,17 @@ export async function saveStudyRecommendation(
       create: { key: PROVIDER_KEY, name: 'Amazon' },
     });
 
-    // The Amazon ID identifies a book, so sending it again reuses the same row.
+    // The Amazon ID, or else the search words, identifies a product, so sending it again reuses the row.
     const offerKey = {
-      providerKey_offerKey: { providerKey: PROVIDER_KEY, offerKey: input.asin },
+      providerKey_offerKey: { providerKey: PROVIDER_KEY, offerKey: listing },
     };
     const offer = await tx.studyResourceOffer.upsert({
       where: offerKey,
       update: { destinationUrl, active: true, verifiedAt: new Date() },
       create: {
-        offerKey: input.asin,
+        offerKey: listing,
         productId: input.asin,
+        searchQuery: input.searchQuery,
         destinationUrl,
         verifiedAt: new Date(),
         provider: { connect: { key: PROVIDER_KEY } },
