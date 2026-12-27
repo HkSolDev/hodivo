@@ -1,3 +1,4 @@
+import { collectCorporatePaths } from '../lib/corporate/sitemap';
 import { RESIZE_PATH } from '../lib/prepare-file/seo';
 import { evaluateMockTestSetEligibility } from '../lib/seo-registry';
 import { connection } from 'next/server';
@@ -73,6 +74,7 @@ export function buildSitemapEntries(
     paperHubs?: PaperHubSummaryItem[];
     paperPaths?: string[];
     examUpdatePaths?: string[];
+    corporatePaths?: string[];
     mockTestExamKeys?: string[];
     mockTestSetPaths?: string[];
   } = {},
@@ -162,6 +164,24 @@ export function buildSitemapEntries(
   }
   examUpdateUrls.sort((a, b) => a.localeCompare(b));
 
+  const corporateUrls: string[] = [];
+  for (const path of options.corporatePaths ?? []) {
+    if (
+      path !== '/corporate/jobs' &&
+      path !== '/corporate/prepare' &&
+      !path.startsWith('/corporate/jobs/') &&
+      !path.startsWith('/corporate/prepare/')
+    ) {
+      continue;
+    }
+    const url = new URL(path, baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      corporateUrls.push(url);
+    }
+  }
+  corporateUrls.sort((a, b) => a.localeCompare(b));
+
   const mockTestUrls: string[] = [];
   for (const examKey of options.mockTestExamKeys ?? []) {
     if (!examKey || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(examKey)) continue;
@@ -187,6 +207,7 @@ export function buildSitemapEntries(
     ...mockTestUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...paperUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...examUpdateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...corporateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
   ];
 }
@@ -407,12 +428,18 @@ export async function generateSitemap(
     // Mock tests API may be temporarily unavailable; keep sitemap healthy.
   }
 
+  const [examUpdatePaths, corporatePaths] = await Promise.all([
+    collectExamUpdatePaths(backendUrl, fetchImpl),
+    collectCorporatePaths(backendUrl, fetchImpl),
+  ]);
+
   return buildSitemapEntries(allJobs, {
     origin: options.origin,
     now: options.now,
     paperHubs,
     paperPaths,
-    examUpdatePaths: await collectExamUpdatePaths(backendUrl, fetchImpl),
+    examUpdatePaths,
+    corporatePaths,
     mockTestExamKeys,
     mockTestSetPaths,
   });

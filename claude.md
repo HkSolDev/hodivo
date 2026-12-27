@@ -8,6 +8,8 @@ Hodivo-specific architecture and learning guidance below remains in force.
 
 ## Agents and pull requests
 
+- Follow "Team workflow for every task" in `AGENTS.md`: plan, implement,
+  independent review, check. Code stays DRY, short and clearly organised.
 - Before assigning work to another agent or opening a PR, read `AGENTS.md`.
 - No automatic AI review on pull requests; review only when the developer asks.
 - Before pushing, run the Prettier check on every file in the PR.
@@ -188,6 +190,10 @@ future frontend code alike. Not a backend-only rule.
   belongs in one shared function, imported by both.
 
 ## Comments
+
+- For corporate jobs work, comment every important decision or rule in the
+  code, and record what was decided, changed and why in
+  `docs/CORPORATE_JOBS_DECISIONS.md` in the same commit.
 
 - Default to no comments. Well-named functions/variables should explain
   themselves.

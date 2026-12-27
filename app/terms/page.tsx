@@ -12,7 +12,7 @@ const copyrightLink = `mailto:${applicationEmail}?subject=${encodeURIComponent('
 export const metadata = publicPageMetadata({
   title: 'Terms',
   description:
-    'What Hodivo provides and what to verify before applying for a government job.',
+    'What Hodivo provides and what to verify before applying for a government or corporate job.',
   pathname: '/terms',
 });
 
@@ -23,9 +23,9 @@ export default function TermsPage() {
         <p className={styles.eyebrow}>Legal &amp; terms</p>
         <h1 className={styles.title}>Terms</h1>
         <p className={styles.subtitle}>
-          Find government job updates and prepare for the exam in one place.
+          Find government and corporate jobs and prepare in one place.
         </p>
-        <p className={styles.updated}>Last updated 25 December 2026</p>
+        <p className={styles.updated}>Last updated 27 December 2026</p>
       </header>
 
       <div className={styles.sections}>
@@ -50,6 +50,16 @@ export default function TermsPage() {
             the official notice and any corrections before applying or paying.
             Submit your application through the official portal linked by the
             recruiting body.
+          </p>
+        </section>
+
+        <section className={styles.card} id="corporate-jobs">
+          <h2 className={styles.sectionTitle}>What about corporate jobs?</h2>
+          <p className={styles.body}>
+            Corporate job listings are collected from employers&apos; own career
+            pages and summarised with AI help. They may be wrong or out of date.
+            The employer&apos;s page decides. You apply on the employer&apos;s
+            site.
           </p>
         </section>
 

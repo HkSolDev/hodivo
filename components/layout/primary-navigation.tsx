@@ -446,10 +446,65 @@ function NavDisclosureMenu({
   );
 }
 
+// Only job pages say which jobs someone is after; privacy, sign-in and the like
+// leave the last answer alone.
+const GOVERNMENT_PATH =
+  /^\/($|(jobs|exam-updates|results|papers|mock-tests|typing)(\/|$))/;
+
+function sectionForPathname(
+  pathname: string,
+): 'government' | 'corporate' | null {
+  if (/^\/corporate(\/|$)/.test(pathname)) return 'corporate';
+  return GOVERNMENT_PATH.test(pathname) ? 'government' : null;
+}
+
 export function PrimaryNavigation() {
   const pathname = usePathname() ?? '';
   const active = resolveActiveNavHref(pathname);
   const isPapersPage = isPaperModeActive(pathname, '/papers');
+
+  useEffect(() => {
+    const section = sectionForPathname(pathname);
+    if (!section) return;
+    document.cookie = `hodivo_section=${section}; path=/; max-age=3600; samesite=lax`;
+  }, [pathname]);
+
+  // Corporate jobs are worldwide; the government links are India only, so they
+  // are not shown here.
+  if (pathname.startsWith('/corporate')) {
+    const prepareActive =
+      pathname === '/corporate/prepare' ||
+      pathname.startsWith('/corporate/prepare/');
+    const savedActive =
+      pathname === '/corporate/saved' ||
+      pathname.startsWith('/corporate/saved/');
+    const jobsActive = !prepareActive && !savedActive;
+    return (
+      <nav
+        className="primary-navigation corp-navigation"
+        aria-label="Main navigation"
+      >
+        <Link
+          href="/corporate/jobs"
+          aria-current={jobsActive ? 'page' : undefined}
+        >
+          Jobs
+        </Link>
+        <Link
+          href="/corporate/prepare"
+          aria-current={prepareActive ? 'page' : undefined}
+        >
+          Prepare
+        </Link>
+        <Link
+          href="/corporate/saved"
+          aria-current={savedActive ? 'page' : undefined}
+        >
+          Saved
+        </Link>
+      </nav>
+    );
+  }
 
   return (
     <nav className="primary-navigation" aria-label="Main navigation">

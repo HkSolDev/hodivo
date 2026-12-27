@@ -6,6 +6,7 @@ import { ThemeInitScript } from '@/components/layout/theme-toggle';
 import { WorkspaceProvider } from '@/components/providers/workspace-provider';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
+import { SiteFooter } from '@/components/corporate/shared/site-footer';
 import { SkipLink } from '@/components/layout/skip-link';
 import { DesignReviewProvider } from '@/components/jobs/design-review-state';
 import {
@@ -21,6 +22,11 @@ import '@/public/css/components.css';
 import '@/public/css/catalogue.css';
 import '@/public/css/sign-in.css';
 import '@/public/css/home.css';
+import '@/public/css/corporate.css';
+import '@/public/css/corporate-filters.css';
+import '@/public/css/corporate-job.css';
+import '@/public/css/corporate-saved.css';
+import '@/public/css/corporate-prepare.css';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -63,7 +69,9 @@ export default function RootLayout({
       <main id="main" tabIndex={-1} className="page-width">
         {children}
       </main>
-      <Footer />
+      <SiteFooter>
+        <Footer />
+      </SiteFooter>
     </>
   );
   return (

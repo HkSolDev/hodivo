@@ -37,6 +37,7 @@ import {
 import { registerEmailDigestRoute } from './email-digest/digest-route.js';
 import { registerImportStudyResourcesRoute } from './routes/import-study-resources.js';
 import { registerProfileRoutes } from './routes/profile.js';
+import { registerInterestsRoutes } from './routes/interests.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
 import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
 import { registerAdminAdCampaignRoutes } from './routes/admin-ad-campaigns.js';
@@ -66,6 +67,10 @@ import { registerAuthRoutes } from './auth/routes.js';
 import { requireSession } from './auth/require-session.js';
 import { createAuthSecondaryStorage } from './auth/secondary-storage.js';
 import { requireIngestToken } from './auth/require-ingest-token.js';
+import { registerCorporateIngestRoute } from './routes/corporate-jobs-ingest.js';
+import { registerCorporatePrepRoutes } from './routes/corporate-prep.js';
+import { registerCorporatePublicRoutes } from './routes/corporate-public.js';
+import { registerCorporateTrackingRoutes } from './routes/corporate-tracking.js';
 import {
   logSecurityEvent,
   registerRequestLogging,
@@ -168,6 +173,7 @@ export function buildApp(
   registerImportStudyResourcesRoute(app, env, adminDeps?.database);
   registerEmailDigestRoute(app, env, adminDeps?.database);
   registerProfileRoutes(app, appAuth);
+  registerInterestsRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
   registerAdDraftRoutes(app, appAuth);
   registerAdCampaignRoutes(app, appAuth);
@@ -248,5 +254,9 @@ export function buildApp(
     { ...options, onRequest: requireIngestToken(env) },
     (request, reply) => handleIngest(request, reply, env),
   );
+  registerCorporateIngestRoute(app, env);
+  registerCorporatePrepRoutes(app, env);
+  registerCorporatePublicRoutes(app);
+  registerCorporateTrackingRoutes(app, appAuth);
   return app;
 }

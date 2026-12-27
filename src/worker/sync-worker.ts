@@ -6,6 +6,8 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/index.js';
 import type { NotificationOutboxEvent } from '../../generated/prisma/index.js';
 import { prisma, prismaRead } from '../db.js';
 import { syncAdvertiser } from '../lib/ad-replica.js';
+import { syncCorporateCompany } from '../lib/corporate-jobs/sync-company.js';
+import { syncCorporateRole } from '../lib/corporate-jobs/sync-role.js';
 import { USER_JOB_TRACKING_CHECKPOINT_KEY } from '../lib/notification-db.js';
 import {
   getNotificationExpiryCutoff,
@@ -35,6 +37,8 @@ const VALID_ENTITY_TYPES = new Set<SyncEntityType>([
   'MOCK_TEST_ATTEMPT',
   'USER_JOB_TRACKING',
   'ADVERTISER',
+  'CORPORATE_COMPANY',
+  'CORPORATE_ROLE',
   'TYPING_EXAM_VERSION',
   'TYPING_PASSAGE',
   'TYPING_ATTEMPT',
@@ -1059,6 +1063,12 @@ export async function applySyncEvent(
       return;
     case 'ADVERTISER':
       await syncAdvertiser(event.entityId, master, slave);
+      return;
+    case 'CORPORATE_COMPANY':
+      await syncCorporateCompany(event.entityId, master, slave);
+      return;
+    case 'CORPORATE_ROLE':
+      await syncCorporateRole(event.entityId, master, slave);
       return;
     case 'USER_JOB_TRACKING':
       await syncUserJobTracking(event.entityId, master, slave);

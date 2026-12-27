@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <p className={styles.subtitle}>
           Browse jobs, exam updates, and papers without signing in.
         </p>
-        <p className={styles.updated}>Last updated 26 December 2026</p>
+        <p className={styles.updated}>Last updated 27 December 2026</p>
       </header>
 
       <div className={styles.sections}>
@@ -50,6 +50,32 @@ export default function PrivacyPage() {
           <p className={styles.body}>
             When a typing result appears on the leaderboard, your display name
             and score can be visible to other visitors.
+          </p>
+          <p className={styles.body}>
+            When you are signed in, saving a corporate job stores the job and
+            the time. Clicking Apply also records it as applied, with the time.
+            Hodivo does not send your application, so this does not confirm that
+            you submitted one.
+          </p>
+          <p className={styles.body}>
+            If you sign in, Hodivo may email you job and exam updates. Hodivo
+            remembers which job section you are interested in to choose those
+            emails, and you can change that on your{' '}
+            <Link href="/profile">profile</Link>. Write to{' '}
+            <a href="mailto:contact@hodivo.app">contact@hodivo.app</a> to stop
+            them.
+          </p>
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.sectionTitle}>Corporate jobs</h2>
+          <p className={styles.body}>
+            Hidden jobs and finished preparation stages are kept in your browser
+            only.
+          </p>
+          <p className={styles.body}>
+            The corporate jobs page uses Cloudflare&apos;s country estimate to
+            pick a starting country.
           </p>
         </section>
 
@@ -127,9 +153,10 @@ export default function PrivacyPage() {
           </p>
           <p className={styles.body}>
             Hodivo also uses first-party functional cookies: sign-in session
-            cookies to keep you logged in, and <code>hodivo_mock_owner</code>,
-            which stores an anonymous browser token so guests can keep their
-            mock-test attempts.
+            cookies to keep you logged in, <code>hodivo_mock_owner</code>, which
+            stores an anonymous browser token so guests can keep their mock-test
+            attempts, and <code>hodivo_section</code>, which remembers whether
+            you are browsing government or corporate jobs.
           </p>
         </section>
 
@@ -141,6 +168,13 @@ export default function PrivacyPage() {
             Official application portals, YouTube, and other external sites
             handle your information under their own policies. Enter recruitment
             credentials only on the official portal.
+          </p>
+          <p className={styles.body}>
+            Preparation videos play on the page with YouTube&apos;s
+            privacy-enhanced player. Nothing loads from the player until you
+            press play. Thumbnail images do load from YouTube when the stage is
+            shown. When you press play, YouTube receives data under its own
+            policy.
           </p>
         </section>
 

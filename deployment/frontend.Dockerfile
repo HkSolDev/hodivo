@@ -9,14 +9,14 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY next.config.ts tsconfig.next.json ./
 COPY app ./app
 COPY components ./components
-COPY lib/advertise ./lib/advertise
-COPY lib/typing ./lib/typing
-COPY lib/jobs ./lib/jobs
-COPY lib/prepare-file ./lib/prepare-file
-COPY lib/markdown-negotiation.ts ./lib/markdown-negotiation.ts
-COPY lib/build-prerender-fallback.ts ./lib/build-prerender-fallback.ts
-COPY lib/seo-registry.ts ./lib/seo-registry.ts
+# The whole folder, so a new one cannot be forgotten and break the live build.
+COPY lib ./lib
 COPY src/lib/indexnow.ts ./src/lib/indexnow.ts
+COPY src/lib/job-slug.ts ./src/lib/job-slug.ts
+COPY src/lib/corporate-jobs/job-types.ts ./src/lib/corporate-jobs/job-types.ts
+COPY src/lib/corporate-jobs/role-slug.ts ./src/lib/corporate-jobs/role-slug.ts
+COPY src/lib/corporate-jobs/visibility.ts ./src/lib/corporate-jobs/visibility.ts
+COPY src/lib/corporate-jobs/types.ts ./src/lib/corporate-jobs/types.ts
 COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
 COPY src/lib/affiliate-recommendations.ts ./src/lib/affiliate-recommendations.ts
 COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts

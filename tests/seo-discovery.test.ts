@@ -29,6 +29,10 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
     '/typing',
     '/tools/prepare-file',
     '/advertise',
+    '/corporate/jobs',
+    '/corporate/jobs/[slug]',
+    '/corporate/prepare',
+    '/corporate/prepare/[slug]',
   ]) {
     const policy = byPattern.get(publicPattern);
     assert.ok(policy, `Missing SEO policy for ${publicPattern}`);
@@ -45,6 +49,7 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
     '/typing/progress',
     '/advertise/new',
     '/advertise/my-ads',
+    '/corporate/saved',
   ]) {
     const policy = byPattern.get(privatePattern);
     assert.ok(policy, `Missing SEO policy for ${privatePattern}`);
@@ -100,6 +105,8 @@ test('isPublicIndexablePath allows public mock-test landings and blocks private/
   assert.equal(isPublicIndexablePath('/api/mock-tests'), false);
   assert.equal(isPublicIndexablePath('/profile'), false);
   assert.equal(isPublicIndexablePath('/typing/progress'), false);
+  assert.equal(isPublicIndexablePath('/corporate/jobs'), true);
+  assert.equal(isPublicIndexablePath('/corporate/saved'), false);
 });
 
 test('robots.txt allows public educational sections and disallows private/demo routes', () => {
