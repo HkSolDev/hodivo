@@ -1,6 +1,6 @@
 # Corporate job collector (first slice)
 
-Reads recent jobs from Greenhouse feeds, extracts structured records with Kiro
+Reads recent jobs from Greenhouse, Keka and Workable feeds, extracts structured records with Kiro
 (Codex fallback), checks them with a different model, runs deterministic code checks matching
 `src/lib/corporate-jobs/parse-job.ts`, and writes a report to
 `outputs/corporate/<timestamp>.json`.
@@ -11,6 +11,20 @@ untrusted. Retest with a secret file after upgrading a tool or changing a flag.
 Prompts are read at runtime from `docs/CORPORATE_JOBS_COLLECTION.md` — never
 copied into code.
 
+## Company feeds
+
+In `companies.json`, use the employer's own domains and careers URL. Set
+`board` to its public board name and choose the matching `source`:
+
+- `greenhouse` (default) uses the existing Greenhouse board token.
+- `keka` uses the subdomain and requires the careers widget's `embedId`.
+- `workable` uses the account slug. Repeated shortcodes share one posting
+  with all visible locations.
+
+The collector skips undated jobs. A failed or malformed feed skips that
+company for the run. Keep shared recruiting hosts out of `domains` because
+the collector checks each job link against the configured tenant.
+
 ## Run
 
 Dry run (nothing is sent):
@@ -19,10 +33,12 @@ Dry run (nothing is sent):
 python3 -m services.ai.corporate.run --days 3 --per-company 3
 ```
 
-One company only:
+One company by name or board:
 
 ```sh
 python3 -m services.ai.corporate.run --company GitLab --days 3 --per-company 3
+python3 -m services.ai.corporate.run --company achiralabs
+python3 -m services.ai.corporate.run --company Leucine
 ```
 
 Publish to the local API (only `localhost` / `127.0.0.1` is accepted in this

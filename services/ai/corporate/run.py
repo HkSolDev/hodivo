@@ -11,7 +11,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from services.ai.corporate.checks import allowed_url, apply_url_matches_job, check_job, posted_within_days
+from services.ai.corporate.checks import apply_url_matches_job, check_job, posted_within_days
 from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
 from services.ai.corporate.feed import USER_AGENT, fetch_board
 from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
@@ -25,28 +25,34 @@ LOCATION_KEYS = ("countryCode", "region", "city")
 
 
 class _AllowedRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def __init__(self, domains):
-        self.domains = domains
+    def __init__(self, validate):
+        self.validate = validate
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         resolved = urllib.parse.urljoin(req.full_url, newurl)
-        if not allowed_url(resolved, self.domains):
-            raise urllib.error.URLError(f"redirect host not allowed: {resolved}")
+        # Reject cross-tenant redirects before making the next request.
+        reason = self.validate(resolved)
+        if reason:
+            raise urllib.error.URLError(reason)
         return super().redirect_request(req, fp, code, msg, headers, resolved)
 
 
-def check_apply_link(url, domains, board, job_id, timeout=15):
+def check_apply_link(url, domains, board, job_id, timeout=15, source="greenhouse"):
     """Confirm the apply link opens via HEAD/GET and ends on an allowed URL matching board and job_id."""
-    if not allowed_url(url, domains):
-        return False, "applyUrl host is not allowed"
-    opener = urllib.request.build_opener(_AllowedRedirectHandler(domains))
+    def validate(target):
+        return apply_url_matches_job(target, domains, board, job_id, source)
+
+    reason = validate(url)
+    if reason:
+        return False, reason
+    opener = urllib.request.build_opener(_AllowedRedirectHandler(validate))
     for method in ("HEAD", "GET"):
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method=method)
         try:
             with opener.open(req, timeout=timeout) as resp:
                 if not (200 <= resp.status < 400):
                     return False, f"applyUrl returned HTTP {resp.status}"
-                reason = apply_url_matches_job(resp.geturl(), domains, board, job_id)
+                reason = validate(resp.geturl())
                 if reason:
                     return False, reason
                 return True, ""
@@ -129,7 +135,7 @@ def main(argv=None):
     token = os.environ.pop("INGEST_TOKEN", "")
     os.environ.pop("INGEST_TOKEN_FILE", None)
 
-    parser = argparse.ArgumentParser(description="Collect fresh corporate jobs from Greenhouse feeds.")
+    parser = argparse.ArgumentParser(description="Collect fresh corporate jobs from public job boards.")
     parser.add_argument("--days", type=int, default=3, help="Max posting age in days (default: 3).")
     parser.add_argument("--per-company", type=int, default=3, help="Max postings per company (default: 3).")
     parser.add_argument("--company", default="", help="Only run one company by name or board.")
@@ -169,13 +175,14 @@ def main(argv=None):
         if stopped_early:
             break
         try:
-            postings = fetch_board(company["board"])
+            postings = fetch_board(company)
         except Exception as err:
             msg = f"{company['name']}: feed read failed ({err})"
             print(f"skip: {msg}")
             skipped.append(msg)
             continue
 
+        source = company.get("source", "greenhouse")
         fresh = [p for p in postings if posted_within_days(p["postedDate"], args.days)]
         fresh.sort(key=lambda p: p["postedDate"], reverse=True)
         chosen = fresh[: max(0, args.per_company)]
@@ -224,15 +231,17 @@ def main(argv=None):
                 raw_job = dict(entry["job"]) if isinstance(entry.get("job"), dict) else entry.get("job")
                 if isinstance(raw_job, dict) and raw_job and idx < len(saved_locs) and isinstance(saved_locs[idx], dict):
                     apply_saved_location(raw_job, saved_locs[idx])
-                cleaned, code_reasons = check_job(raw_job, page_text, company["domains"], days=args.days)
+                cleaned, code_reasons = check_job(raw_job, page_text, company["domains"], days=args.days,
+                                                  board=company["board"], source=source)
                 reasons = list(dict.fromkeys(code_reasons + [str(p) for p in entry.get("problems", []) if str(p).strip()]))
                 if reasons:
                     held.append({"job": cleaned, "reasons": reasons})
                     continue
                 apply_url = cleaned["applyUrl"]
-                link_key = (apply_url, company["board"], cleaned["employerJobId"])
+                link_key = (apply_url, source, company["board"], cleaned["employerJobId"])
                 if link_key not in link_cache:
-                    link_cache[link_key] = check_apply_link(apply_url, company["domains"], company["board"], cleaned["employerJobId"])
+                    link_cache[link_key] = check_apply_link(apply_url, company["domains"], company["board"],
+                                                           cleaned["employerJobId"], source=source)
                 ok, link_reason = link_cache[link_key]
                 if not ok:
                     held.append({"job": cleaned, "reasons": [link_reason]})

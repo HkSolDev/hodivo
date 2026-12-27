@@ -292,3 +292,16 @@ apply on the company's page. First version: two weeks from the go-ahead.
   secret file, Codex and AGY read it by default and OpenCode's service ignored
   its deny rules. Codex with its shell off and Kiro with no tools did not.
   OpenCode's stricter mode could not be tested at its free limit.
+
+## Keka and Workable feeds (27 December)
+
+- Achira Labs and Leucine use their public Keka and Workable feeds. Both
+  supply the same posting fields as Greenhouse so extraction and quote checks
+  can reuse the existing pipeline. Keep numeric codes uninterpreted.
+- Merge visible Workable locations by shortcode before applying the job limit.
+  Check each link and redirect against the company's tenant and job ID because
+  unrelated employers share these recruiting services.
+- A test on Leucine held a five-city job: the checker reported the other cities
+  as missing, and hybrid was written as on-site. The checker is now told that
+  each city is its own record, and hybrid/remote and pay are read from
+  Workable's `jobs.md`. Keka's numeric job type is no longer shown to the AI.

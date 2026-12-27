@@ -214,6 +214,8 @@ saved.
 > - `field`, `workMode`, `remoteScope`, `salaryPeriod`, `employmentType` and
 >   `role` are our own labels, so judge meaning, not wording.
 > - SEO text need not list every city.
+> - A job in several cities is stored as one record per city. Do not report the
+>   other cities as missing from this record.
 
 ## Checks by code
 

@@ -28,5 +28,20 @@
     "board": "adyen",
     "careersUrl": "https://careers.adyen.com/",
     "domains": ["adyen.com"]
+  },
+  {
+    "name": "Achira Labs",
+    "source": "keka",
+    "board": "achiralabs",
+    "embedId": "cb843558-f2a1-40ac-8f36-6f76990f5364",
+    "careersUrl": "https://achiralabs.com/careers",
+    "domains": ["achiralabs.com"]
+  },
+  {
+    "name": "Leucine",
+    "source": "workable",
+    "board": "leucine",
+    "careersUrl": "https://leucine.ai/careers/",
+    "domains": ["leucine.ai"]
   }
 ]
