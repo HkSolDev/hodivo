@@ -3,8 +3,11 @@
 import datetime
 import json
 from urllib.parse import urlparse
+
 from services.ai.automation.ai_runners import agy, codex, invoke
+from services.ai.automation.collect.public_fetch import fetch
 from services.ai.automation.collect.site_catalogue import BAD_HOSTS
+from services.ai.automation.extras.pdf_text import MAX_PDF
 
 # The owner's prompt covers the last five days, including today.
 WINDOW_DAYS = 4
@@ -29,6 +32,14 @@ def official_link(update):
     if url.path.lower().rstrip("/") in HOME_PATHS:
         return False
     return url.scheme == "https" and not any(b in (url.hostname or "") for b in BAD_HOSTS)
+
+
+def dead(update):
+    """A model can confirm a link it never opened. A refusal or timeout proves nothing: some sites refuse bots."""
+    url, statuses = update.get("officialNoticeUrl"), []
+    if fetch(url, max_bytes=MAX_PDF, statuses=statuses) or not statuses:
+        return False
+    return statuses[-1] in (404, 410) or (statuses[-1] == 403 and urlparse(url).path.endswith("/"))
 
 
 def check(updates, rules, today, failures):
@@ -59,9 +70,11 @@ def check(updates, rules, today, failures):
         raise RuntimeError("exam update check failed for every batch")
     kept = []
     for update in checked:
-        if recent(update, today) and official_link(update):
+        if not (recent(update, today) and official_link(update)):
+            rejected.append({"slug": update.get("slug"), "reason": "too old or not an official link"})
+        elif dead(update):
+            rejected.append({"slug": update.get("slug"), "reason": "the notice link is dead"})
+        else:
             # Job links are made later from verified ids, never from a model's guess.
             kept.append({**update, "postIds": []})
-        else:
-            rejected.append({"slug": update.get("slug"), "reason": "too old or not an official link"})
     return kept, rejected

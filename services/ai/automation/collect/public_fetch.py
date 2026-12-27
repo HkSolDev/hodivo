@@ -99,7 +99,7 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
         self.sock = self._context.wrap_socket(connect_checked(self.addresses, self.timeout), server_hostname=self.host)
 
 
-def fetch(url, *, read_body=True, max_bytes=None):
+def fetch(url, *, read_body=True, max_bytes=None, statuses=None):
     """Return the final URL and its bounded body, or None.
 
     With read_body=False a public link that errors or refuses the bot is still returned: government
@@ -127,6 +127,8 @@ def fetch(url, *, read_body=True, max_bytes=None):
                     if response.status in REDIRECTS:
                         url = joined_url(url, response.getheader("Location"))
                         continue
+                    if statuses is not None:
+                        statuses.append(response.status)
                     if not 200 <= response.status < 300:
                         return None if read_body else (url, b"")
                     body = response.read(max_bytes + 1) if read_body else b""

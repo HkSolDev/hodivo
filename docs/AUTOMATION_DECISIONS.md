@@ -74,6 +74,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - `rotate.py --parallel 2` runs two states side by side, after India has run alone. It is off by default: it spends the AI limits faster, and one full run has to show the jobs are no worse first.
 
+- A confirmed exam update is held back when its notice link is dead: not found, or a refused folder. Other refusals and timeouts pass, because some government sites refuse bots; the worker does not pose as a browser.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
