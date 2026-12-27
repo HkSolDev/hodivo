@@ -20,12 +20,19 @@ export function findExistingJob<T extends CorporateJobIdentity>(
       ? undefined
       : sameOpening.find((job) => job.employerJobId === incoming.employerJobId);
 
+  // A reused page can hold rows for past openings, so the one seen latest owns
+  // the address.
   return (
     byId ??
-    sameOpening.find(
-      (job) =>
-        job.sourceUrl === incoming.sourceUrl &&
-        (job.employerJobId === null || incoming.employerJobId === null),
-    )
+    sameOpening
+      .filter(
+        (job) =>
+          job.sourceUrl === incoming.sourceUrl &&
+          (job.employerJobId === null || incoming.employerJobId === null),
+      )
+      .sort(
+        (a, b) =>
+          (b.lastSeenAt?.getTime() ?? 0) - (a.lastSeenAt?.getTime() ?? 0),
+      )[0]
   );
 }

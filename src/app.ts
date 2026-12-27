@@ -66,6 +66,7 @@ import { registerAuthRoutes } from './auth/routes.js';
 import { requireSession } from './auth/require-session.js';
 import { createAuthSecondaryStorage } from './auth/secondary-storage.js';
 import { requireIngestToken } from './auth/require-ingest-token.js';
+import { registerCorporateIngestRoute } from './routes/corporate-jobs-ingest.js';
 import {
   logSecurityEvent,
   registerRequestLogging,
@@ -248,5 +249,6 @@ export function buildApp(
     { ...options, onRequest: requireIngestToken(env) },
     (request, reply) => handleIngest(request, reply, env),
   );
+  registerCorporateIngestRoute(app, env);
   return app;
 }

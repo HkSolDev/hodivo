@@ -73,7 +73,29 @@ apply on the company's page. First version: two weeks from the go-ahead.
   seoDescription 170 and the rest) and the rules for spelling names, so a job is
   not refused for a limit the AI was never told.
 
+- Gateway built: migration, saving, copy to the read database and
+  `POST /api/internal/corporate-jobs`. Tested on the local Docker databases
+  only; nothing applied to production.
+- Page address is unique only for jobs without an employer ID, so a reused page
+  can hold a new opening. The partial index is hand-written in the migration.
+- The generated migration tried to drop a hand-written study resource index.
+  Read every generated migration before applying it.
+- A new job is refused if posted over 3 days ago, closed, or its company asked
+  for removal. The careers list address needs an employer ID.
+- The read copy is locked before the primary is read, and drops deleted rows.
+- The first AI test run invented field names; the prompt now lists them exactly,
+  and a test keeps it in step with the code.
+
+- Checking that an apply link is genuine is the automation's job; the rules are
+  in the collection doc. The backend only checks and saves.
+
+- Undated jobs: the automation remembers each company's first list and sends
+  only jobs that appear later. The backend does not check this.
+
 ## Still open
 
-- Migration, saving accepted jobs, the endpoint; saved and applied jobs; preparation videos.
+- Removal requests: parked while the site is small. A request stops new jobs
+  but does not hide stored ones, so those would be removed by hand.
+- No endpoint yet for reporting that a job has gone from the company page.
+- Saved and applied jobs; preparation videos.
 - Screen design, ads, EU consent, first companies.

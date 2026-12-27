@@ -31,7 +31,7 @@ const PERIODS = ['HOUR', 'DAY', 'MONTH', 'YEAR'] as const;
 
 // Anything else is rejected, so a sender cannot set status, slug or dates the
 // backend owns.
-const ACCEPTED = new Set(
+export const ACCEPTED = new Set(
   `company employerJobId sourceUrl applyUrl title employerTitle seoTitle
   seoDescription field role summary
   countryCode region city employmentType workMode remoteScope remoteRegions
@@ -161,6 +161,11 @@ export function parseCorporateJob(
   }
   if (!job.company.name) errors.push('name');
   if (!job.company.careersUrl) errors.push('careersUrl');
+  // Without an ID, two openings listed on one page would merge into one job.
+  const listPage =
+    job.company.careersUrl &&
+    cleanUrl(job.company.careersUrl) === job.sourceUrl;
+  if (listPage && !job.employerJobId) errors.push('sourceUrl');
   const officeBased = job.workMode === 'ONSITE' || job.workMode === 'HYBRID';
   if (job.locationKey === 'remote' && (!job.remoteScope || officeBased)) {
     errors.push('location');
@@ -173,6 +178,9 @@ export function parseCorporateJob(
     job.salaryMin > job.salaryMax
   ) {
     errors.push('salaryMax');
+  }
+  if (job.experienceMinYears !== null && job.experienceMinYears > 60) {
+    errors.push('experienceMinYears');
   }
   if (
     job.officeDaysPerWeek !== null &&

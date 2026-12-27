@@ -17,4 +17,5 @@ export type CorporateJobIdentity = {
   employerJobId: string | null;
   sourceUrl: string;
   locationKey: string;
+  lastSeenAt?: Date;
 };

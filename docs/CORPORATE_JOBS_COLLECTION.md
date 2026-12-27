@@ -1,5 +1,8 @@
 # Corporate jobs: how the automation collects data
 
+**The corporate automation must follow this document exactly.** Its prompts are
+taken from here, and a change in behaviour is written here first.
+
 Draft for discussion. Nothing here runs yet. Why we chose these rules:
 [CORPORATE_JOBS_DECISIONS.md](CORPORATE_JOBS_DECISIONS.md).
 
@@ -103,6 +106,41 @@ pages. Use the company's job feed when it has one, otherwise read its page.
 >   commission: 500.
 > - lists (skills, languages, licences, remote places): 50 items of 200 each.
 
+> Use exactly these names. Any other name gets the job refused.
+>
+> - Always: `company` (`name`, `careersUrl`), `title`, `employerTitle`,
+>   `seoTitle`, `seoDescription`, `field`, `summary`, `sourceUrl`, `applyUrl`.
+> - Place: `countryCode`, `region`, `city`, `workMode`, `remoteScope`,
+>   `remoteRegions` (list), `officeDaysPerWeek` (number).
+> - Job: `employerJobId`, `role`, `employmentType`, `workingHours`,
+>   `postedDate`, `closingDate`.
+> - Requirements: `eligibilityQuote` (the employer's sentence),
+>   `experienceMinYears` (number), `education`, `mustHaveSkills`,
+>   `goodToHaveSkills`, `languages`, `licences` (lists).
+> - Offer: `salaryMin`, `salaryMax` (numbers), `salaryCurrency` (three
+>   letters), `salaryPeriod`, `commission`, `benefits` (one text),
+>   `visaSponsorship` (true or false).
+>
+> Allowed values:
+>
+> - `field`: SOFTWARE, DATA, DESIGN, PRODUCT, ENGINEERING, MANUFACTURING,
+>   CONSTRUCTION, SALES, MARKETING, FINANCE, HR, LEGAL, OPERATIONS, LOGISTICS,
+>   CUSTOMER_SUPPORT, HEALTHCARE, EDUCATION, RETAIL, HOSPITALITY, OTHER.
+> - `workMode`: ONSITE, HYBRID, REMOTE.
+> - `remoteScope`: WORLDWIDE, LIMITED, UNKNOWN.
+> - `salaryPeriod`: HOUR, DAY, MONTH, YEAR.
+>
+> `sourceUrl` is the page of this one job. If the job has no page of its own,
+> give `employerJobId`.
+
+## How the automation sends jobs
+
+`POST /api/internal/corporate-jobs` with `Authorization: Bearer <INGEST_TOKEN>`
+and `{ "jobs": [ ... ] }`, 1 to 100 jobs. The reply has one result per job:
+`created`, `updated`, `rejected` (with the names that were wrong) or `failed`
+(send again). A `400` means the whole request was malformed; nothing was
+saved.
+
 ## Instruction for the checking AI
 
 > You are given the page text and the extracted record. Report every value the
@@ -118,6 +156,35 @@ pages. Use the company's job feed when it has one, otherwise read its page.
 - No apply link or no summary: the job is held back. Unclear field: OTHER.
 - The location key is built by code from country, region and city, or is
   "remote". A job with neither a place nor a remote rule is held back.
+
+## Checking the apply link
+
+The automation owns this. The backend only checks that a link is `https`, and
+trusts whatever passes, so a link must not be sent until all of these hold:
+
+- It was taken from the page's own apply button or link, never from the job's
+  description text.
+- After following redirects, it ends on the employer's own domain, or on a
+  hiring platform that the employer's careers page itself links to.
+- It opens, and shows this job or its application form for the same company.
+- It never asks the applicant for money, and is not a chat number, a short link
+  or a personal email address.
+
+Compare domains in code, not by asking an AI. If any check fails or is unclear,
+hold the job back and record why.
+
+## Remembering undated jobs
+
+The automation owns this; the backend accepts any undated job it is sent.
+
+- Keep, for each company, every job seen on its pages (employer job ID, or the
+  page address) and save it between runs.
+- The first complete read of a company only fills that list. Send none of its
+  undated jobs.
+- Later, send an undated job only if it is not already in the list. Add it to
+  the list once the backend has answered `created`, `updated` or `rejected`.
+- A partly failed read does not count as the first complete read.
+- If the list is lost or unreadable, treat the next read as the first one.
 
 ## What the automation sends
 
@@ -155,5 +222,4 @@ One JSON object per job and city. The rules are enforced in
 
 ## Still to discuss
 
-- Remembering the first full read, so old undated jobs do not look new.
 - Which AI extracts and which checks, and what happens at the usage limit.

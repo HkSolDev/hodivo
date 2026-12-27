@@ -1220,7 +1220,10 @@ model CorporateJob {
   indexable        Boolean   @default(true)
 
   @@unique([companyId, employerJobId, locationKey])
-  @@unique([companyId, sourceUrl, locationKey])
+  // Employers reuse a page for a new opening, so the page address is unique only
+  // for jobs without an ID. That partial index is written by hand in the
+  // migration; here is the plain index for lookups.
+  @@index([companyId, sourceUrl])
   @@index([countryCode, city])
   @@index([status, publishedAt])
   @@index([field, status, publishedAt])

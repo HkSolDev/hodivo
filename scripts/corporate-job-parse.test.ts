@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { parseCorporateJob } from '../src/lib/corporate-jobs/parse-job.js';
+import {
+  ACCEPTED,
+  parseCorporateJob,
+} from '../src/lib/corporate-jobs/parse-job.js';
 
 const valid = {
   company: { name: 'Example', careersUrl: 'https://example.com/careers' },
@@ -107,4 +111,27 @@ await test('needs a plain title, the employer title and short search text', () =
   for (const overrides of bad) {
     assert.equal(parse(overrides).ok, false, JSON.stringify(overrides));
   }
+});
+
+await test('the careers list is not one job page unless an ID names it', () => {
+  const list = valid.company.careersUrl;
+  assert.equal(parse({ sourceUrl: list }).ok, false);
+  assert.equal(parse({ sourceUrl: list, employerJobId: '7' }).ok, true);
+});
+
+await test('the instruction given to the AI names every accepted field', () => {
+  const doc = readFileSync('docs/CORPORATE_JOBS_COLLECTION.md', 'utf8');
+  const prompt = doc.slice(
+    doc.indexOf('## Instruction for the extracting AI'),
+    doc.indexOf('## How the automation sends jobs'),
+  );
+  for (const name of ACCEPTED) {
+    assert.ok(prompt.includes(`\`${name}\``), name);
+  }
+});
+
+await test('rejects what the database cannot hold and impossible numbers', () => {
+  assert.equal(parse({ title: 'a\u0000b' }).ok, false);
+  assert.equal(parse({ mustHaveSkills: ['a\u0000b'] }).ok, false);
+  assert.equal(parse({ experienceMinYears: 61 }).ok, false);
 });

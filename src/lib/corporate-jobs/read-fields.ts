@@ -8,7 +8,11 @@ export function fieldReader(input: Record<string, unknown>, errors: string[]) {
   const missing = (key: string) =>
     input[key] === undefined || input[key] === null;
   const isText = (value: unknown, max: number): value is string =>
-    typeof value === 'string' && !!value.trim() && value.length <= max;
+    typeof value === 'string' &&
+    !!value.trim() &&
+    value.length <= max &&
+    // PostgreSQL cannot store a null character.
+    !value.includes('\u0000');
 
   return {
     text(key: string, max = 300): string | null {

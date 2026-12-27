@@ -9,6 +9,7 @@ const ENQUEUE_DEADLINE_MS = 2_000;
 
 // The worker re-reads the row from Neon, so an event only names what changed:
 // - SOURCE: the source and all of its posts (covers replaced or deleted posts)
+// - CORPORATE_COMPANY: the company and all of its jobs
 // - EXAM_PAPER: the exam paper row (upsert or delete)
 // - RECRUITMENT_UPDATE: the update, its recruitment parent, and its post links
 // - TYPING_EXAM_VERSION: the version, its exam and its passages
@@ -21,6 +22,7 @@ export type SyncEntityType =
   | 'MOCK_TEST_ATTEMPT'
   | 'USER_JOB_TRACKING'
   | 'ADVERTISER'
+  | 'CORPORATE_COMPANY'
   | 'TYPING_EXAM_VERSION'
   | 'TYPING_PASSAGE'
   | 'TYPING_ATTEMPT';
