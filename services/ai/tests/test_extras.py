@@ -116,6 +116,7 @@ class ResourceSearchTests(unittest.TestCase):
                 verify.assert_called_once()
                 # Confirmed by whichever model did not do the search.
                 self.assertIs(verify.call_args.args[0], run.codex if len(responses) == 1 else run.agy)
+                self.assertIs(verify.call_args.args[1], verify.call_args.args[0])
 
     @patch("services.ai.automation.extras.search.invoke", side_effect=RuntimeError("review timed out"))
     @patch("services.ai.automation.extras.search.run", side_effect=[{"resources": [BOOK]}, {"resources": []}])

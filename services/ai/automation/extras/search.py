@@ -24,7 +24,8 @@ def search(step, prompt, retry, check, facts, dropped, failures):
                 phase = "verification"
                 review_failures = []
                 try:
-                    value, _ = invoke(other, runner, check + json.dumps(rows, ensure_ascii=False), review_failures)
+                    # Never falls back to the finder: a model must not confirm its own results.
+                    value, _ = invoke(other, other, check + json.dumps(rows, ensure_ascii=False), review_failures)
                 finally:
                     failures.extend(f"verification: {error}" for error in review_failures)
                 rows = validate(rows_for(value, key), facts, dropped)
