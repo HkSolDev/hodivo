@@ -32,6 +32,10 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - One row per city replaced the location table, so salary, visa and dates can
   differ by city. Screens will group matching rows into one card.
 
+- Failing tests written first for three rules: 14-day visibility, failed checks
+  never removing a job, and no duplicates when an employer ID appears later.
+  `src/lib/corporate-job-rules.ts` holds the empty functions.
+
 ## Still open
 
 - Tests and migration; saved and applied jobs; preparation videos.
