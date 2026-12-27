@@ -68,6 +68,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - For papers the code opens the listing pages and reads the PDF links, because AGY on the old server cannot open pages. A model only chooses from those links, and the code checks each file is a PDF. No model reads the PDF itself.
 
+- A model that reports its usage limit is skipped until the reset time it gives, or for 30 minutes. AGY's Gemini models share one limit and its Claude models do not, so AGY Claude Sonnet is a fallback before Kiro. The memory lasts one process; a new process finds the limit again on its first call.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.

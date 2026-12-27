@@ -3,7 +3,7 @@
 import json
 import time
 
-from services.ai.automation.ai_runners import agy, codex, invoke
+from services.ai.automation.ai_runners import agy, codex, invoke, codex_medium
 from services.ai.automation.extras.paper_pages import pdf_links
 from services.ai.automation.extras.papers import validated_papers
 from services.ai.automation.extras.study import validated_study
@@ -42,8 +42,8 @@ def search(step, prompt, retry, check, facts, dropped, failures, deadline=float(
                     continue
                 phase = "choosing"
                 listed = "\nLinks: " + json.dumps(links, ensure_ascii=False)
-                rows = picked(rows_for(invoke(*pair, pick + listed, failures)[0], key), links)
-                checker, evidence = (codex, agy), listed + "\nResults: "
+                rows = picked(rows_for(invoke(agy, codex_medium, pick + listed, failures)[0], key), links)
+                checker, evidence = (codex_medium, agy), listed + "\nResults: "
             else:
                 rows, checker, evidence = rows_for(found, key), pair, ""
             if rows:

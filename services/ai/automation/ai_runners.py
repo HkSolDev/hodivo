@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from services.ai.automation.collect.site_catalogue import parse_json
@@ -19,6 +20,21 @@ MUSE_URL = "https://api.meta.ai/v1/responses"
 # Allowing commands instead would let a hostile web page run them.
 NO_COMMANDS = ("Use only your web search and page reading tools. Never run terminal commands, scripts or code; "
                "if a page will not open, skip it.\n\n")
+
+# Models under one limit fail together: every Gemini model in AGY shares one, its Claude models do not.
+GROUPS = {"codex_medium": "codex"}
+BLOCKED = {}
+LIMIT = re.compile(r"RESOURCE_EXHAUSTED|quota|usage limit|rate limit|\b429\b", re.I)
+RESETS = re.compile(r"resets in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?", re.I)
+
+def blocked(name):
+    return BLOCKED.get(GROUPS.get(name, name), 0) > time.monotonic()
+
+def note_limit(name, text):
+    """Remembers a model at its limit, so later calls go straight to the next one."""
+    if LIMIT.search(text):
+        h, m, s = (int(v or 0) for v in (RESETS.search(text) or re.match("()()()", "")).groups())
+        BLOCKED[GROUPS.get(name, name)] = time.monotonic() + (h * 3600 + m * 60 + s or 1800)
 
 class Client:
     def __init__(self, gkey, mkey, skey, budget):
@@ -93,16 +109,20 @@ class Client:
         runners = (
             ("agy", ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "5m", "-p", NO_COMMANDS + prompt]),
             ("codex", ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", answer, prompt]),
+            ("agy_claude", agy_claude(prompt, None)),
             ("kiro", kiro(prompt, None)),
         )
         answered = False
         try:
             for name, cmd in runners:
+                if blocked(name):
+                    continue
                 if name == "agy":
                     self.agy_calls += 1
                 try:
                     r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=330, cwd=cwd)
                     if r.returncode != 0:
+                        note_limit(name, r.stderr + r.stdout)
                         raise RuntimeError((r.stderr or r.stdout or f"exit {r.returncode}")[-300:])
                     out = pathlib.Path(answer).read_text(encoding="utf-8") if name == "codex" else ANSI.sub("", r.stdout)
                     rows = parse_json(out, want_array=True)
@@ -141,13 +161,22 @@ def run(cmd, prompt, answer=None):
             # Kiro colours its output, and the colour codes contain brackets that look like JSON.
             return parse(out.read_text() if answer and out.exists() else ANSI.sub("", p.stdout))
         except Exception as e:
+            if isinstance(e, subprocess.CalledProcessError):
+                note_limit(cmd.__name__, f"{e.stderr}{e.output}")
             raise RuntimeError(f"{cmd.__name__}: {e}") from e
 
 def agy(prompt, out):
     return ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "9m", "-p", NO_COMMANDS + prompt]
 
+def agy_claude(prompt, out):
+    return ["claude-sonnet-5-5-low" if a == "gemini-helium-medium" else a for a in agy(prompt, out)]
+
 def codex(prompt, out):
     return ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", str(out), prompt]
+
+# On low, Codex picked none of 300 paper links on the old server; on medium it picked 14.
+def codex_medium(prompt, out):
+    return [a.replace("model_reasoning_effort=low", "model_reasoning_effort=medium") for a in codex(prompt, out)]
 
 # Only the two web tools are trusted: unattended Kiro then refuses commands and files outside its folder.
 def kiro(prompt, out):
@@ -155,9 +184,11 @@ def kiro(prompt, out):
 
 # Callers pass two model families, and Kiro is the last resort, so one outage or usage limit does not stop a run.
 def invoke(primary, fallback, prompt, failures):
-    for runner in (primary, fallback, kiro):
+    for runner in (primary, fallback, agy_claude, kiro):
+        if blocked(runner.__name__):
+            continue
         try:
-            return run(runner, prompt, runner is codex), runner.__name__
+            return run(runner, prompt, runner in (codex, codex_medium)), runner.__name__
         except Exception as e:
             failures.append(str(e))
     raise RuntimeError("all runners failed")

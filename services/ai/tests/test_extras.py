@@ -82,7 +82,7 @@ class ResourceSearchTests(unittest.TestCase):
         self.assertEqual(runner.call_count, 3)  # pages, choice, confirmation
         self.assertEqual(failures, [])
         # Codex finds the pages, AGY chooses, Codex checks.
-        self.assertEqual([c.args[0].__name__ for c in runner.call_args_list], ["codex", "agy", "codex"])
+        self.assertEqual([c.args[0].__name__ for c in runner.call_args_list], ["codex", "agy", "codex_medium"])
 
     @patch("services.ai.automation.extras.papers.pdf", side_effect=[False, True])
     def test_a_rejected_paper_gets_one_more_search_on_other_sites(self, pdf, runner):
