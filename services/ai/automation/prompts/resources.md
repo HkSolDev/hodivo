@@ -71,11 +71,11 @@ Return ONLY {"resources":[{"title":str,"author":str|null,"provider":"Amazon Indi
 
 ## STUDY_RETRY
 
-This is a second search. Look beyond exam-preparation communities: toppers' blogs, coaching-institute booklists, publisher catalogues and bookseller sites. Keep the same output format.
+This is a second search. Look beyond exam-preparation communities: toppers' blogs and coaching-institute booklists. A seller or publisher listing its own product is not a recommendation. Keep the same output format.
 
 ## STUDY_CHECK
 
 Another model picked these products for this job. Search for each one yourself.
-Remove any that does not exist under that name, is an outdated edition, does not help with this job or has no recommendation you can find.
+Open each recommendedBy page. Remove any product that page does not name, or that does not exist under that name, is an outdated edition or does not help with this job.
 If a url does not open or shows a different product, set it to null and keep the product.
 Return ONLY {"resources":[the products you confirmed, otherwise unchanged apart from corrected titles]}.
