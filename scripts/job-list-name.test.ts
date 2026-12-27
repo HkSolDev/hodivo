@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { listJobName } from '../components/jobs/job-sharing';
+import { listJobName } from '../components/jobs/job-sharing.js';
 
 test('home rows drop reference numbers and keep real details', () => {
   assert.equal(

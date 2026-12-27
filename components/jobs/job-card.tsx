@@ -114,13 +114,13 @@ export function JobCard({
   if (preview) {
     return (
       <article className={overview.row} data-job-card>
+        {employer && <p className={overview.employer}>{employer}</p>}
         <h3 className={overview.title} data-job-title>
           <Link href={detailHref}>
             <DepartmentLogo path={job.departmentLogoPath} size={36} />
             {listJobName(title)}
           </Link>
         </h3>
-        {employer && <p className={overview.employer}>{employer}</p>}
         <div className={overview.meta}>
           <div className={overview.details}>
             {vacancies}
