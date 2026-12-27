@@ -52,9 +52,20 @@ class UpdateSearch(unittest.TestCase):
             return {"confirmed": ["s0"], "updates": rows}, "codex"
 
         updates = [{"slug": f"s{n}", "scope": "RECRUITMENT_WIDE"} for n in range(check.BATCH + 1)]
-        with mock.patch.object(check, "invoke", invoke):
+        with mock.patch.object(check, "invoke", invoke), mock.patch.object(check, "fetch", return_value=("u", b"ok")):
             kept, _ = check.check(updates, "", "2026-12-27", [])
         self.assertEqual([(u["slug"], u["scope"]) for u in kept], [("s0", "RECRUITMENT_WIDE")])
+
+    def test_only_a_link_that_is_clearly_dead_is_held_back(self):
+        def answered(status):
+            def fetch(url, *, statuses, **_):
+                statuses.append(status)
+
+            return fetch
+
+        for path, status, held in (("n.pdf", 404, True), ("Result/", 403, True), ("n.pdf", 403, False), ("Result/", 503, False)):
+            with mock.patch.object(check, "fetch", answered(status)):
+                self.assertEqual(check.dead({"officialNoticeUrl": "https://a.gov.in/" + path}), held, (path, status))
 
     def test_a_published_notice_link_is_not_added_again(self):
         row = {"officialNoticeUrl": "https://x.gov.in/a", "kind": "RESULT", "officialPublishedAt": "2026-12-25"}

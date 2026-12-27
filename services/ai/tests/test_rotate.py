@@ -2,6 +2,7 @@ import argparse
 import json
 import pathlib
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -38,6 +39,21 @@ class RotationTest(unittest.TestCase):
             rotate.cycle(args, run)
             self.assertEqual(seen[:2], [rotate.NATIONAL, "Bihar"])
             self.assertEqual(json.loads(rotate.CURSOR.read_text()), {"next": 10, "retry": []})
+
+    def test_two_states_run_together_after_national_and_order_is_kept(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(rotate, "CURSOR", pathlib.Path(folder) / "c.json"):
+            pair, seen = threading.Barrier(2, timeout=5), []
+
+            def run(target, _args):
+                seen.append(target)
+                if target != rotate.NATIONAL:
+                    pair.wait()
+                return target != rotate.STATES[1]
+
+            failed = rotate.cycle(argparse.Namespace(states=4, parallel=2), run)
+            self.assertEqual(seen[0], rotate.NATIONAL)
+            self.assertEqual(failed, [rotate.STATES[1]])
+            self.assertEqual(json.loads(rotate.CURSOR.read_text()), {"next": 4, "retry": [rotate.STATES[1]]})
 
     def test_a_damaged_cursor_starts_again(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(rotate, "CURSOR", pathlib.Path(folder) / "c.json"):

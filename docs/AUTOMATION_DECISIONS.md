@@ -62,6 +62,29 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - A job search that neither AI answered fails the state, and the next cycle runs that state once more. Before, it looked like a state with no jobs.
 
+- Paper search uses AGY first, Codex as backup. It was Codex only, and on a test exam that publishes its papers Codex found none while AGY found twenty. Papers run last, and a job's time limit is 15 minutes, because AGY is slower.
+
+- Kiro is the third backup, after AGY and Codex, and spends its own credits. It may only search and read web pages; it cannot read PDFs. OpenCode is not used by the worker: unattended it ran commands on the server without asking.
+
+- For papers the code opens the listing pages and reads the PDF links, because AGY on the old server cannot open pages. A model only chooses from those links, and the code checks each file is a PDF.
+
+- A model that reports its usage limit is skipped until the reset time it gives, or for 30 minutes. AGY's Gemini models share one limit and its Claude models do not, so AGY Claude Sonnet is a fallback before Kiro. The memory lasts one process; a new process finds the limit again on its first call.
+
+- Before a paper is kept, code opens the PDF and gives a model its text, or a picture of page 1 if it is a scan. Code drops it only when those pages show another exam or year. A paper nobody could check is kept, as before, and counted as unchecked.
+
+- `rotate.py --parallel 2` runs two states side by side, after India has run alone. It is off by default: it spends the AI limits faster, and one full run has to show the jobs are no worse first.
+
+- A confirmed exam update is held back when its notice link is dead: not found, or a refused folder. Other refusals and timeouts pass, because some government sites refuse bots; the worker does not pose as a browser.
+
+- A vacancy category list the site cannot read is dropped at upload and the job still publishes (`--drop-bad-categories`, worker only).
+
+## Ideas from similar projects (read on 2026-12-28, not tested here)
+
+- Watch official result and notice pages with code, store the links seen, and use AI only for new ones ([git scraping](https://simonwillison.net/2020/Oct/9/git-scraping/), [changedetection.io](https://github.com/dgtlmoon/changedetection.io)). Would find updates the trend search misses and spend no model quota on unchanged pages.
+- Record counts, timing, rejections and failures per run, and alert on zero results or a sharp drop ([ts-jobspy](https://github.com/alpharomercoma/ts-jobspy)). Today a run that quietly got worse is found only by reading logs.
+- Keep the exact source passage for each fact and check it is there ([LangExtract](https://github.com/google/langextract)). Partly done by the fill check.
+- Bounded retries with backup models ([LiteLLM routing](https://docs.litellm.ai/docs/router/learn/reliability)). Already done.
+
 ## To look at later (parked on 2026-12-26)
 
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.

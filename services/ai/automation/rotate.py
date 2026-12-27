@@ -1,6 +1,7 @@
 """One cycle: national jobs, then the next few states, remembering where it stopped."""
 # python3 services/ai/automation/rotate.py --prompts <Prompts.md> [--publish]
 import argparse
+import concurrent.futures
 import datetime
 import fcntl
 import json
@@ -45,7 +46,23 @@ def run_one(target, args):
     if args.publish:
         command.append("--publish")
     command.append("--no-updates")
-    return subprocess.run(command, cwd=ROOT).returncode == 0
+    if args.parallel == 1:
+        return subprocess.run(command, cwd=ROOT).returncode == 0
+    # Held back until the area finishes, so two areas do not mix their lines in the log.
+    done = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    print(f"=== output for {target}\n{done.stdout}", flush=True)
+    return done.returncode == 0
+
+
+def results(targets, args, run):
+    """(target, succeeded) in the order given. National runs alone, so no state can publish its jobs beside it."""
+    def one(target):
+        print(f"=== {target} ({targets.index(target) + 1} of {len(targets)})", flush=True)
+        return run(target, args)
+
+    yield targets[0], one(targets[0])
+    with concurrent.futures.ThreadPoolExecutor(getattr(args, "parallel", 1)) as pool:
+        yield from zip(targets[1:], pool.map(one, targets[1:]))
 
 
 def cycle(args, run=run_one):
@@ -53,9 +70,8 @@ def cycle(args, run=run_one):
     fresh = next_states(position, args.states)
     targets = [NATIONAL, *(s for s in retry if s not in fresh), *fresh]
     failed, again, done = [], [], 0
-    for number, target in enumerate(targets):
-        print(f"=== {target} ({number + 1} of {len(targets)})", flush=True)
-        if not run(target, args):
+    for number, (target, succeeded) in enumerate(results(targets, args, run)):
+        if not succeeded:
             failed.append(target)
             # One more try only, so a state that always fails cannot grow every cycle.
             if target != NATIONAL and target not in retry:
@@ -75,6 +91,8 @@ def main():
     parser.add_argument("--prompts", required=True)
     parser.add_argument("--states", type=int, default=5, choices=range(1, len(STATES) + 1), metavar="1-36")
     parser.add_argument("--publish", action="store_true")
+    # Faster, but spends the AI limits faster; stays at 1 until a run shows the jobs are no worse.
+    parser.add_argument("--parallel", type=int, default=1, choices=(1, 2))
     args = parser.parse_args()
 
     CURSOR.parent.mkdir(exist_ok=True)

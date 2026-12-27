@@ -12,6 +12,7 @@ from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.extras.syllabus import validated_syllabus
 from services.ai.automation.extras.videos import candidates, picked_videos, queries
 from services.ai.automation.extras.web_videos import web_videos
+from services.ai.automation.extras.paper_check import checked_papers
 from services.ai.automation.extras.search import rows_for, search
 from services.ai.automation.collect.site_catalogue import load_env
 
@@ -21,7 +22,7 @@ PROMPTS = {x.split("\n", 1)[0].strip(): x.split("\n", 1)[1].strip()
            for x in (HERE / "prompts/resources.md").read_text().split("\n## ")[1:]}
 
 # A slow job gives up on its remaining extras instead of holding up the others.
-TIME_LIMIT = 8 * 60
+TIME_LIMIT = 15 * 60
 MAX_EXAMS = 3
 
 OUTCOMES = ("found", "none_after_two_searches", "search_failed")
@@ -37,9 +38,10 @@ def paper_rows(today, facts, dropped, failures, deadline):
     for group in list(exams.values())[:MAX_EXAMS]:
         about = "\nJob facts: " + json.dumps(group, ensure_ascii=False, separators=(",", ":"))
         prompt = PROMPTS["PAPERS"] + "\n\nToday: " + today + about
-        check = PROMPTS["PAPERS_CHECK"] + about + "\nResults: "
-        rows += search("PAPERS", prompt, PROMPTS["PAPERS_RETRY"], check, group, dropped, failures, deadline)
-    return rows
+        check = PROMPTS["PAPERS_CHECK"] + about
+        pick = PROMPTS["PAPERS_PICK"] + about
+        rows += search("PAPERS", prompt, PROMPTS["PAPERS_RETRY"], check, group, dropped, failures, deadline, pick)
+    return checked_papers(rows, PROMPTS["PAPERS_READ"], deadline, dropped, failures)
 
 
 def process(index, bundle, today, only=None):
@@ -59,7 +61,7 @@ def process(index, bundle, today, only=None):
     # A job goes live with its videos, so they run before the time limit can cut them off.
     # Syllabus is first because the video search needs its topics.
     deadline = time.monotonic() + TIME_LIMIT
-    for step in only or ("SYLLABUS", "VIDEOS", "PAPERS", "STUDY"):
+    for step in only or ("SYLLABUS", "VIDEOS", "STUDY", "PAPERS"):
         if time.monotonic() > deadline:
             failures.append({"bundle": index, "step": step, "error": "time limit reached", "runnerFailures": []})
             continue

@@ -479,6 +479,14 @@ await test(
           vacancies: 5 + i,
           applicationLastDate: '2026-12-31',
           educationRequired: 'Graduate',
+          // One label the server refuses must cost the breakdown, not the job.
+          ...(i === 0 && {
+            reviewedDetails: {
+              category_wise_vacancies: [
+                { category: 'PwD (Third Attempt)', count: 1 },
+              ],
+            },
+          }),
         },
       ],
     }));
@@ -495,6 +503,7 @@ await test(
         baseUrl,
         '--batch-size',
         '2',
+        '--drop-bad-categories',
       ],
       {
         env: {
