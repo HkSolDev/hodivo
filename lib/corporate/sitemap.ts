@@ -3,6 +3,7 @@ import { isSafeSlug } from '../../src/lib/corporate-jobs/role-slug';
 import type { CorporateList, CorporateRoleSummary } from './types';
 
 const MAX_PAGES = 500;
+const PAGE_BATCH = 5;
 const FETCH_TIMEOUT_MS = 5000;
 const OVERALL_TIMEOUT_MS = 10_000;
 
@@ -28,22 +29,36 @@ async function collectJobPaths(
 ): Promise<string[]> {
   const slugs = new Set<string>();
   try {
-    for (let page = 1; page <= MAX_PAGES && Date.now() < deadline; page += 1) {
-      // Omit country so every listed region is included.
-      const body = (await fetchJson(
-        `${backendUrl}/api/corporate/jobs?page=${page}`,
-        fetchImpl,
-        deadline,
-      )) as Partial<CorporateList> | null;
-      if (!body || !Array.isArray(body.data) || body.data.length === 0) break;
-      // Each city has its own page; some are kept out of search.
-      for (const place of body.data.flatMap((card) => card?.places ?? [])) {
-        if (place?.indexable !== false && isSafeSlug(place?.slug)) {
-          slugs.add(place.slug);
+    let totalPages = 1;
+    // A few pages at once, so a big catalogue still fits inside the deadline.
+    for (let first = 1; first <= totalPages;) {
+      const size =
+        first === 1 ? 1 : Math.min(PAGE_BATCH, totalPages - first + 1);
+      const bodies = (await Promise.all(
+        Array.from({ length: size }, (_, i) =>
+          // Omit country so every listed region is included.
+          fetchJson(
+            `${backendUrl}/api/corporate/jobs?page=${first + i}`,
+            fetchImpl,
+            deadline,
+          ),
+        ),
+      )) as (Partial<CorporateList> | null)[];
+      for (const body of bodies) {
+        const cards = Array.isArray(body?.data) ? body.data : [];
+        // Each city has its own page; some are kept out of search.
+        for (const place of cards.flatMap((card) => card?.places ?? [])) {
+          if (place?.indexable !== false && isSafeSlug(place?.slug)) {
+            slugs.add(place.slug);
+          }
         }
       }
-      const totalPages = Number(body.pagination?.totalPages) || 0;
-      if (page >= totalPages) break;
+      if (bodies.some((body) => !body?.data?.length)) break;
+      totalPages = Math.min(
+        MAX_PAGES,
+        Number(bodies[0]?.pagination?.totalPages) || 0,
+      );
+      first += size;
     }
   } catch {
     // Corporate API may not be deployed yet; keep the rest of the sitemap healthy.

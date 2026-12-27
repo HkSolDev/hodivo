@@ -13,7 +13,8 @@ export async function publishCorporateChanges(
   publish = publishPendingOutbox,
 ) {
   // A shared video can queue more roles than one batch. Leave failures pending for retry.
-  for (;;) {
+  // Bounded so a request always ends; the rest goes out with the next write.
+  for (let round = 0; round < 20; round += 1) {
     const batch = await publish({ env, entityTypes: [entityType] }).catch(
       () => undefined,
     );

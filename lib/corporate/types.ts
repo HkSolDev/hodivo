@@ -67,6 +67,7 @@ export type CorporateJobPage = {
     benefits: string | null;
     workingHours: string | null;
     closingDate: string | null;
+    publishedAt: string;
     lastCheckedAt: string;
     indexable: boolean;
   };

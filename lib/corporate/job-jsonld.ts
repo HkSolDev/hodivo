@@ -4,6 +4,7 @@ import {
   DEFAULT_PRODUCTION_ORIGIN,
   trustedPublicOrigin,
 } from '../../components/jobs/job-sharing';
+import { DAY_MS, VISIBLE_DAYS } from '../../src/lib/corporate-jobs/visibility';
 import { countryName } from './format';
 import type { CorporateJobPage } from './types';
 
@@ -81,7 +82,9 @@ function buildJobPosting(
   const city = job.city?.trim();
   const country = job.countryCode?.trim().toUpperCase();
   const isRemote = job.workMode === 'REMOTE';
-  if (!city && !country && !isRemote) return null;
+  if (!city && !country) return null;
+  // Google needs to know who may apply; say nothing rather than guess it.
+  if (isRemote && (job.remoteScope !== 'LIMITED' || !country)) return null;
 
   const posting: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -94,8 +97,15 @@ function buildJobPosting(
     mainEntityOfPage: url,
   };
 
-  const validThrough = isoDate(job.closingDate);
-  if (validThrough) posting.validThrough = validThrough;
+  // The page goes at the 14-day limit even when the employer closes later.
+  const shownUntil = new Date(
+    Date.parse(job.publishedAt) + VISIBLE_DAYS * DAY_MS,
+  );
+  const closes = isoDate(job.closingDate);
+  posting.validThrough =
+    closes && Date.parse(`${closes}T23:59:59Z`) < shownUntil.getTime()
+      ? `${closes}T23:59:59Z`
+      : shownUntil.toISOString();
 
   const employmentType = job.employmentType
     ? EMPLOYMENT_TYPES[job.employmentType.trim().toUpperCase()]
@@ -111,12 +121,10 @@ function buildJobPosting(
 
   if (isRemote) {
     posting.jobLocationType = 'TELECOMMUTE';
-    if (country) {
-      posting.applicantLocationRequirements = {
-        '@type': 'Country',
-        name: countryName(country),
-      };
-    }
+    posting.applicantLocationRequirements = {
+      '@type': 'Country',
+      name: countryName(country!),
+    };
   }
 
   const baseSalary = buildBaseSalary(job);
