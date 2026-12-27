@@ -39,7 +39,7 @@ test('homepage job preview shows the role, vacancies, visitors and last date', (
     html,
     /href="\/jobs\/technical-assistant"[^>]*>Technical Assistant \(Electronics\)<\/a>/,
   );
-  assert.doesNotMatch(html, /data-job-org|Example department/);
+  assert.match(html, /<p[^>]*>Example department<\/p>.*<h3/);
   assert.match(html, /0 vacancies/);
   assert.match(html, /12 visitors/);
   assert.match(html, /Last date.*30 Nov 2026/);
