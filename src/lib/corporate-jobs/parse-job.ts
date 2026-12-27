@@ -1,30 +1,10 @@
 // The gateway's entrance check: everything the automation sends is untrusted.
 import { cleanUrl, safeUrl } from './clean-url.js';
+import { FIELDS } from './fields.js';
 import { locationKey } from './location-key.js';
 import { fieldReader } from './read-fields.js';
+import { roleKey } from './role-key.js';
 
-const FIELDS = [
-  'SOFTWARE',
-  'DATA',
-  'DESIGN',
-  'PRODUCT',
-  'ENGINEERING',
-  'MANUFACTURING',
-  'CONSTRUCTION',
-  'SALES',
-  'MARKETING',
-  'FINANCE',
-  'HR',
-  'LEGAL',
-  'OPERATIONS',
-  'LOGISTICS',
-  'CUSTOMER_SUPPORT',
-  'HEALTHCARE',
-  'EDUCATION',
-  'RETAIL',
-  'HOSPITALITY',
-  'OTHER',
-] as const;
 const WORK_MODES = ['ONSITE', 'HYBRID', 'REMOTE'] as const;
 const REMOTE_SCOPES = ['WORLDWIDE', 'LIMITED', 'UNKNOWN'] as const;
 const PERIODS = ['HOUR', 'DAY', 'MONTH', 'YEAR'] as const;
@@ -125,6 +105,7 @@ type Required =
   | 'seoTitle'
   | 'seoDescription'
   | 'field'
+  | 'role'
   | 'summary'
   | 'sourceUrl'
   | 'applyUrl';
@@ -152,6 +133,7 @@ export function parseCorporateJob(
     'seoTitle',
     'seoDescription',
     'field',
+    'role',
     'summary',
     'sourceUrl',
     'applyUrl',
@@ -159,6 +141,8 @@ export function parseCorporateJob(
   for (const key of required) {
     if (!job[key]) errors.push(key);
   }
+  // A name of only punctuation would match no videos.
+  if (job.role && !roleKey(job.role)) errors.push('role');
   if (!job.company.name) errors.push('name');
   if (!job.company.careersUrl) errors.push('careersUrl');
   // Without an ID, two openings listed on one page would merge into one job.

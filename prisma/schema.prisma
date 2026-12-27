@@ -1172,7 +1172,8 @@ model CorporateJob {
   seoTitle       String
   seoDescription String
   field          CorporateJobField
-  role           String?
+  roleId         String
+  role           CorporateRole     @relation(fields: [roleId], references: [id], onDelete: Restrict)
   summary        String
   applyUrl      String
 
@@ -1227,4 +1228,46 @@ model CorporateJob {
   @@index([countryCode, city])
   @@index([status, publishedAt])
   @@index([field, status, publishedAt])
+}
+
+enum CorporateVideoStage {
+  SCREENING
+  SKILLS_TEST
+  INTERVIEW
+  FINAL_ROUND
+}
+
+// What jobs and preparation videos share. A job comes and goes; its role and
+// the role's videos stay.
+model CorporateRole {
+  id     String               @id @default(cuid())
+  field  CorporateJobField
+  // The name with spelling differences removed, so one role is stored once.
+  key    String
+  name   String
+  jobs   CorporateJob[]
+  videos CorporatePrepVideo[]
+
+  @@unique([field, key])
+}
+
+// Kept for good. refreshedAt records when title and thumbnail were last read
+// from YouTube, which its terms want done every 30 days.
+model CorporatePrepVideo {
+  id              String              @id @default(cuid())
+  roleId          String
+  role            CorporateRole       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  stage           CorporateVideoStage
+  youtubeId       String
+  title           String
+  channelTitle    String
+  thumbnailUrl    String
+  language        String?
+  durationSeconds Int?
+  refreshedAt     DateTime
+  // Set by hand to take one video off the site without deleting it.
+  hiddenAt        DateTime?
+  createdAt       DateTime            @default(now())
+
+  @@unique([roleId, stage, youtubeId])
 }

@@ -1,0 +1,71 @@
+// One internal batch endpoint, shared by jobs and videos.
+import type { FastifyInstance } from 'fastify';
+import { requireIngestToken } from '../../auth/require-ingest-token.js';
+import { publishPendingOutbox } from '../sync-outbox.js';
+import type { OutboxEntityType } from '../sync-outbox.js';
+import type { SaveResult } from './save-job.js';
+
+type Parsed<T> = { ok: true; value: T } | { ok: false; errors: string[] };
+
+export function registerBatchRoute<T>(
+  app: FastifyInstance,
+  env: NodeJS.ProcessEnv,
+  options: {
+    url: string;
+    key: string;
+    parse: (input: unknown) => Parsed<T>;
+    save: (value: T) => Promise<SaveResult>;
+    entityType: OutboxEntityType;
+  },
+) {
+  const { url, key, parse, save, entityType } = options;
+  const body = {
+    type: 'object',
+    required: [key],
+    additionalProperties: false,
+    properties: {
+      [key]: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 100,
+        items: { type: 'object' },
+      },
+    },
+  };
+
+  app.post<{ Body: Record<string, unknown[]> }>(
+    url,
+    { schema: { body }, onRequest: requireIngestToken(env) },
+    async (request) => {
+      const results = [];
+      let changed = false;
+      // One at a time, each in its own transaction: a bad item never takes the
+      // rest of the batch down.
+      for (const [index, input] of request.body[key].entries()) {
+        const parsed = parse(input);
+        if (!parsed.ok) {
+          results.push({ index, outcome: 'rejected', errors: parsed.errors });
+          continue;
+        }
+        try {
+          const result = await save(parsed.value);
+          changed ||= result.outcome !== 'rejected';
+          results.push({ index, ...result });
+        } catch {
+          request.log.error(
+            { event: 'corporate_save_failed', url, index },
+            'Corporate save failed',
+          );
+          results.push({ index, outcome: 'failed' });
+        }
+      }
+      // If Redis is down the events stay pending in the database for later.
+      if (changed) {
+        await publishPendingOutbox({ env, entityTypes: [entityType] }).catch(
+          () => undefined,
+        );
+      }
+      return { results };
+    },
+  );
+}

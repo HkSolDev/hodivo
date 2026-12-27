@@ -5,6 +5,7 @@ import { buildSlug } from './build-slug.js';
 import { decideSave } from './decide-save.js';
 import type { ParsedCorporateJob } from './parse-job.js';
 import { recordCheck } from './record-check.js';
+import { roleKey } from './role-key.js';
 
 export type SaveResult =
   | { outcome: 'created' | 'updated' }
@@ -12,7 +13,7 @@ export type SaveResult =
 
 export async function saveCorporateJob(
   db: PrismaClient,
-  { company: sent, ...job }: ParsedCorporateJob,
+  { company: sent, role, ...job }: ParsedCorporateJob,
   now = new Date(),
 ): Promise<SaveResult> {
   return db.$transaction(
@@ -48,9 +49,19 @@ export async function saveCorporateJob(
         }));
 
       if (decision.action === 'create') {
+        // skipDuplicates: two companies can meet a new role at the same moment.
+        const id = { field: job.field, key: roleKey(role) };
+        await tx.corporateRole.createMany({
+          data: [{ ...id, name: role }],
+          skipDuplicates: true,
+        });
+        const { id: roleId } = await tx.corporateRole.findUniqueOrThrow({
+          where: { field_key: id },
+        });
         await tx.corporateJob.create({
           data: {
             ...job,
+            roleId,
             companyId: company.id,
             slug: buildSlug(job.title, sent.name, job.city),
             firstSeenAt: now,

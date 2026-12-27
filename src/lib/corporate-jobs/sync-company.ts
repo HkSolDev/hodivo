@@ -15,7 +15,7 @@ export async function syncCorporateCompany(
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${companyId}))`;
       const company = await master.corporateCompany.findUnique({
         where: { id: companyId },
-        include: { jobs: true },
+        include: { jobs: { include: { role: true } } },
       });
       if (!company) {
         await tx.corporateJob.deleteMany({ where: { companyId } });
@@ -32,10 +32,15 @@ export async function syncCorporateCompany(
         create: data,
         update: data,
       });
+      // Roles never change once made, so copying the missing ones is enough.
+      await tx.corporateRole.createMany({
+        data: jobs.map((job) => job.role),
+        skipDuplicates: true,
+      });
       await tx.corporateJob.deleteMany({
         where: { companyId, id: { notIn: jobs.map((job) => job.id) } },
       });
-      for (const job of jobs) {
+      for (const { role: _copied, ...job } of jobs) {
         await tx.corporateJob.upsert({
           where: { id: job.id },
           create: job,

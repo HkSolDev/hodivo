@@ -13,6 +13,7 @@ const valid = {
   seoTitle: 'Junior Accountant at Example, Amsterdam',
   seoDescription: 'Record payments at Example in Amsterdam. Hybrid role.',
   field: 'FINANCE',
+  role: 'Accountant',
   summary: 'Junior Accountant at Example in Amsterdam.',
   sourceUrl: 'https://example.com/careers/1?utm_source=x&id=7#top',
   applyUrl: 'https://example.com/careers/1/apply',
@@ -47,6 +48,8 @@ await test('a remote job with no place gets the remote location key', () => {
 await test('holds back jobs that are incomplete or wrong', () => {
   const bad: object[] = [
     { title: '  ' },
+    { role: null },
+    { role: '---' },
     { summary: null },
     { applyUrl: 'javascript:alert(1)' },
     { sourceUrl: 'http://example.com/1' },

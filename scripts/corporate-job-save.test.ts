@@ -69,6 +69,7 @@ await test('the endpoint needs the token and reports each job', async () => {
     seoTitle: 'Welder at Acme, Amsterdam',
     seoDescription: 'Weld steel parts at Acme in Amsterdam.',
     field: 'MANUFACTURING',
+    role: 'Welder',
     summary: 'Welder at Acme in Amsterdam.',
     countryCode: 'NL',
     city: 'Amsterdam',
@@ -102,7 +103,10 @@ await test('the endpoint needs the token and reports each job', async () => {
 await test('the read copy is locked before reading, and drops deleted rows', async () => {
   const calls: string[] = [];
   const log = (name: string) => async () => calls.push(name);
-  let company: object | null = { id: 'c1', jobs: [{ id: 'j1' }] };
+  let company: object | null = {
+    id: 'c1',
+    jobs: [{ id: 'j1', role: { id: 'r1' } }],
+  };
   const master = {
     corporateCompany: {
       findUnique: async () => (calls.push('read'), structuredClone(company)),
@@ -115,6 +119,7 @@ await test('the read copy is locked before reading, and drops deleted rows', asy
       deleteMany: log('dropCompany'),
     },
     corporateJob: { upsert: log('job'), deleteMany: log('dropJobs') },
+    corporateRole: { createMany: log('roles') },
   };
   const slave = {
     $transaction: async (run: (t: typeof tx) => unknown) => run(tx),
@@ -123,7 +128,14 @@ await test('the read copy is locked before reading, and drops deleted rows', asy
     syncCorporateCompany('c1', master as never, slave as never);
 
   await sync();
-  assert.deepEqual(calls, ['lock', 'read', 'company', 'dropJobs', 'job']);
+  assert.deepEqual(calls, [
+    'lock',
+    'read',
+    'company',
+    'roles',
+    'dropJobs',
+    'job',
+  ]);
   calls.length = 0;
   company = null;
   await sync();

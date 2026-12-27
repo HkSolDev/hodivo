@@ -92,10 +92,19 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Undated jobs: the automation remembers each company's first list and sends
   only jobs that appear later. The backend does not check this.
 
+- Preparation videos belong to a role, which jobs point to, grouped by stage.
+  Never removed; title and thumbnail are refreshed every 30 days. An AI check
+  replaces the earlier plan that the owner approves each one; a video can be
+  hidden by hand.
+- Every job must name a role.
+
+- A video is hidden through an endpoint, not by editing the table, so the read
+  copy follows.
+
 ## Still open
 
 - Removal requests: parked while the site is small. A request stops new jobs
   but does not hide stored ones, so those would be removed by hand.
 - No endpoint yet for reporting that a job has gone from the company page.
-- Saved and applied jobs; preparation videos.
+- Saved and applied jobs.
 - Screen design, ads, EU consent, first companies.
