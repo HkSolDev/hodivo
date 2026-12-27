@@ -61,12 +61,12 @@ Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
 
 ## STUDY
 
-Find up to 3 things candidates and their exam communities recommend for preparing for this job and that are sold on Amazon India: books, guides, solved papers, practice sets or anything else they rate as important.
-Start with recommendations from exam-preparation communities. recommendedBy names the page or community where you saw the recommendation.
-title is the exact product name. author is the author, publisher or brand. Never name a product from memory.
-url is an amazon.in/dp/ product page only if you opened it; otherwise null. The site searches Amazon by name when url is null.
+Search the web: which books and other preparation material do candidates recommend for this job or its exam? Search exam communities, toppers' posts and coaching booklists. A post without its own community shares subjects with common exams of the same kind, so use recommendations for those subjects.
+Return up to 3 things that can be bought: books, guides, solved papers, practice sets or anything else they rate as important.
+Do not open Amazon to prove a product is sold there: the site searches Amazon by name.
+title is the exact product name. author is the author, publisher or brand. Name only what you saw recommended, and put that page in recommendedBy.
+url is an amazon.in/dp/ product page only if a search already showed you one; otherwise null.
 helpsWith is shown on the job page: one plain line of at most 80 characters naming what it helps with, e.g. "Covers Constitutional Law and High Court writs".
-None found = empty list.
 Return ONLY {"resources":[{"title":str,"author":str|null,"provider":"Amazon India","url":str|null,"helpsWith":str,"recommendedBy":str}]}.
 
 ## STUDY_RETRY
