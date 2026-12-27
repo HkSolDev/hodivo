@@ -1,40 +1,51 @@
-// Entrance check for preparation videos. Same stance as for jobs: untrusted.
-import { FIELDS } from './fields.js';
-import { fieldReader } from './read-fields.js';
-import { roleKey } from './role-key.js';
-
-const STAGES = [
-  'SCREENING',
-  'SKILLS_TEST',
-  'INTERVIEW',
-  'FINAL_ROUND',
-] as const;
+// What YouTube says about one video. Untrusted, like everything sent to us.
+import { readObject } from './read-object.js';
 
 export const VIDEO_ACCEPTED = new Set(
-  `field role stage youtubeId title channelTitle thumbnailUrl language
-  durationSeconds`.split(/\s+/),
+  `youtubeId title channelTitle thumbnailUrl language durationSeconds`.split(
+    /\s+/,
+  ),
 );
 
 // Only YouTube's own image host, so a thumbnail cannot point anywhere else.
-const isThumbnail = (value: string) =>
-  /^https:\/\/i\.ytimg\.com\/[\w./-]+$/.test(value);
+const THUMBNAIL = /^https:\/\/i\.ytimg\.com\/[\w./-]+$/;
 
-function readVideo(input: Record<string, unknown>, errors: string[]) {
-  const read = fieldReader(input, errors);
-  return {
-    field: read.oneOf('field', FIELDS),
-    role: read.text('role'),
-    stage: read.oneOf('stage', STAGES),
-    youtubeId: read.text('youtubeId', 11),
-    title: read.text('title'),
-    channelTitle: read.text('channelTitle'),
-    thumbnailUrl: read.text('thumbnailUrl', 500),
-    language: read.text('language', 35),
-    durationSeconds: read.amount('durationSeconds'),
-  };
+// accepted widens when the video sits in a stage and carries why and tier.
+export function readVideo(
+  input: unknown,
+  accepted: ReadonlySet<string>,
+  at: string,
+  errors: string[],
+) {
+  const object = readObject(input, accepted, at, errors);
+  const { read } = object;
+  const youtubeId = read.text('youtubeId', 11);
+  const thumbnailUrl = read.text('thumbnailUrl', 500);
+  const seconds = read.amount('durationSeconds');
+  if (youtubeId && !/^[\w-]{11}$/.test(youtubeId)) {
+    errors.push(`${at}youtubeId`);
+  }
+  if (thumbnailUrl && !THUMBNAIL.test(thumbnailUrl)) {
+    errors.push(`${at}thumbnailUrl`);
+  }
+  if (seconds !== null && (!Number.isInteger(seconds) || seconds > 86_400)) {
+    errors.push(`${at}durationSeconds`);
+  }
+  const video = object.finish(
+    {
+      youtubeId,
+      title: read.text('title'),
+      channelTitle: read.text('channelTitle'),
+      thumbnailUrl,
+      language: read.text('language', 35),
+      durationSeconds: seconds,
+    },
+    ['language', 'durationSeconds'],
+  );
+  return { object, video };
 }
 
-type Draft = ReturnType<typeof readVideo>;
+type Draft = ReturnType<typeof readVideo>['video'];
 type Optional = 'language' | 'durationSeconds';
 
 export type ParsedCorporateVideo = {
@@ -44,31 +55,8 @@ export type ParsedCorporateVideo = {
 export function parseCorporateVideo(
   input: unknown,
 ): { ok: true; value: ParsedCorporateVideo } | { ok: false; errors: string[] } {
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
-    return { ok: false, errors: ['body'] };
-  }
-  const errors = Object.keys(input).filter((key) => !VIDEO_ACCEPTED.has(key));
-  const video = readVideo(input as Record<string, unknown>, errors);
-
-  for (const [key, value] of Object.entries(video)) {
-    if (value === null && key !== 'language' && key !== 'durationSeconds') {
-      errors.push(key);
-    }
-  }
-  if (video.role && !roleKey(video.role)) errors.push('role');
-  if (video.youtubeId && !/^[\w-]{11}$/.test(video.youtubeId)) {
-    errors.push('youtubeId');
-  }
-  if (video.thumbnailUrl && !isThumbnail(video.thumbnailUrl)) {
-    errors.push('thumbnailUrl');
-  }
-  if (
-    video.durationSeconds !== null &&
-    (!Number.isInteger(video.durationSeconds) || video.durationSeconds > 86_400)
-  ) {
-    errors.push('durationSeconds');
-  }
-
+  const errors: string[] = [];
+  const { video } = readVideo(input, VIDEO_ACCEPTED, '', errors);
   return errors.length
     ? { ok: false, errors: [...new Set(errors)] }
     : { ok: true, value: video as ParsedCorporateVideo };

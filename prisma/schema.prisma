@@ -1230,13 +1230,6 @@ model CorporateJob {
   @@index([field, status, publishedAt])
 }
 
-enum CorporateVideoStage {
-  SCREENING
-  SKILLS_TEST
-  INTERVIEW
-  FINAL_ROUND
-}
-
 // What jobs and preparation videos share. A job comes and goes; its role and
 // the role's videos stay.
 model CorporateRole {
@@ -1246,28 +1239,90 @@ model CorporateRole {
   key    String
   name   String
   jobs   CorporateJob[]
-  videos CorporatePrepVideo[]
+  stages CorporateRoleStage[]
 
   @@unique([field, key])
 }
 
-// Kept for good. refreshedAt records when title and thumbnail were last read
-// from YouTube, which its terms want done every 30 days.
-model CorporatePrepVideo {
-  id              String              @id @default(cuid())
-  roleId          String
-  role            CorporateRole       @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  stage           CorporateVideoStage
-  youtubeId       String
+enum CorporateTier {
+  START
+  CORE
+  DEEP
+}
+
+enum CorporateLinkType {
+  COURSE
+  READ
+  REPO
+  DOCS
+}
+
+// One step of a role's learning path. Every role has its own. retiredAt takes a
+// step off the site without losing it.
+model CorporateRoleStage {
+  id           String                @id @default(cuid())
+  roleId       String
+  role         CorporateRole         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  key          String
+  position     Int
+  title        String
+  summary      String
+  whyItMatters String
+  skills       String[]
+  checkpoint   String?
+  retiredAt    DateTime?
+  videos       CorporateStageVideo[]
+  links        CorporateStageLink[]
+
+  @@unique([roleId, key])
+}
+
+// Stored once however many roles use it, and kept for good. refreshedAt records
+// when title and thumbnail were last read from YouTube, which its terms want
+// done every 30 days.
+model CorporateVideo {
+  id              String                @id @default(cuid())
+  youtubeId       String                @unique
   title           String
   channelTitle    String
   thumbnailUrl    String
   language        String?
   durationSeconds Int?
   refreshedAt     DateTime
-  // Set by hand to take one video off the site without deleting it.
+  // Set through the hide endpoint to take a video off the site.
   hiddenAt        DateTime?
-  createdAt       DateTime            @default(now())
+  createdAt       DateTime              @default(now())
+  stages          CorporateStageVideo[]
+}
 
-  @@unique([roleId, stage, youtubeId])
+// A video's place in one stage: why watch it there, and how essential it is.
+model CorporateStageVideo {
+  id        String             @id @default(cuid())
+  stageId   String
+  stage     CorporateRoleStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  videoId   String
+  video     CorporateVideo     @relation(fields: [videoId], references: [id], onDelete: Restrict)
+  why       String
+  tier      CorporateTier
+  position  Int
+  retiredAt DateTime?
+
+  @@unique([stageId, videoId])
+  @@index([videoId])
+}
+
+model CorporateStageLink {
+  id        String             @id @default(cuid())
+  stageId   String
+  stage     CorporateRoleStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  type      CorporateLinkType
+  title     String
+  source    String
+  url       String
+  why       String
+  tier      CorporateTier
+  position  Int
+  retiredAt DateTime?
+
+  @@unique([stageId, url])
 }

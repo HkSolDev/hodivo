@@ -1,7 +1,8 @@
 // Takes a video off the site, or puts it back, without deleting it. Done here
 // and not by editing the table, so the read copy hears about it.
 import type { PrismaClient } from '../../../generated/prisma/index.js';
-import { recordSyncOutbox } from '../sync-outbox.js';
+import { lockPrep } from './prep-lock.js';
+import { queueVideoRoles } from './queue-video-roles.js';
 
 export async function setVideoHidden(
   db: PrismaClient,
@@ -10,18 +11,14 @@ export async function setVideoHidden(
   now = new Date(),
 ): Promise<number> {
   return db.$transaction(async (tx) => {
-    // One video can be listed under several roles and stages.
-    const rows = await tx.corporatePrepVideo.findMany({
-      where: { youtubeId },
-      select: { roleId: true },
-    });
-    await tx.corporatePrepVideo.updateMany({
-      where: { youtubeId },
+    await lockPrep(tx);
+    const video = await tx.corporateVideo.findUnique({ where: { youtubeId } });
+    if (!video) return 0;
+    await tx.corporateVideo.update({
+      where: { id: video.id },
       data: { hiddenAt: hidden ? now : null },
     });
-    for (const roleId of new Set(rows.map((row) => row.roleId))) {
-      await recordSyncOutbox(tx, 'CORPORATE_ROLE', roleId);
-    }
-    return rows.length;
+    await queueVideoRoles(tx, video.id);
+    return 1;
   });
 }

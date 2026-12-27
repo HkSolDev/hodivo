@@ -101,7 +101,14 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - A video is hidden through an endpoint, not by editing the table, so the read
   copy follows.
 
+- Stages differ for each role, as in the owner's reading library, instead of
+  four fixed interview stages. Each has its own videos, reading links and task.
+- A video is stored once and placed in stages, each place with its own reason
+  and level. A path is saved whole; what is dropped is retired, not deleted.
+
 ## Still open
+
+- The website must skip a stage whose videos are all hidden and has no reading.
 
 - Removal requests: parked while the site is small. A request stops new jobs
   but does not hide stored ones, so those would be removed by hand.
