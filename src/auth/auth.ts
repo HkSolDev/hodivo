@@ -10,6 +10,7 @@ import { genericOAuth } from 'better-auth/plugins';
 import { google } from 'better-auth/social-providers';
 import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { prisma } from '../db.js';
+import { addInterest, readSectionTag } from '../lib/interests.js';
 import type { AuthConfig } from './config.js';
 import { createAuthRateLimit } from './rate-limit.js';
 import { passkeyPlugin, supportsPasskeys } from './passkeys.js';
@@ -29,6 +30,23 @@ export function authOptions(
   database = prisma,
   secondaryStorage?: BetterAuthOptions['secondaryStorage'],
 ): BetterAuthOptions {
+  const newGoogleUsers = new WeakSet<object>();
+  const isGoogleCallback = (
+    ctx: { path?: string; params?: Record<string, unknown> } | null | undefined,
+  ) => ctx?.path === '/callback/:id' && ctx.params?.id === 'google';
+  const tagFromSignIn = async (
+    userId: string,
+    cookieHeader: string | null | undefined,
+    isNew: boolean,
+  ) => {
+    const tag = readSectionTag(cookieHeader) ?? (isNew ? 'GOVERNMENT' : null);
+    if (!tag) return;
+    try {
+      await addInterest(database, userId, tag, isNew);
+    } catch {
+      // A tagging failure must never block sign-in.
+    }
+  };
   return {
     appName: 'Aptus',
     baseURL: config.origin,
@@ -82,6 +100,10 @@ export function authOptions(
                 { method: 'POST' },
                 async (ctx) => {
                   const email = 'student@hodivo.test';
+                  const existing = await database.authUser.findUnique({
+                    where: { email },
+                    select: { id: true },
+                  });
                   const user = await database.authUser.upsert({
                     where: { email },
                     update: {},
@@ -94,6 +116,11 @@ export function authOptions(
                   const session =
                     await ctx.context.internalAdapter.createSession(user.id);
                   if (!session) throw new APIError('INTERNAL_SERVER_ERROR');
+                  await tagFromSignIn(
+                    user.id,
+                    ctx.headers?.get('cookie'),
+                    !existing,
+                  );
                   await setSessionCookie(ctx, { session, user });
                   throw ctx.redirect('/mock-tests');
                 },
@@ -138,6 +165,14 @@ export function authOptions(
           }),
     ],
     databaseHooks: {
+      user: {
+        create: {
+          after: (_user, ctx) => {
+            if (isGoogleCallback(ctx) && ctx) newGoogleUsers.add(ctx);
+            return Promise.resolve();
+          },
+        },
+      },
       account: {
         create: {
           before: (account) =>
@@ -162,6 +197,16 @@ export function authOptions(
                 message: 'Use the same account to verify.',
               });
             return { data: { ...session, ipAddress: null, userAgent: null } };
+          },
+          after: async (session, ctx) => {
+            if (!isGoogleCallback(ctx)) return;
+            const isNew = Boolean(ctx && newGoogleUsers.has(ctx));
+            if (ctx) newGoogleUsers.delete(ctx);
+            await tagFromSignIn(
+              session.userId,
+              ctx?.headers?.get('cookie'),
+              isNew,
+            );
           },
         },
       },

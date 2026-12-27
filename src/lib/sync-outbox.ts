@@ -20,7 +20,9 @@ export type OutboxEntityType =
   | 'MOCK_TEST_SET'
   | 'MOCK_TEST_ATTEMPT'
   | 'USER_JOB_TRACKING'
-  | 'ADVERTISER';
+  | 'ADVERTISER'
+  | 'CORPORATE_COMPANY'
+  | 'CORPORATE_ROLE';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
   'EXAM_PAPER',
@@ -29,6 +31,8 @@ const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'MOCK_TEST_ATTEMPT',
   'USER_JOB_TRACKING',
   'ADVERTISER',
+  'CORPORATE_COMPANY',
+  'CORPORATE_ROLE',
 ];
 
 export type OutboxTxClient = Pick<Prisma.TransactionClient, 'syncOutbox'>;
@@ -106,7 +110,12 @@ function toOutboxSyncEvent(
   if (entityType === 'RECRUITMENT_UPDATE') {
     return recruitmentUpdateSyncEvent(entityId);
   }
-  if (entityType === 'MOCK_TEST_ATTEMPT' || entityType === 'ADVERTISER')
+  if (
+    entityType === 'MOCK_TEST_ATTEMPT' ||
+    entityType === 'ADVERTISER' ||
+    entityType === 'CORPORATE_COMPANY' ||
+    entityType === 'CORPORATE_ROLE'
+  )
     return { entityType, entityId };
   if (entityType === 'MOCK_TEST_SET') {
     return mockTestSetSyncEvent(entityId);
@@ -124,7 +133,9 @@ function toOutboxEntityType(value: string): OutboxEntityType {
     value === 'MOCK_TEST_SET' ||
     value === 'MOCK_TEST_ATTEMPT' ||
     value === 'USER_JOB_TRACKING' ||
-    value === 'ADVERTISER'
+    value === 'ADVERTISER' ||
+    value === 'CORPORATE_COMPANY' ||
+    value === 'CORPORATE_ROLE'
   ) {
     return value;
   }

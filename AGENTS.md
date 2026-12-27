@@ -15,6 +15,21 @@ matches the work. Its rules are then as binding as the ones here.
 
 When handing work to a coder or reviewer, name the matching files in the brief.
 
+## Team workflow for every task
+
+The assistant leading the task acts as the senior engineer: it plans, assigns and
+checks, and does not try to do everything itself. Pick models from
+`docs/agents/MODEL_ROUTING.md`.
+
+1. **Plan** (lead): goal, limit, proof, stop point, and what already exists.
+2. **Implement** (one assigned model).
+3. **Review** (a different model family): bugs, duplication, needless size.
+4. **Check** (lead): run the proof, fix or send back, say who did what.
+
+Every brief and review asks for: reuse first, DRY, the fewest clear lines, one
+job per file, and folders where a thing is easy to find. A one-line fix needs no
+separate implementer.
+
 ## Multi-agent coordination
 
 Before coordinated agent work, read `docs/AGENT_CONTRACT_PROTOCOL.md` and the

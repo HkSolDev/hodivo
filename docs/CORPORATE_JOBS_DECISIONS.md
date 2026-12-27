@@ -1,0 +1,263 @@
+# Corporate jobs: decisions and history
+
+Why the corporate jobs section is built the way it is. Add to this file in the
+same commit as the change it explains.
+
+## Goal
+
+Help people anywhere find a fresh, real job, understand whether it fits, and
+apply on the company's page. First version: two weeks from the go-ahead.
+
+## Decisions (27 December 2026)
+
+- Separate tables from government jobs; the eligibility fields do not fit.
+- Same site, account and sign-in; own menu and home at `/corporate/jobs`.
+- Jobs come from company career pages, worldwide, all fields and company sizes.
+- Only jobs posted in the last 2-3 days are collected. A job shows for 14 days.
+- No company date: show our publish date, labelled "Added on Hodivo".
+- Our own simple summary and a link to the employer; never a copied description.
+- Unstated details stay empty and show "Not stated". Nothing is guessed.
+- Search pages from day one. Google job markup only with company permission.
+- One AI writes, another checks, using the AGY and Codex subscriptions.
+- Recruiter links only when publicly tied to the job; contacts are never sold.
+- Payment is left until after launch.
+
+## History
+
+- Job schema drafted: company, job and job location tables.
+- Employer job ID and source URL became two columns, so an ID found later does
+  not look like a new job.
+- `field` became a fixed list, so filters and videos do not split one kind of
+  work across several spellings.
+- One row per city replaced the location table, so salary, visa and dates can
+  differ by city. Screens will group matching rows into one card.
+
+- Failing tests written first for three rules: 14-day visibility, failed checks
+  never removing a job, and no duplicates when an employer ID appears later.
+  `src/lib/corporate-job-rules.ts` holds the empty functions.
+
+- The three rules are written, one per file, in `src/lib/corporate-jobs/`.
+  Deliberate shortcuts carry a `ponytail:` comment that says when to revisit.
+
+- The daily check now also retires jobs: after 14 days a job is marked expired
+  whatever the read finds, and never returns to live. The row is kept.
+
+- Collection instruction for the automation drafted in
+  `docs/CORPORATE_JOBS_COLLECTION.md`; still under discussion.
+
+- AGY finds companies and career pages; job feeds are used where they exist.
+- Page title and meta description: first planned to be built from job data;
+  later changed to stored fields (below).
+
+- No content hash: a job is read once, by its ID or page address. Later edits
+  by the employer are missed until the job leaves after 14 days.
+
+- The website, when built, also hides anything older than 14 days, in case the
+  automation stops running.
+
+- No approval step for companies: the AI finds and adds them, returns data in
+  the schema's shape, and the backend checks it before saving.
+- A job never shows before its publish time.
+
+- No content hash. Job ID and page address match known jobs; the AI compares
+  with stored jobs where those do not settle it.
+
+- Gateway step 1: `parse-job.ts` treats everything sent as untrusted, rejects
+  wrong or unknown values and builds the location key itself.
+
+- Separate `seoTitle` and `seoDescription`, written by the AI, plus a plain
+  `title` beside the company's exact `employerTitle`. Replaces the earlier idea
+  of building page titles from job data.
+
+- The automation prompt carries every length limit (seoTitle 70,
+  seoDescription 170 and the rest) and the rules for spelling names, so a job is
+  not refused for a limit the AI was never told.
+
+- Gateway built: migration, saving, copy to the read database and
+  `POST /api/internal/corporate-jobs`. Tested on the local Docker databases
+  only; nothing applied to production.
+- Page address is unique only for jobs without an employer ID, so a reused page
+  can hold a new opening. The partial index is hand-written in the migration.
+- The generated migration tried to drop a hand-written study resource index.
+  Read every generated migration before applying it.
+- A new job is refused if posted over 3 days ago, closed, or its company asked
+  for removal. The careers list address needs an employer ID.
+- The read copy is locked before the primary is read, and drops deleted rows.
+- The first AI test run invented field names; the prompt now lists them exactly,
+  and a test keeps it in step with the code.
+
+- Checking that an apply link is genuine is the automation's job; the rules are
+  in the collection doc. The backend only checks and saves.
+
+- Undated jobs: the automation remembers each company's first list and sends
+  only jobs that appear later. The backend does not check this.
+
+- Preparation videos belong to a role, which jobs point to, grouped by stage.
+  Never removed; title and thumbnail are refreshed every 30 days. An AI check
+  replaces the earlier plan that the owner approves each one; a video can be
+  hidden by hand.
+- Every job must name a role.
+
+- A video is hidden through an endpoint, not by editing the table, so the read
+  copy follows.
+
+- Stages differ for each role, as in the owner's reading library, instead of
+  four fixed interview stages. Each has its own videos, reading links and task.
+- A video is stored once and placed in stages, each place with its own reason
+  and level. A path is saved whole; what is dropped is retired, not deleted.
+
+- AI picks the videos for each stage, from community recommendations, the
+  YouTube API, using both; community picks alone if the API is down. Code confirms each video with YouTube before sending.
+
+## Still open
+
+- Removal requests: parked while the site is small. A request stops new jobs
+  but does not hide stored ones, so those would be removed by hand.
+- No endpoint yet for reporting that a job has gone from the company page.
+- No rate limit or server cache on the public job search. Add one before
+  launch if traffic or the number of jobs makes it needed.
+- Screen design, ads, EU consent, first companies.
+
+## Read side for the website (27 December)
+
+- Public read endpoints under `/api/corporate/`, listed in
+  `CORPORATE_JOBS_API.md`. They read the read copy and cache for one minute, so
+  expired jobs and hidden videos leave quickly.
+- One card per company and title, with its cities, as agreed. Filters apply
+  before grouping, so a card lists only the matching cities.
+- A job that states no experience stays in an experience filter.
+- A removed or expired job answers 410; an unknown address 404.
+- Role pages are addressed as `name-id`, so no new column is needed. A stage
+  with no visible video and no reading is skipped; a role with no stage is not
+  listed.
+- Saved and applied share one table, `CorporateJobTracking`, written and read on
+  the primary so a person sees their change at once. It is not copied to the
+  read copy.
+- Hidden jobs are not stored on the server; the website keeps them in the
+  browser. Change this if hiding should follow the account.
+
+## Search changes for V0 (27 December)
+
+- Work mode (remote, hybrid, on-site) replaces the remote-only filter, because
+  people also search for hybrid. A role filter is added.
+- Search covers job title, company, role and skill. Skill matching ignores
+  capitals and needs one hand-written query, with no new column or tool.
+- `experienceMaxYears` is stored so a range can be shown. The experience filter
+  still uses only the minimum: someone with more years may still apply.
+- A card for several cities shows pay or work mode only when all cities agree.
+- Verification is the automation's job. The site checks shape only, so pages
+  must not say "verified".
+
+- Job type is one of four fixed values, decided by the automation from the post
+  and left empty when unclear. Unstated jobs are hidden only when a type filter
+  is chosen.
+- Corporate pages carry no link to government jobs for now: government jobs are
+  India only. Add it per country later.
+
+## List and detail pages (27 December)
+
+- Filters are a plain form, so each search has its own link and works without
+  JavaScript. Filtered pages are not indexed.
+- The bottom bar has one tab, "Jobs". Saved and Prepare join when built.
+- Missing facts show "Not stated", faintly. They are not hidden.
+- The description is shown as points, one line each from the automation.
+- A removed job answers 404, not 410, because Next pages cannot send 410.
+- Government links are not shown in the corporate navigation.
+
+- The look follows the owner's list and detail designs, with the system font
+  (no web fonts) and the site's colour tokens.
+- Server renders the page, filters and cards. Only Save, Hide and the Apply
+  window run in the browser. The list shows a skeleton while jobs load; later
+  pages and job pages are not streamed, so a missing one still answers 404.
+- Hide is kept in the browser. On phones the filters sit behind one button.
+
+- The job page follows the owner's design: one column of cards, Apply and Save
+  inside the title card on all screens. A pinned phone bar was tried and
+  dropped. Share sits at the bottom right. A two-column layout was
+  tried and dropped. Corporate pages have their own short footer with no
+  government links.
+
+- Government or corporate interest (agreed direction, not built): read it from
+  what a signed-in person saves and applies to; both sides means "both".
+  Signed-out visitors are served by the page they are on.
+
+- Filters are one "Filters" panel on every screen (a bottom sheet on phones),
+  using the browser's popover, so there is no custom focus or scroll code. It
+  replaces the row of drop-down pills, which wrapped badly. Browsers from before
+  2023 cannot open the panel; search and country still work there.
+- The city list follows the country only after a search. Kept simple for now.
+- Corporate components are grouped as `list/`, `job/` and `shared/`, with a map
+  in `components/corporate/README.md`.
+
+- Desktop list is aligned rows (title, place, pay, age, actions) so jobs can be
+  compared down a column. A card grid and a side preview were considered.
+- Quick links "All, Remote, Hybrid, On-site" sit under the search box. The
+  reviewer would have waited for more jobs; the owner wants filtering in view.
+  They are submit buttons, so unsent search text and country go with them.
+- No field categories or sidebar until there are many more jobs.
+
+- Saved page: Saved and Applied tabs, built on the existing tracking list; the
+  only backend change is sending the apply link (never for a removed job).
+
+- Prepare pages (corporate only): everything shown was already stored per stage.
+  One stage opens at a time using the browser's own details element. YouTube
+  loads only after a click. "Mark done" is kept in this browser for now.
+- Videos use YouTube's own player with its full controls. Liking, comments and
+  subscribing need YouTube itself, so each card has "Watch on YouTube".
+
+## Rate limit, sitemap and legal (27 December)
+
+- Public corporate reads limit each `cf-connecting-ip` to 120 requests per
+  minute; requests without that header (server rendering) are not limited.
+- The sitemap lists `/corporate/jobs`, `/corporate/prepare` and their pages when
+  non-empty, failing open so corporate issues never break the main sitemap.
+- Privacy and terms pages cover corporate job tracking, browser-only state,
+  country estimate, YouTube player/thumbnails, email updates and AI summaries.
+
+## Interest tags for email targeting (27 December)
+
+- `GOVERNMENT` and `CORPORATE` were added to `AccountTag` so email digests go
+  to the right people. A person can carry both.
+- Navigation writes a `hodivo_section` cookie (`government` or `corporate`,
+  skipping `/sign-in`, `/auth` and `/profile`). Only the Google sign-in
+  callback and local dummy sign-in apply it; passkey sign-in and session
+  refresh do not. New accounts without the cookie receive `GOVERNMENT`.
+  Tagging failures never block sign-in.
+- Saving or applying to a government job adds `GOVERNMENT`, and newly marking a
+  corporate job saved or applied adds `CORPORATE`. Repeat marks do not re-add
+  a tag the person turned off.
+- `listDigestUsers` requires `GOVERNMENT` in addition to the existing
+  verification and advertiser rules.
+- Profile lets signed-in users change both choices through `GET` and `PUT`
+  `/api/interests`, and sign-in return paths now allow `/corporate/`.
+- **Release ordering:** the old code cannot read the new tag values. So:
+  apply the migrations (they only add values) to both databases; pause the
+  digest; deploy the API and worker; then run
+  `scripts/sql/backfill-government-tag.sql` on both databases; resume the
+  digest. Rolling back after that needs the new tags removed first. Do not send
+  corporate imports until the new worker is listening.
+
+## First collector slice (27 December)
+
+| Decision                                                                                        | Why                                                                                               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Prompts are read at runtime from `docs/CORPORATE_JOBS_COLLECTION.md`                            | Keeps one source of truth; prompt edits never drift from the script                               |
+| First slice reads Greenhouse feeds only (`companies.json`: 5 companies)                         | Validates the pipeline with structured, low-risk feeds before scraping arbitrary pages            |
+| Undated jobs are skipped in this slice                                                          | First-full-read state tracking belongs in a later slice                                           |
+| Partial or failed feed reads raise and skip that company                                        | Prevents incomplete reads from looking valid                                                      |
+| Code overrides company, job ID, employer title, source/apply links and posted date              | Identity and source facts come from the feed, never the AI                                        |
+| AGY extracts (Codex fallback); Codex checks (AGY fallback); stops after 2 double failures       | Two model families reduce blind spots; stopping avoids burning runs during usage limits           |
+| AI results are cached atomically per `board:jobId:updated_at` in `outputs/corporate/cache.json` | Reruns cost no AI calls and crashes lose little work                                              |
+| Publish checks refuse any API host outside `localhost`/`127.0.0.1`                              | Keeps this first slice isolated to local testing                                                  |
+| Apply links are checked via HEAD/GET with redirect host checks against company/`greenhouse.io`  | Ensures links open and stay on trusted domains before marking jobs ready                          |
+| One correction round runs when the checker reports problems; cache key hashes prompts           | Lets the extractor fix real gaps once; holds only if issues remain; refreshes on edits            |
+| No-search Codex, token env cleared, no publish redirects, apply id/board check, saved places    | AI tools can still read local files, so this must be solved before it runs unattended on a server |
+
+## Left for V1
+
+- "Report a problem" on the job page.
+- "Mark done" progress on the account. In V0 the browser keeps it.
+
+- Changed after review: once someone sets the email boxes (EMAIL_CHOSEN),
+  sign-in and saving never change them. An account with no section tag still
+  gets government email. Only job pages set the section cookie.

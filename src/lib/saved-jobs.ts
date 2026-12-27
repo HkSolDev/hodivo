@@ -1,5 +1,6 @@
 import { publicJobPresentation } from './public-job-presentation.js';
 import { prisma } from '../db.js';
+import { addInterest } from './interests.js';
 import { publicFields, type PublicJob } from './public-jobs.js';
 import {
   publishPendingOutbox,
@@ -104,10 +105,11 @@ export async function saveJobForUser(
     }
 
     // A database conflict is a successful repeat save, including simultaneous first saves.
-    await db.savedJob.createMany({
+    const created = await db.savedJob.createMany({
       data: [{ authUserId, postId: jobId }],
       skipDuplicates: true,
     });
+    if (created.count > 0) await addInterest(db, authUserId, 'GOVERNMENT');
     const saved = await db.savedJob.findUniqueOrThrow({
       where: { authUserId_postId: { authUserId, postId: jobId } },
     });

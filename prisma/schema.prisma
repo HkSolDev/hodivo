@@ -15,6 +15,9 @@ datasource db {
 enum AccountTag {
   STUDENT
   ADVERTISER
+  GOVERNMENT
+  CORPORATE
+  EMAIL_CHOSEN
 }
 
 // Login identity is separate from eligibility details.
@@ -37,6 +40,7 @@ model AuthUser {
   appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
   notificationDeliveries NotificationDelivery[]
+  corporateJobs  CorporateJobTracking[]
 }
 
 // Public verification material only; private keys stay with the authenticator.
@@ -1085,4 +1089,261 @@ model AdCampaignPaymentAttempt {
   order             AdCampaignPaymentOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
+}
+
+enum CorporateJobField {
+  SOFTWARE
+  DATA
+  DESIGN
+  PRODUCT
+  ENGINEERING
+  MANUFACTURING
+  CONSTRUCTION
+  SALES
+  MARKETING
+  FINANCE
+  HR
+  LEGAL
+  OPERATIONS
+  LOGISTICS
+  CUSTOMER_SUPPORT
+  HEALTHCARE
+  EDUCATION
+  RETAIL
+  HOSPITALITY
+  OTHER
+}
+
+enum CorporateJobStatus {
+  LIVE
+  EXPIRED
+  REMOVED
+}
+
+enum CorporateWorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum CorporateRemoteScope {
+  WORLDWIDE
+  LIMITED
+  UNKNOWN
+}
+
+enum CorporateSalaryPeriod {
+  HOUR
+  DAY
+  MONTH
+  YEAR
+}
+
+model CorporateCompany {
+  id                  String         @id @default(cuid())
+  name                String
+  slug                String         @unique
+  careersUrl          String         @unique
+  website             String?
+  logoPath            String?
+  size                String?
+  countryCode         String?
+  // Google allows job markup only with the company's authorization.
+  googleJobsPermitted Boolean        @default(false)
+  removalRequestedAt  DateTime?
+  // Undated jobs count as new only after this first full read of the company.
+  firstFullScanAt     DateTime?
+  lastCheckedAt       DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  jobs                CorporateJob[]
+}
+
+// Kept apart from Post: government eligibility fields do not apply here.
+// Closed jobs stay as rows so people who saved them still see them.
+model CorporateJob {
+  id        String             @id @default(cuid())
+  companyId String
+  company   CorporateCompany   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employerJobId String?
+  sourceUrl     String
+  slug          String             @unique
+  status        CorporateJobStatus @default(LIVE)
+  // title is the plain-words name users see; employerTitle is the company's
+  // exact one, so a person can find the same job on the company page.
+  title          String
+  employerTitle  String
+  seoTitle       String
+  seoDescription String
+  field          CorporateJobField
+  roleId         String
+  role           CorporateRole     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  summary        String
+  applyUrl      String
+
+  // One row per city. locationKey is built from the three fields below, or is
+  // "remote"; it is never null, so the unique rules also cover jobs with no city.
+  locationKey String
+  countryCode String?
+  region      String?
+  city        String?
+
+  // Null on any field below means the employer did not say.
+  employmentType     String?
+  workMode           CorporateWorkMode?
+  remoteScope        CorporateRemoteScope?
+  // Countries or regions allowed when remoteScope is LIMITED.
+  remoteRegions      String[]
+  eligibilityQuote   String?
+  visaSponsorship    Boolean?
+  experienceMinYears Float?
+  experienceMaxYears Float?
+  education          String?
+  mustHaveSkills     String[]
+  goodToHaveSkills   String[]
+  languages          String[]
+  licences           String[]
+  benefits           String?
+  workingHours       String?
+  officeDaysPerWeek  Int?
+  salaryMin          Decimal?               @db.Decimal(14, 2)
+  salaryMax          Decimal?               @db.Decimal(14, 2)
+  salaryCurrency     String?
+  salaryPeriod       CorporateSalaryPeriod?
+  commission         String?
+  postedDate         DateTime?              @db.Date
+  closingDate        DateTime?              @db.Date
+
+  firstSeenAt      DateTime  @default(now())
+  // Set once: the 14 days of visibility are counted from here and never restart.
+  publishedAt      DateTime  @default(now())
+  lastSeenAt       DateTime  @default(now())
+  lastCheckedAt    DateTime  @default(now())
+  // A failed read is not proof the job closed; it must never remove it.
+  failedChecks     Int       @default(0)
+  removedAt        DateTime?
+  contentChangedAt DateTime  @default(now())
+  indexable        Boolean   @default(true)
+
+  tracking         CorporateJobTracking[]
+
+  @@unique([companyId, employerJobId, locationKey])
+  // Employers reuse a page for a new opening, so the page address is unique only
+  // for jobs without an ID. That partial index is written by hand in the
+  // migration; here is the plain index for lookups.
+  @@index([companyId, sourceUrl])
+  @@index([countryCode, city])
+  @@index([status, publishedAt])
+  @@index([field, status, publishedAt])
+}
+
+// What jobs and preparation videos share. A job comes and goes; its role and
+// the role's videos stay.
+model CorporateRole {
+  id     String               @id @default(cuid())
+  field  CorporateJobField
+  // The name with spelling differences removed, so one role is stored once.
+  key    String
+  name   String
+  jobs   CorporateJob[]
+  stages CorporateRoleStage[]
+
+  @@unique([field, key])
+}
+
+enum CorporateTier {
+  START
+  CORE
+  DEEP
+}
+
+enum CorporateLinkType {
+  COURSE
+  READ
+  REPO
+  DOCS
+}
+
+// One step of a role's learning path. Every role has its own. retiredAt takes a
+// step off the site without losing it.
+model CorporateRoleStage {
+  id           String                @id @default(cuid())
+  roleId       String
+  role         CorporateRole         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  key          String
+  position     Int
+  title        String
+  summary      String
+  whyItMatters String
+  skills       String[]
+  checkpoint   String?
+  retiredAt    DateTime?
+  videos       CorporateStageVideo[]
+  links        CorporateStageLink[]
+
+  @@unique([roleId, key])
+}
+
+// Stored once however many roles use it, and kept for good. refreshedAt records
+// when title and thumbnail were last read from YouTube, which its terms want
+// done every 30 days.
+model CorporateVideo {
+  id              String                @id @default(cuid())
+  youtubeId       String                @unique
+  title           String
+  channelTitle    String
+  thumbnailUrl    String
+  language        String?
+  durationSeconds Int?
+  refreshedAt     DateTime
+  // Set through the hide endpoint to take a video off the site.
+  hiddenAt        DateTime?
+  createdAt       DateTime              @default(now())
+  stages          CorporateStageVideo[]
+}
+
+// A video's place in one stage: why watch it there, and how essential it is.
+model CorporateStageVideo {
+  id        String             @id @default(cuid())
+  stageId   String
+  stage     CorporateRoleStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  videoId   String
+  video     CorporateVideo     @relation(fields: [videoId], references: [id], onDelete: Restrict)
+  why       String
+  tier      CorporateTier
+  position  Int
+  retiredAt DateTime?
+
+  @@unique([stageId, videoId])
+  @@index([videoId])
+}
+
+model CorporateStageLink {
+  id        String             @id @default(cuid())
+  stageId   String
+  stage     CorporateRoleStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  type      CorporateLinkType
+  title     String
+  source    String
+  url       String
+  why       String
+  tier      CorporateTier
+  position  Int
+  retiredAt DateTime?
+
+  @@unique([stageId, url])
+}
+
+// What a signed-in person did with a job. One row holds both marks, so saving
+// and applying never fight each other. Read and written on the primary only.
+model CorporateJobTracking {
+  id         String       @id @default(cuid())
+  authUserId String
+  authUser   AuthUser     @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  jobId      String
+  job        CorporateJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  savedAt    DateTime?
+  appliedAt  DateTime?
+
+  @@unique([authUserId, jobId])
 }
