@@ -99,8 +99,18 @@ async function replaceCatalogue(
       names: track.names as Prisma.InputJsonObject,
     })),
   });
-  await tx.governmentPrepSubject.createMany({ data: rows.subjects });
-  await tx.governmentPrepTopic.createMany({ data: rows.topics });
+  await tx.governmentPrepSubject.createMany({
+    data: rows.subjects.map((row) => ({
+      ...row,
+      reading: row.reading as Prisma.InputJsonValue,
+    })),
+  });
+  await tx.governmentPrepTopic.createMany({
+    data: rows.topics.map((row) => ({
+      ...row,
+      reading: row.reading as Prisma.InputJsonValue,
+    })),
+  });
   await tx.governmentPrepVideo.createMany({ data: rows.videos });
 }
 

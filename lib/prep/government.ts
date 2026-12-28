@@ -3,6 +3,7 @@
 
 const COUNTRIES = ['IN'];
 const LANGUAGES = ['hi', 'hi-en', 'en']; // hi-en is Hinglish
+const READING_TYPES = ['OFFICIAL', 'NOTES', 'ARTICLE', 'BOOK'];
 const VIDEO_KINDS = ['MAIN', 'DEEPER'];
 // Same values as the EducationLevel enum, so a track can be compared to a post.
 const LEVELS = ['TENTH', 'TWELFTH', 'DIPLOMA', 'BACHELORS', 'MASTERS', 'PHD'];
@@ -135,6 +136,24 @@ export function governmentPrepErrors(
     check(isText(track.orderNote), `${at}: no orderNote`);
 
     // Videos sit on a topic, or on the subject when it has no topics.
+    // Kept short on purpose: a long reading list stops students starting.
+    const checkReading = (list: unknown, where: string) => {
+      const links = rows(list, `${where} reading`);
+      check(links.length <= 3, `${where}: at most 3 reading links`);
+      const urls = new Set<unknown>();
+      for (const item of links) {
+        const link = fields(item, 'type title source url', `${where} reading`);
+        check(
+          READING_TYPES.includes(link.type as string),
+          `${where}: bad type`,
+        );
+        check(isText(link.title), `${where}: link without title`);
+        check(isText(link.source), `${where}: no source`);
+        check(isUrl(link.url), `${where}: bad url`);
+        unique(urls, link.url, where);
+      }
+    };
+
     const checkVideos = (list: unknown, where: string): boolean => {
       const videoIds = new Set<unknown>();
       let hasMain = false;
@@ -167,7 +186,7 @@ export function governmentPrepErrors(
     for (const entry of rows(track.subjects, `${at} subjects`)) {
       const subject = fields(
         entry,
-        'key title marks needs syllabusUrl practiceSections topics videos',
+        'key title marks needs syllabusUrl practiceSections topics videos reading',
         `${at} subject`,
       );
       const here = `${at} subject ${label(subject.key)}`;
@@ -185,12 +204,13 @@ export function governmentPrepErrors(
       check(isUrl(subject.syllabusUrl), `${here}: bad syllabusUrl`);
 
       checkPractice(subject.practiceSections, here, 'section');
+      checkReading(subject.reading, here);
       let hasMain = checkVideos(subject.videos, here);
       const topicKeys = new Set<unknown>();
       for (const child of rows(subject.topics, `${here} topics`)) {
         const topic = fields(
           child,
-          'key title official practice videos',
+          'key title official practice videos reading',
           `${here} topic`,
         );
         const where = `${here} topic ${label(topic.key)}`;
@@ -203,6 +223,7 @@ export function governmentPrepErrors(
           `${where}: bad official text`,
         );
         checkPractice(topic.practice, where, 'topic');
+        checkReading(topic.reading, where);
         hasMain = checkVideos(topic.videos, where) || hasMain;
       }
       check(!track.published || hasMain, `${here}: published without video`);

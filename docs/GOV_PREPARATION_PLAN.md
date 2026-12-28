@@ -80,6 +80,11 @@ No match or no evidence means no claim.
 
 ## Student experience rules
 
+- **Good to read:** up to three free, legal links on a topic or subject, added
+  by hand, shown under the videos and hidden when empty. Stored as a list on the
+  row, so it imports and syncs with it. No pirated books; books for sale stay
+  separate.
+
 - Removing or replacing a video never breaks a topic. A topic with no video or
   no practice still shows its syllabus and can be marked done.
 - Done marks follow the topic's permanent id, not its position, title or video.

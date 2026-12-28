@@ -127,3 +127,24 @@ test('every mock question topic is linked to a syllabus topic', () => {
   // "Miscellaneous" fits no single topic; subject practice still includes it.
   assert.deepEqual(unlinked, ['analog-electronics--miscellaneous']);
 });
+
+test('good to read links are checked, and a short list', () => {
+  const link = {
+    type: 'NOTES',
+    title: 'Network theorems',
+    source: 'NPTEL',
+    url: 'https://nptel.ac.in/courses/108105159',
+  };
+  const errorsFor = (reading: unknown) => {
+    const data = JSON.parse(file);
+    data.tracks[0].subjects[0].topics[0].reading = reading;
+    return governmentPrepErrors(data).join(' ');
+  };
+  assert.equal(errorsFor([link]), '');
+  assert.match(errorsFor([{ ...link, type: 'PDF' }]), /bad type/);
+  assert.match(errorsFor([{ ...link, url: 'http://example.org' }]), /bad url/);
+  assert.match(errorsFor([{ ...link, source: '' }]), /no source/);
+  assert.match(errorsFor([link, link]), /duplicate/);
+  const four = [1, 2, 3, 4].map((n) => ({ ...link, url: `${link.url}/${n}` }));
+  assert.match(errorsFor(four), /at most 3/);
+});

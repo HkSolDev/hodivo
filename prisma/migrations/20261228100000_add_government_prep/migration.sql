@@ -29,6 +29,7 @@ CREATE TABLE "GovernmentPrepSubject" (
     "needs" TEXT[] NOT NULL,
     "syllabusUrl" TEXT NOT NULL,
     "practiceSections" TEXT[] NOT NULL,
+    "reading" JSONB NOT NULL,
 
     CONSTRAINT "GovernmentPrepSubject_pkey" PRIMARY KEY ("id")
 );
@@ -41,6 +42,7 @@ CREATE TABLE "GovernmentPrepTopic" (
     "title" TEXT NOT NULL,
     "official" TEXT,
     "practice" TEXT[] NOT NULL,
+    "reading" JSONB NOT NULL,
 
     CONSTRAINT "GovernmentPrepTopic_pkey" PRIMARY KEY ("id")
 );

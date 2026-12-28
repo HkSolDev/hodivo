@@ -901,6 +901,7 @@ model GovernmentPrepSubject {
   needs            String[]
   syllabusUrl      String
   practiceSections String[]
+  reading          Json
   topics           GovernmentPrepTopic[]
   videos           GovernmentPrepVideo[]
 
@@ -916,6 +917,7 @@ model GovernmentPrepTopic {
   title     String
   official  String?
   practice  String[]
+  reading   Json
   videos    GovernmentPrepVideo[]
 
   @@unique([subjectId, key])
