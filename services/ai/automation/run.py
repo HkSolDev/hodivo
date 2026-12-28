@@ -35,11 +35,11 @@ def attempt(name, cmd):
     if done.returncode:
         print(f"{name} had failures")
     # A refusal is not retried, since the same records get the same answer, but it must not go unseen.
-    refused = re.search(r"import complete:.*failed=([1-9]\d*)", done.stdout or "")
+    refused = re.search(r"succeeded=\d+,? failed=([1-9]\d*)", done.stdout or "")
     if refused:
         file = next(part for part in cmd if part.endswith(".json"))
         pending.add(file, REFUSED)
-        print(f"REFUSED {refused[1]} records from {file}; listed in {REFUSED.name} for review", flush=True)
+        print(f"REFUSED records from {file}; listed in {REFUSED.name} for review", flush=True)
     # The summary line means the server answered every item: its rejections are final.
     return not done.returncode or "import complete:" in (done.stdout or "")
 

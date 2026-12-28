@@ -53,8 +53,6 @@ export type NoticeMatchResult =
 
 const SHARED_PORTAL_PATHS = new Set([
   '/',
-  '/apprenticeship',
-  '/apprenticeships',
   '/careers',
   '/career',
   '/recruitment',
@@ -68,6 +66,9 @@ const SHARED_PORTAL_PATHS = new Set([
   '/current-openings',
   '/latest-jobs',
 ]);
+
+// One such page lists recruitment after recruitment, under whatever name the employer uses that time.
+const LISTING_PAGE = /\/apprenticeships?$/i;
 
 const NOTICE_IDENTIFYING_QUERY_PARAMS = new Set([
   'notice_id',
@@ -413,11 +414,21 @@ export function matchNotice(
         reason: 'multiple_notice_matches',
       };
     }
+    // On a listing page, another name or number at the same address means another recruitment.
+    const listing =
+      incomingDocUrl !== null && LISTING_PAGE.test(incomingDocUrl);
     const docMatches = incomingDocUrl
       ? existingSources.filter(
           (source) =>
-            source.noticeKey === `doc:${incomingDocUrl}` ||
-            sourceDocUrls(source).includes(incomingDocUrl),
+            (source.noticeKey === `doc:${incomingDocUrl}` ||
+              sourceDocUrls(source).includes(incomingDocUrl)) &&
+            !(
+              listing &&
+              (normalizeToken(source.issuer) !==
+                normalizeToken(incoming.issuer) ||
+                (normalizeAdvtNumber(source.advertisementNumber) ??
+                  incomingAdv) !== incomingAdv)
+            ),
         )
       : [];
 

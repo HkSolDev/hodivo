@@ -95,6 +95,6 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 ## Listing pages and refused records (2026-12-28)
 
-- An `/apprenticeships` page is a listing page, so it does not identify a notice. A closed Indian Oil job saved with it made the site refuse 11 newer posts twice.
-- Without an advertisement number, a new notice is not attached to a saved one whose jobs have all closed. Refusing to match by address at all was rejected: it would refuse every new job that has only a home or listing page.
-- A refused record is listed in `outputs/refused-publish.json`. It is not retried, because the same records get the same answer.
+- An `/apprenticeships` page lists one recruitment after another. A saved record there under another name or number is not the same notice. A closed Indian Oil job saved this way made the site refuse 11 newer posts twice.
+- A guard that skipped saved notices whose jobs had closed was tried and removed: re-sending a closed or undated notice duplicated its jobs.
+- A refused record is listed in `outputs/refused-publish.json`. It is not retried, because the same records get the same answer. The reasons are in the run log, and a later retry of the same file may rewrite it.

@@ -544,23 +544,23 @@ test('two BEL units listing on one job-notifications page are not one conflictin
   assert.equal(result.outcome, 'distinct');
 });
 
-test('an apprenticeships listing page does not identify a notice', () => {
+test('an apprenticeships page does not tie a new recruitment to an old one', () => {
   const page = 'https://iocl.com/apprenticeships';
-  const result = matchNotice(
-    {
-      issuer: 'Indian Oil Corporation Limited',
-      advertisementNumber: 'JR/02/2026-27',
-      url: page,
-    },
-    [
-      {
-        id: 'closed',
-        issuer: 'Indian Oil Corporation Limited (IOCL)',
-        advertisementNumber: null,
-        url: page,
-      },
-    ],
-  );
+  const incoming = {
+    issuer: 'Indian Oil Corporation Limited',
+    advertisementNumber: 'JR/02/2026-27',
+    url: page,
+  };
+  const saved = (issuer: string, advertisementNumber: string | null) =>
+    matchNotice(incoming, [
+      { id: 'saved', issuer, advertisementNumber, url: page },
+    ]).outcome;
 
-  assert.equal(result.outcome, 'distinct');
+  assert.equal(
+    saved('Indian Oil Corporation Limited (IOCL)', null),
+    'distinct',
+  );
+  assert.equal(saved(incoming.issuer, 'JR/01/2026-27'), 'distinct');
+  // The same employer's unnumbered record is still recognised, not duplicated.
+  assert.equal(saved(incoming.issuer, null), 'match');
 });

@@ -1330,21 +1330,20 @@ await test(
 );
 
 test(
-  'a finished notice on a listing page does not take in a new one',
+  'recruitments on one apprenticeships page stay apart and repeat safely',
   { skip: !connection },
   async (t) => {
     const { database } = await authDatabase(t, connection!);
-    const page = 'https://listing.gov.in/careers';
-    const send = async (name: string, applicationLastDate: string) => {
+    const page = 'https://listing.gov.in/apprenticeships';
+    const send = async (name: string, advertisementNumber: string | null) => {
       const result = await runIdempotentBatchImport({
         idempotencyKey: `listing-${randomUUID()}`,
         body: {
           bundles: [
             {
               source: { name, url: page },
-              posts: [
-                { postName: 'Technician', applicationLastDate, vacancies: 3 },
-              ],
+              researchDetails: { advertisementNumber },
+              posts: [{ postName: 'Technician', vacancies: 3 }],
             },
           ],
         },
@@ -1354,11 +1353,12 @@ test(
       assert.equal(result.succeeded, 1, JSON.stringify(result.items));
     };
 
-    await send('Oil Board (OB)', '2020-01-01');
-    await send('Oil Board', '2099-01-01');
-    await send('Oil Board', '2099-01-01');
+    await send('Oil Board (OB)', null);
+    await send('Oil Board', 'JR/02/2026-27');
+    await send('Oil Board', 'JR/02/2026-27');
+    await send('Oil Board', 'JR/03/2026-27');
 
-    assert.equal(await database.source.count(), 2);
-    assert.equal(await database.post.count(), 2);
+    assert.equal(await database.source.count(), 3);
+    assert.equal(await database.post.count(), 3);
   },
 );
