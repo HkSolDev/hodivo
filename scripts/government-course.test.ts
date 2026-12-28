@@ -79,6 +79,26 @@ function memoryDb() {
         };
       },
     },
+    // One stored mock set with one question, for practice links.
+    mockTestSet: {
+      findMany: ({ where }: { where: { examKey: string } }) =>
+        where.examKey === 'gate-ee'
+          ? [
+              {
+                id: 'set',
+                examKey: 'gate-ee',
+                setSlug: 'gate-ee-2026',
+                title: 'GATE EE 2026',
+                questionIds: ['q1'],
+                isCountOnly: true,
+                createdAt: new Date(0),
+              },
+            ]
+          : [],
+    },
+    mockQuestion: {
+      findMany: () => [{ id: 'q1', section: 'maths', topic: 'calculus' }],
+    },
     governmentPrepSubject: table(subjects),
     governmentPrepTopic: table(topics),
     governmentPrepVideo: table(videos),
@@ -119,7 +139,7 @@ function admin(db: PrismaClient) {
     });
   return {
     read: (id: string) => call('GET', id),
-    save: (body: ReturnType<typeof sampleCourse>, credential = token) =>
+    save: (body: { course: { id: string } }, credential = token) =>
       call('PUT', body.course.id, body, credential),
     call,
   };
@@ -204,4 +224,31 @@ test('saving one course leaves the others alone and keeps its place and ids', as
   });
   await applySyncEvent(parsed, master.database, slave.database, {});
   assert.deepEqual(slave.rows, master.rows);
+});
+
+test('practice links are checked against the questions in the database', async () => {
+  const db = memoryDb();
+  const { save } = admin(db.database);
+  const linked = (practice: string) => {
+    const body = sampleCourse();
+    return {
+      ...body,
+      course: {
+        ...body.course,
+        practiceExamKey: 'gate-ee',
+        subjects: body.course.subjects.map((subject) => ({
+          ...subject,
+          topics: subject.topics.map((topic) => ({
+            ...topic,
+            practice: [practice],
+          })),
+        })),
+      },
+    };
+  };
+  const refused = await save(linked('maths--algebra'));
+  assert.equal(refused.statusCode, 400);
+  assert.match(refused.body, /no questions for maths--algebra/);
+  const saved = await save(linked('maths--calculus'));
+  assert.equal(saved.statusCode, 200, saved.body);
 });

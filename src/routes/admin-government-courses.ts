@@ -8,20 +8,24 @@ import {
   saveGovernmentCourse,
   type GovernmentCourseUpload,
 } from '../lib/government-prep.js';
-import { loadCuratedPaperFixtures } from '../lib/mock-test-importer.js';
+import { createMockTestDbAttemptStore } from '../lib/mock-test-db-attempts.js';
 import { publishPendingOutbox } from '../lib/sync-outbox.js';
 
-function practiceBank() {
-  const bank = new Map<string, Set<string>>();
-  for (const { exam, questions } of loadCuratedPaperFixtures()) {
-    const ids = bank.get(exam.examKey) ?? new Set<string>();
-    for (const { sectionId, topicId } of questions) {
-      ids.add(sectionId);
-      if (topicId) ids.add(`${sectionId}--${topicId}`);
-    }
-    bank.set(exam.examKey, ids);
-  }
-  return bank;
+// Practice links are checked against the questions in the database, the same
+// bank the course page counts from.
+async function practiceIds(database: PrismaClient, examKey: unknown) {
+  const page =
+    typeof examKey === 'string'
+      ? await createMockTestDbAttemptStore(database).getExamPage(examKey)
+      : null;
+  return new Set(
+    page
+      ? [
+          ...page.sections.map((section) => section.sectionId),
+          ...page.topics.map((t) => `${t.sectionId}--${t.topicId}`),
+        ]
+      : [],
+  );
 }
 
 type Params = { Params: { id: string } };
@@ -50,10 +54,13 @@ export function registerGovernmentCourseRoutes(
     { onRequest, bodyLimit: BODY_LIMIT },
     async (request, reply) => {
       const body = (request.body ?? {}) as Partial<GovernmentCourseUpload>;
-      const bank = practiceBank();
+      const practice = await practiceIds(
+        database,
+        body.course?.practiceExamKey,
+      );
       const errors = governmentPrepErrors(
         { names: body.names, tracks: body.course ? [body.course] : [] },
-        (exam) => bank.get(exam ?? '') ?? new Set<string>(),
+        practice,
       );
       if (!errors.length && body.course?.id !== request.params.id)
         errors.push('course id does not match the address');
