@@ -19,6 +19,12 @@ import {
 // The course file grows with every exam, so it gets more room than other bodies.
 const bodyLimit = 5 * 1_048_576;
 
+class UnconfirmedRemoval extends Error {
+  constructor(readonly changes: ReturnType<typeof catalogueChanges>) {
+    super('unconfirmed removal');
+  }
+}
+
 export function registerAdminGovernmentPrepRoutes(
   app: FastifyInstance,
   auth: AppAuth | null,
@@ -65,14 +71,22 @@ export function registerAdminGovernmentPrepRoutes(
       const errors = catalogueErrors(request.body);
       if (errors.length) return invalid(reply, errors);
       const file = request.body as GovernmentPrepFile;
-      // Checked again here: the live courses may have changed since the preview.
-      const changes = catalogueChanges(await liveCatalogue(database), file);
-      if (changes.removes && request.query.confirmRemovals !== 'true')
+      try {
+        return await publishCatalogue(database, env, file, async (tx) => {
+          const changes = catalogueChanges(await liveCatalogue(tx), file);
+          if (
+            changes.removes &&
+            request.query.confirmRemovals !== changes.removalKey
+          )
+            throw new UnconfirmedRemoval(changes);
+        });
+      } catch (error) {
+        if (!(error instanceof UnconfirmedRemoval)) throw error;
         return reply.code(409).send({
           error: 'This would remove live content. Check the list and confirm.',
-          ...changes,
+          ...error.changes,
         });
-      return publishCatalogue(database, env, file);
+      }
     },
   );
 }

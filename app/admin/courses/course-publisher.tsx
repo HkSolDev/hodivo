@@ -20,7 +20,12 @@ type Change = {
   videosAdded: number;
   videosRemoved: number;
 };
-type Preview = { file: string; courses: Change[]; removes: boolean };
+type Preview = {
+  file: string;
+  courses: Change[];
+  removes: boolean;
+  removalKey: string;
+};
 
 const STATUS: Record<string, string> = {
   new: 'New course',
@@ -51,6 +56,11 @@ export function CoursePublisher({
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) return data;
+    // The live courses changed: show the new list and ask again.
+    if (res.status === 409) {
+      setPreview({ ...data, file: body });
+      setConfirmed(false);
+    }
     setErrors((data.errors ?? []).slice(0, 20));
     throw new Error(data.error ?? `Request failed (${res.status}).`);
   }
@@ -82,9 +92,9 @@ export function CoursePublisher({
     });
   }
 
-  function publish({ file, removes }: Preview) {
+  function publish({ file, removalKey }: Preview) {
     return run(async () => {
-      await send(removes ? '?confirmRemovals=true' : '', file);
+      await send(removalKey ? `?confirmRemovals=${removalKey}` : '', file);
       setPreview(null);
       setMessage('Published.');
       const res = await fetch('/api/admin/government-prep', {

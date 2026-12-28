@@ -71,6 +71,16 @@ test('removing anything needs a second confirmation', async () => {
   );
   assert.equal(db.rows.tracks.length, live.json().courses.length);
 
-  assert.equal((await post('?confirmRemovals=true', data)).statusCode, 200);
+  // A confirmation given for a smaller loss does not cover a bigger one.
+  const { removalKey } = refused.json();
+  const smaller = JSON.parse(file);
+  smaller.tracks.pop();
+  const stale = (await post('/preview', smaller)).json().removalKey;
+  assert.notEqual(stale, removalKey);
+  const again = await post(`?confirmRemovals=${stale}`, data);
+  assert.equal(again.statusCode, 409);
+
+  const confirmed = await post(`?confirmRemovals=${removalKey}`, data);
+  assert.equal(confirmed.statusCode, 200);
   assert.equal(db.rows.tracks.length, 1);
 });

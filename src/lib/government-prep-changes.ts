@@ -24,7 +24,7 @@ const idsOf = (rows: { id: string }[], course: string) =>
   rows.map((row) => row.id).filter((id) => id.startsWith(`${course}/`));
 const missingFrom = (list: string[], other: string[]) => {
   const known = new Set(other);
-  return list.filter((id) => !known.has(id)).length;
+  return list.filter((id) => !known.has(id));
 };
 
 export function courseSummaries(rows: Rows) {
@@ -72,6 +72,7 @@ export function catalogueChanges(live: Rows, file: GovernmentPrepFile) {
             : now.published
               ? 'published'
               : 'unpublished';
+      if (status === 'removed' || status === 'unpublished') lost.push(id);
       return {
         id,
         name: courseName((now ?? old) as Track),
@@ -84,13 +85,9 @@ export function catalogueChanges(live: Rows, file: GovernmentPrepFile) {
       };
     },
   );
-  // Anything students can see today and would not see afterwards.
-  const removes = courses.some(
-    (course) =>
-      course.status === 'removed' ||
-      course.status === 'unpublished' ||
-      course.topicsRemoved > 0 ||
-      course.videosRemoved > 0,
-  );
-  return { courses, removes };
+  // Empty when nothing is lost; otherwise the token the admin sends back.
+  const removalKey = lost.length
+    ? createHash('sha256').update(lost.sort().join('\n')).digest('hex')
+    : '';
+  return { courses, removes: lost.length > 0, removalKey };
 }
