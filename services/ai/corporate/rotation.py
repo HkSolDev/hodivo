@@ -54,7 +54,11 @@ def to_company(name, url):
     """A collector company entry for an AI-suggested careers URL, or None when unsafe or unsupported."""
     if not isinstance(name, str) or not name.strip() or not isinstance(url, str):
         return None
-    parsed = urllib.parse.urlsplit(url.strip())
+    try:
+        parsed = urllib.parse.urlsplit(url.strip())
+        parsed.port  # raises on a malformed port
+    except ValueError:  # one bad suggestion must not cost the city its others
+        return None
     host = (parsed.hostname or "").lower().removeprefix("www.")
     first = parsed.path.strip("/").split("/")[0]
     labels = host.split(".")

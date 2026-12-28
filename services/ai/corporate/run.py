@@ -135,21 +135,26 @@ def select_companies(companies, name_filter):
     return [c for c in companies if c["name"].lower() == needle or c["board"].lower() == needle]
 
 
-def rotation_companies(cities_per_run, per_city, publish):
-    """This run's cities: employers found before, plus new ones the AI finds now."""
+def rotation_companies(cities_per_run, per_city):
+    """This run's cities: employers found before, plus new ones the AI finds now.
+
+    Also returns the cursor to save once the run has finished with them.
+    """
     cursor = load_json_file(ROTATION_PATH, {})
     discovered = load_json_file(DISCOVERED_PATH, {})
-    slot, picked, resume = rotation.next_cities(cursor, cities_per_run)
-    chosen, searched = {}, 0
+    slot, picked, _ = rotation.next_cities(cursor, cities_per_run)
+    chosen, searched = {}, []
     for country, city in picked:
         listed = discovered.setdefault(f"{country}:{city}", [])
-        known = {c["careersUrl"] for companies in discovered.values() for c in companies}
+        # Known for this city only: one employer can be hiring in several cities.
+        known = {c["careersUrl"] for c in listed}
         try:
             new = rotation.discover(country, city, known, per_city)
-            searched += 1
+            searched.append(True)
         except Exception as err:
             print(f"{city}: search failed ({err})")
             new = []
+            searched.append(False)
         listed.extend(new)
         write_json_atomic(DISCOVERED_PATH, discovered)
         print(f"{city}, {country}: {len(new)} new employers, {len(listed)} known")
@@ -157,10 +162,10 @@ def rotation_companies(cities_per_run, per_city, publish):
         for company in listed[-per_city * 2:]:
             entry = chosen.setdefault(company["board"], {**company, "cities": []})
             entry["cities"].append(city)
-    # A preview, or a run where every search failed, must not move past these cities.
-    if publish and searched:
-        write_json_atomic(ROTATION_PATH, {**cursor, slot: resume})
-    return list(chosen.values())
+    # Move past only the cities searched before the first failure, so that one is tried again.
+    done = searched.index(False) if False in searched else len(searched)
+    resume = rotation.next_cities(cursor, done)[2] if done else None
+    return list(chosen.values()), None if resume is None else {**cursor, slot: resume}
 
 
 def update_page_state(seen, state, url, *, pending=None, mark_seen=False, defer=False, retry=False):
@@ -229,7 +234,7 @@ def main(argv=None):
     job_reports = []
     stopped_early = False
     if args.rotate:  # after RunnerPool(), which takes the Gemini key away from the search tools
-        companies = rotation_companies(args.rotate, args.per_city, args.publish)
+        companies, next_cursor = rotation_companies(args.rotate, args.per_city)
 
     for company in companies:
         if stopped_early:
@@ -374,6 +379,9 @@ def main(argv=None):
                 break
 
     now = datetime.now(timezone.utc)
+    # A preview, or a run cut short, keeps its cities for next time.
+    if args.rotate and args.publish and next_cursor and not stopped_early:
+        write_json_atomic(ROTATION_PATH, next_cursor)
     out_path = OUTPUT_DIR / f"{now.strftime('%Y%m%dT%H%M%SZ')}.json"
     report = {
         "createdAt": now.isoformat(),

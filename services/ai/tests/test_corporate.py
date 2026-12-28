@@ -1066,7 +1066,7 @@ class RotationTests(unittest.TestCase):
         with mock.patch.object(rotation, "check_public"):
             self.assertEqual(rotation.to_company("A", "https://www.a.io/careers")["domains"], ["a.io"])
             self.assertEqual(rotation.to_company("B", "https://job-boards.greenhouse.io/b")["source"], "greenhouse")
-            for bad in ("http://a.io/careers", "https://in.linkedin.com/company/a/jobs", "https://x.keka.com/careers"):
+            for bad in ("http://a.io/careers", "https://in.linkedin.com/company/a/jobs", "https://x.keka.com/careers", "https://a.io:abc/careers"):
                 self.assertIsNone(rotation.to_company("A", bad), bad)
         with mock.patch.object(rotation, "check_public", side_effect=ValueError):
             self.assertIsNone(rotation.to_company("A", "https://intranet.example.com/careers"))
