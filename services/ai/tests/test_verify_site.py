@@ -5,6 +5,7 @@ from unittest import mock
 
 from services.ai.automation.collect import public_fetch as f
 from services.ai.automation.collect import verify_site as v
+from services.ai.automation.collect import verify_site
 
 HOME = "https://oriental.gov.in/"
 NOTICE, APPLY = HOME + "officers", HOME + "form"
@@ -223,6 +224,19 @@ class PlainHttpTest(unittest.TestCase):
              mock.patch.object(f, "connect_checked", side_effect=OSError("refused")):
             self.assertEqual(f.fetch("http://dept.gov.in/n", read_body=False), ("http://dept.gov.in/n", b""))
             self.assertIsNone(f.fetch("http://dept.gov.in/n"))
+
+
+class NoticeWordingTest(unittest.TestCase):
+    def test_our_job_title_need_not_appear_word_for_word(self):
+        lead = {"name": "Graduate Apprenticeship — Zoology Lab [8345]", "organisation": "Ranchi University",
+                "last_date": "2027-01-05"}
+        self.assertTrue(verify_site.matches("Graduate apprenticeship, apply by 05.01.2027", lead))
+        self.assertFalse(verify_site.matches("Tender for furniture, closes 05.01.2027", lead))
+
+    def test_a_sister_institute_is_not_the_employer(self):
+        text = "Sri Venkateswara Institute of Medical Sciences invites applications from all"
+        self.assertFalse(verify_site.mentions(text, "All India Institute of Medical Sciences Deoghar"))
+
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 """Checks final destinations independently against one recruitment."""
 
+import datetime
 import json
 import re
 import subprocess
@@ -28,9 +29,13 @@ def same_site(url, site):
     return bool(host and home and (host == home or host.endswith("." + home)))
 
 
+def share(words, text):
+    return len(words & tokens(text)) / len(words) if words else 0
+
+
 def mentions(text, name):
-    words = tokens(name) - COMMON
-    return bool(words) and words <= tokens(text)
+    # Notices shorten long office names. Allowing one word in four let a sister institute's notice pass.
+    return share(tokens(name) - COMMON, text) >= 0.8
 
 
 def notice_text(page):
@@ -57,12 +62,13 @@ def matches(text, lead):
     if adv and re.search(r"\b(?:adv(?:ertisement|t)?|notification)\.?\s*(?:no\.?|number|:)?\s*[:#-]?\s*\S*\d", text, re.I):
         return False
     name = lead.get("name") or ""
-    posts = tokens(name) - tokens(lead["organisation"]) - COMMON
+    # Our titles carry codes and words the notice never prints, so a full match rejects real notices.
+    posts = {w for w in tokens(name) - tokens(lead["organisation"]) - COMMON if not any(c.isdigit() for c in w)}
     last = norm_date(lead.get("last_date"))
-    years = re.findall(r"\b20\d\d\b", name) or ([last[:4]] if last else [])
-    return bool(posts and posts <= tokens(text) and
-                (any(year in text for year in years) or
-                 (last and any(d.lower() in text.lower().replace(",", "") for d in date_forms(last)))))
+    if last and any(d.lower() in text.lower().replace(",", "") for d in date_forms(last)):
+        return share(posts, text) >= 0.5
+    years = re.findall(r"\b20\d\d\b", name) or [last[:4] if last else str(datetime.date.today().year)]
+    return share(posts, text) >= 0.75 and any(year in text for year in years)
 
 
 def links(url, body, text):
