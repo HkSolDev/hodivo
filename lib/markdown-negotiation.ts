@@ -131,12 +131,16 @@ async function fetchJobMarkdown(
 
 const STATIC_PAGES: Record<string, string> = {
   '/': [
-    '# Hodivo — Indian Government Job Eligibility Matcher & Exam Typing Portal',
+    '# Hodivo — Government Jobs in India, Corporate Jobs Worldwide',
     '',
     'Hodivo (`https://hodivo.app`) helps applicants find Indian government job notifications (SSC, PSU, state PSC, banking, railways, defence) they are eligible for using deterministic rule matching, and provides a dedicated **Government Exam Typing Practice & Simulation Portal** (`/typing`).',
     '',
+    'It also lists **corporate jobs** from employers’ own career pages in countries around the world (`/corporate/jobs`).',
+    '',
     '## Key Features & Pages',
     '',
+    '- **Corporate Jobs (`/corporate/jobs`)**: Recent openings, filtered by country, city, work mode, and role.',
+    '- **Corporate Learning Paths (`/corporate/prepare`)**: Stages, videos, and reading for a role.',
     '- **Live Job Eligibility Directory (`/`)**: Browse and filter verified Indian government job notifications by education, category, and age limit.',
     '- **Exam Updates (`/exam-updates`)**: Official exam notices, results, and admit cards.',
     '- **Previous-Year Question Papers (`/papers`)**: Past exam papers organized by exam and year.',
@@ -156,6 +160,8 @@ const STATIC_PAGES: Record<string, string> = {
     '1. Official Indian government recruitment notifications are parsed once into structured eligibility fields (age limits, education, category relaxation).',
     '2. Your profile (education, category, date of birth) is matched deterministically against those rules.',
     '3. Fields that are not specified in a notice are marked for manual verification rather than guessed.',
+    '',
+    'Corporate jobs are collected from employers’ own career pages, summarised with AI help, and taken down when found closed.',
     '',
   ].join('\n'),
   '/typing': [

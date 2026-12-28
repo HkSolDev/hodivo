@@ -100,6 +100,7 @@ export function buildSitemapEntries(
     { url: new URL('/terms', baseOrigin).href },
     { url: new URL('/typing', baseOrigin).href },
     { url: new URL('/typing/exam', baseOrigin).href },
+    { url: new URL('/typing/leaderboard', baseOrigin).href },
     { url: new URL(RESIZE_PATH, baseOrigin).href },
   ];
 

@@ -250,6 +250,10 @@ test('agent discovery exposes catalogues, advertising from ₹1, ACP manifest, a
   );
   assert.ok(llmsTxt.includes('https://hodivo.app/mock-tests'));
   assert.ok(llmsTxt.includes('₹1'));
+  for (const path of ['/corporate/jobs', '/corporate/prepare']) {
+    assert.ok(llmsTxt.includes(`https://hodivo.app${path}`));
+    // These stay HTML, which carries the listings; a fixed summary would hide them.
+  }
 
   const headerRules = await nextConfig.headers?.();
   const rootRule = headerRules?.find((rule) => rule.source === '/');
