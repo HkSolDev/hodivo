@@ -11,7 +11,7 @@ import sys
 import uuid
 if not __package__:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
-from services.ai.automation.publish import pending, video_backfill
+from services.ai.automation.publish import pending
 from services.ai.automation.publish.logos import prepare
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -67,8 +67,6 @@ def retry_pending(today):
             count = prepare(ROOT / ready, today)
             if not count or publish_jobs(ready):
                 pending.done(ready)
-                if count:
-                    video_backfill.remember(ready)
             if count:
                 upload_books(ready)
         except (Exception, SystemExit) as error:
@@ -144,8 +142,6 @@ def run_locked(args):
     # Cleared before books: a slow book upload must not make published jobs go out again.
     if args.publish and accepted:
         pending.done(ready)
-        if count:
-            video_backfill.remember(ready)
     # Last, because books only add to jobs that are already live.
     if count and args.publish:
         upload_books(ready)

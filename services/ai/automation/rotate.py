@@ -110,10 +110,6 @@ def main():
                "--today", datetime.date.today().isoformat()]
     updates = subprocess.Popen(command + (["--publish"] if args.publish else []), cwd=ROOT)
     failed = cycle(args)
-    if args.publish:
-        # After the new jobs, so they get the day's searches first.
-        subprocess.run([sys.executable, "-m", "services.ai.automation.publish.video_backfill",
-                        "--today", datetime.date.today().isoformat()], cwd=ROOT)
     if updates.wait():
         failed.append("exam updates")
     if failed:

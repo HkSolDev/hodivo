@@ -9,7 +9,7 @@ Last updated: 2026-12-27. The current overview and work history are in `services
 1. `services/ai/automation/collect/run.py` finds openings through `collect/trends.py` (trends first, then a separate hidden-jobs search) and drops what is already on the site.
 2. `services/ai/automation/fill/run.py` fills each job with the owner's prompt, has a second model check it, settles differences.
 3. `services/ai/automation/run.py` applies code checks and hold rules from `publish/hold_rules.py` and `publish/logos.py`.
-4. `services/ai/automation/extras/run.py` adds syllabus, cutoffs, papers, videos and a study list.
+4. `services/ai/automation/extras/run.py` adds syllabus, cutoffs, papers and a study list.
 5. With `--publish`, jobs are imported once, then papers. The full module map is in `services/ai/automation/README.md`.
 
 Without `--publish` nothing is written to the site.
@@ -30,8 +30,8 @@ Without `--publish` nothing is written to the site.
 | Deputation or absorption posts are held                                                | Only serving government staff can apply                                                      | Owner may later want them labelled                            |
 | Same advertisement number twice in a run: keep the first                               | Two search leads found one recruitment (AIIMS Jodhpur)                                       | -                                                             |
 | Postponed or cancelled posts are held                                                  | A second run once let a postponed post through                                               | No "postponed" notice on the site yet                         |
-| All data is gathered before one publish                                                | Owner: one complete job, no second update round                                              | Videos add minutes to a closing job                           |
-| A failed extra step never blocks the job                                               | A missing video is better than a missed deadline                                             | Some jobs lack extras                                         |
+| All data is gathered before one publish                                                | Owner: one complete job, no second update round                                              | Extras add minutes to a closing job                           |
+| A failed extra step never blocks the job                                               | A missing extra is better than a missed deadline                                             | Some jobs lack extras                                         |
 | postName keeps the notice's wording; display_title is the readable name                | postName identifies the post on re-import                                                    | The live page needs the frontend change to show display_title |
 | Study resources are written to a file only                                             | The site has no import for them                                                              | Manual step                                                   |
 

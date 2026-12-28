@@ -348,9 +348,9 @@ Improve the path that exists; do not write it again:
    recommendations and a search with the YouTube Data API, in English. If the
    API is not working, over its limit or not set up, carry on with AI web search
    alone. A few strong videos beat many results. Reuse
-   `services/ai/automation/extras/` (`videos.py`, `web_videos.py`,
-   `video_cache.py`); its search is set to India and Hindi, falls back only at
-   the daily limit, and shares that limit with government jobs.
+   `lookup` and `VIDEO_ID` from `services/ai/automation/extras/web_videos.py`.
+   The YouTube API search files were removed on 2026-12-28 with the government
+   video step, so a search through that API would need its own code.
 3. Code confirms each video exists and takes its title, channel and thumbnail
    from YouTube (`https://www.youtube.com/oembed`, which needs no key, or the
    API). Never from the AI's memory or a community post.

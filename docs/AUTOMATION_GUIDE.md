@@ -46,7 +46,6 @@ changes nothing there until the files are copied over.
 2. **Start exam updates** in the background (section 6).
 3. **Jobs:** India first, then the next 5 of 36 states and union territories. The position is saved in
    `outputs/rotation.json`, so all are covered over about 8 cycles (2 days). A failed state is tried once more.
-4. **Video backfill** for jobs published without videos (2 files per cycle, for up to 3 days).
 
 `--parallel 2` can run two states side by side. It is off until one run shows quality does not drop.
 
@@ -85,13 +84,12 @@ changes nothing there until the files are copied over.
 
 ### 5.4 Extras (`extras/run.py`)
 
-Syllabus, then videos, study products and previous-year papers, with a 15-minute limit per job.
+Syllabus, study products and previous-year papers, with a 15-minute limit per job.
 The limit is checked between steps, so a step already running can go past it.
-**A failed extra never blocks the job:** a missing video is better than a missed deadline.
+**A failed extra never blocks the job:** a missing extra is better than a missed deadline.
 
 | Extra          | How it avoids invented content                                                                                                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Videos         | The model only chooses from real YouTube API results; a second call checks the choice. When the daily search limit is used up, a web search is used                                            |
 | Papers         | Searched once per exam (up to 3). Code reads the PDF links off the listing pages and the model picks from them                                                                                 |
 | Paper check    | Code opens each PDF and a model reads its text, or a picture of page 1 if it is a scan. Dropped only when it shows another exam or year. Unreadable ones are **kept** and counted as unchecked |
 | Cutoffs        | Dropped without a source link                                                                                                                                                                  |

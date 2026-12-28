@@ -45,37 +45,6 @@ Return ONLY {"sameExam":bool|null,"yearPrinted":int|null}.
 
 This is a second search. Give different pages than the obvious official archive: exam-preparation sites, public archives and candidate communities that list PDFs of this exact exam. Return the same {"pages":[str]} format.
 
-## VIDEO_QUERIES
-
-You are writing requests for the YouTube Data API search.list method, to find free lessons for this job's syllabus.
-Write one request for every syllabus subject (at most 8, most exam-relevant first). Skip interview and profile preparation.
-
-- "q": plain search terms, 3 to 7 words, the way a student types: the subject or its best-known topic plus "complete lecture" or
-  "one shot". Use a well-known exam name only when it helps (RJS, RPSC, UGC NET). Never a person, office or long job title.
-- "relevanceLanguage": "hi" or "en", whichever has better teaching on this subject.
-- "videoDuration": "long" (over 20 minutes) for full lessons, "medium" (4 to 20) for a single tool or rule, "any" if unsure.
-  Return ONLY {"queries":[{"q":str,"relevanceLanguage":str,"videoDuration":str}]}.
-
-## VIDEO_WEB
-
-The YouTube search limit is used up. Search the web for free YouTube lessons on these topics that students and exam communities recommend for this job.
-Give up to 3 full lesson videos per topic, only links you actually saw in a page or search result. Never write a link from memory.
-Return ONLY {"urls":[str]}.
-
-## VIDEOS
-
-Below are real YouTube search results. Pick videos so that every syllabus subject has one: the best single video per subject, at most 8 in total.
-Judge by title, channel, description, views and length. Prefer full lessons from established teaching channels over very short clips. Reject promotions, news, shorts, unrelated subjects and videos for a different exam.
-Fewer is better than a weak match. Use only videoId values from the list.
-Set "topic" to the exact syllabus subject the video teaches. Cover as many different subjects as you can; skip a video that fits none.
-Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
-
-## VIDEO_CHECK
-
-Another model picked these YouTube videos for this job. Remove every one a candidate would not find useful for it.
-Use only videoId values from the picks.
-Return ONLY {"youtubeResources":[{"videoId":str,"topic":str}]}.
-
 ## STUDY
 
 Search the web: which books and other preparation material do candidates recommend for this job or its exam? Search exam communities, toppers' posts and coaching booklists. A post without its own community shares subjects with common exams of the same kind, so use recommendations for those subjects.
