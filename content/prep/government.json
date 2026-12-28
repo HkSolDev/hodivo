@@ -5,7 +5,8 @@
     "ssc": "SSC",
     "gd-constable": "GD Constable 2027",
     "english": "with English",
-    "hindi": "with Hindi"
+    "hindi": "with Hindi",
+    "cgl": "CGL"
   },
   "tracks": [
     {
@@ -3813,6 +3814,1808 @@
             }
           ],
           "reading": []
+        }
+      ]
+    },
+    {
+      "id": "in-ssc-cgl",
+      "country": "IN",
+      "family": "ssc",
+      "exam": "cgl",
+      "branch": null,
+      "level": "BACHELORS",
+      "aliases": ["ssc cgl", "cgl"],
+      "published": true,
+      "syllabus": {
+        "year": 2026,
+        "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+        "checkedOn": "2026-12-28"
+      },
+      "practiceExamKey": null,
+      "paperExamKey": null,
+      "orderNote": "Follows the 2026 notice, the latest released. Marks are for Tier-II; Computer Knowledge only needs a pass.",
+      "subjects": [
+        {
+          "key": "quantitative-aptitude",
+          "title": "Quantitative Aptitude",
+          "marks": 90,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+          "practiceSections": [],
+          "videos": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "number-systems",
+              "title": "Number systems",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "bSavWhLj5Y8",
+                  "title": "Complete Number System best questions asked by TCS (2018 - 2023) in SSC CGL, CHSL, CPO, MTS with PDF",
+                  "language": "hi-en",
+                  "minutes": 539,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "AwsukRx1K8c",
+                  "title": "Number System Divisibility Rules (Osculator Method) | Math for SSC CGL Pre & Mains | Maths Pawan Rao",
+                  "language": "hi-en",
+                  "minutes": 63,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "percentage",
+              "title": "Percentage",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "MeNokhxarVE",
+                  "title": "PERCENTAGE ONE SHOT | SSC MATHS FRB SERIES | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 316,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "uEou5LVZPHw",
+                  "title": "Complete Percentage for SSC CGL, CHSL, MTS, GD 2025 Tier 1 Tier 2 | For competitive exams",
+                  "language": "hi-en",
+                  "minutes": 868,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "ratio-proportion-and-average",
+              "title": "Ratio, proportion and average",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "M7mi9Redm20",
+                  "title": "Average, Ratio & Proportion fastest revision & practice || SSC CGL, CHSL, MTS, CPO Latest questions",
+                  "language": "hi-en",
+                  "minutes": 216,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "square-roots-and-surds",
+              "title": "Square roots and surds",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Ase66Bko1PM",
+                  "title": "Surds and Indices / घातांक एवं करणी | Class 13 | Daftar Series for SSC CGL 2026 | Aditya Ranjan Sir",
+                  "language": "hi-en",
+                  "minutes": 119,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ifT0H-aJ5PE",
+                  "title": "Complete Square Root & Cube Root | Square Root & Cube Root PYQ (2025-26) for CGL, CHSL & CPO Exams",
+                  "language": "hi-en",
+                  "minutes": 67,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "profit-loss-and-discount",
+              "title": "Profit, loss and discount",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "GdNPL1BviKU",
+                  "title": "PROFIT & LOSS ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 420,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "simple-and-compound-interest",
+              "title": "Simple and compound interest",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "lXqjrJ8CbXQ",
+                  "title": "COMPOUND INTEREST ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 265,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "i-D_BEIV64E",
+                  "title": "SIMPLE INTEREST (SI) ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 148,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "LyQZd-5TAaE",
+                  "title": "INSTALLMENT ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 125,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "partnership",
+              "title": "Partnership business",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "3OeCwcanArA",
+                  "title": "Partnership Full Chapter in One Video | Basic to Advanced | SSC CGL 2026 | TCS + Eduquity Pattern",
+                  "language": "hi-en",
+                  "minutes": 64,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "mixture-and-alligation",
+              "title": "Mixture and alligation",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "dMQoloYC2WQ",
+                  "title": "Mixture & Alligation Complete One Shot 2026 | Basic to Advanced | TCS + Eduquity Pattern",
+                  "language": "hi-en",
+                  "minutes": 156,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "VPRC6yrKsyg",
+                  "title": "MIXTURE AND ALLIGATION ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 217,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "time-and-distance",
+              "title": "Time, speed and distance",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Bix2TtufCF4",
+                  "title": "Complete Time and Distance for SSC CGL, CHSL, MTS || Problems on trains, boats and streams, races",
+                  "language": "hi-en",
+                  "minutes": 904,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "time-and-work",
+              "title": "Time and work, pipes and cisterns",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Aykuz2qVoyA",
+                  "title": "TIME AND WORK ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 208,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "algebra",
+              "title": "Algebra",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Dp71SV3Hizo",
+                  "title": "ALGEBRA ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 482,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "linear-graphs",
+              "title": "Graphs of linear equations",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "H82IlzPWkIg",
+                  "title": "COORDINATE GEOMETRY ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 208,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "triangles",
+              "title": "Geometry: triangles",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "i5tC2J_cSEg",
+                  "title": "GEOMETRY (TRIANGLE) ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 461,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "RWbvki1aTac",
+                  "title": "Geometry Class 01 | Basic Concepts Start 🔥 | CGL, CHSL, CPO, MTS  | By Pawan Rao Sir",
+                  "language": "hi-en",
+                  "minutes": 72,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "circles",
+              "title": "Geometry: circles",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "miEC2CUvAgc",
+                  "title": "GEOMETRY (CIRCLE) ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 337,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "XL32fDmvOzo",
+                  "title": "37 MOST IMPORTANT Geometry Concepts in One Shot | SSC Railway and All Govt Exams 2026-27",
+                  "language": "hi-en",
+                  "minutes": 174,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "mensuration-2d",
+              "title": "Mensuration: 2D",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "DhmYVzNm1eA",
+                  "title": "2D MENSURATION ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 340,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "mensuration-3d",
+              "title": "Mensuration: 3D",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "WyaYvzf4R-I",
+                  "title": "Mensuration 3D One Shot | All Prism, Pyramid, Frustum, Cutting with 3D Animation | SSC CGL CHSL etc",
+                  "language": "hi-en",
+                  "minutes": 50,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Sdt4s37uIRM",
+                  "title": "3D MENSURATION | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 336,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "trigonometry",
+              "title": "Trigonometry",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "sucJgFbXIf4",
+                  "title": "Complete Trigonometry for SSC CGL, CHSL, CPO, MTS || Quick Revision Batch 🛑",
+                  "language": "hi-en",
+                  "minutes": 466,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "heights-and-distances",
+              "title": "Heights and distances",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "-LOU_taW_D4",
+                  "title": "Height & Distance Full Chapter in One Video | Basic to Advanced | TCS + Eduquity Pattern",
+                  "language": "hi-en",
+                  "minutes": 123,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "statistics",
+              "title": "Statistics",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "6AEYm8sQbds",
+                  "title": "New Statistics chapter for SSC CGL T-2 and RRB NPTC🔥| Advanced concepts with latest best questions",
+                  "language": "hi-en",
+                  "minutes": 141,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "probability",
+              "title": "Probability",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "UOEV606QiAE",
+                  "title": "Probability Crash course| Quick Revision Before Exam| SSC CGL Tier-2",
+                  "language": "hi-en",
+                  "minutes": 144,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ltOTJ_5a3C4",
+                  "title": "Probability Set Theory Detailed class|Very Important for SSC CGL & CHSL Tier-2| Must watch",
+                  "language": "hi-en",
+                  "minutes": 108,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "8m2U0rYUwkU",
+                  "title": "Probability (प्रायिकता) Best Questions| Bayes Theorem, beggars theorem,  binomial distribution 🔥",
+                  "language": "hi-en",
+                  "minutes": 130,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "data-interpretation",
+              "title": "Data interpretation",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "9o_8YsRfboE",
+                  "title": "Best calculation tricks for DI Data Interpretation for SSC CGL CHSL Preparation",
+                  "language": "hi-en",
+                  "minutes": 161,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "vIeyp6a-r_8",
+                  "title": "MEMORIZE THESE FOR FAST CALCULATION | FOR SSC, RAILWAY & ALL EXAMS",
+                  "language": "hi-en",
+                  "minutes": 13,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "R0ncuKly8uI",
+                  "title": "SSC CGL 2026 MATHS | BEST 200 QUESTIONS 😍 SSC CGL COMPLETE ARITHMETIC + ADVANCE MATHS",
+                  "language": "hi-en",
+                  "minutes": 326,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "english",
+          "title": "English Language and Comprehension",
+          "marks": 135,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+          "practiceSections": [],
+          "videos": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "grammar-basics",
+              "title": "Grammar basics",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "MGzx2Y5sW-8",
+                  "title": "Basics of English (Start From ZERO) | English Grammar Course For All Competitive Exams",
+                  "language": "hi-en",
+                  "minutes": 110,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "tenses",
+              "title": "Tenses and conditionals",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "RA94k_N0FA8",
+                  "title": "Complete Tenses For Competitive Exams | SSC CGL, CHSL, CPO, CDS, Bank PO-Clerk | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 323,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "RqWip6R1CdQ",
+                  "title": "TENSE PRACTICE | SSC CGL 2026 |  Exam में यही Questions आएंगे 😱 Aman Sir #ssc #english",
+                  "language": "hi-en",
+                  "minutes": 64,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "ttQPuSWSaDk",
+                  "title": "Conditionals | Complete Chapter | English Grammar For SSC, Bank & CDS | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 61,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "subject-verb-agreement",
+              "title": "Subject-verb agreement",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "yqqhv9t0WSE",
+                  "title": "Subject Verb Agreement Complete Chapter | For CET, SSC CGL, CPO, CHSL, CDS | SBI/IBPS PO/Clerk",
+                  "language": "hi-en",
+                  "minutes": 136,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "parts-of-speech",
+              "title": "Nouns, pronouns and other parts of speech",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Z_jlvxQEGHA",
+                  "title": "Nouns | English Grammar for CET, SSC CGL, CPO, CHSL, CDS | SBI/IBPS PO/Clerk | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 191,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "rN5-V5RJslU",
+                  "title": "Pronouns | English Grammar for CET, SSC CGL, CPO, CHSL, CDS | SBI/IBPS PO/Clerk | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 243,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "9-dFEBkaWi4",
+                  "title": "Adjectives | English Grammar for CET, SSC CGL, CPO, CHSL, CDS | SBI/IBPS PO/Clerk | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 146,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "rRivEur4rOU",
+                  "title": "Adverb | Complete Chapter | English Grammar For SSC & Bank | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 121,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "iK70j0zsh9E",
+                  "title": "Conjunction | English Grammar for CET, SSC CGL, CPO, CDS | SBI,IBPS PO/Clerk | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 54,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "XbB3KxP-jH4",
+                  "title": "Articles | Complete Chapter | English Grammar For SSC, Bank & CDS | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 86,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "non-finite-verbs",
+              "title": "Non-finite verbs",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "JDLcYKS0PTU",
+                  "title": "Finite vs Non-Finite Verbs | Gerund, Infinitive, Participle | SBI PO 2020 | Class 13 | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 48,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "prepositions",
+              "title": "Prepositions",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "vC2_hacfr7I",
+                  "title": "Prepositions Complete Chapter | For CET, SSC, CPO, CDS. Railway & Bank Exams | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 131,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "32BYBmbMsYI",
+                  "title": "25 Preposition Traps For Competitive Exams | SSC CGL, CHSL, CPO, CDS, Bank PO-Clerk | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 70,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "spot-the-error",
+              "title": "Spot the error",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "KjElI_Xfxxk",
+                  "title": "Spotting Errors | Trending Questions | English For SSC CGL, CHSL, CPO, STENO, CDS | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 69,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "fill-in-the-blanks",
+              "title": "Fill in the blanks",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "KUGyb-IipEg",
+                  "title": "SSC CGL 2026 | SSC CGL English Classes | Fillers One Shot | Day 43 | English By Bharti Mam",
+                  "language": "hi-en",
+                  "minutes": 49,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "sentence-improvement",
+              "title": "Improvement of sentences",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "9MC7PZiKQ-M",
+                  "title": "Sentence improvement ssc|ssc cgl practice|english for ssc exams|best teacher of english|ssc cgl mock",
+                  "language": "hi-en",
+                  "minutes": 44,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "active-and-passive-voice",
+              "title": "Active and passive voice",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "ebGnEqRmu0M",
+                  "title": "voice ssc cgl|active passive ssc|ssc cgl practice|english for ssc exams|best teacher of english|ssc",
+                  "language": "hi-en",
+                  "minutes": 67,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "51t1crYstIE",
+                  "title": "(Part -1) Active Passive Voice | Complete Chapter | English Grammar For SSC & Bank | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 50,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "direct-and-indirect-speech",
+              "title": "Direct and indirect speech",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "_NxZIjN9JBA",
+                  "title": "Narration ssc cgl|Narration|ssc cgl practice|english for ssc exams|best teacher of english|ssc cgl",
+                  "language": "hi-en",
+                  "minutes": 57,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "sentence-rearrangement",
+              "title": "Para jumbles",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Gh6-zKMCZyQ",
+                  "title": "Complete Sentence Rearrangement in One Class | SSC CGL/CHSL/CPO/MTS | Bank PO/Clerk | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 85,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "UQxR30c8tgk",
+                  "title": "Para Jumbles | Trending Questions | English For SSC CGL, CHSL, CPO, CDS | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 56,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "cloze-passage",
+              "title": "Cloze passage",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "9P0fArkdqh4",
+                  "title": "Cloze Test | Level - 1 | SSC CGL/CHSL/CPO/MTS | Bank PO/Clerk | NDA/CDS | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 48,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wToBPdrotqo",
+                  "title": "CLOZE TEST|how to solve cloze test|strategy for ssc exams|how to crack ssc|ssc cgl 2024|ssc english",
+                  "language": "hi-en",
+                  "minutes": 35,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "eR5exK1LCuY",
+                  "title": "12 घंटे में Cloze Test का Tension खत्म | बिल्कुल Basic से Advance तक | By Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 700,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "bN_2DZdu_Sw",
+                  "title": "Cloze Test (Level -3) 🔥 | (Basic to High) | Full Marks Formula | SSC/BANK/DEFENCE",
+                  "language": "hi-en",
+                  "minutes": 82,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "reading-comprehension",
+              "title": "Reading comprehension",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "7Jacqjfu-78",
+                  "title": "Reading Comprehension | Level - 1 | SSC CGL/CHSL/CPO/MTS | Bank PO/Clerk | NDA/CDS | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 72,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "hgj4jBxqwQw",
+                  "title": "Master English Through Reading | All Competitive Exams | The Passion Trap",
+                  "language": "hi-en",
+                  "minutes": 54,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "WWcg7lkG3-w",
+                  "title": "Reading Comprehension | Level - 2 | SSC CGL/CHSL/CPO/MTS | Bank PO/Clerk | NDA/CDS | Tarun Grover",
+                  "language": "hi-en",
+                  "minutes": 66,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "synonyms-and-antonyms",
+              "title": "Synonyms and antonyms",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "NbP_MvO2Mgk",
+                  "title": "Synonyms & Antonyms Marathon | PYQs Series | English With Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 709,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "9mPANsIJVJs",
+                  "title": "Awesome Vocabulary questions asked in Recent Exams   | English With Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 66,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "homonyms-and-spellings",
+              "title": "Homonyms and spellings",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "pv0Gbr1P39Y",
+                  "title": "SSC CGL 2026 में पूछे गए सभी Homonyms & Homophones | SSC CHSL/CPO 2026 Free  Batch | Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 79,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "4qRY7OXeZCU",
+                  "title": "SSC ENGLISH | SPELLING CORRECTION ONE SHOT FOR ALL SSC EXAMS",
+                  "language": "hi-en",
+                  "minutes": 337,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "idioms-and-one-word",
+              "title": "Idioms and one-word substitution",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "JEwTmSsk0qk",
+                  "title": "Thematic Idioms | Fear & Hardworking | Class - 1 | SSC CGL , Steno 2026 | English With Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 66,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "uLHA0ilyzOU",
+                  "title": "Marathon of Idioms & Phrases | Previous Year Questions | Vocab | English with Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 652,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "NoNFAPhEuPQ",
+                  "title": "1000+ Important questions of One Word Substitution For SSC CGL & All Upcoming Exams | Rani mam",
+                  "language": "hi-en",
+                  "minutes": 551,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "reasoning",
+          "title": "General Intelligence and Reasoning",
+          "marks": 90,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+          "practiceSections": [],
+          "videos": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "analogy-and-classification",
+              "title": "Analogy and classification",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "28AKohgTsW0",
+                  "title": "ANALOGY ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 294,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "oD2XFJyXiQ8",
+                  "title": "Number Analogy Reasoning Tricks | Eduquity Latest Pattern | SSC CGL, CHSL CPO MTS GD 2026",
+                  "language": "hi-en",
+                  "minutes": 28,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "number-and-letter-series",
+              "title": "Number and letter series",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "SMQ8KKjIQCk",
+                  "title": "NUMBER AND LETTER SERIES ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 267,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "uR2Vty0hCA8",
+                  "title": "Wrong Number Series SSC CGL 2025 | Eduquity New pattern",
+                  "language": "hi-en",
+                  "minutes": 63,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "-XfOKnF6Buc",
+                  "title": "Missing Number for SSC CGL 2026 | Eduquity Pattern New Questions",
+                  "language": "hi-en",
+                  "minutes": 21,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "coding-and-decoding",
+              "title": "Coding and decoding",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "7sTLzmyrR9k",
+                  "title": "CODING DECODING ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 301,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "mathematical-operations",
+              "title": "Symbolic and numerical operations",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "jr_zmpBCKJU",
+                  "title": "MATHEMATICAL OPERATIONS | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 197,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "syllogism",
+              "title": "Syllogism",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "JJztEJRxxVM",
+                  "title": "SYLLOGISM ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 203,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "venn-diagrams",
+              "title": "Venn diagrams",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Upi1dlF9vBw",
+                  "title": "Venn Diagram Reasoning | SSC All Exams (CGL CHSL CPO MTS GD) | Complete Concept + PYQs | One Shot",
+                  "language": "hi-en",
+                  "minutes": 123,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "blood-relations",
+              "title": "Blood relations",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "vHlo2OvJXxk",
+                  "title": "BLOOD RELATION ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 252,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "direction-sense",
+              "title": "Direction sense",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "OyKIg1zJ4Gs",
+                  "title": "DIRECTION TEST ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 100,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "seating-arrangement",
+              "title": "Seating arrangement",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "2cpHv7Lh_38",
+                  "title": "SITTING ARRANGEMENT ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 189,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "order-and-word-building",
+              "title": "Order, ranking and word building",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "JWMPPY-z_W0",
+                  "title": "ORDER & RANKING ONE SHOT | FAST REVISION BATCH | SSC REASONING 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 159,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "fQDeaTkuIlQ",
+                  "title": "SSC Exam 2026 | Pratham Batch | Dictionary /Jumbling/Word Formation Class 01 |  Piyush Varshney Sir",
+                  "language": "hi-en",
+                  "minutes": 51,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "critical-reasoning",
+              "title": "Statements, conclusions and critical thinking",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "cgpdhnvP1E8",
+                  "title": "ANALYTICAL REASONING ONE SHOT | FAST REVISION BATCH | SSC REASONING 2026 | BY KAMAL SIR",
+                  "language": "hi-en",
+                  "minutes": 491,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "KrrBaKEfeR4",
+                  "title": "Analytical Reasoning One Shot for SSC CGL/CHSL 2025 Mains by PIYUSH VARSHNEY SIR",
+                  "language": "hi-en",
+                  "minutes": 211,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "non-verbal",
+              "title": "Non-verbal series and visualisation",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "XHXOwF4hfw4",
+                  "title": "NON VERBAL SERIES ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR",
+                  "language": "hi-en",
+                  "minutes": 98,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "sOdQQjEQUWA",
+                  "title": "NON Verbal Reasoning One Shot | non verbal Tricks for UPSC, SSC, Railway, Police  | Piyush Varshney",
+                  "language": "hi-en",
+                  "minutes": 211,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "dice-and-counting-figures",
+              "title": "Dice, cubes and counting figures",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "fCk8K-fwnpY",
+                  "title": "Dice Reasoning | SSC All Exams (CGL CHSL CPO MTS GD) | Complete Concept + PYQs | One Shot",
+                  "language": "hi-en",
+                  "minutes": 144,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wZuRSsoXw5k",
+                  "title": "COUNTING OF FIGURES ONE SHOT FOR SSC, RRB NTPC, & ALL GOVT. EXAMS | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 142,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "indexing-and-matching",
+              "title": "Indexing and address matching",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "gEGG8xQhfLI",
+                  "title": "Address Matching Reasoning New Pattern By Piyush Sir",
+                  "language": "hi-en",
+                  "minutes": 11,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "emotional-and-social-intelligence",
+              "title": "Emotional and social intelligence",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "QBum2aIoT_Y",
+                  "title": "SSC CGL 2025 With Edu Quity Latest Pattern I Social And Emotional Intelligence In One Shot I 02",
+                  "language": "hi-en",
+                  "minutes": 112,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "general-awareness",
+          "title": "General Awareness",
+          "marks": 75,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+          "practiceSections": [],
+          "videos": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "polity",
+              "title": "Indian polity and constitution",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "N55ZKQdicn8",
+                  "title": "Marathon Class 1 |  Indian Polity by M Laxmikant for UPSC | Complete Revision Session",
+                  "language": "hi-en",
+                  "minutes": 391,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "25WOH_GozW0",
+                  "title": "Marathon Class 2 |  Indian Polity (M Laxmikant) for UPSC| Parliamentary system,Legislative Procedure",
+                  "language": "hi-en",
+                  "minutes": 191,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "KttjPidVxSY",
+                  "title": "SSC CGL 2026 | COMPLETE POLITY REVISION | GK SMART SHOT",
+                  "language": "hi-en",
+                  "minutes": 381,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "r6d2szEA5mU",
+                  "title": "CGL PRE 25 Me 80% Questions Yahin Se 🔥 | BNS, BNSS, BSA 2023 | IPC, CrPC, IEA Replaced | Must Watch",
+                  "language": "hi-en",
+                  "minutes": 68,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "ancient-history-and-art",
+              "title": "Ancient history, art and culture",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "qJVVh0zdLpw",
+                  "title": "Ancient History for SSC CGL 2026 | Complete Ancient History in One Shot | Marathon Class",
+                  "language": "hi-en",
+                  "minutes": 301,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "CW4EAYnAfk8",
+                  "title": "Art & Architecture ONE SHOT 🔥 SSC CGL 2026 Complete GK/GS | RRB NTPC & UPSC",
+                  "language": "hi-en",
+                  "minutes": 126,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "medieval-history",
+              "title": "Medieval history",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "jp29Oxd5nMg",
+                  "title": "MEDIEVAL HISTORY NCERT ONE SHOT | COMPLETE NCERT | SSC CGL 2026",
+                  "language": "hi-en",
+                  "minutes": 301,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "modern-history",
+              "title": "Modern history",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "9C_IxGi317g",
+                  "title": "Modern History for SSC CGL 2026 | Complete Modern History in One Shot | CGL Pre GS Revision",
+                  "language": "hi-en",
+                  "minutes": 253,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "UVKP3ZMfr_o",
+                  "title": "Marathon Class | History-Modern India | Indian Freedom Struggle(spectrum) for UPSC EPFO | Part 2",
+                  "language": "hi-en",
+                  "minutes": 454,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "physical-and-world-geography",
+              "title": "Physical and world geography",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "xkZvR5uub_s",
+                  "title": "SSC CGL 2026: Physical Geography NCERT Class 11 Complete Revision in One Shot 🔥",
+                  "language": "hi-en",
+                  "minutes": 605,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Dmj4aQj6h4E",
+                  "title": "WORLD GEOGRAPHY REVISION FOR CGL MAINS | RRR BY PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 44,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "indian-geography",
+              "title": "Indian geography",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "fdt435iZIvc",
+                  "title": "INDIAN GEOGRAPHY ONESHOT BASED ON EDUQUITY ! NOTES + MAPS, दिमाग में छप जाएगा",
+                  "language": "hi-en",
+                  "minutes": 307,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "SD0YPZgxitE",
+                  "title": "GEOGRAPHY BOMB SHOT FOR SSC CGL 2025 | GK BY PARMAR SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 456,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "economy",
+              "title": "Economy",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "q5nMBh7eXQk",
+                  "title": "ECONOMY ONESHOT BASED ON EDUQUITY ! Yaad krne ka silsila Khtm🧠 Ab Revision Nahi, Sirf Selection!",
+                  "language": "hi-en",
+                  "minutes": 235,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "T-ueL-8KduM",
+                  "title": "SSC CGL 2026 | COMPLETE ECONOMICS REVISION | GK SMART SHOT",
+                  "language": "hi-en",
+                  "minutes": 398,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "physics",
+              "title": "Physics",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "qp1nfAXoMeQ",
+                  "title": "PHYSICS ONE SHOT 🔥 NCERT Based | Eduquity GK Pattern | SSC CGL, NTPC, Group D 2025/26",
+                  "language": "hi-en",
+                  "minutes": 244,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "chemistry",
+              "title": "Chemistry",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "obf4V-GZ0fE",
+                  "title": "Complete Chemistry ONE SHOT | 100% NCERT General Science | SSC CGL 2026 & Railway Exams",
+                  "language": "hi-en",
+                  "minutes": 354,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "biology",
+              "title": "Biology",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "7ASlIAbUDg0",
+                  "title": "BIOLOGY One Shot 🔥 NCERT Based | Eduquity GK Pattern | SSC CGL, NTPC, Group D #biology",
+                  "language": "hi-en",
+                  "minutes": 576,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "jrWhJSGb0h8",
+                  "title": "BIOLOGY ONE SHOT | SSC CGL 2026 | GK/GS FOR SSC EXAMS 2026 | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 240,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "static-gk-and-schemes",
+              "title": "Static GK and government schemes",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "w6cHXJEGbv4",
+                  "title": "SSC CGL 2026 Static GK | Static GK One Shot | Exam से पहले पूरा Revision By Aman Sir #ssccgl",
+                  "language": "hi-en",
+                  "minutes": 123,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Beds9Uve6mw",
+                  "title": "SSC CGL 2026 Static GK | Static GK One Shot | Exam से पहले पूरा Revision By Aman Sir #ssccgl",
+                  "language": "hi-en",
+                  "minutes": 106,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "b7jmWVFX7jQ",
+                  "title": "SSC EXAMS 2026: Government Schemes Marathon | यहीं से आएंगे 2 सवाल!| BY AMAN SIR| Rojgar LAB",
+                  "language": "hi-en",
+                  "minutes": 87,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "neighbouring-countries",
+              "title": "India and its neighbours",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "uoA_eA0H4OY",
+                  "title": "NEIGHBORING COUNTRIES & DAMS OF INDIA | SSC CGL, CHSL, CPO | GEOGRAPHY FOR SSC EXAMS | SPECIAL 26...",
+                  "language": "hi-en",
+                  "minutes": 95,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "census-and-sports",
+              "title": "Census and sports",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "7-iPK19wSZQ",
+                  "title": "Census 2011 🔥 Complete India Census in ONE SHOT | EXPLAINED by Jeet Rana Sir",
+                  "language": "hi-en",
+                  "minutes": 77,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wp4JNkmnDnM",
+                  "title": "SSC CGL 2026 | SPORTS PYQs | GK HOTSHOT",
+                  "language": "hi-en",
+                  "minutes": 66,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "current-affairs",
+              "title": "Current affairs",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "fSLHnfeNwXo",
+                  "title": "Current Affairs 2026 महामैराथन🔥 | Kumar Gaurav Sir | Utkarsh Classes",
+                  "language": "hi-en",
+                  "minutes": 176,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "DCfPMngm43I",
+                  "title": "MARCH 2026 | MONTHLY CURRENT AFFAIRS FOR RAILWAYS, SSC & ALL GOVT EXAMS | BY PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 108,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "computer-knowledge",
+          "title": "Computer Knowledge (qualifying)",
+          "marks": 60,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+          "practiceSections": [],
+          "videos": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "computer-basics",
+              "title": "Computer organisation and memory",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "cTbtjfD8bnE",
+                  "title": "Computer Memory Part-1 | Computer by Sachin Sir | Arora Educator",
+                  "language": "hi-en",
+                  "minutes": 54,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "jJ-K8zEnySo",
+                  "title": "What is CPU ? | CPU Types & Working | Processor & Microprocessor | Parts of CPU ? | Arora Educator |",
+                  "language": "hi-en",
+                  "minutes": 64,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "windows-and-shortcuts",
+              "title": "Windows, Explorer and shortcuts",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "7kKart_SIeA",
+                  "title": "Computer Operating System Part-1 | Computer by Sachin Sir | Arora Educator",
+                  "language": "hi-en",
+                  "minutes": 48,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "YPRuHHRlrc0",
+                  "title": "Computer Awareness for IBPS RRB PO/RRB Clerk | Computer Shortcut Keys | IBPS RRB Computer Awareness",
+                  "language": "hi-en",
+                  "minutes": 14,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "ms-word",
+              "title": "MS Word",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "KWJfRSclkbo",
+                  "title": "MS Word MCQ's - Part 1 | Computer by Sachin Sir | Arora Educator",
+                  "language": "hi-en",
+                  "minutes": 46,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "ms-excel",
+              "title": "MS Excel",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "s76CMJY1pwE",
+                  "title": "MS Excel MCQ's - Part 1 | Computer by Sachin Sir | Arora Educator",
+                  "language": "hi-en",
+                  "minutes": 40,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "ms-powerpoint",
+              "title": "MS PowerPoint",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "kj-vsq71r44",
+                  "title": "MS PowerPoint MCQ's | Complete in One Video | Computer By Sachin Sir | Arora Educator",
+                  "language": "hi-en",
+                  "minutes": 50,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "internet-and-e-banking",
+              "title": "Internet, browsing and e-banking",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "2yJv7va7elQ",
+                  "title": "Complete Internet | Internet in Hindi | By-Sachin Arora Sir | Arora Educator",
+                  "language": "hi-en",
+                  "minutes": 82,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Xk96554zwZ8",
+                  "title": "Internet Cookies | IBPS RRB PO/Clerk Computer Awareness 2025 | SSC CGL Computer | Sachin Arora Sir |",
+                  "language": "hi-en",
+                  "minutes": 37,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "-Xwv5rePaKA",
+                  "title": "Search Engine | IBPS RRB PO/Clerk Computer Awareness 2025 | SSC CGL Computer | Sachin Arora Sir |",
+                  "language": "hi-en",
+                  "minutes": 34,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "eoXZHU6SWsA",
+                  "title": "IBPS RRB Computer Knowledge 2026 | IBPS RRB Computer Awareness 2026 | Banking Computer | Day 8 |",
+                  "language": "hi-en",
+                  "minutes": 50,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "e-mail",
+              "title": "E-mail",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "iPZfkCyXwZ8",
+                  "title": "E-Mail | IBPS RRB PO/Clerk Computer Awareness 2025 | SSC CGL Computer | Computer By Sachin Sir |",
+                  "language": "hi-en",
+                  "minutes": 41,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "networking",
+              "title": "Networking and protocols",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "mBC8UZEvPh4",
+                  "title": "Complete OSI Model | Computer Networking | By - Sachin Arora Sir | Arora Educator |",
+                  "language": "hi-en",
+                  "minutes": 61,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wvthNuQQpLs",
+                  "title": "IP Address & MAC Address | DSSSB/JOA/ECGC/EPFO/KVS/NVS/REET/SOIT | Computer Course | Day-5 |",
+                  "language": "hi-en",
+                  "minutes": 64,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "cyber-security",
+              "title": "Cyber security and malware",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "ELRebkJ9MP4",
+                  "title": "What is Malware | Types of Malware | Computer Malware in Hindi | Part-1/2",
+                  "language": "hi-en",
+                  "minutes": 58,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "revision",
+              "title": "Previous paper questions and revision",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "EVmuPxLLG2w",
+                  "title": "SSC CGL Mains 2025 Computer Questions | SSC CGL Computer Classes | SSC CGL Computer Exam Analysis |",
+                  "language": "hi-en",
+                  "minutes": 50,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "bSvabRFeMbI",
+                  "title": "IBPS RRB Computer Classes 2026 | Computer Marathon Class | IBPS RRB PO/Clerk 2026 Computer Awareness",
+                  "language": "hi-en",
+                  "minutes": 71,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
         }
       ]
     }
