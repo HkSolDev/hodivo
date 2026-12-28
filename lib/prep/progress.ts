@@ -33,3 +33,10 @@ export const importBatches = (keys: readonly string[]) => {
     items.slice(i * 500, i * 500 + 500),
   );
 };
+
+// A course's address is family/exam/branch, leaving out the parts it lacks.
+export const coursePath = (course: {
+  family: string;
+  exam: string | null;
+  branch: string | null;
+}) => [course.family, course.exam, course.branch].filter(Boolean).join('/');

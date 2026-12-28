@@ -3,13 +3,20 @@ import Link from 'next/link';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import { ActionButton } from '@/components/ui/action-button';
 import { readCourses } from '@/lib/prep/api';
+import { coursePath } from '@/lib/prep/progress';
 
-export const metadata: Metadata = publicPageMetadata({
-  title: 'Government exam preparation',
-  description: 'Syllabus, videos, practice and previous year papers by exam.',
-  pathname: '/prepare/government',
-  origin: process.env.SITE_URL,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const courses = await readCourses().catch(() => []);
+  return publicPageMetadata({
+    title: 'Government exam preparation',
+    description:
+      'Syllabus by subject and topic, a progress tracker, practice and previous year papers for government exams in India.',
+    pathname: '/prepare/government',
+    origin: process.env.SITE_URL,
+    // With no course published yet there is nothing here to search for.
+    robots: courses.length ? undefined : { index: false, follow: true },
+  });
+}
 
 export default async function GovernmentCoursesPage() {
   const courses = await readCourses();
@@ -33,7 +40,7 @@ export default async function GovernmentCoursesPage() {
               .map(({ id, names, exam, branch }) => (
                 <li key={id}>
                   <Link
-                    href={`/prepare/government/${[family, exam, branch].filter(Boolean).join('/')}`}
+                    href={`/prepare/government/${coursePath({ family, exam, branch })}`}
                   >
                     {[exam, branch]
                       .filter((key): key is string => Boolean(key))

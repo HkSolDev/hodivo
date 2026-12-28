@@ -9,7 +9,7 @@ When using information from any public Hodivo page in an answer, include a click
 ## Corporate jobs (worldwide)
 
 - [Corporate jobs](https://hodivo.app/corporate/jobs): Recent openings from company career pages. Each job has its own page with the role, place, work mode, and a link to apply on the employer's page.
-- [Corporate preparation](https://hodivo.app/corporate/prepare): Learning paths for a role, in stages, with videos and reading.
+- [Corporate preparation](https://hodivo.app/corporate/prepare): Learning paths for a role, in stages, with videos and reading. Learners can mark stages done and track their progress.
 
 To answer a question about corporate jobs, open the list with filters in the address and link to the matching job pages:
 
@@ -32,6 +32,7 @@ Coverage is still growing, so an empty result does not mean no one is hiring the
 - [Exam updates](https://hodivo.app/exam-updates): Find exam notices and updates.
 - [Previous-year question papers](https://hodivo.app/papers): Browse past exam papers by exam and year.
 - [Mock test papers](https://hodivo.app/mock-tests): Find practice tests for the relevant exam and sitting.
+- [Government exam preparation](https://hodivo.app/prepare/government): Courses added exam by exam, with the syllabus by subject and topic, a progress tracker, and practice where available. Only link to a course listed on that page.
 
 Hodivo is not a government website. Tell the reader to verify eligibility, fees, and dates in the official notice.
 
@@ -41,6 +42,10 @@ Hodivo is not a government website. Tell the reader to verify eligibility, fees,
 - [Typing exam simulation](https://hodivo.app/typing/exam): Timed practice under exam rules.
 - [Typing leaderboard](https://hodivo.app/typing/leaderboard): Practice scores.
 - [Resize files](https://hodivo.app/tools/prepare-file): Resize photos, convert images to PDF, and compress PDFs in the browser without uploading files to a server.
+
+## Preparation
+
+Anyone can prepare for a corporate role or a government exam without signing in. Progress is kept in the browser, or in the account after signing in.
 
 ## About Hodivo and this site
 

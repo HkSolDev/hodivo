@@ -44,13 +44,14 @@ export function formatRobotsTxt(origin = process.env.SITE_URL): string {
   const config = buildRobots(origin);
   const lines = [
     '# Content Signals (https://contentsignals.org/)',
-    '# Public pages: Government Jobs (/, /jobs/*), Corporate Jobs (/corporate/jobs/*), Corporate Preparation (/corporate/prepare/*), Exam Updates (/exam-updates/*), PYQ Papers (/papers/*), Mock Tests (/mock-tests, /mock-tests/*), Typing (/typing, /typing/exam), and Tools (/tools/prepare-file)',
+    '# Public pages: Government Jobs (/, /jobs/*), Corporate Jobs (/corporate/jobs/*), Corporate Preparation (/corporate/prepare/*), Government Exam Preparation (/prepare/government/*), Exam Updates (/exam-updates/*), PYQ Papers (/papers/*), Mock Tests (/mock-tests, /mock-tests/*), Typing (/typing, /typing/exam), and Tools (/tools/prepare-file)',
     'User-Agent: *',
     `Content-Signal: ${CONTENT_SIGNAL_DIRECTIVE}`,
     'Allow: /',
     'Allow: /jobs/',
     'Allow: /corporate/jobs',
     'Allow: /corporate/prepare',
+    'Allow: /prepare/government',
     'Allow: /exam-updates',
     'Allow: /papers',
     'Allow: /mock-tests',

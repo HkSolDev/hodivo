@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
+import { paperBreadcrumbJsonLd } from '@/components/papers/papers-data';
 import {
   RoleProgressBar,
   StageNumber,
@@ -36,7 +37,7 @@ export async function generateMetadata({
   return {
     ...publicPageMetadata({
       title: `${name} preparation`,
-      description: `${name} syllabus by subject and topic, with practice and previous year papers.`,
+      description: `${name} syllabus by subject and topic, with a progress tracker, practice and previous year papers.`,
       pathname: `/prepare/government/${path}`,
       origin: process.env.SITE_URL,
     }),
@@ -48,6 +49,7 @@ export default async function GovernmentCoursePage({ params }: Props) {
   const path = (await params).path.join('/');
   const course = await loadCourse(path);
   if (!course) notFound();
+  const address = `/prepare/government/${path}`;
   const topics = course.subjects.flatMap((s) =>
     s.topics.map(({ id, title }) => ({ id, title })),
   );
@@ -56,6 +58,31 @@ export default async function GovernmentCoursePage({ params }: Props) {
 
   return (
     <article className="corp-page corp-role-page">
+      {course.published && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              paperBreadcrumbJsonLd([
+                { name: 'Home', path: '/' },
+                {
+                  name: 'Government exam preparation',
+                  path: '/prepare/government',
+                },
+                {
+                  name: title(
+                    course.names,
+                    course.family,
+                    course.exam,
+                    course.branch,
+                  ),
+                  path: address,
+                },
+              ]),
+            ).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
       <Link href="/prepare/government" className="corp-back">
         <Icon name="back" size={16} />
         <span>All courses</span>

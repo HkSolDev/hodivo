@@ -1,4 +1,5 @@
 // Server-side reads of the government preparation API.
+import { coursePath } from './progress';
 import type { GovernmentCourse } from './types';
 
 // Draft courses are for local preview: a production build never sends the token.
@@ -37,8 +38,7 @@ export async function readCourses() {
 // The address is family/exam/branch, leaving out the parts a course lacks.
 export async function readCourseAt(path: string[]) {
   const course = (await readCourses()).find(
-    ({ family, exam, branch }) =>
-      [family, exam, branch].filter(Boolean).join('/') === path.join('/'),
+    (entry) => coursePath(entry) === path.join('/'),
   );
   return course ? read<GovernmentCourse>(`/${course.id}`) : null;
 }
