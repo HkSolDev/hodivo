@@ -1,0 +1,217 @@
+// Rules for content/prep/government.json. The file is edited by hand, so every
+// mistake must be caught here before a user can see it.
+
+const COUNTRIES = ['IN'];
+const LANGUAGES = ['hi', 'hi-en', 'en']; // hi-en is Hinglish
+const VIDEO_KINDS = ['MAIN', 'DEEPER'];
+// Same values as the EducationLevel enum, so a track can be compared to a post.
+const LEVELS = ['TENTH', 'TWELFTH', 'DIPLOMA', 'BACHELORS', 'MASTERS', 'PHD'];
+
+type Row = Record<string, unknown>;
+
+const isRow = (value: unknown): value is Row =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isText = (value: unknown) =>
+  typeof value === 'string' && value.trim() !== '';
+const isSlug = (value: unknown) =>
+  typeof value === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value);
+const isUrl = (value: unknown) =>
+  typeof value === 'string' &&
+  URL.canParse(value) &&
+  new URL(value).protocol === 'https:' &&
+  new URL(value).hostname.includes('.');
+// Round-tripping rejects days that do not exist, such as 30 February.
+const isDate = (value: unknown) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(value)) &&
+  new Date(value).toISOString().startsWith(value);
+const isCount = (value: unknown) =>
+  Number.isInteger(value) && (value as number) > 0;
+
+/** Returns every problem found; an empty list means the data may be used. */
+export function governmentPrepErrors(data: unknown): string[] {
+  const errors: string[] = [];
+  const check = (ok: boolean, message: string) => {
+    if (!ok) errors.push(message);
+  };
+  // A misspelt or missing field is an error, never a silent default.
+  const fields = (value: unknown, names: string, where: string): Row => {
+    const row = isRow(value) ? value : {};
+    const wanted = names.split(' ');
+    for (const name of wanted) check(name in row, `${where}: missing ${name}`);
+    for (const name of Object.keys(row))
+      check(wanted.includes(name), `${where}: unknown field ${name}`);
+    return row;
+  };
+  const rows = (value: unknown, where: string): unknown[] => {
+    check(Array.isArray(value), `${where}: must be a list`);
+    return Array.isArray(value) ? value : [];
+  };
+  const label = (value: unknown) => (typeof value === 'string' ? value : '?');
+  const unique = (seen: Set<unknown>, value: unknown, where: string) => {
+    check(!seen.has(value), `${where}: duplicate ${label(value)}`);
+    seen.add(value);
+  };
+
+  const root = fields(data, 'names tracks', 'file');
+  const names = isRow(root.names) ? root.names : {};
+  const ids = new Set<unknown>();
+  const paths: string[] = [];
+
+  const tracks = rows(root.tracks, 'tracks');
+  check(tracks.length > 0, 'file: no tracks');
+  for (const item of tracks) {
+    const track = fields(
+      item,
+      'id country family exam branch level aliases published syllabus practiceExamKey orderNote subjects jobs',
+      'track',
+    );
+    const at = `track ${label(track.id)}`;
+    check(isSlug(track.id), `${at}: bad id`);
+    unique(ids, track.id, at);
+    check(COUNTRIES.includes(track.country as string), `${at}: bad country`);
+    check(LEVELS.includes(track.level as string), `${at}: bad level`);
+    check(typeof track.published === 'boolean', `${at}: bad published`);
+    check(rows(track.aliases, `${at} aliases`).every(isText), `${at}: alias`);
+    check(
+      track.practiceExamKey === null || isSlug(track.practiceExamKey),
+      `${at}: bad practiceExamKey`,
+    );
+
+    // The address is family/exam/branch with empty levels left out.
+    check(track.family !== null, `${at}: family is required`);
+    const parts = [track.family, track.exam, track.branch].filter(
+      (part) => part !== null,
+    );
+    for (const part of parts) {
+      check(isSlug(part), `${at}: bad address part ${label(part)}`);
+      check(isText(names[label(part)]), `${at}: no name for ${label(part)}`);
+    }
+    paths.push(`${label(track.country)}/${parts.map(label).join('/')}`);
+
+    const syllabus = fields(
+      track.syllabus,
+      'year url checkedOn',
+      `${at} syllabus`,
+    );
+    check(isCount(syllabus.year), `${at}: bad syllabus year`);
+    check(isUrl(syllabus.url), `${at}: bad syllabus url`);
+    check(isDate(syllabus.checkedOn), `${at}: bad checkedOn`);
+
+    check(isText(track.orderNote), `${at}: no orderNote`);
+
+    // Videos sit on a topic, or on the subject when it has no topics.
+    const checkVideos = (list: unknown, where: string): boolean => {
+      const videoIds = new Set<unknown>();
+      let hasMain = false;
+      for (const clip of rows(list, `${where} videos`)) {
+        const video = fields(
+          clip,
+          'youtubeId title language minutes kind',
+          `${where} video`,
+        );
+        check(
+          typeof video.youtubeId === 'string' &&
+            /^[A-Za-z0-9_-]{11}$/.test(video.youtubeId),
+          `${where}: bad youtubeId`,
+        );
+        unique(videoIds, video.youtubeId, where);
+        check(isText(video.title), `${where}: video without title`);
+        check(
+          LANGUAGES.includes(video.language as string),
+          `${where}: bad language`,
+        );
+        check(isCount(video.minutes), `${where}: bad minutes`);
+        check(VIDEO_KINDS.includes(video.kind as string), `${where}: bad kind`);
+        hasMain ||= video.kind === 'MAIN';
+      }
+      return hasMain;
+    };
+
+    // List order is the suggested study order.
+    const keys = new Set<unknown>();
+    for (const entry of rows(track.subjects, `${at} subjects`)) {
+      const subject = fields(
+        entry,
+        'key title marks needs syllabusUrl topics videos',
+        `${at} subject`,
+      );
+      const here = `${at} subject ${label(subject.key)}`;
+      check(isSlug(subject.key), `${here}: bad key`);
+      check(isText(subject.title), `${here}: no title`);
+      check(
+        subject.marks === null || isCount(subject.marks),
+        `${here}: bad marks`,
+      );
+      check(
+        rows(subject.needs, `${here} needs`).every((key) => keys.has(key)),
+        `${here}: needs must name earlier subjects`,
+      );
+      unique(keys, subject.key, here);
+      check(isUrl(subject.syllabusUrl), `${here}: bad syllabusUrl`);
+
+      let hasMain = checkVideos(subject.videos, here);
+      const topicKeys = new Set<unknown>();
+      for (const child of rows(subject.topics, `${here} topics`)) {
+        const topic = fields(
+          child,
+          'key title official videos',
+          `${here} topic`,
+        );
+        const where = `${here} topic ${label(topic.key)}`;
+        check(isSlug(topic.key), `${where}: bad key`);
+        unique(topicKeys, topic.key, where);
+        check(isText(topic.title), `${where}: no title`);
+        // null means the exam publishes no wording for this topic.
+        check(
+          topic.official === null || isText(topic.official),
+          `${where}: bad official text`,
+        );
+        hasMain = checkVideos(topic.videos, where) || hasMain;
+      }
+      check(!track.published || hasMain, `${here}: published without video`);
+    }
+    check(keys.size > 0, `${at}: no subjects`);
+
+    const examKeys = new Set<unknown>();
+    for (const entry of rows(track.jobs, `${at} jobs`)) {
+      const job = fields(
+        entry,
+        'examKey covers note evidenceUrl evidence approvedOn',
+        `${at} job`,
+      );
+      const here = `${at} job ${label(job.examKey)}`;
+      check(isSlug(job.examKey), `${here}: bad examKey`);
+      unique(examKeys, job.examKey, here);
+      check(
+        job.covers === 'ALL' ||
+          (Array.isArray(job.covers) &&
+            job.covers.length > 0 &&
+            new Set(job.covers).size === job.covers.length &&
+            job.covers.every((key) => keys.has(key))),
+        `${here}: covers must be ALL or known subject keys`,
+      );
+      check(isText(job.note), `${here}: no note`);
+      // No link without the official sentence that justifies it.
+      check(isUrl(job.evidenceUrl), `${here}: bad evidenceUrl`);
+      check(isText(job.evidence), `${here}: no evidence`);
+      // null means a person has not approved it, so pages must not show it.
+      check(
+        job.approvedOn === null || isDate(job.approvedOn),
+        `${here}: bad approvedOn`,
+      );
+    }
+  }
+
+  // Two tracks cannot share an address, and a track cannot also be a menu.
+  for (const [index, path] of paths.entries())
+    check(
+      !paths.some(
+        (other, i) =>
+          i !== index && (other === path || other.startsWith(`${path}/`)),
+      ),
+      `address clash: ${path}`,
+    );
+  return errors;
+}
