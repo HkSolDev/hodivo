@@ -78,6 +78,7 @@ Without `--publish` nothing is written to the site.
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `run.py`                                                          | Coordinates each stage and gates imports on `--publish`.                                          |
 | `ai_runners.py`                                                   | Runs the configured model command and API clients and parses their responses.                     |
+| `opencode_box.py`                                                 | Runs the OpenCode backup inside a sandbox that hides the home folders.                            |
 | `prompts/job_checks.md`                                           | Holds collection, independent check and settlement prompts.                                       |
 | `prompts/resources.md`                                            | Holds syllabus, paper, video and study prompts.                                                   |
 | `collect/run.py`                                                  | Coordinates lead collection, source checks and report output.                                     |
