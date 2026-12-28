@@ -12,7 +12,7 @@
       "branch": "electrical",
       "level": "BACHELORS",
       "aliases": ["gate ee", "gate electrical"],
-      "published": false,
+      "published": true,
       "syllabus": {
         "year": 2027,
         "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
