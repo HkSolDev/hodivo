@@ -19,7 +19,9 @@ class PublishJobsTest(unittest.TestCase):
 
     def test_a_rejection_the_server_answered_is_not_retried(self):
         answered = mock.Mock(returncode=1, stdout="HTTP import complete: succeeded=1, failed=4\n")
-        with mock.patch.object(run.subprocess, "run", return_value=answered):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(run, "REFUSED", pathlib.Path(folder) / "refused.json"), \
+                mock.patch.object(run.subprocess, "run", return_value=answered):
             self.assertTrue(run.publish_jobs("jobs.json"))
 
 

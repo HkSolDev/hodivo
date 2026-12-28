@@ -67,6 +67,10 @@ const SHARED_PORTAL_PATHS = new Set([
   '/latest-jobs',
 ]);
 
+// The same address normally means the same notice. An apprenticeships page breaks that: it lists
+// recruitment after recruitment. Story and limits: docs/AUTOMATION_DECISIONS.md.
+const LISTING_PAGE = /\/apprenticeships?$/i;
+
 const NOTICE_IDENTIFYING_QUERY_PARAMS = new Set([
   'notice_id',
   'advt_id',
@@ -411,13 +415,30 @@ export function matchNotice(
         reason: 'multiple_notice_matches',
       };
     }
-    const docMatches = incomingDocUrl
+    const sameDocUrl = incomingDocUrl
       ? existingSources.filter(
           (source) =>
             source.noticeKey === `doc:${incomingDocUrl}` ||
             sourceDocUrls(source).includes(incomingDocUrl),
         )
       : [];
+    // On a listing page, another name or number at the same address means another recruitment.
+    const sameNotice = sameDocUrl.filter(
+      (source) =>
+        normalizeToken(source.issuer) === normalizeToken(incoming.issuer) &&
+        (normalizeAdvtNumber(source.advertisementNumber) ?? incomingAdv) ===
+          incomingAdv,
+    );
+    // An unnumbered record left over could be an older recruitment, so that stays refused.
+    const docMatches =
+      incomingDocUrl !== null &&
+      LISTING_PAGE.test(incomingDocUrl) &&
+      (sameNotice.length === sameDocUrl.length ||
+        sameNotice.every(
+          (source) => normalizeAdvtNumber(source.advertisementNumber) !== null,
+        ))
+        ? sameNotice
+        : sameDocUrl;
 
     if (advtMatches.length === 1) {
       const target = advtMatches[0];

@@ -6,6 +6,7 @@ import datetime
 import fcntl
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import uuid
@@ -17,6 +18,8 @@ from services.ai.automation.publish.logos import prepare
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 API = "https://api.hodivo.app"
+# Job files with records the site refused. The reasons are in the run log.
+REFUSED = ROOT / "outputs" / "refused-publish.json"
 
 def step(name, cmd):
     print(f"== {name}", flush=True)
@@ -31,6 +34,13 @@ def attempt(name, cmd):
     print(done.stdout or "", end="", flush=True)
     if done.returncode:
         print(f"{name} had failures")
+    # A refusal is not retried, since the same records get the same answer, but it must not go unseen.
+    # The command succeeds even when the site refuses some records, so read its count.
+    refused = re.search(r"succeeded=\d+,? failed=([1-9]\d*)", done.stdout or "")
+    if refused:
+        file = next(part for part in cmd if part.endswith(".json"))
+        pending.add(file, REFUSED)
+        print(f"REFUSED records from {file}; listed in {REFUSED.name} for review", flush=True)
     # The summary line means the server answered every item: its rejections are final.
     return not done.returncode or "import complete:" in (done.stdout or "")
 

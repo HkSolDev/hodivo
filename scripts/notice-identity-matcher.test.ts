@@ -543,3 +543,44 @@ test('two BEL units listing on one job-notifications page are not one conflictin
 
   assert.equal(result.outcome, 'distinct');
 });
+
+test('an apprenticeships page does not tie a new recruitment to an old one', () => {
+  const page = 'https://iocl.com/apprenticeships';
+  const incoming = {
+    issuer: 'Indian Oil Corporation Limited',
+    advertisementNumber: 'JR/02/2026-27',
+    url: page,
+  };
+  const saved = (issuer: string, advertisementNumber: string | null) =>
+    matchNotice(incoming, [
+      { id: 'saved', issuer, advertisementNumber, url: page },
+    ]).outcome;
+
+  assert.equal(
+    saved('Indian Oil Corporation Limited (IOCL)', null),
+    'distinct',
+  );
+  assert.equal(saved(incoming.issuer, 'JR/01/2026-27'), 'distinct');
+  // The same employer's unnumbered record is still recognised, not duplicated.
+  assert.equal(saved(incoming.issuer, null), 'match');
+
+  // Beside a numbered one it is unclear which recruitment it is, so nothing is attached.
+  const unclear = matchNotice(
+    { ...incoming, advertisementNumber: 'JR/03/2026-27' },
+    [
+      {
+        id: 'a',
+        issuer: incoming.issuer,
+        advertisementNumber: null,
+        url: page,
+      },
+      {
+        id: 'b',
+        issuer: incoming.issuer,
+        advertisementNumber: incoming.advertisementNumber,
+        url: page,
+      },
+    ],
+  );
+  assert.equal(unclear.outcome, 'unresolved');
+});

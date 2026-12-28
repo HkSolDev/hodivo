@@ -1328,3 +1328,37 @@ await test(
     assert.ok(Array.isArray(rd.fee_rules) && rd.fee_rules.length === 1);
   },
 );
+
+test(
+  'recruitments on one apprenticeships page stay apart and repeat safely',
+  { skip: !connection },
+  async (t) => {
+    const { database } = await authDatabase(t, connection!);
+    const page = 'https://listing.gov.in/apprenticeships';
+    const send = async (name: string, advertisementNumber: string | null) => {
+      const result = await runIdempotentBatchImport({
+        idempotencyKey: `listing-${randomUUID()}`,
+        body: {
+          bundles: [
+            {
+              source: { name, url: page },
+              researchDetails: { advertisementNumber },
+              posts: [{ postName: 'Technician', vacancies: 3 }],
+            },
+          ],
+        },
+        database,
+        env: {},
+      });
+      assert.equal(result.succeeded, 1, JSON.stringify(result.items));
+    };
+
+    await send('Oil Board (OB)', null);
+    await send('Oil Board', 'JR/02/2026-27');
+    await send('Oil Board', 'JR/02/2026-27');
+    await send('Oil Board', 'JR/03/2026-27');
+
+    assert.equal(await database.source.count(), 3);
+    assert.equal(await database.post.count(), 3);
+  },
+);
