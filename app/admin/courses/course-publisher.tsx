@@ -71,9 +71,12 @@ export function CoursePublisher({
     });
   }
 
-  function publish({ file, removalKey }: Preview) {
+  function publish({ file, version, removes }: Preview) {
     return run(async () => {
-      await send(removalKey ? `?confirmRemovals=${removalKey}` : '', file);
+      await send(
+        `?version=${version}${removes ? '&confirmRemovals=true' : ''}`,
+        file,
+      );
       setPreview(null);
       setMessage('Published.');
       const res = await fetch('/api/admin/government-prep', {

@@ -69,6 +69,6 @@ export type CourseChange = {
 export type CatalogueChanges = {
   courses: CourseChange[];
   removes: boolean;
-  // Sent back to confirm: it covers exactly what would be lost.
-  removalKey: string;
+  // The live courses this was compared with; publishing sends it back.
+  version: string;
 };

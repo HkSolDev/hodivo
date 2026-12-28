@@ -56,8 +56,6 @@ export function catalogueChanges(
   const next = catalogueRows(file);
   const before = new Map(live.tracks.map((track) => [track.id, track]));
   const after = new Map(next.tracks.map((track) => [track.id, track]));
-  // Each thing that would disappear, so a confirmation covers exactly these.
-  const lost: string[] = [];
   const courses = [...new Set([...after.keys(), ...before.keys()])].map(
     (id) => {
       const old = before.get(id);
@@ -65,9 +63,7 @@ export function catalogueChanges(
       const count = (kind: 'topics' | 'videos') => {
         const was = idsOf(live[kind], id);
         const is = idsOf(next[kind], id);
-        const gone = missingFrom(was, is);
-        lost.push(...gone);
-        return [missingFrom(is, was).length, gone.length];
+        return [missingFrom(is, was).length, missingFrom(was, is).length];
       };
       const [topicsAdded, topicsRemoved] = count('topics');
       const [videosAdded, videosRemoved] = count('videos');
@@ -80,7 +76,6 @@ export function catalogueChanges(
             : now.published
               ? 'published'
               : 'unpublished';
-      if (status === 'removed' || status === 'unpublished') lost.push(id);
       return {
         id,
         name: courseName((now ?? old) as Track),
@@ -93,9 +88,22 @@ export function catalogueChanges(
       };
     },
   );
-  // Empty when nothing is lost; otherwise the token the admin sends back.
-  const removalKey = lost.length
-    ? createHash('sha256').update(lost.sort().join('\n')).digest('hex')
-    : '';
-  return { courses, removes: lost.length > 0, removalKey };
+  // Anything students can see today and would not see afterwards.
+  const removes = courses.some(
+    (course) =>
+      course.status === 'removed' ||
+      course.status === 'unpublished' ||
+      course.topicsRemoved > 0 ||
+      course.videosRemoved > 0,
+  );
+  return { courses, removes, version: versionOf(live) };
+}
+
+// Changes whenever anything live changes, so an upload checked against older
+// courses is refused instead of overwriting the newer ones.
+function versionOf({ tracks, subjects, topics, videos }: Rows) {
+  const sorted = [tracks, subjects, topics, videos].map((rows) =>
+    [...rows].sort((a, b) => a.id.localeCompare(b.id)),
+  );
+  return createHash('sha256').update(JSON.stringify(sorted)).digest('hex');
 }

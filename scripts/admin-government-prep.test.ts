@@ -30,7 +30,12 @@ function admin(email = 'owner@hodivo.test') {
       headers: { origin: from },
       payload,
     });
-  return { app, db, post };
+  const publish = async (data: object, confirm = false) => {
+    const { version } = (await post('/preview', data)).json();
+    const query = `?version=${version}${confirm ? '&confirmRemovals=true' : ''}`;
+    return post(query, data);
+  };
+  return { app, db, post, publish };
 }
 
 test('only an operator on our own site can publish', async () => {
@@ -55,14 +60,14 @@ test('preview lists what changes and writes nothing', async () => {
 });
 
 test('removing anything needs a second confirmation', async () => {
-  const { app, db, post } = admin();
+  const { app, db, post, publish } = admin();
   const data = JSON.parse(file);
-  assert.equal((await post('', data)).statusCode, 200);
+  assert.equal((await publish(data)).statusCode, 200);
   const live = await app.inject('/api/admin/government-prep');
   assert.equal(live.json().courses.length, data.tracks.length);
 
   data.tracks = [data.tracks[0]];
-  const refused = await post('', data);
+  const refused = await publish(data);
   assert.equal(refused.statusCode, 409);
   assert.ok(
     refused
@@ -71,16 +76,14 @@ test('removing anything needs a second confirmation', async () => {
   );
   assert.equal(db.rows.tracks.length, live.json().courses.length);
 
-  // A confirmation given for a smaller loss does not cover a bigger one.
-  const { removalKey } = refused.json();
+  // A preview taken before someone else published is refused, confirmed or not.
+  const { version } = refused.json();
   const smaller = JSON.parse(file);
   smaller.tracks.pop();
-  const stale = (await post('/preview', smaller)).json().removalKey;
-  assert.notEqual(stale, removalKey);
-  const again = await post(`?confirmRemovals=${stale}`, data);
-  assert.equal(again.statusCode, 409);
+  assert.equal((await publish(smaller, true)).statusCode, 200);
+  const stale = await post(`?version=${version}&confirmRemovals=true`, data);
+  assert.equal(stale.statusCode, 409);
 
-  const confirmed = await post(`?confirmRemovals=${removalKey}`, data);
-  assert.equal(confirmed.statusCode, 200);
+  assert.equal((await publish(data, true)).statusCode, 200);
   assert.equal(db.rows.tracks.length, 1);
 });

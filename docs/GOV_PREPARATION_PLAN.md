@@ -181,17 +181,20 @@ Merging to `main` deploys by itself and does not migrate.
 exists, `content/prep/government.json` is still the master and every upload
 replaces all courses with its contents.
 
-| API                                                     | Who          | What it does                                                              |
-| ------------------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
-| `GET /api/admin/government-prep`                        | operator     | Live courses with topic and video counts                                  |
-| `POST /api/admin/government-prep/preview`               | operator     | What a course file would add and remove; writes nothing                   |
-| `POST /api/admin/government-prep?confirmRemovals=<key>` | operator     | Publishes the file. 409 unless the key covers exactly what is removed     |
-| `POST /api/admin/import-government-prep`                | ingest token | Same publish, from `scripts/import-government-prep.mjs`; no removal check |
+| API                                                                | Who          | What it does                                                                                       |
+| ------------------------------------------------------------------ | ------------ | -------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/government-prep`                                   | operator     | Live courses with topic and video counts                                                           |
+| `POST /api/admin/government-prep/preview`                          | operator     | What a course file would add and remove; writes nothing                                            |
+| `POST /api/admin/government-prep?version=<v>&confirmRemovals=true` | operator     | Publishes the file. 409 if the live courses changed since the preview, or a removal is unconfirmed |
+| `POST /api/admin/import-government-prep`                           | ingest token | Same publish, from `scripts/import-government-prep.mjs`; no removal check                          |
 
 The screen is `/admin/courses`. Operators are the verified emails in
 `APTUS_REVIEW_OPERATOR_EMAILS`. Every publish writes the primary database and a
 `GOVERNMENT_PREP` outbox event in one transaction, under one lock; the sync
 worker then copies the catalogue to the replica.
+
+Known limit: the removal warning counts courses, topics and videos, not reading
+links or a changed course address.
 
 **Planned, one pull request each:**
 

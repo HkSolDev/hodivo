@@ -19,9 +19,9 @@ import {
 // The course file grows with every exam, so it gets more room than other bodies.
 const bodyLimit = 5 * 1_048_576;
 
-class UnconfirmedRemoval extends Error {
+class PublishRefused extends Error {
   constructor(readonly changes: ReturnType<typeof catalogueChanges>) {
-    super('unconfirmed removal');
+    super('publish refused');
   }
 }
 
@@ -67,28 +67,31 @@ export function registerAdminGovernmentPrepRoutes(
     },
   );
 
-  // Body: a course file, which replaces every course. 409 with the new list
-  // unless ?confirmRemovals matches the removalKey of exactly what is lost.
-  app.post<{ Querystring: { confirmRemovals?: string } }>(
+  // Body: a course file, which replaces every course. ?version is the one from
+  // the preview; removing anything also needs ?confirmRemovals=true. Otherwise
+  // 409 with a fresh preview.
+  app.post<{ Querystring: { version?: string; confirmRemovals?: string } }>(
     '/api/admin/government-prep',
     post,
     async (request, reply) => {
       const errors = catalogueErrors(request.body);
       if (errors.length) return invalid(reply, errors);
       const file = request.body as GovernmentPrepFile;
+      const { version, confirmRemovals } = request.query;
       try {
         return await publishCatalogue(database, env, file, async (tx) => {
           const changes = catalogueChanges(await liveCatalogue(tx), file);
           if (
-            changes.removes &&
-            request.query.confirmRemovals !== changes.removalKey
+            changes.version !== version ||
+            (changes.removes && confirmRemovals !== 'true')
           )
-            throw new UnconfirmedRemoval(changes);
+            throw new PublishRefused(changes);
         });
       } catch (error) {
-        if (!(error instanceof UnconfirmedRemoval)) throw error;
+        if (!(error instanceof PublishRefused)) throw error;
         return reply.code(409).send({
-          error: 'This would remove live content. Check the list and confirm.',
+          error:
+            'Check the list again: the courses changed, or a removal is unconfirmed.',
           ...error.changes,
         });
       }
