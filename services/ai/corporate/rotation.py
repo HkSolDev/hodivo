@@ -106,14 +106,16 @@ def find_board(html, names, short=""):
     """The first board the page links to whose name matches the employer's: not a partner's."""
     # Initials are a weak match: trusted only for a real link, on a page naming one Workday employer.
     tenants = {t.split(".")[0].lower() for t in re.findall(r"//([A-Za-z0-9_-]+\.wd\d+)\.myworkdayjobs\.com", html)}
-    linked = re.search(rf"""href=["']https://{re.escape(short)}\.wd\d+\.myworkdayjobs\.com/""", html, re.I) if short else None
-    short = short if linked and tenants == {short} else ""
     for source, pattern in BOARD_LINKS:
         for match in re.finditer(pattern, html):
             owner = match[1].split(".")[0]  # Workday adds its data centre: "lbg.wd3"
-            named = any(alike(owner, name) for name in names) or (source == "workday" and owner.lower() == short)
-            if owner.lower() not in NOT_A_BOARD and named:
+            if owner.lower() not in NOT_A_BOARD and any(alike(owner, name) for name in names):
                 return source, "/".join(match.groups())[:100]
+    # Initials take the board from the link itself, never from other text on the page.
+    if short and tenants == {short}:
+        linked = re.search(rf"""href=["']https://({re.escape(short)}\.wd\d+)\.myworkdayjobs\.com/(?:[a-z]{{2}}-[A-Z]{{2}}/)?(?!wday/)([A-Za-z0-9_-]+)""", html, re.I)
+        if linked:
+            return "workday", "/".join(linked.groups())[:100]
     return None
 
 
