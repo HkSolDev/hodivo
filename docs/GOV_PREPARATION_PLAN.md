@@ -174,3 +174,33 @@ Merging to `main` deploys by itself and does not migrate.
   corporate roles, previous year papers and mock tests. Five items stay five.
 - Main actions use `ActionButton`, which wraps the site's button style.
 - Not built yet: "Report a problem" and "Revise".
+
+## Publishing courses (2026-12-28)
+
+**Decided:** the database becomes the master copy of courses. Until the editor
+exists, `content/prep/government.json` is still the master and every upload
+replaces all courses with its contents.
+
+| API                                                     | Who          | What it does                                                              |
+| ------------------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
+| `GET /api/admin/government-prep`                        | operator     | Live courses with topic and video counts                                  |
+| `POST /api/admin/government-prep/preview`               | operator     | What a course file would add and remove; writes nothing                   |
+| `POST /api/admin/government-prep?confirmRemovals=<key>` | operator     | Publishes the file. 409 unless the key covers exactly what is removed     |
+| `POST /api/admin/import-government-prep`                | ingest token | Same publish, from `scripts/import-government-prep.mjs`; no removal check |
+
+The screen is `/admin/courses`. Operators are the verified emails in
+`APTUS_REVIEW_OPERATOR_EMAILS`. Every publish writes the primary database and a
+`GOVERNMENT_PREP` outbox event in one transaction, under one lock; the sync
+worker then copies the catalogue to the replica.
+
+**Planned, one pull request each:**
+
+1. Edit a topic's videos and reading links on screen.
+2. Edit subjects and topics; publish or hide a course. Keys never change, so
+   students' progress survives renames.
+3. Add one new course from JSON without touching others, and download a course
+   as a backup. Then remove both replace-all APIs and, once live counts match
+   it, the course file.
+
+The upload screen must be switched off when step 1 ships, or one upload would
+overwrite screen edits.

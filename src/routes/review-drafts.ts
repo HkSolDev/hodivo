@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { AppAuth } from '../auth/auth.js';
-import { requireOperator } from '../auth/require-operator.js';
+import { operatorGuardFor } from '../auth/require-operator.js';
 import { requireIngestToken } from '../auth/require-ingest-token.js';
 import { logSecurityEvent } from '../lib/logging.js';
 import {
@@ -23,14 +23,11 @@ export function registerReviewDraftRoutes(
   auth: AppAuth | null,
   env: NodeJS.ProcessEnv = process.env,
 ): void {
-  const operatorGuard = auth
-    ? requireOperator(auth, env)
-    : async (_request: FastifyRequest, reply: FastifyReply) => {
-        reply.header('cache-control', 'no-store, private');
-        return reply.code(503).send({
-          error: 'Review operations are temporarily unavailable.',
-        });
-      };
+  const operatorGuard = operatorGuardFor(
+    auth,
+    env,
+    'Review operations are temporarily unavailable.',
+  );
 
   const originCheck = async (request: FastifyRequest, reply: FastifyReply) => {
     if (auth && request.headers.origin !== auth.options.baseURL) {

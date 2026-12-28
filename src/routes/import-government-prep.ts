@@ -13,6 +13,8 @@ export function registerImportGovernmentPrepRoute(
   env: NodeJS.ProcessEnv = process.env,
   database: PrismaClient = prisma,
 ): void {
+  // Script upload of the whole course file, with the ingest token. No preview
+  // or removal check: it trusts the caller. Retires with the course file.
   app.post(
     '/api/admin/import-government-prep',
     { onRequest: requireIngestToken(env) },

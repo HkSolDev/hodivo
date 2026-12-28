@@ -47,3 +47,28 @@ export type GovernmentCourse = {
   papers: { id: string; examKey: string; slug: string; title: string }[];
   jobs: { id: string; slug: string | null; postName: string }[];
 };
+
+// The operator's course list and upload preview (/admin/courses).
+export type CourseSummary = {
+  id: string;
+  name: string;
+  published: boolean;
+  topics: number;
+  videos: number;
+};
+export type CourseChange = {
+  id: string;
+  name: string;
+  status: 'new' | 'removed' | 'published' | 'unpublished' | 'kept';
+  published: boolean;
+  topicsAdded: number;
+  topicsRemoved: number;
+  videosAdded: number;
+  videosRemoved: number;
+};
+export type CatalogueChanges = {
+  courses: CourseChange[];
+  removes: boolean;
+  // Sent back to confirm: it covers exactly what would be lost.
+  removalKey: string;
+};

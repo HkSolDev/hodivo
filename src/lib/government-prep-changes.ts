@@ -2,6 +2,11 @@
 // file replaces the whole catalogue: a course left out of it is deleted.
 import { createHash } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/index.js';
+import type {
+  CatalogueChanges,
+  CourseChange,
+  CourseSummary,
+} from '../../lib/prep/types.js';
 import { catalogueRows, type GovernmentPrepFile } from './government-prep.js';
 
 type Rows = ReturnType<typeof catalogueRows>;
@@ -27,7 +32,7 @@ const missingFrom = (list: string[], other: string[]) => {
   return list.filter((id) => !known.has(id));
 };
 
-export function courseSummaries(rows: Rows) {
+export function courseSummaries(rows: Rows): CourseSummary[] {
   return rows.tracks.map((track) => ({
     id: track.id,
     name: courseName(track),
@@ -44,7 +49,10 @@ function courseName({ names, family, exam, branch }: Track) {
     .join(' ');
 }
 
-export function catalogueChanges(live: Rows, file: GovernmentPrepFile) {
+export function catalogueChanges(
+  live: Rows,
+  file: GovernmentPrepFile,
+): CatalogueChanges {
   const next = catalogueRows(file);
   const before = new Map(live.tracks.map((track) => [track.id, track]));
   const after = new Map(next.tracks.map((track) => [track.id, track]));
@@ -63,7 +71,7 @@ export function catalogueChanges(live: Rows, file: GovernmentPrepFile) {
       };
       const [topicsAdded, topicsRemoved] = count('topics');
       const [videosAdded, videosRemoved] = count('videos');
-      const status = !old
+      const status: CourseChange['status'] = !old
         ? 'new'
         : !now
           ? 'removed'

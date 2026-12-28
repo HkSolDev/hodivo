@@ -1,8 +1,8 @@
 // Operator-only course publishing from the /admin/courses page.
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { PrismaClient } from '../../generated/prisma/index.js';
 import type { AppAuth } from '../auth/auth.js';
-import { requireOperator } from '../auth/require-operator.js';
+import { operatorGuardFor } from '../auth/require-operator.js';
 import { createOriginGuard } from '../auth/require-session.js';
 import { prisma } from '../db.js';
 import type { GovernmentPrepFile } from '../lib/government-prep.js';
@@ -31,10 +31,11 @@ export function registerAdminGovernmentPrepRoutes(
   env: NodeJS.ProcessEnv = process.env,
   database: PrismaClient = prisma,
 ): void {
-  const operatorGuard = auth
-    ? requireOperator(auth, env)
-    : async (_request: FastifyRequest, reply: FastifyReply) =>
-        reply.code(503).send({ error: 'Course publishing is unavailable.' });
+  const operatorGuard = operatorGuardFor(
+    auth,
+    env,
+    'Course publishing is unavailable.',
+  );
   const post = {
     preHandler: operatorGuard,
     onRequest: createOriginGuard(auth),
@@ -43,6 +44,7 @@ export function registerAdminGovernmentPrepRoutes(
   const invalid = (reply: FastifyReply, errors: string[]) =>
     reply.code(400).send({ error: 'The course file has errors.', errors });
 
+  // Live courses with their topic and video counts.
   app.get(
     '/api/admin/government-prep',
     { preHandler: operatorGuard },
@@ -51,6 +53,7 @@ export function registerAdminGovernmentPrepRoutes(
     }),
   );
 
+  // Body: a course file. Returns what it would add and remove; writes nothing.
   app.post(
     '/api/admin/government-prep/preview',
     post,
@@ -64,6 +67,8 @@ export function registerAdminGovernmentPrepRoutes(
     },
   );
 
+  // Body: a course file, which replaces every course. 409 with the new list
+  // unless ?confirmRemovals matches the removalKey of exactly what is lost.
   app.post<{ Querystring: { confirmRemovals?: string } }>(
     '/api/admin/government-prep',
     post,

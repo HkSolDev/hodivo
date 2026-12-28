@@ -1,31 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import type { CatalogueChanges, CourseSummary } from '@/lib/prep/types';
 import styles from '../../advertise/advertise.module.css';
 
-export type LiveCourse = {
-  id: string;
-  name: string;
-  published: boolean;
-  topics: number;
-  videos: number;
-};
-type Change = {
-  id: string;
-  name: string;
-  status: string;
-  published: boolean;
-  topicsAdded: number;
-  topicsRemoved: number;
-  videosAdded: number;
-  videosRemoved: number;
-};
-type Preview = {
-  file: string;
-  courses: Change[];
-  removes: boolean;
-  removalKey: string;
-};
+type Preview = CatalogueChanges & { file: string };
 
 const STATUS: Record<string, string> = {
   new: 'New course',
@@ -38,7 +17,7 @@ const STATUS: Record<string, string> = {
 export function CoursePublisher({
   initialCourses,
 }: {
-  initialCourses: LiveCourse[] | null;
+  initialCourses: CourseSummary[] | null;
 }) {
   const [courses, setCourses] = useState(initialCourses);
   const [preview, setPreview] = useState<Preview | null>(null);

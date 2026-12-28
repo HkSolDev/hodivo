@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { OperatorAccessRequired } from '@/components/admin/operator-access-required';
-import { CoursePublisher, type LiveCourse } from './course-publisher';
+import type { CourseSummary } from '@/lib/prep/types';
+import { CoursePublisher } from './course-publisher';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,7 @@ export default async function AdminCoursesPage() {
   if (!cookie) return <OperatorAccessRequired />;
 
   const backend = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-  let courses: LiveCourse[] | null = null;
+  let courses: CourseSummary[] | null = null;
   try {
     const res = await fetch(`${backend}/api/admin/government-prep`, {
       headers: { cookie },
@@ -25,7 +26,7 @@ export default async function AdminCoursesPage() {
     });
     if (res.status === 401 || res.status === 403)
       return <OperatorAccessRequired />;
-    if (res.ok) courses = (await res.json()).courses as LiveCourse[];
+    if (res.ok) courses = (await res.json()).courses as CourseSummary[];
   } catch {
     // Shown below: the list could not be loaded.
   }

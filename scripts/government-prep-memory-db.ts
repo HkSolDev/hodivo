@@ -8,14 +8,14 @@ import type {
   PrismaClient,
 } from '../generated/prisma/index.js';
 
-const event = { entityType: 'GOVERNMENT_PREP', entityId: 'catalogue' };
+type Event = { entityType: string; entityId: string };
 
 export function memoryDb() {
   const tracks: GovernmentPrepTrack[] = [];
   const subjects: GovernmentPrepSubject[] = [];
   const topics: GovernmentPrepTopic[] = [];
   const videos: GovernmentPrepVideo[] = [];
-  const events: (typeof event)[] = [];
+  const events: Event[] = [];
   const calls: string[] = [];
   const table = <T>(rows: T[]) => ({
     createMany: ({ data }: { data: T[] }) =>
@@ -50,7 +50,7 @@ export function memoryDb() {
     governmentPrepTopic: table(topics),
     governmentPrepVideo: table(videos),
     syncOutbox: {
-      create: ({ data }: { data: typeof event }) => {
+      create: ({ data }: { data: Event }) => {
         calls.push('outbox');
         events.push(data);
       },
