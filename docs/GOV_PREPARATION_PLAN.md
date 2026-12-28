@@ -94,3 +94,14 @@ No match or no evidence means no claim.
 - **Report a problem:** one table for videos, questions and topics, storing the
   item's id, a reason and an optional note. No sign-in or personal details.
 - **Revise:** seven days after a topic is marked done, saved in the browser.
+
+## Course page
+
+- `/prepare/government/<family>/<exam>/<branch>`, leaving out parts a course
+  lacks. The first one is `/prepare/government/gate/electrical`.
+- Reuses the corporate styles, progress bar, done button and video player. A
+  subject counts as done when all its topics are.
+- To preview a draft locally, run the web server with `GOV_PREP_PREVIEW_TOKEN`
+  set to the API's ingest token. Production builds ignore it.
+- Not built yet: the /prepare hub, the menu entry, "Report a problem" and
+  "Revise".

@@ -563,3 +563,20 @@
     width: 100%;
   }
 }
+
+/* Government preparation: one clear block for each topic. */
+.gov-prep-topic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(127, 127, 127, 0.25);
+}
+.gov-prep-topic h3,
+.gov-prep-topic p {
+  margin: 0;
+}
+.gov-prep-topic > div {
+  width: 100%;
+}

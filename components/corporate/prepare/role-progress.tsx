@@ -17,9 +17,11 @@ export function RoleProgressNote({ roleId }: { roleId: string }) {
 export function RoleProgressBar({
   roleId,
   stageKeys,
+  unit = 'stage',
 }: {
   roleId: string;
   stageKeys: string[];
+  unit?: string;
 }) {
   const { items } = useStoredList(DONE_KEY);
   const total = stageKeys.length;
@@ -31,7 +33,7 @@ export function RoleProgressBar({
   return (
     <div className="corp-prep-progress">
       <p className="corp-prep-progress-text">
-        {done} of {plural(total, 'stage')} done
+        {done} of {plural(total, unit)} done
       </p>
       <div
         className="corp-prep-bar"
@@ -51,11 +53,13 @@ export function StageNumber({
   entryKey,
   number,
 }: {
-  entryKey: string;
+  // A list means the number is done only when every entry in it is.
+  entryKey: string | string[];
   number: number;
 }) {
   const { items } = useStoredList(DONE_KEY);
-  const isDone = items.includes(entryKey);
+  const keys = [entryKey].flat();
+  const isDone = keys.length > 0 && keys.every((key) => items.includes(key));
   return (
     <span
       className={
