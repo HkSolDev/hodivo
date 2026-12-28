@@ -300,7 +300,7 @@ def main(argv=None):
                 chosen = fresh[:max(0, args.per_company)]
             print(f"{company['name']}: {len(postings)} read, checking {len(chosen)}")
             # A source that returns nothing must show in the report, not pass as a quiet run.
-            if company.get("source") != "page" and not postings:
+            if company.get("source") not in ("page", "workday") and not postings:
                 skipped.append(f"{company['name']}: the job board returned no jobs")
         except Exception as err:
             msg = f"{company['name']}: source read failed ({err})"
@@ -366,7 +366,8 @@ def main(argv=None):
                 apply_url = cleaned["applyUrl"]
                 link_key = (apply_url, source, company["board"], cleaned["employerJobId"])
                 if link_key not in link_cache:
-                    link_cache[link_key] = (True, "") if source == "page" else check_apply_link(
+                    # A Workday page opens even for a closed job; its record was just read instead.
+                    link_cache[link_key] = (True, "") if source in ("page", "workday") else check_apply_link(
                         apply_url, company["domains"], company["board"], cleaned["employerJobId"], source=source)
                 ok, link_reason = link_cache[link_key]
                 if not ok:

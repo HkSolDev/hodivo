@@ -75,13 +75,14 @@ def check_public(host):
 
 # How an employer's own page points at its hiring board.
 BOARD_LINKS = (
-    ("greenhouse", r"(?:job-)?boards(?:-api)?\.greenhouse\.io/(?:v1/boards/|embed/job_board(?:/js)?\?for=)?([A-Za-z0-9_-]+)"),
+    ("greenhouse", r"(?:job-)?boards(?:-api)?(?:\.eu)?\.greenhouse\.io/(?:v1/boards/|embed/job_board(?:/js)?\?for=)?([A-Za-z0-9_-]+)"),
     ("workable", r"apply\.workable\.com/(?:api/v1/widget/accounts/)?([A-Za-z0-9_-]+)"),
     ("lever", r"(?:jobs\.lever\.co|api\.lever\.co/v0/postings)/([A-Za-z0-9_-]+)"),
     ("ashby", r"(?:jobs\.ashbyhq\.com|api\.ashbyhq\.com/posting-api/job-board)/([A-Za-z0-9_-]+)"),
     ("recruitee", r"//([a-z0-9-]+)\.recruitee\.com"),
+    ("workday", r"//([a-z0-9_-]+\.wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?(?!wday/)([A-Za-z0-9_-]+)"),
 )
-BOARD_HOSTS = ("greenhouse.io", "workable.com", "keka.com", "lever.co", "ashbyhq.com", "recruitee.com")
+BOARD_HOSTS = ("greenhouse.io", "workable.com", "keka.com", "lever.co", "ashbyhq.com", "recruitee.com", "myworkdayjobs.com")
 NOT_A_BOARD = {"embed", "api", "v1", "www", "cdn", "app", "assets", "j"}
 
 
@@ -104,12 +105,20 @@ def domain_label(host):
     return labels[-3] if len(labels) > 2 and labels[-2] in ("co", "com", "org", "net") else labels[-2]
 
 
-def find_board(html, names):
+def initials(name):
+    """"Lloyds Banking Group" is "lbg" on Workday. Two letters would match too much."""
+    letters = "".join(word[0] for word in re.findall(r"[A-Za-z0-9]+", name)).casefold()
+    return letters if len(letters) >= 3 else ""
+
+
+def find_board(html, names, short=""):
     """The first board the page links to whose name matches the employer's: not a partner's."""
     for source, pattern in BOARD_LINKS:
         for match in re.finditer(pattern, html):
-            if match[1].lower() not in NOT_A_BOARD and any(alike(match[1], name) for name in names):
-                return source, match[1][:63]
+            owner = match[1].split(".")[0]  # Workday adds its data centre: "lbg.wd3"
+            named = any(alike(owner, name) for name in names) or (source == "workday" and owner.lower() == short)
+            if owner.lower() not in NOT_A_BOARD and named:
+                return source, "/".join(match.groups())[:100]
     return None
 
 
@@ -147,11 +156,12 @@ def confirm(company, fetch=download, read_board=fetch_board):
     # The AI's name for the employer must be the one its website goes by.
     if not alike(company["name"], label):
         return None
-    found = find_board(html, (label,))
+    found = find_board(html, (label,), initials(company["name"]))
     if found:
         feed = {**company, "source": found[0], "board": found[1]}
         try:
-            if read_board(feed):
+            # Workday returns only recent jobs, so a quiet week is still a good board.
+            if read_board(feed) or feed["source"] == "workday":
                 return feed
         except Exception:
             pass  # an unreadable board still leaves the page itself to try

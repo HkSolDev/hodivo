@@ -60,6 +60,9 @@ def run_publishing(args):
         run_main([*args, "--publish"])
 
 
+from services.ai.corporate import rotation, workday
+
+
 class RunnerFallbackTests(unittest.TestCase):
     def test_empty_extraction_falls_back(self):
         def fake(runner, prompt):
@@ -1115,6 +1118,67 @@ class RotationTests(unittest.TestCase):
             return answer
 
         self.assertEqual((patient(call, waits.append), waits), ("ok", [5]))
+
+
+class WorkdayTests(unittest.TestCase):
+    URL = "https://lbg.wd3.myworkdayjobs.com/LBG_Careers/job/Leeds/Analyst_168055-2"
+
+    def info(self, **over):
+        return {"title": "Analyst", "jobDescription": "<p>Work</p>", "location": "Leeds", "startDate": "2026-12-26",
+                "jobReqId": "168055", "externalUrl": self.URL, "country": {"descriptor": "United Kingdom"},
+                "canApply": True, "posted": True, **over}
+
+    def request(self, info, robots="User-agent: *\nAllow: /LBG_Careers/\n"):
+        def answer(url, body=None):
+            if url.endswith("robots.txt"):
+                return robots
+            if body is None:
+                return json.dumps({"jobPostingInfo": info})
+            rows = [{"externalPath": "/job/Leeds/Analyst_168055-2", "postedOn": "Posted 2 Days Ago"},
+                    {"externalPath": "/job/Leeds/Old_1", "postedOn": "Posted 30+ Days Ago"}]
+            return json.dumps({"total": 2, "jobPostings": rows})
+        return answer
+
+    def read(self, **kwargs):
+        return workday.fetch("lbg.wd3/LBG_Careers", self.request(**kwargs), sleep=lambda _: None)
+
+    def test_reads_recent_open_jobs_only(self):
+        jobs = self.read(info=self.info())
+        self.assertEqual([(j["employerJobId"], j["location"], j["postedDate"], j["url"]) for j in jobs],
+                         [("168055", "Leeds, United Kingdom", "2026-12-26", self.URL)])
+        self.assertEqual(self.read(info=self.info(canApply=False)), [])
+        self.assertEqual(self.read(info=self.info(endDate="2020-01-01")), [])
+
+    def test_robots_rules_close_the_board(self):
+        with self.assertRaisesRegex(ValueError, "robots"):
+            self.read(info=self.info(), robots="User-agent: *\nDisallow: /LBG_Careers/\n")
+
+    def test_apply_address_must_be_this_job_on_this_board(self):
+        check = lambda url, board="lbg.wd3/LBG_Careers": apply_url_matches_job(url, ["x.com"], board, "168055", "workday")
+        self.assertEqual(check(self.URL), "")
+        self.assertTrue(check(self.URL.replace("168055", "1680550")))
+        self.assertTrue(check(self.URL, "other.wd3/LBG_Careers"))
+
+    def test_closed_job_answers(self):
+        def refuse(code, body=b"{}"):
+            def answer(url, data=None):
+                if url.endswith("robots.txt"):
+                    return ""
+                raise urllib.error.HTTPError(url, code, "x", {}, io.BytesIO(body))
+            return answer
+        self.assertTrue(workday.gone(self.URL, refuse(404)))
+        self.assertTrue(workday.gone(self.URL, refuse(403, b'{"errorCode": "S22"}')))
+        self.assertIsNone(workday.gone(self.URL, refuse(403, b"blocked")))
+        self.assertIsNone(workday.gone(self.URL, refuse(429)))
+        self.assertFalse(workday.gone(self.URL, self.request(self.info())))
+
+    def test_boards_found_on_the_employers_page(self):
+        page = '<a href="https://lbg.wd3.myworkdayjobs.com/en-US/lbg_Careers">x</a>'
+        self.assertEqual(rotation.find_board(page, ("lloydsbankinggroup",), rotation.initials("Lloyds Banking Group")),
+                         ("workday", "lbg.wd3/lbg_Careers"))
+        self.assertIsNone(rotation.find_board(page, ("acme",), rotation.initials("Acme")))
+        eu = '<a href="https://job-boards.eu.greenhouse.io/autotrader/jobs/1">x</a>'
+        self.assertEqual(rotation.find_board(eu, ("autotrader",)), ("greenhouse", "autotrader"))
 
 
 class DeadListingTests(unittest.TestCase):
