@@ -16,10 +16,15 @@ TRIES = 12  # home pages opened per city, so one city cannot take the whole run
 CAREERS = re.compile(r"career|jobs?\b|join[- ]?us|work[- ]with[- ]us|vacanc|vacature|karriere|carri[eè]re|emploi|recrut|"
                      r"lavora|posizioni|empleo|trabaj|carreira|vagas|kariera|praca|jobb|採用|招聘|채용", re.I)
 
+# Wikidata marks "NL" as outdated on the country Dutch cities point to, so it is named outright.
+COUNTRY_ITEMS = {"NL": "wd:Q55"}
+
 
 def companies(country, city, request=None):
     """(name, website) for firms headquartered in the city. City and country are our own lists' words."""
-    query = (f'SELECT DISTINCT ?cLabel ?site WHERE {{ ?country wdt:P297 "{country}". '
+    item = COUNTRY_ITEMS.get(country)
+    where = f"VALUES ?country {{ {item} }}" if item else f'?country wdt:P297 "{country}".'
+    query = (f'SELECT DISTINCT ?cLabel ?site WHERE {{ {where} '
              f'?city rdfs:label "{city}"@en; wdt:P17 ?country. ?c wdt:P159 ?city; wdt:P856 ?site; wdt:P452 ?industry. '
              'FILTER NOT EXISTS { ?c wdt:P576 ?closed } '
              'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } LIMIT 2000')
