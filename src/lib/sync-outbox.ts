@@ -23,6 +23,7 @@ export type OutboxEntityType =
   | 'ADVERTISER'
   | 'CORPORATE_COMPANY'
   | 'CORPORATE_ROLE'
+  | 'PREP_PROGRESS'
   | 'GOVERNMENT_PREP';
 const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'SOURCE',
@@ -34,6 +35,7 @@ const ALL_OUTBOX_ENTITY_TYPES: readonly OutboxEntityType[] = [
   'ADVERTISER',
   'CORPORATE_COMPANY',
   'CORPORATE_ROLE',
+  'PREP_PROGRESS',
   'GOVERNMENT_PREP',
 ];
 
@@ -117,6 +119,7 @@ function toOutboxSyncEvent(
     entityType === 'ADVERTISER' ||
     entityType === 'CORPORATE_COMPANY' ||
     entityType === 'CORPORATE_ROLE' ||
+    entityType === 'PREP_PROGRESS' ||
     entityType === 'GOVERNMENT_PREP'
   )
     return { entityType, entityId };
@@ -139,6 +142,7 @@ function toOutboxEntityType(value: string): OutboxEntityType {
     value === 'ADVERTISER' ||
     value === 'CORPORATE_COMPANY' ||
     value === 'CORPORATE_ROLE' ||
+    value === 'PREP_PROGRESS' ||
     value === 'GOVERNMENT_PREP'
   ) {
     return value;

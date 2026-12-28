@@ -37,6 +37,7 @@ model AuthUser {
   adDrafts      AdDraft[]
   adCampaigns   AdCampaign[]
   savedJobs     SavedJob[]
+  prepProgress  PrepProgress[]
   appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
   notificationDeliveries NotificationDelivery[]
@@ -320,6 +321,18 @@ model RecruitmentUpdatePost {
 model JobsListingRevision {
   singleton Boolean @id @default(true)
   revision  String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+}
+
+model PrepProgress {
+  authUserId String
+  authUser   AuthUser @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  // Catalogue imports replace content rows, and corporate stages share these keys.
+  courseId   String
+  itemId     String
+  done       Boolean
+  updatedAt  DateTime @updatedAt
+
+  @@id([authUserId, courseId, itemId])
 }
 
 // Account-owned saved jobs shortlist, independent of profile completion.

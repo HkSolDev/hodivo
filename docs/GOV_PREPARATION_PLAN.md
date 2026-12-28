@@ -104,6 +104,22 @@ No match or no evidence means no claim.
 - The maths notes are sample wording. Check all content before it goes to
   production; warnings come from university teaching pages, not from students.
 
+## Saved progress
+
+- One `PrepProgress` table for government topics and corporate role stages,
+  linked to the account and deleted with it.
+- Keyed by course and item IDs, not linked to topic rows: each content import
+  replaces those rows and would otherwise wipe everyone's ticks.
+- An untick is stored as `done=false`, so importing ticks made while signed out
+  can't bring it back. The import only adds rows that are missing.
+- Read from the primary, like saved jobs, so a fresh tick never looks lost. The
+  replica gets a copy through the outbox.
+- Limits: 500 items per import, 5,000 per account.
+- Routes: `GET /api/progress?courseId=`, `PUT /api/progress/:courseId/:itemId`,
+  `POST /api/progress/import`. All need sign-in.
+- Not built yet: the tracker screen, the sign-in line and the privacy page.
+- Known gap: mock test attempts keep the user ID as text, not a database link.
+
 ## Course page
 
 - `/prepare/government/<family>/<exam>/<branch>`, leaving out parts a course

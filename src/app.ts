@@ -62,6 +62,7 @@ import {
   registerRazorpayTestWebhook,
 } from './routes/razorpay-test-webhook.js';
 import { registerAdDraftRoutes } from './routes/ad-drafts.js';
+import { registerPrepProgressRoutes } from './routes/prep-progress.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
 import { readAuthConfig } from './auth/config.js';
@@ -179,6 +180,7 @@ export function buildApp(
   registerProfileRoutes(app, appAuth);
   registerInterestsRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
+  registerPrepProgressRoutes(app, appAuth);
   registerAdDraftRoutes(app, appAuth);
   registerAdCampaignRoutes(app, appAuth);
   registerAdminAdCampaignRoutes(app, appAuth, env);
