@@ -4,12 +4,10 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
-import socket
 import urllib.parse
 
-from services.ai.automation.collect.public_fetch import public_address
 from services.ai.corporate.feed import fetch_board
-from services.ai.corporate.pages import download
+from services.ai.corporate.pages import check_public, download
 from services.ai.corporate.runners import ask, search_codex, search_kiro
 
 CITIES_PATH = Path(__file__).with_name("cities.json")
@@ -66,13 +64,6 @@ def in_city(location, city):
     return any(re.search(rf"\b{re.escape(name)}\b", location, re.I) for name in (city, *ALIASES.get(city, ())))
 
 
-def check_public(host):
-    """Raise unless every address of the host is on the public internet."""
-    addresses = [info[4][0] for info in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)]
-    if not addresses or not all(public_address(a) for a in addresses):
-        raise ValueError("host is not public")
-
-
 # How an employer's own page points at its hiring board.
 BOARD_LINKS = (
     ("greenhouse", r"(?:job-)?boards(?:-api)?(?:\.eu)?\.greenhouse\.io/(?:v1/boards/|embed/job_board(?:/js)?\?for=)?([A-Za-z0-9_-]+)"),
@@ -113,6 +104,10 @@ def initials(name):
 
 def find_board(html, names, short=""):
     """The first board the page links to whose name matches the employer's: not a partner's."""
+    # Initials are a weak match: trusted only for a real link, on a page naming one Workday employer.
+    tenants = {t.split(".")[0].lower() for t in re.findall(r"//([A-Za-z0-9_-]+\.wd\d+)\.myworkdayjobs\.com", html)}
+    linked = re.search(rf"""href=["']https://{re.escape(short)}\.wd\d+\.myworkdayjobs\.com/""", html, re.I) if short else None
+    short = short if linked and tenants == {short} else ""
     for source, pattern in BOARD_LINKS:
         for match in re.finditer(pattern, html):
             owner = match[1].split(".")[0]  # Workday adds its data centre: "lbg.wd3"

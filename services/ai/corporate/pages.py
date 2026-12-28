@@ -6,11 +6,13 @@ import hashlib
 from html.parser import HTMLParser
 import json
 import re
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
 
+from services.ai.automation.collect.public_fetch import public_address
 from services.ai.corporate.checks import _parse_date, allowed_url, apply_url_matches_job, clean_source_url, quote_in_text
 from services.ai.corporate.extract import load_section_quotes
 from services.ai.corporate.feed import USER_AGENT, _iso_date, html_to_text, patient
@@ -22,6 +24,13 @@ class UnmatchedLargePage(ValueError):
     pass
 
 
+def check_public(host):
+    """Raise unless every address of the host is on the public internet."""
+    addresses = [info[4][0] for info in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)]
+    if not addresses or not all(public_address(a) for a in addresses):
+        raise ValueError("host is not public")
+
+
 class _Redirect(urllib.request.HTTPRedirectHandler):
     def __init__(self, domains, robots=None):
         self.domains, self.robots = domains, robots
@@ -30,12 +39,14 @@ class _Redirect(urllib.request.HTTPRedirectHandler):
         url = urllib.parse.urljoin(req.full_url, newurl)
         if not allowed_url(url, self.domains, source="page") or (self.robots and not self.robots(url)):
             raise urllib.error.URLError("redirect not allowed")
+        check_public(urllib.parse.urlsplit(url).hostname)  # a subdomain may point inside our network
         return super().redirect_request(req, fp, code, msg, headers, url)
 
 
 def _read(url, domains, timeout, robots=None):
     if not allowed_url(url, domains, source="page"):
         raise ValueError("page URL not allowed")
+    check_public(urllib.parse.urlsplit(url).hostname)
     opener = urllib.request.build_opener(_Redirect(domains, robots))
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with patient(lambda: opener.open(req, timeout=timeout)) as response:

@@ -1192,6 +1192,8 @@ class WorkdayTests(unittest.TestCase):
         self.assertEqual(rotation.find_board(page, ("lloydsbankinggroup",), rotation.initials("Lloyds Banking Group")),
                          ("workday", "lbg.wd3/lbg_Careers"))
         self.assertIsNone(rotation.find_board(page, ("acme",), rotation.initials("Acme")))
+        partner = page + '<a href="https://other.wd1.myworkdayjobs.com/Jobs">y</a>'
+        self.assertIsNone(rotation.find_board(partner, ("lloydsbankinggroup",), "lbg"))
         eu = '<a href="https://job-boards.eu.greenhouse.io/autotrader/jobs/1">x</a>'
         self.assertEqual(rotation.find_board(eu, ("autotrader",)), ("greenhouse", "autotrader"))
 
