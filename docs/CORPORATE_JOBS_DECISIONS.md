@@ -422,3 +422,11 @@ The owner asked for it to run on its own and publish.
 The Netherlands found no firms: Wikidata marks "NL" as outdated on the country
 that Dutch cities point to, so that country item (Q55) is named outright. Outdated
 codes are not accepted in general: they could match former or wrong countries.
+
+## 28 December 2026: AGY as a backup
+
+AGY backs up reading and checking, after Codex and Kiro and before the paid
+Gemini key. Tested on the server with `--sandbox` and fake data: reads outside its
+folder, shell commands, file writes and a page fetch were refused; a file inside
+its folder was readable and web search worked. So it only runs from an empty
+folder. Its models and the Gemini key count as one family for checking.
