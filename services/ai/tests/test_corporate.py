@@ -1077,10 +1077,14 @@ class RotationTests(unittest.TestCase):
         from services.ai.corporate import rotation
         company = {"careersUrl": "https://a.io/careers", "domains": ["a.io"], "source": "page", "board": "a-io"}
         page = lambda html: (lambda url, domains: (html, url))
+        company = {**company, "name": "Acme", "careersUrl": "https://acme.io/careers", "domains": ["acme.io"]}
+        partner = '<a href="https://jobs.lever.co/partner/1">Acme partners</a>'
+        self.assertEqual(rotation.confirm(company, page(partner), lambda c: [1])["source"], "page")
+        self.assertIsNone(rotation.confirm({**company, "name": "Globex"}, page("<p>Jobs</p>"), lambda c: [1]))
         found = rotation.confirm(company, page('<a href="https://jobs.lever.co/acme/1">x</a>'), lambda c: [1])
         self.assertEqual((found["source"], found["board"], found["careersUrl"]), ("lever", "acme", company["careersUrl"]))
-        self.assertEqual(rotation.find_board('src="https://boards.greenhouse.io/embed/job_board/js?for=acme"'), ("greenhouse", "acme"))
-        self.assertEqual(rotation.confirm(company, page("<p>Jobs</p>"), lambda c: [1])["source"], "page")
+        self.assertEqual(rotation.find_board('src="https://boards.greenhouse.io/embed/job_board/js?for=acme"', ("Acme",)), ("greenhouse", "acme"))
+        self.assertEqual(rotation.confirm(company, page("<p>Acme jobs</p>"), lambda c: [1])["source"], "page")
 
     def test_open_feeds_and_their_links(self):
         from services.ai.corporate.checks import allowed_url, apply_url_matches_job
@@ -1107,6 +1111,31 @@ class RotationTests(unittest.TestCase):
             return answer
 
         self.assertEqual((patient(call, waits.append), waits), ("ok", [5]))
+
+
+class DeadListingTests(unittest.TestCase):
+    def test_the_source_decides_and_silence_does_not(self):
+        import urllib.error
+        from services.ai.corporate.dead import is_gone
+        feed = lambda c: [{"url": "https://jobs.lever.co/acme/1"}]
+        self.assertFalse(is_gone("https://jobs.lever.co/acme/1", {}, read_board=feed))
+        self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=feed))
+        self.assertIsNone(is_gone("https://jobs.lever.co/acme/2", {}, read_board=lambda c: []))
+        error = lambda code: (lambda url, domains: (_ for _ in ()).throw(urllib.error.HTTPError(url, code, "", {}, None)))
+        self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=error(404)))
+        self.assertIsNone(is_gone("https://a.io/jobs/7", {}, fetch=error(429)))
+        self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>This position has been filled</p>", u)))
+        self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>All jobs</p>", "https://a.io/careers")))
+        self.assertFalse(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>Engineer</p>", u)))
+
+    def test_two_misses_and_no_mass_removal(self):
+        from services.ai.corporate.dead import confirmed_gone
+        results = [("a", True), ("b", False), ("c", False), ("d", False)]
+        gone, misses = confirmed_gone(results, {})
+        self.assertEqual((gone, misses), ([], {"a": 1}))
+        self.assertEqual(confirmed_gone(results, misses)[0], ["a"])
+        everything = [(slug, True) for slug in "abcd"]
+        self.assertEqual(confirmed_gone(everything, {slug: 1 for slug in "abcd"})[0], [])
 
 
 if __name__ == "__main__":

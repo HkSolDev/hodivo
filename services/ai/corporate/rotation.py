@@ -67,10 +67,25 @@ BOARD_HOSTS = ("greenhouse.io", "workable.com", "keka.com", "lever.co", "ashbyhq
 NOT_A_BOARD = {"embed", "api", "v1", "www", "cdn", "app", "assets", "j"}
 
 
-def find_board(html):
+def _squash(value):
+    return "".join(c for c in value.casefold() if c.isalnum())
+
+
+def alike(one, other):
+    one, other = _squash(one), _squash(other)
+    return min(len(one), len(other)) >= 3 and (one in other or other in one)
+
+
+def domain_label(host):
+    labels = host.split(".")
+    return labels[-3] if len(labels) > 2 and labels[-2] in ("co", "com", "org", "net") else labels[-2]
+
+
+def find_board(html, names):
+    """The first board the page links to whose name matches the employer's: not a partner's."""
     for source, pattern in BOARD_LINKS:
         for match in re.finditer(pattern, html):
-            if match[1].lower() not in NOT_A_BOARD:
+            if match[1].lower() not in NOT_A_BOARD and any(alike(match[1], name) for name in names):
                 return source, match[1][:63]
     return None
 
@@ -105,7 +120,11 @@ def confirm(company, fetch=download, read_board=fetch_board):
         html, _ = fetch(company["careersUrl"], company["domains"])
     except Exception:
         return None
-    found = find_board(html)
+    label = domain_label(company["domains"][0])
+    # The AI's name for the employer must be the one the website goes by.
+    if not (alike(company["name"], label) or _squash(company["name"]) in _squash(html)):
+        return None
+    found = find_board(html, (label, company["name"]))
     if found:
         feed = {**company, "source": found[0], "board": found[1]}
         try:

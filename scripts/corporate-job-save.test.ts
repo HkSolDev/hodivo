@@ -142,3 +142,30 @@ await test('the read copy is locked before reading, and drops deleted rows', asy
   await sync();
   assert.deepEqual(calls, ['lock', 'read', 'dropJobs', 'dropCompany']);
 });
+
+await test('the gone endpoint needs the token and closes each slug', async () => {
+  const token = 'a'.repeat(32);
+  const closed: string[] = [];
+  const app = Fastify();
+  registerCorporateIngestRoute(
+    app,
+    { INGEST_TOKEN: token },
+    undefined,
+    (slug) =>
+      Promise.resolve(
+        (closed.push(slug), { outcome: 'rejected', errors: ['slug'] }),
+      ),
+  );
+  const send = (authorization?: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/internal/corporate-jobs/gone',
+      headers: authorization ? { authorization } : {},
+      payload: { jobs: [{ slug: 'dev-acme' }, { slug: 7 }] },
+    });
+  assert.equal((await send()).statusCode, 401);
+  const reply = await send(`Bearer ${token}`);
+  assert.equal(reply.statusCode, 200);
+  assert.deepEqual(closed, ['dev-acme']);
+  await app.close();
+});

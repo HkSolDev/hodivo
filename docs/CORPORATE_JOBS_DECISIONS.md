@@ -382,3 +382,10 @@ The owner asked for it to run on its own and publish.
   requests" answer is retried once.
 - The header logo on corporate pages goes to `/corporate/jobs`, not the
   government home page (owner, 28 December 2026).
+- Dead listings (28 December 2026, owner): every run rechecks each live job at
+  its source. A feed that no longer lists it, a 404, a redirect back to the list
+  or a "position filled" note counts as missing; two checks in a row take the job
+  down through `/api/internal/corporate-jobs/gone`. No answer proves nothing, and
+  if most jobs look gone at once, none is removed.
+- A board is used only if its name matches the employer's website or name, and
+  the AI's company name must appear there.
