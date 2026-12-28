@@ -75,9 +75,12 @@ export function StageNumber({
 export function StageDoneButton({
   entryKey,
   stageTitle,
+  className,
 }: {
   entryKey: string;
   stageTitle: string;
+  // Replaces the corporate look where another button style is wanted.
+  className?: string;
 }) {
   const { items, toggle } = useStoredList(DONE_KEY);
   const isDone = items.includes(entryKey);
@@ -87,9 +90,10 @@ export function StageDoneButton({
       <button
         type="button"
         className={
-          isDone
+          className ??
+          (isDone
             ? 'corp-button corp-prep-done-btn is-done'
-            : 'corp-button corp-button-quiet corp-prep-done-btn'
+            : 'corp-button corp-button-quiet corp-prep-done-btn')
         }
         aria-pressed={isDone}
         aria-label={

@@ -70,6 +70,25 @@ function isTypingModeActive(pathname: string, modeHref: string): boolean {
   );
 }
 
+// One "Prepare" entry holds every way to study, so the bar stays at five.
+export const PREPARE_MODES: readonly NavModeItem[] = [
+  {
+    href: '/prepare/government',
+    label: 'Government Exams',
+    description: 'Syllabus, videos and practice by exam',
+  },
+  {
+    href: '/corporate/prepare',
+    label: 'Corporate Roles',
+    description: 'Learning paths for company jobs',
+  },
+  ...PAPER_MODES,
+];
+
+function isPrepareModeActive(pathname: string, modeHref: string): boolean {
+  return pathname === modeHref || pathname.startsWith(`${modeHref}/`);
+}
+
 export function isPaperModeActive(pathname: string, modeHref: string): boolean {
   if (modeHref === '/mock-tests') {
     return pathname === '/mock-tests' || pathname.startsWith('/mock-tests/');
@@ -112,8 +131,8 @@ const destinations = [
     ),
   },
   {
-    href: '/papers',
-    label: 'Papers',
+    href: '/prepare',
+    label: 'Prepare',
     wideSuffix: '',
     icon: (
       <>
@@ -201,8 +220,8 @@ export function resolveActiveNavHref(
   ) {
     return '/';
   }
-  if (safePath === '/mock-tests' || safePath.startsWith('/mock-tests/')) {
-    return '/papers';
+  if (/^\/(papers|mock-tests)(\/|$)/.test(safePath)) {
+    return '/prepare';
   }
   return destinations.find(
     ({ href }) => safePath === href || safePath.startsWith(`${href}/`),
@@ -449,7 +468,7 @@ function NavDisclosureMenu({
 // Only job pages say which jobs someone is after; privacy, sign-in and the like
 // leave the last answer alone.
 const GOVERNMENT_PATH =
-  /^\/($|(jobs|exam-updates|results|papers|mock-tests|typing)(\/|$))/;
+  /^\/($|(jobs|exam-updates|results|papers|mock-tests|prepare|typing)(\/|$))/;
 
 function sectionForPathname(
   pathname: string,
@@ -534,17 +553,17 @@ export function PrimaryNavigation() {
           );
         }
 
-        if (href === '/papers') {
+        if (href === '/prepare') {
           return (
             <NavDisclosureMenu
               key={href}
-              id="nav-papers-menu"
-              ariaLabel="Papers menu"
-              menuLabel="Papers and mock tests"
+              id="nav-prepare-menu"
+              ariaLabel="Prepare menu"
+              menuLabel="Ways to prepare"
               pathname={pathname}
               active={active === href}
-              modes={PAPER_MODES}
-              isModeActive={isPaperModeActive}
+              modes={PREPARE_MODES}
+              isModeActive={isPrepareModeActive}
               icon={icon}
               label={label}
             />

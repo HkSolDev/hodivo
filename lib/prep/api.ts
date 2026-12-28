@@ -21,17 +21,22 @@ async function read<T>(path: string): Promise<T | null> {
   return (await response.json()) as T;
 }
 
-// The address is family/exam/branch, leaving out the parts a course lacks.
-export async function readCourseAt(path: string[]) {
+export async function readCourses() {
   const list = await read<{
     courses: {
       id: string;
+      names: Record<string, string>;
       family: string;
       exam: string | null;
       branch: string | null;
     }[];
   }>('');
-  const course = list?.courses.find(
+  return list?.courses ?? [];
+}
+
+// The address is family/exam/branch, leaving out the parts a course lacks.
+export async function readCourseAt(path: string[]) {
+  const course = (await readCourses()).find(
     ({ family, exam, branch }) =>
       [family, exam, branch].filter(Boolean).join('/') === path.join('/'),
   );

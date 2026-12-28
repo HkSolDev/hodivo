@@ -103,5 +103,10 @@ No match or no evidence means no claim.
   subject counts as done when all its topics are.
 - To preview a draft locally, run the web server with `GOV_PREP_PREVIEW_TOKEN`
   set to the API's ingest token. Production builds ignore it.
-- Not built yet: the /prepare hub, the menu entry, "Report a problem" and
-  "Revise".
+- Two views: Study and Syllabus (`?view=syllabus`). The syllabus is shown from
+  our stored official text, with a small source link.
+- Learn first, practise after. "Get started" goes to the first unfinished topic.
+- The menu entry "Prepare" replaces "Papers" and holds government exams,
+  corporate roles, previous year papers and mock tests. Five items stay five.
+- Main actions use `ActionButton`, which wraps the site's button style.
+- Not built yet: "Report a problem" and "Revise".

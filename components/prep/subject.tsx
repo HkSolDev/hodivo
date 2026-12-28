@@ -1,10 +1,11 @@
-import Link from 'next/link';
 import { StageDoneButton } from '@/components/corporate/prepare/role-progress';
 import { StageVideo } from '@/components/corporate/prepare/stage-video';
+import { ActionButton } from '@/components/ui/action-button';
 import { stageDoneKey } from '@/lib/corporate/prepare';
+import { officialText } from '@/lib/prep/progress';
 import type { PrepSubject as Subject } from '@/lib/prep/types';
 
-type Part = Pick<Subject, 'videos' | 'practiceSets' | 'reading'>;
+type Part = Pick<Subject, 'videos' | 'reading'>;
 type Reading = { title: string; source: string; url: string };
 
 const LANGUAGES: Record<string, string> = {
@@ -13,16 +14,8 @@ const LANGUAGES: Record<string, string> = {
   en: 'English',
 };
 
-// Videos, then reading, then practice. A part with nothing in it is not shown.
-function Material({
-  part,
-  examKey,
-  practiceLabel,
-}: {
-  part: Part;
-  examKey: string | null;
-  practiceLabel: string;
-}) {
+// Videos then reading. A part with nothing in it is not shown.
+function Material({ part }: { part: Part }) {
   const reading = part.reading as Reading[];
   return (
     <>
@@ -50,33 +43,38 @@ function Material({
             {reading.map((link) => (
               <li key={link.url}>
                 <a href={link.url} target="_blank" rel="noopener noreferrer">
-                  {link.title} · {link.source}
+                  <span className="corp-prep-link-title">{link.title}</span>
+                  <span className="corp-prep-link-source">{link.source} ↗</span>
                 </a>
               </li>
             ))}
           </ul>
         </div>
       )}
-      {examKey &&
-        part.practiceSets.map((set) => (
-          <p key={set.setSlug}>
-            <Link
-              className="corp-text-link"
-              href={`/mock-tests/${examKey}/${set.setSlug}`}
-            >
-              {practiceLabel} ({set.questionCount} questions)
-            </Link>
-          </p>
-        ))}
     </>
   );
 }
 
-// The official line often starts by repeating the topic's name.
-const officialText = (title: string, official: string) =>
-  official.toLowerCase().startsWith(`${title.toLowerCase()}:`)
-    ? official.slice(title.length + 1).trim()
-    : official;
+// Practice comes after the learning, as a button.
+function Practice({
+  sets,
+  examKey,
+  label,
+}: {
+  sets: Subject['practiceSets'];
+  examKey: string | null;
+  label: string;
+}) {
+  if (!examKey) return null;
+  return sets.map((set) => (
+    <ActionButton
+      key={set.setSlug}
+      href={`/mock-tests/${examKey}/${set.setSlug}`}
+    >
+      {label} {set.questionCount} questions
+    </ActionButton>
+  ));
+}
 
 export function PrepSubject({
   courseId,
@@ -92,30 +90,48 @@ export function PrepSubject({
       {subject.marks && (
         <p className="corp-muted">About {subject.marks} marks</p>
       )}
-      <Material
-        part={subject}
-        examKey={examKey}
-        practiceLabel="Practise this subject"
-      />
+      <Material part={subject} />
       {subject.topics.map((topic) => (
-        <section key={topic.id} className="gov-prep-topic">
+        // The id and tabIndex let "Get started" move here.
+        <section
+          key={topic.id}
+          id={topic.id}
+          tabIndex={-1}
+          className="gov-prep-topic"
+        >
           <h3>{topic.title}</h3>
           {topic.official && (
             <p className="corp-muted">
               {officialText(topic.title, topic.official)}
             </p>
           )}
-          <Material
-            part={topic}
-            examKey={examKey}
-            practiceLabel="Practise this topic"
-          />
-          <StageDoneButton
-            entryKey={stageDoneKey(courseId, topic.id)}
-            stageTitle={topic.title}
-          />
+          <Material part={topic} />
+          <div className="gov-prep-actions">
+            <Practice
+              sets={topic.practiceSets}
+              examKey={examKey}
+              label="Practise"
+            />
+            <StageDoneButton
+              entryKey={stageDoneKey(courseId, topic.id)}
+              stageTitle={topic.title}
+              className="button button-secondary button-auto"
+            />
+          </div>
         </section>
       ))}
+      {examKey && subject.practiceSets.length > 0 && (
+        <section className="gov-prep-topic">
+          <h3>Practise the whole subject</h3>
+          <div className="gov-prep-actions">
+            <Practice
+              sets={subject.practiceSets}
+              examKey={examKey}
+              label="Practise"
+            />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

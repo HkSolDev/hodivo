@@ -577,6 +577,60 @@
 .gov-prep-topic p {
   margin: 0;
 }
+.gov-prep-topic {
+  scroll-margin-top: 90px;
+  padding-bottom: 8px;
+}
 .gov-prep-topic > div {
   width: 100%;
+}
+.gov-prep-topic .corp-prep-links a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gov-prep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.gov-syllabus {
+  padding: 24px;
+}
+.gov-syllabus section {
+  margin-bottom: 28px;
+}
+.gov-syllabus dt {
+  font-weight: 600;
+  margin-top: 16px;
+}
+.gov-syllabus dd {
+  margin: 4px 0 0;
+  line-height: 1.6;
+}
+
+/* One switch with two views, so it does not compete with the main button. */
+.gov-segmented {
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  padding: 4px;
+  margin: 8px 0;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.14);
+}
+.gov-segmented a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 20px;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.gov-segmented a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
 }
