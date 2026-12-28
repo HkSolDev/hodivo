@@ -29,7 +29,7 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
      countries (`rotation.py`);
    - opens each employer's own careers page; uses its Greenhouse, Workable,
      Lever, Ashby, Recruitee or Workday board only if the page links to it;
-   - reads every known feed (filtered to our places) and this run's company
+   - reads every known feed whose careers page still links to it (filtered to our places) and this run's company
      pages (`feed.py`, `pages.py`);
    - AI extracts each job, a second AI checks it (`extract.py`), code checks it
      again (`checks.py`);

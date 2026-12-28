@@ -1180,6 +1180,13 @@ class WorkdayTests(unittest.TestCase):
         self.assertIsNone(workday.gone(self.URL, refuse(429)))
         self.assertFalse(workday.gone(self.URL, self.request(self.info())))
 
+    def test_saved_board_must_still_be_on_the_careers_page(self):
+        company = {"name": "Autotrader", "source": "greenhouse", "board": "autotrader",
+                   "careersUrl": "https://careers.autotrader.co.uk/jobs", "domains": ["careers.autotrader.co.uk"]}
+        page = lambda html: lambda url, domains: (html, url)
+        self.assertTrue(rotation.still_linked(company, page('"https://job-boards.eu.greenhouse.io/autotrader/jobs/1"')))
+        self.assertFalse(rotation.still_linked(company, page('"https://jobs.lever.co/autotrader"')))
+
     def test_boards_found_on_the_employers_page(self):
         page = '<a href="https://lbg.wd3.myworkdayjobs.com/en-US/lbg_Careers">x</a>'
         self.assertEqual(rotation.find_board(page, ("lloydsbankinggroup",), rotation.initials("Lloyds Banking Group")),

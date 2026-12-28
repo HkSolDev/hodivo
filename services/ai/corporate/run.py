@@ -172,7 +172,10 @@ def rotation_companies(cities_per_run, per_city):
     everywhere = rotation.all_places()
     for companies in discovered.values():
         for company in companies:
-            if company["source"] != "page":
+            if company["source"] != "page" and company["careersUrl"] not in chosen:
+                if not rotation.still_linked(company):
+                    print(f"{company['name']}: careers page does not show its job board now; skipped")
+                    continue
                 chosen.setdefault(company["careersUrl"], {**company, "cities": everywhere})
     # Move past only the cities searched before the first failure, so that one is tried again.
     done = searched.index(False) if False in searched else len(searched)

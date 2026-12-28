@@ -168,6 +168,18 @@ def confirm(company, fetch=download, read_board=fetch_board):
     return company
 
 
+def still_linked(company, fetch=download):
+    """Whether the employer's page still points to the saved board. It can move to another system."""
+    if company["source"] not in dict(BOARD_LINKS) or not company.get("careersUrl"):
+        return True
+    try:
+        html, _ = fetch(company["careersUrl"], company["domains"])
+    except Exception:
+        return False  # no proof this run; the next run asks again
+    found = find_board(html, (domain_label(company["domains"][0]),), initials(company["name"]))
+    return bool(found) and found[0] == company["source"] and found[1].casefold() == company["board"].casefold()
+
+
 def discover(country, city, known, limit, find=ask, verify=confirm):
     """New employers hiring in one city, or anywhere in the country when city is None.
 
