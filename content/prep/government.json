@@ -361,6 +361,20 @@
                   "language": "en",
                   "minutes": 45,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "GYN4z4cD2S8",
+                  "title": "GATE 2026 | NETWORK  GATE Full Syllabus Maha Revision | 8-10 Marks One-Shot | Vishal Soni Sir",
+                  "language": "hi-en",
+                  "minutes": 601,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "pgBchZKaawQ",
+                  "title": "Network Theory 11 : AC Circuit | GATE 2027 ECE, EE, IN | GATE 2027 Preparation",
+                  "language": "hi-en",
+                  "minutes": 62,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": ["electric-circuits--steady-state-ac-analysis"],
@@ -518,6 +532,13 @@
                   "language": "en",
                   "minutes": 51,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "f6IihlphW9E",
+                  "title": "Boundary Conditions on Magnetic Field | Lec 18 | EMFT (EE) | Crash Course | GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": ["electromagnetic-theory--time-varying-fields"],
@@ -530,18 +551,39 @@
               "official": "Magnetomotive force, Reluctance, Magnetic circuits, Self and Mutual inductance of simple configurations.",
               "videos": [
                 {
-                  "youtubeId": "f6IihlphW9E",
-                  "title": "Boundary Conditions on Magnetic Field | Lec 18 | EMFT (EE) | Crash Course | GATE/ESE 2022",
-                  "language": "hi-en",
-                  "minutes": 120,
-                  "kind": "MAIN"
-                },
-                {
                   "youtubeId": "b6qY_hvdfO8",
                   "title": "GATE CLASS 2024-ELECTRICAL ENGINEERING-SELF MUTUAL INDUCTANCE OF SIMPLE CONFIGURATIONS-Mr.ALEX PRABU",
                   "language": "en",
                   "minutes": 15,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "PYqnBiQF8xg",
+                  "title": "Introduction to Magnetic Circuits | NEEV Batch | Basic Electrical Engineering | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 69,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Ax5BbP8yEtw",
+                  "title": "L-02 | EMFT | Magnetism and Magnetic Circuits | Crash Course for RRB & SSC JE | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 105,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "74iw1BGp_ig",
+                  "title": "ONE SHOT REVISION MAGNETIC CIRCUITS | FULL CONCEPT REVISED | FINAL REVISION Basic Electrica lEngg.",
+                  "language": "hi-en",
+                  "minutes": 45,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "5rp33qf6qPk",
+                  "title": "Maharevision of EMFT | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 240,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": [],
@@ -751,6 +793,34 @@
                   "language": "en",
                   "minutes": 172,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "uLCUoYd5j-g",
+                  "title": "Struggling with Nyquist? | EC/EE/IN | Game Over in Single Video | Sonal Sir",
+                  "language": "en",
+                  "minutes": 113,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "ZwPJsI9nufs",
+                  "title": "Steady State Analysis For Accuracy | Control System 03 | ECE, EE, IN | GATE 2027 Preparation",
+                  "language": "en",
+                  "minutes": 39,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "NbHzx2gTkWE",
+                  "title": "Control System 03 | Time Response Analysis | EE / ECE / IN | GATE 2025 Crash Course",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "GRn0tn8hAzw",
+                  "title": "L04 Revision of Control System | Time Response Analysis | GATE 2026 #umeshdhande",
+                  "language": "hi-en",
+                  "minutes": 161,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": [
@@ -778,6 +848,34 @@
                   "language": "hi-en",
                   "minutes": 127,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "xLhvil5sDcU",
+                  "title": "What are Lead Lag Compensators? An Introduction.",
+                  "language": "en",
+                  "minutes": 11,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "D1YVi3moAOM",
+                  "title": "Controllers - 1 | Control Systems | Lec 69 | GATE EE/ECE 2021 Exam | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 60,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "H25oNb-XlUw",
+                  "title": "Control System 07 | Frequency Response And Polar Plot  | EE / ECE / IN | GATE 2025 Crash Course",
+                  "language": "hi-en",
+                  "minutes": 119,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "26byqkOftgY",
+                  "title": "Control System One Shot | Maha Revision | EE, ECE & IN | Mission GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 506,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": ["control-systems--frequency-response-analysis"],
@@ -931,6 +1029,34 @@
                   "language": "hi-en",
                   "minutes": 99,
                   "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "KAXKrwjPvWo",
+                  "title": "Electrical Machine 04 : Three Phase Induction Machine | GATE 2027 EE & IN Preparation",
+                  "language": "hi-en",
+                  "minutes": 125,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "BFWPjyLZ4n0",
+                  "title": "\"महा Marathon🔥| Induction Machine | GATE 2025 | एक ही बार में Complete करा दिया | By Mayank Sir",
+                  "language": "hi",
+                  "minutes": 163,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "gHzlhSJSsIk",
+                  "title": "Mission 60 | Class 1: Induction Machines | GATE 2027 EE",
+                  "language": "hi-en",
+                  "minutes": 237,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "83R6A2zaF74",
+                  "title": "Mission 60 | Class 2: Induction Machines 2 | GATE 2027 EE",
+                  "language": "hi-en",
+                  "minutes": 241,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": [
@@ -965,6 +1091,27 @@
                   "language": "en",
                   "minutes": 22,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "rnehcEm07Fk",
+                  "title": "Voltage Regulation | Electrical Machines | Lec 19 | GATE/ESE (EE, ECE) | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 77,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "jceJYRkn6ts",
+                  "title": "Starting of Synchronous Motor | Lec 85 | Synchronous Motor - 2 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 26,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "_Qzryx-Qx8g",
+                  "title": "Synchronous Machines | One Shot Session Series | GATE 2024 | Ankit Goyal | One Man Army",
+                  "language": "hi-en",
+                  "minutes": 177,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": ["electrical-machines--synchronous-machines"],
@@ -1353,6 +1500,27 @@
                   "language": "en",
                   "minutes": 41,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "BAkaeYBZTZ4",
+                  "title": "Lecture - 16 Frequency Response of Amplifiers",
+                  "language": "en",
+                  "minutes": 55,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "a8p0d3-b3Lg",
+                  "title": "Lakshya Batch 2.0 - Analog Electronics | Feedback Amplifiers | Part-1 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 96,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "s3w4LDzMtEE",
+                  "title": "Opamp | Analog Electronics | One Shot Session Series | GATE 2024 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 187,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": ["analog-electronics--small-signal-analysis"],
@@ -1390,6 +1558,34 @@
                   "language": "hi-en",
                   "minutes": 144,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "deijMs0MGa4",
+                  "title": "Butterworth Filter : Sallen Key Topology -1 | Active Filters | GATE/ESE | ECE | Lawrence Jain",
+                  "language": "en",
+                  "minutes": 109,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "YC5y8HHmq7Y",
+                  "title": "Lakshya Batch 2.0 - Analog Electronics | Oscillators | Part - 1 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 119,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "0sSenJy0n9w",
+                  "title": "Lakshya Batch 2.0 - Analog Electronics | Oscillators | Part - 2 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 112,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "eFvjsfmFrtU",
+                  "title": "GATE 2022 || EE & EC || Analog Circuits || Timers & Filters || Ex IES Sanjay Rathi || Gradeup",
+                  "language": "hi-en",
+                  "minutes": 65,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": [],
@@ -1488,6 +1684,27 @@
                   "language": "en",
                   "minutes": 59,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Tv-f8dXFki4",
+                  "title": "Fixed and Floating Point Representation, Sample and Hold Circuits | Lec 16 | Digital Circuits",
+                  "language": "en",
+                  "minutes": 54,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "dJxLxlm_chI",
+                  "title": "Digital Electronics 13 | ADC & DAC | ECE, EE, CSE & IT | GATE Crash Course",
+                  "language": "hi-en",
+                  "minutes": 141,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "59zU06KqLsI",
+                  "title": "GATE 2026 | ADC DAC GATE Maha Revision | One-Shot | Vishal Soni Sir",
+                  "language": "hi-en",
+                  "minutes": 240,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": [],
@@ -1629,6 +1846,20 @@
                   "language": "en",
                   "minutes": 47,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wGQFaMoC5O0",
+                  "title": "Line current harmonics for Thyristor based Converters | Power Electronics | GATE EE 2021 | Gradeup",
+                  "language": "en",
+                  "minutes": 28,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "fOPm90RyMkg",
+                  "title": "GATE 2027 🔥 Power Electronics | Rectifiers in ONE SHOT | ECE, EE & IN | By Mayank Sahu Sir",
+                  "language": "hi-en",
+                  "minutes": 569,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": [
@@ -1770,6 +2001,34 @@
                   "language": "hi-en",
                   "minutes": 448,
                   "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "nnqfGgenm08",
+                  "title": "Lec-17 | Digital Voltmeters, A/D Converters & True RMS | Measurement | GATE 2027 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 140,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Qh1W9_V0bv8",
+                  "title": "Lec-09 A | PF Meters, Frequency Meters & Phase Measurement-02 | Measurement | GATE 2027 |Ankit Goyal",
+                  "language": "en",
+                  "minutes": 105,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "b78ap3Uuetw",
+                  "title": "Measurement | Electronic Measurements - CRO in One Shot | GATE 2023",
+                  "language": "en",
+                  "minutes": 56,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "pV5VB7Baa4k",
+                  "title": "Lec-14 | Instrument Transformers and Q-Meter | Measurement | GATE 2027 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 106,
+                  "kind": "DEEPER"
                 }
               ],
               "practice": [
