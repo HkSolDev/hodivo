@@ -39,6 +39,8 @@ Do ONE SUBJECT per reply, then wait for me to say "next". Reply with only this J
 
 At most 3 reading links per topic. Use null for "watchOut" if no source states the mistake. Keep the subject and topic keys exactly as given.
 
+If I attach a JSON template, fill its empty fields and return the objects for the current subject only. Do not rename keys, drop topics or change "official".
+
 TOPICS
 Subject 1: Engineering Mathematics (key: engineering-mathematics, about 13 marks)
 - linear-algebra: Linear Algebra: Matrix Algebra, Systems of linear equations, Eigen values, Eigen vectors.
