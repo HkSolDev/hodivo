@@ -1135,6 +1135,50 @@ class AgyBackupTests(unittest.TestCase):
             RunnerPool(fake).invoke("check", "p", writer="agy_low")
 
 
+class JobListTests(unittest.TestCase):
+    company = {"name": "Acme", "careersUrl": "https://acme.com/careers", "domains": ["acme.com"], "board": "acme"}
+
+    def test_a_menu_page_is_followed_to_its_job_list(self):
+        from services.ai.corporate.pages import list_jobs
+        site = {"https://acme.com/careers": '<a href="/search-jobs">Search jobs</a><a href="/all">View all jobs</a>',
+                "https://acme.com/all": '<a href="/job/1">Engineer</a>'}
+        opened = []
+
+        def download(url, domains):
+            opened.append(url)
+            return site.get(url, ""), url
+
+        def invoke(stage, prompt):
+            return {"jobs": [{"link": 1, "title": "Engineer"}] if "/job/1" in prompt else []}, "codex"
+
+        with mock.patch("services.ai.corporate.pages.download", side_effect=download):
+            self.assertEqual(list_jobs(self.company, invoke), [{"url": "https://acme.com/job/1", "title": "Engineer"}])
+        self.assertEqual(opened, ["https://acme.com/careers", "https://acme.com/search-jobs", "https://acme.com/all"])
+
+    def test_an_unread_job_list_is_an_error_not_an_empty_page(self):
+        from services.ai.corporate.pages import list_jobs
+
+        def download(url, domains):
+            if url != "https://acme.com/careers":
+                raise ValueError("page exceeds size limit")
+            return '<a href="/all">View all jobs</a>', url
+
+        with mock.patch("services.ai.corporate.pages.download", side_effect=download), self.assertRaises(ValueError):
+            list_jobs(self.company, lambda stage, prompt: ({"jobs": []}, "codex"))
+
+    def test_a_page_empty_twice_rests_for_a_month(self):
+        from services.ai.corporate import run as collector
+        day, empty = date(2026, 1, 1), {}
+        with mock.patch.object(collector, "write_json_atomic"):
+            collector.note_listing(empty, "u", False, day)
+            self.assertFalse(collector.resting(empty["u"], day))
+            collector.note_listing(empty, "u", False, day)
+            self.assertTrue(collector.resting(empty["u"], day + timedelta(days=29)))
+            self.assertFalse(collector.resting(empty["u"], day + timedelta(days=30)))
+            collector.note_listing(empty, "u", True, day)
+        self.assertEqual(empty, {})
+
+
 class WorkdayTests(unittest.TestCase):
     URL = "https://lbg.wd3.myworkdayjobs.com/LBG_Careers/job/Leeds/Analyst_168055-2"
 

@@ -67,8 +67,12 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
 
 `discovered.json` employers per place, `rotation.json` city cursor, `seen.json`
 handled job pages, `cache.json` AI results, `locations.json`, `dead.json` missed
-checks, `paths/` learning paths, and one dated report per run (`ready`, `held`,
-`skippedCompanies`, `aiFailures`).
+checks, `empty.json` pages that listed no jobs (rested 30 days after 2 in a row;
+delete an entry to retry it), `paths/` learning paths, and one dated report per
+run (`ready`, `held`, `skippedCompanies`, `aiFailures`, `pagesTried`,
+`noJobLinks`).
+
+A careers page that lists no jobs has up to 3 of its "view all jobs" links tried.
 
 ## Looking at it
 
