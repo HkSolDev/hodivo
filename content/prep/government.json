@@ -3,10 +3,12 @@
     "gate": "GATE",
     "electrical": "Electrical Engineering",
     "ssc": "SSC",
-    "gd-constable": "GD Constable 2027",
+    "gd-constable": "GD Constable",
     "english": "with English",
     "hindi": "with Hindi",
-    "cgl": "CGL"
+    "cgl": "CGL",
+    "upsc": "UPSC",
+    "civil-services": "Civil Services"
   },
   "tracks": [
     {
@@ -5609,6 +5611,2097 @@
                   "language": "hi-en",
                   "minutes": 71,
                   "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-upsc-civil-services",
+      "country": "IN",
+      "family": "upsc",
+      "exam": "civil-services",
+      "branch": null,
+      "level": "BACHELORS",
+      "aliases": ["upsc", "upsc cse", "civil services", "ias", "ips", "ifs"],
+      "published": true,
+      "syllabus": {
+        "year": 2026,
+        "url": "https://upsc.gov.in",
+        "checkedOn": "2026-12-28"
+      },
+      "practiceExamKey": null,
+      "paperExamKey": null,
+      "orderNote": "The 2027 notice is not out yet, so this follows the 2026 syllabus for Prelims and Mains.",
+      "subjects": [
+        {
+          "key": "polity",
+          "title": "Polity, Governance and International Relations",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "K3kPdX7rnAM",
+              "title": "Indian Polity: Full Syllabus Marathon",
+              "language": "en",
+              "minutes": 672,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "ltavP_kLJwo",
+              "title": "सम्पूर्ण भारतीय राजव्यवस्था",
+              "language": "hi",
+              "minutes": 590,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "FcsmKExp6ec",
+              "title": "Indian Polity Current Affairs 2026",
+              "language": "hi",
+              "minutes": 341,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "constitution-basics",
+              "title": "Constitution basics",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "baB1FUUj2rE",
+                  "title": "Theme 1 Part 1: Law 101",
+                  "language": "hi-en",
+                  "minutes": 383,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [
+                {
+                  "type": "OFFICIAL",
+                  "title": "Constitution of India (bare act)",
+                  "source": "Legislative Department",
+                  "url": "https://www.legislative.gov.in/constitution-of-india"
+                }
+              ],
+              "notes": null
+            },
+            {
+              "key": "preamble",
+              "title": "Preamble",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "hGtz-mlxZnk",
+                  "title": "Theme 5: Preamble",
+                  "language": "hi-en",
+                  "minutes": 148,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "rights-and-duties",
+              "title": "Fundamental rights, directive principles and duties",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "TjiNADaVnhg",
+                  "title": "Theme 3 Rights I Preamble Rights Directives Duties",
+                  "language": "hi-en",
+                  "minutes": 514,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "constitutional-amendments",
+              "title": "Constitutional amendments",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "8QBlmcaRWC0",
+                  "title": "The Last Lap: All Important Constitutional Amendments",
+                  "language": "en",
+                  "minutes": 75,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "federalism",
+              "title": "Federalism and Centre-State relations",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "BDZ0jWcN01A",
+                  "title": "Theme 8 Federalism",
+                  "language": "hi-en",
+                  "minutes": 467,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ufZUrAiIxIw",
+                  "title": "Article 246: Union vs State Powers Explained",
+                  "language": "en",
+                  "minutes": 51,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "oN8b-SfS3eU",
+                  "title": "Article 239-241: Union Territories - Part I",
+                  "language": "en",
+                  "minutes": 67,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "executive",
+              "title": "President, Prime Minister and Council of Ministers",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "OPUaCsEAFO0",
+                  "title": "UNION EXECUTIVE: President, Prime Minister, Council of  Minister || Indian polity for UPSC",
+                  "language": "hi-en",
+                  "minutes": 85,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "zlZ4pdDv9Co",
+                  "title": "Complete Indian Polity :  Prime minister, council of Ministers & cabinet🔥 | Day 7 |Free UPSC Series",
+                  "language": "hi",
+                  "minutes": 101,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "parliament",
+              "title": "Parliament and State Legislatures",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "6DSPLf9weJk",
+                  "title": "Theme 15 Part 1: Legislature",
+                  "language": "hi-en",
+                  "minutes": 598,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "eOks8-E1G8E",
+                  "title": "UNION LEGISLATURE UPSC in ONE SHOT",
+                  "language": "en",
+                  "minutes": 72,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "judiciary",
+              "title": "Judiciary",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "bFvXecP6x78",
+                  "title": "Indian Judicial System | Supreme Court, High Court, Lower Judiciary | Indian Polity | UPSC Prep",
+                  "language": "hi-en",
+                  "minutes": 140,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Dr-0K0pEoKo",
+                  "title": "Judiciary in One Shot | MOST IMPORTANT Polity Topics for UPSC Prelims 2026/27 By Shubham Sisodiya",
+                  "language": "hi-en",
+                  "minutes": 188,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "local-government",
+              "title": "Panchayati Raj and local bodies",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "4IKjd2RgVbY",
+                  "title": "Panchayati Raj FULL CHAPTER",
+                  "language": "hi-en",
+                  "minutes": 133,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "bodies",
+              "title": "Constitutional and statutory bodies",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Vdus8_tf7kI",
+                  "title": "All CONSTITUTIONAL BODIES in ONE SHOT",
+                  "language": "en",
+                  "minutes": 82,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "DVPHaA_gkok",
+                  "title": "All STATUTORY Bodies EXPLAINED in ONE SHOT",
+                  "language": "en",
+                  "minutes": 85,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "representation-of-people",
+              "title": "Representation of the People Act",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "inLKDOfaYKg",
+                  "title": "Representation of the People Act 1951 | Key Provisions & SC Judgments | Sarmad Mehraj | Polity UPSC",
+                  "language": "en",
+                  "minutes": 58,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "comparative-constitutions",
+              "title": "Comparing constitutions",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "zA0OZmCe2RM",
+                  "title": "World Constitution FULL CHAPTER | Indian Polity - Chapter 92 | UPSC Preparation ⚡",
+                  "language": "hi-en",
+                  "minutes": 149,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "6kdkVeK-iyg",
+                  "title": "Live: Comparison of the Indian constitutional scheme with that of other countries | Shubhra Ranjan",
+                  "language": "hi-en",
+                  "minutes": 128,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "governance",
+              "title": "Governance",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "goyfYzHwm4U",
+                  "title": "Governance Lecture 1: Developmental Governance",
+                  "language": "hi-en",
+                  "minutes": 189,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "lPfLQ6StNWg",
+                  "title": "Governance Lecture 4: Development Processes",
+                  "language": "hi-en",
+                  "minutes": 132,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "y23ibtDB8tk",
+                  "title": "Complete Governance for UPSC in One Shot",
+                  "language": "hi-en",
+                  "minutes": 442,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "social-justice",
+              "title": "Social justice",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "lLEZElV32gE",
+                  "title": "COMPLETE SOCIAL JUSTICE 1 SHOT VIDEO",
+                  "language": "hi-en",
+                  "minutes": 269,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "T0o58NBn78M",
+                  "title": "Complete Social Justice (सामाजिक न्याय)",
+                  "language": "hi",
+                  "minutes": 210,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "international-relations",
+              "title": "International relations and the diaspora",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "9YlPXpRpMPM",
+                  "title": "Complete International Relations in Just 4 Hours",
+                  "language": "hi-en",
+                  "minutes": 235,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "20KcLVW0V7A",
+                  "title": "Complete International Relations One Shot in Just 3 Hours",
+                  "language": "hi",
+                  "minutes": 205,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "gEeb109nMys",
+                  "title": "Your Base Lecture for IR for UPSC",
+                  "language": "hi-en",
+                  "minutes": 99,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "4xKyzDm3jho",
+                  "title": "Indian Diaspora in the World FULL CHAPTER | Chapter 28 | UPSC Preparation",
+                  "language": "hi-en",
+                  "minutes": 44,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "bS8-mPh5odU",
+                  "title": "Indian Diaspora (भारतीय प्रवासी) UPSC GS 2 IR | UPSC Mains GS 2 International Relation",
+                  "language": "hi",
+                  "minutes": 35,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "economy",
+          "title": "Indian Economy and Agriculture",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "0pQBaOOUcyQ",
+              "title": "UPSC Economy Marathon Part-1 - RBI, Sharemarket, Taxation, BoP - Win26",
+              "language": "hi-en",
+              "minutes": 282,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "lCaVeSBYqeM",
+              "title": "सम्पूर्ण भारतीय अर्थव्यवस्था",
+              "language": "hi",
+              "minutes": 610,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "YEiq3B7oorg",
+              "title": "UPSC Economy Marathon Part-2 - Agri, Mfg, GDP, Inflation, Infra, HRD",
+              "language": "hi-en",
+              "minutes": 226,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "reading": [
+            {
+              "type": "OFFICIAL",
+              "title": "NCERT textbooks (free PDF)",
+              "source": "NCERT",
+              "url": "https://ncert.nic.in/textbook.php"
+            }
+          ],
+          "topics": [
+            {
+              "key": "national-income",
+              "title": "National income",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "pohIsbnLtq8",
+                  "title": "Economy Marathon-4D: GDP, GNP, NNP, Deflator | National Income Accounting, Entire NCERT in One Shot",
+                  "language": "hi-en",
+                  "minutes": 139,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "growth-and-development",
+              "title": "Growth and development",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "ML5m__k2QOs",
+                  "title": "Indian Economy for UPSC 2026: Growth & Development",
+                  "language": "en",
+                  "minutes": 393,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "inflation",
+              "title": "Inflation",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "AsBb2Q8DtYs",
+                  "title": "Complete Indian Economy - INFLATION | ONE SHOT 🔥 | for UPSC 2026",
+                  "language": "hi-en",
+                  "minutes": 96,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "money-and-monetary-policy",
+              "title": "Money and monetary policy",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Og4x5Xz2dJI",
+                  "title": "Economy Rapid Revision-1A2: Measures of Money supply (M0-M4), Money Multiplier, CRR, SLR",
+                  "language": "hi-en",
+                  "minutes": 19,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "VHsoUFY8G5g",
+                  "title": "Economy Rapid Revision Pillar1A1 - Money's evolution, UPI, MDR, Bitcoin, CBDC",
+                  "language": "hi-en",
+                  "minutes": 13,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "s9efG6aZd8A",
+                  "title": "Economy Rapid Revision-1A2: All Monetary Policy Tools in One Shot (Repo, MSF, SDF, OMO, PSL)",
+                  "language": "hi-en",
+                  "minutes": 32,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "ic1owDTMBUY",
+                  "title": "RBI Monetary Policy Updates Dec 2026: Repo Rate, Stance, New Bonds",
+                  "language": "hi-en",
+                  "minutes": 14,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "banking-and-markets",
+              "title": "Banking and capital markets",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "rLJ_JeoGJoI",
+                  "title": "Banking | Indian Economy | Aarambh Batch | UPSC Prelims 2027",
+                  "language": "hi",
+                  "minutes": 66,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "DyUD_n1Ii7Y",
+                  "title": "Complete Indian Economy | CAPITAL MARKET | ONE SHOT 🔥 | for UPSC 2026",
+                  "language": "hi-en",
+                  "minutes": 60,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "KG-gwN2qqiQ",
+                  "title": "वित्तीय प्रणाली और बाजार 🔥| Indian Economy for UPSC 2026 | UPSC Economy in Hindi | OnlyIAS Hindi",
+                  "language": "hi",
+                  "minutes": 147,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "budget-and-taxes",
+              "title": "Union budget, fiscal policy and taxes",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "730amx3umts",
+                  "title": "Union Budget 2026 Summary Part-1 by Dr. Mrunal Patel",
+                  "language": "hi-en",
+                  "minutes": 59,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "external-sector",
+              "title": "External sector and trade",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "8NCZucJGsAc",
+                  "title": "Economy Basics - Balance of Payment, Foreign Investment, Chinese FDI Rules, IDP Model",
+                  "language": "hi-en",
+                  "minutes": 34,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "U9Opw504v8o",
+                  "title": "Complete Indian Economy: EXTERNAL SECTOR ONE SHOT",
+                  "language": "hi-en",
+                  "minutes": 79,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "1mSBgbFDTbA",
+                  "title": "Economy - WTO Theory & Current Affairs One Shot",
+                  "language": "hi-en",
+                  "minutes": 35,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "poverty-and-unemployment",
+              "title": "Poverty, inequality and unemployment",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "eAOPE1DMgtE",
+                  "title": "Poverty, Inequality & Unemployment Full Chapter",
+                  "language": "hi-en",
+                  "minutes": 238,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "liberalisation-and-industry",
+              "title": "Liberalisation and industrial policy",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "ctty8OUw2F4",
+                  "title": "UPSC MAINS 2025 | Effect of liberlization on economy,  Industrial Policy & their Industrial Growth",
+                  "language": "hi-en",
+                  "minutes": 55,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "4KFJgLYylPg",
+                  "title": "LPG Reforms - Detailed & Indepth Explanation | UPSC Economy | 1991 Reforms",
+                  "language": "hi-en",
+                  "minutes": 58,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "agriculture",
+              "title": "Cropping and irrigation",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "kc-whAeAPlo",
+                  "title": "Agriculture and Allied Activities (Part 1)",
+                  "language": "hi-en",
+                  "minutes": 142,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "msp-and-food-security",
+              "title": "Agricultural marketing, MSP and food security",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "z5dtiqR65tU",
+                  "title": "Complete Indian Economy - Agricultural Marketing",
+                  "language": "hi-en",
+                  "minutes": 122,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "IoeAztIOgWw",
+                  "title": "Food Security and Food Management FULL CHAPTER",
+                  "language": "hi-en",
+                  "minutes": 52,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "food-processing",
+              "title": "Food processing",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "7aW0N873_tU",
+                  "title": "Food Processing Industry Full Chapter | Indian Economy - Chapter 14 | UPSC Preparation",
+                  "language": "hi-en",
+                  "minutes": 55,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "xrsIP7Xp6Jk",
+                  "title": "Food Processing and Supply Chain Management | UPSC CSE  2024/25 | Madhukar",
+                  "language": "hi-en",
+                  "minutes": 70,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "land-reforms",
+              "title": "Land reforms",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "a6Hqeu5uuc4",
+                  "title": "Land Reforms in India FULL CHAPTER | Indian Economy Chapter 13 | UPSC Preparation",
+                  "language": "hi-en",
+                  "minutes": 57,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "infrastructure",
+              "title": "Infrastructure and investment models",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "JpDiTHguXcI",
+                  "title": "Infrastructure Full Chapter",
+                  "language": "hi-en",
+                  "minutes": 60,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "history",
+          "title": "History, Art and Culture",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [],
+          "practiceSections": [],
+          "reading": [
+            {
+              "type": "OFFICIAL",
+              "title": "NCERT textbooks (free PDF)",
+              "source": "NCERT",
+              "url": "https://ncert.nic.in/textbook.php"
+            }
+          ],
+          "topics": [
+            {
+              "key": "ancient-india",
+              "title": "Ancient India",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "sxRIHJ4qjow",
+                  "title": "📚 Complete History for UPSC | Ancient History | One Shot",
+                  "language": "hi-en",
+                  "minutes": 714,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ZWA5uDyxIPM",
+                  "title": "सम्पूर्ण प्राचीन इतिहास",
+                  "language": "hi",
+                  "minutes": 645,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "xk1OLvJxlzs",
+                  "title": "COMPLETE - Ancient History in 8 Hours for UPSC",
+                  "language": "hi-en",
+                  "minutes": 481,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "IWdj_lv-OVo",
+                  "title": "COMPLETE - South India History in ONE SHOT",
+                  "language": "hi-en",
+                  "minutes": 72,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "medieval-india",
+              "title": "Medieval India",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "DmpeQN8E3Ts",
+                  "title": "📚 Complete History for UPSC | Medieval History | One Shot",
+                  "language": "hi-en",
+                  "minutes": 713,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "tZMEfcPwjug",
+                  "title": "सम्पूर्ण मध्यकालीन इतिहास",
+                  "language": "hi",
+                  "minutes": 622,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "FH9GVCoVEPM",
+                  "title": "Complete Medieval History in One Shot",
+                  "language": "en",
+                  "minutes": 94,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "art-and-culture",
+              "title": "Art, architecture and sculpture",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "wDaKv-o83AQ",
+                  "title": "Complete Art & Culture in One Shot",
+                  "language": "hi-en",
+                  "minutes": 493,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "tPPkHzKarV0",
+                  "title": "Complete Art & Culture (कला और संस्कृति) for UPSC Mains 2025",
+                  "language": "hi",
+                  "minutes": 574,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "sTgzAQiCLhg",
+                  "title": "Complete Art & Culture in 5 HOURS",
+                  "language": "en",
+                  "minutes": 309,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "ohqSkzuYN84",
+                  "title": "Murti Kala (Sculpture) in One Shot",
+                  "language": "hi",
+                  "minutes": 81,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "literature-and-philosophy",
+              "title": "Literature and philosophy",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "KkdrVtDnau8",
+                  "title": "All Indian Philosophies Explained in 1 Video by Varun Jain | Art & Culture for UPSC IAS Prelims 2024",
+                  "language": "hi-en",
+                  "minutes": 81,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "dance-and-music",
+              "title": "Dance and music",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "XFZlzA7FkJY",
+                  "title": "All Classical Dances in 1 Video! Art and Culture for UPSC CSE | UPSC Wallah",
+                  "language": "hi-en",
+                  "minutes": 116,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "o8q4FfGwdo0",
+                  "title": "Complete Art And Culture | Performing Arts || ONE SHOT 🔥 | for UPSC 2026",
+                  "language": "hi-en",
+                  "minutes": 112,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "modern-india",
+              "title": "Modern India",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "2LaAsCWiaik",
+                  "title": "COMPLETE - Modern History in 13 Hours for UPSC by Bookstawa",
+                  "language": "hi-en",
+                  "minutes": 798,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "VYNpSqmIiyw",
+                  "title": "सम्पूर्ण आधुनिक भारत का इतिहास",
+                  "language": "hi",
+                  "minutes": 643,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "fwhJggzICL8",
+                  "title": "Complete Modern Indian History (1498–1947)",
+                  "language": "en",
+                  "minutes": 372,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "uprisings-and-1857",
+              "title": "Uprisings and the revolt of 1857",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "33RFOMDPqyk",
+                  "title": "Complete Modern History - Civil Rebellions, Peasant, Tribal & Sepoy Mutiny",
+                  "language": "hi-en",
+                  "minutes": 194,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "3ixw3PDcETU",
+                  "title": "Complete Modern History - Revolt of 1857: Failure, Consequences & Crown Rule",
+                  "language": "hi-en",
+                  "minutes": 147,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "post-independence",
+              "title": "India after independence",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "EDPOAAE-te8",
+                  "title": "Complete Post Independence in Just 4 Hours",
+                  "language": "hi-en",
+                  "minutes": 293,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "world-history",
+              "title": "World history and the Cold War",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "POfVmEg2VYg",
+                  "title": "Complete World History for UPSC Mains in 1 video",
+                  "language": "hi-en",
+                  "minutes": 507,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "9OA-lbjK5xM",
+                  "title": "Complete WORLD HISTORY in Just 4 Hours",
+                  "language": "hi",
+                  "minutes": 236,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "858KE_kJ5E8",
+                  "title": "Complete World History UPSC Mains + all PYQs",
+                  "language": "hi-en",
+                  "minutes": 180,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "MxuJsly8rfA",
+                  "title": "Complete World History for UPSC 2021-2022 | Cold War | Let's Crack UPSC CSE Hindi",
+                  "language": "hi",
+                  "minutes": 97,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "geography-and-society",
+          "title": "Geography and Indian Society",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "G36W-7SjFco",
+              "title": "Complete GEOGRAPHY 1 SHOT VIDEO || For UPSC MAINS 2025",
+              "language": "hi-en",
+              "minutes": 523,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "Qw1wZf9e0gs",
+              "title": "Geography for GS1 UPSC Mains - Strategy, Sources and Approach!",
+              "language": "hi-en",
+              "minutes": 30,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "reading": [
+            {
+              "type": "OFFICIAL",
+              "title": "NCERT textbooks (free PDF)",
+              "source": "NCERT",
+              "url": "https://ncert.nic.in/textbook.php"
+            }
+          ],
+          "topics": [
+            {
+              "key": "physical-geography",
+              "title": "Physical geography",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "LhMDiWQt30w",
+                  "title": "Complete Physical Geography in One Video",
+                  "language": "hi-en",
+                  "minutes": 688,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "JYjmrOfBLG8",
+                  "title": "Complete Physical Geography for UPSC Prelims 2026",
+                  "language": "hi",
+                  "minutes": 562,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "OOgGfrtq7TQ",
+                  "title": "Complete Geography in One Shot (Class 1)",
+                  "language": "hi-en",
+                  "minutes": 603,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "8McizDCj6qE",
+                  "title": "Important Geographical Terms Features Landforms Of Earth",
+                  "language": "en",
+                  "minutes": 62,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "indian-geography",
+              "title": "Indian geography",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "QCJEHC9GafE",
+                  "title": "Complete Indian Geography in One Video",
+                  "language": "hi-en",
+                  "minutes": 613,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "9vfLOYDVnxo",
+                  "title": "Indian Geography Marathon for Prelims 2026",
+                  "language": "hi",
+                  "minutes": 582,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "jM8eGNHzN20",
+                  "title": "Rushikesh Dudhat || Indian Geography || GS || LECTURE 1",
+                  "language": "hi-en",
+                  "minutes": 124,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "figvA_6RmgU",
+                  "title": "Complete Indian Geography Through Maps for UPSC",
+                  "language": "hi-en",
+                  "minutes": 314,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "resources-and-industry",
+              "title": "Resources, minerals and location of industry",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "36Xp-EmCwxg",
+                  "title": "Complete Indian Geography - Minerals and Energy Resources",
+                  "language": "hi-en",
+                  "minutes": 118,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "LvmqY4qzxSc",
+                  "title": "All Important Mineral Resources of the world in One Video | Geography for UPSC 2025 | Anirudh Malik",
+                  "language": "hi-en",
+                  "minutes": 88,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "oWg98IrRzbU",
+                  "title": "Industry of India | Achievers Series | UPSC CSE | Anirudh Malik",
+                  "language": "hi-en",
+                  "minutes": 114,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "changing-features",
+              "title": "Changes in critical geographical features",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "OE4wP_oRgOc",
+                  "title": "Changes in Critical Geographical Features and their Effects Answer Writing Mains By Ankit Sir",
+                  "language": "hi-en",
+                  "minutes": 33,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "mapping",
+              "title": "World mapping and places in news",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "f40K0wWV-kc",
+                  "title": "Complete World Mapping in One Shot",
+                  "language": "en",
+                  "minutes": 299,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "khVyi-hY-DE",
+                  "title": "Places in News 2026",
+                  "language": "hi-en",
+                  "minutes": 118,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "indian-society",
+              "title": "Indian society",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "MwRC-XXlHqk",
+                  "title": "Complete India Society in Just 4 Hours",
+                  "language": "hi-en",
+                  "minutes": 278,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "4WGSwIq-D_k",
+                  "title": "Complete INDIAN SOCIETY in Just 4 Hours",
+                  "language": "hi",
+                  "minutes": 267,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "women",
+              "title": "Role of women and women’s organisations",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Z5arhQ_nmvE",
+                  "title": "Indian Society (GS1) COMPLETE Course – Part 2/5 | Role of Women & Women Organisation | UPSC Mains",
+                  "language": "hi-en",
+                  "minutes": 132,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "TyP0SiKUr5o",
+                  "title": "Women and Women Organizations Explained for Beginners | Complete Indian Society | UPSC 2026-2027",
+                  "language": "hi-en",
+                  "minutes": 68,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "secularism",
+              "title": "Communalism, regionalism and secularism",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Ggs3wKNcxXo",
+                  "title": "Indian Society Class 5: Communalism, Regionalism & Secularism | UPSC Mains 2026 GS1 | Deepak Singh",
+                  "language": "hi-en",
+                  "minutes": 54,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "1QCO9hCOE70",
+                  "title": "Communalism and Secularism Explained for Beginners | Complete Indian Society | UPSC 2026-2027",
+                  "language": "hi-en",
+                  "minutes": 36,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "environment",
+          "title": "Environment and Disaster Management",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "PAYe4vCJNvo",
+              "title": "ENVIRONMENT in ONE SHOT - UPSC PRELIMS 2026",
+              "language": "hi-en",
+              "minutes": 711,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "sKEj1Qvn_iM",
+              "title": "सम्पूर्ण पर्यावरण एवं पारिस्थितिकी",
+              "language": "hi",
+              "minutes": 541,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "ejdvWWo9HW0",
+              "title": "Live 12-Hour Session: Complete Environment Revision for Prelims",
+              "language": "hi-en",
+              "minutes": 679,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "Gkii_0QUjuE",
+              "title": "Complete Environment in One Shot",
+              "language": "hi-en",
+              "minutes": 279,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "JI1ZvjGopag",
+              "title": "Complete ENVIRONMENT & ECOLOGY in Just 3 Hours",
+              "language": "hi",
+              "minutes": 189,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "vpwDUGCtDy0",
+              "title": "Environment Current Affairs 2026",
+              "language": "hi-en",
+              "minutes": 106,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "reading": [
+            {
+              "type": "OFFICIAL",
+              "title": "NCERT textbooks (free PDF)",
+              "source": "NCERT",
+              "url": "https://ncert.nic.in/textbook.php"
+            }
+          ],
+          "topics": [
+            {
+              "key": "ecology",
+              "title": "Ecology and ecosystems",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "l4ll1E7dGmE",
+                  "title": "Complete Environment - Basics of Ecology",
+                  "language": "hi-en",
+                  "minutes": 298,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "biodiversity",
+              "title": "Protected areas and species",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "j2SsUc9QnWI",
+                  "title": "National Parks in India Through Map",
+                  "language": "hi-en",
+                  "minutes": 49,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "zdaK2pxknQU",
+                  "title": "ALL Species & Animal Behaviour in News | UPSC Prelims 2026 Environment | Sudarshan Gurjar",
+                  "language": "hi-en",
+                  "minutes": 64,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "laws-and-climate",
+              "title": "Climate change, conventions and laws",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "hVELdt3ec7c",
+                  "title": "Environment for UPSC Prelims 2026",
+                  "language": "hi-en",
+                  "minutes": 325,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "jQWGcZgskSk",
+                  "title": "Important Environment Topics for Prelims 2026",
+                  "language": "en",
+                  "minutes": 203,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Bq0NXC64zks",
+                  "title": "Complete Environment - Climate Change Part 1 | ONE SHOT 🔥 | for UPSC 2026",
+                  "language": "hi-en",
+                  "minutes": 129,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "pollution-and-eia",
+              "title": "Pollution and impact assessment",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "_tLV7EZDOa8",
+                  "title": "Complete Environment - Environment Pollution",
+                  "language": "hi-en",
+                  "minutes": 136,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "zjZHsAE0D0M",
+                  "title": "Environmental Impact Assessment (EIA) for UPSC IAS",
+                  "language": "en",
+                  "minutes": 29,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "disaster-management",
+              "title": "Disaster management",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "XEHP9vG2SlM",
+                  "title": "Complete Disaster Management in Just 6 Hours",
+                  "language": "hi-en",
+                  "minutes": 386,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "_Hn-57ejCo4",
+                  "title": "Complete Disaster Management (आपदा प्रबंधन) for UPSC Mains 2025",
+                  "language": "hi",
+                  "minutes": 145,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "KeRWGOr5jTQ",
+                  "title": "Disaster Management for UPSC CSE in 11 Hours",
+                  "language": "hi-en",
+                  "minutes": 658,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "science-and-technology",
+          "title": "Science and Technology",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "oDbLoua1cIM",
+              "title": "Science & Tech for UPSC Prelims 2026",
+              "language": "hi-en",
+              "minutes": 609,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "X9RYoJ2yDIE",
+              "title": "सम्पूर्ण विज्ञान एवं प्रौद्योगिकी",
+              "language": "hi",
+              "minutes": 585,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "BF2Eg5PZFZ0",
+              "title": "Complete Science & Technology in One Video",
+              "language": "en",
+              "minutes": 457,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "SlNYYQ33m7U",
+              "title": "Complete SCIENCE & TECH in Just 3 Hours",
+              "language": "hi-en",
+              "minutes": 206,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "w3ZWOie13jg",
+              "title": "Complete SCIENCE & TECHNOLOGY Current Affairs 2026",
+              "language": "hi-en",
+              "minutes": 152,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "7CkDecxsW3w",
+              "title": "Science & Technology",
+              "language": "hi",
+              "minutes": 419,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "general-science",
+              "title": "General science basics",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "v-rJKiibTUo",
+                  "title": "Complete Science & Tech : General Science",
+                  "language": "hi",
+                  "minutes": 187,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "space",
+              "title": "Space technology",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "hvZiRffPPE4",
+                  "title": "Orientation + Science & Tech Lec-1",
+                  "language": "hi-en",
+                  "minutes": 299,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "biotechnology",
+              "title": "Biotechnology",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "bzcN5Yd5nqA",
+                  "title": "Lecture 8 – Biotechnology: Basics (Part 1)",
+                  "language": "hi-en",
+                  "minutes": 142,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "computers-and-ai",
+              "title": "Computers, AI and quantum",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "zn3KlwMbCso",
+                  "title": "Lecture 14 – Computer and IT (Part 2)",
+                  "language": "hi-en",
+                  "minutes": 262,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "nuclear",
+              "title": "Nuclear technology",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "ZXg3_doTRpU",
+                  "title": "Nuclear Science and Technology FULL CHAPTER | Chapter 7 | Complete Science & Technology",
+                  "language": "hi-en",
+                  "minutes": 110,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "defence",
+              "title": "Defence technology",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "HLSroSFJS_k",
+                  "title": "Complete Science And Tech | Defence Technology || ONE SHOT 🔥 | for UPSC 2026",
+                  "language": "hi-en",
+                  "minutes": 194,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Uh2zOFJSWr8",
+                  "title": "Missiles, Radar & Stealth Technologies One Shot | Science & Tech | AARAMBH Batch |Drishti IASEnglish",
+                  "language": "en",
+                  "minutes": 92,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "nanotech-robotics-ipr",
+              "title": "Nanotechnology, robotics and IPR",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "zELWJxrJ7gY",
+                  "title": "Lecture-18 – Nanotechnology, Robotics, IPR",
+                  "language": "hi-en",
+                  "minutes": 151,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "indian-achievements",
+              "title": "Achievements of Indians in science",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "jrWq7tziYGo",
+                  "title": "UPSC MAINS 2025: SCI & TECH | Achievements of Indian in Science & Technology | Studyiq UPSC Mains",
+                  "language": "hi-en",
+                  "minutes": 69,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "internal-security",
+          "title": "Internal Security",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [],
+          "practiceSections": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "security-challenges",
+              "title": "Threats, borders and security forces",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "3Z56PA0WkB0",
+                  "title": "Complete Internal Security in Just 2 Hours",
+                  "language": "hi-en",
+                  "minutes": 156,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "qbyJoe5_MA8",
+                  "title": "Complete INTERNAL SECURITY in Just 4 Hours",
+                  "language": "hi",
+                  "minutes": 166,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "lNeEo-puIJw",
+                  "title": "UPSC Mains 2025 - Internal Security (GS-3): Trend, Themes & Strategy",
+                  "language": "en",
+                  "minutes": 84,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "cyber-security",
+              "title": "Cyber security",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "ftEhKLGrfxg",
+                  "title": "CYBERSECURITY in INDIA | Internal Security (GS Paper-3) | UPSC CSE Mains 2023 | LevelUp IAS",
+                  "language": "hi-en",
+                  "minutes": 66,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "money-laundering",
+              "title": "Money laundering and organised crime",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "9q69i3pLRj4",
+                  "title": "Money Laundering vs Terror Financing | UPSC GS3 Internal Security",
+                  "language": "hi-en",
+                  "minutes": 130,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "ethics",
+          "title": "Ethics, Integrity and Aptitude",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "W3dELWBIlAE",
+              "title": "Complete Ethics for UPSC in One Shot",
+              "language": "hi-en",
+              "minutes": 693,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "nezTvdwT-EM",
+              "title": "Complete Ethics (नीति शास्त्र) for UPSC Mains 2025 | One Shot",
+              "language": "hi",
+              "minutes": 621,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "1g162XwZLFY",
+              "title": "Free UPSC Ethics Marathon",
+              "language": "hi-en",
+              "minutes": 495,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "thinkers",
+              "title": "Moral thinkers",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "WYJ5CJVFJgo",
+                  "title": "How to Use Ethical Thinkers in UPSC Mains GS4 | Part 1",
+                  "language": "hi-en",
+                  "minutes": 77,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ohINubdkBs0",
+                  "title": "All Moral Thinkers & Philosophers | Ethics | UPSC GS4",
+                  "language": "hi-en",
+                  "minutes": 671,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "emotional-intelligence",
+              "title": "Attitude and emotional intelligence",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "qEPAf_slXWM",
+                  "title": "Lec 5: Emotional Intelligence for UPSC Ethics | Concepts + Applications in Governance | GS4 #upsc",
+                  "language": "hi-en",
+                  "minutes": 42,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Vn0ZkpbD4jI",
+                  "title": "UPSC Ethics - L5 | Emotional Intelligence | UPSC Mains 2024, GS Paper 4 | UPSC Blueprint",
+                  "language": "hi-en",
+                  "minutes": 35,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "probity",
+              "title": "Probity in governance",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "c3_VdOinz_0",
+                  "title": "L27: Probity in Governance - Meaning, Philosophical Basis, Objectives & Challenges | Ethics for UPSC",
+                  "language": "hi-en",
+                  "minutes": 41,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "case-studies",
+              "title": "Case studies",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "xXcac6Rg4-s",
+                  "title": "How to Approach Ethics Case Studies in UPSC CSE Mains?",
+                  "language": "hi-en",
+                  "minutes": 37,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "essay",
+          "title": "Essay",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [],
+          "practiceSections": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "approach",
+              "title": "Essay approach and strategy",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "CEoJfQt4TEE",
+                  "title": "Essay A to Z Strategy for UPSC Mains 2025/26",
+                  "language": "hi-en",
+                  "minutes": 30,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "mlHFNbI2jyE",
+                  "title": "Demo Class - How to prepare for Essay?",
+                  "language": "hi-en",
+                  "minutes": 143,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "workshops",
+              "title": "Full essay workshops",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "_1aHM7N8THY",
+                  "title": "Complete ESSAY in Just 3 Hours",
+                  "language": "hi-en",
+                  "minutes": 202,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "gZSk24EJkkk",
+                  "title": "Complete ESSAY in Just 4 Hours",
+                  "language": "hi",
+                  "minutes": 250,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ]
+        },
+        {
+          "key": "csat",
+          "title": "CSAT (Prelims Paper II)",
+          "marks": null,
+          "needs": [],
+          "syllabusUrl": "https://upsc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "tpZ6NQnzWCI",
+              "title": "CSAT Maha Marathon | 100 Most Probable Questions in English",
+              "language": "en",
+              "minutes": 599,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "HXryjvZMCUA",
+              "title": "[Marathon] CSAT Complete Revision in One Shot | Prelims 2026/27",
+              "language": "hi",
+              "minutes": 612,
+              "kind": "DEEPER"
+            },
+            {
+              "youtubeId": "qK2r8Rd4rhg",
+              "title": "CSAT 2026 Solved Paper | UPSC CSAT 2026 Analysis",
+              "language": "hi-en",
+              "minutes": 88,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "reading": [],
+          "topics": [
+            {
+              "key": "comprehension",
+              "title": "Reading comprehension",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "KLqEsGizWBM",
+                  "title": "UPSC CSAT: Complete READING COMPREHENSION | One Shot",
+                  "language": "hi-en",
+                  "minutes": 152,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "I1g1vZADuVM",
+                  "title": "Reading Comprehension UPSC 2026 | CSAT RC One Shot",
+                  "language": "hi-en",
+                  "minutes": 192,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "reasoning",
+              "title": "Logical and analytical reasoning",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "EZr9UTSZ8LQ",
+                  "title": "5-Hour CSAT Reasoning Marathon | Complete Reasoning in One Class",
+                  "language": "hi-en",
+                  "minutes": 314,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Yg-7bf42r3A",
+                  "title": "Complete CSAT Revision (Reasoning) in One Shot",
+                  "language": "hi-en",
+                  "minutes": 674,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "numbers",
+              "title": "Number system",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "-inUvmXJ9kY",
+                  "title": "FREE CSAT: Number System | Part 1",
+                  "language": "hi-en",
+                  "minutes": 109,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "permutation-combination",
+              "title": "Permutation and combination",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "nZMrUHiyAp8",
+                  "title": "Free CSAT Classes for UPSC 2027 | Class-26 | P&C 1",
+                  "language": "en",
+                  "minutes": 109,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "IE1TI0U15kI",
+                  "title": "UPSC CSAT Permutations And Combinations | ONE SHOT",
+                  "language": "hi-en",
+                  "minutes": 135,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "quantitative-aptitude",
+              "title": "Quantitative aptitude",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "yGLmXXjTJGQ",
+                  "title": "Complete CSAT Revision (Quantitative Aptitude) | Part - 1",
+                  "language": "hi-en",
+                  "minutes": 664,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "data",
+              "title": "Data sufficiency",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "MB2qk8K5P3s",
+                  "title": "Data Sufficiency | Complete CSAT 🔥 | UPSC 2026",
+                  "language": "hi-en",
+                  "minutes": 125,
+                  "kind": "MAIN"
                 }
               ],
               "practice": [],
