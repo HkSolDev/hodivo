@@ -8,6 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from services.ai.corporate import workday
 from services.ai.corporate.feed import USER_AGENT, fetch_board
 from services.ai.corporate.pages import download, parse_page
 from services.ai.corporate.publish import _request_json, require_local_api
@@ -16,7 +17,7 @@ from services.ai.corporate.run import OUTPUT_DIR, load_json_file, write_json_ato
 MISSES_PATH = OUTPUT_DIR / "dead.json"
 # A job address on a board with a free feed: the feed is the truth about what is open.
 FEED_JOB = (
-    ("greenhouse", r"https://(?:job-)?boards\.greenhouse\.io/([\w-]+)/jobs/"),
+    ("greenhouse", r"https://(?:job-)?boards(?:\.eu)?\.greenhouse\.io/([\w-]+)/jobs/"),
     ("lever", r"https://jobs\.lever\.co/([\w-]+)/"),
     ("ashby", r"https://jobs\.ashbyhq\.com/([\w.-]+)/"),
     ("workable", r"https://apply\.workable\.com/([\w-]+)/j/"),
@@ -46,6 +47,8 @@ def job_part(url):
 
 def is_gone(url, boards, read_board=fetch_board, fetch=download):
     """True or False when the source says so; None when it could not be asked."""
+    if workday.JOB_URL.match(url):
+        return workday.gone(url)  # the page itself answers 200 for a closed job
     try:
         for source, pattern in FEED_JOB:
             match = re.match(pattern, url)

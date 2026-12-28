@@ -9,13 +9,14 @@ from email.message import Message
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.parse
 from unittest import mock
 from services.ai.corporate.feed import workable_extras
 from services.ai.corporate.checks import drop_unstated
 from services.ai.corporate.paths import clean_stage
 from services.ai.corporate.publish import publish_path, role_key
 from services.ai.corporate.pages import job_posting, page_date
-from services.ai.corporate.runners import RunnerPool, codex, kiro, run, TIMEOUT
+from services.ai.corporate.runners import RunnerPool, codex, family, kiro, run, TIMEOUT
 from services.ai.automation.ai_runners import NO_COMMANDS
 import urllib.error
 import urllib.request
@@ -58,6 +59,9 @@ def run_publishing(args):
           mock.patch("services.ai.corporate.run.check_apply_link", return_value=(True, "")),
           mock.patch.dict(os.environ, {"INGEST_TOKEN": "t"})):
         run_main([*args, "--publish"])
+
+
+from services.ai.corporate import directory, rotation, workday
 
 
 class RunnerFallbackTests(unittest.TestCase):
@@ -118,7 +122,7 @@ class RunnerFallbackTests(unittest.TestCase):
             raise RuntimeError("limited")
         with self.assertRaises(RuntimeError):
             RunnerPool(fake).invoke("check", "p", writer="codex")
-        self.assertEqual(calls, ["kiro"])
+        self.assertEqual(calls, ["agy", "kiro"])
 
     def test_success_resets_consecutive_failures(self):
         outcomes = iter([False, True, False, True])
@@ -1115,6 +1119,126 @@ class RotationTests(unittest.TestCase):
             return answer
 
         self.assertEqual((patient(call, waits.append), waits), ("ok", [5]))
+
+
+class AgyBackupTests(unittest.TestCase):
+    def test_agy_backs_up_and_never_checks_gemini_work(self):
+        def fake(runner, prompt):
+            if runner.__name__ in ("kiro", "codex"):
+                raise RuntimeError("down")
+            return {"jobs": [{}], "problems": []}
+
+        pool = RunnerPool(fake)
+        self.assertEqual(pool.invoke("extract", "p")[1], "agy_low")
+        self.assertEqual(family("agy_low"), family("gemini"))
+        with self.assertRaises(RuntimeError):
+            RunnerPool(fake).invoke("check", "p", writer="agy_low")
+
+
+class WorkdayTests(unittest.TestCase):
+    URL = "https://lbg.wd3.myworkdayjobs.com/LBG_Careers/job/Leeds/Analyst_168055-2"
+
+    def info(self, **over):
+        return {"title": "Analyst", "jobDescription": "<p>Work</p>", "location": "Leeds", "startDate": "2026-12-26",
+                "jobReqId": "168055", "externalUrl": self.URL, "country": {"descriptor": "United Kingdom"},
+                "canApply": True, "posted": True, **over}
+
+    def request(self, info, robots="User-agent: *\nAllow: /LBG_Careers/\n"):
+        def answer(url, body=None):
+            if url.endswith("robots.txt"):
+                return robots
+            if body is None:
+                return json.dumps({"jobPostingInfo": info})
+            rows = [{"externalPath": "/job/Leeds/Analyst_168055-2", "postedOn": "Posted 2 Days Ago"},
+                    {"externalPath": "/job/Leeds/Old_1", "postedOn": "Posted 30+ Days Ago"}]
+            return json.dumps({"total": 2, "jobPostings": rows})
+        return answer
+
+    def read(self, **kwargs):
+        return workday.fetch("lbg.wd3/LBG_Careers", self.request(**kwargs), sleep=lambda _: None)
+
+    def test_reads_recent_open_jobs_only(self):
+        jobs = self.read(info=self.info())
+        self.assertEqual([(j["employerJobId"], j["location"], j["postedDate"], j["url"]) for j in jobs],
+                         [("168055", "Leeds, United Kingdom", "2026-12-26", self.URL)])
+        self.assertEqual(self.read(info=self.info(canApply=False)), [])
+        self.assertEqual(self.read(info=self.info(endDate="2020-01-01")), [])
+
+    def test_record_must_be_the_job_asked_for_and_say_it_is_open(self):
+        other = self.URL.replace("Analyst_168055-2", "Chef_999")
+        self.assertEqual(self.read(info=self.info(externalUrl=other, jobReqId="999")), [])
+        self.assertEqual(self.read(info=self.info(canApply=None)), [])
+        self.assertIsNone(workday.gone(self.URL, self.request(self.info(canApply=None))))
+        own = "https://x.com/jobs/Analyst_168055"
+        self.assertTrue(apply_url_matches_job(own, ["x.com"], "lbg.wd3/LBG_Careers", "168055", "workday"))
+
+    def test_robots_rules_close_the_board(self):
+        with self.assertRaisesRegex(ValueError, "robots"):
+            self.read(info=self.info(), robots="User-agent: *\nDisallow: /LBG_Careers/\n")
+
+    def test_apply_address_must_be_this_job_on_this_board(self):
+        check = lambda url, board="lbg.wd3/LBG_Careers": apply_url_matches_job(url, ["x.com"], board, "168055", "workday")
+        self.assertEqual(check(self.URL), "")
+        self.assertTrue(check(self.URL.replace("168055", "1680550")))
+        self.assertTrue(check(self.URL, "other.wd3/LBG_Careers"))
+
+    def test_closed_job_answers(self):
+        def refuse(code, body=b"{}"):
+            def answer(url, data=None):
+                if url.endswith("robots.txt"):
+                    return ""
+                raise urllib.error.HTTPError(url, code, "x", {}, io.BytesIO(body))
+            return answer
+        self.assertTrue(workday.gone(self.URL, refuse(404)))
+        self.assertTrue(workday.gone(self.URL, refuse(403, b'{"errorCode": "S22"}')))
+        self.assertIsNone(workday.gone(self.URL, refuse(403, b"blocked")))
+        self.assertIsNone(workday.gone(self.URL, refuse(429)))
+        self.assertFalse(workday.gone(self.URL, self.request(self.info())))
+
+    def test_saved_board_must_still_be_on_the_careers_page(self):
+        company = {"name": "Autotrader", "source": "greenhouse", "board": "autotrader",
+                   "careersUrl": "https://careers.autotrader.co.uk/jobs", "domains": ["careers.autotrader.co.uk"]}
+        page = lambda html: lambda url, domains: (html, url)
+        self.assertTrue(rotation.still_linked(company, page('"https://job-boards.eu.greenhouse.io/autotrader/jobs/1"')))
+        self.assertFalse(rotation.still_linked(company, page('"https://jobs.lever.co/autotrader"')))
+
+    def test_boards_found_on_the_employers_page(self):
+        page = '<a href="https://lbg.wd3.myworkdayjobs.com/en-US/lbg_Careers">x</a>'
+        self.assertEqual(rotation.find_board(page, ("lloydsbankinggroup",), rotation.initials("Lloyds Banking Group")),
+                         ("workday", "lbg.wd3/lbg_Careers"))
+        self.assertIsNone(rotation.find_board(page, ("acme",), rotation.initials("Acme")))
+        noisy = '<script>"//lbg.wd3.myworkdayjobs.com/Other"</script>' + page
+        self.assertEqual(rotation.find_board(noisy, ("x",), "lbg"), ("workday", "lbg.wd3/lbg_Careers"))
+        partner = page + '<a href="https://other.wd1.myworkdayjobs.com/Jobs">y</a>'
+        self.assertIsNone(rotation.find_board(partner, ("lloydsbankinggroup",), "lbg"))
+        eu = '<a href="https://job-boards.eu.greenhouse.io/autotrader/jobs/1">x</a>'
+        self.assertEqual(rotation.find_board(eu, ("autotrader",)), ("greenhouse", "autotrader"))
+
+
+class DirectoryTests(unittest.TestCase):
+    def find(self, rows, home):
+        entry = lambda name, url: {"name": name, "careersUrl": url, "source": "page", "board": "b",
+                                   "domains": [url.split("/")[2].removeprefix("www.")]}
+        return directory.find("IT", "Milan", {"https://known.it/jobs"}, 3, listed=lambda *_: list(rows),
+                              fetch=lambda url, domains: (home, url), verify=lambda c: c, entry=entry,
+                              shuffle=lambda _: None)
+
+    def test_careers_page_comes_from_the_firms_own_home_page(self):
+        home = '<a href="/about">About</a><a href="/lavora-con-noi">Lavora con noi</a>'
+        found = self.find([("Kartell", "http://www.kartell.it/"), ("Known", "https://known.it/")], home)
+        self.assertEqual([c["careersUrl"] for c in found], ["https://www.kartell.it/lavora-con-noi"])
+        self.assertEqual(self.find([("Kartell", "https://kartell.it/")], '<a href="/about">About</a>'), [])
+        self.assertEqual(self.find([("Acme Holding", "https://other.it/")], home), [])
+
+    def test_reads_the_query_answer(self):
+        body = json.dumps({"results": {"bindings": [{"cLabel": {"value": "Edison"}, "site": {"value": "https://edison.it"}}]}})
+        asked = []
+        self.assertEqual(directory.companies("IT", "Milan", request=lambda url: asked.append(url) or body),
+                         [("Edison", "https://edison.it")])
+        directory.companies("NL", "Amsterdam", request=lambda url: asked.append(url) or body)
+        italy, dutch = (urllib.parse.unquote_plus(url) for url in asked)
+        self.assertIn('wdt:P297 "IT"', italy)
+        self.assertIn("VALUES ?country { wd:Q55 }", dutch)
 
 
 class DeadListingTests(unittest.TestCase):

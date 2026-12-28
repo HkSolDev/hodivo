@@ -353,8 +353,11 @@ def fetch_board(company, timeout=30):
     """Fail the whole company read if a board is malformed or only partly available."""
     if not isinstance(company, dict):
         raise ValueError("company configuration is required")
-    board = _token(company.get("board"))
     source = company.get("source", "greenhouse")
+    if source == "workday":  # its board is "tenant.wdN/Site", checked there
+        from services.ai.corporate import workday  # it uses this module's helpers
+        return workday.fetch(company.get("board"))
+    board = _token(company.get("board"))
     if source in OPEN_FEEDS:
         url, parse = OPEN_FEEDS[source]
         return parse(json.loads(_get(url.format(board=board), timeout)), board)

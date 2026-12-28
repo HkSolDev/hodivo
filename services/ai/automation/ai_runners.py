@@ -6,6 +6,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
@@ -15,6 +16,7 @@ from services.ai.automation.collect.site_catalogue import parse_json
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent"
 
 MUSE_URL = "https://api.meta.ai/v1/responses"
+OPENCODE_BOX = str(pathlib.Path(__file__).with_name("opencode_box.py"))
 
 # Unattended AGY cannot approve a command: it is denied and prints nothing, yet exits 0.
 # Allowing commands instead would let a hostile web page run them.
@@ -111,6 +113,7 @@ class Client:
             ("agy", ["agy", "--sandbox", "--model", "gemini-helium-medium", "--print-timeout", "5m", "-p", NO_COMMANDS + prompt]),
             ("codex", ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", answer, prompt]),
             ("agy_claude", agy_claude(prompt, None)),
+            ("opencode", opencode(prompt, None)),
             ("kiro", kiro(prompt, None)),
         )
         answered = False
@@ -186,9 +189,13 @@ def codex_medium(prompt, out):
 def kiro(prompt, out):
     return ["kiro-cli", "chat", "--no-interactive", "--trust-tools=web_search,web_fetch", "--model", "claude-haiku-4.5", NO_COMMANDS + prompt]
 
+# Free model, so only a backup. Every prompt here is about public notices and pages.
+def opencode(prompt, out):
+    return [sys.executable, OPENCODE_BOX, NO_COMMANDS + prompt]
+
 # Callers pass two model families, and Kiro is the last resort, so one outage or usage limit does not stop a run.
 def invoke(primary, fallback, prompt, failures):
-    for runner in (primary, fallback, agy_claude, kiro):
+    for runner in (primary, fallback, agy_claude, opencode, kiro):
         if blocked(runner.__name__):
             continue
         try:
