@@ -380,3 +380,5 @@ The owner asked for it to run on its own and publish.
   borrowed board is never listed. Every known feed is read each run and filtered
   to the owner's cities in code; only AI-read pages rotate by city. A "too many
   requests" answer is retried once.
+- The header logo on corporate pages goes to `/corporate/jobs`, not the
+  government home page (owner, 28 December 2026).
