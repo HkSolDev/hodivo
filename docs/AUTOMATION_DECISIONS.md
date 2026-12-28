@@ -78,6 +78,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 - A vacancy category list the site cannot read is dropped at upload and the job still publishes (`--drop-bad-categories`, worker only).
 
+- OpenCode's free DeepSeek model is a backup after AGY and Codex, and only inside [sandbox-runtime](https://github.com/anthropics/sandbox-runtime) (`opencode_box.py`). OpenCode says its permissions are not a sandbox, and on this server its deny rules were ignored. The box hides the home, temp, data and runtime folders (system folders such as `/etc` stay readable) and allows only the search service and Indian official domains, so a notice on another domain (some banks and PSUs) cannot be opened by this backup. The box has no keys. If srt is not installed, OpenCode is skipped. Install on the server, pinned because srt is a beta: `npm install --prefix ~/.local/opencode-box @anthropic-ai/sandbox-runtime@0.0.84 @vscode/ripgrep`, then link the `rg` file it brings into `~/.local/opencode-box/bin/`.
+
 ## Ideas from similar projects (read on 2026-12-28, not tested here)
 
 - Watch official result and notice pages with code, store the links seen, and use AI only for new ones ([git scraping](https://simonwillison.net/2020/Oct/9/git-scraping/), [changedetection.io](https://github.com/dgtlmoon/changedetection.io)). Would find updates the trend search misses and spend no model quota on unchanged pages.
