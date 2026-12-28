@@ -4,7 +4,7 @@ import { countryName, label } from '@/lib/corporate/format';
 import type { CorporateFilters } from '@/lib/corporate/types';
 import { JOB_TYPES, WORK_MODES } from '@/src/lib/corporate-jobs/job-types';
 import { Icon } from '../shared/icons';
-import { ModeButtons, ShowJobsButton } from './form-buttons';
+import { CountrySelect, ModeButtons, ShowJobsButton } from './form-buttons';
 
 type Option = [value: string, text: string];
 
@@ -106,18 +106,7 @@ export function CorporateJobFilters({
           <div className="corp-search-actions">
             <div className="corp-search-country">
               <Icon name="globe" className="corp-icon corp-input-icon" />
-              <select
-                name="country"
-                defaultValue={country}
-                aria-label="Country"
-              >
-                <option value="">All countries</option>
-                {countries.map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+              <CountrySelect value={country} options={countries} />
               <Icon
                 name="chevron"
                 size={16}
