@@ -105,11 +105,10 @@ def fetch_catalogue():
         before = len(seen)
         for row in rows:
             src = row.get("source") or {}
-            # Sites already published on Hodivo count as the recruiter's own, even outside gov domains.
-            for u in (src.get("officialSiteUrl"), src.get("applyUrl")):
-                h = (urllib.parse.urlparse(u or "").hostname or "").lower().removeprefix("www.")
-                if h and not any(b in h for b in BAD_HOSTS):
-                    KNOWN_HOSTS.add(h)
+            site = src.get("officialSiteUrl")
+            host = (urllib.parse.urlparse(site or "").hostname or "").lower().removeprefix("www.")
+            if host and not any(b in host for b in BAD_HOSTS):
+                KNOWN_HOSTS.add(host)
             if row.get("id") is not None and row["id"] not in seen:
                 seen.add(row["id"])
                 items.append(row)

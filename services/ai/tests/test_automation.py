@@ -1,8 +1,12 @@
 """Offline regression checks for the job automation's core transformations."""
 
+import json
+import pathlib
+import tempfile
 import unittest
 from unittest import mock
 
+from services.ai.automation.collect import run, site_catalogue
 from services.ai.automation.collect.facts import norm_date, norm_num
 from services.ai.automation.extras.papers import slug
 from services.ai.automation.fill.clean import clean
@@ -31,10 +35,53 @@ class AutomationTests(unittest.TestCase):
         bundle = {"posts": [{"postName": "Clerk [Advt 2/26]", "seoTitle": "A title", "reviewedDetails": {"fee_rules": {"amount": 500}}}]}
         item = {"facts": {"organisation": "Board"}, "notice_url": "https://board.gov.in/notice"}
         clean(bundle, item)
-        self.assertEqual(bundle["source"], {"name": "Board", "url": "https://board.gov.in/notice"})
+        self.assertEqual(bundle["source"], {"name": "Board", "url": item["notice_url"], "applyUrl": None,
+                                            "officialSiteUrl": None, "notificationPdfUrl": None})
         self.assertEqual(bundle["posts"][0]["postName"], "Clerk")
         self.assertIsNone(bundle["posts"][0]["categoryRelaxationRules"])
         self.assertEqual(bundle["posts"][0]["reviewedDetails"]["fee_rules"], [{"amount": 500}])
+
+    def test_clean_overwrites_reader_links_even_when_apply_is_missing(self):
+        wrong = "https://board.gov.in/"
+        item = {"notice_url": wrong + "file", "notice_pdf": True, "verified_site": wrong}
+        for apply in (None, wrong + "register"):
+            bundle = {"source": dict.fromkeys(("url", "notificationPdfUrl", "applyUrl"), wrong),
+                      "posts": [{"reviewedDetails": {"apply_url": wrong}}, {}]}
+            clean(bundle, {**item, "apply_url": apply})
+            source = bundle["source"]
+            self.assertEqual(source["url"], item["notice_url"])
+            self.assertEqual(source["notificationPdfUrl"], item["notice_url"])
+            self.assertEqual(source["officialSiteUrl"], wrong)
+            self.assertEqual(source["applyUrl"], apply)
+            self.assertEqual([p["reviewedDetails"]["apply_url"] for p in bundle["posts"]], [apply, apply])
+
+    def test_collect_checks_every_new_job_and_holds_missing_notices(self):
+        jobs = [{"name": name, "organisation": "Oriental Insurance", "last_date": "2025-01-01"}
+                for name in ("Duplicate", "Officer", "Clerk", "Tutor", "Nurse")]
+        cli = mock.Mock(cost=0.0, failures=[], agy_calls=0)
+        cli.agy_json.side_effect = lambda prompt: jobs if "trending topics" in prompt else []
+        cli.muse_json.return_value = {"same_slug": "dup"}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "jobs.json"
+            with mock.patch("sys.argv", ["collect", "--state", "India", "--today", "2026-01-01", "--out", str(out)]), \
+                    mock.patch.object(run, "load_env", return_value={}), mock.patch.object(run, "Client", return_value=cli), \
+                    mock.patch.object(run, "fetch_trends", return_value=[]), mock.patch.object(run, "fetch_catalogue", return_value=[]), \
+                    mock.patch.object(run, "pick_candidates", side_effect=lambda lead, _: [{"slug": "dup"}] if lead == jobs[0] else []), \
+                    mock.patch("builtins.print"):
+                run.main()
+            items = json.loads(out.read_text())["items"]
+        self.assertEqual(items[0]["status"], "already_on_site")
+        self.assertEqual(cli.agy_json.call_count, 6)
+        self.assertEqual([(i["status"], i["reason"], i["apply_url"]) for i in items[1:]],
+                         [("hold", "no_verified_notice", None)] * 4)
+
+    def test_catalogue_does_not_trust_an_application_portal(self):
+        rows = [{"id": 1, "source": {"officialSiteUrl": "https://company.org", "applyUrl": None}},
+                {"id": 2, "source": {"applyUrl": "https://portal.org/apply"}}]
+        with mock.patch.object(site_catalogue, "get_json", return_value={"data": rows}), \
+                mock.patch.object(site_catalogue, "KNOWN_HOSTS", set()):
+            self.assertEqual(site_catalogue.fetch_catalogue(), rows)
+            self.assertEqual(site_catalogue.KNOWN_HOSTS, {"company.org"})
 
     def test_hold_rules_drop_duplicate_ads_and_serving_staff_posts(self):
         data = {"bundles": [

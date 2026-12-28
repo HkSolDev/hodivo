@@ -5,8 +5,7 @@
 Extra rules for this unattended run. They override anything above about review, repository access or importing.
 
 - Use the official notice, corrigenda and recruiter pages first.
-- Also search this exact job's name with "apply online" every time, not only when the notice lacks details. Open the job sites candidates use most, fill what the notice leaves out and follow their apply link to the source. The notice wins when they disagree.
-- source.applyUrl: the page that holds this recruitment's application form or Apply Online button. A portal the notice or recruiter's site links to counts. Never a job or news site. Keep the known apply_url if you find nothing better.
+- Copy the verified notice_url to source.url and apply_url to source.applyUrl and reviewedDetails.apply_url, including null. Only a PDF notice belongs in source.notificationPdfUrl. Only source.officialSiteUrl may contain a home page.
 - Numbers, names and URLs in the example JSON are placeholders. Never copy them.
 - Ages: give only the minimum and maximum. Leave category relaxation fields null.
 - If men and women have different limits, maxAge is the higher one, and eligibilityRules.age_rules lists each limit with its gender.
@@ -36,9 +35,8 @@ Go through this list for every post, one by one:
 6. Pay (payLevel and reviewedDetails.pay)
 7. Fees and payment methods
 8. Selection process and location
-9. Notice, apply and website links
 
-Open applyUrl. It must lead to this recruitment's application, on the recruiter's site or a portal that site or the notice links to. If it is only a home page and a direct application page exists, report the direct page.
+Link verification is complete. Leave notice, application and website links as supplied, including nulls.
 
 A value is confirmed when the official notice or page states it, or when two different job sites state it.
 A filled value that nothing supports must be removed: report it with mine = null.

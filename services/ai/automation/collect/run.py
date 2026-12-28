@@ -9,13 +9,12 @@ import json
 import pathlib
 import sys
 import time
-import urllib.parse
 from services.ai.automation.ai_runners import Client
-from services.ai.automation.collect.site_catalogue import is_official, load_env, fetch_catalogue, fetch_bytes, html_text, tokens, resolve_url
+from services.ai.automation.collect.site_catalogue import load_env, fetch_catalogue, html_text, tokens
 from services.ai.automation.collect.facts import norm_adv, norm_date
 from services.ai.automation.collect.duplicates import pick_candidates, unproven, confirm_last_dates, vote_facts, past_walk_in, write_report
 from services.ai.automation.collect.trends import fetch_trends
-from services.ai.automation.collect.verify_site import find_official_notice
+from services.ai.automation.collect.verify_site import verify_links
 from services.ai.automation.collect.facts import EXTRACT_SPEC
 
 def main():
@@ -56,10 +55,9 @@ def main():
         leads = [l for rows in pool.map(lambda t: cli.agy_json(ask + t)[: args.max_items // 2], topics) for l in rows if isinstance(l, dict)]
     if not leads and cli.unanswered == len(topics):
         sys.exit(f"job search failed, neither AGY nor Codex answered: {cli.failures[-1]['error'][:200]}")
-    items, docs, searches = [], {}, 0
+    items, docs = [], {}
     for l in leads:
-        url = resolve_url(l.get("notice_url")) if l.get("notice_url") else None
-        it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": url, "location": l.get("location"), "facts": {}, "disputes": {}, "readers": {"agy": l}}
+        it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": None, "location": l.get("location"), "facts": {}, "disputes": {}, "readers": {"agy": l}}
         items.append(it)
         try:
             cands = pick_candidates(l, cat_toks)
@@ -80,58 +78,48 @@ def main():
                 if slug and slug in {c["slug"] for c in cands}:
                     it["status"], it["matched_slug"] = "already_on_site", slug
                     continue
-            site = l.get("website_url") if is_official(l.get("website_url")) else None
-            raw = None
-            if not is_official(url):
-                url = it["notice_url"] = site
-            # Each search takes minutes, so only a few held leads get one.
-            if not url and searches < 3:
-                searches += 1
-                found = find_official_notice(cli, l)
-                if found:
-                    site, url, raw = found
-                    it["notice_url"], it["verified_site"] = url, site
-            if not url:
-                it["status"], it["reason"] = "hold", "no_official_link"
-                continue
-            apply = l.get("apply_url")
-            exact = is_official(apply) and urllib.parse.urlparse(apply).path not in ("", "/")
-            home = site or "{0.scheme}://{0.netloc}/".format(urllib.parse.urlparse(url))
-            it["apply_url"], it["apply_kind"] = (apply, "exact") if exact else (home, "official_website")
-            if raw is None:
-                raw = fetch_bytes(url)
-            is_pdf = bool(raw and raw.startswith(b"%PDF"))
-            if raw:
-                try:
-                    gp = [{"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(raw).decode()}}, {"text": EXTRACT_SPEC}] if is_pdf else [{"text": f"{EXTRACT_SPEC}\nNotice text:\n{html_text(raw)}"}]
-                    gd, _ = cli.gemini_json(gp)
-                    if isinstance(gd, dict):
-                        it["readers"]["gemini"] = gd
-                except Exception as e:
-                    cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
-            else:
-                # Google fetches the page itself, which still reads sites that refuse this server.
-                try:
-                    gd, ok = cli.gemini_json([{"text": f"Read {url}\n{EXTRACT_SPEC}"}], [{"url_context": {}}])
-                    if ok and isinstance(gd, dict):
-                        it["readers"]["gemini"] = gd
-                except Exception as e:
-                    cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
-            if raw:
-                try:
-                    mp = [{"type": "input_file", "filename": "n.pdf", "file_data": "data:application/pdf;base64," + base64.b64encode(raw).decode()}, {"type": "input_text", "text": EXTRACT_SPEC}] if is_pdf else [{"type": "input_text", "text": f"Notice text:\n{html_text(raw)}\n\n{EXTRACT_SPEC}"}]
-                    md = cli.muse_json(mp)
-                    if isinstance(md, dict):
-                        it["readers"]["muse"] = md
-                except Exception as e:
-                    cli.failures.append({"step": "read_muse", "name": l.get("name"), "error": cli.scrub(e)})
+        except Exception as e:
+            it["status"], it["reason"] = "hold", cli.scrub(e)
+            cli.failures.append({"step": "item", "name": l.get("name"), "error": it["reason"]})
+
+    def verify(it):
+        try:
+            it.update(verify_links(it["readers"]["agy"], cli, docs=docs))
+            if not it["notice_url"]:
+                it["status"], it["reason"] = "hold", it["notice_reason"]
+        except Exception as e:
+            it["status"], it["reason"] = "hold", cli.scrub(e)
+            cli.failures.append({"step": "verify", "name": it["name"], "error": it["reason"]})
+
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        list(pool.map(verify, [it for it in items if it["status"] is None]))
+    for it in items:
+        if it["status"]:
+            continue
+        l = it["readers"]["agy"]
+        try:
+            raw = docs[it["notice_url"]]
+            is_pdf = it["notice_pdf"]
+            try:
+                gp = [{"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(raw).decode()}}, {"text": EXTRACT_SPEC}] if is_pdf else [{"text": f"{EXTRACT_SPEC}\nNotice text:\n{html_text(raw)}"}]
+                gd, _ = cli.gemini_json(gp)
+                if isinstance(gd, dict):
+                    it["readers"]["gemini"] = gd
+            except Exception as e:
+                cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
+            try:
+                mp = [{"type": "input_file", "filename": "n.pdf", "file_data": "data:application/pdf;base64," + base64.b64encode(raw).decode()}, {"type": "input_text", "text": EXTRACT_SPEC}] if is_pdf else [{"type": "input_text", "text": f"Notice text:\n{html_text(raw)}\n\n{EXTRACT_SPEC}"}]
+                md = cli.muse_json(mp)
+                if isinstance(md, dict):
+                    it["readers"]["muse"] = md
+            except Exception as e:
+                cli.failures.append({"step": "read_muse", "name": l.get("name"), "error": cli.scrub(e)})
             it["facts"], it["disputes"] = vote_facts(it["readers"])
-            docs[id(it)] = raw
         except Exception as e:
             it["status"], it["reason"] = "hold", cli.scrub(e)
             cli.failures.append({"step": "item", "name": l.get("name"), "error": it["reason"]})
     for it in items:
-        for k in unproven(it["facts"], it["readers"], docs.get(id(it))):
+        for k in unproven(it["facts"], it["readers"], docs.get(it["notice_url"])):
             it["disputes"][k] = {"state": "not_in_document", "winner": None, "readers": {n: r.get(k) for n, r in it["readers"].items()}}
             it["facts"][k] = None
     confirm_last_dates(cli, items)
@@ -142,12 +130,10 @@ def main():
         it["facts"].setdefault("organisation", pick("organisation"))
         it["facts"].setdefault("apply_method", pick("apply_method"))
         ld, od = norm_date(it["facts"].get("last_date")), norm_date(it["facts"].get("opening_date"))
-        if it["status"] == "already_on_site":
+        if it["status"] in ("already_on_site", "hold"):
             continue
         if ld and datetime.date.fromisoformat(ld) < today:
             it["status"], it["reason"], it["timing"] = "closed", None, "closed"
-        elif it["status"] == "hold":
-            continue
         elif ld is None and any((norm_date(r.get("last_date")) or "9999") < args.today for r in rs.values()):
             it["status"], it["reason"] = "hold", "a_reader_found_a_past_date"
         elif ld is None and past_walk_in(it["facts"]["title"], today):

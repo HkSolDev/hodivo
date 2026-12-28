@@ -50,12 +50,16 @@ The worker sends checked Amazon products to `POST /api/admin/import-study-resour
 study resource tables. The sync worker copies them to the read replica and the job page lists them.
 A job with none keeps the general Amazon card. Nothing removes an old product yet.
 
+## Verifying job links (2026-12-28)
+
+- After duplicate checks, `verify_links(lead, cli)` tries supplied links first. If either link is missing, one bounded search looks for candidates on recruiter and job sites. A listing can point to a notice or form for a different job, so code opens each destination and checks the employer and recruitment.
+- A missing notice holds the job. A missing application stays null. Fill restores verified links after settlement. Only `officialSiteUrl` can contain a home page.
+- Blocked pages, unlabelled scans and login-only portals can leave links unverified. See `notice_reason` and `apply_reason` in the collection output.
+
 ## Unattended search and apply links (2026-12-27)
 
 - AGY on the old server was denied a command it wanted and printed nothing with exit 0, so exam updates stayed at zero. Every AGY prompt now forbids commands.
 - An empty exam update list after a failed runner is now a failed search, so the run says so.
-- Job sites are searched for every job, mainly to find the exact application page. The button never points at a job site.
-
 - Each of the top ten trends also gets its own update search, because one long prompt skipped most of them. A home page is refused as a notice link, even if that loses a real update.
 
 - Logos may come from the recruiter's own site or a web search, not only Wikimedia, because most jobs had none. The owner chose to include Pinterest; code checks the file is a picture, not whose it is.

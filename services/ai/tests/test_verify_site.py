@@ -1,77 +1,138 @@
 import socket
 import ssl
-import subprocess
 import unittest
 from unittest import mock
 
 from services.ai.automation.collect import public_fetch as f
 from services.ai.automation.collect import verify_site as v
-from services.ai.automation.collect.site_catalogue import KNOWN_HOSTS
 
-LEAD = {"organisation": "Oriental Insurance Company Limited", "name": "Administrative Officer Scale I"}
-ROW = {"website_url": "https://orientalinsurance.org.in", "notice_url": "https://orientalinsurance.org.in/careers"}
-HOME = b"<html>Oriental Insurance</html>"
-PAGE = b"<html>Administrative Officer Scale I</html>"
+HOME = "https://oriental.gov.in/"
+NOTICE, APPLY = HOME + "officers", HOME + "form"
+LEAD = {"organisation": "Oriental Insurance Company Limited", "name": "Administrative Officer Scale I 2026",
+        "advert_no": "OI/17/2026", "website_url": HOME, "notice_url": NOTICE, "apply_url": APPLY}
+JOB = b"Oriental Insurance Administrative Officer Scale I recruitment 2026 "
+PAGE = JOB + b"Advertisement No. OI/17/2026"
+FORM = JOB + b"<form>Apply online</form>"
 PDF = b"%PDF-1.7"
 
 
-def client(official=True, row=ROW):
-    cli = mock.Mock(failures=[])
-    cli.agy_json.return_value = [row]
-    cli.muse_json.return_value = {"official": official}
-    return cli
-
-
 class VerifySiteTest(unittest.TestCase):
-    def find(self, cli, page=PAGE, home=HOME, home_url=ROW["website_url"]):
-        responses = [(home_url, home), (ROW["notice_url"], page)]
-        with mock.patch.object(v, "fetch", side_effect=responses):
-            return v.find_official(cli, LEAD)
+    def check(self, pages, lead=LEAD, rows=()):
+        def open_page(url):
+            body = pages.get(url)
+            return body if isinstance(body, tuple) else (url, body) if body else None
 
-    def test_accepts_a_confirmed_employer_site_without_remembering_the_host(self):
-        known = KNOWN_HOSTS.copy()
-        self.assertEqual(self.find(client()), (ROW["website_url"], ROW["notice_url"]))
-        self.assertEqual(KNOWN_HOSTS, known)
+        cli = mock.Mock()
+        cli.agy_json.return_value = list(rows)
+        with mock.patch.object(v, "fetch", side_effect=open_page) as fetch:
+            result = v.verify_links(lead, cli)
+        cli.muse_json.assert_not_called()
+        self.assertEqual(cli.agy_json.call_count, 0 if all(result[k] for k in ("notice_url", "apply_url"))
+                         and not rows else 1)
+        self.assertEqual(len({call.args[0] for call in fetch.call_args_list}), fetch.call_count)
+        return result
 
-    def test_collector_can_reuse_the_verified_notice_bytes(self):
-        with mock.patch.object(v, "fetch", side_effect=[(ROW["website_url"], HOME), (ROW["notice_url"], PAGE)]) as fetch:
-            self.assertEqual(v.find_official_notice(client(), LEAD), (ROW["website_url"], ROW["notice_url"], PAGE))
-            self.assertEqual(fetch.call_args_list, [mock.call(ROW["website_url"]), mock.call(ROW["notice_url"])])
+    def test_supplied_links_need_no_search_and_follow_redirects(self):
+        result = self.check({NOTICE: PAGE, APPLY: FORM}, {**LEAD, "website_url": None})
+        self.assertEqual((result["notice_url"], result["apply_url"]), (NOTICE, APPLY))
 
-    def test_holds_when_the_second_model_says_no(self):
-        self.assertIsNone(self.find(client(False)))
+    def test_homepages_unrelated_listings_errors_and_apply_only_pages_fail_closed(self):
+        for page in ((HOME, PAGE), (HOME + "index.html", PAGE), (HOME + "home.php", PAGE),
+                     (HOME + "index.htm", PAGE), None, FORM, b"Access denied " + PAGE,
+                     b"Oriental Insurance junior officer recruitment 2026",
+                     JOB + b"Advt No. OI/18/2026", b"Other University recruitment OI/17/2026",
+                     ("https://freejobalert.com/x", PAGE)):
+            with self.subTest(page=page):
+                result = self.check({NOTICE: page})
+                self.assertIsNone(result["notice_url"])
+                self.assertTrue(result["notice_reason"])
 
-    def test_holds_when_the_notice_only_partially_matches_the_job_name(self):
-        self.assertIsNone(self.find(client(), b"<html>Administrative Assistant Scale I</html>"))
+    def test_post_plus_date_and_advertisement_are_independent_proofs(self):
+        lead = {**LEAD, "name": "Administrative Officer", "last_date": "2026-12-31"}
+        for line in (b"Recruitment OI-17-2026", b"Administrative Officer recruitment 2026",
+                     b"Administrative Officer recruitment closes 31/12/2026"):
+            with self.subTest(line=line):
+                self.assertEqual(self.check({NOTICE: b"Oriental Insurance " + line}, lead)["notice_url"], NOTICE)
+        self.assertIsNone(self.check({NOTICE: b"Oriental Insurance Administrative Officer recruitment 2025"}, lead)["notice_url"])
 
-    def test_readable_pdf_must_name_the_job_even_with_a_homepage_link(self):
-        home = HOME + b'<a href="/careers">Notice</a>'
-        with mock.patch.object(v.subprocess, "run") as extract:
-            extract.return_value.stdout = b"Administrative Officer Scale I"
-            self.assertIsNotNone(self.find(client(), PDF))
-            extract.return_value.stdout = b"Different recruitment notice"
-            self.assertIsNone(self.find(client(), PDF, home))
+    def test_only_a_matching_official_row_can_identify_a_scan(self):
+        cdn = "https://cdnbbsr.s3waas.gov.in/n.pdf"
+        for text, expected in ((b"Notice", None), (b"Different recruitment", None), (PAGE, cdn)):
+            row = b'<tr><td>' + text + b'</td><td><a href="' + cdn.encode() + b'">PDF</a></td></tr>'
+            with self.subTest(text=text), mock.patch.object(v, "pdf_text", return_value=""):
+                result = self.check({HOME: row, cdn: PDF}, {**LEAD, "notice_url": cdn})
+                self.assertEqual(result["notice_url"], expected)
 
-    def test_unreadable_pdf_requires_an_actual_link_to_the_exact_url(self):
-        with mock.patch.object(v.subprocess, "run", side_effect=FileNotFoundError):
-            self.assertIsNone(self.find(client(), PDF))
-            self.assertIsNone(self.find(client(), PDF, HOME + b'<a href="/careers?other=1">Notice</a>'))
-            self.assertIsNone(self.find(client(), PDF, HOME + b'<!-- <a href="/careers">Notice</a> -->'))
-            self.assertIsNotNone(self.find(client(), PDF, HOME + b'<a href="../careers">Notice</a>',
-                                           home_url=ROW["website_url"] + "/home/index.html"))
+    def test_broken_pdf_and_copycat_website_are_not_proof(self):
+        with mock.patch.object(v, "pdf_text", side_effect=FileNotFoundError):
+            self.assertIsNone(self.check({HOME: PAGE + b'<a href="/officers">Notice</a>', NOTICE: PDF})["notice_url"])
+        host = "https://orientaljobs.example/"
+        result = self.check({host: PAGE, host + "job": PAGE}, {**LEAD, "website_url": host, "notice_url": host + "job"})
+        self.assertIsNone(result["notice_url"])
 
-    def test_blank_pdf_text_uses_the_homepage_link(self):
-        result = subprocess.CompletedProcess([], 0, stdout=b"\n\f")
-        with mock.patch.object(v.subprocess, "run", return_value=result):
-            self.assertIsNotNone(self.find(client(), PDF, HOME + b'<a href="/careers">Notice</a>'))
+    def test_wrong_readable_pdf_cannot_use_the_matching_row(self):
+        with mock.patch.object(v, "pdf_text") as extract:
+            extract.return_value = "Unrelated notice"
+            self.assertIsNone(self.check({HOME: PAGE + b'<a href="/officers">Notice</a>', NOTICE: PDF})["notice_url"])
+            extract.return_value = PAGE.decode()
+            self.assertTrue(self.check({NOTICE: PDF})["notice_pdf"])
+
+    def test_external_portal_needs_recruiter_link_and_working_job_form(self):
+        portal = "https://forms.example.com/register"
+        for href, body, expected in (("/other", FORM, None), (portal, FORM.replace(b"Insurance", b"Bank"), None),
+                                     (portal, b"Sign in", None), (portal, None, None),
+                                     (portal, FORM, portal)):
+            notice = PAGE + f'<a href="{href}">Apply online</a>'.encode()
+            with self.subTest(href=href, body=body):
+                result = self.check({NOTICE: notice, portal: body}, {**LEAD, "apply_url": portal})
+                self.assertEqual(result["notice_url"], NOTICE)
+                self.assertEqual(result["apply_url"], expected)
+                if not expected:
+                    self.assertTrue(result["apply_reason"])
+
+    def test_apply_button_checks_its_destination_and_does_not_replace_a_notice(self):
+        button = JOB + b'<a href="/portal">Apply online</a>'
+        for body, expected in ((None, None), (b"Sign in", None), (JOB + b"Registration", APPLY)):
+            with self.subTest(body=body):
+                result = self.check({APPLY: button, HOME + "portal": body})
+                self.assertIsNone(result["notice_url"])
+                self.assertEqual(result["apply_url"], expected)
+        navigation = b'<form><input type="search"></form>'
+        result = self.check({NOTICE: PAGE + navigation, APPLY: button, HOME + "portal": FORM})
+        self.assertEqual((result["notice_url"], result["apply_url"]), (NOTICE, HOME + "portal"))
+
+    def test_third_party_scan_label_never_proves_a_file(self):
+        cdn = "https://cdnbbsr.s3waas.gov.in/n.pdf"
+        listing = "https://freejobalert.com/list"
+        row = b'<tr>' + PAGE + b'<a href="' + cdn.encode() + b'">PDF</a></tr>'
+        with mock.patch.object(v, "pdf_text", return_value=""):
+            self.assertIsNone(self.check({listing: row, cdn: PDF}, {**LEAD, "notice_url": listing})["notice_url"])
+
+    def test_listing_supplies_links_only_and_redirects_are_resolved_first(self):
+        listing = "https://freejobalert.com/list"
+        wrapper = "https://www.google.com/url?q=test"
+        pages = {listing: PAGE + f'<a href="{wrapper}">Notification</a>'.encode(),
+                 wrapper: (NOTICE, PAGE), APPLY: FORM}
+        result = self.check(pages, {**LEAD, "notice_url": None}, [{"listing_url": listing}])
+        self.assertEqual((result["notice_url"], result["apply_url"]), (NOTICE, APPLY))
+
+    def test_wrong_recruiter_advert_row_or_generic_subscription_form(self):
+        for body in (JOB + b"Advt. OI/18/2026", JOB.replace(b"Insurance", b"Bank"),
+                     b"<tr>" + PAGE + b"</tr><tr>Clerk recruitment 2026</tr>",
+                     b"<li>Oriental Insurance Administrative Officer 2025</li><li>Nurse Recruitment 2026</li>",
+                     b"Other Firm notice OI/17/2026"):
+            with self.subTest(body=body):
+                self.assertIsNone(self.check({HOME: PAGE, NOTICE: body})["notice_url"])
+        for control in (b"Apply <form>Subscribe for alerts</form>", b"<form>Register for alerts</form>"):
+            self.assertIsNone(self.check({APPLY: PAGE + control})["apply_url"])
+        self.assertIsNone(self.check({NOTICE: JOB.replace(b"2026", b"2025") + b"<footer>2026</footer>"})["notice_url"])
 
     def test_malformed_model_urls_are_rejected_before_fetching(self):
         for url in (12, {}, "https://[::1", "https://example.com:abc", "https://example.com:99999",
                     "https://example.com:", "https://example.com/\n", "https://a@b.example", "https:///example.com"):
-            for key in ROW:
-                with self.subTest(key=key, url=url), mock.patch.object(v, "fetch") as fetch:
-                    self.assertIsNone(v.find_official(client(row={**ROW, key: url}), LEAD))
-                    fetch.assert_not_called()
+            with self.subTest(url=url), mock.patch.object(v, "fetch") as fetch:
+                self.assertIsNone(v.verify_links({**LEAD, "notice_url": url, "website_url": url, "apply_url": url})["notice_url"])
+                fetch.assert_not_called()
 
 
 def address(ip, port=443):
