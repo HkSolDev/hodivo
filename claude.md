@@ -221,9 +221,7 @@ future frontend code alike. Not a backend-only rule.
 
 ## How to work with this developer
 
-- Read `docs/CODING_STANDARD.md` before implementation or review. For the
-  agreed authentication work, the AI implements and the developer reviews;
-  this overrides the core-logic learning split below for that work only.
+- Read `docs/CODING_STANDARD.md` before implementation or review.
 
 - Read `docs/PRODUCT_CHECKPOINT.md` before proposing or starting product work.
   Work on one stage at a time; park ideas that belong later.
@@ -247,15 +245,9 @@ future frontend code alike. Not a backend-only rule.
 - On architecture decisions: present tradeoffs, then get his explicit call
   before implementing — don't just implement silently. He owns the
   architecture; the AI implements it.
-- **Boilerplate vs. core logic split (explicit rule, not a default):** the
-  AI writes plumbing/scaffolding (project setup, imports, file structure,
-  shared helpers, config) and EXPLAINS unfamiliar syntax/concepts in plain
-  language, slowly, checking he actually follows before moving on. He
-  writes the core logic himself — the actual decision-making code (e.g.
-  parsing a discovered list of links, deciding what's a duplicate,
-  extraction rules) — with the AI available for questions, not for writing
-  it for him. If it's unclear which bucket a piece falls into, ask before
-  writing it.
+- **The agent team writes the code, core logic included.** The developer owns
+  the architecture and reviews; follow "Team workflow for every task" in
+  `AGENTS.md`, and explain important decisions in plain language.
 - **Work in a daily task list, not a continuous code stream.** Don't push
   a sequence of unrelated commits/features in one sitting just because the
   tools allow it. Break work into a short list of what's being done today,
