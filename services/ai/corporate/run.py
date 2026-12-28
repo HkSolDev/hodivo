@@ -144,25 +144,32 @@ def rotation_companies(cities_per_run, per_city):
     discovered = load_json_file(DISCOVERED_PATH, {})
     slot, picked, _ = rotation.next_cities(cursor, cities_per_run)
     chosen, searched = {}, []
-    for country, city in picked:
-        listed = discovered.setdefault(f"{country}:{city}", [])
+    # One more search per country, for employers outside the listed cities.
+    countries = [(code, None) for code in dict.fromkeys(code for code, _ in picked)]
+    for country, city in picked + countries:
+        place = city or rotation.COUNTRY_NAMES[country]
+        listed = discovered.setdefault(f"{country}:{city or '*'}", [])
         # Known for this city only: one employer can be hiring in several cities.
-        known = {c["careersUrl"] for c in listed}
+        # A country search skips everything already known in that country.
+        known = {c["careersUrl"] for key, companies in discovered.items()
+                 if key == f"{country}:{city}" or (not city and key.startswith(f"{country}:"))
+                 for c in companies}
         try:
             new = rotation.discover(country, city, known, per_city)
-            searched.append(True)
+            failed = False
         except Exception as err:
-            print(f"{city}: search failed ({err})")
-            new = []
-            searched.append(False)
+            print(f"{place}: search failed ({err})")
+            new, failed = [], True
+        if city:  # only city searches move the cursor
+            searched.append(not failed)
         listed.extend(new)
         write_json_atomic(DISCOVERED_PATH, discovered)
-        print(f"{city}, {country}: {len(new)} new employers, {len(listed)} known")
-        # Pages cost an AI call to list: only this run's cities, and the newest few.
+        print(f"{place}, {country}: {len(new)} new employers, {len(listed)} known")
+        # Pages cost an AI call to list: only this run's places, and the newest few.
         for company in [c for c in listed if c["source"] == "page"][-per_city * 2:]:
-            chosen.setdefault(company["careersUrl"], {**company, "cities": [city]})
+            chosen.setdefault(company["careersUrl"], {**company, "cities": [place]})
     # Feeds are free to list, so every known one is read and filtered to all the owner's cities.
-    everywhere = rotation.all_cities()
+    everywhere = rotation.all_places()
     for companies in discovered.values():
         for company in companies:
             if company["source"] != "page":
