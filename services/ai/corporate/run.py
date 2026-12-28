@@ -366,6 +366,8 @@ def main(argv=None):
                 if reasons:
                     held.append({"job": cleaned, "reasons": reasons})
                     continue
+                if source == "workday":  # only the address in the record that was read; a repost differs by its suffix
+                    cleaned["applyUrl"] = cleaned["sourceUrl"] = posting["url"]
                 apply_url = cleaned["applyUrl"]
                 link_key = (apply_url, source, company["board"], cleaned["employerJobId"])
                 if link_key not in link_cache:
