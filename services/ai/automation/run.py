@@ -35,6 +35,7 @@ def attempt(name, cmd):
     if done.returncode:
         print(f"{name} had failures")
     # A refusal is not retried, since the same records get the same answer, but it must not go unseen.
+    # The command succeeds even when the site refuses some records, so read its count.
     refused = re.search(r"succeeded=\d+,? failed=([1-9]\d*)", done.stdout or "")
     if refused:
         file = next(part for part in cmd if part.endswith(".json"))

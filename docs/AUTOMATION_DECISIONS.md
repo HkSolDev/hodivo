@@ -95,6 +95,21 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 ## Listing pages and refused records (2026-12-28)
 
-- An `/apprenticeships` page lists one recruitment after another. A saved record there under another name or number is not the same notice. A closed Indian Oil job saved this way made the site refuse 11 newer posts twice.
-- A guard that skipped saved notices whose jobs had closed was tried and removed: re-sending a closed or undated notice duplicated its jobs.
-- A refused record is listed in `outputs/refused-publish.json`. It is not retried, because the same records get the same answer. The reasons are in the run log, and a later retry of the same file may rewrite it.
+**What broke.** Two runs refused the same 11 Indian Oil apprentice jobs (`conflicting_issuer_on_same_pdf`). A closed job had been saved with `iocl.com/apprenticeships` as its address, under "Indian Oil Corporation Limited (IOCL)". The new notice had the same address, its own advertisement number and the name without "(IOCL)". The matcher read the address as one document with two issuers.
+
+**Rule now.** On an `/apprenticeships` page, when the incoming job has an advertisement number, a saved record under another name or number is another recruitment. If an unnumbered record with the same name sits beside other records there, it stays refused: we cannot tell which recruitment it is, and a refusal is easier to repair than a job under the wrong notice. Jobs without a number behave as before.
+
+**Tried and dropped.**
+
+- Treating the page as a generic careers portal: jobs without an advertisement number would then be refused.
+- Not matching a saved notice whose jobs have closed: re-sending a closed or undated notice duplicated its jobs.
+
+**Refused records** are listed in `outputs/refused-publish.json`. They are not retried, because the same records get the same answer. The reasons are in the run log.
+
+**Known limits.**
+
+- Other kinds of listing page can still cause this refusal.
+- A notice first saved without a number, then read again with a number and a different name, would be saved twice.
+- A later retry of the same file may drop a refused record from it.
+
+**What others do.** No Stack Overflow thread on a reused listing page turned up. General advice: do not treat an address alone as identity, prefer the employer's own reference number, make re-runs update rather than add, and send unclear matches to a person instead of merging them ([job board deduplication](https://dev.to/get_anything/the-same-job-is-posted-on-three-boards-heres-how-to-deduplicate-job-listings-properly-2862), [record linkage with human review](https://github.com/rouviere-german/probabilistic-record-linkage)).
