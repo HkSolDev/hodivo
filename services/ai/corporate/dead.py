@@ -46,9 +46,14 @@ def is_gone(url, boards, read_board=fetch_board, fetch=download):
             if match:
                 key = (source, match[1])
                 if key not in boards:
-                    boards[key] = {p["url"].rstrip("/") for p in read_board({"source": source, "board": match[1]})}
-                # A board that answers with no jobs has closed them all; a fault raises.
-                return url.rstrip("/") not in boards[key]
+                    try:
+                        boards[key] = {p["url"].rstrip("/") for p in read_board({"source": source, "board": match[1]})}
+                    except Exception:
+                        boards[key] = None
+                # A board that answers with no jobs has closed them all. A board
+                # that fails says nothing about one job, so its page is asked.
+                if boards[key] is not None:
+                    return url.rstrip("/") not in boards[key]
         host = (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.")
         html, final = fetch(url, [host])
         last = urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1].removesuffix(".html")
