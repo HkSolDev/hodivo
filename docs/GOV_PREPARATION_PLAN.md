@@ -174,3 +174,25 @@ Merging to `main` deploys by itself and does not migrate.
   corporate roles, previous year papers and mock tests. Five items stay five.
 - Main actions use `ActionButton`, which wraps the site's button style.
 - Not built yet: "Report a problem" and "Revise".
+
+## Publishing courses (2026-12-28)
+
+**Decided:** the database is the master copy of courses, and an edit changes only
+the part edited. There is no whole-file upload screen.
+
+Until the editor ships, `content/prep/government.json` is still the master.
+`POST /api/admin/import-government-prep` (ingest token, used by
+`scripts/import-government-prep.mjs`) replaces all courses with that file, with
+no removal check.
+
+**Planned, one pull request each:**
+
+1. Edit one topic's videos and reading links on screen.
+2. Edit subjects and topics; publish or hide a course. Keys never change, so
+   students' progress survives renames.
+3. Add one new course from JSON without touching others, and download a course
+   as a backup. Then remove the whole-file API and, once live counts match it,
+   the course file.
+
+After step 1 ships, do not run the file import again: it would overwrite screen
+edits. Operators are the verified emails in `APTUS_REVIEW_OPERATOR_EMAILS`.
