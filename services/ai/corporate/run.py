@@ -158,10 +158,15 @@ def rotation_companies(cities_per_run, per_city):
         listed.extend(new)
         write_json_atomic(DISCOVERED_PATH, discovered)
         print(f"{city}, {country}: {len(new)} new employers, {len(listed)} known")
-        # The newest few only, or a city's run would grow without limit.
-        for company in listed[-per_city * 2:]:
-            entry = chosen.setdefault(company["board"], {**company, "cities": []})
-            entry["cities"].append(city)
+        # Pages cost an AI call to list: only this run's cities, and the newest few.
+        for company in [c for c in listed if c["source"] == "page"][-per_city * 2:]:
+            chosen.setdefault(company["careersUrl"], {**company, "cities": [city]})
+    # Feeds are free to list, so every known one is read and filtered to all the owner's cities.
+    everywhere = rotation.all_cities()
+    for companies in discovered.values():
+        for company in companies:
+            if company["source"] != "page":
+                chosen.setdefault(company["careersUrl"], {**company, "cities": everywhere})
     # Move past only the cities searched before the first failure, so that one is tried again.
     done = searched.index(False) if False in searched else len(searched)
     resume = rotation.next_cities(cursor, done)[2] if done else None

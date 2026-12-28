@@ -375,3 +375,8 @@ The owner asked for it to run on its own and publish.
   there. The hand-picked `companies.json` is no longer used by the schedule; the
   owner wants the AI to find employers. Job sites and agencies are refused, and
   an address that is not public is never opened.
+- Lever, Ashby and Recruitee feeds are read (28 December 2026). A hiring board
+  is used only when the employer's own careers page points to it, so a fake or
+  borrowed board is never listed. Every known feed is read each run and filtered
+  to the owner's cities in code; only AI-read pages rotate by city. A "too many
+  requests" answer is retried once.

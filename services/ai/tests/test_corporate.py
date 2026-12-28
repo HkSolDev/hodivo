@@ -1065,17 +1065,48 @@ class RotationTests(unittest.TestCase):
         from services.ai.corporate import rotation
         with mock.patch.object(rotation, "check_public"):
             self.assertEqual(rotation.to_company("A", "https://www.a.io/careers")["domains"], ["a.io"])
-            self.assertEqual(rotation.to_company("B", "https://job-boards.greenhouse.io/b")["source"], "greenhouse")
-            from services.ai.corporate.checks import allowed_url
-            for url in ("https://job-boards.greenhouse.io/b", "https://apply.workable.com/w"):
-                found = rotation.to_company("B", url)
-                self.assertTrue(allowed_url(found["careersUrl"], [], found["board"], found["source"]), url)
-            for bad in ("https://jobs.ashbyhq.com/a", "http://a.io/careers", "https://in.linkedin.com/company/a/jobs", "https://x.keka.com/careers", "https://a.io:abc/careers"):
+            for bad in ("https://jobs.lever.co/a", "https://job-boards.greenhouse.io/b", "http://a.io/careers",
+                        "https://in.linkedin.com/company/a/jobs", "https://x.keka.com/careers", "https://a.io:abc/careers"):
                 self.assertIsNone(rotation.to_company("A", bad), bad)
         with mock.patch.object(rotation, "check_public", side_effect=ValueError):
             self.assertIsNone(rotation.to_company("A", "https://intranet.example.com/careers"))
         self.assertTrue(rotation.in_city("Bangalore, India", "Bengaluru"))
         self.assertFalse(rotation.in_city("Berlin, Germany", "Bengaluru"))
+
+    def test_board_comes_from_the_employers_own_page(self):
+        from services.ai.corporate import rotation
+        company = {"careersUrl": "https://a.io/careers", "domains": ["a.io"], "source": "page", "board": "a-io"}
+        page = lambda html: (lambda url, domains: (html, url))
+        found = rotation.confirm(company, page('<a href="https://jobs.lever.co/acme/1">x</a>'), lambda c: [1])
+        self.assertEqual((found["source"], found["board"], found["careersUrl"]), ("lever", "acme", company["careersUrl"]))
+        self.assertEqual(rotation.find_board('src="https://boards.greenhouse.io/embed/job_board/js?for=acme"'), ("greenhouse", "acme"))
+        self.assertEqual(rotation.confirm(company, page("<p>Jobs</p>"), lambda c: [1])["source"], "page")
+
+    def test_open_feeds_and_their_links(self):
+        from services.ai.corporate.checks import allowed_url, apply_url_matches_job
+        from services.ai.corporate.feed import parse_ashby, parse_lever, parse_recruitee
+        lever = parse_lever([{"id": "u-1", "text": "Dev", "createdAt": 1798416000000, "categories": {"location": "Madrid"}}], "acme")[0]
+        ashby = parse_ashby({"jobs": [{"id": "u-2", "title": "Dev", "publishedAt": "2026-12-27T00:00:00Z", "location": "Paris"}]}, "acme")[0]
+        offers = {"offers": [{"slug": "dev", "title": "Dev", "status": "published", "published_at": "2026-12-27 10:00:00 UTC",
+                              "careers_url": "https://jobs.a.io/o/dev", "locations": [{"name": "Lyon", "country": "France"}]}]}
+        recruitee = parse_recruitee(offers, "acme")[0]
+        for source, posting in (("lever", lever), ("ashby", ashby), ("recruitee", recruitee)):
+            self.assertEqual(apply_url_matches_job(posting["url"], ["a.io"], "acme", posting["employerJobId"], source), "", source)
+        self.assertFalse(allowed_url("https://jobs.lever.co/other/u-1", ["a.io"], "acme", "lever"))
+        self.assertEqual(recruitee["location"], "Lyon, France")
+
+    def test_too_many_requests_is_tried_once_more(self):
+        import urllib.error
+        from services.ai.corporate.feed import patient
+        waits, answers = [], [urllib.error.HTTPError("u", 429, "slow", {"Retry-After": "5"}, None), "ok"]
+
+        def call():
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        self.assertEqual((patient(call, waits.append), waits), ("ok", [5]))
 
 
 if __name__ == "__main__":

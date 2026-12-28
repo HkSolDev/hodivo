@@ -13,7 +13,7 @@ import urllib.robotparser
 
 from services.ai.corporate.checks import _parse_date, allowed_url, apply_url_matches_job, clean_source_url, quote_in_text
 from services.ai.corporate.extract import load_section_quotes
-from services.ai.corporate.feed import USER_AGENT, _iso_date, html_to_text
+from services.ai.corporate.feed import USER_AGENT, _iso_date, html_to_text, patient
 
 MAX_BYTES = 2_000_000
 
@@ -38,7 +38,7 @@ def _read(url, domains, timeout, robots=None):
         raise ValueError("page URL not allowed")
     opener = urllib.request.build_opener(_Redirect(domains, robots))
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with opener.open(req, timeout=timeout) as response:
+    with patient(lambda: opener.open(req, timeout=timeout)) as response:
         content = response.read(MAX_BYTES + 1)
         if len(content) > MAX_BYTES:
             raise ValueError("page exceeds size limit")
