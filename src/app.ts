@@ -38,6 +38,7 @@ import {
 import { registerEmailDigestRoute } from './email-digest/digest-route.js';
 import { registerImportStudyResourcesRoute } from './routes/import-study-resources.js';
 import { registerImportGovernmentPrepRoute } from './routes/import-government-prep.js';
+import { registerAdminGovernmentPrepRoutes } from './routes/admin-government-prep.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerInterestsRoutes } from './routes/interests.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
@@ -184,6 +185,7 @@ export function buildApp(
   registerAdDraftRoutes(app, appAuth);
   registerAdCampaignRoutes(app, appAuth);
   registerAdminAdCampaignRoutes(app, appAuth, env);
+  registerAdminGovernmentPrepRoutes(app, appAuth, env, adminDeps?.database);
   registerAdDeliveryMediaRoutes(app, env);
   if (env.HODIVO_DIRECT_ADS_ENABLED === '1') {
     registerDirectAdDeliveryRoutes(app, {
