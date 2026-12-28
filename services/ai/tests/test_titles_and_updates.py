@@ -55,6 +55,28 @@ class UpdatesTest(unittest.TestCase):
         later = {**live, "officialPublishedAt": "2026-12-27"}
         self.assertEqual(new_only([again, later], [live]), [later])
 
+    def test_copies_seen_on_the_live_site_are_dropped(self):
+        def row(key, title, url):
+            return {"recruitment": {"identityKey": key}, "title": title, "kind": "RESULT",
+                    "officialPublishedAt": "2026-12-24", "officialNoticeUrl": url}
+
+        live = [row("jk-bank-po-2026-27", "J&K Bank PO 2026-27 Prelims Result", "https://www.jkb.bank.in/"),
+                row("ssc-constable-gd", "SSC GD PET Result", "https://ssc.gov.in/a/NoticeBoards/writeup_24122026.pdf"),
+                row("dsssb-05-2023", "DSSSB 802/23 Result", "https://dsssb.delhi.gov.in/802-23.pdf#page=1")]
+        copies = [row("jkbank-po-2026", "J&K Bank PO Prelims Exam Result 2026", "https://jkb.bank.in/career"),
+                  row("ssc-gd-2026", "SSC GD Physical Result", "https://ssc.gov.in/a/Results/writeup_24122026.pdf"),
+                  row("dsssb-802-23", "DSSSB Skill Test Result", "https://dsssb.delhi.gov.in/802-23.pdf")]
+        self.assertEqual(new_only(copies, live), [])
+
+    def test_other_posts_under_other_links_are_kept(self):
+        def row(key, title):
+            return {"recruitment": {"identityKey": key}, "title": title, "kind": "RESULT",
+                    "officialPublishedAt": "2026-12-24", "officialNoticeUrl": f"https://kvs.gov.in/{key}.pdf"}
+
+        live = [row("kvs-prt-music", "KVS PRT Music 2026 Result")]
+        others = [row("kvs-aso", "KVS ASO 2026 Result"), row("kvs-prt-music-2025", "KVS PRT Music 2025 Result")]
+        self.assertEqual(new_only(others, live), others)
+
 
 if __name__ == "__main__":
     unittest.main()

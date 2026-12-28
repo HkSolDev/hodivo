@@ -1,11 +1,14 @@
 """Offline regression checks for the job automation's core transformations."""
 
 import unittest
+from unittest import mock
 
 from services.ai.automation.collect.facts import norm_date, norm_num
 from services.ai.automation.extras.papers import slug
 from services.ai.automation.fill.clean import clean
-from services.ai.automation.fill.settle import reshape, setpath
+from services.ai.automation.extras.papers import validated_papers
+from services.ai.automation.fill.run import is_called_off
+from services.ai.automation.fill.settle import bits_of, reshape, setpath
 from services.ai.automation.publish.hold_rules import hold_back
 
 
@@ -45,6 +48,45 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual([post["postName"] for b in data["bundles"] for post in b["posts"]], ["A"])
         self.assertEqual(len(held), 2)
         self.assertIn("C: serving government staff only", held)
+
+    def test_two_recruiters_may_use_the_same_advertisement_number(self):
+        def bundle(name, post):
+            return {"source": {"name": name, "url": f"https://{name[:3]}-{post}.gov.in"},
+                    "posts": [{"postName": post, "reviewedDetails": {"advertisement_number": "01/2026"}}]}
+
+        data = {"bundles": [bundle("AIIMS Jodhpur", "Nurse"), bundle("Rajasthan High Court", "Clerk"),
+                            bundle("AIIMS, Jodhpur", "Tutor"), bundle("Kota University", "Nurse")]}
+        hold_back(data)
+        self.assertEqual([b["posts"][0]["postName"] for b in data["bundles"]], ["Nurse", "Clerk", "Nurse"])
+
+    def test_a_refused_correction_does_not_settle_the_dispute(self):
+        bundle = {"posts": [{"vacancies": 5, "pay": {"level": 2, "grade": "B"}}]}
+        self.assertFalse(setpath(bundle, "posts.0.vacancies", "about ten"))
+        self.assertFalse(setpath(bundle, "posts.0.missing", 1))
+        self.assertTrue(setpath(bundle, "vacancies", 5))
+        self.assertTrue(setpath(bundle, "posts[0].pay", {"level": 2}))
+        self.assertFalse(setpath(bundle, "posts[0].pay", {"level": "high", "grade": "C"}))
+        self.assertEqual(bits_of(bundle, "vacancies"), bits_of(bundle, "posts[0].vacancies"))
+
+    def test_only_a_stated_cancellation_calls_a_post_off(self):
+        open_posts = ["The application will be cancelled if the fee is unpaid.", "Attach a cancelled cheque.",
+                      "Candidature is cancelled if documents are false."]
+        for text in open_posts:
+            self.assertFalse(is_called_off({"postName": "Clerk", "notes": [text]}), text)
+        for text in ["The recruitment has been cancelled.", "Interview postponed until further notice.",
+                     "The recruitment was cancelled.", "The recruitment is now cancelled."]:
+            self.assertTrue(is_called_off({"postName": "Clerk", "reviewedDetails": {"notes": text}}), text)
+        self.assertTrue(is_called_off({"postName": "Clerk (Postponed)"}))
+
+    def test_an_answer_key_is_final_only_when_the_key_says_so(self):
+        def status(title, key):
+            with mock.patch("services.ai.automation.extras.papers.pdf", return_value=True):
+                rows = validated_papers([{"questionPaperUrl": "https://x.gov.in/p.pdf", "answerKeyUrl": key,
+                                          "year": 2025, "title": title}], [{"examKey": "x", "postName": "Clerk"}], [])
+            return rows[0]["answerKeyStatus"]
+
+        self.assertEqual(status("Clerk Final Exam 2025", "https://x.gov.in/key.pdf"), "PROVISIONAL")
+        self.assertEqual(status("Clerk 2025", "https://x.gov.in/Final_Answer_Key.pdf"), "FINAL")
 
     def test_slug_normalizes_parts_and_caps_length(self):
         self.assertEqual(slug("SSC CGL", 2026, "Tier 1"), "ssc-cgl-2026-tier-1")

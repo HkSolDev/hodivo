@@ -5,6 +5,9 @@ from urllib.parse import urlparse
 from services.ai.automation.collect.site_catalogue import OFFICIAL_TLDS
 from services.ai.automation.extras.link_checks import pdf
 
+# "Final Exam" names the paper; only the key itself being called final makes it final.
+FINAL_KEY = re.compile(r"final[\s_-]*(answer[\s_-]*)?key|key[\s_-]*final", re.I)
+
 def slug(*parts):
     return re.sub(r"-+", "-", "-".join(re.sub(r"[^a-z0-9]+", "-", str(x or "").lower()).strip("-") for x in parts if x)).strip("-")[:100]
 
@@ -46,5 +49,5 @@ def validated_papers(rows, facts, dropped):
             seen.add((key, paper_slug))
             paper_reader, paper_official = links(item["questionPaperUrl"])
             answer_reader, answer_official = links(answer) if answer else (None, None)
-            papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": paper_official, "questionPaperReaderUrl": paper_reader, "answerKeyOfficialUrl": answer_official, "answerKeyReaderUrl": answer_reader, "answerKeyStatus": "NONE" if not answer else "FINAL" if re.search(r"\bfinal\b", title, re.I) else "PROVISIONAL", "isPublished": True})
+            papers.append({"examKey": key, "slug": paper_slug, "examName": name, "title": title, "seoTitle": title[:60], "year": year, "stageOrPaper": stage, "language": language, "questionPaperOfficialUrl": paper_official, "questionPaperReaderUrl": paper_reader, "answerKeyOfficialUrl": answer_official, "answerKeyReaderUrl": answer_reader, "answerKeyStatus": "NONE" if not answer else "FINAL" if FINAL_KEY.search(f"{title} {answer}") else "PROVISIONAL", "isPublished": True})
     return papers

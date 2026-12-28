@@ -7,6 +7,7 @@ import json
 import os
 import time
 import pathlib
+import sys
 import tempfile
 from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.extras.syllabus import validated_syllabus
@@ -68,6 +69,7 @@ def process(index, bundle, today, only=None):
         prompt = PROMPTS[step] + "\n\nToday: " + today + job_facts
         runner_failures, step_dropped = [], []
         error = None
+        started = time.monotonic()
         try:
             if step == "VIDEOS":
                 key = os.environ.get("YOUTUBE_API_KEY") or load_env().get("YOUTUBE_API_KEY")
@@ -116,6 +118,8 @@ def process(index, bundle, today, only=None):
             if step == "VIDEOS":
                 result["youtubeResources"] = []
         dropped.extend({**row, "bundle": index} for row in step_dropped)
+        # Where a cycle's hours go cannot be seen from the run as a whole.
+        print(f"step {step} job {index} {time.monotonic() - started:.0f}s", file=sys.stderr, flush=True)
         count = counts[step.lower()]
         failed = error is not None or bool(runner_failures)
         if step != "SYLLABUS":
