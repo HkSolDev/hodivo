@@ -3,7 +3,7 @@
 The team list, for whoever is assigning work. Pick from here without asking the
 user. Small fixes use the defaults in the root `AGENTS.md`.
 
-Lists checked on 2026-12-26. No model was test-called, and the picks are starting
+Lists checked on 2026-12-28; `MODEL_CATALOG.md` has every ID, with thinking levels where the tool publishes them. No model was test-called, and the picks are starting
 recommendations. Run `agy models` or `opencode models`, or open `/model` in
 Codex, before an assignment. If a model is missing or rate limited, take the next
 one in the same cell below.
@@ -25,6 +25,32 @@ one in the same cell below.
 - `high`: unknown cause, design decisions, security, money, concurrency, or a
   failed `medium` attempt. Go above `high` only after `high` fails.
 
+## Fallbacks
+
+When a model is rate limited or missing, try in this order:
+
+1. The next model in the same table cell.
+2. A similar model on another account: Codex, Claude Code, AGY, then Kiro.
+3. A free OpenCode model, within the private code rule below.
+4. A model on the user's own keys (Cerebras, DeepSeek, Google, Groq, Hugging
+   Face, Meta, Mistral, OpenAI, OpenRouter, xAI).
+
+The reviewer stays in a different model family from the coder.
+
+## Thinking level
+
+Set the level on every call; the Codex default is `low` for most models.
+
+| Work                       | Level           | If the model lacks it |
+| -------------------------- | --------------- | --------------------- |
+| `low` in the table above   | `low`           | `minimal`             |
+| `medium`                   | `medium`        | `high`                |
+| `high`                     | `high`          | Its highest           |
+| `high` already failed once | `xhigh`         | `max`                 |
+| Only when the user asks    | `max` or higher | Stay at `xhigh`       |
+
+"Higher" includes Codex's `ultra` and `persistent`.
+
 ## Models
 
 **Codex** (subscription): `codex exec -m <id> -c model_reasoning_effort=<level>`.
@@ -34,6 +60,8 @@ Set the level every time.
 - `gpt-6.2-sol`: everyday coding and multi-file review.
 - `gpt-6.1-terra`: scoped review, screenshots, UI debugging, computer use.
 - `gpt-6-luna`: cheap, high-volume and simple checks.
+- `gpt-6.2-astra`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-5.6-luna`:
+  older; use only if the newer one is rate limited.
 
 **Claude Code:** `claude -p --model <id> --effort <level>`, or a subagent with
 `model` and `effort`. Levels `low` to `max`.
@@ -45,17 +73,17 @@ Set the level every time.
 
 **Antigravity (AGY):** `agy --model <id>`.
 
-- `gemini-4-hydrogen-<low|medium|high>`: daily coding.
-- `gemini-helium-<low|medium|high>`: fast focused checks and browser work.
+- `gemini-4-hydrogen-<low|medium|high|xhigh>`: daily coding.
+- `gemini-helium-<low|medium|high|xhigh>`: fast focused checks and browser work.
+- `gemini-4-neon-<low|medium|high|xhigh>`: cross-cutting, full-stack work.
+- `gemini-4-carbon-<low|medium|high>`: backend, infrastructure, pipelines.
+- `claude-opus-5-5-<low|medium|high>`, `claude-sonnet-5-5-<low|medium|high>`:
+  where this file says Opus or Sonnet.
+- `gemini-pro-orchestrator`, `gemini-pro-orchestrator-neon`: planner plus
+  executor; set each role's level in `/model`.
 
-These are on the user's other account, which has hit its limit. Use them only
-when `agy models` lists them:
-
-- Gemini Neon (`low` to `xhigh`): cross-cutting, full-stack work.
-- Gemini Carbon (`low` to `high`): backend, infrastructure, pipelines.
-- Claude Opus 5.5 (`low`, `medium`, `high`, `max`) and Claude Sonnet 5.5
-  (levels not listed): where this file says Opus or Sonnet.
-- Gemini Orchestrator: planner plus executor; set each role's level in `/model`.
+AGY models can be on the user's other account, which hits its limit at times.
+Claude Opus 5.5 also had a `max` level on 2026-12-26.
 
 **Kiro** (own credits): `kiro-cli chat --model <id> --effort <level>`. Cheapest
 first: `qwen3-coder-next`, `minimax-m2.1`, `deepseek-3.2`, `minimax-m2.5`,
@@ -87,5 +115,8 @@ list and have no assigned work.
 - **Cheapest that can pass first time.** Free models and Kiro's low multipliers
   go before Astra, Fable or Opus.
 - **Reviewer from a different model family** than the coder.
-- Other providers, including paid OpenCode providers, are not on the team until
-  the user approves them.
+- **Every model in `MODEL_CATALOG.md` is on the team.** Do not remove one because
+  its account hit a limit or `agy models` stopped listing it; skip it for now and
+  take the next fallback.
+- In OpenCode, use the free `opencode/` models. The providers on the user's own
+  keys may cost money: use them only as the last fallback, and say so.

@@ -465,17 +465,16 @@ Added: 4 October 2026; updated: 5 October 2026. Practise later, when requested.
 Assistants should read this guide alongside the architecture snapshot when
 working on Aptus, and follow these defaults unless I explicitly ask otherwise:
 
-- Start a coding session by naming one task and the core logic I will practise.
-- Label the division briefly: "You own X; I can scaffold Y."
+- The agent team writes the code, core logic included (changed 28 December
+  2026). Practise writing core logic only when I ask to.
 - Ask me for the reasoning before implementing a new architectural choice.
-- Give hints or a small example first when I am practising core logic.
+- When I ask to practise, give hints or a small example first.
 - Explain unfamiliar syntax in plain language, without a long theory detour.
 - Ask "What can fail here, and what should happen?" before the happy path.
-- Review my attempt and fix one misunderstanding at a time.
+- Review my practice attempts and fix one misunderstanding at a time.
 - End with a test result, one thing learned, and a short interview explanation.
 - Remind me at task boundaries, not repeatedly during every small question.
-- If I ask for full implementation, help without withholding it; still explain
-  what I must verify and what remains incomplete.
+- With any implementation, explain what I must verify and what remains incomplete.
 
 These files preserve the agreement when chat context is compacted. They are
 not automatic reminders or a scheduled task. Future sessions need to read them;
