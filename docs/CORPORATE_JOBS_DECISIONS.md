@@ -367,3 +367,5 @@ The owner asked for it to run on its own and publish.
   correction, and only for a role with no path, so stored stages are not retired.
 - Code also drops experience years not written beside "years", and skips a job
   page that never names the job. A contact form had passed as a job.
+- The header logo on corporate pages goes to `/corporate/jobs`, not the
+  government home page (owner, 28 December 2026).
