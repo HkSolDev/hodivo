@@ -57,8 +57,8 @@ changes nothing there until the files are copied over.
 - AGY searches twice: **6 openings behind trends** and **6 less-covered openings**. Why split: trends bring
   visitors, but popular jobs would otherwise take every place.
 - Each lead is compared with the site's catalogue, and a model is asked only about close candidates.
-- Code verifies the notice and application separately. A missing notice **holds** the job. A missing application stays null.
-- Gemini and Muse (paid APIs) read the verified notice.
+- Check `notice_verified`, `apply_verified`, `notice_reason` and `apply_reason` in `found.json`. A missing specific official notice **holds** the job. A missing application stays null.
+- Gemini and Muse (paid APIs) read the selected notice even when the job match is uncertain. Fact checks still apply.
 - **Voting:** most numbers are kept only when two readers agree and one can quote it. Code then looks for the
   value in the page. For a PDF it does not search the text: it requires Muse to agree. Qualification can come
   from one reader, and a missing last date can be taken from a job site's page that states it.

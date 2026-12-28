@@ -55,6 +55,32 @@ class AutomationTests(unittest.TestCase):
             self.assertEqual(source["applyUrl"], apply)
             self.assertEqual([p["reviewedDetails"]["apply_url"] for p in bundle["posts"]], [apply, apply])
 
+    def test_collect_extracts_facts_from_unverified_notices_and_saves_both_flags(self):
+        url = "https://board.gov.in/update.pdf"
+        lead = {"name": "Officer", "organisation": "Board", "notice_url": url,
+                "apply_url": "https://board.gov.in/register"}
+        cli = mock.Mock(cost=0.0, failures=[], agy_calls=0)
+        cli.agy_json.side_effect = lambda prompt: [lead] if "trending topics" in prompt else []
+        cli.gemini_json.return_value = ({"qualification": "Graduate", "open_now": True}, None)
+        cli.muse_json.return_value = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "found.json"
+            with mock.patch("sys.argv", ["collect", "--state", "India", "--today", "2026-01-01", "--out", str(out)]), \
+                    mock.patch.object(run, "load_env", return_value={}), mock.patch.object(run, "Client", return_value=cli), \
+                    mock.patch.object(run, "fetch_trends", return_value=[]), mock.patch.object(run, "fetch_catalogue", return_value=[]), \
+                    mock.patch("services.ai.automation.collect.verify_site.fetch",
+                               side_effect=lambda link: (link, b"%PDF" if link == url else b"Sign in")), \
+                    mock.patch("services.ai.automation.collect.verify_site.pdf_text", return_value=""), mock.patch("builtins.print"):
+                run.main()
+            item, = json.loads(out.read_text())["items"]
+        self.assertEqual(item["status"], "would_publish")
+        self.assertEqual(item["facts"]["qualification"], "Graduate")
+        self.assertEqual(cli.gemini_json.call_args.args[0][0]["inline_data"]["data"], "JVBERg==")
+        for role in ("notice", "apply"):
+            self.assertEqual(item[role + "_url"], lead[role + "_url"])
+            self.assertIs(item[role + "_verified"], False)
+            self.assertTrue(item[role + "_reason"])
+
     def test_collect_checks_every_new_job_and_holds_missing_notices(self):
         jobs = [{"name": name, "organisation": "Oriental Insurance", "last_date": "2025-01-01"}
                 for name in ("Duplicate", "Officer", "Clerk", "Tutor", "Nurse")]

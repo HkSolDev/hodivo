@@ -52,9 +52,8 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 
 ## Verifying job links (2026-12-28)
 
-- After duplicate checks, `verify_links(lead, cli)` tries supplied links first. If either link is missing, one bounded search looks for candidates on recruiter and job sites. A listing can point to a notice or form for a different job, so code opens each destination and checks the employer and recruitment.
-- A missing notice holds the job. A missing application stays null. Fill restores verified links after settlement. Only `officialSiteUrl` can contain a home page.
-- Blocked pages, unlabelled scans and login-only portals can leave links unverified. See `notice_reason` and `apply_reason` in the collection output.
+- A scan or different wording can hide a real match. Keep opened, specific official links (including government files on s3waas.gov.in) as unverified. Search once if either link is missing or unverified. A verified candidate wins.
+- Reject listings, aggregators, error pages and conflicting advertisement numbers. A home page is allowed only for an external application portal named in the official notice. It cannot prove a job-specific form.
 
 ## Unattended search and apply links (2026-12-27)
 
@@ -117,3 +116,5 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 - A later retry of the same file may drop a refused record from it.
 
 **What others do.** No Stack Overflow thread on a reused listing page turned up. General advice: do not treat an address alone as identity, prefer the employer's own reference number, make re-runs update rather than add, and send unclear matches to a person instead of merging them ([job board deduplication](https://dev.to/get_anything/the-same-job-is-posted-on-three-boards-heres-how-to-deduplicate-job-listings-properly-2862), [record linkage with human review](https://github.com/rouviere-german/probabilistic-record-linkage)).
+
+- An unconfirmed link is kept only when it is the job's own. In a 20-job test, search results kept this way included a 1954 bulletin, a holiday circular and a minister's biography.
