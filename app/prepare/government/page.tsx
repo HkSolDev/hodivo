@@ -26,7 +26,7 @@ export default async function GovernmentCoursesPage() {
     <div className="corp-page corp-role-page">
       <header className="corp-page-header">
         <h1>Government exam preparation</h1>
-        <p className="corp-subtitle">Pick your exam, then your branch.</p>
+        <p className="corp-subtitle">Pick your exam to start.</p>
       </header>
 
       {families.map((family) => (

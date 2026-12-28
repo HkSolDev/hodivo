@@ -1,7 +1,9 @@
 {
   "names": {
     "gate": "GATE",
-    "electrical": "Electrical Engineering"
+    "electrical": "Electrical Engineering",
+    "ssc": "SSC",
+    "gd-constable": "GD Constable 2027"
   },
   "tracks": [
     {
@@ -2211,6 +2213,968 @@
         }
       ],
       "paperExamKey": "gate-electrical-ee"
+    },
+    {
+      "id": "in-ssc-gd-constable",
+      "country": "IN",
+      "family": "ssc",
+      "exam": "gd-constable",
+      "branch": null,
+      "level": "TENTH",
+      "aliases": ["ssc gd", "ssc gd constable"],
+      "published": true,
+      "syllabus": {
+        "year": 2026,
+        "url": "https://ssc.gov.in",
+        "checkedOn": "2026-12-28"
+      },
+      "practiceExamKey": null,
+      "paperExamKey": null,
+      "orderNote": "SSC has not released the 2027 notice yet, so this follows the latest pattern. For Part D, study English or Hindi.",
+      "subjects": [
+        {
+          "key": "reasoning",
+          "title": "General Intelligence and Reasoning",
+          "marks": 40,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "e9JGsAlEKFY",
+              "title": "SSC GD Reasoning 2027 | SSC GD Reasoning Practice Set 01 | Reasoning Super 20 Series By Rahul Sir",
+              "language": "hi-en",
+              "minutes": 48,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "topics": [
+            {
+              "key": "analogy-and-classification",
+              "title": "Analogy and classification",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "2x7GdSIsNTg",
+                  "title": "🔥 Analogy – New Pattern One Shot 🔥🎯 Complete Class | By Piyush Sir",
+                  "language": "hi-en",
+                  "minutes": 92,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "number-and-letter-series",
+              "title": "Number and letter series",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "SMQ8KKjIQCk",
+                  "title": "NUMBER AND LETTER SERIES ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 267,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "coding-and-decoding",
+              "title": "Coding and decoding",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "jOtk7JzaM_g",
+                  "title": "🧠 Coding Decoding One Shot 2026 | All Types Covered ✅ | 100% Exam Oriented Questions 🎯",
+                  "language": "hi-en",
+                  "minutes": 334,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "7sTLzmyrR9k",
+                  "title": "CODING DECODING ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 301,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "blood-relations",
+              "title": "Blood relations",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "6uUWbFxxWys",
+                  "title": "🩸 BLOOD RELATION – NEW PATTERN ONE SHOT 🩸 #BloodRelation #ReasoningByPiyushSir #SSC #railway",
+                  "language": "hi-en",
+                  "minutes": 244,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "syllogism-and-venn-diagrams",
+              "title": "Syllogism and Venn diagrams",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "_BPGO29WbDM",
+                  "title": "SSC CGL 2026 | Syllogism | Reasoning Rank Booster | Free For All | By Vikramjeet Sir #ssc",
+                  "language": "hi-en",
+                  "minutes": 118,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "rakKZFIe9EM",
+                  "title": "Syllogism in One Shot | Syllogism Reasoning | Reasoning Tricks | By Piyush Sir #syllogism",
+                  "language": "hi-en",
+                  "minutes": 554,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "7tDLvMrQm3Y",
+                  "title": "Reasoning: Venn Diagram | SSC GD Reasoning Class 2026 | SSC GD Reasoning Practice Set 01",
+                  "language": "hi-en",
+                  "minutes": 49,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "seating-arrangement",
+              "title": "Seating arrangement",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "FGjE6310SfI",
+                  "title": "🔥🎯 SEATING ARRANGEMENT ONE SHOT VIDEO 2026 🎯🔥",
+                  "language": "hi-en",
+                  "minutes": 219,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "non-verbal-and-spatial",
+              "title": "Non-verbal and spatial reasoning",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "sOdQQjEQUWA",
+                  "title": "NON Verbal Reasoning One Shot | non verbal Tricks for UPSC, SSC, Railway, Police  | Piyush Varshney",
+                  "language": "hi-en",
+                  "minutes": 211,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "mathematical-operations",
+              "title": "Mathematical operations",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "jynU3ePqk80",
+                  "title": "Mathematical Operation in Reasoning Tricks One Shot l SSC GD Reasoning Classes 2026-27 l Bharat Sir",
+                  "language": "hi-en",
+                  "minutes": 73,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "lc9S3Oxuqxc",
+                  "title": "SSC GD 2025 | Mathematical Operations Reasoning | SSC GD Reasoning Super Sets | By Rahul Sharma Sir",
+                  "language": "hi-en",
+                  "minutes": 44,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "reading": []
+        },
+        {
+          "key": "general-knowledge",
+          "title": "General Knowledge and General Awareness",
+          "marks": 40,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "8WYQY9kXvAE",
+              "title": "SSC GD GK GS 2027 | SSC GD GS Super 20 Series | GK GS Practice Set 01 | SSC GD GS By Vikash Sir",
+              "language": "hi-en",
+              "minutes": 73,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "topics": [
+            {
+              "key": "history",
+              "title": "History",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "LPuWoqQNUuM",
+                  "title": "HISTORY ONE SHOT LECTURE FOR SSC CGL 2026 | GK/GS FOR SSC EXAMS 2026 | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 391,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [
+                {
+                  "type": "BOOK",
+                  "title": "NCERT textbooks, Classes 6 to 10",
+                  "source": "NCERT",
+                  "url": "https://ncert.nic.in/textbook.php"
+                }
+              ],
+              "notes": null
+            },
+            {
+              "key": "geography",
+              "title": "Geography",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "SD0YPZgxitE",
+                  "title": "GEOGRAPHY BOMB SHOT FOR SSC CGL 2025 | GK BY PARMAR SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 456,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [
+                {
+                  "type": "BOOK",
+                  "title": "NCERT textbooks, Classes 6 to 10",
+                  "source": "NCERT",
+                  "url": "https://ncert.nic.in/textbook.php"
+                }
+              ],
+              "notes": null
+            },
+            {
+              "key": "polity",
+              "title": "Polity and Constitution",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "KttjPidVxSY",
+                  "title": "SSC CGL 2026 | COMPLETE POLITY REVISION | GK SMART SHOT",
+                  "language": "hi-en",
+                  "minutes": 381,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [
+                {
+                  "type": "BOOK",
+                  "title": "NCERT textbooks, Classes 6 to 10",
+                  "source": "NCERT",
+                  "url": "https://ncert.nic.in/textbook.php"
+                }
+              ],
+              "notes": null
+            },
+            {
+              "key": "economy",
+              "title": "Economy",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "T-ueL-8KduM",
+                  "title": "SSC CGL 2026 | COMPLETE ECONOMICS REVISION | GK SMART SHOT",
+                  "language": "hi-en",
+                  "minutes": 398,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [
+                {
+                  "type": "BOOK",
+                  "title": "NCERT textbooks, Classes 6 to 10",
+                  "source": "NCERT",
+                  "url": "https://ncert.nic.in/textbook.php"
+                }
+              ],
+              "notes": null
+            },
+            {
+              "key": "general-science",
+              "title": "General science",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "jrWhJSGb0h8",
+                  "title": "BIOLOGY ONE SHOT | SSC CGL 2026 | GK/GS FOR SSC EXAMS 2026 | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 240,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wEIgQtqx908",
+                  "title": "SSC MTS GK 2025 | PHYSICS ONE SHOT | ELECTRIC CURRENT, LIGHT, WORK & ENGERY | PARMAR REVISION SERIES",
+                  "language": "hi-en",
+                  "minutes": 145,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "EsLPhCOL_zM",
+                  "title": "CHEMISTRY ONE SHOT LECTURE FOR SSC CGL 2024 | SCIENCE FOR SSC EXAMS 2024 | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 218,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [
+                {
+                  "type": "BOOK",
+                  "title": "NCERT textbooks, Classes 6 to 10",
+                  "source": "NCERT",
+                  "url": "https://ncert.nic.in/textbook.php"
+                }
+              ],
+              "notes": null
+            },
+            {
+              "key": "static-gk",
+              "title": "Static GK: culture, sports and neighbours",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "MinVCzzlgP8",
+                  "title": "SSC GD Static GK Marathon 2026 | SSC GD गागर में सागर | Static GK PYQs & Expected Questions",
+                  "language": "hi-en",
+                  "minutes": 407,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "_uZ2YmfXzmM",
+                  "title": "SSC GD Static GK Marathon Class 2025 | SSC GD गागर में सागर, Static GK MCQs For SSC GD By Naveen Sir",
+                  "language": "hi-en",
+                  "minutes": 277,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "current-affairs",
+              "title": "Current affairs",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "fSLHnfeNwXo",
+                  "title": "Current Affairs 2026 महामैराथन🔥 | Kumar Gaurav Sir | Utkarsh Classes",
+                  "language": "hi-en",
+                  "minutes": 176,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "reading": []
+        },
+        {
+          "key": "mathematics",
+          "title": "Elementary Mathematics",
+          "marks": 40,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "jIovDkITkBY",
+              "title": "SSC GD Maths Class | SSC GD Maths Super 20 Series | Maths Practice Set 03 | SSC GD Maths 2027",
+              "language": "hi-en",
+              "minutes": 49,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "topics": [
+            {
+              "key": "number-system",
+              "title": "Number system",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "1IPScCTGZ_E",
+                  "title": "SSC GD Maths Class 2026 | SSC GD Maths 2026 | SSC GD Maths One Shot 2026 By Deepak Bhati Sir",
+                  "language": "hi-en",
+                  "minutes": 89,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "vYDXHTERuCY",
+                  "title": "Complete Number System all Concepts, Tricks & Formulas | SSC & Railway Exams | By Ravinder Sir",
+                  "language": "hi-en",
+                  "minutes": 232,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "lcm-hcf-and-simplification",
+              "title": "LCM, HCF and simplification",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "PgapbCHQDWY",
+                  "title": "SSC GD Maths Class 2026 | SSC GD 2026 | Maths Classes For SSC GD 2026 By Deepak Bhati Sir",
+                  "language": "hi-en",
+                  "minutes": 101,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "oPYmf6BBQJ4",
+                  "title": "SSC GD 2027 | Simplification  SSC GD Maths 30 Master Class 25 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 121,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "ratio-and-proportion",
+              "title": "Ratio and proportion",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "NibMyeSoz4I",
+                  "title": "SSC GD 2027 | Ratio and Proportion | SSC GD Maths 30 Master Class 05 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 129,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ERllEZLbNMs",
+                  "title": "SSC GD Maths Class 2026 | SSC GD 2026 | Maths Classes For SSC GD 2026 By Deepak Bhati Sir",
+                  "language": "hi-en",
+                  "minutes": 115,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "percentage",
+              "title": "Percentage",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "VifihwD7Zz4",
+                  "title": "SSC CGL Mains Maths | Percentage Complete Chapter in One Shot | All Types Covered | Aditya Sir",
+                  "language": "hi-en",
+                  "minutes": 161,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "nQF9WW0Kylg",
+                  "title": "SSC GD 2027 | SSC GD Maths Percentage | SSC GD Maths 30 Master Class 01 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 175,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "average",
+              "title": "Average",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "pnxE-ULE7c8",
+                  "title": "SSC GD 2027 | Average SSC GD Maths 30 Master Class 16 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 172,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "interest",
+              "title": "Simple and compound interest",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "jilPoQg68q0",
+                  "title": "SSC GD 2027 | Simple Interest SSC GD Maths 30 Master Class 10 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 233,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "lXqjrJ8CbXQ",
+                  "title": "COMPOUND INTEREST ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC",
+                  "language": "hi-en",
+                  "minutes": 265,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "profit-loss-and-discount",
+              "title": "Profit, loss and discount",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "t27154K4Fao",
+                  "title": "Profit & Loss Maths Class 01 🔥 | लाभ और हानि  | All Competitive Exams 2026-27 | Aditya Ranjan Sir",
+                  "language": "hi-en",
+                  "minutes": 93,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "IuhZYDRVlyg",
+                  "title": "SSC GD 2027 | SSC GD Maths Profit and Loss | SSC GD Maths 30 Master Class 03 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 227,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "mensuration",
+              "title": "Mensuration",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "ApQfcdV-EU4",
+                  "title": "SSC GD 2027 | Mensuration - 2D | SSC GD Maths 30 Master Class 26 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 176,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "q3yH9z-nvqY",
+                  "title": "SSC GD 2027 | SSC GD Mensuration Maths 2026 | Mensuration 2D Maths One Shot | Mensuration SSC GD",
+                  "language": "hi-en",
+                  "minutes": 126,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "time-speed-and-distance",
+              "title": "Time, speed and distance",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "6aHccmIK5hQ",
+                  "title": "Complete TIME SPEED & DISTANCE (समय चाल और दूरी)🔥30 दिन सम्पूर्ण Batch |Gagan Pratap Sir #ssc",
+                  "language": "hi-en",
+                  "minutes": 264,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "SvaFq0dWsiY",
+                  "title": "SSC GD 2027 | Speed Time and Distance SSC GD Maths 30 Master Class 18 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 184,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "time-and-work",
+              "title": "Time and work, pipes and cisterns",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "qN4c2EV1yj8",
+                  "title": "Maths: Time & Work, Pipe & Cistern | SSC GD Maths Class 2026 | SSC GD Maths Practice Set 11",
+                  "language": "hi-en",
+                  "minutes": 60,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "rmOugSVBjtw",
+                  "title": "SSC GD 2027 | Pipe and Cistern SSC GD Maths 30 Master Class 15 | SSC GD Maths Classes",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "reading": []
+        },
+        {
+          "key": "english",
+          "title": "English (Part D: choose English or Hindi)",
+          "marks": 40,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in",
+          "videos": [],
+          "practiceSections": [],
+          "topics": [
+            {
+              "key": "grammar-and-error-spotting",
+              "title": "Grammar and error spotting",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "P5ibkW5Dbwk",
+                  "title": "Spotting Errors Asked in 2026 Exams | SSC CHSL/CPO 2026 Free  Batch | Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 86,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "GCroaP-zuRg",
+                  "title": "Exam से पहले Grammar की ये Class जरूर देखो | पूरी Grammar एक ही Video में | English With Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 312,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Q8A3M4nlYlA",
+                  "title": "SSC CHSL/CPO 2026 English Grammar Complete Revision | All Important Rules in One Shot | Sanjeev Sir",
+                  "language": "hi-en",
+                  "minutes": 186,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "T9uTC6esGJg",
+                  "title": "पूरा Grammar एक class में !, 10 Hour Nonstop 🔥| @EnglishNeetuSingh",
+                  "language": "hi-en",
+                  "minutes": 577,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "synonyms-and-antonyms",
+              "title": "Synonyms and antonyms",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "WE64yAxO6Eo",
+                  "title": "Vocab in One Shot  | Awesome Question Series | SSC CGL 2026 | English With Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 81,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "NbP_MvO2Mgk",
+                  "title": "Synonyms & Antonyms Marathon | PYQs Series | English With Rani Ma'am",
+                  "language": "hi-en",
+                  "minutes": 709,
+                  "kind": "DEEPER"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "idioms-and-one-word",
+              "title": "Idioms and one-word substitution",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "VozAx_bcE28",
+                  "title": "Top 100 Idioms and Phrases Asked in 2025-26 | Idioms and Phrases For SSC Exams | Gopal Verma #ssc",
+                  "language": "hi-en",
+                  "minutes": 128,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "R4tRloIW78A",
+                  "title": "📚 SSC CGL 2025 | Top 500 One Word Substitution  | नए one words भी शामिल | By Sanjeev Sir",
+                  "language": "hi-en",
+                  "minutes": 159,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "spelling",
+              "title": "Spellings",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "yES4-Qz6rhI",
+                  "title": "SSC CHSL / CPO SI 2026 | SPELLING CORRECTION GUN SHOT",
+                  "language": "hi-en",
+                  "minutes": 188,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "sentence-improvement-and-blanks",
+              "title": "Sentence improvement and fill in the blanks",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "HKTRHo_CQyo",
+                  "title": "Sentence Improvement 🔥 Rules, Tricks & PYQ | SSC CGL, CHSL, CPO 2026 | English Marathon Day 4",
+                  "language": "hi-en",
+                  "minutes": 118,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "FJ-Xej2SpM0",
+                  "title": "📚 SSC Exams 2025 Based On New Pattern || Fill In The Blanks Class - 04 || By Sanjeev Sir",
+                  "language": "hi-en",
+                  "minutes": 100,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "cloze-and-comprehension",
+              "title": "Cloze test and comprehension",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "wgGJs35IsBI",
+                  "title": "SSC GD English Class 2026 | SSC GD English 2026 | Cloze Test | SSC GD English One Shot By Vipin Sir",
+                  "language": "hi-en",
+                  "minutes": 51,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "bgXiTkwbk3Y",
+                  "title": "SSC English 2026 | Cloze Test English Tricks | सभी Latest Exams का निचोड़ | By Bhragu Sir",
+                  "language": "hi-en",
+                  "minutes": 77,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "QXaV1TpWHj8",
+                  "title": "Reading Comprehension Complete One Shot | Comprehension Passages Tricks Explain By Gopal Verma Sir",
+                  "language": "hi-en",
+                  "minutes": 234,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "reading": []
+        },
+        {
+          "key": "hindi",
+          "title": "Hindi (Part D: choose English or Hindi)",
+          "marks": 40,
+          "needs": [],
+          "syllabusUrl": "https://ssc.gov.in",
+          "videos": [
+            {
+              "youtubeId": "M0q2-QGHbK4",
+              "title": "SSC GD Hindi Marathon 2026 | SSC GD गागर में सागर | SSC GD Hindi PYQs & Expected Questions",
+              "language": "hi",
+              "minutes": 407,
+              "kind": "MAIN"
+            },
+            {
+              "youtubeId": "D8Fz-TwkJqY",
+              "title": "SSC GD Hindi Class | SSC GD Hindi Super 20 Series By Neeraj Sir | SSC GD Hindi Practice Set 01",
+              "language": "hi",
+              "minutes": 39,
+              "kind": "DEEPER"
+            }
+          ],
+          "practiceSections": [],
+          "topics": [
+            {
+              "key": "vartani-and-vakya-shuddhi",
+              "title": "वर्तनी और वाक्य-शुद्धि",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "DgfXuvXU5hs",
+                  "title": "SSC GD 2027 | SSC GD Hindi Class | वाक्य शुद्धि & वर्तनी शुद्धि | SSC Hindi by Vinay Sir | Testbook",
+                  "language": "hi",
+                  "minutes": 106,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "v3YsSaYVMH8",
+                  "title": "Vartani in Hindi Grammar | SSC GD Hindi 2027 | SSC GD Hindi Important Questions | SSC GD Hindi Class",
+                  "language": "hi",
+                  "minutes": 57,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "paryayvachi-and-vilom",
+              "title": "पर्यायवाची और विलोम शब्द",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "Z1kYUj7USTM",
+                  "title": "Paryayvachi Shabd | SSC GD Hindi 2027 | SSC GD Hindi Important Questions | SSC GD Hindi Class",
+                  "language": "hi",
+                  "minutes": 49,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "63WvvKDtVpU",
+                  "title": "Vilom Shabd | SSC GD Hindi 2027 | SSC GD Hindi Important Questions | SSC GD Hindi Class",
+                  "language": "hi",
+                  "minutes": 55,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "muhavare",
+              "title": "मुहावरे और लोकोक्तियाँ",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "9MYWZF-KAxk",
+                  "title": "Muhavare in Hindi | SSC GD Hindi 2027 | SSC GD Hindi Important Questions | SSC GD Hindi Class",
+                  "language": "hi",
+                  "minutes": 50,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "sandhi-and-samas",
+              "title": "संधि और समास",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "BshFOpzOr9g",
+                  "title": "SSC GD Hindi Class 2026 | SSC GD Hindi 2026 | संधि | SSC GD Hindi One Shot | Hindi By Neeraj Sir",
+                  "language": "hi",
+                  "minutes": 118,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "biF7FDepCjY",
+                  "title": "SSC GD Hindi Class 2026 | SSC GD Hindi 2026 | समास | SSC GD Hindi One Shot 2026 By Neeraj Sir",
+                  "language": "hi",
+                  "minutes": 104,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "sangya-and-sarvanam",
+              "title": "संज्ञा और सर्वनाम",
+              "official": null,
+              "videos": [
+                {
+                  "youtubeId": "OkWRKHtkaTw",
+                  "title": "SSC GD Hindi Class 2026 | SSC GD 2026 | संज्ञा | SSC GD Hindi One Shot | Hindi By Neeraj Sir",
+                  "language": "hi",
+                  "minutes": 65,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "jtADPFb56oc",
+                  "title": "SSC GD Hindi Class 2026 | SSC GD 2026 | सर्वनाम | SSC GD Hindi One Shot | Hindi By Neeraj Sir",
+                  "language": "hi",
+                  "minutes": 65,
+                  "kind": "MAIN"
+                }
+              ],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "reading": []
+        }
+      ]
     }
   ]
 }

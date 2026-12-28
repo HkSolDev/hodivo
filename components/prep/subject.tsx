@@ -96,7 +96,6 @@ export function PrepSubject({
       {subject.marks && (
         <p className="corp-muted">About {subject.marks} marks</p>
       )}
-      <Material part={subject} />
       <ul className="gov-checklist">
         {subject.topics.map((topic) => {
           const key = stageDoneKey(courseId, topic.id);
@@ -135,6 +134,8 @@ export function PrepSubject({
           );
         })}
       </ul>
+      {/* Whole-subject practice videos come after the topics. */}
+      <Material part={subject} />
       {examKey && subject.practiceSets.length > 0 && (
         <section className="gov-prep-topic">
           <h3>Practise the whole subject</h3>
