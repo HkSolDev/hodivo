@@ -23,6 +23,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Course pages are the same for everyone; ticks load separately from
+        // the API. Only the CDN keeps them, so browsers always ask it.
+        source: '/prepare/government/:path*',
+        headers: [
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
         source: '/auth.md',
         headers: [
           { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },

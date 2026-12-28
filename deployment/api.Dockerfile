@@ -26,6 +26,8 @@ COPY --from=build --chown=node:node /app/generated ./generated
 COPY --from=build --chown=node:node /app/src ./src
 COPY --from=build --chown=node:node /app/content/affiliates ./content/affiliates
 COPY --chown=node:node content/mock-tests/rules ./content/mock-tests/rules
+COPY --chown=node:node content/mock-tests/papers ./content/mock-tests/papers
+COPY --chown=node:node lib/prep/government.ts ./lib/prep/government.ts
 COPY --from=build --chown=node:node /app/lib/advertise ./lib/advertise
 COPY --from=build --chown=node:node /app/lib/typing/exam-contract.ts ./lib/typing/exam-contract.ts
 COPY --from=build --chown=node:node /app/scripts ./scripts

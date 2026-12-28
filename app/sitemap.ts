@@ -1,4 +1,5 @@
 import { collectCorporatePaths } from '../lib/corporate/sitemap';
+import { collectPrepPaths } from '../lib/prep/sitemap';
 import { RESIZE_PATH } from '../lib/prepare-file/seo';
 import { evaluateMockTestSetEligibility } from '../lib/seo-registry';
 import { connection } from 'next/server';
@@ -75,6 +76,7 @@ export function buildSitemapEntries(
     paperPaths?: string[];
     examUpdatePaths?: string[];
     corporatePaths?: string[];
+    prepPaths?: string[];
     mockTestExamKeys?: string[];
     mockTestSetPaths?: string[];
   } = {},
@@ -183,6 +185,10 @@ export function buildSitemapEntries(
   }
   corporateUrls.sort((a, b) => a.localeCompare(b));
 
+  const prepUrls = (options.prepPaths ?? []).map(
+    (path) => new URL(path, baseOrigin).href,
+  );
+
   const mockTestUrls: string[] = [];
   for (const examKey of options.mockTestExamKeys ?? []) {
     if (!examKey || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(examKey)) continue;
@@ -209,6 +215,7 @@ export function buildSitemapEntries(
     ...paperUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...examUpdateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...corporateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...prepUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
   ];
 }
@@ -429,9 +436,10 @@ export async function generateSitemap(
     // Mock tests API may be temporarily unavailable; keep sitemap healthy.
   }
 
-  const [examUpdatePaths, corporatePaths] = await Promise.all([
+  const [examUpdatePaths, corporatePaths, prepPaths] = await Promise.all([
     collectExamUpdatePaths(backendUrl, fetchImpl),
     collectCorporatePaths(backendUrl, fetchImpl),
+    collectPrepPaths(backendUrl, fetchImpl),
   ]);
 
   return buildSitemapEntries(allJobs, {
@@ -441,6 +449,7 @@ export async function generateSitemap(
     paperPaths,
     examUpdatePaths,
     corporatePaths,
+    prepPaths,
     mockTestExamKeys,
     mockTestSetPaths,
   });

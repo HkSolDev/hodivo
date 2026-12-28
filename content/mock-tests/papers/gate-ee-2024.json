@@ -498,7 +498,7 @@
       "sourcePaperId": "gate-ee-2024",
       "sourceQuestionNumber": 34,
       "sectionId": "engineering-mathematics",
-      "topicId": "differential-equations",
+      "topicId": "calculus",
       "language": "en",
       "prompt": "Consider the function  f(t)=(max (0, t))²  for  -∞\\< t\\<∞ , where  max (a, b)  denotes the maximum of  a  and  b . Which of the following statements is/are true?",
       "options": [

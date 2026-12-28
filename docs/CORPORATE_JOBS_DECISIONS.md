@@ -430,3 +430,9 @@ Gemini key. Tested on the server with `--sandbox` and fake data: reads outside i
 folder, shell commands, file writes and a page fetch were refused; a file inside
 its folder was readable and web search worked. So it only runs from an empty
 folder. Its models and the Gemini key count as one family for checking.
+
+## Preparation progress (28 December 2026, owner)
+
+- Corporate stage ticks use the same store as government topics: the browser when
+  signed out, the account when signed in (`PrepProgress`). This replaces
+  browser-only progress. Ticks made signed out join an account only after a yes.

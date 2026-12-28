@@ -6,7 +6,14 @@ import { durationText, TIER_LABELS } from '@/lib/corporate/prepare';
 import type { CorporateStageVideo } from '@/lib/corporate/types';
 import { Icon } from '../shared/icons';
 
-export function StageVideo({ video }: { video: CorporateStageVideo }) {
+// Government courses have a language instead of a channel and reason.
+type Video = Pick<
+  CorporateStageVideo,
+  'youtubeId' | 'title' | 'durationSeconds' | 'thumbnailUrl' | 'tier'
+> &
+  (Pick<CorporateStageVideo, 'channelTitle' | 'why'> | { note: string });
+
+export function StageVideo({ video }: { video: Video }) {
   const [playing, setPlaying] = useState(false);
   const duration = durationText(video.durationSeconds);
   // The play button goes away, so move focus to the player. Closing its stage
@@ -64,7 +71,9 @@ export function StageVideo({ video }: { video: CorporateStageVideo }) {
         </span>
         <p className="corp-video-title">{video.title}</p>
         <p className="corp-video-meta">
-          {video.channelTitle} · {video.why}
+          {'note' in video
+            ? video.note
+            : `${video.channelTitle} · ${video.why}`}
         </p>
         {/* Liking, subscribing and comments only work on YouTube itself. */}
         <a

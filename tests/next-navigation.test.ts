@@ -410,7 +410,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
       ),
     )
     .toEqual([]);
-  await page.getByRole('button', { name: 'Papers menu' }).hover();
+  await page.getByRole('button', { name: 'Prepare menu' }).hover();
   await expect.poll(() => fullyPrefetchedPaths.has('/papers')).toBe(true);
   await page.getByRole('button', { name: 'Typing menu' }).hover();
   await expect.poll(() => prefetchedPaths.has('/typing')).toBe(true);
@@ -506,7 +506,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
           navigation.getByRole('link', { name: 'Home', exact: true }),
         ).toHaveAttribute('aria-current', 'page');
         await expect(
-          navigation.getByRole('button', { name: 'Papers menu', exact: true }),
+          navigation.getByRole('button', { name: 'Prepare menu', exact: true }),
         ).toBeVisible();
         await expect(
           navigation.locator('a[href="/sign-in"], a[href="/profile"]'),
@@ -514,7 +514,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         if (width < 760) {
           await expect(
             navigation.getByRole('button', {
-              name: 'Papers menu',
+              name: 'Prepare menu',
               exact: true,
             }),
           ).toBeVisible();

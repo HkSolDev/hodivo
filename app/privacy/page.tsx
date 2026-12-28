@@ -70,12 +70,22 @@ export default function PrivacyPage() {
         <section className={styles.card}>
           <h2 className={styles.sectionTitle}>Corporate jobs</h2>
           <p className={styles.body}>
-            Hidden jobs and finished preparation stages are kept in your browser
-            only.
+            Hidden jobs are kept in your browser only.
           </p>
           <p className={styles.body}>
             The corporate jobs page uses Cloudflare&apos;s country estimate to
             pick a starting country.
+          </p>
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.sectionTitle}>Study progress</h2>
+          <p className={styles.body}>
+            Topics and stages you mark done are kept in your browser. Anyone
+            using the same browser can see them. When you sign in, what you mark
+            is saved to your account so it follows you to other devices. Ticks
+            made before signing in are added to your account only if you say
+            yes.
           </p>
         </section>
 

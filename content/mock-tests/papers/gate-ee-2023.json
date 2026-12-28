@@ -43,7 +43,7 @@
       "sourcePaperId": "gate-ee-2023",
       "sourceQuestionNumber": 1,
       "sectionId": "engineering-mathematics",
-      "topicId": "calculus",
+      "topicId": "probability-and-statistics",
       "language": "en",
       "prompt": "For a given vector w=[1  2  3]ᵀ, the vector normal to the plane defined by wᵀ x=1 is",
       "options": [

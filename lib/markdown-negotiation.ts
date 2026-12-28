@@ -140,7 +140,8 @@ const STATIC_PAGES: Record<string, string> = {
     '## Key Features & Pages',
     '',
     '- **Corporate Jobs (`/corporate/jobs`)**: Recent openings, filtered by country, city, work mode, and role.',
-    '- **Corporate Learning Paths (`/corporate/prepare`)**: Stages, videos, and reading for a role.',
+    '- **Corporate Learning Paths (`/corporate/prepare`)**: Stages, videos, and reading for a role, with a progress tracker.',
+    '- **Government Exam Preparation (`/prepare/government`)**: Syllabus by subject and topic with a progress tracker and practice, added exam by exam.',
     '- **Live Job Eligibility Directory (`/`)**: Browse and filter verified Indian government job notifications by education, category, and age limit.',
     '- **Exam Updates (`/exam-updates`)**: Official exam notices, results, and admit cards.',
     '- **Previous-Year Question Papers (`/papers`)**: Past exam papers organized by exam and year.',
@@ -162,6 +163,8 @@ const STATIC_PAGES: Record<string, string> = {
     '3. Fields that are not specified in a notice are marked for manual verification rather than guessed.',
     '',
     'Corporate jobs are collected from employers’ own career pages, summarised with AI help, and taken down when found closed.',
+    '',
+    'You can prepare for a corporate role (`/corporate/prepare`) or a government exam (`/prepare/government`) and track your progress. Signing in keeps it across devices.',
     '',
   ].join('\n'),
   '/typing': [

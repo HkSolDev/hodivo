@@ -1,0 +1,708 @@
+{
+  "names": {
+    "gate": "GATE",
+    "electrical": "Electrical Engineering"
+  },
+  "tracks": [
+    {
+      "id": "in-gate-electrical",
+      "country": "IN",
+      "family": "gate",
+      "exam": null,
+      "branch": "electrical",
+      "level": "BACHELORS",
+      "aliases": ["gate ee", "gate electrical"],
+      "published": false,
+      "syllabus": {
+        "year": 2027,
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+        "checkedOn": "2026-12-28"
+      },
+      "practiceExamKey": "gate-ee",
+      "orderNote": "Suggested study order. GATE does not set one.",
+      "subjects": [
+        {
+          "key": "engineering-mathematics",
+          "title": "Engineering Mathematics",
+          "marks": 13,
+          "needs": [],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "linear-algebra",
+              "title": "Linear Algebra",
+              "official": "Linear Algebra: Matrix Algebra, Systems of linear equations, Eigen values, Eigen vectors.",
+              "videos": [],
+              "practice": ["engineering-mathematics--linear-algebra"],
+              "reading": [],
+              "notes": {
+                "why": "Matrices and eigenvalues return in Control Systems, especially state-space analysis.",
+                "master": [
+                  "Matrix algebra",
+                  "Systems of linear equations",
+                  "Eigenvalues",
+                  "Eigenvectors"
+                ],
+                "watch": {
+                  "text": "For an n×n matrix, |cA| equals cⁿ|A|, not generally c|A|.",
+                  "source": "University of Minnesota Duluth",
+                  "url": "https://www.d.umn.edu/~mhampton/m4326f8pfsols.pdf"
+                }
+              }
+            },
+            {
+              "key": "calculus",
+              "title": "Calculus",
+              "official": "Calculus: Mean value theorems, Theorems of integral calculus, Evaluation of definite and improper integrals, Partial Derivatives, Maxima and minima, Multiple integrals, Fourier series, Vector identities, Directional derivatives, Line integral, Surface integral, Volume integral, Stokes’s theorem, Gauss’s theorem, Divergence theorem, Green’s theorem.",
+              "videos": [],
+              "practice": ["engineering-mathematics--calculus"],
+              "reading": [],
+              "notes": {
+                "why": "Integrals and vector calculus are the working language of Electromagnetic Fields.",
+                "master": [
+                  "Mean value theorems",
+                  "Definite and improper integrals",
+                  "Partial derivatives",
+                  "Maxima and minima",
+                  "Multiple integrals",
+                  "Fourier series",
+                  "Vector identities and directional derivatives",
+                  "Line, surface, volume integrals; Stokes, Gauss, Green"
+                ],
+                "watch": null
+              }
+            },
+            {
+              "key": "differential-equations",
+              "title": "Differential Equations",
+              "official": "Differential Equations: First order equations (linear and nonlinear), Higher order linear differential equations with constant coefficients, Method of variation of parameters, Cauchy’s equation, Euler’s equation, Initial and boundary value problems, Partial Differential Equations, Method of separation of variables.",
+              "videos": [],
+              "practice": ["engineering-mathematics--differential-equations"],
+              "reading": [],
+              "notes": {
+                "why": "They describe how circuits and control systems change over time.",
+                "master": [
+                  "First order equations",
+                  "Linear differential equations, constant coefficients",
+                  "Variation of parameters",
+                  "Cauchy and Euler equations",
+                  "Initial and boundary value problems",
+                  "Partial differential equations",
+                  "Separation of variables"
+                ],
+                "watch": {
+                  "text": "After separating variables, check for constant solutions you may have lost.",
+                  "source": "Moravian University, APEX Calculus",
+                  "url": "https://webwork.moravian.edu/apexcalc/sec_diffeq_separable.html"
+                }
+              }
+            },
+            {
+              "key": "complex-variables",
+              "title": "Complex Variables",
+              "official": "Complex Variables: Analytic functions, Cauchy’s integral theorem, Cauchy’s integral formula, Taylor series, Laurent series, Residue theorem, Solution integrals.",
+              "videos": [],
+              "practice": ["engineering-mathematics--complex-variables"],
+              "reading": [],
+              "notes": {
+                "why": "Complex numbers and functions sit behind the Laplace and frequency methods used later.",
+                "master": [
+                  "Analytic functions",
+                  "Cauchy’s integral theorem and formula",
+                  "Taylor and Laurent series",
+                  "Residue theorem",
+                  "Solution integrals"
+                ],
+                "watch": null
+              }
+            },
+            {
+              "key": "probability-and-statistics",
+              "title": "Probability and Statistics",
+              "official": "Probability and Statistics: Sampling theorems, Conditional probability, Mean, Median, Mode, Standard Deviation, Random variables, Discrete and Continuous distributions, Poisson distribution, Normal distribution, Binomial distribution, Correlation analysis, Regression analysis.",
+              "videos": [],
+              "practice": [
+                "engineering-mathematics--probability-and-statistics"
+              ],
+              "reading": [],
+              "notes": {
+                "why": "A compact topic that needs only basic integration from Calculus.",
+                "master": [
+                  "Sampling theorems",
+                  "Conditional probability",
+                  "Mean, median, mode, standard deviation",
+                  "Random variables",
+                  "Poisson, normal and binomial distributions",
+                  "Correlation and regression"
+                ],
+                "watch": {
+                  "text": "Independent events and mutually exclusive events are not the same thing.",
+                  "source": "University of California, Santa Cruz",
+                  "url": "https://ams005-winter17-02.courses.soe.ucsc.edu/system/files/attachments/ProbLect2.pdf"
+                }
+              }
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["engineering-mathematics"],
+          "reading": []
+        },
+        {
+          "key": "electric-circuits",
+          "title": "Electric Circuits",
+          "marks": null,
+          "needs": ["engineering-mathematics"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "network-elements",
+              "title": "Network elements",
+              "official": "Network Elements: Ideal voltage and current sources, dependent sources, R, L, C, M elements;",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "solution-methods",
+              "title": "Solution methods",
+              "official": "Network solution methods: KCL, KVL, Node and Mesh analysis;",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "network-theorems",
+              "title": "Network theorems",
+              "official": "Network Theorems: Thevenin’s, Norton’s, Superposition and Maximum Power Transfer theorem;",
+              "videos": [],
+              "practice": ["electric-circuits--maximum-power-transfer"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "ac-and-dc-response",
+              "title": "AC and DC response",
+              "official": "Transient response of DC and AC networks, sinusoidal steady-state analysis, resonance, two port networks,",
+              "videos": [],
+              "practice": ["electric-circuits--steady-state-ac-analysis"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "three-phase-and-power",
+              "title": "Three phase and power",
+              "official": "balanced three phase circuits, star-delta transformation, complex power and power factor in AC circuits.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["electric-circuits"],
+          "reading": []
+        },
+        {
+          "key": "electromagnetic-fields",
+          "title": "Electromagnetic Fields",
+          "marks": null,
+          "needs": ["engineering-mathematics"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "electric-fields",
+              "title": "Electric fields",
+              "official": "Coulomb's Law, Electric Field Intensity, Electric Flux Density, Gauss's Law, Divergence, Electric field and potential due to point, line, plane and spherical charge distributions,",
+              "videos": [],
+              "practice": ["electromagnetic-theory--electrostatic-fields"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "dielectrics-and-capacitance",
+              "title": "Dielectrics and capacitance",
+              "official": "Effect of dielectric medium, Capacitance of simple configurations,",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "magnetic-fields-and-induction",
+              "title": "Magnetic fields and induction",
+              "official": "Biot‐Savart’s law, Ampere’s law, Curl, Faraday’s law, Lorentz force, Inductance,",
+              "videos": [],
+              "practice": ["electromagnetic-theory--time-varying-fields"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "magnetic-circuits",
+              "title": "Magnetic circuits",
+              "official": "Magnetomotive force, Reluctance, Magnetic circuits, Self and Mutual inductance of simple configurations.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["electromagnetic-theory"],
+          "reading": []
+        },
+        {
+          "key": "signals-and-systems",
+          "title": "Signals and Systems",
+          "marks": null,
+          "needs": ["engineering-mathematics", "electric-circuits"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "signals-and-lti-systems",
+              "title": "Signals and LTI systems",
+              "official": "Representation of continuous and discrete time signals, shifting and scaling properties, linear time invariant and causal systems,",
+              "videos": [],
+              "practice": [
+                "signals-and-systems--introduction-of-c-t-and-d-t-signals",
+                "signals-and-systems--linear-time-invariant-systems"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "fourier-series-and-sampling",
+              "title": "Fourier series and sampling",
+              "official": "Fourier series representation of continuous and discrete time periodic signals, sampling theorem,",
+              "videos": [],
+              "practice": [
+                "signals-and-systems--fourier-series",
+                "signals-and-systems--sampling"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "fourier-laplace-and-z-transforms",
+              "title": "Fourier, Laplace and Z transforms",
+              "official": "Applications of Fourier Transform for continuous and discrete time signals, Laplace Transform and Z transform.",
+              "videos": [],
+              "practice": [
+                "signals-and-systems--fourier-transform",
+                "signals-and-systems--laplace-transform",
+                "signals-and-systems--z-transform"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "rms-and-average-values",
+              "title": "RMS and average values",
+              "official": "R.M.S. value, average value calculation for any general periodic waveform.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["signals-and-systems"],
+          "reading": []
+        },
+        {
+          "key": "control-systems",
+          "title": "Control Systems",
+          "marks": null,
+          "needs": ["signals-and-systems"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "modelling-and-block-diagrams",
+              "title": "Modelling and block diagrams",
+              "official": "Mathematical modelling and representation of systems, Feedback principle, transfer function, Block diagrams and Signal flow graphs,",
+              "videos": [],
+              "practice": [
+                "control-systems--mathematical-models-of-physical-systems",
+                "control-systems--feedback-characteristics-of-control-systems"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "time-response-and-stability",
+              "title": "Time response and stability",
+              "official": "Transient and Steady‐state analysis of linear time invariant systems, Stability analysis using Routh-Hurwitz and Nyquist criteria,",
+              "videos": [],
+              "practice": [
+                "control-systems--time-response-analysis",
+                "control-systems--stability"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "frequency-plots-and-controllers",
+              "title": "Frequency plots and controllers",
+              "official": "Bode plots, Root loci, Lag, Lead and Lead‐Lag compensators; P, PI and PID controllers;",
+              "videos": [],
+              "practice": ["control-systems--frequency-response-analysis"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "state-space",
+              "title": "State space",
+              "official": "State space model, Solution of state equations of LTI systems.",
+              "videos": [],
+              "practice": ["control-systems--state-variable-analysis"],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["control-systems"],
+          "reading": []
+        },
+        {
+          "key": "electrical-machines",
+          "title": "Electrical Machines",
+          "marks": null,
+          "needs": ["electric-circuits", "electromagnetic-fields"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "transformers",
+              "title": "Transformers",
+              "official": "Single phase transformer: equivalent circuit, phasor diagram, open circuit and short circuit tests, regulation and efficiency; Three-phase transformers: connections, vector groups, parallel operation; Auto-transformer,",
+              "videos": [],
+              "practice": ["electrical-machines--transformers"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "energy-conversion",
+              "title": "Energy conversion",
+              "official": "Electromechanical energy conversion principles;",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "dc-machines",
+              "title": "DC machines",
+              "official": "DC machines: separately excited, series and shunt, motoring and generating mode of operation and their characteristics, speed control of dc motors;",
+              "videos": [],
+              "practice": ["electrical-machines--dc-machines"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "induction-machines",
+              "title": "Induction machines",
+              "official": "Three-phase induction machines: principle of operation, types, performance, torque-speed characteristics, no-load and blocked-rotor tests, equivalent circuit, starting and speed control; Operating principle of single-phase induction motors;",
+              "videos": [],
+              "practice": [
+                "electrical-machines--three-phase-induction-machines",
+                "electrical-machines--single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "synchronous-machines",
+              "title": "Synchronous machines",
+              "official": "Synchronous machines: cylindrical and salient pole machines, performance and characteristics, regulation and parallel operation of generators, starting of synchronous motors;",
+              "videos": [],
+              "practice": ["electrical-machines--synchronous-machines"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "losses-and-efficiency",
+              "title": "Losses and efficiency",
+              "official": "Types of losses and efficiency calculations of electric machines.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["electrical-machines"],
+          "reading": []
+        },
+        {
+          "key": "power-systems",
+          "title": "Power Systems",
+          "marks": null,
+          "needs": ["electric-circuits", "electrical-machines"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "generation-and-transmission",
+              "title": "Generation and transmission",
+              "official": "Basic concepts of electrical power generation, AC and DC transmission concepts, Models and performance of transmission lines and cables,",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "economic-dispatch-and-compensation",
+              "title": "Economic dispatch and compensation",
+              "official": "Economic Load Dispatch (with and without considering transmission losses), Series and shunt compensation,",
+              "videos": [],
+              "practice": ["power-systems--generating-power-stations"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "distribution-and-per-unit",
+              "title": "Distribution and per unit",
+              "official": "Electric field distribution and insulators, Distribution systems, Per‐unit quantities,",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "load-flow-and-control",
+              "title": "Load flow and control",
+              "official": "Bus admittance matrix, Gauss- Seidel and Newton-Raphson load flow methods, Voltage and Frequency control, Power factor correction,",
+              "videos": [],
+              "practice": ["power-systems--load-flow-studies"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "faults",
+              "title": "Faults",
+              "official": "Symmetrical components, Symmetrical and unsymmetrical fault analysis,",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "protection",
+              "title": "Protection",
+              "official": "Principles of over‐ current, differential, directional and distance protection; Circuit breakers,",
+              "videos": [],
+              "practice": ["power-systems--switch-gear-and-protection"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "stability",
+              "title": "Stability",
+              "official": "System stability concepts, Equal area criterion.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["power-systems"],
+          "reading": []
+        },
+        {
+          "key": "analog-digital-electronics",
+          "title": "Analog and Digital Electronics",
+          "marks": null,
+          "needs": ["electric-circuits"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "diode-circuits",
+              "title": "Diode circuits",
+              "official": "Simple diode circuits: clipping, clamping, rectifiers;",
+              "videos": [],
+              "practice": ["analog-electronics--diode-characteristics"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "amplifiers-and-op-amps",
+              "title": "Amplifiers and op-amps",
+              "official": "Amplifiers: biasing, equivalent circuit and frequency response; oscillators and feedback amplifiers; operational amplifiers: characteristics and applications;",
+              "videos": [],
+              "practice": ["analog-electronics--small-signal-analysis"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "filters-oscillators-and-timers",
+              "title": "Filters, oscillators and timers",
+              "official": "single stage active filters, Active Filters: Sallen Key, Butterworth, VCOs and timers,",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "digital-circuits",
+              "title": "Digital circuits",
+              "official": "combinatorial and sequential logic circuits, multiplexers, demultiplexers,",
+              "videos": [],
+              "practice": [
+                "digital-electronics--boolean-algebra-and-minimization",
+                "digital-electronics--sequence-detector"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "converters",
+              "title": "Converters",
+              "official": "Schmitt triggers, sample and hold circuits, A/D and D/A converters.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["analog-electronics", "digital-electronics"],
+          "reading": []
+        },
+        {
+          "key": "power-electronics",
+          "title": "Power Electronics",
+          "marks": null,
+          "needs": ["electric-circuits", "analog-digital-electronics"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "power-devices",
+              "title": "Power devices",
+              "official": "Static V-I characteristics and firing/gating circuits for Thyristor, MOSFET, IGBT;",
+              "videos": [],
+              "practice": [
+                "power-electronics--power-semiconductor-devices-and-commutation-techniques"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "dc-to-dc-converters",
+              "title": "DC to DC converters",
+              "official": "DC to DC conversion: Buck, Boost and Buck-Boost Converters;",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "rectifiers-and-ac-to-dc",
+              "title": "Rectifiers and AC to DC",
+              "official": "Single and three-phase configuration of uncontrolled rectifiers; Voltage and Current commutated Thyristor based converters; Bidirectional ac to dc voltage source converters; Magnitude and Phase of line current harmonics for uncontrolled and thyristor based converters; Power factor and Distortion Factor of AC to DC converters;",
+              "videos": [],
+              "practice": [
+                "power-electronics--diode-rectifier",
+                "power-electronics--phase-controlled-rectifiers"
+              ],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "inverters",
+              "title": "Inverters",
+              "official": "Single-phase and three-phase voltage and current source inverters, sinusoidal pulse width modulation.",
+              "videos": [],
+              "practice": ["power-electronics--inverters"],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["power-electronics"],
+          "reading": []
+        },
+        {
+          "key": "measurements",
+          "title": "Electrical and Electronic Measurements",
+          "marks": null,
+          "needs": ["electric-circuits"],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "bridges-and-power-measurement",
+              "title": "Bridges and power measurement",
+              "official": "Bridges and Potentiometers, Measurement of voltage, current, power, energy and power factor;",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "instruments-and-errors",
+              "title": "Instruments and errors",
+              "official": "Instrument transformers, Digital voltmeters and multi-meters, Phase, Time and Frequency measurement; Oscilloscopes, Error analysis.",
+              "videos": [],
+              "practice": [
+                "electrical-and-electronic-measurements--instrument-transformers"
+              ],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["electrical-and-electronic-measurements"],
+          "reading": []
+        },
+        {
+          "key": "general-aptitude",
+          "title": "General Aptitude",
+          "marks": 15,
+          "needs": [],
+          "syllabusUrl": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/GA_GATE2027_Syllabus.pdf",
+          "topics": [
+            {
+              "key": "verbal",
+              "title": "Verbal",
+              "official": "Verbal Aptitude: Basic English grammar: tenses, articles, adjectives, prepositions, conjunctions, verb-noun agreement, and other parts of speech. Basic vocabulary: words, idioms, and phrases in context. Reading and comprehension, Narrative sequencing.",
+              "videos": [],
+              "practice": ["general-aptitude--verbal-ability"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "quantitative",
+              "title": "Quantitative",
+              "official": "Quantitative Aptitude: Data interpretation: data graphs (bar graphs, pie charts, and other graphs representing data), 2-and 3-dimensional plots, maps, and tables. Numerical computation and estimation: ratios, percentages, powers, exponents and logarithms, permutations and combinations, and series. Mensuration and geometry, Elementary statistics and probability.",
+              "videos": [],
+              "practice": ["general-aptitude--numerical-ability"],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "analytical",
+              "title": "Analytical",
+              "official": "Analytical Aptitude: Logic: deduction and induction, Analogy, Numerical relations and reasoning.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            },
+            {
+              "key": "spatial",
+              "title": "Spatial",
+              "official": "Spatial Aptitude: Transformation of shapes: translation, rotation, scaling, mirroring, assembling, and grouping paper folding, cutting, and patterns in 2 and 3 dimensions.",
+              "videos": [],
+              "practice": [],
+              "reading": [],
+              "notes": null
+            }
+          ],
+          "videos": [],
+          "practiceSections": ["general-aptitude"],
+          "reading": []
+        }
+      ],
+      "paperExamKey": "gate-electrical-ee"
+    }
+  ]
+}

@@ -8,6 +8,8 @@ import { prisma, prismaRead } from '../db.js';
 import { syncAdvertiser } from '../lib/ad-replica.js';
 import { syncCorporateCompany } from '../lib/corporate-jobs/sync-company.js';
 import { syncCorporateRole } from '../lib/corporate-jobs/sync-role.js';
+import { syncPrepProgress } from '../lib/prep-progress.js';
+import { syncGovernmentPrep } from '../lib/government-prep.js';
 import { USER_JOB_TRACKING_CHECKPOINT_KEY } from '../lib/notification-db.js';
 import {
   getNotificationExpiryCutoff,
@@ -40,6 +42,8 @@ const VALID_ENTITY_TYPES = new Set<SyncEntityType>([
   'ADVERTISER',
   'CORPORATE_COMPANY',
   'CORPORATE_ROLE',
+  'PREP_PROGRESS',
+  'GOVERNMENT_PREP',
   'TYPING_EXAM_VERSION',
   'TYPING_PASSAGE',
   'TYPING_ATTEMPT',
@@ -1065,6 +1069,12 @@ export async function applySyncEvent(
     case 'ADVERTISER':
       await syncAdvertiser(event.entityId, master, slave);
       return;
+    case 'PREP_PROGRESS':
+      await syncPrepProgress(event.entityId, master, slave);
+      return;
+    case 'GOVERNMENT_PREP':
+      await syncGovernmentPrep(master, slave);
+      return;
     case 'CORPORATE_COMPANY':
     case 'CORPORATE_ROLE': {
       const changed =
@@ -1293,6 +1303,14 @@ export async function runBackfill(
   await slave.$transaction((tx) =>
     upsertLocalUserTrackingCheckpoint(tx, checkpointDate),
   );
+
+  // Include replica-only owners so a deleted account's progress is cleared too.
+  const owners = new Set<string>();
+  for (const db of [master, slave]) {
+    const rows = await db.prepProgress.groupBy({ by: ['authUserId'] });
+    for (const row of rows) owners.add(row.authUserId);
+  }
+  for (const id of owners) await syncPrepProgress(id, master, slave);
 
   const masterVersions = await master.typingExamVersion.findMany({
     select: { id: true },

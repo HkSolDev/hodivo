@@ -4,6 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   PAPER_MODES,
+  PREPARE_MODES,
   PrimaryNavigation,
   isPaperModeActive,
   resolveActiveNavHref,
@@ -41,7 +42,16 @@ test('Papers and Typing navigation expose disclosure buttons and active route ma
     isPaperModeActive('/mock-tests/ssc-cgl/2024-tier-2-paper-1', '/mock-tests'),
     true,
   );
-  assert.equal(resolveActiveNavHref('/mock-tests/ssc-cgl'), '/papers');
+  assert.equal(resolveActiveNavHref('/mock-tests/ssc-cgl'), '/prepare');
+  assert.equal(resolveActiveNavHref('/papers/ssc-cgl'), '/prepare');
+  assert.equal(
+    resolveActiveNavHref('/prepare/government/gate/electrical'),
+    '/prepare',
+  );
+  assert.deepEqual(
+    PREPARE_MODES.map((item) => item.href),
+    ['/prepare/government', '/corporate/prepare', '/papers', '/mock-tests'],
+  );
 
   const html = renderToStaticMarkup(React.createElement(PrimaryNavigation));
   assert.match(
@@ -50,7 +60,7 @@ test('Papers and Typing navigation expose disclosure buttons and active route ma
   );
   assert.match(
     html,
-    /<button[^>]*aria-expanded="false"[^>]*aria-label="[^"]*Papers[^"]*"/i,
+    /<button[^>]*aria-expanded="false"[^>]*aria-label="[^"]*Prepare[^"]*"/i,
   );
 });
 
