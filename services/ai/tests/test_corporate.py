@@ -1048,5 +1048,31 @@ class PathPublishTests(unittest.TestCase):
                 publish_path({"field": "SOFTWARE", "role": "X", "stages": []}, token="t")
 
 
+class RotationTests(unittest.TestCase):
+    def test_slot_cities_advance_and_wrap(self):
+        from datetime import datetime
+        from services.ai.corporate import rotation
+        now = datetime(2026, 12, 28, 10, 0, tzinfo=rotation.IST)
+        slot, first, resume = rotation.next_cities({}, 4, now)
+        self.assertEqual((slot, len(first), resume), ("09:30", 4, 4))
+        total = len(rotation.slot_cities(now)[1])
+        _, wrapped, resume = rotation.next_cities({slot: total - 1}, 4, now)
+        self.assertEqual((wrapped[1], resume), (first[0], 3))
+        early = datetime(2026, 12, 28, 1, 0, tzinfo=rotation.IST)
+        self.assertEqual(rotation.slot_cities(early)[0], "21:30")
+
+    def test_ai_suggestions_are_filtered(self):
+        from services.ai.corporate import rotation
+        with mock.patch.object(rotation, "public_addresses"):
+            self.assertEqual(rotation.to_company("A", "https://www.a.io/careers")["domains"], ["a.io"])
+            self.assertEqual(rotation.to_company("B", "https://job-boards.greenhouse.io/b")["source"], "greenhouse")
+            for bad in ("http://a.io/careers", "https://in.linkedin.com/company/a/jobs", "https://x.keka.com/careers"):
+                self.assertIsNone(rotation.to_company("A", bad), bad)
+        with mock.patch.object(rotation, "public_addresses", side_effect=ValueError):
+            self.assertIsNone(rotation.to_company("A", "https://intranet.example.com/careers"))
+        self.assertTrue(rotation.in_city("Bangalore, India", "Bengaluru"))
+        self.assertFalse(rotation.in_city("Berlin, Germany", "Bengaluru"))
+
+
 if __name__ == "__main__":
     unittest.main()

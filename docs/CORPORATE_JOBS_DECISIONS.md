@@ -370,3 +370,8 @@ The owner asked for it to run on its own and publish.
 - First live publish (28 December 2026): Cloudflare refused Python's default
   User-Agent (error 1010), so the collector names itself. The site accepts a new
   job only if posted within 3 days, so the scheduled run now asks for 3, not 30.
+- City rotation (28 December 2026): each of the four daily runs takes the next 4
+  cities of its slot in `cities.json`, and the AI searches for employers hiring
+  there. The hand-picked `companies.json` is no longer used by the schedule; the
+  owner wants the AI to find employers. Job sites and agencies are refused, and
+  an address that is not public is never opened.
