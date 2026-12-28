@@ -95,6 +95,15 @@ No match or no evidence means no claim.
   item's id, a reason and an optional note. No sign-in or personal details.
 - **Revise:** seven days after a topic is marked done, saved in the browser.
 
+## Topic notes
+
+- `notes` on a topic: why it matters (200 characters), up to eight short points
+  to master, and at most one "watch out" with a source link. Never an article.
+- "In past papers" is counted from the question bank, never typed in, and shown
+  only on topics with notes. Check their tags before publishing.
+- The maths notes are sample wording. Check all content before it goes to
+  production; warnings come from university teaching pages, not from students.
+
 ## Course page
 
 - `/prepare/government/<family>/<exam>/<branch>`, leaving out parts a course

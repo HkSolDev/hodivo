@@ -154,6 +154,29 @@ export function governmentPrepErrors(
       }
     };
 
+    // Notes are a glance, not an article, so every part has a length limit.
+    const short = (value: unknown, max: number) =>
+      isText(value) && (value as string).length <= max;
+    const checkNotes = (value: unknown, where: string) => {
+      if (value === null) return;
+      const notes = fields(value, 'why master watch', `${where} notes`);
+      check(short(notes.why, 200), `${where}: why is too long or empty`);
+      const master = rows(notes.master, `${where} master`);
+      check(
+        master.length > 0 &&
+          master.length <= 8 &&
+          master.every((item) => short(item, 60)),
+        `${where}: master needs 1 to 8 short points`,
+      );
+      if (notes.watch === null) return;
+      // A warning without a source is just our opinion, so it is refused.
+      const watch = fields(notes.watch, 'text source url', `${where} watch`);
+      check(
+        short(watch.text, 160) && isText(watch.source) && isUrl(watch.url),
+        `${where}: bad warning`,
+      );
+    };
+
     const checkVideos = (list: unknown, where: string): boolean => {
       const videoIds = new Set<unknown>();
       let hasMain = false;
@@ -210,7 +233,7 @@ export function governmentPrepErrors(
       for (const child of rows(subject.topics, `${here} topics`)) {
         const topic = fields(
           child,
-          'key title official practice videos reading',
+          'key title official practice videos reading notes',
           `${here} topic`,
         );
         const where = `${here} topic ${label(topic.key)}`;
@@ -224,6 +247,7 @@ export function governmentPrepErrors(
         );
         checkPractice(topic.practice, where, 'topic');
         checkReading(topic.reading, where);
+        checkNotes(topic.notes, where);
         hasMain = checkVideos(topic.videos, where) || hasMain;
       }
       check(!track.published || hasMain, `${here}: published without video`);

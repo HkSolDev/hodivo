@@ -3,9 +3,9 @@ import type {
   GovernmentPrepSubject,
   GovernmentPrepTopic,
   GovernmentPrepVideo,
-  Prisma,
   PrismaClient,
 } from '../../generated/prisma/index.js';
+import { Prisma } from '../../generated/prisma/index.js';
 import { recordSyncOutbox } from './sync-outbox.js';
 
 type Clip = Omit<
@@ -109,6 +109,8 @@ async function replaceCatalogue(
     data: rows.topics.map((row) => ({
       ...row,
       reading: row.reading as Prisma.InputJsonValue,
+      // Prisma needs its own marker to store an empty JSON column.
+      notes: (row.notes ?? Prisma.DbNull) as Prisma.InputJsonValue,
     })),
   });
   await tx.governmentPrepVideo.createMany({ data: rows.videos });

@@ -148,3 +148,31 @@ test('good to read links are checked, and a short list', () => {
   const four = [1, 2, 3, 4].map((n) => ({ ...link, url: `${link.url}/${n}` }));
   assert.match(errorsFor(four), /at most 3/);
 });
+
+test('topic notes stay short, and a warning needs a source', () => {
+  const watch = {
+    text: 'Check the end points of the interval too.',
+    source: 'Paul’s Online Notes',
+    url: 'https://tutorial.math.lamar.edu/Classes/CalcI/AbsExtrema.aspx',
+  };
+  const notes = { why: 'Short reason.', master: ['Maxima'], watch };
+  const errorsFor = (value: unknown) => {
+    const data = JSON.parse(file);
+    data.tracks[0].subjects[0].topics[0].notes = value;
+    return governmentPrepErrors(data).join(' ');
+  };
+  assert.equal(errorsFor(notes), '');
+  assert.equal(errorsFor(null), '');
+  assert.equal(errorsFor({ ...notes, watch: null }), '');
+  assert.match(
+    errorsFor({ ...notes, why: 'x'.repeat(201) }),
+    /why is too long/,
+  );
+  assert.match(errorsFor({ ...notes, master: [] }), /master/);
+  assert.match(errorsFor({ ...notes, master: Array(9).fill('a') }), /master/);
+  assert.match(errorsFor({ ...notes, master: ['x'.repeat(61)] }), /master/);
+  assert.match(
+    errorsFor({ ...notes, watch: { ...watch, url: '' } }),
+    /bad warning/,
+  );
+});

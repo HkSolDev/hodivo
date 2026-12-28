@@ -23,6 +23,12 @@ export type PrepSubject = Material & {
     id: string;
     title: string;
     official: string | null;
+    questionCount: number;
+    notes: {
+      why: string;
+      master: string[];
+      watch: { text: string; source: string; url: string } | null;
+    } | null;
   })[];
 };
 

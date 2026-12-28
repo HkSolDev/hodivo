@@ -918,6 +918,7 @@ model GovernmentPrepTopic {
   official  String?
   practice  String[]
   reading   Json
+  notes     Json?
   videos    GovernmentPrepVideo[]
 
   @@unique([subjectId, key])

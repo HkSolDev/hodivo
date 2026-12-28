@@ -34,7 +34,21 @@
               "official": "Linear Algebra: Matrix Algebra, Systems of linear equations, Eigen values, Eigen vectors.",
               "videos": [],
               "practice": ["engineering-mathematics--linear-algebra"],
-              "reading": []
+              "reading": [],
+              "notes": {
+                "why": "Matrices and eigenvalues return in Control Systems, especially state-space analysis.",
+                "master": [
+                  "Matrix algebra",
+                  "Systems of linear equations",
+                  "Eigenvalues",
+                  "Eigenvectors"
+                ],
+                "watch": {
+                  "text": "For an n×n matrix, |cA| equals cⁿ|A|, not generally c|A|.",
+                  "source": "University of Minnesota Duluth",
+                  "url": "https://www.d.umn.edu/~mhampton/m4326f8pfsols.pdf"
+                }
+              }
             },
             {
               "key": "calculus",
@@ -42,7 +56,21 @@
               "official": "Calculus: Mean value theorems, Theorems of integral calculus, Evaluation of definite and improper integrals, Partial Derivatives, Maxima and minima, Multiple integrals, Fourier series, Vector identities, Directional derivatives, Line integral, Surface integral, Volume integral, Stokes’s theorem, Gauss’s theorem, Divergence theorem, Green’s theorem.",
               "videos": [],
               "practice": ["engineering-mathematics--calculus"],
-              "reading": []
+              "reading": [],
+              "notes": {
+                "why": "Integrals and vector calculus are the working language of Electromagnetic Fields.",
+                "master": [
+                  "Mean value theorems",
+                  "Definite and improper integrals",
+                  "Partial derivatives",
+                  "Maxima and minima",
+                  "Multiple integrals",
+                  "Fourier series",
+                  "Vector identities and directional derivatives",
+                  "Line, surface, volume integrals; Stokes, Gauss, Green"
+                ],
+                "watch": null
+              }
             },
             {
               "key": "differential-equations",
@@ -50,7 +78,24 @@
               "official": "Differential Equations: First order equations (linear and nonlinear), Higher order linear differential equations with constant coefficients, Method of variation of parameters, Cauchy’s equation, Euler’s equation, Initial and boundary value problems, Partial Differential Equations, Method of separation of variables.",
               "videos": [],
               "practice": ["engineering-mathematics--differential-equations"],
-              "reading": []
+              "reading": [],
+              "notes": {
+                "why": "They describe how circuits and control systems change over time.",
+                "master": [
+                  "First order equations",
+                  "Linear differential equations, constant coefficients",
+                  "Variation of parameters",
+                  "Cauchy and Euler equations",
+                  "Initial and boundary value problems",
+                  "Partial differential equations",
+                  "Separation of variables"
+                ],
+                "watch": {
+                  "text": "After separating variables, check for constant solutions you may have lost.",
+                  "source": "Moravian University, APEX Calculus",
+                  "url": "https://webwork.moravian.edu/apexcalc/sec_diffeq_separable.html"
+                }
+              }
             },
             {
               "key": "complex-variables",
@@ -58,7 +103,18 @@
               "official": "Complex Variables: Analytic functions, Cauchy’s integral theorem, Cauchy’s integral formula, Taylor series, Laurent series, Residue theorem, Solution integrals.",
               "videos": [],
               "practice": ["engineering-mathematics--complex-variables"],
-              "reading": []
+              "reading": [],
+              "notes": {
+                "why": "Complex numbers and functions sit behind the Laplace and frequency methods used later.",
+                "master": [
+                  "Analytic functions",
+                  "Cauchy’s integral theorem and formula",
+                  "Taylor and Laurent series",
+                  "Residue theorem",
+                  "Solution integrals"
+                ],
+                "watch": null
+              }
             },
             {
               "key": "probability-and-statistics",
@@ -68,7 +124,23 @@
               "practice": [
                 "engineering-mathematics--probability-and-statistics"
               ],
-              "reading": []
+              "reading": [],
+              "notes": {
+                "why": "A compact topic that needs only basic integration from Calculus.",
+                "master": [
+                  "Sampling theorems",
+                  "Conditional probability",
+                  "Mean, median, mode, standard deviation",
+                  "Random variables",
+                  "Poisson, normal and binomial distributions",
+                  "Correlation and regression"
+                ],
+                "watch": {
+                  "text": "Independent events and mutually exclusive events are not the same thing.",
+                  "source": "University of California, Santa Cruz",
+                  "url": "https://ams005-winter17-02.courses.soe.ucsc.edu/system/files/attachments/ProbLect2.pdf"
+                }
+              }
             }
           ],
           "videos": [],
@@ -88,7 +160,8 @@
               "official": "Network Elements: Ideal voltage and current sources, dependent sources, R, L, C, M elements;",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "solution-methods",
@@ -96,7 +169,8 @@
               "official": "Network solution methods: KCL, KVL, Node and Mesh analysis;",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "network-theorems",
@@ -104,7 +178,8 @@
               "official": "Network Theorems: Thevenin’s, Norton’s, Superposition and Maximum Power Transfer theorem;",
               "videos": [],
               "practice": ["electric-circuits--maximum-power-transfer"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "ac-and-dc-response",
@@ -112,7 +187,8 @@
               "official": "Transient response of DC and AC networks, sinusoidal steady-state analysis, resonance, two port networks,",
               "videos": [],
               "practice": ["electric-circuits--steady-state-ac-analysis"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "three-phase-and-power",
@@ -120,7 +196,8 @@
               "official": "balanced three phase circuits, star-delta transformation, complex power and power factor in AC circuits.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -140,7 +217,8 @@
               "official": "Coulomb's Law, Electric Field Intensity, Electric Flux Density, Gauss's Law, Divergence, Electric field and potential due to point, line, plane and spherical charge distributions,",
               "videos": [],
               "practice": ["electromagnetic-theory--electrostatic-fields"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "dielectrics-and-capacitance",
@@ -148,7 +226,8 @@
               "official": "Effect of dielectric medium, Capacitance of simple configurations,",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "magnetic-fields-and-induction",
@@ -156,7 +235,8 @@
               "official": "Biot‐Savart’s law, Ampere’s law, Curl, Faraday’s law, Lorentz force, Inductance,",
               "videos": [],
               "practice": ["electromagnetic-theory--time-varying-fields"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "magnetic-circuits",
@@ -164,7 +244,8 @@
               "official": "Magnetomotive force, Reluctance, Magnetic circuits, Self and Mutual inductance of simple configurations.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -187,7 +268,8 @@
                 "signals-and-systems--introduction-of-c-t-and-d-t-signals",
                 "signals-and-systems--linear-time-invariant-systems"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "fourier-series-and-sampling",
@@ -198,7 +280,8 @@
                 "signals-and-systems--fourier-series",
                 "signals-and-systems--sampling"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "fourier-laplace-and-z-transforms",
@@ -210,7 +293,8 @@
                 "signals-and-systems--laplace-transform",
                 "signals-and-systems--z-transform"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "rms-and-average-values",
@@ -218,7 +302,8 @@
               "official": "R.M.S. value, average value calculation for any general periodic waveform.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -241,7 +326,8 @@
                 "control-systems--mathematical-models-of-physical-systems",
                 "control-systems--feedback-characteristics-of-control-systems"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "time-response-and-stability",
@@ -252,7 +338,8 @@
                 "control-systems--time-response-analysis",
                 "control-systems--stability"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "frequency-plots-and-controllers",
@@ -260,7 +347,8 @@
               "official": "Bode plots, Root loci, Lag, Lead and Lead‐Lag compensators; P, PI and PID controllers;",
               "videos": [],
               "practice": ["control-systems--frequency-response-analysis"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "state-space",
@@ -268,7 +356,8 @@
               "official": "State space model, Solution of state equations of LTI systems.",
               "videos": [],
               "practice": ["control-systems--state-variable-analysis"],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -288,7 +377,8 @@
               "official": "Single phase transformer: equivalent circuit, phasor diagram, open circuit and short circuit tests, regulation and efficiency; Three-phase transformers: connections, vector groups, parallel operation; Auto-transformer,",
               "videos": [],
               "practice": ["electrical-machines--transformers"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "energy-conversion",
@@ -296,7 +386,8 @@
               "official": "Electromechanical energy conversion principles;",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "dc-machines",
@@ -304,7 +395,8 @@
               "official": "DC machines: separately excited, series and shunt, motoring and generating mode of operation and their characteristics, speed control of dc motors;",
               "videos": [],
               "practice": ["electrical-machines--dc-machines"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "induction-machines",
@@ -315,7 +407,8 @@
                 "electrical-machines--three-phase-induction-machines",
                 "electrical-machines--single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "synchronous-machines",
@@ -323,7 +416,8 @@
               "official": "Synchronous machines: cylindrical and salient pole machines, performance and characteristics, regulation and parallel operation of generators, starting of synchronous motors;",
               "videos": [],
               "practice": ["electrical-machines--synchronous-machines"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "losses-and-efficiency",
@@ -331,7 +425,8 @@
               "official": "Types of losses and efficiency calculations of electric machines.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -351,7 +446,8 @@
               "official": "Basic concepts of electrical power generation, AC and DC transmission concepts, Models and performance of transmission lines and cables,",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "economic-dispatch-and-compensation",
@@ -359,7 +455,8 @@
               "official": "Economic Load Dispatch (with and without considering transmission losses), Series and shunt compensation,",
               "videos": [],
               "practice": ["power-systems--generating-power-stations"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "distribution-and-per-unit",
@@ -367,7 +464,8 @@
               "official": "Electric field distribution and insulators, Distribution systems, Per‐unit quantities,",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "load-flow-and-control",
@@ -375,7 +473,8 @@
               "official": "Bus admittance matrix, Gauss- Seidel and Newton-Raphson load flow methods, Voltage and Frequency control, Power factor correction,",
               "videos": [],
               "practice": ["power-systems--load-flow-studies"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "faults",
@@ -383,7 +482,8 @@
               "official": "Symmetrical components, Symmetrical and unsymmetrical fault analysis,",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "protection",
@@ -391,7 +491,8 @@
               "official": "Principles of over‐ current, differential, directional and distance protection; Circuit breakers,",
               "videos": [],
               "practice": ["power-systems--switch-gear-and-protection"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "stability",
@@ -399,7 +500,8 @@
               "official": "System stability concepts, Equal area criterion.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -419,7 +521,8 @@
               "official": "Simple diode circuits: clipping, clamping, rectifiers;",
               "videos": [],
               "practice": ["analog-electronics--diode-characteristics"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "amplifiers-and-op-amps",
@@ -427,7 +530,8 @@
               "official": "Amplifiers: biasing, equivalent circuit and frequency response; oscillators and feedback amplifiers; operational amplifiers: characteristics and applications;",
               "videos": [],
               "practice": ["analog-electronics--small-signal-analysis"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "filters-oscillators-and-timers",
@@ -435,7 +539,8 @@
               "official": "single stage active filters, Active Filters: Sallen Key, Butterworth, VCOs and timers,",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "digital-circuits",
@@ -446,7 +551,8 @@
                 "digital-electronics--boolean-algebra-and-minimization",
                 "digital-electronics--sequence-detector"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "converters",
@@ -454,7 +560,8 @@
               "official": "Schmitt triggers, sample and hold circuits, A/D and D/A converters.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -476,7 +583,8 @@
               "practice": [
                 "power-electronics--power-semiconductor-devices-and-commutation-techniques"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "dc-to-dc-converters",
@@ -484,7 +592,8 @@
               "official": "DC to DC conversion: Buck, Boost and Buck-Boost Converters;",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "rectifiers-and-ac-to-dc",
@@ -495,7 +604,8 @@
                 "power-electronics--diode-rectifier",
                 "power-electronics--phase-controlled-rectifiers"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "inverters",
@@ -503,7 +613,8 @@
               "official": "Single-phase and three-phase voltage and current source inverters, sinusoidal pulse width modulation.",
               "videos": [],
               "practice": ["power-electronics--inverters"],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -523,7 +634,8 @@
               "official": "Bridges and Potentiometers, Measurement of voltage, current, power, energy and power factor;",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "instruments-and-errors",
@@ -533,7 +645,8 @@
               "practice": [
                 "electrical-and-electronic-measurements--instrument-transformers"
               ],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],
@@ -553,7 +666,8 @@
               "official": "Verbal Aptitude: Basic English grammar: tenses, articles, adjectives, prepositions, conjunctions, verb-noun agreement, and other parts of speech. Basic vocabulary: words, idioms, and phrases in context. Reading and comprehension, Narrative sequencing.",
               "videos": [],
               "practice": ["general-aptitude--verbal-ability"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "quantitative",
@@ -561,7 +675,8 @@
               "official": "Quantitative Aptitude: Data interpretation: data graphs (bar graphs, pie charts, and other graphs representing data), 2-and 3-dimensional plots, maps, and tables. Numerical computation and estimation: ratios, percentages, powers, exponents and logarithms, permutations and combinations, and series. Mensuration and geometry, Elementary statistics and probability.",
               "videos": [],
               "practice": ["general-aptitude--numerical-ability"],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "analytical",
@@ -569,7 +684,8 @@
               "official": "Analytical Aptitude: Logic: deduction and induction, Analogy, Numerical relations and reasoning.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             },
             {
               "key": "spatial",
@@ -577,7 +693,8 @@
               "official": "Spatial Aptitude: Transformation of shapes: translation, rotation, scaling, mirroring, assembling, and grouping paper folding, cutting, and patterns in 2 and 3 dimensions.",
               "videos": [],
               "practice": [],
-              "reading": []
+              "reading": [],
+              "notes": null
             }
           ],
           "videos": [],

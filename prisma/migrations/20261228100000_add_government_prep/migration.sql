@@ -43,6 +43,7 @@ CREATE TABLE "GovernmentPrepTopic" (
     "official" TEXT,
     "practice" TEXT[] NOT NULL,
     "reading" JSONB NOT NULL,
+    "notes" JSONB,
 
     CONSTRAINT "GovernmentPrepTopic_pkey" PRIMARY KEY ("id")
 );

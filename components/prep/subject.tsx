@@ -1,7 +1,8 @@
 import { StageDoneButton } from '@/components/corporate/prepare/role-progress';
 import { StageVideo } from '@/components/corporate/prepare/stage-video';
+import { TopicNotes } from '@/components/prep/topic-notes';
 import { ActionButton } from '@/components/ui/action-button';
-import { stageDoneKey } from '@/lib/corporate/prepare';
+import { plural, stageDoneKey } from '@/lib/corporate/prepare';
 import { officialText } from '@/lib/prep/progress';
 import type { PrepSubject as Subject } from '@/lib/prep/types';
 
@@ -71,7 +72,7 @@ function Practice({
       key={set.setSlug}
       href={`/mock-tests/${examKey}/${set.setSlug}`}
     >
-      {label} {set.questionCount} questions
+      {label} {plural(set.questionCount, 'question')}
     </ActionButton>
   ));
 }
@@ -100,10 +101,13 @@ export function PrepSubject({
           className="gov-prep-topic"
         >
           <h3>{topic.title}</h3>
-          {topic.official && (
+          {!topic.notes && topic.official && (
             <p className="corp-muted">
               {officialText(topic.title, topic.official)}
             </p>
+          )}
+          {topic.notes && (
+            <TopicNotes notes={topic.notes} asked={topic.questionCount} />
           )}
           <Material part={topic} />
           <div className="gov-prep-actions">

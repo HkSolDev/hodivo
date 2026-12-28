@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import Fastify from 'fastify';
+import { Prisma } from '../generated/prisma/index.js';
 import type {
   GovernmentPrepTrack,
   GovernmentPrepSubject,
@@ -25,7 +26,15 @@ function memoryDb() {
   const events: (typeof event)[] = [];
   const calls: string[] = [];
   const table = <T>(rows: T[]) => ({
-    createMany: ({ data }: { data: T[] }) => rows.push(...data),
+    createMany: ({ data }: { data: T[] }) =>
+      rows.push(
+        // A real database stores Prisma's empty-JSON marker as null.
+        ...data.map((row) =>
+          (row as { notes?: unknown }).notes === Prisma.DbNull
+            ? { ...row, notes: null }
+            : row,
+        ),
+      ),
     findMany: () => rows.slice(),
   });
   const db = {

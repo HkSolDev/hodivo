@@ -634,3 +634,10 @@
   color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
+
+.gov-notes h4 {
+  margin: 14px 0 4px;
+}
+.gov-notes h4:first-child {
+  margin-top: 0;
+}
