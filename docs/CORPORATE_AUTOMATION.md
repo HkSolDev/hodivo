@@ -53,12 +53,15 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
 
 ## AI tools
 
-- Listing and extracting: Kiro, then Codex, then Gemini. Checking: Codex, Gemini,
-  Kiro. Searching: Codex, then Kiro. The writer never checks its own work.
+- Listing and extracting: Kiro, Codex, AGY (Helium low), Gemini. Checking: Codex,
+  AGY (Helium medium), Gemini, Kiro. Searching: Codex, then Kiro. The writer never
+  checks its own work; AGY and the Gemini key count as one family.
 - Gemini is capped at 0.25 USD for each of the run's two AI processes.
 - Page text is hostile: the tools run with commands and file access off. Retest
-  with a planted secret file after upgrading a tool. AGY and OpenCode could not
-  be locked down and are not in the pipeline.
+  with a planted secret file after upgrading a tool. AGY runs with `--sandbox`
+  from an empty temporary folder; never add allow rules to its settings on the
+  server or pass `--dangerously-skip-permissions`. OpenCode could not be locked
+  down and is not in the pipeline.
 
 ## State files (`~/hodivo/outputs/corporate/`)
 

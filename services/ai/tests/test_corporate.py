@@ -16,7 +16,7 @@ from services.ai.corporate.checks import drop_unstated
 from services.ai.corporate.paths import clean_stage
 from services.ai.corporate.publish import publish_path, role_key
 from services.ai.corporate.pages import job_posting, page_date
-from services.ai.corporate.runners import RunnerPool, codex, kiro, run, TIMEOUT
+from services.ai.corporate.runners import RunnerPool, codex, family, kiro, run, TIMEOUT
 from services.ai.automation.ai_runners import NO_COMMANDS
 import urllib.error
 import urllib.request
@@ -122,7 +122,7 @@ class RunnerFallbackTests(unittest.TestCase):
             raise RuntimeError("limited")
         with self.assertRaises(RuntimeError):
             RunnerPool(fake).invoke("check", "p", writer="codex")
-        self.assertEqual(calls, ["kiro"])
+        self.assertEqual(calls, ["agy", "kiro"])
 
     def test_success_resets_consecutive_failures(self):
         outcomes = iter([False, True, False, True])
@@ -1119,6 +1119,20 @@ class RotationTests(unittest.TestCase):
             return answer
 
         self.assertEqual((patient(call, waits.append), waits), ("ok", [5]))
+
+
+class AgyBackupTests(unittest.TestCase):
+    def test_agy_backs_up_and_never_checks_gemini_work(self):
+        def fake(runner, prompt):
+            if runner.__name__ in ("kiro", "codex"):
+                raise RuntimeError("down")
+            return {"jobs": [{}], "problems": []}
+
+        pool = RunnerPool(fake)
+        self.assertEqual(pool.invoke("extract", "p")[1], "agy_low")
+        self.assertEqual(family("agy_low"), family("gemini"))
+        with self.assertRaises(RuntimeError):
+            RunnerPool(fake).invoke("check", "p", writer="agy_low")
 
 
 class WorkdayTests(unittest.TestCase):

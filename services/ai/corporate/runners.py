@@ -6,15 +6,17 @@ import subprocess
 import tempfile
 import time
 
-from services.ai.automation.ai_runners import NO_COMMANDS, Client, parse
+from services.ai.automation.ai_runners import NO_COMMANDS, Client, agy, agy_low, parse
 
 TIMEOUT = 600
 
 
 # These tools read text written by strangers. Tested with a secret file and no
 # "no commands" wording: codex and agy could read it by default, and opencode's
-# background service ignored its deny rules. Only the two setups below held, so
-# agy and opencode stay out until a test shows they can be blocked.
+# background service ignored its deny rules, so opencode stays out. agy is a
+# backup only: with --sandbox, no allow rules and the empty folder run() makes,
+# it was refused reads outside that folder, writes, commands and page fetches.
+# It can still read what is inside the folder and search the web.
 CODEX_LOCKS = ("shell_tool", "unified_exec", "plugins", "apps", "multi_agent", "computer_use", "browser_use", "in_app_browser")
 
 
@@ -45,6 +47,11 @@ def use_gemini_key():
 
 def gemini(prompt, out):
     return _gemini.gemini_json([{"text": prompt}])[0]
+
+
+def family(name):
+    # The AGY models used here are Gemini, like the API key: one must not check the other.
+    return "gemini" if name in ("agy", "agy_low", "gemini") else name
 
 
 def run(runner, prompt):
@@ -91,6 +98,7 @@ def ask(chain, prompt, key):
 class RunnerPool:
     def __init__(self, run_fn=run):
         self.run = run_fn
+        # Ahead of the Gemini key, which costs money. The cheaper model writes.
         self.extra = (gemini,) if use_gemini_key() else ()
         self.counts = {}
         self.failures = []
@@ -98,11 +106,12 @@ class RunnerPool:
 
     def invoke(self, stage, prompt, writer=None):
         # Codex at low effort returned no jobs from a page listing 13, so Kiro lists first.
-        chain = (kiro, codex, *self.extra) if stage in ("list", "extract", "fix") else (codex, *self.extra, kiro)
+        writing = stage in ("list", "extract", "fix")
+        chain = (kiro, codex, agy_low, *self.extra) if writing else (codex, agy, *self.extra, kiro)
         empty = None
         for runner in chain:
             name = runner.__name__
-            if name == writer or self.counts.get(name, 0) >= 2:
+            if (writer and family(name) == family(writer)) or self.counts.get(name, 0) >= 2:
                 continue
             start = time.monotonic()
             try:
@@ -128,4 +137,4 @@ class RunnerPool:
         raise RuntimeError(f"no {stage} tool available")
 
     def exhausted(self):
-        return all(self.counts.get(r.__name__, 0) >= 2 for r in (kiro, codex, *self.extra))
+        return all(self.counts.get(r.__name__, 0) >= 2 for r in (kiro, codex, agy_low, *self.extra))
