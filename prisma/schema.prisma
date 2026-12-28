@@ -870,6 +870,75 @@ model MockQuestion {
   @@index([examPaperId])
 }
 
+model GovernmentPrepTrack {
+  id              String                  @id
+  position        Int
+  names           Json
+  country         String
+  family          String
+  exam            String?
+  branch          String?
+  level           EducationLevel
+  aliases         String[]
+  published       Boolean
+  syllabusYear    Int
+  syllabusUrl     String
+  checkedOn       DateTime                @db.Date
+  practiceExamKey String?
+  paperExamKey    String?
+  orderNote       String
+  subjects        GovernmentPrepSubject[]
+}
+
+model GovernmentPrepSubject {
+  id               String                @id
+  trackId          String
+  track            GovernmentPrepTrack   @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  position         Int
+  key              String
+  title            String
+  marks            Int?
+  needs            String[]
+  syllabusUrl      String
+  practiceSections String[]
+  topics           GovernmentPrepTopic[]
+  videos           GovernmentPrepVideo[]
+
+  @@unique([trackId, key])
+}
+
+model GovernmentPrepTopic {
+  id        String                @id
+  subjectId String
+  subject   GovernmentPrepSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  position  Int
+  key       String
+  title     String
+  official  String?
+  practice  String[]
+  videos    GovernmentPrepVideo[]
+
+  @@unique([subjectId, key])
+}
+
+// A SQL check requires exactly one parent per video.
+model GovernmentPrepVideo {
+  id        String                 @id
+  subjectId String?
+  subject   GovernmentPrepSubject? @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topicId   String?
+  topic     GovernmentPrepTopic?   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  position  Int
+  youtubeId String
+  title     String
+  language  String
+  minutes   Int
+  kind      String
+
+  @@unique([subjectId, youtubeId])
+  @@unique([topicId, youtubeId])
+}
+
 model StudyResource {
   id           String                    @id @default(cuid())
   title        String

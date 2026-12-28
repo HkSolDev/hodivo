@@ -37,6 +37,18 @@ test('wrong hand-entered data is rejected', () => {
     ['missing country', (t) => delete t.country],
     ['unknown field', (t) => (t.subjects[0].vidoes = [])],
     ['bad level', (t) => (t.level = 'DEGREE')],
+    ['bad marks', (t) => (t.subjects[0].marks = 2 ** 31)],
+    ['no questions for', (t) => (t.practiceExamKey = null)],
+    [
+      'no questions for',
+      (t) =>
+        (t.subjects[0].practiceSections = t.subjects[0].topics[0].practice),
+    ],
+    [
+      'no questions for',
+      (t) =>
+        (t.subjects[0].topics[0].practice = t.subjects[0].practiceSections),
+    ],
     [
       'bad language',
       (t) => (t.subjects[0].videos = [{ ...video, language: 'Hindi' }]),

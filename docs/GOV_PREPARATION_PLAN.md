@@ -21,6 +21,16 @@ reachable from every subject and topic. Matching jobs appear quietly at the end.
 
 Done marks stay in the browser until the owner asks for account sync.
 
+## Database and import decisions
+
+- Progress uses the track id, then subject and topic keys under their parent.
+  Videos use the parent's path and YouTube id. Positions can change independently.
+- With `INGEST_TOKEN` set, run `node scripts/import-government-prep.mjs`
+  (`BASE_URL` defaults to `http://127.0.0.1:8080`). The admin API checks
+  practice links against the track's mock exam before replacing the full catalogue.
+- A transaction lock serializes imports. The same transaction queues one catalogue
+  sync so the replica also loses removed entries and keeps the file's order.
+
 ## Related jobs are automatic
 
 No job is attached by hand. Code decides from stored facts, open jobs only:
@@ -57,3 +67,15 @@ No match or no evidence means no claim.
   both General Aptitude topics). Fix the bank before showing topic scores.
 - Of 120 questions, 87 have derived answers and only the 2020 paper is verified.
 - 18 of 50 topics have no question and 25 have one to four.
+
+## Student experience rules
+
+- Removing or replacing a video never breaks a topic. A topic with no video or
+  no practice still shows its syllabus and can be marked done.
+- Done marks follow the topic's permanent id, not its position, title or video.
+  A published id never changes; add a test for this before the first publish.
+- Practice is by subject; topic practice only where there are enough questions.
+- Closed jobs are filtered out each time the list is loaded.
+- **Report a problem:** one table for videos, questions and topics, storing the
+  item's id, a reason and an optional note. No sign-in or personal details.
+- **Revise:** seven days after a topic is marked done, saved in the browser.

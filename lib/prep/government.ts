@@ -27,15 +27,18 @@ const isDate = (value: unknown) =>
   !Number.isNaN(Date.parse(value)) &&
   new Date(value).toISOString().startsWith(value);
 const isCount = (value: unknown) =>
-  Number.isInteger(value) && (value as number) > 0;
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value > 0 &&
+  value <= 2_147_483_647;
 
 /**
  * Returns every problem found; an empty list means the data may be used.
- * `practice` holds the "section" and "section--topic" ids that have questions.
+ * Practice ids are section and section--topic keys scoped to the mock exam.
  */
 export function governmentPrepErrors(
   data: unknown,
-  practice: ReadonlySet<string>,
+  bank: ReadonlySet<string> | ((exam: string | null) => ReadonlySet<string>),
 ): string[] {
   const errors: string[] = [];
   const check = (ok: boolean, message: string) => {
@@ -90,10 +93,21 @@ export function governmentPrepErrors(
       `${at}: bad paperExamKey`,
     );
     // A practice link with no questions behind it would open an empty page.
-    const checkPractice = (list: unknown, where: string) => {
+    const exam =
+      typeof track.practiceExamKey === 'string' ? track.practiceExamKey : null;
+    const practice = typeof bank === 'function' ? bank(exam) : bank;
+    if (exam) check(practice.size > 0, `${at}: no questions for ${exam}`);
+    const checkPractice = (
+      list: unknown,
+      where: string,
+      kind: 'section' | 'topic',
+    ) => {
       for (const id of rows(list, `${where} practice`))
         check(
-          typeof id === 'string' && practice.has(id),
+          exam !== null &&
+            typeof id === 'string' &&
+            id.includes('--') === (kind === 'topic') &&
+            practice.has(id),
           `${where}: no questions for ${label(id)}`,
         );
     };
@@ -170,7 +184,7 @@ export function governmentPrepErrors(
       unique(keys, subject.key, here);
       check(isUrl(subject.syllabusUrl), `${here}: bad syllabusUrl`);
 
-      checkPractice(subject.practiceSections, here);
+      checkPractice(subject.practiceSections, here, 'section');
       let hasMain = checkVideos(subject.videos, here);
       const topicKeys = new Set<unknown>();
       for (const child of rows(subject.topics, `${here} topics`)) {
@@ -188,7 +202,7 @@ export function governmentPrepErrors(
           topic.official === null || isText(topic.official),
           `${where}: bad official text`,
         );
-        checkPractice(topic.practice, where);
+        checkPractice(topic.practice, where, 'topic');
         hasMain = checkVideos(topic.videos, where) || hasMain;
       }
       check(!track.published || hasMain, `${here}: published without video`);
