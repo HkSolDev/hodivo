@@ -395,3 +395,24 @@ The owner asked for it to run on its own and publish.
 - Country search (28 December 2026, owner): besides its cities, each run asks
   once per country for employers anywhere in it, to reach startups and smaller
   towns. Board feeds also keep jobs that name the country.
+
+## 28 December 2026: Workday and European Greenhouse
+
+- **Why:** Autotrader uses `job-boards.eu.greenhouse.io`, which we did not
+  recognise. Lloyds, Genesys, Kering and Hitachi Energy link to Workday.
+- **Proof a job is real:** the employer's own page links to the board, and the
+  board's record for the job says it is open. Never a job site or news site.
+- **Refused means skipped.** Other open-source readers pose as a browser to pass
+  Workday's blocks. We do not; we obey `robots.txt` and slow down.
+- **Initials, Workday only:** `lbg` is Lloyds Banking Group. Three letters or
+  more. `hitachi` for Hitachi Energy is still refused.
+- **Not done:** reading a board the employer's page does not link to.
+
+## 28 December 2026: a second way to find employers
+
+- **Why:** finding new employers depended on two AI search tools.
+- **Added:** Wikidata names firms headquartered in each city; code follows the
+  careers link on the firm's own home page. It only finds employers: jobs still
+  come from that page or its board, with the same checks.
+- **Left out:** eu-startups.com answers "forbidden", and we do not get past
+  blocks. Public board lists name no website, so no careers page can confirm them.

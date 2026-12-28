@@ -27,9 +27,11 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
    - takes the next 4 cities of this time slot (`cities.json`);
    - asks the AI for employers hiring in each city, then once for each of those
      countries (`rotation.py`);
+   - without AI, takes up to 3 more firms per city from Wikidata and finds the
+     careers link on their own home page (`directory.py`);
    - opens each employer's own careers page; uses its Greenhouse, Workable,
-     Lever, Ashby or Recruitee feed only if the page links to it;
-   - reads every known feed (filtered to our places) and this run's company
+     Lever, Ashby, Recruitee or Workday board only if the page links to it;
+   - reads every known feed whose careers page still links to it (filtered to our places) and this run's company
      pages (`feed.py`, `pages.py`);
    - AI extracts each job, a second AI checks it (`extract.py`), code checks it
      again (`checks.py`);
@@ -42,6 +44,10 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
 - The site takes a new job only if posted within 3 days, and shows it for 14.
 - A company's board is used only if its name matches the company's web address.
 - Job sites, staffing agencies and non-public addresses are refused.
+- Workday: `robots.txt` is obeyed, requests are spaced, and at most 15 recent
+  jobs per employer are read each run. A job is closed when Workday answers 404
+  or `S22`, applications are off, or the end date has passed. A board named by
+  the employer's initials (`lbg`) counts as the employer's own.
 - A learning path needs a live job with that role.
 - A preview (no `--publish`) does not mark jobs handled or move the city cursor.
 
@@ -78,4 +84,6 @@ python3 -m unittest services/ai/tests/test_corporate.py
 - A careers page is checked for the board link, not for each job title.
 - No corporate job email is sent to anyone yet.
 - "Remote" appears in the site's city filter as if it were a city.
+- Workday refuses fast readers; the collector never poses as a browser.
+- A very large Workday employer may have jobs in our cities beyond the 15 read.
 - Not built: SmartRecruiters feeds, filling an empty "Similar jobs" box.

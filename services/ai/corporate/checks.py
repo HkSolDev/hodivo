@@ -131,6 +131,12 @@ def allowed_url(url, domains, board=None, source="greenhouse"):
         if host == shared or host.endswith("." + shared):  # one host for every employer
             return (source == name and bool(board) and parsed.netloc == f"jobs.{shared}"
                     and parsed.path.lower().startswith(f"/{board.lower()}/"))
+    if host == "myworkdayjobs.com" or host.endswith(".myworkdayjobs.com"):
+        if source != "workday" or not board or "/" not in board:
+            return False
+        tenant, site = board.split("/", 1)
+        return (parsed.netloc.lower() == f"{tenant}.myworkdayjobs.com"
+                and bool(re.match(rf"/(?:[a-z]{{2}}-[a-z]{{2}}/)?{re.escape(site.lower())}/", parsed.path.lower())))
     if host.endswith(".recruitee.com"):
         return source == "recruitee" and bool(board) and parsed.netloc == f"{board}.recruitee.com"
     allowed = {d.lower().strip().strip(".") for d in domains if isinstance(d, str) and d.strip()}
@@ -142,6 +148,12 @@ def apply_url_matches_job(url, domains, board, job_id, source="greenhouse"):
     if not allowed_url(url, domains, board, source):
         return f"applyUrl disallowed host or board /{board}/: {url}"
     job_key = str(job_id) if job_id is not None else ""
+    if source == "workday":  # the address ends "_<id>", with "-1" and so on for a repost
+        path = urllib.parse.urlsplit(url).path.rstrip("/")
+        on_workday = (urllib.parse.urlsplit(url).hostname or "").endswith(".myworkdayjobs.com")
+        if not on_workday or not job_key or not re.search(rf"_{re.escape(job_key)}(?:-\d+)?$", path):
+            return f"applyUrl does not match board and employerJobId {job_key}: {url}"
+        return ""
     if source == "recruitee":  # often served from the employer's own domain
         if not job_key or urllib.parse.urlsplit(url).path.rstrip("/") != f"/o/{job_key}":
             return f"applyUrl does not match board and employerJobId {job_key}: {url}"
@@ -269,7 +281,7 @@ def check_job(raw, page_text, domains, days=3, today=None, board=None, source="g
     for key in ("sourceUrl", "applyUrl"):
         val = job.get(key)
         if _is_text(val, TEXT_LIMITS[key]):
-            if source in ("keka", "workable", "lever", "ashby", "recruitee"):
+            if source in ("keka", "workable", "lever", "ashby", "recruitee", "workday"):
                 reason = apply_url_matches_job(val, domains, board, job.get("employerJobId"), source)
                 if reason:
                     reasons.append(reason.replace("applyUrl", key, 1))
