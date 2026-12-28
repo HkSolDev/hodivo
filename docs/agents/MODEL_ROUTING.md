@@ -25,6 +25,18 @@ one in the same cell below.
 - `high`: unknown cause, design decisions, security, money, concurrency, or a
   failed `medium` attempt. Go above `high` only after `high` fails.
 
+## Fallbacks
+
+When a model is rate limited or missing, try in this order:
+
+1. The next model in the same table cell.
+2. A similar model on another account: Codex, Claude Code, AGY, then Kiro.
+3. A free OpenCode model, within the private code rule below.
+4. A model on the user's own keys (Cerebras, DeepSeek, Google, Groq, Hugging
+   Face, Meta, Mistral, OpenAI, OpenRouter, xAI).
+
+The reviewer stays in a different model family from the coder.
+
 ## Thinking level
 
 Set the level on every call; the Codex default is `low` for most models.
@@ -70,6 +82,9 @@ Set the level every time.
 - `gemini-pro-orchestrator`, `gemini-pro-orchestrator-neon`: planner plus
   executor; set each role's level in `/model`.
 
+AGY models can be on the user's other account, which hits its limit at times.
+Claude Opus 5.5 also had a `max` level on 2026-12-26.
+
 **Kiro** (own credits): `kiro-cli chat --model <id> --effort <level>`. Cheapest
 first: `qwen3-coder-next`, `minimax-m2.1`, `deepseek-3.2`, `minimax-m2.5`,
 `claude-haiku-4.5`, `glm-5`, `claude-sonnet-4.5`.
@@ -100,6 +115,8 @@ list and have no assigned work.
 - **Cheapest that can pass first time.** Free models and Kiro's low multipliers
   go before Astra, Fable or Opus.
 - **Reviewer from a different model family** than the coder.
-- Other providers, including paid OpenCode providers (Cerebras, DeepSeek,
-  Google, Groq, Hugging Face, Meta, Mistral, OpenAI, OpenRouter, xAI), are listed
-  in `MODEL_CATALOG.md` but are not on the team until the user approves them.
+- **Every model in `MODEL_CATALOG.md` is on the team.** Do not remove one because
+  its account hit a limit or `agy models` stopped listing it; skip it for now and
+  take the next fallback.
+- In OpenCode, use the free `opencode/` models. The providers on the user's own
+  keys may cost money: use them only as the last fallback, and say so.
