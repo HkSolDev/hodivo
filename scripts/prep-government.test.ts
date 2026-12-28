@@ -58,7 +58,14 @@ test('wrong hand-entered data is rejected', () => {
       (t) => (t.subjects[0].videos = [{ ...video, youtubeId: 12345678901 }]),
     ],
     ['duplicate', (t) => (t.subjects[0].videos = [video, video])],
-    ['published without video', (t) => (t.published = true)],
+    [
+      'published without video',
+      (t) => {
+        t.published = true;
+        t.subjects[0].videos = [];
+        for (const topic of t.subjects[0].topics) topic.videos = [];
+      },
+    ],
     ['no questions for', (t) => (t.subjects[0].practiceSections = ['maths'])],
     ['bad address part', (t) => (t.branch = { toString: 0 })],
     ['bad id', (t) => (t.id = { toString: 0 })],
