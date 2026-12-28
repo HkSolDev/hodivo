@@ -69,9 +69,10 @@ def to_company(name, url):
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,62}", first):
             return None
         source = "workable" if "workable" in host else "greenhouse"
-        return {**company, "source": source, "board": first, "domains": []}
+        # The board's own address, in the one form the checks accept for it.
+        return {**company, "careersUrl": f"https://{host}/{first}/", "source": source, "board": first, "domains": []}
     # Shared recruiting hosts need a reader of their own; a page read cannot tell tenants apart.
-    if host.endswith(("greenhouse.io", "workable.com", "keka.com")):
+    if host.endswith(("greenhouse.io", "workable.com", "keka.com", "ashbyhq.com")):  # Ashby needs a browser
         return None
     try:
         check_public(parsed.hostname)  # an AI-chosen address must never reach inside our network

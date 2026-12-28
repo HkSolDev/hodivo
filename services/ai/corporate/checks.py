@@ -240,7 +240,7 @@ def check_job(raw, page_text, domains, days=3, today=None, board=None, source="g
         if not _is_text(company.get("name"), 300):
             reasons.append("missing or invalid company.name")
         careers_url = company.get("careersUrl")
-        if not _is_text(careers_url, 2000) or not allowed_url(careers_url, domains):
+        if not _is_text(careers_url, 2000) or not allowed_url(careers_url, domains, board, source):
             reasons.append("missing or invalid company.careersUrl")
 
     for key in REQUIRED:
