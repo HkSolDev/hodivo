@@ -51,7 +51,7 @@ class AutomationTests(unittest.TestCase):
 
     def test_two_recruiters_may_use_the_same_advertisement_number(self):
         def bundle(name, post):
-            return {"source": {"name": name, "url": f"https://{post}.gov.in"},
+            return {"source": {"name": name, "url": f"https://{name[:3]}-{post}.gov.in"},
                     "posts": [{"postName": post, "reviewedDetails": {"advertisement_number": "01/2026"}}]}
 
         data = {"bundles": [bundle("AIIMS Jodhpur", "Nurse"), bundle("Rajasthan High Court", "Clerk"),
