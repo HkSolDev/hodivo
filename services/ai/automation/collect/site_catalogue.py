@@ -84,6 +84,11 @@ def is_official(url):
         return False
     return host.removeprefix("www.") in KNOWN_HOSTS or any(host == t or host.endswith("." + t) for t in OFFICIAL_TLDS)
 
+def is_home_page(url):
+    """A site's front page is never a job's notice."""
+    u = urllib.parse.urlparse(url)
+    return u.path in ("", "/") and not u.query
+
 def fetch_bytes(url):
     result = fetch(url)
     return result[1] if result else None

@@ -27,6 +27,12 @@ class AutomationTests(unittest.TestCase):
         self.assertIsNone(norm_date("2026-02-30"))
         self.assertEqual(norm_num("₹ 1,200"), 1200)
 
+    def test_clean_replaces_a_home_page_with_the_checked_notice(self):
+        bundle = {"source": {"name": "Dept", "url": "https://dept.gov.in/", "officialSiteUrl": "https://dept.gov.in/"}}
+        clean(bundle, {"notice_url": "https://dept.gov.in/advert.pdf"})
+        self.assertEqual(bundle["source"]["url"], "https://dept.gov.in/advert.pdf")
+        self.assertEqual(bundle["source"]["officialSiteUrl"], "https://dept.gov.in/")
+
     def test_clean_sets_source_and_importer_supported_shapes(self):
         bundle = {"posts": [{"postName": "Clerk [Advt 2/26]", "seoTitle": "A title", "reviewedDetails": {"fee_rules": {"amount": 500}}}]}
         item = {"facts": {"organisation": "Board"}, "notice_url": "https://board.gov.in/notice"}

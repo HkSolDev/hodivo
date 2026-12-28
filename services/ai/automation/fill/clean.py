@@ -2,7 +2,7 @@
 
 import re
 from urllib.parse import urlparse
-from services.ai.automation.collect.site_catalogue import BAD_HOSTS
+from services.ai.automation.collect.site_catalogue import BAD_HOSTS, is_home_page
 
 def clean(bundle, item):
     source = bundle.setdefault("source", {})
@@ -33,3 +33,7 @@ def clean(bundle, item):
         host = (urlparse(url).hostname or "").lower() if isinstance(url, str) else ""
         if any(b in host for b in BAD_HOSTS):
             obj[key] = item.get("notice_url") if key != "applyUrl" else item.get("apply_url")
+    # The filling model can put a front page back; the checked notice replaces it.
+    for key in ("url", "notificationPdfUrl"):
+        if isinstance(source.get(key), str) and is_home_page(source[key]):
+            source[key] = item.get("notice_url")

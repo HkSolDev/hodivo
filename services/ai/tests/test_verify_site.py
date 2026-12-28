@@ -65,6 +65,37 @@ class VerifySiteTest(unittest.TestCase):
         with mock.patch.object(v.subprocess, "run", return_value=result):
             self.assertIsNotNone(self.find(client(), PDF, HOME + b'<a href="/careers">Notice</a>'))
 
+    def test_the_apply_link_is_tried_before_any_search(self):
+        cli = client()
+        with mock.patch.object(v, "fetch", side_effect=[(ROW["website_url"], HOME), (ROW["notice_url"], PAGE)]):
+            found = v.find_official(cli, {**LEAD, "website_url": ROW["website_url"], "apply_url": ROW["notice_url"]})
+        self.assertEqual(found, (ROW["website_url"], ROW["notice_url"]))
+        cli.agy_json.assert_not_called()
+
+    def test_a_home_page_is_never_accepted_as_the_notice(self):
+        with mock.patch.object(v, "fetch") as fetch:
+            self.assertIsNone(v.find_official(client(row={**ROW, "notice_url": ROW["website_url"] + "/"}), LEAD))
+        fetch.assert_not_called()
+
+    def test_a_notice_that_redirects_to_the_home_page_is_rejected(self):
+        with mock.patch.object(v, "fetch", side_effect=[(ROW["website_url"], HOME), (ROW["website_url"] + "/", PAGE)]):
+            self.assertIsNone(v.find_official(client(), LEAD))
+
+    def test_a_file_on_the_government_store_must_name_the_employer(self):
+        row = {**ROW, "notice_url": "https://cdn.s3waas.gov.in/s3/uploads/notice.pdf"}
+        for body, found in ((b"Oriental Insurance Administrative Officer Scale I", True),
+                            (b"Another Department Administrative Officer Scale I", False)):
+            with mock.patch.object(v, "fetch", side_effect=[(ROW["website_url"], HOME), (row["notice_url"], body)]):
+                self.assertEqual(v.find_official(client(row=row), LEAD) is not None, found)
+
+    def test_a_listing_page_supplies_the_link_but_is_never_the_notice(self):
+        notice = "https://dept.gov.in/advert.pdf"
+        listing = f'<a href="{notice}">Notice</a><a href="https://dept.gov.in/">Home</a>'.encode()
+        pages = {"https://jobs.example/post": listing, "https://dept.gov.in": HOME, notice: PAGE}
+        row = {"website_url": "https://dept.gov.in", "notice_url": None, "listing_url": "https://jobs.example/post"}
+        with mock.patch.object(v, "fetch", side_effect=lambda url: (url, pages[url])):
+            self.assertEqual(v.find_official(client(row=row), LEAD), ("https://dept.gov.in", notice))
+
     def test_malformed_model_urls_are_rejected_before_fetching(self):
         for url in (12, {}, "https://[::1", "https://example.com:abc", "https://example.com:99999",
                     "https://example.com:", "https://example.com/\n", "https://a@b.example", "https:///example.com"):

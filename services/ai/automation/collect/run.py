@@ -11,7 +11,7 @@ import sys
 import time
 import urllib.parse
 from services.ai.automation.ai_runners import Client
-from services.ai.automation.collect.site_catalogue import is_official, load_env, fetch_catalogue, fetch_bytes, html_text, tokens, resolve_url
+from services.ai.automation.collect.site_catalogue import is_home_page, is_official, load_env, fetch_catalogue, fetch_bytes, html_text, tokens, resolve_url
 from services.ai.automation.collect.facts import norm_adv, norm_date
 from services.ai.automation.collect.duplicates import pick_candidates, unproven, confirm_last_dates, vote_facts, past_walk_in, write_report
 from services.ai.automation.collect.trends import fetch_trends
@@ -56,7 +56,7 @@ def main():
         leads = [l for rows in pool.map(lambda t: cli.agy_json(ask + t)[: args.max_items // 2], topics) for l in rows if isinstance(l, dict)]
     if not leads and cli.unanswered == len(topics):
         sys.exit(f"job search failed, neither AGY nor Codex answered: {cli.failures[-1]['error'][:200]}")
-    items, docs, searches = [], {}, 0
+    items, docs, unmatched = [], {}, []
     for l in leads:
         url = resolve_url(l.get("notice_url")) if l.get("notice_url") else None
         it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": url, "location": l.get("location"), "facts": {}, "disputes": {}, "readers": {"agy": l}}
@@ -80,14 +80,21 @@ def main():
                 if slug and slug in {c["slug"] for c in cands}:
                     it["status"], it["matched_slug"] = "already_on_site", slug
                     continue
+            unmatched.append((l, it, url))
+        except Exception as e:
+            it["status"], it["reason"] = "hold", cli.scrub(e)
+            cli.failures.append({"step": "item", "name": l.get("name"), "error": it["reason"]})
+    # A home page is not a notice. Every job without a real one is searched for, two at a time.
+    real = lambda url: is_official(url) and not is_home_page(url)
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        searches = {id(it): pool.submit(find_official_notice, cli, l) for l, it, url in unmatched if not real(url)}
+    for l, it, url in unmatched:
+        try:
             site = l.get("website_url") if is_official(l.get("website_url")) else None
             raw = None
-            if not is_official(url):
-                url = it["notice_url"] = site
-            # Each search takes minutes, so only a few held leads get one.
-            if not url and searches < 3:
-                searches += 1
-                found = find_official_notice(cli, l)
+            if id(it) in searches:
+                url = it["notice_url"] = None
+                found = searches[id(it)].result()
                 if found:
                     site, url, raw = found
                     it["notice_url"], it["verified_site"] = url, site
