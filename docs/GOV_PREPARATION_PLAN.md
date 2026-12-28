@@ -13,8 +13,8 @@ reachable from every subject and topic. Matching jobs appear quietly at the end.
 
 1. Match syllabus topics to mock questions.
 2. Database tables: course, subject, topic, video.
-3. Repeatable import of `content/prep/government.json` through an admin route,
-   so the public replica is updated by the existing sync.
+3. Save one course through an admin route, so the public replica is updated by
+   the existing sync.
 4. One read query: a course with topics, practice, papers and matching jobs.
 5. Test on a local database. Never the live one.
 6. Screens.
@@ -25,11 +25,10 @@ Done marks stay in the browser until the owner asks for account sync.
 
 - Progress uses the track id, then subject and topic keys under their parent.
   Videos use the parent's path and YouTube id. Positions can change independently.
-- With `INGEST_TOKEN` set, run `node scripts/import-government-prep.mjs`
-  (`BASE_URL` defaults to `http://127.0.0.1:8080`). The admin API checks
-  practice links against the track's mock exam before replacing the full catalogue.
-- A transaction lock serializes imports. The same transaction queues one catalogue
-  sync so the replica also loses removed entries and keeps the file's order.
+- Courses are saved one at a time; see "Publishing courses" below. The API
+  checks practice links against the course's mock exam before saving.
+- A transaction lock serializes saves and sync. The sync rewrites the replica,
+  so it also loses removed entries and keeps the order.
 
 ## Course reads
 
@@ -177,22 +176,26 @@ Merging to `main` deploys by itself and does not migrate.
 
 ## Publishing courses (2026-12-28)
 
-**Decided:** the database is the master copy of courses, and an edit changes only
-the part edited. There is no whole-file upload screen.
+**Decided:** the database is the only master copy. There is no course file in the
+repo, and saving one course never changes another.
 
-Until the editor ships, `content/prep/government.json` is still the master.
-`POST /api/admin/import-government-prep` (ingest token, used by
-`scripts/import-government-prep.mjs`) replaces all courses with that file, with
-no removal check.
+| API (ingest token)                      | What it does                                                                                      |
+| :-------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| `GET /api/admin/government-courses/:id` | The stored course as `{ names, course, version }`, read from the primary.                         |
+| `PUT /api/admin/government-courses/:id` | Adds or replaces that course. 400 invalid; 409 address taken, label differs, or `version` is old. |
 
-**Planned, one pull request each:**
+- **New course:** write `{ names, course }` in a file, then
+  `node scripts/import-government-prep.mjs course.json` with `INGEST_TOKEN` and
+  `BASE_URL` set. No pull request.
+- **Change a course:** `GET` it, edit the JSON, save it the same way. Keep the
+  keys, so students' progress stays. Keep `version`: if someone saved in between,
+  the save is refused and you `GET` again.
+- `names` holds the labels for the address parts, such as `ssc` and `cgl`. A
+  label shared with another course must match it. The `published` field hides or
+  shows a course.
+- A new course goes to the end of the list; a replaced one keeps its place.
+- Each save queues the existing `GOVERNMENT_PREP` sync to the replica.
 
-1. Edit one topic's videos and reading links on screen.
-2. Edit subjects and topics; publish or hide a course. Keys never change, so
-   students' progress survives renames.
-3. Add one new course from JSON without touching others, and download a course
-   as a backup. Then remove the whole-file API and, once live counts match it,
-   the course file.
-
-After step 1 ships, do not run the file import again: it would overwrite screen
-edits. Operators are the verified emails in `APTUS_REVIEW_OPERATOR_EMAILS`.
+**Planned, one pull request each:** edit one topic's videos and reading links on
+screen, then subjects and topics. Screen operators are the verified emails in
+`APTUS_REVIEW_OPERATOR_EMAILS`.
