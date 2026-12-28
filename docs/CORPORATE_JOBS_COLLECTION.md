@@ -3,7 +3,9 @@
 **The corporate automation must follow this document exactly.** Its prompts are
 taken from here, and a change in behaviour is written here first.
 
-Draft for discussion. Nothing here runs yet. Why we chose these rules:
+The AI prompts are still read from this file, so keep its headings. The rest is
+the design from before the build. How it runs today:
+[CORPORATE_AUTOMATION.md](CORPORATE_AUTOMATION.md). Why we chose these rules:
 [CORPORATE_JOBS_DECISIONS.md](CORPORATE_JOBS_DECISIONS.md).
 
 ## The run
