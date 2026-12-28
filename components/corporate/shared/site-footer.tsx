@@ -11,7 +11,9 @@ export function SiteFooter({ children }: { children: React.ReactNode }) {
     <footer id="site-footer" tabIndex={-1} className="corp-footer">
       <div className="page-width corp-footer-inner">
         <span>Hodivo · Corporate jobs</span>
-        <nav aria-label="Legal" className="corp-footer-nav">
+        <nav aria-label="About and legal" className="corp-footer-nav">
+          <Link href="/about">About</Link>
+          <Link href="/contact">Contact</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
         </nav>
