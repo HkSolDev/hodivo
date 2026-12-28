@@ -344,6 +344,7 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
       'https://hodivo.app/terms',
       'https://hodivo.app/typing',
       'https://hodivo.app/typing/exam',
+      'https://hodivo.app/typing/leaderboard',
       'https://hodivo.app/tools/prepare-file',
       'https://hodivo.app/jobs/latest',
       'https://hodivo.app/jobs/closing-soon',
@@ -392,6 +393,7 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
       'https://hodivo.app/terms',
       'https://hodivo.app/typing',
       'https://hodivo.app/typing/exam',
+      'https://hodivo.app/typing/leaderboard',
       'https://hodivo.app/tools/prepare-file',
     ],
   );
