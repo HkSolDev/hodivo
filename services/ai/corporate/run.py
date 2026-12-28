@@ -1,7 +1,7 @@
 """CLI entry point for the corporate job collector."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -26,6 +26,9 @@ LOCATIONS_PATH = OUTPUT_DIR / "locations.json"
 DISCOVERED_PATH = OUTPUT_DIR / "discovered.json"
 ROTATION_PATH = OUTPUT_DIR / "rotation.json"
 SEEN_PATH = OUTPUT_DIR / "seen.json"
+EMPTY_PATH = OUTPUT_DIR / "empty.json"
+# A page with no jobs twice running is rested, not deleted: it may only be a quiet month.
+EMPTY_LIMIT, REST_DAYS = 2, 30
 LOCATION_KEYS = ("countryCode", "region", "city")
 
 
@@ -135,6 +138,23 @@ def select_companies(companies, name_filter):
     return [c for c in companies if c["name"].lower() == needle or c["board"].lower() == needle]
 
 
+def resting(record, today=None):
+    """True while a careers page that kept listing nothing is being left alone."""
+    if not record or record["misses"] < EMPTY_LIMIT:
+        return False
+    return ((today or datetime.now(timezone.utc).date()) - date.fromisoformat(record["last"])).days < REST_DAYS
+
+
+def note_listing(empty, url, found, today=None):
+    """Count empty visits in a row; a visit that lists jobs clears the count."""
+    if found:
+        empty.pop(url, None)
+    else:
+        misses = empty.get(url, {}).get("misses", 0) + 1
+        empty[url] = {"misses": misses, "last": (today or datetime.now(timezone.utc).date()).isoformat()}
+    write_json_atomic(EMPTY_PATH, empty)
+
+
 def rotation_companies(cities_per_run, per_city):
     """This run's cities: employers found before, plus new ones the AI finds now.
 
@@ -143,6 +163,7 @@ def rotation_companies(cities_per_run, per_city):
     cursor = load_json_file(ROTATION_PATH, {})
     discovered = load_json_file(DISCOVERED_PATH, {})
     slot, picked, _ = rotation.next_cities(cursor, cities_per_run)
+    empty = load_json_file(EMPTY_PATH, {})
     chosen, searched = {}, []
     # One more search per country, for employers outside the listed cities.
     countries = [(code, None) for code in dict.fromkeys(code for code, _ in picked)]
@@ -173,7 +194,8 @@ def rotation_companies(cities_per_run, per_city):
         write_json_atomic(DISCOVERED_PATH, discovered)
         print(f"{place}, {country}: {len(new)} new employers, {len(listed)} known")
         # Pages cost an AI call to list: only this run's places, and the newest few.
-        for company in [c for c in listed if c["source"] == "page"][-per_city * 2:]:
+        pages = [c for c in listed if c["source"] == "page" and not resting(empty.get(c["careersUrl"]))]
+        for company in pages[-per_city * 2:]:
             chosen.setdefault(company["careersUrl"], {**company, "cities": [place]})
     # Feeds are free to list, so every known one is read and filtered to all the owner's cities.
     everywhere = rotation.all_places()
@@ -251,6 +273,8 @@ def main(argv=None):
     if not isinstance(seen, dict):
         seen = {}
     ready, held, skipped, failures, link_cache = [], [], [], [], {}
+    empty = load_json_file(EMPTY_PATH, {})
+    pages_tried, no_job_links = 0, []
     ready_pages = {}
     pool = RunnerPool()
     job_reports = []
@@ -266,7 +290,12 @@ def main(argv=None):
         initial = False
         try:
             if source == "page":
+                pages_tried += 1
                 listed = list_jobs(company, pool.invoke)
+                if not listed:
+                    no_job_links.append({"company": company["name"], "careersUrl": company["careersUrl"]})
+                if args.publish and args.rotate:  # only the schedule rests pages, so only it counts
+                    note_listing(empty, company["careersUrl"], bool(listed))
                 # An empty read must not become the baseline, or every old job looks new next time.
                 if not listed:
                     raise RuntimeError("no job links found")
@@ -416,9 +445,12 @@ def main(argv=None):
         "held": held,
         "skippedCompanies": skipped,
         "aiFailures": pool.failures + failures,
+        "pagesTried": pages_tried,
+        "noJobLinks": no_job_links,
         "jobs": job_reports,
     }
     write_json_atomic(out_path, report)
+    print(f"career pages with no job links: {len(no_job_links)} of {pages_tried}")
     print(f"wrote {out_path}: {len(ready)} ready, {len(held)} held, {len(skipped)} skipped")
 
     if args.publish and ready:

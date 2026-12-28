@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 
 from services.ai.corporate import rotation
-from services.ai.corporate.pages import download, parse_page
+from services.ai.corporate.pages import download, find_links, parse_page
 
 # Wikidata asks automated clients to name themselves.
 AGENT = "HodivoBot/1.0 (https://hodivo.app)"
@@ -40,10 +40,7 @@ def companies(country, city, request=None):
 def careers_link(site, fetch=download):
     """The careers address the firm's own home page links to, or None."""
     html, url = fetch(site["careersUrl"], site["domains"])
-    for label, link in parse_page(html, url, site["domains"])[1]:
-        if CAREERS.search(label) or CAREERS.search(urllib.parse.urlsplit(link).path):
-            return link
-    return None
+    return next(iter(find_links(parse_page(html, url, site["domains"])[1], CAREERS)), None)
 
 
 def find(country, city, known, limit, listed=companies, fetch=download, verify=rotation.confirm,

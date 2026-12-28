@@ -119,9 +119,42 @@ def parse_page(html, base, domains):
     return html_to_text(html), links, page.scripts
 
 
+# Many saved careers pages are only a menu; these name the list behind it. English only.
+JOB_LIST = re.compile(r"(view|see|search|browse|explore)[- ]?(all[- ]?|our[- ]|open[- ])?(jobs|openings|positions|vacancies|roles)"
+                      r"|all[- ]?jobs|open[- ](positions|roles)|/jobs(/[a-z-]+)?/?$", re.I)
+MENU_TRIES = 3  # each one costs a page read and an AI call
+
+
+def find_links(links, pattern, skip=()):
+    """Links whose label or path matches, in page order, each address once."""
+    found = [link for label, link in links if pattern.search(label) or pattern.search(urllib.parse.urlsplit(link).path)]
+    seen = {clean_source_url(url) for url in skip}
+    return [link for link in found if not (clean_source_url(link) in seen or seen.add(clean_source_url(link)))]
+
+
 def list_jobs(company, invoke):
-    html, url = download(company["careersUrl"], company["domains"])
-    text, links, _ = parse_page(html, url, company["domains"])
+    """Jobs listed on the careers page, or on a job list it links to when it lists none."""
+    start = company["careersUrl"]
+    jobs, links, url = _read_list(company, start, invoke)
+    if jobs:
+        return jobs
+    unread = None
+    for link in find_links(links, JOB_LIST, skip=(start, url))[:MENU_TRIES]:
+        try:
+            jobs, _, _ = _read_list(company, link, invoke)
+        except (OSError, ValueError) as err:  # too large, blocked by robots or gone: try the next
+            unread = err
+            continue
+        if jobs:
+            return jobs
+    if unread:  # an unread list is not an empty one, so it must not count against the page
+        raise unread
+    return []
+
+
+def _read_list(company, address, invoke):
+    html, final = download(address, company["domains"])
+    text, links, _ = parse_page(html, final, company["domains"])
     listing = "\n".join(f"{i}. {label} | {link}" for i, (label, link) in enumerate(links, 1))
     today = datetime.now(timezone.utc).date()
     prompt = (f"Today is {today.isoformat()}.\n" + load_section_quotes("Instruction for the listing AI") +
@@ -135,14 +168,14 @@ def list_jobs(company, invoke):
         index = item["link"] - 1
         if 0 <= index < len(links):
             url = clean_source_url(links[index][1])
-            if url not in seen and url != clean_source_url(company["careersUrl"]):
+            if url not in seen and url not in {clean_source_url(u) for u in (company["careersUrl"], address, final)}:
                 posted = _parse_date(item.get("postedDate"))
                 job = {"url": url, "title": item["title"].strip()}
                 if posted and posted <= today and quote_in_text(item.get("dateText"), text) and item.get("dateText"):
                     job["postedDate"] = posted.isoformat()
                 jobs.append(job)
                 seen.add(url)
-    return jobs
+    return jobs, links, final
 
 
 def _job_entries(value):

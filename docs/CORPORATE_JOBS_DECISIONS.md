@@ -436,3 +436,12 @@ folder. Its models and the Gemini key count as one family for checking.
 - Corporate stage ticks use the same store as government topics: the browser when
   signed out, the account when signed in (`PrepProgress`). This replaces
   browser-only progress. Ticks made signed out join an account only after a yes.
+
+## 28 December 2026: careers pages with no job links
+
+Four of nine such pages were only menus, with the jobs one click further. A page
+that lists nothing now has up to 3 "view all jobs" style links tried (English
+only, one level). A page empty on 2 publishing runs in a row is rested for 30
+days, not deleted, in case the company only had no openings. Each report counts
+them (`pagesTried`, `noJobLinks`). Pages that load jobs in the browser are still
+not read.
