@@ -1122,7 +1122,7 @@ class DeadListingTests(unittest.TestCase):
         self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=feed))
         self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=lambda c: []))
         query = "https://boards.greenhouse.io/acme/jobs/1?gh_jid=1"
-        self.assertFalse(is_gone(query, {}, read_board=lambda c: [{"url": query}]))
+        self.assertFalse(is_gone(query, {}, read_board=lambda c: [{"url": "https://job-boards.greenhouse.io/acme/jobs/1"}]))
         error = lambda code: (lambda url, domains: (_ for _ in ()).throw(urllib.error.HTTPError(url, code, "", {}, None)))
         self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=error(404)))
         broken = lambda c: (_ for _ in ()).throw(urllib.error.HTTPError("u", 404, "", {}, None))
@@ -1131,6 +1131,7 @@ class DeadListingTests(unittest.TestCase):
         self.assertIsNone(is_gone("https://a.io/jobs/7", {}, fetch=error(429)))
         self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>This position has been filled</p>", u)))
         self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>All jobs</p>", "https://a.io/careers")))
+        self.assertFalse(is_gone("https://a.io/jobs/dev", {}, fetch=lambda u, d: ("<p>Engineer</p>", "https://a.io/jobs/staff")))
         self.assertFalse(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>Engineer</p>", u)))
 
     def test_two_misses_and_no_mass_removal(self):
@@ -1140,7 +1141,8 @@ class DeadListingTests(unittest.TestCase):
         self.assertEqual((gone, misses), ([], {"a": 1}))
         self.assertEqual(confirmed_gone(results, misses)[0], ["a"])
         everything = [(slug, True) for slug in "abcd"]
-        self.assertEqual(confirmed_gone(everything, {slug: 1 for slug in "abcd"})[0], [])
+        before = {"a": 1}
+        self.assertEqual(confirmed_gone(everything, before), ([], before))
 
 
 if __name__ == "__main__":

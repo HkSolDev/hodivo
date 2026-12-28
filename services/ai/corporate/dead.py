@@ -38,6 +38,11 @@ def live_jobs(api):
         page += 1
 
 
+def job_part(url):
+    """The job's own ID: the board host and query string may differ for one job."""
+    return urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+
+
 def is_gone(url, boards, read_board=fetch_board, fetch=download):
     """True or False when the source says so; None when it could not be asked."""
     try:
@@ -47,17 +52,19 @@ def is_gone(url, boards, read_board=fetch_board, fetch=download):
                 key = (source, match[1])
                 if key not in boards:
                     try:
-                        boards[key] = {p["url"].rstrip("/") for p in read_board({"source": source, "board": match[1]})}
+                        boards[key] = {job_part(p["url"]) for p in read_board({"source": source, "board": match[1]})}
                     except Exception:
                         boards[key] = None
                 # A board that answers with no jobs has closed them all. A board
                 # that fails says nothing about one job, so its page is asked.
                 if boards[key] is not None:
-                    return url.rstrip("/") not in boards[key]
+                    return job_part(url) not in boards[key]
         host = (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.")
         html, final = fetch(url, [host])
-        last = urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1].removesuffix(".html")
-        if last and last not in final:
+        last = job_part(url).removesuffix(".html")
+        depth = lambda address: len([part for part in urllib.parse.urlsplit(address).path.split("/") if part])
+        # A renamed job keeps its depth; a closed one is sent up to the list.
+        if last and last not in final and depth(final) < depth(url):
             return True  # sent back to the careers list
         return bool(CLOSED_WORDS.search(parse_page(html, final, [host])[0]))
     except urllib.error.HTTPError as err:
@@ -77,9 +84,9 @@ def confirmed_gone(results, misses):
         elif result is None and slug in misses:
             kept[slug] = misses[slug]  # no answer is not proof either way
     checked = [r for _, r in results if r is not None]
-    # Most jobs vanishing together means something of ours broke: remove nothing.
+    # Most jobs vanishing together means something of ours broke: remove and record nothing.
     if len(checked) >= 4 and sum(checked) > len(checked) / 2:
-        return [], kept
+        return [], misses
     return gone, kept
 
 
