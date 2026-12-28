@@ -1063,12 +1063,12 @@ class RotationTests(unittest.TestCase):
 
     def test_ai_suggestions_are_filtered(self):
         from services.ai.corporate import rotation
-        with mock.patch.object(rotation, "public_addresses"):
+        with mock.patch.object(rotation, "check_public"):
             self.assertEqual(rotation.to_company("A", "https://www.a.io/careers")["domains"], ["a.io"])
             self.assertEqual(rotation.to_company("B", "https://job-boards.greenhouse.io/b")["source"], "greenhouse")
             for bad in ("http://a.io/careers", "https://in.linkedin.com/company/a/jobs", "https://x.keka.com/careers"):
                 self.assertIsNone(rotation.to_company("A", bad), bad)
-        with mock.patch.object(rotation, "public_addresses", side_effect=ValueError):
+        with mock.patch.object(rotation, "check_public", side_effect=ValueError):
             self.assertIsNone(rotation.to_company("A", "https://intranet.example.com/careers"))
         self.assertTrue(rotation.in_city("Bangalore, India", "Bengaluru"))
         self.assertFalse(rotation.in_city("Berlin, Germany", "Bengaluru"))

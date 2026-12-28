@@ -4,9 +4,10 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
+import socket
 import urllib.parse
 
-from services.ai.automation.collect.public_fetch import public_addresses
+from services.ai.automation.collect.public_fetch import public_address
 from services.ai.corporate.feed import fetch_board
 from services.ai.corporate.pages import download
 from services.ai.corporate.runners import ask, search_codex, search_kiro
@@ -42,6 +43,13 @@ def in_city(location, city):
     return any(name.casefold() in location.casefold() for name in (city, *ALIASES.get(city, ())))
 
 
+def check_public(host):
+    """Raise unless every address of the host is on the public internet."""
+    addresses = [info[4][0] for info in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)]
+    if not addresses or not all(public_address(a) for a in addresses):
+        raise ValueError("host is not public")
+
+
 def to_company(name, url):
     """A collector company entry for an AI-suggested careers URL, or None when unsafe or unsupported."""
     if not isinstance(name, str) or not name.strip() or not isinstance(url, str):
@@ -62,7 +70,7 @@ def to_company(name, url):
     if host.endswith(("greenhouse.io", "workable.com", "keka.com")):
         return None
     try:
-        public_addresses(parsed.hostname, 443)  # an AI-chosen address must never reach inside our network
+        check_public(parsed.hostname)  # an AI-chosen address must never reach inside our network
     except Exception:
         return None
     return {**company, "source": "page", "board": re.sub(r"[^a-z0-9]+", "-", f"{host}-{parsed.path}".lower()).strip("-")[:100], "domains": [host]}
