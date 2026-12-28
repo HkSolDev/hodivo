@@ -12,6 +12,7 @@ import { Icon } from '@/components/corporate/shared/icons';
 import { StartButton } from '@/components/prep/start-button';
 import { PrepSubject } from '@/components/prep/subject';
 import { SubjectCount } from '@/components/prep/subject-count';
+import { Syllabus } from '@/components/prep/syllabus';
 import { readCourseAt } from '@/lib/prep/api';
 import { stageDoneKey } from '@/lib/corporate/prepare';
 
@@ -101,6 +102,11 @@ export default async function GovernmentCoursePage({ params }: Props) {
 
       <div className="gov-continue">
         <StartButton courseId={course.id} topics={topics} />
+        <Syllabus
+          subjects={course.subjects}
+          sourceUrl={course.syllabusUrl}
+          year={course.syllabusYear}
+        />
       </div>
 
       <div className="corp-prep-stages">

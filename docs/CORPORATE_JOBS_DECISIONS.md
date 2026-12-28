@@ -395,3 +395,9 @@ The owner asked for it to run on its own and publish.
 - Country search (28 December 2026, owner): besides its cities, each run asks
   once per country for employers anywhere in it, to reach startups and smaller
   towns. Board feeds also keep jobs that name the country.
+
+## Preparation progress (28 December 2026, owner)
+
+- Corporate stage ticks use the same store as government topics: the browser when
+  signed out, the account when signed in (`PrepProgress`). This replaces
+  browser-only progress. Ticks made signed out join an account only after a yes.

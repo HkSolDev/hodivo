@@ -120,6 +120,8 @@ No match or no evidence means no claim.
   topic IDs contain slashes.
 - One hook (`components/prep/use-progress.ts`) serves government topics and
   corporate stages: the browser when signed out, the account when signed in.
+- Adding device ticks never re-ticks something the account has unticked; that
+  device tick is then dropped.
 - No sign-in wall. Ticks made signed out join an account only after a yes,
   since a family computer may hold someone else's.
 - A failed save says "Not saved yet" and can be retried. Unsaved taps are lost
@@ -142,6 +144,18 @@ No match or no evidence means no claim.
   build runs without the back end and `deferCataloguePrerenderOnBuild` then
   makes them dynamic. Not fixed here.
 
+## Release order
+
+Merging to `main` deploys by itself and does not migrate.
+
+1. Before merging, apply `20261228100000_add_government_prep` and
+   `20261228110000_add_prep_progress` to both Neon and the replica
+   (`docs/AWS_EC2_DEPLOYMENT.md`). Both only add tables.
+2. Merge. The API starts a moment before the new sync worker, so run the sync
+   backfill afterwards to repair any progress event the old worker skipped.
+3. Add the Cloudflare Cache Rule below.
+4. Import course content only after the new worker is running.
+
 ## Course page
 
 - `/prepare/government/<family>/<exam>/<branch>`, leaving out parts a course
@@ -150,7 +164,8 @@ No match or no evidence means no claim.
   subject counts as done when all its topics are.
 - To preview a draft locally, run the web server with `GOV_PREP_PREVIEW_TOKEN`
   set to the API's ingest token. Production builds ignore it.
-- One checklist, no separate syllabus view. Each topic has a round tick and
+- One checklist. A "Full syllabus" button opens all the official wording over
+  the page, as a native popover. Each topic has a round tick and
   opens to the official wording, notes, video, reading and practice. A source
   link to the official syllabus sits below.
 - Each subject shows "x of y". The first unticked topic is "Up next", and the

@@ -659,6 +659,9 @@
   z-index: 2;
   padding: 8px 0;
   background: var(--page, var(--surface));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .gov-notice {
   font-size: 0.9rem;
@@ -678,4 +681,37 @@
 }
 .gov-tick.corp-prep-circle-done {
   border: 2px solid var(--accent);
+}
+
+/* The full syllabus, over the page. */
+.gov-syllabus {
+  width: min(44rem, 100% - 24px);
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 0 20px 20px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.gov-syllabus::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.gov-syllabus-close {
+  position: sticky;
+  top: 12px;
+  float: right;
+  margin-top: 12px;
+}
+.gov-syllabus h2 {
+  font-size: 1.1rem;
+  margin: 24px 0 0;
+}
+.gov-syllabus dt {
+  font-weight: 600;
+  margin-top: 16px;
+}
+.gov-syllabus dd {
+  margin: 4px 0 0;
+  line-height: 1.6;
 }
