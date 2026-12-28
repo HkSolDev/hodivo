@@ -91,18 +91,3 @@ export function requireOperator(
     }
   };
 }
-
-// The guard every operator route uses. Without sign-in configured it refuses
-// rather than letting anyone through.
-export function operatorGuardFor(
-  auth: AppAuth | null,
-  env: NodeJS.ProcessEnv,
-  unavailable: string,
-) {
-  if (auth) return requireOperator(auth, env);
-  return async (_request: FastifyRequest, reply: FastifyReply) =>
-    reply
-      .header('cache-control', 'no-store, private')
-      .code(503)
-      .send({ error: unavailable });
-}

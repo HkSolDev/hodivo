@@ -2,15 +2,80 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import Fastify from 'fastify';
-import type { PrismaClient } from '../generated/prisma/index.js';
+import { Prisma } from '../generated/prisma/index.js';
+import type {
+  GovernmentPrepTrack,
+  GovernmentPrepSubject,
+  GovernmentPrepTopic,
+  GovernmentPrepVideo,
+  PrismaClient,
+} from '../generated/prisma/index.js';
 import { publishPendingOutbox } from '../src/lib/sync-outbox.js';
 import { registerImportGovernmentPrepRoute } from '../src/routes/import-government-prep.js';
 import { applySyncEvent, parseStreamEvent } from '../src/worker/sync-worker.js';
-import { memoryDb } from './government-prep-memory-db.js';
 
 const file = readFileSync('content/prep/government.json', 'utf8');
 const event = { entityType: 'GOVERNMENT_PREP', entityId: 'catalogue' };
 const token = 'T'.repeat(32);
+
+function memoryDb() {
+  const tracks: GovernmentPrepTrack[] = [];
+  const subjects: GovernmentPrepSubject[] = [];
+  const topics: GovernmentPrepTopic[] = [];
+  const videos: GovernmentPrepVideo[] = [];
+  const events: (typeof event)[] = [];
+  const calls: string[] = [];
+  const table = <T>(rows: T[]) => ({
+    createMany: ({ data }: { data: T[] }) =>
+      rows.push(
+        // A real database stores Prisma's empty-JSON marker as null.
+        ...data.map((row) =>
+          (row as { notes?: unknown }).notes === Prisma.DbNull
+            ? { ...row, notes: null }
+            : row,
+        ),
+      ),
+    findMany: () => rows.slice(),
+  });
+  const db = {
+    $transaction: async (
+      run: ((tx: unknown) => Promise<unknown>) | unknown[],
+    ) => {
+      if (Array.isArray(run)) return Promise.all(run);
+      const result = await run(db);
+      calls.push('commit');
+      return result;
+    },
+    $executeRaw: () => calls.push('lock'),
+    governmentPrepTrack: {
+      ...table(tracks),
+      deleteMany: () => {
+        calls.push('clear');
+        tracks.length = subjects.length = topics.length = videos.length = 0;
+      },
+    },
+    governmentPrepSubject: table(subjects),
+    governmentPrepTopic: table(topics),
+    governmentPrepVideo: table(videos),
+    syncOutbox: {
+      create: ({ data }: { data: typeof event }) => {
+        calls.push('outbox');
+        events.push(data);
+      },
+      findMany: () => {
+        calls.push('publish');
+        return events;
+      },
+      count: () => events.length,
+    },
+  };
+  return {
+    database: db as unknown as PrismaClient,
+    rows: { tracks, subjects, topics, videos },
+    events,
+    calls,
+  };
+}
 
 function importer(db: PrismaClient) {
   const app = Fastify();

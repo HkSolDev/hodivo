@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import Link from 'next/link';
 import type { AdminAdCampaignListResponse } from '@/lib/advertise/ad-campaign-client';
 import { AdminAdsView } from './admin-ads-view';
-import { OperatorAccessRequired } from '@/components/admin/operator-access-required';
+import styles from '../../advertise/advertise.module.css';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -15,6 +16,21 @@ export const metadata: Metadata = {
     nocache: true,
   },
 };
+
+function OperatorAccessRequired() {
+  return (
+    <div className={`container ${styles.page} ${styles.accessGate}`}>
+      <h1>Operator access required</h1>
+      <p className={styles.subtitle}>
+        This page is restricted to authorized operators with a verified email
+        matching the deployment allowlist.
+      </p>
+      <Link href="/sign-in" className="button button-secondary">
+        Sign in
+      </Link>
+    </div>
+  );
+}
 
 export default async function AdminAdsPage() {
   const cookie = (await headers()).get('cookie');

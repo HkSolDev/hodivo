@@ -20,21 +20,6 @@ Hodivo-specific architecture and learning guidance below remains in force.
   already given: goal, limit, proof, and stop point. They are learning to brief
   AI this way.
 
-## Preparation courses
-
-Government exam courses and corporate preparation share one rule: the database
-is the master copy, content goes in through an API that validates it, and adding
-one item never removes another.
-
-- **Government:** an operator adds and edits courses in the admin screens, one
-  course at a time. Until that editor ships, `content/prep/government.json` is
-  still the master and every upload replaces all courses; delete the file only
-  after live counts match it. Steps and APIs: `docs/GOV_PREPARATION_PLAN.md`.
-- **Corporate:** the automation already writes it through the internal
-  `corporate-*` APIs. Do not add a content file for it.
-- Every new or changed API gets a short comment and a row in the area's doc, in
-  the same commit.
-
 ## Corporate jobs automation
 
 Read `docs/CORPORATE_AUTOMATION.md` before answering about or changing it, and

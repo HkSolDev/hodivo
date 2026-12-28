@@ -177,33 +177,22 @@ Merging to `main` deploys by itself and does not migrate.
 
 ## Publishing courses (2026-12-28)
 
-**Decided:** the database becomes the master copy of courses. Until the editor
-exists, `content/prep/government.json` is still the master and every upload
-replaces all courses with its contents.
+**Decided:** the database is the master copy of courses, and an edit changes only
+the part edited. There is no whole-file upload screen.
 
-| API                                                                | Who          | What it does                                                                                       |
-| ------------------------------------------------------------------ | ------------ | -------------------------------------------------------------------------------------------------- |
-| `GET /api/admin/government-prep`                                   | operator     | Live courses with topic and video counts                                                           |
-| `POST /api/admin/government-prep/preview`                          | operator     | What a course file would add and remove; writes nothing                                            |
-| `POST /api/admin/government-prep?version=<v>&confirmRemovals=true` | operator     | Publishes the file. 409 if the live courses changed since the preview, or a removal is unconfirmed |
-| `POST /api/admin/import-government-prep`                           | ingest token | Same publish, from `scripts/import-government-prep.mjs`; no removal check                          |
-
-The screen is `/admin/courses`. Operators are the verified emails in
-`APTUS_REVIEW_OPERATOR_EMAILS`. Every publish writes the primary database and a
-`GOVERNMENT_PREP` outbox event in one transaction, under one lock; the sync
-worker then copies the catalogue to the replica.
-
-Known limit: the removal warning counts courses, topics and videos, not reading
-links or a changed course address.
+Until the editor ships, `content/prep/government.json` is still the master.
+`POST /api/admin/import-government-prep` (ingest token, used by
+`scripts/import-government-prep.mjs`) replaces all courses with that file, with
+no removal check.
 
 **Planned, one pull request each:**
 
-1. Edit a topic's videos and reading links on screen.
+1. Edit one topic's videos and reading links on screen.
 2. Edit subjects and topics; publish or hide a course. Keys never change, so
    students' progress survives renames.
 3. Add one new course from JSON without touching others, and download a course
-   as a backup. Then remove both replace-all APIs and, once live counts match
-   it, the course file.
+   as a backup. Then remove the whole-file API and, once live counts match it,
+   the course file.
 
-The upload screen must be switched off when step 1 ships, or one upload would
-overwrite screen edits.
+After step 1 ships, do not run the file import again: it would overwrite screen
+edits. Operators are the verified emails in `APTUS_REVIEW_OPERATOR_EMAILS`.

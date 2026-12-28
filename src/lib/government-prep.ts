@@ -33,7 +33,7 @@ export type GovernmentPrepFile = {
 
 // Row ids are built from keys, never positions, so a student's done mark and
 // reports still point at the same topic after a reorder or re-import.
-export function catalogueRows({ names, tracks }: GovernmentPrepFile) {
+function catalogueRows({ names, tracks }: GovernmentPrepFile) {
   const subjects: GovernmentPrepSubject[] = [];
   const topics: GovernmentPrepTopic[] = [];
   const videos: GovernmentPrepVideo[] = [];
@@ -119,14 +119,11 @@ async function replaceCatalogue(
 export async function importGovernmentPrep(
   database: PrismaClient,
   file: GovernmentPrepFile,
-  // Runs under the lock, so nothing can change between its look and the write.
-  check?: (tx: Prisma.TransactionClient) => Promise<void>,
 ) {
   const rows = catalogueRows(file);
   await database.$transaction(
     async (tx) => {
       await lockCatalogue(tx);
-      await check?.(tx);
       await replaceCatalogue(tx, rows);
       await recordSyncOutbox(tx, 'GOVERNMENT_PREP', 'catalogue');
     },
