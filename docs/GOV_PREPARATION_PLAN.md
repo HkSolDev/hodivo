@@ -31,14 +31,24 @@ Done marks stay in the browser until the owner asks for account sync.
 - A transaction lock serializes imports. The same transaction queues one catalogue
   sync so the replica also loses removed entries and keeps the file's order.
 
+## Course reads
+
+`GET /api/prep/government` lists courses. Append `/:id` for the ordered syllabus,
+videos, practice, published papers and jobs. Both read the replica. Only the
+ingest bearer token reveals drafts. Responses use `no-store` to protect previews.
+
+Each subject and topic keeps its question count, including zero. Each entry in
+`practiceSets` comes from the mock exam catalogue. A topic set needs five questions
+on its own. Below that, use the parent subject's sets and label them as subject
+practice. Progress stays in the browser.
+
 ## Related jobs are automatic
 
-No job is attached by hand. Code decides from stored facts, open jobs only:
-
-- **Uses your GATE score:** the official notice says so for this branch. The
-  sentence is extracted once, offline, and must appear in the notice text.
-- **Your degree qualifies:** level and branch match the job's qualification. The
-  label says the selection may use a different exam.
+The API checks up to 40 public posts with a known, open deadline, the exact
+education level and the branch word ("electrical") in the qualification, not
+in an experience clause, department name or ITI trade. It shows
+up to six with the label **your degree qualifies**. Selection may use a
+different exam. A future GATE score claim requires explicit notice evidence.
 
 No match or no evidence means no claim.
 

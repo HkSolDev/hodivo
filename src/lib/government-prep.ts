@@ -31,6 +31,8 @@ export type GovernmentPrepFile = {
   tracks: Track[];
 };
 
+// Row ids are built from keys, never positions, so a student's done mark and
+// reports still point at the same topic after a reorder or re-import.
 function catalogueRows({ names, tracks }: GovernmentPrepFile) {
   const subjects: GovernmentPrepSubject[] = [];
   const topics: GovernmentPrepTopic[] = [];
@@ -84,6 +86,8 @@ async function lockCatalogue(tx: Prisma.TransactionClient) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('government-prep'))`;
 }
 
+// The file is the whole truth: replacing everything is what makes a removed
+// video or topic disappear, and it is small enough to rewrite each time.
 async function replaceCatalogue(
   tx: Prisma.TransactionClient,
   rows: ReturnType<typeof catalogueRows>,
