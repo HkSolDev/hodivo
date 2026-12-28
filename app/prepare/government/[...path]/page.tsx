@@ -10,13 +10,12 @@ import {
 import { Icon } from '@/components/corporate/shared/icons';
 import { StartButton } from '@/components/prep/start-button';
 import { PrepSubject } from '@/components/prep/subject';
-import { Syllabus } from '@/components/prep/syllabus';
+import { SubjectCount } from '@/components/prep/subject-count';
 import { readCourseAt } from '@/lib/prep/api';
 import { stageDoneKey } from '@/lib/corporate/prepare';
 
 type Props = {
   params: Promise<{ path: string[] }>;
-  searchParams: Promise<{ view?: string }>;
 };
 
 const loadCourse = cache((path: string) => readCourseAt(path.split('/')));
@@ -45,17 +44,15 @@ export async function generateMetadata({
   };
 }
 
-export default async function GovernmentCoursePage({
-  params,
-  searchParams,
-}: Props) {
+export default async function GovernmentCoursePage({ params }: Props) {
   const path = (await params).path.join('/');
   const course = await loadCourse(path);
   if (!course) notFound();
-  const syllabus = (await searchParams).view === 'syllabus';
-  const address = `/prepare/government/${path}`;
-
-  const topicIds = course.subjects.flatMap((s) => s.topics.map((t) => t.id));
+  const topics = course.subjects.flatMap((s) =>
+    s.topics.map(({ id, title }) => ({ id, title })),
+  );
+  const topicIds = topics.map((topic) => topic.id);
+  const keys = topicIds.map((id) => stageDoneKey(course.id, id));
 
   return (
     <article className="corp-page corp-role-page">
@@ -73,62 +70,54 @@ export default async function GovernmentCoursePage({
           <p className="corp-muted">Draft preview. Not visible to students.</p>
         )}
         <RoleProgressBar roleId={course.id} stageKeys={topicIds} unit="topic" />
-        <nav className="gov-segmented" aria-label="Course views">
-          <Link href={address} aria-current={syllabus ? undefined : 'page'}>
-            Study
-          </Link>
-          <Link
-            href={`${address}?view=syllabus`}
-            aria-current={syllabus ? 'page' : undefined}
-          >
-            Syllabus
-          </Link>
-        </nav>
-        {!syllabus && (
-          <div className="gov-prep-actions">
-            <StartButton courseId={course.id} topicIds={topicIds} />
-          </div>
-        )}
       </header>
 
-      {syllabus ? (
-        <Syllabus
-          subjects={course.subjects}
-          sourceUrl={course.syllabusUrl}
-          year={course.syllabusYear}
-        />
-      ) : (
-        <div className="corp-prep-stages">
-          {course.subjects.map((subject, index) => (
-            <details
-              key={subject.id}
-              name="gov-subject"
-              className="corp-card corp-prep-stage"
-              open={index === 0}
-            >
-              <summary className="corp-prep-summary">
-                <StageNumber
-                  entryKey={subject.topics.map((topic) =>
-                    stageDoneKey(course.id, topic.id),
-                  )}
-                  number={index + 1}
-                />
-                <span className="corp-prep-stage-title">{subject.title}</span>
-                <Icon
-                  name="chevron"
-                  size={18}
-                  className="corp-icon corp-prep-chevron"
-                />
-              </summary>
-              <PrepSubject
-                courseId={course.id}
-                examKey={course.practiceExamKey}
-                subject={subject}
+      <div className="gov-continue">
+        <StartButton courseId={course.id} topics={topics} />
+      </div>
+
+      <div className="corp-prep-stages">
+        {course.subjects.map((subject, index) => (
+          <details
+            key={subject.id}
+            name="gov-subject"
+            className="corp-card corp-prep-stage"
+            open={index === 0}
+          >
+            <summary className="corp-prep-summary">
+              <StageNumber
+                entryKey={subject.topics.map((topic) =>
+                  stageDoneKey(course.id, topic.id),
+                )}
+                number={index + 1}
               />
-            </details>
-          ))}
-        </div>
-      )}
+              <span className="corp-prep-stage-title">{subject.title}</span>
+              <SubjectCount
+                keys={subject.topics.map((topic) =>
+                  stageDoneKey(course.id, topic.id),
+                )}
+              />
+              <Icon
+                name="chevron"
+                size={18}
+                className="corp-icon corp-prep-chevron"
+              />
+            </summary>
+            <PrepSubject
+              courseId={course.id}
+              examKey={course.practiceExamKey}
+              subject={subject}
+              keys={keys}
+            />
+          </details>
+        ))}
+      </div>
+      <p className="corp-muted">
+        Source:{' '}
+        <a href={course.syllabusUrl} target="_blank" rel="noopener noreferrer">
+          official {course.syllabusYear} syllabus
+        </a>
+      </p>
 
       {course.papers.length > 0 && (
         <section className="corp-prep-jobs" aria-labelledby="papers">

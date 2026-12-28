@@ -115,10 +115,32 @@ No match or no evidence means no claim.
 - Read from the primary, like saved jobs, so a fresh tick never looks lost. The
   replica gets a copy through the outbox.
 - Limits: 500 items per import, 5,000 per account.
-- Routes: `GET /api/progress?courseId=`, `PUT /api/progress/:courseId/:itemId`,
-  `POST /api/progress/import`. All need sign-in.
-- Not built yet: the tracker screen, the sign-in line and the privacy page.
+- Routes: `GET /api/progress`, `PUT /api/progress`,
+  `POST /api/progress/import`. All need sign-in. IDs travel in the body because
+  topic IDs contain slashes.
+- One hook (`components/prep/use-progress.ts`) serves government topics and
+  corporate stages: the browser when signed out, the account when signed in.
+- No sign-in wall. Ticks made signed out join an account only after a yes,
+  since a family computer may hold someone else's.
+- A failed save says "Not saved yet" and can be retried. Unsaved taps are lost
+  if the page is closed first.
+- Known gap: the corporate role list's "x done" note loads all ticks, but has no
+  import question of its own.
 - Known gap: mock test attempts keep the user ID as text, not a database link.
+
+## CDN caching
+
+- Course pages are the same for everyone, so `next.config.ts` sends
+  `CDN-Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`.
+  A content import or a closed job can take up to an hour to show.
+- Ticks and sign-in are never cached; they load from the API after the page.
+- At deploy, once, in Cloudflare: Caching, Cache Rules, add a rule for paths
+  starting `/prepare/government`, set "Eligible for cache" and let the edge TTL
+  follow the origin's cache headers. Without it Cloudflare does not cache pages.
+  Then check the response shows `cf-cache-status: HIT` on a second request.
+- `/papers` and `/mock-tests` are live as `no-store`, very likely because the
+  build runs without the back end and `deferCataloguePrerenderOnBuild` then
+  makes them dynamic. Not fixed here.
 
 ## Course page
 
@@ -128,9 +150,11 @@ No match or no evidence means no claim.
   subject counts as done when all its topics are.
 - To preview a draft locally, run the web server with `GOV_PREP_PREVIEW_TOKEN`
   set to the API's ingest token. Production builds ignore it.
-- Two views: Study and Syllabus (`?view=syllabus`). The syllabus is shown from
-  our stored official text, with a small source link.
-- Learn first, practise after. "Get started" goes to the first unfinished topic.
+- One checklist, no separate syllabus view. Each topic has a round tick and
+  opens to the official wording, notes, video, reading and practice. A source
+  link to the official syllabus sits below.
+- Each subject shows "x of y". The first unticked topic is "Up next", and the
+  "Start" or "Continue" button goes to it. It means first unfinished, not last read.
 - The menu entry "Prepare" replaces "Papers" and holds government exams,
   corporate roles, previous year papers and mock tests. Five items stay five.
 - Main actions use `ActionButton`, which wraps the site's button style.

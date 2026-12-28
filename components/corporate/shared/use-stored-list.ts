@@ -42,12 +42,8 @@ export function useStoredList(key: string, maxItems = 500) {
 
   const items = parseList(useSyncExternalStore(subscribe, read, () => EMPTY));
 
-  const toggle = useCallback(
-    (entry: string) => {
-      const current = parseList(read());
-      const next = current.includes(entry)
-        ? current.filter((item) => item !== entry)
-        : [...current, entry].slice(-maxItems);
+  const write = useCallback(
+    (next: string[]) => {
       try {
         localStorage.setItem(key, JSON.stringify(next));
       } catch {
@@ -56,8 +52,25 @@ export function useStoredList(key: string, maxItems = 500) {
       window.dispatchEvent(new Event(eventName));
       return true;
     },
-    [key, maxItems, eventName, read],
+    [key, eventName],
   );
 
-  return { items, toggle };
+  const remove = useCallback(
+    (entries: string[]) =>
+      write(parseList(read()).filter((item) => !entries.includes(item))),
+    [read, write],
+  );
+
+  const toggle = useCallback(
+    (entry: string) => {
+      const current = parseList(read());
+      const next = current.includes(entry)
+        ? current.filter((item) => item !== entry)
+        : [...current, entry].slice(-maxItems);
+      return write(next);
+    },
+    [maxItems, read, write],
+  );
+
+  return { items, toggle, remove };
 }

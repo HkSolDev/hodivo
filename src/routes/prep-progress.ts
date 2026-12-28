@@ -60,35 +60,30 @@ export function registerPrepProgressRoutes(
       });
     });
 
-    routes.get<{ Querystring: { courseId?: string } }>(
-      '/api/progress',
-      async (request, reply) => {
-        const { courseId } = request.query;
-        if (!validId(courseId))
-          return reply.code(400).send({ error: 'Invalid course ID' });
-        // The primary, like saved jobs: a lagging replica would undo a fresh tick.
-        const items = await database.prepProgress.findMany({
-          where: { authUserId: request.authUserId!, courseId },
-          select: { itemId: true, done: true },
-        });
-        return { items };
-      },
-    );
+    // All of the account's ticks at once: at most 5,000 short rows.
+    routes.get('/api/progress', async (request) => {
+      // The primary, like saved jobs: a lagging replica would undo a fresh tick.
+      const items = await database.prepProgress.findMany({
+        where: { authUserId: request.authUserId! },
+        select: { courseId: true, itemId: true, done: true },
+      });
+      return { items };
+    });
 
-    routes.put<{ Params: ProgressItem; Body: { done?: unknown } | null }>(
-      '/api/progress/:courseId/:itemId',
+    // IDs travel in the body because topic IDs contain slashes.
+    routes.put<{ Body: (ProgressItem & { done?: unknown }) | null }>(
+      '/api/progress',
       write,
       async (request, reply) => {
-        if (
-          !validItem(request.params) ||
-          typeof request.body?.done !== 'boolean'
-        )
+        const body = request.body;
+        if (!validItem(body) || typeof body.done !== 'boolean')
           return reply
             .code(400)
             .send({ error: 'Invalid progress item or done flag' });
         return saveProgress(database, request.authUserId!, {
-          ...request.params,
-          done: request.body.done,
+          courseId: body.courseId,
+          itemId: body.itemId,
+          done: body.done,
         });
       },
     );

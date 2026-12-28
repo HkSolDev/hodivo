@@ -1,13 +1,14 @@
 'use client';
 
-// Local stage-completion state stored in localStorage under hodivo_corp_done.
+// Ticks and counts. Where they are stored is use-progress's job.
 import { useState } from 'react';
-import { DONE_KEY, plural, stageDoneKey } from '@/lib/corporate/prepare';
+import { ProgressNotice } from '@/components/prep/progress-notice';
+import { useProgress } from '@/components/prep/use-progress';
+import { plural, stageDoneKey } from '@/lib/corporate/prepare';
 import { Icon } from '../shared/icons';
-import { useStoredList } from '../shared/use-stored-list';
 
 export function RoleProgressNote({ roleId }: { roleId: string }) {
-  const { items } = useStoredList(DONE_KEY);
+  const { items } = useProgress();
   const prefix = `${roleId}:`;
   const count = items.filter((entry) => entry.startsWith(prefix)).length;
   if (count === 0) return null;
@@ -23,7 +24,7 @@ export function RoleProgressBar({
   stageKeys: string[];
   unit?: string;
 }) {
-  const { items } = useStoredList(DONE_KEY);
+  const { items } = useProgress();
   const total = stageKeys.length;
   const done = stageKeys.filter((key) =>
     items.includes(stageDoneKey(roleId, key)),
@@ -31,21 +32,24 @@ export function RoleProgressBar({
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
   return (
-    <div className="corp-prep-progress">
-      <p className="corp-prep-progress-text">
-        {done} of {plural(total, unit)} done
-      </p>
-      <div
-        className="corp-prep-bar"
-        role="progressbar"
-        aria-label="Role progress"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={done}
-      >
-        <span style={{ width: `${percent}%` }} />
+    <>
+      <div className="corp-prep-progress">
+        <p className="corp-prep-progress-text">
+          {done} of {plural(total, unit)} done
+        </p>
+        <div
+          className="corp-prep-bar"
+          role="progressbar"
+          aria-label="Role progress"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={done}
+        >
+          <span style={{ width: `${percent}%` }} />
+        </div>
       </div>
-    </div>
+      <ProgressNotice />
+    </>
   );
 }
 
@@ -57,7 +61,7 @@ export function StageNumber({
   entryKey: string | string[];
   number: number;
 }) {
-  const { items } = useStoredList(DONE_KEY);
+  const { items } = useProgress();
   const keys = [entryKey].flat();
   const isDone = keys.length > 0 && keys.every((key) => items.includes(key));
   return (
@@ -76,13 +80,16 @@ export function StageDoneButton({
   entryKey,
   stageTitle,
   className,
+  round,
 }: {
   entryKey: string;
   stageTitle: string;
   // Replaces the corporate look where another button style is wanted.
   className?: string;
+  // Shows only a circle, for a checklist row.
+  round?: boolean;
 }) {
-  const { items, toggle } = useStoredList(DONE_KEY);
+  const { items, toggle } = useProgress();
   const isDone = items.includes(entryKey);
   const [announcement, setAnnouncement] = useState('');
   return (
@@ -90,7 +97,9 @@ export function StageDoneButton({
       <button
         type="button"
         className={
-          className ??
+          (round
+            ? `gov-tick corp-prep-circle${isDone ? ' corp-prep-circle-done' : ''}`
+            : className) ??
           (isDone
             ? 'corp-button corp-prep-done-btn is-done'
             : 'corp-button corp-button-quiet corp-prep-done-btn')
@@ -111,7 +120,11 @@ export function StageDoneButton({
           }
         }}
       >
-        {isDone ? 'Done ✓' : 'Mark done'}
+        {round
+          ? isDone && <Icon name="check" size={16} />
+          : isDone
+            ? 'Done ✓'
+            : 'Mark done'}
       </button>
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}

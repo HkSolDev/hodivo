@@ -1,6 +1,8 @@
 import { StageDoneButton } from '@/components/corporate/prepare/role-progress';
 import { StageVideo } from '@/components/corporate/prepare/stage-video';
+import { Icon } from '@/components/corporate/shared/icons';
 import { TopicNotes } from '@/components/prep/topic-notes';
+import { UpNext } from '@/components/prep/up-next';
 import { ActionButton } from '@/components/ui/action-button';
 import { plural, stageDoneKey } from '@/lib/corporate/prepare';
 import { officialText } from '@/lib/prep/progress';
@@ -81,10 +83,13 @@ export function PrepSubject({
   courseId,
   examKey,
   subject,
+  keys,
 }: {
   courseId: string;
   examKey: string | null;
   subject: Subject;
+  // Every topic's tick key in order, to know which one is next.
+  keys: string[];
 }) {
   return (
     <div className="corp-prep-body">
@@ -92,38 +97,44 @@ export function PrepSubject({
         <p className="corp-muted">About {subject.marks} marks</p>
       )}
       <Material part={subject} />
-      {subject.topics.map((topic) => (
-        // The id and tabIndex let "Get started" move here.
-        <section
-          key={topic.id}
-          id={topic.id}
-          tabIndex={-1}
-          className="gov-prep-topic"
-        >
-          <h3>{topic.title}</h3>
-          {!topic.notes && topic.official && (
-            <p className="corp-muted">
-              {officialText(topic.title, topic.official)}
-            </p>
-          )}
-          {topic.notes && (
-            <TopicNotes notes={topic.notes} asked={topic.questionCount} />
-          )}
-          <Material part={topic} />
-          <div className="gov-prep-actions">
-            <Practice
-              sets={topic.practiceSets}
-              examKey={examKey}
-              label="Practise"
-            />
-            <StageDoneButton
-              entryKey={stageDoneKey(courseId, topic.id)}
-              stageTitle={topic.title}
-              className="button button-secondary button-auto"
-            />
-          </div>
-        </section>
-      ))}
+      <ul className="gov-checklist">
+        {subject.topics.map((topic) => {
+          const key = stageDoneKey(courseId, topic.id);
+          return (
+            // The id and tabIndex let "Continue" move here.
+            <li key={topic.id} id={topic.id} tabIndex={-1}>
+              <StageDoneButton entryKey={key} stageTitle={topic.title} round />
+              <details>
+                <summary>
+                  <span>{topic.title}</span>
+                  <UpNext keys={keys} own={key} />
+                  <Icon
+                    name="chevron"
+                    size={16}
+                    className="corp-icon corp-prep-chevron"
+                  />
+                </summary>
+                {topic.official && (
+                  <p className="corp-muted">
+                    {officialText(topic.title, topic.official)}
+                  </p>
+                )}
+                {topic.notes && (
+                  <TopicNotes notes={topic.notes} asked={topic.questionCount} />
+                )}
+                <Material part={topic} />
+                <div className="gov-prep-actions">
+                  <Practice
+                    sets={topic.practiceSets}
+                    examKey={examKey}
+                    label="Practise"
+                  />
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
       {examKey && subject.practiceSets.length > 0 && (
         <section className="gov-prep-topic">
           <h3>Practise the whole subject</h3>
