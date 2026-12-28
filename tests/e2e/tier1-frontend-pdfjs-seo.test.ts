@@ -1,3 +1,4 @@
+import { emptyCatalogues } from './helpers/sitemap-fixtures.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import {
@@ -557,6 +558,8 @@ async function startMockFrontendBackend(
       return;
     }
 
+    if (pathname !== '/api/papers' && emptyCatalogues.has(pathname))
+      return sendJson(res, 200, emptyCatalogues.get(pathname));
     if (pathname === '/api/papers') {
       sendJson(res, 200, { hubs });
       return;
