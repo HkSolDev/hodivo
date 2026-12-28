@@ -92,3 +92,9 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 - **Email and Telegram alerts.** Publishing already queues an alert; decide on a daily summary before unattended runs.
 - **Linking a result or admit card when its job appears later.**
 - **A daily report of the scheduled runs.**
+
+## Listing pages and refused records (2026-12-28)
+
+- An `/apprenticeships` page is a listing page, so it does not identify a notice. A closed Indian Oil job saved with it made the site refuse 11 newer posts twice.
+- Without an advertisement number, a new notice is not attached to a saved one whose jobs have all closed. Refusing to match by address at all was rejected: it would refuse every new job that has only a home or listing page.
+- A refused record is listed in `outputs/refused-publish.json`. It is not retried, because the same records get the same answer.

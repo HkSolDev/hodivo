@@ -543,3 +543,24 @@ test('two BEL units listing on one job-notifications page are not one conflictin
 
   assert.equal(result.outcome, 'distinct');
 });
+
+test('an apprenticeships listing page does not identify a notice', () => {
+  const page = 'https://iocl.com/apprenticeships';
+  const result = matchNotice(
+    {
+      issuer: 'Indian Oil Corporation Limited',
+      advertisementNumber: 'JR/02/2026-27',
+      url: page,
+    },
+    [
+      {
+        id: 'closed',
+        issuer: 'Indian Oil Corporation Limited (IOCL)',
+        advertisementNumber: null,
+        url: page,
+      },
+    ],
+  );
+
+  assert.equal(result.outcome, 'distinct');
+});

@@ -1328,3 +1328,37 @@ await test(
     assert.ok(Array.isArray(rd.fee_rules) && rd.fee_rules.length === 1);
   },
 );
+
+test(
+  'a finished notice on a listing page does not take in a new one',
+  { skip: !connection },
+  async (t) => {
+    const { database } = await authDatabase(t, connection!);
+    const page = 'https://listing.gov.in/careers';
+    const send = async (name: string, applicationLastDate: string) => {
+      const result = await runIdempotentBatchImport({
+        idempotencyKey: `listing-${randomUUID()}`,
+        body: {
+          bundles: [
+            {
+              source: { name, url: page },
+              posts: [
+                { postName: 'Technician', applicationLastDate, vacancies: 3 },
+              ],
+            },
+          ],
+        },
+        database,
+        env: {},
+      });
+      assert.equal(result.succeeded, 1, JSON.stringify(result.items));
+    };
+
+    await send('Oil Board (OB)', '2020-01-01');
+    await send('Oil Board', '2099-01-01');
+    await send('Oil Board', '2099-01-01');
+
+    assert.equal(await database.source.count(), 2);
+    assert.equal(await database.post.count(), 2);
+  },
+);

@@ -9,6 +9,7 @@ import {
   normalizeAdvtNumber,
   type ExistingNoticeSource,
 } from './notice-identity-matcher.js';
+import { closedApplicationWhere } from './application-deadline.js';
 import { matchPostWithinNotice } from './post-identity-matcher.js';
 import {
   prepareMergedPostVacancies,
@@ -175,14 +176,24 @@ async function resolveSourceInTx(
   } else if (noticeMatch.outcome === 'unresolved') {
     if (noticeMatch.reason === 'missing_advt_on_shared_portal') {
       const canonicalIncoming = canonicalizeOfficialUrl(item.sourceUrl);
+      // A listing page outlives its notices: one that has finished must not take in a new one.
+      const finished = await tx.source.findMany({
+        where: {
+          id: { in: candidates.map((c) => c.id) },
+          posts: { some: {}, every: closedApplicationWhere() },
+        },
+        select: { id: true },
+      });
+      const finishedIds = new Set(finished.map((source) => source.id));
+      const current = candidates.filter((c) => !finishedIds.has(c.id));
       matchedSource =
-        candidates.find((c) => c.url === item.sourceUrl) ??
-        candidates.find(
+        current.find((c) => c.url === item.sourceUrl) ??
+        current.find(
           (c) =>
             canonicalIncoming !== null &&
             canonicalizeOfficialUrl(c.url) === canonicalIncoming,
         ) ??
-        candidates.find((c) => c.name === item.sourceName);
+        current.find((c) => c.name === item.sourceName);
     } else {
       throw new ImportItemError(
         'unresolved_source_identity',

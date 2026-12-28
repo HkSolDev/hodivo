@@ -53,6 +53,8 @@ export type NoticeMatchResult =
 
 const SHARED_PORTAL_PATHS = new Set([
   '/',
+  '/apprenticeship',
+  '/apprenticeships',
   '/careers',
   '/career',
   '/recruitment',
