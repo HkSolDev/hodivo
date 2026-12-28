@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { governmentPrepErrors } from '../lib/prep/government.js';
+import { governmentPrepErrors as prepErrors } from '../lib/prep/government.js';
 
 // Broken copies are edited freely, so they stay untyped.
 type Loose = ReturnType<typeof JSON.parse>;
 const file = readFileSync('content/prep/government.json', 'utf8');
+const bank = 'content/mock-tests/papers';
+const questions = readdirSync(bank)
+  .filter((name) => name.startsWith('gate-ee-'))
+  .flatMap(
+    (name) => JSON.parse(readFileSync(`${bank}/${name}`, 'utf8')).questions,
+  );
+const practice = new Set<string>(
+  questions.flatMap((q: Loose) => [
+    q.sectionId,
+    `${q.sectionId}--${q.topicId}`,
+  ]),
+);
+const governmentPrepErrors = (data: unknown) => prepErrors(data, practice);
 const video = {
   youtubeId: 'dQw4w9WgXcQ',
   title: 'Transformers basics',
@@ -34,10 +47,7 @@ test('wrong hand-entered data is rejected', () => {
     ],
     ['duplicate', (t) => (t.subjects[0].videos = [video, video])],
     ['published without video', (t) => (t.published = true)],
-    ['known subject keys', (t) => (t.jobs[0].covers = ['machines'])],
-    ['no evidence', (t) => (t.jobs[0].evidence = '')],
-    ['bad approvedOn', (t) => (t.jobs[0].approvedOn = '2026-02-30')],
-    ['bad evidenceUrl', (t) => (t.jobs[0].evidenceUrl = 'https://?')],
+    ['no questions for', (t) => (t.subjects[0].practiceSections = ['maths'])],
     ['bad address part', (t) => (t.branch = { toString: 0 })],
     ['bad id', (t) => (t.id = { toString: 0 })],
     [
@@ -90,4 +100,18 @@ test('GATE EE topics hold exactly the official syllabus', () => {
       ['general-aptitude', 15],
     ],
   );
+});
+
+// A question bank topic that nobody linked would silently never be practised.
+test('every mock question topic is linked to a syllabus topic', () => {
+  const linked = new Set(
+    JSON.parse(file).tracks[0].subjects.flatMap((s: Loose) =>
+      s.topics.flatMap((t: Loose) => t.practice),
+    ),
+  );
+  const unlinked = [...practice].filter(
+    (id) => id.includes('--') && !linked.has(id),
+  );
+  // "Miscellaneous" fits no single topic; subject practice still includes it.
+  assert.deepEqual(unlinked, ['analog-electronics--miscellaneous']);
 });

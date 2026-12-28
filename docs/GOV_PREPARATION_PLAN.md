@@ -1,0 +1,59 @@
+# Government exam preparation: plan and quality rules
+
+Agreed with the owner on 28 December 2026.
+
+## What a student gets
+
+Course, subject, topic. A topic has videos (added by hand), then practice from
+the mock questions, then "mark done". Where a topic has too few questions,
+subject practice is offered and labelled as such. Previous year papers are
+reachable from every subject and topic. Matching jobs appear quietly at the end.
+
+## Order of work, all local
+
+1. Match syllabus topics to mock questions.
+2. Database tables: course, subject, topic, video.
+3. Repeatable import of `content/prep/government.json` through an admin route,
+   so the public replica is updated by the existing sync.
+4. One read query: a course with topics, practice, papers and matching jobs.
+5. Test on a local database. Never the live one.
+6. Screens.
+
+Done marks stay in the browser until the owner asks for account sync.
+
+## Related jobs are automatic
+
+No job is attached by hand. Code decides from stored facts, open jobs only:
+
+- **Uses your GATE score:** the official notice says so for this branch. The
+  sentence is extracted once, offline, and must appear in the notice text.
+- **Your degree qualifies:** level and branch match the job's qualification. The
+  label says the selection may use a different exam.
+
+No match or no evidence means no claim.
+
+## Quality rules
+
+1. **Never guess.** A missing fact stays empty and is not shown as a yes.
+2. **Official text stays official.** Syllabus words are compared with the text
+   extracted from the source PDF. Our own suggestions are labelled as ours.
+3. **Every claim has a source.** Job links and weights carry their evidence.
+4. **Honest labels.** Derived answers are marked apart from official keys. A
+   score never decides whether a topic is done.
+5. **Safe to repeat.** Importing twice changes nothing; removals and reordering
+   are tested.
+6. **Local first.** No live database, deploy or email without the owner's yes.
+7. **Small, simple code.** Reuse first, one job per file, no new dependency
+   without a real need (`claude.md`, `docs/CODING_STANDARD.md`).
+8. **Every step is proved.** A test that fails when the thing is wrong, plus
+   Prettier, lint and type check.
+9. **Second pair of eyes.** A model from a different family reviews each step.
+10. **Stop and ask** before changing an agreed design.
+
+## Known gaps
+
+- Some questions in the GATE EE bank carry the wrong topic (seen in calculus,
+  differential equations, phase controlled rectifiers, signals introduction and
+  both General Aptitude topics). Fix the bank before showing topic scores.
+- Of 120 questions, 87 have derived answers and only the 2020 paper is verified.
+- 18 of 50 topics have no question and 25 have one to four.

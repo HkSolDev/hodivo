@@ -29,8 +29,14 @@ const isDate = (value: unknown) =>
 const isCount = (value: unknown) =>
   Number.isInteger(value) && (value as number) > 0;
 
-/** Returns every problem found; an empty list means the data may be used. */
-export function governmentPrepErrors(data: unknown): string[] {
+/**
+ * Returns every problem found; an empty list means the data may be used.
+ * `practice` holds the "section" and "section--topic" ids that have questions.
+ */
+export function governmentPrepErrors(
+  data: unknown,
+  practice: ReadonlySet<string>,
+): string[] {
   const errors: string[] = [];
   const check = (ok: boolean, message: string) => {
     if (!ok) errors.push(message);
@@ -64,7 +70,7 @@ export function governmentPrepErrors(data: unknown): string[] {
   for (const item of tracks) {
     const track = fields(
       item,
-      'id country family exam branch level aliases published syllabus practiceExamKey orderNote subjects jobs',
+      'id country family exam branch level aliases published syllabus practiceExamKey paperExamKey orderNote subjects',
       'track',
     );
     const at = `track ${label(track.id)}`;
@@ -78,6 +84,19 @@ export function governmentPrepErrors(data: unknown): string[] {
       track.practiceExamKey === null || isSlug(track.practiceExamKey),
       `${at}: bad practiceExamKey`,
     );
+
+    check(
+      track.paperExamKey === null || isSlug(track.paperExamKey),
+      `${at}: bad paperExamKey`,
+    );
+    // A practice link with no questions behind it would open an empty page.
+    const checkPractice = (list: unknown, where: string) => {
+      for (const id of rows(list, `${where} practice`))
+        check(
+          typeof id === 'string' && practice.has(id),
+          `${where}: no questions for ${label(id)}`,
+        );
+    };
 
     // The address is family/exam/branch with empty levels left out.
     check(track.family !== null, `${at}: family is required`);
@@ -134,7 +153,7 @@ export function governmentPrepErrors(data: unknown): string[] {
     for (const entry of rows(track.subjects, `${at} subjects`)) {
       const subject = fields(
         entry,
-        'key title marks needs syllabusUrl topics videos',
+        'key title marks needs syllabusUrl practiceSections topics videos',
         `${at} subject`,
       );
       const here = `${at} subject ${label(subject.key)}`;
@@ -151,12 +170,13 @@ export function governmentPrepErrors(data: unknown): string[] {
       unique(keys, subject.key, here);
       check(isUrl(subject.syllabusUrl), `${here}: bad syllabusUrl`);
 
+      checkPractice(subject.practiceSections, here);
       let hasMain = checkVideos(subject.videos, here);
       const topicKeys = new Set<unknown>();
       for (const child of rows(subject.topics, `${here} topics`)) {
         const topic = fields(
           child,
-          'key title official videos',
+          'key title official practice videos',
           `${here} topic`,
         );
         const where = `${here} topic ${label(topic.key)}`;
@@ -168,40 +188,12 @@ export function governmentPrepErrors(data: unknown): string[] {
           topic.official === null || isText(topic.official),
           `${where}: bad official text`,
         );
+        checkPractice(topic.practice, where);
         hasMain = checkVideos(topic.videos, where) || hasMain;
       }
       check(!track.published || hasMain, `${here}: published without video`);
     }
     check(keys.size > 0, `${at}: no subjects`);
-
-    const examKeys = new Set<unknown>();
-    for (const entry of rows(track.jobs, `${at} jobs`)) {
-      const job = fields(
-        entry,
-        'examKey covers note evidenceUrl evidence approvedOn',
-        `${at} job`,
-      );
-      const here = `${at} job ${label(job.examKey)}`;
-      check(isSlug(job.examKey), `${here}: bad examKey`);
-      unique(examKeys, job.examKey, here);
-      check(
-        job.covers === 'ALL' ||
-          (Array.isArray(job.covers) &&
-            job.covers.length > 0 &&
-            new Set(job.covers).size === job.covers.length &&
-            job.covers.every((key) => keys.has(key))),
-        `${here}: covers must be ALL or known subject keys`,
-      );
-      check(isText(job.note), `${here}: no note`);
-      // No link without the official sentence that justifies it.
-      check(isUrl(job.evidenceUrl), `${here}: bad evidenceUrl`);
-      check(isText(job.evidence), `${here}: no evidence`);
-      // null means a person has not approved it, so pages must not show it.
-      check(
-        job.approvedOn === null || isDate(job.approvedOn),
-        `${here}: bad approvedOn`,
-      );
-    }
   }
 
   // Two tracks cannot share an address, and a track cannot also be a menu.
