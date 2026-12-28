@@ -9,6 +9,7 @@ from email.message import Message
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.parse
 from unittest import mock
 from services.ai.corporate.feed import workable_extras
 from services.ai.corporate.checks import drop_unstated
@@ -1217,7 +1218,13 @@ class DirectoryTests(unittest.TestCase):
 
     def test_reads_the_query_answer(self):
         body = json.dumps({"results": {"bindings": [{"cLabel": {"value": "Edison"}, "site": {"value": "https://edison.it"}}]}})
-        self.assertEqual(directory.companies("IT", "Milan", request=lambda url: body), [("Edison", "https://edison.it")])
+        asked = []
+        self.assertEqual(directory.companies("IT", "Milan", request=lambda url: asked.append(url) or body),
+                         [("Edison", "https://edison.it")])
+        directory.companies("NL", "Amsterdam", request=lambda url: asked.append(url) or body)
+        italy, dutch = (urllib.parse.unquote_plus(url) for url in asked)
+        self.assertIn('wdt:P297 "IT"', italy)
+        self.assertIn("VALUES ?country { wd:Q55 }", dutch)
 
 
 class DeadListingTests(unittest.TestCase):

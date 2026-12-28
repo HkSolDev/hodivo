@@ -416,3 +416,9 @@ The owner asked for it to run on its own and publish.
   come from that page or its board, with the same checks.
 - **Left out:** eu-startups.com answers "forbidden", and we do not get past
   blocks. Public board lists name no website, so no careers page can confirm them.
+
+## 28 December 2026: the Netherlands in Wikidata
+
+The Netherlands found no firms: Wikidata marks "NL" as outdated on the country
+that Dutch cities point to, so that country item (Q55) is named outright. Outdated
+codes are not accepted in general: they could match former or wrong countries.
