@@ -85,9 +85,10 @@ export default function HowItWorksPage() {
           Every step from notification to exam day.
         </h1>
         <p className={styles.subtitle}>
-          Hodivo organizes Indian government job notices without ad clutter,
-          compares saved eligibility rules with your profile, and keeps typing
-          and document tools ready before deadlines close.
+          Hodivo organizes Indian government job notices, compares saved
+          eligibility rules with your profile, and keeps typing and document
+          tools ready before deadlines close. It also lists corporate jobs from
+          employers&apos; own career pages.
         </p>
       </header>
 
@@ -126,6 +127,24 @@ export default function HowItWorksPage() {
             <li key={item}>{item}</li>
           ))}
         </ul>
+      </div>
+
+      <div className={styles.verifyBox}>
+        <h2 className={styles.verifyTitle}>Looking for a corporate job?</h2>
+        <p className={styles.cardBody}>
+          Hodivo collects recent openings from company career pages, summarises
+          them with AI help, and takes down jobs it finds closed. Filter by
+          country, follow a learning path for the role, and apply on the
+          employer&apos;s own page.
+        </p>
+        <div className={styles.cardLinks}>
+          <Link href="/corporate/jobs" className={styles.cardLink}>
+            Browse corporate jobs →
+          </Link>
+          <Link href="/corporate/prepare" className={styles.cardLink}>
+            See learning paths →
+          </Link>
+        </div>
       </div>
 
       <div className={styles.actions}>
