@@ -9,6 +9,7 @@ import { createPublicJobsCache } from './lib/public-jobs-cache.js';
 import { createPublicPapersCache } from './lib/public-papers-cache.js';
 import { registerPublicRoutes } from './routes/public.js';
 import { registerPublicPapersRoutes } from './routes/papers.js';
+import { registerGovernmentPrepRoutes } from './routes/government-prep.js';
 import { registerMockTestRoutes } from './routes/mock-tests.js';
 import { handleMatch } from './routes/match.js';
 import { handleExplain } from './routes/explain.js';
@@ -36,6 +37,7 @@ import {
 } from './routes/exam-updates.js';
 import { registerEmailDigestRoute } from './email-digest/digest-route.js';
 import { registerImportStudyResourcesRoute } from './routes/import-study-resources.js';
+import { registerImportGovernmentPrepRoute } from './routes/import-government-prep.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerInterestsRoutes } from './routes/interests.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
@@ -60,6 +62,7 @@ import {
   registerRazorpayTestWebhook,
 } from './routes/razorpay-test-webhook.js';
 import { registerAdDraftRoutes } from './routes/ad-drafts.js';
+import { registerPrepProgressRoutes } from './routes/prep-progress.js';
 import { registerSavedJobsRoutes } from './routes/saved-jobs.js';
 import { createAuth, type AppAuth } from './auth/auth.js';
 import { readAuthConfig } from './auth/config.js';
@@ -149,6 +152,7 @@ export function buildApp(
     publicJobsCache?.readVisitorCounts,
   );
   registerPublicPapersRoutes(app, database, publicPapersCache);
+  registerGovernmentPrepRoutes(app, env, database);
   registerTypingPracticeRoutes(app, typingDatabase);
   registerTypingExamRoutes(app, examCatalogue);
   const config = auth ? null : readAuthConfig(env);
@@ -171,10 +175,12 @@ export function buildApp(
   registerImportMockTestsRoutes(app, env, adminDeps);
   registerExamUpdatesRoutes(app, env, database, adminDeps);
   registerImportStudyResourcesRoute(app, env, adminDeps?.database);
+  registerImportGovernmentPrepRoute(app, env, adminDeps?.database);
   registerEmailDigestRoute(app, env, adminDeps?.database);
   registerProfileRoutes(app, appAuth);
   registerInterestsRoutes(app, appAuth);
   registerSavedJobsRoutes(app, appAuth);
+  registerPrepProgressRoutes(app, appAuth);
   registerAdDraftRoutes(app, appAuth);
   registerAdCampaignRoutes(app, appAuth);
   registerAdminAdCampaignRoutes(app, appAuth, env);

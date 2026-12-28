@@ -37,6 +37,7 @@ model AuthUser {
   adDrafts      AdDraft[]
   adCampaigns   AdCampaign[]
   savedJobs     SavedJob[]
+  prepProgress  PrepProgress[]
   appliedJobs   AppliedJob[]
   typingAttempts TypingAttempt[]
   notificationDeliveries NotificationDelivery[]
@@ -320,6 +321,18 @@ model RecruitmentUpdatePost {
 model JobsListingRevision {
   singleton Boolean @id @default(true)
   revision  String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+}
+
+model PrepProgress {
+  authUserId String
+  authUser   AuthUser @relation(fields: [authUserId], references: [id], onDelete: Cascade)
+  // Catalogue imports replace content rows, and corporate stages share these keys.
+  courseId   String
+  itemId     String
+  done       Boolean
+  updatedAt  DateTime @updatedAt
+
+  @@id([authUserId, courseId, itemId])
 }
 
 // Account-owned saved jobs shortlist, independent of profile completion.
@@ -868,6 +881,78 @@ model MockQuestion {
   @@index([sourcePaperId])
   @@index([section, topic])
   @@index([examPaperId])
+}
+
+model GovernmentPrepTrack {
+  id              String                  @id
+  position        Int
+  names           Json
+  country         String
+  family          String
+  exam            String?
+  branch          String?
+  level           EducationLevel
+  aliases         String[]
+  published       Boolean
+  syllabusYear    Int
+  syllabusUrl     String
+  checkedOn       DateTime                @db.Date
+  practiceExamKey String?
+  paperExamKey    String?
+  orderNote       String
+  subjects        GovernmentPrepSubject[]
+}
+
+model GovernmentPrepSubject {
+  id               String                @id
+  trackId          String
+  track            GovernmentPrepTrack   @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  position         Int
+  key              String
+  title            String
+  marks            Int?
+  needs            String[]
+  syllabusUrl      String
+  practiceSections String[]
+  reading          Json
+  topics           GovernmentPrepTopic[]
+  videos           GovernmentPrepVideo[]
+
+  @@unique([trackId, key])
+}
+
+model GovernmentPrepTopic {
+  id        String                @id
+  subjectId String
+  subject   GovernmentPrepSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  position  Int
+  key       String
+  title     String
+  official  String?
+  practice  String[]
+  reading   Json
+  notes     Json?
+  videos    GovernmentPrepVideo[]
+
+  @@unique([subjectId, key])
+}
+
+// A SQL check requires exactly one parent per video.
+model GovernmentPrepVideo {
+  id        String                 @id
+  subjectId String?
+  subject   GovernmentPrepSubject? @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topicId   String?
+  topic     GovernmentPrepTopic?   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  position  Int
+  youtubeId String
+  title     String
+  language  String
+  minutes   Int
+  kind      String
+
+  @@unique([subjectId, youtubeId])
+  @@unique([topicId, youtubeId])
 }
 
 model StudyResource {

@@ -25,7 +25,7 @@ export async function generateMetadata({
   return publicPageMetadata({
     title: 'Prepare for a role',
     description:
-      'Pick a corporate role to see stages, videos, reading links, and practice checkpoints.',
+      'Pick a corporate role to see stages, videos, reading links and practice checkpoints, and track your progress.',
     pathname: '/corporate/prepare',
     origin: process.env.SITE_URL,
     robots: q ? { index: false, follow: true } : undefined,

@@ -83,6 +83,16 @@ input::placeholder {
   color: var(--on-accent);
   justify-content: space-between;
 }
+/* For a button that sits beside others instead of filling the row. */
+.button.button-auto {
+  width: auto;
+  justify-content: center;
+}
+/* A link styled as a main button keeps its own text colour. */
+a.button-primary,
+a.button-primary:hover {
+  color: var(--on-accent);
+}
 .button-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   box-shadow: var(--shadow-sm);

@@ -563,3 +563,155 @@
     width: 100%;
   }
 }
+
+/* Government preparation: one clear block for each topic. */
+.gov-prep-topic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(127, 127, 127, 0.25);
+}
+.gov-prep-topic h3,
+.gov-prep-topic p {
+  margin: 0;
+}
+.gov-prep-topic {
+  scroll-margin-top: 90px;
+  padding-bottom: 8px;
+}
+.gov-prep-topic > div {
+  width: 100%;
+}
+.gov-prep-topic .corp-prep-links a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gov-prep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.gov-notes h4 {
+  margin: 14px 0 4px;
+}
+.gov-notes h4:first-child {
+  margin-top: 0;
+}
+
+/* Course checklist: a round tick beside each topic, details under its name. */
+.gov-checklist {
+  list-style: none;
+  padding: 0;
+}
+.gov-checklist li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-top: 1px solid var(--line-subtle);
+  padding: 4px 0;
+  scroll-margin-top: 120px;
+}
+.gov-checklist li > details {
+  flex: 1;
+  min-width: 0;
+}
+.gov-checklist summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.gov-checklist summary::-webkit-details-marker {
+  display: none;
+}
+.gov-checklist summary > span:first-child {
+  flex: 1;
+}
+/* The open subject around a row would otherwise turn every arrow. */
+.corp-prep-stage .gov-checklist summary .corp-prep-chevron {
+  transform: none;
+}
+.corp-prep-stage .gov-checklist details[open] > summary .corp-prep-chevron {
+  transform: rotate(180deg);
+}
+.gov-tick {
+  margin-top: 8px;
+  cursor: pointer;
+}
+.gov-up-next,
+.gov-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gov-up-next {
+  color: var(--accent);
+}
+.gov-continue {
+  position: sticky;
+  top: 68px;
+  z-index: 2;
+  padding: 8px 0;
+  background: var(--page, var(--surface));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gov-notice {
+  font-size: 0.9rem;
+}
+.gov-notice button {
+  border: 0;
+  background: none;
+  padding: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* An empty ring until it is ticked, even inside an open subject. */
+.corp-prep-stage .gov-checklist .gov-tick:not(.corp-prep-circle-done) {
+  background: transparent;
+  border: 2px solid var(--line);
+}
+.gov-tick.corp-prep-circle-done {
+  border: 2px solid var(--accent);
+}
+
+/* The full syllabus, over the page. */
+.gov-syllabus {
+  width: min(44rem, 100% - 24px);
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 0 20px 20px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.gov-syllabus::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.gov-syllabus-close {
+  position: sticky;
+  top: 12px;
+  float: right;
+  margin-top: 12px;
+}
+.gov-syllabus h2 {
+  font-size: 1.1rem;
+  margin: 24px 0 0;
+}
+.gov-syllabus dt {
+  font-weight: 600;
+  margin-top: 16px;
+}
+.gov-syllabus dd {
+  margin: 4px 0 0;
+  line-height: 1.6;
+}

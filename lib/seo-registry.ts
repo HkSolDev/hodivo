@@ -16,6 +16,7 @@ export type SeoContentFamily =
   | 'jobs'
   | 'job-hubs'
   | 'corporate'
+  | 'exam-prep'
   | 'exam-updates'
   | 'papers'
   | 'mock-tests'
@@ -138,6 +139,26 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     indexNowEligible: true,
     googleIndexingApiEligible: false,
     notes: 'Individual corporate role preparation learning path.',
+  },
+  {
+    id: 'government-prepare-index',
+    pattern: '/prepare/government',
+    family: 'exam-prep',
+    indexable: true,
+    inSitemap: true,
+    indexNowEligible: true,
+    googleIndexingApiEligible: false,
+    notes: 'Published government courses. Noindex while there are none.',
+  },
+  {
+    id: 'government-prepare-detail',
+    pattern: '/prepare/government/[...path]',
+    family: 'exam-prep',
+    indexable: true,
+    inSitemap: true,
+    indexNowEligible: true,
+    googleIndexingApiEligible: false,
+    notes: 'One course: syllabus, progress tracker and practice.',
   },
   {
     id: 'corporate-saved',

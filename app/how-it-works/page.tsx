@@ -50,6 +50,16 @@ const WORKFLOW_STEPS: readonly WorkflowStep[] = [
   },
   {
     number: '04',
+    title: 'Prepare and track your progress',
+    summary:
+      'Follow a government exam syllabus topic by topic or a corporate role stage by stage, and tick off what you finish. Sign in to keep it across devices.',
+    actions: [
+      { href: '/prepare/government', label: 'Government exams →' },
+      { href: '/corporate/prepare', label: 'Corporate roles →' },
+    ],
+  },
+  {
+    number: '05',
     title: 'Verify directly on the official notice',
     summary:
       'Every listing points back to official board announcements and PDFs. Incomplete or conditional fields always prompt you to verify before applying.',
