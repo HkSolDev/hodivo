@@ -60,7 +60,7 @@ def run_publishing(args):
         run_main([*args, "--publish"])
 
 
-from services.ai.corporate import rotation, workday
+from services.ai.corporate import directory, rotation, workday
 
 
 class RunnerFallbackTests(unittest.TestCase):
@@ -1194,6 +1194,26 @@ class WorkdayTests(unittest.TestCase):
         self.assertIsNone(rotation.find_board(page, ("acme",), rotation.initials("Acme")))
         eu = '<a href="https://job-boards.eu.greenhouse.io/autotrader/jobs/1">x</a>'
         self.assertEqual(rotation.find_board(eu, ("autotrader",)), ("greenhouse", "autotrader"))
+
+
+class DirectoryTests(unittest.TestCase):
+    def find(self, rows, home):
+        entry = lambda name, url: {"name": name, "careersUrl": url, "source": "page", "board": "b",
+                                   "domains": [url.split("/")[2].removeprefix("www.")]}
+        return directory.find("IT", "Milan", {"https://known.it/jobs"}, 3, listed=lambda *_: list(rows),
+                              fetch=lambda url, domains: (home, url), verify=lambda c: c, entry=entry,
+                              shuffle=lambda _: None)
+
+    def test_careers_page_comes_from_the_firms_own_home_page(self):
+        home = '<a href="/about">About</a><a href="/lavora-con-noi">Lavora con noi</a>'
+        found = self.find([("Kartell", "http://www.kartell.it/"), ("Known", "https://known.it/")], home)
+        self.assertEqual([c["careersUrl"] for c in found], ["https://www.kartell.it/lavora-con-noi"])
+        self.assertEqual(self.find([("Kartell", "https://kartell.it/")], '<a href="/about">About</a>'), [])
+        self.assertEqual(self.find([("Acme Holding", "https://other.it/")], home), [])
+
+    def test_reads_the_query_answer(self):
+        body = json.dumps({"results": {"bindings": [{"cLabel": {"value": "Edison"}, "site": {"value": "https://edison.it"}}]}})
+        self.assertEqual(directory.companies("IT", "Milan", request=lambda url: body), [("Edison", "https://edison.it")])
 
 
 class DeadListingTests(unittest.TestCase):

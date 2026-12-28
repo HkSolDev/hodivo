@@ -15,7 +15,7 @@ from services.ai.corporate.checks import apply_url_matches_job, check_job, poste
 from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
 from services.ai.corporate.feed import USER_AGENT, fetch_board
 from services.ai.corporate.pages import UnmatchedLargePage, job_posting, list_jobs
-from services.ai.corporate import rotation
+from services.ai.corporate import directory, rotation
 from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
 from services.ai.corporate.runners import RunnerPool
 
@@ -162,6 +162,13 @@ def rotation_companies(cities_per_run, per_city):
             new, failed = [], True
         if city:  # only city searches move the cursor
             searched.append(not failed)
+        if city:  # a second source that needs no AI, listed first so the search's finds stay newest
+            try:
+                extra = directory.find(country, city, known | {c["careersUrl"] for c in new}, per_city)
+                listed.extend(extra)
+                print(f"{place}, {country}: {len(extra)} more from Wikidata")
+            except Exception as err:
+                print(f"{place}: Wikidata failed ({err})")
         listed.extend(new)
         write_json_atomic(DISCOVERED_PATH, discovered)
         print(f"{place}, {country}: {len(new)} new employers, {len(listed)} known")

@@ -27,6 +27,8 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
    - takes the next 4 cities of this time slot (`cities.json`);
    - asks the AI for employers hiring in each city, then once for each of those
      countries (`rotation.py`);
+   - without AI, takes up to 3 more firms per city from Wikidata and finds the
+     careers link on their own home page (`directory.py`);
    - opens each employer's own careers page; uses its Greenhouse, Workable,
      Lever, Ashby, Recruitee or Workday board only if the page links to it;
    - reads every known feed whose careers page still links to it (filtered to our places) and this run's company
