@@ -12,7 +12,7 @@
       "branch": "electrical",
       "level": "BACHELORS",
       "aliases": ["gate ee", "gate electrical"],
-      "published": false,
+      "published": true,
       "syllabus": {
         "year": 2027,
         "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf",
@@ -32,7 +32,22 @@
               "key": "linear-algebra",
               "title": "Linear Algebra",
               "official": "Linear Algebra: Matrix Algebra, Systems of linear equations, Eigen values, Eigen vectors.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "R1Z5psyEKRc",
+                  "title": "GATE 2027 🔥 Complete Linear Algebra in One Shot | Engineering Mathematics by Vishal Sir",
+                  "language": "hi-en",
+                  "minutes": 593,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "TLRiju0jFEI",
+                  "title": "Engineering Mathematics | Linear Algebra (Matrices) | GATE 2023 | For All Branches",
+                  "language": "en",
+                  "minutes": 255,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["engineering-mathematics--linear-algebra"],
               "reading": [],
               "notes": {
@@ -54,7 +69,29 @@
               "key": "calculus",
               "title": "Calculus",
               "official": "Calculus: Mean value theorems, Theorems of integral calculus, Evaluation of definite and improper integrals, Partial Derivatives, Maxima and minima, Multiple integrals, Fourier series, Vector identities, Directional derivatives, Line integral, Surface integral, Volume integral, Stokes’s theorem, Gauss’s theorem, Divergence theorem, Green’s theorem.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "tXVHu4Vz1SI",
+                  "title": "Engineering Mathematics | Basic Single Variable Calculus | GATE 2023",
+                  "language": "en",
+                  "minutes": 272,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "_hhDtoFZ-kQ",
+                  "title": "Engineering Mathematics | Basic Multi Variable Calculus in One Shot | GATE 2023",
+                  "language": "en",
+                  "minutes": 219,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "tSj61BmlUAU",
+                  "title": "Engineering Mathematics 10 | Vector Calculus | ME, CE, CH, EE, ECE, IN | GATE 2027 Preparation",
+                  "language": "hi-en",
+                  "minutes": 158,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["engineering-mathematics--calculus"],
               "reading": [],
               "notes": {
@@ -76,7 +113,22 @@
               "key": "differential-equations",
               "title": "Differential Equations",
               "official": "Differential Equations: First order equations (linear and nonlinear), Higher order linear differential equations with constant coefficients, Method of variation of parameters, Cauchy’s equation, Euler’s equation, Initial and boundary value problems, Partial Differential Equations, Method of separation of variables.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "DzsRagjTovE",
+                  "title": "GATE 2023 Engineering Mathematics | Differential Equations in One Shot | GATE & ESE 2023 Preparation",
+                  "language": "en",
+                  "minutes": 126,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "DgvQzfLpaTY",
+                  "title": "Separation of Variables Method | Partial Differential Equation | Example  & Concepts  by GP Sir",
+                  "language": "hi-en",
+                  "minutes": 9,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["engineering-mathematics--differential-equations"],
               "reading": [],
               "notes": {
@@ -101,7 +153,22 @@
               "key": "complex-variables",
               "title": "Complex Variables",
               "official": "Complex Variables: Analytic functions, Cauchy’s integral theorem, Cauchy’s integral formula, Taylor series, Laurent series, Residue theorem, Solution integrals.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "OAjqT36jdEM",
+                  "title": "Functions of Complex Variables | Engineering Mathematics for GATE 2024 | BYJU'S GATE",
+                  "language": "en",
+                  "minutes": 169,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "CIY7todr8e8",
+                  "title": "Engineering Mathematics 12 | Complex Analysis | ME, CE, CH, EE, ECE, IN | GATE 2027 Preparation",
+                  "language": "hi-en",
+                  "minutes": 136,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["engineering-mathematics--complex-variables"],
               "reading": [],
               "notes": {
@@ -120,7 +187,22 @@
               "key": "probability-and-statistics",
               "title": "Probability and Statistics",
               "official": "Probability and Statistics: Sampling theorems, Conditional probability, Mean, Median, Mode, Standard Deviation, Random variables, Discrete and Continuous distributions, Poisson distribution, Normal distribution, Binomial distribution, Correlation analysis, Regression analysis.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "MOYnKrMYScg",
+                  "title": "Probability for GATE 2026 | Complete One-Shot Revision Class by Vishal Soni Sir (All Branches)",
+                  "language": "hi-en",
+                  "minutes": 406,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "dEKzlYKbogo",
+                  "title": "Correlation and Regression | Engineering Mathematic for GATE | GATE 2023 Exam | BYJU'S GATE",
+                  "language": "en",
+                  "minutes": 93,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [
                 "engineering-mathematics--probability-and-statistics"
               ],
@@ -158,7 +240,36 @@
               "key": "network-elements",
               "title": "Network elements",
               "official": "Network Elements: Ideal voltage and current sources, dependent sources, R, L, C, M elements;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "M1-W1VTeEa0",
+                  "title": "Lec-02 | Basic of Network Analysis and Network Elements | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 133,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "hM7P_Wvo1q0",
+                  "title": "Lec-03 | Network Elements Part-01 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 122,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "kxcqDe0gcLo",
+                  "title": "Lec-04 | Network Elements Part-01 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 125,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "88d62PeqrL0",
+                  "title": "2. Voltage and Current Sources - Ideal & Practical with diagrams |BEE|",
+                  "language": "en",
+                  "minutes": 13,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -167,7 +278,22 @@
               "key": "solution-methods",
               "title": "Solution methods",
               "official": "Network solution methods: KCL, KVL, Node and Mesh analysis;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "lxU3M8EHyRs",
+                  "title": "Lec-05 | Kirchoff's Laws & Nodal and Mesh Analysis | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 130,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "X_Rawy4J5JM",
+                  "title": "Simple Techniques to Solve Electrical Circuits | Network Theory | GATE EE/ECE/IN 2023 | BYJU'S GATE",
+                  "language": "en",
+                  "minutes": 71,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -176,16 +302,81 @@
               "key": "network-theorems",
               "title": "Network theorems",
               "official": "Network Theorems: Thevenin’s, Norton’s, Superposition and Maximum Power Transfer theorem;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "VxkMMwDhzjc",
+                  "title": "Lec-09 | DC Network Theorems Part-01 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 122,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "sZPQ9s8-DqM",
+                  "title": "Lec-10 | DC Network Theorems Part-02 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 118,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": ["electric-circuits--maximum-power-transfer"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "GATE EE notes: network theorems",
+                  "source": "Engineering Devotion",
+                  "url": "https://www.engineeringdevotion.com/gate_ee/notes/circuits-network-theorems.html"
+                }
+              ],
               "notes": null
             },
             {
               "key": "ac-and-dc-response",
               "title": "AC and DC response",
               "official": "Transient response of DC and AC networks, sinusoidal steady-state analysis, resonance, two port networks,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "qMzvcANtEmo",
+                  "title": "Lec-13 | First Order Circuits Part-01 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 123,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "8UZ5raohzpQ",
+                  "title": "Lec-16 | Second Order Circuits | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 127,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "R_gvIkOtkug",
+                  "title": "Lec-22 | Resonance Part-01 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 125,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Jz-PLqgr410",
+                  "title": "GATE & ESE 2022 Concept Series | AC Transients | EE | By: Kiran Kumar Sir | MADE EASY Faculty",
+                  "language": "en",
+                  "minutes": 45,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "GYN4z4cD2S8",
+                  "title": "GATE 2026 | NETWORK  GATE Full Syllabus Maha Revision | 8-10 Marks One-Shot | Vishal Soni Sir",
+                  "language": "hi-en",
+                  "minutes": 601,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "pgBchZKaawQ",
+                  "title": "Network Theory 11 : AC Circuit | GATE 2027 ECE, EE, IN | GATE 2027 Preparation",
+                  "language": "hi-en",
+                  "minutes": 62,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": ["electric-circuits--steady-state-ac-analysis"],
               "reading": [],
               "notes": null
@@ -194,7 +385,36 @@
               "key": "three-phase-and-power",
               "title": "Three phase and power",
               "official": "balanced three phase circuits, star-delta transformation, complex power and power factor in AC circuits.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "gM38ByIORrs",
+                  "title": "Lec-31 | Three Phase Circuits Part-1 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 119,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wf4WX4vpxg0",
+                  "title": "Lec-32 | Three Phase Circuits Part-2 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 100,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "RRW4DToSaFM",
+                  "title": "Lec-20 | Phasor Diagram & Power in AC Circuits Part-01 | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 147,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "KvuoMFTco3w",
+                  "title": "Lecture 55: Star-Delta and Delta-Star Transformation",
+                  "language": "en",
+                  "minutes": 35,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -215,7 +435,36 @@
               "key": "electric-fields",
               "title": "Electric fields",
               "official": "Coulomb's Law, Electric Field Intensity, Electric Flux Density, Gauss's Law, Divergence, Electric field and potential due to point, line, plane and spherical charge distributions,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "87RlzWlPcxU",
+                  "title": "Properties of Charge & Coulomb's Law | Lec 7 | EMFT (EE) | Crash Course | GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 88,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "pOVCiU6PCMg",
+                  "title": "Electric Field Intensity of Charge Distributions | Lec 8 | EMFT (EE) | Crash Course | GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 87,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "CBlBTAwC59Q",
+                  "title": "Electric Flux & Gauss Law | Lec 9 | EMFT (EE) | Crash Course | Surgical Strike On GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 73,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "xnSc_OWpCuY",
+                  "title": "2. Electric Fields",
+                  "language": "en",
+                  "minutes": 73,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["electromagnetic-theory--electrostatic-fields"],
               "reading": [],
               "notes": null
@@ -224,7 +473,29 @@
               "key": "dielectrics-and-capacitance",
               "title": "Dielectrics and capacitance",
               "official": "Effect of dielectric medium, Capacitance of simple configurations,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "ELx9H3SVB0o",
+                  "title": "Capacitor - 1 | Lec 13 | EMFT (EE) | Crash Course | Surgical Strike On GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 103,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "rUq5LJneghI",
+                  "title": "Capacitor - 2 | Lec 14 | EMFT (EE) | Crash Course | Surgical Strike On GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 128,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "OqFIoE8algg",
+                  "title": "Electrostatics 16:  Capacitors 2 Capacitance, Dielectric & Combinations | IIT Jam/Gate/Net/Jest/TIFR",
+                  "language": "en",
+                  "minutes": 62,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -233,7 +504,43 @@
               "key": "magnetic-fields-and-induction",
               "title": "Magnetic fields and induction",
               "official": "Biot‐Savart’s law, Ampere’s law, Curl, Faraday’s law, Lorentz force, Inductance,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "XCyyjkdZwKg",
+                  "title": "Magnetic Field & Biot Savart Law | Lec 16 | EMFT (EE) | Crash Course",
+                  "language": "hi-en",
+                  "minutes": 63,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "gdx78XEBjew",
+                  "title": "Magnetic Flux | Lec 17 | EMFT (EE) | Crash Course | Surgical Strike On GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "8wwZaF9GgjY",
+                  "title": "Time Varying Field - 1 | Lec 19 | EMFT (EE) | Crash Course | GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 150,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "nGQbA2jwkWI",
+                  "title": "8.02x - Lect 16 - Electromagnetic Induction, Faraday's Law, Lenz Law, SUPER DEMO",
+                  "language": "en",
+                  "minutes": 51,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "f6IihlphW9E",
+                  "title": "Boundary Conditions on Magnetic Field | Lec 18 | EMFT (EE) | Crash Course | GATE/ESE 2022",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": ["electromagnetic-theory--time-varying-fields"],
               "reading": [],
               "notes": null
@@ -242,7 +549,43 @@
               "key": "magnetic-circuits",
               "title": "Magnetic circuits",
               "official": "Magnetomotive force, Reluctance, Magnetic circuits, Self and Mutual inductance of simple configurations.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "b6qY_hvdfO8",
+                  "title": "GATE CLASS 2024-ELECTRICAL ENGINEERING-SELF MUTUAL INDUCTANCE OF SIMPLE CONFIGURATIONS-Mr.ALEX PRABU",
+                  "language": "en",
+                  "minutes": 15,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "PYqnBiQF8xg",
+                  "title": "Introduction to Magnetic Circuits | NEEV Batch | Basic Electrical Engineering | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 69,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Ax5BbP8yEtw",
+                  "title": "L-02 | EMFT | Magnetism and Magnetic Circuits | Crash Course for RRB & SSC JE | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 105,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "74iw1BGp_ig",
+                  "title": "ONE SHOT REVISION MAGNETIC CIRCUITS | FULL CONCEPT REVISED | FINAL REVISION Basic Electrica lEngg.",
+                  "language": "hi-en",
+                  "minutes": 45,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "5rp33qf6qPk",
+                  "title": "Maharevision of EMFT | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 240,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -263,7 +606,29 @@
               "key": "signals-and-lti-systems",
               "title": "Signals and LTI systems",
               "official": "Representation of continuous and discrete time signals, shifting and scaling properties, linear time invariant and causal systems,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "YTp36eNUfBE",
+                  "title": "GATE 2027 SIGNALS ONE SHOT (Part-02)🔥 | Basic to Advanced | Vishal Soni Sir | EE/ECE/IN",
+                  "language": "hi-en",
+                  "minutes": 211,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "VF2sTn-gjvE",
+                  "title": "GATE 2027 SYSTEMS ONE SHOT 🔥 | Basic to Advanced | Vishal Soni Sir | EE/ECE/IN",
+                  "language": "hi-en",
+                  "minutes": 708,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "kPzNe4D8rTU",
+                  "title": "Signals and Systems | LTI System and Its Properties in One Shot | GATE 2023",
+                  "language": "en",
+                  "minutes": 121,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [
                 "signals-and-systems--introduction-of-c-t-and-d-t-signals",
                 "signals-and-systems--linear-time-invariant-systems"
@@ -275,7 +640,29 @@
               "key": "fourier-series-and-sampling",
               "title": "Fourier series and sampling",
               "official": "Fourier series representation of continuous and discrete time periodic signals, sampling theorem,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "Sbh8WhjrhWM",
+                  "title": "GATE 2027 FOURIER SERIES ONE SHOT 🔥 | Basic to Advanced | Vishal Soni Sir | EE/ECE/IN",
+                  "language": "hi-en",
+                  "minutes": 713,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "l6o9Vn7mFkM",
+                  "title": "GATE 2027 SAMPLING ONE SHOT 🔥 | Basic to Advanced | Vishal Soni Sir | EE/ECE/IN",
+                  "language": "hi-en",
+                  "minutes": 643,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "2VPDca6Xaz4",
+                  "title": "Signals and systems 05 : Sampling & Sampling Theorem One Shot | EE, ECE & IN | GATE 2027 Preparation",
+                  "language": "en",
+                  "minutes": 90,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [
                 "signals-and-systems--fourier-series",
                 "signals-and-systems--sampling"
@@ -287,7 +674,36 @@
               "key": "fourier-laplace-and-z-transforms",
               "title": "Fourier, Laplace and Z transforms",
               "official": "Applications of Fourier Transform for continuous and discrete time signals, Laplace Transform and Z transform.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "mtnwt2R1e28",
+                  "title": "GATE 2027 FOURIER TRANSFORM ONE SHOT 🔥 | Basic to Advanced | Vishal Soni Sir | EE/ECE/IN",
+                  "language": "hi-en",
+                  "minutes": 714,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "W3a2J0rFkac",
+                  "title": "GATE 2027 LAPLACE TRANSFORM ONE SHOT 🔥 | Basic to Advanced | Vishal Soni Sir | EE/ECE/IN",
+                  "language": "hi-en",
+                  "minutes": 618,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "j9Fo8r-xlmg",
+                  "title": "Z Transform - 1 | Signal & System | L:9 | Free GATE 2021 Crash Course | Vishal Soni",
+                  "language": "hi-en",
+                  "minutes": 74,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "1QmwdekLLcA",
+                  "title": "Signals and Systems 08: Z-Transform (One Shot) | EE, ECE, IN | GATE 2027 Preparation",
+                  "language": "en",
+                  "minutes": 122,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [
                 "signals-and-systems--fourier-transform",
                 "signals-and-systems--laplace-transform",
@@ -300,7 +716,22 @@
               "key": "rms-and-average-values",
               "title": "RMS and average values",
               "official": "R.M.S. value, average value calculation for any general periodic waveform.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "ClD1yceFQ_E",
+                  "title": "Average and RMS Value Calculation | Lec 4 | Signals and Systems | GATE/ESE 2022 | Ashu Sir",
+                  "language": "en",
+                  "minutes": 124,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "x9wQVSrFK3A",
+                  "title": "Lec-08 | Average and RMS Values | Network Analysis | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 100,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -321,7 +752,22 @@
               "key": "modelling-and-block-diagrams",
               "title": "Modelling and block diagrams",
               "official": "Mathematical modelling and representation of systems, Feedback principle, transfer function, Block diagrams and Signal flow graphs,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "e5NnDpx2ZfI",
+                  "title": "Block Diagram and Time Response | Lec 1 | Control System | Naukari Special 2.0 | Vishal Soni",
+                  "language": "hi-en",
+                  "minutes": 42,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "l8NRwTAYraM",
+                  "title": "Lecture 3.1 | Mathematical Models, Transfer Functions, and Block Diagrams",
+                  "language": "en",
+                  "minutes": 24,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [
                 "control-systems--mathematical-models-of-physical-systems",
                 "control-systems--feedback-characteristics-of-control-systems"
@@ -333,7 +779,50 @@
               "key": "time-response-and-stability",
               "title": "Time response and stability",
               "official": "Transient and Steady‐state analysis of linear time invariant systems, Stability analysis using Routh-Hurwitz and Nyquist criteria,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "fYzKWhNo0PI",
+                  "title": "Routh Criteria and Root Locus | Lec 2 | Control System | Naukari Special 2.0 | Vishal Soni",
+                  "language": "hi-en",
+                  "minutes": 43,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "lmB42yw8dWc",
+                  "title": "Control System 05 | Routh Hurwitz Criteria | ECE, EE & IN | GATE Crash Course",
+                  "language": "en",
+                  "minutes": 172,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "uLCUoYd5j-g",
+                  "title": "Struggling with Nyquist? | EC/EE/IN | Game Over in Single Video | Sonal Sir",
+                  "language": "en",
+                  "minutes": 113,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "ZwPJsI9nufs",
+                  "title": "Steady State Analysis For Accuracy | Control System 03 | ECE, EE, IN | GATE 2027 Preparation",
+                  "language": "en",
+                  "minutes": 39,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "NbHzx2gTkWE",
+                  "title": "Control System 03 | Time Response Analysis | EE / ECE / IN | GATE 2025 Crash Course",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "GRn0tn8hAzw",
+                  "title": "L04 Revision of Control System | Time Response Analysis | GATE 2026 #umeshdhande",
+                  "language": "hi-en",
+                  "minutes": 161,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": [
                 "control-systems--time-response-analysis",
                 "control-systems--stability"
@@ -345,7 +834,50 @@
               "key": "frequency-plots-and-controllers",
               "title": "Frequency plots and controllers",
               "official": "Bode plots, Root loci, Lag, Lead and Lead‐Lag compensators; P, PI and PID controllers;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "7MaewODdvbQ",
+                  "title": "Lec-22 | Root Locus Diagram Part-01 | Control Systems | GATE 2027 | Ankit Goyal | One Man Army",
+                  "language": "en",
+                  "minutes": 105,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "WxQPmxpEwR8",
+                  "title": "Control System 09 | Bode Plot - 1 | EE, ECE & IN | GATE Crash Course",
+                  "language": "hi-en",
+                  "minutes": 127,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "xLhvil5sDcU",
+                  "title": "What are Lead Lag Compensators? An Introduction.",
+                  "language": "en",
+                  "minutes": 11,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "D1YVi3moAOM",
+                  "title": "Controllers - 1 | Control Systems | Lec 69 | GATE EE/ECE 2021 Exam | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 60,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "H25oNb-XlUw",
+                  "title": "Control System 07 | Frequency Response And Polar Plot  | EE / ECE / IN | GATE 2025 Crash Course",
+                  "language": "hi-en",
+                  "minutes": 119,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "26byqkOftgY",
+                  "title": "Control System One Shot | Maha Revision | EE, ECE & IN | Mission GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 506,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": ["control-systems--frequency-response-analysis"],
               "reading": [],
               "notes": null
@@ -354,7 +886,22 @@
               "key": "state-space",
               "title": "State space",
               "official": "State space model, Solution of state equations of LTI systems.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "sxHdiu4oXjA",
+                  "title": "Solution of State Equation Controllability & Observability in State Space | L 41 | Control system",
+                  "language": "en",
+                  "minutes": 91,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "0zuJbbz7nNg",
+                  "title": "Control System 16 | State Space Analysis - 1 | EE, ECE & IN | GATE Crash Course",
+                  "language": "hi-en",
+                  "minutes": 137,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["control-systems--state-variable-analysis"],
               "reading": [],
               "notes": null
@@ -375,7 +922,36 @@
               "key": "transformers",
               "title": "Transformers",
               "official": "Single phase transformer: equivalent circuit, phasor diagram, open circuit and short circuit tests, regulation and efficiency; Three-phase transformers: connections, vector groups, parallel operation; Auto-transformer,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "O2Q4ouJTdAw",
+                  "title": "Transformers (Part - 1) | Electrical Machines | GATE 2023 | Ankit Goyal #gate_2023",
+                  "language": "hi-en",
+                  "minutes": 165,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "bzh2GvV2W_A",
+                  "title": "Transformers (Part - 2) | Electrical Machines | GATE 2023 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 168,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "jkBuH-TR6DA",
+                  "title": "Lec-01 | Transformers - 01 | Electrical Machines | One Shot PYQ Discussion | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 142,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "FrYr6125zCo",
+                  "title": "L15: Phasor Diagram of Transformer | Electrical Machines | GATE/ESE 2022 | Ashu Sir",
+                  "language": "en",
+                  "minutes": 140,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["electrical-machines--transformers"],
               "reading": [],
               "notes": null
@@ -384,7 +960,15 @@
               "key": "energy-conversion",
               "title": "Energy conversion",
               "official": "Electromechanical energy conversion principles;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "j_4jvMwIla0",
+                  "title": "Electromechanical Energy Conversion -1 | Electrical Machines | Lec 37 | GATE/ESE | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 55,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -393,7 +977,36 @@
               "key": "dc-machines",
               "title": "DC machines",
               "official": "DC machines: separately excited, series and shunt, motoring and generating mode of operation and their characteristics, speed control of dc motors;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "SCABZ_DBQ-U",
+                  "title": "DC Machines - 1 | Electrical Machines | Marathon Session | GATE 2023 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 124,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "LvcNy7qbOr4",
+                  "title": "DC Machines - 2 | Electrical Machines | Marathon Session | GATE 2023 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 110,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Z1u6nAg43Do",
+                  "title": "DC Machines - 3 | Electrical Machines | Marathon Session | GATE 2023 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 104,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "zaQTpsUqb94",
+                  "title": "Electrical Machine 17 | Separately l Shunt l Series l Compound l DC Machine l EE | GATE Crash Course",
+                  "language": "en",
+                  "minutes": 198,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["electrical-machines--dc-machines"],
               "reading": [],
               "notes": null
@@ -402,7 +1015,50 @@
               "key": "induction-machines",
               "title": "Induction machines",
               "official": "Three-phase induction machines: principle of operation, types, performance, torque-speed characteristics, no-load and blocked-rotor tests, equivalent circuit, starting and speed control; Operating principle of single-phase induction motors;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "GOEo0By4hqk",
+                  "title": "Lec-08 | ⁠Induction Machines - 01 | Electrical Machines | One Shot PYQ Discussion | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 135,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "8CL3AwGGoaY",
+                  "title": "Lec-09 | ⁠Induction Machines - 02 | Electrical Machines | One Shot PYQ Discussion | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 99,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "KAXKrwjPvWo",
+                  "title": "Electrical Machine 04 : Three Phase Induction Machine | GATE 2027 EE & IN Preparation",
+                  "language": "hi-en",
+                  "minutes": 125,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "BFWPjyLZ4n0",
+                  "title": "\"महा Marathon🔥| Induction Machine | GATE 2025 | एक ही बार में Complete करा दिया | By Mayank Sir",
+                  "language": "hi",
+                  "minutes": 163,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "gHzlhSJSsIk",
+                  "title": "Mission 60 | Class 1: Induction Machines | GATE 2027 EE",
+                  "language": "hi-en",
+                  "minutes": 237,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "83R6A2zaF74",
+                  "title": "Mission 60 | Class 2: Induction Machines 2 | GATE 2027 EE",
+                  "language": "hi-en",
+                  "minutes": 241,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": [
                 "electrical-machines--three-phase-induction-machines",
                 "electrical-machines--single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system"
@@ -414,7 +1070,50 @@
               "key": "synchronous-machines",
               "title": "Synchronous machines",
               "official": "Synchronous machines: cylindrical and salient pole machines, performance and characteristics, regulation and parallel operation of generators, starting of synchronous motors;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "weBxIyHpAOs",
+                  "title": "Lec-06 | Synchronous Machines - 01 | Electrical Machines | One Shot PYQ Discussion | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 111,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "6tXLq1uz17s",
+                  "title": "Lec-07 | Synchronous Machines - 02 | Electrical Machines | One Shot PYQ Discussion | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 97,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "nLhr6_aEzf4",
+                  "title": "Introduction of Cylindrical & Salient Rotor Alternators Concept | KN Rao for GATE",
+                  "language": "en",
+                  "minutes": 22,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "rnehcEm07Fk",
+                  "title": "Voltage Regulation | Electrical Machines | Lec 19 | GATE/ESE (EE, ECE) | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 77,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "jceJYRkn6ts",
+                  "title": "Starting of Synchronous Motor | Lec 85 | Synchronous Motor - 2 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 26,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "_Qzryx-Qx8g",
+                  "title": "Synchronous Machines | One Shot Session Series | GATE 2024 | Ankit Goyal | One Man Army",
+                  "language": "hi-en",
+                  "minutes": 177,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": ["electrical-machines--synchronous-machines"],
               "reading": [],
               "notes": null
@@ -423,7 +1122,22 @@
               "key": "losses-and-efficiency",
               "title": "Losses and efficiency",
               "official": "Types of losses and efficiency calculations of electric machines.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "iwoivMyoDNQ",
+                  "title": "66. EFFICIENCY & LOSSES IN DC MACHINES | Basic Electrical Engg. by Ranjan Rai Sir",
+                  "language": "en",
+                  "minutes": 56,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "qv9uu6GFCP4",
+                  "title": "Electrical Machines | Lec 17 | Losses & Efficiency (Part 1) | GATE Electrical Engineering",
+                  "language": "hi-en",
+                  "minutes": 62,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -444,61 +1158,262 @@
               "key": "generation-and-transmission",
               "title": "Generation and transmission",
               "official": "Basic concepts of electrical power generation, AC and DC transmission concepts, Models and performance of transmission lines and cables,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "kJXs6n2VJew",
+                  "title": "PSA: L01 - Transmission Line Parameters | Brahmastra Batch | GATE 2023 |#ankit_goyal #gate2023 #psa",
+                  "language": "hi-en",
+                  "minutes": 136,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "sUCc3_3smoU",
+                  "title": "PSA: L03 - Short and Medium Transmission Line | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 133,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "qLam3qIgsKg",
+                  "title": "PSA: L04 - Long Transmission Line and Surges | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 115,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "WK8DmdNo2hE",
+                  "title": "HVDC | Lec 38 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 52,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power System Analysis course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/117105140"
+                }
+              ],
               "notes": null
             },
             {
               "key": "economic-dispatch-and-compensation",
               "title": "Economic dispatch and compensation",
               "official": "Economic Load Dispatch (with and without considering transmission losses), Series and shunt compensation,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "iDVOrxwyHRU",
+                  "title": "PSA: L14 - Power System Economics|| Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 77,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ihtLnT_MIL8",
+                  "title": "Lec-02 | Economic Load Dispatch & Load Flow Analysis | Power Systems | One Shot PYQ Discussion",
+                  "language": "hi-en",
+                  "minutes": 186,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "pXxNxWWJKGU",
+                  "title": "GATE CLASS 2025 - POWER SYSTEMS - SERIES AND SHUNT COMPENSATION - Mr.K.VIJAYAKUMAR - S.A.E.C",
+                  "language": "en",
+                  "minutes": 18,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["power-systems--generating-power-stations"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Economic load dispatch",
+                  "source": "IIT Patna",
+                  "url": "https://www.iitp.ac.in/~siva/2024/ee381/Economic_Load_Dispatch.pdf"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Economic dispatch and optimal power flow",
+                  "source": "NPTEL",
+                  "url": "https://archive.nptel.ac.in/content/storage2/courses/108106022/LECTURE%207.pdf"
+                }
+              ],
               "notes": null
             },
             {
               "key": "distribution-and-per-unit",
               "title": "Distribution and per unit",
               "official": "Electric field distribution and insulators, Distribution systems, Per‐unit quantities,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "miCJ5f5Z_GA",
+                  "title": "PSA: L05 - Voltage Control and OH Insulators | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 132,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "BTeStuJswtY",
+                  "title": "Lec-01 | Transmission and Distribution | Power Systems | One Shot PYQ Discussion | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 315,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "HI5xq0EdpeA",
+                  "title": "Per Unit System | Electrical Machines | Lec 7 | GATE & ESE (EE, ECE) | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 48,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power System Analysis course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/117105140"
+                }
+              ],
               "notes": null
             },
             {
               "key": "load-flow-and-control",
               "title": "Load flow and control",
               "official": "Bus admittance matrix, Gauss- Seidel and Newton-Raphson load flow methods, Voltage and Frequency control, Power factor correction,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "nS-FXiDLcBY",
+                  "title": "PSA: L07 - Matrices and Load Flow Analysis | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "47nR_IIDeLs",
+                  "title": "Load Frequency Control | Lec 30 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 53,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["power-systems--load-flow-studies"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power System Analysis course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/117105140"
+                }
+              ],
               "notes": null
             },
             {
               "key": "faults",
               "title": "Faults",
               "official": "Symmetrical components, Symmetrical and unsymmetrical fault analysis,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "ZJe0MUhGDEc",
+                  "title": "PSA: L09 - Symmetrical Fault Analysis | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 120,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "6rqLzn4gZm4",
+                  "title": "Lec-03 | Fault Analysis | Power Systems | One Shot PYQ Discussion | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 207,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Z51mNqBOOnA",
+                  "title": "Unsymmetrical Fault Analysis | Lec 51 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 64,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power System Analysis course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/117105140"
+                }
+              ],
               "notes": null
             },
             {
               "key": "protection",
               "title": "Protection",
               "official": "Principles of over‐ current, differential, directional and distance protection; Circuit breakers,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "HVplsaHlEBk",
+                  "title": "PSA: L13 - Protective Relays | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 158,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "ia8gATWtXmk",
+                  "title": "PSA: L12 - Circuit Breakers | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 107,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "O8xx9RY6uhQ",
+                  "title": "Distance and Differential Relays | Protection and Load Flow Analysis | Lec 67 | Power Systems",
+                  "language": "en",
+                  "minutes": 52,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["power-systems--switch-gear-and-protection"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power System Protection course",
+                  "source": "NPTEL, IIT Bombay",
+                  "url": "https://nptel.ac.in/courses/108101039"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Power System Protection course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105167"
+                }
+              ],
               "notes": null
             },
             {
               "key": "stability",
               "title": "Stability",
               "official": "System stability concepts, Equal area criterion.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "P6IJ2GIYqkM",
+                  "title": "PSA: L11 -Power System Stability | Brahmastra Batch | GATE 2023 #ankit_goyal #gate2023",
+                  "language": "hi-en",
+                  "minutes": 150,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "P-Rhrjmqn8I",
+                  "title": "Equal Area Criteria | Lec 57 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 72,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
               "reading": [],
               "notes": null
@@ -519,48 +1434,288 @@
               "key": "diode-circuits",
               "title": "Diode circuits",
               "official": "Simple diode circuits: clipping, clamping, rectifiers;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "ZcWP4r6vQdg",
+                  "title": "L-01 | Analog Electronics & Modelling of Diode | Analog Electronics | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 91,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "DvkcklppbJk",
+                  "title": "L-03 | Diode Circuits: Clippers Part-01 | Analog Electronics | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 108,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "0O0s4vGYuGE",
+                  "title": "L-06 | Diode Circuits: Clampers and Voltage Multipliers Part-01 | Analog Electronics | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 124,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "KBgC-jxAHUY",
+                  "title": "L-08 | Diode Circuits: Rectifiers & Filters Part-01 | Analog Electronics | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 105,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": ["analog-electronics--diode-characteristics"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Basic Electronics course",
+                  "source": "NPTEL, IIT Bombay",
+                  "url": "https://nptel.ac.in/courses/108101091"
+                }
+              ],
               "notes": null
             },
             {
               "key": "amplifiers-and-op-amps",
               "title": "Amplifiers and op-amps",
               "official": "Amplifiers: biasing, equivalent circuit and frequency response; oscillators and feedback amplifiers; operational amplifiers: characteristics and applications;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "zI7-caqHFiw",
+                  "title": "Lec - 02 | Opamp | Analog Electronics | GATE 2025 | Kamesh Shrivastava",
+                  "language": "hi-en",
+                  "minutes": 82,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "sSVGVD1tL1s",
+                  "title": "Lec - 07 | Opamp | Analog Electronics | GATE 2025 | Kamesh Shrivastava",
+                  "language": "hi-en",
+                  "minutes": 90,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "LAWqvzOP_Mc",
+                  "title": "BJT Biasing - 2 | BJT | Lec 28 | Analog Electronics | GATE 2021 Exam",
+                  "language": "en",
+                  "minutes": 41,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "BAkaeYBZTZ4",
+                  "title": "Lecture - 16 Frequency Response of Amplifiers",
+                  "language": "en",
+                  "minutes": 55,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "a8p0d3-b3Lg",
+                  "title": "Lakshya Batch 2.0 - Analog Electronics | Feedback Amplifiers | Part-1 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 96,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "s3w4LDzMtEE",
+                  "title": "Opamp | Analog Electronics | One Shot Session Series | GATE 2024 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 187,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": ["analog-electronics--small-signal-analysis"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Basic Electronics course",
+                  "source": "NPTEL, IIT Bombay",
+                  "url": "https://nptel.ac.in/courses/108101091"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Analog Circuits course",
+                  "source": "NPTEL, IIT Bombay",
+                  "url": "https://nptel.ac.in/courses/117101106"
+                }
+              ],
               "notes": null
             },
             {
               "key": "filters-oscillators-and-timers",
               "title": "Filters, oscillators and timers",
               "official": "single stage active filters, Active Filters: Sallen Key, Butterworth, VCOs and timers,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "1QyzRkdr2BE",
+                  "title": "Sallen key filter & Butterworth filter | EE | GATE Electrical Engineering",
+                  "language": "en",
+                  "minutes": 37,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "egk1TkOTUVc",
+                  "title": "Analog Electronics 02 | Op-Amp: Integrators, Filters | ECE & EE | GATE Crash course",
+                  "language": "hi-en",
+                  "minutes": 144,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "deijMs0MGa4",
+                  "title": "Butterworth Filter : Sallen Key Topology -1 | Active Filters | GATE/ESE | ECE | Lawrence Jain",
+                  "language": "en",
+                  "minutes": 109,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "YC5y8HHmq7Y",
+                  "title": "Lakshya Batch 2.0 - Analog Electronics | Oscillators | Part - 1 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 119,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "0sSenJy0n9w",
+                  "title": "Lakshya Batch 2.0 - Analog Electronics | Oscillators | Part - 2 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 112,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "eFvjsfmFrtU",
+                  "title": "GATE 2022 || EE & EC || Analog Circuits || Timers & Filters || Ex IES Sanjay Rathi || Gradeup",
+                  "language": "hi-en",
+                  "minutes": 65,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Analog Circuits course",
+                  "source": "NPTEL, IIT Bombay",
+                  "url": "https://nptel.ac.in/courses/117101106"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Basic Electronics course",
+                  "source": "NPTEL, IIT Bombay",
+                  "url": "https://nptel.ac.in/courses/108101091"
+                }
+              ],
               "notes": null
             },
             {
               "key": "digital-circuits",
               "title": "Digital circuits",
               "official": "combinatorial and sequential logic circuits, multiplexers, demultiplexers,",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "SV9TDsTVu_w",
+                  "title": "Basics of Digital | Lec - 1 | Learn Digital in 20hrs for Electrical GATE 2023 | Bhima Sankar",
+                  "language": "hi-en",
+                  "minutes": 67,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "thCsKNc9wGo",
+                  "title": "Combinational Circuits | Lec-2 | Learn Digital in 20hrs for Electrical GATE 2023 | Bhima sankar",
+                  "language": "hi-en",
+                  "minutes": 139,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "gyAiy6k9bIw",
+                  "title": "Sequential Circuits | Lecture - 2 | Learn Digital in 20 hrs for Electrical GATE 2023 | Bhima Sankar",
+                  "language": "hi-en",
+                  "minutes": 122,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "77gi3_jc7Qk",
+                  "title": "Sequential Circuits | Digital Electronics | One Shot Session Series | GATE 2024 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 129,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [
                 "digital-electronics--boolean-algebra-and-minimization",
                 "digital-electronics--sequence-detector"
               ],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Digital Circuits course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105113"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Digital Electronic Circuits course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105132"
+                }
+              ],
               "notes": null
             },
             {
               "key": "converters",
               "title": "Converters",
               "official": "Schmitt triggers, sample and hold circuits, A/D and D/A converters.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "Sikx3OLacTw",
+                  "title": "Data Converter - DAC | Lec - 9 | Learn Digital in 20 hours | GATE 2023 | Bhima Sankar Manthina",
+                  "language": "hi-en",
+                  "minutes": 111,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "3Zk8RfamByY",
+                  "title": "Data Converter - ADC | L 10 | Learn Digital in 20 hours | GATE 2023 | Bhima Sankar Manthina",
+                  "language": "hi-en",
+                  "minutes": 131,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "hYDzVv_SqGg",
+                  "title": "Schmitt Trigger - 1 | Lec 13 | Analog Electronics | GATE 2022 | Diptanshu choubey",
+                  "language": "en",
+                  "minutes": 59,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Tv-f8dXFki4",
+                  "title": "Fixed and Floating Point Representation, Sample and Hold Circuits | Lec 16 | Digital Circuits",
+                  "language": "en",
+                  "minutes": 54,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "dJxLxlm_chI",
+                  "title": "Digital Electronics 13 | ADC & DAC | ECE, EE, CSE & IT | GATE Crash Course",
+                  "language": "hi-en",
+                  "minutes": 141,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "59zU06KqLsI",
+                  "title": "GATE 2026 | ADC DAC GATE Maha Revision | One-Shot | Vishal Soni Sir",
+                  "language": "hi-en",
+                  "minutes": 240,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Basic Electronics course",
+                  "source": "NPTEL, IIT Bombay",
+                  "url": "https://nptel.ac.in/courses/108101091"
+                }
+              ],
               "notes": null
             }
           ],
@@ -579,41 +1734,196 @@
               "key": "power-devices",
               "title": "Power devices",
               "official": "Static V-I characteristics and firing/gating circuits for Thyristor, MOSFET, IGBT;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "J-aQmuNdauY",
+                  "title": "L-01 | Power Semiconductor Switches | Power Electronics | Crash Course | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 99,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "JIoRavlD3ok",
+                  "title": "L-02 | Power Diodes and Transistors | Power Electronics | Crash Course | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 96,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "VgUfEMRB51o",
+                  "title": "L-03 | Thyristors Part-01 | Power Electronics | Crash Course | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 115,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "pCTxKHAsnf8",
+                  "title": "SCR | Structure | Modes of Operation | Static V-I Characteristics | Power Electronics | Lecture 12",
+                  "language": "en",
+                  "minutes": 20,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [
                 "power-electronics--power-semiconductor-devices-and-commutation-techniques"
               ],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power Electronics course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105066"
+                }
+              ],
               "notes": null
             },
             {
               "key": "dc-to-dc-converters",
               "title": "DC to DC converters",
               "official": "DC to DC conversion: Buck, Boost and Buck-Boost Converters;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "2eIK5mvSjME",
+                  "title": "L-10 | Step Down Chopper & Buck Converters | Power Electronics | Crash Course | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 110,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "Veajy0ZECuQ",
+                  "title": "L-11 | Boost and Buck-Boost Converters | Power Electronics | Crash Course | GATE 2026 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 88,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power Electronics course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105066"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Fundamentals of Power Electronics",
+                  "source": "NPTEL, IISc",
+                  "url": "https://nptel.ac.in/courses/108101126"
+                }
+              ],
               "notes": null
             },
             {
               "key": "rectifiers-and-ac-to-dc",
               "title": "Rectifiers and AC to DC",
               "official": "Single and three-phase configuration of uncontrolled rectifiers; Voltage and Current commutated Thyristor based converters; Bidirectional ac to dc voltage source converters; Magnitude and Phase of line current harmonics for uncontrolled and thyristor based converters; Power factor and Distortion Factor of AC to DC converters;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "0m2QGi16z-I",
+                  "title": "L-05 | Introduction to Rectifiers & Single-Phase Rectifiers | Power Electronics | Crash Course",
+                  "language": "hi-en",
+                  "minutes": 127,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "6VhqOqtzgK8",
+                  "title": "L-06 | Single Phase Rectifiers Part-02 | Power Electronics | Crash Course | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 118,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "YboqYTr1SwQ",
+                  "title": "L-07 | Single Phase Rectifiers Part-03 & Three Phase Rectifiers | Power Electronics | Crash Course",
+                  "language": "hi-en",
+                  "minutes": 100,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "6iHuOiuBPow",
+                  "title": "Voltage & Current commutated Thyristor based Converters | Power Electronics | GATE EE 2021 | Gradeup",
+                  "language": "en",
+                  "minutes": 47,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wGQFaMoC5O0",
+                  "title": "Line current harmonics for Thyristor based Converters | Power Electronics | GATE EE 2021 | Gradeup",
+                  "language": "en",
+                  "minutes": 28,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "fOPm90RyMkg",
+                  "title": "GATE 2027 🔥 Power Electronics | Rectifiers in ONE SHOT | ECE, EE & IN | By Mayank Sahu Sir",
+                  "language": "hi-en",
+                  "minutes": 569,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": [
                 "power-electronics--diode-rectifier",
                 "power-electronics--phase-controlled-rectifiers"
               ],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power Electronics course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105066"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Three-phase rectifier harmonics and power factor",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://archive.nptel.ac.in/content/storage2/courses/108105066/PDF/L-12(DK)(PE)%20((EE)NPTEL).pdf"
+                }
+              ],
               "notes": null
             },
             {
               "key": "inverters",
               "title": "Inverters",
               "official": "Single-phase and three-phase voltage and current source inverters, sinusoidal pulse width modulation.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "PGqLVxe-yaA",
+                  "title": "L-13 | Inverters and PWM | Power Electronics | Crash Course | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 112,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "0qtdfTX18Ys",
+                  "title": "L-14 | GATE PYQ Discussion on Choppers & Inverters | Power Electronics | Crash Course | GATE 2026",
+                  "language": "hi-en",
+                  "minutes": 143,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "jZH9a2FUMrE",
+                  "title": "Three Phase Inverters - 1 | L 57 | Power Electronics | GATE/ESE 2022 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 96,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["power-electronics--inverters"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Power Electronics course",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105066"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Fundamentals of Power Electronics",
+                  "source": "NPTEL, IISc",
+                  "url": "https://nptel.ac.in/courses/108101126"
+                }
+              ],
               "notes": null
             }
           ],
@@ -632,20 +1942,112 @@
               "key": "bridges-and-power-measurement",
               "title": "Bridges and power measurement",
               "official": "Bridges and Potentiometers, Measurement of voltage, current, power, energy and power factor;",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "1m_hLPZkJHQ",
+                  "title": "Lec-11 | High Resistance, Earth Resistance & Potentiometers | Measurement | GATE 2027 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 143,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "YPsX3QqM_2E",
+                  "title": "Lec-06 | Electrodynamometer Instruments and the Wattmeter | Measurement | GATE 2027 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 142,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "L75C7kil_Fw",
+                  "title": "Lec-07 | LPF & Electronic Wattmeters; 3-Ph Power Measurement | Measurement | GATE 2027 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 102,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "7F0okaS32q0",
+                  "title": "Measurements | Bridges in One Shot | GATE 2023",
+                  "language": "en",
+                  "minutes": 97,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Electrical Measurement and Electronic Instruments",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105153"
+                }
+              ],
               "notes": null
             },
             {
               "key": "instruments-and-errors",
               "title": "Instruments and errors",
               "official": "Instrument transformers, Digital voltmeters and multi-meters, Phase, Time and Frequency measurement; Oscilloscopes, Error analysis.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "Xrr-kTRAFq4",
+                  "title": "Electrical and Electronic Measurements | Error Analysis in One Shot | GATE 2023",
+                  "language": "en",
+                  "minutes": 124,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "wgv9myUBWvY",
+                  "title": "Maharevision of Measurement and Instrumentation | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 448,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "nnqfGgenm08",
+                  "title": "Lec-17 | Digital Voltmeters, A/D Converters & True RMS | Measurement | GATE 2027 | Ankit Goyal",
+                  "language": "en",
+                  "minutes": 140,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "Qh1W9_V0bv8",
+                  "title": "Lec-09 A | PF Meters, Frequency Meters & Phase Measurement-02 | Measurement | GATE 2027 |Ankit Goyal",
+                  "language": "en",
+                  "minutes": 105,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "b78ap3Uuetw",
+                  "title": "Measurement | Electronic Measurements - CRO in One Shot | GATE 2023",
+                  "language": "en",
+                  "minutes": 56,
+                  "kind": "DEEPER"
+                },
+                {
+                  "youtubeId": "pV5VB7Baa4k",
+                  "title": "Lec-14 | Instrument Transformers and Q-Meter | Measurement | GATE 2027 | Ankit Goyal",
+                  "language": "hi-en",
+                  "minutes": 106,
+                  "kind": "DEEPER"
+                }
+              ],
               "practice": [
                 "electrical-and-electronic-measurements--instrument-transformers"
               ],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Electrical Measurement and Electronic Instruments",
+                  "source": "NPTEL, IIT Kharagpur",
+                  "url": "https://nptel.ac.in/courses/108105153"
+                },
+                {
+                  "type": "NOTES",
+                  "title": "Measurement and Instrumentation course",
+                  "source": "NPTEL, IIT Guwahati",
+                  "url": "https://nptel.ac.in/courses/108103862"
+                }
+              ],
               "notes": null
             }
           ],
@@ -664,36 +2066,142 @@
               "key": "verbal",
               "title": "Verbal",
               "official": "Verbal Aptitude: Basic English grammar: tenses, articles, adjectives, prepositions, conjunctions, verb-noun agreement, and other parts of speech. Basic vocabulary: words, idioms, and phrases in context. Reading and comprehension, Narrative sequencing.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "Xg4Igb88D_s",
+                  "title": "Verbal Ability | GATE 2027 Rank Booster Series by MSR Sir | ACE Online",
+                  "language": "en",
+                  "minutes": 94,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "m3-h_LS59qw",
+                  "title": "GATE 2026 | GENERAL APTITUDE GATE Full Syllabus Maha Revision | 15 Marks One-Shot | Vishal Soni Sir",
+                  "language": "hi-en",
+                  "minutes": 584,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["general-aptitude--verbal-ability"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "ARTICLE",
+                  "title": "English grammar for GATE aptitude",
+                  "source": "PiyushAI",
+                  "url": "https://piyushai.com/gate-aptitude-english-grammar/"
+                },
+                {
+                  "type": "OFFICIAL",
+                  "title": "Official question papers and keys",
+                  "source": "GATE 2027",
+                  "url": "https://gate2027.iitm.ac.in/download"
+                }
+              ],
               "notes": null
             },
             {
               "key": "quantitative",
               "title": "Quantitative",
               "official": "Quantitative Aptitude: Data interpretation: data graphs (bar graphs, pie charts, and other graphs representing data), 2-and 3-dimensional plots, maps, and tables. Numerical computation and estimation: ratios, percentages, powers, exponents and logarithms, permutations and combinations, and series. Mensuration and geometry, Elementary statistics and probability.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "5fMjeuN9N58",
+                  "title": "General Aptitude for GATE | General Aptitude Marathon Class | Quantitative Aptitude | BYJU'S GATE",
+                  "language": "en",
+                  "minutes": 390,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "m3-h_LS59qw",
+                  "title": "GATE 2026 | GENERAL APTITUDE GATE Full Syllabus Maha Revision | 15 Marks One-Shot | Vishal Soni Sir",
+                  "language": "hi-en",
+                  "minutes": 584,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": ["general-aptitude--numerical-ability"],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "OFFICIAL",
+                  "title": "Official question papers and keys",
+                  "source": "GATE 2027",
+                  "url": "https://gate2027.iitm.ac.in/download"
+                }
+              ],
               "notes": null
             },
             {
               "key": "analytical",
               "title": "Analytical",
               "official": "Analytical Aptitude: Logic: deduction and induction, Analogy, Numerical relations and reasoning.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "7ZK4p2Sn72M",
+                  "title": "GATE 2023 | General Aptitude Marathon | Analytical Aptitude & Spatial Aptitude | BYJU'S GATE",
+                  "language": "en",
+                  "minutes": 378,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "FL5D3FbRXzA",
+                  "title": "General Aptiutde 08 | Analytical Aptitude (Part 01) | All Branches | GATE 2024 FASTRACK Batch",
+                  "language": "hi-en",
+                  "minutes": 107,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "OFFICIAL",
+                  "title": "Official question papers and keys",
+                  "source": "GATE 2027",
+                  "url": "https://gate2027.iitm.ac.in/download"
+                }
+              ],
               "notes": null
             },
             {
               "key": "spatial",
               "title": "Spatial",
               "official": "Spatial Aptitude: Transformation of shapes: translation, rotation, scaling, mirroring, assembling, and grouping paper folding, cutting, and patterns in 2 and 3 dimensions.",
-              "videos": [],
+              "videos": [
+                {
+                  "youtubeId": "Fmd_5QqcTPs",
+                  "title": "GATE 2024 [ General Aptitude ] { Paper Folding } || Solved PYQ with Concepts || #gate2025 #gatepyq",
+                  "language": "hi-en",
+                  "minutes": 30,
+                  "kind": "MAIN"
+                },
+                {
+                  "youtubeId": "_pL63OpFILk",
+                  "title": "General Aptitude | Non-verbal Reasoning | All Branches | GATE 2027 Quantitative Aptitude Preparation",
+                  "language": "en",
+                  "minutes": 69,
+                  "kind": "MAIN"
+                }
+              ],
               "practice": [],
-              "reading": [],
+              "reading": [
+                {
+                  "type": "NOTES",
+                  "title": "Spatial aptitude notes and questions",
+                  "source": "IAE Academy",
+                  "url": "https://iaeacademy.in/study/general-aptitude/spatial-aptitude"
+                },
+                {
+                  "type": "ARTICLE",
+                  "title": "Paper folding and cutting",
+                  "source": "PiyushAI",
+                  "url": "https://piyushai.com/gate-aptitude-paper-folding-pattern-completion/"
+                },
+                {
+                  "type": "OFFICIAL",
+                  "title": "Official question papers and keys",
+                  "source": "GATE 2027",
+                  "url": "https://gate2027.iitm.ac.in/download"
+                }
+              ],
               "notes": null
             }
           ],

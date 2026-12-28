@@ -109,6 +109,12 @@ test('whole catalogue keeps row identity and order on retry, reorder, removal an
   const data = JSON.parse(file);
   const track = data.tracks[0];
   const subject = track.subjects[0];
+  // The counts below are for the two videos added here, not the real ones.
+  track.published = false;
+  for (const each of track.subjects) {
+    each.videos = [];
+    for (const topic of each.topics) topic.videos = [];
+  }
   const video = {
     youtubeId: '00000000001',
     title: 'Basics',

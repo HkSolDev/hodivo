@@ -1,0 +1,3940 @@
+[
+  {
+    "subject": "engineering-mathematics",
+    "topic": "linear-algebra",
+    "videos": [
+      {
+        "youtubeId": "TLRiju0jFEI",
+        "title": "Engineering Mathematics | Linear Algebra (Matrices) | GATE 2023 | For All Branches",
+        "channel": "GATE Wallah (English)",
+        "language": "en",
+        "minutes": 256,
+        "kind": "MAIN",
+        "covers": [
+          "Matrix algebra",
+          "Systems of linear equations",
+          "Eigenvalues",
+          "Eigenvectors"
+        ],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1o6f0ba/"],
+        "views": "486,145 views",
+        "age": "4y ago"
+      },
+      {
+        "youtubeId": "PBCqn3WG9Dk",
+        "title": "Engineering Mathematics 01 | Linear Algebra (Part 01) | All Branches GATE 2025 Crash Course",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "minutes": 151,
+        "kind": "MAIN",
+        "covers": [
+          "Part 1 of a series; which items it finishes is not evident"
+        ],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1o6f0ba/"],
+        "views": "575,242 views",
+        "age": "Streamed 2y ago"
+      },
+      {
+        "youtubeId": "mPEQEU2FVoI",
+        "title": "Linear Algebra | Engineering Math | One Shot Session Series | GATE 2024 | Ankit Goyal | One Man Army",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 161,
+        "kind": "DEEPER",
+        "covers": ["Linear algebra one shot"],
+        "evidence": [],
+        "views": "16,635 views",
+        "age": "Streamed 2y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "R1Z5psyEKRc",
+        "title": "GATE 2027 🔥 Complete Linear Algebra in One Shot | Engineering Mathematics by Vishal Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 593,
+        "kind": "DEEPER",
+        "covers": [
+          "Part 1 of Vishal Soni's multi-part series; item split not evident"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tul5fk/gate_mathematics_vishal_soni_sir/"
+        ],
+        "views": "82,716 views",
+        "age": "Streamed 7d ago"
+      }
+    ],
+    "gaps": [],
+    "official": "Linear Algebra: Matrix Algebra, Systems of linear equations, Eigen values, Eigen vectors.",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "engineering-mathematics",
+    "topic": "calculus",
+    "videos": [
+      {
+        "youtubeId": "_BVpmxF-QsI",
+        "title": "GATE 2027 🔥 Complete Calculus in One Shot | Engineering Mathematics by Vishal Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 537,
+        "kind": "MAIN",
+        "covers": ["Calculus one shot; items not listed"],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1o6f0ba/",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tul5fk/gate_mathematics_vishal_soni_sir/"
+        ],
+        "views": "21,240 views",
+        "age": "Streamed 3h ago"
+      },
+      {
+        "youtubeId": "tSj61BmlUAU",
+        "title": "Engineering Mathematics 10 | Vector Calculus | ME, CE, CH, EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "minutes": 158,
+        "kind": "MAIN",
+        "covers": [
+          "Vector identities",
+          "Directional derivatives",
+          "Line integral",
+          "Surface integral",
+          "Volume integral",
+          "Stokes’s theorem",
+          "Gauss’s theorem",
+          "Divergence theorem",
+          "Green’s theorem"
+        ],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1o6f0ba/"],
+        "views": "11,470 views",
+        "age": "Streamed 2w ago"
+      },
+      {
+        "youtubeId": "CDeT2yV_CbM",
+        "title": "Fourier Series 2.0 | Overview, Concept and Example by GP Sir",
+        "channel": "Dr.Gajendra Purohit",
+        "language": "hi-en",
+        "minutes": 28,
+        "kind": "DEEPER",
+        "covers": ["Fourier series (short overview and example)"],
+        "evidence": [],
+        "views": "1,168,092 views",
+        "age": "3y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "VE0wDARY7cs",
+        "title": "Engineering Mathematics 05 | Mean Value Theorems | All Branches | GATE 2027 Preparation",
+        "channel": "GATE Wallah",
+        "minutes": 166,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Mean value theorems",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "qpZ-MUvwQuc",
+        "title": "Mod-41 Lec-44 Fundamental Theorems of Integral Calculus",
+        "channel": "nptelhrd",
+        "minutes": 52,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Theorems of integral calculus",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "oP6Fr2cDTOg",
+        "title": "L49 Engg. Maths | Integral Calculus - Part 03 | Proper & Improper Integrals | UD Sir #gateacademy",
+        "channel": "GATE ACADEMY by Umesh Dhande",
+        "minutes": 97,
+        "language": "hi-en",
+        "kind": "DEEPER",
+        "covers": "Definite and improper integrals",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "dDRixtuVHqg",
+        "title": "Partial Derivative and Euler's Theorem | GATE 2024 | Vishal Soni",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 110,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Partial derivatives",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "72HjWH_qiYc",
+        "title": "Engineering Mathematics 07 | Maxima and Minima | GATE 2025 Series | All Branches",
+        "channel": "GATE Wallah",
+        "minutes": 126,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Maxima and minima",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "Z5S3tLEUgjQ",
+        "title": "Engineering Mathematics 20 | Calculus - Multiple Integral - Episode 1 | GATE All Branches",
+        "channel": "GATE Wallah",
+        "minutes": 135,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Multiple integrals",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Mean value theorems",
+      "Theorems of integral calculus",
+      "Definite and improper integrals",
+      "Partial derivatives",
+      "Maxima and minima",
+      "Multiple integrals"
+    ],
+    "official": "Calculus: Mean value theorems, Theorems of integral calculus, Evaluation of definite and improper integrals, Partial Derivatives, Maxima and minima, Multiple integrals, Fourier series, Vector identities, Directional derivatives, Line integral, Surface integral, Volume integral, Stokes’s theorem, Gauss’s theorem, Divergence theorem, Green’s theorem.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "engineering-mathematics",
+    "topic": "differential-equations",
+    "videos": [
+      {
+        "youtubeId": "cWBRH62qcIc",
+        "title": "Engineering Mathematics 11: Differential Equations | ME, CE, CH, EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "minutes": 157,
+        "kind": "MAIN",
+        "covers": [
+          "Differential equations; the title does not specify which listed methods or problem types are included"
+        ],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1o6f0ba/"],
+        "views": "11,515 views",
+        "age": "Streamed 2w ago"
+      },
+      {
+        "youtubeId": "uHzfLyMguGo",
+        "title": "GATE 2026 | DIFFERENTIAL EQUATION PYQs & NYQs | ENGINEERING MATHEMATICS | VISHAL SONI SIR",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 290,
+        "kind": "DEEPER",
+        "covers": ["Differential equations GATE PYQs"],
+        "evidence": [],
+        "views": "33,126 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "6jCDDB0qewU",
+        "title": "🎯Complete Differential Equation-Marathon Engineering Maths GATE 2026 | All Branches | Priyanka Ma’am",
+        "channel": "GATE Studify Plus",
+        "language": "hi-en",
+        "minutes": 365,
+        "kind": "DEEPER",
+        "covers": ["Differential equations marathon"],
+        "evidence": [],
+        "views": "4,490 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "DzsRagjTovE",
+        "title": "GATE 2023 Engineering Mathematics | Differential Equations in One Shot | GATE & ESE 2023 Preparation",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "language": "hi-en",
+        "minutes": 127,
+        "kind": "DEEPER",
+        "covers": [
+          "Differential equations; specific official subtopics are unclear from the title"
+        ],
+        "evidence": [],
+        "views": "93,991 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "Uh2n-hX8iCE",
+        "title": "Partial Differential Equation || Engineering Mathematics || PrepFusion",
+        "channel": "PrepFusion - GATE",
+        "minutes": 128,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Partial Differential Equations",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "DgvQzfLpaTY",
+        "title": "Separation of Variables Method | Partial Differential Equation | Example  & Concepts  by GP Sir",
+        "channel": "Dr.Gajendra Purohit",
+        "minutes": 10,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Method of separation of variables",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "kcYAkdS7f3Y",
+        "title": "L16 CAUCHY'S EULER Higher Order Linear Differential Equation | Engineering Maths",
+        "channel": "GATE ACADEMY by Umesh Dhande",
+        "minutes": 143,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Cauchy's and Euler's equations",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "jiQ2sX5wGwM",
+        "title": "Variation of Parameter Method - Second Order Differential Equation | Gp",
+        "channel": "Dr.Gajendra Purohit",
+        "minutes": 17,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Variation of parameters",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Partial Differential Equations",
+      "Method of separation of variables",
+      "Cauchy's and Euler's equations",
+      "Variation of parameters"
+    ],
+    "official": "Differential Equations: First order equations (linear and nonlinear), Higher order linear differential equations with constant coefficients, Method of variation of parameters, Cauchy’s equation, Euler’s equation, Initial and boundary value problems, Partial Differential Equations, Method of separation of variables.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "engineering-mathematics",
+    "topic": "complex-variables",
+    "videos": [
+      {
+        "youtubeId": "CIY7todr8e8",
+        "title": "Engineering Mathematics 12 | Complex Analysis | ME, CE, CH, EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "minutes": 136,
+        "kind": "MAIN",
+        "covers": [
+          "Complex analysis; individual official subtopics are not specified in the title"
+        ],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1o6f0ba/"],
+        "views": "9,839 views",
+        "age": "Streamed 2w ago"
+      },
+      {
+        "youtubeId": "FuBA59Zt38w",
+        "title": "GATE 2025 :🔥Complex Variables | One Shot Important Session | With GC Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 157,
+        "kind": "DEEPER",
+        "covers": [
+          "Complex variables; individual official subtopics are not specified in the title"
+        ],
+        "evidence": [],
+        "views": "17,303 views",
+        "age": "Streamed 2y ago"
+      },
+      {
+        "youtubeId": "TB0-H41iagY",
+        "title": "🎯Complete Complex Variables-Marathon Engineering Maths GATE 2026 | All Branches | Priyanka Ma’am",
+        "channel": "GATE Studify Plus",
+        "language": "hi-en",
+        "minutes": 259,
+        "kind": "DEEPER",
+        "covers": ["Complex variables marathon"],
+        "evidence": [],
+        "views": "2,653 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "nkht-ujRbqA",
+        "title": "GATE 2026 | COMPLEX CALCULUS PYQs & NYQs | ENGINEERING MATHEMATICS | VISHAL SONI SIR",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 346,
+        "kind": "DEEPER",
+        "covers": ["Complex calculus GATE PYQs"],
+        "evidence": [],
+        "views": "21,457 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "JzR0vzml_DM",
+        "title": "GATE | Complex Variables | Cauchy's Integral Theorem & Formula | By Dilipsinh Zala | GANIT Batch",
+        "channel": "A.T.O.M.",
+        "minutes": 31,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Cauchy's integral theorem and formula",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "tcXu0Hklc4I",
+        "title": "Taylor Series and Laurent Series | CSIR NET & GATE | Unique Approach | Short Cut Tricks",
+        "channel": "Dr. Harish Garg",
+        "minutes": 69,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Taylor and Laurent series",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "4yC4IXcMKJg",
+        "title": "Complex Analysis - Cauchy's Residue Theorem & Its Application by GP",
+        "channel": "Dr.Gajendra Purohit and 2 more",
+        "minutes": 21,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Residue theorem",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Cauchy's integral theorem and formula",
+      "Taylor and Laurent series",
+      "Residue theorem",
+      "Solution integrals"
+    ],
+    "official": "Complex Variables: Analytic functions, Cauchy’s integral theorem, Cauchy’s integral formula, Taylor series, Laurent series, Residue theorem, Solution integrals.",
+    "verdict": "partial",
+    "missing": ["Solution integrals"]
+  },
+  {
+    "subject": "engineering-mathematics",
+    "topic": "probability-and-statistics",
+    "videos": [
+      {
+        "youtubeId": "JQIU7QPDSwo",
+        "title": "Engineering Mathematics 08 | Probability | All Branch | GATE 2027 Preparation",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "minutes": 155,
+        "kind": "MAIN",
+        "covers": [
+          "Probability; individual official subtopics are not specified in the title"
+        ],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1o6f0ba/"],
+        "views": "16,245 views",
+        "age": "Streamed 2w ago"
+      },
+      {
+        "youtubeId": "MOYnKrMYScg",
+        "title": "Probability for GATE 2026 | Complete One-Shot Revision Class by Vishal Soni Sir (All Branches)",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 407,
+        "kind": "DEEPER",
+        "covers": [
+          "Probability; individual official subtopics are not specified in the title"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tul5fk/gate_mathematics_vishal_soni_sir/"
+        ],
+        "views": "179,329 views",
+        "age": "Streamed 1y ago"
+      },
+      {
+        "youtubeId": "cmbGT1-3Drg",
+        "title": "GATE 2025 | महा Revision ( One Shot ) | Probability & Statistics | DS & AI",
+        "channel": "GeeksforGeeks GATE",
+        "language": "hi-en",
+        "minutes": 136,
+        "kind": "DEEPER",
+        "covers": [
+          "Probability and statistics revision (DS & AI batch, same maths)"
+        ],
+        "evidence": [],
+        "views": "22,541 views",
+        "age": "Streamed 1y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "vyTB6-NSmhI",
+        "title": "GATE 2026 | PROBABILITY PYQs & NYQs | ENGINEERING MATHEMATICS | VISHAL SONI SIR",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 296,
+        "kind": "DEEPER",
+        "covers": ["Probability GATE PYQs"],
+        "evidence": [],
+        "views": "56,835 views",
+        "age": "Streamed 1y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "2VPDca6Xaz4",
+        "title": "Signals and systems 05 : Sampling & Sampling Theorem One Shot | EE, ECE & IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "minutes": 90,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Sampling theorems",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "mEvcQMqYmno",
+        "title": "Engineering Mathematics 09 l Mean / Variance / Standard Deviation | GATE 2024 For All Branches",
+        "channel": "GATE Wallah",
+        "minutes": 109,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Mean, median, mode, standard deviation",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "dEKzlYKbogo",
+        "title": "Correlation and Regression | Engineering Mathematic for GATE | GATE 2023 Exam | BYJU'S GATE",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "minutes": 93,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Correlation analysis",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Sampling theorems",
+      "Mean, median, mode, standard deviation",
+      "Correlation analysis",
+      "Regression analysis"
+    ],
+    "official": "Probability and Statistics: Sampling theorems, Conditional probability, Mean, Median, Mode, Standard Deviation, Random variables, Discrete and Continuous distributions, Poisson distribution, Normal distribution, Binomial distribution, Correlation analysis, Regression analysis.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "electric-circuits",
+    "topic": "network-elements",
+    "videos": [
+      {
+        "youtubeId": "BqkWXlpNFRQ",
+        "title": "Network Theory 01: KVL, KCL, Ohm's Law & Concept of Power | EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 97,
+        "kind": "MAIN",
+        "covers": ["KVL, KCL, Ohm's law, power"],
+        "evidence": [],
+        "languageSure": false,
+        "views": "57,461 views",
+        "age": "Streamed 3mo ago"
+      },
+      {
+        "youtubeId": "XZMTQba8quI",
+        "title": "Network Theory 01 | Basic of Network Theory (Part  01) | EE & ECE | GATE 2024 FastTrack Batch",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 99,
+        "kind": "DEEPER",
+        "covers": ["Network theory basics, part 1"],
+        "evidence": [],
+        "views": "468,967 views",
+        "age": "Streamed 3y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "l9kg-beUTeE",
+        "title": "L-01| Basic Electrical | Basic Concepts & Circuit Laws | Crash Course for RRB & SSC JE | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 183,
+        "kind": "DEEPER",
+        "covers": ["Basic concepts and circuit laws (JE level)"],
+        "evidence": [],
+        "views": "91,548 views",
+        "age": "Streamed 1y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "GYN4z4cD2S8",
+        "title": "GATE 2026 | NETWORK  GATE Full Syllabus Maha Revision | 8-10 Marks One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 601,
+        "kind": "DEEPER",
+        "covers": ["network elements and broader network theory revision"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tgcetp",
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation"
+        ],
+        "views": "89,810 views",
+        "age": "10mo ago"
+      },
+      {
+        "youtubeId": "88d62PeqrL0",
+        "title": "2. Voltage and Current Sources - Ideal & Practical with diagrams |BEE|",
+        "channel": "Trouble- Free",
+        "minutes": 13,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Ideal voltage and current sources",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "Hb1-QdefocA",
+        "title": "Lec 33 Dependent Sources || Network/Circuit Theory for Gate Exam",
+        "channel": "G Centrick GATE- EE,EC,IN",
+        "minutes": 23,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Dependent sources",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "jEmJeDVaBF4",
+        "title": "Lecture-26-Mutual Inductance",
+        "channel": "nptelhrd",
+        "minutes": 59,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "M (mutual) element",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Ideal voltage and current sources",
+      "Dependent sources",
+      "M (mutual) element"
+    ],
+    "official": "Network Elements: Ideal voltage and current sources, dependent sources, R, L, C, M elements;",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "electric-circuits",
+    "topic": "solution-methods",
+    "videos": [
+      {
+        "youtubeId": "BqkWXlpNFRQ",
+        "title": "Network Theory 01: KVL, KCL, Ohm's Law & Concept of Power | EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 97,
+        "kind": "MAIN",
+        "covers": ["KCL, KVL"],
+        "evidence": [],
+        "languageSure": false,
+        "views": "57,461 views",
+        "age": "Streamed 3mo ago"
+      },
+      {
+        "youtubeId": "X_Rawy4J5JM",
+        "title": "Simple Techniques to Solve Electrical Circuits | Network Theory | GATE EE/ECE/IN 2023 | BYJU'S GATE",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "language": "en",
+        "minutes": 71,
+        "kind": "MAIN",
+        "covers": ["Circuit-solving techniques, part 1"],
+        "evidence": [],
+        "views": "28,450 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "aSVXL051M1E",
+        "title": "Simple Techniques to Solve Electrical Circuits | Network Theory | GATE EE/ECE/IN 2023 | BYJU'S GATE",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "language": "en",
+        "minutes": 78,
+        "kind": "DEEPER",
+        "covers": ["Circuit-solving techniques, part 2"],
+        "evidence": [],
+        "languageSure": false,
+        "views": "7,263 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "GYN4z4cD2S8",
+        "title": "GATE 2026 | NETWORK  GATE Full Syllabus Maha Revision | 8-10 Marks One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 601,
+        "kind": "DEEPER",
+        "covers": ["KCL, KVL, node and mesh analysis (listed in description)"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tgcetp",
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation"
+        ],
+        "views": "89,810 views",
+        "age": "10mo ago"
+      }
+    ],
+    "gaps": [],
+    "official": "Network solution methods: KCL, KVL, Node and Mesh analysis;",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "electric-circuits",
+    "topic": "network-theorems",
+    "videos": [
+      {
+        "youtubeId": "VxkMMwDhzjc",
+        "title": "Lec-09 | DC Network Theorems Part-01 | Network Analysis | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 122,
+        "kind": "MAIN",
+        "covers": ["DC network theorems"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wql5pj",
+          "https://www.quora.com/How-can-I-start-preparing-for-the-GATE-examination-from-the-1st-year-through-YouTube-channels"
+        ],
+        "views": "50,771 views",
+        "age": "1y ago"
+      },
+      {
+        "youtubeId": "FsGlwwH3-ks",
+        "title": "Network Theory 06 : Superposition & Thevenin & Norton Theorem | EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 81,
+        "kind": "DEEPER",
+        "covers": ["Superposition", "Thevenin", "Norton"],
+        "evidence": [],
+        "languageSure": false,
+        "views": "10,767 views",
+        "age": "Streamed 3mo ago"
+      },
+      {
+        "youtubeId": "GYN4z4cD2S8",
+        "title": "GATE 2026 | NETWORK  GATE Full Syllabus Maha Revision | 8-10 Marks One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 601,
+        "kind": "DEEPER",
+        "covers": [
+          "Superposition, Thevenin, Norton, maximum power transfer (listed)"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tgcetp",
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation"
+        ],
+        "views": "89,810 views",
+        "age": "10mo ago"
+      }
+    ],
+    "gaps": [],
+    "official": "Network Theorems: Thevenin’s, Norton’s, Superposition and Maximum Power Transfer theorem;",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "electric-circuits",
+    "topic": "ac-and-dc-response",
+    "videos": [
+      {
+        "youtubeId": "GYN4z4cD2S8",
+        "title": "GATE 2026 | NETWORK  GATE Full Syllabus Maha Revision | 8-10 Marks One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 601,
+        "kind": "MAIN",
+        "covers": [
+          "Transients, AC phasors, resonance, two-port networks (listed)"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tgcetp",
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation"
+        ],
+        "views": "89,810 views",
+        "age": "10mo ago"
+      },
+      {
+        "youtubeId": "pgBchZKaawQ",
+        "title": "Network Theory 11 : AC Circuit | GATE 2027 ECE, EE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 62,
+        "kind": "MAIN",
+        "covers": ["AC circuit analysis"],
+        "evidence": [],
+        "languageSure": false,
+        "views": "2,131 views",
+        "age": "Streamed 3w ago"
+      },
+      {
+        "youtubeId": "Jz-PLqgr410",
+        "title": "GATE & ESE 2022 Concept Series | AC Transients | EE | By: Kiran Kumar Sir | MADE EASY Faculty",
+        "channel": "MADE EASY",
+        "language": "en",
+        "minutes": 45,
+        "kind": "DEEPER",
+        "covers": ["AC transients"],
+        "evidence": [],
+        "views": "29,877 views",
+        "age": "5y ago",
+        "languageSure": false
+      }
+    ],
+    "gaps": [],
+    "official": "Transient response of DC and AC networks, sinusoidal steady-state analysis, resonance, two port networks,",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "electric-circuits",
+    "topic": "three-phase-and-power",
+    "videos": [
+      {
+        "youtubeId": "gM38ByIORrs",
+        "title": "Lec-31 | Three Phase Circuits Part-1 | Network Analysis | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 119,
+        "kind": "MAIN",
+        "covers": ["three-phase circuit analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5",
+          "https://www.quora.com/How-can-I-start-preparing-for-the-GATE-examination-from-the-1st-year-through-YouTube-channels"
+        ],
+        "views": "21,368 views",
+        "age": "1y ago"
+      },
+      {
+        "youtubeId": "wf4WX4vpxg0",
+        "title": "Lec-32 | Three Phase Circuits Part-2 | Network Analysis | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 100,
+        "kind": "DEEPER",
+        "covers": ["three-phase circuit analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5"
+        ],
+        "views": "19,468 views",
+        "age": "1y ago"
+      },
+      {
+        "youtubeId": "ksnX2xD7wmE",
+        "title": "ONE SHOT 🔥 THREE PHASE AC CIRCUITS | FULL Chapter in One Video | All Formulas + PYQs | Ranjan Sir",
+        "channel": "DELTA ACADEMY AE & JE Exams by Ranjan Sir ",
+        "language": "hi-en",
+        "minutes": 84,
+        "kind": "DEEPER",
+        "covers": ["Star and delta connections, three-phase power (JE level)"],
+        "evidence": [],
+        "views": "25,188 views",
+        "age": "1mo ago"
+      },
+      {
+        "youtubeId": "KvuoMFTco3w",
+        "title": "Lecture 55: Star-Delta and Delta-Star Transformation",
+        "channel": "NPTEL IIT Kharagpur",
+        "minutes": 35,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Star-delta transformation",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "hvF2Vh6T6Gk",
+        "title": "Lecture 31: Expression for Complex Power in A.C Circuit",
+        "channel": "NPTEL IIT Kharagpur",
+        "minutes": 34,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Complex power",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "tv7mW17rQX0",
+        "title": "Lec 66 Concept of Power Factor (P.F.) || Network Theory || GATE-2023-24",
+        "channel": "G Centrick GATE- EE,EC,IN",
+        "minutes": 40,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Power factor",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Star-delta transformation", "Complex power", "Power factor"],
+    "official": "balanced three phase circuits, star-delta transformation, complex power and power factor in AC circuits.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "electromagnetic-fields",
+    "topic": "electric-fields",
+    "videos": [
+      {
+        "youtubeId": "5rp33qf6qPk",
+        "title": "Maharevision of EMFT | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 240,
+        "kind": "MAIN",
+        "covers": ["EMFT revision for EE/IN"],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1w0l1d9",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5"
+        ],
+        "views": "21,603 views",
+        "age": "Streamed 11mo ago"
+      },
+      {
+        "youtubeId": "60ga0HYBVPA",
+        "title": "EMFT - EE One Shot | Maha Revision | EE & IN | Mission GATE 2026",
+        "channel": "GATE Wallah CSE & DA and GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 543,
+        "kind": "DEEPER",
+        "covers": ["EMFT revision for EE/IN"],
+        "evidence": [],
+        "views": "9,633 views",
+        "age": "Streamed 10mo ago"
+      },
+      {
+        "youtubeId": "ex8KfbwxabU",
+        "title": "Electromagnetic Field Theory 01 | EMFT (Part 01) | Electrical Engineering | GATE 2025 Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 94,
+        "kind": "DEEPER",
+        "covers": ["EMFT part 1; items not listed"],
+        "evidence": [],
+        "views": "4,561 views",
+        "age": "Streamed 2y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "xnSc_OWpCuY",
+        "title": "2. Electric Fields",
+        "channel": "YaleCourses",
+        "language": "en",
+        "minutes": 73,
+        "kind": "DEEPER",
+        "covers": ["electric fields"],
+        "evidence": [],
+        "views": "580,298 views",
+        "age": "15y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "bIDE5pwNqjk",
+        "title": "Electric Charge, Coulomb's Law and Electric Field | EMFT | AE JE Paid Class Demo | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "minutes": 116,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Coulomb's law",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "HrIicGwJYHI",
+        "title": "Lec 23 Electric Field Intensity and Electric Flux Density || EMFT || GATE",
+        "channel": "G Centrick GATE- EE,EC,IN",
+        "minutes": 21,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Electric field intensity and flux density",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "HCNWIlMhzE8",
+        "title": "Gauss's Law | Lec 16 | Physics | GATE/ESE (All Branches) by Ankit Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 53,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Gauss's law",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "qbS2tVSSX3k",
+        "title": "Divergence and Curl | Engineering Maths | GATE 2024 | Ankit Goyal | One Man Army",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "minutes": 68,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Divergence",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "W1QEPaQplO0",
+        "title": "EMFT EE 04 : Electric Field Due To Different Charge Distribution | EE & IN | GATE 2026 One Shot",
+        "channel": "GATE Wallah CSE & DA",
+        "minutes": 116,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Point, line, plane and spherical charge distributions",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Coulomb's law",
+      "Electric field intensity and flux density",
+      "Gauss's law",
+      "Divergence",
+      "Point, line, plane and spherical charge distributions"
+    ],
+    "official": "Coulomb's Law, Electric Field Intensity, Electric Flux Density, Gauss's Law, Divergence, Electric field and potential due to point, line, plane and spherical charge distributions,",
+    "verdict": "weak",
+    "missing": []
+  },
+  {
+    "subject": "electromagnetic-fields",
+    "topic": "dielectrics-and-capacitance",
+    "videos": [
+      {
+        "youtubeId": "5rp33qf6qPk",
+        "title": "Maharevision of EMFT | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 240,
+        "kind": "MAIN",
+        "covers": ["EMFT revision; likely includes dielectrics and capacitors"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1w0l1d9"],
+        "views": "21,603 views",
+        "age": "Streamed 11mo ago"
+      },
+      {
+        "youtubeId": "60ga0HYBVPA",
+        "title": "EMFT - EE One Shot | Maha Revision | EE & IN | Mission GATE 2026",
+        "channel": "GATE Wallah CSE & DA and GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 543,
+        "kind": "DEEPER",
+        "covers": ["EMFT revision; likely includes dielectrics and capacitors"],
+        "evidence": [],
+        "views": "9,633 views",
+        "age": "Streamed 10mo ago"
+      },
+      {
+        "youtubeId": "OqFIoE8algg",
+        "title": "Electrostatics 16:  Capacitors 2 Capacitance, Dielectric & Combinations | IIT Jam/Gate/Net/Jest/TIFR",
+        "channel": "Physics by Aaryan",
+        "language": "en",
+        "minutes": 62,
+        "kind": "DEEPER",
+        "covers": ["capacitance", "dielectrics", "capacitor combinations"],
+        "evidence": [],
+        "views": "212 views",
+        "age": "1mo ago",
+        "languageSure": false
+      }
+    ],
+    "gaps": [],
+    "official": "Effect of dielectric medium, Capacitance of simple configurations,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "electromagnetic-fields",
+    "topic": "magnetic-fields-and-induction",
+    "videos": [
+      {
+        "youtubeId": "5rp33qf6qPk",
+        "title": "Maharevision of EMFT | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 240,
+        "kind": "MAIN",
+        "covers": ["EMFT revision"],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1w0l1d9",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5"
+        ],
+        "views": "21,603 views",
+        "age": "Streamed 11mo ago"
+      },
+      {
+        "youtubeId": "qf-xMwoxRY4",
+        "title": "Mission 60 | Class 7: Electromagnetic Induction & Maxwell Equations | GATE 2027 EE",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 133,
+        "kind": "MAIN",
+        "covers": ["Electromagnetic induction (Faraday), Maxwell equations"],
+        "evidence": [],
+        "views": "5,763 views",
+        "age": "Streamed 8d ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "60ga0HYBVPA",
+        "title": "EMFT - EE One Shot | Maha Revision | EE & IN | Mission GATE 2026",
+        "channel": "GATE Wallah CSE & DA and GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 543,
+        "kind": "DEEPER",
+        "covers": ["EMFT revision"],
+        "evidence": [],
+        "views": "9,633 views",
+        "age": "Streamed 10mo ago"
+      },
+      {
+        "youtubeId": "nGQbA2jwkWI",
+        "title": "8.02x - Lect 16 - Electromagnetic Induction, Faraday's Law, Lenz Law, SUPER DEMO",
+        "channel": "Lectures by Walter Lewin. They will make you ♥ Physics.",
+        "language": "en",
+        "minutes": 51,
+        "kind": "DEEPER",
+        "covers": ["Faraday's law", "electromagnetic induction"],
+        "evidence": [],
+        "views": "4,893,509 views",
+        "age": "11y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "lmnFwWHWv_M",
+        "title": "Lec 09 Applications of Gauss law and Biot savart's lawI EMT I ECE EE I Crash Course I GATE 2020",
+        "channel": "Genique Education",
+        "minutes": 43,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Biot-Savart's law",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "UbNdaZF7nQM",
+        "title": "Electromagnetic Theory | Amperes Law L11 | GATE EC, EE & IN Lectures | GATE EC, EE & IN",
+        "channel": "GATE EC | EE | IN -IGC",
+        "minutes": 78,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Ampere's law",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "oIS8g1dVst8",
+        "title": "GATE 2023-24 Preparation | GATE EMT Lecture | Divergence and Curl",
+        "channel": "Adda247 Engineering Jobs",
+        "minutes": 53,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Curl",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "0y9x7CS5Vrk",
+        "title": "8.02x - Lect 11 - Magnetic Fields, Lorentz Force, Torques, Electric Motors (DC)",
+        "channel": "Lectures by Walter Lewin. They will make you ♥ Physics.",
+        "minutes": 50,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Lorentz force",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "D_ySz-KNg4g",
+        "title": "Lecture 01: Inductance, Self and Mutual",
+        "channel": "NPTEL IIT Kharagpur",
+        "minutes": 29,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Inductance",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Biot-Savart's law",
+      "Ampere's law",
+      "Curl",
+      "Lorentz force",
+      "Inductance"
+    ],
+    "official": "Biot‐Savart’s law, Ampere’s law, Curl, Faraday’s law, Lorentz force, Inductance,",
+    "verdict": "weak",
+    "missing": []
+  },
+  {
+    "subject": "electromagnetic-fields",
+    "topic": "magnetic-circuits",
+    "videos": [
+      {
+        "youtubeId": "PYqnBiQF8xg",
+        "title": "Introduction to Magnetic Circuits | NEEV Batch | Basic Electrical Engineering | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 69,
+        "kind": "MAIN",
+        "covers": ["Magnetic circuits introduction"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1w0l1d9"],
+        "views": "22,267 views",
+        "age": "Streamed 3y ago"
+      },
+      {
+        "youtubeId": "Ax5BbP8yEtw",
+        "title": "L-02 | EMFT | Magnetism and Magnetic Circuits | Crash Course for RRB & SSC JE | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 105,
+        "kind": "DEEPER",
+        "covers": ["Magnetism and magnetic circuits (JE level)"],
+        "evidence": [],
+        "views": "20,283 views",
+        "age": "Streamed 1y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "74iw1BGp_ig",
+        "title": "ONE SHOT REVISION MAGNETIC CIRCUITS | FULL CONCEPT REVISED | FINAL REVISION Basic Electrica lEngg.",
+        "channel": "DELTA ACADEMY AE & JE Exams by Ranjan Sir ",
+        "language": "hi-en",
+        "minutes": 45,
+        "kind": "DEEPER",
+        "covers": ["magnetic circuits"],
+        "evidence": [],
+        "views": "58,146 views",
+        "age": "11mo ago"
+      },
+      {
+        "youtubeId": "5rp33qf6qPk",
+        "title": "Maharevision of EMFT | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 240,
+        "kind": "DEEPER",
+        "covers": ["EMFT revision"],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1w0l1d9",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5"
+        ],
+        "views": "21,603 views",
+        "age": "Streamed 11mo ago"
+      },
+      {
+        "youtubeId": "b6qY_hvdfO8",
+        "title": "GATE CLASS 2024-ELECTRICAL ENGINEERING-SELF MUTUAL INDUCTANCE OF SIMPLE CONFIGURATIONS-Mr.ALEX PRABU",
+        "channel": "S.A. Engineering College (Autonomous)",
+        "minutes": 15,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Self and mutual inductance of simple configurations",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Self and mutual inductance of simple configurations"],
+    "official": "Magnetomotive force, Reluctance, Magnetic circuits, Self and Mutual inductance of simple configurations.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "signals-and-systems",
+    "topic": "signals-and-lti-systems",
+    "videos": [
+      {
+        "youtubeId": "kPzNe4D8rTU",
+        "title": "Signals and Systems | LTI System and Its Properties in One Shot | GATE 2023",
+        "channel": "GATE Wallah (English)",
+        "language": "en",
+        "minutes": 121,
+        "kind": "MAIN",
+        "covers": ["LTI systems", "LTI system properties"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1vkfal0"
+        ],
+        "views": "68,798 views",
+        "age": "4y ago"
+      },
+      {
+        "youtubeId": "ACM1f46oRAc",
+        "title": "Signals and Systems 02 : LTI System (One Shot) | EE, ECE & IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 150,
+        "kind": "MAIN",
+        "covers": ["LTI systems one shot"],
+        "evidence": [],
+        "views": "12,369 views",
+        "age": "Streamed 4mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "RzVAoz0S4NM",
+        "title": "Signals & Systems 05 | Complete LTI System Analysis in 2.5 hours with AIR 1 | EE, ECE | GATE",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 201,
+        "kind": "DEEPER",
+        "covers": ["LTI system analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1vkfal0"
+        ],
+        "views": "74,695 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "GY0t7CVxiJI",
+        "title": "Lecture-24 Theory of Signal Representation",
+        "channel": "nptelhrd",
+        "minutes": 65,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Signal representation",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "g9Zw8CBmn10",
+        "title": "Lecture 03 I Shifting and Scaling Property in detail I GATE 2019",
+        "channel": "Genique Education",
+        "minutes": 35,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Shifting and scaling properties",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Signal representation", "Shifting and scaling properties"],
+    "official": "Representation of continuous and discrete time signals, shifting and scaling properties, linear time invariant and causal systems,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "signals-and-systems",
+    "topic": "fourier-series-and-sampling",
+    "videos": [
+      {
+        "youtubeId": "oyaFH1BoIv8",
+        "title": "Signals and Systems 03 : Continuous Time Fourier Series (One Shot) | EE, ECE & IN | GATE 2027",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 120,
+        "kind": "MAIN",
+        "covers": ["continuous-time Fourier series"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1vkfal0"
+        ],
+        "views": "9,162 views",
+        "age": "Streamed 4mo ago"
+      },
+      {
+        "youtubeId": "9eXLb_t_FgA",
+        "title": "Signals and systems 10 : DTFS (One shot) | EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 50,
+        "kind": "MAIN",
+        "covers": ["Discrete-time Fourier series"],
+        "evidence": [],
+        "views": "1,772 views",
+        "age": "Streamed 4mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "Sbh8WhjrhWM",
+        "title": "GATE 2027 FOURIER SERIES ONE SHOT 🔥 | Basic to Advanced | Vishal Soni Sir | EE/ECE/IN",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 713,
+        "kind": "DEEPER",
+        "covers": ["Fourier series"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1vkfal0"
+        ],
+        "views": "38,174 views",
+        "age": "Streamed 1mo ago"
+      },
+      {
+        "youtubeId": "2VPDca6Xaz4",
+        "title": "Signals and systems 05 : Sampling & Sampling Theorem One Shot | EE, ECE & IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "minutes": 90,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Sampling theorem",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Sampling theorem"],
+    "official": "Fourier series representation of continuous and discrete time periodic signals, sampling theorem,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "signals-and-systems",
+    "topic": "fourier-laplace-and-z-transforms",
+    "videos": [
+      {
+        "youtubeId": "eUL-wU0xJiA",
+        "title": "Signals and Systems 05 | Fourier transform | ECE / EE / IN | GATE 2025 Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 95,
+        "kind": "MAIN",
+        "covers": ["Fourier transform"],
+        "evidence": [],
+        "views": "22,822 views",
+        "age": "Streamed 2y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "-bZqL02op7A",
+        "title": "🔴 LIVE ONLY | | DTFT, DTFS, DFT & FFT Complete One Shot 🔥 |   SIGNAL & SYSTEM | GATE 2026",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 519,
+        "kind": "DEEPER",
+        "covers": ["DTFT, DTFS, DFT, FFT"],
+        "evidence": [],
+        "views": "40,790 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "GYN4z4cD2S8",
+        "title": "GATE 2026 | NETWORK  GATE Full Syllabus Maha Revision | 8-10 Marks One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 601,
+        "kind": "DEEPER",
+        "covers": ["Laplace transform in network analysis (listed)"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1tgcetp",
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation"
+        ],
+        "views": "89,810 views",
+        "age": "10mo ago"
+      },
+      {
+        "youtubeId": "1QmwdekLLcA",
+        "title": "Signals and Systems 08: Z-Transform (One Shot) | EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "minutes": 122,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Z transform",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "NYC1y5BkdiM",
+        "title": "Signals and Systems | Laplace Transform and Its Properties in One Shot | GATE 2023",
+        "channel": "GATE Wallah (English)",
+        "minutes": 62,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Laplace transform for signals and systems (only a network-theory revision)",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Z transform",
+      "Laplace transform for signals and systems (only a network-theory revision)"
+    ],
+    "official": "Applications of Fourier Transform for continuous and discrete time signals, Laplace Transform and Z transform.",
+    "verdict": "weak",
+    "missing": []
+  },
+  {
+    "subject": "signals-and-systems",
+    "topic": "rms-and-average-values",
+    "videos": [
+      {
+        "youtubeId": "x9wQVSrFK3A",
+        "title": "Lec-08 | Average and RMS Values | Network Analysis | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 100,
+        "kind": "MAIN",
+        "covers": ["Average and RMS values"],
+        "evidence": [],
+        "views": "33,095 views",
+        "age": "1y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "ClD1yceFQ_E",
+        "title": "Average and RMS Value Calculation | Lec 4 | Signals and Systems | GATE/ESE 2022 | Ashu Sir",
+        "channel": "Centre for Engineering Studies",
+        "language": "en",
+        "minutes": 124,
+        "kind": "MAIN",
+        "covers": ["average value", "RMS value calculation"],
+        "evidence": [],
+        "views": "11,896 views",
+        "age": "Streamed 5y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "iKZaqoV4GgY",
+        "title": "SIGNALS AND SYSTEMS QUICK REVISION SESSION 4 - AVERAGE AND RMS VALUE",
+        "channel": "Centre for Engineering Studies",
+        "language": "en",
+        "minutes": 44,
+        "kind": "DEEPER",
+        "covers": ["average value", "RMS value"],
+        "evidence": [],
+        "views": "1,463 views",
+        "age": "Streamed 3y ago",
+        "languageSure": false
+      }
+    ],
+    "gaps": [],
+    "official": "R.M.S. value, average value calculation for any general periodic waveform.",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "control-systems",
+    "topic": "modelling-and-block-diagrams",
+    "videos": [
+      {
+        "youtubeId": "Up5VyBD4W_I",
+        "title": "Control System 01 | Introduction And Block Diagram | EE / ECE / IN | GATE 2025 Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 124,
+        "kind": "MAIN",
+        "covers": ["system modelling introduction", "block diagrams"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "39,094 views",
+        "age": "Streamed 2y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "ItXH3eozfss",
+        "title": "Control System 01 | Block Reduction and SFG | EE & ECE | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 176,
+        "kind": "DEEPER",
+        "covers": ["block diagram reduction", "signal flow graphs"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "512,283 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "l8NRwTAYraM",
+        "title": "Lecture 3.1 | Mathematical Models, Transfer Functions, and Block Diagrams",
+        "channel": "Saeed Lotfan",
+        "language": "en",
+        "minutes": 24,
+        "kind": "DEEPER",
+        "covers": [
+          "Mathematical models, transfer functions, block diagrams (short, little-viewed)"
+        ],
+        "evidence": [],
+        "views": "424 views",
+        "age": "9mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "Uk_cPX_bmac",
+        "title": "Negative Feedback System Characteristics |Lec 14 |Control Systems|GATE Electrical & Electronics Engg",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 60,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Feedback principle (only a passing description mention)",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Feedback principle (only a passing description mention)"],
+    "official": "Mathematical modelling and representation of systems, Feedback principle, transfer function, Block diagrams and Signal flow graphs,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "control-systems",
+    "topic": "time-response-and-stability",
+    "videos": [
+      {
+        "youtubeId": "NbHzx2gTkWE",
+        "title": "Control System 03 | Time Response Analysis | EE / ECE / IN | GATE 2025 Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 120,
+        "kind": "MAIN",
+        "covers": ["time response analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "24,087 views",
+        "age": "Streamed 2y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "GRn0tn8hAzw",
+        "title": "L04 Revision of Control System | Time Response Analysis | GATE 2026 #umeshdhande",
+        "channel": "GATE ACADEMY by Umesh Dhande",
+        "language": "hi-en",
+        "minutes": 161,
+        "kind": "DEEPER",
+        "covers": ["time response analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "6,655 views",
+        "age": "11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "26byqkOftgY",
+        "title": "Control System One Shot | Maha Revision | EE, ECE & IN | Mission GATE 2026",
+        "channel": "GATE Wallah CSE & DA and GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 506,
+        "kind": "DEEPER",
+        "covers": [
+          "Control systems full revision; stability methods not listed"
+        ],
+        "evidence": [],
+        "views": "50,313 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "lmB42yw8dWc",
+        "title": "Control System 05 | Routh Hurwitz Criteria | ECE, EE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "minutes": 172,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Routh-Hurwitz criterion",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "uLCUoYd5j-g",
+        "title": "Struggling with Nyquist? | EC/EE/IN | Game Over in Single Video | Sonal Sir",
+        "channel": "GATE ACADEMY by Umesh Dhande",
+        "minutes": 113,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Nyquist criterion",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "ZwPJsI9nufs",
+        "title": "Steady State Analysis For Accuracy | Control System 03 | ECE, EE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "minutes": 39,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Steady-state analysis",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Routh-Hurwitz criterion",
+      "Nyquist criterion",
+      "Steady-state analysis"
+    ],
+    "official": "Transient and Steady‐state analysis of linear time invariant systems, Stability analysis using Routh-Hurwitz and Nyquist criteria,",
+    "verdict": "weak",
+    "missing": []
+  },
+  {
+    "subject": "control-systems",
+    "topic": "frequency-plots-and-controllers",
+    "videos": [
+      {
+        "youtubeId": "WxQPmxpEwR8",
+        "title": "Control System 09 | Bode Plot - 1 | EE, ECE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 127,
+        "kind": "MAIN",
+        "covers": ["Bode plot"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "109,343 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "H25oNb-XlUw",
+        "title": "Control System 07 | Frequency Response And Polar Plot  | EE / ECE / IN | GATE 2025 Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 119,
+        "kind": "DEEPER",
+        "covers": ["frequency response", "polar plot"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "15,473 views",
+        "age": "Streamed 2y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "26byqkOftgY",
+        "title": "Control System One Shot | Maha Revision | EE, ECE & IN | Mission GATE 2026",
+        "channel": "GATE Wallah CSE & DA and GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 506,
+        "kind": "DEEPER",
+        "covers": [
+          "Control systems full revision; root locus and controllers not listed"
+        ],
+        "evidence": [],
+        "views": "50,313 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "7MaewODdvbQ",
+        "title": "Lec-22 | Root Locus Diagram Part-01 | Control Systems | GATE 2027 | Ankit Goyal | One Man Army",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "minutes": 105,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Root loci",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "xLhvil5sDcU",
+        "title": "What are Lead Lag Compensators? An Introduction.",
+        "channel": "Brian Douglas",
+        "minutes": 11,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Lag, lead and lead-lag compensators",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "D1YVi3moAOM",
+        "title": "Controllers - 1 | Control Systems | Lec 69 | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 60,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "P, PI and PID controllers",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Root loci",
+      "Lag, lead and lead-lag compensators",
+      "P, PI and PID controllers"
+    ],
+    "official": "Bode plots, Root loci, Lag, Lead and Lead‐Lag compensators; P, PI and PID controllers;",
+    "verdict": "weak",
+    "missing": []
+  },
+  {
+    "subject": "control-systems",
+    "topic": "state-space",
+    "videos": [
+      {
+        "youtubeId": "0zuJbbz7nNg",
+        "title": "Control System 16 | State Space Analysis - 1 | EE, ECE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 137,
+        "kind": "MAIN",
+        "covers": ["state space analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "97,920 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "fGjA38MijBw",
+        "title": "Control System 17 | State Space Analysis - 2 | EE, ECE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 147,
+        "kind": "DEEPER",
+        "covers": ["state space analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1ytaljf/best_teacher_for_every_subject_for_ece/",
+          "https://www.reddit.com/r/GATEtard/comments/1hck51b"
+        ],
+        "views": "64,368 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "sxHdiu4oXjA",
+        "title": "Solution of State Equation Controllability & Observability in State Space | L 41 | Control system",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 91,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Solution of state equations",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Solution of state equations"],
+    "official": "State space model, Solution of state equations of LTI systems.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "electrical-machines",
+    "topic": "transformers",
+    "videos": [
+      {
+        "youtubeId": "nXl9uJpo_Xs",
+        "title": "Electrical Machine 01 : Ideal transformer And Practical transformer | GATE 2027 EE & IN Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 116,
+        "kind": "MAIN",
+        "covers": ["Ideal and practical single-phase transformer"],
+        "evidence": [],
+        "views": "4,216 views",
+        "age": "Streamed 9d ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "1rlUZT51chg",
+        "title": "Electrical Machine 02 : Losses, Testing, Voltage Regulation and Efficiency | GATE 2027 EE & IN",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 124,
+        "kind": "MAIN",
+        "covers": ["Losses, testing, voltage regulation, efficiency"],
+        "evidence": [],
+        "views": "1,747 views",
+        "age": "Streamed 6d ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "IAyFqAmLyqU",
+        "title": "\"महा Marathon🔥| Transformer | GATE 2025 | एक ही बार में Complete करा दिया | By Mayank Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi",
+        "minutes": 196,
+        "kind": "MAIN",
+        "covers": [
+          "Transformer topic revision; detailed subtopic coverage is not confirmed by the title"
+        ],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w77p11/"
+        ],
+        "views": "5,763 views",
+        "age": "Streamed 1y ago"
+      },
+      {
+        "youtubeId": "u7nJUkUgWrs",
+        "title": "Electrical Machines | Lec 12 | Practical Transformer (Part 1) | GATE Electrical Engineering",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 64,
+        "kind": "DEEPER",
+        "covers": ["Practical transformer and equivalent-circuit foundations"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w77p11/"
+        ],
+        "views": "137,859 views",
+        "age": "6y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "FrYr6125zCo",
+        "title": "L15: Phasor Diagram of Transformer | Electrical Machines | GATE/ESE 2022 | Ashu Sir",
+        "channel": "Centre for Engineering Studies",
+        "minutes": 140,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Phasor diagram",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "4mVmYGb_8YM",
+        "title": "Neev Batch | Three Phase Circuits | Part-01 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 70,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Three-phase connections",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "F0YpQrywiPE",
+        "title": "Vector group of Transformer | Yy0_Yy6_Yd1_Yd11 configuration | Easy explanation | Animesh Daripa",
+        "channel": "Animesh Daripa",
+        "minutes": 23,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Vector groups",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "oqgDQt9G2fo",
+        "title": "Parallel Operation of Transformers | Electrical Machines | Lec 32 | GATE/ESE (EE, ECE) | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 81,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Parallel operation",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "Oseggp2fZMM",
+        "title": "Lecture#07 | Auto Transformer | Electrical Machines | Crash Course by Varun Sir | EE/IN",
+        "channel": "GATE ACADEMY by Umesh Dhande",
+        "minutes": 135,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Auto-transformer",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Phasor diagram",
+      "Three-phase connections",
+      "Vector groups",
+      "Parallel operation",
+      "Auto-transformer"
+    ],
+    "official": "Single phase transformer: equivalent circuit, phasor diagram, open circuit and short circuit tests, regulation and efficiency; Three-phase transformers: connections, vector groups, parallel operation; Auto-transformer,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "electrical-machines",
+    "topic": "energy-conversion",
+    "videos": [
+      {
+        "youtubeId": "j_4jvMwIla0",
+        "title": "Electromechanical Energy Conversion -1 | Electrical Machines | Lec 37 | GATE/ESE | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 55,
+        "kind": "MAIN",
+        "covers": ["Electromechanical energy conversion principles, part 1"],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "112,763 views",
+        "age": "6y ago"
+      },
+      {
+        "youtubeId": "yH-8DrE_UtA",
+        "title": "Electrical Machines | Lec 38 (1) | Electromechanical Energy Conversion -2 | GATE/ESE Electrical Engg",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 84,
+        "kind": "DEEPER",
+        "covers": [
+          "Continuation of electromechanical energy conversion principles"
+        ],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "81,146 views",
+        "age": "6y ago"
+      }
+    ],
+    "gaps": [],
+    "official": "Electromechanical energy conversion principles;",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "electrical-machines",
+    "topic": "dc-machines",
+    "videos": [
+      {
+        "youtubeId": "YdD_TEuQxAs",
+        "title": "\"महा Marathon🔥| DC Machines | GATE 2025 | एक ही बार में Complete करा दिया | By Mayank Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi",
+        "minutes": 185,
+        "kind": "MAIN",
+        "covers": [
+          "DC machines; title does not enumerate machine types, operating modes, characteristics, or speed control"
+        ],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w77p11/"
+        ],
+        "views": "5,094 views",
+        "age": "Streamed 1y ago"
+      },
+      {
+        "youtubeId": "kQWr6D8TwMI",
+        "title": "ONE SHOT DC MACHINES REVISION | FULL SYLLABUS FINAL REVISION | Basic Elec. Engg. by Ranjan Sir",
+        "channel": "DELTA ACADEMY AE & JE Exams by Ranjan Sir ",
+        "language": "hi-en",
+        "minutes": 66,
+        "kind": "DEEPER",
+        "covers": ["DC machines revision"],
+        "languageSure": false,
+        "evidence": [],
+        "views": "32,100 views",
+        "age": "11mo ago"
+      },
+      {
+        "youtubeId": "zaQTpsUqb94",
+        "title": "Electrical Machine 17 | Separately l Shunt l Series l Compound l DC Machine l EE | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "minutes": 198,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Separately excited, series and shunt types",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "3b2poIEjEFo",
+        "title": "Mod-01 Lec-24 Dynamic Equations of DC Machines",
+        "channel": "nptelhrd",
+        "minutes": 50,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Motoring and generating characteristics",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "ieP1Ru-IPUA",
+        "title": "Electrical Machine 19 | Speed Control of DC Machine | Braking | Starting | EE | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "minutes": 199,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Speed control",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Separately excited, series and shunt types",
+      "Motoring and generating characteristics",
+      "Speed control"
+    ],
+    "official": "DC machines: separately excited, series and shunt, motoring and generating mode of operation and their characteristics, speed control of dc motors;",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "electrical-machines",
+    "topic": "induction-machines",
+    "videos": [
+      {
+        "youtubeId": "KAXKrwjPvWo",
+        "title": "Electrical Machine 04 : Three Phase Induction Machine | GATE 2027 EE & IN Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 125,
+        "kind": "MAIN",
+        "covers": [
+          "Principle, construction, equivalent circuit, torque-slip, performance (listed)"
+        ],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "1,689 views",
+        "age": "Streamed 3d ago"
+      },
+      {
+        "youtubeId": "BFWPjyLZ4n0",
+        "title": "\"महा Marathon🔥| Induction Machine | GATE 2025 | एक ही बार में Complete करा दिया | By Mayank Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi",
+        "minutes": 163,
+        "kind": "MAIN",
+        "covers": ["Induction machine topic revision"],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w77p11/"
+        ],
+        "views": "5,367 views",
+        "age": "Streamed 1y ago"
+      },
+      {
+        "youtubeId": "gHzlhSJSsIk",
+        "title": "Mission 60 | Class 1: Induction Machines | GATE 2027 EE",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 237,
+        "kind": "MAIN",
+        "covers": ["Induction machines, class 1"],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "39,211 views",
+        "age": "Streamed 2w ago"
+      },
+      {
+        "youtubeId": "83R6A2zaF74",
+        "title": "Mission 60 | Class 2: Induction Machines 2 | GATE 2027 EE",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 241,
+        "kind": "MAIN",
+        "covers": [
+          "Starting, speed control, testing, single-phase motor (listed)"
+        ],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "13,127 views",
+        "age": "Streamed 2w ago"
+      }
+    ],
+    "gaps": [],
+    "official": "Three-phase induction machines: principle of operation, types, performance, torque-speed characteristics, no-load and blocked-rotor tests, equivalent circuit, starting and speed control; Operating principle of single-phase induction motors;",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "electrical-machines",
+    "topic": "synchronous-machines",
+    "videos": [
+      {
+        "youtubeId": "_Qzryx-Qx8g",
+        "title": "Synchronous Machines | One Shot Session Series | GATE 2024 | Ankit Goyal | One Man Army",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 177,
+        "kind": "MAIN",
+        "covers": [
+          "Synchronous machines; title does not enumerate pole types, regulation, parallel operation, or motor starting"
+        ],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "43,602 views",
+        "age": "Streamed 2y ago"
+      },
+      {
+        "youtubeId": "z5dCFS8i1f8",
+        "title": "\"महा Marathon🔥| Synchronous Machines | GATE 2025 | एक ही बार में Complete करा दिया | By Mayank Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi",
+        "minutes": 159,
+        "kind": "MAIN",
+        "covers": ["Synchronous machine topic revision"],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w77p11/"
+        ],
+        "views": "3,293 views",
+        "age": "Streamed 1y ago"
+      },
+      {
+        "youtubeId": "YKGGhNvrxJk",
+        "title": "Marathon Session on Synchronous Machines | GATE 2023 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 484,
+        "kind": "DEEPER",
+        "covers": ["Synchronous machines marathon"],
+        "evidence": [],
+        "views": "43,678 views",
+        "age": "3y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "nLhr6_aEzf4",
+        "title": "Introduction of Cylindrical & Salient Rotor Alternators Concept | KN Rao for GATE",
+        "channel": "GATE Conqueror",
+        "minutes": 22,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Cylindrical and salient pole",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "rnehcEm07Fk",
+        "title": "Voltage Regulation | Electrical Machines | Lec 19 | GATE/ESE (EE, ECE) | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 77,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Regulation",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "jceJYRkn6ts",
+        "title": "Starting of Synchronous Motor | Lec 85 | Synchronous Motor - 2 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 26,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Starting of synchronous motors",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Cylindrical and salient pole",
+      "Regulation",
+      "Parallel operation",
+      "Starting of synchronous motors"
+    ],
+    "official": "Synchronous machines: cylindrical and salient pole machines, performance and characteristics, regulation and parallel operation of generators, starting of synchronous motors;",
+    "verdict": "partial",
+    "missing": ["Parallel operation"]
+  },
+  {
+    "subject": "electrical-machines",
+    "topic": "losses-and-efficiency",
+    "videos": [
+      {
+        "youtubeId": "qv9uu6GFCP4",
+        "title": "Electrical Machines | Lec 17 | Losses & Efficiency (Part 1) | GATE Electrical Engineering",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 62,
+        "kind": "MAIN",
+        "covers": ["Electric-machine losses and efficiency, part 1"],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "85,358 views",
+        "age": "6y ago"
+      },
+      {
+        "youtubeId": "zjYFMkBac0Y",
+        "title": "Electrical Machines | Lec 18 | Losses & Efficiency (Part 2)| GATE Electrical Engineering | Ankit Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 59,
+        "kind": "DEEPER",
+        "covers": ["Continuation of losses and efficiency"],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "71,674 views",
+        "age": "6y ago"
+      },
+      {
+        "youtubeId": "pa30V1ocJvk",
+        "title": "Losses and Efficiency of Induction Machines | L 38 | Electrical Machines | GATE 2022 | Ankit Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 76,
+        "kind": "DEEPER",
+        "covers": ["Induction-machine losses and efficiency"],
+        "languageSure": false,
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf/"
+        ],
+        "views": "21,126 views",
+        "age": "Streamed 5y ago"
+      },
+      {
+        "youtubeId": "iwoivMyoDNQ",
+        "title": "66. EFFICIENCY & LOSSES IN DC MACHINES | Basic Electrical Engg. by Ranjan Rai Sir",
+        "channel": "DELTA ACADEMY AE & JE Exams by Ranjan Sir ",
+        "language": "en",
+        "minutes": 56,
+        "kind": "DEEPER",
+        "covers": ["DC-machine losses and efficiency"],
+        "evidence": [],
+        "views": "2,564 views",
+        "age": "1y ago",
+        "languageSure": false
+      }
+    ],
+    "gaps": [],
+    "official": "Types of losses and efficiency calculations of electric machines.",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "power-systems",
+    "topic": "generation-and-transmission",
+    "videos": [
+      {
+        "youtubeId": "zc1nL7cEYxU",
+        "title": "Power System 01 | Transmission Line Parameters | GATE Crash Course | EE & IN",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 184,
+        "kind": "MAIN",
+        "covers": ["transmission line parameters"],
+        "evidence": [],
+        "views": "187,832 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "LW89eUw1H1o",
+        "title": "Introduction to Transmission Line | Lec 2 | Power Systems | GATE 2023",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 64,
+        "kind": "DEEPER",
+        "covers": ["transmission line concepts"],
+        "evidence": [
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "408,629 views",
+        "age": "Streamed 6y ago"
+      },
+      {
+        "youtubeId": "52hKGtopvT0",
+        "title": "L-01 | Power Systems | Power Station and Tariff | Crash Course for RRB & SSC JE | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 179,
+        "kind": "DEEPER",
+        "covers": ["Power stations and tariff (JE level)"],
+        "evidence": [],
+        "views": "35,783 views",
+        "age": "Streamed 1y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "FxOst1ykH2U",
+        "title": "L-02 | Power Systems | Transmission and Distribution | Crash Course for RRB & SSC JE | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 221,
+        "kind": "DEEPER",
+        "covers": ["Transmission and distribution (JE level)"],
+        "evidence": [],
+        "views": "33,460 views",
+        "age": "Streamed 1y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "WK8DmdNo2hE",
+        "title": "HVDC | Lec 38 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 52,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "DC transmission",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "QyfVKoaOnBU",
+        "title": "Underground Cable - 1 | Lec 31 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 50,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Cables",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "OLoXmmqlFhQ",
+        "title": "Lecture 26: Transmission line models and performance -short line model.",
+        "channel": "IIT KANPUR-NPTEL",
+        "minutes": 27,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Transmission line performance models",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "DC transmission",
+      "Cables",
+      "Transmission line performance models"
+    ],
+    "official": "Basic concepts of electrical power generation, AC and DC transmission concepts, Models and performance of transmission lines and cables,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-systems",
+    "topic": "economic-dispatch-and-compensation",
+    "videos": [
+      {
+        "youtubeId": "vQGt3uoOHCg",
+        "title": "Economic Load Dispatch - 1 | Lec 80 | Power Systems | Lakshya GATE-2022 Batch | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 64,
+        "kind": "MAIN",
+        "covers": ["economic load dispatch"],
+        "evidence": [
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "78,847 views",
+        "age": "Streamed 5y ago"
+      },
+      {
+        "youtubeId": "N-M1kQcuN5Y",
+        "title": "Power System 13 | Economic Load Dispatch | EE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 192,
+        "kind": "MAIN",
+        "covers": ["Economic load dispatch"],
+        "evidence": [],
+        "views": "19,202 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "pXxNxWWJKGU",
+        "title": "GATE CLASS 2025 - POWER SYSTEMS - SERIES AND SHUNT COMPENSATION - Mr.K.VIJAYAKUMAR - S.A.E.C",
+        "channel": "S.A. Engineering College (Autonomous)",
+        "minutes": 18,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Series and shunt compensation",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "HiYgkyvJ3LQ",
+        "title": "PSA#36 | Economic Load Dispatch Considering Losses | Free Crash Course for GATE 2021 by Santan Sir",
+        "channel": "GATE ACADEMY by Umesh Dhande",
+        "minutes": 50,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Dispatch considering transmission losses",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Series and shunt compensation",
+      "Dispatch considering transmission losses"
+    ],
+    "official": "Economic Load Dispatch (with and without considering transmission losses), Series and shunt compensation,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-systems",
+    "topic": "distribution-and-per-unit",
+    "videos": [
+      {
+        "youtubeId": "jNf647an73c",
+        "title": "Power System 14 | Distribution | GATE Crash Course | EE & IN",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 211,
+        "kind": "MAIN",
+        "covers": ["distribution systems"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1xew9y1"
+        ],
+        "views": "15,542 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "HI5xq0EdpeA",
+        "title": "Per Unit System | Electrical Machines | Lec 7 | GATE & ESE (EE, ECE) | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "en",
+        "languageSure": false,
+        "minutes": 48,
+        "kind": "DEEPER",
+        "covers": ["per-unit quantities"],
+        "evidence": [
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "155,077 views",
+        "age": "6y ago"
+      },
+      {
+        "youtubeId": "NvSXG7c1UfA",
+        "title": "Per Unit System, Symmetrical Components & Sequence Networks | L:7 | Power System | GATE 2021",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 93,
+        "kind": "DEEPER",
+        "covers": ["Per-unit system, sequence networks"],
+        "evidence": [],
+        "views": "72,101 views",
+        "age": "Streamed 5y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "W1QEPaQplO0",
+        "title": "EMFT EE 04 : Electric Field Due To Different Charge Distribution | EE & IN | GATE 2026 One Shot",
+        "channel": "GATE Wallah CSE & DA",
+        "minutes": 116,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Electric field distribution",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "ltyS3yDBN8Q",
+        "title": "Overhead Insulators | Lec 33 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 76,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Insulators",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Electric field distribution", "Insulators"],
+    "official": "Electric field distribution and insulators, Distribution systems, Per‐unit quantities,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-systems",
+    "topic": "load-flow-and-control",
+    "videos": [
+      {
+        "youtubeId": "7cwID1uphqM",
+        "title": "Power System 11 | Load Flow Studies | EE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 192,
+        "kind": "MAIN",
+        "covers": [
+          "bus admittance matrix",
+          "Gauss-Seidel and Newton-Raphson load flow methods"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1xew9y1"
+        ],
+        "views": "47,484 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "ouhQPkOorgc",
+        "title": "Load Flow Solution | Lec 76 | Power Systems | Lakshya GATE-2022 Batch",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 55,
+        "kind": "DEEPER",
+        "covers": ["load flow solution"],
+        "evidence": [
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "107,349 views",
+        "age": "Streamed 5y ago"
+      },
+      {
+        "youtubeId": "AMrUeu_Q-tk",
+        "title": "🔥Economic Load Dispatch, Voltage Control || Power System (PSA) || PrepFusion",
+        "channel": "PrepFusion - GATE",
+        "language": "hi-en",
+        "minutes": 371,
+        "kind": "DEEPER",
+        "covers": ["Economic load dispatch, voltage control"],
+        "evidence": [],
+        "views": "1,476 views",
+        "age": "11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "47nR_IIDeLs",
+        "title": "Load Frequency Control | Lec 30 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 53,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Frequency control",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "1PQgyKFfwcM",
+        "title": "Power Factor Correction| L 36 | Electrical Machines | GATE 2022 | Ankit Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 59,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Power factor correction",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Frequency control", "Power factor correction"],
+    "official": "Bus admittance matrix, Gauss- Seidel and Newton-Raphson load flow methods, Voltage and Frequency control, Power factor correction,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-systems",
+    "topic": "faults",
+    "videos": [
+      {
+        "youtubeId": "p34FmRDg7Pw",
+        "title": "Fault Analysis | Marathon Session | GATE 2022 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 195,
+        "kind": "MAIN",
+        "covers": ["Fault analysis marathon"],
+        "evidence": [],
+        "views": "45,338 views",
+        "age": "Streamed 5y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "9fzQMusV_IM",
+        "title": "Short Circuit Fault Analysis Basics | Lec 47 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 67,
+        "kind": "MAIN",
+        "covers": ["short-circuit fault analysis"],
+        "evidence": [
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "105,381 views",
+        "age": "Streamed 6y ago"
+      },
+      {
+        "youtubeId": "344iaf3yDBE",
+        "title": "Power System 08 | Symmetrical Fault | EE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 211,
+        "kind": "DEEPER",
+        "covers": ["symmetrical faults"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1xew9y1"
+        ],
+        "views": "27,629 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "NvSXG7c1UfA",
+        "title": "Per Unit System, Symmetrical Components & Sequence Networks | L:7 | Power System | GATE 2021",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 93,
+        "kind": "DEEPER",
+        "covers": ["Symmetrical components and sequence networks"],
+        "evidence": [],
+        "views": "72,101 views",
+        "age": "Streamed 5y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "Z51mNqBOOnA",
+        "title": "Unsymmetrical Fault Analysis | Lec 51 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 64,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Unsymmetrical fault analysis (not named)",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Unsymmetrical fault analysis (not named)"],
+    "official": "Symmetrical components, Symmetrical and unsymmetrical fault analysis,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-systems",
+    "topic": "protection",
+    "videos": [
+      {
+        "youtubeId": "ng59KqFfLrw",
+        "title": "Power System 15 | Switch Gear and Protection | EE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 199,
+        "kind": "MAIN",
+        "covers": ["switchgear and protection"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1xew9y1"
+        ],
+        "views": "35,989 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "vv6mEElcdQQ",
+        "title": "Protective Relays | Brahmastra Batch | GATE 2023 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 158,
+        "kind": "DEEPER",
+        "covers": ["protective relays"],
+        "evidence": [
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "39,596 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "O8xx9RY6uhQ",
+        "title": "Distance and Differential Relays | Protection and Load Flow Analysis | Lec 67 | Power Systems",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 52,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Over-current, differential, directional and distance protection (not named)",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "toRrJxkOMI4",
+        "title": "Types of Circuit Breakers | Lec 63 | Power Systems | Lakshya GATE 2022 Batch | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 74,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Circuit breakers",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Over-current, differential, directional and distance protection (not named)",
+      "Circuit breakers"
+    ],
+    "official": "Principles of over‐ current, differential, directional and distance protection; Circuit breakers,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-systems",
+    "topic": "stability",
+    "videos": [
+      {
+        "youtubeId": "qmCLSYKJ7og",
+        "title": "Power System Stability | Marathon Session | GATE 2022 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 177,
+        "kind": "MAIN",
+        "covers": ["power system stability"],
+        "evidence": [
+          "https://www.quora.com/Which-are-the-best-video-lectures-for-the-electrical-engineering-GATE-preparation",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "37,188 views",
+        "age": "Streamed 5y ago"
+      },
+      {
+        "youtubeId": "871pSU_nrbY",
+        "title": "Power System 12 | Stability | EE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 208,
+        "kind": "DEEPER",
+        "covers": ["system stability concepts"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1xew9y1"
+        ],
+        "views": "28,691 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "P-Rhrjmqn8I",
+        "title": "Equal Area Criteria | Lec 57 | Power Systems | GATE EE/ECE 2021 Exam | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 72,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Equal area criterion",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Equal area criterion"],
+    "official": "System stability concepts, Equal area criterion.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "analog-digital-electronics",
+    "topic": "diode-circuits",
+    "videos": [
+      {
+        "youtubeId": "hDQ3dyfBQMs",
+        "title": "Diode Circuits | Analog Electronics | GATE 2026 | One Shot Session Series | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 357,
+        "kind": "MAIN",
+        "covers": [
+          "simple diode circuits",
+          "clipping",
+          "clamping",
+          "rectifiers"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1wl8kze/",
+          "https://www.reddit.com/r/GATEtard/comments/1riv11j"
+        ],
+        "views": "27,864 views",
+        "age": "Streamed 11mo ago"
+      }
+    ],
+    "gaps": [],
+    "official": "Simple diode circuits: clipping, clamping, rectifiers;",
+    "verdict": "good",
+    "missing": []
+  },
+  {
+    "subject": "analog-digital-electronics",
+    "topic": "amplifiers-and-op-amps",
+    "videos": [
+      {
+        "youtubeId": "s3w4LDzMtEE",
+        "title": "Opamp | Analog Electronics | One Shot Session Series | GATE 2024 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 187,
+        "kind": "MAIN",
+        "covers": [
+          "operational amplifier characteristics",
+          "operational amplifier applications"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1wl8kze/",
+          "https://www.reddit.com/r/GATEtard/comments/1riv11j"
+        ],
+        "views": "72,444 views",
+        "age": "Streamed 2y ago"
+      },
+      {
+        "youtubeId": "90xjln5WjGk",
+        "title": "Analog Electronics 17 | Operational Amplifiers (OP Amp) Part 01 | Extra Class | EE, ECE | GATE 2024",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 105,
+        "kind": "DEEPER",
+        "covers": [
+          "operational amplifier characteristics",
+          "operational amplifier applications"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "50,263 views",
+        "age": "Streamed 3y ago"
+      },
+      {
+        "youtubeId": "YC5y8HHmq7Y",
+        "title": "Lakshya Batch 2.0 - Analog Electronics | Oscillators | Part - 1 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 119,
+        "kind": "DEEPER",
+        "covers": ["Oscillators, part 1"],
+        "evidence": [],
+        "views": "73,468 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "NBEcTlrwxPw",
+        "title": "Analog Electronics One Shot | Maha Revision | EE, ECE & IN | Mission GATE 2026",
+        "channel": "GATE Wallah CSE & DA and GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 505,
+        "kind": "DEEPER",
+        "covers": [
+          "Analog electronics full revision; amplifier items not listed"
+        ],
+        "evidence": [],
+        "views": "113,834 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "LAWqvzOP_Mc",
+        "title": "BJT Biasing - 2 | BJT | Lec 28 | Analog Electronics | GATE 2021 Exam",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 41,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Biasing",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "BAkaeYBZTZ4",
+        "title": "Lecture - 16 Frequency Response of Amplifiers",
+        "channel": "nptelhrd",
+        "minutes": 55,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Frequency response",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "a8p0d3-b3Lg",
+        "title": "Lakshya Batch 2.0 - Analog Electronics | Feedback Amplifiers | Part-1 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 96,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Feedback amplifiers",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Biasing",
+      "Equivalent circuit",
+      "Frequency response",
+      "Feedback amplifiers"
+    ],
+    "official": "Amplifiers: biasing, equivalent circuit and frequency response; oscillators and feedback amplifiers; operational amplifiers: characteristics and applications;",
+    "verdict": "weak",
+    "missing": ["Equivalent circuit"]
+  },
+  {
+    "subject": "analog-digital-electronics",
+    "topic": "filters-oscillators-and-timers",
+    "videos": [
+      {
+        "youtubeId": "egk1TkOTUVc",
+        "title": "Analog Electronics 02 | Op-Amp: Integrators, Filters | ECE & EE | GATE Crash course",
+        "channel": "GeeksforGeeks- EC, EE & IN",
+        "language": "hi-en",
+        "minutes": 144,
+        "kind": "MAIN",
+        "covers": ["active filters"],
+        "evidence": [],
+        "views": "1,189 views",
+        "age": "Streamed 1y ago"
+      },
+      {
+        "youtubeId": "YC5y8HHmq7Y",
+        "title": "Lakshya Batch 2.0 - Analog Electronics | Oscillators | Part - 1 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 119,
+        "kind": "MAIN",
+        "covers": ["Oscillators, part 1"],
+        "evidence": [],
+        "views": "73,468 views",
+        "age": "Streamed 4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "0sSenJy0n9w",
+        "title": "Lakshya Batch 2.0 - Analog Electronics | Oscillators | Part - 2 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 112,
+        "kind": "MAIN",
+        "covers": ["Oscillators, part 2"],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1wl8kze/",
+          "https://www.reddit.com/r/GATEtard/comments/1riv11j"
+        ],
+        "views": "34,002 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "eFvjsfmFrtU",
+        "title": "GATE 2022 || EE & EC || Analog Circuits || Timers & Filters || Ex IES Sanjay Rathi || Gradeup",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "language": "hi-en",
+        "minutes": 65,
+        "kind": "DEEPER",
+        "covers": ["timers", "filters"],
+        "evidence": [],
+        "views": "596 views",
+        "age": "Streamed 5y ago"
+      },
+      {
+        "youtubeId": "1QyzRkdr2BE",
+        "title": "Sallen key filter & Butterworth filter | EE | GATE Electrical Engineering",
+        "channel": "Engineers Wave Institute Udaipur",
+        "minutes": 37,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Sallen-Key",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "deijMs0MGa4",
+        "title": "Butterworth Filter : Sallen Key Topology -1 | Active Filters | GATE/ESE | ECE | Lawrence Jain",
+        "channel": "Unacademy Semester Exams",
+        "minutes": 109,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Butterworth",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Sallen-Key", "Butterworth", "VCOs"],
+    "official": "single stage active filters, Active Filters: Sallen Key, Butterworth, VCOs and timers,",
+    "verdict": "partial",
+    "missing": ["VCOs"]
+  },
+  {
+    "subject": "analog-digital-electronics",
+    "topic": "digital-circuits",
+    "videos": [
+      {
+        "youtubeId": "uNAxmmwl9h0",
+        "title": "GATE 2026 | Digital Electronics GATE Maha Revision | Full Syllabus One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 682,
+        "kind": "MAIN",
+        "covers": [
+          "Combinational circuits, logic gates, number systems, memory (listed; sequential not listed)"
+        ],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1l18er2",
+          "https://www.reddit.com/r/GATEtard/comments/1juf2r3"
+        ],
+        "views": "75,178 views",
+        "age": "Streamed 11mo ago"
+      },
+      {
+        "youtubeId": "neohkz23NXA",
+        "title": "Digital Electronics One Shot | Maha Revision | CSE, EE, ECE & IN | Mission GATE 2026",
+        "channel": "GATE Wallah CSE & DA and GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 464,
+        "kind": "DEEPER",
+        "covers": ["Digital electronics full revision; items not listed"],
+        "evidence": [],
+        "views": "181,113 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "77gi3_jc7Qk",
+        "title": "Sequential Circuits | Digital Electronics | One Shot Session Series | GATE 2024 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "minutes": 129,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Sequential logic circuits",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "l5dT2Hyqp-4",
+        "title": "Digital Logic 05 | Combinational Circuit | MUX And De- MUX Adder & Subtractor | CS, IT & EE, ECE",
+        "channel": "GeeksforGeeks GATE",
+        "minutes": 252,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Multiplexers and demultiplexers (only implied by 'combinational')",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Sequential logic circuits",
+      "Multiplexers and demultiplexers (only implied by 'combinational')"
+    ],
+    "official": "combinatorial and sequential logic circuits, multiplexers, demultiplexers,",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "analog-digital-electronics",
+    "topic": "converters",
+    "videos": [
+      {
+        "youtubeId": "dJxLxlm_chI",
+        "title": "Digital Electronics 13 | ADC & DAC | ECE, EE, CSE & IT | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 141,
+        "kind": "MAIN",
+        "covers": ["A/D converters", "D/A converters"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1juf2r3"],
+        "views": "165,328 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "59zU06KqLsI",
+        "title": "GATE 2026 | ADC DAC GATE Maha Revision | One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 240,
+        "kind": "DEEPER",
+        "covers": ["A/D converters", "D/A converters"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1l18er2"],
+        "views": "26,025 views",
+        "age": "Streamed 10mo ago"
+      },
+      {
+        "youtubeId": "hYDzVv_SqGg",
+        "title": "Schmitt Trigger - 1 | Lec 13 | Analog Electronics | GATE 2022 | Diptanshu choubey",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 59,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Schmitt triggers",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "Tv-f8dXFki4",
+        "title": "Fixed and Floating Point Representation, Sample and Hold Circuits | Lec 16 | Digital Circuits",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 54,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Sample and hold circuits",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Schmitt triggers", "Sample and hold circuits"],
+    "official": "Schmitt triggers, sample and hold circuits, A/D and D/A converters.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-electronics",
+    "topic": "power-devices",
+    "videos": [
+      {
+        "youtubeId": "YJwveQ96u6k",
+        "title": "Power Semiconductor Devices | Power Electronics | Marathon Session | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 142,
+        "kind": "MAIN",
+        "covers": ["power semiconductor devices"],
+        "evidence": [
+          "https://www.reddit.com/r/GATEtard/comments/1q05jxz",
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1wgt5uf"
+        ],
+        "views": "39,514 views",
+        "age": "Streamed 6y ago"
+      },
+      {
+        "youtubeId": "pCTxKHAsnf8",
+        "title": "SCR | Structure | Modes of Operation | Static V-I Characteristics | Power Electronics | Lecture 12",
+        "channel": "Electronics Maddy",
+        "language": "en",
+        "minutes": 20,
+        "kind": "DEEPER",
+        "covers": ["thyristor static V-I characteristics"],
+        "evidence": [],
+        "views": "92,543 views",
+        "age": "5y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "BNYFQ2mig6g",
+        "title": "Power MOSFET & IGBT | Power Electronics | Lec 8 | GATE/ESE (EE, ECE) | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 89,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "MOSFET and IGBT V-I characteristics",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "qU_9JARZokU",
+        "title": "Thyristor Triggering and Firing Circuits | L 12 | Power Electronics | Lakshya Batch | GATE/ESE 2022",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 112,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Firing/gating circuits",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["MOSFET and IGBT V-I characteristics", "Firing/gating circuits"],
+    "official": "Static V-I characteristics and firing/gating circuits for Thyristor, MOSFET, IGBT;",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-electronics",
+    "topic": "dc-to-dc-converters",
+    "videos": [
+      {
+        "youtubeId": "kSfcLFmyGaI",
+        "title": "Marathon session on DC-DC Converter | L32 | Power Electronics | GATE & ESE 2022-23 | Sathish",
+        "channel": "GATE Conqueror",
+        "language": "hi-en",
+        "minutes": 128,
+        "kind": "MAIN",
+        "covers": ["DC-DC converters; topologies not listed"],
+        "evidence": [],
+        "views": "1,845 views",
+        "age": "5y ago"
+      },
+      {
+        "youtubeId": "cAAjgun5EfQ",
+        "title": "Power Electronics 06 | Choppers-1 | GATE Crash Course | EE & IN",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 167,
+        "kind": "MAIN",
+        "covers": ["Choppers, part 1"],
+        "evidence": [],
+        "views": "33,673 views",
+        "age": "Streamed 3y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "nyuLmhTZ0Cs",
+        "title": "Power Electronics 18: Chopper (Buck Converter) | EE, ECE, IN | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 63,
+        "kind": "DEEPER",
+        "covers": ["Buck converter"],
+        "evidence": [],
+        "views": "2,302 views",
+        "age": "Streamed 3mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "8barHRtuYFg",
+        "title": "Boost Converter | Power Electronics for GATE 2022 | GATEvantage- Most Important Concepts",
+        "channel": "IMS GATE ACADEMY",
+        "minutes": 104,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Boost converter",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "j142rC6aQa0",
+        "title": "Buck Boost Converter | GATE EE 2020 | Power Electronics | Gradeup",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "minutes": 63,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Buck-Boost converter",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Boost converter", "Buck-Boost converter"],
+    "official": "DC to DC conversion: Buck, Boost and Buck-Boost Converters;",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "power-electronics",
+    "topic": "rectifiers-and-ac-to-dc",
+    "videos": [
+      {
+        "youtubeId": "fOPm90RyMkg",
+        "title": "GATE 2027 🔥 Power Electronics | Rectifiers in ONE SHOT | ECE, EE & IN | By Mayank Sahu Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 569,
+        "kind": "MAIN",
+        "covers": ["Rectifiers one shot; items not listed"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1q05jxz"],
+        "views": "14,192 views",
+        "age": "Streamed 21h ago"
+      },
+      {
+        "youtubeId": "zXBd3mRy8aY",
+        "title": "Power Electronics 11 : Rectifier (1 Phase Full Converter) | EE | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 78,
+        "kind": "DEEPER",
+        "covers": ["Single-phase full converter"],
+        "evidence": [],
+        "views": "2,254 views",
+        "age": "Streamed 3mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "bt__USvzpZA",
+        "title": "Mission 60 | Class 8: Phase Controlled Converters 1 | GATE 2027 EE",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "minutes": 228,
+        "kind": "DEEPER",
+        "covers": ["Phase-controlled converters, part 1"],
+        "evidence": [],
+        "views": "9,373 views",
+        "age": "Streamed 5d ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "wvlON7goo4M",
+        "title": "Power Electronics 09 : Rectifier (Performance Parameter, HWR-R Load) | EE | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 96,
+        "kind": "DEEPER",
+        "covers": ["rectifier performance parameters"],
+        "evidence": [],
+        "views": "2,993 views",
+        "age": "Streamed 3mo ago"
+      },
+      {
+        "youtubeId": "6iHuOiuBPow",
+        "title": "Voltage & Current commutated Thyristor based Converters | Power Electronics | GATE EE 2021 | Gradeup",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "minutes": 47,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Voltage and current commutation",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "wGQFaMoC5O0",
+        "title": "Line current harmonics for Thyristor based Converters | Power Electronics | GATE EE 2021 | Gradeup",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "minutes": 28,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Line current harmonics",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Voltage and current commutation",
+      "Bidirectional AC-DC voltage source converters",
+      "Line current harmonics",
+      "Power factor and distortion factor"
+    ],
+    "official": "Single and three-phase configuration of uncontrolled rectifiers; Voltage and Current commutated Thyristor based converters; Bidirectional ac to dc voltage source converters; Magnitude and Phase of line current harmonics for uncontrolled and thyristor based converters; Power factor and Distortion Factor of AC to DC converters;",
+    "verdict": "partial",
+    "missing": ["Bidirectional AC-DC voltage source converters"]
+  },
+  {
+    "subject": "power-electronics",
+    "topic": "inverters",
+    "videos": [
+      {
+        "youtubeId": "PJRSqgxFxl4",
+        "title": "Power Electronics 08 | Inverters-1 | EE & IN | GATE Crash Course",
+        "channel": "GATE Wallah CSE & DA",
+        "language": "hi-en",
+        "minutes": 181,
+        "kind": "MAIN",
+        "covers": ["inverters"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1q05jxz"],
+        "views": "40,038 views",
+        "age": "Streamed 3y ago"
+      },
+      {
+        "youtubeId": "YyqbQDZw2VU",
+        "title": "Inverters | Marathon Session | Power Electronics | Ankit Goyal | GATE 2023 Preparation #gate_2023",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 181,
+        "kind": "MAIN",
+        "covers": ["Inverters marathon"],
+        "evidence": [],
+        "views": "52,002 views",
+        "age": "4y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "5O4cYefxgVw",
+        "title": "Power Electronics 23 : Inverter (CSI) | EE | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 63,
+        "kind": "DEEPER",
+        "covers": ["Current source inverter"],
+        "evidence": [],
+        "views": "1,460 views",
+        "age": "Streamed 2mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "QHsaiZSNBVo",
+        "title": "Power Electronics 24 : Inverter (Pulse Width Modulation) | EE | GATE 2027 Preparation",
+        "channel": "GATE Wallah ECE, EE, IN",
+        "language": "hi-en",
+        "minutes": 69,
+        "kind": "DEEPER",
+        "covers": ["pulse-width modulation"],
+        "evidence": [],
+        "views": "2,468 views",
+        "age": "Streamed 2mo ago"
+      },
+      {
+        "youtubeId": "jZH9a2FUMrE",
+        "title": "Three Phase Inverters - 1 | L 57 | Power Electronics | GATE/ESE 2022 | Ankit Goyal",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "minutes": 96,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Three-phase voltage source inverters",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "bewUObrTrgQ",
+        "title": "Introduction to Sinusoidal Pulse Width Modulation",
+        "channel": "NPTEL-NOC IITM",
+        "minutes": 60,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Sinusoidal PWM specifically",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Three-phase voltage source inverters",
+      "Sinusoidal PWM specifically"
+    ],
+    "official": "Single-phase and three-phase voltage and current source inverters, sinusoidal pulse width modulation.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "measurements",
+    "topic": "bridges-and-power-measurement",
+    "videos": [
+      {
+        "youtubeId": "7F0okaS32q0",
+        "title": "Measurements | Bridges in One Shot | GATE 2023",
+        "channel": "GATE Wallah (English)",
+        "language": "en",
+        "minutes": 97,
+        "kind": "MAIN",
+        "covers": ["Bridges"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5/"
+        ],
+        "views": "50,144 views",
+        "age": "4y ago"
+      },
+      {
+        "youtubeId": "xq0AO106zMc",
+        "title": "Measurements | Measurement of Power in One Shot | GATE 2023",
+        "channel": "GATE Wallah (English)",
+        "language": "en",
+        "minutes": 56,
+        "kind": "MAIN",
+        "covers": ["Power measurement"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5/"
+        ],
+        "views": "12,319 views",
+        "age": "4y ago"
+      },
+      {
+        "youtubeId": "wgv9myUBWvY",
+        "title": "Maharevision of Measurement and Instrumentation | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 448,
+        "kind": "DEEPER",
+        "covers": ["Measurement full revision; individual items not listed"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5/",
+          "https://www.reddit.com/r/GATEtard/comments/1t50an0/"
+        ],
+        "views": "65,350 views",
+        "age": "Streamed 11mo ago"
+      },
+      {
+        "youtubeId": "pLBy49Wh_-U",
+        "title": "#5 | POTENTIOMETERS | MEASUREMENTS | FREE CRASH COURSE by D. Sathish Sir | EE-IN | GATE 2021",
+        "channel": "GATE ACADEMY GLOBAL by Umesh Dhande",
+        "minutes": 100,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Potentiometers",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": ["Potentiometers"],
+    "official": "Bridges and Potentiometers, Measurement of voltage, current, power, energy and power factor;",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "measurements",
+    "topic": "instruments-and-errors",
+    "videos": [
+      {
+        "youtubeId": "wgv9myUBWvY",
+        "title": "Maharevision of Measurement and Instrumentation | Full Syllabus | EE | IN | GATE 2026 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 448,
+        "kind": "MAIN",
+        "covers": ["Measurement full revision; individual items not listed"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5/",
+          "https://www.reddit.com/r/GATEtard/comments/1t50an0/"
+        ],
+        "views": "65,350 views",
+        "age": "Streamed 11mo ago"
+      },
+      {
+        "youtubeId": "Xrr-kTRAFq4",
+        "title": "Electrical and Electronic Measurements | Error Analysis in One Shot | GATE 2023",
+        "channel": "GATE Wallah (English)",
+        "language": "en",
+        "minutes": 124,
+        "kind": "DEEPER",
+        "covers": ["Error analysis"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5/"
+        ],
+        "views": "21,334 views",
+        "age": "4y ago"
+      },
+      {
+        "youtubeId": "pV5VB7Baa4k",
+        "title": "Lec-14 | Instrument Transformers and Q-Meter | Measurement | GATE 2027 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 106,
+        "kind": "DEEPER",
+        "covers": ["Instrument transformers"],
+        "evidence": [
+          "https://www.reddit.com/r/GATE_EE_ECE_IN/comments/1w66mo5/",
+          "https://www.reddit.com/r/GATEtard/comments/1t50an0/"
+        ],
+        "views": "3,558 views",
+        "age": "Streamed 2mo ago"
+      },
+      {
+        "youtubeId": "nnqfGgenm08",
+        "title": "Lec-17 | Digital Voltmeters, A/D Converters & True RMS | Measurement | GATE 2027 | Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "minutes": 140,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Digital voltmeters and multimeters",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "Qh1W9_V0bv8",
+        "title": "Lec-09 A | PF Meters, Frequency Meters & Phase Measurement-02 | Measurement | GATE 2027 |Ankit Goyal",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "minutes": 105,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Phase, time and frequency measurement",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "b78ap3Uuetw",
+        "title": "Measurement | Electronic Measurements - CRO in One Shot | GATE 2023",
+        "channel": "GATE Wallah (English)",
+        "minutes": 56,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Oscilloscopes",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Digital voltmeters and multimeters",
+      "Phase, time and frequency measurement",
+      "Oscilloscopes"
+    ],
+    "official": "Instrument transformers, Digital voltmeters and multi-meters, Phase, Time and Frequency measurement; Oscilloscopes, Error analysis.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "general-aptitude",
+    "topic": "verbal",
+    "videos": [
+      {
+        "youtubeId": "m3-h_LS59qw",
+        "title": "GATE 2026 | GENERAL APTITUDE GATE Full Syllabus Maha Revision | 15 Marks One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 584,
+        "kind": "MAIN",
+        "covers": ["Grammar, vocabulary, comprehension (listed)"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1iqn09e/"],
+        "views": "175,381 views",
+        "age": "Streamed 10mo ago"
+      },
+      {
+        "youtubeId": "Xg4Igb88D_s",
+        "title": "Verbal Ability | GATE 2027 Rank Booster Series by MSR Sir | ACE Online",
+        "channel": "ACE Engineering Academy and 2 more",
+        "language": "en",
+        "minutes": 94,
+        "kind": "MAIN",
+        "covers": ["Verbal ability"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1rke6d3/"],
+        "views": "3,470 views",
+        "age": "Streamed 11d ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "cFirO5wWHyU",
+        "title": "GATE 2023 | General Aptitude Marathon | Verbal Ability in One Shot | BYJU'S GATE",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "language": "en",
+        "minutes": 162,
+        "kind": "DEEPER",
+        "covers": ["Verbal ability practice"],
+        "evidence": [],
+        "views": "65,587 views",
+        "age": "Streamed 3y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "Z8f9la-GZO8",
+        "title": "GATE 2026 महा Revision | Verbal Ability One Shot | Maha Revision | All Branches | One Shot",
+        "channel": "GeeksforGeeks GATE",
+        "language": "hi-en",
+        "minutes": 325,
+        "kind": "DEEPER",
+        "covers": ["Verbal ability one shot"],
+        "evidence": [],
+        "views": "29,226 views",
+        "age": "Streamed 10mo ago",
+        "languageSure": false
+      }
+    ],
+    "gaps": ["Narrative sequencing"],
+    "official": "Verbal Aptitude: Basic English grammar: tenses, articles, adjectives, prepositions, conjunctions, verb-noun agreement, and other parts of speech. Basic vocabulary: words, idioms, and phrases in context. Reading and comprehension, Narrative sequencing.",
+    "verdict": "partial",
+    "missing": ["Narrative sequencing"]
+  },
+  {
+    "subject": "general-aptitude",
+    "topic": "quantitative",
+    "videos": [
+      {
+        "youtubeId": "5fMjeuN9N58",
+        "title": "General Aptitude for GATE | General Aptitude Marathon Class | Quantitative Aptitude | BYJU'S GATE",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "language": "en",
+        "minutes": 390,
+        "kind": "MAIN",
+        "covers": ["Quantitative aptitude marathon"],
+        "evidence": [],
+        "views": "271,442 views",
+        "age": "Streamed 3y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "UPQs9Iykh5g",
+        "title": "🎯Quantitative Aptitude -1 One Shot | General Aptitude GATE-All PYQs | All Branches | Priyanka Ma’am",
+        "channel": "GATE Studify Plus",
+        "language": "hi-en",
+        "minutes": 309,
+        "kind": "MAIN",
+        "covers": ["Quantitative aptitude concepts and GATE questions"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1iqn09e/"],
+        "views": "8,387 views",
+        "age": "Streamed 11mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "m3-h_LS59qw",
+        "title": "GATE 2026 | GENERAL APTITUDE GATE Full Syllabus Maha Revision | 15 Marks One-Shot | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 584,
+        "kind": "MAIN",
+        "covers": ["Quantitative aptitude within general aptitude revision"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1iqn09e/"],
+        "views": "175,381 views",
+        "age": "Streamed 10mo ago"
+      },
+      {
+        "youtubeId": "Fip1qzeXCC4",
+        "title": "General Aptitude 06 : Data Interpretation | All Branches | ESE Prelims & GATE 2026 Crash Course",
+        "channel": "GATE Wallah",
+        "minutes": 99,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Data interpretation, plots and maps (not named)",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "1UqywG4MQn0",
+        "title": "Engineering Mathematics 07 | Permutation and combination | All Branches | GATE 2027 Preparation",
+        "channel": "GATE Wallah",
+        "minutes": 159,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Permutations, combinations, series",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "a5htW3rEQhI",
+        "title": "Geometry & Mensuration || Aptitude || GATE || Himanshu Agarwal || PrepFusion",
+        "channel": "PrepFusion - GATE",
+        "minutes": 142,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Mensuration and geometry",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "h3Lo3W5wB04",
+        "title": "Engineering Mathematics 13 | Probability And Statistics 01 | All Branches | GATE 2025 Crash Course",
+        "channel": "GATE Wallah",
+        "minutes": 148,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Statistics and probability",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Data interpretation, plots and maps (not named)",
+      "Permutations, combinations, series",
+      "Mensuration and geometry",
+      "Statistics and probability"
+    ],
+    "official": "Quantitative Aptitude: Data interpretation: data graphs (bar graphs, pie charts, and other graphs representing data), 2-and 3-dimensional plots, maps, and tables. Numerical computation and estimation: ratios, percentages, powers, exponents and logarithms, permutations and combinations, and series. Mensuration and geometry, Elementary statistics and probability.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "general-aptitude",
+    "topic": "analytical",
+    "videos": [
+      {
+        "youtubeId": "7ZK4p2Sn72M",
+        "title": "GATE 2023 | General Aptitude Marathon | Analytical Aptitude & Spatial Aptitude | BYJU'S GATE",
+        "channel": "BYJU'S Exam Prep GATE & ESE: EE,EC,IN,CS",
+        "language": "en",
+        "minutes": 378,
+        "kind": "MAIN",
+        "covers": ["Analytical aptitude", "Spatial aptitude"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1iqn09e/"],
+        "views": "75,573 views",
+        "age": "Streamed 3y ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "FL5D3FbRXzA",
+        "title": "General Aptiutde 08 | Analytical Aptitude (Part 01) | All Branches | GATE 2024 FASTRACK Batch",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 107,
+        "kind": "DEEPER",
+        "covers": ["Analytical aptitude"],
+        "evidence": ["https://www.reddit.com/r/GATEtard/comments/1iqn09e/"],
+        "views": "18,435 views",
+        "age": "Streamed 3y ago"
+      },
+      {
+        "youtubeId": "csC2ErTSvOM",
+        "title": "GATE 2026 General Aptitude & Reasoning | Maha Revision One Shot | EE/ECE/IN | Vishal Soni Sir",
+        "channel": "Kreatryx GATE - EE, ECE & IN by Unacademy",
+        "language": "hi-en",
+        "minutes": 317,
+        "kind": "DEEPER",
+        "covers": ["General aptitude and reasoning revision"],
+        "evidence": [],
+        "views": "35,693 views",
+        "age": "Streamed 10mo ago",
+        "languageSure": false
+      },
+      {
+        "youtubeId": "ku96FFhml0g",
+        "title": "GATE 2027 Aptitude: Deduction & Induction One Shot | All PYQs, All Branches | S K Mondal",
+        "channel": "Unacademy GATE - ME, PI, XE",
+        "minutes": 222,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Deduction and induction",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "-HsKdkCsElM",
+        "title": "| GATE SPECIAL MONTH | General Aptitude | Analogy and Similarity | Sanjay Singh |",
+        "channel": "CSIR-DBT NET Life Science JRF Exam: TLS Online",
+        "minutes": 23,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Analogy",
+        "evidence": [],
+        "addedInGapPass": true
+      },
+      {
+        "youtubeId": "1bBbJqihSEw",
+        "title": "General Aptitude 03 : Number System | All Branches | ESE Prelims & GATE 2026 Crash Course",
+        "channel": "GATE Wallah",
+        "minutes": 126,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Numerical relations (not named)",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Deduction and induction",
+      "Analogy",
+      "Numerical relations (not named)"
+    ],
+    "official": "Analytical Aptitude: Logic: deduction and induction, Analogy, Numerical relations and reasoning.",
+    "verdict": "partial",
+    "missing": []
+  },
+  {
+    "subject": "general-aptitude",
+    "topic": "spatial",
+    "videos": [
+      {
+        "youtubeId": "_pL63OpFILk",
+        "title": "General Aptitude | Non-verbal Reasoning | All Branches | GATE 2027 Quantitative Aptitude Preparation",
+        "channel": "GATE Wallah (English)",
+        "language": "en",
+        "minutes": 69,
+        "kind": "MAIN",
+        "covers": ["Spatial aptitude and non-verbal reasoning"],
+        "evidence": [],
+        "views": "194,594 views",
+        "age": "Streamed 2mo ago"
+      },
+      {
+        "youtubeId": "CSe56DXmkFc",
+        "title": "General Aptitude 11 | SPATIAL APTITUDE - 1 | GATE - For All Branches",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 66,
+        "kind": "DEEPER",
+        "covers": ["Spatial aptitude"],
+        "evidence": [],
+        "views": "71,061 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "zzspEHaSJzY",
+        "title": "General Aptitude 12 | SPATIAL APTITUDE - 2 | GATE - For All Branches",
+        "channel": "GATE Wallah",
+        "language": "hi-en",
+        "languageSure": false,
+        "minutes": 82,
+        "kind": "DEEPER",
+        "covers": ["Spatial aptitude"],
+        "evidence": [],
+        "views": "43,668 views",
+        "age": "Streamed 4y ago"
+      },
+      {
+        "youtubeId": "Eahi5ghfp48",
+        "title": "Three-dimensional visualization - Paper folding and cutting, 2D and 3D patterns | GATE 2024",
+        "channel": "EXAM DOST - Ankit Goyal ",
+        "minutes": 52,
+        "language": "en",
+        "kind": "DEEPER",
+        "covers": "Individual transformations, folding, cutting, 2D/3D patterns (not named)",
+        "evidence": [],
+        "addedInGapPass": true
+      }
+    ],
+    "gaps": [
+      "Individual transformations, folding, cutting, 2D/3D patterns (not named)"
+    ],
+    "official": "Spatial Aptitude: Transformation of shapes: translation, rotation, scaling, mirroring, assembling, and grouping paper folding, cutting, and patterns in 2 and 3 dimensions.",
+    "verdict": "partial",
+    "missing": []
+  }
+]
