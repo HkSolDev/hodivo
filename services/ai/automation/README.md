@@ -1,7 +1,8 @@
 # Job automation: what it does and why
 
 Finds Indian government jobs and everything a candidate needs for them, checks it, and publishes it to
-hodivo.app without anyone present. Decision table: `docs/AUTOMATION_DECISIONS.md`.
+hodivo.app without anyone present. Full guide: `docs/AUTOMATION_GUIDE.md`. Decision table:
+`docs/AUTOMATION_DECISIONS.md`.
 
 ## The idea
 
@@ -13,7 +14,8 @@ hodivo.app without anyone present. Decision table: `docs/AUTOMATION_DECISIONS.md
 - **The job comes first.** Videos, papers and products are extras; their failure never blocks a job.
 - **Safe to run again.** A retry must not create a duplicate job or lose a prepared one.
 - **A script, not an agent.** Fixed steps can be tested and predicted. No autonomous tool loop.
-- **The owner's subscriptions.** No per-call model bill, but usage limits shape every design choice.
+- **The owner's subscriptions.** Most model work has no per-call bill (the two notice readers in collection
+  are paid APIs), and usage limits shape every design choice.
 
 ## Where it runs
 
