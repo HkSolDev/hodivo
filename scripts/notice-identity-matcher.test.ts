@@ -563,4 +563,24 @@ test('an apprenticeships page does not tie a new recruitment to an old one', () 
   assert.equal(saved(incoming.issuer, 'JR/01/2026-27'), 'distinct');
   // The same employer's unnumbered record is still recognised, not duplicated.
   assert.equal(saved(incoming.issuer, null), 'match');
+
+  // Beside a numbered one it is unclear which recruitment it is, so nothing is attached.
+  const unclear = matchNotice(
+    { ...incoming, advertisementNumber: 'JR/03/2026-27' },
+    [
+      {
+        id: 'a',
+        issuer: incoming.issuer,
+        advertisementNumber: null,
+        url: page,
+      },
+      {
+        id: 'b',
+        issuer: incoming.issuer,
+        advertisementNumber: incoming.advertisementNumber,
+        url: page,
+      },
+    ],
+  );
+  assert.equal(unclear.outcome, 'unresolved');
 });
