@@ -1,4 +1,4 @@
-// Rules for content/prep/government.json. The file is edited by hand, so every
+// Rules for a course before it is stored. Courses are written by hand, so every
 // mistake must be caught here before a user can see it.
 
 const COUNTRIES = ['IN'];
