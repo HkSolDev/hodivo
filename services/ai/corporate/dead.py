@@ -40,7 +40,8 @@ def live_jobs(api):
 
 def job_part(url):
     """The job's own ID: the board host and query string may differ for one job."""
-    return urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    path = re.sub(r"/(apply|application)$", "", urllib.parse.urlsplit(url).path.rstrip("/"))
+    return path.rsplit("/", 1)[-1]
 
 
 def is_gone(url, boards, read_board=fetch_board, fetch=download):

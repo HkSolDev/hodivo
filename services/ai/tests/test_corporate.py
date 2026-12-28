@@ -1119,6 +1119,7 @@ class DeadListingTests(unittest.TestCase):
         from services.ai.corporate.dead import is_gone
         feed = lambda c: [{"url": "https://jobs.lever.co/acme/1"}]
         self.assertFalse(is_gone("https://jobs.lever.co/acme/1", {}, read_board=feed))
+        self.assertFalse(is_gone("https://jobs.lever.co/acme/1/apply", {}, read_board=feed))
         self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=feed))
         self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=lambda c: []))
         query = "https://boards.greenhouse.io/acme/jobs/1?gh_jid=1"
