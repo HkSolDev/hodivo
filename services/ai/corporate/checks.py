@@ -102,6 +102,10 @@ def posted_within_days(posted_date, days, today=None):
 def board_job_url(source, board, job_id):
     if source == "keka":
         return f"https://{board}.keka.com/careers/jobdetails/{job_id}"
+    if source == "lever":
+        return f"https://jobs.lever.co/{board}/{job_id}"
+    if source == "ashby":
+        return f"https://jobs.ashbyhq.com/{board}/{job_id}"
     return f"https://apply.workable.com/{board}/j/{job_id}"
 
 
@@ -123,6 +127,12 @@ def allowed_url(url, domains, board=None, source="greenhouse"):
                 and parsed.path.startswith(f"/{board}/"))
     if host == "greenhouse.io" or host.endswith(".greenhouse.io"):
         return source == "greenhouse" and (board is None or parsed.path.lower().startswith(f"/{board.lower()}/"))
+    for name, shared in (("lever", "lever.co"), ("ashby", "ashbyhq.com")):
+        if host == shared or host.endswith("." + shared):  # one host for every employer
+            return (source == name and bool(board) and parsed.netloc == f"jobs.{shared}"
+                    and parsed.path.lower().startswith(f"/{board.lower()}/"))
+    if host.endswith(".recruitee.com"):
+        return source == "recruitee" and bool(board) and parsed.netloc == f"{board}.recruitee.com"
     allowed = {d.lower().strip().strip(".") for d in domains if isinstance(d, str) and d.strip()}
     return any(host == d or host.endswith("." + d) for d in allowed)
 
@@ -132,7 +142,11 @@ def apply_url_matches_job(url, domains, board, job_id, source="greenhouse"):
     if not allowed_url(url, domains, board, source):
         return f"applyUrl disallowed host or board /{board}/: {url}"
     job_key = str(job_id) if job_id is not None else ""
-    if source in ("keka", "workable"):
+    if source == "recruitee":  # often served from the employer's own domain
+        if not job_key or urllib.parse.urlsplit(url).path.rstrip("/") != f"/o/{job_key}":
+            return f"applyUrl does not match board and employerJobId {job_key}: {url}"
+        return ""
+    if source in ("keka", "workable", "lever", "ashby"):
         # IDs in tracking parameters or longer IDs cannot identify the posting.
         parsed = urllib.parse.urlsplit(url)
         route = parsed._replace(query="", fragment="").geturl().removesuffix("/")
@@ -240,7 +254,7 @@ def check_job(raw, page_text, domains, days=3, today=None, board=None, source="g
         if not _is_text(company.get("name"), 300):
             reasons.append("missing or invalid company.name")
         careers_url = company.get("careersUrl")
-        if not _is_text(careers_url, 2000) or not allowed_url(careers_url, domains):
+        if not _is_text(careers_url, 2000) or not allowed_url(careers_url, domains, board, source):
             reasons.append("missing or invalid company.careersUrl")
 
     for key in REQUIRED:
@@ -255,7 +269,7 @@ def check_job(raw, page_text, domains, days=3, today=None, board=None, source="g
     for key in ("sourceUrl", "applyUrl"):
         val = job.get(key)
         if _is_text(val, TEXT_LIMITS[key]):
-            if source in ("keka", "workable"):
+            if source in ("keka", "workable", "lever", "ashby", "recruitee"):
                 reason = apply_url_matches_job(val, domains, board, job.get("employerJobId"), source)
                 if reason:
                     reasons.append(reason.replace("applyUrl", key, 1))

@@ -15,6 +15,7 @@ from services.ai.corporate.checks import apply_url_matches_job, check_job, poste
 from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
 from services.ai.corporate.feed import USER_AGENT, fetch_board
 from services.ai.corporate.pages import UnmatchedLargePage, job_posting, list_jobs
+from services.ai.corporate import rotation
 from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
 from services.ai.corporate.runners import RunnerPool
 
@@ -22,6 +23,8 @@ COMPANIES_PATH = Path(__file__).with_name("companies.json")
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "corporate"
 CACHE_PATH = OUTPUT_DIR / "cache.json"
 LOCATIONS_PATH = OUTPUT_DIR / "locations.json"
+DISCOVERED_PATH = OUTPUT_DIR / "discovered.json"
+ROTATION_PATH = OUTPUT_DIR / "rotation.json"
 SEEN_PATH = OUTPUT_DIR / "seen.json"
 LOCATION_KEYS = ("countryCode", "region", "city")
 
@@ -132,6 +135,44 @@ def select_companies(companies, name_filter):
     return [c for c in companies if c["name"].lower() == needle or c["board"].lower() == needle]
 
 
+def rotation_companies(cities_per_run, per_city):
+    """This run's cities: employers found before, plus new ones the AI finds now.
+
+    Also returns the cursor to save once the run has finished with them.
+    """
+    cursor = load_json_file(ROTATION_PATH, {})
+    discovered = load_json_file(DISCOVERED_PATH, {})
+    slot, picked, _ = rotation.next_cities(cursor, cities_per_run)
+    chosen, searched = {}, []
+    for country, city in picked:
+        listed = discovered.setdefault(f"{country}:{city}", [])
+        # Known for this city only: one employer can be hiring in several cities.
+        known = {c["careersUrl"] for c in listed}
+        try:
+            new = rotation.discover(country, city, known, per_city)
+            searched.append(True)
+        except Exception as err:
+            print(f"{city}: search failed ({err})")
+            new = []
+            searched.append(False)
+        listed.extend(new)
+        write_json_atomic(DISCOVERED_PATH, discovered)
+        print(f"{city}, {country}: {len(new)} new employers, {len(listed)} known")
+        # Pages cost an AI call to list: only this run's cities, and the newest few.
+        for company in [c for c in listed if c["source"] == "page"][-per_city * 2:]:
+            chosen.setdefault(company["careersUrl"], {**company, "cities": [city]})
+    # Feeds are free to list, so every known one is read and filtered to all the owner's cities.
+    everywhere = rotation.all_cities()
+    for companies in discovered.values():
+        for company in companies:
+            if company["source"] != "page":
+                chosen.setdefault(company["careersUrl"], {**company, "cities": everywhere})
+    # Move past only the cities searched before the first failure, so that one is tried again.
+    done = searched.index(False) if False in searched else len(searched)
+    resume = rotation.next_cities(cursor, done)[2] if done else None
+    return list(chosen.values()), None if resume is None else {**cursor, slot: resume}
+
+
 def update_page_state(seen, state, url, *, pending=None, mark_seen=False, defer=False, retry=False):
     if retry and url in state["seen"]:
         state["seen"].remove(url)
@@ -156,6 +197,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Collect fresh corporate jobs from public job boards.")
     parser.add_argument("--days", type=int, default=3, help="Max posting age in days (default: 3).")
     parser.add_argument("--per-company", type=int, default=3, help="Max postings per company (default: 3).")
+    parser.add_argument("--rotate", type=int, default=0, help="Search this many of the time slot's cities instead of companies.json.")
+    parser.add_argument("--per-city", type=int, default=3, help="Max new employers per city with --rotate (default: 3).")
     parser.add_argument("--company", default="", help="Only run one company by name or board.")
     parser.add_argument("--include-existing", action="store_true", help="Extract existing undated page jobs (dry run only).")
     parser.add_argument("--publish", action="store_true", help="POST ready jobs to local HODIVO_API.")
@@ -167,8 +210,8 @@ def main(argv=None):
     if args.publish and not token:
         raise SystemExit("INGEST_TOKEN is required with --publish")
 
-    companies = select_companies(json.loads(COMPANIES_PATH.read_text(encoding="utf-8")), args.company)
-    if not companies:
+    companies = [] if args.rotate else select_companies(json.loads(COMPANIES_PATH.read_text(encoding="utf-8")), args.company)
+    if not companies and not args.rotate:
         raise SystemExit(f"No company matched {args.company!r}")
 
     roles = []
@@ -195,6 +238,8 @@ def main(argv=None):
     pool = RunnerPool()
     job_reports = []
     stopped_early = False
+    if args.rotate:  # after RunnerPool(), which takes the Gemini key away from the search tools
+        companies, next_cursor = rotation_companies(args.rotate, args.per_city)
 
     for company in companies:
         if stopped_early:
@@ -242,6 +287,8 @@ def main(argv=None):
             else:
                 postings = fetch_board(company)
                 fresh = [p for p in postings if posted_within_days(p["postedDate"], args.days)]
+                if company.get("cities"):  # a worldwide board: only the cities this run is for
+                    fresh = [p for p in fresh if any(rotation.in_city(p["location"], c) for c in company["cities"])]
                 fresh.sort(key=lambda p: p["postedDate"], reverse=True)
                 chosen = fresh[:max(0, args.per_company)]
             print(f"{company['name']}: {len(postings)} read, checking {len(chosen)}")
@@ -337,6 +384,9 @@ def main(argv=None):
                 break
 
     now = datetime.now(timezone.utc)
+    # A preview, or a run cut short, keeps its cities for next time.
+    if args.rotate and args.publish and next_cursor and not stopped_early:
+        write_json_atomic(ROTATION_PATH, next_cursor)
     out_path = OUTPUT_DIR / f"{now.strftime('%Y%m%dT%H%M%SZ')}.json"
     report = {
         "createdAt": now.isoformat(),

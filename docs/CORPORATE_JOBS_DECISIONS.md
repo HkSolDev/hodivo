@@ -367,5 +367,26 @@ The owner asked for it to run on its own and publish.
   correction, and only for a role with no path, so stored stages are not retired.
 - Code also drops experience years not written beside "years", and skips a job
   page that never names the job. A contact form had passed as a job.
+- First live publish (28 December 2026): Cloudflare refused Python's default
+  User-Agent (error 1010), so the collector names itself. The site accepts a new
+  job only if posted within 3 days, so the scheduled run now asks for 3, not 30.
+- City rotation (28 December 2026): each of the four daily runs takes the next 4
+  cities of its slot in `cities.json`, and the AI searches for employers hiring
+  there. The hand-picked `companies.json` is no longer used by the schedule; the
+  owner wants the AI to find employers. Job sites and agencies are refused, and
+  an address that is not public is never opened.
+- Lever, Ashby and Recruitee feeds are read (28 December 2026). A hiring board
+  is used only when the employer's own careers page points to it, so a fake or
+  borrowed board is never listed. Every known feed is read each run and filtered
+  to the owner's cities in code; only AI-read pages rotate by city. A "too many
+  requests" answer is retried once.
 - The header logo on corporate pages goes to `/corporate/jobs`, not the
   government home page (owner, 28 December 2026).
+- Dead listings (28 December 2026, owner): every run rechecks each live job at
+  its source. A feed that no longer lists it, a 404, a redirect back to the list
+  or a "position filled" note counts as missing; two checks in a row take the job
+  down through `/api/internal/corporate-jobs/gone`. No answer proves nothing, and
+  if most jobs look gone at once, none is removed.
+- A board is used only if its name is the employer's website name, and the AI's
+  company name matches it too (endings like "careers" or "group" aside). This
+  refuses some real employers; that is better than listing another firm's jobs.

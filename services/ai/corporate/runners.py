@@ -61,6 +61,33 @@ def run(runner, prompt):
         return parse(out.read_text(encoding="utf-8") if runner is codex and out.exists() else result.stdout)
 
 
+# Search only: with these switches neither tool could read a planted secret file.
+def search_codex(prompt, out):
+    command = codex(prompt, out)
+    command[-3:-3] = ["-c", 'web_search="live"']
+    return command
+
+
+def search_kiro(prompt, out):
+    command = kiro(prompt, out)
+    command[command.index("--trust-tools=")] = "--trust-tools=web_search,web_fetch"
+    return command
+
+
+def ask(chain, prompt, key):
+    """First tool that answers with the list we need."""
+    errors = []
+    for runner in chain:
+        try:
+            answer = run(runner, prompt)
+            if isinstance(answer, dict) and isinstance(answer.get(key), list):
+                return answer, runner.__name__
+            errors.append(f"{runner.__name__}: no {key} list")
+        except Exception as err:
+            errors.append(f"{runner.__name__}: {err}")
+    raise RuntimeError("; ".join(errors))
+
+
 class RunnerPool:
     def __init__(self, run_fn=run):
         self.run = run_fn

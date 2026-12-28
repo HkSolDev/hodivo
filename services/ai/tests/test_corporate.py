@@ -1048,5 +1048,103 @@ class PathPublishTests(unittest.TestCase):
                 publish_path({"field": "SOFTWARE", "role": "X", "stages": []}, token="t")
 
 
+class RotationTests(unittest.TestCase):
+    def test_slot_cities_advance_and_wrap(self):
+        from datetime import datetime
+        from services.ai.corporate import rotation
+        now = datetime(2026, 12, 28, 10, 0, tzinfo=rotation.IST)
+        slot, first, resume = rotation.next_cities({}, 4, now)
+        self.assertEqual((slot, len(first), resume), ("09:30", 4, 4))
+        total = len(rotation.slot_cities(now)[1])
+        _, wrapped, resume = rotation.next_cities({slot: total - 1}, 4, now)
+        self.assertEqual((wrapped[1], resume), (first[0], 3))
+        early = datetime(2026, 12, 28, 1, 0, tzinfo=rotation.IST)
+        self.assertEqual(rotation.slot_cities(early)[0], "21:30")
+
+    def test_ai_suggestions_are_filtered(self):
+        from services.ai.corporate import rotation
+        with mock.patch.object(rotation, "check_public"):
+            self.assertEqual(rotation.to_company("A", "https://www.a.io/careers")["domains"], ["a.io"])
+            for bad in ("https://jobs.lever.co/a", "https://job-boards.greenhouse.io/b", "http://a.io/careers",
+                        "https://in.linkedin.com/company/a/jobs", "https://x.keka.com/careers", "https://a.io:abc/careers"):
+                self.assertIsNone(rotation.to_company("A", bad), bad)
+        with mock.patch.object(rotation, "check_public", side_effect=ValueError):
+            self.assertIsNone(rotation.to_company("A", "https://intranet.example.com/careers"))
+        self.assertTrue(rotation.in_city("Bangalore, India", "Bengaluru"))
+        self.assertFalse(rotation.in_city("Berlin, Germany", "Bengaluru"))
+
+    def test_board_comes_from_the_employers_own_page(self):
+        from services.ai.corporate import rotation
+        company = {"careersUrl": "https://a.io/careers", "domains": ["a.io"], "source": "page", "board": "a-io"}
+        page = lambda html: (lambda url, domains: (html, url))
+        company = {**company, "name": "Acme", "careersUrl": "https://acme.io/careers", "domains": ["acme.io"]}
+        partner = '<a href="https://jobs.lever.co/acmeconsulting/1">Acme partners</a>'
+        self.assertEqual(rotation.confirm(company, page(partner), lambda c: [1])["source"], "page")
+        self.assertIsNone(rotation.confirm({**company, "name": "Globex"}, page("<p>Jobs</p>"), lambda c: [1]))
+        found = rotation.confirm(company, page('<a href="https://jobs.lever.co/acme/1">x</a>'), lambda c: [1])
+        self.assertEqual((found["source"], found["board"], found["careersUrl"]), ("lever", "acme", company["careersUrl"]))
+        self.assertEqual(rotation.find_board('src="https://boards.greenhouse.io/embed/job_board/js?for=acme"', ("Acme",)), ("greenhouse", "acme"))
+        self.assertEqual(rotation.confirm(company, page("<p>Acme jobs</p>"), lambda c: [1])["source"], "page")
+
+    def test_open_feeds_and_their_links(self):
+        from services.ai.corporate.checks import allowed_url, apply_url_matches_job
+        from services.ai.corporate.feed import parse_ashby, parse_lever, parse_recruitee
+        lever = parse_lever([{"id": "u-1", "text": "Dev", "createdAt": 1798416000000, "categories": {"location": "Madrid"}}], "acme")[0]
+        ashby = parse_ashby({"jobs": [{"id": "u-2", "title": "Dev", "publishedAt": "2026-12-27T00:00:00Z", "location": "Paris"}]}, "acme")[0]
+        offers = {"offers": [{"slug": "dev", "title": "Dev", "status": "published", "published_at": "2026-12-27 10:00:00 UTC",
+                              "careers_url": "https://jobs.a.io/o/dev", "locations": [{"name": "Lyon", "country": "France"}]}]}
+        recruitee = parse_recruitee(offers, "acme")[0]
+        for source, posting in (("lever", lever), ("ashby", ashby), ("recruitee", recruitee)):
+            self.assertEqual(apply_url_matches_job(posting["url"], ["a.io"], "acme", posting["employerJobId"], source), "", source)
+        self.assertFalse(allowed_url("https://jobs.lever.co/other/u-1", ["a.io"], "acme", "lever"))
+        self.assertEqual(recruitee["location"], "Lyon, France")
+
+    def test_too_many_requests_is_tried_once_more(self):
+        import urllib.error
+        from services.ai.corporate.feed import patient
+        waits, answers = [], [urllib.error.HTTPError("u", 429, "slow", {"Retry-After": "5"}, None), "ok"]
+
+        def call():
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        self.assertEqual((patient(call, waits.append), waits), ("ok", [5]))
+
+
+class DeadListingTests(unittest.TestCase):
+    def test_the_source_decides_and_silence_does_not(self):
+        import urllib.error
+        from services.ai.corporate.dead import is_gone
+        feed = lambda c: [{"url": "https://jobs.lever.co/acme/1"}]
+        self.assertFalse(is_gone("https://jobs.lever.co/acme/1", {}, read_board=feed))
+        self.assertFalse(is_gone("https://jobs.lever.co/acme/1/apply", {}, read_board=feed))
+        self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=feed))
+        self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=lambda c: []))
+        query = "https://boards.greenhouse.io/acme/jobs/1?gh_jid=1"
+        self.assertFalse(is_gone(query, {}, read_board=lambda c: [{"url": "https://job-boards.greenhouse.io/acme/jobs/1"}]))
+        error = lambda code: (lambda url, domains: (_ for _ in ()).throw(urllib.error.HTTPError(url, code, "", {}, None)))
+        self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=error(404)))
+        broken = lambda c: (_ for _ in ()).throw(urllib.error.HTTPError("u", 404, "", {}, None))
+        still_open = lambda u, d: ("<p>Engineer</p>", u)
+        self.assertFalse(is_gone("https://jobs.lever.co/acme/1", {}, read_board=broken, fetch=still_open))
+        self.assertIsNone(is_gone("https://a.io/jobs/7", {}, fetch=error(429)))
+        self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>This position has been filled</p>", u)))
+        self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>All jobs</p>", "https://a.io/careers")))
+        self.assertFalse(is_gone("https://a.io/jobs/dev", {}, fetch=lambda u, d: ("<p>Engineer</p>", "https://a.io/jobs/staff")))
+        self.assertFalse(is_gone("https://a.io/jobs/7", {}, fetch=lambda u, d: ("<p>Engineer</p>", u)))
+
+    def test_two_misses_and_no_mass_removal(self):
+        from services.ai.corporate.dead import confirmed_gone
+        results = [("a", True), ("b", False), ("c", False), ("d", False)]
+        gone, misses = confirmed_gone(results, {})
+        self.assertEqual((gone, misses), ([], {"a": 1}))
+        self.assertEqual(confirmed_gone(results, misses)[0], ["a"])
+        everything = [(slug, True) for slug in "abcd"]
+        before = {"a": 1}
+        self.assertEqual(confirmed_gone(everything, before), ([], before))
+
+
 if __name__ == "__main__":
     unittest.main()

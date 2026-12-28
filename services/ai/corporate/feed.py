@@ -1,10 +1,12 @@
 """Read one public job board into the collector's common posting format."""
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 import html
 from html.parser import HTMLParser
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 
 from services.ai.corporate.checks import board_job_url
@@ -257,10 +259,91 @@ def workable_extras(table):
     return extras
 
 
+def patient(call, sleep=time.sleep):
+    """Run a fetch; a site that says "too many requests" is asked once more, after the wait it names."""
+    try:
+        return call()
+    except urllib.error.HTTPError as err:
+        if err.code != 429:
+            raise
+        wait = str((err.headers or {}).get("Retry-After") or "")
+        sleep(min(int(wait), 60) if wait.isdigit() else 20)
+        return call()
+
+
+def _posting(source, board, key, title, posted, places, facts, body, url=None):
+    lines = [f"{label}: {value}" for label, value in facts.items() if value not in (None, "")]
+    location = "; ".join(dict.fromkeys(filter(None, places)))
+    head = [f"Location: {location}"] if location else []
+    return {"employerJobId": key, "employerTitle": title, "url": url or board_job_url(source, board, key),
+            "location": location, "postedDate": posted, "updatedAt": posted,
+            "text": "\n".join([*head, *lines, body])}
+
+
+def parse_lever(data, board):
+    if not isinstance(data, list):
+        raise ValueError("expected a Lever job list")
+    postings = []
+    for row in data:
+        categories = row.get("categories") or {}
+        parts = [html_to_text(row.get("description"))]
+        parts += [f"{item.get('text')}\n{html_to_text(item.get('content'))}" for item in row.get("lists") or []]
+        parts.append(html_to_text(row.get("additional")))
+        pay = row.get("salaryRange") or {}
+        # Lever gives only the day the job was created, in milliseconds.
+        posted = datetime.fromtimestamp(row["createdAt"] / 1000, timezone.utc).date().isoformat()
+        facts = {"Workplace": row.get("workplaceType"), "Employment type": categories.get("commitment"),
+                 "Salary": f"{pay.get('currency')} {pay.get('min')} - {pay.get('max')} {pay.get('interval')}" if pay.get("min") else ""}
+        postings.append(_posting("lever", board, _token(row["id"]), row["text"], posted,
+                                 categories.get("allLocations") or [categories.get("location")], facts, "\n".join(parts)))
+    return postings
+
+
+def parse_ashby(data, board):
+    postings = []
+    for row in _job_list(data):
+        posted = _iso_date(row.get("publishedAt"))
+        if not posted or not row.get("isListed", True):
+            continue
+        places = [row.get("location"), *(p.get("location") for p in row.get("secondaryLocations") or [])]
+        facts = {"Workplace": row.get("workplaceType"), "Employment type": row.get("employmentType")}
+        postings.append(_posting("ashby", board, _token(row["id"]), row["title"], posted, places, facts,
+                                 html_to_text(row.get("descriptionHtml"))))
+    return postings
+
+
+def parse_recruitee(data, board):
+    if not isinstance(data, dict) or not isinstance(data.get("offers"), list):
+        raise ValueError("feed payload missing offers list")
+    postings = []
+    for row in data["offers"]:
+        posted, key = _iso_date(row.get("published_at")), row.get("slug")
+        # A very long slug cannot be used as a job identity; that one job is left out.
+        if not posted or row.get("status") != "published" or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,62}", key or ""):
+            continue
+        places = [p.get("name") and f"{p['name']}, {p.get('country') or ''}" for p in row.get("locations") or []]
+        pay = row.get("salary") or {}
+        facts = {"Closing date": _iso_date(row.get("close_at")),
+                 "Workplace": "Remote" if row.get("remote") else "Hybrid" if row.get("hybrid") else "",
+                 "Salary": f"{pay.get('currency')} {pay.get('min')} - {pay.get('max')} {pay.get('period')}" if pay.get("min") else ""}
+        body = f"{html_to_text(row.get('description'))}\n{html_to_text(row.get('requirements'))}"
+        postings.append(_posting("recruitee", board, key, row["title"], posted, places or [row.get("location")],
+                                 facts, body, row.get("careers_url")))
+    return postings
+
+
+# Boards that answer one request with every job and its description.
+OPEN_FEEDS = {
+    "lever": ("https://api.lever.co/v0/postings/{board}?mode=json", parse_lever),
+    "ashby": ("https://api.ashbyhq.com/posting-api/job-board/{board}", parse_ashby),
+    "recruitee": ("https://{board}.recruitee.com/api/offers/", parse_recruitee),
+}
+
+
 def _get(url, timeout):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     # The fixed public feed endpoints must never redirect to another tenant.
-    with urllib.request.build_opener(_NoRedirectHandler()).open(req, timeout=timeout) as resp:
+    with patient(lambda: urllib.request.build_opener(_NoRedirectHandler()).open(req, timeout=timeout)) as resp:
         if resp.status != 200:
             raise RuntimeError(f"feed returned HTTP {resp.status}")
         return resp.read().decode("utf-8")
@@ -272,6 +355,9 @@ def fetch_board(company, timeout=30):
         raise ValueError("company configuration is required")
     board = _token(company.get("board"))
     source = company.get("source", "greenhouse")
+    if source in OPEN_FEEDS:
+        url, parse = OPEN_FEEDS[source]
+        return parse(json.loads(_get(url.format(board=board), timeout)), board)
     if source == "greenhouse":
         url = FEED_URL.format(board=board)
     elif source == "keka":
