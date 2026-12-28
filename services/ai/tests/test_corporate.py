@@ -1149,6 +1149,14 @@ class WorkdayTests(unittest.TestCase):
         self.assertEqual(self.read(info=self.info(canApply=False)), [])
         self.assertEqual(self.read(info=self.info(endDate="2020-01-01")), [])
 
+    def test_record_must_be_the_job_asked_for_and_say_it_is_open(self):
+        other = self.URL.replace("Analyst_168055-2", "Chef_999")
+        self.assertEqual(self.read(info=self.info(externalUrl=other, jobReqId="999")), [])
+        self.assertEqual(self.read(info=self.info(canApply=None)), [])
+        self.assertIsNone(workday.gone(self.URL, self.request(self.info(canApply=None))))
+        own = "https://x.com/jobs/Analyst_168055"
+        self.assertTrue(apply_url_matches_job(own, ["x.com"], "lbg.wd3/LBG_Careers", "168055", "workday"))
+
     def test_robots_rules_close_the_board(self):
         with self.assertRaisesRegex(ValueError, "robots"):
             self.read(info=self.info(), robots="User-agent: *\nDisallow: /LBG_Careers/\n")

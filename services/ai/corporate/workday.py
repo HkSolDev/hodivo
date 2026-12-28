@@ -61,12 +61,19 @@ def _recent(words):
 
 
 def is_open(info, today=None):
-    """The record itself says whether applications are still taken."""
+    """True or False only when the record itself says; None when it does not."""
     today = today or datetime.now(timezone.utc).date()
-    if info.get("canApply") is False or info.get("posted") is False:
-        return False
     end = str(info.get("endDate") or "")[:10]
-    return not end or date.fromisoformat(end) >= today
+    if info.get("canApply") is False or info.get("posted") is False or end and date.fromisoformat(end) < today:
+        return False
+    return True if info.get("canApply") is True else None
+
+
+def same_job(info, host, site, path):
+    """The record must give the address of the job that was asked for, on the same board."""
+    match = JOB_URL.match(str(info.get("externalUrl") or ""))
+    return bool(match) and (f"https://{match[1]}.myworkdayjobs.com" == host and match[2].lower() == site.lower()
+                            and match[3].rsplit("/", 1)[-1] == path.rsplit("/", 1)[-1])
 
 
 def _to_posting(info, board):
@@ -101,7 +108,7 @@ def fetch(board, request=_request, sleep=time.sleep):
         sleep(PAUSE)
         try:
             info = json.loads(request(api + urllib.parse.quote(path, safe="/%")))["jobPostingInfo"]
-            if is_open(info):
+            if is_open(info) and same_job(info, host, site, path):
                 posting = _to_posting(info, board)
                 postings[posting["employerJobId"]] = posting
         except (urllib.error.HTTPError, KeyError, TypeError, ValueError) as err:
@@ -127,7 +134,8 @@ def gone(url, request=_request):
         require_allowed(host, site, request)
         path = re.sub(r"/apply(/.*)?$", "", match[3])
         info = json.loads(request(f"{host}/wday/cxs/{tenant}/{site}{path}"))["jobPostingInfo"]
-        return not is_open(info)
+        state = is_open(info)
+        return None if state is None else not state
     except urllib.error.HTTPError as err:
         if err.code in (404, 410):
             return True

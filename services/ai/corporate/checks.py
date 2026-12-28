@@ -150,7 +150,8 @@ def apply_url_matches_job(url, domains, board, job_id, source="greenhouse"):
     job_key = str(job_id) if job_id is not None else ""
     if source == "workday":  # the address ends "_<id>", with "-1" and so on for a repost
         path = urllib.parse.urlsplit(url).path.rstrip("/")
-        if not job_key or not re.search(rf"_{re.escape(job_key)}(?:-\d+)?$", path):
+        on_workday = (urllib.parse.urlsplit(url).hostname or "").endswith(".myworkdayjobs.com")
+        if not on_workday or not job_key or not re.search(rf"_{re.escape(job_key)}(?:-\d+)?$", path):
             return f"applyUrl does not match board and employerJobId {job_key}: {url}"
         return ""
     if source == "recruitee":  # often served from the employer's own domain

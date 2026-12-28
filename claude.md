@@ -20,6 +20,11 @@ Hodivo-specific architecture and learning guidance below remains in force.
   already given: goal, limit, proof, and stop point. They are learning to brief
   AI this way.
 
+## Corporate jobs automation
+
+Read `docs/CORPORATE_AUTOMATION.md` before answering about or changing it, and
+update it in the same commit as any change in behaviour.
+
 ## What this is
 
 An eligibility-matching tool for Indian government job notifications (SSC, PSU,
