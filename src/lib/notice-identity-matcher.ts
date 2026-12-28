@@ -67,7 +67,8 @@ const SHARED_PORTAL_PATHS = new Set([
   '/latest-jobs',
 ]);
 
-// One such page lists recruitment after recruitment, under whatever name the employer uses that time.
+// The same address normally means the same notice. An apprenticeships page breaks that: it lists
+// recruitment after recruitment. Story and limits: docs/AUTOMATION_DECISIONS.md.
 const LISTING_PAGE = /\/apprenticeships?$/i;
 
 const NOTICE_IDENTIFYING_QUERY_PARAMS = new Set([
