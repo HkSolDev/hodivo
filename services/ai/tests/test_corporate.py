@@ -1072,6 +1072,10 @@ class RotationTests(unittest.TestCase):
             self.assertIsNone(rotation.to_company("A", "https://intranet.example.com/careers"))
         self.assertTrue(rotation.in_city("Bangalore, India", "Bengaluru"))
         self.assertFalse(rotation.in_city("Berlin, Germany", "Bengaluru"))
+        self.assertFalse(rotation.in_city("Indianapolis, Indiana", "India"))
+        self.assertTrue(rotation.in_city("Austin, TX, USA", "United States"))
+        places = rotation.all_places()  # raises if a listed country has no name
+        self.assertTrue(any(rotation.in_city("Pisa, Italy", place) for place in places))
 
     def test_board_comes_from_the_employers_own_page(self):
         from services.ai.corporate import rotation

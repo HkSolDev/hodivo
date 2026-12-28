@@ -390,3 +390,6 @@ The owner asked for it to run on its own and publish.
 - A board is used only if its name is the employer's website name, and the AI's
   company name matches it too (endings like "careers" or "group" aside). This
   refuses some real employers; that is better than listing another firm's jobs.
+- Country search (28 December 2026, owner): besides its cities, each run asks
+  once per country for employers anywhere in it, to reach startups and smaller
+  towns. Board feeds also keep jobs that name the country.
