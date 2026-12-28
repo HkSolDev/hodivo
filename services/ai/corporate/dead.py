@@ -47,8 +47,8 @@ def is_gone(url, boards, read_board=fetch_board, fetch=download):
                 key = (source, match[1])
                 if key not in boards:
                     boards[key] = {p["url"].rstrip("/") for p in read_board({"source": source, "board": match[1]})}
-                # An empty board is more likely a fault than every job closing at once.
-                return url.split("?")[0].rstrip("/") not in boards[key] if boards[key] else None
+                # A board that answers with no jobs has closed them all; a fault raises.
+                return url.rstrip("/") not in boards[key]
         host = (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.")
         html, final = fetch(url, [host])
         last = urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1].removesuffix(".html")

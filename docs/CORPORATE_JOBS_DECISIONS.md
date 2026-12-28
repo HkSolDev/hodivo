@@ -387,5 +387,6 @@ The owner asked for it to run on its own and publish.
   or a "position filled" note counts as missing; two checks in a row take the job
   down through `/api/internal/corporate-jobs/gone`. No answer proves nothing, and
   if most jobs look gone at once, none is removed.
-- A board is used only if its name matches the employer's website or name, and
-  the AI's company name must appear there.
+- A board is used only if its name is the employer's website name, and the AI's
+  company name matches it too (endings like "careers" or "group" aside). This
+  refuses some real employers; that is better than listing another firm's jobs.

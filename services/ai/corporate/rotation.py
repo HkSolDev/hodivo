@@ -71,9 +71,14 @@ def _squash(value):
     return "".join(c for c in value.casefold() if c.isalnum())
 
 
+# Words an employer adds to its name in a web address without becoming another firm.
+NAME_TAILS = re.compile(r"(careers|jobs|hq|inc|ltd|gmbh|group|com)$")
+
+
 def alike(one, other):
-    one, other = _squash(one), _squash(other)
-    return min(len(one), len(other)) >= 3 and (one in other or other in one)
+    """Exact, apart from those endings: "Acme Consulting" is not "Acme"."""
+    one, other = (NAME_TAILS.sub("", _squash(value)) or _squash(value) for value in (one, other))
+    return one == other
 
 
 def domain_label(host):
@@ -121,10 +126,10 @@ def confirm(company, fetch=download, read_board=fetch_board):
     except Exception:
         return None
     label = domain_label(company["domains"][0])
-    # The AI's name for the employer must be the one the website goes by.
-    if not (alike(company["name"], label) or _squash(company["name"]) in _squash(html)):
+    # The AI's name for the employer must be the one its website goes by.
+    if not alike(company["name"], label):
         return None
-    found = find_board(html, (label, company["name"]))
+    found = find_board(html, (label,))
     if found:
         feed = {**company, "source": found[0], "board": found[1]}
         try:

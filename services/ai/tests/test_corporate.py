@@ -1078,7 +1078,7 @@ class RotationTests(unittest.TestCase):
         company = {"careersUrl": "https://a.io/careers", "domains": ["a.io"], "source": "page", "board": "a-io"}
         page = lambda html: (lambda url, domains: (html, url))
         company = {**company, "name": "Acme", "careersUrl": "https://acme.io/careers", "domains": ["acme.io"]}
-        partner = '<a href="https://jobs.lever.co/partner/1">Acme partners</a>'
+        partner = '<a href="https://jobs.lever.co/acmeconsulting/1">Acme partners</a>'
         self.assertEqual(rotation.confirm(company, page(partner), lambda c: [1])["source"], "page")
         self.assertIsNone(rotation.confirm({**company, "name": "Globex"}, page("<p>Jobs</p>"), lambda c: [1]))
         found = rotation.confirm(company, page('<a href="https://jobs.lever.co/acme/1">x</a>'), lambda c: [1])
@@ -1120,7 +1120,9 @@ class DeadListingTests(unittest.TestCase):
         feed = lambda c: [{"url": "https://jobs.lever.co/acme/1"}]
         self.assertFalse(is_gone("https://jobs.lever.co/acme/1", {}, read_board=feed))
         self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=feed))
-        self.assertIsNone(is_gone("https://jobs.lever.co/acme/2", {}, read_board=lambda c: []))
+        self.assertTrue(is_gone("https://jobs.lever.co/acme/2", {}, read_board=lambda c: []))
+        query = "https://boards.greenhouse.io/acme/jobs/1?gh_jid=1"
+        self.assertFalse(is_gone(query, {}, read_board=lambda c: [{"url": query}]))
         error = lambda code: (lambda url, domains: (_ for _ in ()).throw(urllib.error.HTTPError(url, code, "", {}, None)))
         self.assertTrue(is_gone("https://a.io/jobs/7", {}, fetch=error(404)))
         self.assertIsNone(is_gone("https://a.io/jobs/7", {}, fetch=error(429)))
