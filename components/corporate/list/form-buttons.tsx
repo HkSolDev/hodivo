@@ -49,3 +49,36 @@ export function ModeButtons({
     </nav>
   );
 }
+
+// Picking a country searches at once; the panel's filters still wait for "Show
+// jobs", so several can be picked. The hint warns screen reader users first
+// (WCAG 3.2.2), and without JavaScript the Search button still sends it.
+export function CountrySelect({
+  value,
+  options,
+}: {
+  value: string;
+  options: [string, string][];
+}) {
+  return (
+    <>
+      <select
+        name="country"
+        defaultValue={value}
+        aria-label="Country"
+        aria-describedby="corp-country-hint"
+        onChange={(event) => event.currentTarget.form?.requestSubmit()}
+      >
+        <option value="">All countries</option>
+        {options.map(([code, name]) => (
+          <option key={code} value={code}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <span id="corp-country-hint" className="sr-only">
+        Results update when you pick a country.
+      </span>
+    </>
+  );
+}

@@ -158,6 +158,8 @@ apply on the company's page. First version: two weeks from the go-ahead.
 
 - Filters are a plain form, so each search has its own link and works without
   JavaScript. Filtered pages are not indexed.
+- Picking a country filters at once (owner, 28 December 2026). The other filters
+  still wait for "Show jobs", so a phone does not reload after each tick.
 - The bottom bar has one tab, "Jobs". Saved and Prepare join when built.
 - Missing facts show "Not stated", faintly. They are not hidden.
 - The description is shown as points, one line each from the automation.
