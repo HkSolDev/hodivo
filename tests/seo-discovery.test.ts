@@ -1,3 +1,4 @@
+import { emptyCatalogues } from './e2e/helpers/sitemap-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEO_ROUTE_REGISTRY, isPublicIndexablePath } from '../lib/seo-registry';
@@ -365,6 +366,8 @@ test('generateSitemap reads sourcePapers, sections, and topics from /api/mock-te
         { status: 200 },
       );
     }
+    const empty = emptyCatalogues.get(new URL(url).pathname);
+    if (empty) return Response.json(empty);
     return new Response(JSON.stringify({}), { status: 404 });
   }) as typeof fetch;
 

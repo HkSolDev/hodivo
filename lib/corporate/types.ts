@@ -4,6 +4,7 @@ export type CorporatePlace = {
   city: string | null;
   countryCode: string | null;
   indexable?: boolean;
+  publishedAt?: string;
 };
 
 export type CorporateCard = {

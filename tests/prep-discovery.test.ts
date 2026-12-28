@@ -36,11 +36,12 @@ test('only published courses reach the sitemap, without the preview token', asyn
 
 test('no published course, or a failed API, adds nothing', async () => {
   assert.deepEqual(await collectPrepPaths('x', answer({ courses: [] })), []);
-  assert.deepEqual(await collectPrepPaths('x', answer({}, false)), []);
+  await assert.rejects(collectPrepPaths('x', answer({}, false)));
+  await assert.rejects(collectPrepPaths('x', answer({})));
   const down = (async () => {
     throw new Error('down');
   }) as unknown as typeof fetch;
-  assert.deepEqual(await collectPrepPaths('x', down), []);
+  await assert.rejects(collectPrepPaths('x', down));
 });
 
 test('search engines and assistants are told about both preparations', () => {

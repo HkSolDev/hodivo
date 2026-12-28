@@ -22,6 +22,27 @@ Every new valuable public Hodivo feature must be designed for organic search dis
 | Automatic Lifecycle Hook | `src/lib/notify-jobs-revalidation.ts` | Revalidates Next.js ISR + `/sitemap.xml` and dispatches IndexNow URLs automatically after job, paper, and mock-test mutations.                                            |
 | Controlled Backfill CLI  | `scripts/submit-indexnow-backfill.ts` | Dry-run by default; `--execute` submits all eligible URLs from `https://hodivo.app/sitemap.xml` to IndexNow.                                                              |
 
+### Sitemap failures and `lastmod` (28 December 2026)
+
+**What was wrong.** A failed API call dropped its whole section, and `/sitemap.xml` still returned `200`. No page had a `lastmod`.
+
+**What it does now.**
+
+- A failed request, a malformed list or unusable pagination fails the whole sitemap (`500`), as the jobs fetch already did. Crawlers retry a `500`; they cannot tell that a `200` is missing pages.
+- One invalid record is skipped, and an empty list is fine, so one bad slug cannot take the sitemap down.
+- `lastmod` appears only where a stored date is trustworthy:
+
+| Pages                          | Date used                 | Why                                                                                            |
+| ------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------- |
+| Paper details                  | `updatedAt`               | The importer writes nothing when a paper is unchanged.                                         |
+| Exam update details            | `publishedAt`             | `updatedAt` also moves on re-import and replica sync. Later edits are therefore not reflected. |
+| Corporate job details          | that city's `publishedAt` | Content is fixed at first save.                                                                |
+| Government jobs and all others | none                      | `Post` has no modification date.                                                               |
+
+**Known limit.** Corporate collection has a 10 second overall deadline (5 seconds per request). Passing it now fails the whole sitemap, so a much larger corporate catalogue needs a longer limit or a split sitemap.
+
+**Tests.** `tests/sitemap-sections.test.ts`.
+
 ## Environment Variables
 
 Set these in **primary frontend (`hodivo.app` — Cloud Run `hodivo-frontend-preview` & Vercel `hodivo-main` Production)**, **`aptus-api` (Coolify)**, and **`hodivo-sync-worker` (Coolify)** (keep `INDEXNOW_ENABLED=false` on Vercel Preview/Development, Coolify fallback `aptus-frontend`, and non-production API previews):

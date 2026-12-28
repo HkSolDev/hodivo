@@ -1,3 +1,4 @@
+import { emptyCatalogues } from './e2e/helpers/sitemap-fixtures.js';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -141,6 +142,10 @@ test('Next.js frontend: server-rendered SEO, private caching, in-memory workspac
   });
 
   // 1. Start Fastify on an OS-assigned port to avoid local collisions.
+  fastifyServer.addHook('onRequest', async (request, reply) => {
+    const empty = emptyCatalogues.get(request.url.split('?')[0]);
+    if (empty) return reply.send(empty);
+  });
   const fastifyOrigin = await fastifyServer.listen({
     port: 0,
     host: '127.0.0.1',
