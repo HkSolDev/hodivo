@@ -1,16 +1,16 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import logo from './hodivo-logo.png';
 import { AuthBar } from '@/components/auth/auth-bar';
 import { HeaderModeBreadcrumb, PrimaryNavigation } from './primary-navigation';
 import { ThemeToggle } from './theme-toggle';
+import { BrandLink } from './brand-link';
 
 export function Header() {
   return (
     <header className="app-header">
       <div className="site-header page-width">
         <div className="header-brand-group">
-          <Link href="/" className="brand" aria-label="Hodivo home">
+          <BrandLink>
             <Image
               src={logo}
               alt=""
@@ -20,7 +20,7 @@ export function Header() {
             />
             Hodivo
             <span className="brand-dot" aria-hidden="true" />
-          </Link>
+          </BrandLink>
           <HeaderModeBreadcrumb />
         </div>
         <div className="header-actions">
