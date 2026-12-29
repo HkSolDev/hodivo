@@ -65,7 +65,7 @@ Left as is on purpose, to keep the change small (raised in review):
   address. `/api/papers/official-pdf` asks for sign-in, then streams a
   third-party file, or names the CDN address of a stored one so it does not use
   our server's bandwidth. Those pages lose their "Open official source" link.
-  Limits and reasons: `components/papers/paper-access.ts`.
+  How it works and why: [PAPER_PDF_ACCESS.md](PAPER_PDF_ACCESS.md).
 - **Still open:** a `files.hodivo.app` address that someone already has opens
   without sign-in (a Cloudflare Worker would close this). The public papers API
   still returns file addresses.

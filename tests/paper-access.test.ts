@@ -89,3 +89,37 @@ test('a stored paper is not streamed: a signed-in reader gets its address', asyn
   // Only the sign-in check left the server, never the file.
   assert.equal(upstream.mock.callCount(), 1);
 });
+
+test('a guest with a stale cookie is asked to sign in, not told of a fault', async (t) => {
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(null, { status: 401 }),
+  );
+  assert.equal((await get(link(false), { cookie: 's=old' })).status, 401);
+});
+
+test('an address that cannot be signed stays out of a sign-in page', () => {
+  const gated = withSignedPaperReaderUrls(
+    { ...paper, questionPaperR2Url: 'http://files.example.com/a.pdf' },
+    false,
+  );
+  assert.equal(gated.questionPaperR2Url, null);
+});
+
+test('a near-complete range counts as a whole file', async (t) => {
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('%PDF-1.7', {
+        headers: { 'content-type': 'application/pdf' },
+      }),
+  );
+  const headers = {
+    'cf-connecting-ip': '203.0.113.50',
+    range: 'bytes=1-',
+  };
+  for (let i = 0; i < 30; i++) await get(link(true), headers);
+  assert.equal((await get(link(true), headers)).status, 429);
+});

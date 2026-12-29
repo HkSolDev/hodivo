@@ -137,10 +137,17 @@ function throughProxy(
   officialUrl: string | null | undefined,
   open: boolean,
 ) {
-  const file = readerUrl || r2Url || officialUrl;
+  // A sign-in paper prefers our stored copy: it is on the CDN and more reliable
+  // than a third-party link.
+  const stored = r2Url && signPaperPdfProxyUrl(r2Url) && isStoredPdf(r2Url);
+  const file = (!open && stored ? r2Url : readerUrl) || r2Url || officialUrl;
   const signed = signPaperPdfProxyUrl(file, open);
   const unchanged = { readerUrl, r2Url, officialUrl };
-  if (!file || !signed) return unchanged;
+  // An address we cannot sign must not reach a sign-in page either.
+  if (!file || !signed)
+    return open
+      ? unchanged
+      : { readerUrl: null, r2Url: null, officialUrl: null };
   if (isStoredPdf(file))
     return open
       ? unchanged

@@ -7,6 +7,8 @@ import { visitorIp } from '../../src/lib/visitor-ip';
 // so ranges get a far higher allowance than requests for a whole file.
 const WHOLE_FILES_PER_MINUTE = 30;
 const RANGES_PER_MINUTE = 600;
+// Anything bigger counts as a whole file, so "bytes=1-" is not a way around.
+const LARGEST_RANGE_BYTES = 2 * 1024 * 1024;
 // One sign-in check serves the ranges that follow it.
 const SESSION_CACHE_MS = 60_000;
 const MAX_CACHED_SESSIONS = 5_000;
@@ -40,12 +42,19 @@ async function isSignedIn(request: Request): Promise<boolean> {
     redirect: 'error',
     signal: AbortSignal.timeout(5000),
   });
+  // The API answers 401 when there is no session.
+  if (response.status === 401) return false;
   if (!response.ok) throw new Error('Sign-in check failed');
   const body = (await response.json()) as { user?: unknown } | null;
   if (!body?.user) return false;
   if (signedInUntil.size >= MAX_CACHED_SESSIONS) signedInUntil.clear();
   signedInUntil.set(cookie, Date.now() + SESSION_CACHE_MS);
   return true;
+}
+
+function isSmallRange(range: string | null) {
+  const match = /^bytes=(\d+)-(\d+)$/.exec(range?.trim() ?? '');
+  return !!match && Number(match[2]) - Number(match[1]) < LARGEST_RANGE_BYTES;
 }
 
 /** Returns the refusal to send, or null when the PDF may be served. */
@@ -59,7 +68,7 @@ export async function refusePaperPdf(
     return refuse(403, 'Open this paper on Hodivo.');
 
   const range = request.headers.get('range');
-  const whole = !range || range.trim() === 'bytes=0-';
+  const whole = !isSmallRange(range);
   const visitor = visitorIp({
     headers: {
       'cf-connecting-ip': request.headers.get('cf-connecting-ip') ?? undefined,

@@ -97,6 +97,8 @@ function fetchJkssbPdf(source: URL, range: string | null, signal: AbortSignal) {
   });
 }
 
+// Sends a paper PDF, or the CDN address of a stored one, after the rate limit and
+// sign-in checks. Rules and reasons: docs/PAPER_PDF_ACCESS.md
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const rawUrl = searchParams.get('url');
@@ -109,6 +111,7 @@ export async function GET(request: Request) {
   if (!source) return new Response('Invalid PDF source', { status: 400 });
   const refusal = await refusePaperPdf(request, { open });
   if (refusal) return refusal;
+  // Naming the address instead of streaming keeps stored files off our server.
   if (isStoredPdf(source))
     return Response.json(
       { url: source },
