@@ -208,6 +208,45 @@ src/lib/mock-practice.ts   pure rules: validate, pick questions, work out time
   `QuestionDiagram`, and the native `<dialog>` pattern in `sign-in-dialog.tsx`.
 - New components stay under 150 lines. No new dependencies.
 
+## Progress tracking
+
+Every submitted attempt is already saved with right, wrong and skipped per
+question and section, marks on full timed papers, and its start and finish
+times. Students see this on the result screen only; history shows no score.
+Time per question is not saved.
+
+Built in this order, none needing a database change:
+
+1. **Score in history:** "18 of 25 correct", or marks on full papers, and time
+   from start to finish. It is labelled elapsed time, because untimed sessions
+   include breaks.
+2. **Accuracy by section** after a session (described above).
+3. **Weak areas, per exam:** accuracy by section over the last 20 finished
+   attempts, weakest first, each with "Practise this". Under 10 questions, say
+   there is not enough yet. Skips count, as on the result screen. Retries and
+   mistake sessions are left out, so repeats do not inflate accuracy.
+4. **Score trend:** full timed papers only, same rule version, from two
+   attempts. Practice sessions are not comparable.
+
+**Cost and failures**
+
+- The stored result also holds long explanations. Select only counts, section
+  ids and marks in SQL; never load whole results for a list.
+- Read from the replica, only when history is opened. The attempt just submitted
+  may take a few seconds to appear.
+- Only the signed-in student's own attempts. Older results without marks show
+  counts. Old grades do not change if an answer key is corrected.
+
+**Later, needing new data:** time per question (a new column; old attempts
+cannot be filled in), percentile (cached totals and enough students to mean
+something), streaks and lifetime totals (a summary table once scanning is
+measured slow).
+
+**What others show:** [UWorld](https://medical.uworld.com/usmle/features/) shows
+subject breakdown, trend, percentile and time per question;
+[Anki](https://docs.ankiweb.net/stats.html) computes statistics from one log row
+per answer. Ideas only, no code copied.
+
 ## Cleanup around mistake retry
 
 A review on 2026-12-29 found the setup, palette and results code tidy, and the
@@ -235,7 +274,8 @@ helper between the player hooks.
 | 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                    |
 | 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases |
 | 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop               |
-| 9   | Score and time taken in history                          | History tests                                   |
+| 9   | Score and time in history                                | History tests                                   |
+| 10  | Weak areas per exam, then score trend                    | Aggregation tests; browser run                  |
 
 Bug 5 (conflicting saves across two tabs) needs its own design and is not included. Later: weakest-topic link, then
 "review due" for missed questions.
