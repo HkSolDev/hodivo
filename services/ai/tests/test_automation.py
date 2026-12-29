@@ -71,7 +71,8 @@ class AutomationTests(unittest.TestCase):
                     mock.patch.object(run, "fetch_trends", return_value=[]), mock.patch.object(run, "fetch_catalogue", return_value=[]), \
                     mock.patch("services.ai.automation.collect.verify_site.fetch",
                                side_effect=lambda link: (link, b"%PDF" if link == url else b"Sign in")), \
-                    mock.patch("services.ai.automation.collect.verify_site.pdf_text", return_value=""), mock.patch("builtins.print"):
+                    mock.patch("services.ai.automation.collect.verify_site.invoke",
+                               return_value=({"notice_url": url, "apply_url": lead["apply_url"]}, "checker")), mock.patch("builtins.print"):
                 run.main()
             item, inactive, expired, walk_in = json.loads(out.read_text())["items"]
         self.assertEqual(item["status"], "would_publish")
@@ -88,8 +89,7 @@ class AutomationTests(unittest.TestCase):
         cli.muse_json.assert_not_called()
         for role in ("notice", "apply"):
             self.assertEqual(item[role + "_url"], lead[role + "_url"])
-            self.assertIs(item[role + "_verified"], False)
-            self.assertTrue(item[role + "_reason"])
+            self.assertIs(item[role + "_verified"], True)
 
     def test_collect_checks_every_new_job_and_holds_missing_notices(self):
         jobs = [{"name": name, "organisation": "Oriental Insurance", "last_date": "2025-01-01"}

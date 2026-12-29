@@ -3,6 +3,7 @@
 import argparse
 import concurrent.futures
 import json
+import os
 import pathlib
 import re
 import time
@@ -110,4 +111,5 @@ def main():
 
 
 if __name__ == "__main__":
+    os.environ["HODIVO_NO_PDF_TEXT"] = "1"  # read by page_tool, started by the model
     main()

@@ -5,6 +5,7 @@ import collections
 import concurrent.futures
 import datetime
 import json
+import os
 import pathlib
 import sys
 import time
@@ -115,4 +116,5 @@ def main():
     print(f"State={args.state} cost=${cli.cost:.5f}/{args.budget:.2f} agy={cli.agy_calls} counts={counts} failures={len(cli.failures)}")
 
 if __name__ == "__main__":
+    os.environ["HODIVO_NO_PDF_TEXT"] = "1"  # read by page_tool, started by the model
     main()

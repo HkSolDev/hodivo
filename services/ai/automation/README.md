@@ -113,6 +113,6 @@ Without `--publish` nothing is written to the site.
 | `publish/titles.py`                                               | Keeps search titles filled and different from each other.                                         |
 | `updates/publish.py`, `updates/dedupe.py`, `updates/published.py` | Run exam updates on their own and skip ones already on the site.                                  |
 | `extras/search.py`                                                | Two tries, then a second model confirms, for papers and products.                                 |
-| `collect/public_fetch.py`, `collect/verify_site.py`               | Open untrusted links safely and confirm an employer's own site.                                   |
+| `collect/public_fetch.py`, `collect/verify_site.py`               | Open untrusted links safely; a second model picks which belong to the job.                        |
 
 All job and resource prompts are plain files, loaded only by their own stage.

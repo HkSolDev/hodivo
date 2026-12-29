@@ -124,3 +124,11 @@ The search model supplies the initial facts. Models check every field for each p
 - An unconfirmed link is kept only when it is the job's own. In a 20-job test, search results kept this way included a 1954 bulletin, a holiday circular and a minister's biography.
 
 - A table row or list item counts as a link's own text only up to 1,000 characters. A page split only at its menu made one "row" of the whole home page, which named the job and verified an unrelated scanned poster (2026-12-29).
+
+## 2026-12-29: a second model checks links; no PDF text
+
+- **Problem:** word matching published an unrelated MIDS poster and an ICMR fellowship results list as verified notices. A link marked unconfirmed was published too.
+- **Decision (owner):** a second model searches and picks each link from the proposed ones. Code only checks that a link opens, is not a job site, an error page or a home page, that a notice is on an official or the recruiter's own site, and that the model did not invent the address.
+- **No confirmed notice means the job is held.** This replaces the rule that kept a job's own unconfirmed link.
+- **No PDF text** in the government run: the page tool refuses it (`HODIVO_NO_PDF_TEXT`).
+- **Known limit:** the checker relies on what search knows, so a notice posted very recently may be held. Six past documents were judged correctly this way; that is a small sample.
