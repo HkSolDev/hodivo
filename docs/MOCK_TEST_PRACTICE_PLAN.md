@@ -247,6 +247,13 @@ subject breakdown, trend, percentile and time per question;
 [Anki](https://docs.ankiweb.net/stats.html) computes statistics from one log row
 per answer. Ideas only, no code copied.
 
+## Speed
+
+A student should never stare at a blank screen after a tap. Mock test pages show
+a loading screen at once, likely next pages and data are prefetched, and heavy
+reads are not repeated. Measure before and after; prefetch nothing private for
+signed-out visitors.
+
 ## Cleanup around mistake retry
 
 A review on 2026-12-29 found the setup, palette and results code tidy, and the
@@ -271,11 +278,13 @@ helper between the player hooks.
 | 3   | Columns and bugs 1, 2, 3, 4, 6 (live)                    | Done                                            |
 | 4   | Server: selection, unseen order, pace, timed start       | Selection, pace, validation and deadline tests  |
 | 5   | Setup form with remembered choices, and "Practise again" | Phone and desktop browser run                   |
+| S   | Speed: loading screens and prefetch of the next page     | Load times before and after; browser run        |
 | 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                    |
 | 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases |
 | 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop               |
 | 9   | Score and time in history                                | History tests                                   |
 | 10  | Weak areas per exam, then score trend                    | Aggregation tests; browser run                  |
+| 11  | Time per question (one new column)                       | Save and resume tests; both databases           |
 
 Bug 5 (conflicting saves across two tabs) needs its own design and is not included. Later: weakest-topic link, then
 "review due" for missed questions.
