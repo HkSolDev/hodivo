@@ -1166,6 +1166,35 @@ class JobListTests(unittest.TestCase):
         with mock.patch("services.ai.corporate.pages.download", side_effect=download), self.assertRaises(ValueError):
             list_jobs(self.company, lambda stage, prompt: ({"jobs": []}, "codex"))
 
+    def test_a_sitemap_names_the_newest_job_pages(self):
+        from services.ai.corporate.pages import sitemap_jobs
+        site = {"https://acme.com/robots.txt": "Sitemap: https://acme.com/index.xml",
+                "https://acme.com/index.xml": "<sitemap><loc>https://acme.com/jobs.xml</loc></sitemap>",
+                "https://acme.com/jobs.xml": "".join(f"<url><loc>{u}</loc></url>" for u in (
+                    "https://acme.com/job/Test-Engineer/1397318533/", "https://acme.com/job/Data-Analyst/1449083833/",
+                    "https://acme.com/about", "https://acme.com/jobs/stores", "https://evil.com/job/a-b-c"))}
+        with mock.patch("services.ai.corporate.pages.download", side_effect=lambda url, domains: (site[url], url)):
+            self.assertEqual([j["url"] for j in sitemap_jobs(self.company)],
+                             ["https://acme.com/job/Data-Analyst/1449083833/", "https://acme.com/job/Test-Engineer/1397318533/"])
+
+    def test_a_sitemap_page_needs_a_title_and_a_date(self):
+        from services.ai.corporate.pages import NotAJob, job_posting
+        job = {"url": "https://acme.com/job/Data-Analyst/1449083833/", "title": ""}
+        page = '<h1>Data <b>Analyst</b></h1><meta itemprop="datePosted" content="Wed Dec 16 02:00:00 UTC 2026">' + "<p>Analyse data.</p>" * 200
+        with mock.patch("services.ai.corporate.pages.download", return_value=(page, job["url"])):
+            posting = job_posting(self.company, job)
+        self.assertEqual((posting["employerTitle"], str(posting["postedDate"])), ("Data Analyst", "2026-12-16"))
+        self.assertIsInstance(posting["postedDate"], str)  # a date object counts as stale
+        for thin in ("<h1>Data Analyst</h1>", page[:page.index("<p>")], page + "This position has been filled"):  # each dropped for good
+            with mock.patch("services.ai.corporate.pages.download", return_value=(thin, job["url"])), \
+                    self.assertRaises(NotAJob):
+                job_posting(self.company, job)
+
+    def test_an_unread_sitemap_is_an_error_not_an_empty_one(self):
+        from services.ai.corporate.pages import sitemap_jobs
+        with mock.patch("services.ai.corporate.pages.download", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            sitemap_jobs(self.company)
+
     def test_a_page_empty_twice_rests_for_a_month(self):
         from services.ai.corporate import run as collector
         day, empty = date(2026, 1, 1), {}

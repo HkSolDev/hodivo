@@ -445,3 +445,12 @@ only, one level). A page empty on 2 publishing runs in a row is rested for 30
 days, not deleted, in case the company only had no openings. Each report counts
 them (`pagesTried`, `noJobLinks`). Pages that load jobs in the browser are still
 not read.
+
+## 29 December 2026: job pages from sitemaps
+
+Capgemini and Cisco draw their job list in the browser but publish every job page
+in a sitemap, so no browser is needed. Capgemini stamps every entry with the same
+date, so the newest are picked by date then job number. A sitemap page has no
+listed title: it must give a title and a posting date itself, which also keeps
+non-job pages out. It also needs 2,000 characters of text: Cisco's pages are
+shells with no description and a "position filled" notice. Robots rules and the company's own domains still apply.

@@ -72,7 +72,11 @@ delete an entry to retry it), `paths/` learning paths, and one dated report per
 run (`ready`, `held`, `skippedCompanies`, `aiFailures`, `pagesTried`,
 `noJobLinks`).
 
-A careers page that lists no jobs has up to 3 of its "view all jobs" links tried.
+A careers page that lists no jobs has up to 3 of its "view all jobs" links tried,
+then the newest 20 job pages in the site's sitemap. A sitemap page counts only if
+it names the job, gives a posting date and holds a description (2,000 characters)
+without closed wording. Only those newest 20 are ever offered,
+from at most 6 sitemap files; a page that fails these checks is not retried.
 
 ## Looking at it
 

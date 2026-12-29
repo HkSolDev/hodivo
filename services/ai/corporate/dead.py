@@ -10,7 +10,7 @@ import urllib.request
 
 from services.ai.corporate import workday
 from services.ai.corporate.feed import USER_AGENT, fetch_board
-from services.ai.corporate.pages import download, parse_page
+from services.ai.corporate.pages import CLOSED_WORDS, download, parse_page
 from services.ai.corporate.publish import _request_json, require_local_api
 from services.ai.corporate.run import OUTPUT_DIR, load_json_file, write_json_atomic
 
@@ -22,8 +22,6 @@ FEED_JOB = (
     ("ashby", r"https://jobs\.ashbyhq\.com/([\w.-]+)/"),
     ("workable", r"https://apply\.workable\.com/([\w-]+)/j/"),
 )
-CLOSED_WORDS = re.compile(r"no longer (accepting applications|available|open)|position (has been|is) (filled|closed)|"
-                          r"job (has expired|is closed)|posting has closed", re.I)
 
 
 def live_jobs(api):
