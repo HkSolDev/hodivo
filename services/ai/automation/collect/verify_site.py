@@ -102,8 +102,8 @@ def links(url, body, text):
                 yield target, label, html_text(block.encode()) if len(blocks) > 1 else ""
 
 
-def verify_links(lead, cli=None, *, docs=None):
-    """Verify a single job. Pass a search client for discovery and docs to reuse the notice bytes."""
+def verify_links(lead, cli=None):
+    """Verify a single job. Pass a search client for discovery."""
     employer = lead.get("organisation") or lead.get("organization")
     result = dict(notice_url=None, apply_url=None, verified_site=None, notice_pdf=False,
                   notice_verified=False, apply_verified=False,
@@ -236,6 +236,4 @@ def verify_links(lead, cli=None, *, docs=None):
     for portal in portals.values():
         if portal:
             save_apply(portal, False, "portal_named_in_notice")
-    if docs is not None and result["notice_url"]:
-        docs[result["notice_url"]] = seen[result["notice_url"]][1]
     return result

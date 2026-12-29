@@ -55,14 +55,15 @@ class AutomationTests(unittest.TestCase):
             self.assertEqual(source["applyUrl"], apply)
             self.assertEqual([p["reviewedDetails"]["apply_url"] for p in bundle["posts"]], [apply, apply])
 
-    def test_collect_extracts_facts_from_unverified_notices_and_saves_both_flags(self):
+    def test_collect_uses_search_facts_without_reading_notices_and_saves_both_flags(self):
         url = "https://board.gov.in/update.pdf"
-        lead = {"name": "Officer", "organisation": "Board", "notice_url": url,
+        lead = {"name": "Officer", "organisation": "Board", "notice_url": url, "qualification": " Graduate ",
+                "general_fee": "₹ 1,200", "vacancies": 12, "opening_date": "2026-02-30",
                 "apply_url": "https://board.gov.in/register"}
+        jobs = [lead, {**lead, "open_now": False}, {**lead, "last_date": "2025-12-31"},
+                {**lead, "name": "Walk-in 1 December 2025"}]
         cli = mock.Mock(cost=0.0, failures=[], agy_calls=0)
-        cli.agy_json.side_effect = lambda prompt: [lead] if "trending topics" in prompt else []
-        cli.gemini_json.return_value = ({"qualification": "Graduate", "open_now": True}, None)
-        cli.muse_json.return_value = {}
+        cli.agy_json.side_effect = lambda prompt: jobs if "trending topics" in prompt else []
         with tempfile.TemporaryDirectory() as tmp:
             out = pathlib.Path(tmp) / "found.json"
             with mock.patch("sys.argv", ["collect", "--state", "India", "--today", "2026-01-01", "--out", str(out)]), \
@@ -72,10 +73,19 @@ class AutomationTests(unittest.TestCase):
                                side_effect=lambda link: (link, b"%PDF" if link == url else b"Sign in")), \
                     mock.patch("services.ai.automation.collect.verify_site.pdf_text", return_value=""), mock.patch("builtins.print"):
                 run.main()
-            item, = json.loads(out.read_text())["items"]
+            item, inactive, expired, walk_in = json.loads(out.read_text())["items"]
         self.assertEqual(item["status"], "would_publish")
         self.assertEqual(item["facts"]["qualification"], "Graduate")
-        self.assertEqual(cli.gemini_json.call_args.args[0][0]["inline_data"]["data"], "JVBERg==")
+        self.assertEqual(item["facts"]["general_fee"], 1200)
+        self.assertEqual(item["facts"]["vacancies"], 12)
+        self.assertIsNone(item["facts"]["opening_date"])
+        self.assertIsNone(item["facts"]["open_now"])
+        self.assertIs(inactive["facts"]["open_now"], False)
+        self.assertEqual(inactive["status"], "hold")
+        self.assertEqual(expired["status"], "closed")
+        self.assertEqual(walk_in["reason"], "walk_in_date_passed")
+        cli.gemini_json.assert_not_called()
+        cli.muse_json.assert_not_called()
         for role in ("notice", "apply"):
             self.assertEqual(item[role + "_url"], lead[role + "_url"])
             self.assertIs(item[role + "_verified"], False)

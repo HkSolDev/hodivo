@@ -1,7 +1,6 @@
 """Coordinates lead collection, source checks and report output."""
 
 import argparse
-import base64
 import collections
 import concurrent.futures
 import datetime
@@ -10,12 +9,11 @@ import pathlib
 import sys
 import time
 from services.ai.automation.ai_runners import Client
-from services.ai.automation.collect.site_catalogue import load_env, fetch_catalogue, html_text, tokens
-from services.ai.automation.collect.facts import norm_adv, norm_date
-from services.ai.automation.collect.duplicates import pick_candidates, unproven, confirm_last_dates, vote_facts, past_walk_in, write_report
+from services.ai.automation.collect.site_catalogue import load_env, fetch_catalogue, tokens
+from services.ai.automation.collect.facts import norm_adv, search_facts
+from services.ai.automation.collect.duplicates import pick_candidates, past_walk_in, write_report
 from services.ai.automation.collect.trends import fetch_trends
 from services.ai.automation.collect.verify_site import verify_links
-from services.ai.automation.collect.facts import EXTRACT_SPEC
 
 def main():
     t0 = time.monotonic()
@@ -28,8 +26,6 @@ def main():
     args = ap.parse_args()
     today, env = datetime.date.fromisoformat(args.today), load_env()
     cli = Client(env.get("GEMINI_API_KEY", ""), env.get("META_AI_API_KEY", ""), env.get("SERPAPI_API_KEY", ""), args.budget)
-    if not cli.gkey or not cli.mkey:
-        sys.exit("Missing GEMINI_API_KEY or META_AI_API_KEY in ./.env")
     cat = fetch_catalogue()
     cat_toks = [(c, tokens(f"{c.get('postName','')} {c.get('organization','')}"), norm_adv(c.get("advertNo") or c.get("advtNo") or c.get("advertisementNumber") or c.get("advt_no"))) for c in cat]
     trends = fetch_trends(cli)
@@ -43,7 +39,9 @@ def main():
         f"Return ONE JSON array (max {args.max_items // 2} items). Each object: "
         '{"name":str,"organisation":str,"location":str|null,"advert_no":str|null,"notice_url":str|null,"apply_url":str|null,"website_url":str|null,'
         '"apply_method":str|null,"open_now":true|false|null,"opening_date":"YYYY-MM-DD"|null,"last_date":"YYYY-MM-DD"|null,"vacancies":int|null,'
-        '"min_age":int|null,"max_age":int|null,"general_fee":number|null,"qualification":str|null,"quotes":{fact:exact_text}}. '
+        '"min_age":int|null,"max_age":int|null,"general_fee":number|null,"qualification":str|null}. '
+        "Search several official and job sites for every field of every post. Never use PDF text for facts. "
+        "When sources disagree, the official notice page wins. Leave unknown values null. "
         "notice_url is the official notice if you have it. apply_url is the application page; you may copy it from any job site. "
         "website_url is the recruiter's own careers page or home page. Do not spend long hunting for a link. Use null when not found, never guess. "
     )
@@ -55,9 +53,9 @@ def main():
         leads = [l for rows in pool.map(lambda t: cli.agy_json(ask + t)[: args.max_items // 2], topics) for l in rows if isinstance(l, dict)]
     if not leads and cli.unanswered == len(topics):
         sys.exit(f"job search failed, neither AGY nor Codex answered: {cli.failures[-1]['error'][:200]}")
-    items, docs = [], {}
+    items = []
     for l in leads:
-        it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": None, "location": l.get("location"), "facts": {}, "disputes": {}, "readers": {"agy": l}}
+        it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": None, "location": l.get("location"), "facts": {}, "readers": {"agy": l}}
         items.append(it)
         try:
             cands = pick_candidates(l, cat_toks)
@@ -84,7 +82,7 @@ def main():
 
     def verify(it):
         try:
-            it.update(verify_links(it["readers"]["agy"], cli, docs=docs))
+            it.update(verify_links(it["readers"]["agy"], cli))
             if not it["notice_url"]:
                 it["status"], it["reason"] = "hold", it["notice_reason"]
         except Exception as e:
@@ -96,51 +94,15 @@ def main():
     for it in items:
         if it["status"]:
             continue
-        l = it["readers"]["agy"]
-        try:
-            raw = docs[it["notice_url"]]
-            is_pdf = it["notice_pdf"]
-            try:
-                gp = [{"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(raw).decode()}}, {"text": EXTRACT_SPEC}] if is_pdf else [{"text": f"{EXTRACT_SPEC}\nNotice text:\n{html_text(raw)}"}]
-                gd, _ = cli.gemini_json(gp)
-                if isinstance(gd, dict):
-                    it["readers"]["gemini"] = gd
-            except Exception as e:
-                cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
-            try:
-                mp = [{"type": "input_file", "filename": "n.pdf", "file_data": "data:application/pdf;base64," + base64.b64encode(raw).decode()}, {"type": "input_text", "text": EXTRACT_SPEC}] if is_pdf else [{"type": "input_text", "text": f"Notice text:\n{html_text(raw)}\n\n{EXTRACT_SPEC}"}]
-                md = cli.muse_json(mp)
-                if isinstance(md, dict):
-                    it["readers"]["muse"] = md
-            except Exception as e:
-                cli.failures.append({"step": "read_muse", "name": l.get("name"), "error": cli.scrub(e)})
-            it["facts"], it["disputes"] = vote_facts(it["readers"])
-        except Exception as e:
-            it["status"], it["reason"] = "hold", cli.scrub(e)
-            cli.failures.append({"step": "item", "name": l.get("name"), "error": it["reason"]})
-    for it in items:
-        for k in unproven(it["facts"], it["readers"], docs.get(it["notice_url"])):
-            it["disputes"][k] = {"state": "not_in_document", "winner": None, "readers": {n: r.get(k) for n, r in it["readers"].items()}}
-            it["facts"][k] = None
-    confirm_last_dates(cli, items)
-    for it in items:
-        rs = it["readers"]
-        pick = lambda f: next((rs[r].get(f) for r in ("muse", "gemini", "agy") if r in rs and rs[r].get(f)), None)
-        it["facts"].setdefault("title", pick("title") or it["name"])
-        it["facts"].setdefault("organisation", pick("organisation"))
-        it["facts"].setdefault("apply_method", pick("apply_method"))
-        ld, od = norm_date(it["facts"].get("last_date")), norm_date(it["facts"].get("opening_date"))
-        if it["status"] in ("already_on_site", "hold"):
-            continue
+        lead = it["readers"]["agy"]
+        it["facts"] = search_facts(lead)
+        it["location"] = it["facts"]["location"]
+        ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
         if ld and datetime.date.fromisoformat(ld) < today:
             it["status"], it["reason"], it["timing"] = "closed", None, "closed"
-        elif ld is None and any((norm_date(r.get("last_date")) or "9999") < args.today for r in rs.values()):
-            it["status"], it["reason"] = "hold", "a_reader_found_a_past_date"
-        elif ld is None and past_walk_in(it["facts"]["title"], today):
+        elif ld is None and past_walk_in(lead.get("name") or "", today):
             it["status"], it["reason"] = "hold", "walk_in_date_passed"
-        elif not all(it["facts"].get(f) for f in ("title", "organisation")) or all(it["facts"].get(f) is None for f in ("last_date", "qualification", "min_age", "max_age", "vacancies")):
-            it["status"], it["reason"] = "hold", "missing_must_have"
-        elif ld is None and not any(r.get("open_now") is True for r in rs.values()):
+        elif it["facts"]["open_now"] is False and (not od or od <= args.today):
             it["status"], it["reason"] = "hold", "open_not_confirmed"
         else:
             it["status"], it["reason"], it["timing"] = "would_publish", None, ("opening_soon" if od and datetime.date.fromisoformat(od) > today else "open")

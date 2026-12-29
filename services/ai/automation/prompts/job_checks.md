@@ -4,7 +4,7 @@
 
 Extra rules for this unattended run. They override anything above about review, repository access or importing.
 
-- Use the official notice, corrigenda and recruiter pages first.
+- Search several official and job sites for every field of every post. Never use PDF text for facts. When sources disagree, the official notice page wins. Leave unknown values null.
 - Copy the verified notice_url to source.url and apply_url to source.applyUrl and reviewedDetails.apply_url, including null. Only a PDF notice belongs in source.notificationPdfUrl. Only source.officialSiteUrl may contain a home page.
 - Numbers, names and URLs in the example JSON are placeholders. Never copy them.
 - Ages: give only the minimum and maximum. Leave category relaxation fields null.
@@ -20,8 +20,7 @@ Extra rules for this unattended run. They override anything above about review, 
 
 ## CHECK
 
-If an official page or PDF cannot be opened or read, confirm each value on other popular job or news sites for the same recruitment
-instead of dropping it. Never describe a value confirmed that way as official.
+Search several official and job sites for every field of every post. Never use PDF text for facts. When sources disagree, the official notice page wins. Leave unknown values null.
 
 You are an independent checker. Search the internet yourself and verify this bundle. You did not collect it.
 
@@ -38,7 +37,6 @@ Go through this list for every post, one by one:
 
 Link verification is complete. Leave notice, application and website links as supplied, including nulls.
 
-A value is confirmed when the official notice or page states it, or when two different job sites state it.
 A filled value that nothing supports must be removed: report it with mine = null.
 Do not report category age relaxation; it is left out on purpose.
 
@@ -48,7 +46,7 @@ Return ONLY {"confirmed":[path], "differences":[{"path":str,"theirs":value,"mine
 
 ## SETTLE
 
-Settle each difference. Order of trust: corrigendum, then official notice or page, then two agreeing job sites, else null.
+Settle each difference. When sources disagree, the official notice page wins. Never use PDF text for facts. Leave unknown values null.
 
 value must have the same JSON type and keys as the current value, with no commentary. Also settle every field tied to it (payLevel with reviewedDetails.pay; educationRequired with minMarksPercent and education_options; applicationLastDate with reviewedDetails.application_last_date).
 

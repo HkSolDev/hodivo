@@ -1,6 +1,6 @@
 # Job automation: how it works and why
 
-Last updated: 2026-12-27. The current overview and work history are in `services/ai/automation/README.md`. Add a row when a decision changes; do not delete the old reason.
+Last updated: 2026-12-29. The current overview and work history are in `services/ai/automation/README.md`. Add a row when a decision changes; do not delete the old reason.
 
 ## One run
 
@@ -49,6 +49,10 @@ Exam updates, the 6-hourly schedule and the product import are running. The dail
 The worker sends checked Amazon products to `POST /api/admin/import-study-resources`, which fills the
 study resource tables. The sync worker copies them to the read replica and the job page lists them.
 A job with none keeps the general Amazon card. Nothing removes an old product yet.
+
+## Government job facts from web search (2026-12-29)
+
+The search model supplies the initial facts. Models check every field for each post across official pages and job sites, settle disagreements using the official notice page and leave unknowns null. Collection still opens PDFs to verify links.
 
 ## Verifying job links (2026-12-28)
 

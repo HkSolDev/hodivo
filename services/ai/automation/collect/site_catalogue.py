@@ -6,7 +6,7 @@ import pathlib
 import re
 import urllib.parse
 
-from services.ai.automation.collect.public_fetch import UA, fetch
+from services.ai.automation.collect.public_fetch import UA
 from services.ai.automation.site_api import get_json
 
 CAT_URL = "https://hodivo.app/api/jobs?limit=100&page={}"
@@ -28,10 +28,6 @@ STOP = {
     "2025", "2026", "2027", "india", "indian", "state", "department", "board",
     "commission", "limited", "ltd", "corp", "corporation", "exam", "examination",
 }
-
-FACTS = ("opening_date", "last_date", "vacancies", "min_age", "max_age", "general_fee", "qualification")
-
-RETRY_FACTS = ("last_date", "min_age", "max_age", "general_fee", "vacancies")
 
 def load_env(path=".env"):
     env, p = {}, pathlib.Path(path)
@@ -69,10 +65,6 @@ def parse_json(text, want_array=False):
                 continue
     raise ValueError("no valid JSON found")
 
-def resolve_url(url):
-    result = fetch(url, read_body=False)
-    return result[0] if result else None
-
 KNOWN_HOSTS = set()
 
 def is_official(url):
@@ -83,10 +75,6 @@ def is_official(url):
     if u.scheme not in ("http", "https") or not host or any(b in host for b in BAD_HOSTS):
         return False
     return host.removeprefix("www.") in KNOWN_HOSTS or any(host == t or host.endswith("." + t) for t in OFFICIAL_TLDS)
-
-def fetch_bytes(url):
-    result = fetch(url)
-    return result[1] if result else None
 
 def html_text(raw):
     s = raw.decode("utf-8", "replace")

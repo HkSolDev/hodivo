@@ -45,13 +45,11 @@ class VerifySiteTest(unittest.TestCase):
             self.assertIs(weak[role + "_verified"], False)
             self.assertTrue(weak[role + "_reason"])
         better = {"notice_url": HOME + "post", "apply_url": HOME + "submit"}
-        docs = {}
         pages.update({better["notice_url"]: PAGE, better["apply_url"]: FORM})
         with mock.patch.object(v, "fetch", side_effect=lambda url: (url, pages[url]) if url in pages else None):
-            result = v.verify_links(LEAD, mock.Mock(agy_json=mock.Mock(return_value=[better])), docs=docs)
+            result = v.verify_links(LEAD, mock.Mock(agy_json=mock.Mock(return_value=[better])))
         self.assertEqual((result["notice_url"], result["apply_url"]), (better["notice_url"], better["apply_url"]))
         self.assertTrue(result["notice_verified"] and result["apply_verified"])
-        self.assertEqual(docs, {better["notice_url"]: PAGE})
 
     def test_error_and_conflicting_adverts_never_fall_back(self):
         for body in (b"403 Forbidden", b"Error 404", b"502 Bad Gateway", b"Page not found", b"Advt 18",

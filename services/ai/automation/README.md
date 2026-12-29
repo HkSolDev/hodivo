@@ -14,8 +14,7 @@ hodivo.app without anyone present. Full guide: `docs/AUTOMATION_GUIDE.md`. Decis
 - **The job comes first.** Syllabus, papers and products are extras; their failure never blocks a job.
 - **Safe to run again.** A retry must not create a duplicate job or lose a prepared one.
 - **A script, not an agent.** Fixed steps can be tested and predicted. No autonomous tool loop.
-- **The owner's subscriptions.** Most model work has no per-call bill (the two notice readers in collection
-  are paid APIs), and usage limits shape every design choice.
+- **The owner's subscriptions.** The search model supplies the initial job facts. Paid API calls remain for close catalogue matches.
 
 ## Where it runs
 
@@ -84,8 +83,8 @@ Without `--publish` nothing is written to the site.
 | `collect/run.py`                                                  | Coordinates lead collection, source checks and report output.                                     |
 | `collect/trends.py`                                               | Fetches and filters recruitment related trends.                                                   |
 | `collect/site_catalogue.py`                                       | Loads local environment settings and reads Hodivo's job catalogue; provides URL and text helpers. |
-| `collect/facts.py`                                                | Normalizes dates and numeric facts and checks quotes.                                             |
-| `collect/duplicates.py`                                           | Matches existing jobs, confirms dates and votes on extracted facts.                               |
+| `collect/facts.py`                                                | Normalizes dates and numeric facts.                                                               |
+| `collect/duplicates.py`                                           | Matches existing jobs, checks walk-in dates and writes reports.                                   |
 | `fill/run.py`                                                     | Fills each collected job, runs the independent check and records settlement evidence.             |
 | `fill/settle.py`                                                  | Applies reviewer changes while retaining the bundle's existing shape.                             |
 | `fill/clean.py`                                                   | Normalizes fields to the importer's supported shapes.                                             |
