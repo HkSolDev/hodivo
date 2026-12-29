@@ -43,8 +43,8 @@ Left as is on purpose, to keep the change small (raised in review):
 
 Not changed yet, and each needs the owner's go-ahead.
 
-2. A paper page shows an internal note about a "Testbook CDN copy", which also
-   suggests the PDF is another site's copy.
+2. Internal notes and third-party PDFs on paper pages (checked 2026-12-29,
+   details below).
 3. Paper pages carry little text of their own (median about 99 words).
 4. Some job listing pages are empty or nearly empty (`/jobs/assam` and
    `/jobs/telangana` had 0 open jobs).
@@ -52,3 +52,28 @@ Not changed yet, and each needs the owner's go-ahead.
 Exam update and corporate job pages were also light; we have not decided on them.
 
 Do not request the AdSense review until the open problems are decided.
+
+## Problem 2: what the check found (not changed yet)
+
+All 334 paper records, read from the public API.
+
+- **Notes:** 82 pages show wording such as "Third-Party Testbook CDN" or "Direct
+  CDN PDF" in the title, the stage line or the sample questions. The text is in
+  the stored paper data, not in the code.
+- **Where question paper previews load from** (answer keys not counted here):
+
+| Source                                           | Pages |
+| ------------------------------------------------ | ----- |
+| Our storage, `files.hodivo.app`                  | 109   |
+| Our server fetches it from a non-government site | 173   |
+| Our server fetches it from a government site     | 26    |
+| No PDF                                           | 26    |
+
+- "Government" means a `.gov.in`, `.nic.in`, `.res.in`, `.ac.in` or `.gov` host.
+- 14 previews come from Testbook. 27 of the 109 stored copies list a
+  non-government site as their source.
+- **How it works:** `withSignedPaperReaderUrls()` in
+  `components/papers/paper-pdf-proxy.ts` sends outside PDFs through
+  `/api/papers/official-pdf`, so our server downloads and passes them on. If
+  that fails, `pdf-canvas-viewer.tsx` can retry the outside link directly from
+  the browser, and "Open official source" also links straight to it.
