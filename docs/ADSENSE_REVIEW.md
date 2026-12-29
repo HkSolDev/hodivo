@@ -55,6 +55,21 @@ Left as is on purpose, to keep the change small (raised in review):
 - **Left as is:** IndexNow is still told about every paper page.
 - **Code:** `openPaperSlug()` in `components/papers/paper-hub-order.ts`.
 
+## Sign-in decides who reads a paper (fixed in code)
+
+- **Seen:** the sign-in button only hid the viewer. The page still carried the
+  PDF's address, which anyone could open.
+- **Decision (owner, 2026-12-29):** sign-in really controls reading, with a rate
+  limit, for stored and third-party files alike.
+- **Change:** except for each exam's open paper, the page carries no file
+  address. `/api/papers/official-pdf` asks for sign-in, then streams a
+  third-party file, or names the CDN address of a stored one so it does not use
+  our server's bandwidth. Those pages lose their "Open official source" link.
+  How it works and why: [PAPER_PDF_ACCESS.md](PAPER_PDF_ACCESS.md).
+- **Still open:** a `files.hodivo.app` address that someone already has opens
+  without sign-in (a Cloudflare Worker would close this). The public papers API
+  still returns file addresses.
+
 ## Still open
 
 Not changed yet, and each needs the owner's go-ahead.

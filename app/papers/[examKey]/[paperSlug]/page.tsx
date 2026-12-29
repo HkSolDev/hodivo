@@ -219,6 +219,7 @@ export default async function PaperDetailPage(props: {
                 questionPaperOfficialUrl: null,
               }
             : paper,
+          guestPreview,
         )}
       />
       {useReproducedPdf && !hasAnswerKey && (
