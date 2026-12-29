@@ -34,6 +34,24 @@ allowance of 120 checks a minute. Past it, a signed-in person looks signed out.
 4. Run the checks.
 5. Open the draft PR and get the review.
 
+### Why it is built this way
+
+- **Why pass the address:** the check travels from our website server to the
+  API, so the API would otherwise see our server, not the visitor. Passing
+  `cf-connecting-ip` gives each visitor their own limit. Cloudflare sets that
+  header and overwrites what a visitor sends, so it cannot be faked while the
+  site is reached only through the tunnel.
+- **Why one function:** `lib/auth/server-session.ts` is the only place server
+  code asks who is signed in. Four copies meant a fix could miss one. The test
+  `tests/server-session.test.ts` fails if one of the four goes back to its own
+  call.
+- **Why not skip the limit with a secret key:** it adds a secret to manage and
+  leaves those pages with no limit at all.
+- **Why the limit numbers stay:** 120 a minute is plenty for one person. The
+  fault was that everyone shared it.
+- **Why any doubt means signed out:** an API error or a reached limit must never
+  show private content.
+
 ## Step 2: Cloudflare flood rule (owner, any time)
 
 - **Goal:** stop floods on `/api/` before they reach the server.
