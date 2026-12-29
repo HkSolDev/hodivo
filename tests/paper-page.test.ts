@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import PaperDetailPage from '../app/papers/[examKey]/[paperSlug]/page';
 import {
   officialCutoffs,
+  languageName,
   pickLinkedJob,
 } from '../components/papers/paper-page-data';
 
@@ -121,4 +122,9 @@ test('the page lists job, cutoff, paper, facts, papers, practice, then ads', asy
   assert.doesNotMatch(html, /<dt>Questions<\/dt>/);
   // The job shown on top is not listed a second time.
   assert.equal(html.split('linked post').length - 1, 1);
+});
+
+test('language codes read as names', () => {
+  assert.equal(languageName('en'), 'English');
+  assert.equal(languageName('Hindi, English'), 'Hindi, English');
 });

@@ -33,3 +33,10 @@ export function officialCutoffs(
       )
     : [];
 }
+
+// Papers store a code ("en") or already a name; a reader should see the name.
+export function languageName(value: string) {
+  return /^[a-z]{2,3}$/.test(value)
+    ? (new Intl.DisplayNames(['en'], { type: 'language' }).of(value) ?? value)
+    : value;
+}

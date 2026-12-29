@@ -27,6 +27,7 @@ import {
 import { HistoricalCutoffsCard } from '../../../../components/jobs/historical-cutoffs-card';
 import { JobPapersCard } from '../../../../components/papers/job-papers-card';
 import {
+  languageName,
   officialCutoffs,
   pickLinkedJob,
 } from '../../../../components/papers/paper-page-data';
@@ -114,7 +115,9 @@ export default async function PaperDetailPage(props: {
     isSscGdSourcePaper &&
     officialQuestionUrl === sscGdPaper.questionPaperOfficialUrl;
   const useReproducedPdf = isReproducedPdf && !paper.questionPaperR2Url;
-  const linked = pickLinkedJob([...jobs, ...(hub?.jobs ?? [])]);
+  // The paper's own job wins: another recruitment's deadline and cutoffs above
+  // this paper would read as if they belonged to it.
+  const linked = pickLinkedJob(jobs) ?? pickLinkedJob(hub?.jobs ?? []);
   const [mockExam, course, linkedDetail] = await Promise.all([
     fetchMockTestExamPage(paper.examKey),
     findCourseForPapers(paper.examKey),
@@ -253,7 +256,7 @@ export default async function PaperDetailPage(props: {
           {paper.language ? (
             <div>
               <dt>Language</dt>
-              <dd>{paper.language}</dd>
+              <dd>{languageName(paper.language)}</dd>
             </div>
           ) : null}
           {typeof paper.questionCount === 'number' ? (
