@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '../../../generated/prisma/index.js';
 import { recordSyncOutbox } from '../sync-outbox.js';
 import { scoreQuestionsWithRule } from '../mock-test-rules.js';
+import { sectionAccuracy } from '../mock-practice.js';
 import {
   gradeQuestionList,
   MockTestValidationError,
@@ -188,6 +189,7 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
       const result: MockTestGradeResult = {
         ...attemptSet(attempt),
         ...graded,
+        sectionCounts: sectionAccuracy(graded.review),
       };
 
       const updated = await database.$transaction(async (tx) => {

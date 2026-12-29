@@ -88,6 +88,7 @@ export function AccountMenu({
         </Link>
         <Link
           href="/profile/mock-test-history"
+          prefetch={false}
           onClick={() => disclosure.current?.removeAttribute('open')}
         >
           Mock test history

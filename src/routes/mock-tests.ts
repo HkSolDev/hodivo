@@ -178,16 +178,23 @@ export function registerMockTestRoutes(
 
   app.get(
     '/api/mock-tests/attempts',
-    { preHandler: sessionGuard },
+    {
+      preHandler: sessionGuard,
+      onSend: async (_request, reply, payload) => {
+        reply.header('Cache-Control', 'private, no-store');
+        return payload;
+      },
+    },
     async (request, reply) => {
-      reply.header('Cache-Control', 'private, no-store');
       if (!request.authUserId)
         return reply.code(401).send({ error: 'Please sign in again.' });
       try {
-        const attempts = await readStore.listAttempts(
-          `user:${request.authUserId}`,
-        );
-        return reply.send({ attempts });
+        const ownerToken = `user:${request.authUserId}`;
+        const [attempts, progress] = await Promise.all([
+          readStore.listAttempts(ownerToken),
+          readStore.getProgress(ownerToken),
+        ]);
+        return reply.send({ attempts, progress });
       } catch {
         return reply
           .code(503)

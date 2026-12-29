@@ -35,7 +35,9 @@ test('signed-in attempt resume and history read from the replica', async (t) => 
   const replica = t.mock.fn(async () => null);
   prismaRead.mockTestAttempt.findUnique = replica;
   const history = t.mock.fn(async () => []);
-  prismaRead.mockTestAttempt.findMany = history;
+  const primaryHistory = t.mock.fn(async () => []);
+  prisma.$queryRaw = primaryHistory;
+  prismaRead.$queryRaw = history;
   const auth = {
     api: {
       getSession: async () => ({
@@ -59,8 +61,16 @@ test('signed-in attempt resume and history read from the replica', async (t) => 
   assert.equal(replica.mock.callCount(), 1);
   const list = await app.inject('/api/mock-tests/attempts');
   assert.equal(list.statusCode, 200);
-  assert.deepEqual(list.json(), { attempts: [] });
-  assert.equal(history.mock.callCount(), 1);
+  assert.deepEqual(list.json(), { attempts: [], progress: [] });
+  assert.equal(list.headers['cache-control'], 'private, no-store');
+  assert.equal(primaryHistory.mock.callCount(), 0);
+  assert.equal(history.mock.callCount(), 2);
+  for (const {
+    arguments: [sql, ...values],
+  } of history.mock.calls) {
+    assert.ok(values.includes('user:test-user'));
+    assert.match(sql.join(''), /"ownerToken" = /);
+  }
 });
 
 test('resume returns choices but hides the key and any result until finalization', async (t) => {

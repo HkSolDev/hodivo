@@ -7,6 +7,7 @@ import type {
 } from '../../../src/lib/mock-tests';
 import type { SectionScoreSummary } from '../../../src/lib/mock-test-rules';
 import { ScoreSummary } from './score-summary';
+import { sectionAccuracy } from '../../../src/lib/mock-practice';
 import { SectionAccuracyList } from './section-accuracy';
 import { ReviewCard } from './review-card';
 
@@ -78,7 +79,7 @@ export function MockTestResultsView({
       ) : null}
       <SectionAccuracyList
         examKey={set.examKey}
-        review={result.review}
+        rows={result.sectionCounts ?? sectionAccuracy(result.review)}
         attemptId={attemptId}
       />
 

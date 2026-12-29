@@ -3,8 +3,8 @@
 Status: the player split, palette, attempt columns and fixes 1, 2, 3, 4 and 6
 are live (2026-12-29). Practice setup (PR 4 server, PR 5 form and "Practise
 again") is built, not yet merged. Accuracy by section (step 6) is built, not yet
-merged. Retry my mistakes (step 7) is built, not yet merged; score history and
-trends are not built. Marking and cross-tab conflicts are pending.
+merged. Retry my mistakes (step 7) is built, not yet merged. Score history, weak areas
+and score trend (steps 9 and 10) are built, not yet merged. Marking and cross-tab conflicts are pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
 
@@ -220,14 +220,14 @@ Built in this order, none needing a database change:
 
 1. **Score in history:** "18 of 25 correct", or marks on full papers, and time
    from start to finish. It is labelled elapsed time, because untimed sessions
-   include breaks.
+   include breaks. A timed session never shows more than its limit.
 2. **Accuracy by section** after a session (described above).
 3. **Weak areas, per exam:** accuracy by section over the last 20 finished
    attempts, weakest first, each with "Practise this". Under 10 questions, say
    there is not enough yet. Skips count, as on the result screen. Retries and
    mistake sessions are left out, so repeats do not inflate accuracy.
-4. **Score trend:** full timed papers only, same rule version, from two
-   attempts. Practice sessions are not comparable.
+4. **Score trend:** full timed papers only, same rule version and maximum
+   marks, from two attempts, latest 20 per rule. Practice sessions are not comparable.
 
 **Cost and failures**
 
@@ -282,8 +282,8 @@ in `components/mock-tests/mock-test-exam-view.tsx`.
 | 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                    |
 | 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases |
 | 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop               |
-| 9   | Score and time in history                                | History tests                                   |
-| 10  | Weak areas per exam, then score trend                    | Aggregation tests; browser run                  |
+| 9   | Score and time in history                                | Built, not merged; history tests                |
+| 10  | Weak areas per exam, then score trend                    | Built, not merged; browser run pending          |
 | 11  | Time per question (one new column)                       | Save and resume tests; both databases           |
 
 Bug 5 (conflicting saves across two tabs) needs its own design and is not included. Later: weakest-topic link, then

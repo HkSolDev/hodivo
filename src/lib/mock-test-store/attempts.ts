@@ -11,6 +11,7 @@ import {
   type MockTestAnswer,
   type MockTestGradeResult,
 } from '../mock-tests.js';
+import { examProgress, historyRows } from './history.js';
 import { examMetadata } from './metadata.js';
 import {
   toSanitizedQuestion,
@@ -109,41 +110,33 @@ export function attemptSet({
 
 export function attemptQueries(database: PrismaClient, now: () => number) {
   return {
+    getProgress(ownerToken: string) {
+      return examProgress(database, ownerToken);
+    },
     async listAttempts(ownerToken: string) {
-      const attempts = await database.mockTestAttempt.findMany({
-        where: { ownerToken },
-        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-        take: 50,
-        select: {
-          id: true,
-          status: true,
-          updatedAt: true,
-          practiceSlug: true,
-          set: { select: { examKey: true, setSlug: true, title: true } },
-        },
-      });
-      // Snapshots are large; only practice sessions need them for their title.
-      const practice = attempts.filter((a) => a.practiceSlug);
-      const snapshots = new Map(
-        practice.length
-          ? (
-              await database.mockTestAttempt.findMany({
-                where: { id: { in: practice.map((a) => a.id) } },
-                select: { id: true, questionSnapshots: true },
-              })
-            ).map((row) => [row.id, row.questionSnapshots])
-          : [],
-      );
-      return attempts.map(({ id, status, updatedAt, ...attempt }) => ({
-        id,
-        status,
-        updatedAt,
-        examName: examMetadata(attempt.set.examKey).examName,
-        set: attemptSet({
-          ...attempt,
-          questionSnapshots: snapshots.get(id) ?? [],
+      const attempts = await historyRows(database, ownerToken);
+      return attempts.map(
+        ({
+          id,
+          status,
+          updatedAt,
+          score,
+          practiceSlug,
+          sectionIds,
+          ...set
+        }) => ({
+          id,
+          status,
+          updatedAt,
+          score,
+          examName: examMetadata(set.examKey).examName,
+          set: attemptSet({
+            set,
+            practiceSlug,
+            questionSnapshots: sectionIds.map((sectionId) => ({ sectionId })),
+          }),
         }),
-      }));
+      );
     },
     async resumeAttempt(input: {
       attemptId: string;

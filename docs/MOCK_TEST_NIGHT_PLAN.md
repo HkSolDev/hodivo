@@ -41,8 +41,8 @@ on the previous one.
 | 4   | Retry my mistakes                                                  | Claude Sonnet             | Gemini | Built   |
 | 5   | Design pass on all mock screens, after UI research                 | GPT-6.1 Terra             | Gemini | Done    |
 | 6   | Mark for review, five-minute warning                               | GPT-6.1 Terra             | Gemini | Done    |
-| 7   | Score and time in history, weak areas, trend                       | GPT-6.2 Sol               | Gemini | Running |
-| 8   | Time per question (migration written, not applied)                 | GPT-6.2 Sol               | Gemini |         |
+| 7   | Score and time in history, weak areas, trend                       | GPT-6.2 Sol               | Gemini | Done    |
+| 8   | Time per question (migration written, not applied)                 | GPT-6.2 Sol               | Gemini | Running |
 | 9   | Papers: coming exams, official PDFs and keys, one draft paper each | Paper tool, AGY, OpenCode | GPT    |         |
 
 If a model is out of quota, take the next one in
@@ -91,3 +91,5 @@ Add one line per finished stage: pull request, what changed, what is unverified.
   four bugs. Unverified: screen-reader speech, live replica.
 - Stage 5: design pass. Unverified: loading stability, full contrast check, the
   last four review fixes in a browser, real devices.
+- Stage 7: history scores, weak areas, trend. No index added (needs a migration).
+  Unverified: browser run, real data volume.
