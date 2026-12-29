@@ -14,7 +14,7 @@ import urllib.request
 from services.ai.corporate.checks import apply_url_matches_job, check_job, posted_within_days
 from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
 from services.ai.corporate.feed import USER_AGENT, fetch_board
-from services.ai.corporate.pages import UnmatchedLargePage, job_posting, list_jobs
+from services.ai.corporate.pages import NotAJob, job_posting, list_jobs
 from services.ai.corporate import directory, rotation
 from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
 from services.ai.corporate.runners import RunnerPool
@@ -321,7 +321,7 @@ def main(argv=None):
                         posting = job_posting(company, item)
                     except Exception as err:
                         skipped.append(f"{company['name']}: job page failed ({err})")
-                        dead = isinstance(err, UnmatchedLargePage) or isinstance(err, urllib.error.HTTPError) and err.code in (404, 410)
+                        dead = isinstance(err, NotAJob) or isinstance(err, urllib.error.HTTPError) and err.code in (404, 410)
                         update_page_state(seen, state, item["url"], pending=item if initial and dead else None, mark_seen=dead, defer=not dead)
                         continue
                     postings.append(posting)

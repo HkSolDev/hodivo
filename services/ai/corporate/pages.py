@@ -1,6 +1,7 @@
 """Read ordinary careers pages without site-specific scraping rules."""
 
 from datetime import date, datetime, timezone
+from html import unescape
 import calendar
 import hashlib
 from html.parser import HTMLParser
@@ -20,7 +21,11 @@ from services.ai.corporate.feed import USER_AGENT, _iso_date, html_to_text, pati
 MAX_BYTES = 2_000_000
 
 
-class UnmatchedLargePage(ValueError):
+class NotAJob(ValueError):
+    """A page that will not become a readable job, so it is dropped rather than retried."""
+
+
+class UnmatchedLargePage(NotAJob):
     pass
 
 
@@ -123,6 +128,12 @@ def parse_page(html, base, domains):
 JOB_LIST = re.compile(r"(view|see|search|browse|explore)[- ]?(all[- ]?|our[- ]|open[- ])?(jobs|openings|positions|vacancies|roles)"
                       r"|all[- ]?jobs|open[- ](positions|roles)|/jobs(/[a-z-]+)?/?$", re.I)
 MENU_TRIES = 3  # each one costs a page read and an AI call
+# Sitemaps list job pages for sites whose list only a browser can draw.
+JOB_PAGE = re.compile(r"/jobs?/(?=[^?#]*(?:\d{4,}|[^/?#-]+-[^/?#-]+-))[^?#]", re.I)
+SITEMAP_READS, SITEMAP_JOBS = 6, 20
+SHORTEST_JOB = 2000  # less is a shell the browser fills in (Cisco: menus and a "position filled" notice)
+CLOSED_WORDS = re.compile(r"no longer (accepting applications|available|open)|position (has been|is) (filled|closed)|"
+                          r"job (has expired|is closed)|posting has closed", re.I)
 
 
 def find_links(links, pattern, skip=()):
@@ -147,9 +158,63 @@ def list_jobs(company, invoke):
             continue
         if jobs:
             return jobs
+    jobs = sitemap_jobs(company)
+    if jobs:
+        return jobs
     if unread:  # an unread list is not an empty one, so it must not count against the page
         raise unread
     return []
+
+
+def sitemap_jobs(company):
+    """The newest job pages in the site's own sitemap, or none. Titles are read from each page later."""
+    domains = company["domains"]
+    origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(company["careersUrl"]))
+    try:
+        queue = re.findall(r"(?im)^sitemap:\s*(\S+)", download(origin + "/robots.txt", domains)[0])
+    except (OSError, ValueError):
+        queue = []
+    queue = queue or [origin + "/sitemap.xml"]
+    found, unread = {}, None
+    # A later visit would read the same files, so finding nothing in them counts as an empty visit.
+    for _ in range(SITEMAP_READS):
+        if not queue:
+            break
+        try:
+            xml = download(queue.pop(0), domains)[0]
+        except urllib.error.HTTPError as err:
+            unread = unread if err.code in (404, 410) else err
+            continue
+        except (OSError, ValueError) as err:
+            unread = err
+            continue
+        # An index's own files come before the next index, which is often the same jobs in another language.
+        queue[:0] = [unescape(u.strip()) for u in re.findall(r"<sitemap>\s*<loc>([^<]+)", xml)]
+        for entry in xml.split("</url>"):  # not an XML parser or a lazy regex: the file is hostile
+            loc = re.search(r"<loc>([^<]+)", entry)
+            url = loc and clean_source_url(unescape(loc[1].strip()))
+            # The length limit also keeps the pattern from crawling over a hostile address.
+            if url and len(url) <= 300 and allowed_url(url, domains, source="page") and JOB_PAGE.search(urllib.parse.urlsplit(url).path):
+                changed = re.search(r"<lastmod>([^<]+)", entry)
+                # Some sites stamp every entry alike, so the job number then tells which is newest.
+                numbers = re.findall(r"\d{4,}", url)
+                found[url] = (changed[1].strip() if changed else "", int(numbers[-1]) if numbers else 0)
+    if unread and not found:  # an unread sitemap is not an empty one
+        raise unread
+    # Only the newest are offered: with all of them a first visit would take months to clear.
+    return [{"url": url, "title": ""} for url in sorted(found, key=found.get, reverse=True)[:SITEMAP_JOBS]]
+
+
+def _marked_date(html):
+    """The posting date a page marks up itself, such as "Wed Dec 16 02:00:00 UTC 2026"."""
+    found = re.search(r'itemprop="datePosted"[^>]{0,200}?content="([^"]{1,40})"', html)
+    if not found:
+        return None
+    parts = found[1].split()
+    if len(parts) == 6:
+        day = _read_date(f"{parts[2]} {parts[1]} {parts[5]}")
+        return day and day.isoformat()
+    return _iso_date(found[1])
 
 
 def _read_list(company, address, invoke):
@@ -250,18 +315,26 @@ def job_posting(company, job):
     text, _, scripts = parse_page(html, job["url"], company["domains"])
     entry = _matching_job(scripts, final_url, job["title"])
     posted = _iso_date(entry.get("datePosted")) if entry else None
-    posted = posted or page_date(text) or job.get("postedDate")
+    posted = posted or _marked_date(html) or page_date(text) or job.get("postedDate")
+    title = job["title"]
+    if not title:  # from a sitemap: only a page that names a job and dates it is one
+        start = re.search(r"<h1[\s>]", html, re.I)  # then only a short piece is matched
+        heading = start and re.match(r"<h1[^>]*>(.*?)</h1>", html[start.start():start.start() + 2000], re.S | re.I)
+        title = " ".join(html_to_text(str((entry or {}).get("title") or (heading[1] if heading else ""))).split())
+        if not title or not posted or len(text) < SHORTEST_JOB or CLOSED_WORDS.search(text):
+            raise NotAJob("sitemap page is not an open, dated job with a description")
     if len(text) > 60000:
         if not entry:
             raise UnmatchedLargePage("page exceeds 60000 characters and has no matching JSON-LD JobPosting")
         # ponytail: a length cut-off; a description this short was only the legal notice (Microsoft).
         if len(html_to_text(str(entry.get("description") or ""))) < 1000:
-            raise ValueError("the page data has no real job description")  # retried, not dropped
+            # A listed job is retried; a sitemap guess is dropped, or it would hold up the first scan.
+            raise (ValueError if job["title"] else NotAJob)("the page data has no real job description")
         fields = ("title", "description", "jobLocation", "employmentType", "datePosted", "validThrough", "baseSalary")
         text = "\n".join(f"{key}: {html_to_text(value) if key == 'description' and isinstance(value, str) else json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else value}" for key in fields if (value := entry.get(key)) is not None)
     # A careers list can point at a contact form; a real job page names the job.
     squash = lambda value: "".join(c for c in value.casefold() if c.isalnum())
-    if squash(job["title"]) not in squash(text + str(entry.get("title") if entry else "")):
+    if squash(title) not in squash(text + str(entry.get("title") if entry else "")):
         raise ValueError("job page does not name the job")
     # Sites redirect to the real address (Bioplus drops ".html"), so identify the job by where it ended.
     url = clean_source_url(final_url)
@@ -278,5 +351,5 @@ def job_posting(company, job):
     reason = apply_url_matches_job(final_url, company["domains"], company["board"], job_id, "page")
     if reason:
         raise ValueError(reason)
-    return {"employerJobId": job_id, "employerTitle": job["title"], "url": url, "listedUrl": job["url"],
+    return {"employerJobId": job_id, "employerTitle": title, "url": url, "listedUrl": job["url"],
             "location": "", "postedDate": posted, "updatedAt": hashlib.sha256(text.encode()).hexdigest(), "text": text}
