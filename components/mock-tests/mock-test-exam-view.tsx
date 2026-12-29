@@ -32,8 +32,9 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
           {data.exam.examFullName} · {data.totalQuestions}{' '}
           {data.totalQuestions === 1 ? 'question' : 'questions'} available ·{' '}
           {hasTimedPapers
-            ? `Timed papers (${timedMarkingLabel}); draft papers, section & topic practice are untimed`
-            : 'Untimed practice'}
+            ? `Timed papers (${timedMarkingLabel}); draft papers are untimed`
+            : 'Untimed practice papers'}
+          {' · '}section &amp; topic practice can be timed
         </p>
       </header>
 
@@ -141,7 +142,6 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                             ? 'question'
                             : 'questions'}
                         </span>
-                        <span>· Untimed practice</span>
                       </div>
                     </div>
                     <Link
@@ -164,8 +164,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                               {topic.questionCount}{' '}
                               {topic.questionCount === 1
                                 ? 'question'
-                                : 'questions'}{' '}
-                              · Untimed
+                                : 'questions'}
                             </div>
                           </div>
                           <Link
