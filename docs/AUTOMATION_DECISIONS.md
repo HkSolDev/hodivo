@@ -139,3 +139,4 @@ The search model supplies the initial facts. Models check every field for each p
 - **Models judge who may apply and job-site links (owner):** posts carry `open_to_outsiders` in place of the deputation word rule, and the link checker refuses job sites itself instead of a fixed list.
 - **Retry when open is unconfirmed (owner):** two more searches at most, the second led by Codex, stopping at the first answer. With no answer the old rule applies.
 - **6 jobs per area (owner):** down from 12, to spend less of the AI limits and shorten a cycle.
+- **Pre-merge review (Codex), six fixes:** walk-ins are recognised from how to apply too; the retry asks about the approved notice, only fills missing dates, uses one model per try and stops after 15 minutes an area; a dispute under any path holds the post; jobs queued earlier keep the old staff-only rule.

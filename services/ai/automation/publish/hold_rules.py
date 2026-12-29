@@ -21,6 +21,14 @@ def same_advertisement(first, second):
                                               or bool(url and url == other_url))
 
 
+def may_apply(post):
+    # A job queued before the models answered this has no field at all, so the old word rule still screens it.
+    if "open_to_outsiders" not in post:
+        kind = (post.get("reviewedDetails") or {}).get("employment_type")
+        return not re.search(r"deputation|absorption", str(kind), re.I)
+    return str(post.pop("open_to_outsiders")).lower() != "false"
+
+
 def hold_back(data):
     """One bundle is one recruitment: drop a repeated one, and posts only serving staff can take."""
     seen, held, kept = [], [], []
@@ -31,7 +39,7 @@ def hold_back(data):
             held += [f"{p['postName']}: same advertisement twice" for p in posts]
             continue
         # The models decide who may apply; only a stated "false" drops a post.
-        open_to_all = [p for p in posts if str(p.pop("open_to_outsiders", True)).lower() != "false"]
+        open_to_all = [p for p in posts if may_apply(p)]
         held += [f"{p['postName']}: serving government staff only" for p in posts if p not in open_to_all]
         # A bundle that publishes nothing must not hide a later copy that would.
         if open_to_all:

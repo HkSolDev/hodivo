@@ -7,7 +7,7 @@ from services.ai.automation.collect import confirm_open as c
 class ConfirmOpenTest(unittest.TestCase):
     def retry(self, *answers, facts=None):
         facts = facts or {"open_now": None, "last_date": None, "opening_date": None}
-        with mock.patch.object(c, "invoke", side_effect=[a if isinstance(a, Exception) else (a, "m") for a in answers]) as model:
+        with mock.patch.object(c, "run", side_effect=list(answers)) as model:
             c.confirm_open({"name": "Clerk"}, facts, "2026-12-29", [])
         return facts, model.call_count
 

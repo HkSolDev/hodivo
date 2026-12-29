@@ -21,12 +21,20 @@ def drop_held(bundle, called_off, closed, differences):
         return any(str(d.get("mine")).lower() == answer for d in differences
                    if bits_of(bundle, d.get("path")) == ["posts", str(n), field])
 
+    def one_post(bits):
+        return len(bits) == 3 and bits[0] == "posts" and bits[1].isdigit()
+
+    # A path that names no one post cannot be settled, so it holds every post rather than none.
+    unclear = any(bits_of(bundle, d.get("path"))[-1] == field and str(d.get("mine")).lower() == answer
+                  and not one_post(bits_of(bundle, d.get("path")))
+                  for d in differences for field, answer in (("called_off", "true"), ("open_to_outsiders", "false")))
+
     held, kept = [], []
     for n, post in enumerate(bundle.get("posts", [])):
         off = (n < len(called_off) and called_off[n]) or disputed(n, "called_off", "true")
         staff = (n < len(closed) and closed[n]) or disputed(n, "open_to_outsiders", "false")
         value, outsiders = post.pop("called_off", None), post.get("open_to_outsiders")
-        if yes(value) or (off and str(value).lower() != "false") or (staff and not yes(outsiders)):
+        if unclear or yes(value) or (off and str(value).lower() != "false") or (staff and not yes(outsiders)):
             held.append(post.get("postName"))
             post.pop("open_to_outsiders", None)
         else:
