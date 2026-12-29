@@ -54,13 +54,21 @@ class VerifySiteTest(unittest.TestCase):
         self.assertIsNone(result["notice_url"])
         self.assertIsNone(result["apply_url"])
 
-    def test_job_sites_dead_links_error_pages_and_homes_are_never_offered(self):
-        for url, body in (("https://www.sarkariresult.com/post", b"Recruitment"), (HOME + "gone", None),
+    def test_dead_links_error_pages_and_homes_are_never_offered(self):
+        for url, body in ((HOME + "gone", None),
                           (HOME + "err", b"404 Page not found"), (HOME + "index.html", b"Welcome")):
             with self.subTest(url=url):
                 result = self.check([], {url: body}, {**LEAD, "notice_url": url, "apply_url": None, "website_url": None})
                 self.assertIsNone(result["notice_url"])
                 self.assertEqual(self.prompts, [])
+
+    def test_the_checker_decides_what_a_job_site_is(self):
+        url = "https://www.sarkariresult.com/post"
+        result = self.check([{"notice_url": None}], {url: b"Recruitment"},
+                            {**LEAD, "notice_url": url, "apply_url": None, "website_url": None})
+        self.assertIsNone(result["notice_url"])
+        self.assertIn(url, self.prompts[0])
+        self.assertIn("never a valid answer", self.prompts[0])
 
     def test_a_web_address_is_not_mistaken_for_a_job_site_or_a_home(self):
         for url in ("https://recruitment.mes.gov.in/a.pdf", "https://board.gov.in/index.php?page=notice&id=5"):

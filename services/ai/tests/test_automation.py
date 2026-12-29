@@ -84,7 +84,7 @@ class AutomationTests(unittest.TestCase):
         self.assertIs(inactive["facts"]["open_now"], False)
         self.assertEqual(inactive["status"], "hold")
         self.assertEqual(expired["status"], "closed")
-        self.assertEqual(walk_in["status"], "would_publish")
+        self.assertEqual((walk_in["status"], walk_in["reason"]), ("hold", "open_not_confirmed"))
         cli.gemini_json.assert_not_called()
         cli.muse_json.assert_not_called()
         for role in ("notice", "apply"):
@@ -125,7 +125,7 @@ class AutomationTests(unittest.TestCase):
             {"posts": [
                 {"postName": "B", "reviewedDetails": {"advertisement_number": "AD 1"}},
             ]},
-            {"posts": [{"postName": "C", "reviewedDetails": {"employment_type": "Deputation"}}]},
+            {"posts": [{"postName": "C", "open_to_outsiders": False}]},
         ]}
         held = hold_back(data)
         self.assertEqual([post["postName"] for b in data["bundles"] for post in b["posts"]], ["A"])
@@ -170,6 +170,24 @@ class AutomationTests(unittest.TestCase):
         self.assertTrue(published(False, checked=True, settled=False))
         self.assertFalse(published(True, checked=False))
         self.assertTrue(published(True, checked=False, settled=False))
+
+    def test_an_unsettled_staff_only_answer_holds_the_post(self):
+        def kept(collected, checked):
+            post = {"postName": "Clerk", "open_to_outsiders": collected, "reviewedDetails": {}}
+            answers = [{"bundle": {"source": {}, "posts": [post]}},
+                       {"differences": [{"path": "posts[0].open_to_outsiders", "mine": checked}]}, []]
+            with mock.patch.object(fill, "invoke", side_effect=[(a, "model") for a in answers]):
+                bundle, _ = fill.process({"name": "Clerk"}, "find jobs", "2026-12-29")
+            return len(hold_back({"bundles": [bundle]}) if bundle["posts"] else []) == 0 and bool(bundle["posts"])
+
+        self.assertFalse(kept(False, True))
+        self.assertFalse(kept(True, False))
+        self.assertFalse(kept(None, False))
+
+    def test_only_the_cancelled_one_of_two_alike_posts_is_held(self):
+        bundle = {"posts": [{"postName": "Clerk", "called_off": True}, {"postName": "Clerk", "called_off": False}]}
+        self.assertEqual(fill.drop_held(bundle, [True, False], [], []), ["Clerk"])
+        self.assertEqual(len(bundle["posts"]), 1)
 
     def test_an_answer_key_is_final_only_when_the_key_says_so(self):
         def status(title, key):

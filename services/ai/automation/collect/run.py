@@ -7,6 +7,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 from services.ai.automation.ai_runners import Client
@@ -102,7 +103,9 @@ def main():
         ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
         if ld and datetime.date.fromisoformat(ld) < today:
             it["status"], it["reason"], it["timing"] = "closed", None, "closed"
-        elif it["facts"]["open_now"] is False and (not od or od <= args.today):
+        elif (it["facts"]["open_now"] is False and (not od or od <= args.today)) or (
+                # A walk-in the models could neither date nor confirm open may already be over.
+                not ld and it["facts"]["open_now"] is None and re.search(r"walk.?in", str(lead.get("name")), re.I)):
             it["status"], it["reason"] = "hold", "open_not_confirmed"
         else:
             it["status"], it["reason"], it["timing"] = "would_publish", None, ("opening_soon" if od and datetime.date.fromisoformat(od) > today else "open")

@@ -15,17 +15,24 @@ PROMPTS = {part.split("\n", 1)[0].strip(): part.split("\n", 1)[1].strip()
 COLLECT, CHECK, SETTLE = PROMPTS["COLLECT"], PROMPTS["CHECK"], PROMPTS["SETTLE"]
 
 
-def drop_called_off(bundle, flagged, differences):
-    """The models say whether a post is called off. An unsettled "yes" from either one holds it."""
-    held = []
+def drop_held(bundle, called_off, closed, differences):
+    """The models decide both. An unsettled "called off" or "staff only" from either one holds the post."""
+    def disputed(n, field, answer):
+        return any(str(d.get("mine")).lower() == answer for d in differences
+                   if bits_of(bundle, d.get("path")) == ["posts", str(n), field])
+
+    held, kept = [], []
     for n, post in enumerate(bundle.get("posts", [])):
-        said = (n < len(flagged) and flagged[n]) or any(
-            yes(d.get("mine")) for d in differences if bits_of(bundle, d.get("path")) == ["posts", str(n), "called_off"])
-        value = post.pop("called_off", None)
-        if yes(value) or (said and str(value).lower() != "false"):
-            held.append(post)
-    bundle["posts"] = [x for x in bundle.get("posts", []) if x not in held]
-    return [x.get("postName") for x in held]
+        off = (n < len(called_off) and called_off[n]) or disputed(n, "called_off", "true")
+        staff = (n < len(closed) and closed[n]) or disputed(n, "open_to_outsiders", "false")
+        value, outsiders = post.pop("called_off", None), post.get("open_to_outsiders")
+        if yes(value) or (off and str(value).lower() != "false") or (staff and not yes(outsiders)):
+            held.append(post.get("postName"))
+            post.pop("open_to_outsiders", None)
+        else:
+            kept.append(post)
+    bundle["posts"] = kept
+    return held
 
 
 def yes(value):
@@ -41,7 +48,9 @@ def process(item, section, args_today):
         bundle = got["bundle"]
         evidence["sources"] = got.get("sources", {})
         # Read before the check and settlement can change it; the field must exist for the checker to correct it.
-        flagged = [yes(x.setdefault("called_off", False)) for x in bundle.get("posts", [])]
+        # An unanswered field stays null, never a guessed yes or no.
+        called_off = [yes(x.setdefault("called_off", None)) for x in bundle.get("posts", [])]
+        closed = [str(x.setdefault("open_to_outsiders", None)).lower() == "false" for x in bundle.get("posts", [])]
         review = CHECK + "\nSources used so far: " + json.dumps(evidence["sources"]) + "\nBundle:\n" + json.dumps(bundle, ensure_ascii=False)
         checked, _ = invoke(codex, agy, review, evidence["runner_failures"])
         evidence["differences"] = checked.get("differences", [])
@@ -69,7 +78,7 @@ def process(item, section, args_today):
                 except (KeyError, IndexError, ValueError, TypeError):
                     evidence.setdefault("unapplied", []).append(path)
         clean(bundle, item)
-        evidence["held_posts"] = drop_called_off(bundle, flagged, evidence["differences"])
+        evidence["held_posts"] = drop_held(bundle, called_off, closed, evidence["differences"])
         return bundle, evidence
     except Exception as e:
         evidence["runner_failures"].append(str(e))

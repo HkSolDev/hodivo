@@ -26,13 +26,12 @@ def hold_back(data):
     seen, held, kept = [], [], []
     for bundle in data["bundles"]:
         posts = bundle.get("posts", [])
-        reviewed = [p.get("reviewedDetails") or {} for p in posts]
         ad = advertisement(bundle)
         if any(same_advertisement(ad, other) for other in seen):
             held += [f"{p['postName']}: same advertisement twice" for p in posts]
             continue
-        open_to_all = [p for p, r in zip(posts, reviewed)
-                       if not re.search(r"deputation|absorption", str(r.get("employment_type")), re.I)]
+        # The models decide who may apply; only a stated "false" drops a post.
+        open_to_all = [p for p in posts if str(p.pop("open_to_outsiders", True)).lower() != "false"]
         held += [f"{p['postName']}: serving government staff only" for p in posts if p not in open_to_all]
         # A bundle that publishes nothing must not hide a later copy that would.
         if open_to_all:
