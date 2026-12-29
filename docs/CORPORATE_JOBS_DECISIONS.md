@@ -457,3 +457,17 @@ date, so the newest are picked by date then job number. A sitemap page has no
 listed title: it must give a title and a posting date itself, which also keeps
 non-job pages out. It also needs 2,000 characters of text: Cisco's pages are
 shells with no description and a "position filled" notice. Robots rules and the company's own domains still apply.
+
+## 29 December 2026: the AI search picks the employers
+
+The owner asked for AI-led collection with no saved employer list. Each run asks
+the AI (AGY Helium first) who is hiring in the run's cities; code is its tool: it
+confirms each employer on its own website, tells the AI what failed, and asks once
+more. A visited employer is skipped for 3 days, then forgotten. Wikidata and the
+saved list are gone. The AI gets no database or server access, because it reads
+hostile web pages.
+
+A trial that day asked the AI for job links directly: none of 19 checked were
+open. Reading the named employers' job feeds in code gave 9 new jobs, so the AI
+names employers and code reads the jobs. Three days, not
+four, matches the 3-day age limit, so no job ages out between visits.

@@ -61,7 +61,7 @@ def run_publishing(args):
         run_main([*args, "--publish"])
 
 
-from services.ai.corporate import directory, rotation, workday
+from services.ai.corporate import rotation, workday
 
 
 class RunnerFallbackTests(unittest.TestCase):
@@ -1195,17 +1195,25 @@ class JobListTests(unittest.TestCase):
         with mock.patch("services.ai.corporate.pages.download", side_effect=TimeoutError), self.assertRaises(TimeoutError):
             sitemap_jobs(self.company)
 
-    def test_a_page_empty_twice_rests_for_a_month(self):
-        from services.ai.corporate import run as collector
-        day, empty = date(2026, 1, 1), {}
-        with mock.patch.object(collector, "write_json_atomic"):
-            collector.note_listing(empty, "u", False, day)
-            self.assertFalse(collector.resting(empty["u"], day))
-            collector.note_listing(empty, "u", False, day)
-            self.assertTrue(collector.resting(empty["u"], day + timedelta(days=29)))
-            self.assertFalse(collector.resting(empty["u"], day + timedelta(days=30)))
-            collector.note_listing(empty, "u", True, day)
-        self.assertEqual(empty, {})
+    def test_visits_are_forgotten_after_three_days(self):
+        from services.ai.corporate.run import recent_visits
+        visited = {url: {"name": url, "country": "IT", "day": day} for url, day in (("new", "2026-01-02"), ("old", "2026-01-01"))}
+        self.assertEqual(list(recent_visits(visited, date(2026, 1, 4))), ["new"])
+
+    def test_the_search_is_told_what_failed_and_tries_again(self):
+        answers, prompts = [["Gone", "Seen"], ["Acme"]], []
+
+        def find(chain, prompt, key):
+            prompts.append(prompt)
+            return {"companies": [{"name": n, "careersUrl": f"https://{n.lower()}.com/jobs"} for n in answers.pop(0)]}, "agy"
+
+        entry = lambda name, url: {"name": name, "careersUrl": url}
+        with mock.patch.object(rotation, "to_company", entry):
+            found = rotation.discover("IT", "Milan", {"https://seen.com/jobs": "Seen"}, 2, find=find,
+                                      verify=lambda c: None if c["name"] == "Gone" else c)
+        self.assertEqual([c["name"] for c in found], ["Acme"])
+        self.assertIn('["Seen"]', prompts[0])
+        self.assertIn('do not repeat them: ["Gone"]', prompts[1])
 
 
 class WorkdayTests(unittest.TestCase):
@@ -1268,13 +1276,6 @@ class WorkdayTests(unittest.TestCase):
         self.assertIsNone(workday.gone(self.URL, refuse(429)))
         self.assertFalse(workday.gone(self.URL, self.request(self.info())))
 
-    def test_saved_board_must_still_be_on_the_careers_page(self):
-        company = {"name": "Autotrader", "source": "greenhouse", "board": "autotrader",
-                   "careersUrl": "https://careers.autotrader.co.uk/jobs", "domains": ["careers.autotrader.co.uk"]}
-        page = lambda html: lambda url, domains: (html, url)
-        self.assertTrue(rotation.still_linked(company, page('"https://job-boards.eu.greenhouse.io/autotrader/jobs/1"')))
-        self.assertFalse(rotation.still_linked(company, page('"https://jobs.lever.co/autotrader"')))
-
     def test_boards_found_on_the_employers_page(self):
         page = '<a href="https://lbg.wd3.myworkdayjobs.com/en-US/lbg_Careers">x</a>'
         self.assertEqual(rotation.find_board(page, ("lloydsbankinggroup",), rotation.initials("Lloyds Banking Group")),
@@ -1286,32 +1287,6 @@ class WorkdayTests(unittest.TestCase):
         self.assertIsNone(rotation.find_board(partner, ("lloydsbankinggroup",), "lbg"))
         eu = '<a href="https://job-boards.eu.greenhouse.io/autotrader/jobs/1">x</a>'
         self.assertEqual(rotation.find_board(eu, ("autotrader",)), ("greenhouse", "autotrader"))
-
-
-class DirectoryTests(unittest.TestCase):
-    def find(self, rows, home):
-        entry = lambda name, url: {"name": name, "careersUrl": url, "source": "page", "board": "b",
-                                   "domains": [url.split("/")[2].removeprefix("www.")]}
-        return directory.find("IT", "Milan", {"https://known.it/jobs"}, 3, listed=lambda *_: list(rows),
-                              fetch=lambda url, domains: (home, url), verify=lambda c: c, entry=entry,
-                              shuffle=lambda _: None)
-
-    def test_careers_page_comes_from_the_firms_own_home_page(self):
-        home = '<a href="/about">About</a><a href="/lavora-con-noi">Lavora con noi</a>'
-        found = self.find([("Kartell", "http://www.kartell.it/"), ("Known", "https://known.it/")], home)
-        self.assertEqual([c["careersUrl"] for c in found], ["https://www.kartell.it/lavora-con-noi"])
-        self.assertEqual(self.find([("Kartell", "https://kartell.it/")], '<a href="/about">About</a>'), [])
-        self.assertEqual(self.find([("Acme Holding", "https://other.it/")], home), [])
-
-    def test_reads_the_query_answer(self):
-        body = json.dumps({"results": {"bindings": [{"cLabel": {"value": "Edison"}, "site": {"value": "https://edison.it"}}]}})
-        asked = []
-        self.assertEqual(directory.companies("IT", "Milan", request=lambda url: asked.append(url) or body),
-                         [("Edison", "https://edison.it")])
-        directory.companies("NL", "Amsterdam", request=lambda url: asked.append(url) or body)
-        italy, dutch = (urllib.parse.unquote_plus(url) for url in asked)
-        self.assertIn('wdt:P297 "IT"', italy)
-        self.assertIn("VALUES ?country { wd:Q55 }", dutch)
 
 
 class DeadListingTests(unittest.TestCase):
