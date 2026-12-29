@@ -255,6 +255,25 @@
   margin-top: var(--space-5);
 }
 
+.jobCard {
+  align-items: flex-start;
+  margin-bottom: var(--space-5);
+}
+
+.jobCard > p,
+.jobCard > h2 {
+  margin: 0;
+}
+
+.jobCard > h2 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.cutoffs {
+  margin-bottom: var(--space-5);
+}
+
 .questionList {
   display: flex;
   flex-direction: column;

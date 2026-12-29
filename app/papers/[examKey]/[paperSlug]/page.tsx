@@ -187,22 +187,28 @@ export default async function PaperDetailPage(props: {
       </header>
 
       {linked ? (
-        <section className={`${styles.card} ${styles.section}`}>
-          <h2>
-            <Link href={jobPath(linked.job.id, linked.job.slug)}>
-              {jobDisplayName(linked.job)}
-            </Link>
-          </h2>
-          <p>
+        <section className={`${styles.card} ${styles.jobCard}`}>
+          <p className="small muted">
             {linked.closed ? 'Applications are closed. ' : null}
             {lastDate
               ? `Last date to apply: ${lastDate}`
               : 'Last date to apply is not specified.'}
           </p>
+          <h2>{jobDisplayName(linked.job)}</h2>
+          <Link
+            href={jobPath(linked.job.id, linked.job.slug)}
+            className={`button button-auto ${linked.closed ? 'button-secondary' : 'button-primary'}`}
+          >
+            View job
+          </Link>
         </section>
       ) : null}
 
-      {cutoffs.length > 0 ? <HistoricalCutoffsCard items={cutoffs} /> : null}
+      {cutoffs.length > 0 ? (
+        <div className={styles.cutoffs}>
+          <HistoricalCutoffsCard items={cutoffs} />
+        </div>
+      ) : null}
 
       {officialAnswerUrl && <p className="muted">Official answer key</p>}
       <PaperReaderTabs
@@ -294,43 +300,44 @@ export default async function PaperDetailPage(props: {
         </section>
       ) : null}
 
-      {matchingMock ? (
-        <div className={styles.mockAction}>
-          <Link
-            href={`/mock-tests/${paper.examKey}/${matchingMock.setSlug}`}
-            className="button button-primary"
-          >
-            Try this mock test
-          </Link>
-          {paper.questionCount &&
-          matchingMock.questionCount < paper.questionCount ? (
-            <span className="muted">
-              {matchingMock.questionCount} of {paper.questionCount} questions
-              available
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-
-      {hasExamMocks || course ? (
-        <div className={styles.mockAction}>
-          {hasExamMocks ? (
-            <Link
-              href={`/mock-tests/${paper.examKey}`}
-              className="button button-primary"
-            >
-              {paper.examName} mock tests
-            </Link>
-          ) : null}
-          {course ? (
-            <Link
-              href={`/prepare/government/${coursePath(course)}`}
-              className="button"
-            >
-              Preparation course
-            </Link>
-          ) : null}
-        </div>
+      {matchingMock || hasExamMocks || course ? (
+        <section className={styles.section}>
+          <h2>Practise and prepare</h2>
+          <div className={styles.mockAction}>
+            {matchingMock ? (
+              <Link
+                href={`/mock-tests/${paper.examKey}/${matchingMock.setSlug}`}
+                className="button button-secondary"
+              >
+                Try this mock test
+              </Link>
+            ) : null}
+            {matchingMock &&
+            paper.questionCount &&
+            matchingMock.questionCount < paper.questionCount ? (
+              <span className="muted">
+                {matchingMock.questionCount} of {paper.questionCount} questions
+                available
+              </span>
+            ) : null}
+            {hasExamMocks ? (
+              <Link
+                href={`/mock-tests/${paper.examKey}`}
+                className="button button-secondary"
+              >
+                {paper.examName} mock tests
+              </Link>
+            ) : null}
+            {course ? (
+              <Link
+                href={`/prepare/government/${coursePath(course)}`}
+                className="button button-secondary"
+              >
+                Preparation course
+              </Link>
+            ) : null}
+          </div>
+        </section>
       ) : null}
 
       {otherJobs.length > 0 ? (
