@@ -4,7 +4,7 @@
 import json
 import re
 
-from services.ai.automation.ai_runners import agy_claude, codex, invoke
+from services.ai.automation.ai_runners import agy, agy_high, codex, invoke
 from services.ai.automation.collect.public_fetch import fetch, web_url
 from services.ai.automation.collect.site_catalogue import html_text, is_job_site
 from services.ai.automation.updates.check import HOME_PATHS
@@ -88,8 +88,8 @@ def verify_links(lead, cli=None):
         failures = []
         try:
             ask = f"{CHECK}\nJob: {json.dumps(job, ensure_ascii=False)}\nCandidates: {json.dumps(candidates)}"
-            # A different model family from the collector, so one model's mistake is not confirmed by itself.
-            answer, _ = invoke(agy_claude, codex, ask, failures)
+            # The server's AGY has Gemini only, and low-effort Codex rejected two correct notices, so it goes last.
+            answer, _ = invoke(agy, agy_high, ask, failures, then=(codex,))
         except RuntimeError as e:
             answer = None
             failures.append(str(e))

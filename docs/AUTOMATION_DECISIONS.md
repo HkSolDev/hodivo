@@ -130,5 +130,6 @@ The search model supplies the initial facts. Models check every field for each p
 - **Problem:** word matching published an unrelated MIDS poster and an ICMR fellowship results list as verified notices. A link marked unconfirmed was published too.
 - **Decision (owner):** a second model searches and picks each link from the proposed ones. Code only checks that a link opens, is not a job site, an error page or (for a notice) a home page, and that the model did not invent the address. Official-site and apply-page rules are instructions to the model, not code: the owner wants the model to judge, without strictness.
 - **No confirmed notice means the job is held.** This replaces the rule that kept a job's own unconfirmed link.
+- **Checker model:** AGY Gemini Helium Medium, then Helium High, then Codex. Both Helium levels judged all six test documents correctly; Medium was faster. The server's AGY has no Claude model, and low-effort Codex rejected two correct scanned notices. A second model of another family is still wanted.
 - **No PDF text** in the government run: the page tool refuses it (`HODIVO_NO_PDF_TEXT`).
 - **Known limit:** the checker relies on what search knows, so a notice posted very recently may be held. Six past documents were judged correctly this way; that is a small sample.

@@ -25,7 +25,7 @@ NO_COMMANDS = ("Use only your web search and page reading tools. Never run termi
                "before using its address or its facts.\n\n")
 
 # Models under one limit fail together: every Gemini model in AGY shares one, its Claude models do not.
-GROUPS = {"codex_medium": "codex", "agy_low": "agy", "codex_image": "codex"}
+GROUPS = {"codex_medium": "codex", "agy_low": "agy", "agy_high": "agy", "codex_image": "codex"}
 BLOCKED = {}
 LIMIT = re.compile(r"RESOURCE_EXHAUSTED|quota|usage limit|rate limit|\b429\b", re.I)
 RESETS = re.compile(r"resets in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?", re.I)
@@ -178,6 +178,9 @@ def agy_claude(prompt, out):
 def agy_low(prompt, out):
     return ["gemini-helium-low" if a == "gemini-helium-medium" else a for a in agy(prompt, out)]
 
+def agy_high(prompt, out):
+    return ["gemini-helium-high" if a == "gemini-helium-medium" else a for a in agy(prompt, out)]
+
 def codex(prompt, out):
     return ["codex", "--search", "exec", "--skip-git-repo-check", "-s", "read-only", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-o", str(out), prompt]
 
@@ -194,8 +197,8 @@ def opencode(prompt, out):
     return [sys.executable, OPENCODE_BOX, NO_COMMANDS + prompt]
 
 # Callers pass two model families, and Kiro is the last resort, so one outage or usage limit does not stop a run.
-def invoke(primary, fallback, prompt, failures):
-    for runner in (primary, fallback, agy_claude, opencode, kiro):
+def invoke(primary, fallback, prompt, failures, then=()):
+    for runner in (primary, fallback, *then, agy_claude, opencode, kiro):
         if blocked(runner.__name__):
             continue
         try:
