@@ -153,7 +153,6 @@ await test('invented IP headers cannot evade the callback limit for the same pee
   for (const name of [
     'x-forwarded-for',
     'x-real-ip',
-    'cf-connecting-ip',
     'x-aptus-peer-ip',
     'forwarded',
   ]) {

@@ -212,7 +212,10 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Public corporate reads limit each `cf-connecting-ip` to 120 requests per
   minute; requests without that header (server rendering) are not limited.
 - The sitemap lists `/corporate/jobs`, `/corporate/prepare` and their pages when
-  non-empty, failing open so corporate issues never break the main sitemap.
+  non-empty. A failed jobs or roles request or an expired deadline stops generation
+  so crawlers never receive a partial list. Each job location uses its own
+  `publishedAt` for `lastmod` (the list API now returns it per place): the first
+  save fixes the page content, and the card's date is only its newest city's.
 - Privacy and terms pages cover corporate job tracking, browser-only state,
   country estimate, YouTube player/thumbnails, email updates and AI summaries.
 

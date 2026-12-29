@@ -5,6 +5,7 @@ import {
 } from '../../lib/advertise/ad-placements.js';
 import { adUuid } from '../lib/ad-artwork.js';
 import { createRateLimiter } from '../lib/rate-limit.js';
+import { visitorIp } from '../lib/visitor-ip.js';
 
 const placements = [
   'home-job',
@@ -179,7 +180,7 @@ export function registerDirectAdDeliveryRoutes(
       { bodyLimit: 1024 },
       async (request, reply) => {
         const limit = consumeRateLimit(
-          `placements:${request.ip}`,
+          `placements:${visitorIp(request)}`,
           placementsLimit,
         );
         if (!limit.allowed) {
@@ -208,7 +209,10 @@ export function registerDirectAdDeliveryRoutes(
       '/api/ad-delivery/views',
       { bodyLimit: 1024 },
       async (request, reply) => {
-        const limit = consumeRateLimit(`views:${request.ip}`, viewsLimit);
+        const limit = consumeRateLimit(
+          `views:${visitorIp(request)}`,
+          viewsLimit,
+        );
         if (!limit.allowed) {
           return reply
             .code(429)
@@ -247,7 +251,10 @@ export function registerDirectAdDeliveryRoutes(
       '/api/ad-delivery/click',
       { bodyLimit: 1024 },
       async (request, reply) => {
-        const limit = consumeRateLimit(`click:${request.ip}`, clickLimit);
+        const limit = consumeRateLimit(
+          `click:${visitorIp(request)}`,
+          clickLimit,
+        );
         if (!limit.allowed) {
           return reply
             .code(429)
