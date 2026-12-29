@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from 'react';
 import { HodivoDirectAd } from '../ads/hodivo-direct-ad';
-import { AdSenseDisplayAd } from '../ads/adsense-display-ad';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import { ExamUpdateCard } from '../exam-updates/exam-update-card';
 import type { ExamUpdateSummary } from '../exam-updates/exam-updates-data';
@@ -24,7 +23,6 @@ import {
   hodivoDirectSize,
   planHomeFeedAdPreview,
   FeedPlacementPromo,
-  GoogleAdSlotPreview,
   useLocalAdPreview,
 } from './ad-placement-preview';
 import { JobCard, type PublicJobItem } from './job-card';
@@ -47,8 +45,6 @@ type FeedProps<Item, Cursor> = {
 const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
-
-const HOME_FEED_AD_SLOT_ID = '9452328382';
 
 function OverviewFeed<Item extends { id: string }, Cursor>({
   items,
@@ -160,22 +156,16 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
       {allItems.map((item, index) => {
         const recommendation = resources.get(index);
         const showAd = previewPlan?.adIndices.has(index) ?? false;
-        const googleSlot = previewPlan?.googleAdIndices.has(index) ?? false;
-        const showDirectSlot = showAd && !googleSlot;
-        const showGoogleSlot =
-          showAd && googleSlot && (showLiveAds || localAdPreview);
-        const { network, label } = adNetworkMeta(!googleSlot);
+        const { network, label } = adNetworkMeta(true);
         return (
           <Fragment key={item.id}>
             {renderItem(item)}
-            {(showGoogleSlot || showDirectSlot) && (
+            {showAd && (
               <End
                 className={styles.resourceRow}
                 data-ad-preview={localAdPreview ? 'true' : undefined}
                 data-ad-placement={`home-${pageType}`}
-                data-ad-size={
-                  googleSlot ? undefined : hodivoDirectSize(`home-${pageType}`)
-                }
+                data-ad-size={hodivoDirectSize(`home-${pageType}`)}
               >
                 <aside
                   className={styles.feedAdFrame}
@@ -183,17 +173,11 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
                   data-ad-network={network}
                 >
                   <p className={styles.feedAdLabel}>{label}</p>
-                  {googleSlot && showLiveAds ? (
-                    <AdSenseDisplayAd slotId={HOME_FEED_AD_SLOT_ID} />
-                  ) : googleSlot && localAdPreview ? (
-                    <GoogleAdSlotPreview />
-                  ) : !googleSlot ? (
-                    <HodivoDirectAd
-                      placement={`home-${pageType}`}
-                      size={hodivoDirectSize(`home-${pageType}`)}
-                      fallback={<FeedPlacementPromo />}
-                    />
-                  ) : null}
+                  <HodivoDirectAd
+                    placement={`home-${pageType}`}
+                    size={hodivoDirectSize(`home-${pageType}`)}
+                    fallback={<FeedPlacementPromo />}
+                  />
                 </aside>
               </End>
             )}

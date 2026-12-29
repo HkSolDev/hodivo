@@ -68,20 +68,33 @@ test('a Google slot waits for an explicit unfilled status', () => {
   assert.doesNotMatch(css, /data-ad-wait-expired/);
 });
 
-test('homepage alternates existing Google and house slots without moving them as feeds grow', () => {
-  for (const [column, googleIndices] of [
-    ['job', [3, 13]],
-    ['result', [7]],
-    ['admit-card', [2, 12]],
-  ] as const) {
+test('homepage repeats a Hodivo Direct slot after every 4 cards, without moving slots as feeds grow', () => {
+  for (const column of ['job', 'result', 'admit-card'] as const) {
+    assert.deepEqual(
+      [...planHomeFeedAdPreview(24, column).adIndices],
+      [3, 7, 11, 15, 19, 23],
+    );
+    assert.equal(planHomeFeedAdPreview(400, column).adIndices.size, 100);
+    assert.equal(planHomeFeedAdPreview(3, column).adIndices.size, 0);
     const full = planHomeFeedAdPreview(60, column);
-    assert.deepEqual([...full.googleAdIndices], googleIndices);
-    for (const itemCount of [10, 15, 21, 27, 39]) {
+    for (let itemCount = 0; itemCount <= 60; itemCount += 1) {
       const partial = planHomeFeedAdPreview(itemCount, column);
-      assert.deepEqual(
-        [...partial.googleAdIndices],
-        googleIndices.filter((index) => index < itemCount),
-      );
+      for (const key of ['adIndices', 'affiliateIndices'] as const) {
+        assert.deepEqual(
+          [...partial[key]].filter((index) => index < itemCount),
+          [...partial[key]],
+        );
+        assert.deepEqual([...full[key]].slice(0, partial[key].size), [
+          ...partial[key],
+        ]);
+      }
+    }
+    for (const index of full.affiliateIndices) {
+      assert.equal(full.adIndices.has(index), false);
+    }
+    if (full.communityIndex !== null) {
+      assert.equal(full.adIndices.has(full.communityIndex), false);
+      assert.equal(full.affiliateIndices.has(full.communityIndex), false);
     }
   }
 });
@@ -358,15 +371,8 @@ test('Google slots never wrap HodivoDirectAd in home-overview-feed or ad-placeme
     'components/jobs/home-overview-feed.tsx',
     'utf8',
   );
-  assert.doesNotMatch(feedSource, /HodivoPilotAd/);
-  assert.doesNotMatch(
-    feedSource,
-    /googleSlot\s*&&[\s\S]*?<HodivoDirectAd[\s\S]*?:\s*!googleSlot\s*\?/,
-  );
-  assert.match(
-    feedSource,
-    /googleSlot && showLiveAds \?\s*\(\s*<AdSenseDisplayAd[\s\S]*?googleSlot && localAdPreview \?\s*\(\s*<GoogleAdSlotPreview[\s\S]*?!googleSlot \?\s*\(\s*<HodivoDirectAd/,
-  );
+  assert.doesNotMatch(feedSource, /HodivoPilotAd|AdSenseDisplayAd|GoogleAd/);
+  assert.match(feedSource, /<HodivoDirectAd/);
 
   const previewSource = readFileSync(
     'components/jobs/ad-placement-preview.tsx',
@@ -499,31 +505,23 @@ test('JobDetailContent normal server render omits ad placement preview', () => {
   assert.doesNotMatch(markup, /Ad placement preview/);
 });
 
-test('planHomeFeedAdPreview coordinates social, affiliate, and AdSense across columns without overlap', () => {
+test('planHomeFeedAdPreview coordinates social, affiliate, and ads across columns without overlap', () => {
   const shortJob = planHomeFeedAdPreview(5, 'job');
-  assert.equal(shortJob.adIndices.size, 0);
+  assert.deepEqual([...shortJob.adIndices], [3]);
+  assert.equal(shortJob.affiliateIndices.size, 0);
   assert.equal(shortJob.communityIndex, null);
 
   const jobs = planHomeFeedAdPreview(10, 'job');
   assert.equal(jobs.communityIndex, null);
-  assert.deepEqual([...jobs.adIndices], [3, 8]);
-  assert.deepEqual([...jobs.affiliateIndices], [9]);
+  assert.deepEqual([...jobs.affiliateIndices], [8]);
 
   const results = planHomeFeedAdPreview(10, 'result');
   assert.equal(results.communityIndex, null);
-  assert.deepEqual([...results.affiliateIndices], [3]);
-  assert.deepEqual([...results.adIndices], [2, 7]);
+  assert.deepEqual([...results.affiliateIndices], [4]);
 
   const admitCards = planHomeFeedAdPreview(10, 'admit-card');
-  assert.equal(admitCards.communityIndex, 3);
+  assert.equal(admitCards.communityIndex, 2);
   assert.deepEqual([...admitCards.affiliateIndices], [8]);
-  assert.deepEqual([...admitCards.adIndices], [2, 7]);
-
-  const deepJobs = planHomeFeedAdPreview(60, 'job');
-  assert.equal(deepJobs.adIndices.size, 3);
-  for (const adIdx of deepJobs.adIndices) {
-    assert.equal(deepJobs.affiliateIndices.has(adIdx), false);
-  }
 });
 
 test('planExamUpdatesAdPreview guards short lists and alternates up to three slots', () => {
