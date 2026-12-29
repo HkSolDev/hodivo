@@ -131,3 +131,16 @@ From a read-only study. Each uses only stored facts.
 1. On each paper page, list up to 6 other papers from the same exam.
 2. On each exam hub, a by-year table of papers, languages, questions, time and marks.
 3. On paper pages linked to a job, show that job's stored facts and a link to it.
+
+## Two preparation pages were little more than links (2026-12-29)
+
+**Problem.** `/corporate/prepare` and `/prepare/government` had about 47 and 19
+words outside the menus.
+
+**Reason.** Each showed a heading, one short line and a list of links.
+
+**Change.** A short introduction under each heading says what the page offers,
+who it is for and how to use it. The counts and exam names come from the data
+the page already loads. Videos, practice and papers are promised only as
+"some courses", because not every course has them. Indexing and the sitemap are
+unchanged.
