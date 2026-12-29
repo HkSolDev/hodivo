@@ -260,15 +260,14 @@ signed-out visitors.
 A review on 2026-12-29 found the setup, palette and results code tidy, and the
 older store and routes not.
 
-Before mistake retry, one small PR:
+Stage 3 keeps `src/lib/mock-test-db-attempts.ts` as the store entry point.
+The modules in `src/lib/mock-test-store/` share question lookup, exam details
+and attempt ownership checks. `src/routes/mock-tests.ts` handles method,
+sign-in and errors. The start, retry and submit flows share
+`components/mock-tests/player/attempt-request.ts`.
 
-- Fix the exam page text that still calls section and topic practice untimed.
-- Move the repeated question lookup, exam details and ownership checks in
-  `mock-test-db-attempts.ts` into shared functions.
-
-Later, each on its own: split that file (about 1,460 lines), give the mock
-routes one wrapper for method, sign-in and errors, and share one fetch and error
-helper between the player hooks.
+The exam page already explains the timer choice for section and topic practice
+in `components/mock-tests/mock-test-exam-view.tsx`.
 
 ## Delivery, one draft PR each
 

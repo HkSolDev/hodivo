@@ -1,3 +1,4 @@
+import { postAttempt } from './attempt-request';
 import type { AttemptState } from './use-attempt-state';
 import type {
   ClientMockTestSet,
@@ -91,25 +92,16 @@ export function useStartAttempt(
     setStarting(true);
     setRetryError(null);
     try {
-      const response = await fetch(
-        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/retry`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ priorAttemptId: priorId }),
-        },
-      );
-      if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? 'Could not start retry attempt.');
-      }
-      const data = (await response.json()) as {
+      const data = await postAttempt<{
         attemptId: string;
         questionIds: string[];
         title?: string;
-      };
+      }>(
+        set,
+        'retry',
+        { priorAttemptId: priorId },
+        'Could not start retry attempt.',
+      );
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: true,
         title: data.title,
@@ -131,23 +123,7 @@ export function useStartAttempt(
     setStarting(true);
     setRetryError(null);
     try {
-      const response = await fetch(
-        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/start`,
-        {
-          method: 'POST',
-          ...(setup && {
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(setup),
-          }),
-        },
-      );
-      if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? 'Could not start a new practice set.');
-      }
-      const data = (await response.json()) as {
+      const data = await postAttempt<{
         attemptId: string;
         questionIds: string[];
         questions: ClientMockQuestion[];
@@ -155,7 +131,7 @@ export function useStartAttempt(
         deadlineAtMs?: number | null;
         serverNowMs?: number;
         title?: string;
-      };
+      }>(set, 'start', setup, 'Could not start a new practice set.');
       if (setup) setPracticeSetup(setup);
       setAttemptQuestions(data.questions);
       startFreshAttempt(data.questionIds, data.attemptId, {

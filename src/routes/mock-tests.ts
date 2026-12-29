@@ -127,18 +127,29 @@ export function registerMockTestRoutes(
           error: 'Sign-in is temporarily unavailable. Please try again later.',
         });
 
-  app.all('/api/mock-tests', async (request, reply) => {
-    reply.header('Cache-Control', 'no-store');
-    if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
-    try {
-      const exams = await readStore.getCatalogue();
-      return reply.header('Cache-Control', PUBLIC_CACHE).send({ exams });
-    } catch {
-      return reply
-        .code(503)
-        .send({ error: 'Mock tests are temporarily unavailable.' });
-    }
-  });
+  function catalogueRoute<Params>(
+    path: string,
+    load: (params: Params) => Promise<unknown>,
+    missing = 'Mock test not found.',
+  ) {
+    app.all<{ Params: Params }>(path, async (request, reply) => {
+      reply.header('Cache-Control', 'no-store');
+      if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
+      try {
+        const result = await load(request.params as Params);
+        if (!result) return reply.code(404).send({ error: missing });
+        return reply.header('Cache-Control', PUBLIC_CACHE).send(result);
+      } catch {
+        return reply
+          .code(503)
+          .send({ error: 'Mock tests are temporarily unavailable.' });
+      }
+    });
+  }
+
+  catalogueRoute('/api/mock-tests', async () => ({
+    exams: await readStore.getCatalogue(),
+  }));
 
   app.get(
     '/api/mock-tests/attempts',
@@ -160,180 +171,136 @@ export function registerMockTestRoutes(
     },
   );
 
-  app.all<{ Params: { examKey: string } }>(
+  catalogueRoute<{ examKey: string }>(
     '/api/mock-tests/:examKey',
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
-      const { examKey } = request.params;
-      if (!SLUG_PATTERN.test(examKey)) {
-        return reply.code(404).send({ error: 'Exam not found.' });
-      }
-      try {
-        const examPage = await readStore.getExamPage(examKey);
-        if (!examPage)
-          return reply.code(404).send({ error: 'Exam not found.' });
-        return reply.header('Cache-Control', PUBLIC_CACHE).send(examPage);
-      } catch {
-        return reply
-          .code(503)
-          .send({ error: 'Mock tests are temporarily unavailable.' });
-      }
-    },
+    async ({ examKey }) =>
+      SLUG_PATTERN.test(examKey) ? readStore.getExamPage(examKey) : null,
+    'Exam not found.',
   );
 
-  app.all<{ Params: { examKey: string; setSlug: string } }>(
-    '/api/mock-tests/:examKey/:setSlug',
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
-      const { examKey, setSlug } = request.params;
-      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
-        return reply.code(404).send({ error: 'Mock test not found.' });
-      }
-      try {
-        const set = await readStore.getSetForClient(examKey, setSlug);
-        if (!set)
-          return reply.code(404).send({ error: 'Mock test not found.' });
-        return reply.header('Cache-Control', PUBLIC_CACHE).send(set);
-      } catch {
-        return reply
-          .code(503)
-          .send({ error: 'Mock tests are temporarily unavailable.' });
-      }
-    },
+  type SetParams = { examKey: string; setSlug: string };
+  const setPath = '/api/mock-tests/:examKey/:setSlug';
+  const validSet = ({ examKey, setSlug }: SetParams) =>
+    SLUG_PATTERN.test(examKey) && SLUG_PATTERN.test(setSlug);
+  catalogueRoute<SetParams>(setPath, async (params) =>
+    validSet(params)
+      ? readStore.getSetForClient(params.examKey, params.setSlug)
+      : null,
   );
 
-  app.all<{ Params: { examKey: string; setSlug: string } }>(
-    '/api/mock-tests/:examKey/:setSlug/start',
-    { preHandler: sessionGuard },
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
-      const authUserId = request.authUserId;
-      if (!authUserId) {
-        return reply
-          .code(401)
-          .send({ error: 'Please sign in to start this test.' });
-      }
-      const { examKey, setSlug } = request.params;
-      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
-        return reply.code(404).send({ error: 'Mock test not found.' });
-      }
-      const ownerToken = `user:${authUserId}`;
-      // Optional body { sections, count, time } builds a practice session; see
-      // docs/MOCK_TEST_DATA_CONTRACT.md. The Next proxy sends an absent body as ''.
-      const hasSetup = request.body !== undefined && request.body !== '';
-      try {
-        const attempt = await writeStore.startAttempt({
-          examKey,
-          setSlug,
-          ownerToken,
-          setup: hasSetup ? parsePracticeSetup(request.body) : undefined,
-        });
-        if (!attempt) {
-          return reply.code(404).send({ error: 'Mock test not found.' });
+  type AttemptRequest = {
+    Params: SetParams;
+    Querystring: { attemptId?: string };
+  };
+
+  function attemptRoute(
+    action: 'start' | 'answer' | 'attempt' | 'submit' | 'retry',
+    unavailable: string,
+    handler: (
+      input: SetParams & { ownerToken: string },
+      request: FastifyRequest<AttemptRequest>,
+      reply: FastifyReply,
+    ) => Promise<unknown>,
+  ) {
+    const method = action === 'attempt' ? 'GET' : 'POST';
+    app.all<AttemptRequest>(
+      `${setPath}/${action}`,
+      { preHandler: sessionGuard },
+      async (request, reply) => {
+        reply.header('Cache-Control', 'no-store');
+        if (request.method !== method) return methodNotAllowed(reply, method);
+        const authUserId = request.authUserId;
+        if (!authUserId) {
+          const error =
+            action === 'start'
+              ? 'Please sign in to start this test.'
+              : 'Please sign in again.';
+          return reply.code(401).send({ error });
         }
-        return reply.code(200).send(attempt);
-      } catch (error) {
-        if (error instanceof PracticeValidationError)
-          return reply.code(400).send({ error: error.message });
-        return reply.code(503).send({ error: 'Could not start mock test.' });
+        if (!validSet(request.params))
+          return reply.code(404).send({ error: 'Mock test not found.' });
+        const input = { ...request.params, ownerToken: `user:${authUserId}` };
+        try {
+          return await handler(input, request, reply);
+        } catch (error) {
+          if (
+            (action === 'start' && error instanceof PracticeValidationError) ||
+            (action !== 'start' &&
+              action !== 'attempt' &&
+              error instanceof MockTestValidationError)
+          ) {
+            return reply.code(400).send({ error: error.message });
+          }
+          return reply.code(503).send({ error: unavailable });
+        }
+      },
+    );
+  }
+
+  attemptRoute(
+    'start',
+    'Could not start mock test.',
+    async (input, request, reply) => {
+      // The Next proxy sends an absent setup as ''.
+      const hasSetup = request.body !== undefined && request.body !== '';
+      const attempt = await writeStore.startAttempt({
+        ...input,
+        setup: hasSetup ? parsePracticeSetup(request.body) : undefined,
+      });
+      if (!attempt) {
+        return reply.code(404).send({ error: 'Mock test not found.' });
       }
+      return reply.code(200).send(attempt);
     },
   );
 
-  app.all<{ Params: { examKey: string; setSlug: string } }>(
-    '/api/mock-tests/:examKey/:setSlug/answer',
-    { preHandler: sessionGuard },
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
-      const authUserId = request.authUserId;
-      if (!authUserId) {
-        return reply.code(401).send({ error: 'Please sign in again.' });
-      }
-      const { examKey, setSlug } = request.params;
-      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
-        return reply.code(404).send({ error: 'Mock test not found.' });
-      }
+  attemptRoute(
+    'answer',
+    'Could not save answer.',
+    async ({ examKey, ownerToken }, request, reply) => {
       const parsed = parseAnswerBody(request.body);
       if (!parsed) {
         return reply.code(400).send({
           error: 'Expected attemptId, questionId, and optionId.',
         });
       }
-      try {
-        const saved = await writeStore.saveAnswer({
-          attemptId: parsed.attemptId,
-          ownerToken: `user:${authUserId}`,
-          examKey,
-          questionId: parsed.questionId,
-          optionId: parsed.optionId,
-        });
-        if (!saved) {
-          return reply.code(404).send({ error: 'Attempt not found.' });
-        }
-        return reply.code(200).send(saved);
-      } catch (error) {
-        if (error instanceof MockTestValidationError) {
-          return reply.code(400).send({ error: error.message });
-        }
-        return reply.code(503).send({ error: 'Could not save answer.' });
+
+      const saved = await writeStore.saveAnswer({
+        ...parsed,
+        ownerToken,
+        examKey,
+      });
+      if (!saved) {
+        return reply.code(404).send({ error: 'Attempt not found.' });
       }
+      return reply.code(200).send(saved);
     },
   );
 
-  app.all<{
-    Params: { examKey: string; setSlug: string };
-    Querystring: { attemptId?: string };
-  }>(
-    '/api/mock-tests/:examKey/:setSlug/attempt',
-    { preHandler: sessionGuard },
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
-      const authUserId = request.authUserId;
-      if (!authUserId) {
-        return reply.code(401).send({ error: 'Please sign in again.' });
-      }
-      const { examKey, setSlug } = request.params;
-      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
-        return reply.code(404).send({ error: 'Mock test not found.' });
-      }
+  attemptRoute(
+    'attempt',
+    'Could not load attempt.',
+    async ({ examKey, ownerToken }, request, reply) => {
       const attemptId = request.query?.attemptId;
       if (!attemptId) {
         return reply.code(404).send({ error: 'Attempt not found.' });
       }
-      try {
-        const attempt = await readStore.resumeAttempt({
-          attemptId,
-          ownerToken: `user:${authUserId}`,
-          examKey,
-        });
-        if (!attempt)
-          return reply.code(404).send({ error: 'Attempt not found.' });
-        return reply.code(200).send(attempt);
-      } catch {
-        return reply.code(503).send({ error: 'Could not load attempt.' });
-      }
+
+      const attempt = await readStore.resumeAttempt({
+        attemptId,
+        ownerToken,
+        examKey,
+      });
+      if (!attempt)
+        return reply.code(404).send({ error: 'Attempt not found.' });
+      return reply.code(200).send(attempt);
     },
   );
 
-  app.all<{ Params: { examKey: string; setSlug: string } }>(
-    '/api/mock-tests/:examKey/:setSlug/submit',
-    { preHandler: sessionGuard },
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
-      const authUserId = request.authUserId;
-      if (!authUserId) {
-        return reply.code(401).send({ error: 'Please sign in again.' });
-      }
-      const { examKey, setSlug } = request.params;
-      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
-        return reply.code(404).send({ error: 'Mock test not found.' });
-      }
+  attemptRoute(
+    'submit',
+    'Could not grade this practice set.',
+    async (input, request, reply) => {
       const parsed = parseSubmitBody(request.body);
       if (!parsed) {
         return reply.code(400).send({
@@ -341,49 +308,25 @@ export function registerMockTestRoutes(
             'Expected a valid attemptId and an answers object mapping question IDs to options.',
         });
       }
-      try {
-        const scored = await writeStore.submitAttempt({
-          attemptId: parsed.attemptId,
-          ownerToken: `user:${authUserId}`,
-          examKey,
-          setSlug,
-          answers: parsed.answers,
+
+      const scored = await writeStore.submitAttempt({ ...parsed, ...input });
+      if (!scored) {
+        return reply.code(404).send({
+          error:
+            'Attempt not found or expired for this practice set. Reload or start a fresh attempt.',
         });
-        if (!scored) {
-          return reply.code(404).send({
-            error:
-              'Attempt not found or expired for this practice set. Reload or start a fresh attempt.',
-          });
-        }
-        return reply.code(200).send({
-          attemptId: parsed.attemptId,
-          ...scored,
-        });
-      } catch (error) {
-        if (error instanceof MockTestValidationError) {
-          return reply.code(400).send({ error: error.message });
-        }
-        return reply
-          .code(503)
-          .send({ error: 'Could not grade this practice set.' });
       }
+      return reply.code(200).send({
+        attemptId: parsed.attemptId,
+        ...scored,
+      });
     },
   );
 
-  app.all<{ Params: { examKey: string; setSlug: string } }>(
-    '/api/mock-tests/:examKey/:setSlug/retry',
-    { preHandler: sessionGuard },
-    async (request, reply) => {
-      reply.header('Cache-Control', 'no-store');
-      if (request.method !== 'POST') return methodNotAllowed(reply, 'POST');
-      const authUserId = request.authUserId;
-      if (!authUserId) {
-        return reply.code(401).send({ error: 'Please sign in again.' });
-      }
-      const { examKey, setSlug } = request.params;
-      if (!SLUG_PATTERN.test(examKey) || !SLUG_PATTERN.test(setSlug)) {
-        return reply.code(404).send({ error: 'Mock test not found.' });
-      }
+  attemptRoute(
+    'retry',
+    'Could not start retry attempt.',
+    async (input, request, reply) => {
       const body = request.body;
       const priorAttemptId =
         body && typeof body === 'object' && !Array.isArray(body)
@@ -392,29 +335,18 @@ export function registerMockTestRoutes(
       if (typeof priorAttemptId !== 'string' || priorAttemptId.length === 0) {
         return reply.code(400).send({ error: 'Expected priorAttemptId.' });
       }
-      try {
-        const retry = await writeStore.startRetryFromAttempt({
-          priorAttemptId,
-          ownerToken: `user:${authUserId}`,
-          examKey,
-          setSlug,
-        });
-        if (!retry) {
-          return reply.code(404).send({ error: 'Prior attempt not found.' });
-        }
-        return reply.code(200).send({
-          attemptId: retry.attemptId,
-          title: retry.title,
-          questionIds: retry.questionIds,
-        });
-      } catch (error) {
-        if (error instanceof MockTestValidationError) {
-          return reply.code(400).send({ error: error.message });
-        }
-        return reply
-          .code(503)
-          .send({ error: 'Could not start retry attempt.' });
+      const retry = await writeStore.startRetryFromAttempt({
+        priorAttemptId,
+        ...input,
+      });
+      if (!retry) {
+        return reply.code(404).send({ error: 'Prior attempt not found.' });
       }
+      return reply.code(200).send({
+        attemptId: retry.attemptId,
+        title: retry.title,
+        questionIds: retry.questionIds,
+      });
     },
   );
 }

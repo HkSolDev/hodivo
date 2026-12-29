@@ -37,8 +37,8 @@ on the previous one.
 | --- | ------------------------------------------------------------------ | ------------------------- | ------ | ------- |
 | 1   | Accuracy by section, "Practise this"                               | Claude Sonnet             | Gemini | Done    |
 | 2   | Speed: light start screen, one fetch, read only picked questions   | GPT-6.2 Sol (Codex)       | Codex  | Checked |
-| 3   | Cleanup: shared store functions, route wrapper, fetch helper       | GPT-6.2 Sol               | Gemini | Running |
-| 4   | Retry my mistakes                                                  | GPT-6.2 Sol               | Gemini |         |
+| 3   | Cleanup: shared store functions, route wrapper, fetch helper       | GPT-6.2 Sol               | Gemini | Done    |
+| 4   | Retry my mistakes                                                  | GPT-6.2 Sol               | Gemini | Running |
 | 5   | Design pass on all mock screens, after UI research                 | GPT-6.1 Terra             | Gemini |         |
 | 6   | Mark for review, five-minute warning                               | GPT-6.1 Terra             | Gemini |         |
 | 7   | Score and time in history, weak areas, trend                       | GPT-6.2 Sol               | Gemini |         |
@@ -77,3 +77,6 @@ Add one line per finished stage: pull request, what changed, what is unverified.
   served three visits from one set read. After a withdrawal notification,
   the next visit showed the missing-paper page. Live latency and CDN
   invalidation remain unverified.
+- Stage 2 (#241): light set page, short public caching. Live speed unmeasured.
+- Stage 3: store split into `src/lib/mock-test-store/`. Codex quota ran out until
+  4:39; stage 4 moved to Kiro.

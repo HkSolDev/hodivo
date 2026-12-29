@@ -1,3 +1,4 @@
+import { postAttempt, AttemptRequestError } from './attempt-request';
 import { useEffect, useRef } from 'react';
 import { retryDelay } from './retry-delay';
 import type { AttemptState } from './use-attempt-state';
@@ -57,7 +58,6 @@ export function useSubmitAttempt(
 
   const submitAttempt = async (failures = 0) => {
     clearTimeout(retryTimer.current);
-    let status: number | undefined;
     setSubmitting(true);
     setError(null);
     try {
@@ -84,25 +84,12 @@ export function useSubmitAttempt(
       if (pendingSaveRef.current) {
         await pendingSaveRef.current;
       }
-      const response = await fetch(
-        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/submit`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            attemptId,
-            answers: sanitizedAnswers,
-          }),
-        },
+      const graded = await postAttempt<MockTestDisplayResult>(
+        set,
+        'submit',
+        { attemptId, answers: sanitizedAnswers },
+        'Could not grade this practice set.',
       );
-      if (!response.ok) {
-        status = response.status;
-        const body = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? 'Could not grade this practice set.');
-      }
-      const graded = (await response.json()) as MockTestDisplayResult;
       setResult(graded);
       setConfirmingSkip(false);
       requestAnimationFrame(() => {
@@ -113,7 +100,10 @@ export function useSubmitAttempt(
         resultHeadingRef.current?.focus();
       });
     } catch (err) {
-      const delay = retryDelay(failures, status);
+      const delay = retryDelay(
+        failures,
+        err instanceof AttemptRequestError ? err.status : undefined,
+      );
       if (active.current && autoSubmittedRef.current && delay !== null) {
         retryTimer.current = setTimeout(
           () => void submitAttempt(failures + 1),
