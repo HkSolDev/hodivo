@@ -13,8 +13,9 @@ Check the recruiter's site, its corrigenda and several job and news sites. Do no
 Return only JSON: {"open_now": true|false|null, "last_date": "YYYY-MM-DD"|null, "opening_date": "YYYY-MM-DD"|null}.
 null means you could not find out. For a walk-in, last_date is the final walk-in date.
 """
-# All retries of one area together; collection is stopped after an hour and would lose everything.
-RETRY_SECONDS = 900
+# Collection is stopped at 3600 seconds and would lose everything, so no retry may run past this point.
+COLLECT_LIMIT = 3300
+CALL_SECONDS = 360
 
 
 def unconfirmed_walk_in(lead, facts):
@@ -29,7 +30,7 @@ def confirm_open(lead, facts, today, failures, deadline=float("inf")):
     # A second model family, so one model's blind spot is not repeated.
     # One model per try: the full backup chain twice over could use the whole collection hour.
     for runner in (agy, codex):
-        if time.monotonic() >= deadline:
+        if time.monotonic() + CALL_SECONDS > deadline:
             return
         if blocked(runner.__name__):
             continue

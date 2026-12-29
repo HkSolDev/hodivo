@@ -5,6 +5,7 @@ import concurrent.futures
 import json
 import os
 import pathlib
+import re
 import time
 from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.fill.settle import bits_of, setpath
@@ -22,7 +23,7 @@ def drop_held(bundle, called_off, closed, differences):
                    if bits_of(bundle, d.get("path")) == ["posts", str(n), field])
 
     def one_post(bits):
-        return len(bits) == 3 and bits[0] == "posts" and bits[1].isdigit()
+        return len(bits) == 3 and bits[0] == "posts" and bits[1].isdigit() and int(bits[1]) < len(bundle.get("posts", []))
 
     # A path that names no one post cannot be settled, so it holds every post rather than none.
     unclear = any(bits_of(bundle, d.get("path"))[-1] == field and str(d.get("mine")).lower() == answer
@@ -43,6 +44,15 @@ def drop_held(bundle, called_off, closed, differences):
     return held
 
 
+def drop_undated_walk_ins(bundle, item, dated):
+    """Holds a walk-in whose disputed date was removed: it may already be over."""
+    how = f"{item.get('name')} {(item.get('facts') or {}).get('apply_method')}"
+    if not re.search(r"walk.?in", how, re.I):
+        return []
+    lost = [n for n, x in enumerate(bundle.get("posts", [])) if n < len(dated) and dated[n] and not x.get("applicationLastDate")]
+    return [bundle["posts"][n] for n in lost]
+
+
 def yes(value):
     return str(value).lower() == "true"
 
@@ -59,6 +69,7 @@ def process(item, section, args_today):
         # An unanswered field stays null, never a guessed yes or no.
         called_off = [yes(x.setdefault("called_off", None)) for x in bundle.get("posts", [])]
         closed = [str(x.setdefault("open_to_outsiders", None)).lower() == "false" for x in bundle.get("posts", [])]
+        dated = [bool(x.get("applicationLastDate")) for x in bundle.get("posts", [])]
         review = CHECK + "\nSources used so far: " + json.dumps(evidence["sources"]) + "\nBundle:\n" + json.dumps(bundle, ensure_ascii=False)
         checked, _ = invoke(codex, agy, review, evidence["runner_failures"])
         evidence["differences"] = checked.get("differences", [])
@@ -86,7 +97,13 @@ def process(item, section, args_today):
                 except (KeyError, IndexError, ValueError, TypeError):
                     evidence.setdefault("unapplied", []).append(path)
         clean(bundle, item)
+        walk_ins = drop_undated_walk_ins(bundle, item, dated)
         evidence["held_posts"] = drop_held(bundle, called_off, closed, evidence["differences"])
+        if walk_ins:
+            # By object, not name: two posts may share one.
+            still = [x for x in bundle["posts"] if any(x is y for y in walk_ins)]
+            evidence["held_posts"] += [x.get("postName") for x in still]
+            bundle["posts"] = [x for x in bundle["posts"] if not any(x is y for y in still)]
         return bundle, evidence
     except Exception as e:
         evidence["runner_failures"].append(str(e))

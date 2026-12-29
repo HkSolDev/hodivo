@@ -12,7 +12,7 @@ import time
 from services.ai.automation.ai_runners import Client
 from services.ai.automation.collect.site_catalogue import load_env, fetch_catalogue, tokens
 from services.ai.automation.collect.facts import norm_adv, search_facts
-from services.ai.automation.collect.confirm_open import RETRY_SECONDS, confirm_open, unconfirmed_walk_in
+from services.ai.automation.collect.confirm_open import COLLECT_LIMIT, confirm_open, unconfirmed_walk_in
 from services.ai.automation.collect.duplicates import pick_candidates, write_report
 from services.ai.automation.collect.trends import fetch_trends
 from services.ai.automation.collect.verify_site import verify_links
@@ -94,7 +94,7 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         list(pool.map(verify, [it for it in items if it["status"] is None]))
-    deadline = time.monotonic() + RETRY_SECONDS
+    deadline = t0 + COLLECT_LIMIT
     for it in items:
         if it["status"]:
             continue
@@ -102,6 +102,10 @@ def main():
         it["facts"] = search_facts(lead)
         it["location"] = it["facts"]["location"]
         ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
+        # "Closed" read beside a notice the checker replaced may belong to an older round, so it is asked again.
+        if lead.get("notice_url") and it.get("notice_url") != lead["notice_url"] and (
+                it["facts"]["open_now"] is False or ld and datetime.date.fromisoformat(ld) < today):
+            ld = it["facts"]["last_date"] = it["facts"]["open_now"] = None
         if not ld and it["facts"]["open_now"] is not True or it["facts"]["open_now"] is False and (not od or od <= args.today):
             failures = []
             confirm_open({**lead, "notice_url": it.get("notice_url")}, it["facts"], args.today, failures, deadline)

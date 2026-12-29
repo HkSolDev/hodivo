@@ -140,3 +140,4 @@ The search model supplies the initial facts. Models check every field for each p
 - **Retry when open is unconfirmed (owner):** two more searches at most, the second led by Codex, stopping at the first answer. With no answer the old rule applies.
 - **6 jobs per area (owner):** down from 12, to spend less of the AI limits and shorten a cycle.
 - **Pre-merge review (Codex), six fixes:** walk-ins are recognised from how to apply too; the retry asks about the approved notice, only fills missing dates, uses one model per try and stops after 15 minutes an area; a dispute under any path holds the post; jobs queued earlier keep the old staff-only rule.
+- **Second review (Codex), six more:** an apply link stays with the notice it was approved with; a replaced notice's "closed" is asked again; no retry runs past 55 minutes of collection; a walk-in whose disputed date was removed is held; a dispute naming a missing post holds all; saved files keep `open_to_outsiders`.

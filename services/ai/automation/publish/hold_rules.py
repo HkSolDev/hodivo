@@ -26,7 +26,7 @@ def may_apply(post):
     if "open_to_outsiders" not in post:
         kind = (post.get("reviewedDetails") or {}).get("employment_type")
         return not re.search(r"deputation|absorption", str(kind), re.I)
-    return str(post.pop("open_to_outsiders")).lower() != "false"
+    return str(post["open_to_outsiders"]).lower() != "false"
 
 
 def hold_back(data):

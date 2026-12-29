@@ -17,7 +17,7 @@ class MergeReviewTest(unittest.TestCase):
         self.assertFalse(c.unconfirmed_walk_in({"name": "Nurse"}, {**EMPTY, "apply_method": "Online"}))
 
     def test_a_dispute_under_any_path_still_holds(self):
-        for path in ("called_off", "posts[*].called_off", "bundle.called_off"):
+        for path in ("called_off", "posts[*].called_off", "bundle.called_off", "posts[7].called_off"):
             bundle = {"posts": [{"postName": "Clerk", "called_off": False}, {"postName": "Peon", "called_off": False}]}
             held = fill.drop_held(bundle, [False, False], [False, False], [{"path": path, "mine": True}])
             self.assertIn("Clerk", held, path)
@@ -39,7 +39,24 @@ class MergeReviewTest(unittest.TestCase):
         hold_back(data)
         self.assertEqual([p["postName"] for b in data["bundles"] for p in b["posts"]], ["B"])
 
+    def test_the_saved_file_screens_the_same_way_twice(self):
+        data = {"bundles": [{"posts": [{"postName": "A", "open_to_outsiders": True,
+                                        "reviewedDetails": {"employment_type": "Direct or deputation"}}]}]}
+        hold_back(data)
+        hold_back(data)
+        self.assertEqual(len(data["bundles"][0]["posts"]), 1)
+
+    def test_only_a_walk_in_that_lost_its_date_is_held(self):
+        def held(name, date, had):
+            bundle = {"posts": [{"postName": name, "applicationLastDate": date}]}
+            return [x["postName"] for x in fill.drop_undated_walk_ins(bundle, {"name": name, "facts": {}}, [had])]
+
+        self.assertEqual(held("Walk-in Nurse", None, True), ["Walk-in Nurse"])
+        self.assertEqual(held("Walk-in Nurse", None, False), [])
+        self.assertEqual(held("Walk-in Nurse", "2027-01-02", True), [])
+        self.assertEqual(held("Nurse", None, True), [])
+
     def test_retries_stop_when_their_time_is_spent(self):
         with mock.patch.object(c, "run") as model, mock.patch.object(c.time, "monotonic", return_value=1000.0):
-            c.confirm_open({"name": "Clerk"}, dict(EMPTY), "2026-12-29", [], deadline=999.0)
+            c.confirm_open({"name": "Clerk"}, dict(EMPTY), "2026-12-29", [], deadline=1359.0)
         model.assert_not_called()

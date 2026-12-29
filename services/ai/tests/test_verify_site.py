@@ -44,10 +44,16 @@ class VerifySiteTest(unittest.TestCase):
 
     def test_a_search_offers_the_checker_more_links(self):
         better = HOME + "advert.pdf"
-        result = self.check([{"apply_url": APPLY}, {"notice_url": better}],
+        result = self.check([{"apply_url": APPLY}, {"notice_url": better, "apply_url": APPLY}],
                             {**PAGES, better: b"%PDF-1.7"}, rows=[{"notice_url": better}])
         self.assertEqual((result["notice_url"], result["apply_url"]), (better, APPLY))
         self.cli.agy_json.assert_called_once()
+
+    def test_an_apply_link_the_second_check_drops_is_not_kept(self):
+        better = HOME + "advert.pdf"
+        result = self.check([{"apply_url": APPLY}, {"notice_url": better, "apply_url": None}],
+                            {**PAGES, better: b"%PDF-1.7"}, rows=[{"notice_url": better}])
+        self.assertEqual((result["notice_url"], result["apply_url"], result["apply_verified"]), (better, None, False))
 
     def test_the_checker_cannot_invent_a_link(self):
         result = self.check([{"notice_url": HOME + "made-up.pdf", "apply_url": "https://evil.example/x"}])
