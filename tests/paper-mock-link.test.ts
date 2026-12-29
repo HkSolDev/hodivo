@@ -44,7 +44,7 @@ test('the matched SSC GD PDF links to the available mock for the same shift', as
   assert.match(html, /Try this mock test/);
   assert.match(html, /data-testid="pdf-canvas-viewer"/);
   assert.ok(
-    html.indexOf('Try this mock test') < html.indexOf('pdf-canvas-viewer'),
+    html.indexOf('pdf-canvas-viewer') < html.indexOf('Try this mock test'),
   );
   assert.match(html, /aria-label="Zoom in"/);
   assert.match(html, /aria-label="Zoom out"/);
