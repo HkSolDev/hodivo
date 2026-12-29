@@ -6,8 +6,6 @@ import unittest
 from unittest import mock
 
 from services.ai.automation.collect import public_fetch, verify_site as v
-from services.ai.automation.collect.duplicates import past_walk_in
-from services.ai.automation.fill.run import is_called_off
 from services.ai.automation.publish import logos
 
 LEAD = {"organisation": "Board", "name": "Officer 2026", "apply_url": "https://board.gov.in/apply?job=42"}
@@ -58,16 +56,6 @@ class CodexReviewTest(unittest.TestCase):
                 path.write_text(json.dumps({"bundles": [first, bundle(vacancies=4)]}))
                 self.assertEqual(logos.prepare(path, "2026-12-29"), 1)
 
-    def test_a_walk_in_with_days_left_is_still_open(self):
-        import datetime
-        today = datetime.date(2026, 12, 29)
-        self.assertFalse(past_walk_in("Walk-in 28 December 2026 to 31 December 2026", today))
-        self.assertTrue(past_walk_in("Walk-in 1 December 2026", today))
-
-    def test_a_rescheduled_interview_is_not_called_off(self):
-        note = "The interview was postponed and is now rescheduled for 31 December 2026."
-        self.assertFalse(is_called_off({"postName": "Officer", "conditions": note}))
-        self.assertTrue(is_called_off({"postName": "Officer", "conditions": "The interview was postponed."}))
 
 
 if __name__ == "__main__":

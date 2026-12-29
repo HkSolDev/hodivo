@@ -12,7 +12,7 @@ import time
 from services.ai.automation.ai_runners import Client
 from services.ai.automation.collect.site_catalogue import load_env, fetch_catalogue, tokens
 from services.ai.automation.collect.facts import norm_adv, search_facts
-from services.ai.automation.collect.duplicates import pick_candidates, past_walk_in, write_report
+from services.ai.automation.collect.duplicates import pick_candidates, write_report
 from services.ai.automation.collect.trends import fetch_trends
 from services.ai.automation.collect.verify_site import verify_links
 
@@ -43,6 +43,7 @@ def main():
         '"min_age":int|null,"max_age":int|null,"general_fee":number|null,"qualification":str|null}. '
         "Search several official and job sites for every field of every post. Never use PDF text for facts. "
         "When sources disagree, the official notice page wins. Leave unknown values null. "
+        "For a walk-in, last_date is the final walk-in date and open_now is false once it has passed. A rescheduled walk-in or interview has its new date. "
         "notice_url is the official notice if you have it. apply_url matters as much as the facts: find the online application page or portal for this job, the one the notice names; you may copy it from any job site. Leave it null only when applications go by post, email or walk-in, or none can be found. "
         "website_url is the recruiter's own careers page or home page. Use null when not found, never guess. "
     )
@@ -101,8 +102,6 @@ def main():
         ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
         if ld and datetime.date.fromisoformat(ld) < today:
             it["status"], it["reason"], it["timing"] = "closed", None, "closed"
-        elif ld is None and past_walk_in(lead.get("name") or "", today):
-            it["status"], it["reason"] = "hold", "walk_in_date_passed"
         elif it["facts"]["open_now"] is False and (not od or od <= args.today):
             it["status"], it["reason"] = "hold", "open_not_confirmed"
         else:

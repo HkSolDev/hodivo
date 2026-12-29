@@ -14,7 +14,8 @@ Extra rules for this unattended run. They override anything above about review, 
 - source.name: the recruiter's full official name with no abbreviation in brackets.
 - departmentLogoPath: the https link to the recruiter's or parent body's logo image: from Wikimedia first, then its official website, then a web search. Only if you opened that exact file and it is clearly theirs, else null.
 - Structured fields hold values only. Put explanations in a conditions or notes field.
-- If a post is postponed, cancelled or withdrawn, keep that word at the end of its postName.
+- Set called_off on every post: true if it is postponed, cancelled or withdrawn and not rescheduled, else false. Judge from what sites report.
+- For a walk-in, applicationLastDate is the final walk-in date, using the new date if it was rescheduled.
 - Return ONE JSON object {"bundle": <one bundle>, "sources": {"field path": "url"}}. Unknown = null.
 - seoTitle: at most 60 characters, no "| Hodivo". Write it as a student searches: employer short name, post, year, number of posts, such as "IIT Delhi Administrative Assistant 2026 – 39 Posts". If two jobs would share it, add the project or the last date. Leave out any number the notice does not state. Never write or import anything.
 
@@ -26,7 +27,7 @@ You are an independent checker. Search the internet yourself and verify this bun
 
 Go through this list for every post, one by one:
 
-1. Post name, recruiter, and whether it is postponed or cancelled
+1. Post name, recruiter, and called_off: true only if it is postponed, cancelled or withdrawn and not rescheduled
 2. Vacancies, total and by category
 3. Application dates and last date
 4. Minimum and maximum age

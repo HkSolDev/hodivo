@@ -11,7 +11,7 @@ from services.ai.automation.collect.facts import norm_date, norm_num
 from services.ai.automation.extras.papers import slug
 from services.ai.automation.fill.clean import clean
 from services.ai.automation.extras.papers import validated_papers
-from services.ai.automation.fill.run import is_called_off
+from services.ai.automation.fill import run as fill
 from services.ai.automation.fill.settle import bits_of, reshape, setpath
 from services.ai.automation.publish.hold_rules import hold_back
 
@@ -84,7 +84,7 @@ class AutomationTests(unittest.TestCase):
         self.assertIs(inactive["facts"]["open_now"], False)
         self.assertEqual(inactive["status"], "hold")
         self.assertEqual(expired["status"], "closed")
-        self.assertEqual(walk_in["reason"], "walk_in_date_passed")
+        self.assertEqual(walk_in["status"], "would_publish")
         cli.gemini_json.assert_not_called()
         cli.muse_json.assert_not_called()
         for role in ("notice", "apply"):
@@ -151,15 +151,25 @@ class AutomationTests(unittest.TestCase):
         self.assertFalse(setpath(bundle, "posts[0].pay", {"level": "high", "grade": "C"}))
         self.assertEqual(bits_of(bundle, "vacancies"), bits_of(bundle, "posts[0].vacancies"))
 
-    def test_only_a_stated_cancellation_calls_a_post_off(self):
-        open_posts = ["The application will be cancelled if the fee is unpaid.", "Attach a cancelled cheque.",
-                      "Candidature is cancelled if documents are false."]
-        for text in open_posts:
-            self.assertFalse(is_called_off({"postName": "Clerk", "notes": [text]}), text)
-        for text in ["The recruitment has been cancelled.", "Interview postponed until further notice.",
-                     "The recruitment was cancelled.", "The recruitment is now cancelled."]:
-            self.assertTrue(is_called_off({"postName": "Clerk", "reviewedDetails": {"notes": text}}), text)
-        self.assertTrue(is_called_off({"postName": "Clerk (Postponed)"}))
+    def test_the_models_decide_whether_a_post_is_called_off(self):
+        def published(collected, checked=None, settled=None):
+            post = {"postName": "Clerk", "called_off": collected, "reviewedDetails": {}}
+            answers = [{"bundle": {"source": {}, "posts": [post]}},
+                       {"differences": [] if checked is None else [{"path": "posts[0].called_off", "mine": checked}]},
+                       [] if settled is None else [{"path": "posts.0.called_off", "value": settled}]]
+            with mock.patch.object(fill, "invoke", side_effect=[(a, "model") for a in answers]):
+                bundle, evidence = fill.process({"name": "Clerk"}, "find jobs", "2026-12-29")
+            self.assertTrue(all("called_off" not in x for x in bundle["posts"]))
+            return bool(bundle["posts"])
+
+        self.assertTrue(published(False))
+        self.assertTrue(published(None))
+        self.assertFalse(published(True))
+        self.assertFalse(published(False, checked=True))
+        self.assertFalse(published(False, checked=True, settled=True))
+        self.assertTrue(published(False, checked=True, settled=False))
+        self.assertFalse(published(True, checked=False))
+        self.assertTrue(published(True, checked=False, settled=False))
 
     def test_an_answer_key_is_final_only_when_the_key_says_so(self):
         def status(title, key):

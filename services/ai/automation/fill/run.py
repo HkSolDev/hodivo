@@ -5,7 +5,6 @@ import concurrent.futures
 import json
 import os
 import pathlib
-import re
 import time
 from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.fill.settle import bits_of, setpath
@@ -15,26 +14,22 @@ PROMPTS = {part.split("\n", 1)[0].strip(): part.split("\n", 1)[1].strip()
            for part in (pathlib.Path(__file__).resolve().parents[1] / "prompts" / "job_checks.md").read_text().split("\n## ")[1:]}
 COLLECT, CHECK, SETTLE = PROMPTS["COLLECT"], PROMPTS["CHECK"], PROMPTS["SETTLE"]
 
-CALLED_OFF = r"(postponed|cancell?ed|withdrawn)"
-# "has been cancelled" or "recruitment cancelled"; not "will be cancelled" or "a cancelled cheque".
-NOTICE = re.compile(rf"\b(is|are|was|were|has been|have been|had been|stands?)( hereby| now| since)? {CALLED_OFF}\b|"
-                    rf"\b(recruitment|advertisement|notification|examination|exam|drive|interview|walk-in) {CALLED_OFF}\b", re.I)
+
+def drop_called_off(bundle, flagged, differences):
+    """The models say whether a post is called off. An unsettled "yes" from either one holds it."""
+    held = []
+    for n, post in enumerate(bundle.get("posts", [])):
+        said = (n < len(flagged) and flagged[n]) or any(
+            yes(d.get("mine")) for d in differences if bits_of(bundle, d.get("path")) == ["posts", str(n), "called_off"])
+        value = post.pop("called_off", None)
+        if yes(value) or (said and str(value).lower() != "false"):
+            held.append(post)
+    bundle["posts"] = [x for x in bundle.get("posts", []) if x not in held]
+    return [x.get("postName") for x in held]
 
 
-def texts(value):
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, (dict, list)):
-        for item in value.values() if isinstance(value, dict) else value:
-            yield from texts(item)
-
-
-def is_called_off(post):
-    """The name says so in any wording; other text must state it as fact, not as a condition."""
-    if any(re.search(CALLED_OFF, str(post.get(k) or ""), re.I) for k in ("postName", "display_title")):
-        return True
-    return any(NOTICE.search(sentence) and not re.search(r"\b(if|unless|re-?scheduled)\b", sentence, re.I)
-               for text in texts(post) for sentence in re.split(r"(?<=[.;!?])\s+", text))
+def yes(value):
+    return str(value).lower() == "true"
 
 
 def process(item, section, args_today):
@@ -45,8 +40,8 @@ def process(item, section, args_today):
         got, _ = invoke(agy, codex, section + tail, evidence["runner_failures"])
         bundle = got["bundle"]
         evidence["sources"] = got.get("sources", {})
-        # Read before the check and settlement can reword the name and lose the warning.
-        flagged = [bool(re.search(r"postponed|cancell?ed|withdrawn", x.get("postName", ""), re.I)) for x in bundle.get("posts", [])]
+        # Read before the check and settlement can change it; the field must exist for the checker to correct it.
+        flagged = [yes(x.setdefault("called_off", False)) for x in bundle.get("posts", [])]
         review = CHECK + "\nSources used so far: " + json.dumps(evidence["sources"]) + "\nBundle:\n" + json.dumps(bundle, ensure_ascii=False)
         checked, _ = invoke(codex, agy, review, evidence["runner_failures"])
         evidence["differences"] = checked.get("differences", [])
@@ -74,9 +69,7 @@ def process(item, section, args_today):
                 except (KeyError, IndexError, ValueError, TypeError):
                     evidence.setdefault("unapplied", []).append(path)
         clean(bundle, item)
-        called_off = [x for n, x in enumerate(bundle.get("posts", [])) if (n < len(flagged) and flagged[n]) or is_called_off(x)]
-        evidence["held_posts"] = [x.get("postName") for x in called_off]
-        bundle["posts"] = [x for x in bundle.get("posts", []) if x not in called_off]
+        evidence["held_posts"] = drop_called_off(bundle, flagged, evidence["differences"])
         return bundle, evidence
     except Exception as e:
         evidence["runner_failures"].append(str(e))
