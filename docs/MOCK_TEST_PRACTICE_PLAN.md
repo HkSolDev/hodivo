@@ -45,17 +45,55 @@ minutes. Section time limits of full papers are ignored.
 
 ### Retry my mistakes
 
-- On the exam page and on history, for signed-in students. The count is shown
-  only on history, so opening an exam page reads nothing extra.
-- If no mistakes are left when the student starts, say so and create no attempt.
-- A mistake is a question whose latest answered attempt was wrong. A skip does
-  not clear it. A correct answer does.
-- Uses finished attempts only, and only questions still in the bank. Old stored
-  grades are not recalculated if an answer key was corrected later.
-- Takes up to the chosen count, untimed by default.
-- Count and start require sign-in and read only that student's attempts for that
-  exam. Past attempts are read from the replica; the sign-in check and saving
-  the new attempt still use Neon, as today.
+For signed-in students, across all finished attempts of one exam. It is separate
+from "Retry missed & skipped", which repeats one attempt and includes skips.
+
+**Rules**
+
+- A mistake is a question whose latest answered attempt was wrong.
+- One correct answer clears it. No streaks or review dates in the first version.
+- A skip changes nothing: it neither adds nor clears a mistake.
+- Only finished attempts count, and only questions still in the bank. The session
+  shows the current version of each question; old grades are not recalculated.
+- Order: the longest-standing mistakes first, so a capped session does not leave
+  old ones behind. Count 10 by default, capped to the number of mistakes.
+  Untimed by default.
+
+**Screens**
+
+- One page per exam, `/mock-tests/<examKey>/mistakes`: the number of mistakes,
+  a count choice and Start. It is `noindex` and needs a registry entry.
+- History links to it once per exam; the exam page links to it too. Neither
+  shows a count, so opening them reads nothing extra.
+- No mistakes left: say so and create no attempt. Signed out: ask to sign in.
+- The session is saved with the slug `mistakes`, so its title, resume and
+  "Practise again" stay separate from section practice.
+
+**Data**
+
+- No new table or migration. Read the student's finalized attempts for the exam,
+  newest first, selecting in SQL only each reviewed question's id and status
+  (the stored result also holds long explanations). For each question,
+  the first status that is not "skipped" wins. Do not reuse the 50-row history
+  query. Add a summary table only if this is measured to be slow.
+- The pure rule lives in `mock-practice.ts`, tested without a database.
+- Past attempts are read from the replica, so an answer given seconds ago may be
+  missing. The sign-in check and the new attempt still use Neon.
+- Count and start require sign-in and read only that student's attempts. The
+  count route is `private, no-store`.
+
+The chosen count is reduced to the number of mistakes; `checkPracticeCount`
+rejects a larger number, so it is not used to cap.
+
+**Reuse:** the create-attempt and sync-outbox transaction,
+`useStartAttempt`, `PillGroup`.
+
+**Ideas borrowed (no code copied):** the latest-attempt filter in
+[StudentQuiz](https://github.com/studentquiz/moodle-mod_studentquiz) (GPL) and
+the separate mistakes set in
+[Duolingo](https://blog.duolingo.com/guide-to-duolingo-practice-hub/).
+[Anki](https://docs.ankiweb.net/deck-options.html) repeats lapses on a schedule,
+which is left for later.
 
 ### Accuracy by section
 
@@ -169,6 +207,21 @@ src/lib/mock-practice.ts   pure rules: validate, pick questions, work out time
 - Reuse `ActionButton`, the `button`, `control-pill` and `badge` classes,
   `QuestionDiagram`, and the native `<dialog>` pattern in `sign-in-dialog.tsx`.
 - New components stay under 150 lines. No new dependencies.
+
+## Cleanup around mistake retry
+
+A review on 2026-12-29 found the setup, palette and results code tidy, and the
+older store and routes not.
+
+Before mistake retry, one small PR:
+
+- Fix the exam page text that still calls section and topic practice untimed.
+- Move the repeated question lookup, exam details and ownership checks in
+  `mock-test-db-attempts.ts` into shared functions.
+
+Later, each on its own: split that file (about 1,460 lines), give the mock
+routes one wrapper for method, sign-in and errors, and share one fetch and error
+helper between the player hooks.
 
 ## Delivery, one draft PR each
 
