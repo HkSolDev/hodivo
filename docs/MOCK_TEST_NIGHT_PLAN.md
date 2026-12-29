@@ -36,8 +36,8 @@ on the previous one.
 | #   | Stage                                                              | Writer (first choice)     | Review | Status  |
 | --- | ------------------------------------------------------------------ | ------------------------- | ------ | ------- |
 | 1   | Accuracy by section, "Practise this"                               | Claude Sonnet             | Gemini | Done    |
-| 2   | Speed: light start screen, one fetch, read only picked questions   | GPT-6.2 Sol (Codex)       | Gemini | Running |
-| 3   | Cleanup: shared store functions, route wrapper, fetch helper       | GPT-6.2 Sol               | Gemini |         |
+| 2   | Speed: light start screen, one fetch, read only picked questions   | GPT-6.2 Sol (Codex)       | Codex  | Checked |
+| 3   | Cleanup: shared store functions, route wrapper, fetch helper       | GPT-6.2 Sol               | Gemini | Running |
 | 4   | Retry my mistakes                                                  | GPT-6.2 Sol               | Gemini |         |
 | 5   | Design pass on all mock screens, after UI research                 | GPT-6.1 Terra             | Gemini |         |
 | 6   | Mark for review, five-minute warning                               | GPT-6.1 Terra             | Gemini |         |
@@ -69,3 +69,11 @@ Add one line per finished stage: pull request, what changed, what is unverified.
 
 - Stage 1: accuracy by section on every result screen. Unverified: real backend,
   production prefetch, screen reader, Back after "Practise again" in a browser.
+- Stage 2 (local worktree): [setup summaries](MOCK_TEST_DATA_CONTRACT.md#practice-setup-api)
+  reduced a seven-question paper from 3,859 to 1,514 JSON bytes. Starting ten
+  SSC CGL quantitative questions used to read 1,134 full rows. It now reads
+  237 IDs and sections, then ten full rows. Both measurements used local
+  PostgreSQL fixtures. A local production build with a synthetic backend
+  served three visits from one set read. After a withdrawal notification,
+  the next visit showed the missing-paper page. Live latency and CDN
+  invalidation remain unverified.

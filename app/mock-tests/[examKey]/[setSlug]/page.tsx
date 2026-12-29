@@ -74,18 +74,24 @@ export default async function MockTestPracticePage(props: {
   params: Promise<{ examKey: string; setSlug: string }>;
 }) {
   const { examKey, setSlug } = await props.params;
-  const { attemptId, from } = await props.searchParams;
-  const initialAttemptId = typeof attemptId === 'string' ? attemptId : null;
   await connection();
-  const { set, unavailable } = await fetchMockTestSet(examKey, setSlug);
+  const [{ set, unavailable }, signedIn, { attemptId, from }, exam] =
+    await Promise.all([
+      fetchMockTestSet(examKey, setSlug),
+      headers().then(hasSession),
+      props.searchParams,
+      setSlug.startsWith('section-')
+        ? fetchMockTestExamPage(examKey, 60)
+        : undefined,
+    ]);
+  const initialAttemptId = typeof attemptId === 'string' ? attemptId : null;
   if (unavailable) {
     throw new Error('Mock tests are temporarily unavailable');
   }
-  if (!set || set.questions.length === 0) {
+  if (!set || set.questionCount === 0) {
     notFound();
   }
 
-  const signedIn = await hasSession(await headers());
   if (!signedIn) {
     const nextPath = `/mock-tests/${encodeURIComponent(examKey)}/${encodeURIComponent(setSlug)}`;
     const resumePath = initialAttemptId
@@ -106,16 +112,8 @@ export default async function MockTestPracticePage(props: {
     const aboutLabel = [set.examName, stagePaperLabel]
       .filter(Boolean)
       .join(' ');
-    const sections = Array.from(
-      new Map(set.questions.map((q) => [q.sectionId, q.sectionLabel])).values(),
-    );
-    const topics = Array.from(
-      new Set(
-        set.questions
-          .map((q) => q.topicLabel)
-          .filter((label): label is string => Boolean(label)),
-      ),
-    ).slice(0, 12);
+    const sections = set.sections.map((section) => section.label);
+    const topics = set.topicLabels;
 
     const jsonLd = {
       '@context': 'https://schema.org',
@@ -287,12 +285,6 @@ export default async function MockTestPracticePage(props: {
     );
   }
 
-  // The setup form offers the exam's other sections; a topic keeps its own.
-  const examSections =
-    set.kind === 'section' || set.kind === 'practice'
-      ? (await fetchMockTestExamPage(examKey)).data?.sections
-      : undefined;
-
   return (
     <div className={paperStyles.page}>
       <MockTestPractice
@@ -300,7 +292,7 @@ export default async function MockTestPracticePage(props: {
         key={initialAttemptId ?? `${examKey}/${setSlug}/${String(from ?? '')}`}
         set={set}
         initialAttemptId={initialAttemptId}
-        examSections={examSections}
+        examSections={set.kind === 'section' ? exam?.data?.sections : undefined}
       />
     </div>
   );

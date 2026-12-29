@@ -21,22 +21,21 @@ import {
 import { pickSafeOptionalDiagramFields } from './mock-test-diagrams.js';
 import {
   formatMockTestLabel,
+  summarizeMockQuestions,
   gradeQuestionList,
   isMultiSelectQuestion,
   isNatQuestion,
   MockTestValidationError,
   resolveQuestionType,
   type AnswerMatchMode,
-  type ClientMockTestSet,
+  type MockTestSetSummary,
   type MockQuestionType,
   type MockTestAnswer,
   validateMockTestAnswer,
   type MockTestExamCatalogueItem,
   type MockTestExamPageData,
   type MockTestGradeResult,
-  type MockTestSectionSummary,
   type MockTestSourcePaperSummary,
-  type MockTestTopicSummary,
 } from './mock-tests.js';
 
 interface DbMockTestOption {
@@ -467,7 +466,7 @@ export function toSanitizedQuestion(
   };
 }
 
-export async function resolveDbSetQuestions(
+async function resolveQuestionPool(
   database: PrismaClient,
   examKey: string,
   setSlug: string,
@@ -485,21 +484,11 @@ export async function resolveDbSetQuestions(
         });
 
   if (exactSet) {
-    const setQuestionIds = exactSet.questionIds as string[];
-    const rows = await database.mockQuestion.findMany({
-      where: { id: { in: setQuestionIds } },
-    });
-    const byId = new Map(rows.map((row) => [row.id, toStoredQuestion(row)]));
-    const ordered = setQuestionIds
-      .map((id) => byId.get(id))
-      .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
-    return ordered.length > 0
-      ? {
-          baseSet: exactSet,
-          questions: ordered,
-          isTimedSet: Boolean(!exactSet.isCountOnly && exactSet.ruleVersionId),
-        }
-      : null;
+    return {
+      baseSet: exactSet,
+      where: { id: { in: exactSet.questionIds as string[] } },
+      isTimedSet: Boolean(!exactSet.isCountOnly && exactSet.ruleVersionId),
+    };
   }
 
   let filter: { section: string; topic?: string } | null = null;
@@ -532,20 +521,94 @@ export async function resolveDbSetQuestions(
   );
   if (allIds.length === 0) return null;
 
-  const rows = await database.mockQuestion.findMany({
-    where: {
-      id: { in: allIds },
-      ...filter,
-    },
-  });
-  const byId = new Map(rows.map((row) => [row.id, toStoredQuestion(row)]));
-  const ordered = allIds
-    .map((id) => byId.get(id))
-    .filter((q): q is DbMockTestStoredQuestion => Boolean(q));
+  return {
+    baseSet,
+    where: { id: { in: allIds }, ...filter },
+    isTimedSet: false,
+  };
+}
 
-  return ordered.length > 0
-    ? { baseSet, questions: ordered, isTimedSet: false }
-    : null;
+function inSetOrder<T extends { id: string }>(ids: string[], rows: T[]) {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((row): row is T => row !== undefined);
+}
+
+export async function resolveDbSetQuestions(
+  database: PrismaClient,
+  examKey: string,
+  setSlug: string,
+  practice?: { setup: PracticeSetup; ownerToken: string },
+) {
+  const pool = await resolveQuestionPool(database, examKey, setSlug);
+  if (!pool) return null;
+  const { baseSet, where, isTimedSet } = pool;
+  let ids = where.id.in;
+  let selected: { id: string; sectionId: string }[] | undefined;
+  if (practice) {
+    const { setup, ownerToken } = practice;
+    const [candidates, previous] = await Promise.all([
+      database.mockQuestion.findMany({
+        where: { ...where, section: where.section ?? { in: setup.sections } },
+        select: { id: true, section: true },
+      }),
+      database.mockTestAttempt.findMany({
+        where: { ownerToken, set: { examKey } },
+        select: { selections: true },
+      }),
+    ]);
+    if (where.topic && !candidates.length) return null;
+    const seen = new Set<string>();
+    for (const attempt of previous) {
+      for (const [id, value] of Object.entries(
+        attempt.selections as Record<string, MockTestAnswer>,
+      )) {
+        if (value?.length) seen.add(id);
+      }
+    }
+    selected = pickPracticeQuestions(
+      inSetOrder(ids, candidates).map((q) => ({
+        id: q.id,
+        sectionId: q.section,
+      })),
+      setup,
+      seen,
+    );
+    ids = selected.map((q) => q.id);
+  }
+  const rows = await database.mockQuestion.findMany({
+    where: { ...where, id: { in: ids } },
+  });
+  const questions = inSetOrder(ids, rows).map(toStoredQuestion);
+  // The replica may refresh between selection and taking the snapshot.
+  if (
+    selected?.some(
+      (q, i) =>
+        questions[i]?.id !== q.id || questions[i]?.sectionId !== q.sectionId,
+    )
+  ) {
+    throw new PracticeValidationError(
+      'Questions changed. Please choose practice settings again.',
+    );
+  }
+  if (!questions.length) return null;
+  return { baseSet, questions, isTimedSet };
+}
+
+async function questionMetadata(
+  database: PrismaClient,
+  where: { id: { in: string[] }; section?: string; topic?: string },
+) {
+  const rows = await database.mockQuestion.findMany({
+    where,
+    select: { id: true, section: true, topic: true },
+  });
+  return inSetOrder(where.id.in, rows).map((row) => ({
+    id: row.id,
+    sectionId: row.section,
+    topicId: row.topic,
+  }));
 }
 
 function parseExamRule(
@@ -769,34 +832,19 @@ export function createMockTestDbAttemptStore(
         setup ? (options?.readDatabase ?? database) : database,
         examKey,
         setup && !topic ? PRACTICE_SLUG : setSlug,
+        setup ? { setup, ownerToken } : undefined,
       );
       if (!resolved) return null;
 
-      let orderedQuestions = resolved.questions;
+      const orderedQuestions = resolved.questions;
       const paceRule = defaultMockTestRuleRegistry.latestVerified(examKey);
-      let durationSeconds = null;
-      if (setup) {
-        const previous = await (
-          options?.readDatabase ?? database
-        ).mockTestAttempt.findMany({
-          where: { ownerToken, set: { examKey } },
-          select: { selections: true },
-        });
-        const seen = new Set<string>();
-        for (const attempt of previous) {
-          for (const [id, value] of Object.entries(
-            attempt.selections as Record<string, MockTestAnswer>,
-          )) {
-            if (value?.length) seen.add(id);
-          }
-        }
-        orderedQuestions = pickPracticeQuestions(orderedQuestions, setup, seen);
-        durationSeconds = practiceDurationSeconds(
-          setup.time,
-          orderedQuestions.length,
-          practicePace(paceRule),
-        );
-      }
+      const durationSeconds = setup
+        ? practiceDurationSeconds(
+            setup.time,
+            orderedQuestions.length,
+            practicePace(paceRule),
+          )
+        : null;
 
       const targetQuestionIds = orderedQuestions.map((q) => q.id);
       const ruleRow =
@@ -1247,47 +1295,17 @@ export function createMockTestDbAttemptStore(
       const allIds = Array.from(
         new Set(sets.flatMap((s) => s.questionIds as string[])),
       );
-      const rows = await database.mockQuestion.findMany({
-        where: { id: { in: allIds } },
-        select: {
-          id: true,
-          section: true,
-          topic: true,
-        },
+      const orderedQuestions = await questionMetadata(database, {
+        id: { in: allIds },
       });
-      const byId = new Map(rows.map((r) => [r.id, r]));
-      const orderedQuestions = allIds
-        .map((id) => byId.get(id))
-        .filter((q): q is (typeof rows)[number] => Boolean(q));
-
       if (orderedQuestions.length === 0) return null;
-
-      const sectionCounts = new Map<string, number>();
-      const topicCounts = new Map<
-        string,
-        { sectionId: string; topicId: string; count: number }
-      >();
-
-      for (const q of orderedQuestions) {
-        sectionCounts.set(q.section, (sectionCounts.get(q.section) ?? 0) + 1);
-        if (q.topic) {
-          const key = `${q.section}--${q.topic}`;
-          const prev = topicCounts.get(key);
-          if (prev) {
-            prev.count += 1;
-          } else {
-            topicCounts.set(key, {
-              sectionId: q.section,
-              topicId: q.topic,
-              count: 1,
-            });
-          }
-        }
-      }
+      const availableIds = new Set(orderedQuestions.map((q) => q.id));
 
       const sourcePapers: MockTestSourcePaperSummary[] = sets
         .map((s) => {
-          const ids = (s.questionIds as string[]).filter((id) => byId.has(id));
+          const ids = (s.questionIds as string[]).filter((id) =>
+            availableIds.has(id),
+          );
           const setMeta = SET_SOURCE_METADATA[`${s.examKey}:${s.setSlug}`];
           const rule = !s.isCountOnly ? parseExamRule(s.ruleVersion) : null;
           return {
@@ -1311,26 +1329,6 @@ export function createMockTestDbAttemptStore(
         })
         .filter((p) => p.questionCount > 0);
 
-      const sections: MockTestSectionSummary[] = Array.from(
-        sectionCounts.entries(),
-      ).map(([sectionId, questionCount]) => ({
-        sectionId,
-        label: formatMockTestLabel(sectionId),
-        setSlug: `section-${sectionId}`,
-        questionCount,
-      }));
-
-      const topics: MockTestTopicSummary[] = Array.from(
-        topicCounts.values(),
-      ).map(({ sectionId, topicId, count }) => ({
-        sectionId,
-        sectionLabel: formatMockTestLabel(sectionId),
-        topicId,
-        label: formatMockTestLabel(topicId),
-        setSlug: `topic-${sectionId}--${topicId}`,
-        questionCount: count,
-      }));
-
       return {
         exam: {
           groupId: meta.groupId,
@@ -1340,8 +1338,7 @@ export function createMockTestDbAttemptStore(
           examFullName: meta.examFullName,
         },
         sourcePapers,
-        sections,
-        topics,
+        ...summarizeMockQuestions(orderedQuestions),
         totalQuestions: orderedQuestions.length,
       };
     },
@@ -1349,9 +1346,12 @@ export function createMockTestDbAttemptStore(
     async getSetForClient(
       examKey: string,
       setSlug: string,
-    ): Promise<ClientMockTestSet | null> {
-      const resolved = await resolveDbSetQuestions(database, examKey, setSlug);
-      if (!resolved || resolved.questions.length === 0) return null;
+    ): Promise<MockTestSetSummary | null> {
+      const resolved = await resolveQuestionPool(database, examKey, setSlug);
+      if (!resolved) return null;
+      const questions = await questionMetadata(database, resolved.where);
+      if (!questions.length) return null;
+      const { sections, topics } = summarizeMockQuestions(questions);
 
       const meta = EXAM_CATALOGUE_METADATA[examKey] ?? {
         groupId: 'general',
@@ -1378,7 +1378,7 @@ export function createMockTestDbAttemptStore(
           : null;
       const rule = parseExamRule(ruleRow);
 
-      let kind: ClientMockTestSet['kind'] = 'source-paper';
+      let kind: MockTestSetSummary['kind'] = 'source-paper';
       let title = resolved.baseSet.title;
       if (setSlug !== resolved.baseSet.setSlug) {
         kind =
@@ -1387,7 +1387,7 @@ export function createMockTestDbAttemptStore(
             : setSlug.startsWith('section-')
               ? 'section'
               : 'topic';
-        title = practiceTitle(examKey, setSlug, resolved.questions);
+        title = practiceTitle(examKey, setSlug, questions);
       }
 
       const timedGroups = rule?.timedGroups?.map((g) => ({
@@ -1414,40 +1414,15 @@ export function createMockTestDbAttemptStore(
         verificationStatus:
           setMeta?.verificationStatus ?? meta.verificationStatus,
         previewNote: formatRulePreviewNote(rule),
-        questionCount: resolved.questions.length,
+        questionCount: questions.length,
         paceSeconds: practicePace(
           defaultMockTestRuleRegistry.latestVerified(examKey),
         ),
-        questions: resolved.questions.map((q) => {
-          if (isNatQuestion(q)) {
-            return {
-              questionType: 'nat' as const,
-              id: q.id,
-              sourcePaperId: q.sourcePaperId,
-              sourceQuestionNumber: q.sourceQuestionNumber,
-              sectionId: q.sectionId,
-              sectionLabel: formatMockTestLabel(q.sectionId),
-              topicId: q.topicId,
-              topicLabel: formatMockTestLabel(q.topicId),
-              prompt: q.prompt,
-              ...pickSafeOptionalDiagramFields(q),
-              options: [],
-            };
-          }
-          return {
-            id: q.id,
-            sourcePaperId: q.sourcePaperId,
-            sourceQuestionNumber: q.sourceQuestionNumber,
-            sectionId: q.sectionId,
-            sectionLabel: formatMockTestLabel(q.sectionId),
-            topicId: q.topicId,
-            topicLabel: formatMockTestLabel(q.topicId),
-            prompt: q.prompt,
-            ...pickSafeOptionalDiagramFields(q),
-            options: q.options.map(sanitizeOption),
-            ...(isMultiSelectQuestion(q) ? { allowsMultiple: true } : {}),
-          };
-        }),
+        sections,
+        topicLabels: [...new Set(topics.map((topic) => topic.label))].slice(
+          0,
+          12,
+        ),
         isTimed: Boolean(rule),
         ruleVersionId: rule?.id ?? null,
         ruleLabel: rule?.version ?? null,

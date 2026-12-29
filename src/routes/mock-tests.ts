@@ -13,6 +13,7 @@ import {
 } from '../lib/mock-tests.js';
 import { createMockTestDbAttemptStore } from '../lib/mock-test-db-attempts.js';
 
+const PUBLIC_CACHE = 'public, max-age=60';
 const SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
 
 function isOptionId(value: unknown): value is string {
@@ -122,7 +123,7 @@ export function registerMockTestRoutes(
   const sessionGuard = auth
     ? requireSession(auth)
     : async (_request: FastifyRequest, reply: FastifyReply) =>
-        reply.code(503).send({
+        reply.header('Cache-Control', 'no-store').code(503).send({
           error: 'Sign-in is temporarily unavailable. Please try again later.',
         });
 
@@ -131,7 +132,7 @@ export function registerMockTestRoutes(
     if (request.method !== 'GET') return methodNotAllowed(reply, 'GET');
     try {
       const exams = await readStore.getCatalogue();
-      return reply.code(200).send({ exams });
+      return reply.header('Cache-Control', PUBLIC_CACHE).send({ exams });
     } catch {
       return reply
         .code(503)
@@ -172,7 +173,7 @@ export function registerMockTestRoutes(
         const examPage = await readStore.getExamPage(examKey);
         if (!examPage)
           return reply.code(404).send({ error: 'Exam not found.' });
-        return reply.code(200).send(examPage);
+        return reply.header('Cache-Control', PUBLIC_CACHE).send(examPage);
       } catch {
         return reply
           .code(503)
@@ -194,7 +195,7 @@ export function registerMockTestRoutes(
         const set = await readStore.getSetForClient(examKey, setSlug);
         if (!set)
           return reply.code(404).send({ error: 'Mock test not found.' });
-        return reply.code(200).send(set);
+        return reply.header('Cache-Control', PUBLIC_CACHE).send(set);
       } catch {
         return reply
           .code(503)

@@ -1,11 +1,16 @@
+import { cache } from 'react';
 import type {
-  ClientMockTestSet,
+  MockTestSetSummary,
   MockTestExamCatalogueItem,
   MockTestExamPageData,
 } from '../../src/lib/mock-tests';
-import { formatMockTestSeoTitle } from '../../src/lib/mock-test-display';
+import {
+  formatMockTestSeoTitle,
+  type MockTestSeoTitleInput,
+} from '../../src/lib/mock-test-display';
 
 export const MOCK_TESTS_REVALIDATE_SECONDS = 21600;
+export const ALL_MOCK_TEST_SETS_TAG = 'mock-sets:all';
 
 function backendBaseUrl(): string {
   return process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
@@ -28,14 +33,26 @@ export async function fetchMockTestCatalogue(): Promise<{
   }
 }
 
-export async function fetchMockTestExamPage(examKey: string): Promise<{
+export function mockTestSetsTag(examKey: string) {
+  return `mock-sets:${examKey}`;
+}
+
+export async function fetchMockTestExamPage(
+  examKey: string,
+  revalidate = MOCK_TESTS_REVALIDATE_SECONDS,
+): Promise<{
   data: MockTestExamPageData | null;
   unavailable?: boolean;
 }> {
   try {
     const res = await fetch(
       `${backendBaseUrl()}/api/mock-tests/${encodeURIComponent(examKey)}`,
-      { next: { revalidate: MOCK_TESTS_REVALIDATE_SECONDS } },
+      {
+        next: {
+          revalidate,
+          tags: [ALL_MOCK_TEST_SETS_TAG, mockTestSetsTag(examKey)],
+        },
+      },
     );
     if (res.status === 404) return { data: null };
     if (!res.ok) return { data: null, unavailable: true };
@@ -46,26 +63,31 @@ export async function fetchMockTestExamPage(examKey: string): Promise<{
   }
 }
 
-export async function fetchMockTestSet(
+export const fetchMockTestSet = cache(async function (
   examKey: string,
   setSlug: string,
 ): Promise<{
-  set: ClientMockTestSet | null;
+  set: MockTestSetSummary | null;
   unavailable?: boolean;
 }> {
   try {
     const res = await fetch(
       `${backendBaseUrl()}/api/mock-tests/${encodeURIComponent(examKey)}/${encodeURIComponent(setSlug)}`,
-      { cache: 'no-store' },
+      {
+        next: {
+          revalidate: 60,
+          tags: [ALL_MOCK_TEST_SETS_TAG, mockTestSetsTag(examKey)],
+        },
+      },
     );
     if (res.status === 404) return { set: null };
     if (!res.ok) return { set: null, unavailable: true };
-    const set = (await res.json()) as ClientMockTestSet;
+    const set = (await res.json()) as MockTestSetSummary;
     return { set };
   } catch {
     return { set: null, unavailable: true };
   }
-}
+});
 
 export async function proxyMockTestBackendRequest(
   request: Request,
@@ -93,7 +115,7 @@ export async function proxyMockTestBackendRequest(
   } catch {
     return Response.json(
       { error: 'Mock test service is temporarily unavailable.' },
-      { status: 503 },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }
 
@@ -109,6 +131,6 @@ export async function proxyMockTestBackendRequest(
   });
 }
 
-export function mockTestSetSeoTitle(set: ClientMockTestSet): string {
+export function mockTestSetSeoTitle(set: MockTestSeoTitleInput): string {
   return formatMockTestSeoTitle(set);
 }

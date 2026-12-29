@@ -4,7 +4,10 @@ import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import styles from './palette/palette.module.css';
 import { PaletteTrigger, QuestionPalette } from './palette/question-palette';
-import type { ClientMockTestSet } from '../../src/lib/mock-tests';
+import type {
+  ClientMockTestSet,
+  MockTestSetSummary,
+} from '../../src/lib/mock-tests';
 import { useAttemptState } from './player/use-attempt-state';
 import { useResumeAttempt } from './player/use-resume-attempt';
 import { useAttemptTimer } from './player/use-attempt-timer';
@@ -26,14 +29,15 @@ export {
 } from './results/results-view';
 
 export function MockTestPractice({
-  set,
+  set: summary,
   initialAttemptId,
   examSections,
 }: {
-  set: ClientMockTestSet;
+  set: ClientMockTestSet | MockTestSetSummary;
   initialAttemptId?: string | null;
   examSections?: readonly SectionChoice[];
 }) {
+  const set = 'questions' in summary ? summary : { ...summary, questions: [] };
   const dialog = React.useRef<HTMLDialogElement>(null);
   // Back restores the first render's props, so the address is checked too.
   // Read once: starting an attempt rewrites the address while mounted.
@@ -47,7 +51,9 @@ export function MockTestPractice({
   const questions = useQuestions(set, state, timer.activeGroup);
   const saving = useAnswerSaving(set, state);
   const handleSubmit = useSubmitAttempt(set, state, questions, saving, timer);
-  const sections = examSections ?? sectionsOf(set.questions);
+  const ownSections =
+    'sections' in summary ? summary.sections : sectionsOf(summary.questions);
+  const sections = examSections ?? ownSections;
   const { handleRetryMissed, handlePracticeAgain, handleRestart } =
     useStartAttempt(set, state, saving.clearAllNatTimers, sections);
   const { result, attemptQuestions, isTimedMode, starting, retryError } = state;
@@ -83,7 +89,7 @@ export function MockTestPractice({
   if (!state.attemptId) {
     return (
       <StartScreen
-        set={set}
+        set={summary}
         sections={sections}
         isTimedMode={isTimedMode}
         starting={starting}
