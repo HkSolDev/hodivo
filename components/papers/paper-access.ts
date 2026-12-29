@@ -1,5 +1,6 @@
 // Who may be sent a paper PDF, and how often. Server only: the PDF routes call
 // this before fetching anything.
+import { fetchSession } from '../../lib/auth/server-session';
 import { createRateLimiter } from '../../src/lib/rate-limit';
 import { visitorIp } from '../../src/lib/visitor-ip';
 
@@ -30,18 +31,7 @@ async function isSignedIn(request: Request): Promise<boolean> {
   const cookie = request.headers.get('cookie');
   if (!cookie) return false;
   if ((signedInUntil.get(cookie) ?? 0) > Date.now()) return true;
-  const backend = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-  const visitor = request.headers.get('cf-connecting-ip');
-  const response = await fetch(`${backend}/api/auth/get-session`, {
-    headers: {
-      cookie,
-      // So the API limits this visitor, not the frontend as a whole.
-      ...(visitor ? { 'cf-connecting-ip': visitor } : {}),
-    },
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(5000),
-  });
+  const response = await fetchSession(request.headers);
   // The API answers 401 when there is no session.
   if (response.status === 401) return false;
   if (!response.ok) throw new Error('Sign-in check failed');
