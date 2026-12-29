@@ -373,6 +373,13 @@ export async function fetchExamUpdates(
     if (!response.ok) return undefined;
     const body: unknown = await response.json();
     if (!isRecord(body) || !Array.isArray(body.items)) return undefined;
+    // An unusable cursor would silently cut the sitemap's archive short.
+    if (
+      options.includeArchived &&
+      body.nextCursor !== null &&
+      (typeof body.nextCursor !== 'string' || !body.nextCursor.trim())
+    )
+      return undefined;
     return {
       items: body.items.filter(isSummary),
       nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
