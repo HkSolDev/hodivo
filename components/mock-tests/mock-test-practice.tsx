@@ -15,6 +15,8 @@ import { AttemptHeader } from './player/attempt-header';
 import { QuestionCard } from './player/question-card';
 import { SubmitBar } from './player/submit-bar';
 import { MockTestResultsView } from './results/results-view';
+import { StartScreen } from './setup/start-screen';
+import { sectionsOf, type SectionChoice } from './setup/setup-choices';
 
 export {
   MockTestResultsView,
@@ -25,9 +27,11 @@ export {
 export function MockTestPractice({
   set,
   initialAttemptId,
+  examSections,
 }: {
   set: ClientMockTestSet;
   initialAttemptId?: string | null;
+  examSections?: readonly SectionChoice[];
 }) {
   const dialog = React.useRef<HTMLDialogElement>(null);
   const state = useAttemptState(set, initialAttemptId);
@@ -36,13 +40,12 @@ export function MockTestPractice({
   const questions = useQuestions(set, state, timer.activeGroup);
   const saving = useAnswerSaving(set, state);
   const handleSubmit = useSubmitAttempt(set, state, questions, saving, timer);
-  const { handleRetryMissed, handlePracticeAgain } = useStartAttempt(
-    set,
-    state,
-    saving.clearAllNatTimers,
-  );
+  const sections = examSections ?? sectionsOf(set.questions);
+  const { handleRetryMissed, handlePracticeAgain, handleRestart } =
+    useStartAttempt(set, state, saving.clearAllNatTimers, sections);
   const { result, attemptQuestions, isTimedMode, starting, retryError } = state;
   const { currentQuestion, activeQuestions } = questions;
+  const title = state.attemptTitle ?? set.title;
 
   if (state.resuming) return <p role="status">Loading your attempt…</p>;
   if (state.resumeError) {
@@ -61,36 +64,24 @@ export function MockTestPractice({
         resultHeadingRef={state.resultHeadingRef}
         missedFirst={state.missedFirst}
         retryError={retryError}
+        starting={starting}
         onChangeMissedFirst={state.setMissedFirst}
         onRetryMissed={() => void handleRetryMissed()}
-        onPracticeAgain={() => void handlePracticeAgain()}
+        onPracticeAgain={() => void handleRestart()}
       />
     );
   }
 
   if (!state.attemptId) {
     return (
-      <section>
-        <h1>{set.title}</h1>
-        <p>
-          {set.questionCount}{' '}
-          {set.questionCount === 1 ? 'question' : 'questions'}
-          {isTimedMode ? ' · Timed paper' : ' · Untimed practice'}
-        </p>
-        <button
-          type="button"
-          className="button button-primary"
-          disabled={starting}
-          onClick={() => void handlePracticeAgain()}
-        >
-          {starting
-            ? 'Starting…'
-            : isTimedMode
-              ? 'Start timed paper'
-              : 'Start practice'}
-        </button>
-        {retryError && <p role="alert">{retryError}</p>}
-      </section>
+      <StartScreen
+        set={set}
+        sections={sections}
+        isTimedMode={isTimedMode}
+        starting={starting}
+        error={retryError}
+        onStart={(setup) => void handlePracticeAgain(setup)}
+      />
     );
   }
 
@@ -98,9 +89,9 @@ export function MockTestPractice({
   const current = Math.min(state.currentIndex + 1, activeQuestions.length);
 
   return (
-    <form onSubmit={handleSubmit} aria-label={set.title}>
+    <form onSubmit={handleSubmit} aria-label={title}>
       <AttemptHeader
-        set={set}
+        set={{ ...set, title }}
         state={state}
         questions={questions}
         timer={timer}

@@ -84,7 +84,7 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 - For virtual section and topic sets, `setId` references the base paper and `practiceSlug` stores the chosen URL slug. History, resume, results and retries use the saved slug. Null retains the linked paper identity for old rows and exact papers.
 - Start and resume return sanitized question snapshots with section and topic labels. Resume returns `isRetry` from the prior attempt link. An untimed deadline alone does not identify a retry.
 - An optional `durationSeconds` sets one overall deadline from the saved start time. Null uses the exam rule, including group locks. Practice stays count-only and may be timed. Retries start untimed. Saving stops at the deadline and overall submissions retain the existing five-second grace.
-- The worker and ID-based backfill copy these columns and nullable `markedQuestionIds`. No marking endpoint or setup control is exposed yet.
+- The worker and ID-based backfill copy these columns and nullable `markedQuestionIds`. No marking endpoint is exposed yet.
 
 ### Practice setup API
 
@@ -93,8 +93,9 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 | `POST /api/mock-tests/:examKey/:setSlug/start` | No body: as before. Body `{ sections, count, time }` on a `section-*`, `topic-*` or `practice` slug: the server picks unseen questions first, then random. `count` is a whole number up to the pool or `all`; `time` is `none`, `pace` or 1 to 240 minutes. Client question ids are rejected. Invalid or empty selections and unavailable pace are a 400. |
 | `GET /api/mock-tests/:examKey/practice`        | The exam's whole practice pool, without answers.                                                                                                                                                                                                                                                                                                          |
 
-- A session built from a body is saved with `practiceSlug` `practice` and no rule version, so it never gets exam marks or section locks. No real set may use the slug `practice`; importers reject it.
-- Start and resume return `title`, `questionCount`, `durationSeconds` and `paceAvailable`.
+- A session built from a body is saved with `practiceSlug` `practice` (a `topic-*` slug keeps its own) and no rule version, so it never gets exam marks or section locks. No real set may use the slug `practice`; importers reject it.
+- Retry returns `title` with the retried count. Start and resume return `title`, `questionCount`, `durationSeconds` and `paceAvailable`.
+- `GET /api/mock-tests/:examKey/:setSlug` returns `paceSeconds` (seconds per question, or null) so the setup form can show the time before starting. Section counts for the form come from `GET /api/mock-tests/:examKey`.
 - Exam pace is the newest verified rule file's `overallDurationSeconds / totalQuestions`, times the question count, rounded once. Without a verified rule or `totalQuestions` it is unavailable. `totalQuestions` does not affect scoring, so it is ignored by the rule immutability check.
 
 ### Which rule applies (decided 2026-12-16)

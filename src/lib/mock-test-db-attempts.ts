@@ -794,7 +794,7 @@ export function createMockTestDbAttemptStore(
         durationSeconds = practiceDurationSeconds(
           setup.time,
           orderedQuestions.length,
-          paceRule,
+          practicePace(paceRule),
         );
       }
 
@@ -818,11 +818,13 @@ export function createMockTestDbAttemptStore(
         const attempt = await tx.mockTestAttempt.create({
           data: {
             setId: resolved.baseSet.id,
-            practiceSlug: setup
-              ? PRACTICE_SLUG
-              : setSlug === resolved.baseSet.setSlug
-                ? null
-                : setSlug,
+            // A topic keeps its own slug so history and titles keep the topic.
+            practiceSlug:
+              setup && !topic
+                ? PRACTICE_SLUG
+                : setSlug === resolved.baseSet.setSlug
+                  ? null
+                  : setSlug,
             durationSeconds,
             ownerToken: input.ownerToken,
             questionIds: targetQuestionIds,
@@ -1075,7 +1077,11 @@ export function createMockTestDbAttemptStore(
       ownerToken: string;
       examKey: string;
       setSlug: string;
-    }): Promise<{ attemptId: string; questionIds: string[] } | null> {
+    }): Promise<{
+      attemptId: string;
+      title: string;
+      questionIds: string[];
+    } | null> {
       const prior = await database.mockTestAttempt.findUnique({
         where: { id: input.priorAttemptId },
         include: { set: true },
@@ -1137,6 +1143,7 @@ export function createMockTestDbAttemptStore(
 
       return {
         attemptId: created.id,
+        title: attemptSet({ ...created, set: prior.set }).title,
         questionIds: retryQuestionIds,
       };
     },
@@ -1408,9 +1415,9 @@ export function createMockTestDbAttemptStore(
           setMeta?.verificationStatus ?? meta.verificationStatus,
         previewNote: formatRulePreviewNote(rule),
         questionCount: resolved.questions.length,
-        paceAvailable:
-          practicePace(defaultMockTestRuleRegistry.latestVerified(examKey)) !==
-          null,
+        paceSeconds: practicePace(
+          defaultMockTestRuleRegistry.latestVerified(examKey),
+        ),
         questions: resolved.questions.map((q) => {
           if (isNatQuestion(q)) {
             return {

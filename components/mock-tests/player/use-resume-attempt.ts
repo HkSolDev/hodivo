@@ -8,6 +8,8 @@ import type {
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
 import type { MockTestDisplayResult } from '../results/results-view';
 import { isNatQuestion } from '../../../src/lib/mock-test-nat';
+import { practiceSetupOf } from '../../../src/lib/mock-practice';
+import { parseStoredChoice, readStoredChoice } from '../setup/setup-choices';
 
 export function useResumeAttempt(
   set: ClientMockTestSet,
@@ -28,6 +30,8 @@ export function useResumeAttempt(
     setClockOffsetMs,
     setNowMs,
     setIsRetryAttempt,
+    setAttemptTitle,
+    setPracticeSetup,
   } = state;
 
   useEffect(() => {
@@ -50,6 +54,8 @@ export function useResumeAttempt(
           groupWindows?: TimedGroupWindow[];
           deadlineAtMs?: number | null;
           serverNowMs?: number;
+          title?: string;
+          durationSeconds?: number | null;
         };
       })
       .then((data) => {
@@ -62,6 +68,20 @@ export function useResumeAttempt(
           setIsRetryAttempt(data.isRetry === true);
         }
         if (data.questions) setAttemptQuestions(data.questions);
+        if (data.title) setAttemptTitle(data.title);
+        if (set.kind !== 'source-paper' && data.questions) {
+          const saved = practiceSetupOf(
+            data.questions,
+            data.durationSeconds ?? null,
+            set.paceSeconds ?? null,
+          );
+          // A retry holds only the missed questions, so prefer the last choice.
+          setPracticeSetup(
+            data.isRetry
+              ? { ...saved, ...parseStoredChoice(readStoredChoice()) }
+              : saved,
+          );
+        }
         if (data.selections) {
           setAnswers(data.selections);
           const resumeQuestions = data.questions ?? set.questions;

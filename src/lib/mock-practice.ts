@@ -68,19 +68,67 @@ export function practicePace(rule: ExamRuleVersion | null): number | null {
   return rule.overallDurationSeconds / rule.totalQuestions;
 }
 
+// Takes seconds per question, not the rule, so the browser shows the same sum.
 export function practiceDurationSeconds(
   time: PracticeSetup['time'],
   count: number,
-  rule: ExamRuleVersion | null,
+  pace: number | null,
 ): number | null {
   if (time === 'none') return null;
   if (time !== 'pace') return time * 60;
-  const pace = practicePace(rule);
   if (pace === null)
     throw new PracticeValidationError(
       'Exam pace is unavailable for this exam.',
     );
   return Math.round(pace * count);
+}
+
+export function checkPracticeCount(
+  count: PracticeSetup['count'],
+  poolSize: number,
+): void {
+  if (count !== 'all' && count > poolSize)
+    throw new PracticeValidationError(`Choose at most ${poolSize} questions.`);
+}
+
+/** The choices behind a saved session, which does not store them itself. */
+export function practiceSetupOf(
+  questions: readonly { sectionId: string }[],
+  durationSeconds: number | null,
+  pace: number | null,
+): PracticeSetup {
+  const count = questions.length;
+  return {
+    sections: [...new Set(questions.map((q) => q.sectionId))],
+    count,
+    time:
+      durationSeconds === null
+        ? 'none'
+        : pace !== null && durationSeconds === Math.round(pace * count)
+          ? 'pace'
+          : Math.min(
+              MAX_PRACTICE_MINUTES,
+              Math.max(1, Math.round(durationSeconds / 60)),
+            ),
+  };
+}
+
+/** Old choices may ask for more than the bank or the exam rule now offers. */
+export function fitPracticeSetup(
+  setup: PracticeSetup,
+  sections: readonly { sectionId: string; questionCount: number }[],
+  pace: number | null,
+): PracticeSetup {
+  const chosen = sections.filter((s) => setup.sections.includes(s.sectionId));
+  const pool = chosen.reduce((sum, s) => sum + s.questionCount, 0);
+  return {
+    sections: setup.sections,
+    count:
+      setup.count !== 'all' && chosen.length === setup.sections.length
+        ? Math.min(setup.count, pool)
+        : setup.count,
+    time: setup.time === 'pace' && pace === null ? 'none' : setup.time,
+  };
 }
 
 export function pickPracticeQuestions<
@@ -101,11 +149,8 @@ export function pickPracticeQuestions<
       'Choose existing sections with questions.',
     );
   }
+  checkPracticeCount(setup.count, pool.length);
   const count = setup.count === 'all' ? pool.length : setup.count;
-  if (count > pool.length)
-    throw new PracticeValidationError(
-      `Choose at most ${pool.length} questions.`,
-    );
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];

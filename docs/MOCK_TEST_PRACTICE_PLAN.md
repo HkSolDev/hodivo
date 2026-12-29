@@ -1,8 +1,8 @@
 # Mock test practice plan
 
 Status: the player split, palette, attempt columns and fixes 1, 2, 3, 4 and 6
-are live (2026-12-29). The server side of practice setup (PR 4) is built, not
-yet merged. The setup form and the three additions are not built. Marking and
+are live (2026-12-29). Practice setup (PR 4 server, PR 5 form and "Practise
+again") is built, not yet merged. The three additions are not built. Marking and
 cross-tab conflicts are pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
@@ -138,7 +138,8 @@ One additive migration on `MockTestAttempt`, all optional:
   never sends question ids. With no body it behaves as today.
 - An empty selection is an error. Today an empty id list means "the whole pool".
 - Custom and mistake sessions use one fixed slug, `practice`, per exam (slugs
-  may not contain dots). Resume loads the saved attempt by its id, so it works
+  may not contain dots). A topic setup is the exception: it keeps its topic slug
+  so history, title and "Practise again" keep the topic. Resume loads the saved attempt by its id, so it works
   after the bank changes. The title is built from the saved snapshots.
 - The question pool and past answers are read from the replica, so "unseen
   first" is best effort: an answer given seconds ago may repeat.
@@ -149,6 +150,9 @@ One additive migration on `MockTestAttempt`, all optional:
 - Code shared with the browser must not import runtime values from
   `mock-tests.ts` or `mock-test-rules.ts`; both read files with `node:fs`.
 - No migration is needed.
+- "Practise again" reuses the started choices. After a reload they are read from
+  the saved attempt, so a ticked section that got no question is not restored; a
+  resumed retry takes the remembered count and time.
 
 ```text
 components/mock-tests/

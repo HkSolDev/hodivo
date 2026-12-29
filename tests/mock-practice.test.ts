@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  fitPracticeSetup,
   parsePracticeSetup,
+  practicePace,
+  practiceSetupOf,
   pickPracticeQuestions,
   practiceDurationSeconds,
 } from '../src/lib/mock-practice';
@@ -94,12 +97,12 @@ test('pace uses verified source totals, rounds once and ignores section quotas',
   }
   const epfo = defaultMockTestRuleRegistry.latestVerified('upsc-epfo');
   assert.ok(epfo);
-  assert.equal(practiceDurationSeconds('pace', 10, epfo), 600);
+  assert.equal(practiceDurationSeconds('pace', 10, practicePace(epfo)), 600);
   assert.equal(
     practiceDurationSeconds(
       'pace',
       10,
-      defaultMockTestRuleRegistry.latestVerified('gate-ee'),
+      practicePace(defaultMockTestRuleRegistry.latestVerified('gate-ee')),
     ),
     1662,
   );
@@ -110,7 +113,7 @@ test('pace uses verified source totals, rounds once and ignores section quotas',
     { ...epfo, totalQuestions: undefined },
     { ...epfo, verificationStatus: 'pending' as const },
   ]) {
-    assert.throws(() => practiceDurationSeconds('pace', 1, rule));
+    assert.throws(() => practiceDurationSeconds('pace', 1, practicePace(rule)));
   }
 });
 
@@ -138,4 +141,39 @@ test('an oversized section list is rejected before any read', () => {
   assert.throws(() =>
     parsePracticeSetup({ sections, count: 10, time: 'none' }),
   );
+});
+
+test('a saved session gives back its own choices', () => {
+  const taken = [
+    { sectionId: 'math' },
+    { sectionId: 'english' },
+    { sectionId: 'math' },
+  ];
+  const of = (duration: number | null, pace: number | null) =>
+    practiceSetupOf(taken, duration, pace);
+  assert.deepEqual(of(null, 54), {
+    sections: ['math', 'english'],
+    count: 3,
+    time: 'none',
+  });
+  assert.equal(of(162, 54).time, 'pace');
+  assert.equal(of(300, 54).time, 5);
+  assert.equal(of(162, null).time, 3);
+});
+
+test('choices are trimmed to what the bank and the exam still offer', () => {
+  const sections = [{ sectionId: 'math', questionCount: 4 }];
+  const stale = {
+    sections: ['math'],
+    count: 25,
+    time: 'pace',
+  } as const;
+  const choice = { ...stale, sections: [...stale.sections] };
+  assert.deepEqual(fitPracticeSetup(choice, sections, null), {
+    sections: ['math'],
+    count: 4,
+    time: 'none',
+  });
+  assert.equal(fitPracticeSetup(choice, [], 60).count, 25);
+  assert.equal(fitPracticeSetup(choice, [], 60).time, 'pace');
 });

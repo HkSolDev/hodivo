@@ -3,12 +3,18 @@ import type {
   ClientMockTestSet,
   ClientMockQuestion,
 } from '../../../src/lib/mock-tests';
+import {
+  fitPracticeSetup,
+  type PracticeSetup,
+} from '../../../src/lib/mock-practice';
+import type { SectionChoice } from '../setup/setup-choices';
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
 
 export function useStartAttempt(
   set: ClientMockTestSet,
   state: AttemptState,
   clearAllNatTimers: () => void,
+  sections: readonly SectionChoice[] = [],
 ) {
   const {
     attemptId,
@@ -32,6 +38,8 @@ export function useStartAttempt(
     setNowMs,
     autoSubmittedRef,
     setIsRetryAttempt,
+    setAttemptTitle,
+    setPracticeSetup,
   } = state;
 
   const startFreshAttempt = (
@@ -42,11 +50,13 @@ export function useStartAttempt(
       nextGroupWindows?: TimedGroupWindow[];
       nextDeadlineAtMs?: number | null;
       serverNowMs?: number;
+      title?: string;
     },
   ) => {
     autoSubmittedRef.current = false;
     clearAllNatTimers();
     setAttemptId(nextAttemptId);
+    if (options?.title) setAttemptTitle(options.title);
     setActiveIds(questionIds);
     setCurrentIndex(0);
     setAnswers({});
@@ -76,6 +86,9 @@ export function useStartAttempt(
       setRetryError('Cannot start retry: missing server attempt ID.');
       return;
     }
+    if (startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
     setRetryError(null);
     try {
       const response = await fetch(
@@ -95,16 +108,24 @@ export function useStartAttempt(
       const data = (await response.json()) as {
         attemptId: string;
         questionIds: string[];
+        title?: string;
       };
-      startFreshAttempt(data.questionIds, data.attemptId, { isRetry: true });
+      startFreshAttempt(data.questionIds, data.attemptId, {
+        isRetry: true,
+        title: data.title,
+      });
     } catch (err) {
       setRetryError(
         err instanceof Error ? err.message : 'Could not start retry attempt.',
       );
+    } finally {
+      startingRef.current = false;
+      setStarting(false);
     }
   };
 
-  const handlePracticeAgain = async () => {
+  // No setup means a full paper: the server takes the start without a body.
+  const handlePracticeAgain = async (setup?: PracticeSetup) => {
     if (startingRef.current) return;
     startingRef.current = true;
     setStarting(true);
@@ -112,7 +133,13 @@ export function useStartAttempt(
     try {
       const response = await fetch(
         `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/start`,
-        { method: 'POST' },
+        {
+          method: 'POST',
+          ...(setup && {
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(setup),
+          }),
+        },
       );
       if (!response.ok) {
         const body = (await response.json().catch(() => ({}))) as {
@@ -127,13 +154,16 @@ export function useStartAttempt(
         groupWindows?: TimedGroupWindow[];
         deadlineAtMs?: number | null;
         serverNowMs?: number;
+        title?: string;
       };
+      if (setup) setPracticeSetup(setup);
       setAttemptQuestions(data.questions);
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: false,
         nextGroupWindows: data.groupWindows ?? [],
         nextDeadlineAtMs: data.deadlineAtMs ?? null,
         serverNowMs: data.serverNowMs,
+        title: data.title,
       });
     } catch (err) {
       setRetryError(
@@ -147,5 +177,17 @@ export function useStartAttempt(
     }
   };
 
-  return { handleRetryMissed, handlePracticeAgain };
+  // Results restart with the same choices; full papers have none.
+  const handleRestart = () =>
+    handlePracticeAgain(
+      set.kind !== 'source-paper' && state.practiceSetup
+        ? fitPracticeSetup(
+            state.practiceSetup,
+            sections,
+            set.paceSeconds ?? null,
+          )
+        : undefined,
+    );
+
+  return { handleRetryMissed, handlePracticeAgain, handleRestart };
 }

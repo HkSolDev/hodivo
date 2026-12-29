@@ -199,7 +199,7 @@ export interface ClientMockTestSet {
   readonly previewNote: string;
   readonly questionCount: number;
   readonly questions: readonly ClientMockQuestion[];
-  readonly paceAvailable?: boolean;
+  readonly paceSeconds?: number | null;
   readonly isTimed?: boolean;
   readonly ruleVersionId?: string | null;
   readonly ruleLabel?: string | null;

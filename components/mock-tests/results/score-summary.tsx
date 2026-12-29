@@ -78,8 +78,8 @@ export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
 
       {!hasMarks ? (
         <p className="notice">
-          Only correct, incorrect, and skipped counts are shown for untimed
-          section and topic practice.
+          Only correct, incorrect, and skipped counts are shown for section and
+          topic practice.
         </p>
       ) : null}
     </>

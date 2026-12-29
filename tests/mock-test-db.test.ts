@@ -847,6 +847,7 @@ test('practice start rejects client selection and preserves the owned sample acr
   const page = await app.inject(url);
   assert.equal(page.statusCode, 200);
   assert.equal(page.json().questionCount, 7);
+  assert.equal(page.json().paceSeconds, 54);
   for (const bad of [
     { sections: [] },
     { sections: ['english', 'missing'] },
@@ -871,6 +872,12 @@ test('practice start rejects client selection and preserves the owned sample acr
   });
   assert.deepEqual(topicStart.json().questionIds, ['ssc-cgl-2024-t2-p1-q3']);
   assert.equal(topicStart.json().durationSeconds, 60);
+  // A topic session keeps its topic in history, title and "Practise again".
+  assert.equal(
+    topicStart.json().setSlug,
+    'topic-quantitative-aptitude--ratio-and-proportion',
+  );
+  assert.match(topicStart.json().title, /Ratio And Proportion \(1 question\)/);
   const started = await start(setup);
   assert.equal(started.statusCode, 200);
   const body = started.json();
@@ -939,6 +946,7 @@ test('practice start rejects client selection and preserves the owned sample acr
   assert.equal(resumed?.setSlug, 'practice');
   assert.equal(resumed?.deadlineAtMs, null);
   assert.equal(resumed?.questionCount, retry.questionIds.length);
+  assert.equal(retry.title, resumed?.title);
 });
 
 test('a start without a body is unchanged through the Next proxy, and unknown exams stay 404', async (t) => {

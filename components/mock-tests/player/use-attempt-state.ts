@@ -4,6 +4,7 @@ import type {
   ClientMockTestSet,
   MockTestAnswer,
 } from '../../../src/lib/mock-tests';
+import type { PracticeSetup } from '../../../src/lib/mock-practice';
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
 import type { MockTestDisplayResult } from '../results/results-view';
 
@@ -51,6 +52,11 @@ export function useAttemptState(
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const [isRetryAttempt, setIsRetryAttempt] = useState(false);
+
+  const [attemptTitle, setAttemptTitle] = useState<string | null>(null);
+  const [practiceSetup, setPracticeSetup] = useState<PracticeSetup | null>(
+    null,
+  );
 
   const isTimedMode =
     !isRetryAttempt && (serverDeadlineMs !== null || Boolean(set.isTimed));
@@ -105,6 +111,10 @@ export function useAttemptState(
     isRetryAttempt,
     setIsRetryAttempt,
     isTimedMode,
+    attemptTitle,
+    setAttemptTitle,
+    practiceSetup,
+    setPracticeSetup,
   };
 }
 

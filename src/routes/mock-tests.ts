@@ -403,6 +403,7 @@ export function registerMockTestRoutes(
         }
         return reply.code(200).send({
           attemptId: retry.attemptId,
+          title: retry.title,
           questionIds: retry.questionIds,
         });
       } catch (error) {

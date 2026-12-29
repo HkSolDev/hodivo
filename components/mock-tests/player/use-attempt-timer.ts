@@ -62,7 +62,9 @@ export function useAttemptTimer(set: ClientMockTestSet, state: AttemptState) {
     activeDeadlineMs !== null
       ? activeDeadlineMs - serverNow
       : fallbackDurationMs;
-  const markingLabel = set.markingLabel ?? '+3/−1';
+  // Practice is count-only, so it must not claim exam marks.
+  const markingLabel =
+    set.kind === 'source-paper' ? (set.markingLabel ?? '+3/−1') : null;
   return {
     activeGroup,
     activeGroupMeta,
