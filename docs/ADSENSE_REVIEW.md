@@ -148,3 +148,16 @@ for each hub's count (one small request per hub, cached for an hour). At 0 the
 page is `noindex, follow` and left out of the sitemap, and it returns by itself
 when a job arrives. A failed list adds no `noindex`; a failed count fails the
 whole sitemap, like its other sources. What visitors see did not change.
+
+## Two preparation pages were little more than links (2026-12-29)
+
+**Problem.** `/corporate/prepare` and `/prepare/government` had about 47 and 19
+words outside the menus.
+
+**Reason.** Each showed a heading, one short line and a list of links.
+
+**Change.** A short introduction under each heading says what the page offers,
+who it is for and how to use it. The counts and exam names come from the data
+the page already loads. Videos, practice and papers are promised only as
+"some courses", because not every course has them. Indexing and the sitemap are
+unchanged.

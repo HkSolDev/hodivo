@@ -53,9 +53,17 @@ export default async function CorporatePreparePage({ searchParams }: Props) {
     <div className="corp-page corp-prep-page">
       <header className="corp-page-header">
         <h1>Prepare for a role</h1>
-        <p className="corp-subtitle">
-          Pick a role to see stages, videos, and tasks.
-        </p>
+        {data.roles.length > 0 && (
+          <p className="corp-subtitle">
+            There {data.roles.length === 1 ? 'is' : 'are'} step-by-step{' '}
+            {data.roles.length === 1 ? 'path' : 'paths'} for{' '}
+            {plural(data.roles.length, 'role')} here, for students and job
+            seekers who want to know what to learn first. Open a role to go
+            through its stages, which can include videos, reading links and
+            questions to check yourself. Tick each stage as you finish it; sign
+            in if you want your progress on all your devices.
+          </p>
+        )}
       </header>
 
       <form
