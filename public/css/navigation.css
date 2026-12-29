@@ -677,3 +677,28 @@
     display: none;
   }
 }
+
+@media (min-width: 760px) and (max-width: 819px) {
+  .app-header:has(.header-mode-switcher) .primary-navigation > a,
+  .app-header:has(.header-mode-switcher) .nav-typing-group > a,
+  .app-header:has(.header-mode-switcher)
+    .nav-disclosure-group
+    > .nav-disclosure-trigger {
+    padding-inline: 0.3rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .app-header:has(.header-mode-switcher) .site-header {
+    gap: 0.375rem;
+  }
+  .app-header:has(.header-mode-switcher) .header-utility {
+    gap: 0.375rem;
+  }
+  .app-header:has(.header-mode-switcher) .theme-toggle,
+  .app-header:has(.header-mode-switcher) .account-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+}

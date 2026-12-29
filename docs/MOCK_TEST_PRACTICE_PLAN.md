@@ -71,6 +71,11 @@ No new URL is added, so sitemap and indexing do not change.
 
 Skipped for now: "not visited" state, hiding the timer, calculator, rank.
 
+Built first (2026-12-29, ahead of the database work): the numbers, the All and
+Unanswered filters, the phone sheet, tablet drawer and desktop sidebar, and two
+header overlap fixes. The phone trigger sits in the pinned submit bar. Not yet
+built: mark for review, the Marked filter, the five-minute warning.
+
 ## Data and API
 
 One migration on `MockTestAttempt`, all optional:

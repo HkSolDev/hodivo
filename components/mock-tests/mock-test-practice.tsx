@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import styles from './mock-tests.module.css';
+import styles from './palette/palette.module.css';
+import { PaletteTrigger, QuestionPalette } from './palette/question-palette';
 import type { ClientMockTestSet } from '../../src/lib/mock-tests';
 import { useAttemptState } from './player/use-attempt-state';
 import { useResumeAttempt } from './player/use-resume-attempt';
@@ -28,6 +29,7 @@ export function MockTestPractice({
   set: ClientMockTestSet;
   initialAttemptId?: string | null;
 }) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
   const state = useAttemptState(set, initialAttemptId);
   useResumeAttempt(set, state, initialAttemptId);
   const timer = useAttemptTimer(set, state);
@@ -93,6 +95,8 @@ export function MockTestPractice({
   }
 
   if (!currentQuestion) return null;
+  const current = Math.min(state.currentIndex + 1, activeQuestions.length);
+
   return (
     <form onSubmit={handleSubmit} aria-label={set.title}>
       <AttemptHeader
@@ -101,39 +105,43 @@ export function MockTestPractice({
         questions={questions}
         timer={timer}
       />
-      <nav className={styles.navigator} aria-label="Question navigator">
-        {activeQuestions.map((question, idx) => {
-          const isCurrent = idx === state.currentIndex;
-          const isAnswered = questions.isQuestionAnswered(question);
-          return (
-            <button
-              key={question.id}
-              type="button"
-              className={styles.navPill}
-              aria-current={isCurrent ? 'step' : undefined}
-              data-answered={isAnswered ? 'true' : undefined}
-              aria-label={`Question ${idx + 1}${isAnswered ? ', answered' : ', unanswered'}`}
-              onClick={() => questions.jumpToQuestion(idx)}
-            >
-              {idx + 1}
-            </button>
-          );
-        })}
-      </nav>
+      <div className={styles.layout}>
+        <div className={styles.questionColumn}>
+          {state.error ? (
+            <p className="notice notice-error" role="alert">
+              {state.error}
+            </p>
+          ) : null}
 
-      {state.error ? (
-        <p className="notice notice-error" role="alert">
-          {state.error}
-        </p>
-      ) : null}
-
-      <QuestionCard
-        currentQuestion={currentQuestion}
-        questions={questions}
-        saving={saving}
-        state={state}
-      />
-      <SubmitBar state={state} questions={questions} timer={timer} />
+          <QuestionCard
+            currentQuestion={currentQuestion}
+            questions={questions}
+            saving={saving}
+            state={state}
+          />
+          <SubmitBar
+            state={state}
+            questions={questions}
+            timer={timer}
+            paletteButton={
+              <PaletteTrigger
+                dialog={dialog}
+                current={current}
+                total={activeQuestions.length}
+              />
+            }
+          />
+        </div>
+        <QuestionPalette
+          dialog={dialog}
+          current={current}
+          items={activeQuestions.map((question, index) => ({
+            number: index + 1,
+            answered: questions.isQuestionAnswered(question),
+          }))}
+          onSelect={(number) => questions.jumpToQuestion(number - 1)}
+        />
+      </div>
     </form>
   );
 }

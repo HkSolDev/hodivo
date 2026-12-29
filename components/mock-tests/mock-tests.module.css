@@ -557,38 +557,6 @@
   margin-bottom: var(--space-4);
 }
 
-.navPill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.5rem;
-  min-height: 2.5rem;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--small-radius);
-  background: var(--surface);
-  color: var(--ink-secondary);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.navPill[data-answered='true'] {
-  background: var(--accent-surface);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.navPill[aria-current='step'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-
 .attemptHeading {
   margin: 0;
   font-size: 0.9rem;
@@ -634,6 +602,31 @@
 
   .submitBar {
     position: static;
+  }
+
+  .practiceSubmitBar {
+    position: sticky;
+    bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+  }
+
+  /* Two short rows, so the pinned bar does not cover the question controls. */
+  .practiceSubmitBar > span {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .practiceSubmitBar > .submitAction {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .practiceSubmitBar > button[type='button'] {
+    padding-inline: var(--space-2);
+    font-size: 0.875rem;
   }
 
   .submitAction,
