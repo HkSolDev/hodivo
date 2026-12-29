@@ -56,6 +56,14 @@ class MergeReviewTest(unittest.TestCase):
         self.assertEqual(held("Walk-in Nurse", "2027-01-02", True), [])
         self.assertEqual(held("Nurse", None, True), [])
 
+    def test_a_walk_in_whose_date_is_argued_is_held_even_if_fill_had_none(self):
+        answers = [{"bundle": {"source": {}, "posts": [{"postName": "Nurse", "applicationLastDate": None, "vacancies": 3}]}},
+                   {"differences": [{"path": "posts[0].applicationLastDate", "mine": "2026-12-22"}]}, []]
+        item = {"name": "Nurse", "facts": {"apply_method": "Walk-in"}}
+        with mock.patch.object(fill, "invoke", side_effect=[(a, "model") for a in answers]):
+            bundle, evidence = fill.process(item, "find jobs", "2026-12-29")
+        self.assertEqual((bundle["posts"], evidence["held_posts"]), ([], ["Nurse"]))
+
     def test_retries_stop_when_their_time_is_spent(self):
         with mock.patch.object(c, "run") as model, mock.patch.object(c.time, "monotonic", return_value=1000.0):
             c.confirm_open({"name": "Clerk"}, dict(EMPTY), "2026-12-29", [], deadline=1359.0)

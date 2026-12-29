@@ -115,6 +115,8 @@ def verify_links(lead, cli=None):
         if "notice_url" in chosen:
             if result["notice_url"] not in (None, chosen["notice_url"][0]) or (not result["notice_url"] and result["apply_url"] and "apply_url" not in chosen):
                 result.update(apply_url=None, apply_verified=False, apply_reason="no_verified_apply")
+            if result["notice_url"] != chosen["notice_url"][0] and "website_url" not in chosen:
+                result["verified_site"] = None
             final, pdf = chosen["notice_url"]
             result.update(notice_url=final, notice_pdf=pdf, notice_verified=True, notice_reason="checker_confirmed")
         if "apply_url" in chosen:

@@ -97,7 +97,9 @@ def process(item, section, args_today):
                 except (KeyError, IndexError, ValueError, TypeError):
                     evidence.setdefault("unapplied", []).append(path)
         clean(bundle, item)
-        walk_ins = drop_undated_walk_ins(bundle, item, dated)
+        # A date the checker disputed counts too, even where the first model gave none.
+        argued = any(str(d.get("path")).endswith("applicationLastDate") for d in evidence["differences"])
+        walk_ins = drop_undated_walk_ins(bundle, item, [had or argued for had in dated])
         evidence["held_posts"] = drop_held(bundle, called_off, closed, evidence["differences"])
         if walk_ins:
             # By object, not name: two posts may share one.
