@@ -2,12 +2,15 @@ import type { Prisma, PrismaClient } from '../../../generated/prisma/index.js';
 import { recordSyncOutbox } from '../sync-outbox.js';
 import { defaultMockTestRuleRegistry } from '../mock-test-rules.js';
 import {
+  MISTAKES_SLUG,
   PRACTICE_SLUG,
   practiceDurationSeconds,
   practicePace,
   PracticeValidationError,
+  type MistakeSetup,
   type PracticeSetup,
 } from '../mock-practice.js';
+import { resolveMistakeQuestions } from './mistakes.js';
 import {
   MockTestValidationError,
   type MockTestGradeResult,
@@ -41,9 +44,15 @@ export function attemptStarts(
       examKey: string;
       setSlug: string;
       ownerToken: string;
-      setup?: PracticeSetup;
+      setup?: PracticeSetup | MistakeSetup;
     }) {
-      const { examKey, setSlug, ownerToken, setup } = input;
+      const { examKey, setSlug, ownerToken } = input;
+      const mistakes =
+        input.setup && 'mistakes' in input.setup ? input.setup : undefined;
+      const setup =
+        input.setup && 'sections' in input.setup ? input.setup : undefined;
+      if (Boolean(mistakes) !== (setSlug === MISTAKES_SLUG))
+        throw new PracticeValidationError('Choose practice settings.');
       const topic = setSlug.startsWith('topic-');
       if (
         setup &&
@@ -58,12 +67,17 @@ export function attemptStarts(
       if (!setup && setSlug === PRACTICE_SLUG)
         throw new PracticeValidationError('Choose practice settings.');
       // A practice pool is the whole exam, so it is read from the replica.
-      const resolved = await resolveDbSetQuestions(
-        setup ? readDatabase : database,
-        examKey,
-        setup && !topic ? PRACTICE_SLUG : setSlug,
-        setup ? { setup, ownerToken } : undefined,
-      );
+      const resolved = mistakes
+        ? await resolveMistakeQuestions(readDatabase, examKey, {
+            setup: mistakes,
+            ownerToken,
+          })
+        : await resolveDbSetQuestions(
+            setup ? readDatabase : database,
+            examKey,
+            setup && !topic ? PRACTICE_SLUG : setSlug,
+            setup ? { setup, ownerToken } : undefined,
+          );
       if (!resolved) return null;
 
       const orderedQuestions = resolved.questions;

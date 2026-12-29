@@ -1,7 +1,11 @@
 import type { Prisma, PrismaClient } from '../../../generated/prisma/index.js';
 import { publishPendingOutbox } from '../sync-outbox.js';
 import { defaultMockTestRuleRegistry } from '../mock-test-rules.js';
-import { PRACTICE_SLUG, practicePace } from '../mock-practice.js';
+import {
+  MISTAKES_SLUG,
+  PRACTICE_SLUG,
+  practicePace,
+} from '../mock-practice.js';
 import {
   formatMockTestLabel,
   type MockTestAnswer,
@@ -59,15 +63,17 @@ export function practiceTitle(
   const examName = examMetadata(examKey).examName;
   const count = questions.length;
   const label =
-    slug === PRACTICE_SLUG
-      ? [...new Set(questions.map((q) => formatMockTestLabel(q.sectionId)))]
-          .sort()
-          .join(', ')
-      : formatMockTestLabel(
-          slug.startsWith('section-')
-            ? slug.slice('section-'.length)
-            : slug.slice(slug.indexOf('--') + 2),
-        );
+    slug === MISTAKES_SLUG
+      ? 'Mistakes'
+      : slug === PRACTICE_SLUG
+        ? [...new Set(questions.map((q) => formatMockTestLabel(q.sectionId)))]
+            .sort()
+            .join(', ')
+        : formatMockTestLabel(
+            slug.startsWith('section-')
+              ? slug.slice('section-'.length)
+              : slug.slice(slug.indexOf('--') + 2),
+          );
   return `${examName} · ${label} (${count} ${count === 1 ? 'question' : 'questions'})`;
 }
 
@@ -125,6 +131,7 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
         id,
         status,
         updatedAt,
+        examName: examMetadata(attempt.set.examKey).examName,
         set: attemptSet({
           ...attempt,
           questionSnapshots: snapshots.get(id) ?? [],

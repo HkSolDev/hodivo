@@ -7,7 +7,7 @@ import {
   type MockDiagramFields,
 } from './mock-test-diagrams.js';
 import { validateSeoTitle } from './mock-test-display.js';
-import { PRACTICE_SLUG } from './mock-practice.js';
+import { MISTAKES_SLUG, PRACTICE_SLUG } from './mock-practice.js';
 import {
   resolveQuestionWeight,
   validateQuestionWeightRanges,
@@ -696,9 +696,9 @@ export async function importMockTestPapers(
 }
 
 function validateSetSlug(slug: string) {
-  if (slug === PRACTICE_SLUG)
+  if (slug === PRACTICE_SLUG || slug === MISTAKES_SLUG)
     throw new MockTestImportValidationError(
-      'The setSlug "practice" is reserved.',
+      `The setSlug "${slug}" is reserved.`,
     );
 }
 

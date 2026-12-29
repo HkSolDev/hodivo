@@ -36,6 +36,11 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
             : 'Take your time with full papers. '}
           For one section or topic, you choose the timer.
         </p>
+        <p>
+          <Link href={`/mock-tests/${data.exam.examKey}/mistakes`}>
+            Retry my mistakes
+          </Link>
+        </p>
       </header>
 
       <section aria-labelledby="previous-year-sets-heading">

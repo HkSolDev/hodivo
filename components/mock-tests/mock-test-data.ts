@@ -89,6 +89,29 @@ export const fetchMockTestSet = cache(async function (
   }
 });
 
+export async function fetchMistakeCount(
+  examKey: string,
+  cookie: string,
+): Promise<number | 'signed-out' | 'unavailable'> {
+  try {
+    const res = await fetch(
+      `${backendBaseUrl()}/api/mock-tests/${encodeURIComponent(examKey)}/mistakes/count`,
+      {
+        headers: { cookie },
+        cache: 'no-store',
+        redirect: 'error',
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (res.status === 401) return 'signed-out';
+    if (!res.ok) return 'unavailable';
+    const { count } = (await res.json()) as { count?: unknown };
+    return typeof count === 'number' ? count : 'unavailable';
+  } catch {
+    return 'unavailable';
+  }
+}
+
 export async function proxyMockTestBackendRequest(
   request: Request,
   path: string,

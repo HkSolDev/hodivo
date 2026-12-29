@@ -5,12 +5,11 @@ import {
   MAX_PRACTICE_MINUTES,
   type PracticeSetup,
 } from '../../../src/lib/mock-practice';
+import { CountPills } from './count-pills';
 import { PillGroup } from './pill-group';
 import { SectionPicker } from './section-picker';
 import {
-  COUNT_PRESETS,
   parseStoredChoice,
-  pickCount,
   pickTime,
   preferredChoice,
   readStoredChoice,
@@ -89,28 +88,7 @@ export function PracticeSetupForm({
           onChange={setTicked}
         />
       )}
-      <PillGroup<CountChoice>
-        legend="Questions"
-        value={form.countChoice}
-        onSelect={(countChoice) => pick(pickCount(countChoice, form, pool))}
-        options={[
-          ...COUNT_PRESETS.map((n) => ({
-            value: `${n}` as const,
-            label: `${n}`,
-            disabled: n > pool,
-          })),
-          { value: 'all', label: `All ${pool}`, disabled: !pool },
-          { value: 'custom', label: 'Other', disabled: !pool },
-        ]}
-        input={{
-          label: 'Number of questions',
-          value: form.countText,
-          max: pool,
-          invalid: form.invalid === 'count',
-          describedBy: messageId,
-          onChange: (countText) => pick({ countText }),
-        }}
-      />
+      <CountPills form={form} pool={pool} messageId={messageId} onPick={pick} />
       <PillGroup<TimeChoice>
         legend="Time"
         value={form.timeChoice}

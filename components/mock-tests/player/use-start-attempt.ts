@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { postAttempt } from './attempt-request';
 import type { AttemptState } from './use-attempt-state';
 import type {
@@ -6,6 +7,7 @@ import type {
 } from '../../../src/lib/mock-tests';
 import {
   fitPracticeSetup,
+  type MistakeSetup,
   type PracticeSetup,
 } from '../../../src/lib/mock-practice';
 import type { SectionChoice } from '../setup/setup-choices';
@@ -42,6 +44,9 @@ export function useStartAttempt(
     setAttemptTitle,
     setPracticeSetup,
   } = state;
+
+  // A retry shrinks the session, so the chosen size is kept apart from it.
+  const mistakeCount = useRef<MistakeSetup['count']>(10);
 
   const startFreshAttempt = (
     questionIds: string[],
@@ -117,7 +122,7 @@ export function useStartAttempt(
   };
 
   // No setup means a full paper: the server takes the start without a body.
-  const handlePracticeAgain = async (setup?: PracticeSetup) => {
+  const handlePracticeAgain = async (setup?: PracticeSetup | MistakeSetup) => {
     if (startingRef.current) return;
     startingRef.current = true;
     setStarting(true);
@@ -132,7 +137,8 @@ export function useStartAttempt(
         serverNowMs?: number;
         title?: string;
       }>(set, 'start', setup, 'Could not start a new practice set.');
-      if (setup) setPracticeSetup(setup);
+      if (setup && 'sections' in setup) setPracticeSetup(setup);
+      if (setup && 'mistakes' in setup) mistakeCount.current = setup.count;
       setAttemptQuestions(data.questions);
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: false,
@@ -154,8 +160,14 @@ export function useStartAttempt(
   };
 
   // Results restart with the same choices; full papers have none.
-  const handleRestart = () =>
-    handlePracticeAgain(
+  const handleRestart = () => {
+    // The server caps the count to the mistakes still open.
+    if (set.kind === 'mistakes')
+      return handlePracticeAgain({
+        mistakes: true,
+        count: mistakeCount.current,
+      });
+    return handlePracticeAgain(
       set.kind !== 'source-paper' && state.practiceSetup
         ? fitPracticeSetup(
             state.practiceSetup,
@@ -164,6 +176,7 @@ export function useStartAttempt(
           )
         : undefined,
     );
+  };
 
   return { handleRetryMissed, handlePracticeAgain, handleRestart };
 }

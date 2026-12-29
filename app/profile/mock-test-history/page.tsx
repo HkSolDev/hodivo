@@ -29,6 +29,7 @@ async function MockTestAttempts({ cookie }: { cookie: string }) {
         id: string;
         status: string;
         updatedAt: string;
+        examName: string;
         set: { examKey: string; setSlug: string; title: string };
       }[]
     | null = null;
@@ -49,8 +50,25 @@ async function MockTestAttempts({ cookie }: { cookie: string }) {
     // Show the same unavailable state for transport and backend failures.
   }
 
+  const exams = new Map(
+    attempts?.map(({ set, examName }) => [set.examKey, examName]),
+  );
+
   return (
     <>
+      {exams.size > 0 && (
+        <ul>
+          {[...exams].map(([examKey, examName]) => (
+            <li key={examKey}>
+              <Link
+                href={`/mock-tests/${encodeURIComponent(examKey)}/mistakes`}
+              >
+                Retry my {examName} mistakes
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {attempts === null ? (
         <p>Attempt history is temporarily unavailable.</p>
       ) : attempts.length === 0 ? (

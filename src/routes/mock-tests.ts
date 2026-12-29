@@ -3,7 +3,7 @@ import type { AppAuth } from '../auth/auth.js';
 import { requireSession } from '../auth/require-session.js';
 import { prisma, prismaRead } from '../db.js';
 import {
-  parsePracticeSetup,
+  parseStartSetup,
   PracticeValidationError,
 } from '../lib/mock-practice.js';
 import {
@@ -171,6 +171,27 @@ export function registerMockTestRoutes(
     },
   );
 
+  app.get<{ Params: { examKey: string } }>(
+    '/api/mock-tests/:examKey/mistakes/count',
+    { preHandler: sessionGuard },
+    async (request, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      if (!request.authUserId)
+        return reply.code(401).send({ error: 'Please sign in again.' });
+      const { examKey } = request.params;
+      try {
+        const count = SLUG_PATTERN.test(examKey)
+          ? await readStore.countMistakes(examKey, `user:${request.authUserId}`)
+          : null;
+        if (count === null)
+          return reply.code(404).send({ error: 'Exam not found.' });
+        return reply.send({ count });
+      } catch {
+        return reply.code(503).send({ error: 'Could not count mistakes.' });
+      }
+    },
+  );
+
   catalogueRoute<{ examKey: string }>(
     '/api/mock-tests/:examKey',
     async ({ examKey }) =>
@@ -245,7 +266,7 @@ export function registerMockTestRoutes(
       const hasSetup = request.body !== undefined && request.body !== '';
       const attempt = await writeStore.startAttempt({
         ...input,
-        setup: hasSetup ? parsePracticeSetup(request.body) : undefined,
+        setup: hasSetup ? parseStartSetup(request.body) : undefined,
       });
       if (!attempt) {
         return reply.code(404).send({ error: 'Mock test not found.' });

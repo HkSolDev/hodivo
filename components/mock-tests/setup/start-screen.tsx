@@ -3,7 +3,11 @@ import type {
   ClientMockTestSet,
   MockTestSetSummary,
 } from '../../../src/lib/mock-tests';
-import type { PracticeSetup } from '../../../src/lib/mock-practice';
+import type {
+  MistakeSetup,
+  PracticeSetup,
+} from '../../../src/lib/mock-practice';
+import { MistakesStartForm } from './mistakes-start-form';
 import { PracticeSetupForm } from './practice-setup-form';
 import type { SectionChoice } from './setup-choices';
 
@@ -20,8 +24,21 @@ export function StartScreen({
   isTimedMode: boolean;
   starting: boolean;
   error: string | null;
-  onStart: (setup?: PracticeSetup) => void;
+  onStart: (setup?: PracticeSetup | MistakeSetup) => void;
 }) {
+  if (set.kind === 'mistakes') {
+    return (
+      <section>
+        <h1>{set.title}</h1>
+        <MistakesStartForm
+          total={set.questionCount}
+          starting={starting}
+          error={error}
+          onStart={onStart}
+        />
+      </section>
+    );
+  }
   if (set.kind !== 'source-paper') {
     const sectionId =
       'sections' in set

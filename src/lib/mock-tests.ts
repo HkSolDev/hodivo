@@ -8,7 +8,8 @@ export type VerificationStatus = 'pending' | 'verified';
 export type AnswerSource =
   'derived' | 'official_provisional' | 'official_final';
 export type MockQuestionStatus = 'correct' | 'incorrect' | 'skipped';
-export type PracticeSetKind = 'source-paper' | 'section' | 'topic' | 'practice';
+export type PracticeSetKind =
+  'source-paper' | 'section' | 'topic' | 'practice' | 'mistakes';
 
 export interface MockQuestionOption {
   readonly id: string;

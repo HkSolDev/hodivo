@@ -1,6 +1,7 @@
 import type { ExamRuleVersion } from './mock-test-rules.js';
 
 export const PRACTICE_SLUG = 'practice';
+export const MISTAKES_SLUG = 'mistakes';
 export const MAX_PRACTICE_MINUTES = 240;
 
 const SECTION_ID = /^[a-z0-9-]{1,120}$/;
@@ -11,10 +12,37 @@ export interface PracticeSetup {
   time: number | 'none' | 'pace';
 }
 
+export interface MistakeSetup {
+  mistakes: true;
+  count: PracticeSetup['count'];
+}
+
 export class PracticeValidationError extends Error {}
 
 function positiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function assertCount(count: unknown): asserts count is PracticeSetup['count'] {
+  if (count !== 'all' && !positiveInteger(count)) {
+    throw new PracticeValidationError(
+      'Choose a positive whole number of questions or all.',
+    );
+  }
+}
+
+export function parseStartSetup(input: unknown): PracticeSetup | MistakeSetup {
+  if (!input || typeof input !== 'object' || !('mistakes' in input))
+    return parsePracticeSetup(input);
+  if (
+    Object.keys(input).length !== 2 ||
+    input.mistakes !== true ||
+    !('count' in input)
+  )
+    throw new PracticeValidationError('Expected only mistakes and count.');
+  const { count } = input;
+  assertCount(count);
+  return { mistakes: true, count };
 }
 
 export function parsePracticeSetup(input: unknown): PracticeSetup {
@@ -42,11 +70,7 @@ export function parsePracticeSetup(input: unknown): PracticeSetup {
   ) {
     throw new PracticeValidationError('Choose one or more distinct sections.');
   }
-  if (count !== 'all' && !positiveInteger(count)) {
-    throw new PracticeValidationError(
-      'Choose a positive whole number of questions or all.',
-    );
-  }
+  assertCount(count);
   if (
     time !== 'none' &&
     time !== 'pace' &&

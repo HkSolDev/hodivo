@@ -5,6 +5,7 @@ import { catalogueQueries } from './mock-test-store/catalogue.js';
 import { attemptQueries } from './mock-test-store/attempts.js';
 import { attemptStarts } from './mock-test-store/start.js';
 import { attemptGrading } from './mock-test-store/grading.js';
+import { findMistakes } from './mock-test-store/mistakes.js';
 
 export {
   toStoredQuestion,
@@ -47,6 +48,10 @@ export function createMockTestDbAttemptStore(
     ...attemptStarts(database, now, options?.readDatabase ?? database),
     ...attemptGrading(database, now),
     ...catalogueQueries(database),
+    async countMistakes(examKey: string, ownerToken: string) {
+      const found = await findMistakes(database, examKey, ownerToken);
+      return found && found.ids.length;
+    },
   };
 }
 
