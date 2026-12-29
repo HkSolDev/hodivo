@@ -21,6 +21,7 @@ import {
 } from '../../../components/jobs/job-detail-content';
 import { fetchExamUpdatesForJob } from '../../../components/exam-updates/exam-updates-data';
 import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 3600;
 
@@ -156,7 +157,7 @@ export default async function JobDetailPage(props: {
           key={index}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+            __html: jsonLdHtml(schema),
           }}
         />
       ))}

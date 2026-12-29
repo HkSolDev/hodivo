@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchMockTestExamPage } from '../../../components/mock-tests/mock-test-data';
 import { MockTestExamView } from '../../../components/mock-tests/mock-test-exam-view';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 21600;
 
@@ -89,7 +90,7 @@ export default async function MockTestExamPage(props: {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
       <MockTestExamView data={data} />
     </>

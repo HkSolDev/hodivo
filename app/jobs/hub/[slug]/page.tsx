@@ -13,6 +13,7 @@ import {
   JobsArchiveView,
   parseArchivePageParam,
 } from '../../../../components/jobs/jobs-archive-view';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,7 +68,7 @@ export default async function JobHubPage(props: {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c'),
+          __html: jsonLdHtml(breadcrumb),
         }}
       />
       <JobsArchiveView status="open" hub={hub} page={page} refine={refine} />

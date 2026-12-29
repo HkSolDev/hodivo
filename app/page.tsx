@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { jsonLdHtml } from '@/lib/json-ld';
 import { HomeCatalogPage } from '@/components/jobs/home-catalog-page';
 import {
   DEFAULT_PRODUCTION_ORIGIN,
@@ -30,7 +31,7 @@ export default async function HomePage(props: {
           key={index}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+            __html: jsonLdHtml(schema),
           }}
         />
       ))}

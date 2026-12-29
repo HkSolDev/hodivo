@@ -20,6 +20,7 @@ import { MockTestPractice } from '../../../../components/mock-tests/mock-test-pr
 import { evaluateMockTestSetEligibility } from '../../../../lib/seo-registry';
 import styles from '../../../../components/mock-tests/mock-tests.module.css';
 import paperStyles from '../../../../components/papers/papers.module.css';
+import { jsonLdHtml } from '@/lib/json-ld';
 import { hasSession } from '@/lib/auth/server-session';
 
 function formatDurationMinutes(
@@ -161,7 +162,7 @@ export default async function MockTestPracticePage(props: {
       <div className={paperStyles.page}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
         />
         <nav
           aria-label="Breadcrumb"

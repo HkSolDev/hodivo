@@ -16,6 +16,7 @@ import { Syllabus } from '@/components/prep/syllabus';
 import { readCourseAt } from '@/lib/prep/api';
 import { courseDescription } from '@/lib/prep/description';
 import { stageDoneKey } from '@/lib/corporate/prepare';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 type Props = {
   params: Promise<{ path: string[] }>;
@@ -64,7 +65,7 @@ export default async function GovernmentCoursePage({ params }: Props) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
+            __html: jsonLdHtml(
               paperBreadcrumbJsonLd([
                 { name: 'Home', path: '/' },
                 {
@@ -81,7 +82,7 @@ export default async function GovernmentCoursePage({ params }: Props) {
                   path: address,
                 },
               ]),
-            ).replace(/</g, '\\u003c'),
+            ),
           }}
         />
       )}
