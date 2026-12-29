@@ -18,6 +18,11 @@ test('sitemap lists the newest paper of an exam and not the gated ones', async (
     '/api/jobs': { data: [], pagination: { totalPages: 1 } },
     '/api/papers': { hubs: [{ examKey: 'ssc', paperCount: 2 }] },
     '/api/papers/ssc': { papers: [paper('older', 2020), paper('newer', 2024)] },
+    '/api/mock-tests': { exams: [] },
+    '/api/exam-updates': { items: [], nextCursor: null },
+    '/api/corporate/jobs': { data: [], pagination: { totalPages: 0 } },
+    '/api/corporate/roles': { roles: [] },
+    '/api/prep/government': { courses: [] },
   };
   const fetchImpl = (async (input: string | URL | Request) => {
     const path = new URL(String(input)).pathname;

@@ -1,3 +1,4 @@
+import { emptyCatalogues } from './helpers/sitemap-fixtures.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import {
@@ -485,6 +486,8 @@ async function startBoundaryMockBackend(
       return;
     }
 
+    if (pathname !== '/api/papers' && emptyCatalogues.has(pathname))
+      return sendJson(res, 200, emptyCatalogues.get(pathname));
     if (pathname === '/api/papers') {
       if (opts.papersStatus503) {
         sendJson(res, 503, { error: 'Database unavailable' });
