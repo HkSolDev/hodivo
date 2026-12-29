@@ -21,6 +21,7 @@ import {
   fetchExamUpdates,
   isValidExamUpdateSlug,
 } from '../components/exam-updates/exam-updates-data';
+import { openPaperSlug } from '../components/papers/paper-hub-order';
 
 const SITEMAP_PAGE_SIZE = 100;
 const SITEMAP_MAX_PAGES = 100;
@@ -332,9 +333,8 @@ export async function generateSitemap(
         );
         if (!hubRes.ok) continue;
         const hubBody = (await hubRes.json()) as PaperHubResponse;
-        for (const paper of hubBody.papers ?? []) {
-          paperPaths.push(`/papers/${paper.examKey}/${paper.slug}`);
-        }
+        const slug = openPaperSlug(hubBody.papers ?? []);
+        if (slug) paperPaths.push(`/papers/${hub.examKey}/${slug}`);
       }
     }
   } catch {

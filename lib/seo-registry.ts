@@ -218,7 +218,8 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     inSitemap: true,
     indexNowEligible: true,
     googleIndexingApiEligible: false,
-    notes: 'Individual previous-year question paper HTML landing page.',
+    notes:
+      'One paper page. Only the open paper of each exam is indexed and listed.',
   },
   {
     id: 'mock-tests-index',

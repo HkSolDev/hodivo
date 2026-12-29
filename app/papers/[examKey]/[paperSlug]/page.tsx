@@ -18,7 +18,7 @@ import sscGdPaper from '../../../../content/exam-papers/ssc-gd-2025-02-07-shift-
 import { fetchMockTestExamPage } from '../../../../components/mock-tests/mock-test-data';
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
 import { withSignedPaperReaderUrls } from '../../../../components/papers/paper-pdf-proxy';
-import { filterPapers } from '../../../../components/papers/paper-hub-order';
+import { openPaperSlug } from '../../../../components/papers/paper-hub-order';
 import { JobCard } from '../../../../components/jobs/job-card';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../../components/recommendations/affiliate-recommendation-card';
@@ -46,14 +46,20 @@ export async function generateMetadata(props: {
       robots: { index: false, follow: false },
     };
   }
-  const detail = await fetchPaperDetail(examKey, paperSlug);
+  const [detail, hub] = await Promise.all([
+    fetchPaperDetail(examKey, paperSlug),
+    fetchPaperHub(examKey),
+  ]);
   if (!detail) {
     return {
       title: 'Not Found | Hodivo',
       robots: { index: false, follow: false },
     };
   }
-  return paperDetailMetadata(detail.paper);
+  const metadata = paperDetailMetadata(detail.paper);
+  return openPaperSlug(hub?.papers ?? []) === paperSlug
+    ? metadata
+    : { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function PaperDetailPage(props: {
@@ -74,7 +80,7 @@ export default async function PaperDetailPage(props: {
   if (!detail) {
     notFound();
   }
-  const guestPreview = filterPapers(hub?.papers ?? [])[0]?.slug === paperSlug;
+  const guestPreview = openPaperSlug(hub?.papers ?? []) === paperSlug;
 
   const { paper, jobs } = detail;
   const recommendation =

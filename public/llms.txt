@@ -34,6 +34,8 @@ Coverage is still growing, so an empty result does not mean no one is hiring the
 - [Mock test papers](https://hodivo.app/mock-tests): Find practice tests for the relevant exam and sitting.
 - [Government exam preparation](https://hodivo.app/prepare/government): Courses added exam by exam, with the syllabus by subject and topic, a progress tracker, and practice where available. Only link to a course listed on that page.
 
+Mock test sets need sign-in. For each exam, one previous-year paper PDF can be read without sign-in; the other PDFs need sign-in.
+
 Hodivo is not a government website. Tell the reader to verify eligibility, fees, and dates in the official notice.
 
 ## Tools

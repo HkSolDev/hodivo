@@ -39,6 +39,21 @@ Left as is on purpose, to keep the change small (raised in review):
 - `app/sitemap.ts` still reads each exam's set list, although no set is listed
   now. It can be removed later as a cleanup.
 
+## Paper pages that need sign-in (fixed in code)
+
+- **Seen:** one paper PDF per exam opens without sign-in. Every other paper
+  page asks for it.
+- **Decision (owner, 2026-12-29):** only the open paper of each exam is indexed
+  and listed in the sitemap. The others are `noindex, follow`.
+- **Unchanged:** `/papers` and the exam pages stay indexed and still list and
+  link every paper. The PDFs work as before.
+- **Cost:** search traffic for a particular year or shift will stop.
+- **Watch:** the open paper is the first in the exam page's order, so adding a
+  newer paper moves it.
+- **Not considered separately:** some hidden pages show sample questions
+  without sign-in.
+- **Code:** `openPaperSlug()` in `components/papers/paper-hub-order.ts`.
+
 ## Still open
 
 Not changed yet, and each needs the owner's go-ahead.
