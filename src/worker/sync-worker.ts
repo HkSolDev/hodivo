@@ -1009,7 +1009,13 @@ export async function applySyncEvent(
       await publishPendingNotificationOutbox({ database: slave, env }).catch(
         () => undefined,
       );
-      await Promise.all(postIds.map((id) => notifyJobsRevalidated(env, id)));
+      // Job pages are served by slug, so an id alone leaves them stale.
+      const posts = await slave.post.findMany({
+        where: { id: { in: postIds } },
+        select: { slug: true },
+      });
+      const targets = [...postIds, ...posts.flatMap(({ slug }) => slug ?? [])];
+      await Promise.all(targets.map((id) => notifyJobsRevalidated(env, id)));
       await notifyJobsRevalidated(env);
       return;
     }

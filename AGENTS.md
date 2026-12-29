@@ -11,6 +11,7 @@ matches the work. Its rules are then as binding as the ones here.
 | Assigning work to another agent or choosing its model           | [Model routing](docs/agents/MODEL_ROUTING.md)         |
 | Sources, extraction, eligibility fields, ingestion, job imports | [Ingestion rules](docs/agents/INGESTION_RULES.md)     |
 | Public pages or data, SEO, or a new module imported by Next.js  | [SEO feature rules](docs/agents/SEO_FEATURE_RULES.md) |
+| Correcting a published job (title, links, wrong values)         | [Admin job edit API](docs/ADMIN_JOB_EDIT_API.md)      |
 | Product coding packets, releases, deployments, incident fixes   | [Release checks](docs/agents/RELEASE_CHECKS.md)       |
 
 When handing work to a coder or reviewer, name the matching files in the brief.

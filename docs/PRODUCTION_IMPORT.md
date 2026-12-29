@@ -55,6 +55,12 @@ node --import tsx --no-network-family-autoselection --env-file=.env \
 ]
 ```
 
+### Correcting a published job
+
+To rename a job, replace a link or clear a wrong value, use
+`PATCH /api/admin/jobs/:slug`, not the import: see
+[ADMIN_JOB_EDIT_API.md](ADMIN_JOB_EDIT_API.md).
+
 ## 3. Import Exam Updates (`POST /api/admin/import-exam-updates`)
 
 Submit `{"updates": [...]}` with `Authorization: Bearer $INGEST_TOKEN` and a deterministic `Idempotency-Key` header. Reuse known `identityKey`, `slug`, and `sourceItemKey` values when updating an existing notice.
