@@ -62,6 +62,13 @@ class VerifySiteTest(unittest.TestCase):
                 self.assertIsNone(result["notice_url"])
                 self.assertEqual(self.prompts, [])
 
+    def test_a_web_address_is_not_mistaken_for_a_job_site_or_a_home(self):
+        for url in ("https://recruitment.mes.gov.in/a.pdf", "https://board.gov.in/index.php?page=notice&id=5"):
+            with self.subTest(url=url):
+                result = self.check([{"notice_url": url}], {url: b"Recruitment"},
+                                    {**LEAD, "notice_url": url, "apply_url": None, "website_url": None})
+                self.assertEqual(result["notice_url"], url)
+
     def test_a_failed_check_holds_the_job(self):
         cli = mock.Mock(failures=[])
         cli.agy_json.return_value = []

@@ -16,7 +16,13 @@ BAD_HOSTS = (
     "rojgarpulse", "rayacademyias", "jagranjosh", "shiksha", "careers360",
     "indiatoday", "ndtv", "hindustantimes", "timesofindia", "youtube",
     "t.me", "facebook", "linkedin", "wikipedia",
+    "sarkariexam", "rojgarresult", "bookofexams", "indgovtjobs", "fastjobsearchers", "fresherslive", "recruitment.guru", "collegedunia", "embibe",
 )
+
+
+def is_job_site(host):
+    # A name with a dot is a whole domain: "t.me" must not match recruitment.mes.gov.in.
+    return any(host == bad or host.endswith("." + bad) if "." in bad else bad in host for bad in BAD_HOSTS)
 
 OFFICIAL_TLDS = ("gov.in", "nic.in", "ac.in", "res.in", "edu.in", "bank.in")
 
@@ -72,7 +78,7 @@ def is_official(url):
         return False
     u = urllib.parse.urlparse(url)
     host = (u.hostname or "").lower()
-    if u.scheme not in ("http", "https") or not host or any(b in host for b in BAD_HOSTS):
+    if u.scheme not in ("http", "https") or not host or is_job_site(host):
         return False
     return host.removeprefix("www.") in KNOWN_HOSTS or any(host == t or host.endswith("." + t) for t in OFFICIAL_TLDS)
 
@@ -95,7 +101,7 @@ def fetch_catalogue():
             src = row.get("source") or {}
             site = src.get("officialSiteUrl")
             host = (urllib.parse.urlparse(site or "").hostname or "").lower().removeprefix("www.")
-            if host and not any(b in host for b in BAD_HOSTS):
+            if host and not is_job_site(host):
                 KNOWN_HOSTS.add(host)
             if row.get("id") is not None and row["id"] not in seen:
                 seen.add(row["id"])

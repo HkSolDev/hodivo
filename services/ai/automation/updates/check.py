@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 from services.ai.automation.ai_runners import agy, codex, invoke
 from services.ai.automation.collect.public_fetch import fetch
-from services.ai.automation.collect.site_catalogue import BAD_HOSTS
+from services.ai.automation.collect.site_catalogue import is_job_site
 from services.ai.automation.extras.pdf_text import MAX_PDF
 
 # The owner's prompt covers the last five days, including today.
@@ -31,7 +31,7 @@ def official_link(update):
     # A home page does not show the reader the notice.
     if url.path.lower().rstrip("/") in HOME_PATHS:
         return False
-    return url.scheme == "https" and not any(b in (url.hostname or "") for b in BAD_HOSTS)
+    return url.scheme == "https" and not is_job_site(url.hostname or "")
 
 
 def dead(update):

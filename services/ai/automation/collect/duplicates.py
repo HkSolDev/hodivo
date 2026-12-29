@@ -39,7 +39,7 @@ def write_report(path, out):
     lines = [f"# {out['state']} — {out['today']}", "", f"Cost: ${out['cost_usd']:.5f} | Seconds: {out['seconds']:.1f} | AGY calls: {out['agy_calls']}", f"Counts: {json.dumps(out['counts'])}", ""]
     for it in out["items"]:
         nm = it.get("name") or "(untitled)"
-        lines += [f"## {nm}", f"- Status: {it['status']}" + (f" ({it['reason']})" if it.get("reason") else "") + (f" [{it['timing']}]" if it.get("timing") else ""), f"- Notice: {it.get('notice_url') or 'none'}", f"- Apply ({it.get('apply_kind') or 'none'}): {it.get('apply_url') or 'none'}", f"- Location: {it.get('location') or 'not stated'}"]
+        lines += [f"## {nm}", f"- Status: {it['status']}" + (f" ({it['reason']})" if it.get("reason") else "") + (f" [{it['timing']}]" if it.get("timing") else ""), f"- Notice: {it.get('notice_url') or 'none'}", f"- Apply: {it.get('apply_url') or 'none'}", f"- Location: {it.get('location') or 'not stated'}"]
         if it.get("matched_slug"):
             lines.append(f"- Matched: {it['matched_slug']}")
         conf = {k: v for k, v in (it.get("facts") or {}).items() if v is not None}

@@ -6,7 +6,7 @@ import re
 
 from services.ai.automation.ai_runners import agy_claude, codex, invoke
 from services.ai.automation.collect.public_fetch import fetch, web_url
-from services.ai.automation.collect.site_catalogue import BAD_HOSTS, html_text
+from services.ai.automation.collect.site_catalogue import html_text, is_job_site
 from services.ai.automation.updates.check import HOME_PATHS
 
 HOMES = (*HOME_PATHS, "/index.htm", "/home.php", "/index.asp", "/default.htm", "/default.html", "/home.html")
@@ -25,18 +25,20 @@ website_url: the recruiter's own website.
 
 Prefer official pages over job sites. Choose only from the candidates given, and use your judgment: pick a link
 when the evidence supports it, null when it looks wrong or you cannot tell.
-Return ONE JSON object {"notice_url": str|null, "apply_url": str|null, "website_url": str|null}.
+Return only one JSON object, with no other text or brackets before it: {"notice_url": str|null, "apply_url": str|null, "website_url": str|null}.
 """
 
 
 def site_host(url):
     parsed = web_url(url)
-    if parsed and "." in parsed.hostname and not any(bad in parsed.hostname for bad in BAD_HOSTS):
+    if parsed and "." in parsed.hostname and not is_job_site(parsed.hostname):
         return parsed.hostname.removeprefix("www.")
 
 
 def is_home(url):
-    return web_url(url).path.lower().rstrip("/") in HOMES
+    parsed = web_url(url)
+    # index.php?page=notice is a page chosen by its query, not the home page.
+    return not parsed.query and parsed.path.lower().rstrip("/") in HOMES
 
 
 def open_link(url):
@@ -95,6 +97,8 @@ def verify_links(lead, cli=None):
         if cli is not None:
             cli.failures.extend({"step": "link_check", "name": job["name"], "error": e[:300]} for e in failures)
         if not isinstance(answer, dict):
+            if answer is not None:
+                result["notice_reason"] = "link_check_failed"
             return
         # Only an offered link counts: the checker cannot introduce an address nobody opened.
         chosen = {role: opened[role][url] for role in ROLES
