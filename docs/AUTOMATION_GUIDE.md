@@ -116,12 +116,12 @@ There is deliberately **no watcher on official pages**: the owner chose trend-ba
 
 ## 7. Models
 
-| Task                | First                | Then                                             |
-| ------------------- | -------------------- | ------------------------------------------------ |
-| Web search for jobs | AGY (Gemini medium)  | Codex, AGY Claude Sonnet, OpenCode (boxed), Kiro |
-| Close job matches   | Muse                 | Gemini                                           |
-| Filling a job       | AGY                  | Codex                                            |
-| Checking            | Codex                | AGY                                              |
+| Task                | First               | Then                                             |
+| ------------------- | ------------------- | ------------------------------------------------ |
+| Web search for jobs | AGY (Gemini medium) | Codex, AGY Claude Sonnet, OpenCode (boxed), Kiro |
+| Close job matches   | Muse                | Gemini                                           |
+| Filling a job       | AGY                 | Codex                                            |
+| Checking            | Codex               | AGY                                              |
 
 A model that reports a usage limit is skipped until its reset time, or 30 minutes. AGY runs sandboxed and is
 told never to run commands, because a hostile web page could ask it to. That instruction is not a hard block. OpenCode ran
