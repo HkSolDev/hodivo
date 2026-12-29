@@ -19,6 +19,7 @@ import {
   postedText,
 } from '@/lib/corporate/format';
 import { Icon } from '@/components/corporate/shared/icons';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -60,7 +61,7 @@ export default async function CorporateJobDetail({ params }: Props) {
           key={index}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+            __html: jsonLdHtml(schema),
           }}
         />
       ))}

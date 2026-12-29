@@ -26,6 +26,7 @@ import { PAPERS_AD_SLOT } from '../../../../components/ads/adsense';
 import { DisplayAdPlacement } from '../../../../components/jobs/ad-placement-preview';
 import { resolveAffiliateRecommendation } from '../../../../src/lib/affiliate-recommendations';
 import styles from '../../../../components/papers/papers.module.css';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 28800;
 
@@ -115,7 +116,7 @@ export default async function PaperDetailPage(props: {
     <div className={styles.page}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }}
       />
       <nav
         className={`small muted ${styles.breadcrumb}`}
