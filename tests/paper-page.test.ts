@@ -133,7 +133,7 @@ test('language codes read as names', () => {
 test('the job summary never guesses a missing fact', () => {
   assert.equal(
     jobSummary({ vacancies: 1200, maxAge: 30 } as never, null, false),
-    '1,200 vacancies · Age up to 30 · Last date not specified',
+    '1,200 vacancies · Age: Up to 30 years · Last date not specified',
   );
   assert.equal(
     jobSummary({} as never, '8 Nov 2026', true),

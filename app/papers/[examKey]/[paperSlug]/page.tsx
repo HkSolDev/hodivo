@@ -32,7 +32,6 @@ import {
   officialCutoffs,
   pickLinkedJob,
 } from '../../../../components/papers/paper-page-data';
-import { FactList } from '../../../../components/papers/fact-list';
 import { fetchJobDetail } from '../../../jobs/[id]/job-detail-data';
 import { findCourseForPapers } from '../../../../lib/prep/api';
 import { coursePath } from '../../../../lib/prep/progress';
@@ -239,15 +238,24 @@ export default async function PaperDetailPage(props: {
 
       <section className={styles.section}>
         <h2>About this paper</h2>
-        <div className={styles.group}>
-          <FactList
-            figures={[
-              ['Questions', paper.questionCount],
-              ['Minutes', paper.durationMinutes],
-              ['Max marks', paper.maxMarks],
-              ['Language', paper.language && languageName(paper.language)],
-            ]}
-          />
+        <div className={styles.card}>
+          <dl className={styles.figures}>
+            {(
+              [
+                ['Questions', paper.questionCount],
+                ['Minutes', paper.durationMinutes],
+                ['Max marks', paper.maxMarks],
+                ['Language', paper.language && languageName(paper.language)],
+              ] as const
+            ).map(([label, value]) =>
+              value ? (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ) : null,
+            )}
+          </dl>
         </div>
       </section>
 
@@ -270,7 +278,7 @@ export default async function PaperDetailPage(props: {
       {otherPapers.length > 0 ? (
         <section className={styles.section}>
           <h2>More {paper.examName} papers</h2>
-          <div className={styles.group}>
+          <div className={styles.card}>
             <JobPapersCard papers={otherPapers} examKey={paper.examKey} />
           </div>
         </section>

@@ -11,7 +11,11 @@ import { ApplyJobButton } from './apply-job-button';
 import { QualificationPoints } from './qualification-points';
 import { DepartmentLogo } from '../layout/department-logo';
 import { JobCard, type PublicJobItem } from './job-card';
-import { jobApplicationDaysRemaining, jobDeadlineUrgency } from './job-sharing';
+import {
+  jobApplicationDaysRemaining,
+  jobDeadlineUrgency,
+  ageRange,
+} from './job-sharing';
 import styles from './job-detail-content.module.css';
 import { JobActionIcon } from './job-action-icon';
 import { JobShareActions } from './job-share-actions';
@@ -317,16 +321,6 @@ function formatDate(value: string | null | undefined): string | null {
     year: 'numeric',
     timeZone: 'UTC',
   }).format(date);
-}
-
-function ageRange(
-  min: number | null | undefined,
-  max: number | null | undefined,
-): string | null {
-  if (min != null && max != null) return `${min}–${max} years`;
-  if (max != null) return `Up to ${max} years`;
-  if (min != null) return `At least ${min} years`;
-  return null;
 }
 
 function formatEducationLevel(value: string): string {

@@ -11,6 +11,7 @@ import {
   jobDeadlineUrgency,
   jobPath,
   jobDisplayName,
+  vacancyLabel,
 } from './job-sharing';
 import { listJobName } from './list-job-name';
 import { DepartmentLogo } from '../layout/department-logo';
@@ -93,8 +94,7 @@ export function JobCard({
   const detailHref = jobPath(job.id, job.slug);
   const vacancies = job.vacancies != null && (
     <span className={styles.vacancyPill} data-job-vacancies>
-      {job.vacancies.toLocaleString('en-IN')}{' '}
-      {job.vacancies === 1 ? 'vacancy' : 'vacancies'}
+      {vacancyLabel(job.vacancies)}
     </span>
   );
   const visitorCount = !compact &&

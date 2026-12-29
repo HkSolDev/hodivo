@@ -252,9 +252,7 @@ export function jobMetadata(job: JobDetailData, origin?: string): Metadata {
   const cleanEducation = formatQualificationSummary(rawEducation);
   const details = [
     postName,
-    vacancies != null
-      ? `${vacancies} ${vacancies === 1 ? 'vacancy' : 'vacancies'}`
-      : null,
+    vacancies != null ? vacancyLabel(vacancies) : null,
     deadline ? `Last date: ${deadline.slice(0, 10)}` : null,
     reviewed?.locations?.[0],
     cleanEducation,
@@ -622,6 +620,19 @@ function isExplicitlyRemoteJob(
       typeof entry === 'string' &&
       /\b(?:fully remote|work from home|telecommute)\b/i.test(entry),
   );
+}
+
+export const vacancyLabel = (count: number) =>
+  `${count.toLocaleString('en-IN')} ${count === 1 ? 'vacancy' : 'vacancies'}`;
+
+export function ageRange(
+  min: number | null | undefined,
+  max: number | null | undefined,
+): string | null {
+  if (min != null && max != null) return `${min}–${max} years`;
+  if (max != null) return `Up to ${max} years`;
+  if (min != null) return `At least ${min} years`;
+  return null;
 }
 
 export function jobApplicationDaysRemaining(

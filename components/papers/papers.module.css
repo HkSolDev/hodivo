@@ -84,13 +84,6 @@
   margin: 0 0 var(--space-3);
 }
 
-.group {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 14px);
-  padding: var(--space-2) var(--space-4);
-}
-
 .figures {
   display: grid;
   grid-auto-flow: column;

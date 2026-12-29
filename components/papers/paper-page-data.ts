@@ -1,7 +1,11 @@
 // Decisions for the single paper page, free of network so they can be tested.
 import type { PublicJobItem } from '../jobs/job-card';
 import type { HistoricalCutoffItem } from '../jobs/historical-cutoffs-card';
-import { jobApplicationDaysRemaining } from '../jobs/job-sharing';
+import {
+  ageRange,
+  jobApplicationDaysRemaining,
+  vacancyLabel,
+} from '../jobs/job-sharing';
 import { safePaperPdfUrl } from './papers-data';
 
 // A reader can act on an open job; an undated one may still be open, so it
@@ -48,17 +52,10 @@ export function jobSummary(
   closed: boolean,
 ) {
   const { minAge, maxAge, vacancies } = job;
-  const age =
-    minAge != null && maxAge != null
-      ? `Age ${minAge}–${maxAge}`
-      : minAge != null
-        ? `Age ${minAge}+`
-        : maxAge != null
-          ? `Age up to ${maxAge}`
-          : null;
+  const age = ageRange(minAge, maxAge);
   return [
-    vacancies != null && `${vacancies.toLocaleString('en-IN')} vacancies`,
-    age,
+    vacancies != null && vacancyLabel(vacancies),
+    age && `Age: ${age}`,
     closed
       ? `Closed${lastDate ? ` ${lastDate}` : ''}`
       : lastDate
