@@ -143,3 +143,15 @@ Published detail pages and related recruitment links remain available at any age
   - Total eligible URLs: **634** (`0` rejected) — `/jobs`: 225, `/papers`: 194, `/mock-tests`: 140 (6 hubs, 18 papers, 27 sections, 89 topics), `/exam-updates`: 68, `/typing`: 2, `/tools`: 1, static pages (`/`, `/how-it-works`, `/privacy`, `/terms`): 4.
   - Controlled `--execute` backfill result: `status: "accepted"`, `submittedCount: 634`, `rejectedCount: 0`, `httpStatus: 200`.
 - **Remaining Manual Check:** DNS `google-site-verification` TXT is present for `hodivo.app`, and `/sitemap.xml` is declared in `/robots.txt`; confirm sitemap fetch status inside Google Search Console and Bing Webmaster Tools web UIs (API credentials are not stored locally, and `/BingSiteAuth.xml` returns `404`).
+
+## Job lastmod and site structured data
+
+| Surface                                      | Source                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /api/jobs` items, field `lastUpdatedAt` | `reviewedAt`, else `publishedAt`, else null                              |
+| Sitemap `/jobs/<slug>` `lastmod`             | `lastUpdatedAt`; omitted when missing. `/jobs/closed` and hubs have none |
+| Home page JSON-LD                            | `Organization`, `WebSite`                                                |
+| Exam update page JSON-LD                     | `Article`                                                                |
+
+A re-import counts as a review, so it moves `lastUpdatedAt` even if no text changed.
+Government `JobPosting` still requires the official posted date; it is never filled from a Hodivo date.

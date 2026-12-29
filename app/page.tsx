@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { HomeCatalogPage } from '@/components/jobs/home-catalog-page';
-import { homeCatalogMetadata } from '@/components/jobs/job-sharing';
+import {
+  DEFAULT_PRODUCTION_ORIGIN,
+  homeCatalogMetadata,
+  homePageJsonLd,
+  trustedPublicOrigin,
+} from '@/components/jobs/job-sharing';
 
 export async function generateMetadata(props: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -12,5 +17,24 @@ export async function generateMetadata(props: {
 export default async function HomePage(props: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  return <HomeCatalogPage searchParams={props.searchParams} basePath="/" />;
+  const origin =
+    trustedPublicOrigin(process.env.SITE_URL, {
+      allowLocalhost: false,
+      fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
+    }) ?? DEFAULT_PRODUCTION_ORIGIN;
+  const schemas = homePageJsonLd(origin);
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+          }}
+        />
+      ))}
+      <HomeCatalogPage searchParams={props.searchParams} basePath="/" />
+    </>
+  );
 }

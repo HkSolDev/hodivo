@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generateSitemap } from '../app/sitemap';
+import { JOB_HUBS, hubPath } from '../components/jobs/job-hubs';
 import { emptyCatalogues } from './e2e/helpers/sitemap-fixtures.js';
 
 const paperDate = '2026-04-02T00:00:00.000Z';
@@ -217,6 +218,56 @@ test('sitemap dates come only from paper, result and corporate detail records', 
       ['/corporate/jobs/two', paperDate],
     ],
   );
+});
+
+test('job sitemap entries use lastUpdatedAt and omit invalid or missing dates', async () => {
+  const jobDate = '2026-05-01T00:00:00.000Z';
+  const entries = await generate({
+    '/api/jobs': {
+      data: [
+        {
+          id: 'with-update',
+          postName: 'Reviewed Job',
+          applicationLastDate: '2099-01-01',
+          lastUpdatedAt: jobDate,
+        },
+        {
+          id: 'without-update',
+          postName: 'Missing Date Job',
+          applicationLastDate: '2099-01-01',
+          lastUpdatedAt: null,
+        },
+        {
+          id: 'invalid-update',
+          postName: 'Invalid Date Job',
+          applicationLastDate: '2099-01-01',
+          lastUpdatedAt: 'not-a-date',
+        },
+      ],
+      pagination: { totalItems: 3 },
+    },
+  });
+  const byPath = new Map(
+    entries.map((entry) => [new URL(entry.url).pathname, entry]),
+  );
+  assert.equal(byPath.get('/jobs/with-update')?.lastModified, jobDate);
+  assert.equal(
+    'lastModified' in (byPath.get('/jobs/without-update') ?? {}),
+    false,
+  );
+  assert.equal(
+    'lastModified' in (byPath.get('/jobs/invalid-update') ?? {}),
+    false,
+  );
+  assert.equal('lastModified' in (byPath.get('/jobs/closed') ?? {}), false);
+  const hubPaths = new Set(JOB_HUBS.map((hub) => hubPath(hub.slug)));
+  const hubEntries = entries.filter((entry) =>
+    hubPaths.has(new URL(entry.url).pathname),
+  );
+  assert.ok(hubEntries.length > 0);
+  for (const entry of hubEntries) {
+    assert.equal('lastModified' in entry, false);
+  }
 });
 
 test('null optional fields keep their records in the sitemap', async () => {

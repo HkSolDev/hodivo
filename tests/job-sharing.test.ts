@@ -7,6 +7,7 @@ import {
   HOW_IT_WORKS_SEO_DESCRIPTION,
   HOW_IT_WORKS_SEO_TITLE,
   homeCatalogMetadata,
+  homePageJsonLd,
   jobMetadata,
   jobPostingJsonLd,
   jobShareUrl,
@@ -22,6 +23,7 @@ import {
   isSitemapEligibleJob,
 } from '../app/sitemap';
 import type { PublicJobItem } from '../components/jobs/job-card';
+import { COMMUNITY_PLATFORMS } from '../frontend/community-links';
 
 test('public previews use individual facts and an absolute shared image', () => {
   const first = jobMetadata(
@@ -233,6 +235,36 @@ test('homepage, pagination, and query metadata apply canonical and robots policy
   assert.equal(
     howMeta.alternates?.canonical,
     'https://hodivo.app/how-it-works',
+  );
+});
+
+test('home JSON-LD emits Organization and WebSite with trusted origin and contact social links', () => {
+  const schemas = homePageJsonLd('https://hodivo.app');
+  assert.deepEqual(schemas, [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Hodivo',
+      url: 'https://hodivo.app',
+      logo: 'https://hodivo.app/icon.png',
+      sameAs: COMMUNITY_PLATFORMS.map((item) => item.href),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Hodivo',
+      url: 'https://hodivo.app',
+      publisher: {
+        '@type': 'Organization',
+        name: 'Hodivo',
+        url: 'https://hodivo.app',
+      },
+    },
+  ]);
+  assert.doesNotMatch(JSON.stringify(schemas), /SearchAction/);
+  assert.equal(
+    (homePageJsonLd('https://preview.hodivo.app')[1] as { url: string }).url,
+    'https://hodivo.app',
   );
 });
 
