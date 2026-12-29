@@ -1,0 +1,102 @@
+# AdSense review: problems and decisions
+
+Why we changed things for the AdSense review, one problem at a time. Add to
+this file in the same commit as each fix.
+
+## The rejection (seen 2026-12-29)
+
+AdSense marked `hodivo.app` as "Needs attention: Low-value content". Google does
+not name the failing pages, so the causes below are our inference from the live
+site, not something Google confirmed.
+
+We sampled pages from the live sitemap (1,384 URLs) and counted each page's own
+words, ignoring lines repeated on other sampled pages.
+
+## How we work on it
+
+The owner's rule: fix one problem at a time, change only what that problem
+needs, and write down why.
+
+## Problem 1: mock test set pages are almost empty (fixed in code)
+
+- **Seen:** 159 set pages in the sitemap, median about 31 own words.
+- **Cause:** every set page asks for sign-in. A signed-out visitor, including
+  Google, gets a title, a question count and a sign-in button. The old rule
+  listed every full paper and every set with 5 or more questions.
+- **Decision (owner, 2026-12-29):** pages that need sign-in are not offered to
+  Google. All set pages are `noindex, follow` and left out of the sitemap.
+- **Unchanged:** the pages still work for visitors. `/mock-tests` and each exam
+  page stay indexed.
+- **Cost:** search traffic that reaches set pages today will stop.
+- **To reverse:** list a set page again only when a signed-out visitor can read
+  real content on it, such as the questions.
+- **Code:** `evaluateMockTestSetEligibility()` in `lib/seo-registry.ts`.
+
+Left as is on purpose, to keep the change small (raised in review):
+
+- IndexNow is still told about a set page when it is published. The engine then
+  reads `noindex`. Google, which runs AdSense, does not use IndexNow.
+- `app/sitemap.ts` still reads each exam's set list, although no set is listed
+  now. It can be removed later as a cleanup.
+
+## Still open
+
+Not changed yet, and each needs the owner's go-ahead.
+
+2. Third-party PDFs on paper pages. The wording was removed on 2026-12-29; the
+   files stay by the owner's decision.
+3. Paper pages carry little text of their own (median about 99 words).
+4. Some job listing pages are empty or nearly empty (`/jobs/assam` and
+   `/jobs/telangana` had 0 open jobs).
+
+Exam update and corporate job pages were also light; we have not decided on them.
+
+Do not request the AdSense review until the open problems are decided.
+
+## Problem 2: what the check found (before the change)
+
+All 334 paper records, read from the public API.
+
+- **Notes:** 82 pages show wording such as "Third-Party Testbook CDN" or "Direct
+  CDN PDF" in the title, the stage line or the sample questions. The text is in
+  the stored paper data, not in the code.
+- **Where question paper previews load from** (answer keys not counted here):
+
+| Source                                           | Pages |
+| ------------------------------------------------ | ----- |
+| Our storage, `files.hodivo.app`                  | 109   |
+| Our server fetches it from a non-government site | 173   |
+| Our server fetches it from a government site     | 26    |
+| No PDF                                           | 26    |
+
+- "Government" means a `.gov.in`, `.nic.in`, `.res.in`, `.ac.in` or `.gov` host.
+- 14 previews come from Testbook. 27 of the 109 stored copies list a
+  non-government site as their source.
+- **How it works:** `withSignedPaperReaderUrls()` in
+  `components/papers/paper-pdf-proxy.ts` sends outside PDFs through
+  `/api/papers/official-pdf`, so our server downloads and passes them on. If
+  that fails, `pdf-canvas-viewer.tsx` can retry the outside link directly from
+  the browser, and "Open official source" also links straight to it.
+
+### Decision (owner, 2026-12-29)
+
+- PDFs and previews keep working exactly as they do now.
+- Visible wording that says where a PDF came from is removed. The before and
+  after list is in [PAPER_WORDING_CLEANUP.md](PAPER_WORDING_CLEANUP.md).
+  Applied to the live site on 2026-12-29 through `POST /api/admin/import-papers`:
+  90 papers updated, 334 papers before and after, no other public field changed.
+- The "Open official source" link and "Official source" label are removed from
+  the preview, so visitors stay on Hodivo (`pdf-canvas-viewer.tsx`). This is in
+  code and needs a deploy.
+- Raised with the owner: this hides the wording only. It does not give the right
+  to serve another site's file, and without the labels a visitor may take these
+  copies for official ones.
+- Still visible: some page addresses name a source.
+
+## Problem 3: thin paper pages (proposals, not decided)
+
+From a read-only study. Each uses only stored facts.
+
+1. On each paper page, list up to 6 other papers from the same exam.
+2. On each exam hub, a by-year table of papers, languages, questions, time and marks.
+3. On paper pages linked to a job, show that job's stored facts and a link to it.

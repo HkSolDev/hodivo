@@ -216,7 +216,7 @@ test('PDF viewer opens valid external PDFs in Hodivo without offering off-site n
   const fallback = render('javascript:void(0)', official);
   assert.match(fallback, /data-testid="pdf-canvas-viewer"/);
   assert.match(fallback, /Sign in to download PDF/);
-  assert.match(fallback, /Official source/);
+  assert.doesNotMatch(fallback, /Official source/);
   assert.doesNotMatch(fallback, /javascript:|href="https?:|target="_blank"/);
   const hosted = render(
     'http://127.0.0.1:8088/paper.pdf',
@@ -602,7 +602,7 @@ test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct 
   assert.equal(forged.status, 400);
 });
 
-test('the reader offers the official landing page when no PDF preview is available', () => {
+test('the reader never sends the visitor to the source site', () => {
   const officialUrl = 'https://jkssb.nic.in/';
   const html = renderToStaticMarkup(
     React.createElement(PdfCanvasViewer, {
@@ -613,10 +613,7 @@ test('the reader offers the official landing page when no PDF preview is availab
     }),
   );
   assert.match(html, /PDF preview is not available yet/);
-  assert.match(
-    html,
-    /href="https:\/\/jkssb\.nic\.in\/"[^>]*>Open official source/,
-  );
+  assert.doesNotMatch(html, /href=|Open official source/);
   assert.doesNotMatch(html, /<canvas|pdf\.min\.js/);
 });
 
