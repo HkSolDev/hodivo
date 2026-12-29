@@ -1,4 +1,5 @@
 import { cache, Suspense } from 'react';
+import { jsonLdHtml } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
@@ -324,7 +325,7 @@ export default async function ExamUpdateDetailPage(props: {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleJsonLd).replace(/</g, '\\u003c'),
+          __html: jsonLdHtml(articleJsonLd),
         }}
       />
       <ExamUpdateDetailView

@@ -9,6 +9,7 @@ import {
   papersIndexMetadata,
 } from '../../components/papers/papers-data';
 import styles from '../../components/papers/papers.module.css';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 28800;
 
@@ -32,7 +33,7 @@ export default async function PapersIndexPage() {
     <div className={styles.page}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }}
       />
       <header className={styles.indexHeader}>
         <h1>Previous year papers</h1>

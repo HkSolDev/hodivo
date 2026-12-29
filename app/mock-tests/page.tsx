@@ -7,6 +7,7 @@ import { fetchMockTestCatalogue } from '../../components/mock-tests/mock-test-da
 import { formatStagePaperLabel } from '../../src/lib/mock-test-display';
 import paperStyles from '../../components/papers/papers.module.css';
 import styles from '../../components/mock-tests/mock-tests.module.css';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 21600;
 
@@ -57,7 +58,7 @@ export default async function MockTestsCataloguePage() {
     <div className={paperStyles.page}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
       <header className={paperStyles.indexHeader}>
         <h1>Mock tests</h1>

@@ -15,6 +15,7 @@ import { AffiliateRecommendationCard } from '../../../components/recommendations
 import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recommendations';
 import { PaperHubCatalogue } from '../../../components/papers/paper-hub-catalogue';
 import styles from '../../../components/papers/papers.module.css';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // The catalogue runs in the browser, so whatever it is given is in the page's
 // source. It lists papers and never needs their files.
@@ -81,7 +82,7 @@ export default async function PaperExamHubPage(props: {
     <div className={styles.page}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }}
       />
       <nav
         className={`small muted ${styles.breadcrumb}`}
