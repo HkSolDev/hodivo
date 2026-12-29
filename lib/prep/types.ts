@@ -43,6 +43,7 @@ export type GovernmentCourse = {
   syllabusUrl: string;
   syllabusYear: number;
   practiceExamKey: string | null;
+  paperExamKey: string | null;
   subjects: PrepSubject[];
   papers: { id: string; examKey: string; slug: string; title: string }[];
   jobs: { id: string; slug: string | null; postName: string }[];

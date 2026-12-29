@@ -19,7 +19,22 @@ import { fetchMockTestExamPage } from '../../../../components/mock-tests/mock-te
 import { PaperReaderTabs } from '../../../../components/papers/paper-reader-tabs';
 import { withSignedPaperReaderUrls } from '../../../../components/papers/paper-pdf-proxy';
 import { openPaperSlug } from '../../../../components/papers/paper-hub-order';
-import { JobCard } from '../../../../components/jobs/job-card';
+import { formatJobDate, JobCard } from '../../../../components/jobs/job-card';
+import {
+  jobDisplayName,
+  jobPath,
+} from '../../../../components/jobs/job-sharing';
+import { HistoricalCutoffsCard } from '../../../../components/jobs/historical-cutoffs-card';
+import { JobPapersCard } from '../../../../components/papers/job-papers-card';
+import {
+  jobSummary,
+  languageName,
+  officialCutoffs,
+  pickLinkedJob,
+} from '../../../../components/papers/paper-page-data';
+import { fetchJobDetail } from '../../../jobs/[id]/job-detail-data';
+import { findCourseForPapers } from '../../../../lib/prep/api';
+import { coursePath } from '../../../../lib/prep/progress';
 import { CommunityPrompt } from '../../../../components/community/community-prompt';
 import { AffiliateRecommendationCard } from '../../../../components/recommendations/affiliate-recommendation-card';
 import { PAPERS_AD_SLOT } from '../../../../components/ads/adsense';
@@ -101,11 +116,31 @@ export default async function PaperDetailPage(props: {
     isSscGdSourcePaper &&
     officialQuestionUrl === sscGdPaper.questionPaperOfficialUrl;
   const useReproducedPdf = isReproducedPdf && !paper.questionPaperR2Url;
+  // The paper's own job wins: another recruitment's deadline and cutoffs above
+  // this paper would read as if they belonged to it.
+  const linked = pickLinkedJob(jobs) ?? pickLinkedJob(hub?.jobs ?? []);
+  const [mockExam, course, linkedDetail] = await Promise.all([
+    fetchMockTestExamPage(paper.examKey),
+    findCourseForPapers(paper.examKey),
+    linked ? fetchJobDetail(linked.job.id, revalidate) : null,
+  ]);
+  const cutoffs = officialCutoffs(
+    linkedDetail?.status === 'ok'
+      ? linkedDetail.job.reviewedDetails?.historical_cutoffs
+      : null,
+  );
+  // Only SSC GD has a mock known to be this very shift. Elsewhere the link is
+  // to the mocks filed under the same exam, and says no more than that.
+  const sourcePapers = mockExam.data?.sourcePapers ?? [];
   const matchingMock = isSscGdSourcePaper
-    ? (await fetchMockTestExamPage(paper.examKey)).data?.sourcePapers.find(
-        (source) => source.setSlug === sscGdPaper.mockSetSlug,
-      )
+    ? sourcePapers.find((source) => source.setSlug === sscGdPaper.mockSetSlug)
     : undefined;
+  const hasExamMocks = !isSscGdSourcePaper && sourcePapers.length > 0;
+  const otherPapers = (hub?.papers ?? []).filter(
+    (other) => other.slug !== paper.slug,
+  );
+  const otherJobs = jobs.filter((job) => job.id !== linked?.job.id);
+  const lastDate = formatJobDate(linked?.job.applicationLastDate ?? null);
   const officialAnswerUrl = safePaperPdfUrl(paper.answerKeyOfficialUrl);
   const hasAnswerKey =
     safePaperPdfUrl(paper.answerKeyReaderUrl) ||
@@ -155,56 +190,26 @@ export default async function PaperDetailPage(props: {
         </div>
       </header>
 
-      <dl className={styles.facts}>
-        <div>
-          <dt>Exam</dt>
-          <dd>{paper.examName}</dd>
-        </div>
-        <div>
-          <dt>Year</dt>
-          <dd>{paper.year}</dd>
-        </div>
-        {paper.language ? (
+      {linked ? (
+        <section className={`${styles.card} ${styles.jobCard}`}>
           <div>
-            <dt>Language</dt>
-            <dd>{paper.language}</dd>
+            <h2>{jobDisplayName(linked.job)}</h2>
+            <p className="small muted">
+              {jobSummary(linked.job, lastDate, linked.closed)}
+            </p>
           </div>
-        ) : null}
-        {typeof paper.questionCount === 'number' ? (
-          <div>
-            <dt>Questions</dt>
-            <dd>{paper.questionCount}</dd>
-          </div>
-        ) : null}
-        {typeof paper.durationMinutes === 'number' ? (
-          <div>
-            <dt>Duration</dt>
-            <dd>{paper.durationMinutes} min</dd>
-          </div>
-        ) : null}
-        {typeof paper.maxMarks === 'number' ? (
-          <div>
-            <dt>Max marks</dt>
-            <dd>{paper.maxMarks}</dd>
-          </div>
-        ) : null}
-      </dl>
-
-      {matchingMock ? (
-        <div className={styles.mockAction}>
           <Link
-            href={`/mock-tests/${paper.examKey}/${matchingMock.setSlug}`}
-            className="button button-primary"
+            href={jobPath(linked.job.id, linked.job.slug)}
+            className={`button button-auto ${linked.closed ? 'button-secondary' : 'button-primary'}`}
           >
-            Try this mock test
+            View job
           </Link>
-          {paper.questionCount &&
-          matchingMock.questionCount < paper.questionCount ? (
-            <span className="muted">
-              {matchingMock.questionCount} of {paper.questionCount} questions
-              available
-            </span>
-          ) : null}
+        </section>
+      ) : null}
+
+      {cutoffs.length > 0 ? (
+        <div className={styles.cutoffs}>
+          <HistoricalCutoffsCard items={cutoffs} />
         </div>
       ) : null}
 
@@ -231,17 +236,28 @@ export default async function PaperDetailPage(props: {
         </p>
       )}
 
-      <div className={styles.adBuffer}>
-        <DisplayAdPlacement placement="paper-detail" slotId={PAPERS_AD_SLOT} />
-      </div>
-
-      <CommunityPrompt placement="paper-detail" />
-
-      <AffiliateRecommendationCard
-        recommendation={recommendation}
-        pagePath={`/papers/${paper.examKey}/${paper.slug}`}
-        pageType="paper"
-      />
+      <section className={styles.section}>
+        <h2>About this paper</h2>
+        <div className={styles.card}>
+          <dl className={styles.figures}>
+            {(
+              [
+                ['Questions', paper.questionCount],
+                ['Minutes', paper.durationMinutes],
+                ['Max marks', paper.maxMarks],
+                ['Language', paper.language && languageName(paper.language)],
+              ] as const
+            ).map(([label, value]) =>
+              value ? (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ) : null,
+            )}
+          </dl>
+        </div>
+      </section>
 
       {previewQuestions.length > 0 ? (
         <section className={styles.section}>
@@ -259,16 +275,78 @@ export default async function PaperDetailPage(props: {
         </section>
       ) : null}
 
-      {jobs.length > 0 ? (
+      {otherPapers.length > 0 ? (
+        <section className={styles.section}>
+          <h2>More {paper.examName} papers</h2>
+          <div className={styles.card}>
+            <JobPapersCard papers={otherPapers} examKey={paper.examKey} />
+          </div>
+        </section>
+      ) : null}
+
+      {matchingMock || hasExamMocks || course ? (
+        <section className={styles.section}>
+          <h2>Practise and prepare</h2>
+          <div className={styles.mockAction}>
+            {matchingMock ? (
+              <Link
+                href={`/mock-tests/${paper.examKey}/${matchingMock.setSlug}`}
+                className="button button-secondary"
+              >
+                Try this mock test
+              </Link>
+            ) : null}
+            {matchingMock &&
+            paper.questionCount &&
+            matchingMock.questionCount < paper.questionCount ? (
+              <span className="muted">
+                {matchingMock.questionCount} of {paper.questionCount} questions
+                available
+              </span>
+            ) : null}
+            {hasExamMocks ? (
+              <Link
+                href={`/mock-tests/${paper.examKey}`}
+                className="button button-secondary"
+              >
+                {paper.examName} mock tests
+              </Link>
+            ) : null}
+            {course ? (
+              <Link
+                href={`/prepare/government/${coursePath(course)}`}
+                className="button button-secondary"
+              >
+                Preparation course
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {otherJobs.length > 0 ? (
         <section className={styles.section}>
           <h2>Related {paper.examName} notifications</h2>
           <div className={styles.hubGrid}>
-            {jobs.map((job) => (
+            {otherJobs.map((job) => (
               <JobCard key={job.id} job={job} compact />
             ))}
           </div>
         </section>
       ) : null}
+
+      <div className={styles.adBuffer}>
+        <DisplayAdPlacement placement="paper-detail" slotId={PAPERS_AD_SLOT} />
+      </div>
+
+      <CommunityPrompt placement="paper-detail" />
+
+      <AffiliateRecommendationCard
+        recommendation={recommendation}
+        pagePath={`/papers/${paper.examKey}/${paper.slug}`}
+        pageType="paper"
+      />
+
       {previewQuestions.length + jobs.length >= 3 && (
         <div className={styles.adBuffer}>
           <DisplayAdPlacement placement="paper-detail-promo" />

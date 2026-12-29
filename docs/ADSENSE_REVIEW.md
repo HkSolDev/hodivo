@@ -194,3 +194,18 @@ are not expected to fix the "low-value content" rejection on their own.
   holds (`lib/prep/description.ts`), so new courses stay accurate.
 - **Privacy page:** Google asks publishers to say that ad partners may use IP
   addresses and web beacons. Both are now named.
+
+## Paper pages put the job first (2026-12-29)
+
+**Problem.** A paper page was a title, a PDF and then ads and recommendation
+cards. The PDF is not our writing, so the page offered little of its own.
+
+**Reason.** What we know about the paper was split around the PDF, and the
+linked job sat at the bottom, below the ad and the recommendation card.
+
+**Change.** In order: the linked job with its last date (an open one first,
+otherwise marked closed), official cutoffs from that job when it has them, the
+paper, "About this paper" from stored fields only, up to 6 other papers of the
+exam, and mock tests or a preparation course filed under the same exam. Ads,
+recommendation and community blocks stay, below all of it. Sign-in, indexing
+and the sitemap are unchanged.
