@@ -12,6 +12,8 @@ COPY components ./components
 # The whole folder, so a new one cannot be forgotten and break the live build.
 COPY lib ./lib
 COPY src/lib/indexnow.ts ./src/lib/indexnow.ts
+COPY src/lib/rate-limit.ts ./src/lib/rate-limit.ts
+COPY src/lib/visitor-ip.ts ./src/lib/visitor-ip.ts
 COPY src/lib/job-slug.ts ./src/lib/job-slug.ts
 COPY src/lib/corporate-jobs/job-types.ts ./src/lib/corporate-jobs/job-types.ts
 COPY src/lib/corporate-jobs/role-slug.ts ./src/lib/corporate-jobs/role-slug.ts

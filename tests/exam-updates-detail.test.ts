@@ -14,6 +14,7 @@ const {
   });
 
 const {
+  examUpdateArticleJsonLd,
   examUpdateDetailMetadata,
 }: typeof import('../components/exam-updates/exam-updates-data') =
   await tsImport('../components/exam-updates/exam-updates-data.ts', {
@@ -69,6 +70,41 @@ function makeDetail(
     ...overrides,
   };
 }
+
+test('Exam update Article JSON-LD uses update fields and omits missing datePublished', () => {
+  const update = makeDetail();
+  const article = examUpdateArticleJsonLd(update, 'https://hodivo.app');
+  assert.deepEqual(article, {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: update.title,
+    description: update.summary,
+    datePublished: update.publishedAt,
+    mainEntityOfPage: `https://hodivo.app/exam-updates/${update.slug}`,
+    author: {
+      '@type': 'Organization',
+      name: 'Hodivo',
+      url: 'https://hodivo.app',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Hodivo',
+      url: 'https://hodivo.app',
+    },
+  });
+  assert.equal('dateModified' in article, false);
+
+  const withoutDate = examUpdateArticleJsonLd(
+    makeDetail({ publishedAt: null }),
+    'https://hodivo.app',
+  );
+  assert.equal('datePublished' in withoutDate, false);
+  assert.equal('dateModified' in withoutDate, false);
+  assert.equal(
+    withoutDate.mainEntityOfPage,
+    `https://hodivo.app/exam-updates/${update.slug}`,
+  );
+});
 
 test('Exam update metadata keeps notice qualifiers within the branded title budget', () => {
   const titles = ['Model', 'Final'].map((qualifier) => {

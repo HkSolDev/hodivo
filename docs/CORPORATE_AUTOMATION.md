@@ -25,14 +25,15 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
    it down. No answer proves nothing; if most look gone, none is removed.
 2. `run.py --days 3 --rotate 4 --per-city 3 --per-company 3 --publish`:
    - takes the next 4 cities of this time slot (`cities.json`);
-   - asks the AI for employers hiring in each city, then once for each of those
-     countries (`rotation.py`);
-   - without AI, takes up to 3 more firms per city from Wikidata and finds the
-     careers link on their own home page (`directory.py`);
+   - asks the AI who is hiring in each city, then once for each of those
+     countries (`rotation.py`). Code confirms each answer on the employer's own
+     website, tells the AI what failed, and asks once more;
+   - skips employers visited in the last 3 days; no employer list is kept. One with unread jobs, a network fault
+     or an AI failure is not counted as visited;
    - opens each employer's own careers page; uses its Greenhouse, Workable,
      Lever, Ashby, Recruitee or Workday board only if the page links to it;
-   - reads every known feed whose careers page still links to it (filtered to our places) and this run's company
-     pages (`feed.py`, `pages.py`);
+   - reads those feeds (filtered to our places) and company pages (`feed.py`,
+     `pages.py`);
    - AI extracts each job, a second AI checks it (`extract.py`), code checks it
      again (`checks.py`);
    - publishes what passed (`publish.py`).
@@ -54,7 +55,7 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
 ## AI tools
 
 - Listing and extracting: Kiro, Codex, AGY (Helium low), Gemini. Checking: Codex,
-  AGY (Helium medium), Gemini, Kiro. Searching: Codex, then Kiro. The writer never
+  AGY (Helium medium), Gemini, Kiro. Searching: AGY (Helium medium), then Codex, then Kiro. The writer never
   checks its own work; AGY and the Gemini key count as one family.
 - Gemini is capped at 0.25 USD for each of the run's two AI processes.
 - Page text is hostile: the tools run with commands and file access off. Retest
@@ -65,10 +66,9 @@ rsync -aR --exclude __pycache__ services/ai/corporate deployment/old-server/corp
 
 ## State files (`~/hodivo/outputs/corporate/`)
 
-`discovered.json` employers per place, `rotation.json` city cursor, `seen.json`
+`visited.json` employers to skip (3 days), `rotation.json` city cursor, `seen.json`
 handled job pages, `cache.json` AI results, `locations.json`, `dead.json` missed
-checks, `empty.json` pages that listed no jobs (rested 30 days after 2 in a row;
-delete an entry to retry it), `paths/` learning paths, and one dated report per
+checks, `paths/` learning paths, and one dated report per
 run (`ready`, `held`, `skippedCompanies`, `aiFailures`, `pagesTried`,
 `noJobLinks`).
 

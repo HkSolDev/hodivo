@@ -218,7 +218,8 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     inSitemap: true,
     indexNowEligible: true,
     googleIndexingApiEligible: false,
-    notes: 'Individual previous-year question paper HTML landing page.',
+    notes:
+      'One paper page. Only the open paper of each exam is indexed and listed.',
   },
   {
     id: 'mock-tests-index',
@@ -244,12 +245,12 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
     id: 'mock-tests-set-landing',
     pattern: '/mock-tests/[examKey]/[setSlug]',
     family: 'mock-tests',
-    indexable: true,
-    inSitemap: true,
+    indexable: false,
+    inSitemap: false,
     indexNowEligible: true,
     googleIndexingApiEligible: false,
     notes:
-      'Public server-rendered landing page for published papers & substantial topic/section sets (>=10 Qs); private execution stays session-gated.',
+      'Sign-in preview of one mock test set. Kept out of search and the sitemap.',
   },
   {
     id: 'mock-tests-timed-demo',
@@ -479,8 +480,6 @@ export function isPublicIndexablePath(pathname: string): boolean {
   return true;
 }
 
-export const MIN_SUBSTANTIAL_PRACTICE_QUESTIONS = 5;
-
 export interface MockTestSetEligibilityInput {
   readonly kind: 'paper' | 'section' | 'topic' | string;
   readonly questionCount: number;
@@ -502,34 +501,14 @@ export interface MockTestSetEligibilityResult {
 export function evaluateMockTestSetEligibility(
   input: MockTestSetEligibilityInput,
 ): MockTestSetEligibilityResult {
-  if (!Number.isFinite(input.questionCount) || input.questionCount <= 0) {
-    return {
-      indexable: false,
-      inSitemap: false,
-      robots: { index: false, follow: true },
-      reason: 'empty_set',
-    };
-  }
-  if (input.kind === 'paper') {
-    return {
-      indexable: true,
-      inSitemap: true,
-      robots: { index: true, follow: true },
-      reason: 'published_paper_set',
-    };
-  }
-  if (input.questionCount >= MIN_SUBSTANTIAL_PRACTICE_QUESTIONS) {
-    return {
-      indexable: true,
-      inSitemap: true,
-      robots: { index: true, follow: true },
-      reason: 'substantial_practice_set',
-    };
-  }
+  const empty =
+    !Number.isFinite(input.questionCount) || input.questionCount <= 0;
+  // Signed-out visitors and crawlers only get a short preview of any set, and
+  // AdSense rejected the site as low-value content. docs/ADSENSE_REVIEW.md #1.
   return {
     indexable: false,
     inSitemap: false,
     robots: { index: false, follow: true },
-    reason: 'below_min_practice_threshold',
+    reason: empty ? 'empty_set' : 'sign_in_required',
   };
 }

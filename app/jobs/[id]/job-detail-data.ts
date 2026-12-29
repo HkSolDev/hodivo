@@ -9,6 +9,7 @@ type JobDetailFetchResult =
 
 export const fetchJobDetail = cache(async function fetchJobDetail(
   id: string,
+  revalidate = 3600,
 ): Promise<JobDetailFetchResult> {
   if (!isSafeJobId(id)) {
     return { status: 'not_found' };
@@ -19,7 +20,7 @@ export const fetchJobDetail = cache(async function fetchJobDetail(
     const res = await fetch(
       `${backendUrl}/api/jobs/${encodeURIComponent(id.trim())}`,
       {
-        next: { revalidate: 3600 },
+        next: { revalidate },
       },
     );
     if (res.status === 404 || res.status === 400) {

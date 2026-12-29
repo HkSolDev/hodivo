@@ -10,6 +10,7 @@ import {
   ProfileAccess,
   SignedOutProfile,
 } from '@/components/profile/profile-access';
+import { hasSession } from '@/lib/auth/server-session';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -36,32 +37,7 @@ export default async function ProfilePage() {
         <Link href="/saved">Saved jobs</Link>
       </>
     );
-  const cookie = (await headers()).get('cookie');
-  let signedIn = false;
-  if (cookie) {
-    try {
-      const backend =
-        process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-      const response = await fetch(`${backend}/api/auth/get-session`, {
-        headers: { cookie },
-        cache: 'no-store',
-        redirect: 'error',
-        signal: AbortSignal.timeout(5000),
-      });
-      const session: unknown = response.ok ? await response.json() : null;
-      signedIn =
-        !!session &&
-        typeof session === 'object' &&
-        'user' in session &&
-        !!session.user &&
-        typeof session.user === 'object' &&
-        'id' in session.user &&
-        typeof session.user.id === 'string';
-    } catch {
-      // A failed verification must never reveal the private form.
-    }
-  }
-  if (!signedIn || !cookie) return <SignedOutProfile />;
+  if (!(await hasSession(await headers()))) return <SignedOutProfile />;
   return (
     <ProfileAccess>
       <ProfileForm />

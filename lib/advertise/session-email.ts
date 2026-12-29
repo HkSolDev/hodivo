@@ -1,3 +1,5 @@
+import { fetchSession } from '../auth/server-session';
+
 /**
  * Extracts and trims the signed-in user's email from a `/api/auth/get-session`
  * payload, returning `undefined` when missing or blank.
@@ -17,15 +19,18 @@ export function extractSessionEmail(session: unknown): string | undefined {
   return email.length > 0 ? email : undefined;
 }
 
+type IncomingHeaders = { get(name: string): string | null };
+
 /**
- * Reads the incoming Cookie header for optional email prefill, returning `null`
- * only when called directly outside a Next.js request scope (e.g. unit tests).
+ * Reads the incoming request headers for optional email prefill, returning
+ * `null` only when called directly outside a Next.js request scope (e.g. unit
+ * tests).
  */
-export async function readOptionalCookie(
-  readHeaders: () => Promise<{ get(name: string): string | null }>,
-): Promise<string | null> {
+export async function readOptionalHeaders(
+  readHeaders: () => Promise<IncomingHeaders>,
+): Promise<IncomingHeaders | null> {
   try {
-    return (await readHeaders()).get('cookie');
+    return await readHeaders();
   } catch (error) {
     if (
       error instanceof Error &&
@@ -39,25 +44,17 @@ export async function readOptionalCookie(
 
 /**
  * Fetches the signed-in user's email from the backend session endpoint using
- * the incoming request cookie. Returns `undefined` on any failure so optional
+ * the incoming request's cookie. Returns `undefined` on any failure so optional
  * checkout prefill never blocks page rendering.
  */
 export async function fetchSignedInEmail(
-  cookie: string | null,
+  incoming: IncomingHeaders | null,
   backendUrl?: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<string | undefined> {
-  if (!cookie) return undefined;
+  if (!incoming?.get('cookie')) return undefined;
   try {
-    const baseUrl =
-      backendUrl ??
-      (process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081');
-    const response = await fetchImpl(`${baseUrl}/api/auth/get-session`, {
-      headers: { cookie },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
+    const response = await fetchSession(incoming, { backendUrl, fetchImpl });
     if (!response.ok) return undefined;
     return extractSessionEmail(await response.json());
   } catch {

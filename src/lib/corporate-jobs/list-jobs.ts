@@ -111,12 +111,16 @@ export async function listJobs(
     const { companyId: _internal, indexable: _each, ...first } = same[0];
     return {
       ...toSharedCard(toCard(first), same.map(toCard)),
-      places: same.map(({ slug, city, countryCode, indexable }) => ({
-        slug,
-        city,
-        countryCode,
-        indexable,
-      })),
+      // Each city's own date: the sitemap needs it, and the card holds only one.
+      places: same.map(
+        ({ slug, city, countryCode, indexable, publishedAt }) => ({
+          slug,
+          city,
+          countryCode,
+          indexable,
+          publishedAt,
+        }),
+      ),
     };
   });
   return {

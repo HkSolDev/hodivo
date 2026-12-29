@@ -1,3 +1,4 @@
+import type { PublicPaperSummaryItem } from '../../../components/papers/papers-data';
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -15,6 +16,18 @@ import { resolveAffiliateRecommendation } from '../../../src/lib/affiliate-recom
 import { PaperHubCatalogue } from '../../../components/papers/paper-hub-catalogue';
 import styles from '../../../components/papers/papers.module.css';
 import { jsonLdHtml } from '@/lib/json-ld';
+
+// The catalogue runs in the browser, so whatever it is given is in the page's
+// source. It lists papers and never needs their files.
+function withoutFileAddresses(papers: PublicPaperSummaryItem[]) {
+  return papers.map((paper) => ({
+    ...paper,
+    questionPaperR2Url: null,
+    questionPaperOfficialUrl: null,
+    answerKeyR2Url: null,
+    answerKeyOfficialUrl: null,
+  }));
+}
 
 export const revalidate = 28800;
 
@@ -95,7 +108,7 @@ export default async function PaperExamHubPage(props: {
 
       {papers.length > 0 ? (
         <PaperHubCatalogue
-          papers={papers}
+          papers={withoutFileAddresses(papers)}
           recommendation={
             recommendation && papers.length > 2 ? (
               <AffiliateRecommendationCard

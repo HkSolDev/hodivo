@@ -33,8 +33,9 @@ local verification and the Search Console checks to run after rollout.
   [Placement rules](../components/jobs/ad-placement-preview-plan.ts)
 - The shared `AdSenseDisplayAd` client component accepts a Google slot ID, loads
   the shared script through Next.js, and queues one request per mounted ad.
-  The homepage feed uses slot `9452328382`. The before-footer placement below
-  the three overview columns uses slot `1717629396` for separate reporting.
+  The homepage feed columns carry only Hodivo Direct slots for now (see
+  [ad serving plan](AD_SERVING_AND_DISPLAY_PLAN.md)). The before-footer placement
+  below the three overview columns uses slot `1717629396`.
   The script and site verification
   metadata share publisher ID `ca-pub-5030362193091967`.
   [Display component](../components/ads/adsense-display-ad.tsx) ·

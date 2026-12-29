@@ -1,7 +1,9 @@
 import { cache, Suspense } from 'react';
+import { jsonLdHtml } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
+  examUpdateArticleJsonLd,
   examUpdateDetailMetadata,
   fetchExamUpdateDetail,
   isValidExamUpdateSlug,
@@ -9,6 +11,10 @@ import {
   type ExamUpdateDetail,
   type ResultDetails,
 } from '../../../components/exam-updates/exam-updates-data';
+import {
+  DEFAULT_PRODUCTION_ORIGIN,
+  trustedPublicOrigin,
+} from '../../../components/jobs/job-sharing';
 import {
   ExamUpdateDetailView,
   MatchedPaperSection,
@@ -307,28 +313,43 @@ export default async function ExamUpdateDetailPage(props: {
     }
   }
 
+  const origin =
+    trustedPublicOrigin(process.env.SITE_URL, {
+      allowLocalhost: false,
+      fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
+    }) ?? DEFAULT_PRODUCTION_ORIGIN;
+  const articleJsonLd = examUpdateArticleJsonLd(update, origin);
+
   return (
-    <ExamUpdateDetailView
-      update={update}
-      paidRecommendation={paidRecommendation}
-      extraOffers={extraOffers}
-      recommendedJobsSlot={
-        update.relatedJobs.length === 0 ? (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdHtml(articleJsonLd),
+        }}
+      />
+      <ExamUpdateDetailView
+        update={update}
+        paidRecommendation={paidRecommendation}
+        extraOffers={extraOffers}
+        recommendedJobsSlot={
+          update.relatedJobs.length === 0 ? (
+            <Suspense fallback={null}>
+              <RecommendedJobsSection queryTokens={queryTokens} />
+            </Suspense>
+          ) : null
+        }
+        recommendedPaperHubsSlot={
           <Suspense fallback={null}>
-            <RecommendedJobsSection queryTokens={queryTokens} />
+            <PaperPreparationSection
+              update={update}
+              resultDetails={resultDetails}
+              verifiedExamKey={verifiedExamKey}
+              queryTokens={queryTokens}
+            />
           </Suspense>
-        ) : null
-      }
-      recommendedPaperHubsSlot={
-        <Suspense fallback={null}>
-          <PaperPreparationSection
-            update={update}
-            resultDetails={resultDetails}
-            verifiedExamKey={verifiedExamKey}
-            queryTokens={queryTokens}
-          />
-        </Suspense>
-      }
-    />
+        }
+      />
+    </>
   );
 }

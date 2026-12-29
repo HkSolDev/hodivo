@@ -1,3 +1,4 @@
+import { emptyCatalogues } from './e2e/helpers/sitemap-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEO_ROUTE_REGISTRY, isPublicIndexablePath } from '../lib/seo-registry';
@@ -25,7 +26,6 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
     '/papers',
     '/mock-tests',
     '/mock-tests/[examKey]',
-    '/mock-tests/[examKey]/[setSlug]',
     '/typing',
     '/tools/prepare-file',
     '/advertise',
@@ -39,6 +39,10 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
     assert.equal(policy.indexable, true, `${publicPattern} must be indexable`);
     assert.equal(policy.inSitemap, true, `${publicPattern} must be in sitemap`);
   }
+
+  const setPolicy = byPattern.get('/mock-tests/[examKey]/[setSlug]');
+  assert.equal(setPolicy?.indexable, false);
+  assert.equal(setPolicy?.inSitemap, false);
 
   for (const privatePattern of [
     '/profile',
@@ -245,42 +249,21 @@ test('submitIndexNowUrls sends valid payload and retries on 429', async () => {
 
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  evaluateMockTestSetEligibility,
-  MIN_SUBSTANTIAL_PRACTICE_QUESTIONS,
-} from '../lib/seo-registry';
+import { evaluateMockTestSetEligibility } from '../lib/seo-registry';
 import { mockTestSetSyncEvent } from '../src/lib/sync-queue';
 
-test('evaluateMockTestSetEligibility handles paper, substantial practice, thin, and empty sets consistently', () => {
-  const paper = evaluateMockTestSetEligibility({
-    kind: 'paper',
-    questionCount: 1,
-  });
-  assert.equal(paper.indexable, true);
-  assert.equal(paper.inSitemap, true);
-  assert.deepEqual(paper.robots, { index: true, follow: true });
-
-  const substantialTopic = evaluateMockTestSetEligibility({
-    kind: 'topic',
-    questionCount: Math.max(8, MIN_SUBSTANTIAL_PRACTICE_QUESTIONS),
-  });
-  assert.equal(substantialTopic.indexable, true);
-  assert.equal(substantialTopic.inSitemap, true);
-
-  const thinTopic = evaluateMockTestSetEligibility({
-    kind: 'topic',
-    questionCount: MIN_SUBSTANTIAL_PRACTICE_QUESTIONS - 1,
-  });
-  assert.equal(thinTopic.indexable, false);
-  assert.equal(thinTopic.inSitemap, false);
-  assert.deepEqual(thinTopic.robots, { index: false, follow: true });
-
-  const empty = evaluateMockTestSetEligibility({
-    kind: 'paper',
-    questionCount: 0,
-  });
-  assert.equal(empty.indexable, false);
-  assert.equal(empty.inSitemap, false);
+test('evaluateMockTestSetEligibility keeps every sign-in set page out of search', () => {
+  for (const [kind, questionCount] of [
+    ['paper', 100],
+    ['section', 40],
+    ['topic', 8],
+    ['paper', 0],
+  ] as const) {
+    const result = evaluateMockTestSetEligibility({ kind, questionCount });
+    assert.equal(result.indexable, false);
+    assert.equal(result.inSitemap, false);
+    assert.deepEqual(result.robots, { index: false, follow: true });
+  }
 });
 
 test('submitIndexNowUrls skips non-production environments and retries 503 up to bounded attempts', async () => {
@@ -333,7 +316,10 @@ test('generateSitemap reads sourcePapers, sections, and topics from /api/mock-te
     const url = String(input);
     if (url.includes('/api/jobs?')) {
       return new Response(
-        JSON.stringify({ data: [], pagination: { totalPages: 1 } }),
+        JSON.stringify({
+          data: [],
+          pagination: { totalPages: 1, totalItems: 0 },
+        }),
         { status: 200 },
       );
     }
@@ -365,6 +351,8 @@ test('generateSitemap reads sourcePapers, sections, and topics from /api/mock-te
         { status: 200 },
       );
     }
+    const empty = emptyCatalogues.get(new URL(url).pathname);
+    if (empty) return Response.json(empty);
     return new Response(JSON.stringify({}), { status: 404 });
   }) as typeof fetch;
 
@@ -375,24 +363,8 @@ test('generateSitemap reads sourcePapers, sections, and topics from /api/mock-te
   });
   const urls = entries.map((e) => e.url);
   assert.ok(urls.includes('https://hodivo.app/mock-tests/ssc-cgl'));
-  assert.ok(
-    urls.includes(
-      'https://hodivo.app/mock-tests/ssc-cgl/2022-tier-2-paper-1-2023-03-02',
-    ),
-  );
-  assert.ok(
-    urls.includes(
-      'https://hodivo.app/mock-tests/ssc-cgl/section-quantitative-aptitude',
-    ),
-  );
-  assert.ok(
-    urls.includes(
-      'https://hodivo.app/mock-tests/ssc-cgl/topic-quantitative-aptitude--percentage',
-    ),
-  );
-  assert.ok(
-    !urls.includes(
-      'https://hodivo.app/mock-tests/ssc-cgl/topic-quantitative-aptitude--tiny',
-    ),
+  assert.deepEqual(
+    urls.filter((url) => url.includes('/mock-tests/ssc-cgl/')),
+    [],
   );
 });

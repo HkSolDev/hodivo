@@ -5,7 +5,6 @@ import {
   normalizeIndianState,
   type JobFilters,
 } from '@/frontend/public-job-filters';
-import type { PublicJobItem } from './job-card';
 import {
   DEFAULT_PRODUCTION_ORIGIN,
   publicPageMetadata,
@@ -23,17 +22,6 @@ export interface JobHub {
   filters: JobFilters;
   relatedSlugs?: readonly string[];
 }
-
-const EDUCATION_PATTERNS: Record<string, RegExp> = {
-  TENTH: /\b(10th|matric|ssc|high school)\b/i,
-  TWELFTH: /\b(12th|10\+2|hsc|higher secondary|intermediate)\b/i,
-  DIPLOMA: /\bdiploma\b/i,
-  BACHELORS:
-    /\b(graduate|graduation|bachelor|b\.?tech|b\.?e\.?|b\.?sc|b\.?a\.?|b\.?com|bba|llb|mbbs)\b/i,
-  MASTERS:
-    /\b(post\s*graduate|master|m\.?tech|m\.?sc|m\.?a\.?|mba|pgdm|mca)\b/i,
-  PHD: /\b(ph\.?d|doctorate)\b/i,
-};
 
 export function stateHubSlug(name: string): string {
   return name.toLowerCase().replace(/\s+/g, '-');
@@ -482,6 +470,24 @@ export function isHubRefined(hub: JobHub, refine: HubRefineParams): boolean {
   );
 }
 
+/**
+ * The one search behind a hub. The page, its robots tag and the sitemap must
+ * all count with it, or Google is told to index a page that shows no jobs.
+ */
+export function hubListFilters(
+  hub: JobHub,
+  refine?: HubRefineParams,
+): JobFilters {
+  const state = hub.group === 'state' ? hub.label : refine?.state;
+  return {
+    ...hub.filters,
+    qualification: refine?.qualification ?? hub.filters.qualification,
+    sort: refine?.sort ?? hub.filters.sort,
+    ...(state ? { state } : {}),
+    status: 'open',
+  };
+}
+
 export function hubHref(
   hub: JobHub,
   refine: HubRefineParams,
@@ -504,7 +510,7 @@ export function hubHref(
 export function hubMetadata(
   hub: JobHub,
   page: number | null,
-  total: number,
+  total: number | null,
   origin?: string,
   now = new Date(),
   refined = false,
@@ -525,7 +531,8 @@ export function hubMetadata(
     description: hub.description,
     pathname: hubPath(hub.slug, page),
     origin,
-    robots: total > 0 ? undefined : { index: false, follow: true },
+    // null means the list failed to load, which says nothing about the hub.
+    robots: total === 0 ? { index: false, follow: true } : undefined,
   });
 }
 
@@ -563,27 +570,4 @@ export function hubBreadcrumbJsonLd(
       },
     ],
   };
-}
-
-/**
- * Pure matcher used by sitemap.ts so only hubs with at least 1 live job
- * are published in sitemap.xml (anti-Soft-404 guard without extra API calls).
- */
-export function jobMatchesHub(job: PublicJobItem, hub: JobHub): boolean {
-  if (hub.group === 'urgency') return true;
-  if (hub.filters.qualification) {
-    const pattern = EDUCATION_PATTERNS[hub.filters.qualification];
-    return Boolean(pattern && pattern.test(job.educationRequired ?? ''));
-  }
-  const query = (hub.filters.state ?? hub.filters.q).trim().toLowerCase();
-  if (!query) return true;
-  const haystack = [
-    job.postName,
-    job.organization ?? '',
-    job.educationRequired ?? '',
-    job.source?.name ?? '',
-  ]
-    .join(' ')
-    .toLowerCase();
-  return haystack.includes(query);
 }

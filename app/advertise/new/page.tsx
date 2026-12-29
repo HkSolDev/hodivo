@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import {
   fetchSignedInEmail,
-  readOptionalCookie,
+  readOptionalHeaders,
 } from '@/lib/advertise/session-email';
 import { AdEditor } from './ad-editor';
 import styles from '../advertise.module.css';
@@ -26,7 +26,7 @@ export default async function AdEditorPage({
 }) {
   const { draft } = await searchParams;
   const prefillEmail = await fetchSignedInEmail(
-    await readOptionalCookie(headers),
+    await readOptionalHeaders(headers),
   );
   return (
     <div className={styles.page}>
