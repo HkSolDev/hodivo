@@ -52,6 +52,7 @@ Left as is on purpose, to keep the change small (raised in review):
   newer paper moves it.
 - **Not considered separately:** some hidden pages show sample questions
   without sign-in.
+- **Left as is:** IndexNow is still told about every paper page.
 - **Code:** `openPaperSlug()` in `components/papers/paper-hub-order.ts`.
 
 ## Still open

@@ -57,7 +57,9 @@ export async function generateMetadata(props: {
     };
   }
   const metadata = paperDetailMetadata(detail.paper);
-  return openPaperSlug(hub?.papers ?? []) === paperSlug
+  // Hide only when the list loaded: a short outage must not cache noindex on
+  // the open paper.
+  return !hub || openPaperSlug(hub.papers) === paperSlug
     ? metadata
     : { ...metadata, robots: { index: false, follow: true } };
 }
