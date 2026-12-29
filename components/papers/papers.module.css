@@ -80,37 +80,72 @@
   font-weight: 500;
 }
 
-.facts,
-.jobFacts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--space-3);
+.section > h2 {
+  margin: 0 0 var(--space-3);
 }
 
-/* Inside the job card, so no second border or surface. */
-.jobFacts {
-  margin: var(--space-3) 0 var(--space-4);
-}
-
-.facts {
-  margin: var(--space-4) 0;
-  padding: var(--space-4);
+.group {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg, 14px);
+  padding: var(--space-2) var(--space-4);
 }
 
-.facts dt,
-.jobFacts dt {
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin-bottom: 0.2rem;
-}
-
-.facts dd,
-.jobFacts dd {
+.figures {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-3);
+  width: 100%;
   margin: 0;
-  font-weight: 600;
+  padding: var(--space-3) 0;
+  text-align: center;
+}
+
+/* Value above its label, while the markup keeps term before description. */
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.figures dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.figures dt,
+.rows dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.rows {
+  width: 100%;
+  margin: 0;
+}
+
+.rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.figures + .rows > div:first-child,
+.rows > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.rows dd {
+  margin: 0;
+  max-width: 70%;
+  text-align: right;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .tabs {

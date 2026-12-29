@@ -130,12 +130,11 @@ test('language codes read as names', () => {
   assert.equal(languageName('Hindi, English'), 'Hindi, English');
 });
 
-test('job facts leave out what the record does not state', () => {
-  assert.deepEqual(
-    jobFacts({ vacancies: 1200, minAge: null, maxAge: 30 } as never),
-    [
-      ['Vacancies', '1,200'],
-      ['Age limit', 'Up to 30 years'],
-    ],
-  );
+test('job facts never guess a missing age', () => {
+  const facts = jobFacts({ vacancies: 1200, maxAge: 30 } as never);
+  assert.deepEqual(facts.figures, [
+    ['Vacancies', '1,200'],
+    ['Age limit', 'Up to 30'],
+  ]);
+  assert.equal(facts.rows[0]![1], undefined);
 });

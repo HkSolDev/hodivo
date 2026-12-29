@@ -32,6 +32,7 @@ import {
   officialCutoffs,
   pickLinkedJob,
 } from '../../../../components/papers/paper-page-data';
+import { FactList } from '../../../../components/papers/fact-list';
 import { fetchJobDetail } from '../../../jobs/[id]/job-detail-data';
 import { findCourseForPapers } from '../../../../lib/prep/api';
 import { coursePath } from '../../../../lib/prep/progress';
@@ -199,14 +200,7 @@ export default async function PaperDetailPage(props: {
               : 'Last date to apply is not specified.'}
           </p>
           <h2>{jobDisplayName(linked.job)}</h2>
-          <dl className={styles.jobFacts}>
-            {jobFacts(linked.job).map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <FactList {...jobFacts(linked.job)} />
           <Link
             href={jobPath(linked.job.id, linked.job.slug)}
             className={`button button-auto ${linked.closed ? 'button-secondary' : 'button-primary'}`}
@@ -247,46 +241,21 @@ export default async function PaperDetailPage(props: {
 
       <section className={styles.section}>
         <h2>About this paper</h2>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Exam</dt>
-            <dd>{paper.examName}</dd>
-          </div>
-          <div>
-            <dt>Year</dt>
-            <dd>{paper.year}</dd>
-          </div>
-          {paper.stageOrPaper ? (
-            <div>
-              <dt>Stage</dt>
-              <dd>{paper.stageOrPaper}</dd>
-            </div>
-          ) : null}
-          {paper.language ? (
-            <div>
-              <dt>Language</dt>
-              <dd>{languageName(paper.language)}</dd>
-            </div>
-          ) : null}
-          {typeof paper.questionCount === 'number' ? (
-            <div>
-              <dt>Questions</dt>
-              <dd>{paper.questionCount}</dd>
-            </div>
-          ) : null}
-          {typeof paper.durationMinutes === 'number' ? (
-            <div>
-              <dt>Duration</dt>
-              <dd>{paper.durationMinutes} min</dd>
-            </div>
-          ) : null}
-          {typeof paper.maxMarks === 'number' ? (
-            <div>
-              <dt>Max marks</dt>
-              <dd>{paper.maxMarks}</dd>
-            </div>
-          ) : null}
-        </dl>
+        <div className={styles.group}>
+          <FactList
+            figures={[
+              ['Questions', paper.questionCount],
+              ['Minutes', paper.durationMinutes],
+              ['Max marks', paper.maxMarks],
+            ]}
+            rows={[
+              ['Exam', paper.examName],
+              ['Year', paper.year],
+              ['Stage', paper.stageOrPaper],
+              ['Language', paper.language && languageName(paper.language)],
+            ]}
+          />
+        </div>
       </section>
 
       {previewQuestions.length > 0 ? (
@@ -308,7 +277,9 @@ export default async function PaperDetailPage(props: {
       {otherPapers.length > 0 ? (
         <section className={styles.section}>
           <h2>More {paper.examName} papers</h2>
-          <JobPapersCard papers={otherPapers} examKey={paper.examKey} />
+          <div className={styles.group}>
+            <JobPapersCard papers={otherPapers} examKey={paper.examKey} />
+          </div>
         </section>
       ) : null}
 
