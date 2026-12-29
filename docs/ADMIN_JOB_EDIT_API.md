@@ -9,6 +9,7 @@ and fill gaps; they cannot rename a job, replace a link or clear a value.
 | -------------------------------- | ------------------------------------------------------------- |
 | `src/routes/admin-jobs.ts`       | HTTP: token, request and response                             |
 | `src/lib/job-edit-fields.ts`     | Which fields can change and how each is checked (no database) |
+| `src/lib/job-edit-details.ts`    | Shape of each `reviewedDetails` value the job page reads      |
 | `src/lib/job-edit.ts`            | Read, compare, write and sync                                 |
 | `scripts/admin-job-edit.test.ts` | Tests                                                         |
 
@@ -82,6 +83,14 @@ Changing one changes them all, and `affectedSlugs` lists them.
 `application_last_date`, ...) that the page reads first. An edit updates the
 copies too. A sibling job keeps its own link if it differs from the shared one.
 A later import may fill a cleared value again.
+
+Lists and objects in `reviewedDetails` that the job page reads (locations, pay,
+fee rules, vacancies, syllabus, cutoffs, videos, ...) are checked down to each
+value. A wrong one is `400` and named, such as
+`reviewedDetails.fee_rules[0].amount must be a number.` Fields may be `null` or
+left out, but list items may not be `null`. Fields the page does not read are
+kept as sent. When the page starts reading a new one, add it to
+`DETAIL_SHAPES`.
 
 Any other field (`slug`, `publishedAt`, ...) or invalid value is `400`, and
 nothing is written.

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { buildApp } from '../src/app.js';
+import { parseJobEdit } from '../src/lib/job-edit-fields.js';
 import { sourceSyncEvent } from '../src/lib/sync-queue.js';
 import { applySyncEvent } from '../src/worker/sync-worker.js';
 import { authDatabase } from './helpers/auth-database.js';
@@ -59,6 +60,70 @@ test('a job edit token equal to the upload token is refused', async (t) => {
     });
     assert.equal(response.statusCode, 503);
   }
+});
+
+test('a malformed value inside reviewedDetails is refused by name', async (t) => {
+  const app = buildApp(undefined, { ...env, JOB_EDIT_TOKEN: editToken });
+  t.after(() => app.close());
+  const cases: [string, unknown, string][] = [
+    ['locations', ['Sample City', null], 'locations[1]'],
+    ['exam_dates', '2026-01-01', 'exam_dates'],
+    ['pay', { currency: 1 }, 'pay.currency'],
+    ['fee_rules', [{ amount: '100' }], 'fee_rules[0].amount'],
+    ['fee_rules', [{ categories: 'SC' }], 'fee_rules[0].categories'],
+    ['fee_rules', [{ categories: [{}] }], 'fee_rules[0].categories[0]'],
+    [
+      'experience_rules',
+      [{ conditions: {} }],
+      'experience_rules[0].conditions',
+    ],
+    ['vacancy_breakdown', ['UR: 4'], 'vacancy_breakdown[0]'],
+    ['vacancy_breakdown', [{ category: {} }], 'vacancy_breakdown[0].category'],
+    [
+      'category_wise_vacancies',
+      [{ category: 'UR', count: 1.5 }],
+      'category_wise_vacancies[0].count',
+    ],
+    ['official_syllabus', [{ subject: 1 }], 'official_syllabus[0].subject'],
+    ['historical_cutoffs', [{ notes: {} }], 'historical_cutoffs[0].notes'],
+    [
+      'historical_cutoffs',
+      [{ cutoffs: { UR: {} } }],
+      'historical_cutoffs[0].cutoffs',
+    ],
+    ['youtube_resources', [{ url: 5 }], 'youtube_resources[0].url'],
+  ];
+  for (const [key, value, path] of cases) {
+    const response = await app.inject({
+      method: 'PATCH',
+      url,
+      headers: { authorization: `Bearer ${editToken}` },
+      payload: { ...preview, changes: { reviewedDetails: { [key]: value } } },
+    });
+    assert.equal(response.statusCode, 400, path);
+    assert.ok(
+      response.json().error.startsWith(`reviewedDetails.${path} must be `),
+      `${path}: ${response.json().error}`,
+    );
+  }
+});
+
+test('well-formed reviewedDetails values pass, with nulls and unread keys', () => {
+  const reviewedDetails = {
+    pay: { minimum_amount: 100, maximum_amount: null, currency: 'INR' },
+    fee_rules: [{ categories: ['SC'], amount: 0, conditions: null }],
+    vacancy_breakdown: [{ category: 'UR', count: 4, source_page: 2 }],
+    official_syllabus: [{ subject: 'Maths', marks: 50, topics: ['Algebra'] }],
+    historical_cutoffs: [{ examYear: 2025, cutoffs: { UR: 80.5, SC: '70' } }],
+    locations: [],
+    exam_dates: null,
+    custom_note: { any: 1 },
+  };
+  const { details } = parseJobEdit({
+    ...preview,
+    changes: { reviewedDetails },
+  });
+  assert.deepEqual(details, reviewedDetails);
 });
 
 async function seed(t: TestContext) {

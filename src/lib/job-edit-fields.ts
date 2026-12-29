@@ -3,6 +3,7 @@
 // Spec: docs/ADMIN_JOB_EDIT_API.md
 import { EducationLevel, PostGroup } from '../../generated/prisma/index.js';
 import { isEligibilityRules } from '../schemas/eligibility-rules.js';
+import { detailError } from './job-edit-details.js';
 import {
   ImportRequestError,
   isRecord,
@@ -127,13 +128,16 @@ export function parseJobEdit(body: unknown): JobEditRequest {
   for (const [field, value] of Object.entries(body.changes)) {
     if (field === 'reviewedDetails') {
       if (!isRecord(value)) reject('reviewedDetails must be an object.');
-      for (const key of Object.keys(value))
+      for (const [key, detail] of Object.entries(value)) {
         if (
           COPY_KEYS.has(key) ||
           key === 'display_title' ||
           key === 'post_name'
         )
           reject(`reviewedDetails.${key} is set through its own field.`);
+        const error = detailError(key, detail);
+        if (error) reject(error);
+      }
       Object.assign(request.details, value);
     } else if (field === 'displayTitle') {
       // postName identifies the post for re-imports; readers see display_title.
@@ -172,7 +176,7 @@ const NEW_DETAIL_TYPES: Record<string, string> = {
   application_steps: 'array',
 };
 
-// A key may only keep its JSON type, so an edit cannot break what the page reads.
+// A key keeps its JSON type; detailError has checked what is inside it.
 export function mergeDetails(
   current: Record<string, unknown>,
   changes: Record<string, unknown>,
