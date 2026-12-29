@@ -31,10 +31,12 @@ def hold_back(data):
         if any(same_advertisement(ad, other) for other in seen):
             held += [f"{p['postName']}: same advertisement twice" for p in posts]
             continue
-        seen.append(ad)
         open_to_all = [p for p, r in zip(posts, reviewed)
                        if not re.search(r"deputation|absorption", str(r.get("employment_type")), re.I)]
         held += [f"{p['postName']}: serving government staff only" for p in posts if p not in open_to_all]
+        # A bundle that publishes nothing must not hide a later copy that would.
+        if open_to_all:
+            seen.append(ad)
         kept.append({**bundle, "posts": open_to_all})
     data["bundles"] = kept
     return held

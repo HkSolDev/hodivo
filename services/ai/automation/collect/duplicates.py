@@ -27,13 +27,13 @@ def date_forms(iso):
 def past_walk_in(title, today):
     if "walk" not in title.lower():
         return False
+    days = []
     for day, month, year in re.findall(r"(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4})", title):
         try:
-            if datetime.datetime.strptime(f"{day} {month[:3]} {year}", "%d %b %Y").date() < today:
-                return True
+            days.append(datetime.datetime.strptime(f"{day} {month[:3]} {year}", "%d %b %Y").date())
         except ValueError:
             continue
-    return False
+    return bool(days) and max(days) < today
 
 def write_report(path, out):
     lines = [f"# {out['state']} — {out['today']}", "", f"Cost: ${out['cost_usd']:.5f} | Seconds: {out['seconds']:.1f} | AGY calls: {out['agy_calls']}", f"Counts: {json.dumps(out['counts'])}", ""]

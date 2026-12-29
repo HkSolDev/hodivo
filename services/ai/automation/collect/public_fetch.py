@@ -1,15 +1,20 @@
 """Fetches untrusted URLs, connecting only to checked public addresses on every hop."""
 
+import contextlib
 import http.client
 import ipaddress
 import re
 import socket
 import ssl
+import threading
+import time
 import urllib.parse
 
 UA = "Mozilla/5.0 (compatible; HodivoTrialBot/1.0)"
 MAX_BYTES = 15 * 1024 * 1024
 REDIRECTS = {301, 302, 303, 307, 308}
+# A socket timeout restarts with every byte, so a trickling server needs a limit on the whole fetch.
+DEADLINE = 120
 DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 INVALID_URL = re.compile(r'[^!-~]|["<>\\^`{|}]|%(?![0-9a-fA-F]{2})')
 IPV6_UNICAST = ipaddress.ip_network("2000::/3")
@@ -117,6 +122,13 @@ def fetch(url, *, read_body=True, max_bytes=None, statuses=None):
     sites often do, and only a private or unresolvable address disqualifies it.
     """
     max_bytes = max_bytes or MAX_BYTES
+    deadline, expired = time.monotonic() + DEADLINE, threading.Event()
+
+    def cut(sock):
+        expired.set()
+        with contextlib.suppress(OSError):
+            sock.shutdown(socket.SHUT_RDWR)
+
     for _ in range(4):
         parsed = web_url(url)
         if parsed is None:
@@ -131,16 +143,22 @@ def fetch(url, *, read_body=True, max_bytes=None, statuses=None):
             try:
                 target = urllib.parse.urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
                 connection.request("GET", target, headers={"User-Agent": UA})
-                with connection.getresponse() as response:
-                    if response.status in REDIRECTS:
-                        url = joined_url(url, response.getheader("Location"))
-                        continue
-                    if statuses is not None:
-                        statuses.append(response.status)
-                    if not 200 <= response.status < 300:
-                        return None if read_body else (url, b"")
-                    body = response.read(max_bytes + 1) if read_body else b""
-                    return (url, body) if len(body) <= max_bytes else None
+                watch = threading.Timer(max(deadline - time.monotonic(), 0), cut, [connection.sock])
+                watch.daemon = True
+                watch.start()
+                try:
+                    with connection.getresponse() as response:
+                        if response.status in REDIRECTS:
+                            url = joined_url(url, response.getheader("Location"))
+                            continue
+                        if statuses is not None:
+                            statuses.append(response.status)
+                        if not 200 <= response.status < 300:
+                            return None if read_body else (url, b"")
+                        body = response.read(max_bytes + 1) if read_body else b""
+                        return (url, body) if len(body) <= max_bytes and not expired.is_set() else None
+                finally:
+                    watch.cancel()
             finally:
                 connection.close()
         except (OSError, ValueError, http.client.HTTPException):

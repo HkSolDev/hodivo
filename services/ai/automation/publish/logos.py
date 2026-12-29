@@ -43,7 +43,13 @@ def usable_logo(url):
 def prepare(path, today):
     """Last code checks: still open, not repeated, and a logo that really loads."""
     data = json.loads(path.read_text())
-    for reason in hold_back(data) + hold_blank(data):
+    for bundle in data["bundles"]:
+        bundle["posts"] = [p for p in bundle.get("posts", [])
+                           if not p.get("applicationLastDate") or p["applicationLastDate"][:10] >= today]
+    # Blank and expired posts go first, so they cannot count as the copy already seen.
+    held = hold_blank(data)
+    data["bundles"] = [b for b in data["bundles"] if b["posts"]]
+    for reason in held + hold_back(data):
         print(f"held: {reason}")
     # Reusing a logo is a nicety: a slow site must not stop jobs from publishing.
     logos = {}
@@ -54,8 +60,6 @@ def prepare(path, today):
     # One search for each recruiter, however many posts it has.
     searched = {}
     for bundle in data["bundles"]:
-        bundle["posts"] = [p for p in bundle.get("posts", [])
-                           if not p.get("applicationLastDate") or p["applicationLastDate"][:10] >= today]
         for post in bundle["posts"]:
             logo = logos.get(str(post.get("organization")).lower()) or post.get("departmentLogoPath")
             if not (logo in logos.values() or usable_logo(logo)):

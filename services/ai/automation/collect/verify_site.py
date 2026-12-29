@@ -11,7 +11,7 @@ from services.ai.automation.updates.check import HOME_PATHS
 
 HOMES = (*HOME_PATHS, "/index.htm", "/home.php", "/index.asp", "/default.htm", "/default.html", "/home.html")
 ERROR = re.compile(r"access denied|page not found|request blocked|just a moment|service unavailable|"
-                   r"bad gateway|internal server error|forbidden|(?:^|error\s+)[45]\d\d\b|404 not found", re.I)
+                   r"bad gateway|internal server error|403 forbidden|error\s+[45]\d\d\b|404 not found", re.I)
 ROLES = ("notice_url", "apply_url", "website_url")
 
 CHECK = """You are checking links for one Indian government recruitment before they are published to students.
@@ -48,7 +48,7 @@ def open_link(url, keep_unopened=False):
         # Application portals often refuse a server or ask for sign-in while working for a student.
         statuses = []
         kept = keep_unopened and site_host(url) and fetch(url, read_body=False, statuses=statuses)
-        return (kept[0], False) if kept and not {404, 410} & set(statuses) else None
+        return (kept[0], False) if kept and site_host(kept[0]) and not {404, 410} & set(statuses) else None
     final, body = got
     pdf = body.startswith(b"%PDF")
     if not site_host(final) or (not pdf and ERROR.search(html_text(body)[:300])):
@@ -80,7 +80,8 @@ def verify_links(lead, cli=None):
                     continue
                 got = open_link(url, keep_unopened=role == "apply_url")
                 if got and not (role == "notice_url" and is_home(got[0])):
-                    opened[role][url] = got
+                    # The checker approves this address; where the server was redirected may have lost the job.
+                    opened[role][url] = (url, got[1])
                     added = True
         return added
 

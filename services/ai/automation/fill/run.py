@@ -33,7 +33,7 @@ def is_called_off(post):
     """The name says so in any wording; other text must state it as fact, not as a condition."""
     if any(re.search(CALLED_OFF, str(post.get(k) or ""), re.I) for k in ("postName", "display_title")):
         return True
-    return any(NOTICE.search(sentence) and not re.search(r"\b(if|unless)\b", sentence, re.I)
+    return any(NOTICE.search(sentence) and not re.search(r"\b(if|unless|re-?scheduled)\b", sentence, re.I)
                for text in texts(post) for sentence in re.split(r"(?<=[.;!?])\s+", text))
 
 
