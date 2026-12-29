@@ -1,0 +1,105 @@
+import { useState, useRef } from 'react';
+import type {
+  ClientMockQuestion,
+  ClientMockTestSet,
+  MockTestAnswer,
+} from '../../../src/lib/mock-tests';
+import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
+import type { MockTestDisplayResult } from '../results/results-view';
+
+export function useAttemptState(
+  set: ClientMockTestSet,
+  initialAttemptId?: string | null,
+) {
+  const [attemptId, setAttemptId] = useState<string | null>(
+    initialAttemptId ?? null,
+  );
+  const [activeIds, setActiveIds] = useState<string[]>(() =>
+    set.questions.map((q) => q.id),
+  );
+  const [attemptQuestions, setAttemptQuestions] = useState<
+    readonly ClientMockQuestion[] | null
+  >(null);
+  const [resuming, setResuming] = useState(Boolean(initialAttemptId));
+  const [resumeError, setResumeError] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, MockTestAnswer>>({});
+  const [natDrafts, setNatDrafts] = useState<Record<string, string>>({});
+  const [confirmingSkip, setConfirmingSkip] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
+  const [result, setResult] = useState<MockTestDisplayResult | null>(null);
+  const [missedFirst, setMissedFirst] = useState(true);
+  const [groupWindows, setGroupWindows] = useState<readonly TimedGroupWindow[]>(
+    [],
+  );
+  const [serverDeadlineMs, setServerDeadlineMs] = useState<number | null>(null);
+  const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const pendingSaveRef = useRef<Promise<boolean> | null>(null);
+  const natDebounceTimersRef = useRef<
+    Record<string, ReturnType<typeof setTimeout>>
+  >({});
+  const pendingNatPersistsRef = useRef<Map<string, string | null>>(new Map());
+  const autoSubmittedRef = useRef(false);
+  const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const [isRetryAttempt, setIsRetryAttempt] = useState(false);
+
+  const isTimedMode = Boolean(set.isTimed) && !isRetryAttempt;
+  return {
+    attemptId,
+    setAttemptId,
+    activeIds,
+    setActiveIds,
+    attemptQuestions,
+    setAttemptQuestions,
+    resuming,
+    setResuming,
+    resumeError,
+    setResumeError,
+    currentIndex,
+    setCurrentIndex,
+    answers,
+    setAnswers,
+    natDrafts,
+    setNatDrafts,
+    confirmingSkip,
+    setConfirmingSkip,
+    submitting,
+    setSubmitting,
+    error,
+    setError,
+    starting,
+    setStarting,
+    startingRef,
+    retryError,
+    setRetryError,
+    result,
+    setResult,
+    missedFirst,
+    setMissedFirst,
+    groupWindows,
+    setGroupWindows,
+    serverDeadlineMs,
+    setServerDeadlineMs,
+    clockOffsetMs,
+    setClockOffsetMs,
+    nowMs,
+    setNowMs,
+    pendingSaveRef,
+    natDebounceTimersRef,
+    pendingNatPersistsRef,
+    autoSubmittedRef,
+    questionHeadingRef,
+    resultHeadingRef,
+    isRetryAttempt,
+    setIsRetryAttempt,
+    isTimedMode,
+  };
+}
+
+export type AttemptState = ReturnType<typeof useAttemptState>;
