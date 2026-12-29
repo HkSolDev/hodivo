@@ -69,6 +69,22 @@ class VerifySiteTest(unittest.TestCase):
                                     {**LEAD, "notice_url": url, "apply_url": None, "website_url": None})
                 self.assertEqual(result["notice_url"], url)
 
+    def test_an_apply_page_that_refuses_the_server_is_kept_but_a_missing_one_is_not(self):
+        portal = "https://apply.board.in/registration?app_id=1"
+        for status, want in ((None, portal), (401, portal), (404, None)):
+            def open_page(url, read_body=True, statuses=None):
+                if url != portal:
+                    return (url, PAGES[url]) if url in PAGES else None
+                if read_body:
+                    return None
+                if status and statuses is not None:
+                    statuses.append(status)
+                return url, b""
+
+            with self.subTest(status=status), mock.patch.object(v, "fetch", side_effect=open_page), \
+                    mock.patch.object(v, "invoke", return_value=({**YES, "apply_url": portal}, "checker")):
+                self.assertEqual(v.verify_links({**LEAD, "apply_url": portal})["apply_url"], want)
+
     def test_a_failed_check_holds_the_job(self):
         cli = mock.Mock(failures=[])
         cli.agy_json.return_value = []

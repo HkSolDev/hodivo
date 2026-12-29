@@ -133,3 +133,4 @@ The search model supplies the initial facts. Models check every field for each p
 - **Checker model:** AGY Gemini Helium Medium, then Helium High, then Codex. Both Helium levels judged all six test documents correctly; Medium was faster. The server's AGY has no Claude model, and low-effort Codex rejected two correct scanned notices. A second model of another family is still wanted.
 - **No PDF text** in the government run: the page tool refuses it (`HODIVO_NO_PDF_TEXT`).
 - **Known limit:** the checker relies on what search knows, so a notice posted very recently may be held. Six past documents were judged correctly this way; that is a small sample.
+- **Apply links:** the collector is told to always find the application page. An apply page the server cannot open (refused connection, sign-in) is kept and judged by the checker; only a 404 or 410 drops it. It had discarded the real TNPSC portal and a recruiter form.

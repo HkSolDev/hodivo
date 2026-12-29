@@ -43,8 +43,8 @@ def main():
         '"min_age":int|null,"max_age":int|null,"general_fee":number|null,"qualification":str|null}. '
         "Search several official and job sites for every field of every post. Never use PDF text for facts. "
         "When sources disagree, the official notice page wins. Leave unknown values null. "
-        "notice_url is the official notice if you have it. apply_url is the application page; you may copy it from any job site. "
-        "website_url is the recruiter's own careers page or home page. Do not spend long hunting for a link. Use null when not found, never guess. "
+        "notice_url is the official notice if you have it. apply_url matters as much as the facts: find the online application page or portal for this job, the one the notice names; you may copy it from any job site. Leave it null only when applications go by post, email or walk-in, or none can be found. "
+        "website_url is the recruiter's own careers page or home page. Use null when not found, never guess. "
     )
     topics = (
         f"Search the openings behind these trending topics, keeping only those for {area}: {json.dumps(trends, ensure_ascii=False)}.{commissions}",
