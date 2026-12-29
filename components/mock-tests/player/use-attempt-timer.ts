@@ -22,7 +22,7 @@ export function formatFiveMinuteWarning(
 ): string {
   const scope = groupLabel ? ` in ${groupLabel}` : '';
   const prefix =
-    remainingMs !== null && remainingMs <= 4 * 60 * 1000
+    remainingMs !== null && remainingMs < FIVE_MINUTE_WARNING_MS
       ? 'Less than 5 minutes'
       : '5 minutes';
   return `${prefix} remaining${scope}.`;
@@ -89,34 +89,39 @@ export function useAttemptTimer(set: ClientMockTestSet, state: AttemptState) {
       ? activeDeadlineMs - serverNow
       : fallbackDurationMs;
   const warningKey =
-    isTimedMode && attemptId && !result
+    isTimedMode &&
+    attemptId &&
+    !result &&
+    !state.resuming &&
+    activeDeadlineMs !== null &&
+    (!groupWindows.length || activeGroup)
       ? `${attemptId}:${activeGroup?.groupId ?? 'overall'}`
       : null;
   const fiveMinuteWarning =
     warningKey !== null && isFiveMinuteWarningActive(isTimedMode, remainingMs);
   // Keyed per attempt and timed group so clock jitter cannot re-announce.
-  const warnedKeyRef = useRef<string | null>(null);
+  const warnedKeys = useRef(new Set<string>()).current;
   const [warningAnnouncement, setWarningAnnouncement] = useState<string | null>(
     null,
   );
 
   useEffect(() => {
-    if (!warningKey) {
-      warnedKeyRef.current = null;
-      setWarningAnnouncement((prev) => (prev === null ? prev : null));
+    if (!warningKey || !fiveMinuteWarning) {
+      setWarningAnnouncement(null);
       return;
     }
-    if (warnedKeyRef.current && warnedKeyRef.current !== warningKey) {
-      warnedKeyRef.current = null;
-      setWarningAnnouncement((prev) => (prev === null ? prev : null));
-    }
-    if (fiveMinuteWarning && warnedKeyRef.current !== warningKey) {
-      warnedKeyRef.current = warningKey;
-      setWarningAnnouncement(
-        formatFiveMinuteWarning(remainingMs, activeGroupMeta?.label),
-      );
-    }
-  }, [warningKey, fiveMinuteWarning, activeGroupMeta?.label]);
+    if (warnedKeys.has(warningKey)) return;
+    warnedKeys.add(warningKey);
+    setWarningAnnouncement(
+      formatFiveMinuteWarning(remainingMs, activeGroupMeta?.label),
+    );
+  }, [
+    warningKey,
+    fiveMinuteWarning,
+    activeGroupMeta?.label,
+    remainingMs,
+    warnedKeys,
+  ]);
 
   // Practice is count-only, so it must not claim exam marks.
   const markingLabel =

@@ -11,7 +11,10 @@ import {
   getMockTestSetForClient,
   type ClientMockTestSet,
 } from '../src/lib/mock-tests.js';
-import { toStoredQuestion } from '../src/lib/mock-test-db-attempts.js';
+import {
+  createMockTestDbAttemptStore,
+  toStoredQuestion,
+} from '../src/lib/mock-test-db-attempts.js';
 import { registerMockTestRoutes } from '../src/routes/mock-tests.js';
 import { syncMockTestAttempt } from '../src/worker/sync-worker.js';
 import { NumberGrid } from '../components/mock-tests/palette/number-grid';
@@ -130,6 +133,7 @@ function createPrimaryAndReplica() {
   const primaryAttempts = new Map<string, FakeAttemptRow>();
   const replicaAttempts = new Map<string, FakeAttemptRow>();
   const outboxEvents: { entityType: string; entityId: string }[] = [];
+  let unlocked = Promise.resolve();
   let seq = 0;
 
   const hydrate = (
@@ -218,8 +222,32 @@ function createPrimaryAndReplica() {
       },
       findMany: async () => [],
     },
-    $transaction: async <T>(fn: (tx: typeof primary) => Promise<T>) =>
-      fn(primary),
+    $transaction: async <T>(
+      fn: (tx: Prisma.TransactionClient) => Promise<T>,
+    ) => {
+      // Only a locking read waits for the other transaction to finish.
+      const done = Promise.withResolvers<void>();
+      const tx = {
+        ...primary,
+        $queryRaw: async (
+          sql: TemplateStringsArray,
+          id: string,
+          owner: string,
+        ) => {
+          assert.match(sql.join('?'), /FOR UPDATE/);
+          if (primaryAttempts.get(id)?.ownerToken !== owner) return [];
+          const previous = unlocked;
+          unlocked = done.promise;
+          await previous;
+          return [{ id }];
+        },
+      };
+      try {
+        return await fn(tx as unknown as Prisma.TransactionClient);
+      } finally {
+        done.resolve();
+      }
+    },
   };
 
   const replicaTx = {
@@ -273,6 +301,29 @@ function createPrimaryAndReplica() {
     outboxEvents,
   };
 }
+
+test('concurrent review marks survive together in question order', async () => {
+  const { primary, outboxEvents } = createPrimaryAndReplica();
+  const store = createMockTestDbAttemptStore(primary);
+  const input = {
+    examKey: 'ssc-cgl',
+    ownerToken: 'alice',
+    setSlug: '2024-tier-2-paper-1',
+  };
+  const start = await store.startAttempt(input);
+  assert.ok(start);
+  const attempt = { ...input, attemptId: start.attemptId };
+  await Promise.all(
+    ['q2', 'q1'].map((questionId) =>
+      store.saveMark({ ...attempt, questionId, marked: true }),
+    ),
+  );
+  assert.deepEqual((await store.resumeAttempt(attempt))?.markedQuestionIds, [
+    'q1',
+    'q2',
+  ]);
+  assert.equal(outboxEvents.length, 3);
+});
 
 test('marks require owner sign-in, sync to replica, stay separate from answers and lock after submit', async (t) => {
   const { primary, replica, primaryAttempts, outboxEvents } =
@@ -779,6 +830,19 @@ test('five-minute warning activates on timed sessions, announces once and resets
   assert.deepEqual(announcements, []);
 
   // 5:01 left: no warning yet.
+  assert.equal(
+    renderTimer({
+      resuming: true,
+      serverDeadlineMs: null,
+      nowMs: 0,
+      isTimedMode: true,
+    }).fiveMinuteWarning,
+    false,
+  );
+  assert.equal(
+    renderTimer({ resuming: true, nowMs: 900_000 }).fiveMinuteWarning,
+    false,
+  );
   assert.equal(renderTimer({}).fiveMinuteWarning, false);
   assert.deepEqual(announcements, []);
 
@@ -813,6 +877,9 @@ test('five-minute warning activates on timed sessions, announces once and resets
       sectionIds: ['english'],
     },
   ];
+  renderTimer({ groupWindows: groups, nowMs: 599_999 });
+  renderTimer({ groupWindows: groups, nowMs: 600_000 });
+  renderTimer({ groupWindows: groups, nowMs: 599_999 });
   renderTimer({ groupWindows: groups, nowMs: 700_000 });
   const inGroupTwoWarning = renderTimer({
     groupWindows: groups,
@@ -821,6 +888,7 @@ test('five-minute warning activates on timed sessions, announces once and resets
   assert.equal(inGroupTwoWarning.fiveMinuteWarning, true);
   assert.deepEqual(announcements, [
     '5 minutes remaining.',
+    'Less than 5 minutes remaining in Section I.',
     '5 minutes remaining in Section II.',
   ]);
 });
@@ -876,4 +944,22 @@ test('AttemptHeader mounts a persistent screen-reader live region and shows visu
     /role="alert"[^>]*aria-atomic="true">5 minutes remaining\.<\/span>/,
   );
   assert.match(activeHtml, /5-minute warning:/);
+  const lateHtml = renderToStaticMarkup(
+    createElement(AttemptHeader, {
+      set: fixtureSet,
+      state: baseState,
+      questions,
+      timer: {
+        ...baseTimer,
+        remainingMs: 60_000,
+        fiveMinuteWarning: true,
+        warningAnnouncement: '5 minutes remaining.',
+      },
+    }),
+  );
+  assert.match(lateHtml, /role="alert"[^>]*>5 minutes remaining\.<\/span>/);
+  assert.match(
+    lateHtml,
+    /<strong>5-minute warning:<\/strong> Less than 5 minutes remaining\./,
+  );
 });

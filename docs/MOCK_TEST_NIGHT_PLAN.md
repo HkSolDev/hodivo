@@ -39,8 +39,8 @@ on the previous one.
 | 2   | Speed: light start screen, one fetch, read only picked questions   | GPT-6.2 Sol (Codex)       | Codex  | Checked |
 | 3   | Cleanup: shared store functions, route wrapper, fetch helper       | GPT-6.2 Sol               | Gemini | Done    |
 | 4   | Retry my mistakes                                                  | Claude Sonnet             | Gemini | Built   |
-| 5   | Design pass on all mock screens, after UI research                 | GPT-6.1 Terra             | Gemini |         |
-| 6   | Mark for review, five-minute warning                               | GPT-6.1 Terra             | Gemini | Review  |
+| 5   | Design pass on all mock screens, after UI research                 | GPT-6.1 Terra             | Gemini | Running |
+| 6   | Mark for review, five-minute warning                               | GPT-6.1 Terra             | Gemini | Done    |
 | 7   | Score and time in history, weak areas, trend                       | GPT-6.2 Sol               | Gemini |         |
 | 8   | Time per question (migration written, not applied)                 | GPT-6.2 Sol               | Gemini |         |
 | 9   | Papers: coming exams, official PDFs and keys, one draft paper each | Paper tool, AGY, OpenCode | GPT    |         |
@@ -87,5 +87,5 @@ Add one line per finished stage: pull request, what changed, what is unverified.
 - Stage 4: retry my mistakes, written by Claude Sonnet. Unverified: real replica,
   exam and history links in a browser. Next code stages wait for Codex (4:39);
   paper source research runs meanwhile.
-- Stage 6: mark for review and five-minute warning, written by Gemini. GPT review
-  and browser check still pending.
+- Stage 6: mark for review and five-minute warning, written by Gemini. GPT review fixed
+  four bugs. Unverified: screen-reader speech, live replica.

@@ -1085,6 +1085,30 @@ test('seen questions come from the replica and only the owner of the attempt', a
   assert.equal(await db.mockTestAttempt.count({ where: { ownerToken } }), 1);
 });
 
+test('concurrent review marks persist together in PostgreSQL', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const store = createMockTestDbAttemptStore(db);
+  const input = {
+    ownerToken: 'concurrent-marks',
+    examKey: 'ssc-cgl',
+    setSlug: 'section-quantitative-aptitude',
+  };
+  const start = await store.startAttempt(input);
+  assert.ok(start && start.questionIds.length >= 2);
+  const attempt = { ...input, attemptId: start.attemptId };
+  await Promise.all(
+    start.questionIds.map((questionId) =>
+      store.saveMark({ ...attempt, questionId, marked: true }),
+    ),
+  );
+  assert.deepEqual(
+    (await store.resumeAttempt(attempt))?.markedQuestionIds,
+    start.questionIds,
+  );
+});
+
 test('the worker writes and clears optional practice fields in PostgreSQL', async (t) => {
   const { syncMockTestAttempt } = await import('../src/worker/sync-worker.js');
   const db = createTestPrisma();

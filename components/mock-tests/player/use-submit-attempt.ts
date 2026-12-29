@@ -25,7 +25,11 @@ export function useSubmitAttempt(
     markedCount,
     invalidNatCount,
   }: ReturnType<typeof useQuestions>,
-  { persistAnswer, clearAllNatTimers }: ReturnType<typeof useAnswerSaving>,
+  {
+    persistAnswer,
+    clearAllNatTimers,
+    pendingMarkRef,
+  }: ReturnType<typeof useAnswerSaving>,
   { serverNow, finalDeadlineMs }: ReturnType<typeof useAttemptTimer>,
 ) {
   const {
@@ -82,8 +86,23 @@ export function useSubmitAttempt(
           sanitizedAnswers[question.id] = trimmed;
         }
       }
-      if (pendingSaveRef.current) {
-        await pendingSaveRef.current;
+      const pending = Promise.all([
+        pendingSaveRef.current,
+        pendingMarkRef.current,
+      ]);
+      if (finalDeadlineMs === null) await pending;
+      else {
+        // Reserve four seconds of the server's five-second grace for submission.
+        const waitMs = Math.max(
+          0,
+          finalDeadlineMs + 1000 - Date.now() - state.clockOffsetMs,
+        );
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        const limit = new Promise<void>((resolve) => {
+          timeout = setTimeout(resolve, waitMs);
+        });
+        await Promise.race([pending, limit]);
+        clearTimeout(timeout);
       }
       const graded = await postAttempt<MockTestDisplayResult>(
         set,

@@ -25,13 +25,13 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
     setConfirmingSkip,
     setSaveStatus,
     result,
-    setClockOffsetMs,
     pendingSaveRef,
     natDebounceTimersRef,
     pendingNatPersistsRef,
   } = state;
 
   const changes = useRef(new Map<string, Change>()).current;
+  const pendingMarkRef = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
     const timers = natDebounceTimersRef.current;
@@ -72,11 +72,13 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
     body: Record<string, unknown>,
   ) => {
     if (!attemptId) return;
+    // A slow review mark must not queue answers past a section deadline.
+    const queue = action === 'mark' ? pendingMarkRef : pendingSaveRef;
     const change = markChanged(key);
     const current = () => changes.get(key) === change;
     const enqueue = (failures: number) => {
       const savePromise = (async (): Promise<boolean> => {
-        await pendingSaveRef.current;
+        await queue.current;
         if (!current() && !change.left) return false;
         let status: number | undefined;
         try {
@@ -88,13 +90,8 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
               body: JSON.stringify({ attemptId, ...body }),
             },
           );
-          const data = (await response.json().catch(() => ({}))) as {
-            serverNowMs?: number;
-          };
+          // Save timestamps predate the write. Keep the clock from start or resume.
           if (!current()) return false;
-          if (typeof data.serverNowMs === 'number') {
-            setClockOffsetMs(data.serverNowMs - Date.now());
-          }
           if (response.ok) {
             changes.delete(key);
             showStatus();
@@ -111,10 +108,9 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
           change.timer = setTimeout(() => enqueue(failures + 1), delay);
         return false;
       })();
-      pendingSaveRef.current = savePromise;
+      queue.current = savePromise;
       void savePromise.finally(() => {
-        if (pendingSaveRef.current === savePromise)
-          pendingSaveRef.current = null;
+        if (queue.current === savePromise) queue.current = null;
       });
     };
     enqueue(0);
@@ -199,6 +195,7 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
   };
 
   return {
+    pendingMarkRef,
     persistAnswer,
     toggleMark,
     clearAllNatTimers,

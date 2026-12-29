@@ -65,8 +65,7 @@ export function AttemptHeader({
       {fiveMinuteWarning ? (
         <p className={`notice ${styles.timeWarningNotice}`}>
           <strong>5-minute warning:</strong>{' '}
-          {warningAnnouncement ??
-            formatFiveMinuteWarning(remainingMs, activeGroupMeta?.label)}
+          {formatFiveMinuteWarning(remainingMs, activeGroupMeta?.label)}
         </p>
       ) : null}
       {isTimedMode && groupWindows.length > 0 ? (

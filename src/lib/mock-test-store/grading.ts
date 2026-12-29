@@ -121,6 +121,13 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
     } | null> {
       const atMs = now();
       const result = await database.$transaction(async (tx) => {
+        // Lock before reading the JSON array so concurrent marks build on the latest save.
+        const rows = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "MockTestAttempt"
+          WHERE id = ${input.attemptId} AND "ownerToken" = ${input.ownerToken}
+          FOR UPDATE
+        `;
+        if (!rows.length) return null;
         const editable = await requireEditableQuestion(tx, input, atMs);
         if (!editable) return null;
         const { attempt, snapshots } = editable;
