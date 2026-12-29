@@ -98,7 +98,7 @@
   gap: var(--space-3);
   width: 100%;
   margin: 0;
-  padding: var(--space-3) 0;
+  padding: var(--space-1) 0;
   text-align: center;
 }
 
@@ -110,42 +110,13 @@
 
 .figures dd {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 1.0625rem;
+  font-weight: 600;
 }
 
-.figures dt,
-.rows dt {
-  font-size: 0.8125rem;
+.figures dt {
+  font-size: 0.75rem;
   color: var(--muted);
-}
-
-.rows {
-  width: 100%;
-  margin: 0;
-}
-
-.rows > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
-}
-
-.figures + .rows > div:first-child,
-.rows > div + div {
-  border-top: 1px solid var(--line);
-}
-
-.rows dd {
-  margin: 0;
-  max-width: 70%;
-  text-align: right;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  overflow-wrap: anywhere;
 }
 
 .tabs {
@@ -302,17 +273,21 @@
 }
 
 .jobCard {
-  align-items: flex-start;
-  margin-bottom: var(--space-5);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
-.jobCard > p,
-.jobCard > h2 {
+.jobCard h2,
+.jobCard p {
   margin: 0;
 }
 
-.jobCard > h2 {
-  font-size: 1.125rem;
+.jobCard h2 {
+  font-size: 1rem;
   line-height: 1.35;
 }
 

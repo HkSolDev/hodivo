@@ -27,7 +27,7 @@ import {
 import { HistoricalCutoffsCard } from '../../../../components/jobs/historical-cutoffs-card';
 import { JobPapersCard } from '../../../../components/papers/job-papers-card';
 import {
-  jobFacts,
+  jobSummary,
   languageName,
   officialCutoffs,
   pickLinkedJob,
@@ -193,14 +193,12 @@ export default async function PaperDetailPage(props: {
 
       {linked ? (
         <section className={`${styles.card} ${styles.jobCard}`}>
-          <p className="small muted">
-            {linked.closed ? 'Applications are closed. ' : null}
-            {lastDate
-              ? `Last date to apply: ${lastDate}`
-              : 'Last date to apply is not specified.'}
-          </p>
-          <h2>{jobDisplayName(linked.job)}</h2>
-          <FactList {...jobFacts(linked.job)} />
+          <div>
+            <h2>{jobDisplayName(linked.job)}</h2>
+            <p className="small muted">
+              {jobSummary(linked.job, lastDate, linked.closed)}
+            </p>
+          </div>
           <Link
             href={jobPath(linked.job.id, linked.job.slug)}
             className={`button button-auto ${linked.closed ? 'button-secondary' : 'button-primary'}`}
@@ -247,11 +245,6 @@ export default async function PaperDetailPage(props: {
               ['Questions', paper.questionCount],
               ['Minutes', paper.durationMinutes],
               ['Max marks', paper.maxMarks],
-            ]}
-            rows={[
-              ['Exam', paper.examName],
-              ['Year', paper.year],
-              ['Stage', paper.stageOrPaper],
               ['Language', paper.language && languageName(paper.language)],
             ]}
           />

@@ -6,7 +6,7 @@ import PaperDetailPage from '../app/papers/[examKey]/[paperSlug]/page';
 import {
   officialCutoffs,
   languageName,
-  jobFacts,
+  jobSummary,
   pickLinkedJob,
 } from '../components/papers/paper-page-data';
 
@@ -115,9 +115,9 @@ test('the page lists job, cutoff, paper, facts, papers, practice, then ads', asy
     order,
     [...order].sort((a, b) => a - b),
   );
-  assert.match(html, /Last date to apply/);
+  assert.match(html, /Apply by /);
   assert.match(html, /href="\/prepare\/government\/gate\/electrical"/);
-  assert.match(html, /<dt>Stage<\/dt>/);
+  assert.doesNotMatch(html, /<dt>Stage<\/dt>/);
   assert.match(html, /href="\/papers\/gate-ee\/p7"/);
   assert.doesNotMatch(html, /href="\/papers\/gate-ee\/p8"/);
   assert.doesNotMatch(html, /<dt>Questions<\/dt>/);
@@ -130,11 +130,13 @@ test('language codes read as names', () => {
   assert.equal(languageName('Hindi, English'), 'Hindi, English');
 });
 
-test('job facts never guess a missing age', () => {
-  const facts = jobFacts({ vacancies: 1200, maxAge: 30 } as never);
-  assert.deepEqual(facts.figures, [
-    ['Vacancies', '1,200'],
-    ['Age limit', 'Up to 30'],
-  ]);
-  assert.equal(facts.rows[0]![1], undefined);
+test('the job summary never guesses a missing fact', () => {
+  assert.equal(
+    jobSummary({ vacancies: 1200, maxAge: 30 } as never, null, false),
+    '1,200 vacancies · Age up to 30 · Last date not specified',
+  );
+  assert.equal(
+    jobSummary({} as never, '8 Nov 2026', true),
+    'Closed 8 Nov 2026',
+  );
 });

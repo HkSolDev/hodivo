@@ -42,25 +42,29 @@ export function languageName(value: string) {
 }
 
 // Only what the job record states; a missing field is left out, never guessed.
-export function jobFacts(
+export function jobSummary(
   job: PublicJobItem & { minAge?: number | null; maxAge?: number | null },
+  lastDate: string | null,
+  closed: boolean,
 ) {
-  const { minAge, maxAge, vacancies, payLevel, educationRequired } = job;
+  const { minAge, maxAge, vacancies } = job;
   const age =
     minAge != null && maxAge != null
-      ? `${minAge}–${maxAge}`
+      ? `Age ${minAge}–${maxAge}`
       : minAge != null
-        ? `${minAge}+`
+        ? `Age ${minAge}+`
         : maxAge != null
-          ? `Up to ${maxAge}`
+          ? `Age up to ${maxAge}`
           : null;
-  const figures: [string, string | null | undefined][] = [
-    ['Vacancies', vacancies?.toLocaleString('en-IN')],
-    ['Age limit', age],
-  ];
-  const rows: [string, string | null | undefined][] = [
-    ['Pay', payLevel],
-    ['Qualification', educationRequired],
-  ];
-  return { figures, rows };
+  return [
+    vacancies != null && `${vacancies.toLocaleString('en-IN')} vacancies`,
+    age,
+    closed
+      ? `Closed${lastDate ? ` ${lastDate}` : ''}`
+      : lastDate
+        ? `Apply by ${lastDate}`
+        : 'Last date not specified',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
