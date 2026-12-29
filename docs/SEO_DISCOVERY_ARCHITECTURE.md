@@ -81,7 +81,7 @@ Private mock-test attempts copy to the replica for signed-in history and resume.
 ### Individual Mock-Test Public Discovery vs Private Execution
 
 - `/mock-tests/[examKey]/[setSlug]` renders a **public, server-rendered landing page** for anonymous visitors and search crawlers (exam name, title, year, stage, question count, duration, marking scheme, sections, key topics, `BreadcrumbList` + `LearningResource` JSON-LD, and links to `/mock-tests/[examKey]` and `/papers/[examKey]`).
-- `evaluateMockTestSetEligibility()` in `lib/seo-registry.ts` (`MIN_SUBSTANTIAL_PRACTICE_QUESTIONS = 5`) is the single source of truth shared by `generateMetadata` and `app/sitemap.ts`: published paper sets (`kind === 'paper'`, `questionCount > 0`) and substantial section/topic sets (`questionCount >= 5`) are `index, follow` and included in `/sitemap.xml` and IndexNow; thin/empty sets use `noindex, follow`.
+- `evaluateMockTestSetEligibility()` in `lib/seo-registry.ts` is the single source of truth shared by `generateMetadata` and `app/sitemap.ts`: every set page asks for sign-in, so all sets are `noindex, follow` and left out of `/sitemap.xml`. `/mock-tests` and `/mock-tests/[examKey]` stay indexed.
 - Interactive test execution (`MockTestPractice`), attempts, and personal reviews remain **session-gated** behind authentication, and deep session subpaths (`/mock-tests/[examKey]/[setSlug]/...`) are blocked from IndexNow and indexing.
 
 ### Mandatory Engineering Rule for Future Public Features
