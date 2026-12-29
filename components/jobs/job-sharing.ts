@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { indiaDateKey } from '../../frontend/india-date';
 import { isSafeJobId } from '../../frontend/job-id';
 import { splitQualificationPoints } from '../../lib/jobs/format-qualification';
+import { COMMUNITY_PLATFORMS } from '../../frontend/community-links';
 import type { JobDetailData } from './job-detail-content';
 
 export { isSafeJobId };
@@ -913,6 +914,35 @@ export function publicPageMetadata(options: {
     },
     ...(options.robots ? { robots: options.robots } : {}),
   };
+}
+
+// Tells search engines which site and social accounts belong to Hodivo.
+// sameAs reuses the links visitors see, so the two cannot drift apart.
+export function homePageJsonLd(
+  origin?: string,
+): Array<Record<string, unknown>> {
+  const base =
+    trustedPublicOrigin(origin, {
+      allowLocalhost: false,
+      fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
+    }) ?? DEFAULT_PRODUCTION_ORIGIN;
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Hodivo',
+      url: base,
+      logo: new URL('/icon.png', base).href,
+      sameAs: COMMUNITY_PLATFORMS.map((item) => item.href),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Hodivo',
+      url: base,
+      publisher: { '@type': 'Organization', name: 'Hodivo', url: base },
+    },
+  ];
 }
 
 export function homeCatalogMetadata(

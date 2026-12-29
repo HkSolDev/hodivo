@@ -93,6 +93,7 @@ export function buildSitemapEntries(
       fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
     }) ?? DEFAULT_PRODUCTION_ORIGIN;
   const now = options.now ?? new Date();
+  const modifiedByPath = new Map(options.modifiedByPath);
 
   const staticEntries: MetadataRoute.Sitemap = [
     { url: new URL('/', baseOrigin).href },
@@ -125,6 +126,11 @@ export function buildSitemapEntries(
     if (!seenUrls.has(url)) {
       seenUrls.add(url);
       jobUrls.push(url);
+      // Only a stored date: a made-up or build-time one teaches crawlers to
+      // ignore lastmod on every page.
+      if (typeof job.lastUpdatedAt === 'string') {
+        modifiedByPath.set(new URL(url).pathname, job.lastUpdatedAt);
+      }
     }
   }
 
@@ -213,7 +219,7 @@ export function buildSitemapEntries(
 
   // A wrong date teaches crawlers to ignore lastmod, so omit it when unsure.
   function detailEntry(url: string): MetadataRoute.Sitemap[number] {
-    const date = options.modifiedByPath?.get(new URL(url).pathname);
+    const date = modifiedByPath.get(new URL(url).pathname);
     return typeof date === 'string' && Number.isFinite(Date.parse(date))
       ? { url, lastModified: date }
       : { url };
@@ -227,7 +233,7 @@ export function buildSitemapEntries(
     ...examUpdateUrls.map(detailEntry),
     ...corporateUrls.map(detailEntry),
     ...prepUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
-    ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...jobUrls.map(detailEntry),
   ];
 }
 

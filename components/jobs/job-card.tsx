@@ -29,6 +29,7 @@ export interface PublicJobItem {
   visitorCount?: number | null;
   visitorMetric?: 'views';
   popularityRank?: number;
+  lastUpdatedAt?: string | null;
   applicationLastDate: string | null;
   educationRequired: string | null;
   minEducationLevel?: string | null;

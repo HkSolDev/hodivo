@@ -143,3 +143,26 @@ Published detail pages and related recruitment links remain available at any age
   - Total eligible URLs: **634** (`0` rejected) — `/jobs`: 225, `/papers`: 194, `/mock-tests`: 140 (6 hubs, 18 papers, 27 sections, 89 topics), `/exam-updates`: 68, `/typing`: 2, `/tools`: 1, static pages (`/`, `/how-it-works`, `/privacy`, `/terms`): 4.
   - Controlled `--execute` backfill result: `status: "accepted"`, `submittedCount: 634`, `rejectedCount: 0`, `httpStatus: 200`.
 - **Remaining Manual Check:** DNS `google-site-verification` TXT is present for `hodivo.app`, and `/sitemap.xml` is declared in `/robots.txt`; confirm sitemap fetch status inside Google Search Console and Bing Webmaster Tools web UIs (API credentials are not stored locally, and `/BingSiteAuth.xml` returns `404`).
+
+## Job lastmod and site structured data
+
+**Why.** Government job URLs in the sitemap had no `lastmod`, so search engines
+could not tell which jobs had changed. The home page and exam update pages did
+not say in machine-readable form who publishes them or what the page is.
+
+| Surface                                      | Source                                      | Why this choice                                                                           |
+| -------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET /api/jobs` items, field `lastUpdatedAt` | `reviewedAt`, else `publishedAt`, else null | Dates the database already holds; no schema change                                        |
+| Sitemap `/jobs/<slug>` `lastmod`             | `lastUpdatedAt`; omitted when missing       | A wrong date makes crawlers ignore `lastmod`. `/jobs/closed` and hubs have no single date |
+| Home page JSON-LD                            | `Organization`, `WebSite`                   | Names the site and its own social accounts                                                |
+| Exam update page JSON-LD                     | `Article`, no `dateModified`                | `updatedAt` also moves on re-imports and replica sync                                     |
+
+A re-import counts as a review, so it moves `lastUpdatedAt` even if no text changed.
+
+**Not changed, and why.**
+
+- Government `JobPosting` already existed. It needs the official posted date and a
+  location. On 2026-12-29, 48 of 459 open jobs had no posted date and 5 more had
+  no location. The day Hodivo added a job is not used: Google would read it as
+  the day the job was posted. Fill the real date from the official notice.
+- Corporate job pages already had `lastmod` and `JobPosting`.
