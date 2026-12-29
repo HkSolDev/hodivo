@@ -1,0 +1,119 @@
+.layout {
+  display: grid;
+  gap: var(--space-4);
+}
+.questionColumn {
+  min-width: 0;
+}
+.sidebar {
+  display: none;
+}
+.trigger {
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+.number {
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.number[data-answered] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.number[aria-current='step'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.filters {
+  display: flex;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.filters button,
+.sidebar > button,
+.title button,
+.trigger {
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.filters button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  min-height: 0;
+}
+.dialog {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(75dvh, 42rem);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.title h2 {
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .dialog {
+    inset: 0 0 0 auto;
+    width: min(24rem, 100%);
+    height: 100dvh;
+    max-height: none;
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+  .layout:has(.sidebar[data-collapsed]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: calc(var(--site-header-height) + 1rem);
+    max-height: calc(100dvh - var(--site-header-height) - 2rem);
+  }
+  .trigger {
+    display: none;
+  }
+}

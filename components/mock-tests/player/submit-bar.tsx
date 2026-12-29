@@ -9,10 +9,12 @@ export function SubmitBar({
   state,
   questions,
   timer,
+  paletteButton,
 }: {
   state: AttemptState;
   questions: ReturnType<typeof useQuestions>;
   timer: ReturnType<typeof useAttemptTimer>;
+  paletteButton: React.ReactNode;
 }) {
   const { confirmingSkip, submitting, isTimedMode } = state;
 
@@ -45,10 +47,11 @@ export function SubmitBar({
             </>
           ) : null}
           Click <strong>Confirm &amp; submit</strong> to finish, or use the
-          navigator to review them.
+          question list to review them.
         </p>
       ) : null}
-      <div className={styles.submitBar}>
+      <div className={`${styles.submitBar} ${styles.practiceSubmitBar}`}>
+        {paletteButton}
         <span className="small muted">
           {answeredCount} of {activeQuestions.length} answered ·{' '}
           {isTimedMode
