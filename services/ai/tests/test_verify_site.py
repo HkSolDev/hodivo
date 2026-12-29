@@ -62,18 +62,6 @@ class VerifySiteTest(unittest.TestCase):
                 self.assertIsNone(result["notice_url"])
                 self.assertEqual(self.prompts, [])
 
-    def test_a_notice_must_be_on_an_official_or_the_recruiters_own_site(self):
-        url = "https://somejobs.example.com/advert.pdf"
-        result = self.check([{"notice_url": url, "website_url": HOME}], {**PAGES, url: b"%PDF"}, {**LEAD, "notice_url": url})
-        self.assertIsNone(result["notice_url"])
-
-    def test_apply_may_be_a_portal_home_but_not_the_recruiters_own(self):
-        portal = "https://portal.gov.in/"
-        for url, want in ((HOME, None), (portal, portal)):
-            with self.subTest(url=url):
-                result = self.check([{**YES, "apply_url": url}], {**PAGES, portal: b"Register"}, {**LEAD, "apply_url": url})
-                self.assertEqual(result["apply_url"], want)
-
     def test_a_failed_check_holds_the_job(self):
         cli = mock.Mock(failures=[])
         cli.agy_json.return_value = []
