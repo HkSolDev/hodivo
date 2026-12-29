@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { publicPageMetadata } from '@/components/jobs/job-sharing';
+import {
+  jobDisplayName,
+  publicPageMetadata,
+} from '@/components/jobs/job-sharing';
 import { paperBreadcrumbJsonLd } from '@/components/papers/papers-data';
 import {
   RoleProgressBar,
@@ -176,7 +179,9 @@ export default async function GovernmentCoursePage({ params }: Props) {
           <ul className="corp-prep-links">
             {course.jobs.map((job) => (
               <li key={job.id}>
-                <Link href={`/jobs/${job.slug ?? job.id}`}>{job.postName}</Link>
+                <Link href={`/jobs/${job.slug ?? job.id}`}>
+                  {jobDisplayName(job)}
+                </Link>
               </li>
             ))}
           </ul>

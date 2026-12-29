@@ -79,8 +79,14 @@ The URL never changes. Google and the browser tab show `seoTitle`, or a title
 built from the display name and organization when there is none. The job page
 heading, share image and structured data show the display name.
 
-Job lists (home, `/jobs`) and the markdown copy of a page still show
-`postName`: the list API does not send `displayTitle`.
+Job cards and lists show it too. Every list of jobs (`GET /api/jobs`, saved and
+applied jobs, government preparation jobs, jobs on paper pages) sends
+`reviewedDetails: { "display_title": "..." }` for a job that has one, and no
+`reviewedDetails` at all otherwise. The markdown copy of a job page uses the
+display name as its heading. A database trigger advances
+`JobsListingRevision` when `display_title`, `locations` or `officialPostedDate`
+changes, so cached lists refresh. Search still matches `postName`, not the new
+title.
 
 - Follow the `seoTitle` rule in `RESEARCH_EXTRACTION_PROMPT.md`: organization,
   role, year, "Recruitment", vacancy count; no "| Hodivo".

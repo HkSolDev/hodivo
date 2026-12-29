@@ -4,7 +4,7 @@ import type {
 } from '../../generated/prisma/index.js';
 import { activeApplicationWhere } from './application-deadline.js';
 import { publicFields } from './public-jobs.js';
-import { publicJobPresentation } from './public-job-presentation.js';
+import { listJobPresentation } from './public-job-presentation.js';
 
 // Notices list branches in many ways ("Mechanical (80), Electrical (30)"), so
 // look for the branch word itself, not a fixed phrase. What follows "experience"
@@ -57,7 +57,7 @@ export async function matchingPrepJobs(
     .filter((job) => namesBranch(job.educationRequired ?? '', word))
     .slice(0, 6)
     .map((job) => ({
-      ...publicJobPresentation(job),
+      ...listJobPresentation(job),
       label: 'your degree qualifies',
     }));
 }

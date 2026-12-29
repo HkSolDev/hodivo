@@ -1,4 +1,4 @@
-import { publicJobPresentation } from './public-job-presentation.js';
+import { listJobPresentation } from './public-job-presentation.js';
 import { prisma } from '../db.js';
 import { addInterest } from './interests.js';
 import { publicFields, type PublicJob } from './public-jobs.js';
@@ -50,7 +50,7 @@ export async function listSavedJobs(
       });
 
       const data: SavedJobItem[] = rows.map((row) => ({
-        ...publicJobPresentation(row.post),
+        ...listJobPresentation(row.post),
         savedAt: row.savedAt.toISOString(),
       }));
 
