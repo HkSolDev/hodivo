@@ -57,16 +57,14 @@ changes nothing there until the files are copied over.
 - AGY searches twice: **6 openings behind trends** and **6 less-covered openings**. Why split: trends bring
   visitors, but popular jobs would otherwise take every place.
 - Each lead is compared with the site's catalogue, and a model is asked only about close candidates.
-- A lead with no official notice and no official recruiter site is **held**.
-- Code downloads the notice. Gemini and Muse (paid APIs) read it. If the download fails, only Gemini tries.
-- **Voting:** most numbers are kept only when two readers agree and one can quote it. Code then looks for the
-  value in the page. For a PDF it does not search the text: it requires Muse to agree. Qualification can come
-  from one reader, and a missing last date can be taken from a job site's page that states it.
-- Held or dropped: last date passed, no title or recruiter, no facts at all, not confirmed open.
+- Check `notice_verified`, `apply_verified`, `notice_reason` and `apply_reason` in `found.json`. A missing specific official notice **holds** the job. A missing application stays null.
+- The search model supplies the facts. Code normalizes dates and numbers and opens notices, including PDFs, to check links.
+- Past deadlines and past walk-ins without a deadline stop a lead. A missing `open_now` passes to fill.
+  An explicit `false` holds the lead unless applications open later.
 
 ### 5.2 Fill and check (`fill/run.py`)
 
-- AGY fills the whole job using the owner's prompt.
+- AGY searches official pages and job sites for every field of each post. The official notice page wins disagreements. Unknowns stay null.
 - Codex checks it and lists differences. AGY settles them with evidence.
 - A disputed value that nobody settles is **removed**, not guessed. The post name is the exception.
 - Fallbacks can leave the same model family doing both filling and checking.
@@ -118,12 +116,12 @@ There is deliberately **no watcher on official pages**: the owner chose trend-ba
 
 ## 7. Models
 
-| Task                | First                | Then                                             |
-| ------------------- | -------------------- | ------------------------------------------------ |
-| Web search for jobs | AGY (Gemini medium)  | Codex, AGY Claude Sonnet, OpenCode (boxed), Kiro |
-| Reading the notice  | Gemini and Muse APIs | -                                                |
-| Filling a job       | AGY                  | Codex                                            |
-| Checking            | Codex                | AGY                                              |
+| Task                | First               | Then                                             |
+| ------------------- | ------------------- | ------------------------------------------------ |
+| Web search for jobs | AGY (Gemini medium) | Codex, AGY Claude Sonnet, OpenCode (boxed), Kiro |
+| Close job matches   | Muse                | Gemini                                           |
+| Filling a job       | AGY                 | Codex                                            |
+| Checking            | Codex               | AGY                                              |
 
 A model that reports a usage limit is skipped until its reset time, or 30 minutes. AGY runs sandboxed and is
 told never to run commands, because a hostile web page could ask it to. That instruction is not a hard block. OpenCode ran
@@ -152,7 +150,7 @@ commands on the server without asking, so it runs only as a backup inside a sand
 | 28 Dec 06:30 | 60       | 15      | 4                      |
 
 - Each covered India and 5 states in 3.5 to 4 hours.
-- The paid readers cost about $0.002 to $0.02 per area.
+- The former notice readers cost about $0.002 to $0.02 per area.
 - Automated tests cover the rules above (`services/ai/tests/`). They do not test whether a fact is true.
 
 **Why it works:** the pipeline is fixed and each step has a fallback; models are only trusted where code or a

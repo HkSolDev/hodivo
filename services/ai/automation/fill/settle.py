@@ -17,7 +17,7 @@ def reshape(old, new):
 
 # Reviewers write posts[0].x, posts.0.x or drop the post prefix altogether.
 def bits_of(obj, path):
-    bits = re.sub(r"\[(\d+)\]", r".\1", str(path)).split(".")
+    bits = re.sub(r"\[(\d+)\]", r".\1", str(path)).removeprefix("bundle.").split(".")
     if bits[0] not in obj and len(obj.get("posts", [])) == 1:
         bits = ["posts", "0"] + bits
     return bits

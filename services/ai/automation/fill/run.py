@@ -3,6 +3,7 @@
 import argparse
 import concurrent.futures
 import json
+import os
 import pathlib
 import re
 import time
@@ -14,26 +15,46 @@ PROMPTS = {part.split("\n", 1)[0].strip(): part.split("\n", 1)[1].strip()
            for part in (pathlib.Path(__file__).resolve().parents[1] / "prompts" / "job_checks.md").read_text().split("\n## ")[1:]}
 COLLECT, CHECK, SETTLE = PROMPTS["COLLECT"], PROMPTS["CHECK"], PROMPTS["SETTLE"]
 
-CALLED_OFF = r"(postponed|cancell?ed|withdrawn)"
-# "has been cancelled" or "recruitment cancelled"; not "will be cancelled" or "a cancelled cheque".
-NOTICE = re.compile(rf"\b(is|are|was|were|has been|have been|had been|stands?)( hereby| now| since)? {CALLED_OFF}\b|"
-                    rf"\b(recruitment|advertisement|notification|examination|exam|drive|interview|walk-in) {CALLED_OFF}\b", re.I)
+
+def drop_held(bundle, called_off, closed, differences):
+    """The models decide both. An unsettled "called off" or "staff only" from either one holds the post."""
+    def disputed(n, field, answer):
+        return any(str(d.get("mine")).lower() == answer for d in differences
+                   if bits_of(bundle, d.get("path")) == ["posts", str(n), field])
+
+    def one_post(bits):
+        return len(bits) == 3 and bits[0] == "posts" and bits[1].isdigit() and int(bits[1]) < len(bundle.get("posts", []))
+
+    # A path that names no one post cannot be settled, so it holds every post rather than none.
+    unclear = any(bits_of(bundle, d.get("path"))[-1] == field and str(d.get("mine")).lower() == answer
+                  and not one_post(bits_of(bundle, d.get("path")))
+                  for d in differences for field, answer in (("called_off", "true"), ("open_to_outsiders", "false")))
+
+    held, kept = [], []
+    for n, post in enumerate(bundle.get("posts", [])):
+        off = (n < len(called_off) and called_off[n]) or disputed(n, "called_off", "true")
+        staff = (n < len(closed) and closed[n]) or disputed(n, "open_to_outsiders", "false")
+        value, outsiders = post.pop("called_off", None), post.get("open_to_outsiders")
+        if unclear or yes(value) or (off and str(value).lower() != "false") or (staff and not yes(outsiders)):
+            held.append(post.get("postName"))
+            post.pop("open_to_outsiders", None)
+        else:
+            kept.append(post)
+    bundle["posts"] = kept
+    return held
 
 
-def texts(value):
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, (dict, list)):
-        for item in value.values() if isinstance(value, dict) else value:
-            yield from texts(item)
+def drop_undated_walk_ins(bundle, item, dated):
+    """Holds a walk-in whose disputed date was removed: it may already be over."""
+    how = f"{item.get('name')} {(item.get('facts') or {}).get('apply_method')}"
+    if not re.search(r"walk.?in", how, re.I):
+        return []
+    lost = [n for n, x in enumerate(bundle.get("posts", [])) if n < len(dated) and dated[n] and not x.get("applicationLastDate")]
+    return [bundle["posts"][n] for n in lost]
 
 
-def is_called_off(post):
-    """The name says so in any wording; other text must state it as fact, not as a condition."""
-    if any(re.search(CALLED_OFF, str(post.get(k) or ""), re.I) for k in ("postName", "display_title")):
-        return True
-    return any(NOTICE.search(sentence) and not re.search(r"\b(if|unless)\b", sentence, re.I)
-               for text in texts(post) for sentence in re.split(r"(?<=[.;!?])\s+", text))
+def yes(value):
+    return str(value).lower() == "true"
 
 
 def process(item, section, args_today):
@@ -44,8 +65,11 @@ def process(item, section, args_today):
         got, _ = invoke(agy, codex, section + tail, evidence["runner_failures"])
         bundle = got["bundle"]
         evidence["sources"] = got.get("sources", {})
-        # Read before the check and settlement can reword the name and lose the warning.
-        flagged = [bool(re.search(r"postponed|cancell?ed|withdrawn", x.get("postName", ""), re.I)) for x in bundle.get("posts", [])]
+        # Read before the check and settlement can change it; the field must exist for the checker to correct it.
+        # An unanswered field stays null, never a guessed yes or no.
+        called_off = [yes(x.setdefault("called_off", None)) for x in bundle.get("posts", [])]
+        closed = [str(x.setdefault("open_to_outsiders", None)).lower() == "false" for x in bundle.get("posts", [])]
+        dated = [bool(x.get("applicationLastDate")) for x in bundle.get("posts", [])]
         review = CHECK + "\nSources used so far: " + json.dumps(evidence["sources"]) + "\nBundle:\n" + json.dumps(bundle, ensure_ascii=False)
         checked, _ = invoke(codex, agy, review, evidence["runner_failures"])
         evidence["differences"] = checked.get("differences", [])
@@ -73,9 +97,15 @@ def process(item, section, args_today):
                 except (KeyError, IndexError, ValueError, TypeError):
                     evidence.setdefault("unapplied", []).append(path)
         clean(bundle, item)
-        called_off = [x for n, x in enumerate(bundle.get("posts", [])) if (n < len(flagged) and flagged[n]) or is_called_off(x)]
-        evidence["held_posts"] = [x.get("postName") for x in called_off]
-        bundle["posts"] = [x for x in bundle.get("posts", []) if x not in called_off]
+        # A date the checker disputed counts too, even where the first model gave none.
+        argued = any(str(d.get("path")).endswith("applicationLastDate") for d in evidence["differences"])
+        walk_ins = drop_undated_walk_ins(bundle, item, [had or argued for had in dated])
+        evidence["held_posts"] = drop_held(bundle, called_off, closed, evidence["differences"])
+        if walk_ins:
+            # By object, not name: two posts may share one.
+            still = [x for x in bundle["posts"] if any(x is y for y in walk_ins)]
+            evidence["held_posts"] += [x.get("postName") for x in still]
+            bundle["posts"] = [x for x in bundle["posts"] if not any(x is y for y in still)]
         return bundle, evidence
     except Exception as e:
         evidence["runner_failures"].append(str(e))
@@ -110,4 +140,5 @@ def main():
 
 
 if __name__ == "__main__":
+    os.environ["HODIVO_NO_PDF_TEXT"] = "1"  # read by page_tool, started by the model
     main()

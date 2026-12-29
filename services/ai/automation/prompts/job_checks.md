@@ -4,9 +4,8 @@
 
 Extra rules for this unattended run. They override anything above about review, repository access or importing.
 
-- Use the official notice, corrigenda and recruiter pages first.
-- Also search this exact job's name with "apply online" every time, not only when the notice lacks details. Open the job sites candidates use most, fill what the notice leaves out and follow their apply link to the source. The notice wins when they disagree.
-- source.applyUrl: the page that holds this recruitment's application form or Apply Online button. A portal the notice or recruiter's site links to counts. Never a job or news site. Keep the known apply_url if you find nothing better.
+- Search several official and job sites for every field of every post. Never use PDF text for facts. When sources disagree, the official notice page wins. Leave unknown values null.
+- Copy the verified notice_url to source.url and apply_url to source.applyUrl and reviewedDetails.apply_url, including null. Only a PDF notice belongs in source.notificationPdfUrl. Only source.officialSiteUrl may contain a home page.
 - Numbers, names and URLs in the example JSON are placeholders. Never copy them.
 - Ages: give only the minimum and maximum. Leave category relaxation fields null.
 - If men and women have different limits, maxAge is the higher one, and eligibilityRules.age_rules lists each limit with its gender.
@@ -15,20 +14,21 @@ Extra rules for this unattended run. They override anything above about review, 
 - source.name: the recruiter's full official name with no abbreviation in brackets.
 - departmentLogoPath: the https link to the recruiter's or parent body's logo image: from Wikimedia first, then its official website, then a web search. Only if you opened that exact file and it is clearly theirs, else null.
 - Structured fields hold values only. Put explanations in a conditions or notes field.
-- If a post is postponed, cancelled or withdrawn, keep that word at the end of its postName.
+- Set called_off on every post: true if it is postponed, cancelled or withdrawn and not rescheduled, else false. Judge from what sites report.
+- Set open_to_outsiders on every post: false only if people already in government service alone may apply (deputation, absorption or internal). True if anyone who meets the criteria may apply, even when deputation is also offered.
+- For a walk-in, applicationLastDate is the final walk-in date, using the new date if it was rescheduled.
 - Return ONE JSON object {"bundle": <one bundle>, "sources": {"field path": "url"}}. Unknown = null.
 - seoTitle: at most 60 characters, no "| Hodivo". Write it as a student searches: employer short name, post, year, number of posts, such as "IIT Delhi Administrative Assistant 2026 – 39 Posts". If two jobs would share it, add the project or the last date. Leave out any number the notice does not state. Never write or import anything.
 
 ## CHECK
 
-If an official page or PDF cannot be opened or read, confirm each value on other popular job or news sites for the same recruitment
-instead of dropping it. Never describe a value confirmed that way as official.
+Search several official and job sites for every field of every post. Never use PDF text for facts. When sources disagree, the official notice page wins. Leave unknown values null.
 
 You are an independent checker. Search the internet yourself and verify this bundle. You did not collect it.
 
 Go through this list for every post, one by one:
 
-1. Post name, recruiter, and whether it is postponed or cancelled
+1. Post name, recruiter, and called_off: true only if it is postponed, cancelled or withdrawn and not rescheduled; and open_to_outsiders: false only if serving staff alone may apply
 2. Vacancies, total and by category
 3. Application dates and last date
 4. Minimum and maximum age
@@ -36,11 +36,9 @@ Go through this list for every post, one by one:
 6. Pay (payLevel and reviewedDetails.pay)
 7. Fees and payment methods
 8. Selection process and location
-9. Notice, apply and website links
 
-Open applyUrl. It must lead to this recruitment's application, on the recruiter's site or a portal that site or the notice links to. If it is only a home page and a direct application page exists, report the direct page.
+Link verification is complete. Leave notice, application and website links as supplied, including nulls.
 
-A value is confirmed when the official notice or page states it, or when two different job sites state it.
 A filled value that nothing supports must be removed: report it with mine = null.
 Do not report category age relaxation; it is left out on purpose.
 
@@ -50,7 +48,7 @@ Return ONLY {"confirmed":[path], "differences":[{"path":str,"theirs":value,"mine
 
 ## SETTLE
 
-Settle each difference. Order of trust: corrigendum, then official notice or page, then two agreeing job sites, else null.
+Settle each difference. When sources disagree, the official notice page wins. Never use PDF text for facts. Leave unknown values null.
 
 value must have the same JSON type and keys as the current value, with no commentary. Also settle every field tied to it (payLevel with reviewedDetails.pay; educationRequired with minMarksPercent and education_options; applicationLastDate with reviewedDetails.application_last_date).
 

@@ -89,7 +89,7 @@ def main():
     parser.add_argument("--retry-pending", action="store_true")
     parser.add_argument("--prompts")
     parser.add_argument("--today", default=datetime.date.today().isoformat())
-    parser.add_argument("--max-items", default="12")
+    parser.add_argument("--max-items", default="6")
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--no-updates", action="store_true")
     args = parser.parse_args()

@@ -1,6 +1,6 @@
 # Job automation: how it works and why
 
-Last updated: 2026-12-27. The current overview and work history are in `services/ai/automation/README.md`. Add a row when a decision changes; do not delete the old reason.
+Last updated: 2026-12-29. The current overview and work history are in `services/ai/automation/README.md`. Add a row when a decision changes; do not delete the old reason.
 
 ## One run
 
@@ -50,12 +50,19 @@ The worker sends checked Amazon products to `POST /api/admin/import-study-resour
 study resource tables. The sync worker copies them to the read replica and the job page lists them.
 A job with none keeps the general Amazon card. Nothing removes an old product yet.
 
+## Government job facts from web search (2026-12-29)
+
+The search model supplies the initial facts. Models check every field for each post across official pages and job sites, settle disagreements using the official notice page and leave unknowns null. Collection still opens PDFs to verify links.
+
+## Verifying job links (2026-12-28)
+
+- A scan or different wording can hide a real match. Keep opened, specific official links (including government files on s3waas.gov.in) as unverified. Search once if either link is missing or unverified. A verified candidate wins.
+- Reject listings, aggregators, error pages and conflicting advertisement numbers. A home page is allowed only for an external application portal named in the official notice. It cannot prove a job-specific form.
+
 ## Unattended search and apply links (2026-12-27)
 
 - AGY on the old server was denied a command it wanted and printed nothing with exit 0, so exam updates stayed at zero. Every AGY prompt now forbids commands.
 - An empty exam update list after a failed runner is now a failed search, so the run says so.
-- Job sites are searched for every job, mainly to find the exact application page. The button never points at a job site.
-
 - Each of the top ten trends also gets its own update search, because one long prompt skipped most of them. A home page is refused as a notice link, even if that loses a real update.
 
 - Logos may come from the recruiter's own site or a web search, not only Wikimedia, because most jobs had none. The owner chose to include Pinterest; code checks the file is a picture, not whose it is.
@@ -113,3 +120,24 @@ A job with none keeps the general Amazon card. Nothing removes an old product ye
 - A later retry of the same file may drop a refused record from it.
 
 **What others do.** No Stack Overflow thread on a reused listing page turned up. General advice: do not treat an address alone as identity, prefer the employer's own reference number, make re-runs update rather than add, and send unclear matches to a person instead of merging them ([job board deduplication](https://dev.to/get_anything/the-same-job-is-posted-on-three-boards-heres-how-to-deduplicate-job-listings-properly-2862), [record linkage with human review](https://github.com/rouviere-german/probabilistic-record-linkage)).
+
+- An unconfirmed link is kept only when it is the job's own. In a 20-job test, search results kept this way included a 1954 bulletin, a holiday circular and a minister's biography.
+
+- A table row or list item counts as a link's own text only up to 1,000 characters. A page split only at its menu made one "row" of the whole home page, which named the job and verified an unrelated scanned poster (2026-12-29).
+
+## 2026-12-29: a second model checks links; no PDF text
+
+- **Problem:** word matching published an unrelated MIDS poster and an ICMR fellowship results list as verified notices. A link marked unconfirmed was published too.
+- **Decision (owner):** a second model searches and picks each link from the proposed ones. Code only checks that a link opens, is not a job site, an error page or (for a notice) a home page, and that the model did not invent the address. Official-site and apply-page rules are instructions to the model, not code: the owner wants the model to judge, without strictness.
+- **No confirmed notice means the job is held.** This replaces the rule that kept a job's own unconfirmed link.
+- **Checker model:** AGY Gemini Helium Medium, then Helium High, then Codex. Both Helium levels judged all six test documents correctly; Medium was faster. The server's AGY has no Claude model, and low-effort Codex rejected two correct scanned notices. A second model of another family is still wanted.
+- **No PDF text** in the government run: the page tool refuses it (`HODIVO_NO_PDF_TEXT`).
+- **Known limit:** the checker relies on what search knows, so a notice posted very recently may be held. Six past documents were judged correctly this way; that is a small sample.
+- **Apply links:** the collector is told to always find the application page. An apply page the server cannot open (refused connection, sign-in) is kept and judged by the checker; only a 404 or 410 drops it. It had discarded the real TNPSC portal and a recruiter form.
+- **Codex review before install:** publish the address the checker approved, not the redirect; a 120-second limit on any fetch; a blank or expired copy no longer hides the full job; narrower error-page words; a running walk-in and a rescheduled interview are no longer held.
+- **Models judge cancellations and walk-ins (owner):** the title-date and cancellation word rules are removed. Posts carry `called_off`; an unsettled "yes" from either model holds the post. Walk-ins give their final date. Code only compares dates with today.
+- **Models judge who may apply and job-site links (owner):** posts carry `open_to_outsiders` in place of the deputation word rule, and the link checker refuses job sites itself instead of a fixed list.
+- **Retry when open is unconfirmed (owner):** two more searches at most, the second led by Codex, stopping at the first answer. With no answer the old rule applies.
+- **6 jobs per area (owner):** down from 12, to spend less of the AI limits and shorten a cycle.
+- **Pre-merge review (Codex), six fixes:** walk-ins are recognised from how to apply too; the retry asks about the approved notice, only fills missing dates, uses one model per try and stops after 15 minutes an area; a dispute under any path holds the post; jobs queued earlier keep the old staff-only rule.
+- **Second review (Codex), six more:** an apply link stays with the notice it was approved with; a replaced notice's "closed" is asked again; no retry runs past 55 minutes of collection; a walk-in whose disputed date was removed is held; a dispute naming a missing post holds all; saved files keep `open_to_outsiders`.

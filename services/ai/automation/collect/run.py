@@ -1,22 +1,21 @@
 """Coordinates lead collection, source checks and report output."""
 
 import argparse
-import base64
 import collections
 import concurrent.futures
 import datetime
 import json
+import os
 import pathlib
 import sys
 import time
-import urllib.parse
 from services.ai.automation.ai_runners import Client
-from services.ai.automation.collect.site_catalogue import is_official, load_env, fetch_catalogue, fetch_bytes, html_text, tokens, resolve_url
-from services.ai.automation.collect.facts import norm_adv, norm_date
-from services.ai.automation.collect.duplicates import pick_candidates, unproven, confirm_last_dates, vote_facts, past_walk_in, write_report
+from services.ai.automation.collect.site_catalogue import load_env, fetch_catalogue, tokens
+from services.ai.automation.collect.facts import norm_adv, search_facts
+from services.ai.automation.collect.confirm_open import COLLECT_LIMIT, confirm_open, unconfirmed_walk_in
+from services.ai.automation.collect.duplicates import pick_candidates, write_report
 from services.ai.automation.collect.trends import fetch_trends
-from services.ai.automation.collect.verify_site import find_official_notice
-from services.ai.automation.collect.facts import EXTRACT_SPEC
+from services.ai.automation.collect.verify_site import verify_links
 
 def main():
     t0 = time.monotonic()
@@ -29,8 +28,6 @@ def main():
     args = ap.parse_args()
     today, env = datetime.date.fromisoformat(args.today), load_env()
     cli = Client(env.get("GEMINI_API_KEY", ""), env.get("META_AI_API_KEY", ""), env.get("SERPAPI_API_KEY", ""), args.budget)
-    if not cli.gkey or not cli.mkey:
-        sys.exit("Missing GEMINI_API_KEY or META_AI_API_KEY in ./.env")
     cat = fetch_catalogue()
     cat_toks = [(c, tokens(f"{c.get('postName','')} {c.get('organization','')}"), norm_adv(c.get("advertNo") or c.get("advtNo") or c.get("advertisementNumber") or c.get("advt_no"))) for c in cat]
     trends = fetch_trends(cli)
@@ -44,9 +41,12 @@ def main():
         f"Return ONE JSON array (max {args.max_items // 2} items). Each object: "
         '{"name":str,"organisation":str,"location":str|null,"advert_no":str|null,"notice_url":str|null,"apply_url":str|null,"website_url":str|null,'
         '"apply_method":str|null,"open_now":true|false|null,"opening_date":"YYYY-MM-DD"|null,"last_date":"YYYY-MM-DD"|null,"vacancies":int|null,'
-        '"min_age":int|null,"max_age":int|null,"general_fee":number|null,"qualification":str|null,"quotes":{fact:exact_text}}. '
-        "notice_url is the official notice if you have it. apply_url is the application page; you may copy it from any job site. "
-        "website_url is the recruiter's own careers page or home page. Do not spend long hunting for a link. Use null when not found, never guess. "
+        '"min_age":int|null,"max_age":int|null,"general_fee":number|null,"qualification":str|null}. '
+        "Search several official and job sites for every field of every post. Never use PDF text for facts. "
+        "When sources disagree, the official notice page wins. Leave unknown values null. "
+        "For a walk-in, last_date is the final walk-in date and open_now is false once it has passed. A rescheduled walk-in or interview has its new date. "
+        "notice_url is the official notice if you have it. apply_url matters as much as the facts: find the online application page or portal for this job, the one the notice names; you may copy it from any job site. Leave it null only when applications go by post, email or walk-in, or none can be found. "
+        "website_url is the recruiter's own careers page or home page. Use null when not found, never guess. "
     )
     topics = (
         f"Search the openings behind these trending topics, keeping only those for {area}: {json.dumps(trends, ensure_ascii=False)}.{commissions}",
@@ -56,10 +56,9 @@ def main():
         leads = [l for rows in pool.map(lambda t: cli.agy_json(ask + t)[: args.max_items // 2], topics) for l in rows if isinstance(l, dict)]
     if not leads and cli.unanswered == len(topics):
         sys.exit(f"job search failed, neither AGY nor Codex answered: {cli.failures[-1]['error'][:200]}")
-    items, docs, searches = [], {}, 0
+    items = []
     for l in leads:
-        url = resolve_url(l.get("notice_url")) if l.get("notice_url") else None
-        it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": url, "location": l.get("location"), "facts": {}, "disputes": {}, "readers": {"agy": l}}
+        it = {"name": l.get("name"), "status": None, "reason": None, "matched_slug": None, "notice_url": None, "location": l.get("location"), "facts": {}, "readers": {"agy": l}}
         items.append(it)
         try:
             cands = pick_candidates(l, cat_toks)
@@ -80,81 +79,41 @@ def main():
                 if slug and slug in {c["slug"] for c in cands}:
                     it["status"], it["matched_slug"] = "already_on_site", slug
                     continue
-            site = l.get("website_url") if is_official(l.get("website_url")) else None
-            raw = None
-            if not is_official(url):
-                url = it["notice_url"] = site
-            # Each search takes minutes, so only a few held leads get one.
-            if not url and searches < 3:
-                searches += 1
-                found = find_official_notice(cli, l)
-                if found:
-                    site, url, raw = found
-                    it["notice_url"], it["verified_site"] = url, site
-            if not url:
-                it["status"], it["reason"] = "hold", "no_official_link"
-                continue
-            apply = l.get("apply_url")
-            exact = is_official(apply) and urllib.parse.urlparse(apply).path not in ("", "/")
-            home = site or "{0.scheme}://{0.netloc}/".format(urllib.parse.urlparse(url))
-            it["apply_url"], it["apply_kind"] = (apply, "exact") if exact else (home, "official_website")
-            if raw is None:
-                raw = fetch_bytes(url)
-            is_pdf = bool(raw and raw.startswith(b"%PDF"))
-            if raw:
-                try:
-                    gp = [{"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(raw).decode()}}, {"text": EXTRACT_SPEC}] if is_pdf else [{"text": f"{EXTRACT_SPEC}\nNotice text:\n{html_text(raw)}"}]
-                    gd, _ = cli.gemini_json(gp)
-                    if isinstance(gd, dict):
-                        it["readers"]["gemini"] = gd
-                except Exception as e:
-                    cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
-            else:
-                # Google fetches the page itself, which still reads sites that refuse this server.
-                try:
-                    gd, ok = cli.gemini_json([{"text": f"Read {url}\n{EXTRACT_SPEC}"}], [{"url_context": {}}])
-                    if ok and isinstance(gd, dict):
-                        it["readers"]["gemini"] = gd
-                except Exception as e:
-                    cli.failures.append({"step": "read_gemini", "name": l.get("name"), "error": cli.scrub(e)})
-            if raw:
-                try:
-                    mp = [{"type": "input_file", "filename": "n.pdf", "file_data": "data:application/pdf;base64," + base64.b64encode(raw).decode()}, {"type": "input_text", "text": EXTRACT_SPEC}] if is_pdf else [{"type": "input_text", "text": f"Notice text:\n{html_text(raw)}\n\n{EXTRACT_SPEC}"}]
-                    md = cli.muse_json(mp)
-                    if isinstance(md, dict):
-                        it["readers"]["muse"] = md
-                except Exception as e:
-                    cli.failures.append({"step": "read_muse", "name": l.get("name"), "error": cli.scrub(e)})
-            it["facts"], it["disputes"] = vote_facts(it["readers"])
-            docs[id(it)] = raw
         except Exception as e:
             it["status"], it["reason"] = "hold", cli.scrub(e)
             cli.failures.append({"step": "item", "name": l.get("name"), "error": it["reason"]})
+
+    def verify(it):
+        try:
+            it.update(verify_links(it["readers"]["agy"], cli))
+            if not it["notice_url"]:
+                it["status"], it["reason"] = "hold", it["notice_reason"]
+        except Exception as e:
+            it["status"], it["reason"] = "hold", cli.scrub(e)
+            cli.failures.append({"step": "verify", "name": it["name"], "error": it["reason"]})
+
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        list(pool.map(verify, [it for it in items if it["status"] is None]))
+    deadline = t0 + COLLECT_LIMIT
     for it in items:
-        for k in unproven(it["facts"], it["readers"], docs.get(id(it))):
-            it["disputes"][k] = {"state": "not_in_document", "winner": None, "readers": {n: r.get(k) for n, r in it["readers"].items()}}
-            it["facts"][k] = None
-    confirm_last_dates(cli, items)
-    for it in items:
-        rs = it["readers"]
-        pick = lambda f: next((rs[r].get(f) for r in ("muse", "gemini", "agy") if r in rs and rs[r].get(f)), None)
-        it["facts"].setdefault("title", pick("title") or it["name"])
-        it["facts"].setdefault("organisation", pick("organisation"))
-        it["facts"].setdefault("apply_method", pick("apply_method"))
-        ld, od = norm_date(it["facts"].get("last_date")), norm_date(it["facts"].get("opening_date"))
-        if it["status"] == "already_on_site":
+        if it["status"]:
             continue
+        lead = it["readers"]["agy"]
+        it["facts"] = search_facts(lead)
+        it["location"] = it["facts"]["location"]
+        ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
+        # "Closed" read beside a notice the checker replaced may belong to an older round, so it is asked again.
+        if lead.get("notice_url") and it.get("notice_url") != lead["notice_url"] and (
+                it["facts"]["open_now"] is False or ld and datetime.date.fromisoformat(ld) < today):
+            ld = it["facts"]["last_date"] = it["facts"]["open_now"] = None
+        if not ld and it["facts"]["open_now"] is not True or it["facts"]["open_now"] is False and (not od or od <= args.today):
+            failures = []
+            confirm_open({**lead, "notice_url": it.get("notice_url")}, it["facts"], args.today, failures, deadline)
+            cli.failures.extend({"step": "confirm_open", "name": lead.get("name"), "error": cli.scrub(e)[:300]} for e in failures)
+            ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
         if ld and datetime.date.fromisoformat(ld) < today:
             it["status"], it["reason"], it["timing"] = "closed", None, "closed"
-        elif it["status"] == "hold":
-            continue
-        elif ld is None and any((norm_date(r.get("last_date")) or "9999") < args.today for r in rs.values()):
-            it["status"], it["reason"] = "hold", "a_reader_found_a_past_date"
-        elif ld is None and past_walk_in(it["facts"]["title"], today):
-            it["status"], it["reason"] = "hold", "walk_in_date_passed"
-        elif not all(it["facts"].get(f) for f in ("title", "organisation")) or all(it["facts"].get(f) is None for f in ("last_date", "qualification", "min_age", "max_age", "vacancies")):
-            it["status"], it["reason"] = "hold", "missing_must_have"
-        elif ld is None and not any(r.get("open_now") is True for r in rs.values()):
+        elif (it["facts"]["open_now"] is False and (not od or od <= args.today)) or unconfirmed_walk_in(lead, it["facts"]):
             it["status"], it["reason"] = "hold", "open_not_confirmed"
         else:
             it["status"], it["reason"], it["timing"] = "would_publish", None, ("opening_soon" if od and datetime.date.fromisoformat(od) > today else "open")
@@ -167,4 +126,5 @@ def main():
     print(f"State={args.state} cost=${cli.cost:.5f}/{args.budget:.2f} agy={cli.agy_calls} counts={counts} failures={len(cli.failures)}")
 
 if __name__ == "__main__":
+    os.environ["HODIVO_NO_PDF_TEXT"] = "1"  # read by page_tool, started by the model
     main()

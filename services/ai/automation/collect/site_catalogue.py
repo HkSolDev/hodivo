@@ -6,7 +6,7 @@ import pathlib
 import re
 import urllib.parse
 
-from services.ai.automation.collect.public_fetch import UA, fetch
+from services.ai.automation.collect.public_fetch import UA
 from services.ai.automation.site_api import get_json
 
 CAT_URL = "https://hodivo.app/api/jobs?limit=100&page={}"
@@ -16,7 +16,13 @@ BAD_HOSTS = (
     "rojgarpulse", "rayacademyias", "jagranjosh", "shiksha", "careers360",
     "indiatoday", "ndtv", "hindustantimes", "timesofindia", "youtube",
     "t.me", "facebook", "linkedin", "wikipedia",
+    "sarkariexam", "rojgarresult", "bookofexams", "indgovtjobs", "fastjobsearchers", "fresherslive", "recruitment.guru", "collegedunia", "embibe",
 )
+
+
+def is_job_site(host):
+    # A name with a dot is a whole domain: "t.me" must not match recruitment.mes.gov.in.
+    return any(host == bad or host.endswith("." + bad) if "." in bad else bad in host for bad in BAD_HOSTS)
 
 OFFICIAL_TLDS = ("gov.in", "nic.in", "ac.in", "res.in", "edu.in", "bank.in")
 
@@ -28,10 +34,6 @@ STOP = {
     "2025", "2026", "2027", "india", "indian", "state", "department", "board",
     "commission", "limited", "ltd", "corp", "corporation", "exam", "examination",
 }
-
-FACTS = ("opening_date", "last_date", "vacancies", "min_age", "max_age", "general_fee", "qualification")
-
-RETRY_FACTS = ("last_date", "min_age", "max_age", "general_fee", "vacancies")
 
 def load_env(path=".env"):
     env, p = {}, pathlib.Path(path)
@@ -69,10 +71,6 @@ def parse_json(text, want_array=False):
                 continue
     raise ValueError("no valid JSON found")
 
-def resolve_url(url):
-    result = fetch(url, read_body=False)
-    return result[0] if result else None
-
 KNOWN_HOSTS = set()
 
 def is_official(url):
@@ -80,13 +78,9 @@ def is_official(url):
         return False
     u = urllib.parse.urlparse(url)
     host = (u.hostname or "").lower()
-    if u.scheme not in ("http", "https") or not host or any(b in host for b in BAD_HOSTS):
+    if u.scheme not in ("http", "https") or not host or is_job_site(host):
         return False
     return host.removeprefix("www.") in KNOWN_HOSTS or any(host == t or host.endswith("." + t) for t in OFFICIAL_TLDS)
-
-def fetch_bytes(url):
-    result = fetch(url)
-    return result[1] if result else None
 
 def html_text(raw):
     s = raw.decode("utf-8", "replace")
@@ -105,11 +99,10 @@ def fetch_catalogue():
         before = len(seen)
         for row in rows:
             src = row.get("source") or {}
-            # Sites already published on Hodivo count as the recruiter's own, even outside gov domains.
-            for u in (src.get("officialSiteUrl"), src.get("applyUrl")):
-                h = (urllib.parse.urlparse(u or "").hostname or "").lower().removeprefix("www.")
-                if h and not any(b in h for b in BAD_HOSTS):
-                    KNOWN_HOSTS.add(h)
+            site = src.get("officialSiteUrl")
+            host = (urllib.parse.urlparse(site or "").hostname or "").lower().removeprefix("www.")
+            if host and not is_job_site(host):
+                KNOWN_HOSTS.add(host)
             if row.get("id") is not None and row["id"] not in seen:
                 seen.add(row["id"])
                 items.append(row)

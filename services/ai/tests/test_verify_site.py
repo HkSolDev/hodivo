@@ -1,77 +1,123 @@
 import socket
 import ssl
-import subprocess
 import unittest
 from unittest import mock
 
 from services.ai.automation.collect import public_fetch as f
 from services.ai.automation.collect import verify_site as v
-from services.ai.automation.collect.site_catalogue import KNOWN_HOSTS
 
-LEAD = {"organisation": "Oriental Insurance Company Limited", "name": "Administrative Officer Scale I"}
-ROW = {"website_url": "https://orientalinsurance.org.in", "notice_url": "https://orientalinsurance.org.in/careers"}
-HOME = b"<html>Oriental Insurance</html>"
-PAGE = b"<html>Administrative Officer Scale I</html>"
-PDF = b"%PDF-1.7"
-
-
-def client(official=True, row=ROW):
-    cli = mock.Mock(failures=[])
-    cli.agy_json.return_value = [row]
-    cli.muse_json.return_value = {"official": official}
-    return cli
+HOME = "https://oriental.gov.in/"
+NOTICE, APPLY = HOME + "officers.pdf", HOME + "form"
+LEAD = {"organisation": "Oriental Insurance Company Limited", "name": "Administrative Officer Scale I 2026",
+        "advert_no": "OI/17/2026", "website_url": HOME, "notice_url": NOTICE, "apply_url": APPLY}
+YES = {"notice_url": NOTICE, "apply_url": APPLY, "website_url": HOME}
+PAGES = {HOME: b"Oriental Insurance", NOTICE: b"%PDF-1.7", APPLY: b"<form>Apply</form>"}
 
 
 class VerifySiteTest(unittest.TestCase):
-    def find(self, cli, page=PAGE, home=HOME, home_url=ROW["website_url"]):
-        responses = [(home_url, home), (ROW["notice_url"], page)]
-        with mock.patch.object(v, "fetch", side_effect=responses):
-            return v.find_official(cli, LEAD)
+    def check(self, answers, pages=PAGES, lead=LEAD, rows=()):
+        def open_page(url):
+            body = pages.get(url)
+            return body if isinstance(body, tuple) else (url, body) if body else None
 
-    def test_accepts_a_confirmed_employer_site_without_remembering_the_host(self):
-        known = KNOWN_HOSTS.copy()
-        self.assertEqual(self.find(client()), (ROW["website_url"], ROW["notice_url"]))
-        self.assertEqual(KNOWN_HOSTS, known)
+        cli = mock.Mock(failures=[])
+        cli.agy_json.return_value = list(rows)
+        with mock.patch.object(v, "fetch", side_effect=open_page), \
+                mock.patch.object(v, "invoke", side_effect=[(a, "checker") for a in answers]) as checker:
+            result = v.verify_links(lead, cli)
+        self.prompts = [c.args[2] for c in checker.call_args_list]
+        self.cli = cli
+        return result
 
-    def test_collector_can_reuse_the_verified_notice_bytes(self):
-        with mock.patch.object(v, "fetch", side_effect=[(ROW["website_url"], HOME), (ROW["notice_url"], PAGE)]) as fetch:
-            self.assertEqual(v.find_official_notice(client(), LEAD), (ROW["website_url"], ROW["notice_url"], PAGE))
-            self.assertEqual(fetch.call_args_list, [mock.call(ROW["website_url"]), mock.call(ROW["notice_url"])])
+    def test_links_the_checker_confirms_are_published_without_a_search(self):
+        result = self.check([YES])
+        self.assertEqual((result["notice_url"], result["apply_url"], result["verified_site"]), (NOTICE, APPLY, HOME))
+        self.assertTrue(result["notice_pdf"] and result["notice_verified"] and result["apply_verified"])
+        self.cli.agy_json.assert_not_called()
+        self.assertIn(NOTICE, self.prompts[0])
 
-    def test_holds_when_the_second_model_says_no(self):
-        self.assertIsNone(self.find(client(False)))
+    def test_an_unconfirmed_notice_is_never_kept(self):
+        no = {"notice_url": None, "apply_url": APPLY, "website_url": HOME}
+        result = self.check([no])
+        self.assertIsNone(result["notice_url"])
+        self.assertEqual(result["notice_reason"], "no_verified_notice")
 
-    def test_holds_when_the_notice_only_partially_matches_the_job_name(self):
-        self.assertIsNone(self.find(client(), b"<html>Administrative Assistant Scale I</html>"))
+    def test_a_search_offers_the_checker_more_links(self):
+        better = HOME + "advert.pdf"
+        result = self.check([{"apply_url": APPLY}, {"notice_url": better, "apply_url": APPLY}],
+                            {**PAGES, better: b"%PDF-1.7"}, rows=[{"notice_url": better}])
+        self.assertEqual((result["notice_url"], result["apply_url"]), (better, APPLY))
+        self.cli.agy_json.assert_called_once()
 
-    def test_readable_pdf_must_name_the_job_even_with_a_homepage_link(self):
-        home = HOME + b'<a href="/careers">Notice</a>'
-        with mock.patch.object(v.subprocess, "run") as extract:
-            extract.return_value.stdout = b"Administrative Officer Scale I"
-            self.assertIsNotNone(self.find(client(), PDF))
-            extract.return_value.stdout = b"Different recruitment notice"
-            self.assertIsNone(self.find(client(), PDF, home))
+    def test_an_apply_link_the_second_check_drops_is_not_kept(self):
+        better = HOME + "advert.pdf"
+        result = self.check([{"apply_url": APPLY}, {"notice_url": better, "apply_url": None}],
+                            {**PAGES, better: b"%PDF-1.7"}, rows=[{"notice_url": better}])
+        self.assertEqual((result["notice_url"], result["apply_url"], result["apply_verified"]), (better, None, False))
 
-    def test_unreadable_pdf_requires_an_actual_link_to_the_exact_url(self):
-        with mock.patch.object(v.subprocess, "run", side_effect=FileNotFoundError):
-            self.assertIsNone(self.find(client(), PDF))
-            self.assertIsNone(self.find(client(), PDF, HOME + b'<a href="/careers?other=1">Notice</a>'))
-            self.assertIsNone(self.find(client(), PDF, HOME + b'<!-- <a href="/careers">Notice</a> -->'))
-            self.assertIsNotNone(self.find(client(), PDF, HOME + b'<a href="../careers">Notice</a>',
-                                           home_url=ROW["website_url"] + "/home/index.html"))
+    def test_the_checker_cannot_invent_a_link(self):
+        result = self.check([{"notice_url": HOME + "made-up.pdf", "apply_url": "https://evil.example/x"}])
+        self.assertIsNone(result["notice_url"])
+        self.assertIsNone(result["apply_url"])
 
-    def test_blank_pdf_text_uses_the_homepage_link(self):
-        result = subprocess.CompletedProcess([], 0, stdout=b"\n\f")
-        with mock.patch.object(v.subprocess, "run", return_value=result):
-            self.assertIsNotNone(self.find(client(), PDF, HOME + b'<a href="/careers">Notice</a>'))
+    def test_dead_links_error_pages_and_homes_are_never_offered(self):
+        for url, body in ((HOME + "gone", None),
+                          (HOME + "err", b"404 Page not found"), (HOME + "index.html", b"Welcome")):
+            with self.subTest(url=url):
+                result = self.check([], {url: body}, {**LEAD, "notice_url": url, "apply_url": None, "website_url": None})
+                self.assertIsNone(result["notice_url"])
+                self.assertEqual(self.prompts, [])
 
-    def test_malformed_model_urls_are_rejected_before_fetching(self):
-        for url in (12, {}, "https://[::1", "https://example.com:abc", "https://example.com:99999",
-                    "https://example.com:", "https://example.com/\n", "https://a@b.example", "https:///example.com"):
-            for key in ROW:
-                with self.subTest(key=key, url=url), mock.patch.object(v, "fetch") as fetch:
-                    self.assertIsNone(v.find_official(client(row={**ROW, key: url}), LEAD))
-                    fetch.assert_not_called()
+    def test_the_checker_decides_what_a_job_site_is(self):
+        url = "https://www.sarkariresult.com/post"
+        result = self.check([{"notice_url": None}], {url: b"Recruitment"},
+                            {**LEAD, "notice_url": url, "apply_url": None, "website_url": None})
+        self.assertIsNone(result["notice_url"])
+        self.assertIn(url, self.prompts[0])
+        self.assertIn("never a valid answer", self.prompts[0])
+
+    def test_a_web_address_is_not_mistaken_for_a_job_site_or_a_home(self):
+        for url in ("https://recruitment.mes.gov.in/a.pdf", "https://board.gov.in/index.php?page=notice&id=5"):
+            with self.subTest(url=url):
+                result = self.check([{"notice_url": url}], {url: b"Recruitment"},
+                                    {**LEAD, "notice_url": url, "apply_url": None, "website_url": None})
+                self.assertEqual(result["notice_url"], url)
+
+    def test_an_apply_page_that_refuses_the_server_is_kept_but_a_missing_one_is_not(self):
+        portal = "https://apply.board.in/registration?app_id=1"
+        for status, want in ((None, portal), (401, portal), (404, None)):
+            def open_page(url, read_body=True, statuses=None):
+                if url != portal:
+                    return (url, PAGES[url]) if url in PAGES else None
+                if read_body:
+                    return None
+                if status and statuses is not None:
+                    statuses.append(status)
+                return url, b""
+
+            with self.subTest(status=status), mock.patch.object(v, "fetch", side_effect=open_page), \
+                    mock.patch.object(v, "invoke", return_value=({**YES, "apply_url": portal}, "checker")):
+                self.assertEqual(v.verify_links({**LEAD, "apply_url": portal})["apply_url"], want)
+
+    def test_a_failed_check_holds_the_job(self):
+        cli = mock.Mock(failures=[])
+        cli.agy_json.return_value = []
+        with mock.patch.object(v, "fetch", side_effect=lambda url: (url, PAGES[url]) if url in PAGES else None), \
+                mock.patch.object(v, "invoke", side_effect=RuntimeError("all runners failed")):
+            result = v.verify_links(LEAD, cli)
+        self.assertIsNone(result["notice_url"])
+        self.assertEqual(result["notice_reason"], "link_check_failed")
+        self.assertTrue(cli.failures)
+
+    def test_a_job_without_a_name_is_not_checked(self):
+        self.assertEqual(self.check([], lead={**LEAD, "name": " "})["notice_reason"], "missing_job_identity")
+
+    def test_malformed_model_urls_are_never_fetched(self):
+        for url in (12, {}, "https://[::1", "https://example.com:99999", "https://a@b.example", "https:///example.com"):
+            with self.subTest(url=url), mock.patch.object(v, "fetch") as fetch:
+                lead = {**LEAD, "notice_url": url, "website_url": url, "apply_url": url}
+                self.assertIsNone(v.verify_links(lead)["notice_url"])
+                fetch.assert_not_called()
 
 
 def address(ip, port=443):

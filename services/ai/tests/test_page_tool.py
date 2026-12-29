@@ -21,6 +21,13 @@ class PageTool(unittest.TestCase):
     def test_a_refused_or_missing_url_is_an_answer_not_a_crash(self):
         with mock.patch.object(page_tool, "fetch", return_value=None):
             self.assertIn("Could not open", page_tool.read("http://127.0.0.1/"))
+
+    def test_the_government_run_gets_no_pdf_text(self):
+        with mock.patch.object(page_tool, "fetch", return_value=("https://a.in/n.pdf", b"%PDF-1.7")), \
+                mock.patch.dict("os.environ", {page_tool.NO_PDF_TEXT: "1"}), \
+                mock.patch.object(page_tool, "pdf_text") as extract:
+            self.assertIn("not read", page_tool.read("https://a.in/n.pdf"))
+        extract.assert_not_called()
         self.assertIn("Give a url", page_tool.reply("tools/call", {})["content"][0]["text"])
 
 
