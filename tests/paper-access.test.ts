@@ -5,6 +5,7 @@ import { GET } from '../app/api/papers/official-pdf/route';
 import { withSignedPaperReaderUrls } from '../components/papers/paper-pdf-proxy';
 
 const stored = 'https://files.hodivo.app/papers/ssc/one.pdf';
+const external = 'https://cdn.example.com/one.pdf';
 const paper = {
   id: 'p',
   examKey: 'ssc',
@@ -16,7 +17,8 @@ const paper = {
   answerKeyStatus: 'NONE' as const,
 };
 const link = (open: boolean) =>
-  withSignedPaperReaderUrls(paper, open).questionPaperReaderUrl!;
+  withSignedPaperReaderUrls({ ...paper, questionPaperR2Url: external }, open)
+    .questionPaperReaderUrl!;
 const get = (path: string, headers: Record<string, string> = {}) =>
   GET(new Request(`http://localhost${path}`, { headers }));
 
@@ -72,4 +74,18 @@ test('one visitor is limited, and ranges have their own allowance', async (t) =>
   assert.equal((await get(link(true), range)).status, 200);
   const other = { 'cf-connecting-ip': '203.0.113.10' };
   assert.equal((await get(link(true), other)).status, 200);
+});
+
+test('a stored paper is not streamed: a signed-in reader gets its address', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ user: { id: 'u' } }),
+  );
+  const open = withSignedPaperReaderUrls(paper, true);
+  assert.equal(open.questionPaperR2Url, stored);
+  const path = withSignedPaperReaderUrls(paper, false).questionPaperReaderUrl!;
+  assert.equal((await get(path)).status, 401);
+  const response = await get(path, { cookie: 's=stored' });
+  assert.deepEqual(await response.json(), { url: stored });
+  // Only the sign-in check left the server, never the file.
+  assert.equal(upstream.mock.callCount(), 1);
 });

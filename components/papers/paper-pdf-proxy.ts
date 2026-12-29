@@ -91,6 +91,10 @@ function computeSignature(targetUrl: string): string {
     .digest('base64url');
 }
 
+// Our own storage, served by the CDN.
+export const isStoredPdf = (url: string) =>
+  new URL(url).hostname === 'files.hodivo.app';
+
 // The signature also covers whether guests may read the file, so a visitor
 // cannot turn a sign-in link into an open one.
 const signedText = (target: string, open: boolean) =>
@@ -125,16 +129,22 @@ export function verifySignedPaperPdfUrl(
   return timingSafeEqual(actualBuf, expectedBuf) ? target : null;
 }
 
-// Stored and third-party files alike go through our PDF route. For a sign-in
-// paper the file's own address is left out of the page altogether.
+// Third-party files are streamed by our PDF route; stored ones stay on the CDN.
+// A sign-in paper's page never carries the file's own address.
 function throughProxy(
   readerUrl: string | null | undefined,
   r2Url: string | null | undefined,
   officialUrl: string | null | undefined,
   open: boolean,
 ) {
-  const signed = signPaperPdfProxyUrl(readerUrl || r2Url || officialUrl, open);
-  if (!signed) return { readerUrl, r2Url, officialUrl };
+  const file = readerUrl || r2Url || officialUrl;
+  const signed = signPaperPdfProxyUrl(file, open);
+  const unchanged = { readerUrl, r2Url, officialUrl };
+  if (!file || !signed) return unchanged;
+  if (isStoredPdf(file))
+    return open
+      ? unchanged
+      : { readerUrl: `${signed}&cdn=1`, r2Url: null, officialUrl: null };
   return open
     ? { readerUrl: signed, r2Url, officialUrl }
     : { readerUrl: signed, r2Url: null, officialUrl: null };

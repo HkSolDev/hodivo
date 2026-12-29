@@ -580,7 +580,10 @@ test('signed PDF proxy supports arbitrary external CDNs including R2, and blocki
     answerKeyStatus: 'NONE',
   });
   assert.equal(signedPaper.questionPaperReaderUrl, signedExternal);
-  assert.equal(signedPaper.answerKeyReaderUrl, signPaperPdfProxyUrl(r2Pdf));
+  assert.equal(
+    signedPaper.answerKeyReaderUrl,
+    `${signPaperPdfProxyUrl(r2Pdf)}&cdn=1`,
+  );
   assert.equal(signedPaper.questionPaperOfficialUrl, null);
 
   t.mock.method(globalThis, 'fetch', async (input: string) =>

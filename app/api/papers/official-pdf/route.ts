@@ -2,7 +2,10 @@ import { get } from 'node:https';
 import { Readable } from 'node:stream';
 import { getCACertificates } from 'node:tls';
 import { allowedPaperPdfUrl } from '../../../../components/papers/papers-data';
-import { verifySignedPaperPdfUrl } from '../../../../components/papers/paper-pdf-proxy';
+import {
+  isStoredPdf,
+  verifySignedPaperPdfUrl,
+} from '../../../../components/papers/paper-pdf-proxy';
 import { refusePaperPdf } from '../../../../components/papers/paper-access';
 
 // JKSSB's certificate chain uses ISRG Root YR, absent from older Node bundles.
@@ -106,6 +109,11 @@ export async function GET(request: Request) {
   if (!source) return new Response('Invalid PDF source', { status: 400 });
   const refusal = await refusePaperPdf(request, { open });
   if (refusal) return refusal;
+  if (isStoredPdf(source))
+    return Response.json(
+      { url: source },
+      { headers: { 'cache-control': 'private, no-store' } },
+    );
   try {
     const range = request.headers.get('range');
     const url = new URL(source);

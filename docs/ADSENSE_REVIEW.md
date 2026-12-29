@@ -61,12 +61,13 @@ Left as is on purpose, to keep the change small (raised in review):
   PDF's address, which anyone could open.
 - **Decision (owner, 2026-12-29):** sign-in really controls reading, with a rate
   limit, for stored and third-party files alike.
-- **Change:** paper PDFs go through `/api/papers/official-pdf`, which asks for
-  sign-in unless the link is signed as the exam's open paper. Sign-in pages no
-  longer carry the file's own address, so their "Open official source" link is
-  gone. Limits and reasons: `components/papers/paper-access.ts`.
-- **Still open:** `files.hodivo.app` addresses work for anyone who already has
-  one, until Cloudflare allows only our server there. The public papers API
+- **Change:** except for each exam's open paper, the page carries no file
+  address. `/api/papers/official-pdf` asks for sign-in, then streams a
+  third-party file, or names the CDN address of a stored one so it does not use
+  our server's bandwidth. Those pages lose their "Open official source" link.
+  Limits and reasons: `components/papers/paper-access.ts`.
+- **Still open:** a `files.hodivo.app` address that someone already has opens
+  without sign-in (a Cloudflare Worker would close this). The public papers API
   still returns file addresses.
 
 ## Still open

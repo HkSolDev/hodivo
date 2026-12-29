@@ -8,7 +8,7 @@ import {
   paperReaderPdfUrl,
   type PublicPaperDetailItem,
 } from './papers-data';
-import { PdfCanvasViewer } from './pdf-canvas-viewer';
+import { PaperViewer } from './paper-viewer';
 import styles from './papers.module.css';
 
 type PaperTab = 'question' | 'answer';
@@ -124,7 +124,7 @@ export function PaperReaderTabs({
           )}
         </div>
       ) : activeTab === 'question' ? (
-        <PdfCanvasViewer
+        <PaperViewer
           key="question"
           inlineOnly
           showDownload={false}
@@ -135,7 +135,7 @@ export function PaperReaderTabs({
           label={`${paper.title} question paper`}
         />
       ) : (
-        <PdfCanvasViewer
+        <PaperViewer
           key="answer"
           inlineOnly
           showDownload={false}
