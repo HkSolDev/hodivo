@@ -77,3 +77,15 @@ All 334 paper records, read from the public API.
   `/api/papers/official-pdf`, so our server downloads and passes them on. If
   that fails, `pdf-canvas-viewer.tsx` can retry the outside link directly from
   the browser, and "Open official source" also links straight to it.
+
+### Decision (owner, 2026-12-29)
+
+- PDFs and previews keep working exactly as they do now.
+- Visible wording that says where a PDF came from is removed. The before and
+  after list is in [PAPER_WORDING_CLEANUP.md](PAPER_WORDING_CLEANUP.md). It is
+  not applied to the live site yet.
+- Raised with the owner: this hides the wording only. It does not give the right
+  to serve another site's file, and without the labels a visitor may take these
+  copies for official ones.
+- Still visible: some page addresses name a source, and "Open official source"
+  opens the outside site even when it is not an official one.
