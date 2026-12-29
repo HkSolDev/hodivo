@@ -138,3 +138,4 @@ The search model supplies the initial facts. Models check every field for each p
 - **Models judge cancellations and walk-ins (owner):** the title-date and cancellation word rules are removed. Posts carry `called_off`; an unsettled "yes" from either model holds the post. Walk-ins give their final date. Code only compares dates with today.
 - **Models judge who may apply and job-site links (owner):** posts carry `open_to_outsiders` in place of the deputation word rule, and the link checker refuses job sites itself instead of a fixed list.
 - **Retry when open is unconfirmed (owner):** two more searches at most, the second led by Codex, stopping at the first answer. With no answer the old rule applies.
+- **6 jobs per area (owner):** down from 12, to spend less of the AI limits and shorten a cycle.
