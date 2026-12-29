@@ -140,6 +140,32 @@ function passes(check: () => unknown): boolean {
   }
 }
 
+type ShownChoices = {
+  countChoice: CountChoice;
+  countText: string;
+  timeChoice: TimeChoice;
+  minutesText: string;
+};
+
+// Written out so the form can read any field before checking which case it has.
+export type SetupForm = ShownChoices &
+  (
+    | {
+        readonly invalid: 'sections' | 'count' | 'minutes';
+        readonly error: string;
+        readonly setup?: undefined;
+        readonly total?: undefined;
+        readonly summary?: undefined;
+      }
+    | {
+        readonly setup: PracticeSetup;
+        readonly total: number;
+        readonly summary: string;
+        readonly invalid?: undefined;
+        readonly error?: undefined;
+      }
+  );
+
 /** What the form shows: the user's picks over the remembered ones. */
 export function resolveSetupForm({
   sections,
@@ -159,7 +185,7 @@ export function resolveSetupForm({
   countText?: string;
   timeChoice?: TimeChoice;
   minutesText?: string;
-}) {
+}): SetupForm {
   const count = remembered?.count ?? 10;
   const time = remembered?.time ?? 'pace';
   const preset = count === 'all' || COUNT_PRESETS.some((n) => n === count);
