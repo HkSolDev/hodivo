@@ -15,7 +15,7 @@ from services.ai.corporate.checks import apply_url_matches_job, check_job, poste
 from services.ai.corporate.extract import extract_and_check, format_page_text, prompt_hash
 from services.ai.corporate.feed import USER_AGENT, fetch_board
 from services.ai.corporate.pages import NotAJob, job_posting, list_jobs
-from services.ai.corporate import directory, rotation
+from services.ai.corporate import rotation
 from services.ai.corporate.publish import fetch_roles, publish_jobs, require_local_api
 from services.ai.corporate.runners import RunnerPool
 
@@ -23,12 +23,11 @@ COMPANIES_PATH = Path(__file__).with_name("companies.json")
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "corporate"
 CACHE_PATH = OUTPUT_DIR / "cache.json"
 LOCATIONS_PATH = OUTPUT_DIR / "locations.json"
-DISCOVERED_PATH = OUTPUT_DIR / "discovered.json"
+VISITED_PATH = OUTPUT_DIR / "visited.json"
 ROTATION_PATH = OUTPUT_DIR / "rotation.json"
 SEEN_PATH = OUTPUT_DIR / "seen.json"
-EMPTY_PATH = OUTPUT_DIR / "empty.json"
-# A page with no jobs twice running is rested, not deleted: it may only be a quiet month.
-EMPTY_LIMIT, REST_DAYS = 2, 30
+# A visited employer is left alone this long, so runs reach new ones. No employer list is kept.
+SKIP_DAYS = 3  # no longer than --days, so a job posted after a visit is still fresh at the next
 LOCATION_KEYS = ("countryCode", "region", "city")
 
 
@@ -138,78 +137,46 @@ def select_companies(companies, name_filter):
     return [c for c in companies if c["name"].lower() == needle or c["board"].lower() == needle]
 
 
-def resting(record, today=None):
-    """True while a careers page that kept listing nothing is being left alone."""
-    if not record or record["misses"] < EMPTY_LIMIT:
-        return False
-    return ((today or datetime.now(timezone.utc).date()) - date.fromisoformat(record["last"])).days < REST_DAYS
-
-
-def note_listing(empty, url, found, today=None):
-    """Count empty visits in a row; a visit that lists jobs clears the count."""
-    if found:
-        empty.pop(url, None)
-    else:
-        misses = empty.get(url, {}).get("misses", 0) + 1
-        empty[url] = {"misses": misses, "last": (today or datetime.now(timezone.utc).date()).isoformat()}
-    write_json_atomic(EMPTY_PATH, empty)
+def recent_visits(visited, today=None):
+    """The visits still inside the skip period; older ones are forgotten."""
+    today = today or datetime.now(timezone.utc).date()
+    return {url: visit for url, visit in visited.items() if (today - date.fromisoformat(visit["day"])).days < SKIP_DAYS}
 
 
 def rotation_companies(cities_per_run, per_city):
-    """This run's cities: employers found before, plus new ones the AI finds now.
+    """The employers the AI finds hiring in this run's cities.
 
-    Also returns the cursor to save once the run has finished with them.
+    Also returns the cursor and the visit list to save once the run has finished with them.
     """
     cursor = load_json_file(ROTATION_PATH, {})
-    discovered = load_json_file(DISCOVERED_PATH, {})
+    visited = recent_visits(load_json_file(VISITED_PATH, {}))
     slot, picked, _ = rotation.next_cities(cursor, cities_per_run)
-    empty = load_json_file(EMPTY_PATH, {})
+    today = datetime.now(timezone.utc).date().isoformat()
+    everywhere = rotation.all_places()
     chosen, searched = {}, []
     # One more search per country, for employers outside the listed cities.
     countries = [(code, None) for code in dict.fromkeys(code for code, _ in picked)]
     for country, city in picked + countries:
         place = city or rotation.COUNTRY_NAMES[country]
-        listed = discovered.setdefault(f"{country}:{city or '*'}", [])
-        # Known for this city only: one employer can be hiring in several cities.
-        # A country search skips everything already known in that country.
-        known = {c["careersUrl"] for key, companies in discovered.items()
-                 if key == f"{country}:{city}" or (not city and key.startswith(f"{country}:"))
-                 for c in companies}
+        skip = {url: v["name"] for url, v in visited.items()}
         try:
-            new = rotation.discover(country, city, known, per_city)
+            new = rotation.discover(country, city, skip, per_city)
             failed = False
         except Exception as err:
             print(f"{place}: search failed ({err})")
             new, failed = [], True
         if city:  # only city searches move the cursor
             searched.append(not failed)
-        if city:  # a second source that needs no AI, listed first so the search's finds stay newest
-            try:
-                extra = directory.find(country, city, known | {c["careersUrl"] for c in new}, per_city)
-                listed.extend(extra)
-                print(f"{place}, {country}: {len(extra)} more from Wikidata")
-            except Exception as err:
-                print(f"{place}: Wikidata failed ({err})")
-        listed.extend(new)
-        write_json_atomic(DISCOVERED_PATH, discovered)
-        print(f"{place}, {country}: {len(new)} new employers, {len(listed)} known")
-        # Pages cost an AI call to list: only this run's places, and the newest few.
-        pages = [c for c in listed if c["source"] == "page" and not resting(empty.get(c["careersUrl"]))]
-        for company in pages[-per_city * 2:]:
-            chosen.setdefault(company["careersUrl"], {**company, "cities": [place]})
-    # Feeds are free to list, so every known one is read and filtered to all the owner's cities.
-    everywhere = rotation.all_places()
-    for companies in discovered.values():
-        for company in companies:
-            if company["source"] != "page" and company["careersUrl"] not in chosen:
-                if not rotation.still_linked(company):
-                    print(f"{company['name']}: careers page does not show its job board now; skipped")
-                    continue
-                chosen.setdefault(company["careersUrl"], {**company, "cities": everywhere})
+        print(f"{place}, {country}: {len(new)} employers to read")
+        for company in new:
+            # A feed lists every office for free, so it is filtered to all the owner's cities.
+            cities = [place] if company["source"] == "page" else everywhere
+            chosen.setdefault(company["careersUrl"], {**company, "cities": cities})
+            visited[company["careersUrl"]] = {"name": company["name"], "day": today}
     # Move past only the cities searched before the first failure, so that one is tried again.
     done = searched.index(False) if False in searched else len(searched)
     resume = rotation.next_cities(cursor, done)[2] if done else None
-    return list(chosen.values()), None if resume is None else {**cursor, slot: resume}
+    return list(chosen.values()), None if resume is None else {**cursor, slot: resume}, visited
 
 
 def update_page_state(seen, state, url, *, pending=None, mark_seen=False, defer=False, retry=False):
@@ -273,14 +240,15 @@ def main(argv=None):
     if not isinstance(seen, dict):
         seen = {}
     ready, held, skipped, failures, link_cache = [], [], [], [], {}
-    empty = load_json_file(EMPTY_PATH, {})
     pages_tried, no_job_links = 0, []
     ready_pages = {}
+    unfinished = set()  # employers to leave unvisited, so a later search can bring them back
+    ready_from = []  # the employer of each ready job
     pool = RunnerPool()
     job_reports = []
     stopped_early = False
     if args.rotate:  # after RunnerPool(), which takes the Gemini key away from the search tools
-        companies, next_cursor = rotation_companies(args.rotate, args.per_city)
+        companies, next_cursor, visited = rotation_companies(args.rotate, args.per_city)
 
     for company in companies:
         if stopped_early:
@@ -294,8 +262,6 @@ def main(argv=None):
                 listed = list_jobs(company, pool.invoke)
                 if not listed:
                     no_job_links.append({"company": company["name"], "careersUrl": company["careersUrl"]})
-                if args.publish and args.rotate:  # only the schedule rests pages, so only it counts
-                    note_listing(empty, company["careersUrl"], bool(listed))
                 # An empty read must not become the baseline, or every old job looks new next time.
                 if not listed:
                     raise RuntimeError("no job links found")
@@ -322,6 +288,8 @@ def main(argv=None):
                     except Exception as err:
                         skipped.append(f"{company['name']}: job page failed ({err})")
                         dead = isinstance(err, NotAJob) or isinstance(err, urllib.error.HTTPError) and err.code in (404, 410)
+                        if not dead:  # to be retried, so not finished with this employer
+                            unfinished.add(company.get("careersUrl"))
                         update_page_state(seen, state, item["url"], pending=item if initial and dead else None, mark_seen=dead, defer=not dead)
                         continue
                     postings.append(posting)
@@ -337,11 +305,15 @@ def main(argv=None):
                     fresh = [p for p in fresh if any(rotation.in_city(p["location"], c) for c in company["cities"])]
                 fresh.sort(key=lambda p: p["postedDate"], reverse=True)
                 chosen = fresh[:max(0, args.per_company)]
+            if len(candidates if source == "page" else fresh) > args.per_company:  # more to read than one visit takes
+                unfinished.add(company.get("careersUrl"))
             print(f"{company['name']}: {len(postings)} read, checking {len(chosen)}")
             # A source that returns nothing must show in the report, not pass as a quiet run.
             if company.get("source") not in ("page", "workday") and not postings:
                 skipped.append(f"{company['name']}: the job board returned no jobs")
         except Exception as err:
+            if str(err) != "no job links found":  # only a page that really lists nothing was visited
+                unfinished.add(company.get("careersUrl"))
             msg = f"{company['name']}: source read failed ({err})"
             print(f"skip: {msg}")
             skipped.append(msg)
@@ -361,6 +333,7 @@ def main(argv=None):
                 try:
                     entries = extract_and_check(company, posting, roles, failures, invoke_fn=pool.invoke)
                 except RuntimeError as err:
+                    unfinished.add(company.get("careersUrl"))
                     held.append(
                         {
                             "job": {"company": company["name"], "employerJobId": posting["employerJobId"], "employerTitle": posting["employerTitle"], "sourceUrl": posting["url"]},
@@ -376,6 +349,7 @@ def main(argv=None):
                         break
                     continue
                 except Exception as err:
+                    unfinished.add(company.get("careersUrl"))
                     held.append(
                         {
                             "job": {"company": company["name"], "employerJobId": posting["employerJobId"], "employerTitle": posting["employerTitle"], "sourceUrl": posting["url"]},
@@ -386,7 +360,9 @@ def main(argv=None):
                     if state is not None:
                         update_page_state(seen, state, listed_url, defer=True, retry=True)
                     continue
-                if not any(str(p).startswith(("checker failed", "correction failed")) for e in entries for p in e.get("problems", [])):
+                if any(str(p).startswith(("checker failed", "correction failed")) for e in entries for p in e.get("problems", [])):
+                    unfinished.add(company.get("careersUrl"))
+                else:
                     cache[key] = entries
                     write_json_atomic(CACHE_PATH, cache)
 
@@ -412,11 +388,13 @@ def main(argv=None):
                         apply_url, company["domains"], company["board"], cleaned["employerJobId"], source=source)
                 ok, link_reason = link_cache[link_key]
                 if not ok:
+                    unfinished.add(company.get("careersUrl"))
                     held.append({"job": cleaned, "reasons": [link_reason]})
                     continue
                 if record_location(locations, loc_key, idx, cleaned):
                     write_json_atomic(LOCATIONS_PATH, locations)
                 ready.append(cleaned)
+                ready_from.append(company.get("careersUrl"))
                 role = {"name": cleaned["role"], "field": cleaned["field"]}
                 if role not in roles:
                     roles.append(role)
@@ -434,8 +412,6 @@ def main(argv=None):
 
     now = datetime.now(timezone.utc)
     # A preview, or a run cut short, keeps its cities for next time.
-    if args.rotate and args.publish and next_cursor and not stopped_early:
-        write_json_atomic(ROTATION_PATH, next_cursor)
     out_path = OUTPUT_DIR / f"{now.strftime('%Y%m%dT%H%M%SZ')}.json"
     report = {
         "createdAt": now.isoformat(),
@@ -455,6 +431,8 @@ def main(argv=None):
 
     if args.publish and ready:
         outcomes = publish_jobs(ready, api, token)
+        answered = {o.get("index") for o in outcomes if o.get("outcome") in ("created", "updated", "rejected")}
+        unfinished.update(url for index, url in enumerate(ready_from) if index not in answered)
         for index, (board, url) in ready_pages.items():
             related = [i for i, value in ready_pages.items() if value == (board, url)]
             accepted = {i for i in related if len([item for item in outcomes if item.get("index") == i]) == 1 and any(item.get("index") == i and item.get("outcome") in ("created", "updated", "rejected") for item in outcomes)}
@@ -463,6 +441,12 @@ def main(argv=None):
                 if url in seen[board]["deferred"]:
                     seen[board]["deferred"].remove(url)
                 write_json_atomic(SEEN_PATH, seen)
+
+    # Saved only once the jobs are delivered: a run that failed must find these employers again.
+    if args.rotate and args.publish and not stopped_early:
+        write_json_atomic(VISITED_PATH, {url: v for url, v in visited.items() if url not in unfinished})
+        if next_cursor:
+            write_json_atomic(ROTATION_PATH, next_cursor)
 
 
 if __name__ == "__main__":

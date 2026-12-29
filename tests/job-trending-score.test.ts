@@ -60,6 +60,7 @@ function createFakeListingDb(
   rows: ReadonlyArray<{
     id: string;
     publishedAt: Date | null;
+    reviewedAt?: Date | null;
     postName: string;
   }>,
 ) {
@@ -152,6 +153,49 @@ test('listPublicJobs applies freshness boost immediately to newly published jobs
     result.data.map((job) => job.id),
     ['hot-recent', 'new-newer', 'new-older', 'older-low-traffic'],
   );
+});
+
+test('listPublicJobs exposes only lastUpdatedAt from reviewedAt then publishedAt', async () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  const reviewedAt = new Date('2026-12-09T10:00:00Z');
+  const publishedAt = new Date('2026-12-01T10:00:00Z');
+  const db = createFakeListingDb([
+    {
+      id: 'reviewed',
+      publishedAt,
+      reviewedAt,
+      postName: 'Reviewed Job',
+    },
+    {
+      id: 'published',
+      publishedAt,
+      reviewedAt: null,
+      postName: 'Published Job',
+    },
+    {
+      id: 'undated',
+      publishedAt: null,
+      reviewedAt: null,
+      postName: 'Undated Job',
+    },
+  ]);
+
+  const result = await listPublicJobs(
+    1,
+    10,
+    { sort: 'newest', status: 'open' },
+    db,
+    now,
+    new Map([['reviewed', 10]]),
+  );
+  const byId = new Map(result.data.map((job) => [job.id, job]));
+  assert.equal(byId.get('reviewed')?.lastUpdatedAt, reviewedAt.toISOString());
+  assert.equal(byId.get('published')?.lastUpdatedAt, publishedAt.toISOString());
+  assert.equal(byId.get('undated')?.lastUpdatedAt, null);
+  for (const job of result.data) {
+    assert.equal('reviewedAt' in job, false);
+    assert.equal('publishedAt' in job, false);
+  }
 });
 
 test('listPublicJobs does not boost uncached posts missing publishedAt or scheduled in the future', async () => {

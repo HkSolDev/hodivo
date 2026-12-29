@@ -161,3 +161,28 @@ who it is for and how to use it. The counts and exam names come from the data
 the page already loads. Videos, practice and papers are promised only as
 "some courses", because not every course has them. Indexing and the sitemap are
 unchanged.
+
+## Site review after the fixes (2026-12-29)
+
+**Why.** To check the whole site before asking Google to review it again. Google
+did not say why it rejected the site, so this is our judgement, with a second
+opinion from another AI model.
+
+**Passed.** Policy pages exist, `ads.txt` is correct, crawlers can open the site.
+178 of 994 sitemap pages sampled and 150 internal links checked: no errors or
+duplicate titles.
+
+**Open, most important first. None is decided.**
+
+1. Open paper pages show PDFs with little of our own text. Of 101, the recorded
+   source is non-government for 57, government or university for 31, none for 13.
+2. Recommendation cards outweigh the content on short paper pages.
+3. Job pages are summaries; they need something of our own.
+4. `/prepare/government` still showed very little text on the live site.
+5. The privacy page does not mention IP addresses or web beacons for ads.
+6. No certified consent banner for Europe and UK found in the code; check
+   AdSense "Privacy & messaging".
+7. If Auto ads is on, exclude sign-in, typing and policy pages.
+
+The job dates and structured data added the same day help search engines. They
+are not expected to fix the "low-value content" rejection on their own.
