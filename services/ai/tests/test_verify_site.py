@@ -138,7 +138,9 @@ class VerifySiteTest(unittest.TestCase):
 
     def test_only_a_matching_official_row_can_identify_a_scan(self):
         cdn = "https://cdnbbsr.s3waas.gov.in/n.pdf"
-        for text, verified in ((b"Notice", False), (b"Different recruitment", False), (PAGE, True)):
+        # A home page split only at its menu makes one "row" of the whole page, which names every job.
+        whole_page = PAGE + b" Institute news and events" * 100
+        for text, verified in ((b"Notice", False), (b"Different recruitment", False), (whole_page, False), (PAGE, True)):
             row = b'<tr><td>' + text + b'</td><td><a href="' + cdn.encode() + b'">PDF</a></td></tr>'
             with self.subTest(text=text), mock.patch.object(v, "pdf_text", return_value=""):
                 result = self.check({HOME: row, cdn: PDF}, {**LEAD, "notice_url": cdn})

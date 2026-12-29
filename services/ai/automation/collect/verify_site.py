@@ -16,6 +16,7 @@ from services.ai.automation.updates.check import HOME_PATHS
 from services.ai.automation.extras.pdf_text import pdf_text
 
 COMMON = {"limited", "ltd", "india", "indian", "of", "the", "and", "company", "corporation", "institute", "national"}
+ROW_LIMIT = 1000
 HOMES = (*HOME_PATHS, "/index.htm", "/home.php", "/index.asp", "/default.htm", "/default.html", "/home.html")
 
 
@@ -99,7 +100,9 @@ def links(url, body, text):
             target = joined_url(url, href.strip()) if href else None
             if target and (APPLY.search(label) or NOTICE.search(label) or
                            re.search(r"pdf|download|apply|register|notice|advert|notification|recruit", target + " " + label, re.I)):
-                yield target, label, html_text(block.encode()) if len(blocks) > 1 else ""
+                row = html_text(block.encode()) if len(blocks) > 1 else ""
+                # A block this long is the page itself, not the link's row: it once verified an unrelated poster.
+                yield target, label, row if len(row) <= ROW_LIMIT else ""
 
 
 def verify_links(lead, cli=None):
