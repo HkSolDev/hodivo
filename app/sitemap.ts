@@ -430,7 +430,8 @@ export async function generateSitemap(
       batch.map(async (hub) => {
         const params = jobSearchParams(hubListFilters(hub));
         const { pagination } = await fetchCatalogue(
-          `/api/jobs?${params}&pageSize=1`,
+          // istDate only rolls the cached count over at midnight in India.
+          `/api/jobs?${params}&pageSize=1&istDate=${sitemapIndiaDateKey(options.now)}`,
         );
         const total = (pagination as { totalItems?: unknown } | undefined)
           ?.totalItems;
