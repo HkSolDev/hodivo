@@ -330,10 +330,13 @@ export async function generateSitemap(
 
   // Throws rather than skips: a 500 gets retried by crawlers, while a 200 that
   // is missing a section looks complete. One bad record is still only skipped.
-  async function fetchCatalogue(path: string) {
+  async function fetchCatalogue(path: string, goneBody?: object) {
     const response = await fetchImpl(backendUrl + path, {
       next: { revalidate: 3600 },
     });
+    // An exam removed since its list was read is gone, not an outage.
+    if (response.status === 404 && goneBody)
+      return goneBody as Record<string, unknown>;
     if (!response.ok)
       throw new Error(
         `Sitemap upstream ${path} failed with status ${response.status}`,
@@ -355,7 +358,9 @@ export async function generateSitemap(
     )
       continue;
     paperHubs.push(hub);
-    const { papers } = await fetchCatalogue(`/api/papers/${hub.examKey}`);
+    const { papers } = await fetchCatalogue(`/api/papers/${hub.examKey}`, {
+      papers: [],
+    });
     if (!Array.isArray(papers)) throw new Error('Invalid paper list.');
     for (const paper of papers) {
       if (
@@ -383,7 +388,11 @@ export async function generateSitemap(
     )
       continue;
     mockTestExamKeys.push(examKey);
-    const body = await fetchCatalogue(`/api/mock-tests/${examKey}`);
+    const body = await fetchCatalogue(`/api/mock-tests/${examKey}`, {
+      sourcePapers: [],
+      sections: [],
+      topics: [],
+    });
     for (const [kind, sets] of [
       ['paper', body.sourcePapers ?? body.paperSets],
       ['section', body.sections ?? body.sectionSets],

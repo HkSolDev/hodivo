@@ -234,3 +234,13 @@ test('null optional fields keep their records in the sitemap', async () => {
   assert.ok(paths.includes('/mock-tests/ssc/paper'));
   assert.ok(paths.includes('/corporate/jobs/one'));
 });
+
+// Removed between the list read and the detail read: gone, not an outage.
+test('sitemap skips an exam whose detail list answers 404', async () => {
+  for (const path of ['/api/papers/ssc', '/api/mock-tests/ssc']) {
+    const entries = await generate({
+      [path]: new Response(null, { status: 404 }),
+    });
+    assert.ok(entries.length > 0);
+  }
+});
