@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { proxyMockTestBackendRequest } from '../components/mock-tests/mock-test-data.js';
 import Fastify from 'fastify';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '../generated/prisma/index.js';
@@ -816,6 +817,228 @@ test('practice duration controls save, resume and the five-second submission gra
       start.questionIds.length - Number(elapsed === 15_000),
     );
   }
+});
+
+test('practice start rejects client selection and preserves the owned sample across history, resume, submit and retry', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const app = Fastify();
+  t.after(() => app.close());
+  const userId = crypto.randomUUID();
+  const auth = {
+    api: {
+      getSession: async () => ({
+        user: { id: userId, email: 'student@example.com' },
+        session: { id: 'session', expiresAt: new Date(Date.now() + 60_000) },
+      }),
+    },
+  } as unknown as Parameters<typeof registerMockTestRoutes>[1];
+  registerMockTestRoutes(app, auth, db, db);
+  const examKey = 'ssc-cgl';
+  const url = '/api/mock-tests/ssc-cgl/practice';
+  const setup = {
+    sections: ['reasoning', 'english'],
+    count: 'all',
+    time: 'pace',
+  };
+  const start = (payload: object) =>
+    app.inject({ method: 'POST', url: url + '/start', payload });
+  const page = await app.inject(url);
+  assert.equal(page.statusCode, 200);
+  assert.equal(page.json().questionCount, 7);
+  for (const bad of [
+    { sections: [] },
+    { sections: ['english', 'missing'] },
+    { count: 5 },
+    { questionIds: [] },
+    { questionIds: ['q1'] },
+    { time: '15' },
+  ]) {
+    assert.equal((await start({ ...setup, ...bad })).statusCode, 400);
+  }
+  const topic =
+    '/api/mock-tests/ssc-cgl/topic-quantitative-aptitude--ratio-and-proportion/start';
+  assert.equal(
+    (await app.inject({ method: 'POST', url: topic, payload: setup }))
+      .statusCode,
+    400,
+  );
+  const topicStart = await app.inject({
+    method: 'POST',
+    url: topic,
+    payload: { ...setup, sections: ['quantitative-aptitude'], time: 1 },
+  });
+  assert.deepEqual(topicStart.json().questionIds, ['ssc-cgl-2024-t2-p1-q3']);
+  assert.equal(topicStart.json().durationSeconds, 60);
+  const started = await start(setup);
+  assert.equal(started.statusCode, 200);
+  const body = started.json();
+  assert.equal(body.setSlug, 'practice');
+  assert.equal(body.durationSeconds, 216);
+  assert.equal(body.deadlineAtMs, body.serverNowMs + 216000);
+  assert.equal(body.paceAvailable, true);
+  assert.equal(body.questionCount, 4);
+  assert.match(body.title, /Reasoning/);
+  assert.match(body.title, /English/);
+  assert.deepEqual(body.groupWindows, []);
+  assert.doesNotMatch(started.body, /correctOptionId|explanation/);
+  const { attemptId } = body;
+  const input = {
+    ownerToken: 'user:' + userId,
+    examKey,
+    attemptId,
+    setSlug: 'practice',
+  };
+  const store = createMockTestDbAttemptStore(db);
+  const row = await store.getAttemptForOwner(attemptId, input.ownerToken);
+  assert.equal(row?.ruleVersionId, null);
+  assert.equal(row?.durationSeconds, 216);
+  assert.equal(row?.practiceSlug, 'practice');
+  assert.equal(
+    await store.resumeAttempt({ ...input, ownerToken: 'other' }),
+    null,
+  );
+  assert.equal(
+    (await store.listAttempts(input.ownerToken))[0]?.set.title,
+    body.title,
+  );
+  const resume = await app.inject(url + '/attempt?attemptId=' + attemptId);
+  assert.equal(resume.statusCode, 200);
+  for (const field of [
+    'title',
+    'questionCount',
+    'durationSeconds',
+    'paceAvailable',
+    'questions',
+    'deadlineAtMs',
+  ]) {
+    assert.deepEqual(resume.json()[field], body[field]);
+  }
+  const post = (action: string, payload: object) =>
+    app.inject({ method: 'POST', url: url + '/' + action, payload });
+  const history = await app.inject('/api/mock-tests/attempts');
+  assert.equal(history.json().attempts[0].set.title, body.title);
+  assert.equal(history.json().attempts[0].set.setSlug, 'practice');
+  const questionId = body.questionIds[0];
+  assert.equal(
+    (await post('answer', { attemptId, questionId, optionId: 'a' })).statusCode,
+    200,
+  );
+  const second = await start({ ...setup, count: 3, time: 'none' });
+  assert.equal(second.json().questionIds.includes(questionId), false);
+  const result = (await post('submit', { attemptId, answers: {} })).json();
+  assert.equal(result.title, body.title);
+  assert.equal(result.setSlug, 'practice');
+  assert.equal(result.ruleVersionId, undefined);
+  const retry = (await post('retry', { priorAttemptId: attemptId })).json();
+  const resumed = await store.resumeAttempt({
+    ...input,
+    attemptId: retry.attemptId,
+  });
+  assert.equal(resumed?.setSlug, 'practice');
+  assert.equal(resumed?.deadlineAtMs, null);
+  assert.equal(resumed?.questionCount, retry.questionIds.length);
+});
+
+test('a start without a body is unchanged through the Next proxy, and unknown exams stay 404', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const app = Fastify();
+  t.after(() => app.close());
+  const auth = {
+    api: {
+      getSession: async () => ({
+        user: { id: crypto.randomUUID(), email: 'student@example.com' },
+        session: { id: 'session', expiresAt: new Date(Date.now() + 60_000) },
+      }),
+    },
+  } as unknown as Parameters<typeof registerMockTestRoutes>[1];
+  registerMockTestRoutes(app, auth, db, db);
+
+  // The proxy forwards an absent body as an empty text/plain string.
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    const res = await app.inject({
+      method: 'POST',
+      url: new URL(url).pathname,
+      headers: {
+        'content-type':
+          new Headers(init.headers).get('content-type') ??
+          'text/plain;charset=UTF-8',
+      },
+      payload: init.body as string,
+    });
+    return new Response(res.body, { status: res.statusCode });
+  });
+  const viaProxy = (path: string, body?: object) =>
+    proxyMockTestBackendRequest(
+      new Request('http://localhost/x', {
+        method: 'POST',
+        ...(body
+          ? {
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify(body),
+            }
+          : {}),
+      }),
+      path,
+    );
+
+  const section = '/api/mock-tests/ssc-cgl/section-quantitative-aptitude/start';
+  const plain = await viaProxy(section);
+  assert.equal(plain.status, 200);
+  assert.equal(
+    ((await plain.json()) as { questionIds: string[] }).questionIds.length,
+    3,
+  );
+
+  const setup = { sections: ['quantitative-aptitude'], count: 2, time: 5 };
+  const chosen = await viaProxy(section, setup);
+  assert.equal(chosen.status, 200);
+  assert.equal(
+    ((await chosen.json()) as { questionCount: number }).questionCount,
+    2,
+  );
+
+  const unknown = await viaProxy(
+    '/api/mock-tests/no-such-exam/practice/start',
+    setup,
+  );
+  assert.equal(unknown.status, 404);
+});
+
+test('seen questions come from the replica and only the owner of the attempt', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const reads: unknown[] = [];
+  const answered = 'ssc-cgl-2024-t2-p1-q1';
+  const readDatabase = {
+    mockTestSet: db.mockTestSet,
+    mockQuestion: db.mockQuestion,
+    mockTestAttempt: {
+      findMany: async (args: { where: unknown }) => {
+        reads.push(args.where);
+        return [{ selections: { [answered]: 'a' } }];
+      },
+    },
+  } as unknown as PrismaClient;
+  const ownerToken = 'user:' + crypto.randomUUID();
+  const started = await createMockTestDbAttemptStore(db, {
+    readDatabase,
+  }).startAttempt({
+    examKey: 'ssc-cgl',
+    setSlug: 'practice',
+    ownerToken,
+    setup: {
+      sections: ['quantitative-aptitude'],
+      count: 2,
+      time: 'none',
+    },
+  });
+  assert.equal(started?.questionIds.includes(answered), false);
+  assert.deepEqual(reads, [{ ownerToken, set: { examKey: 'ssc-cgl' } }]);
 });
 
 test('the worker writes and clears optional practice fields in PostgreSQL', async (t) => {

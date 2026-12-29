@@ -3,6 +3,10 @@ import type { AppAuth } from '../auth/auth.js';
 import { requireSession } from '../auth/require-session.js';
 import { prisma, prismaRead } from '../db.js';
 import {
+  parsePracticeSetup,
+  PracticeValidationError,
+} from '../lib/mock-practice.js';
+import {
   MockTestValidationError,
   NAT_MAX_LENGTH,
   type MockTestAnswer,
@@ -110,11 +114,11 @@ export function registerMockTestRoutes(
   readDatabase?: typeof prismaRead,
   storeOverride?: ReturnType<typeof createMockTestDbAttemptStore>,
 ) {
-  const readStore =
-    storeOverride ??
-    createMockTestDbAttemptStore(readDatabase ?? database ?? prismaRead);
+  const replica = readDatabase ?? database ?? prismaRead;
+  const readStore = storeOverride ?? createMockTestDbAttemptStore(replica);
   const writeStore =
-    storeOverride ?? createMockTestDbAttemptStore(database ?? prisma);
+    storeOverride ??
+    createMockTestDbAttemptStore(database ?? prisma, { readDatabase: replica });
   const sessionGuard = auth
     ? requireSession(auth)
     : async (_request: FastifyRequest, reply: FastifyReply) =>
@@ -216,26 +220,23 @@ export function registerMockTestRoutes(
         return reply.code(404).send({ error: 'Mock test not found.' });
       }
       const ownerToken = `user:${authUserId}`;
+      // Optional body { sections, count, time } builds a practice session; see
+      // docs/MOCK_TEST_DATA_CONTRACT.md. The Next proxy sends an absent body as ''.
+      const hasSetup = request.body !== undefined && request.body !== '';
       try {
         const attempt = await writeStore.startAttempt({
           examKey,
           setSlug,
           ownerToken,
+          setup: hasSetup ? parsePracticeSetup(request.body) : undefined,
         });
         if (!attempt) {
           return reply.code(404).send({ error: 'Mock test not found.' });
         }
-        return reply.code(200).send({
-          attemptId: attempt.attemptId,
-          questionIds: attempt.questionIds,
-          questions: attempt.questions,
-          groupWindows: attempt.groupWindows,
-          deadlineAtMs: attempt.deadlineAtMs,
-          serverNowMs: attempt.serverNowMs,
-          ruleLabel: attempt.ruleLabel,
-          overallDurationSeconds: attempt.overallDurationSeconds,
-        });
-      } catch {
+        return reply.code(200).send(attempt);
+      } catch (error) {
+        if (error instanceof PracticeValidationError)
+          return reply.code(400).send({ error: error.message });
         return reply.code(503).send({ error: 'Could not start mock test.' });
       }
     },

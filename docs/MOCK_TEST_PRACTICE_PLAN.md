@@ -1,8 +1,9 @@
 # Mock test practice plan
 
 Status: the player split, palette, attempt columns and fixes 1, 2, 3, 4 and 6
-are live (2026-12-29). Practice setup with its three additions is planned below
-and not built. Marking and cross-tab conflicts are pending.
+are live (2026-12-29). The server side of practice setup (PR 4) is built, not
+yet merged. The setup form and the three additions are not built. Marking and
+cross-tab conflicts are pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
 
@@ -98,7 +99,7 @@ One additive migration on `MockTestAttempt`, all optional:
 | `durationSeconds`   | The chosen time, so the server enforces it      |
 | `markedQuestionIds` | Marks survive refresh and another device        |
 
-- Planned: `start` accepts sections, count and minutes. The server validates them, picks
+- `start` accepts sections, count and time. The server validates them, picks
   the questions and sets the deadline. Without them it behaves as today.
 - Chosen sections and count are read from the saved question snapshots, so they
   are not stored twice.
@@ -139,6 +140,8 @@ One additive migration on `MockTestAttempt`, all optional:
 - Custom and mistake sessions use one fixed slug, `practice`, per exam (slugs
   may not contain dots). Resume loads the saved attempt by its id, so it works
   after the bank changes. The title is built from the saved snapshots.
+- The question pool and past answers are read from the replica, so "unseen
+  first" is best effort: an answer given seconds ago may repeat.
 - Practice is saved with no rule version, so it never gets exam marks. Pace is
   worked out separately from the rule file.
 - The server stores `durationSeconds`. The player must show the returned title,

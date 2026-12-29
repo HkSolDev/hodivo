@@ -79,6 +79,7 @@ export interface ExamRuleVersion extends MarkingScheme {
   readonly sourceReference: string | null;
   readonly sources?: readonly RuleSourceCitation[];
   readonly overallDurationSeconds: number;
+  readonly totalQuestions?: number;
   readonly timedGroups?: readonly ExamTimedGroup[];
   readonly sections: readonly ExamRuleSection[];
   readonly separateSessions?: readonly SeparateQualifyingSession[];
@@ -297,6 +298,14 @@ export class MockTestRuleRegistry {
       );
     }
     if (
+      rule.totalQuestions !== undefined &&
+      (!Number.isSafeInteger(rule.totalQuestions) || rule.totalQuestions <= 0)
+    ) {
+      throw new MockTestValidationError(
+        `Invalid totalQuestions for rule "${rule.id}".`,
+      );
+    }
+    if (
       rule.natIncorrectPenaltyScaled !== undefined &&
       (!Number.isSafeInteger(rule.natIncorrectPenaltyScaled) ||
         rule.natIncorrectPenaltyScaled < 0)
@@ -336,6 +345,20 @@ export class MockTestRuleRegistry {
 
   getById(ruleId: string): ExamRuleVersion | null {
     return this.byId.get(ruleId) ?? null;
+  }
+
+  latestVerified(examKey: string): ExamRuleVersion | null {
+    let latest: ExamRuleVersion | null = null;
+    for (const rule of this.byId.values()) {
+      if (rule.examKey !== examKey || rule.verificationStatus !== 'verified')
+        continue;
+      if (
+        !latest ||
+        rule.version.localeCompare(latest.version, 'en', { numeric: true }) > 0
+      )
+        latest = rule;
+    }
+    return latest;
   }
 
   getByScope(
@@ -988,6 +1011,8 @@ const RULES_MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CHECKED_IN_RULE_FILES = [
   'ssc-cgl-tier-2-paper-1-2024-v1.json',
   'gate-ee-latest-v1.json',
+  'rrb-ntpc-graduate-cbt-1-2025-v1.json',
+  'upsc-epfo-rt-2023-v1.json',
 ] as const;
 
 function resolveRulesDir(): string {
