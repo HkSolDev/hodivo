@@ -48,7 +48,9 @@ export function QuestionPalette({
   const title = useId();
   // The sidebar takes over here, so an open drawer must not stay modal over it.
   useEffect(() => {
-    const wide = window.matchMedia('(min-width: 1024px)');
+    const wide = window.matchMedia(
+      '(min-width: 1024px) and (min-height: 480px)',
+    );
     const close = () => wide.matches && dialog.current?.close();
     wide.addEventListener('change', close);
     return () => wide.removeEventListener('change', close);

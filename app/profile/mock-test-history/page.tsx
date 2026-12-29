@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
+import styles from '../../../components/mock-tests/mock-tests.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default async function MockTestHistoryPage() {
   const cookie = (await headers()).get('cookie');
   return (
-    <section aria-labelledby="mock-test-history">
+    <section className={styles.history} aria-labelledby="mock-test-history">
       <h1 id="mock-test-history">Mock test history</h1>
       {cookie ? <MockTestAttempts cookie={cookie} /> : <SignInLink />}
     </section>
@@ -57,7 +58,7 @@ async function MockTestAttempts({ cookie }: { cookie: string }) {
   return (
     <>
       {exams.size > 0 && (
-        <ul>
+        <ul className={styles.historyList}>
           {[...exams].map(([examKey, examName]) => (
             <li key={examKey}>
               <Link
@@ -74,7 +75,7 @@ async function MockTestAttempts({ cookie }: { cookie: string }) {
       ) : attempts.length === 0 ? (
         <p>You don’t have any saved mock test attempts yet.</p>
       ) : (
-        <ul>
+        <ul className={styles.historyList}>
           {attempts.map(({ id, status, set, updatedAt }) => (
             <li key={id}>
               <Link

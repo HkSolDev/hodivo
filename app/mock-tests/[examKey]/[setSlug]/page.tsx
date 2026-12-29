@@ -168,6 +168,7 @@ export default async function MockTestPracticePage(props: {
         />
         <nav
           aria-label="Breadcrumb"
+          className={styles.inlineLinks}
           style={{ marginBottom: '0.75rem', fontSize: '0.875rem' }}
         >
           <Link href="/mock-tests">Mock Tests</Link>

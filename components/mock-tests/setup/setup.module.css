@@ -10,6 +10,7 @@
   padding: var(--space-3) var(--space-4) var(--space-4);
   margin: 0;
   min-width: 0;
+  background: var(--surface);
 }
 
 .group legend {
@@ -32,8 +33,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--target);
+  min-height: 3rem;
   margin: 0;
+  cursor: pointer;
 }
 
 .check input {
@@ -48,4 +50,24 @@
   display: block;
   max-width: 14rem;
   margin-top: var(--space-3);
+}
+
+.pills button,
+.form > button {
+  min-width: 3rem;
+  min-height: 3rem;
+}
+
+.pills button:focus-visible,
+.form > button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pills button:active:not(:disabled) {
+  background: var(--soft-hover);
+}
+
+.pills button[aria-pressed='true']:active:not(:disabled) {
+  background: var(--accent-hover);
 }

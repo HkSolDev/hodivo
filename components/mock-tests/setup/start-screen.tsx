@@ -74,7 +74,7 @@ export function StartScreen({
       </p>
       <button
         type="button"
-        className="button button-primary"
+        className="button button-primary button-auto"
         disabled={starting}
         onClick={() => onStart()}
       >
