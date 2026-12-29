@@ -116,3 +116,20 @@ From a read-only study. Each uses only stored facts.
 1. On each paper page, list up to 6 other papers from the same exam.
 2. On each exam hub, a by-year table of papers, languages, questions, time and marks.
 3. On paper pages linked to a job, show that job's stored facts and a link to it.
+
+## Empty job listing pages were indexable (2026-12-29)
+
+**Problem.** `/jobs/assam` and `/jobs/telangana` showed "0 open jobs" but said
+`index, follow` and could be listed in the sitemap.
+
+**Reason.** Three places searched differently. The visible list sent the state
+as keyword and as state filter. The robots tag sent only the keyword, so a job
+that merely mentions the state in its education text counted. The sitemap used
+its own matcher in code. A list that failed to load also counted as 0.
+
+**Decision.** `hubListFilters` in `components/jobs/job-hubs.ts` is the one
+search for the page, the robots tag and the sitemap. The sitemap asks the API
+for each hub's count (one small request per hub, cached for an hour). At 0 the
+page is `noindex, follow` and left out of the sitemap, and it returns by itself
+when a job arrives. A failed list adds no `noindex`; a failed count fails the
+whole sitemap, like its other sources. What visitors see did not change.

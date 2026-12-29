@@ -324,6 +324,7 @@ test('sitemap includes only verified live jobs with IST deadline cutoff and fail
   );
 
   const entries = buildSitemapEntries(fixtureJobs, {
+    hubSlugs: ['latest', 'closing-soon', 'graduate', 'btech'],
     origin: 'https://hodivo.app',
     now: nowAfterIstMidnight,
   });
