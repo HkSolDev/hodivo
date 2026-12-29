@@ -1197,7 +1197,7 @@ class JobListTests(unittest.TestCase):
 
     def test_visits_are_forgotten_after_three_days(self):
         from services.ai.corporate.run import recent_visits
-        visited = {url: {"name": url, "country": "IT", "day": day} for url, day in (("new", "2026-01-02"), ("old", "2026-01-01"))}
+        visited = {url: {"name": url, "day": day} for url, day in (("new", "2026-01-02"), ("old", "2026-01-01"))}
         self.assertEqual(list(recent_visits(visited, date(2026, 1, 4))), ["new"])
 
     def test_the_search_is_told_what_failed_and_tries_again(self):
@@ -1207,13 +1207,13 @@ class JobListTests(unittest.TestCase):
             prompts.append(prompt)
             return {"companies": [{"name": n, "careersUrl": f"https://{n.lower()}.com/jobs"} for n in answers.pop(0)]}, "agy"
 
-        entry = lambda name, url: {"name": name, "careersUrl": url}
+        entry = lambda name, url: {"name": name, "careersUrl": url, "domains": [f"{name.lower()}.com"]}
         with mock.patch.object(rotation, "to_company", entry):
-            found = rotation.discover("IT", "Milan", {"https://seen.com/jobs": "Seen"}, 2, find=find,
+            found = rotation.discover("IT", "Milan", {"https://www.seen.com/jobs?a=1": "Seen"}, 2, find=find,
                                       verify=lambda c: None if c["name"] == "Gone" else c)
         self.assertEqual([c["name"] for c in found], ["Acme"])
         self.assertIn('["Seen"]', prompts[0])
-        self.assertIn('do not repeat them: ["Gone"]', prompts[1])
+        self.assertIn('do not repeat them: ["gone.com"]', prompts[1])
 
 
 class WorkdayTests(unittest.TestCase):

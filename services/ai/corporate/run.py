@@ -158,7 +158,7 @@ def rotation_companies(cities_per_run, per_city):
     countries = [(code, None) for code in dict.fromkeys(code for code, _ in picked)]
     for country, city in picked + countries:
         place = city or rotation.COUNTRY_NAMES[country]
-        skip = {url: v["name"] for url, v in visited.items() if v["country"] == country}
+        skip = {url: v["name"] for url, v in visited.items()}
         try:
             new = rotation.discover(country, city, skip, per_city)
             failed = False
@@ -172,7 +172,7 @@ def rotation_companies(cities_per_run, per_city):
             # A feed lists every office for free, so it is filtered to all the owner's cities.
             cities = [place] if company["source"] == "page" else everywhere
             chosen.setdefault(company["careersUrl"], {**company, "cities": cities})
-            visited[company["careersUrl"]] = {"name": company["name"], "country": country, "day": today}
+            visited[company["careersUrl"]] = {"name": company["name"], "day": today}
     # Move past only the cities searched before the first failure, so that one is tried again.
     done = searched.index(False) if False in searched else len(searched)
     resume = rotation.next_cities(cursor, done)[2] if done else None
@@ -388,6 +388,7 @@ def main(argv=None):
                         apply_url, company["domains"], company["board"], cleaned["employerJobId"], source=source)
                 ok, link_reason = link_cache[link_key]
                 if not ok:
+                    unfinished.add(company.get("careersUrl"))
                     held.append({"job": cleaned, "reasons": [link_reason]})
                     continue
                 if record_location(locations, loc_key, idx, cleaned):

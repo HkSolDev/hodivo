@@ -169,11 +169,13 @@ def discover(country, city, visited, limit, find=ask, verify=confirm, rounds=2):
     """Employers hiring now in one city, or anywhere in the country when city is None.
 
     The AI searches; code is its tool: it opens each answer and asks again, saying what failed.
-    `visited` maps careers URLs not to read again to the employer's name.
+    `visited` maps careers URLs not to read again to the employer's name. One website is one
+    employer, or a changed query string would get it read twice.
     """
     place = f"{city} (country {country})" if city else (
         f"anywhere in {COUNTRY_NAMES[country]}, above all startups and smaller firms outside its biggest cities")
-    found, refused = [], []
+    host = lambda url: (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.")
+    covered, found, refused = {host(url) for url in visited}, [], []
     for _ in range(rounds):
         skip = sorted({*visited.values(), *(c["name"] for c in found)})
         prompt = (f"You are a professional recruitment researcher. Today is {datetime.now(IST).date().isoformat()}. "
@@ -194,13 +196,14 @@ def discover(country, city, visited, limit, find=ask, verify=confirm, rounds=2):
             if len(found) == limit:
                 break
             company = isinstance(item, dict) and to_company(item.get("name"), item.get("careersUrl"))
-            if not company or company["careersUrl"] in visited or company["careersUrl"] in {c["careersUrl"] for c in found}:
+            if not company or company["domains"][0] in covered:
                 continue
+            covered.add(company["domains"][0])  # also stops the next round opening a refused one again
             confirmed = verify(company)
             if confirmed:
                 found.append(confirmed)
             else:
-                refused.append(company["name"])
+                refused.append(company["domains"][0])  # not its name: that is unchecked text from a web page
         if len(found) == limit:
             break
     return found
