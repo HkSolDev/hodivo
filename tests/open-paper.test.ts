@@ -15,7 +15,7 @@ const paper = (slug: string, year: number) => ({
 
 test('sitemap lists the newest paper of an exam and not the gated ones', async () => {
   const bodies: Record<string, unknown> = {
-    '/api/jobs': { data: [], pagination: { totalPages: 1 } },
+    '/api/jobs': { data: [], pagination: { totalPages: 1, totalItems: 0 } },
     '/api/papers': { hubs: [{ examKey: 'ssc', paperCount: 2 }] },
     '/api/papers/ssc': { papers: [paper('older', 2020), paper('newer', 2024)] },
     '/api/mock-tests': { exams: [] },

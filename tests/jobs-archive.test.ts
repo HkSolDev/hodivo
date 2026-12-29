@@ -245,32 +245,15 @@ test('Level 3 hubs enforce anti-Soft-404 noindex when empty and dynamic IST year
   assert.equal(findJobHub('mba')?.slug, 'mba');
 });
 
-test('buildSitemapEntries includes only populated hubs and omits empty hubs', () => {
-  const entries = buildSitemapEntries(
-    [
-      {
-        id: 'guj-police-1',
-        postName: 'Gujarat Police Constable 2026',
-        organization: 'Gujarat Police Recruitment Board',
-        vacancies: 1000,
-        applicationLastDate: '2026-12-20',
-        educationRequired: '12th pass (HSC)',
-        source: { name: 'GPRB' },
-      },
-    ],
-    {
-      origin: 'https://hodivo.app',
-      now: new Date('2026-11-30T00:00:00Z'),
-    },
-  );
-  const urls = entries.map((entry) => entry.url);
-  assert.ok(urls.includes('https://hodivo.app/jobs/latest'));
-  assert.ok(urls.includes('https://hodivo.app/jobs/closing-soon'));
-  assert.ok(urls.includes('https://hodivo.app/jobs/12th-pass'));
+test('buildSitemapEntries lists only the hubs it is given', () => {
+  const urls = buildSitemapEntries([], {
+    origin: 'https://hodivo.app',
+    hubSlugs: ['police', 'gujarat'],
+  }).map((entry) => entry.url);
   assert.ok(urls.includes('https://hodivo.app/jobs/police'));
   assert.ok(urls.includes('https://hodivo.app/jobs/gujarat'));
+  assert.ok(!urls.includes('https://hodivo.app/jobs/latest'));
   assert.ok(!urls.includes('https://hodivo.app/jobs/mizoram'));
-  assert.ok(!urls.includes('https://hodivo.app/jobs/phd'));
 });
 
 test('State filter and 2-pill sort work cleanly across Home and hubs', () => {

@@ -22,6 +22,7 @@ import {
   findJobHub,
   hubHeading,
   hubHref,
+  hubListFilters,
   hubPath,
   stateHubSlug,
   type HubRefineParams,
@@ -196,16 +197,9 @@ export async function JobsArchiveView({
         layout: 'rows',
       })
     : undefined;
-  const effectiveFilters =
-    hub && activeRefine
-      ? {
-          ...hub.filters,
-          qualification: activeRefine.qualification,
-          sort: activeRefine.sort,
-          ...(activeRefine.state ? { state: activeRefine.state } : {}),
-          status: 'open' as const,
-        }
-      : { ...ARCHIVE_FILTERS, status };
+  const effectiveFilters = hub
+    ? hubListFilters(hub, activeRefine)
+    : { ...ARCHIVE_FILTERS, status };
   const result = await fetchPublicJobs(page, effectiveFilters);
   const isClosed = !hub && status === 'closed';
   const viewMode =
