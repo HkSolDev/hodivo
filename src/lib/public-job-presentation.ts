@@ -147,3 +147,17 @@ export function publicJobPresentation<
       : {}),
   };
 }
+
+// Lists need only the readable title out of reviewedDetails.
+export function listJobPresentation<
+  T extends Parameters<typeof publicJobPresentation>[0] & {
+    reviewedDetails?: unknown;
+  },
+>(job: T) {
+  const { reviewedDetails, ...item } = publicJobPresentation(job);
+  const title = (reviewedDetails as { display_title?: unknown } | null)
+    ?.display_title;
+  return typeof title === 'string' && title.trim()
+    ? { ...item, reviewedDetails: { display_title: title.trim() } }
+    : item;
+}

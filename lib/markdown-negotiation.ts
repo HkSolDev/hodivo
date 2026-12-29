@@ -1,4 +1,4 @@
-import { isSafeJobId } from '../components/jobs/job-sharing';
+import { isSafeJobId, jobDisplayName } from '../components/jobs/job-sharing';
 import { splitQualificationPoints } from './jobs/format-qualification';
 import {
   RESIZE_DESCRIPTION,
@@ -107,7 +107,7 @@ async function fetchJobMarkdown(
     const apply =
       publicLink(reviewed?.apply_url) ?? publicLink(job.source?.applyUrl);
     const lines = [
-      `# ${job.postName}`,
+      `# ${jobDisplayName(job)}`,
       '',
       employer && `- **Organization**: ${employer}`,
       locations &&

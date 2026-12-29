@@ -1,5 +1,6 @@
 import {
   normalizeJobLocations,
+  listJobPresentation,
   publicJobPresentation,
 } from './public-job-presentation.js';
 import { listPublicPapersForExamKey } from './public-papers.js';
@@ -31,6 +32,8 @@ export const publicFields = {
   educationRequired: true,
   minEducationLevel: true,
   minMarksPercent: true,
+  // Lists cut this down to display_title: see listJobPresentation.
+  reviewedDetails: true,
   source: {
     select: {
       name: true,
@@ -43,7 +46,10 @@ export const publicFields = {
   },
 } satisfies Prisma.PostSelect;
 
-export type PublicJob = Prisma.PostGetPayload<{ select: typeof publicFields }>;
+export type PublicJob = Omit<
+  Prisma.PostGetPayload<{ select: typeof publicFields }>,
+  'reviewedDetails'
+> & { reviewedDetails?: { display_title: string } };
 
 export function listPublicJobs(
   page: number,
@@ -133,7 +139,6 @@ export function listPublicJobs(
       const select = {
         ...publicFields,
         examKey: true,
-        reviewedDetails: true,
         reviewedAt: true,
         publishedAt: true,
       } as const;
@@ -189,12 +194,7 @@ export function listPublicJobs(
             ? reviewed.employment_type.trim()
             : null;
         const locations = normalizeJobLocations(reviewed?.locations);
-        const {
-          reviewedDetails: _,
-          reviewedAt,
-          publishedAt,
-          ...item
-        } = publicJobPresentation(post);
+        const { reviewedAt, publishedAt, ...item } = listJobPresentation(post);
         return {
           ...item,
           // Sitemap lastmod: last content review, else first publication.

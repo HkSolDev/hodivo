@@ -1,6 +1,6 @@
 import { prisma } from '../db.js';
 import { addInterest } from './interests.js';
-import { publicJobPresentation } from './public-job-presentation.js';
+import { listJobPresentation } from './public-job-presentation.js';
 import { publicFields, type PublicJob } from './public-jobs.js';
 import { JOB_ID_REGEX } from './saved-jobs.js';
 import {
@@ -53,7 +53,7 @@ export async function listAppliedJobs(
       });
 
       const data: AppliedJobItem[] = rows.map((row) => ({
-        ...publicJobPresentation(row.post),
+        ...listJobPresentation(row.post),
         appliedAt: row.appliedAt.toISOString(),
       }));
 
