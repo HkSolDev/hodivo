@@ -126,6 +126,8 @@ export function buildSitemapEntries(
     if (!seenUrls.has(url)) {
       seenUrls.add(url);
       jobUrls.push(url);
+      // Only a stored date: a made-up or build-time one teaches crawlers to
+      // ignore lastmod on every page.
       if (typeof job.lastUpdatedAt === 'string') {
         modifiedByPath.set(new URL(url).pathname, job.lastUpdatedAt);
       }

@@ -916,6 +916,8 @@ export function publicPageMetadata(options: {
   };
 }
 
+// Tells search engines which site and social accounts belong to Hodivo.
+// sameAs reuses the links visitors see, so the two cannot drift apart.
 export function homePageJsonLd(
   origin?: string,
 ): Array<Record<string, unknown>> {

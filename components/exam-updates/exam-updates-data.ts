@@ -457,6 +457,8 @@ function isWithinLastSevenDays(update: ExamUpdateDetail): boolean {
   return ageMs >= -86_400_000 && ageMs <= SEVEN_DAYS_MS;
 }
 
+// No dateModified: updatedAt also moves on re-imports and replica sync, so it
+// would claim changes that readers cannot see.
 export function examUpdateArticleJsonLd(
   update: Pick<ExamUpdateSummary, 'slug' | 'title' | 'summary' | 'publishedAt'>,
   origin?: string,
