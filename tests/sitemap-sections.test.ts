@@ -202,7 +202,8 @@ test('sitemap dates come only from paper, result and corporate detail records', 
   assert.ok(paths.includes('/corporate/jobs/three'));
   assert.ok(paths.includes('/corporate/prepare/developer'));
   assert.ok(paths.includes('/exam-updates/second'));
-  assert.ok(paths.includes('/papers/ssc/two'));
+  assert.ok(paths.includes('/papers/ssc/one'));
+  assert.ok(!paths.includes('/papers/ssc/two'));
   assert.ok(!paths.includes('/corporate/jobs/private'));
   assert.deepEqual(
     entries

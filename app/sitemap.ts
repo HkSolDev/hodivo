@@ -15,12 +15,14 @@ import {
 import { JOB_HUBS, hubPath, jobMatchesHub } from '../components/jobs/job-hubs';
 import {
   isValidPaperSlugSegment,
+  type PaperHubResponse,
   type PaperHubSummaryItem,
 } from '../components/papers/papers-data';
 import {
   fetchExamUpdates,
   isValidExamUpdateSlug,
 } from '../components/exam-updates/exam-updates-data';
+import { openPaperSlug } from '../components/papers/paper-hub-order';
 
 const SITEMAP_PAGE_SIZE = 100;
 const SITEMAP_MAX_PAGES = 100;
@@ -362,16 +364,19 @@ export async function generateSitemap(
       papers: [],
     });
     if (!Array.isArray(papers)) throw new Error('Invalid paper list.');
-    for (const paper of papers) {
-      if (
-        paper?.examKey !== hub.examKey ||
-        typeof paper.slug !== 'string' ||
-        !isValidPaperSlugSegment(paper.slug)
-      )
-        continue;
-      const path = `/papers/${paper.examKey}/${paper.slug}`;
+    const valid = (papers as PaperHubResponse['papers']).filter(
+      (paper) =>
+        paper?.examKey === hub.examKey &&
+        typeof paper.slug === 'string' &&
+        isValidPaperSlugSegment(paper.slug),
+    );
+    // Only the open paper is indexable; the others ask for sign-in.
+    const slug = openPaperSlug(valid);
+    const open = valid.find((paper) => paper.slug === slug);
+    if (open) {
+      const path = `/papers/${open.examKey}/${open.slug}`;
       paperPaths.push(path);
-      if (paper.updatedAt) modifiedByPath.set(path, paper.updatedAt);
+      if (open.updatedAt) modifiedByPath.set(path, open.updatedAt);
     }
   }
 
