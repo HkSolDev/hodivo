@@ -1,6 +1,8 @@
 # Mock test practice plan
 
-Status: proposed on 2026-12-29, not approved. No code has been written.
+Status: the player split, palette basics, optional attempt columns and fixes
+1, 2, 3, 4 and 6 are implemented locally. Practice setup, marking and cross-tab
+conflict handling are still pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
 
@@ -11,25 +13,10 @@ can move around it easily on a phone, tablet or desktop.
 
 ## Today
 
-| Area      | Current behaviour                                                    |
-| --------- | -------------------------------------------------------------------- |
-| Practice  | One section or one topic, every question in it, untimed              |
-| Navigator | All question numbers above the question; answered or unanswered only |
-| Storage   | Answers, score, start and finish time, retries in `MockTestAttempt`  |
-| History   | Last 50 attempts, title and date only                                |
-| Code      | `mock-test-practice.tsx` holds the player and results in 1,355 lines |
-
-Bugs found by reading the code (the first also reproduced):
-
-1. A section or topic attempt is saved under the exam's first full paper, so
-   history shows the wrong name (`src/lib/mock-test-db-attempts.ts:711`).
-2. Resuming untimed practice says "Retry missed & skipped" and loses section and
-   topic names.
-3. A failed automatic submit at time-up is not retried.
-4. A failed answer save can be silent.
-5. Two open tabs can overwrite each other's answers.
-6. A new attempt shows the questions loaded with the page, not the ones the
-   server just returned.
+Section and topic practice keeps its history link, title and labels across
+resume, scoring and retry. A fresh start uses the server's questions. The
+player distinguishes retries from untimed attempts, reports answer save status
+and retries transient save and time-up submission failures with backoff.
 
 ## What students get
 
@@ -78,7 +65,7 @@ built: mark for review, the Marked filter, the five-minute warning.
 
 ## Data and API
 
-One migration on `MockTestAttempt`, all optional:
+One additive migration on `MockTestAttempt`, all optional:
 
 | Column              | Why                                             |
 | ------------------- | ----------------------------------------------- |
@@ -86,7 +73,7 @@ One migration on `MockTestAttempt`, all optional:
 | `durationSeconds`   | The chosen time, so the server enforces it      |
 | `markedQuestionIds` | Marks survive refresh and another device        |
 
-- `start` accepts sections, count and minutes. The server validates them, picks
+- Planned: `start` accepts sections, count and minutes. The server validates them, picks
   the questions and sets the deadline. Without them it behaves as today.
 - Chosen sections and count are read from the saved question snapshots, so they
   are not stored twice.
@@ -99,9 +86,9 @@ One migration on `MockTestAttempt`, all optional:
 
 ## Rules the build must get right
 
-- **Deadline:** saving, resuming and submitting currently work out timing from
-  the exam rule. All three, and the player, must use `durationSeconds` for
-  practice sessions. Full-paper locks and marks stay as they are.
+- **Deadline:** save, resume and submit share the same deadline calculation.
+  A stored `durationSeconds` takes precedence over exam timing. The player uses
+  the server deadline. Full-paper scoring and the five-second grace stay intact.
 - **Several sections:** today's resolver filters to one section or topic. Load
   the exam's pool, check the chosen sections, then pick. A topic page offers no
   extra sections.
@@ -145,7 +132,7 @@ src/lib/mock-practice.ts   pure rules: validate, pick questions, work out time
 | 4   | Palette and mark for review                        | Keyboard check; phone, tablet, desktop shots |
 | 5   | Score and time taken in history                    | History tests                                |
 
-Bug 5 needs its own design and is not included. Later: weakest-topic link, then
+Bug 5 (conflicting saves across two tabs) needs its own design and is not included. Later: weakest-topic link, then
 "review due" for missed questions.
 
 ## Research

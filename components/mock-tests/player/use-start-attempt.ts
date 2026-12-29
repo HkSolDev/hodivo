@@ -1,5 +1,8 @@
 import type { AttemptState } from './use-attempt-state';
-import type { ClientMockTestSet } from '../../../src/lib/mock-tests';
+import type {
+  ClientMockTestSet,
+  ClientMockQuestion,
+} from '../../../src/lib/mock-tests';
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
 
 export function useStartAttempt(
@@ -17,6 +20,7 @@ export function useStartAttempt(
     setNatDrafts,
     setConfirmingSkip,
     setError,
+    setSaveStatus,
     setStarting,
     startingRef,
     setRetryError,
@@ -50,6 +54,7 @@ export function useStartAttempt(
     setConfirmingSkip(false);
     setResult(null);
     setError(null);
+    setSaveStatus(null);
     setRetryError(null);
     setIsRetryAttempt(Boolean(options?.isRetry));
     setGroupWindows(options?.nextGroupWindows ?? []);
@@ -118,11 +123,12 @@ export function useStartAttempt(
       const data = (await response.json()) as {
         attemptId: string;
         questionIds: string[];
+        questions: ClientMockQuestion[];
         groupWindows?: TimedGroupWindow[];
         deadlineAtMs?: number | null;
         serverNowMs?: number;
       };
-      setAttemptQuestions(null);
+      setAttemptQuestions(data.questions);
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: false,
         nextGroupWindows: data.groupWindows ?? [],

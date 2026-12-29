@@ -1053,6 +1053,9 @@ model MockTestAttempt {
   id                String           @id @default(cuid())
   setId             String
   set               MockTestSet      @relation(fields: [setId], references: [id], onDelete: Cascade)
+  practiceSlug      String?
+  durationSeconds   Int?
+  markedQuestionIds Json?
   ownerToken        String
   questionIds       Json
   questionSnapshots Json

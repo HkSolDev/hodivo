@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { retryDelay } from './retry-delay';
 import type { AttemptState } from './use-attempt-state';
 import type {
   ClientMockTestSet,
@@ -9,66 +10,109 @@ import {
   parseNatAnswer,
 } from '../../../src/lib/mock-test-nat';
 
+type Change = {
+  failed: boolean;
+  left?: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+};
+
 export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
   const {
     attemptId,
     setAnswers,
     setNatDrafts,
     setConfirmingSkip,
-    setError,
+    setSaveStatus,
+    result,
     setClockOffsetMs,
     pendingSaveRef,
     natDebounceTimersRef,
     pendingNatPersistsRef,
   } = state;
 
+  const changes = useRef(new Map<string, Change>()).current;
+
   useEffect(() => {
     const timers = natDebounceTimersRef.current;
     const pending = pendingNatPersistsRef.current;
     return () => {
-      for (const timer of Object.values(timers)) {
-        clearTimeout(timer);
+      for (const timer of Object.values(timers)) clearTimeout(timer);
+      // A save still queued when the student leaves is sent once, not retried.
+      for (const change of changes.values()) {
+        clearTimeout(change.timer);
+        change.left = true;
       }
+      changes.clear();
       pending.clear();
     };
-  }, []);
+  }, [attemptId, result, changes]);
+
+  const markChanged = (questionId: string, failed = false) => {
+    clearTimeout(changes.get(questionId)?.timer);
+    const change: Change = { failed };
+    changes.set(questionId, change);
+    showStatus();
+    return change;
+  };
+
+  const showStatus = () => {
+    setSaveStatus(
+      Array.from(changes.values()).some((change) => change.failed)
+        ? 'Not saved'
+        : changes.size
+          ? 'Saving'
+          : 'Saved',
+    );
+  };
 
   const persistAnswer = (questionId: string, optionId: MockTestAnswer) => {
     if (!attemptId) return;
-    const savePromise = (async (): Promise<boolean> => {
-      await pendingSaveRef.current;
-      try {
-        const response = await fetch(
-          `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/answer`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ attemptId, questionId, optionId }),
-          },
-        );
-        const data = (await response.json().catch(() => ({}))) as {
-          acceptedAnswers?: Record<string, MockTestAnswer>;
-          serverNowMs?: number;
-          error?: string;
-        };
-        if (typeof data.serverNowMs === 'number') {
-          setClockOffsetMs(data.serverNowMs - Date.now());
+    const change = markChanged(questionId);
+    const current = () => changes.get(questionId) === change;
+    const enqueue = (failures: number) => {
+      const savePromise = (async (): Promise<boolean> => {
+        await pendingSaveRef.current;
+        if (!current() && !change.left) return false;
+        let status: number | undefined;
+        try {
+          const response = await fetch(
+            `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/answer`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ attemptId, questionId, optionId }),
+            },
+          );
+          const data = (await response.json().catch(() => ({}))) as {
+            serverNowMs?: number;
+          };
+          if (!current()) return false;
+          if (typeof data.serverNowMs === 'number') {
+            setClockOffsetMs(data.serverNowMs - Date.now());
+          }
+          if (response.ok) {
+            changes.delete(questionId);
+            showStatus();
+            return true;
+          }
+          status = response.status;
+        } catch {
+          if (!current()) return false;
         }
-        if (!response.ok) {
-          if (data.error) setError(data.error);
-          return false;
-        }
-        return true;
-      } catch {
+        change.failed = true;
+        showStatus();
+        const delay = retryDelay(failures, status);
+        if (delay !== null)
+          change.timer = setTimeout(() => enqueue(failures + 1), delay);
         return false;
-      }
-    })();
-    pendingSaveRef.current = savePromise;
-    void savePromise.finally(() => {
-      if (pendingSaveRef.current === savePromise) {
-        pendingSaveRef.current = null;
-      }
-    });
+      })();
+      pendingSaveRef.current = savePromise;
+      void savePromise.finally(() => {
+        if (pendingSaveRef.current === savePromise)
+          pendingSaveRef.current = null;
+      });
+    };
+    enqueue(0);
   };
 
   const clearNatTimer = (questionId: string) => {
@@ -80,15 +124,14 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
   };
 
   const clearAllNatTimers = () => {
-    for (const timer of Object.values(natDebounceTimersRef.current)) {
-      clearTimeout(timer);
-    }
-    natDebounceTimersRef.current = {};
+    for (const id of Object.keys(natDebounceTimersRef.current))
+      clearNatTimer(id);
     pendingNatPersistsRef.current.clear();
   };
 
   const scheduleNatPersist = (questionId: string, value: string | null) => {
     clearNatTimer(questionId);
+    markChanged(questionId);
     pendingNatPersistsRef.current.set(questionId, value);
     natDebounceTimersRef.current[questionId] = setTimeout(() => {
       delete natDebounceTimersRef.current[questionId];
@@ -111,6 +154,7 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
       scheduleNatPersist(questionId, normalized);
       return;
     }
+    markChanged(questionId, true);
     // Partial or invalid draft: cancel any queued save and avoid HTTP 400.
     clearNatTimer(questionId);
     pendingNatPersistsRef.current.delete(questionId);

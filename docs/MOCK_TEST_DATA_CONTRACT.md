@@ -79,6 +79,13 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 - A curated weighted MCQ set can store a complete `questionWeights` map keyed by stable question ID in its rule version. The scorer multiplies the scaled correct, incorrect, and blank amounts by each question’s weight. Weighted rule versions are immutable and scoped to the matching exam, stage, paper type, and verified cycle.
 - Persist `ruleVersionId` and the exact ordered `questionIds` snapshot on `MockTestAttempt` at start.
 
+### Attempt identity and timing
+
+- For virtual section and topic sets, `setId` references the base paper and `practiceSlug` stores the chosen URL slug. History, resume, results and retries use the saved slug. Null retains the linked paper identity for old rows and exact papers.
+- Start and resume return sanitized question snapshots with section and topic labels. Resume returns `isRetry` from the prior attempt link. An untimed deadline alone does not identify a retry.
+- An optional `durationSeconds` sets one overall deadline from the saved start time. Null uses the exam rule, including group locks. Practice stays count-only. Retries start untimed. Saving stops at the deadline and overall submissions retain the existing five-second grace.
+- The worker and ID-based backfill copy these columns and nullable `markedQuestionIds`. No marking endpoint or setup control is exposed yet.
+
 ### Which rule applies (decided 2026-12-16)
 
 - **One exam key per exam.** All cycles of an exam live under one `examKey` (e.g. `ssc-cgl`). Each question keeps its own cycle and `sourcePaperId`, so section and topic practice can mix years.

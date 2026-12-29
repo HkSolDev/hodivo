@@ -409,7 +409,9 @@ export interface SanitizedMockQuestion {
   sourcePaperId: string;
   sourceQuestionNumber: number;
   sectionId: string;
+  sectionLabel: string;
   topicId: string;
+  topicLabel: string;
   language: string;
   prompt: string;
   diagramUrl?: string | null;
@@ -429,7 +431,9 @@ export function toSanitizedQuestion(
       sourcePaperId: q.sourcePaperId,
       sourceQuestionNumber: q.sourceQuestionNumber,
       sectionId: q.sectionId,
+      sectionLabel: formatMockTestLabel(q.sectionId),
       topicId: q.topicId,
+      topicLabel: formatMockTestLabel(q.topicId),
       language: q.language,
       prompt: q.prompt,
       ...pickSafeOptionalDiagramFields(q),
@@ -442,7 +446,9 @@ export function toSanitizedQuestion(
     sourcePaperId: q.sourcePaperId,
     sourceQuestionNumber: q.sourceQuestionNumber,
     sectionId: q.sectionId,
+    sectionLabel: formatMockTestLabel(q.sectionId),
     topicId: q.topicId,
+    topicLabel: formatMockTestLabel(q.topicId),
     language: q.language,
     prompt: q.prompt,
     ...pickSafeOptionalDiagramFields(q),
@@ -613,19 +619,59 @@ export function formatRulePreviewNote(rule: ExamRuleVersion | null): string {
   return 'Timed paper with official marking rules and server-enforced section timers.';
 }
 
-function computeDeadlineAtMs(
-  rule: ExamRuleVersion | null,
-  groupWindows: readonly TimedGroupWindow[],
-  startedAtMs: number,
-): number | null {
-  const lastWindow = groupWindows[groupWindows.length - 1];
-  if (lastWindow) {
-    return lastWindow.closesAtMs;
-  }
-  if (rule && rule.overallDurationSeconds > 0) {
-    return startedAtMs + rule.overallDurationSeconds * 1000;
-  }
-  return null;
+function practiceTitle(examKey: string, slug: string, count: number) {
+  const examName =
+    EXAM_CATALOGUE_METADATA[examKey]?.examName ?? formatMockTestLabel(examKey);
+  const label = formatMockTestLabel(
+    slug.startsWith('section-')
+      ? slug.slice('section-'.length)
+      : slug.slice(slug.indexOf('--') + 2),
+  );
+  return `${examName} · ${label} (${count} ${count === 1 ? 'question' : 'questions'})`;
+}
+
+function attemptSet({
+  set,
+  practiceSlug,
+  questionIds,
+}: {
+  set: { examKey: string; setSlug: string; title: string };
+  practiceSlug: string | null;
+  questionIds: Prisma.JsonValue;
+}) {
+  const { examKey, setSlug, title } = set;
+  return practiceSlug
+    ? {
+        examKey,
+        setSlug: practiceSlug,
+        title: practiceTitle(
+          examKey,
+          practiceSlug,
+          Array.isArray(questionIds) ? questionIds.length : 0,
+        ),
+      }
+    : { examKey, setSlug, title };
+}
+
+function attemptTiming(attempt: {
+  ruleVersion: { config: unknown } | null;
+  priorAttemptId: string | null;
+  createdAt: Date;
+  durationSeconds: number | null;
+}) {
+  const rule =
+    attempt.priorAttemptId === null ? parseExamRule(attempt.ruleVersion) : null;
+  const startedAtMs = attempt.createdAt.getTime();
+  const groupWindows =
+    attempt.durationSeconds == null ? buildGroupWindows(rule, startedAtMs) : [];
+  const overallDurationSeconds =
+    attempt.durationSeconds ?? rule?.overallDurationSeconds ?? null;
+  const deadlineAtMs =
+    groupWindows.at(-1)?.closesAtMs ??
+    (overallDurationSeconds !== null && overallDurationSeconds > 0
+      ? startedAtMs + overallDurationSeconds * 1000
+      : null);
+  return { rule, groupWindows, deadlineAtMs, overallDurationSeconds };
 }
 
 export function createMockTestDbAttemptStore(
@@ -642,7 +688,7 @@ export function createMockTestDbAttemptStore(
 
   return {
     async listAttempts(ownerToken: string) {
-      return database.mockTestAttempt.findMany({
+      const attempts = await database.mockTestAttempt.findMany({
         where: { ownerToken },
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         take: 50,
@@ -650,9 +696,17 @@ export function createMockTestDbAttemptStore(
           id: true,
           status: true,
           updatedAt: true,
+          practiceSlug: true,
+          questionIds: true,
           set: { select: { examKey: true, setSlug: true, title: true } },
         },
       });
+      return attempts.map(({ id, status, updatedAt, ...attempt }) => ({
+        id,
+        status,
+        updatedAt,
+        set: attemptSet(attempt),
+      }));
     },
 
     async startAttempt(input: {
@@ -700,15 +754,20 @@ export function createMockTestDbAttemptStore(
               select: { config: true },
             })
           : null;
-      const rule = parseExamRule(ruleRow);
       const startedAtMs = now();
-      const groupWindows = buildGroupWindows(rule, startedAtMs);
-      const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
-
+      const { rule, groupWindows, deadlineAtMs, overallDurationSeconds } =
+        attemptTiming({
+          createdAt: new Date(startedAtMs),
+          ruleVersion: ruleRow,
+          priorAttemptId: null,
+          durationSeconds: null,
+        });
       const created = await database.$transaction(async (tx) => {
         const attempt = await tx.mockTestAttempt.create({
           data: {
             setId: resolved.baseSet.id,
+            practiceSlug:
+              input.setSlug === resolved.baseSet.setSlug ? null : input.setSlug,
             ownerToken: input.ownerToken,
             questionIds: targetQuestionIds,
             questionSnapshots:
@@ -732,7 +791,7 @@ export function createMockTestDbAttemptStore(
         deadlineAtMs,
         serverNowMs: startedAtMs,
         ruleLabel: rule?.version ?? null,
-        overallDurationSeconds: rule?.overallDurationSeconds ?? null,
+        overallDurationSeconds,
       };
     },
 
@@ -774,12 +833,7 @@ export function createMockTestDbAttemptStore(
         }
         validateMockTestAnswer(question, input.optionId);
 
-        const rule =
-          attempt.priorAttemptId === null
-            ? parseExamRule(attempt.ruleVersion)
-            : null;
-        const startedAtMs = attempt.createdAt.getTime();
-        const groupWindows = buildGroupWindows(rule, startedAtMs);
+        const { groupWindows, deadlineAtMs } = attemptTiming(attempt);
         if (groupWindows.length > 0) {
           const win = groupWindows.find((g) =>
             g.sectionIds.includes(question.sectionId),
@@ -796,11 +850,7 @@ export function createMockTestDbAttemptStore(
               );
             }
           }
-        } else if (
-          rule &&
-          rule.overallDurationSeconds > 0 &&
-          atMs > startedAtMs + rule.overallDurationSeconds * 1000
-        ) {
+        } else if (deadlineAtMs !== null && atMs > deadlineAtMs) {
           throw new MockTestValidationError(
             'Submission deadline for this timed attempt has passed.',
           );
@@ -840,15 +890,12 @@ export function createMockTestDbAttemptStore(
       }
       const snapshots =
         attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
-      const rule =
-        attempt.priorAttemptId === null
-          ? parseExamRule(attempt.ruleVersion)
-          : null;
-      const startedAtMs = attempt.createdAt.getTime();
-      const groupWindows = buildGroupWindows(rule, startedAtMs);
-      const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
+      const { groupWindows, deadlineAtMs, overallDurationSeconds } =
+        attemptTiming(attempt);
       return {
         attemptId: attempt.id,
+        ...attemptSet(attempt),
+        isRetry: Boolean(attempt.priorAttemptId),
         questionIds: attempt.questionIds as string[],
         questions: snapshots.map(toSanitizedQuestion),
         selections: attempt.selections as Record<string, MockTestAnswer>,
@@ -860,7 +907,7 @@ export function createMockTestDbAttemptStore(
         groupWindows,
         deadlineAtMs,
         serverNowMs: now(),
-        overallDurationSeconds: rule?.overallDurationSeconds ?? null,
+        overallDurationSeconds,
       };
     },
 
@@ -901,13 +948,7 @@ export function createMockTestDbAttemptStore(
 
       const snapshots =
         attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
-      const rule =
-        attempt.priorAttemptId === null
-          ? parseExamRule(attempt.ruleVersion)
-          : null;
-      const startedAtMs = attempt.createdAt.getTime();
-      const groupWindows = buildGroupWindows(rule, startedAtMs);
-      const deadlineAtMs = computeDeadlineAtMs(rule, groupWindows, startedAtMs);
+      const { rule, groupWindows, deadlineAtMs } = attemptTiming(attempt);
       const storedSelections =
         (attempt.selections as Record<string, MockTestAnswer>) ?? {};
       const atMs = now();
@@ -927,9 +968,7 @@ export function createMockTestDbAttemptStore(
         ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
         : gradeQuestionList(snapshots, finalAnswers);
       const result: MockTestGradeResult = {
-        examKey: attempt.set.examKey,
-        setSlug: attempt.set.setSlug,
-        title: attempt.set.title,
+        ...attemptSet(attempt),
         ...graded,
       };
 
@@ -1014,6 +1053,7 @@ export function createMockTestDbAttemptStore(
         const attempt = await tx.mockTestAttempt.create({
           data: {
             setId: prior.setId,
+            practiceSlug: prior.practiceSlug,
             ownerToken: input.ownerToken,
             questionIds: retryQuestionIds,
             questionSnapshots:
@@ -1267,20 +1307,9 @@ export function createMockTestDbAttemptStore(
 
       let kind: ClientMockTestSet['kind'] = 'source-paper';
       let title = resolved.baseSet.title;
-      if (setSlug.startsWith('section-')) {
-        kind = 'section';
-        const sectionLabel = formatMockTestLabel(
-          setSlug.slice('section-'.length),
-        );
-        title = `${meta.examName} · ${sectionLabel} (${resolved.questions.length} ${resolved.questions.length === 1 ? 'question' : 'questions'})`;
-      } else if (setSlug.startsWith('topic-')) {
-        kind = 'topic';
-        const rest = setSlug.slice('topic-'.length);
-        const sepIndex = rest.indexOf('--');
-        const topicLabel = formatMockTestLabel(
-          sepIndex >= 0 ? rest.slice(sepIndex + 2) : rest,
-        );
-        title = `${meta.examName} · ${topicLabel} (${resolved.questions.length} ${resolved.questions.length === 1 ? 'question' : 'questions'})`;
+      if (setSlug.startsWith('section-') || setSlug.startsWith('topic-')) {
+        kind = setSlug.startsWith('section-') ? 'section' : 'topic';
+        title = practiceTitle(examKey, setSlug, resolved.questions.length);
       }
 
       const timedGroups = rule?.timedGroups?.map((g) => ({
