@@ -14,6 +14,7 @@ import { PrepSubject } from '@/components/prep/subject';
 import { SubjectCount } from '@/components/prep/subject-count';
 import { Syllabus } from '@/components/prep/syllabus';
 import { readCourseAt } from '@/lib/prep/api';
+import { courseDescription } from '@/lib/prep/description';
 import { stageDoneKey } from '@/lib/corporate/prepare';
 
 type Props = {
@@ -38,7 +39,7 @@ export async function generateMetadata({
   return {
     ...publicPageMetadata({
       title: `${name} preparation`,
-      description: `${name} syllabus by subject and topic, with a progress tracker, practice and previous year papers.`,
+      description: courseDescription(name, course),
       pathname: `/prepare/government/${path}`,
       origin: process.env.SITE_URL,
     }),

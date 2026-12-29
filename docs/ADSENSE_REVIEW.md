@@ -186,3 +186,11 @@ duplicate titles.
 
 The job dates and structured data added the same day help search engines. They
 are not expected to fix the "low-value content" rejection on their own.
+
+## Search descriptions and privacy wording (2026-12-29)
+
+- **Preparation pages:** every description promised practice and previous year
+  papers, though most courses have neither. It is now built from what the course
+  holds (`lib/prep/description.ts`), so new courses stay accurate.
+- **Privacy page:** Google asks publishers to say that ad partners may use IP
+  addresses and web beacons. Both are now named.
