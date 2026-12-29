@@ -43,8 +43,8 @@ Left as is on purpose, to keep the change small (raised in review):
 
 Not changed yet, and each needs the owner's go-ahead.
 
-2. Internal notes and third-party PDFs on paper pages (checked 2026-12-29,
-   details below).
+2. Third-party PDFs on paper pages. The wording was removed on 2026-12-29; the
+   files stay by the owner's decision.
 3. Paper pages carry little text of their own (median about 99 words).
 4. Some job listing pages are empty or nearly empty (`/jobs/assam` and
    `/jobs/telangana` had 0 open jobs).
@@ -53,7 +53,7 @@ Exam update and corporate job pages were also light; we have not decided on them
 
 Do not request the AdSense review until the open problems are decided.
 
-## Problem 2: what the check found (not changed yet)
+## Problem 2: what the check found (before the change)
 
 All 334 paper records, read from the public API.
 
@@ -82,10 +82,21 @@ All 334 paper records, read from the public API.
 
 - PDFs and previews keep working exactly as they do now.
 - Visible wording that says where a PDF came from is removed. The before and
-  after list is in [PAPER_WORDING_CLEANUP.md](PAPER_WORDING_CLEANUP.md). It is
-  not applied to the live site yet.
+  after list is in [PAPER_WORDING_CLEANUP.md](PAPER_WORDING_CLEANUP.md).
+  Applied to the live site on 2026-12-29 through `POST /api/admin/import-papers`:
+  90 papers updated, 334 papers before and after, no other public field changed.
+- The "Open official source" link and "Official source" label are removed from
+  the preview, so visitors stay on Hodivo (`pdf-canvas-viewer.tsx`). This is in
+  code and needs a deploy.
 - Raised with the owner: this hides the wording only. It does not give the right
   to serve another site's file, and without the labels a visitor may take these
   copies for official ones.
-- Still visible: some page addresses name a source, and "Open official source"
-  opens the outside site even when it is not an official one.
+- Still visible: some page addresses name a source.
+
+## Problem 3: thin paper pages (proposals, not decided)
+
+From a read-only study. Each uses only stored facts.
+
+1. On each paper page, list up to 6 other papers from the same exam.
+2. On each exam hub, a by-year table of papers, languages, questions, time and marks.
+3. On paper pages linked to a job, show that job's stored facts and a link to it.

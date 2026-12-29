@@ -246,17 +246,10 @@ export function PdfCanvasViewer({
     }
   }
 
-  const officialLink = officialUrl && (
-    <a href={officialUrl} target="_blank" rel="noreferrer">
-      Open official source
-    </a>
-  );
-
   if (!url) {
     return (
       <div className={styles.card}>
         <p className="muted">{label} PDF preview is not available yet.</p>
-        {officialLink}
       </div>
     );
   }
@@ -322,11 +315,6 @@ export function PdfCanvasViewer({
           >
             +
           </button>
-          {status === 'error'
-            ? officialLink
-            : officialUrl && (
-                <span className="small muted">Official source</span>
-              )}
         </div>
         {showDownload && (
           <div className={styles.viewerDownload}>

@@ -1,7 +1,7 @@
 # Paper wording cleanup: before and after
 
 Removes source and preview wording from 90 paper pages (owner, 2026-12-29).
-PDF links and previews do not change. **Not applied to the live site yet.**
+PDF links and previews do not change. **Applied to the live site on 2026-12-29.**
 See [ADSENSE_REVIEW.md](ADSENSE_REVIEW.md), problem 2.
 
 ## [upsc-cds-1-2026-elementary-mathematics-question-paper-answer-key-pdf](https://hodivo.app/papers/upsc-cds/upsc-cds-1-2026-elementary-mathematics-question-paper-answer-key-pdf)
