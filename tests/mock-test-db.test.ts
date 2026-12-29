@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Fastify from 'fastify';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/index.js';
+import { Prisma, PrismaClient } from '../generated/prisma/index.js';
 import { importMockTestsV0 } from '../src/lib/mock-test-importer';
 import { createMockTestDbAttemptStore } from '../src/lib/mock-test-db-attempts';
 import { registerMockTestRoutes } from '../src/routes/mock-tests';
@@ -711,3 +711,151 @@ test(
     }
   },
 );
+
+test('virtual practice keeps its own history, result and retry identity', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const store = createMockTestDbAttemptStore(db);
+  const ownerToken = 'practice-history';
+  const examKey = 'ssc-cgl';
+  for (const setSlug of [
+    'section-quantitative-aptitude',
+    'topic-quantitative-aptitude--ratio-and-proportion',
+  ]) {
+    const input = { ownerToken, examKey, setSlug };
+    const set = await store.getSetForClient(examKey, setSlug);
+    const start = await store.startAttempt(input);
+    assert.ok(start && set);
+    const attempt = { ...input, attemptId: start.attemptId };
+    const identity = { examKey, setSlug, title: set.title };
+    assert.deepEqual((await store.listAttempts(ownerToken))[0]?.set, identity);
+    const result = await store.submitAttempt({
+      ...attempt,
+      setSlug: 'wrong-route',
+      answers: {},
+    });
+    assert.equal(result?.setSlug, setSlug);
+    assert.equal(result?.title, set.title);
+    const retry = await store.startRetryFromAttempt({
+      ...input,
+      priorAttemptId: start.attemptId,
+    });
+    assert.ok(retry);
+    const resumed = await store.resumeAttempt({
+      ...input,
+      attemptId: retry.attemptId,
+    });
+    assert.equal(resumed?.setSlug, setSlug);
+    assert.equal(resumed?.isRetry, true);
+    assert.equal(resumed?.deadlineAtMs, null);
+  }
+});
+
+test('untimed practice resumes with explicit retry state and labeled question snapshots', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const store = createMockTestDbAttemptStore(db);
+  const input = {
+    ownerToken: 'resume-section',
+    examKey: 'ssc-cgl',
+    setSlug: 'section-quantitative-aptitude',
+  };
+  const start = await store.startAttempt(input);
+  assert.ok(start);
+  const resumed = await store.resumeAttempt({
+    ...input,
+    attemptId: start.attemptId,
+  });
+  assert.ok(resumed);
+  assert.equal(resumed.isRetry, false);
+  assert.equal(resumed.deadlineAtMs, null);
+  assert.equal(resumed.questions[0]?.sectionLabel, 'Quantitative Aptitude');
+  assert.ok(resumed.questions[0]?.topicLabel);
+  assert.deepEqual(start.questions, resumed.questions);
+});
+
+test('practice duration controls save, resume and the five-second submission grace', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const startMs = Date.now();
+  let now = startMs;
+  const store = createMockTestDbAttemptStore(db, { now: () => now });
+  const input = {
+    ownerToken: 'timed-practice',
+    examKey: 'ssc-cgl',
+    setSlug: 'section-quantitative-aptitude',
+  };
+  for (const elapsed of [15_000, 15_001]) {
+    now = startMs;
+    const start = await store.startAttempt(input);
+    assert.ok(start);
+    const { attemptId } = start;
+    const questionId = start.questionIds[0]!;
+    await db.mockTestAttempt.update({
+      where: { id: attemptId },
+      data: { durationSeconds: 10 },
+    });
+    const resume = await store.resumeAttempt({ ...input, attemptId });
+    assert.equal(resume?.deadlineAtMs, startMs + 10_000);
+    assert.equal(resume?.overallDurationSeconds, 10);
+    now += elapsed;
+    await assert.rejects(
+      store.saveAnswer({ ...input, attemptId, questionId, optionId: 'a' }),
+      /deadline/,
+    );
+    const result = await store.submitAttempt({
+      ...input,
+      attemptId,
+      answers: { [questionId]: 'a' },
+    });
+    assert.equal(
+      result?.counts.skipped,
+      start.questionIds.length - Number(elapsed === 15_000),
+    );
+  }
+});
+
+test('the worker writes and clears optional practice fields in PostgreSQL', async (t) => {
+  const { syncMockTestAttempt } = await import('../src/worker/sync-worker.js');
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const store = createMockTestDbAttemptStore(db);
+  const start = await store.startAttempt({
+    ownerToken: 'practice-worker',
+    examKey: 'ssc-cgl',
+    setSlug: 'section-quantitative-aptitude',
+  });
+  assert.ok(start);
+  const where = { id: start.attemptId };
+  const attempt = await db.mockTestAttempt.findUniqueOrThrow({
+    where,
+    include: { ruleVersion: true },
+  });
+  let marks: string[] | null = start.questionIds;
+  const source = {
+    mockTestAttempt: {
+      findUnique: async () => ({
+        ...attempt,
+        durationSeconds: 60,
+        markedQuestionIds: marks,
+      }),
+    },
+  } as unknown as PrismaClient;
+  await syncMockTestAttempt(where.id, source, db);
+  const copied = await db.mockTestAttempt.findUniqueOrThrow({ where });
+  assert.equal(copied.durationSeconds, 60);
+  assert.equal(copied.practiceSlug, 'section-quantitative-aptitude');
+  assert.deepEqual(copied.markedQuestionIds, marks);
+  marks = null;
+  await syncMockTestAttempt(where.id, source, db);
+  assert.equal(
+    await db.mockTestAttempt.count({
+      where: { ...where, markedQuestionIds: { equals: Prisma.DbNull } },
+    }),
+    1,
+  );
+});

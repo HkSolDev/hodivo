@@ -1,4 +1,5 @@
 import React from 'react';
+import { SaveStatus } from './save-status';
 import styles from '../mock-tests.module.css';
 import type { ClientMockTestSet } from '../../../src/lib/mock-tests';
 import { formatCountdown } from '../format-countdown';
@@ -32,6 +33,7 @@ export function AttemptHeader({
             ? ` · ${activeGroupMeta?.label ?? `Timed (${markingLabel})`}`
             : ' · Untimed practice'}
         </span>
+        <SaveStatus status={state.saveStatus} />
         {isTimedMode && remainingMs !== null ? (
           <span role="timer">
             Remaining: {formatCountdown(remainingMs)} · {answeredCount} of{' '}

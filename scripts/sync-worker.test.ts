@@ -283,3 +283,49 @@ test('syncTypingPassage deletes passage when missing from master', async () => {
   await syncTypingPassage('p-deleted', master, slave);
   assert.deepEqual(calls, ['passage.delete:p-deleted']);
 });
+
+test('mock attempt sync copies practice settings and clears SQL-null marks on upsert', async () => {
+  const { syncMockTestAttempt } = await import('../src/worker/sync-worker.js');
+  for (const markedQuestionIds of [null, ['q1']]) {
+    const settings = {
+      practiceSlug: 'section-maths',
+      durationSeconds: 60,
+      markedQuestionIds,
+    };
+    const master = {
+      mockTestAttempt: {
+        findUnique: async () => ({ ...settings, ruleVersion: null }),
+      },
+    };
+    const tx = {
+      $executeRaw: async () => 1,
+      mockTestSet: { findUnique: async () => ({ id: 'set' }) },
+      mockTestAttempt: {
+        upsert: async ({
+          create,
+          update,
+        }: {
+          create: typeof settings;
+          update: typeof settings;
+        }) => {
+          for (const data of [create, update]) {
+            assert.equal(data.practiceSlug, settings.practiceSlug);
+            assert.equal(data.durationSeconds, settings.durationSeconds);
+            assert.deepEqual(
+              data.markedQuestionIds,
+              markedQuestionIds ?? Prisma.DbNull,
+            );
+          }
+        },
+      },
+    };
+    const replica = {
+      $transaction: async (fn: (client: typeof tx) => Promise<void>) => fn(tx),
+    };
+    await syncMockTestAttempt(
+      'attempt',
+      master as unknown as PrismaClient,
+      replica as unknown as PrismaClient,
+    );
+  }
+});

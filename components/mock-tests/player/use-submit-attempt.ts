@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { retryDelay } from './retry-delay';
 import type { AttemptState } from './use-attempt-state';
 import type {
   ClientMockTestSet,
@@ -42,7 +43,21 @@ export function useSubmitAttempt(
     isTimedMode,
   } = state;
 
-  const submitAttempt = async () => {
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const active = useRef(false);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      clearTimeout(retryTimer.current);
+    };
+  }, [attemptId, result]);
+
+  const submitAttempt = async (failures = 0) => {
+    clearTimeout(retryTimer.current);
+    let status: number | undefined;
     setSubmitting(true);
     setError(null);
     try {
@@ -81,6 +96,7 @@ export function useSubmitAttempt(
         },
       );
       if (!response.ok) {
+        status = response.status;
         const body = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
@@ -97,6 +113,13 @@ export function useSubmitAttempt(
         resultHeadingRef.current?.focus();
       });
     } catch (err) {
+      const delay = retryDelay(failures, status);
+      if (active.current && autoSubmittedRef.current && delay !== null) {
+        retryTimer.current = setTimeout(
+          () => void submitAttempt(failures + 1),
+          delay,
+        );
+      }
       setError(
         err instanceof Error
           ? err.message
@@ -122,6 +145,7 @@ export function useSubmitAttempt(
       !attemptId ||
       result ||
       finalDeadlineMs === null ||
+      state.submitting ||
       autoSubmittedRef.current
     ) {
       return;

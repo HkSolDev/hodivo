@@ -27,6 +27,9 @@ export function useAttemptState(
   const [natDrafts, setNatDrafts] = useState<Record<string, string>>({});
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<
+    'Saving' | 'Saved' | 'Not saved' | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const startingRef = useRef(false);
@@ -49,7 +52,8 @@ export function useAttemptState(
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const [isRetryAttempt, setIsRetryAttempt] = useState(false);
 
-  const isTimedMode = Boolean(set.isTimed) && !isRetryAttempt;
+  const isTimedMode =
+    !isRetryAttempt && (serverDeadlineMs !== null || Boolean(set.isTimed));
   return {
     attemptId,
     setAttemptId,
@@ -71,6 +75,8 @@ export function useAttemptState(
     setConfirmingSkip,
     submitting,
     setSubmitting,
+    saveStatus,
+    setSaveStatus,
     error,
     setError,
     starting,

@@ -42,6 +42,7 @@ export function useResumeAttempt(
         if (!response.ok) throw new Error('Attempt unavailable');
         return (await response.json()) as {
           attemptId?: string;
+          isRetry?: boolean;
           questionIds?: string[];
           questions?: ClientMockQuestion[];
           selections?: Record<string, MockTestAnswer>;
@@ -58,7 +59,7 @@ export function useResumeAttempt(
         }
         if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
           setActiveIds(data.questionIds);
-          setIsRetryAttempt(data.deadlineAtMs === null);
+          setIsRetryAttempt(data.isRetry === true);
         }
         if (data.questions) setAttemptQuestions(data.questions);
         if (data.selections) {

@@ -262,6 +262,8 @@ test('Mock Test ad appears between exam browsing sections and stays off attempts
     'components/mock-tests/player/nat-answer-input.tsx',
     'components/mock-tests/player/option-inputs.tsx',
     'components/mock-tests/player/question-card.tsx',
+    'components/mock-tests/player/retry-delay.ts',
+    'components/mock-tests/player/save-status.tsx',
     'components/mock-tests/player/submit-bar.tsx',
     'components/mock-tests/player/use-answer-saving.ts',
     'components/mock-tests/player/use-attempt-state.ts',
