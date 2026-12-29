@@ -80,10 +80,19 @@
   font-weight: 500;
 }
 
-.facts {
+.facts,
+.jobFacts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-3);
+}
+
+/* Inside the job card, so no second border or surface. */
+.jobFacts {
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.facts {
   margin: var(--space-4) 0;
   padding: var(--space-4);
   background: var(--surface);
@@ -91,13 +100,15 @@
   border-radius: var(--radius-lg, 14px);
 }
 
-.facts dt {
+.facts dt,
+.jobFacts dt {
   font-size: 0.8rem;
   color: var(--muted);
   margin-bottom: 0.2rem;
 }
 
-.facts dd {
+.facts dd,
+.jobFacts dd {
   margin: 0;
   font-weight: 600;
 }

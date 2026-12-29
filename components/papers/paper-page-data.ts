@@ -40,3 +40,25 @@ export function languageName(value: string) {
     ? (new Intl.DisplayNames(['en'], { type: 'language' }).of(value) ?? value)
     : value;
 }
+
+// Only what the job record states; a missing field is left out, never guessed.
+export function jobFacts(
+  job: PublicJobItem & { minAge?: number | null; maxAge?: number | null },
+): [string, string][] {
+  const { minAge, maxAge, vacancies, payLevel, educationRequired } = job;
+  const age =
+    minAge != null && maxAge != null
+      ? `${minAge} to ${maxAge} years`
+      : minAge != null
+        ? `At least ${minAge} years`
+        : maxAge != null
+          ? `Up to ${maxAge} years`
+          : null;
+  const facts: [string, string | null | undefined][] = [
+    ['Vacancies', vacancies?.toLocaleString('en-IN')],
+    ['Age limit', age],
+    ['Pay', payLevel],
+    ['Qualification', educationRequired],
+  ];
+  return facts.filter((fact): fact is [string, string] => Boolean(fact[1]));
+}

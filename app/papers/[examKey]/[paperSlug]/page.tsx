@@ -27,6 +27,7 @@ import {
 import { HistoricalCutoffsCard } from '../../../../components/jobs/historical-cutoffs-card';
 import { JobPapersCard } from '../../../../components/papers/job-papers-card';
 import {
+  jobFacts,
   languageName,
   officialCutoffs,
   pickLinkedJob,
@@ -198,6 +199,14 @@ export default async function PaperDetailPage(props: {
               : 'Last date to apply is not specified.'}
           </p>
           <h2>{jobDisplayName(linked.job)}</h2>
+          <dl className={styles.jobFacts}>
+            {jobFacts(linked.job).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
           <Link
             href={jobPath(linked.job.id, linked.job.slug)}
             className={`button button-auto ${linked.closed ? 'button-secondary' : 'button-primary'}`}

@@ -6,6 +6,7 @@ import PaperDetailPage from '../app/papers/[examKey]/[paperSlug]/page';
 import {
   officialCutoffs,
   languageName,
+  jobFacts,
   pickLinkedJob,
 } from '../components/papers/paper-page-data';
 
@@ -127,4 +128,14 @@ test('the page lists job, cutoff, paper, facts, papers, practice, then ads', asy
 test('language codes read as names', () => {
   assert.equal(languageName('en'), 'English');
   assert.equal(languageName('Hindi, English'), 'Hindi, English');
+});
+
+test('job facts leave out what the record does not state', () => {
+  assert.deepEqual(
+    jobFacts({ vacancies: 1200, minAge: null, maxAge: 30 } as never),
+    [
+      ['Vacancies', '1,200'],
+      ['Age limit', 'Up to 30 years'],
+    ],
+  );
 });
