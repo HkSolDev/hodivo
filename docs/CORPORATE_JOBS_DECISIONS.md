@@ -212,7 +212,10 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - Public corporate reads limit each `cf-connecting-ip` to 120 requests per
   minute; requests without that header (server rendering) are not limited.
 - The sitemap lists `/corporate/jobs`, `/corporate/prepare` and their pages when
-  non-empty, failing open so corporate issues never break the main sitemap.
+  non-empty. A failed jobs or roles request or an expired deadline stops generation
+  so crawlers never receive a partial list. Each job location uses its own
+  `publishedAt` for `lastmod` (the list API now returns it per place): the first
+  save fixes the page content, and the card's date is only its newest city's.
 - Privacy and terms pages cover corporate job tracking, browser-only state,
   country estimate, YouTube player/thumbnails, email updates and AI summaries.
 
@@ -454,3 +457,17 @@ date, so the newest are picked by date then job number. A sitemap page has no
 listed title: it must give a title and a posting date itself, which also keeps
 non-job pages out. It also needs 2,000 characters of text: Cisco's pages are
 shells with no description and a "position filled" notice. Robots rules and the company's own domains still apply.
+
+## 29 December 2026: the AI search picks the employers
+
+The owner asked for AI-led collection with no saved employer list. Each run asks
+the AI (AGY Helium first) who is hiring in the run's cities; code is its tool: it
+confirms each employer on its own website, tells the AI what failed, and asks once
+more. A visited employer is skipped for 3 days, then forgotten. Wikidata and the
+saved list are gone. The AI gets no database or server access, because it reads
+hostile web pages.
+
+A trial that day asked the AI for job links directly: none of 19 checked were
+open. Reading the named employers' job feeds in code gave 9 new jobs, so the AI
+names employers and code reads the jobs. Three days, not
+four, matches the 3-day age limit, so no job ages out between visits.

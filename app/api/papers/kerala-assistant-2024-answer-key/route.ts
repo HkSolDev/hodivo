@@ -1,6 +1,10 @@
+import { refusePaperPdf } from '../../../../components/papers/paper-access';
+
 const source = 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf';
 
 export async function GET(request: Request) {
+  const refusal = await refusePaperPdf(request, { open: false });
+  if (refusal) return refusal;
   try {
     const range = request.headers.get('range');
     const response = await fetch(source, {
@@ -19,7 +23,8 @@ export async function GET(request: Request) {
       const value = response.headers.get(name);
       if (value) headers.set(name, value);
     }
-    headers.set('cache-control', 'public, max-age=3600');
+    headers.set('cache-control', 'private, no-store');
+    headers.set('x-content-type-options', 'nosniff');
     return new Response(response.body, { status: response.status, headers });
   } catch {
     return new Response('PDF unavailable', { status: 502 });

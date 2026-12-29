@@ -10,6 +10,12 @@ export function paperLabel(paper: PublicPaperSummaryItem) {
   return paper.stageOrPaper?.trim() ?? '';
 }
 
+// The one paper per exam that opens without sign-in, and so the only paper
+// page offered to search engines (docs/ADSENSE_REVIEW.md).
+export function openPaperSlug(papers: PublicPaperSummaryItem[]) {
+  return filterPapers(papers)[0]?.slug;
+}
+
 export function filterPapers(
   papers: PublicPaperSummaryItem[],
   year = '',

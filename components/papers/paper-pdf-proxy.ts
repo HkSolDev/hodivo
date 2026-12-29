@@ -1,8 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { PublicPaperDetailItem } from './papers-data';
 
-const R2_HOST = 'files.hodivo.app';
-
 const globalForPdfProxy = globalThis as typeof globalThis & {
   __hodivoPdfProxySecret?: string;
 };
@@ -93,57 +91,95 @@ function computeSignature(targetUrl: string): string {
     .digest('base64url');
 }
 
-export function signPaperPdfProxyUrl(value: unknown): string | null {
+// Our own storage, served by the CDN.
+export const isStoredPdf = (url: string) =>
+  new URL(url).hostname === 'files.hodivo.app';
+
+// The signature also covers whether guests may read the file, so a visitor
+// cannot turn a sign-in link into an open one.
+const signedText = (target: string, open: boolean) =>
+  open ? `open:${target}` : target;
+
+export function signPaperPdfProxyUrl(
+  value: unknown,
+  open = false,
+): string | null {
   const target = isSafeExternalPdfTarget(value);
   if (!target) return null;
   const parsed = new URL(target);
-  if (parsed.hostname.toLowerCase() === R2_HOST) {
-    return null;
-  }
   if (parsed.pathname === '/' && !parsed.search) {
     return null;
   }
-  const sig = computeSignature(target);
-  return `/api/papers/official-pdf?url=${encodeURIComponent(target)}&sig=${encodeURIComponent(sig)}`;
+  const sig = computeSignature(signedText(target, open));
+  return `/api/papers/official-pdf?url=${encodeURIComponent(target)}&sig=${encodeURIComponent(sig)}${open ? '&open=1' : ''}`;
 }
 
 export function verifySignedPaperPdfUrl(
   value: unknown,
   sig: unknown,
+  open = false,
 ): string | null {
   if (typeof sig !== 'string' || !sig) return null;
   const target = isSafeExternalPdfTarget(value);
   if (!target) return null;
-  const expected = computeSignature(target);
+  const expected = computeSignature(signedText(target, open));
   const actualBuf = Buffer.from(sig);
   const expectedBuf = Buffer.from(expected);
   if (actualBuf.length !== expectedBuf.length) return null;
   return timingSafeEqual(actualBuf, expectedBuf) ? target : null;
 }
 
-function resolveSignedReaderUrl(
+// Third-party files are streamed by our PDF route; stored ones stay on the CDN.
+// A sign-in paper's page never carries the file's own address.
+function throughProxy(
   readerUrl: string | null | undefined,
   r2Url: string | null | undefined,
   officialUrl: string | null | undefined,
-): string | null | undefined {
-  const candidate = readerUrl || r2Url || officialUrl;
-  return signPaperPdfProxyUrl(candidate) ?? readerUrl;
+  open: boolean,
+) {
+  // A sign-in paper prefers our stored copy: it is on the CDN and more reliable
+  // than a third-party link.
+  const stored = r2Url && signPaperPdfProxyUrl(r2Url) && isStoredPdf(r2Url);
+  const file = (!open && stored ? r2Url : readerUrl) || r2Url || officialUrl;
+  const signed = signPaperPdfProxyUrl(file, open);
+  const unchanged = { readerUrl, r2Url, officialUrl };
+  // An address we cannot sign must not reach a sign-in page either.
+  if (!file || !signed)
+    return open
+      ? unchanged
+      : { readerUrl: null, r2Url: null, officialUrl: null };
+  if (isStoredPdf(file))
+    return open
+      ? unchanged
+      : { readerUrl: `${signed}&cdn=1`, r2Url: null, officialUrl: null };
+  return open
+    ? { readerUrl: signed, r2Url, officialUrl }
+    : { readerUrl: signed, r2Url: null, officialUrl: null };
 }
 
 export function withSignedPaperReaderUrls(
   paper: PublicPaperDetailItem,
+  open = false,
 ): PublicPaperDetailItem {
+  const question = throughProxy(
+    paper.questionPaperReaderUrl,
+    paper.questionPaperR2Url,
+    paper.questionPaperOfficialUrl,
+    open,
+  );
+  const answer = throughProxy(
+    paper.answerKeyReaderUrl,
+    paper.answerKeyR2Url,
+    paper.answerKeyOfficialUrl,
+    open,
+  );
   return {
     ...paper,
-    questionPaperReaderUrl: resolveSignedReaderUrl(
-      paper.questionPaperReaderUrl,
-      paper.questionPaperR2Url,
-      paper.questionPaperOfficialUrl,
-    ),
-    answerKeyReaderUrl: resolveSignedReaderUrl(
-      paper.answerKeyReaderUrl,
-      paper.answerKeyR2Url,
-      paper.answerKeyOfficialUrl,
-    ),
+    questionPaperReaderUrl: question.readerUrl,
+    questionPaperR2Url: question.r2Url,
+    questionPaperOfficialUrl: question.officialUrl,
+    answerKeyReaderUrl: answer.readerUrl,
+    answerKeyR2Url: answer.r2Url,
+    answerKeyOfficialUrl: answer.officialUrl,
   };
 }

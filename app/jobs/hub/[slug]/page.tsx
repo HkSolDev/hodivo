@@ -4,6 +4,7 @@ import { fetchPublicJobs } from '../../../../components/jobs/catalogue-grid';
 import {
   findJobHub,
   hubBreadcrumbJsonLd,
+  hubListFilters,
   hubMetadata,
   isHubRefined,
   parseHubRefineParams,
@@ -33,18 +34,13 @@ export async function generateMetadata(props: {
   const refine = parseHubRefineParams(hub, rawParams);
   const listing =
     page !== null
-      ? await fetchPublicJobs(page, {
-          ...hub.filters,
-          qualification: refine.qualification,
-          sort: refine.sort,
-          status: 'open',
-        })
+      ? await fetchPublicJobs(page, hubListFilters(hub, refine))
       : null;
 
   return hubMetadata(
     hub,
     page,
-    listing?.pagination.totalItems ?? 0,
+    listing?.pagination.totalItems ?? null,
     process.env.SITE_URL,
     new Date(),
     isHubRefined(hub, refine),

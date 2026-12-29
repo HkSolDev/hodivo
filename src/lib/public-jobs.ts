@@ -139,6 +139,8 @@ export function listPublicJobs(
       const select = {
         ...publicFields,
         examKey: true,
+        reviewedAt: true,
+        publishedAt: true,
       } as const;
       const posts = await (async () => {
         if (!useRankedFeed || !trendingScores?.size) {
@@ -192,9 +194,11 @@ export function listPublicJobs(
             ? reviewed.employment_type.trim()
             : null;
         const locations = normalizeJobLocations(reviewed?.locations);
-        const item = listJobPresentation(post);
+        const { reviewedAt, publishedAt, ...item } = listJobPresentation(post);
         return {
           ...item,
+          // Sitemap lastmod: last content review, else first publication.
+          lastUpdatedAt: (reviewedAt ?? publishedAt)?.toISOString() ?? null,
           appointmentType,
           locations,
           ...(filters?.sort === 'popular'

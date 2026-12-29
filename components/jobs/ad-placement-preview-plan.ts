@@ -2,7 +2,7 @@ export type AdPreviewPlacement = 'sidebar' | 'inline' | 'bottom';
 export type HomeFeedColumnType = 'job' | 'result' | 'admit-card';
 
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
-const MAX_HOME_FEED_ADS_PER_COLUMN = 3;
+const HOME_FEED_AD_EVERY = 4;
 const MAX_EXAM_UPDATES_ADS = 3;
 
 export function isLocalAdPreviewEnabled({
@@ -45,33 +45,28 @@ export function planHomeFeedAdPreview(
 ): {
   communityIndex: number | null;
   adIndices: Set<number>;
-  googleAdIndices: Set<number>;
   affiliateIndices: Set<number>;
 } {
   const adIndices = new Set<number>();
-  const googleAdIndices = new Set<number>();
   const affiliateIndices = new Set<number>();
-  const communityIndex = pageType === 'admit-card' && itemCount > 3 ? 3 : null;
+  // Sits before the first ad slot so the two never share a position.
+  const communityIndex = pageType === 'admit-card' && itemCount > 2 ? 2 : null;
 
-  if (itemCount < 6) {
-    return { communityIndex, adIndices, googleAdIndices, affiliateIndices };
-  }
-
-  const firstAd = pageType === 'job' ? 3 : 2;
-  const firstAffiliate = pageType === 'result' ? 3 : 8;
-
+  // All Hodivo Direct and uncapped: AdSense is not approved yet, and slots
+  // are fixed multiples so loading more rows never moves an earlier one.
   for (
-    let idx = firstAd;
-    idx < itemCount && adIndices.size < MAX_HOME_FEED_ADS_PER_COLUMN;
-    idx += 5
+    let idx = HOME_FEED_AD_EVERY - 1;
+    idx < itemCount;
+    idx += HOME_FEED_AD_EVERY
   ) {
-    // Use the slot order so loading more rows preserves earlier assignments.
-    if (adIndices.size % 2 === (pageType === 'result' ? 1 : 0)) {
-      googleAdIndices.add(idx);
-    }
     adIndices.add(idx);
   }
 
+  if (itemCount < 6) {
+    return { communityIndex, adIndices, affiliateIndices };
+  }
+
+  const firstAffiliate = pageType === 'result' ? 3 : 8;
   for (let idx = firstAffiliate; idx < itemCount; idx += idx === 3 ? 11 : 12) {
     let freeIndex = idx;
     while (adIndices.has(freeIndex) || freeIndex === communityIndex) {
@@ -80,7 +75,7 @@ export function planHomeFeedAdPreview(
     if (freeIndex < itemCount) affiliateIndices.add(freeIndex);
   }
 
-  return { communityIndex, adIndices, googleAdIndices, affiliateIndices };
+  return { communityIndex, adIndices, affiliateIndices };
 }
 
 export function planExamUpdatesAdPreview(itemCount: number): {

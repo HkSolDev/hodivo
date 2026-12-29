@@ -80,26 +80,36 @@
   font-weight: 500;
 }
 
-.facts {
+.section > h2 {
+  margin: 0 0 var(--space-3);
+}
+
+.figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: var(--space-3);
-  margin: var(--space-4) 0;
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 14px);
-}
-
-.facts dt {
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin-bottom: 0.2rem;
-}
-
-.facts dd {
+  width: 100%;
   margin: 0;
+  padding: var(--space-1) 0;
+  text-align: center;
+}
+
+/* Value above its label, while the markup keeps term before description. */
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.figures dd {
+  margin: 0;
+  font-size: 1.0625rem;
   font-weight: 600;
+}
+
+.figures dt {
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 
 .tabs {
@@ -253,6 +263,29 @@
 
 .section {
   margin-top: var(--space-5);
+}
+
+.jobCard {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.jobCard h2,
+.jobCard p {
+  margin: 0;
+}
+
+.jobCard h2 {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.cutoffs {
+  margin-bottom: var(--space-5);
 }
 
 .questionList {

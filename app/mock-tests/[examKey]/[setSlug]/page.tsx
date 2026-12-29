@@ -20,32 +20,7 @@ import { MockTestPractice } from '../../../../components/mock-tests/mock-test-pr
 import { evaluateMockTestSetEligibility } from '../../../../lib/seo-registry';
 import styles from '../../../../components/mock-tests/mock-tests.module.css';
 import paperStyles from '../../../../components/papers/papers.module.css';
-
-async function isSignedIn(): Promise<boolean> {
-  const cookie = (await headers()).get('cookie');
-  if (!cookie) return false;
-  try {
-    const backend = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-    const response = await fetch(`${backend}/api/auth/get-session`, {
-      headers: { cookie },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
-    const session: unknown = response.ok ? await response.json() : null;
-    return (
-      !!session &&
-      typeof session === 'object' &&
-      'user' in session &&
-      !!session.user &&
-      typeof session.user === 'object' &&
-      'id' in session.user &&
-      typeof session.user.id === 'string'
-    );
-  } catch {
-    return false;
-  }
-}
+import { hasSession } from '@/lib/auth/server-session';
 
 function formatDurationMinutes(
   seconds: number | null | undefined,
@@ -105,7 +80,7 @@ export default async function MockTestPracticePage(props: {
     notFound();
   }
 
-  const signedIn = await isSignedIn();
+  const signedIn = await hasSession(await headers());
   if (!signedIn) {
     const nextPath = `/mock-tests/${encodeURIComponent(examKey)}/${encodeURIComponent(setSlug)}`;
     const resumePath = initialAttemptId

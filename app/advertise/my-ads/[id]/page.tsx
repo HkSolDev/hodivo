@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import {
   fetchSignedInEmail,
-  readOptionalCookie,
+  readOptionalHeaders,
 } from '@/lib/advertise/session-email';
 import styles from '../../advertise.module.css';
 import { CampaignDetail } from './campaign-detail';
@@ -23,7 +23,7 @@ export default async function CampaignDetailPage({
 }) {
   const { id } = await params;
   const prefillEmail = await fetchSignedInEmail(
-    await readOptionalCookie(headers),
+    await readOptionalHeaders(headers),
   );
   return (
     <div className={styles.page}>

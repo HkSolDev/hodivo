@@ -228,7 +228,11 @@ test('fetchSignedInEmail skips fetch when cookie is missing and returns undefine
   assert.equal(fetchCalls, 0);
 
   assert.equal(
-    await fetchSignedInEmail('sid=abc', 'http://127.0.0.1:8081', countingFetch),
+    await fetchSignedInEmail(
+      new Headers({ cookie: 'sid=abc' }),
+      'http://127.0.0.1:8081',
+      countingFetch,
+    ),
     'user@hodivo.app',
   );
   assert.equal(fetchCalls, 1);
@@ -236,7 +240,11 @@ test('fetchSignedInEmail skips fetch when cookie is missing and returns undefine
   const nonOkFetch: typeof fetch = async () =>
     new Response('unauthorized', { status: 401 });
   assert.equal(
-    await fetchSignedInEmail('sid=abc', 'http://127.0.0.1:8081', nonOkFetch),
+    await fetchSignedInEmail(
+      new Headers({ cookie: 'sid=abc' }),
+      'http://127.0.0.1:8081',
+      nonOkFetch,
+    ),
     undefined,
   );
 
@@ -244,7 +252,11 @@ test('fetchSignedInEmail skips fetch when cookie is missing and returns undefine
     throw new Error('network down');
   };
   assert.equal(
-    await fetchSignedInEmail('sid=abc', 'http://127.0.0.1:8081', throwingFetch),
+    await fetchSignedInEmail(
+      new Headers({ cookie: 'sid=abc' }),
+      'http://127.0.0.1:8081',
+      throwingFetch,
+    ),
     undefined,
   );
 });

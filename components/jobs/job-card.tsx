@@ -11,6 +11,7 @@ import {
   jobDeadlineUrgency,
   jobPath,
   jobDisplayName,
+  vacancyLabel,
 } from './job-sharing';
 import { listJobName } from './list-job-name';
 import { DepartmentLogo } from '../layout/department-logo';
@@ -29,6 +30,7 @@ export interface PublicJobItem {
   visitorCount?: number | null;
   visitorMetric?: 'views';
   popularityRank?: number;
+  lastUpdatedAt?: string | null;
   applicationLastDate: string | null;
   educationRequired: string | null;
   minEducationLevel?: string | null;
@@ -38,7 +40,7 @@ export interface PublicJobItem {
   };
 }
 
-function formatDate(raw: string | null): string | null {
+export function formatJobDate(raw: string | null): string | null {
   if (!raw) return null;
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return null;
@@ -88,12 +90,11 @@ export function JobCard({
     </p>
   );
   const visitors = job.visitorCount ?? 0;
-  const applyBy = formatDate(job.applicationLastDate);
+  const applyBy = formatJobDate(job.applicationLastDate);
   const detailHref = jobPath(job.id, job.slug);
   const vacancies = job.vacancies != null && (
     <span className={styles.vacancyPill} data-job-vacancies>
-      {job.vacancies.toLocaleString('en-IN')}{' '}
-      {job.vacancies === 1 ? 'vacancy' : 'vacancies'}
+      {vacancyLabel(job.vacancies)}
     </span>
   );
   const visitorCount = !compact &&

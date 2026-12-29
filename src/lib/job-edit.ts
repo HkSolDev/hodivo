@@ -179,6 +179,11 @@ export async function editJob(
       return { ...result, version: jobVersion(updated, updatedSource) };
     },
     // Two edits of one job cannot both pass the version check.
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    // A shared link edit writes each sibling job, which can pass the 5 s default.
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      maxWait: 15_000,
+      timeout: 30_000,
+    },
   );
 }

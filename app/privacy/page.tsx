@@ -137,6 +137,19 @@ export default function PrivacyPage() {
             visits to Hodivo or other websites.
           </p>
           <p className={styles.body}>
+            When ads load, Google and its partners may read your IP address and
+            use web beacons (small invisible images or scripts) along with
+            cookies to show and measure ads. Read{' '}
+            <a
+              href="https://policies.google.com/technologies/partner-sites"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              how Google uses this information
+            </a>
+            .
+          </p>
+          <p className={styles.body}>
             You can opt out of personalized advertising by visiting{' '}
             <a
               href="https://adssettings.google.com"

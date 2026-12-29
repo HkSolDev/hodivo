@@ -22,6 +22,27 @@ Every new valuable public Hodivo feature must be designed for organic search dis
 | Automatic Lifecycle Hook | `src/lib/notify-jobs-revalidation.ts` | Revalidates Next.js ISR + `/sitemap.xml` and dispatches IndexNow URLs automatically after job, paper, and mock-test mutations.                                            |
 | Controlled Backfill CLI  | `scripts/submit-indexnow-backfill.ts` | Dry-run by default; `--execute` submits all eligible URLs from `https://hodivo.app/sitemap.xml` to IndexNow.                                                              |
 
+### Sitemap failures and `lastmod` (28 December 2026)
+
+**What was wrong.** A failed API call dropped its whole section, and `/sitemap.xml` still returned `200`. No page had a `lastmod`.
+
+**What it does now.**
+
+- A failed request, a malformed list or unusable pagination fails the whole sitemap (`500`), as the jobs fetch already did. Crawlers retry a `500`; they cannot tell that a `200` is missing pages.
+- One invalid record is skipped, and an empty list is fine, so one bad slug cannot take the sitemap down.
+- `lastmod` appears only where a stored date is trustworthy:
+
+| Pages                          | Date used                 | Why                                                                                            |
+| ------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------- |
+| Paper details                  | `updatedAt`               | The importer writes nothing when a paper is unchanged.                                         |
+| Exam update details            | `publishedAt`             | `updatedAt` also moves on re-import and replica sync. Later edits are therefore not reflected. |
+| Corporate job details          | that city's `publishedAt` | Content is fixed at first save.                                                                |
+| Government jobs and all others | none                      | `Post` has no modification date.                                                               |
+
+**Known limit.** Corporate collection has a 10 second overall deadline (5 seconds per request). Passing it now fails the whole sitemap, so a much larger corporate catalogue needs a longer limit or a split sitemap.
+
+**Tests.** `tests/sitemap-sections.test.ts`.
+
 ## Environment Variables
 
 Set these in **primary frontend (`hodivo.app` — Cloud Run `hodivo-frontend-preview` & Vercel `hodivo-main` Production)**, **`aptus-api` (Coolify)**, and **`hodivo-sync-worker` (Coolify)** (keep `INDEXNOW_ENABLED=false` on Vercel Preview/Development, Coolify fallback `aptus-frontend`, and non-production API previews):
@@ -81,7 +102,7 @@ Private mock-test attempts copy to the replica for signed-in history and resume.
 ### Individual Mock-Test Public Discovery vs Private Execution
 
 - `/mock-tests/[examKey]/[setSlug]` renders a **public, server-rendered landing page** for anonymous visitors and search crawlers (exam name, title, year, stage, question count, duration, marking scheme, sections, key topics, `BreadcrumbList` + `LearningResource` JSON-LD, and links to `/mock-tests/[examKey]` and `/papers/[examKey]`).
-- `evaluateMockTestSetEligibility()` in `lib/seo-registry.ts` (`MIN_SUBSTANTIAL_PRACTICE_QUESTIONS = 5`) is the single source of truth shared by `generateMetadata` and `app/sitemap.ts`: published paper sets (`kind === 'paper'`, `questionCount > 0`) and substantial section/topic sets (`questionCount >= 5`) are `index, follow` and included in `/sitemap.xml` and IndexNow; thin/empty sets use `noindex, follow`.
+- `evaluateMockTestSetEligibility()` in `lib/seo-registry.ts` is the single source of truth shared by `generateMetadata` and `app/sitemap.ts`: every set page asks for sign-in, so all sets are `noindex, follow` and left out of `/sitemap.xml`. `/mock-tests` and `/mock-tests/[examKey]` stay indexed.
 - Interactive test execution (`MockTestPractice`), attempts, and personal reviews remain **session-gated** behind authentication, and deep session subpaths (`/mock-tests/[examKey]/[setSlug]/...`) are blocked from IndexNow and indexing.
 
 ### Mandatory Engineering Rule for Future Public Features
@@ -122,3 +143,26 @@ Published detail pages and related recruitment links remain available at any age
   - Total eligible URLs: **634** (`0` rejected) — `/jobs`: 225, `/papers`: 194, `/mock-tests`: 140 (6 hubs, 18 papers, 27 sections, 89 topics), `/exam-updates`: 68, `/typing`: 2, `/tools`: 1, static pages (`/`, `/how-it-works`, `/privacy`, `/terms`): 4.
   - Controlled `--execute` backfill result: `status: "accepted"`, `submittedCount: 634`, `rejectedCount: 0`, `httpStatus: 200`.
 - **Remaining Manual Check:** DNS `google-site-verification` TXT is present for `hodivo.app`, and `/sitemap.xml` is declared in `/robots.txt`; confirm sitemap fetch status inside Google Search Console and Bing Webmaster Tools web UIs (API credentials are not stored locally, and `/BingSiteAuth.xml` returns `404`).
+
+## Job lastmod and site structured data
+
+**Why.** Government job URLs in the sitemap had no `lastmod`, so search engines
+could not tell which jobs had changed. The home page and exam update pages did
+not say in machine-readable form who publishes them or what the page is.
+
+| Surface                                      | Source                                      | Why this choice                                                                           |
+| -------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET /api/jobs` items, field `lastUpdatedAt` | `reviewedAt`, else `publishedAt`, else null | Dates the database already holds; no schema change                                        |
+| Sitemap `/jobs/<slug>` `lastmod`             | `lastUpdatedAt`; omitted when missing       | A wrong date makes crawlers ignore `lastmod`. `/jobs/closed` and hubs have no single date |
+| Home page JSON-LD                            | `Organization`, `WebSite`                   | Names the site and its own social accounts                                                |
+| Exam update page JSON-LD                     | `Article`, no `dateModified`                | `updatedAt` also moves on re-imports and replica sync                                     |
+
+A re-import counts as a review, so it moves `lastUpdatedAt` even if no text changed.
+
+**Not changed, and why.**
+
+- Government `JobPosting` already existed. It needs the official posted date and a
+  location. On 2026-12-29, 48 of 459 open jobs had no posted date and 5 more had
+  no location. The day Hodivo added a job is not used: Google would read it as
+  the day the job was posted. Fill the real date from the official notice.
+- Corporate job pages already had `lastmod` and `JobPosting`.

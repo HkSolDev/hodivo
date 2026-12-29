@@ -12,13 +12,26 @@ and fill gaps; they cannot rename a job, replace a link or clear a value.
 | `src/lib/job-edit.ts`            | Read, compare, write and sync                                 |
 | `scripts/admin-job-edit.test.ts` | Tests                                                         |
 
+## Going live
+
+A merge to `main` deploys, so do the first two steps before merging.
+
+1. Apply the migration to **both** Neon and `slave-db`. It only replaces a
+   trigger, so the old code keeps working with it. Without it nothing errors,
+   but cached job lists can show an old title until midnight India time.
+2. On the server, set `JOB_EDIT_TOKEN` in `.env.ec2` and add the
+   `JOB_EDIT_TOKEN` line to `/opt/hodivo/docker-compose.prod.yml` by hand: the
+   deploy does not copy that file. Until then the route answers `503`.
+3. Merge, wait for the deploy, then send a dry run.
+
 ## Request
 
 `PATCH /api/admin/jobs/:slug`, `Authorization: Bearer <JOB_EDIT_TOKEN>`.
 
 The token is its own secret (`JOB_EDIT_TOKEN` or `JOB_EDIT_TOKEN_FILE`), same
 format as `INGEST_TOKEN`. `INGEST_TOKEN` is not accepted. Unset means `503`;
-wrong or missing means `401`. The same value as `INGEST_TOKEN` counts as unset.
+wrong or missing means `401`. The same value as `INGEST_TOKEN` is refused with
+`503`.
 
 ```json
 {

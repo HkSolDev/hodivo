@@ -5,10 +5,10 @@ import { SignInDialog } from '../auth/sign-in-dialog';
 import { useWorkspace } from '../providers/workspace-provider';
 import {
   answerKeyStatusLabel,
-  safePaperPdfUrl,
+  paperReaderPdfUrl,
   type PublicPaperDetailItem,
 } from './papers-data';
-import { PdfCanvasViewer } from './pdf-canvas-viewer';
+import { PaperViewer } from './paper-viewer';
 import styles from './papers.module.css';
 
 type PaperTab = 'question' | 'answer';
@@ -44,15 +44,20 @@ export function PaperReaderTabs({
   );
   const dialog = useRef<HTMLDialogElement>(null);
   const { accountName, sessionChecked } = useWorkspace();
+  // Sign-in papers carry only our own PDF route, which is a relative address.
   const hasQuestionPaper = Boolean(
-    safePaperPdfUrl(paper.questionPaperReaderUrl) ||
-    safePaperPdfUrl(paper.questionPaperR2Url) ||
-    safePaperPdfUrl(paper.questionPaperOfficialUrl),
+    paperReaderPdfUrl(
+      paper.questionPaperReaderUrl,
+      paper.questionPaperR2Url,
+      paper.questionPaperOfficialUrl ?? null,
+    ),
   );
   const hasAnswerKey = Boolean(
-    safePaperPdfUrl(paper.answerKeyReaderUrl) ||
-    safePaperPdfUrl(paper.answerKeyR2Url) ||
-    safePaperPdfUrl(paper.answerKeyOfficialUrl),
+    paperReaderPdfUrl(
+      paper.answerKeyReaderUrl,
+      paper.answerKeyR2Url,
+      paper.answerKeyOfficialUrl ?? null,
+    ),
   );
   if (!hasQuestionPaper && !hasAnswerKey) return null;
 
@@ -119,7 +124,7 @@ export function PaperReaderTabs({
           )}
         </div>
       ) : activeTab === 'question' ? (
-        <PdfCanvasViewer
+        <PaperViewer
           key="question"
           inlineOnly
           showDownload={false}
@@ -130,7 +135,7 @@ export function PaperReaderTabs({
           label={`${paper.title} question paper`}
         />
       ) : (
-        <PdfCanvasViewer
+        <PaperViewer
           key="answer"
           inlineOnly
           showDownload={false}

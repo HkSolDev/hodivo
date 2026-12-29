@@ -5,13 +5,13 @@ Call these from the website as `/api/corporate/...` (locally the API is also on
 
 ## Public, no sign-in
 
-| Page     | Address                          | Returns                                                   |
-| -------- | -------------------------------- | --------------------------------------------------------- |
-| All jobs | `GET /api/corporate/jobs`        | `data` (cards, each with `places`), `pagination`          |
-| All jobs | `GET /api/corporate/filters`     | `fields` and `places` that currently have jobs            |
-| Job      | `GET /api/corporate/jobs/:slug`  | `job`, `otherPlaces`, `similar`, `fromCompany`, `prepare` |
-| Prepare  | `GET /api/corporate/roles`       | `roles` with stage and job counts                         |
-| Role     | `GET /api/corporate/roles/:slug` | `stages` (videos, reading links), `jobs`                  |
+| Page     | Address                          | Returns                                                                        |
+| -------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| All jobs | `GET /api/corporate/jobs`        | `data` (cards, each with `places` and each city's `publishedAt`), `pagination` |
+| All jobs | `GET /api/corporate/filters`     | `fields` and `places` that currently have jobs                                 |
+| Job      | `GET /api/corporate/jobs/:slug`  | `job`, `otherPlaces`, `similar`, `fromCompany`, `prepare`                      |
+| Prepare  | `GET /api/corporate/roles`       | `roles` with stage and job counts                                              |
+| Role     | `GET /api/corporate/roles/:slug` | `stages` (videos, reading links), `jobs`                                       |
 
 List filters, all optional: `q` (title, company, role or skill), `field`,
 `country` (two letters), `city`, `workMode` (`remote`, `hybrid`, `onsite`, or

@@ -1,3 +1,4 @@
+import { emptyCatalogues } from './helpers/sitemap-fixtures.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -129,7 +130,6 @@ const backend = createServer((request, response) => {
     return send({ counts: { [job.id]: 12 } });
   if (url.pathname === '/api/jobs/example-job/exam-updates')
     return send({ items: [city] });
-  if (url.pathname === '/api/papers') return send({ hubs: [] });
   if (url.pathname === '/api/exam-updates') {
     queries.push(url);
     if (url.searchParams.get('limit') === '100') {
@@ -179,6 +179,8 @@ const backend = createServer((request, response) => {
     (item) => url.pathname === `/api/exam-updates/${item.slug}`,
   );
   if (update) return send(update);
+  if (emptyCatalogues.has(url.pathname))
+    return send(emptyCatalogues.get(url.pathname));
   return send({ error: 'Not Found' }, 404);
 });
 let next: NextServerHandle;

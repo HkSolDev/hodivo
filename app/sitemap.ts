@@ -12,19 +12,23 @@ import {
   jobShareUrl,
   trustedPublicOrigin,
 } from '../components/jobs/job-sharing';
-import { JOB_HUBS, hubPath, jobMatchesHub } from '../components/jobs/job-hubs';
-import type {
-  PaperHubResponse,
-  PaperHubSummaryItem,
+import { JOB_HUBS, hubListFilters, hubPath } from '../components/jobs/job-hubs';
+import { jobSearchParams } from '@/frontend/public-job-filters';
+import {
+  isValidPaperSlugSegment,
+  type PaperHubResponse,
+  type PaperHubSummaryItem,
 } from '../components/papers/papers-data';
 import {
   fetchExamUpdates,
   isValidExamUpdateSlug,
 } from '../components/exam-updates/exam-updates-data';
+import { openPaperSlug } from '../components/papers/paper-hub-order';
 
 const SITEMAP_PAGE_SIZE = 100;
 const SITEMAP_MAX_PAGES = 100;
 const SITEMAP_PAGE_BATCH = 3;
+const MOCK_EXAM_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE_PREFIX_PATTERN = /^(\d{4}-\d{2}-\d{2})/;
 
 const indiaFormatter = new Intl.DateTimeFormat('en-CA', {
@@ -72,6 +76,8 @@ export function buildSitemapEntries(
   options: {
     origin?: string;
     now?: Date;
+    modifiedByPath?: ReadonlyMap<string, string>;
+    hubSlugs?: string[];
     paperHubs?: PaperHubSummaryItem[];
     paperPaths?: string[];
     examUpdatePaths?: string[];
@@ -87,6 +93,7 @@ export function buildSitemapEntries(
       fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
     }) ?? DEFAULT_PRODUCTION_ORIGIN;
   const now = options.now ?? new Date();
+  const modifiedByPath = new Map(options.modifiedByPath);
 
   const staticEntries: MetadataRoute.Sitemap = [
     { url: new URL('/', baseOrigin).href },
@@ -119,18 +126,20 @@ export function buildSitemapEntries(
     if (!seenUrls.has(url)) {
       seenUrls.add(url);
       jobUrls.push(url);
+      // Only a stored date: a made-up or build-time one teaches crawlers to
+      // ignore lastmod on every page.
+      if (typeof job.lastUpdatedAt === 'string') {
+        modifiedByPath.set(new URL(url).pathname, job.lastUpdatedAt);
+      }
     }
   }
 
   const hubUrls: string[] = [];
-  if (eligibleJobs.length > 0) {
-    for (const hub of JOB_HUBS) {
-      if (!eligibleJobs.some((job) => jobMatchesHub(job, hub))) continue;
-      const url = new URL(hubPath(hub.slug), baseOrigin).href;
-      if (!seenUrls.has(url)) {
-        seenUrls.add(url);
-        hubUrls.push(url);
-      }
+  for (const slug of options.hubSlugs ?? []) {
+    const url = new URL(hubPath(slug), baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      hubUrls.push(url);
     }
   }
 
@@ -191,7 +200,7 @@ export function buildSitemapEntries(
 
   const mockTestUrls: string[] = [];
   for (const examKey of options.mockTestExamKeys ?? []) {
-    if (!examKey || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(examKey)) continue;
+    if (!examKey || !MOCK_EXAM_KEY.test(examKey)) continue;
     const url = new URL(`/mock-tests/${examKey}`, baseOrigin).href;
     if (!seenUrls.has(url)) {
       seenUrls.add(url);
@@ -208,15 +217,23 @@ export function buildSitemapEntries(
   }
   mockTestUrls.sort((a, b) => a.localeCompare(b));
 
+  // A wrong date teaches crawlers to ignore lastmod, so omit it when unsure.
+  function detailEntry(url: string): MetadataRoute.Sitemap[number] {
+    const date = modifiedByPath.get(new URL(url).pathname);
+    return typeof date === 'string' && Number.isFinite(Date.parse(date))
+      ? { url, lastModified: date }
+      : { url };
+  }
+
   return [
     ...staticEntries,
     ...hubUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
     ...mockTestUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
-    ...paperUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
-    ...examUpdateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
-    ...corporateUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...paperUrls.map(detailEntry),
+    ...examUpdateUrls.map(detailEntry),
+    ...corporateUrls.map(detailEntry),
     ...prepUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
-    ...jobUrls.map((url): MetadataRoute.Sitemap[number] => ({ url })),
+    ...jobUrls.map(detailEntry),
   ];
 }
 
@@ -247,6 +264,7 @@ async function fetchSitemapJobsPage(
 async function collectExamUpdatePaths(
   backendUrl: string,
   fetchImpl: typeof fetch,
+  modifiedByPath: Map<string, string>,
 ): Promise<string[]> {
   const paths: string[] = [];
   let cursor: string | undefined;
@@ -256,12 +274,17 @@ async function collectExamUpdatePaths(
       fetchImpl,
       backendUrl,
     );
-    if (!result) break;
+    if (!result) throw new Error('Sitemap failed to load exam updates.');
     for (const update of result.items) {
-      if (isValidExamUpdateSlug(update.slug))
-        paths.push(`/exam-updates/${update.slug}`);
+      if (!isValidExamUpdateSlug(update.slug)) continue;
+      const path = `/exam-updates/${update.slug}`;
+      paths.push(path);
+      // Not updatedAt: re-imports and replica sync bump it with no content change.
+      if (update.publishedAt) modifiedByPath.set(path, update.publishedAt);
     }
-    if (!result.nextCursor || result.nextCursor === cursor) break;
+    if (!result.nextCursor) break;
+    if (result.nextCursor === cursor || page + 1 === SITEMAP_MAX_PAGES)
+      throw new Error('Incomplete exam update pagination.');
     cursor = result.nextCursor;
   }
   if (paths.length > 0) paths.unshift('/exam-updates');
@@ -312,139 +335,132 @@ export async function generateSitemap(
     for (const entry of pages) allJobs.push(...entry.data);
   }
 
-  let paperHubs: PaperHubSummaryItem[] = [];
-  const paperPaths: string[] = [];
-  try {
-    const hubsRes = await fetchImpl(`${backendUrl}/api/papers`, {
+  // Throws rather than skips: a 500 gets retried by crawlers, while a 200 that
+  // is missing a section looks complete. One bad record is still only skipped.
+  async function fetchCatalogue(path: string, goneBody?: object) {
+    const response = await fetchImpl(backendUrl + path, {
       next: { revalidate: 3600 },
     });
-    if (hubsRes.ok) {
-      const hubsBody = (await hubsRes.json()) as {
-        hubs?: PaperHubSummaryItem[];
-      };
-      paperHubs = Array.isArray(hubsBody.hubs)
-        ? hubsBody.hubs.filter((h) => h.paperCount > 0)
-        : [];
-      for (const hub of paperHubs) {
-        const hubRes = await fetchImpl(
-          `${backendUrl}/api/papers/${encodeURIComponent(hub.examKey)}`,
-          { next: { revalidate: 3600 } },
-        );
-        if (!hubRes.ok) continue;
-        const hubBody = (await hubRes.json()) as PaperHubResponse;
-        for (const paper of hubBody.papers ?? []) {
-          paperPaths.push(`/papers/${paper.examKey}/${paper.slug}`);
-        }
-      }
+    // An exam removed since its list was read is gone, not an outage.
+    if (response.status === 404 && goneBody)
+      return goneBody as Record<string, unknown>;
+    if (!response.ok)
+      throw new Error(
+        `Sitemap upstream ${path} failed with status ${response.status}`,
+      );
+    return response.json() as Promise<Record<string, unknown>>;
+  }
+
+  const modifiedByPath = new Map<string, string>();
+  const paperHubs: PaperHubSummaryItem[] = [];
+  const paperPaths: string[] = [];
+  const { hubs } = await fetchCatalogue('/api/papers');
+  if (!Array.isArray(hubs)) throw new Error('Invalid paper hubs.');
+  for (const hub of hubs) {
+    if (
+      typeof hub?.examKey !== 'string' ||
+      !isValidPaperSlugSegment(hub.examKey) ||
+      !Number.isInteger(hub.paperCount) ||
+      hub.paperCount <= 0
+    )
+      continue;
+    paperHubs.push(hub);
+    const { papers } = await fetchCatalogue(`/api/papers/${hub.examKey}`, {
+      papers: [],
+    });
+    if (!Array.isArray(papers)) throw new Error('Invalid paper list.');
+    const valid = (papers as PaperHubResponse['papers']).filter(
+      (paper) =>
+        paper?.examKey === hub.examKey &&
+        typeof paper.slug === 'string' &&
+        isValidPaperSlugSegment(paper.slug),
+    );
+    // Only the open paper is indexable; the others ask for sign-in.
+    const slug = openPaperSlug(valid);
+    const open = valid.find((paper) => paper.slug === slug);
+    if (open) {
+      const path = `/papers/${open.examKey}/${open.slug}`;
+      paperPaths.push(path);
+      if (open.updatedAt) modifiedByPath.set(path, open.updatedAt);
     }
-  } catch {
-    // Papers API may not be deployed yet; keep jobs sitemap healthy.
   }
 
   const mockTestExamKeys: string[] = [];
   const mockTestSetPaths: string[] = [];
-  try {
-    const mockRes = await fetchImpl(`${backendUrl}/api/mock-tests`, {
-      next: { revalidate: 3600 },
+  const { exams } = await fetchCatalogue('/api/mock-tests');
+  if (!Array.isArray(exams)) throw new Error('Invalid mock test exams.');
+  for (const exam of exams) {
+    if (typeof exam?.examKey !== 'string') continue;
+    const examKey = exam.examKey.trim();
+    if (
+      !MOCK_EXAM_KEY.test(examKey) ||
+      (typeof exam.questionCount === 'number' && exam.questionCount <= 0)
+    )
+      continue;
+    mockTestExamKeys.push(examKey);
+    const body = await fetchCatalogue(`/api/mock-tests/${examKey}`, {
+      sourcePapers: [],
+      sections: [],
+      topics: [],
     });
-    if (mockRes.ok) {
-      const mockBody = (await mockRes.json()) as {
-        exams?: Array<{ examKey?: string; questionCount?: number }>;
-      };
-      for (const exam of mockBody.exams ?? []) {
+    for (const [kind, sets] of [
+      ['paper', body.sourcePapers ?? body.paperSets],
+      ['section', body.sections ?? body.sectionSets],
+      ['topic', body.topics ?? body.topicSets],
+    ] as const) {
+      if (!Array.isArray(sets))
+        throw new Error(`Invalid mock test ${kind} sets.`);
+      for (const set of sets) {
+        if (typeof set?.setSlug !== 'string') continue;
+        const setSlug = set.setSlug.trim();
+        const questionCount = set.questionCount ?? (kind === 'paper' ? 1 : 0);
         if (
-          typeof exam.examKey === 'string' &&
-          exam.examKey.trim() &&
-          (typeof exam.questionCount !== 'number' || exam.questionCount > 0)
-        ) {
-          const examKey = exam.examKey.trim();
-          mockTestExamKeys.push(examKey);
-          try {
-            const examRes = await fetchImpl(
-              `${backendUrl}/api/mock-tests/${encodeURIComponent(examKey)}`,
-              { next: { revalidate: 3600 } },
-            );
-            if (!examRes.ok) continue;
-            const examBody = (await examRes.json()) as {
-              sourcePapers?: Array<{
-                setSlug?: string;
-                questionCount?: number;
-              }>;
-              sections?: Array<{ setSlug?: string; questionCount?: number }>;
-              topics?: Array<{ setSlug?: string; questionCount?: number }>;
-              paperSets?: Array<{ setSlug?: string; questionCount?: number }>;
-              sectionSets?: Array<{ setSlug?: string; questionCount?: number }>;
-              topicSets?: Array<{ setSlug?: string; questionCount?: number }>;
-            };
-            const paperItems =
-              examBody.sourcePapers ?? examBody.paperSets ?? [];
-            const sectionItems =
-              examBody.sections ?? examBody.sectionSets ?? [];
-            const topicItems = examBody.topics ?? examBody.topicSets ?? [];
-            for (const set of paperItems) {
-              if (
-                typeof set.setSlug === 'string' &&
-                set.setSlug.trim() &&
-                evaluateMockTestSetEligibility({
-                  kind: 'paper',
-                  questionCount: set.questionCount ?? 1,
-                  setSlug: set.setSlug.trim(),
-                }).inSitemap
-              ) {
-                mockTestSetPaths.push(
-                  `/mock-tests/${examKey}/${set.setSlug.trim()}`,
-                );
-              }
-            }
-            for (const set of sectionItems) {
-              if (
-                typeof set.setSlug === 'string' &&
-                set.setSlug.trim() &&
-                evaluateMockTestSetEligibility({
-                  kind: 'section',
-                  questionCount: set.questionCount ?? 0,
-                  setSlug: set.setSlug.trim(),
-                }).inSitemap
-              ) {
-                mockTestSetPaths.push(
-                  `/mock-tests/${examKey}/${set.setSlug.trim()}`,
-                );
-              }
-            }
-            for (const set of topicItems) {
-              if (
-                typeof set.setSlug === 'string' &&
-                set.setSlug.trim() &&
-                evaluateMockTestSetEligibility({
-                  kind: 'topic',
-                  questionCount: set.questionCount ?? 0,
-                  setSlug: set.setSlug.trim(),
-                }).inSitemap
-              ) {
-                mockTestSetPaths.push(
-                  `/mock-tests/${examKey}/${set.setSlug.trim()}`,
-                );
-              }
-            }
-          } catch {
-            // Keep exam hub in sitemap even if detail fetch fails.
-          }
-        }
+          !/^[a-z0-9-]{1,120}$/.test(setSlug) ||
+          !Number.isInteger(questionCount)
+        )
+          continue;
+        if (
+          evaluateMockTestSetEligibility({ kind, questionCount, setSlug })
+            .inSitemap
+        )
+          mockTestSetPaths.push(`/mock-tests/${examKey}/${setSlug}`);
       }
     }
-  } catch {
-    // Mock tests API may be temporarily unavailable; keep sitemap healthy.
+  }
+
+  // Ask the API for each hub's count instead of guessing it from the job list.
+  const hubSlugs: string[] = [];
+  for (let start = 0; start < JOB_HUBS.length; start += SITEMAP_PAGE_BATCH) {
+    const batch = JOB_HUBS.slice(start, start + SITEMAP_PAGE_BATCH);
+    const totals = await Promise.all(
+      batch.map(async (hub) => {
+        const params = jobSearchParams(hubListFilters(hub));
+        const { pagination } = await fetchCatalogue(
+          // istDate only rolls the cached count over at midnight in India.
+          `/api/jobs?${params}&pageSize=1&istDate=${sitemapIndiaDateKey(options.now)}`,
+        );
+        const total = (pagination as { totalItems?: unknown } | undefined)
+          ?.totalItems;
+        if (!Number.isInteger(total)) throw new Error('Invalid job count.');
+        return total as number;
+      }),
+    );
+    hubSlugs.push(
+      ...batch.filter((_, i) => totals[i]! > 0).map((hub) => hub.slug),
+    );
   }
 
   const [examUpdatePaths, corporatePaths, prepPaths] = await Promise.all([
-    collectExamUpdatePaths(backendUrl, fetchImpl),
-    collectCorporatePaths(backendUrl, fetchImpl),
+    collectExamUpdatePaths(backendUrl, fetchImpl, modifiedByPath),
+    collectCorporatePaths(backendUrl, fetchImpl, modifiedByPath),
     collectPrepPaths(backendUrl, fetchImpl),
   ]);
 
   return buildSitemapEntries(allJobs, {
     origin: options.origin,
     now: options.now,
+    modifiedByPath,
+    hubSlugs,
     paperHubs,
     paperPaths,
     examUpdatePaths,

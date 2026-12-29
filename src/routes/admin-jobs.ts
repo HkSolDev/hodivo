@@ -1,9 +1,12 @@
 // Admin job edit: HTTP only.
 // Files: this file, src/lib/job-edit-fields.ts (rules), src/lib/job-edit.ts (write).
 // Spec: docs/ADMIN_JOB_EDIT_API.md
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Prisma } from '../../generated/prisma/index.js';
-import { requireIngestToken } from '../auth/require-ingest-token.js';
+import {
+  ingestTokenVerifier,
+  requireIngestToken,
+} from '../auth/require-ingest-token.js';
 import { prisma } from '../db.js';
 import { parseJobEdit } from '../lib/job-edit-fields.js';
 import { editJob } from '../lib/job-edit.js';
@@ -17,15 +20,23 @@ export function registerAdminJobRoutes(
   deps?: ImportJobsRouteDeps,
 ): void {
   // Its own token: this can rewrite any live job, which the upload token must not.
-  const reused = env.JOB_EDIT_TOKEN === env.INGEST_TOKEN;
   const guard = requireIngestToken({
-    INGEST_TOKEN: reused ? undefined : env.JOB_EDIT_TOKEN,
+    INGEST_TOKEN: env.JOB_EDIT_TOKEN,
     INGEST_TOKEN_FILE: env.JOB_EDIT_TOKEN_FILE,
   });
+  // Checked on the request, so a value reused through a token file is caught too.
+  const isUploadToken = ingestTokenVerifier(env);
+  const refuseUploadToken = async (
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ) => {
+    if (isUploadToken?.(request.headers.authorization))
+      return reply.code(503).send({ error: 'Job editing is unavailable.' });
+  };
 
   app.patch<{ Params: { slug: string } }>(
     '/api/admin/jobs/:slug',
-    { onRequest: guard },
+    { onRequest: [guard, refuseUploadToken] },
     async (request, reply) => {
       const database = deps?.database ?? prisma;
       try {

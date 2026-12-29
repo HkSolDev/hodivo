@@ -2,7 +2,7 @@
 
 ## Public browsing
 
-Assistants can read public job listings, internships, apprenticeships, exam updates, previous-year papers, mock-test catalogues, and tools without signing in. Link users to the canonical Hodivo page for the information you share. The [sitemap](https://hodivo.app/sitemap.xml) lists public pages.
+Assistants can read public job listings, internships, apprenticeships, exam updates, previous-year paper listings (one paper PDF per exam opens without sign-in), mock-test catalogues, and tools without signing in. Link users to the canonical Hodivo page for the information you share. The [sitemap](https://hodivo.app/sitemap.xml) lists public pages.
 
 ## User sign-in
 

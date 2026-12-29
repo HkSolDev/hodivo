@@ -1,5 +1,8 @@
 // Published job edits: authorization, previews, safe writes, shared links and page refresh.
 import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { buildApp } from '../src/app.js';
 import { sourceSyncEvent } from '../src/lib/sync-queue.js';
@@ -35,6 +38,27 @@ test('PATCH requires a dedicated job edit token', async (t) => {
   );
   assert.equal((await app.inject(request)).statusCode, 401);
   assert.equal((await app.inject({ ...request, headers })).statusCode, 401);
+});
+
+test('a job edit token equal to the upload token is refused', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'job-edit-token-'));
+  t.after(() => rm(directory, { recursive: true }));
+  const file = join(directory, 'token');
+  await writeFile(file, env.INGEST_TOKEN);
+  for (const reused of [
+    { ...env, JOB_EDIT_TOKEN: env.INGEST_TOKEN },
+    { ...env, JOB_EDIT_TOKEN_FILE: file },
+  ]) {
+    const app = buildApp(undefined, reused);
+    t.after(() => app.close());
+    const response = await app.inject({
+      method: 'PATCH',
+      url,
+      headers: { authorization: `Bearer ${env.INGEST_TOKEN}` },
+      payload: preview,
+    });
+    assert.equal(response.statusCode, 503);
+  }
 });
 
 async function seed(t: TestContext) {
@@ -283,6 +307,25 @@ test(
       where: { id: post.id },
     });
     assert.deepEqual(saved.reviewedDetails, { max_age: 30 });
+  },
+);
+
+test(
+  'only one of several simultaneous edits with the same version is applied',
+  { skip: !connection },
+  async (t) => {
+    const { database, patch } = await setup(t);
+    const { version } = (await patch(preview)).json();
+    const responses = await Promise.all(
+      [1, 2, 3, 4].map((vacancies) =>
+        patch({ reason, changes: { vacancies }, version }),
+      ),
+    );
+    assert.deepEqual(
+      responses.map(({ statusCode }) => statusCode).sort(),
+      [200, 409, 409, 409],
+    );
+    assert.equal(await database.syncOutbox.count(), 1);
   },
 );
 

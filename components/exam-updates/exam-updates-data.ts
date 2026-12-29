@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
-import { publicPageMetadata } from '../jobs/job-sharing';
+import {
+  DEFAULT_PRODUCTION_ORIGIN,
+  publicPageMetadata,
+  trustedPublicOrigin,
+} from '../jobs/job-sharing';
 
 export type ExamUpdateKind = 'RESULT' | 'ADMIT_CARD' | 'CITY_DETAILS';
 export type ExamUpdateScope =
@@ -374,6 +378,13 @@ export async function fetchExamUpdates(
     if (!response.ok) return undefined;
     const body: unknown = await response.json();
     if (!isRecord(body) || !Array.isArray(body.items)) return undefined;
+    // An unusable cursor would silently cut the sitemap's archive short.
+    if (
+      options.includeArchived &&
+      body.nextCursor !== null &&
+      (typeof body.nextCursor !== 'string' || !body.nextCursor.trim())
+    )
+      return undefined;
     return {
       items: body.items.filter(isSummary),
       nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
@@ -445,6 +456,30 @@ function isWithinLastSevenDays(update: ExamUpdateDetail): boolean {
   if (Number.isNaN(timestamp)) return false;
   const ageMs = Date.now() - timestamp;
   return ageMs >= -86_400_000 && ageMs <= SEVEN_DAYS_MS;
+}
+
+// No dateModified: updatedAt also moves on re-imports and replica sync, so it
+// would claim changes that readers cannot see.
+export function examUpdateArticleJsonLd(
+  update: Pick<ExamUpdateSummary, 'slug' | 'title' | 'summary' | 'publishedAt'>,
+  origin?: string,
+): Record<string, unknown> {
+  const base =
+    trustedPublicOrigin(origin, {
+      allowLocalhost: false,
+      fallbackOrigin: DEFAULT_PRODUCTION_ORIGIN,
+    }) ?? DEFAULT_PRODUCTION_ORIGIN;
+  const article: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: update.title,
+    description: update.summary,
+    mainEntityOfPage: new URL(`/exam-updates/${update.slug}`, base).href,
+    author: { '@type': 'Organization', name: 'Hodivo', url: base },
+    publisher: { '@type': 'Organization', name: 'Hodivo', url: base },
+  };
+  if (update.publishedAt) article.datePublished = update.publishedAt;
+  return article;
 }
 
 export function examUpdateDetailMetadata(

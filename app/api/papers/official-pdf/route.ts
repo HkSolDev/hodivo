@@ -2,7 +2,11 @@ import { get } from 'node:https';
 import { Readable } from 'node:stream';
 import { getCACertificates } from 'node:tls';
 import { allowedPaperPdfUrl } from '../../../../components/papers/papers-data';
-import { verifySignedPaperPdfUrl } from '../../../../components/papers/paper-pdf-proxy';
+import {
+  isStoredPdf,
+  verifySignedPaperPdfUrl,
+} from '../../../../components/papers/paper-pdf-proxy';
+import { refusePaperPdf } from '../../../../components/papers/paper-access';
 
 // JKSSB's certificate chain uses ISRG Root YR, absent from older Node bundles.
 const LETSENCRYPT_ROOT_YR = `-----BEGIN CERTIFICATE-----
@@ -93,15 +97,26 @@ function fetchJkssbPdf(source: URL, range: string | null, signal: AbortSignal) {
   });
 }
 
+// Sends a paper PDF, or the CDN address of a stored one, after the rate limit and
+// sign-in checks. Rules and reasons: docs/PAPER_PDF_ACCESS.md
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const rawUrl = searchParams.get('url');
   const sig = searchParams.get('sig');
+  const open = sig !== null && searchParams.get('open') === '1';
   const source =
     sig !== null
-      ? verifySignedPaperPdfUrl(rawUrl, sig)
+      ? verifySignedPaperPdfUrl(rawUrl, sig, open)
       : allowedPaperPdfUrl(rawUrl);
   if (!source) return new Response('Invalid PDF source', { status: 400 });
+  const refusal = await refusePaperPdf(request, { open });
+  if (refusal) return refusal;
+  // Naming the address instead of streaming keeps stored files off our server.
+  if (isStoredPdf(source))
+    return Response.json(
+      { url: source },
+      { headers: { 'cache-control': 'private, no-store' } },
+    );
   try {
     const range = request.headers.get('range');
     const url = new URL(source);
@@ -141,7 +156,10 @@ export async function GET(request: Request) {
       headers.set('content-type', 'application/pdf');
     }
     headers.set('x-content-type-options', 'nosniff');
-    headers.set('cache-control', 'public, max-age=3600');
+    headers.set(
+      'cache-control',
+      open ? 'public, max-age=3600' : 'private, no-store',
+    );
     return new Response(response.body, {
       status: response.status,
       headers,

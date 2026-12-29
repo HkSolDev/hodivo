@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { fromNodeHeaders } from 'better-auth/node';
+import { visitorIp } from '../lib/visitor-ip.js';
 
 export function authRequest(
   request: FastifyRequest,
@@ -7,8 +8,8 @@ export function authRequest(
   body?: unknown,
 ) {
   const headers = fromNodeHeaders(request.headers);
-  // Rate limiting uses Fastify's peer IP, never a caller's forwarded-IP claim.
-  headers.set('x-aptus-peer-ip', request.ip);
+  // Overwrites whatever the caller sent: rate limiting reads this header only.
+  headers.set('x-aptus-peer-ip', visitorIp(request));
   for (const name of [
     'host',
     'forwarded',
