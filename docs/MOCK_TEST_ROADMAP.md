@@ -4,6 +4,8 @@ Mock tests support Hodivo’s government-job discovery product. The student shou
 
 This is the planning and handoff document. The [data contract](MOCK_TEST_DATA_CONTRACT.md), [SEO policy](SEO_DISCOVERY_ARCHITECTURE.md), [database routing](SLAVE_DB_AND_SYNC.md), and [coding standard](CODING_STANDARD.md) govern implementation. Record an approved contract change in its source document before implementing it.
 
+Proposed next work on practice setup and navigation: [mock test practice plan](MOCK_TEST_PRACTICE_PLAN.md).
+
 ## Problems worth solving
 
 | Student problem                                             | Product response                                                                                                                         | Evidence or validation                                                                                                                                                                                                                                                        |

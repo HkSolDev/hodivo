@@ -1,0 +1,139 @@
+import React from 'react';
+import styles from '../mock-tests.module.css';
+import Link from 'next/link';
+import type {
+  ClientMockTestSet,
+  MockTestGradeResult,
+} from '../../../src/lib/mock-tests';
+import type { SectionScoreSummary } from '../../../src/lib/mock-test-rules';
+import { ScoreSummary } from './score-summary';
+import { ReviewCard } from './review-card';
+
+export interface ScoredDisplayFields {
+  readonly attemptId?: string | null;
+  readonly ruleLabel?: string | null;
+  readonly markingScale?: number | null;
+  readonly overallMarksScaled?: number | null;
+  readonly maxMarksScaled?: number | null;
+  readonly markingBreakdown?: string | null;
+  readonly sectionScores?: readonly SectionScoreSummary[];
+}
+
+export type MockTestDisplayResult = MockTestGradeResult & ScoredDisplayFields;
+
+export function MockTestResultsView({
+  set,
+  result,
+  resultHeadingRef,
+  missedFirst = true,
+  retryError = null,
+  onChangeMissedFirst,
+  onRetryMissed,
+  onPracticeAgain,
+}: {
+  set: ClientMockTestSet;
+  result: MockTestDisplayResult;
+  resultHeadingRef?: React.RefObject<HTMLHeadingElement | null>;
+  missedFirst?: boolean;
+  retryError?: string | null;
+  onChangeMissedFirst?: (value: boolean) => void;
+  onRetryMissed?: () => void;
+  onPracticeAgain?: () => void;
+}) {
+  const questionById = new Map(set.questions.map((q) => [q.id, q]));
+  const missedOrSkippedIds = [...result.retryQuestionIds];
+  const orderedReview = missedFirst
+    ? [
+        ...result.review.filter((item) => item.status !== 'correct'),
+        ...result.review.filter((item) => item.status === 'correct'),
+      ]
+    : result.review;
+  const showOrderToggle =
+    result.counts.correct > 0 && missedOrSkippedIds.length > 0;
+
+  return (
+    <section aria-label="Practice results">
+      <h1
+        ref={resultHeadingRef}
+        tabIndex={-1}
+        className={styles.attemptHeading}
+        style={{ marginBottom: 'var(--space-3)', fontSize: '1.35rem' }}
+      >
+        Practice results
+      </h1>
+
+      <ScoreSummary result={result} />
+      {retryError ? (
+        <p className="notice notice-error" role="alert">
+          {retryError}
+        </p>
+      ) : null}
+
+      <div className={styles.reviewControls}>
+        {showOrderToggle && onChangeMissedFirst ? (
+          <div
+            className={styles.reviewOrderToggle}
+            role="group"
+            aria-label="Review order"
+          >
+            <button
+              type="button"
+              className="control-pill"
+              aria-pressed={missedFirst}
+              onClick={() => onChangeMissedFirst(true)}
+            >
+              Missed &amp; skipped first
+            </button>
+            <button
+              type="button"
+              className="control-pill"
+              aria-pressed={!missedFirst}
+              onClick={() => onChangeMissedFirst(false)}
+            >
+              Original order
+            </button>
+          </div>
+        ) : null}
+        {missedOrSkippedIds.length > 0 && onRetryMissed ? (
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={onRetryMissed}
+          >
+            Retry {missedOrSkippedIds.length} missed &amp; skipped
+          </button>
+        ) : null}
+      </div>
+
+      <div className={styles.questionStack}>
+        {orderedReview.map((item) => (
+          <ReviewCard
+            key={item.id}
+            item={item}
+            question={questionById.get(item.id)}
+            markingScale={result.markingScale}
+          />
+        ))}
+      </div>
+
+      <div className={styles.submitBar}>
+        <Link
+          href={`/mock-tests/${set.examKey}`}
+          className="button button-secondary"
+        >
+          Back to {set.examName}
+        </Link>
+        {onPracticeAgain ? (
+          <button
+            type="button"
+            className={`button button-primary ${styles.submitAction}`}
+            onClick={onPracticeAgain}
+          >
+            <span>Practice full set again</span>
+            <span aria-hidden="true">↺</span>
+          </button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
