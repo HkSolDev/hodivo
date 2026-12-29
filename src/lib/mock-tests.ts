@@ -8,7 +8,7 @@ export type VerificationStatus = 'pending' | 'verified';
 export type AnswerSource =
   'derived' | 'official_provisional' | 'official_final';
 export type MockQuestionStatus = 'correct' | 'incorrect' | 'skipped';
-export type PracticeSetKind = 'source-paper' | 'section' | 'topic';
+export type PracticeSetKind = 'source-paper' | 'section' | 'topic' | 'practice';
 
 export interface MockQuestionOption {
   readonly id: string;
@@ -199,6 +199,7 @@ export interface ClientMockTestSet {
   readonly previewNote: string;
   readonly questionCount: number;
   readonly questions: readonly ClientMockQuestion[];
+  readonly paceSeconds?: number | null;
   readonly isTimed?: boolean;
   readonly ruleVersionId?: string | null;
   readonly ruleLabel?: string | null;

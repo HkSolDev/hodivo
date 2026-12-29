@@ -30,7 +30,7 @@ export function AttemptHeader({
           <strong>{set.title}</strong>
           {isRetryAttempt ? ' · Retry missed & skipped' : ''}
           {isTimedMode
-            ? ` · ${activeGroupMeta?.label ?? `Timed (${markingLabel})`}`
+            ? ` · ${activeGroupMeta?.label ?? (markingLabel ? `Timed (${markingLabel})` : 'Timed practice')}`
             : ' · Untimed practice'}
         </span>
         <SaveStatus status={state.saveStatus} />

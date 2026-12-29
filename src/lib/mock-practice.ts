@@ -1,0 +1,162 @@
+import type { ExamRuleVersion } from './mock-test-rules.js';
+
+export const PRACTICE_SLUG = 'practice';
+export const MAX_PRACTICE_MINUTES = 240;
+
+export interface PracticeSetup {
+  sections: string[];
+  count: number | 'all';
+  time: number | 'none' | 'pace';
+}
+
+export class PracticeValidationError extends Error {}
+
+function positiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+export function parsePracticeSetup(input: unknown): PracticeSetup {
+  if (
+    !input ||
+    typeof input !== 'object' ||
+    Object.keys(input).length !== 3 ||
+    !('sections' in input) ||
+    !('count' in input) ||
+    !('time' in input)
+  ) {
+    throw new PracticeValidationError(
+      'Expected only sections, count and time.',
+    );
+  }
+  const { sections, count, time } = input;
+  if (
+    !Array.isArray(sections) ||
+    !sections.length ||
+    sections.length > 50 ||
+    !sections.every(
+      (s: unknown): s is string =>
+        typeof s === 'string' && /^[a-z0-9-]{1,120}$/.test(s),
+    ) ||
+    new Set(sections).size !== sections.length
+  ) {
+    throw new PracticeValidationError('Choose one or more distinct sections.');
+  }
+  if (count !== 'all' && !positiveInteger(count)) {
+    throw new PracticeValidationError(
+      'Choose a positive whole number of questions or all.',
+    );
+  }
+  if (
+    time !== 'none' &&
+    time !== 'pace' &&
+    (!positiveInteger(time) || time > MAX_PRACTICE_MINUTES)
+  ) {
+    throw new PracticeValidationError(
+      `Choose none, pace or 1 to ${MAX_PRACTICE_MINUTES} whole minutes.`,
+    );
+  }
+  return { sections, count, time };
+}
+
+export function practicePace(rule: ExamRuleVersion | null): number | null {
+  if (
+    rule?.verificationStatus !== 'verified' ||
+    !positiveInteger(rule.totalQuestions) ||
+    !positiveInteger(rule.overallDurationSeconds)
+  )
+    return null;
+  return rule.overallDurationSeconds / rule.totalQuestions;
+}
+
+// Takes seconds per question, not the rule, so the browser shows the same sum.
+export function practiceDurationSeconds(
+  time: PracticeSetup['time'],
+  count: number,
+  pace: number | null,
+): number | null {
+  if (time === 'none') return null;
+  if (time !== 'pace') return time * 60;
+  if (pace === null)
+    throw new PracticeValidationError(
+      'Exam pace is unavailable for this exam.',
+    );
+  return Math.round(pace * count);
+}
+
+export function checkPracticeCount(
+  count: PracticeSetup['count'],
+  poolSize: number,
+): void {
+  if (count !== 'all' && count > poolSize)
+    throw new PracticeValidationError(`Choose at most ${poolSize} questions.`);
+}
+
+/** The choices behind a saved session, which does not store them itself. */
+export function practiceSetupOf(
+  questions: readonly { sectionId: string }[],
+  durationSeconds: number | null,
+  pace: number | null,
+): PracticeSetup {
+  const count = questions.length;
+  return {
+    sections: [...new Set(questions.map((q) => q.sectionId))],
+    count,
+    time:
+      durationSeconds === null
+        ? 'none'
+        : pace !== null && durationSeconds === Math.round(pace * count)
+          ? 'pace'
+          : Math.min(
+              MAX_PRACTICE_MINUTES,
+              Math.max(1, Math.round(durationSeconds / 60)),
+            ),
+  };
+}
+
+/** Old choices may ask for more than the bank or the exam rule now offers. */
+export function fitPracticeSetup(
+  setup: PracticeSetup,
+  sections: readonly { sectionId: string; questionCount: number }[],
+  pace: number | null,
+): PracticeSetup {
+  const chosen = sections.filter((s) => setup.sections.includes(s.sectionId));
+  const pool = chosen.reduce((sum, s) => sum + s.questionCount, 0);
+  return {
+    sections: setup.sections,
+    count:
+      setup.count !== 'all' && chosen.length === setup.sections.length
+        ? Math.min(setup.count, pool)
+        : setup.count,
+    time: setup.time === 'pace' && pace === null ? 'none' : setup.time,
+  };
+}
+
+export function pickPracticeQuestions<
+  T extends { id: string; sectionId: string },
+>(
+  questions: readonly T[],
+  setup: PracticeSetup,
+  seen: ReadonlySet<string>,
+  random = Math.random,
+): T[] {
+  const sections = new Set(setup.sections);
+  const pool = questions.filter((q) => sections.has(q.sectionId));
+  if (
+    !pool.length ||
+    new Set(pool.map((q) => q.sectionId)).size !== sections.size
+  ) {
+    throw new PracticeValidationError(
+      'Choose existing sections with questions.',
+    );
+  }
+  checkPracticeCount(setup.count, pool.length);
+  const count = setup.count === 'all' ? pool.length : setup.count;
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool
+    .filter((q) => !seen.has(q.id))
+    .concat(pool.filter((q) => seen.has(q.id)))
+    .slice(0, count);
+}

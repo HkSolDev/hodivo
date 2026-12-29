@@ -27,6 +27,7 @@ export function MockTestResultsView({
   resultHeadingRef,
   missedFirst = true,
   retryError = null,
+  starting = false,
   onChangeMissedFirst,
   onRetryMissed,
   onPracticeAgain,
@@ -36,6 +37,7 @@ export function MockTestResultsView({
   resultHeadingRef?: React.RefObject<HTMLHeadingElement | null>;
   missedFirst?: boolean;
   retryError?: string | null;
+  starting?: boolean;
   onChangeMissedFirst?: (value: boolean) => void;
   onRetryMissed?: () => void;
   onPracticeAgain?: () => void;
@@ -50,6 +52,9 @@ export function MockTestResultsView({
     : result.review;
   const showOrderToggle =
     result.counts.correct > 0 && missedOrSkippedIds.length > 0;
+
+  const againLabel =
+    set.kind === 'source-paper' ? 'Practice full set again' : 'Practise again';
 
   return (
     <section aria-label="Practice results">
@@ -98,9 +103,12 @@ export function MockTestResultsView({
           <button
             type="button"
             className="button button-secondary"
+            disabled={starting}
             onClick={onRetryMissed}
           >
-            Retry {missedOrSkippedIds.length} missed &amp; skipped
+            {starting
+              ? 'Starting…'
+              : `Retry ${missedOrSkippedIds.length} missed & skipped`}
           </button>
         ) : null}
       </div>
@@ -127,9 +135,10 @@ export function MockTestResultsView({
           <button
             type="button"
             className={`button button-primary ${styles.submitAction}`}
+            disabled={starting}
             onClick={onPracticeAgain}
           >
-            <span>Practice full set again</span>
+            <span>{starting ? 'Starting…' : againLabel}</span>
             <span aria-hidden="true">↺</span>
           </button>
         ) : null}

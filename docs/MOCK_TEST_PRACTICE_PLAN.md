@@ -1,8 +1,9 @@
 # Mock test practice plan
 
-Status: the player split, palette basics, optional attempt columns and fixes
-1, 2, 3, 4 and 6 are implemented locally. Practice setup, marking and cross-tab
-conflict handling are still pending.
+Status: the player split, palette, attempt columns and fixes 1, 2, 3, 4 and 6
+are live (2026-12-29). Practice setup (PR 4 server, PR 5 form and "Practise
+again") is built, not yet merged. The three additions are not built. Marking and
+cross-tab conflicts are pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
 
@@ -26,17 +27,42 @@ Shown on the section or topic start screen, with that choice already ticked.
 
 - **Sections:** tick one or more of the exam's sections. A topic page keeps its
   topic.
-- **Questions:** 10, 25, 50, all, or a typed number up to what exists.
-- **Time:** none, exam pace (default), or typed minutes. Exam pace is the number
-  of questions times the paper's own time per question, taken from its rule
-  file. Show the sum before starting: "25 questions, about 23 minutes". An exam
-  with no rule offers none or typed minutes.
+- **Questions:** 10 (preselected), 25, 50, all, or a typed number up to what
+  exists.
+- **Time:** none, exam pace (preselected), or typed minutes from 1 to 240. Show
+  the sum before starting: "25 questions, about 23 minutes".
 - **Order:** unseen questions first, then random.
+- The last count and time choice is remembered in the browser only.
 
-One countdown covers the whole session. Scoring stays count-only (correct,
-incorrect, skipped); exam marks stay on full papers.
+One countdown covers the whole session. Scoring stays count-only; no exam mark
+label is shown on a practice session. "Practise again" reuses the same choices.
 
-No new URL is added, so sitemap and indexing do not change.
+**Exam pace** is the exam's overall time divided by its total questions. Each
+rule file gets a `totalQuestions` number: section quotas cannot be added up,
+because UPSC EPFO sets all but one to zero (that would give 360 seconds a
+question instead of 60). An exam without a verified rule offers none or typed
+minutes. Section time limits of full papers are ignored.
+
+### Retry my mistakes
+
+- On the exam page and on history, for signed-in students. The count is shown
+  only on history, so opening an exam page reads nothing extra.
+- If no mistakes are left when the student starts, say so and create no attempt.
+- A mistake is a question whose latest answered attempt was wrong. A skip does
+  not clear it. A correct answer does.
+- Uses finished attempts only, and only questions still in the bank. Old stored
+  grades are not recalculated if an answer key was corrected later.
+- Takes up to the chosen count, untimed by default.
+- Count and start require sign-in and read only that student's attempts for that
+  exam. Past attempts are read from the replica; the sign-in check and saving
+  the new attempt still use Neon, as today.
+
+### Accuracy by section
+
+- After any session, list each section as "6 of 10 correct", weakest first,
+  skips included in the total.
+- Each row has "Practise this", which opens setup with that section ticked.
+- Computed in the browser from the result already returned. No new request.
 
 ### Question palette
 
@@ -73,7 +99,7 @@ One additive migration on `MockTestAttempt`, all optional:
 | `durationSeconds`   | The chosen time, so the server enforces it      |
 | `markedQuestionIds` | Marks survive refresh and another device        |
 
-- Planned: `start` accepts sections, count and minutes. The server validates them, picks
+- `start` accepts sections, count and time. The server validates them, picks
   the questions and sets the deadline. Without them it behaves as today.
 - Chosen sections and count are read from the saved question snapshots, so they
   are not stored twice.
@@ -104,7 +130,29 @@ One additive migration on `MockTestAttempt`, all optional:
 - **Docker:** `deployment/frontend.Dockerfile` copies `src/lib` files one by
   one, so add `mock-practice.ts` there and build the image.
 
-## Code layout
+## Rules for practice setup
+
+- `start` accepts `{ sections, count, time }` or `{ mistakes: true, count }`,
+  where `time` is `none`, `pace` or typed minutes. The server validates every
+  value, picks the questions and rounds pace once to whole seconds. The browser
+  never sends question ids. With no body it behaves as today.
+- An empty selection is an error. Today an empty id list means "the whole pool".
+- Custom and mistake sessions use one fixed slug, `practice`, per exam (slugs
+  may not contain dots). A topic setup is the exception: it keeps its topic slug
+  so history, title and "Practise again" keep the topic. Resume loads the saved attempt by its id, so it works
+  after the bank changes. The title is built from the saved snapshots.
+- The question pool and past answers are read from the replica, so "unseen
+  first" is best effort: an answer given seconds ago may repeat.
+- Practice is saved with no rule version, so it never gets exam marks. Pace is
+  worked out separately from the rule file.
+- The server stores `durationSeconds`. The player must show the returned title,
+  count and countdown instead of the page's full pool and marking label.
+- Code shared with the browser must not import runtime values from
+  `mock-tests.ts` or `mock-test-rules.ts`; both read files with `node:fs`.
+- No migration is needed.
+- "Practise again" reuses the started choices. After a reload they are read from
+  the saved attempt, so a ticked section that got no question is not restored; a
+  resumed retry takes the remembered count and time.
 
 ```text
 components/mock-tests/
@@ -124,13 +172,17 @@ src/lib/mock-practice.ts   pure rules: validate, pick questions, work out time
 
 ## Delivery, one draft PR each
 
-| PR  | Change                                             | Proof                                        |
-| --- | -------------------------------------------------- | -------------------------------------------- |
-| 1   | Split the player into folders; no behaviour change | Existing mock tests pass; local browser run  |
-| 2   | Migration and bugs 1, 2, 3, 4, 6                   | Failing tests first, then pass               |
-| 3   | Practice setup: sections, count, time              | Selection and deadline tests; browser run    |
-| 4   | Palette and mark for review                        | Keyboard check; phone, tablet, desktop shots |
-| 5   | Score and time taken in history                    | History tests                                |
+| PR  | Change                                                   | Proof                                           |
+| --- | -------------------------------------------------------- | ----------------------------------------------- |
+| 1   | Split the player into folders (live)                     | Done                                            |
+| 2   | Palette (live)                                           | Done                                            |
+| 3   | Columns and bugs 1, 2, 3, 4, 6 (live)                    | Done                                            |
+| 4   | Server: selection, unseen order, pace, timed start       | Selection, pace, validation and deadline tests  |
+| 5   | Setup form with remembered choices, and "Practise again" | Phone and desktop browser run                   |
+| 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                    |
+| 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases |
+| 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop               |
+| 9   | Score and time taken in history                          | History tests                                   |
 
 Bug 5 (conflicting saves across two tabs) needs its own design and is not included. Later: weakest-topic link, then
 "review due" for missed questions.

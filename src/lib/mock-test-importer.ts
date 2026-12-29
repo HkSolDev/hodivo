@@ -7,6 +7,7 @@ import {
   type MockDiagramFields,
 } from './mock-test-diagrams.js';
 import { validateSeoTitle } from './mock-test-display.js';
+import { PRACTICE_SLUG } from './mock-practice.js';
 import {
   resolveQuestionWeight,
   validateQuestionWeightRanges,
@@ -356,6 +357,12 @@ function validateQuestionList(
   }
 }
 
+// totalQuestions only sets practice pace (read from the rule files), so rows
+// stored before it existed still match.
+function scoringConfig(config: Record<string, unknown>) {
+  return { ...config, totalQuestions: undefined };
+}
+
 async function ensureExamRule(
   tx: PrismaTx,
   rule: RawExamRuleJson,
@@ -376,7 +383,7 @@ async function ensureExamRule(
         rule.multiSelectIncorrectPenaltyScaled !== undefined ||
         stored.natIncorrectPenaltyScaled !== undefined ||
         rule.natIncorrectPenaltyScaled !== undefined) &&
-      !isDeepStrictEqual(stored, rule)
+      !isDeepStrictEqual(scoringConfig(stored), scoringConfig(rule))
     ) {
       throw new MockTestImportValidationError(
         'Scoring rule versions are immutable. Use a new rule ID.',
@@ -485,6 +492,7 @@ async function upsertRuleBoundMockTestSet(
     ruleVersionId: string | null;
   },
 ): Promise<string> {
+  validateSetSlug(input.setSlug);
   const setId = `${input.examKey}:${input.setSlug}`;
   const isCountOnly = !input.ruleVersionId;
   await tx.mockTestSet.upsert({
@@ -687,6 +695,13 @@ export async function importMockTestPapers(
   };
 }
 
+function validateSetSlug(slug: string) {
+  if (slug === PRACTICE_SLUG)
+    throw new MockTestImportValidationError(
+      'The setSlug "practice" is reserved.',
+    );
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
@@ -758,6 +773,7 @@ export function validateCuratedPaperImportPayload(
     );
   }
 
+  validateSetSlug(p.sourcePaper.setSlug);
   let validatedSeoTitle: string | null | undefined;
   if (p.sourcePaper.seoTitle !== undefined) {
     const seoTitleResult = validateSeoTitle(p.sourcePaper.seoTitle);

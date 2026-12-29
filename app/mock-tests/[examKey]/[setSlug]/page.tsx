@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import {
+  fetchMockTestExamPage,
   fetchMockTestSet,
   mockTestSetSeoTitle,
 } from '../../../../components/mock-tests/mock-test-data';
@@ -279,12 +280,19 @@ export default async function MockTestPracticePage(props: {
     );
   }
 
+  // The setup form offers the exam's other sections; a topic keeps its own.
+  const examSections =
+    set.kind === 'section' || set.kind === 'practice'
+      ? (await fetchMockTestExamPage(examKey)).data?.sections
+      : undefined;
+
   return (
     <div className={paperStyles.page}>
       <MockTestPractice
         key={initialAttemptId ?? `${examKey}/${setSlug}`}
         set={set}
         initialAttemptId={initialAttemptId}
+        examSections={examSections}
       />
     </div>
   );

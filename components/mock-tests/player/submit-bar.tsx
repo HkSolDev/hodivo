@@ -55,7 +55,7 @@ export function SubmitBar({
         <span className="small muted">
           {answeredCount} of {activeQuestions.length} answered ·{' '}
           {isTimedMode
-            ? `Timed (${markingLabel})${remainingMs !== null ? ` · ${formatCountdown(remainingMs)}` : ''}`
+            ? `${markingLabel ? `Timed (${markingLabel})` : 'Timed practice'}${remainingMs !== null ? ` · ${formatCountdown(remainingMs)}` : ''}`
             : 'Untimed practice'}
         </span>
         <button

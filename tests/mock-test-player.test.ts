@@ -92,6 +92,68 @@ test('start uses the question snapshot returned by the server', async (t) => {
   assert.deepEqual(questions, [{ id: 'q' }]);
 });
 
+test('a chosen setup is sent and the returned title is kept', async (t) => {
+  const bodies: unknown[] = [];
+  const kept: unknown[] = [];
+  let start: ReturnType<typeof useStartAttempt>['handlePracticeAgain'];
+  player(t, [], (state) => {
+    state.setAttemptTitle = (value) => kept.push(value);
+    state.setPracticeSetup = (value) => kept.push(value);
+    start = useStartAttempt(set, state, () => {}).handlePracticeAgain;
+  });
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (_url: string, init: RequestInit) => {
+      bodies.push(init.body);
+      return Response.json({
+        attemptId: 'id',
+        title: 'Two sections (25 questions)',
+        questionIds: ['q'],
+        questions: [{ id: 'q' }],
+      });
+    },
+  );
+  const setup = { sections: ['a', 'b'], count: 25, time: 'pace' } as const;
+  await start!({ ...setup, sections: [...setup.sections] });
+  assert.deepEqual(bodies, [JSON.stringify(setup)]);
+  assert.deepEqual(kept, [setup, 'Two sections (25 questions)']);
+  await start!();
+  assert.equal(bodies[1], undefined);
+});
+
+test('retry sends one request at a time and takes the new title', async (t) => {
+  const titles: unknown[] = [];
+  let retry: ReturnType<typeof useStartAttempt>['handleRetryMissed'];
+  player(t, [], (state) => {
+    state.setAttemptTitle = (value) => titles.push(value);
+    retry = useStartAttempt(set, state, () => {}).handleRetryMissed;
+  });
+  const fetched = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      attemptId: 'retry',
+      title: 'Retry (2 questions)',
+      questionIds: ['q'],
+    }),
+  );
+  await Promise.all([retry!(), retry!()]);
+  assert.equal(fetched.mock.callCount(), 1);
+  assert.deepEqual(titles, ['Retry (2 questions)']);
+  await retry!();
+  assert.equal(fetched.mock.callCount(), 2);
+});
+
+test('practice sessions carry no exam marking label', (t) => {
+  const labels: (string | null)[] = [];
+  player(t, [], (state) => {
+    labels.push(
+      useAttemptTimer({ ...set, kind: 'practice' }, state).markingLabel,
+      useAttemptTimer({ ...set, kind: 'source-paper' }, state).markingLabel,
+    );
+  });
+  assert.deepEqual(labels, [null, set.markingLabel ?? '+3/−1']);
+});
+
 test('untimed practice resumes without a retry banner', async (t) => {
   const retry = t.mock.fn();
   player(t, [], (state) => {

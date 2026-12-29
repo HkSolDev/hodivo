@@ -1,3 +1,4 @@
+import type { PracticeSetKind } from './mock-tests.js';
 const ACRONYMS = new Set([
   'ssc',
   'rrb',
@@ -96,7 +97,7 @@ export interface MockTestDisplayBaseInput {
 }
 
 export interface MockTestSetDisplayInput extends MockTestDisplayBaseInput {
-  readonly kind?: 'source-paper' | 'section' | 'topic';
+  readonly kind?: PracticeSetKind;
 }
 
 export interface MockTestSeoTitleInput extends MockTestSetDisplayInput {
@@ -364,7 +365,7 @@ export function formatMockTestCardTitle(
 
 export function formatMockTestSetH1(set: MockTestSetDisplayInput): string {
   const cleanedTitle = stripMockTestNoise(set.title);
-  if (set.kind === 'section' || set.kind === 'topic') {
+  if (set.kind && set.kind !== 'source-paper') {
     return cleanedTitle;
   }
 
@@ -447,7 +448,7 @@ export function formatMockTestSeoTitle(set: MockTestSeoTitleInput): string {
   const shortExam = formatShortExamName(set.examName);
   const cleanedTitle = stripMockTestNoise(set.title);
 
-  if (set.kind === 'section' || set.kind === 'topic') {
+  if (set.kind && set.kind !== 'source-paper') {
     const withoutExam = removePrefixCaseInsensitive(
       removePrefixCaseInsensitive(cleanedTitle, set.examName),
       shortExam,

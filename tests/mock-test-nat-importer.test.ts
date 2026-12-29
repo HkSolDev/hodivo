@@ -501,6 +501,20 @@ test('ensureExamRule rejects mutated natIncorrectPenaltyScaled on existing rule 
   );
 });
 
+test('ensureExamRule accepts a stored weighted rule that predates totalQuestions', async () => {
+  const stored = makeRule({ natIncorrectPenaltyScaled: 0 });
+  const { db } = createFakeDb({
+    existingRule: { id: stored.id, config: stored },
+  });
+  const payload = validateCuratedPaperImportPayload(
+    makeRawPayload(
+      {},
+      { mode: 'rule-bound', rule: { ...stored, totalQuestions: 65 } },
+    ),
+  );
+  await importCuratedPaperPayload(db, payload);
+});
+
 test('importCuratedPaperPayload rejects negative or float natIncorrectPenaltyScaled on rule config', async () => {
   for (const badPenalty of [-1, 0.25]) {
     const { db } = createFakeDb();

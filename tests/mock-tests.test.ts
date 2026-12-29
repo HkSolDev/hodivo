@@ -215,8 +215,9 @@ test('Stage 2: Topic preview shows its question count and exam page groups topic
   const topicHtml = renderToStaticMarkup(
     React.createElement(MockTestPractice, { set: topicSet }),
   );
-  assert.match(topicHtml, /1 question · Untimed practice/);
-  assert.match(topicHtml, /Untimed practice/);
+  // The fixture has no exam pace, so the setup form starts untimed.
+  assert.match(topicHtml, /Topic: <strong>Ratio And Proportion<\/strong>/);
+  assert.match(topicHtml, /1 question, no time limit/);
 
   const examData = getMockTestExamPage('ssc-cgl');
   assert.ok(examData);
