@@ -68,7 +68,7 @@ class AutomationTests(unittest.TestCase):
             out = pathlib.Path(tmp) / "found.json"
             with mock.patch("sys.argv", ["collect", "--state", "India", "--today", "2026-01-01", "--out", str(out)]), \
                     mock.patch.object(run, "load_env", return_value={}), mock.patch.object(run, "Client", return_value=cli), \
-                    mock.patch.object(run, "fetch_trends", return_value=[]), mock.patch.object(run, "fetch_catalogue", return_value=[]), \
+                    mock.patch.object(run, "fetch_trends", return_value=[]), mock.patch.object(run, "fetch_catalogue", return_value=[]), mock.patch.object(run, "confirm_open"), \
                     mock.patch("services.ai.automation.collect.verify_site.fetch",
                                side_effect=lambda link: (link, b"%PDF" if link == url else b"Sign in")), \
                     mock.patch("services.ai.automation.collect.verify_site.invoke",
@@ -101,7 +101,7 @@ class AutomationTests(unittest.TestCase):
             out = pathlib.Path(tmp) / "jobs.json"
             with mock.patch("sys.argv", ["collect", "--state", "India", "--today", "2026-01-01", "--out", str(out)]), \
                     mock.patch.object(run, "load_env", return_value={}), mock.patch.object(run, "Client", return_value=cli), \
-                    mock.patch.object(run, "fetch_trends", return_value=[]), mock.patch.object(run, "fetch_catalogue", return_value=[]), \
+                    mock.patch.object(run, "fetch_trends", return_value=[]), mock.patch.object(run, "fetch_catalogue", return_value=[]), mock.patch.object(run, "confirm_open"), \
                     mock.patch.object(run, "pick_candidates", side_effect=lambda lead, _: [{"slug": "dup"}] if lead == jobs[0] else []), \
                     mock.patch("builtins.print"):
                 run.main()

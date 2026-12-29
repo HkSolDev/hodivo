@@ -13,6 +13,7 @@ import time
 from services.ai.automation.ai_runners import Client
 from services.ai.automation.collect.site_catalogue import load_env, fetch_catalogue, tokens
 from services.ai.automation.collect.facts import norm_adv, search_facts
+from services.ai.automation.collect.confirm_open import confirm_open
 from services.ai.automation.collect.duplicates import pick_candidates, write_report
 from services.ai.automation.collect.trends import fetch_trends
 from services.ai.automation.collect.verify_site import verify_links
@@ -101,6 +102,11 @@ def main():
         it["facts"] = search_facts(lead)
         it["location"] = it["facts"]["location"]
         ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
+        if not ld and it["facts"]["open_now"] is not True or it["facts"]["open_now"] is False and (not od or od <= args.today):
+            failures = []
+            confirm_open(lead, it["facts"], args.today, failures)
+            cli.failures.extend({"step": "confirm_open", "name": lead.get("name"), "error": cli.scrub(e)[:300]} for e in failures)
+            ld, od = it["facts"]["last_date"], it["facts"]["opening_date"]
         if ld and datetime.date.fromisoformat(ld) < today:
             it["status"], it["reason"], it["timing"] = "closed", None, "closed"
         elif (it["facts"]["open_now"] is False and (not od or od <= args.today)) or (
