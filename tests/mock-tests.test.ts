@@ -229,7 +229,11 @@ test('Stage 2: Topic preview shows its question count and exam page groups topic
   assert.match(pageHtml, /Ratio And Proportion/);
   assert.match(pageHtml, /Ranking And Order/);
   assert.match(pageHtml, /One Word Substitution/);
-  assert.match(pageHtml, /Untimed practice/);
+  // Section and topic practice now has a timer choice.
+  assert.doesNotMatch(
+    pageHtml,
+    /· (<!-- -->)?Untimed|topic practice are untimed/,
+  );
 });
 
 test('Stage 2: Fastify /api/mock-tests/:examKey/:setSlug/submit requires sign-in, validates payloads, and local store grades full attempt', async () => {
