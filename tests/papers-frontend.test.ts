@@ -399,23 +399,23 @@ test('official CDN PDFs use the same-origin proxy for inline previews', async (t
     `/api/papers/official-pdf?url=${encodeURIComponent(official)}`,
   );
 
-  const fetch = t.mock.method(
-    globalThis,
-    'fetch',
-    async () =>
-      new Response('%PDF-1.7', {
-        status: 200,
-        headers: { 'content-type': 'application/pdf' },
-      }),
+  const fetch = t.mock.method(globalThis, 'fetch', async (input: string) =>
+    String(input).endsWith('/get-session')
+      ? Response.json({ user: { id: 'u' } })
+      : new Response('%PDF-1.7', {
+          status: 200,
+          headers: { 'content-type': 'application/pdf' },
+        }),
   );
   const allowed = await getOfficialPaperPdf(
     new Request(
       `http://localhost/api/papers/official-pdf?url=${encodeURIComponent(official)}`,
+      { headers: { cookie: 's=signed-in' } },
     ),
   );
   assert.equal(allowed.status, 200);
   assert.equal(allowed.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(fetch.mock.calls[0]?.arguments[0], official);
+  assert.equal(fetch.mock.calls.at(-1)?.arguments[0], official);
 
   const blocked = await getOfficialPaperPdf(
     new Request(
@@ -448,6 +448,8 @@ test('Kerala PDF endpoint forwards byte ranges and streams the response', async 
     globalThis,
     'fetch',
     async (input: string | URL | Request, init?: RequestInit) => {
+      if (String(input).endsWith('/get-session'))
+        return Response.json({ user: { id: 'u' } });
       assert.equal(input, 'https://lbsedp.lbscentre.in/keys/2024/24034.pdf');
       assert.equal(new Headers(init?.headers).get('range'), 'bytes=0-2');
       return new Response('pdf', {
@@ -463,13 +465,13 @@ test('Kerala PDF endpoint forwards byte ranges and streams the response', async 
     new Request(
       'http://localhost/api/papers/kerala-assistant-2024-answer-key',
       {
-        headers: { range: 'bytes=0-2' },
+        headers: { range: 'bytes=0-2', cookie: 's=signed-in' },
       },
     ),
   );
   assert.equal(
-    fetch.mock.calls[0]?.arguments[1]?.headers &&
-      new Headers(fetch.mock.calls[0].arguments[1].headers).get('range'),
+    fetch.mock.calls.at(-1)?.arguments[1]?.headers &&
+      new Headers(fetch.mock.calls.at(-1)!.arguments[1]!.headers).get('range'),
     'bytes=0-2',
   );
   assert.equal(response.status, 206);
@@ -506,7 +508,7 @@ test('approved government PDFs use the same proxy for saved and legacy reference
   assert.equal(paperPdfProxyUrl('https://jkssb.nic.in:8443/paper.pdf'), null);
 });
 
-test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct and blocking SSRF', async (t) => {
+test('signed PDF proxy supports arbitrary external CDNs including R2, and blocking SSRF', async (t) => {
   const {
     signPaperPdfProxyUrl,
     verifySignedPaperPdfUrl,
@@ -518,7 +520,7 @@ test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct 
   const arbitraryCdn = 'https://cdn.any-future-board.example/docs/paper?id=42';
   const r2Pdf = 'https://files.hodivo.app/papers/ssc-gd/2025.pdf';
 
-  assert.equal(signPaperPdfProxyUrl(r2Pdf), null);
+  assert.ok(signPaperPdfProxyUrl(r2Pdf));
   assert.equal(signPaperPdfProxyUrl('https://jkssb.nic.in/'), null);
   assert.equal(signPaperPdfProxyUrl('http://cdn.example.com/a.pdf'), null);
   assert.equal(signPaperPdfProxyUrl('https://127.0.0.1/secret.pdf'), null);
@@ -578,19 +580,21 @@ test('signed PDF proxy supports arbitrary external CDNs while keeping R2 direct 
     answerKeyStatus: 'NONE',
   });
   assert.equal(signedPaper.questionPaperReaderUrl, signedExternal);
-  assert.equal(signedPaper.answerKeyReaderUrl, undefined);
+  assert.equal(signedPaper.answerKeyReaderUrl, signPaperPdfProxyUrl(r2Pdf));
+  assert.equal(signedPaper.questionPaperOfficialUrl, null);
 
-  t.mock.method(
-    globalThis,
-    'fetch',
-    async () =>
-      new Response('%PDF-1.7', {
-        status: 200,
-        headers: { 'content-type': 'application/pdf' },
-      }),
+  t.mock.method(globalThis, 'fetch', async (input: string) =>
+    String(input).endsWith('/get-session')
+      ? Response.json({ user: { id: 'u' } })
+      : new Response('%PDF-1.7', {
+          status: 200,
+          headers: { 'content-type': 'application/pdf' },
+        }),
   );
   const ok = await getOfficialPaperPdf(
-    new Request(`http://localhost${signedExternal}`),
+    new Request(`http://localhost${signedExternal}`, {
+      headers: { cookie: 's=signed-in' },
+    }),
   );
   assert.equal(ok.status, 200);
 
@@ -619,17 +623,17 @@ test('the reader never sends the visitor to the source site', () => {
 
 test('the official PDF proxy rejects HTML upstream responses', async (t) => {
   const source = 'https://jkhighcourt.nic.in/paper.pdf';
-  t.mock.method(
-    globalThis,
-    'fetch',
-    async () =>
-      new Response('<html></html>', {
-        headers: { 'content-type': 'text/html; charset=utf-8' },
-      }),
+  t.mock.method(globalThis, 'fetch', async (input: string) =>
+    String(input).endsWith('/get-session')
+      ? Response.json({ user: { id: 'u' } })
+      : new Response('<html></html>', {
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        }),
   );
   const result = await getOfficialPaperPdf(
     new Request(
       `http://localhost/api/papers/official-pdf?url=${encodeURIComponent(source)}`,
+      { headers: { cookie: 's=signed-in' } },
     ),
   );
   assert.equal(result.status, 502);

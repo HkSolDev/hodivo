@@ -1,0 +1,75 @@
+// Sign-in and rate limit on paper PDFs.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GET } from '../app/api/papers/official-pdf/route';
+import { withSignedPaperReaderUrls } from '../components/papers/paper-pdf-proxy';
+
+const stored = 'https://files.hodivo.app/papers/ssc/one.pdf';
+const paper = {
+  id: 'p',
+  examKey: 'ssc',
+  slug: 'one',
+  examName: 'SSC',
+  title: 'One',
+  year: 2024,
+  questionPaperR2Url: stored,
+  answerKeyStatus: 'NONE' as const,
+};
+const link = (open: boolean) =>
+  withSignedPaperReaderUrls(paper, open).questionPaperReaderUrl!;
+const get = (path: string, headers: Record<string, string> = {}) =>
+  GET(new Request(`http://localhost${path}`, { headers }));
+
+test('a sign-in page carries no file address of its own', () => {
+  const gated = withSignedPaperReaderUrls(paper, false);
+  assert.equal(gated.questionPaperR2Url, null);
+  assert.match(gated.questionPaperReaderUrl!, /^\/api\/papers\/official-pdf\?/);
+});
+
+test('sign-in is required except for the open paper', async (t) => {
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (input: string, init?: RequestInit) =>
+      String(input).endsWith('/get-session')
+        ? Response.json(
+            new Headers(init?.headers).get('cookie') === 's=good'
+              ? { user: { id: 'u' } }
+              : null,
+          )
+        : new Response('%PDF-1.7', {
+            headers: { 'content-type': 'application/pdf' },
+          }),
+  );
+  assert.equal((await get(link(false))).status, 401);
+  assert.equal((await get(link(false), { cookie: 's=bad' })).status, 401);
+  // A sign-in link cannot be edited into an open one.
+  assert.equal((await get(`${link(false)}&open=1`)).status, 400);
+  const signedIn = await get(link(false), { cookie: 's=good' });
+  assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.headers.get('cache-control'), 'private, no-store');
+  assert.equal((await get(link(true))).status, 200);
+  assert.equal(
+    (await get(link(true), { 'sec-fetch-dest': 'document' })).status,
+    403,
+  );
+});
+
+test('one visitor is limited, and ranges have their own allowance', async (t) => {
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('%PDF-1.7', {
+        headers: { 'content-type': 'application/pdf' },
+      }),
+  );
+  const visitor = { 'cf-connecting-ip': '203.0.113.9' };
+  for (let i = 0; i < 30; i++)
+    assert.equal((await get(link(true), visitor)).status, 200);
+  assert.equal((await get(link(true), visitor)).status, 429);
+  const range = { ...visitor, range: 'bytes=100-200' };
+  assert.equal((await get(link(true), range)).status, 200);
+  const other = { 'cf-connecting-ip': '203.0.113.10' };
+  assert.equal((await get(link(true), other)).status, 200);
+});
