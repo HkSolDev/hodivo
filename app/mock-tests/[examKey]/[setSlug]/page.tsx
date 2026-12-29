@@ -214,7 +214,7 @@ export default async function MockTestPracticePage(props: {
                 {set.isTimed
                   ? 'Timed Exam Simulation'
                   : /^(section|topic)-/.test(set.setSlug)
-                    ? 'Practice, timer optional'
+                    ? 'You choose: timer or no timer'
                     : 'Untimed Practice'}
               </dd>
             </div>

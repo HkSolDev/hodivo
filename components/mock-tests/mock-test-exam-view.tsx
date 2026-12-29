@@ -30,11 +30,11 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
         <h1>{data.exam.examName} practice sets</h1>
         <p className="muted">
           {data.exam.examFullName} · {data.totalQuestions}{' '}
-          {data.totalQuestions === 1 ? 'question' : 'questions'} available ·{' '}
+          {data.totalQuestions === 1 ? 'question' : 'questions'}.{' '}
           {hasTimedPapers
-            ? `Timed papers (${timedMarkingLabel}); draft papers are untimed`
-            : 'Untimed practice papers'}
-          {' · '}section &amp; topic practice can be timed
+            ? `Full timed papers follow the exam clock (${timedMarkingLabel}). `
+            : 'Take your time with full papers. '}
+          For one section or topic, you choose the timer.
         </p>
       </header>
 
