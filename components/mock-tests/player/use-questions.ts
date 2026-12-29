@@ -21,6 +21,7 @@ export function useQuestions(
     currentIndex,
     setCurrentIndex,
     answers,
+    markedIds,
     natDrafts,
     setConfirmingSkip,
     questionHeadingRef,
@@ -57,12 +58,17 @@ export function useQuestions(
     return trimmed !== null && parseNatAnswer(draft) === null;
   };
 
+  const markedSet = new Set(markedIds);
+  const isQuestionMarked = (question: ClientMockQuestion): boolean =>
+    markedSet.has(question.id);
+
   const safeIndex = Math.min(
     currentIndex,
     Math.max(0, activeQuestions.length - 1),
   );
   const currentQuestion = activeQuestions[safeIndex] ?? activeQuestions[0];
   const answeredCount = activeQuestions.filter(isQuestionAnswered).length;
+  const markedCount = activeQuestions.filter(isQuestionMarked).length;
   const invalidNatCount = activeQuestions.filter(isNatDraftInvalid).length;
   const blankCount = activeQuestions.length - answeredCount;
 
@@ -80,9 +86,11 @@ export function useQuestions(
     activeQuestions,
     currentQuestion,
     answeredCount,
+    markedCount,
     blankCount,
     invalidNatCount,
     isQuestionAnswered,
+    isQuestionMarked,
     jumpToQuestion,
   };
 }

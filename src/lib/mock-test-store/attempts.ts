@@ -18,6 +18,13 @@ import {
 } from './snapshots.js';
 import { attemptTiming } from './rules.js';
 
+export function readMarkedQuestionIds(
+  value: Prisma.JsonValue | null | undefined,
+): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((id): id is string => typeof id === 'string');
+}
+
 export function publishAttempts(database: PrismaClient) {
   return publishPendingOutbox({
     database,
@@ -162,6 +169,7 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
         questionIds: attempt.questionIds as string[],
         questions: snapshots.map(toSanitizedQuestion),
         selections: attempt.selections as Record<string, MockTestAnswer>,
+        markedQuestionIds: readMarkedQuestionIds(attempt.markedQuestionIds),
         status: attempt.status,
         result:
           attempt.status === 'finalized'

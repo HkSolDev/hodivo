@@ -22,6 +22,7 @@ export function useSubmitAttempt(
   {
     allAttemptQuestions,
     blankCount,
+    markedCount,
     invalidNatCount,
   }: ReturnType<typeof useQuestions>,
   { persistAnswer, clearAllNatTimers }: ReturnType<typeof useAnswerSaving>,
@@ -122,7 +123,10 @@ export function useSubmitAttempt(
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if ((blankCount > 0 || invalidNatCount > 0) && !confirmingSkip) {
+    if (
+      (blankCount > 0 || invalidNatCount > 0 || markedCount > 0) &&
+      !confirmingSkip
+    ) {
       setConfirmingSkip(true);
       return;
     }

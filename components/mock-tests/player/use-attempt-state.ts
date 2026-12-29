@@ -25,6 +25,7 @@ export function useAttemptState(
   const [resumeError, setResumeError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, MockTestAnswer>>({});
+  const [markedIds, setMarkedIds] = useState<string[]>([]);
   const [natDrafts, setNatDrafts] = useState<Record<string, string>>({});
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -75,6 +76,8 @@ export function useAttemptState(
     setCurrentIndex,
     answers,
     setAnswers,
+    markedIds,
+    setMarkedIds,
     natDrafts,
     setNatDrafts,
     confirmingSkip,

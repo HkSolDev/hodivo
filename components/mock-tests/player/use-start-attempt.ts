@@ -26,6 +26,7 @@ export function useStartAttempt(
     setAttemptQuestions,
     setCurrentIndex,
     setAnswers,
+    setMarkedIds,
     setNatDrafts,
     setConfirmingSkip,
     setError,
@@ -66,6 +67,7 @@ export function useStartAttempt(
     setActiveIds(questionIds);
     setCurrentIndex(0);
     setAnswers({});
+    setMarkedIds([]);
     setNatDrafts({});
     setConfirmingSkip(false);
     setResult(null);

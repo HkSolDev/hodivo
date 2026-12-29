@@ -101,6 +101,31 @@ function parseAnswerBody(body: unknown): {
   };
 }
 
+function parseMarkBody(body: unknown): {
+  attemptId: string;
+  questionId: string;
+  marked: boolean;
+} | null {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const record = body as Record<string, unknown>;
+  if (
+    typeof record.attemptId !== 'string' ||
+    record.attemptId.length === 0 ||
+    record.attemptId.length > 120 ||
+    typeof record.questionId !== 'string' ||
+    record.questionId.length === 0 ||
+    record.questionId.length > 120 ||
+    typeof record.marked !== 'boolean'
+  ) {
+    return null;
+  }
+  return {
+    attemptId: record.attemptId,
+    questionId: record.questionId,
+    marked: record.marked,
+  };
+}
+
 function methodNotAllowed(reply: FastifyReply, allowed: string) {
   return reply
     .header('Allow', allowed)
@@ -215,7 +240,7 @@ export function registerMockTestRoutes(
   };
 
   function attemptRoute(
-    action: 'start' | 'answer' | 'attempt' | 'submit' | 'retry',
+    action: 'start' | 'answer' | 'mark' | 'attempt' | 'submit' | 'retry',
     unavailable: string,
     handler: (
       input: SetParams & { ownerToken: string },
@@ -287,6 +312,29 @@ export function registerMockTestRoutes(
       }
 
       const saved = await writeStore.saveAnswer({
+        ...parsed,
+        ownerToken,
+        examKey,
+      });
+      if (!saved) {
+        return reply.code(404).send({ error: 'Attempt not found.' });
+      }
+      return reply.code(200).send(saved);
+    },
+  );
+
+  attemptRoute(
+    'mark',
+    'Could not save review mark.',
+    async ({ examKey, ownerToken }, request, reply) => {
+      const parsed = parseMarkBody(request.body);
+      if (!parsed) {
+        return reply.code(400).send({
+          error: 'Expected attemptId, questionId, and marked.',
+        });
+      }
+
+      const saved = await writeStore.saveMark({
         ...parsed,
         ownerToken,
         examKey,

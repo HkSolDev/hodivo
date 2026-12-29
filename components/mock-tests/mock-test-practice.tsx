@@ -143,6 +143,7 @@ export function MockTestPractice({
           items={activeQuestions.map((question, index) => ({
             number: index + 1,
             answered: questions.isQuestionAnswered(question),
+            marked: questions.isQuestionMarked(question),
           }))}
           onSelect={(number) => questions.jumpToQuestion(number - 1)}
         />

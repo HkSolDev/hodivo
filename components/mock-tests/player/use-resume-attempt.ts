@@ -23,6 +23,7 @@ export function useResumeAttempt(
     setResuming,
     setResumeError,
     setAnswers,
+    setMarkedIds,
     setNatDrafts,
     setResult,
     setGroupWindows,
@@ -50,6 +51,7 @@ export function useResumeAttempt(
           questionIds?: string[];
           questions?: ClientMockQuestion[];
           selections?: Record<string, MockTestAnswer>;
+          markedQuestionIds?: string[];
           result?: MockTestDisplayResult | null;
           groupWindows?: TimedGroupWindow[];
           deadlineAtMs?: number | null;
@@ -95,6 +97,13 @@ export function useResumeAttempt(
           }
           setNatDrafts(nextNatDrafts);
         }
+        setMarkedIds(
+          Array.isArray(data.markedQuestionIds)
+            ? data.markedQuestionIds.filter(
+                (id): id is string => typeof id === 'string',
+              )
+            : [],
+        );
         if (Array.isArray(data.groupWindows)) {
           setGroupWindows(data.groupWindows);
         }

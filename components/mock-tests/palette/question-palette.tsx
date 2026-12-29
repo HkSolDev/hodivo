@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState, type RefObject } from 'react';
 import {
   NumberGrid,
   scrollCurrentQuestion,
+  type PaletteFilter,
   type PaletteItem,
 } from './number-grid';
 import styles from './palette.module.css';
@@ -42,7 +43,7 @@ export function QuestionPalette({
   onSelect: (number: number) => void;
   dialog: RefObject<HTMLDialogElement | null>;
 }) {
-  const [filter, setFilter] = useState<'all' | 'unanswered'>('all');
+  const [filter, setFilter] = useState<PaletteFilter>('all');
   const [collapsed, setCollapsed] = useState(false);
   const title = useId();
   // The sidebar takes over here, so an open drawer must not stay modal over it.
@@ -53,6 +54,7 @@ export function QuestionPalette({
     return () => wide.removeEventListener('change', close);
   }, [dialog]);
   const unanswered = items.filter((item) => !item.answered).length;
+  const marked = items.filter((item) => item.marked).length;
   const content = (close: boolean) => (
     <>
       <div className={styles.filters}>
@@ -69,6 +71,13 @@ export function QuestionPalette({
           onClick={() => setFilter('unanswered')}
         >
           Unanswered ({unanswered})
+        </button>
+        <button
+          type="button"
+          aria-pressed={filter === 'marked'}
+          onClick={() => setFilter('marked')}
+        >
+          Marked ({marked})
         </button>
       </div>
       <div className={styles.scroll} data-palette-scroll>

@@ -8,9 +8,72 @@ import {
   type MockTestAnswer,
   type MockTestGradeResult,
 } from '../mock-tests.js';
-import { attemptSet, findOwnedAttempt, publishAttempts } from './attempts.js';
+import {
+  attemptSet,
+  findOwnedAttempt,
+  publishAttempts,
+  readMarkedQuestionIds,
+} from './attempts.js';
 import { attemptTiming, filterOpenAnswers } from './rules.js';
 import type { DbMockTestStoredQuestion } from './snapshots.js';
+
+function assertQuestionOpen(
+  attempt: Parameters<typeof attemptTiming>[0],
+  question: DbMockTestStoredQuestion,
+  atMs: number,
+) {
+  const { groupWindows, deadlineAtMs } = attemptTiming(attempt);
+  if (groupWindows.length > 0) {
+    const win = groupWindows.find((g) =>
+      g.sectionIds.includes(question.sectionId),
+    );
+    if (win) {
+      if (atMs < win.opensAtMs) {
+        throw new MockTestValidationError(
+          `Timed group "${win.groupId}" is not open yet.`,
+        );
+      }
+      if (atMs >= win.closesAtMs) {
+        throw new MockTestValidationError(
+          `Timed group "${win.groupId}" is locked after its deadline.`,
+        );
+      }
+    }
+  } else if (deadlineAtMs !== null && atMs > deadlineAtMs) {
+    throw new MockTestValidationError(
+      'Submission deadline for this timed attempt has passed.',
+    );
+  }
+}
+
+async function requireEditableQuestion(
+  tx: Prisma.TransactionClient,
+  input: {
+    attemptId: string;
+    ownerToken: string;
+    examKey: string;
+    questionId: string;
+  },
+  atMs: number,
+) {
+  const attempt = await findOwnedAttempt(tx, input);
+  if (!attempt) return null;
+  if (attempt.status !== 'in_progress') {
+    throw new MockTestValidationError(
+      `Attempt "${attempt.id}" has already been finalized.`,
+    );
+  }
+  const snapshots =
+    attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
+  const question = snapshots.find((q) => q.id === input.questionId);
+  if (!question) {
+    throw new MockTestValidationError(
+      `Question "${input.questionId}" does not belong to this attempt.`,
+    );
+  }
+  assertQuestionOpen(attempt, question, atMs);
+  return { attempt, snapshots, question };
+}
 
 export function attemptGrading(database: PrismaClient, now: () => number) {
   return {
@@ -26,45 +89,10 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
     } | null> {
       const atMs = now();
       const result = await database.$transaction(async (tx) => {
-        const attempt = await findOwnedAttempt(tx, input);
-        if (!attempt) return null;
-        if (attempt.status !== 'in_progress') {
-          throw new MockTestValidationError(
-            `Attempt "${attempt.id}" has already been finalized.`,
-          );
-        }
-        const snapshots =
-          attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
-        const question = snapshots.find((q) => q.id === input.questionId);
-        if (!question) {
-          throw new MockTestValidationError(
-            `Question "${input.questionId}" does not belong to this attempt.`,
-          );
-        }
+        const editable = await requireEditableQuestion(tx, input, atMs);
+        if (!editable) return null;
+        const { attempt, question } = editable;
         validateMockTestAnswer(question, input.optionId);
-
-        const { groupWindows, deadlineAtMs } = attemptTiming(attempt);
-        if (groupWindows.length > 0) {
-          const win = groupWindows.find((g) =>
-            g.sectionIds.includes(question.sectionId),
-          );
-          if (win) {
-            if (atMs < win.opensAtMs) {
-              throw new MockTestValidationError(
-                `Timed group "${win.groupId}" is not open yet.`,
-              );
-            }
-            if (atMs >= win.closesAtMs) {
-              throw new MockTestValidationError(
-                `Timed group "${win.groupId}" is locked after its deadline.`,
-              );
-            }
-          }
-        } else if (deadlineAtMs !== null && atMs > deadlineAtMs) {
-          throw new MockTestValidationError(
-            'Submission deadline for this timed attempt has passed.',
-          );
-        }
 
         const acceptedAnswers: Record<string, MockTestAnswer> = {
           ...(attempt.selections as Record<string, MockTestAnswer>),
@@ -77,6 +105,40 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
         if (!updated.count) return null;
         await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
         return { acceptedAnswers, serverNowMs: atMs };
+      });
+      if (result) await publishAttempts(database);
+      return result;
+    },
+    async saveMark(input: {
+      attemptId: string;
+      ownerToken: string;
+      examKey: string;
+      questionId: string;
+      marked: boolean;
+    }): Promise<{
+      markedQuestionIds: string[];
+      serverNowMs: number;
+    } | null> {
+      const atMs = now();
+      const result = await database.$transaction(async (tx) => {
+        const editable = await requireEditableQuestion(tx, input, atMs);
+        if (!editable) return null;
+        const { attempt, snapshots } = editable;
+        const markedSet = new Set(
+          readMarkedQuestionIds(attempt.markedQuestionIds),
+        );
+        if (input.marked) markedSet.add(input.questionId);
+        else markedSet.delete(input.questionId);
+        const markedQuestionIds = snapshots
+          .map((q) => q.id)
+          .filter((id) => markedSet.has(id));
+        const updated = await tx.mockTestAttempt.updateMany({
+          where: { id: attempt.id, status: 'in_progress' },
+          data: { markedQuestionIds },
+        });
+        if (!updated.count) return null;
+        await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
+        return { markedQuestionIds, serverNowMs: atMs };
       });
       if (result) await publishAttempts(database);
       return result;
