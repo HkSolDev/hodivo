@@ -53,6 +53,7 @@ export interface RelatedJob {
   postName: string;
   organization: string | null;
   publishedAt: string | null;
+  reviewedDetails?: { display_title?: string };
 }
 
 export interface ExamUpdateDetail extends ExamUpdateSummary {

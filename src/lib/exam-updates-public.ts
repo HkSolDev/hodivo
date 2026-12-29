@@ -56,6 +56,7 @@ const relatedJobFields = {
   postName: true,
   organization: true,
   publishedAt: true,
+  reviewedDetails: true,
 } satisfies Prisma.PostSelect;
 
 export type PublicExamUpdateSummary = Prisma.RecruitmentUpdateGetPayload<{
@@ -200,7 +201,13 @@ async function listRelatedJobs(
     take: MAX_RELATED_JOBS,
     select: { post: { select: relatedJobFields } },
   });
-  return links.map((link) => link.post);
+  return links.map(({ post: { reviewedDetails, ...post } }) => {
+    const title = (reviewedDetails as { display_title?: unknown } | null)
+      ?.display_title;
+    return typeof title === 'string' && title.trim()
+      ? { ...post, reviewedDetails: { display_title: title.trim() } }
+      : post;
+  });
 }
 
 async function listRelatedUpdates(

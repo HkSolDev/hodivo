@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JobCard, type PublicJobItem } from '../jobs/job-card';
 import { SimilarJobsShelf } from '../jobs/job-detail-section';
-import { jobPath } from '../jobs/job-sharing';
+import { jobDisplayName, jobPath } from '../jobs/job-sharing';
 import type {
   AffiliateOfferLinkItem,
   AffiliateRecommendationItem,
@@ -357,7 +357,7 @@ function ExploreRecruitmentSection({ update }: { update: ExamUpdateDetail }) {
                   className={styles.rowLink}
                 >
                   <div className={styles.rowMain}>
-                    <span className={styles.title}>{job.postName}</span>
+                    <span className={styles.title}>{jobDisplayName(job)}</span>
                     <span className={styles.stage}>
                       {job.organization ?? 'Recruitment details'}
                     </span>

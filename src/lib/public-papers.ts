@@ -1,6 +1,6 @@
 import { prismaRead } from '../db.js';
 import type { Prisma } from '../../generated/prisma/index.js';
-import { publicJobPresentation } from './public-job-presentation.js';
+import { listJobPresentation } from './public-job-presentation.js';
 
 export const publicPaperSummaryFields = {
   id: true,
@@ -51,6 +51,7 @@ export interface PublicPaperHubSummary {
 
 const linkedPostFields = {
   id: true,
+  reviewedDetails: true,
   slug: true,
   examKey: true,
   postName: true,
@@ -161,7 +162,7 @@ export async function getPublicPaperHub(
     paperCount: papers.length,
     latestYear: papers[0]?.year ?? null,
     papers,
-    jobs: posts.map((post) => publicJobPresentation(post)),
+    jobs: posts.map((post) => listJobPresentation(post)),
   };
 }
 
@@ -187,7 +188,7 @@ export async function getPublicPaperDetail(
   return {
     paper,
     jobs: (job ? [job, ...posts] : posts).map((post) =>
-      publicJobPresentation(post),
+      listJobPresentation(post),
     ),
   };
 }

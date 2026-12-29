@@ -417,28 +417,29 @@ certify those edits or claim a new live pipeline run.
 
 ## TypeScript backend files
 
-| File                               | Responsibility / connection                                                                     |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `src/server.ts`                    | Starts/stops the listening server and validates its port.                                       |
-| `src/app.ts`                       | Builds one Fastify app, registers routes, sets limits and safe errors.                          |
-| `src/db.ts`                        | Shared Prisma/PostgreSQL client.                                                                |
-| `src/routes/health.ts`             | Public health route.                                                                            |
-| `src/routes/public.ts`             | Registers public catalogue, detail and asset routes.                                            |
-| `src/routes/jobs.ts`               | Validates bounded pagination for the read-only jobs API.                                        |
-| `src/routes/ingest.ts`             | Validates Python's finished JSON and persists notifications/posts. Not an LLM extraction step.  |
-| `src/routes/match.ts`              | Existing applicant/profile input handling and matching caller; account protection still needed. |
-| `src/routes/explain.ts`            | Explains selected stored facts and deterministic checks; no per-request LLM required.           |
-| `src/schemas/eligibility-rules.ts` | Runtime validation of detailed eligibility-rule shapes.                                         |
-| `src/lib/public-jobs.ts`           | Bounded public database queries and selected public fields.                                     |
-| `src/lib/render-home.ts`           | Composes the home HTML and its parts.                                                           |
-| `src/lib/render-catalogue.ts`      | Renders stored job cards and pagination.                                                        |
-| `src/lib/render-job.ts`            | Renders one job's detail page.                                                                  |
-| `src/lib/render-job-rules.ts`      | Renders detailed eligibility rules.                                                             |
-| `src/lib/job-html.ts`              | Shared HTML escaping, dates, facts and document links.                                          |
-| `src/lib/static.ts`                | Serves only allowed public assets; not arbitrary project files such as .env.                    |
-| `src/lib/http.ts`                  | Shared JSON response helper.                                                                    |
-| `scripts/match.ts`                 | Deterministic age/education/category comparison helpers used by match/explain.                  |
-| `scripts/validate-post.ts`         | Basic numeric/source checks at the ingestion boundary.                                          |
+| File                               | Responsibility / connection                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/server.ts`                    | Starts/stops the listening server and validates its port.                                        |
+| `src/app.ts`                       | Builds one Fastify app, registers routes, sets limits and safe errors.                           |
+| `src/db.ts`                        | Shared Prisma/PostgreSQL client.                                                                 |
+| `src/routes/admin-jobs.ts`         | Corrects a published job (`docs/ADMIN_JOB_EDIT_API.md`); rules and write in `src/lib/job-edit*`. |
+| `src/routes/health.ts`             | Public health route.                                                                             |
+| `src/routes/public.ts`             | Registers public catalogue, detail and asset routes.                                             |
+| `src/routes/jobs.ts`               | Validates bounded pagination for the read-only jobs API.                                         |
+| `src/routes/ingest.ts`             | Validates Python's finished JSON and persists notifications/posts. Not an LLM extraction step.   |
+| `src/routes/match.ts`              | Existing applicant/profile input handling and matching caller; account protection still needed.  |
+| `src/routes/explain.ts`            | Explains selected stored facts and deterministic checks; no per-request LLM required.            |
+| `src/schemas/eligibility-rules.ts` | Runtime validation of detailed eligibility-rule shapes.                                          |
+| `src/lib/public-jobs.ts`           | Bounded public database queries and selected public fields.                                      |
+| `src/lib/render-home.ts`           | Composes the home HTML and its parts.                                                            |
+| `src/lib/render-catalogue.ts`      | Renders stored job cards and pagination.                                                         |
+| `src/lib/render-job.ts`            | Renders one job's detail page.                                                                   |
+| `src/lib/render-job-rules.ts`      | Renders detailed eligibility rules.                                                              |
+| `src/lib/job-html.ts`              | Shared HTML escaping, dates, facts and document links.                                           |
+| `src/lib/static.ts`                | Serves only allowed public assets; not arbitrary project files such as .env.                     |
+| `src/lib/http.ts`                  | Shared JSON response helper.                                                                     |
+| `scripts/match.ts`                 | Deterministic age/education/category comparison helpers used by match/explain.                   |
+| `scripts/validate-post.ts`         | Basic numeric/source checks at the ingestion boundary.                                           |
 
 Cleanup, 6 October: removed the unused TypeScript PDF/LLM extraction experiment
 and its chunk/dedup/schema helpers. Python → ingest remains the extraction path.
