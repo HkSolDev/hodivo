@@ -35,8 +35,8 @@ on the previous one.
 
 | #   | Stage                                                              | Writer (first choice)     | Review | Status  |
 | --- | ------------------------------------------------------------------ | ------------------------- | ------ | ------- |
-| 1   | Accuracy by section, "Practise this"                               | Claude Sonnet             | Gemini | Running |
-| 2   | Speed: light start screen, one fetch, read only picked questions   | GPT-6.2 Sol (Codex)       | Gemini |         |
+| 1   | Accuracy by section, "Practise this"                               | Claude Sonnet             | Gemini | Done    |
+| 2   | Speed: light start screen, one fetch, read only picked questions   | GPT-6.2 Sol (Codex)       | Gemini | Running |
 | 3   | Cleanup: shared store functions, route wrapper, fetch helper       | GPT-6.2 Sol               | Gemini |         |
 | 4   | Retry my mistakes                                                  | GPT-6.2 Sol               | Gemini |         |
 | 5   | Design pass on all mock screens, after UI research                 | GPT-6.1 Terra             | Gemini |         |
@@ -66,3 +66,6 @@ continue with the next one that does not depend on it.
 ## Log
 
 Add one line per finished stage: pull request, what changed, what is unverified.
+
+- Stage 1: accuracy by section on every result screen. Unverified: real backend,
+  production prefetch, screen reader, Back after "Practise again" in a browser.

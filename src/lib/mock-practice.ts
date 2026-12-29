@@ -3,6 +3,8 @@ import type { ExamRuleVersion } from './mock-test-rules.js';
 export const PRACTICE_SLUG = 'practice';
 export const MAX_PRACTICE_MINUTES = 240;
 
+const SECTION_ID = /^[a-z0-9-]{1,120}$/;
+
 export interface PracticeSetup {
   sections: string[];
   count: number | 'all';
@@ -34,8 +36,7 @@ export function parsePracticeSetup(input: unknown): PracticeSetup {
     !sections.length ||
     sections.length > 50 ||
     !sections.every(
-      (s: unknown): s is string =>
-        typeof s === 'string' && /^[a-z0-9-]{1,120}$/.test(s),
+      (s: unknown): s is string => typeof s === 'string' && SECTION_ID.test(s),
     ) ||
     new Set(sections).size !== sections.length
   ) {
@@ -159,4 +160,43 @@ export function pickPracticeQuestions<
     .filter((q) => !seen.has(q.id))
     .concat(pool.filter((q) => seen.has(q.id)))
     .slice(0, count);
+}
+
+export interface SectionAccuracy {
+  sectionId: string | null;
+  label: string;
+  correct: number;
+  total: number;
+}
+
+/** Weakest first; a skip counts towards the total, as in the score cards. */
+export function sectionAccuracy(
+  review: readonly {
+    sectionId?: string;
+    sectionLabel?: string;
+    status: string;
+  }[],
+): SectionAccuracy[] {
+  const rows = new Map<string, SectionAccuracy>();
+  for (const { sectionId, sectionLabel, status } of review) {
+    // Old saved results may lack an id: still counted, but nothing to open.
+    const id = sectionId && SECTION_ID.test(sectionId) ? sectionId : null;
+    const label = sectionLabel || id || 'Other questions';
+    const key = id ?? `label:${label}`;
+    const row = rows.get(key) ?? {
+      sectionId: id,
+      label,
+      correct: 0,
+      total: 0,
+    };
+    row.total += 1;
+    if (status === 'correct') row.correct += 1;
+    rows.set(key, row);
+  }
+  return [...rows.values()].sort(
+    (a, b) =>
+      a.correct / a.total - b.correct / b.total ||
+      b.total - a.total ||
+      a.label.localeCompare(b.label),
+  );
 }

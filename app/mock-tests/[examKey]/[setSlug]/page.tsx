@@ -67,11 +67,14 @@ export async function generateMetadata(props: {
 }
 
 export default async function MockTestPracticePage(props: {
-  searchParams: Promise<{ attemptId?: string | string[] }>;
+  searchParams: Promise<{
+    attemptId?: string | string[];
+    from?: string | string[];
+  }>;
   params: Promise<{ examKey: string; setSlug: string }>;
 }) {
   const { examKey, setSlug } = await props.params;
-  const { attemptId } = await props.searchParams;
+  const { attemptId, from } = await props.searchParams;
   const initialAttemptId = typeof attemptId === 'string' ? attemptId : null;
   await connection();
   const { set, unavailable } = await fetchMockTestSet(examKey, setSlug);
@@ -293,7 +296,8 @@ export default async function MockTestPracticePage(props: {
   return (
     <div className={paperStyles.page}>
       <MockTestPractice
-        key={initialAttemptId ?? `${examKey}/${setSlug}`}
+        // `from` makes "Practise this" on the same section start a new form.
+        key={initialAttemptId ?? `${examKey}/${setSlug}/${String(from ?? '')}`}
         set={set}
         initialAttemptId={initialAttemptId}
         examSections={examSections}

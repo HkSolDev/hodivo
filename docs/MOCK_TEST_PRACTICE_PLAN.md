@@ -2,8 +2,9 @@
 
 Status: the player split, palette, attempt columns and fixes 1, 2, 3, 4 and 6
 are live (2026-12-29). Practice setup (PR 4 server, PR 5 form and "Practise
-again") is built, not yet merged. The three additions are not built. Marking and
-cross-tab conflicts are pending.
+again") is built, not yet merged. Accuracy by section (step 6) is built, not yet
+merged; the other two additions are not built. Marking and cross-tab conflicts
+are pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
 

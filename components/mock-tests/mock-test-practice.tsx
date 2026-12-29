@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useSearchParams } from 'next/navigation';
 import styles from './palette/palette.module.css';
 import { PaletteTrigger, QuestionPalette } from './palette/question-palette';
 import type { ClientMockTestSet } from '../../src/lib/mock-tests';
@@ -34,8 +35,14 @@ export function MockTestPractice({
   examSections?: readonly SectionChoice[];
 }) {
   const dialog = React.useRef<HTMLDialogElement>(null);
-  const state = useAttemptState(set, initialAttemptId);
-  useResumeAttempt(set, state, initialAttemptId);
+  // Back restores the first render's props, so the address is checked too.
+  // Read once: starting an attempt rewrites the address while mounted.
+  const searchParams = useSearchParams();
+  const [resumeId] = React.useState(
+    () => searchParams?.get('attemptId') || initialAttemptId || null,
+  );
+  const state = useAttemptState(set, resumeId);
+  useResumeAttempt(set, state, resumeId);
   const timer = useAttemptTimer(set, state);
   const questions = useQuestions(set, state, timer.activeGroup);
   const saving = useAnswerSaving(set, state);
@@ -61,6 +68,7 @@ export function MockTestPractice({
       <MockTestResultsView
         set={attemptQuestions ? { ...set, questions: attemptQuestions } : set}
         result={result}
+        attemptId={state.attemptId}
         resultHeadingRef={state.resultHeadingRef}
         missedFirst={state.missedFirst}
         retryError={retryError}
