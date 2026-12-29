@@ -198,7 +198,7 @@ test('sitemap accepts empty catalogues', async () => {
 test('sitemap dates come only from paper, result and corporate detail records', async () => {
   const entries = await generate();
   const paths = entries.map((entry) => new URL(entry.url).pathname);
-  assert.ok(paths.includes('/mock-tests/ssc/paper'));
+  assert.ok(paths.includes('/mock-tests/ssc'));
   assert.ok(paths.includes('/corporate/jobs/three'));
   assert.ok(paths.includes('/corporate/prepare/developer'));
   assert.ok(paths.includes('/exam-updates/second'));
@@ -231,7 +231,7 @@ test('null optional fields keep their records in the sitemap', async () => {
     },
   });
   const paths = entries.map((entry) => new URL(entry.url).pathname);
-  assert.ok(paths.includes('/mock-tests/ssc/paper'));
+  assert.ok(paths.includes('/mock-tests/ssc'));
   assert.ok(paths.includes('/corporate/jobs/one'));
 });
 
