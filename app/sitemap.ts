@@ -12,7 +12,8 @@ import {
   jobShareUrl,
   trustedPublicOrigin,
 } from '../components/jobs/job-sharing';
-import { JOB_HUBS, hubPath, jobMatchesHub } from '../components/jobs/job-hubs';
+import { JOB_HUBS, hubListFilters, hubPath } from '../components/jobs/job-hubs';
+import { jobSearchParams } from '@/frontend/public-job-filters';
 import {
   isValidPaperSlugSegment,
   type PaperHubResponse,
@@ -76,6 +77,7 @@ export function buildSitemapEntries(
     origin?: string;
     now?: Date;
     modifiedByPath?: ReadonlyMap<string, string>;
+    hubSlugs?: string[];
     paperHubs?: PaperHubSummaryItem[];
     paperPaths?: string[];
     examUpdatePaths?: string[];
@@ -127,14 +129,11 @@ export function buildSitemapEntries(
   }
 
   const hubUrls: string[] = [];
-  if (eligibleJobs.length > 0) {
-    for (const hub of JOB_HUBS) {
-      if (!eligibleJobs.some((job) => jobMatchesHub(job, hub))) continue;
-      const url = new URL(hubPath(hub.slug), baseOrigin).href;
-      if (!seenUrls.has(url)) {
-        seenUrls.add(url);
-        hubUrls.push(url);
-      }
+  for (const slug of options.hubSlugs ?? []) {
+    const url = new URL(hubPath(slug), baseOrigin).href;
+    if (!seenUrls.has(url)) {
+      seenUrls.add(url);
+      hubUrls.push(url);
     }
   }
 
@@ -423,6 +422,28 @@ export async function generateSitemap(
     }
   }
 
+  // Ask the API for each hub's count instead of guessing it from the job list.
+  const hubSlugs: string[] = [];
+  for (let start = 0; start < JOB_HUBS.length; start += SITEMAP_PAGE_BATCH) {
+    const batch = JOB_HUBS.slice(start, start + SITEMAP_PAGE_BATCH);
+    const totals = await Promise.all(
+      batch.map(async (hub) => {
+        const params = jobSearchParams(hubListFilters(hub));
+        const { pagination } = await fetchCatalogue(
+          // istDate only rolls the cached count over at midnight in India.
+          `/api/jobs?${params}&pageSize=1&istDate=${sitemapIndiaDateKey(options.now)}`,
+        );
+        const total = (pagination as { totalItems?: unknown } | undefined)
+          ?.totalItems;
+        if (!Number.isInteger(total)) throw new Error('Invalid job count.');
+        return total as number;
+      }),
+    );
+    hubSlugs.push(
+      ...batch.filter((_, i) => totals[i]! > 0).map((hub) => hub.slug),
+    );
+  }
+
   const [examUpdatePaths, corporatePaths, prepPaths] = await Promise.all([
     collectExamUpdatePaths(backendUrl, fetchImpl, modifiedByPath),
     collectCorporatePaths(backendUrl, fetchImpl, modifiedByPath),
@@ -433,6 +454,7 @@ export async function generateSitemap(
     origin: options.origin,
     now: options.now,
     modifiedByPath,
+    hubSlugs,
     paperHubs,
     paperPaths,
     examUpdatePaths,

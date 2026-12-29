@@ -316,7 +316,10 @@ test('generateSitemap reads sourcePapers, sections, and topics from /api/mock-te
     const url = String(input);
     if (url.includes('/api/jobs?')) {
       return new Response(
-        JSON.stringify({ data: [], pagination: { totalPages: 1 } }),
+        JSON.stringify({
+          data: [],
+          pagination: { totalPages: 1, totalItems: 0 },
+        }),
         { status: 200 },
       );
     }

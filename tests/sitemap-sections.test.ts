@@ -20,6 +20,7 @@ const result = {
 const sources = {
   '/api/jobs': {
     data: [{ id: 'one', postName: 'Clerk', applicationLastDate: '2099-01-01' }],
+    pagination: { totalItems: 1 },
   },
   '/api/papers': { hubs: [{ examKey: 'ssc', paperCount: 2 }] },
   '/api/papers/ssc': {
