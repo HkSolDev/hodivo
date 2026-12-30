@@ -4,8 +4,10 @@ import {
   constants,
   copyFile,
   mkdir,
+  readdir,
   readFile,
   rm,
+  stat,
   writeFile,
 } from 'node:fs/promises';
 import {
@@ -247,6 +249,67 @@ export async function removeAdArtwork(
   });
 }
 
+type ArtworkFile = { file: string; modifiedAt: Date };
+
+// The first page (up to 1000 files) of one artwork folder in R2.
+async function listR2Artwork(
+  config: NonNullable<ReturnType<typeof privateR2Config>>,
+  kind: ArtworkKind,
+  prefix: string,
+  signal?: AbortSignal,
+): Promise<ArtworkFile[]> {
+  const listed = await requestR2Object(
+    config,
+    'GET',
+    '',
+    undefined,
+    new URLSearchParams({ 'list-type': '2', prefix }),
+    signal,
+  );
+  if (!listed.ok) throw new Error(`Could not list ${kind} artwork.`);
+  const xml = await listed.text();
+  if (!xml.includes('<ListBucketResult'))
+    throw new Error('Invalid artwork listing.');
+  return [...xml.matchAll(/<Contents>(.*?)<\/Contents>/gs)].map(([, entry]) => {
+    const key = /<Key>([^<]+)<\/Key>/.exec(entry)?.[1] ?? '';
+    const file = key.slice(prefix.length);
+    if (!key.startsWith(prefix) || !isArtworkFile(kind, file))
+      throw new Error('Unexpected artwork key.');
+    // Without a date this is an invalid Date, which never compares as old.
+    const modified = /<LastModified>([^<]+)</.exec(entry)?.[1];
+    return { file, modifiedAt: new Date(modified ?? NaN) };
+  });
+}
+
+// Every stored file of one campaign, from R2 and from this host's disk.
+export async function listCampaignArtwork(
+  owner: string,
+  id: string,
+): Promise<ArtworkFile[]> {
+  const config = privateR2Config();
+  const remote = config
+    ? await listR2Artwork(
+        config,
+        'campaign',
+        adArtworkPrefix('campaign', owner, id),
+      )
+    : [];
+  const directory = adArtworkDirectory('campaign', owner, id);
+  const names = await readdir(directory).catch((err: NodeJS.ErrnoException) => {
+    if (err.code === 'ENOENT') return [];
+    throw err;
+  });
+  const local = await Promise.all(
+    names
+      .filter((file) => isArtworkFile('campaign', file))
+      .map(async (file) => ({
+        file,
+        modifiedAt: (await stat(join(directory, file))).mtime,
+      })),
+  );
+  return [...remote, ...local];
+}
+
 async function removeDraftObjects(
   config: NonNullable<ReturnType<typeof privateR2Config>>,
   prefix: string,
@@ -255,32 +318,13 @@ async function removeDraftObjects(
   const signal = AbortSignal.timeout(7000);
   // Deleting each page lets the next request start at the first remaining key.
   while (true) {
-    const listed = await requestR2Object(
-      config,
-      'GET',
-      '',
-      undefined,
-      new URLSearchParams({
-        'list-type': '2',
-        prefix,
-      }),
-      signal,
-    );
-    if (!listed.ok) throw new Error('Could not list draft artwork.');
-    const xml = await listed.text();
-    if (!xml.includes('<ListBucketResult'))
-      throw new Error('Invalid artwork listing.');
-    const keys = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map(
-      (entry) => entry[1],
-    );
-    if (!keys.length) return;
-    for (const key of keys) {
-      if (!key.startsWith(prefix) || !adUuid.test(key.slice(prefix.length)))
-        throw new Error('Unexpected artwork key.');
+    const files = await listR2Artwork(config, 'draft', prefix, signal);
+    if (!files.length) return;
+    for (const { file } of files) {
       const removed = await requestR2Object(
         config,
         'DELETE',
-        key,
+        prefix + file,
         undefined,
         undefined,
         signal,
@@ -293,8 +337,8 @@ async function removeDraftObjects(
 
 export const AD_DRAFT_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function getAdDraftCutoff() {
-  return new Date(Date.now() - AD_DRAFT_LIFETIME_MS);
+export function getAdDraftCutoff(now = new Date()) {
+  return new Date(now.getTime() - AD_DRAFT_LIFETIME_MS);
 }
 
 export function isLocalAdvertiserEnabled() {
@@ -304,11 +348,16 @@ export function isLocalAdvertiserEnabled() {
   );
 }
 
+// Artwork lives in private R2, and on local disk only on a developer's machine.
+export function hasArtworkStorage() {
+  return isLocalAdvertiserEnabled() || privateR2Config() !== null;
+}
+
 export function isAdDraftsEnabled() {
   if (isLocalAdvertiserEnabled()) return true;
   if (process.env.AD_DRAFTS_ENABLED !== '1') return false;
   try {
-    return privateR2Config() !== null;
+    return hasArtworkStorage();
   } catch {
     return false;
   }

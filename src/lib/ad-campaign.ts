@@ -48,6 +48,7 @@ type CampaignSummaryRow = {
   deliveryState?: string;
   pausedAt?: Date | null;
   rejectedReason?: string | null;
+  artworkRemovedAt?: Date | null;
   razorpayOrderId: string | null;
   paymentOrder: { providerOrderId: string | null } | null;
 };
@@ -122,6 +123,11 @@ export function campaignSummary(row: CampaignSummaryRow) {
     pausedAt: row.pausedAt ? row.pausedAt.toISOString() : null,
     rejectedReason:
       deliveryState === 'rejected' ? (row.rejectedReason ?? null) : null,
+    // Set while an image ad needs a new image before it can run again.
+    artworkRemovedAt:
+      row.artworkRemovedAt && creativeHasArtwork(creative)
+        ? row.artworkRemovedAt.toISOString()
+        : null,
   };
 }
 

@@ -21,7 +21,8 @@ export type CampaignTransitionFailureReason =
   | 'funded_delete_blocked'
   | 'invalid_reason'
   | 'below_spent'
-  | 'draft_unavailable';
+  | 'draft_unavailable'
+  | 'image_removed';
 
 type TransitionFailure =
   | { ok: false; reason: CampaignTransitionFailureReason }
@@ -150,6 +151,7 @@ export function resumeOwnedCampaign(
     if (locked.deliveryState !== 'paused') {
       return { ok: false, reason: 'conflict' };
     }
+    if (locked.imageRemoved) return { ok: false, reason: 'image_removed' };
     // A campaign paused before the wallet existed still holds its money and
     // must not pay twice, so only the missing part of the budget is taken.
     const refill =

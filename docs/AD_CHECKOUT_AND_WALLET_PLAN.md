@@ -269,6 +269,18 @@ Step 1 covers the first two rows and step 2 the payment order. The rest belongs 
 - Pause and release can happen in one locked transaction: `recordAdDeliveryEvent` already rejects charges for a campaign that is not active.
 - Write tests first for: double credit, concurrent allocation, negative balance, release twice, refund.
 
+### Live migrations
+
+Applied to Neon and the replica on 2026-12-30. Never edit these files; correct them with a new migration.
+
+- `20261230120000_add_ad_wallet`
+- `20261230130000_add_ad_wallet_funding`
+- `20261230130100_validate_ad_wallet_funding`
+- `20261230140000_add_ad_delivery_destination`
+- `20261230150000_add_ad_delivery_artwork`
+
+Still to apply: `20261230160000_add_ad_campaign_artwork_removed` ([step 4](#step-4-daily-image-cleanup-2026-12-30)).
+
 ### Step 1: wallet ledger (2026-12-30)
 
 Built, not yet deployed. This replaces B2's `AdCreditAccount` names and its `src/lib/ad-credit-ledger.ts` path.
@@ -301,7 +313,7 @@ These are ideas from general knowledge of the designs; no code was copied and th
 - Replica projection and outbox event. Step 2 reads the balance from primary instead.
 - Append-only is a code rule. The database does not block an update or delete of an entry.
 - The locks prevent double posting and overdraw, not every deadlock. A caller must lock in one order (campaign, then wallet) and post for only one user per transaction. PostgreSQL ends a deadlock by failing one request, which can be retried with the same key.
-- The migration must be applied by hand to Neon and the replica.
+- The migration must be applied by hand to Neon and the replica (done, see [Live migrations](#live-migrations)).
 
 ### Step 2: add money, fund an ad, release it (2026-12-30)
 
@@ -398,7 +410,7 @@ Known limit: a delivery issued before the `artworkFile` migration has no recorde
 1. Apply both migrations to Neon and the replica before the new code runs. Each adds one empty column, so the old code keeps working.
 2. Each briefly locks `AdDelivery` and gives up after 5 seconds. If one does, it leaves nothing behind: run `prisma migrate resolve --rolled-back <its name>` and deploy again.
 
-**What step 4 cleanup must do**
+**What step 4 cleanup had to do** (built, see [step 4](#step-4-daily-image-cleanup-2026-12-30))
 
 - Read `artworkFile` on the primary. For an ad that still shows, keep that file (or `artwork.json` without the field) and delete the other files in its folder only after the replica has the edit and any copy in progress has finished. Pages already open also still ask for the old file. An age limit such as one day covers all three. This also removes files left by failed saves.
 - For a paused or deleted ad, delete the whole folder. `removeAdArtwork('campaign', ...)` deletes only `artwork.json` from R2, so list the folder instead.
@@ -409,12 +421,67 @@ Known limit: a delivery issued before the `artworkFile` migration has no recorde
 - **No review before an edit goes live**, as for new ads. Admins see the new version in their list, but nothing marks an ad as edited and old versions are not kept.
 - **An image that loads more than 30 minutes after its ad was placed** fails if the ad was edited meanwhile, and the page shows the text ad instead.
 - **Rollback:** older code ignores `artworkFile` and would show the first image with the new text, or none if the ad began as text. Keep this code once an edit is live.
-- **Until step 4, every image edit leaves one file behind.** A crash or an unclear failure can leave an unused one.
+- **Until the step 4 cleanup is switched on, every image edit leaves one file behind.** A crash or an unclear failure can leave an unused one.
 - Not built: the edit screen.
 
-### Image cleanup (proposed)
+### Step 4: daily image cleanup (2026-12-30)
 
-A daily job: remove drafts untouched for 7 days (today this runs only when the owner lists drafts), and remove campaign images 10 days after a pause or delete. A resumed ad without its image must ask for a new one.
+Built, not yet deployed, and off by default. One migration, `20261230160000_add_ad_campaign_artwork_removed`, adds `AdCampaign.artworkRemovedAt`. Backend only.
+
+**Rules**
+
+| What                                              | Removed when                                                                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Unsubmitted draft: images and record, every owner | Untouched for 7 days, or deleted by its owner                                                                    |
+| Images of a draft applied as an edit              | 7 days after the edit; the record stays, because it remembers the edit                                           |
+| Every image of a paused, rejected or deleted ad   | 10 days after that. An edit of a paused ad starts the 10 days again                                              |
+| An image that an edit replaced                    | File at least 1 day old, last edit at least 1 day ago, not shown by an open delivery, not current on the replica |
+
+- An image ad whose images were removed answers 409 on resume and asks for a new image, before any money moves. An edit with a new image clears `artworkRemovedAt`. An edit to a text ad can also resume.
+- Campaign summaries and details carry `artworkRemovedAt` while an image ad needs a new image, otherwise null.
+- The logic is `src/lib/ads/image-cleanup.ts`, the job `scripts/cleanup-ad-images.ts`, the test `scripts/ad-image-cleanup.test.ts`.
+
+**Switch:** `HODIVO_AD_IMAGE_CLEANUP`
+
+| Value         | Effect                                                             |
+| ------------- | ------------------------------------------------------------------ |
+| `delete`      | Deletes                                                            |
+| `report`      | Logs one `ad_image_cleanup_would_delete` line per item, no changes |
+| Anything else | Does nothing                                                       |
+
+**Why this way**
+
+- **The ad is marked first, then its files go.** The mark is made under the campaign's row lock after its state is read again, so a resume either comes first and keeps the image, or is refused. No lock is held while files are deleted.
+- **A campaign someone else is changing is skipped** until the next run.
+- **A new file that is not the ad's own is kept**: an edit may be saving it at that moment.
+- **A failed deletion is logged and the run continues.** The next runs try again, for a stopped ad up to 30 days. The job then exits with 1.
+- **Without storage settings the job stops with an error.** Otherwise every folder would look empty and ads would be marked while their files stay.
+- Work is done 100 records at a time. Each stopped or edited ad costs one storage listing.
+
+**Deployment**
+
+1. Apply the migration to Neon **and** the replica before the new code runs. Prisma reads the new column at once, and the sync worker writes it. It locks `AdCampaign` briefly and gives up after 5 seconds. If it does, run `prisma migrate resolve --rolled-back 20261230160000_add_ad_campaign_artwork_removed` and deploy again.
+2. Copy the new `HODIVO_AD_IMAGE_CLEANUP` line of `docker-compose.prod.yml` to `/opt/hodivo` by hand; a release does not sync that file. Check there that the API also receives the `AD_ARTWORK_R2_*` and R2 endpoint settings: the file in this repo does not pass them.
+3. Run it once with `HODIVO_AD_IMAGE_CLEANUP=report` in `.env.ec2` and read the lines it logs.
+4. Only when no older API version is running, set `delete` and add the host cron entry, next to the job visitors one and with the same kind of lock (server clock, daily):
+
+   ```cron
+   15 3 * * * cd /opt/hodivo && flock -n /tmp/hodivo-ad-images.lock docker compose --env-file .env.ec2 -f docker-compose.prod.yml run --rm --no-deps -T aptus-api node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx scripts/cleanup-ad-images.ts
+   ```
+
+   It runs in its own short-lived container, so it cannot use up the API's memory.
+
+5. To stop it, clear the switch or remove the cron line. Deleted images cannot be restored.
+
+**Risks and gaps**
+
+- **Older API code does not know the mark** and would resume an ad without its image. Turn cleanup off before rolling back.
+- **A folder that could not be cleaned for 30 days is left behind**; only the logs show it.
+- **An unused file from a crashed first edit** stays until its ad has been stopped for 10 days.
+- **Once an owner-deleted draft is cleaned, an editor still open on it can save it again** as a new draft.
+- **Images on a server's own disk** (from before R2) are not reached from the separate container.
+- Real R2 was not exercised; the tests use local files and a simulated R2 listing.
+- Not built: the screen that shows the removed image and asks for a new one.
 
 ### B1. Approve the legal, tax, and operating model
 

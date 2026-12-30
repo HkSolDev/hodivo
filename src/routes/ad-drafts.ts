@@ -204,8 +204,8 @@ export function registerAdDraftRoutes(
       if (!draftsEnabled) return reply.code(503).send(unavailable);
       if (!adUuid.test(draftId)) return reply.code(404).send(unavailable);
 
-      // Keep the expired record so a stale editor cannot recreate the draft.
-      // The existing expiry cleanup retries file removal on the next list request.
+      // Keep the expired record so a stale editor cannot recreate the draft. The
+      // next list request removes its files, and the daily cleanup the record.
       const deleted = await prisma.$transaction(async (tx) => {
         const result = await tx.adDraft.updateMany({
           where: { authUserId, draftId, submittedAt: null },

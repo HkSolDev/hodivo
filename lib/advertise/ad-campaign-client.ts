@@ -18,6 +18,7 @@ export interface AdCampaignSummary {
   deliveryState?: AdCampaignDeliveryState;
   pausedAt?: string | null;
   rejectedReason?: string | null;
+  artworkRemovedAt?: string | null;
 }
 
 export interface AdCampaignDetail extends AdCampaignSummary {

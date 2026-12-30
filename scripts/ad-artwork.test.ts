@@ -51,7 +51,10 @@ test('configured artwork is written privately, read back, and scoped during clea
     if (prefix !== null) {
       const content = [...objects.keys()]
         .filter((objectKey) => objectKey.startsWith(prefix))
-        .map((objectKey) => `<Contents><Key>${objectKey}</Key></Contents>`)
+        .map(
+          (objectKey) =>
+            `<Contents><Key>${objectKey}</Key><LastModified>2026-12-01T10:00:00.000Z</LastModified></Contents>`,
+        )
         .join('');
       return new Response(`<ListBucketResult>${content}</ListBucketResult>`);
     }
@@ -70,6 +73,9 @@ test('configured artwork is written privately, read back, and scoped during clea
     artwork.readAdDraftArtwork('different-owner', id, revision),
   );
   await artwork.writeAdArtwork('campaign', 'owner', id, 'artwork.json', image);
+  assert.deepEqual(await artwork.listCampaignArtwork('owner', id), [
+    { file: 'artwork.json', modifiedAt: new Date('2026-12-01T10:00:00.000Z') },
+  ]);
   await artwork.removeAdArtwork('draft', 'owner', id);
   assert.deepEqual([...objects.values()], [image]);
   assert.match([...objects.keys()][0], /^campaign\//);

@@ -342,6 +342,12 @@ export function registerAdCampaignRoutes(
           if (result.reason === 'insufficient') {
             return reply.code(409).send(shortOfBalance(result.shortfallPaise));
           }
+          if (result.reason === 'image_removed') {
+            return reply.code(409).send({
+              error:
+                'The image of this ad was removed. Add a new image, then resume.',
+            });
+          }
           return reply
             .code(409)
             .send({ error: 'This campaign cannot be resumed.' });
