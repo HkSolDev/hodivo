@@ -594,7 +594,11 @@
   cursor: pointer;
 }
 
-/* The flex row drops the native marker, so draw one. */
+/* Flex hides the native marker except in Safari; hide it and draw our own. */
+.topics summary::-webkit-details-marker {
+  display: none;
+}
+
 .topics summary::before {
   content: '›';
   transition: transform var(--transition-fast);

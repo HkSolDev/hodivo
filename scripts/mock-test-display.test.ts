@@ -378,4 +378,10 @@ test('a card title without a stored date keeps the notice number and date', () =
     card('RRB NTPC Graduate CBT-1 (CEN 06/2025) Shift 3'),
     'CBT-1 (CEN 06/2025) Shift 3',
   );
+  // An older year in the title is not joined by the fallback cycle year.
+  assert.equal(
+    card('RRB NTPC Graduate CBT-1 (CEN 01/2019) Shift 1'),
+    'CBT-1 (CEN 01/2019) Shift 1',
+  );
+  assert.equal(card('RRB NTPC Graduate 2021 Mock Test'), '2021 Mock Test');
 });

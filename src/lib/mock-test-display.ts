@@ -361,7 +361,8 @@ export function formatMockTestCardTitle(
     return `${year} · ${shiftLabel}`;
   }
 
-  return remainder.includes(String(year))
+  // Any year left in the title wins over the fallback cycle year.
+  return YEAR_RE.test(remainder)
     ? dedupeConsecutiveWords(remainder)
     : `${dedupeConsecutiveWords(remainder)} (${year})`;
 }
