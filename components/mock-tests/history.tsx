@@ -1,12 +1,12 @@
 import React from 'react';
 import {
+  formatTimeTaken,
   scorePercent,
   type ExamProgress,
   type HistoryMarks,
   type HistoryScore,
 } from '../../src/lib/mock-history';
 import { formatMarks } from '../../src/lib/mock-test-display';
-import { formatCountdown } from './format-countdown';
 import { SectionAccuracyList } from './results/section-accuracy';
 import styles from './mock-tests.module.css';
 
@@ -42,9 +42,7 @@ export function AttemptScore({ score }: { score: HistoryScore }) {
       </strong>
       {percent != null && <span>{percent}%</span>}
       {elapsedSeconds != null && (
-        <span className="small muted">
-          Elapsed time {formatCountdown(elapsedSeconds * 1000)}
-        </span>
+        <span className="small muted">{formatTimeTaken(elapsedSeconds)}</span>
       )}
     </span>
   );

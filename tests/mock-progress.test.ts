@@ -111,10 +111,10 @@ test('history keeps saved marks, falls back to counts, and labels elapsed time',
   };
   const render = (saved: HistoryScore) =>
     renderToStaticMarkup(createElement(AttemptScore, { score: saved }));
-  assert.match(render(score), />−⅓ \/ 25 marks<.*Elapsed time 2:05/);
+  assert.match(render(score), />−⅓ \/ 25 marks<.*>2m</);
   assert.match(
     render({ ...score, overallMarksScaled: null }),
-    />18 of 25 correct<.*Elapsed time 2:05/,
+    />18 of 25 correct<.*>2m</,
   );
 });
 
@@ -280,7 +280,7 @@ test('history shows no elapsed time when it is unknown', () => {
     }),
   );
   assert.match(html, /1 of 2 correct/);
-  assert.doesNotMatch(html, /Elapsed|null/);
+  assert.doesNotMatch(html, /\d[hms]<|null/);
 });
 
 async function seeded(t: TestContext, config: object = {}) {

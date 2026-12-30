@@ -357,7 +357,7 @@ above the list.
   date (with the time, India, when unfinished); then the score, or "Tap to
   resume".
 - The score is the largest text on a finished card: marks and percent, or
-  "correct of total" for count-only results, then elapsed time.
+  "correct of total" for count-only results, then the time taken ("1h 58m").
 - No attempts: one "Start a mock test" button.
 - Not yet: a separate resume card and "Show more" (the list is capped at 50).
 

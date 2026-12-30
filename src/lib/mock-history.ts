@@ -45,6 +45,16 @@ export function scorePercent({
     : Math.round((overallMarksScaled / maxMarksScaled) * 100);
 }
 
+/** "1h 58m", "18m" or "45s", for reading rather than a running clock. */
+export function formatTimeTaken(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return [hours && `${hours}h`, minutes && `${minutes}m`]
+    .filter(Boolean)
+    .join(' ');
+}
+
 export interface ExamProgress {
   examKey: string;
   examName: string;

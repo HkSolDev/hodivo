@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AttemptGroups } from '../components/mock-tests/attempt-row';
 import {
+  formatTimeTaken,
   groupAttempts,
   scorePercent,
   type HistoryAttempt,
@@ -64,7 +65,7 @@ test('a finished card is one link with marks, percent and time', () => {
   assert.match(html, /Full paper/);
   assert.match(html, /212 \/ 390 marks/);
   assert.match(html, /54%/);
-  assert.match(html, /Elapsed time 2:05/);
+  assert.match(html, />2m</);
   assert.match(html, />29 Dec 2026</);
   assert.doesNotMatch(html, /Review|Resume|In progress/);
 });
@@ -103,4 +104,15 @@ test('the attempt type names retries, mistakes, sections and full papers', () =>
     label('practice', false, ['reasoning', 'maths', 'maths']),
     'Section: Maths, Reasoning',
   );
+});
+
+test('time taken reads in plain words', () => {
+  assert.deepEqual([0, 45, 60, 1125, 3600, 7080].map(formatTimeTaken), [
+    '0s',
+    '45s',
+    '1m',
+    '18m',
+    '1h',
+    '1h 58m',
+  ]);
 });
