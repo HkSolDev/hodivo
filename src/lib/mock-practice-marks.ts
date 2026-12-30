@@ -3,13 +3,25 @@ import {
   scoreQuestionsWithRule,
   type ExamRuleVersion,
 } from './mock-test-rules.js';
-import type { MockTestAnswer, StoredQuestionRecord } from './mock-tests.js';
+import {
+  MockTestValidationError,
+  type MockTestAnswer,
+  type StoredQuestionRecord,
+} from './mock-tests.js';
 
 const latestCycle = (rule: ExamRuleVersion) =>
-  Math.max(0, ...rule.coveredCycles);
+  Math.max(0, ...(Array.isArray(rule.coveredCycles) ? rule.coveredCycles : []));
+
+const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
+  latestCycle(b) - latestCycle(a) ||
+  String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
+
+type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
+  readonly sourceQuestionNumber?: number;
+};
 
 function fitsRule(
-  questions: readonly StoredQuestionRecord[],
+  questions: readonly NumberedQuestion[],
   rule: ExamRuleVersion,
 ): boolean {
   // Weights can depend on the question number, so each section must keep its
@@ -30,26 +42,43 @@ function fitsRule(
   });
 }
 
-/** Marks for practice and unbound papers, from the latest rule that fits. */
+/**
+ * Marks for practice and unbound papers, from the newest rule that fits.
+ * `paperQuestions` holds every question of the source papers: a subset alone
+ * cannot show that a paper was renumbered.
+ */
 export function practiceMarks(
   questions: readonly StoredQuestionRecord[],
   answers: Readonly<Record<string, MockTestAnswer | undefined>>,
   rows: readonly { config: unknown }[],
+  paperQuestions: readonly NumberedQuestion[] = questions,
 ) {
-  const rule = rows
+  const candidates = rows
     .map(parseExamRule)
     .filter((item): item is ExamRuleVersion => item !== null)
-    .sort((a, b) => latestCycle(b) - latestCycle(a))
-    .find((item) => fitsRule(questions, item));
-  if (!rule) return null;
-  // Cut-offs apply to a whole section, never to a hand-picked set of questions.
-  const sections = rule.sections.map((section) => ({
-    ...section,
-    qualifyingOnly: false,
-    qualifyingThresholdScaled: null,
-  }));
-  return {
-    ...scoreQuestionsWithRule(questions, answers, { ...rule, sections }),
-    marksBasis: 'practice' as const,
-  };
+    .sort(newestFirst);
+  for (const rule of candidates) {
+    if (!fitsRule(questions, rule) || !fitsRule(paperQuestions, rule)) continue;
+    // A section cut-off only means something when the whole paper is there.
+    const wholePaper = rule.sections.every((section) =>
+      questions.some((q) => q.sectionId === section.sectionId),
+    );
+    const sections = wholePaper
+      ? rule.sections
+      : rule.sections.map((section) => ({
+          ...section,
+          qualifyingOnly: false,
+          qualifyingThresholdScaled: null,
+        }));
+    try {
+      return {
+        ...scoreQuestionsWithRule(questions, answers, { ...rule, sections }),
+        marksBasis: 'practice' as const,
+      };
+    } catch (error) {
+      // A badly written rule must never block submitting an attempt.
+      if (!(error instanceof MockTestValidationError)) throw error;
+    }
+  }
+  return null;
 }

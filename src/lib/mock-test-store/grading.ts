@@ -21,7 +21,7 @@ import {
   readMarkedQuestionIds,
   readQuestionSeconds,
 } from './attempts.js';
-import { attemptTiming, filterOpenAnswers } from './rules.js';
+import { attemptTiming, filterOpenAnswers, parseExamRule } from './rules.js';
 import type { DbMockTestStoredQuestion } from './snapshots.js';
 
 function assertQuestionOpen(
@@ -107,6 +107,39 @@ function mergeStoredQuestionSeconds(
   );
   if (Object.keys(known).length === 0) return undefined;
   return mergeQuestionSeconds(readQuestionSeconds(stored), known);
+}
+
+async function gradeWithExamRule(
+  tx: Prisma.TransactionClient,
+  attempt: {
+    set: { examKey: string };
+    ruleVersion?: { config: unknown } | null;
+  },
+  snapshots: readonly DbMockTestStoredQuestion[],
+  answers: Record<string, MockTestAnswer>,
+) {
+  // A retry keeps the rule of the paper it came from.
+  const rows = attempt.ruleVersion
+    ? [attempt.ruleVersion]
+    : await tx.examRuleVersion.findMany({
+        where: {
+          examKey: attempt.set.examKey,
+          verificationStatus: 'verified',
+        },
+        select: { config: true },
+      });
+  const byNumber = rows.some((row) =>
+    Boolean(parseExamRule(row)?.questionWeightRanges),
+  );
+  const paperQuestions = byNumber
+    ? await tx.mockQuestion.findMany({
+        where: {
+          sourcePaperId: { in: snapshots.map((q) => q.sourcePaperId) },
+        },
+        select: { id: true, sectionId: true, sourceQuestionNumber: true },
+      })
+    : undefined;
+  return practiceMarks(snapshots, answers, rows, paperQuestions);
 }
 
 export function attemptGrading(database: PrismaClient, now: () => number) {
@@ -256,17 +289,8 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
 
         const graded = rule
           ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
-          : (practiceMarks(
-              snapshots,
-              finalAnswers,
-              await tx.examRuleVersion.findMany({
-                where: {
-                  examKey: attempt.set.examKey,
-                  verificationStatus: 'verified',
-                },
-                select: { config: true },
-              }),
-            ) ?? gradeQuestionList(snapshots, finalAnswers));
+          : ((await gradeWithExamRule(tx, attempt, snapshots, finalAnswers)) ??
+            gradeQuestionList(snapshots, finalAnswers));
         const result: MockTestGradeResult = {
           ...attemptSet(attempt),
           ...graded,

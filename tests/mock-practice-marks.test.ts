@@ -89,3 +89,46 @@ test('no marks when a section or question number does not fit the rule', () => {
   assert.equal(practiceMarks([aptitude], {}, []), null);
   assert.equal(practiceMarks([aptitude], {}, [{ config: null }]), null);
 });
+
+test('a renumbered source paper gets no weighted marks, even for a subset', () => {
+  // These two sit inside the EE block, but their paper numbers EE from 1.
+  const subset = [question(30, 'electrical-engineering')];
+  const paper = [...subset, question(2, 'electrical-engineering')];
+  assert.equal(practiceMarks(subset, {}, rows(gateRule), paper), null);
+  assert.ok(practiceMarks(subset, {}, rows(gateRule), subset));
+});
+
+test('a broken rule row is skipped instead of blocking submit', () => {
+  const gap = { ...gateRule, id: 'gap', questionWeightRanges: [] };
+  const noCycles = { ...gateRule, id: 'bare', coveredCycles: undefined };
+  assert.equal(practiceMarks([aptitude], {}, rows(gap)), null);
+  assert.equal(
+    practiceMarks([aptitude], {}, rows(noCycles, gap, gateRule))?.ruleLabel,
+    gateRule.version,
+  );
+});
+
+test('a newer version of the same year wins', () => {
+  const one = { ...gateRule, id: 'one', version: '2025.1' };
+  const two = { ...gateRule, id: 'two', version: '2025.2' };
+  assert.equal(
+    practiceMarks([aptitude], {}, rows(one, two))?.ruleLabel,
+    '2025.2',
+  );
+});
+
+test('a paper covering every section keeps qualifying sections apart', () => {
+  const rule = {
+    ...gateRule,
+    sections: gateRule.sections.map((s, i) => ({
+      ...s,
+      qualifyingOnly: i === 0,
+    })),
+  };
+  const marks = practiceMarks(
+    [aptitude, twoMarks],
+    { q1: 'a', q36: 'a' },
+    rows(rule),
+  );
+  assert.equal(marks?.maxMarksScaled, 6);
+});
