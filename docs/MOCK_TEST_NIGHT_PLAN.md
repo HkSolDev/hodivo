@@ -43,7 +43,7 @@ on the previous one.
 | 6   | Mark for review, five-minute warning                               | GPT-6.1 Terra             | Gemini | Done    |
 | 7   | Score and time in history, weak areas, trend                       | GPT-6.2 Sol               | Gemini | Done    |
 | 8   | Time per question (migration written, not applied)                 | GPT-6.2 Sol               | Gemini | Done    |
-| 9   | Papers: coming exams, official PDFs and keys, one draft paper each | Paper tool, AGY, OpenCode | GPT    | Running |
+| 9   | Papers: coming exams, official PDFs and keys, one draft paper each | Paper tool, AGY, OpenCode | GPT    | Partly  |
 
 If a model is out of quota, take the next one in
 [model routing](agents/MODEL_ROUTING.md); the reviewer stays in another family.
@@ -105,4 +105,3 @@ Add one line per finished stage: pull request, what changed, what is unverified.
 - Not done: other exams. The repo already holds some SSC CGL, RRB NTPC and
   UPSC EPFO papers. No public official archive was found for RRB, SSC, IBPS or
   SBI (unverified), and reuse terms need the developer's decision.
-
