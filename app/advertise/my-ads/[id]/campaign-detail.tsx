@@ -400,7 +400,7 @@ export function CampaignDetailView({
                   url: artworkUrl,
                   sourceSizeId: activeSize,
                   sourceLabel: activeSizeConfig.label,
-                  isCroppedFallback: false,
+                  isFallback: false,
                 }
               : null
           }

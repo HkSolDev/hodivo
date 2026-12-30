@@ -24,7 +24,7 @@ export interface ResolvedArtwork {
   url: string;
   sourceSizeId: AdSizeId;
   sourceLabel: string;
-  isCroppedFallback: boolean;
+  isFallback: boolean;
 }
 
 export const HEADLINE_MAX_LENGTH = 70;
@@ -148,7 +148,7 @@ export function resolvePreviewArtwork(
       url: exact.url,
       sourceSizeId: targetSizeId,
       sourceLabel: exactConfig.label,
-      isCroppedFallback: false,
+      isFallback: false,
     };
   }
 
@@ -159,53 +159,12 @@ export function resolvePreviewArtwork(
         url: upload.url,
         sourceSizeId: candidate.id,
         sourceLabel: candidate.label,
-        isCroppedFallback: true,
+        isFallback: true,
       };
     }
   }
 
   return null;
-}
-
-// Computes a centered object-fit: cover crop rectangle so every exported banner
-// fills its target aspect ratio cleanly without stretching or letterboxing.
-export function computeCoverCrop(
-  srcWidth: number,
-  srcHeight: number,
-  targetWidth: number,
-  targetHeight: number,
-): { sx: number; sy: number; sw: number; sh: number } {
-  const validInputs =
-    Number.isFinite(srcWidth) &&
-    srcWidth > 0 &&
-    Number.isFinite(srcHeight) &&
-    srcHeight > 0 &&
-    Number.isFinite(targetWidth) &&
-    targetWidth > 0 &&
-    Number.isFinite(targetHeight) &&
-    targetHeight > 0;
-  const safeSrcW = Number.isFinite(srcWidth) && srcWidth > 0 ? srcWidth : 1;
-  const safeSrcH = Number.isFinite(srcHeight) && srcHeight > 0 ? srcHeight : 1;
-  if (!validInputs) {
-    return { sx: 0, sy: 0, sw: safeSrcW, sh: safeSrcH };
-  }
-
-  const srcRatio = safeSrcW / safeSrcH;
-  const targetRatio = targetWidth / targetHeight;
-
-  if (srcRatio > targetRatio) {
-    const sw = Math.min(safeSrcW, Math.max(1, safeSrcH * targetRatio));
-    const sx = Math.max(0, (safeSrcW - sw) / 2);
-    return { sx, sy: 0, sw, sh: safeSrcH };
-  }
-
-  if (srcRatio < targetRatio) {
-    const sh = Math.min(safeSrcH, Math.max(1, safeSrcW / targetRatio));
-    const sy = Math.max(0, (safeSrcH - sh) / 2);
-    return { sx: 0, sy, sw: safeSrcW, sh };
-  }
-
-  return { sx: 0, sy: 0, sw: safeSrcW, sh: safeSrcH };
 }
 
 export const AD_IMAGE_LIMIT_KB = 200;
@@ -265,7 +224,7 @@ export function buildAdImagePrompt(
   lines.push(
     '',
     `Composition: ${layoutGuidance}`,
-    'Safe Zone: Keep all text and logos at least 10% inside every edge so nothing clips under responsive object-fit: cover cropping.',
+    'Safe Zone: Keep all text and logos at least 10% inside every edge so nothing sits against the border of the card.',
     'Visual Direction: Clean modern editorial aesthetic, strong foreground/background contrast (WCAG AA+ legibility), single clear focal point, restrained 2–3 color palette that stands out cleanly against both white and dark UI surfaces, crisp geometric sans-serif typography.',
     'Do NOT include: watermarks, stock-photo badges, fake UI buttons or fake play icons, blurry gradients, cluttered collages, tiny unreadable footnotes, distorted letters, or any unrequested claims/discounts.',
   );

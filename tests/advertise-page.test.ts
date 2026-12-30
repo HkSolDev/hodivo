@@ -126,13 +126,13 @@ test('ad size config and validators enforce limits, HTTPS URLs, and image types'
     url: 'blob:tall',
     sourceSizeId: 'tall',
     sourceLabel: 'Tall card',
-    isCroppedFallback: false,
+    isFallback: false,
   });
   assert.deepEqual(resolvePreviewArtwork('wide', tallOnly), {
     url: 'blob:tall',
     sourceSizeId: 'tall',
     sourceLabel: 'Tall card',
-    isCroppedFallback: true,
+    isFallback: true,
   });
   assert.equal(
     resolvePreviewArtwork('tall', { tall: null, compact: null, wide: null }),
@@ -157,20 +157,24 @@ test('preview card renders image and text modes without navigation and offers Us
         url: 'blob:tall',
         sourceSizeId: 'tall',
         sourceLabel: 'Tall card',
-        isCroppedFallback: true,
+        isFallback: true,
       },
       isSelected: false,
       onUseSize: () => {},
     }),
   );
 
-  assert.match(imageHtml, /Advertisement/);
+  assert.match(imageHtml, /Sponsored/);
+  // The preview must never be able to post a billable click.
+  assert.doesNotMatch(imageHtml, /<form|ad-delivery\/click/);
+  // It sits inside the editor form, so its button must not submit that either.
+  assert.match(imageHtml, /type="button" disabled=""[^>]*>Learn more/);
   assert.match(imageHtml, /Mock tests for SSC CGL/);
   assert.match(imageHtml, /Practice full-length papers/);
   assert.match(imageHtml, /ExamPrep Co/);
   assert.match(imageHtml, /examprep\.example/);
   assert.match(imageHtml, /src="blob:tall"/);
-  assert.match(imageHtml, /Tall card.*cropped|cropped.*Tall card/i);
+  assert.match(imageHtml, /Showing your .*Tall card.* image/);
   assert.match(imageHtml, /Use this size/);
   assert.doesNotMatch(imageHtml, /<a[\s>]/);
 
@@ -188,7 +192,7 @@ test('preview card renders image and text modes without navigation and offers Us
     }),
   );
 
-  assert.match(textHtml, /Advertisement/);
+  assert.match(textHtml, /Sponsored/);
   assert.match(textHtml, /Daily Current Affairs Digest/);
   assert.match(textHtml, /digest\.example/);
   assert.doesNotMatch(textHtml, /<img[\s>]/);
@@ -350,8 +354,7 @@ test('an image draft encodes artwork once and saves with PUT', async (t) => {
       tall: expectedJpeg,
     });
     assert.equal(toBlob.mock.callCount(), 1);
-    // Both the source bitmap and the cropped canvas bitmap must be closed.
-    assert.equal(close.mock.callCount(), 2);
+    assert.equal(close.mock.callCount(), 1);
     assert.deepEqual(createImageBitmapMock.mock.calls[0]?.arguments[1], {
       imageOrientation: 'from-image',
     });
