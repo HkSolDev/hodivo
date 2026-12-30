@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { formatMarks } from './mock-test-display.js';
 import {
   MockTestValidationError,
   gradeQuestionList,
@@ -133,18 +134,6 @@ export interface ScoredMockResult {
   readonly sectionScores: readonly SectionScoreSummary[];
   readonly review: readonly MockQuestionReview[];
   readonly retryQuestionIds: readonly string[];
-}
-
-export function formatScaledMarks(scaled: number, scale: number): string {
-  if (scale === 3 && scaled % 3 !== 0) {
-    const absolute = Math.abs(scaled);
-    const whole = Math.floor(absolute / 3);
-    return `${scaled < 0 ? '−' : ''}${whole || ''}${absolute % 3 === 1 ? '⅓' : '⅔'}`;
-  }
-  const value = scaled / scale;
-  return Number.isInteger(value)
-    ? String(value)
-    : value.toFixed(2).replace(/\.?0+$/, '');
 }
 
 export interface TimedGroupWindow {
@@ -713,11 +702,11 @@ export function scoreQuestionsWithRule(
   const meritSkipped = meritSections.reduce((sum, s) => sum + s.skipped, 0);
 
   const scale = rule.markingScale;
-  const awardText = formatScaledMarks(rule.correctAwardScaled, scale);
-  const penaltyText = formatScaledMarks(rule.incorrectPenaltyScaled, scale);
+  const awardText = formatMarks(rule.correctAwardScaled, scale);
+  const penaltyText = formatMarks(rule.incorrectPenaltyScaled, scale);
   const blankSign = rule.blankAwardScaled < 0 ? '−' : '+';
-  const blankText = formatScaledMarks(Math.abs(rule.blankAwardScaled), scale);
-  const totalText = formatScaledMarks(overallMarksScaled, scale);
+  const blankText = formatMarks(Math.abs(rule.blankAwardScaled), scale);
+  const totalText = formatMarks(overallMarksScaled, scale);
   const markingBreakdown =
     rule.questionWeights ||
     rule.questionWeightRanges ||
@@ -729,7 +718,7 @@ export function scoreQuestionsWithRule(
           correctOptionIds: item.acceptedOptionIds,
         }),
     )
-      ? `Earned ${formatScaledMarks(meritEarned, scale)} − deducted ${formatScaledMarks(meritDeducted, scale)} = ${totalText} marks.`
+      ? `Earned ${formatMarks(meritEarned, scale)} − deducted ${formatMarks(meritDeducted, scale)} = ${totalText} marks.`
       : `${meritCorrect} correct × ${awardText} − ${meritIncorrect} incorrect × ${penaltyText} ${blankSign} ${meritSkipped} skipped × ${blankText} = ${totalText} marks.`;
 
   return {
