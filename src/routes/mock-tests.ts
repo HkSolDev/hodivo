@@ -14,7 +14,7 @@ import {
 import { createMockTestDbAttemptStore } from '../lib/mock-test-db-attempts.js';
 
 const PUBLIC_CACHE = 'public, max-age=60';
-const SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
+const SLUG_PATTERN = /^[a-z0-9-]{1,200}$/;
 
 function isOptionId(value: unknown): value is string {
   return (

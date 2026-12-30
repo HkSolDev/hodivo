@@ -274,11 +274,8 @@ export default async function MockTestPracticePage(props: {
             >
               All {set.examName} Mock Tests
             </Link>
-            <Link
-              href={`/papers/${encodeURIComponent(examKey)}`}
-              className={styles.secondaryAction}
-            >
-              {set.examName} Previous Year Papers
+            <Link href="/papers" className={styles.secondaryAction}>
+              Previous Year Papers
             </Link>
           </div>
         </section>

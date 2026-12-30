@@ -21,7 +21,11 @@ export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
           style={{ marginBottom: 'var(--space-4)' }}
         >
           <div className={styles.questionTop}>
-            <span className={styles.summaryLabel}>Total marks</span>
+            <span className={styles.summaryLabel}>
+              {result.marksBasis === 'practice'
+                ? 'Marks for these questions'
+                : 'Total marks'}
+            </span>
             {result.ruleLabel ? (
               <span className="small muted">Rule {result.ruleLabel}</span>
             ) : null}
@@ -64,9 +68,11 @@ export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
               <div>
                 <div className={styles.topicTitle}>{sec.label}</div>
                 <div className="small muted">
-                  {sec.qualifyingOnly
-                    ? 'Qualifying only (excluded from overall score)'
-                    : 'Counts toward overall score'}
+                  {result.marksBasis === 'practice'
+                    ? `${sec.correct} correct · ${sec.incorrect} wrong · ${sec.skipped} skipped`
+                    : sec.qualifyingOnly
+                      ? 'Qualifying only (excluded from overall score)'
+                      : 'Counts toward overall score'}
                   {sec.qualifyingStatus
                     ? ` · ${sec.qualifyingStatus === 'qualified' ? 'Qualified' : 'Not qualified'}`
                     : ''}
@@ -83,8 +89,8 @@ export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
 
       {!marked ? (
         <p className="notice">
-          Only correct, incorrect, and skipped counts are shown for section and
-          topic practice.
+          No verified marking rule fits these questions, so only correct,
+          incorrect, and skipped counts are shown.
         </p>
       ) : null}
     </>

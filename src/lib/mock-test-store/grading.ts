@@ -6,6 +6,7 @@ import {
   mergeQuestionSeconds,
   sectionAccuracy,
 } from '../mock-practice.js';
+import { practiceMarks } from '../mock-practice-marks.js';
 import {
   gradeQuestionList,
   MockTestValidationError,
@@ -255,7 +256,17 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
 
         const graded = rule
           ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
-          : gradeQuestionList(snapshots, finalAnswers);
+          : (practiceMarks(
+              snapshots,
+              finalAnswers,
+              await tx.examRuleVersion.findMany({
+                where: {
+                  examKey: attempt.set.examKey,
+                  verificationStatus: 'verified',
+                },
+                select: { config: true },
+              }),
+            ) ?? gradeQuestionList(snapshots, finalAnswers));
         const result: MockTestGradeResult = {
           ...attemptSet(attempt),
           ...graded,

@@ -370,6 +370,7 @@ test('syncMockTestAttempt copies questionSeconds and nulls to replica', async ()
         }
       | undefined;
     const master = {
+      examRuleVersion: { findMany: async () => [] },
       mockTestAttempt: {
         findUnique: async () => ({
           id: 'att-sync',
@@ -396,6 +397,7 @@ test('syncMockTestAttempt copies questionSeconds and nulls to replica', async ()
     const slaveTx = {
       $executeRaw: async () => 0,
       mockTestSet: { findUnique: async () => ({ id: 'set-1' }) },
+      examRuleVersion: { findMany: async () => [] },
       mockTestAttempt: {
         upsert: async (args: {
           create: { questionSeconds: unknown };

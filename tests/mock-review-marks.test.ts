@@ -155,6 +155,7 @@ function createPrimaryAndReplica() {
     mockQuestion: {
       findMany: async () => questionRows,
     },
+    examRuleVersion: { findMany: async () => [] },
     mockTestAttempt: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         const id = `att-${++seq}`;
@@ -255,6 +256,7 @@ function createPrimaryAndReplica() {
     mockTestSet: {
       findUnique: async () => baseSet,
     },
+    examRuleVersion: { findMany: async () => [] },
     mockTestAttempt: {
       findUnique: async ({
         where,
