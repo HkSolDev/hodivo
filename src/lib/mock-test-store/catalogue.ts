@@ -19,8 +19,8 @@ import {
   formatRuleMarkingLabel,
   formatRulePreviewNote,
   readSetRule,
+  coveringRule,
 } from './rules.js';
-import { coveringRule } from '../mock-practice-marks.js';
 import { practiceTitle } from './attempts.js';
 
 export function catalogueQueries(database: PrismaClient) {

@@ -10,7 +10,11 @@ import {
   type CuratedPaperImportPayload,
 } from '../src/lib/mock-test-importer.js';
 import { createMockTestDbAttemptStore } from '../src/lib/mock-test-db-attempts.js';
-import { coveringRule, practiceMarks } from '../src/lib/mock-practice-marks.js';
+import { practiceMarks } from '../src/lib/mock-practice-marks.js';
+import {
+  attemptTiming,
+  coveringRule,
+} from '../src/lib/mock-test-store/rules.js';
 import { defaultMockTestRuleRegistry } from '../src/lib/mock-test-rules.js';
 import type { StoredQuestionRecord } from '../src/lib/mock-tests.js';
 
@@ -85,6 +89,22 @@ test('an RRB question of unknown stage gets no rule', () => {
   assert.equal(ruleFor([upper], cbt1), null);
   assert.equal(ruleFor([upper], cbt1, cbt2), cbt2.id);
   assert.equal(coveringRule({ config: cbt1 }, [unknown]), null);
+});
+
+test('a saved attempt of unknown stage is untimed despite its CBT-1 binding', () => {
+  const timing = (sourcePaperId: string) =>
+    attemptTiming({
+      ruleVersion: { config: cbt1 },
+      priorAttemptId: null,
+      createdAt: new Date(0),
+      durationSeconds: null,
+      questionSnapshots: [{ ...question('cbt1'), sourcePaperId }],
+    });
+  const unknown = timing('rrb-ntpc-shift1');
+  assert.equal(unknown.rule, null);
+  assert.equal(unknown.deadlineAtMs, null);
+  assert.equal(unknown.overallDurationSeconds, null);
+  assert.equal(timing(question('cbt1').sourcePaperId).deadlineAtMs, 5_400_000);
 });
 
 test('each paper is sent the rule of its own stage', () => {

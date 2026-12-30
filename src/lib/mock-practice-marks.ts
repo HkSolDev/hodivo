@@ -1,4 +1,4 @@
-import { parseExamRule } from './mock-test-store/rules.js';
+import { needsStage, parseExamRule, stageOf } from './mock-test-store/rules.js';
 import {
   scoreQuestionsWithRule,
   type ExamRuleVersion,
@@ -20,39 +20,6 @@ const latestCycle = (rule: ExamRuleVersion) =>
 const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
   latestCycle(b) - latestCycle(a) ||
   String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
-
-// RRB stages share section ids, so only the paper id ("...-cbt2-...") tells
-// them apart.
-const stageOf = (question: { readonly sourcePaperId: string }) => {
-  const number = /-cbt-?(\d)(?=-|$)/i.exec(question.sourcePaperId)?.[1];
-  return number ? `cbt-${number}` : null;
-};
-
-// An RRB paper id that names no stage could be either one, so no rule applies.
-const needsStage = (rule: ExamRuleVersion) => rule.examKey.startsWith('rrb-');
-
-/** A rule may time and score a paper only if verified and of its stage. */
-export function ruleCoversPaper(
-  rule: ExamRuleVersion,
-  questions: readonly { readonly sourcePaperId: string }[],
-): boolean {
-  return (
-    rule.verificationStatus === 'verified' &&
-    questions.every((question) => {
-      const stage = stageOf(question);
-      return stage ? rule.stageId === stage : !needsStage(rule);
-    })
-  );
-}
-
-/** A set's stored rule, when it covers the set's questions. */
-export function coveringRule(
-  row: { config: unknown } | null | undefined,
-  questions: readonly { readonly sourcePaperId: string }[],
-): ExamRuleVersion | null {
-  const rule = parseExamRule(row);
-  return rule && ruleCoversPaper(rule, questions) ? rule : null;
-}
 
 const marking = (rule: ExamRuleVersion) =>
   [

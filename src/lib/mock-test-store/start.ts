@@ -22,7 +22,6 @@ import {
   type DbMockTestStoredQuestion,
 } from './snapshots.js';
 import { attemptTiming, readSetRule } from './rules.js';
-import { coveringRule } from '../mock-practice-marks.js';
 
 export function attemptStarts(
   database: PrismaClient,
@@ -96,12 +95,12 @@ export function attemptStarts(
         !setup && resolved.isTimedSet
           ? await readSetRule(database, resolved.baseSet.ruleVersionId)
           : null;
-      const ruleRow = coveringRule(setRule, orderedQuestions) ? setRule : null;
       const startedAtMs = now();
       const { rule, groupWindows, deadlineAtMs, overallDurationSeconds } =
         attemptTiming({
           createdAt: new Date(startedAtMs),
-          ruleVersion: ruleRow,
+          ruleVersion: setRule,
+          questionSnapshots: orderedQuestions,
           priorAttemptId: null,
           durationSeconds,
         });
