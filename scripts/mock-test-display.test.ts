@@ -356,3 +356,26 @@ test('validateCuratedPaperImportPayload validates optional seoTitle', () => {
     MockTestImportValidationError,
   );
 });
+
+test('a card title without a stored date keeps the notice number and date', () => {
+  const card = (title: string) =>
+    formatMockTestCardTitle({
+      title,
+      examName: 'RRB NTPC Graduate',
+      stageLabel: 'CBT-1',
+      paperTypeLabel: 'CBT-1',
+      examCycleYear: 2025,
+    });
+  assert.equal(
+    card('RRB NTPC Graduate CBT-1 (CEN 06/2025), 17 March 2026, Shift 3'),
+    'CBT-1 (CEN 06/2025), 17 March 2026, Shift 3',
+  );
+  assert.equal(
+    card('RRB NTPC Graduate CBT-1 (CEN 01/2019), 23 July 2021, Shift 1'),
+    'CBT-1 (CEN 01/2019), 23 July 2021, Shift 1',
+  );
+  assert.equal(
+    card('RRB NTPC Graduate CBT-1 (CEN 06/2025) Shift 3'),
+    'CBT-1 (CEN 06/2025) Shift 3',
+  );
+});

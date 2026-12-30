@@ -364,6 +364,11 @@ The screen placements above are our design proposal.
   one long list. Links stay in the HTML for search engines.
 - The RRB `2024-cbt2-13oct-shift1` set is CEN 05/2024 (cycle 2024), CBT-2, held
   13 October 2025 (official RRB objection notice), shift 1 from its slug.
+- Without a stored sitting date, a card keeps the title's own date and notice
+  number ("CEN 06/2025") and adds no cycle year.
+- Still missing: sets added by import have no stored cycle or date on `main`,
+  so they show the exam's latest cycle. The `MockTestSet.paper` column (PR 267)
+  fixes this after its migration and a re-import.
 - If the mistake count fails, the mistakes page still offers Resume and hides
   Start.
 - Still missing: GATE EE 2021 has no metadata entry, so it shows cycle 2026.

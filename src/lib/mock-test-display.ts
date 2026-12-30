@@ -337,9 +337,12 @@ export function formatMockTestCardTitle(
   // Fallback when there is no sitting date or Practice Set number.
   let remainder = removePrefixCaseInsensitive(cleanedTitle, examName);
   remainder = removePrefixCaseInsensitive(remainder, shortExam);
+  // With no stored date, a date in the title is the only one there is, and the
+  // fallback cycle year may be wrong, so the title is shown as written.
+  if (remainder.match(HUMAN_DATE_IN_TEXT_RE)) return remainder;
   remainder = remainder
-    .replace(HUMAN_DATE_IN_TEXT_RE, '')
-    .replace(new RegExp(`\\b${escapeRegExp(String(year))}\\b`, 'g'), '')
+    // A year after "/" belongs to a notice number such as CEN 06/2025.
+    .replace(new RegExp(`(?<!/)\\b${escapeRegExp(String(year))}\\b`, 'g'), '')
     .replace(/\s*·\s*(?:·\s*)+/g, ' · ');
   remainder = stripTrailingSeparators(normalizeWhitespace(remainder));
 
