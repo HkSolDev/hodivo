@@ -85,9 +85,6 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                     {paper.questionCount === 1 ? 'question' : 'questions'}
                   </span>
                   <span>· Cycle {paper.examCycleYear}</span>
-                  {paper.verificationStatus !== 'verified' && (
-                    <span>· Pending verification</span>
-                  )}
                 </div>
 
                 <div className={styles.setActions}>
