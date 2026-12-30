@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { deferCataloguePrerenderOnBuild } from '../../lib/build-prerender-fallback';
 import { DisplayAdPlacement } from '../../components/jobs/ad-placement-preview';
 import { fetchMockTestCatalogue } from '../../components/mock-tests/mock-test-data';
+import { MyAttemptsLink } from '../../components/mock-tests/my-attempts-link';
 import { formatStagePaperLabel } from '../../src/lib/mock-test-display';
 import paperStyles from '../../components/papers/papers.module.css';
 import styles from '../../components/mock-tests/mock-tests.module.css';
@@ -66,6 +67,7 @@ export default async function MockTestsCataloguePage() {
           Choose your exam to practice timed previous-year papers or untimed
           sections and topics
         </p>
+        <MyAttemptsLink />
       </header>
 
       <div className={styles.setGrid}>

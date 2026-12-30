@@ -262,6 +262,13 @@ body:has([data-typing-exam-running='true']) .primary-navigation {
   display: none !important;
 }
 
+/* A running mock test: no bottom bar to hit by mistake next to Submit. */
+@media (max-width: 759px) {
+  body:has([data-mock-test-running]) .primary-navigation {
+    display: none !important;
+  }
+}
+
 body:has(#typing-title) > main,
 body:has(#typing-exam-title) > main {
   flex: 1;

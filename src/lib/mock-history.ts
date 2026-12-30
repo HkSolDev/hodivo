@@ -35,3 +35,22 @@ export interface ExamProgress {
     scores: HistoryMarks[];
   }[];
 }
+
+/** Narrows the attempt list to the unfinished attempts of one set. */
+export interface OpenSetFilter {
+  examKey: string;
+  setSlug: string;
+}
+
+export interface OpenAttempt {
+  id: string;
+  /** null when untimed or unknown. */
+  msLeft: number | null;
+}
+
+export function resumeLabel(msLeft: number | null): string {
+  if (msLeft === null) return 'Resume';
+  // Opening an expired attempt submits it and shows the score.
+  if (msLeft <= 0) return 'Time is up · See result';
+  return `Resume (${Math.ceil(msLeft / 60_000)} min left)`;
+}

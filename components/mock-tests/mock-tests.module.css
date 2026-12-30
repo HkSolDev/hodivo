@@ -663,7 +663,7 @@
 
   .practiceSubmitBar {
     position: sticky;
-    bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
     z-index: 10;
   }
 
@@ -803,6 +803,10 @@
 
 .history {
   max-width: 52rem;
+}
+
+.resumeRow {
+  margin-bottom: var(--space-3);
 }
 
 .historyList {
