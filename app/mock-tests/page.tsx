@@ -28,6 +28,13 @@ export const metadata: Metadata = {
   },
 };
 
+// Station Master has no exam of its own: it is recruited through NTPC Graduate,
+// so its card opens those papers under the name people search for.
+const stationMasterCard = (exam: { examKey: string; examName: string }) =>
+  exam.examKey === 'rrb-ntpc-graduate'
+    ? [exam, { ...exam, examName: 'RRB Station Master' }]
+    : [exam];
+
 export default async function MockTestsCataloguePage() {
   const { exams, unavailable } = await fetchMockTestCatalogue();
   if (unavailable) {
@@ -71,8 +78,8 @@ export default async function MockTestsCataloguePage() {
       </header>
 
       <div className={styles.setGrid}>
-        {exams.map((exam) => (
-          <article key={exam.examKey} className={styles.setCard}>
+        {exams.flatMap(stationMasterCard).map((exam) => (
+          <article key={exam.examName} className={styles.setCard}>
             <div className={styles.setCardHeader}>
               <span className="badge">{exam.groupLabel}</span>
               <span className={paperStyles.badge}>
