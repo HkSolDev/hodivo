@@ -1001,7 +1001,10 @@ const CHECKED_IN_RULE_FILES = [
   'ssc-cgl-tier-2-paper-1-2024-v1.json',
   'gate-ee-latest-v1.json',
   'rrb-ntpc-graduate-cbt-1-2025-v1.json',
+  'rrb-ntpc-graduate-cbt-2-2025-v1.json',
   'upsc-epfo-rt-2023-v1.json',
+  'upsc-cse-prelims-gs1-2025-v1.json',
+  'upsc-ese-ee-prelims-paper-2-2026-v1.json',
 ] as const;
 
 function resolveRulesDir(): string {

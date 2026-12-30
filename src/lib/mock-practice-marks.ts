@@ -21,6 +21,21 @@ const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
   latestCycle(b) - latestCycle(a) ||
   String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
 
+// RRB stages share section ids, so only the paper id ("...-cbt2-...") tells
+// them apart. A set that mixes stages keeps every rule.
+function rulesForStage(
+  rules: readonly ExamRuleVersion[],
+  questions: readonly StoredQuestionRecord[],
+): readonly ExamRuleVersion[] {
+  const stages = new Set(
+    questions.map((q) => /-cbt(\d)-/.exec(q.sourcePaperId)?.[1]),
+  );
+  const [stage] = stages;
+  return stages.size === 1 && stage
+    ? rules.filter((rule) => rule.stageId === `cbt-${stage}`)
+    : rules;
+}
+
 type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
   readonly sourceQuestionNumber?: number;
 };
@@ -93,7 +108,7 @@ export function practiceMarks(
     .map(parseExamRule)
     .filter((item): item is ExamRuleVersion => item !== null)
     .sort(newestFirst);
-  for (const rule of candidates) {
+  for (const rule of rulesForStage(candidates, questions)) {
     if (!fitsRule(questions, rule) || !fitsRule(paperQuestions, rule)) continue;
     // A section cut-off only means something for a whole paper. Stored papers
     // miss a few questions, so half of every section counts as whole.

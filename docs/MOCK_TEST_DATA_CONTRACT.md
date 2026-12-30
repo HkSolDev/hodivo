@@ -120,6 +120,24 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 3. **No `official_provisional` / coaching-provider distinction in DB:** `AnswerSource` supports `official_final`, `official_provisional`, and `derived`, but `MockQuestion` has no separate `paperOrigin` or `provider` column; keep those in the import manifest until added.
 4. **Rule binding on import (`src/lib/mock-test-importer.ts`):** Only papers with `answerSource === 'official_final'` auto-bind an `ExamRuleVersion` unless configured otherwise; `official_provisional` / `derived` sets stay `isCountOnly: true` (`ruleVersionId: null`), and new exams/sets require `EXAM_CATALOGUE_METADATA` / `SET_SOURCE_METADATA` entries in `src/lib/mock-test-store/metadata.ts` plus API deployment before `POST /api/admin/import-mock-tests`.
 
+### UPSC Prelims exams (added 2026-12-30)
+
+| `examKey`     | Rule                                  | Official scheme (question paper cover)       |
+| ------------- | ------------------------------------- | -------------------------------------------- |
+| `upsc-cse`    | `upsc-cse-prelims-gs1-2025-v1`        | GS Paper I: 100 questions, 200 marks, 2 h    |
+| `upsc-ese-ee` | `upsc-ese-ee-prelims-paper-2-2026-v1` | Paper II (EE): 150 questions, 300 marks, 3 h |
+
+- Both deduct one third for a wrong answer. Both use stage `prelims` and paper type `official-pyq`, matching the extracted papers. No paper content is in the repo, so neither exam shows publicly until a paper is imported.
+- ESE Prelims is two papers. Only Paper II is set up, because only it has been extracted. Paper I needs its own paper type, rule and `setSlug`.
+- `upload.ts` imports count-only by default. For a timed set, the first import must send the rule file as `rule` in the payload (with `mode: "rule-bound"`), because `upload.ts` sends only the rule ID.
+
+### RRB NTPC Graduate CBT-2 (added 2026-12-30, unverified)
+
+- `rrb-ntpc-graduate-cbt-2-2025-v1` is `pending` with no covered cycles: 120 questions (35 maths, 35 reasoning, 50 awareness), 90 minutes, +1 and −1/3, all from secondary reports. The official CEN 06/2025 and 06/2026 could not be read, and the CBT-1 rule was not re-confirmed.
+- A paper whose `sourcePaperId` contains `-cbt2-` is never marked with the CBT-1 rule, so it gets counts only until CBT-2 is verified. A set mixing both stages keeps the shared marking.
+- To verify: check the notice, then set `verificationStatus` and `coveredCycles` before the rule is first imported. Stored rule rows are not updated, so an already imported one needs a new rule ID.
+- Still missing: pace is per exam, so CBT-2 practice uses the CBT-1 pace (54 s a question, not 45 s).
+
 ---
 
 ## 8. Caching & Revalidation Policy

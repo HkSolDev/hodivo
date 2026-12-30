@@ -67,6 +67,8 @@ function fullPaper(rule: ExamRuleVersion, sourcePaperId: string) {
 // catch a wrong column name.
 for (const file of loadVerifiedRulesFromDisk()) {
   const rule = file as unknown as ExamRuleVersion;
+  // Grading only loads verified rules.
+  if (rule.verificationStatus !== 'verified') continue;
   test(
     `${rule.id}: submit, retry, history and mistakes`,
     { skip },

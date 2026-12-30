@@ -1,0 +1,50 @@
+{
+  "id": "rrb-ntpc-graduate-cbt-2-2025-v1",
+  "examKey": "rrb-ntpc-graduate",
+  "stageId": "cbt-2",
+  "paperTypeId": "cbt-2",
+  "version": "2025.1",
+  "coveredCycles": [],
+  "verificationStatus": "pending",
+  "sourceUrl": "https://rrbsecunderabad.gov.in/wp-content/uploads/2025/10/Final-CEN-06-2025-21-10-2025-Publish.pdf",
+  "sourceReference": "RRB CEN No. 06/2025 NTPC (Graduate) CBT-2 scheme. The official PDF was not read for this rule.",
+  "sources": [],
+  "totalQuestions": 120,
+  "overallDurationSeconds": 5400,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "mathematics",
+      "label": "Mathematics",
+      "questionQuota": 35,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "general-intelligence-reasoning",
+      "label": "General Intelligence & Reasoning",
+      "questionQuota": 35,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "general-awareness",
+      "label": "General Awareness",
+      "questionQuota": 50,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 3,
+  "correctAwardScaled": 3,
+  "incorrectPenaltyScaled": 1,
+  "blankAwardScaled": 0,
+  "unresolvedDetails": [
+    "Unconfirmed: 120 questions (35 / 35 / 50), 90 minutes, +1 and -1/3 come from secondary reports. Official RRB sites did not serve the notice on 2026-12-30.",
+    "The newer CEN No. 06/2026 was not read either.",
+    "PwBD/scribe compensatory duration is not encoded."
+  ]
+}
