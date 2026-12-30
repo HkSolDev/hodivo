@@ -15,8 +15,6 @@ interface AdPreviewCardProps {
   businessName: string;
   destinationHostname: string;
   artwork: ResolvedArtwork | null;
-  isSelected: boolean;
-  onUseSize: () => void;
 }
 
 export function AdPreviewCard({
@@ -27,24 +25,9 @@ export function AdPreviewCard({
   businessName,
   destinationHostname,
   artwork,
-  isSelected,
-  onUseSize,
 }: AdPreviewCardProps) {
   return (
     <div className={styles.previewCardWrap}>
-      {!isSelected && (
-        <div className={styles.unselectedBanner}>
-          <span>{size.label} is not selected.</span>
-          <button
-            type="button"
-            className={`button button-secondary ${styles.useSizeButton}`}
-            onClick={onUseSize}
-          >
-            Use this size
-          </button>
-        </div>
-      )}
-
       <article
         className={
           size.id === 'tall'

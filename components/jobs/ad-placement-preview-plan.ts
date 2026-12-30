@@ -2,7 +2,7 @@ export type AdPreviewPlacement = 'sidebar' | 'inline' | 'bottom';
 export type HomeFeedColumnType = 'job' | 'result' | 'admit-card';
 
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
-const HOME_FEED_AD_EVERY = 4;
+export const HOME_FEED_AD_EVERY = 4;
 const MAX_EXAM_UPDATES_ADS = 3;
 
 export function isLocalAdPreviewEnabled({

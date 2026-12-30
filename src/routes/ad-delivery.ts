@@ -3,6 +3,10 @@ import {
   isHodivoDirectPlacement,
   type HodivoDirectPlacement,
 } from '../../lib/advertise/ad-placements.js';
+import {
+  parseAdRotation,
+  type AdRotation,
+} from '../../lib/advertise/ad-rotation.js';
 import { adUuid } from '../lib/ad-artwork.js';
 import { createRateLimiter } from '../lib/rate-limit.js';
 import { visitorIp } from '../lib/visitor-ip.js';
@@ -133,6 +137,7 @@ export function registerDirectAdDeliveryRoutes(
     place: (
       placement: HodivoDirectPlacement,
       contextText?: unknown,
+      rotation?: AdRotation,
     ) => Promise<unknown>;
     record: (
       deliveryId: string,
@@ -175,7 +180,13 @@ export function registerDirectAdDeliveryRoutes(
       }
     });
 
-    routes.post<{ Body: { placement?: unknown; contextText?: unknown } }>(
+    routes.post<{
+      Body: {
+        placement?: unknown;
+        contextText?: unknown;
+        rotation?: unknown;
+      };
+    }>(
       '/api/ad-delivery/placements',
       { bodyLimit: 1024 },
       async (request, reply) => {
@@ -200,7 +211,11 @@ export function registerDirectAdDeliveryRoutes(
         const rawContext = request.body?.contextText;
         const contextText =
           typeof rawContext === 'string' ? rawContext.slice(0, 200) : undefined;
-        const delivery = await options.place(placement, contextText);
+        const delivery = await options.place(
+          placement,
+          contextText,
+          parseAdRotation(request.body?.rotation),
+        );
         return delivery ?? reply.code(204).send();
       },
     );

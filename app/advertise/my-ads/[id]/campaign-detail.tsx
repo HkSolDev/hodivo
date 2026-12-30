@@ -404,8 +404,6 @@ export function CampaignDetailView({
                 }
               : null
           }
-          isSelected
-          onUseSize={() => {}}
         />
       </section>
 

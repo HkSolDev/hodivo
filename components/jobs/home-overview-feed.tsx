@@ -25,6 +25,7 @@ import {
   FeedPlacementPromo,
   useLocalAdPreview,
 } from './ad-placement-preview';
+import { HOME_FEED_AD_EVERY } from './ad-placement-preview-plan';
 import { JobCard, type PublicJobItem } from './job-card';
 import styles from './home-overview.module.css';
 
@@ -78,10 +79,10 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   const localAdPreview = useLocalAdPreview();
   const showLiveAds =
     hydrated && isAdSenseServingEnabled(window.location.hostname);
-  const communitySeed = pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
+  const columnIndex = pageType === 'job' ? 0 : pageType === 'result' ? 1 : 2;
   const defaultCommunityIndex = homeCommunityPromptIndex(
     allItems.length,
-    communitySeed,
+    columnIndex,
   );
   const defaultResources = homeStudyResourceSlots(allItems, trendingResources, {
     excludeIds: excludeResourceIds,
@@ -174,6 +175,10 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
                 >
                   <p className={styles.feedAdLabel}>{label}</p>
                   <HodivoDirectAd
+                    gridSlot={{
+                      row: Math.floor(index / HOME_FEED_AD_EVERY),
+                      column: columnIndex,
+                    }}
                     placement={`home-${pageType}`}
                     size={hodivoDirectSize(`home-${pageType}`)}
                     fallback={<FeedPlacementPromo />}

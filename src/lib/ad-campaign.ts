@@ -343,7 +343,7 @@ export async function getAdminCampaignArtwork(
 
 /**
  * Reads a public JPEG artwork variant for an active, non-deleted campaign with
- * enough remaining balance for at least one view and matching creative size.
+ * enough remaining balance for at least one view.
  */
 export async function getPublicCampaignArtwork(
   campaignId: string,
@@ -365,16 +365,7 @@ export async function getPublicCampaignArtwork(
   }
   const file = requestedArtworkFile(row.creative, revision);
   if (!file) return null;
-  if (file === requestedArtworkFile(row.creative, undefined)) {
-    const sizes =
-      row.creative &&
-      typeof row.creative === 'object' &&
-      !Array.isArray(row.creative) &&
-      'sizes' in row.creative
-        ? row.creative.sizes
-        : null;
-    if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
-  } else {
+  if (file !== requestedArtworkFile(row.creative, undefined)) {
     // A replaced image is public only while a delivery that showed it is open;
     // it may never have been shown. Deliveries exist only on the primary.
     const shown = await prisma.adDelivery.findFirst({

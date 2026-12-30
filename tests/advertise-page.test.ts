@@ -140,7 +140,7 @@ test('ad size config and validators enforce limits, HTTPS URLs, and image types'
   );
 });
 
-test('preview card renders image and text modes without navigation and offers Use this size when unselected', async () => {
+test('preview card renders image and text modes without navigation', async () => {
   const { AdPreviewCard } =
     await import('../app/advertise/new/ad-preview-card');
   const { AD_SIZES } = await import('../lib/advertise/ad-sizes');
@@ -159,8 +159,6 @@ test('preview card renders image and text modes without navigation and offers Us
         sourceLabel: 'Tall card',
         isFallback: true,
       },
-      isSelected: false,
-      onUseSize: () => {},
     }),
   );
 
@@ -175,7 +173,6 @@ test('preview card renders image and text modes without navigation and offers Us
   assert.match(imageHtml, /examprep\.example/);
   assert.match(imageHtml, /src="blob:tall"/);
   assert.match(imageHtml, /Showing your .*Tall card.* image/);
-  assert.match(imageHtml, /Use this size/);
   assert.doesNotMatch(imageHtml, /<a[\s>]/);
 
   const textHtml = renderToStaticMarkup(
@@ -187,8 +184,6 @@ test('preview card renders image and text modes without navigation and offers Us
       businessName: '',
       destinationHostname: 'digest.example',
       artwork: null,
-      isSelected: true,
-      onUseSize: () => {},
     }),
   );
 
@@ -222,7 +217,7 @@ test('creative upload field supports PNG/JPEG/WebP, replace/remove actions, and 
   assert.match(html, /role="alert"[^>]*>Choose a PNG, JPEG, or WebP image\./);
 });
 
-test('editor workspace orders details, images, sizes, and preview tabs, and hides uploads in text mode', async () => {
+test('editor workspace orders details, images, and preview tabs, and hides uploads in text mode', async () => {
   const { AdEditorWorkspace } = await import('../app/advertise/new/ad-editor');
 
   const imageModeHtml = renderToStaticMarkup(
@@ -231,13 +226,13 @@ test('editor workspace orders details, images, sizes, and preview tabs, and hide
 
   const detailsIndex = imageModeHtml.indexOf('Ad details');
   const imagesIndex = imageModeHtml.indexOf('Ad images');
-  const sizesIndex = imageModeHtml.indexOf('Ad sizes');
   const previewIndex = imageModeHtml.indexOf('Ad preview');
 
   assert.ok(detailsIndex >= 0);
   assert.ok(imagesIndex > detailsIndex);
-  assert.ok(sizesIndex > imagesIndex);
-  assert.ok(previewIndex > sizesIndex);
+  assert.ok(previewIndex > imagesIndex);
+  // Every ad runs in every size, so there is nothing to choose.
+  assert.doesNotMatch(imageModeHtml, /Ad sizes|type="checkbox"/);
   assert.equal((imageModeHtml.match(/>Add image<\/button>/g) ?? []).length, 3);
 
   assert.match(imageModeHtml, /type="radio"[^>]*value="image"/);
@@ -259,7 +254,6 @@ test('editor workspace orders details, images, sizes, and preview tabs, and hide
   assert.match(textModeHtml, />Continue<\/button>/);
   assert.match(textModeHtml, />Save draft for later<\/button>/);
   assert.doesNotMatch(textModeHtml, /Submit for review/);
-  assert.match(textModeHtml, /Ad sizes/);
   assert.match(textModeHtml, /Ad preview/);
 });
 
