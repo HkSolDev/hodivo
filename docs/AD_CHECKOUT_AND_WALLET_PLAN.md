@@ -605,3 +605,5 @@ Approve launch after B1 sign-offs, both database migrations, worker replay, Test
 ---
 
 Plan A steps **A1–A5** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`, `290ff62`). Plan B is built in the numbered steps above; **B1–B5** remain as background where the owner decisions do not override them.
+
+**Known limit of image cleanup (final review, 2026-12-30):** both cleaners skip files uploaded in the last hour. If a first save stalled for over an hour between upload and database insert, while a second save of the same draft was stored and then deleted, the stalled draft could be saved without its image. Accepted as very unlikely; the reviewer (GPT-6.2 Sol) did not accept it. Run `report` mode and read its output before switching to `delete`.
