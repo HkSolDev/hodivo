@@ -418,7 +418,7 @@
 .previewImage {
   display: block;
   width: 100%;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: var(--small-radius);
   background: var(--soft);
 }

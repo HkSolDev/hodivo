@@ -188,6 +188,9 @@ export async function placeDirectAd(
       typeof creative.description === 'string' ? creative.description : '',
     businessName:
       typeof creative.businessName === 'string' ? creative.businessName : '',
+    // Host only: the full link may carry tracking values the page need not see.
+    destinationHostname:
+      parseHttpsDestination(creative.destinationUrl)?.hostname ?? '',
   };
 }
 

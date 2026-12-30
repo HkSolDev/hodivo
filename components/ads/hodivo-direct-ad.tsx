@@ -18,6 +18,7 @@ export type HodivoDirectDelivery = {
   headline: string;
   description?: string;
   businessName?: string;
+  destinationHostname?: string;
 };
 
 // Shared page-level queue batches visible direct-ad views into /api/ad-delivery/views
@@ -113,22 +114,8 @@ export function HodivoDirectAdCard({
   const cls = [styles.card, styles[size], !showImage && styles.textOnly]
     .filter(Boolean)
     .join(' ');
-  const body = (
-    <div className={styles.body}>
-      {delivery.businessName && (
-        <p className={styles.business}>{delivery.businessName}</p>
-      )}
-      <p className={styles.headline}>{delivery.headline}</p>
-      {size !== 'compact' && delivery.description && (
-        <p className={styles.description}>{delivery.description}</p>
-      )}
-    </div>
-  );
-  const cta = (
-    <button className={styles.cta} type="submit">
-      Learn more
-    </button>
-  );
+  // A compact card with no picture has room for the description, and needs it.
+  const showDescription = size !== 'compact' || !showImage;
   return (
     <form
       ref={formRef}
@@ -138,29 +125,42 @@ export function HodivoDirectAdCard({
       data-ad-size={size}
     >
       <input type="hidden" name="deliveryId" value={delivery.deliveryId} />
-      {showImage && delivery.imageUrl && (
-        <div className={styles.media}>
-          <img
-            className={styles.image}
-            src={delivery.imageUrl}
-            alt={delivery.businessName || delivery.headline}
-            onLoad={onImageLoad}
-            // Also unblock viewability on image error so text fallback can still render cleanly.
-            onError={() => (setFailedSrc(delivery.imageUrl), onImageLoad?.())}
-          />
-        </div>
-      )}
-      {size === 'compact' ? (
+      <div className={styles.layout}>
+        {showImage && delivery.imageUrl && (
+          <div className={styles.media}>
+            <img
+              className={styles.image}
+              src={delivery.imageUrl}
+              alt={delivery.businessName || delivery.headline}
+              onLoad={onImageLoad}
+              // Also unblock viewability on image error so text fallback can still render cleanly.
+              onError={() => (setFailedSrc(delivery.imageUrl), onImageLoad?.())}
+            />
+          </div>
+        )}
         <div className={styles.content}>
-          {body}
-          {cta}
+          <div className={styles.body}>
+            <p className={styles.headline}>{delivery.headline}</p>
+            {showDescription && delivery.description && (
+              <p className={styles.description}>{delivery.description}</p>
+            )}
+            <p className={styles.meta}>
+              {delivery.businessName && <span>{delivery.businessName}</span>}
+              {delivery.destinationHostname && (
+                <span>{delivery.destinationHostname}</span>
+              )}
+            </p>
+          </div>
+          {/* Only the button is clickable: a click costs the advertiser money. */}
+          <button
+            className={`button button-primary button-auto ${styles.cta}`}
+            type="submit"
+            aria-label={`Learn more: ${delivery.headline}`}
+          >
+            Learn more
+          </button>
         </div>
-      ) : (
-        <>
-          {body}
-          {cta}
-        </>
-      )}
+      </div>
     </form>
   );
 }

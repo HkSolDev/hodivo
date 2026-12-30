@@ -199,6 +199,7 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
     headline: 'Railways ALP Prep',
     description: 'Daily practice sets',
     businessName: 'TrackPrep',
+    destinationHostname: 'example.test',
   });
 
   // Returns null when no eligible campaign exists for requested placement size.

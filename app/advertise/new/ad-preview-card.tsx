@@ -76,9 +76,9 @@ export function AdPreviewCard({
                   alt={displayBusiness || displayHeadline}
                   className={`${styles.previewImage} ${mediaClass}`}
                 />
-                {artwork.isCroppedFallback && (
+                {artwork.isFallback && (
                   <p className={styles.cropSourceNote}>
-                    Showing {artwork.sourceLabel} image (cropped)
+                    Showing your {artwork.sourceLabel} image
                   </p>
                 )}
               </>
