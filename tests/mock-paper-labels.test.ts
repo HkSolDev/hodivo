@@ -19,7 +19,9 @@ test('the 13 October CBT-2 paper is labelled CBT-2 with its date', () => {
   assert.equal(meta.stageLabel, 'CBT-2');
   assert.equal(meta.paperTypeLabel, 'CBT-2');
   assert.equal(meta.sittingDate, '2025-10-13');
-  assert.equal(meta.shift, '1');
+  // CEN 05/2024: the cycle is the notice's year, not the sitting's.
+  assert.equal(meta.examCycleYear, 2024);
+  assert.equal(meta.shift, 'Shift 1');
   assert.equal(meta.verificationStatus, 'pending');
 });
 

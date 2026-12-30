@@ -40,6 +40,16 @@ test('full papers come first, newest first, and short sets are apart', () => {
   assert.deepEqual(splitSourcePapers([]), { full: [], short: [] });
 });
 
+test('a set of exactly half the largest size still counts as full', () => {
+  const split = (...counts: number[]) => {
+    const sets = counts.map((n) => paper(`n${n}`, n, 2024, null));
+    const { full, short } = splitSourcePapers(sets);
+    return [slugs(full), slugs(short)];
+  };
+  assert.deepEqual(split(140, 70), [['n140', 'n70'], []]);
+  assert.deepEqual(split(141, 70, 71), [['n141', 'n71'], ['n70']]);
+});
+
 const hooks = registerHooks({
   resolve(specifier, context, next) {
     const stub = (source: string) => ({
@@ -69,12 +79,12 @@ const exam = {
   examFullName: 'Combined Graduate Level',
 };
 
-test('the exam page lists full papers first and folds topics away', () => {
-  const html = renderToStaticMarkup(
+const examPage = (sourcePapers: typeof papers) => {
+  return renderToStaticMarkup(
     createElement(MockTestExamView, {
       data: {
         exam,
-        sourcePapers: papers as never,
+        sourcePapers: sourcePapers as never,
         sections: [
           {
             sectionId: 'maths',
@@ -95,8 +105,20 @@ test('the exam page lists full papers first and folds topics away', () => {
       },
     }),
   );
-  const at = (slug: string) => html.indexOf(`/mock-tests/ssc-cgl/${slug}"`);
-  assert.ok(at('new') < at('old') && at('old') < at('tiny'));
+};
+
+test('the exam page lists full papers first and folds topics away', () => {
+  const html = examPage(papers);
+  const at = (slug: string) => {
+    const index = html.indexOf(`/mock-tests/ssc-cgl/${slug}"`);
+    assert.notEqual(index, -1, `${slug} is linked`);
+    return index;
+  };
+  const listed = ['new', 'mid', 'undated', 'old', 'tiny'].map(at);
+  assert.deepEqual(
+    listed,
+    [...listed].sort((a, b) => a - b),
+  );
   assert.match(html, /Shorter practice sets/);
   assert.match(
     html,
@@ -104,7 +126,14 @@ test('the exam page lists full papers first and folds topics away', () => {
   );
 });
 
-async function mistakesPage(t: test.TestContext, count: number) {
+test('only full papers support the timed marking claim', () => {
+  const untimed = { ...paper('full', 140, 2025, null), isTimed: false };
+  const html = examPage([untimed, paper('tiny', 7, 2024, null)]);
+  assert.doesNotMatch(html, /Full timed papers/);
+  assert.match(html, /Take your time with full papers/);
+});
+
+async function mistakesPage(t: test.TestContext, count: number | null) {
   t.mock.method(globalThis, 'fetch', async (url: string) => {
     const { pathname } = new URL(url);
     if (pathname.endsWith('/mistakes/count')) return Response.json({ count });
@@ -132,5 +161,12 @@ test('the mistakes page resumes an unfinished retry', async (t) => {
 test('an unfinished retry is offered even with no mistakes left', async (t) => {
   const html = await mistakesPage(t, 0);
   assert.match(html, resume);
+  assert.doesNotMatch(html, /<form/);
+});
+
+test('an unfinished retry is offered when the count is unavailable', async (t) => {
+  const html = await mistakesPage(t, null);
+  assert.match(html, resume);
+  assert.match(html, /count is temporarily unavailable/);
   assert.doesNotMatch(html, /<form/);
 });

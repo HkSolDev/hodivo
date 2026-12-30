@@ -10,7 +10,7 @@ import styles from './mock-tests.module.css';
 
 export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
   const { full, short } = splitSourcePapers(data.sourcePapers);
-  const firstTimedPaper = [...full, ...short].find((paper) => paper.isTimed);
+  const firstTimedPaper = full.find((paper) => paper.isTimed);
   const hasTimedPapers = Boolean(firstTimedPaper);
   const timedMarkingLabel = firstTimedPaper?.markingLabel ?? '+3/−1';
   return (

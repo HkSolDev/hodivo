@@ -362,8 +362,10 @@ The screen placements above are our design proposal.
   paper". The size rule needs no new data.
 - Topics sit in a closed native `details` under each section, so phones are not
   one long list. Links stay in the HTML for search engines.
-- The RRB `2024-cbt2-13oct-shift1` set is CBT-2, 13 October 2025, shift 1: day,
-  month and shift from its slug, year from its title.
+- The RRB `2024-cbt2-13oct-shift1` set is CEN 05/2024 (cycle 2024), CBT-2, held
+  13 October 2025 (official RRB objection notice), shift 1 from its slug.
+- If the mistake count fails, the mistakes page still offers Resume and hides
+  Start.
 - Still missing: GATE EE 2021 has no metadata entry, so it shows cycle 2026.
 
 ## History page
