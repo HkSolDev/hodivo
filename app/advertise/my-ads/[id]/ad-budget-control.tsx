@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   campaignMoneyInput,
   formatCampaignMoney,
@@ -21,6 +21,7 @@ export function AdBudgetControl({
   prefillEmail,
   onChangeBudget,
   onMoneyAdded,
+  onBudgetEdited,
 }: {
   budgetPaise: number;
   spentPaise: number;
@@ -33,9 +34,12 @@ export function AdBudgetControl({
   // Resolves to true when the new budget was saved.
   onChangeBudget?: (budgetPaise: number) => Promise<boolean>;
   onMoneyAdded?: (amountPaise: number) => void;
+  // A shortfall belongs to the amount it was refused for.
+  onBudgetEdited?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [amount, setAmount] = useState('');
+  const changeButton = useRef<HTMLButtonElement>(null);
 
   const heldPaise = spentPaise + leftPaise;
   const notStarted = heldPaise === 0 && !paused;
@@ -91,7 +95,11 @@ export function AdBudgetControl({
             value={amount}
             invalid={!paise}
             disabled={disabled}
-            onChange={setAmount}
+            onChange={(value) => {
+              // Leaving the field only reformats it, which is not an edit.
+              if (getCampaignBudget(value)?.paise !== typed) onBudgetEdited?.();
+              setAmount(value);
+            }}
           />
           <div className={styles.paymentActions}>
             <button
@@ -105,7 +113,11 @@ export function AdBudgetControl({
               type="button"
               className="button button-secondary"
               disabled={disabled}
-              onClick={() => setEditing(false)}
+              onClick={() => {
+                setEditing(false);
+                onBudgetEdited?.();
+                requestAnimationFrame(() => changeButton.current?.focus());
+              }}
             >
               Cancel
             </button>
@@ -131,6 +143,7 @@ export function AdBudgetControl({
               </button>
             )}
             <button
+              ref={changeButton}
               type="button"
               className="button button-secondary"
               disabled={disabled}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -64,6 +64,7 @@ export function CampaignDetailView({
   const [error, setError] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [notice, setNotice] = useState('');
+  const noticeText = useRef<HTMLParagraphElement>(null);
   const [shortfallPaise, setShortfallPaise] = useState<number>();
   const [budgetRequests] = useState(createMoneyRequests);
 
@@ -101,6 +102,12 @@ export function CampaignDetailView({
         ? `Pausing returns the ${formatCampaignMoney(remainingPaise)} left to your ad balance.`
         : '';
 
+  // The control that was used may be gone after a success, so focus moves here.
+  function announce(text: string) {
+    setNotice(text);
+    requestAnimationFrame(() => noticeText.current?.focus());
+  }
+
   // Runs a change to the ad. False means it was refused or the balance is short.
   async function update(
     action: () => Promise<FundingResult>,
@@ -117,7 +124,7 @@ export function CampaignDetailView({
       if (result.shortfallPaise !== undefined) return false;
       onUpdated?.({ ...campaign, ...result });
       if (usesWallet) {
-        setNotice(walletNotice);
+        announce(walletNotice);
         onBalanceChange?.();
       }
       return true;
@@ -224,9 +231,10 @@ export function CampaignDetailView({
           disabled={isPending}
           prefillEmail={prefillEmail}
           onChangeBudget={handleBudget}
+          onBudgetEdited={() => setShortfallPaise(undefined)}
           onMoneyAdded={(amountPaise) => {
             setShortfallPaise(undefined);
-            setNotice(
+            announce(
               `${formatCampaignMoney(amountPaise)} added to your ad balance. Now try again.`,
             );
             onBalanceChange?.();
@@ -234,7 +242,12 @@ export function CampaignDetailView({
         />
       )}
       {usesWallet && (
-        <p role="status" className={styles.paymentStatus}>
+        <p
+          ref={noticeText}
+          role="status"
+          tabIndex={-1}
+          className={styles.paymentStatus}
+        >
           {notice}
         </p>
       )}

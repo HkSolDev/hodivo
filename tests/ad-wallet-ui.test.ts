@@ -194,3 +194,73 @@ test('My ads offers direct checkout only while the wallet is off', async () => {
   assert.doesNotMatch(render(true), /Prepare checkout/);
   assert.match(render(true), /Resume ad/);
 });
+
+test('an unfinished top-up is remembered per user until it is settled', async (t) => {
+  const { clearPendingTopup, readPendingTopup, savePendingTopup } =
+    await import('../lib/advertise/pending-topup');
+  const saved = new Map<string, string>();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => saved.set(key, value),
+      removeItem: (key: string) => saved.delete(key),
+    },
+  });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+  const topup = {
+    requestId: '22222222-2222-4222-8222-222222222222',
+    orderId: 'order_x',
+    amountPaise: 50000,
+    startedAt: Date.now(),
+    dismissed: false,
+  };
+  savePendingTopup('user-a', topup);
+  assert.deepEqual(readPendingTopup('user-a'), topup);
+  assert.equal(readPendingTopup('user-b'), undefined);
+  clearPendingTopup('user-a', 'another-request');
+  assert.deepEqual(readPendingTopup('user-a'), topup);
+  clearPendingTopup('user-a', topup.requestId);
+  assert.equal(readPendingTopup('user-a'), undefined);
+  for (const key of ['user-a', 'user-b']) savePendingTopup(key, topup);
+  for (const key of saved.keys()) saved.set(key, '{broken');
+  assert.equal(readPendingTopup('user-a'), undefined);
+});
+
+test('an unclear payment stays locked unless Checkout was dismissed, but not for ever', async () => {
+  const { canStartOver, topupResult } =
+    await import('../lib/advertise/pending-topup');
+  assert.equal(topupResult('captured', false), 'added');
+  assert.equal(topupResult('failed', false), 'failed');
+  assert.equal(topupResult('awaiting', false), 'pending');
+  assert.equal(topupResult('awaiting', true), 'closed');
+  assert.equal(topupResult('pending', true), 'pending');
+  const now = Date.now();
+  assert.equal(canStartOver({ startedAt: now }, now), false);
+  assert.equal(canStartOver({ startedAt: now - 16 * 60_000 }, now), true);
+});
+
+test('an older wallet response never replaces a newer one', async (t) => {
+  const { createWalletLoader } =
+    await import('../lib/advertise/ad-wallet-client');
+  const answers: Array<(response: Response) => void> = [];
+  t.mock.method(
+    globalThis,
+    'fetch',
+    () => new Promise<Response>((resolve) => answers.push(resolve)),
+  );
+  const load = createWalletLoader();
+  const older = load();
+  const newer = load();
+  answers[1](Response.json({ balancePaise: 200, entries: [] }));
+  answers[0](Response.json({ balancePaise: 100, entries: [] }));
+  assert.equal(await older, undefined);
+  assert.deepEqual(await newer, {
+    failed: false,
+    wallet: { balancePaise: 200, entries: [] },
+  });
+});

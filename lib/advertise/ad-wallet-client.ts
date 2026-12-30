@@ -40,6 +40,19 @@ export async function getAdWallet(): Promise<AdWallet | null> {
   return response.status === 404 ? null : readAdDraftResponse(response);
 }
 
+// Answers can arrive out of order; only the latest request returns a result.
+export function createWalletLoader() {
+  let latest = 0;
+  return async () => {
+    const request = ++latest;
+    const result = await getAdWallet().then(
+      (wallet) => ({ failed: false as const, wallet }),
+      () => ({ failed: true as const }),
+    );
+    return request === latest ? result : undefined;
+  };
+}
+
 export async function prepareAdWalletTopup(request: {
   amountPaise: number;
   requestId: string;

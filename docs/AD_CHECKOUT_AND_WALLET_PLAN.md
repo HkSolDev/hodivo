@@ -501,13 +501,14 @@ Built, not yet deployed. Shown only while `GET /api/ad-wallet` answers; with the
 
 - **`usesWallet` comes from the server**, using the same rule as pause and delete. The screen cannot tell a test-funded ad from a wallet ad, and would promise money back that the server refuses to return.
 - **A retry of the same amount keeps its `requestId`.** A new one is made for another amount, after success, or when Razorpay never created the order.
-- **Once Checkout has opened, an unclear answer counts as pending** and only "Check payment" is offered, so nobody pays twice.
+- **Once Checkout has opened, an unclear answer counts as pending** and only "Check payment" is offered. Only a capture, a failure, or closing Checkout with no payment listed unlocks "Pay".
+- **The unfinished payment is kept in `localStorage` per user** (`pending-topup.ts`) and checked before "Pay" is offered again, after a reload and in other tabs. After 15 minutes "Start a new payment" appears, so nobody is blocked for ever; if both arrive, both are credited.
 - **No direct Checkout on these screens while the wallet is on.** An ad with an earlier Checkout keeps "Check payment". If the balance fails to load, direct payment stays hidden too.
 - **A released ad reads "Paused"**, not "Awaiting payment", so it can be resumed.
 
 **Still missing**
 
-- Reloading or leaving the page forgets a pending payment. The webhook still credits it.
+- Another device or browser does not know about an unfinished payment. The webhook still credits it.
 - `/advertise/new` still pays by direct Checkout.
 - A real Razorpay payment was not tried; the browser check used a stand-in.
 

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useWorkspace } from '@/components/providers/workspace-provider';
+import type { RazorpayCheckoutCallback } from '@/lib/advertise/ad-campaign-client';
 import {
   confirmAdWalletTopup,
   createMoneyRequests,
@@ -13,6 +15,14 @@ import {
   formatCampaignMoney,
   getCampaignBudget,
 } from '@/lib/advertise/campaign-budget';
+import {
+  canStartOver,
+  clearPendingTopup,
+  readPendingTopup,
+  savePendingTopup,
+  topupResult,
+  type PendingTopup,
+} from '@/lib/advertise/pending-topup';
 import { MoneyField } from '../money-field';
 import { PaymentAlert } from '../payment-alert';
 import {
@@ -37,6 +47,10 @@ function stepMessage(step: PaymentStep, amount: string) {
   return '';
 }
 
+function errorText(cause: unknown) {
+  return cause instanceof Error ? cause.message : 'Could not check payment.';
+}
+
 export function AddMoney({
   suggestedPaise = 50_000,
   prefillEmail,
@@ -50,8 +64,11 @@ export function AddMoney({
   const [amount, setAmount] = useState('');
   const [step, setStep] = useState<PaymentStep>('idle');
   const [error, setError] = useState('');
+  const [pending, setPending] = useState<PendingTopup>();
   const [requests] = useState(createMoneyRequests);
   const trigger = useRef<HTMLButtonElement>(null);
+
+  const account = useWorkspace().accountId ?? '';
 
   const typed = getCampaignBudget(amount)?.paise;
   const paise = typed && typed <= MAX_TOPUP_PAISE ? typed : undefined;
@@ -71,56 +88,104 @@ export function AddMoney({
     setError('');
     setOpen(!open);
     // The Cancel button disappears, so keyboard focus returns to where it began.
-    if (open) requestAnimationFrame(() => trigger.current?.focus());
+    if (open) focusTrigger();
   }
 
-  async function submit(checkOnly: boolean) {
-    if (!paise || busy) return;
-    const requestId = requests.idFor(paise);
-    // Once Checkout has opened, an unclear answer may hide a real payment, so it
-    // is checked again instead of offering a second one.
-    let mayBePaid = checkOnly;
-    let callback;
+  function focusTrigger() {
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
+
+  async function check(
+    topup: PendingTopup,
+    {
+      callback,
+      byUser,
+    }: { callback?: RazorpayCheckoutCallback; byUser: boolean },
+  ) {
+    setPending(topup);
+    setAmount(campaignMoneyInput(topup.amountPaise));
+    setStep('checking');
     setError('');
     try {
-      if (!checkOnly) {
-        setStep('preparing');
-        const Razorpay = await loadRazorpayCheckout();
-        const { order, preparation } = await prepareAdWalletTopup({
-          amountPaise: paise,
-          requestId,
-        });
-        if (preparation === 'preparing' || preparation === 'rejected') {
-          // This order never opened, so nothing can be paid on it.
-          requests.finish();
-          throw new Error(
-            'Could not start the payment. You were not charged. Try again.',
-          );
-        }
-        mayBePaid = true;
-        if (order)
-          callback = await openRazorpayCheckout(Razorpay, order, prefillEmail);
+      const { state } = await confirmAdWalletTopup(topup.requestId, callback);
+      const result = topupResult(state, topup.dismissed);
+      if (result !== 'pending') {
+        clearPendingTopup(account, topup.requestId);
+        setPending(undefined);
       }
-      setStep('checking');
-      const { state } = await confirmAdWalletTopup(requestId, callback);
-      if (state === 'captured') {
+      setStep(result);
+      if (result === 'added') {
         requests.finish();
-        setStep('added');
         setOpen(false);
-        onAdded?.(paise);
-      } else if (state === 'failed') setStep('failed');
-      else setStep(state === 'pending' || callback ? 'pending' : 'closed');
+        if (byUser) focusTrigger();
+        onAdded?.(topup.amountPaise);
+      }
     } catch (cause) {
-      setStep(mayBePaid ? 'pending' : 'idle');
-      setError(
-        cause instanceof Error ? cause.message : 'Could not check payment.',
-      );
+      setStep('pending');
+      setError(errorText(cause));
     }
+  }
+
+  useEffect(() => {
+    const saved = readPendingTopup(account);
+    if (saved) void check(saved, { byUser: false });
+    // Only the account decides whose payment to look up.
+  }, [account]);
+
+  async function pay() {
+    if (!paise || busy) return;
+    const requestId = requests.idFor(paise);
+    setError('');
+    setStep('preparing');
+    try {
+      const Razorpay = await loadRazorpayCheckout();
+      const { order, preparation } = await prepareAdWalletTopup({
+        amountPaise: paise,
+        requestId,
+      });
+      if (preparation === 'preparing' || preparation === 'rejected') {
+        // This order never opened, so nothing can be paid on it.
+        requests.finish();
+        throw new Error(
+          'Could not start the payment. You were not charged. Try again.',
+        );
+      }
+      // Another tab may have opened Checkout since this one loaded.
+      const other = readPendingTopup(account);
+      if (other) return void check(other, { byUser: true });
+
+      const topup = {
+        requestId,
+        orderId: order?.id ?? null,
+        amountPaise: paise,
+        startedAt: Date.now(),
+        dismissed: false,
+      };
+      savePendingTopup(account, topup);
+      const callback =
+        order && (await openRazorpayCheckout(Razorpay, order, prefillEmail));
+      const closed = { ...topup, dismissed: !callback };
+      savePendingTopup(account, closed);
+      await check(closed, { callback: callback ?? undefined, byUser: true });
+    } catch (cause) {
+      clearPendingTopup(account, requestId);
+      setStep('idle');
+      setError(errorText(cause));
+    }
+  }
+
+  function startOver() {
+    if (pending) clearPendingTopup(account, pending.requestId);
+    requests.finish();
+    setPending(undefined);
+    setStep('idle');
+    setError('');
+    setOpen(true);
   }
 
   return (
     <div className={styles.paymentPanel}>
-      {!open && (
+      {!open && !locked && (
         <div>
           <button
             ref={trigger}
@@ -132,12 +197,12 @@ export function AddMoney({
           </button>
         </div>
       )}
-      {open && (
+      {(open || locked) && (
         <form
           className={styles.paymentPanel}
           onSubmit={(event) => {
             event.preventDefault();
-            void submit(step === 'pending');
+            void (pending ? check(pending, { byUser: true }) : pay());
           }}
         >
           {!locked && (
@@ -184,6 +249,15 @@ export function AddMoney({
                   ? `Pay ${formatCampaignMoney(paise)}`
                   : 'Pay'}
             </button>
+            {step === 'pending' && pending && canStartOver(pending) && (
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={startOver}
+              >
+                Start a new payment
+              </button>
+            )}
             {!locked && (
               <button
                 type="button"
