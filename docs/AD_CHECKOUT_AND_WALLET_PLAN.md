@@ -452,9 +452,10 @@ Built, not yet deployed, and off by default. One migration, `20261230160000_add_
 **Why this way**
 
 - **The ad is marked first, then its files go.** The mark is made under the campaign's row lock after its state is read again, so a resume either comes first and keeps the image, or is refused. No lock is held while files are deleted.
-- **A new delivery must show the ad's current image**, checked on the primary under the campaign's lock. A replica that is behind can therefore not bring a replaced or removed image back. Until the replica has an edit, that image ad is not shown.
+- **A new delivery must show the ad's current image**, checked on the primary under the campaign's lock. A replica that is behind can therefore not bring a replaced or removed image back. While the replica is behind, a slot that picks an ad with an edited image stays empty.
 - **An ad the replica does not have, or a replica that cannot be read, keeps its files.**
 - **Draft files are listed before the draft is claimed, and only those are deleted.** The draft list request also cleans drafts; if one cleaner stalls, a draft that its owner saved again keeps its new files.
+- **A draft with a file uploaded in the last hour is left for a later run**, because a save uploads before it writes the draft. The record goes only when its folder is empty, so a later run still finds any file.
 - **A campaign someone else is changing is skipped** until the next run.
 - **A new file that is not the ad's own is kept**: an edit may be saving it at that moment.
 - **A failed deletion is logged and the run continues.** Every later run tries again until the files are gone. The job then exits with 1.

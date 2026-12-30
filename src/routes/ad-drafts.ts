@@ -13,6 +13,7 @@ import { parseAdDraft } from '../lib/ad-draft.js';
 
 import {
   AD_DRAFT_LIFETIME_MS,
+  hasRecentUpload,
   listAdArtwork,
   readAdDraftArtwork,
   removeAdArtworkRevision,
@@ -97,6 +98,7 @@ export function registerAdDraftRoutes(
           return [];
         },
       );
+      if (hasRecentUpload(files)) continue;
       let changed = false;
       try {
         changed = await prisma.$transaction(

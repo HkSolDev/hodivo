@@ -4,6 +4,7 @@ import {
   currentArtworkFile,
   getAdDraftCutoff,
   hasArtworkStorage,
+  hasRecentUpload,
   listAdArtwork,
   removeAdArtworkRevision,
 } from '../ad-artwork.js';
@@ -190,6 +191,7 @@ async function cleanDrafts(run: Run) {
             row.authUserId,
             row.draftId,
           );
+          if (hasRecentUpload(files, run.now)) return;
           listed.push({ ...row, files: files.map(({ file }) => file) });
         });
       // Marking first makes every later save or use of an abandoned draft fail.
@@ -209,8 +211,15 @@ async function cleanDrafts(run: Run) {
         if (!submittedAt && !keys.has(`${authUserId}/${draftId}`)) continue;
         const target = { authUserId, id: draftId };
         if (!(await removeFiles(run, 'draft', target, files))) continue;
-        run.totals.drafts += 1;
-        done.push(draft);
+        await attempt(run, { draftId }, async () => {
+          // Only the record leads a later run to a file uploaded since the listing.
+          const left = run.remove
+            ? await listAdArtwork('draft', authUserId, draftId)
+            : [];
+          if (left.length) return;
+          run.totals.drafts += 1;
+          done.push(draft);
+        });
       }
       if (!run.remove || !done.length) return;
       await prisma.$transaction(async (tx) => {

@@ -301,6 +301,13 @@ export async function listAdArtwork(
   return [...remote, ...local];
 }
 
+// A save uploads its image before it writes the draft. A cleaner leaves a draft with
+// such a new file, record included, for a later run.
+export function hasRecentUpload(files: ArtworkFile[], now = new Date()) {
+  const anHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+  return files.some(({ modifiedAt }) => !(modifiedAt <= anHourAgo));
+}
+
 export const AD_DRAFT_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function getAdDraftCutoff(now = new Date()) {

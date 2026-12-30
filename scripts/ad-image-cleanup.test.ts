@@ -125,6 +125,7 @@ test(
         },
       });
       await writeAdArtwork('draft', owner, id, revision, image);
+      await utimes(path('draft', owner, id, revision), updatedAt, updatedAt);
       return { id, revision };
     };
     try {
@@ -545,6 +546,29 @@ test(
       }
       assert.ok(recreated);
       assert.ok(await exists(path('draft', owners[0], shared.id, recreated)));
+
+      // Two first saves of one draft uploaded; the first was saved and deleted by its
+      // owner, the second is still to be saved. Neither cleaner may take its image.
+      const deleted = await draft(owners[0], new Date(0));
+      const late = randomUUID();
+      const lateFile = path('draft', owners[0], deleted.id, late);
+      await writeAdArtwork('draft', owners[0], deleted.id, late, image);
+      const deletedRow = {
+        where: { authUserId: owners[0], draftId: deleted.id },
+      };
+      for (const clean of [
+        run,
+        () => app.inject({ method: 'GET', url: '/api/ad-drafts' }),
+      ]) {
+        await clean();
+        assert.ok(await exists(lateFile));
+        assert.equal(await prisma.adDraft.count(deletedRow), 1);
+      }
+      // Once the upload is old, the record and every file go.
+      await utimes(lateFile, ago(1), ago(1));
+      await run();
+      assert.equal(await exists(lateFile), false);
+      assert.equal(await prisma.adDraft.count(deletedRow), 0);
 
       // Owners who share a draft ID across a batch border are all cleaned.
       const crowd = Array.from({ length: 101 }, () => randomUUID());
