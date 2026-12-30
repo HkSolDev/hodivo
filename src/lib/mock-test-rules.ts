@@ -8,6 +8,7 @@ import {
   gradeQuestionList,
   isMultiSelectQuestion,
   isNatQuestion,
+  quotasFillPaper,
   type MockQuestionReview,
   type MockTestAnswer,
   type StoredQuestionRecord,
@@ -171,7 +172,7 @@ export function canEnableTimedMock(
   availableBySection: Readonly<Record<string, number>>,
 ): boolean {
   if (rule.verificationStatus !== 'verified') return false;
-  if (rule.sections.length === 0) return false;
+  if (!quotasFillPaper(rule)) return false;
   return rule.sections.every(
     (section) =>
       (availableBySection[section.sectionId] ?? 0) >= section.questionQuota,
@@ -514,6 +515,10 @@ export function resolveGeneratedMock(
     rule.paperTypeId !== request.paperTypeId
   ) {
     return { available: false, rule: null, missingSections: [] };
+  }
+
+  if (!quotasFillPaper(rule)) {
+    return { available: false, rule, missingSections: [] };
   }
 
   const bySection = new Map<string, StoredQuestionRecord[]>();

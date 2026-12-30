@@ -1003,6 +1003,15 @@ export async function importCuratedPaperPayload(
         }
         const config = rule.config;
         if (
+          !isPlainObject(config) ||
+          config.verificationStatus !== 'verified' ||
+          config.stageId !== paper.sourcePaper.stageId
+        ) {
+          throw new MockTestImportValidationError(
+            'The rule must be verified and match the paper stage.',
+          );
+        }
+        if (
           isPlainObject(config) &&
           config.multiSelectIncorrectPenaltyScaled !== undefined &&
           !isNonNegativeSafeInteger(config.multiSelectIncorrectPenaltyScaled)

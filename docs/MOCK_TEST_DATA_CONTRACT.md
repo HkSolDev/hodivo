@@ -134,7 +134,9 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 ### RRB NTPC Graduate CBT-2 (added 2026-12-30)
 
 - `rrb-ntpc-graduate-cbt-2-2025-v1`: 120 questions (35 maths, 35 reasoning, 50 awareness), 90 minutes, +1 and −1/3. Source: [CEN 06/2025](https://www.rrbbnc.gov.in/notifications/Final%20CEN%2006_2025_21-10-2025_Publish.pdf), page 19, §13.2.1. CBT-1 (page 18, §13.1) was confirmed against the same notice.
-- A paper whose `sourcePaperId` contains `-cbt2-` is never marked with the CBT-1 rule. A set mixing both stages keeps the shared marking.
+- Stage is read from `-cbt1-` / `-cbt-2-` in `sourcePaperId`. Every stage in a set needs its own verified rule, or the set gets counts only; a mixed set also needs both rules to mark alike.
+- A rule binds (at import) only if it is `verified` and its `stageId` matches the paper. An already bound set whose rule does not cover it starts untimed and is marked by the stage's rule.
+- Generated mocks stay unavailable unless section quotas fill the declared paper, so zero-quota rules never produce one.
 - Deploying does not store the rule. Practice marks need its row, which a `rule-bound` import carrying the rule as `rule` creates (it also makes that set timed). `scripts/import-mock-tests.ts --http` sends only one rule per exam, so it does not send this one.
 - Still missing: pace is per exam, so CBT-2 practice uses the CBT-1 pace (54 s a question, not 45 s).
 

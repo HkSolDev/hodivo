@@ -22,18 +22,51 @@ const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
   String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
 
 // RRB stages share section ids, so only the paper id ("...-cbt2-...") tells
-// them apart. A set that mixes stages keeps every rule.
-function rulesForStage(
+// them apart.
+function stagesOf(questions: readonly { readonly sourcePaperId: string }[]) {
+  const found = questions.flatMap((q) => {
+    const number = /-cbt-?(\d)(?=-|$)/.exec(q.sourcePaperId)?.[1];
+    return number ? [`cbt-${number}`] : [];
+  });
+  return [...new Set(found)];
+}
+
+/** A rule may time and score a paper only if verified and of its stage. */
+export function ruleCoversPaper(
+  rule: ExamRuleVersion,
+  questions: readonly { readonly sourcePaperId: string }[],
+): boolean {
+  return (
+    rule.verificationStatus === 'verified' &&
+    stagesOf(questions).every((stage) => rule.stageId === stage)
+  );
+}
+
+const marking = (rule: ExamRuleVersion) =>
+  [
+    rule.markingScale,
+    rule.correctAwardScaled,
+    rule.incorrectPenaltyScaled,
+    rule.blankAwardScaled,
+  ].join();
+
+// Every stage in the set needs its own verified rule. A mixed set is marked
+// only when those rules mark alike.
+function rulesForStages(
   rules: readonly ExamRuleVersion[],
   questions: readonly StoredQuestionRecord[],
 ): readonly ExamRuleVersion[] {
-  const stages = new Set(
-    questions.map((q) => /-cbt(\d)-/.exec(q.sourcePaperId)?.[1]),
+  const verified = rules.filter((r) => r.verificationStatus === 'verified');
+  const perStage = stagesOf(questions).map((stage) =>
+    verified.filter((rule) => rule.stageId === stage),
   );
-  const [stage] = stages;
-  return stages.size === 1 && stage
-    ? rules.filter((rule) => rule.stageId === `cbt-${stage}`)
-    : rules;
+  const [first] = perStage;
+  if (!first) return verified;
+  return perStage.every(
+    ([rule]) => rule && first[0] && marking(rule) === marking(first[0]),
+  )
+    ? first
+    : [];
 }
 
 type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
@@ -108,7 +141,7 @@ export function practiceMarks(
     .map(parseExamRule)
     .filter((item): item is ExamRuleVersion => item !== null)
     .sort(newestFirst);
-  for (const rule of rulesForStage(candidates, questions)) {
+  for (const rule of rulesForStages(candidates, questions)) {
     if (!fitsRule(questions, rule) || !fitsRule(paperQuestions, rule)) continue;
     // A section cut-off only means something for a whole paper. Stored papers
     // miss a few questions, so half of every section counts as whole.

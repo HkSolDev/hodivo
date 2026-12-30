@@ -6,7 +6,7 @@ import {
   mergeQuestionSeconds,
   sectionAccuracy,
 } from '../mock-practice.js';
-import { practiceMarks } from '../mock-practice-marks.js';
+import { practiceMarks, ruleCoversPaper } from '../mock-practice-marks.js';
 import {
   gradeQuestionList,
   MockTestValidationError,
@@ -118,16 +118,18 @@ async function gradeWithExamRule(
   snapshots: readonly DbMockTestStoredQuestion[],
   answers: Record<string, MockTestAnswer>,
 ) {
-  // A retry keeps the rule of the paper it came from.
-  const rows = attempt.ruleVersion
-    ? [attempt.ruleVersion]
-    : await tx.examRuleVersion.findMany({
-        where: {
-          examKey: attempt.set.examKey,
-          verificationStatus: 'verified',
-        },
-        select: { config: true },
-      });
+  // A retry keeps the rule of the paper it came from, if that rule covers it.
+  const own = parseExamRule(attempt.ruleVersion);
+  const rows =
+    attempt.ruleVersion && own && ruleCoversPaper(own, snapshots)
+      ? [attempt.ruleVersion]
+      : await tx.examRuleVersion.findMany({
+          where: {
+            examKey: attempt.set.examKey,
+            verificationStatus: 'verified',
+          },
+          select: { config: true },
+        });
   const byNumber = rows.some((row) =>
     Boolean(parseExamRule(row)?.questionWeightRanges),
   );
@@ -291,10 +293,15 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
           : undefined;
         const finalQuestionSeconds = mergedSeconds ?? storedSeconds;
 
-        const graded = rule
-          ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
-          : ((await gradeWithExamRule(tx, attempt, snapshots, finalAnswers)) ??
-            gradeQuestionList(snapshots, finalAnswers));
+        const graded =
+          rule && ruleCoversPaper(rule, snapshots)
+            ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
+            : ((await gradeWithExamRule(
+                tx,
+                attempt,
+                snapshots,
+                finalAnswers,
+              )) ?? gradeQuestionList(snapshots, finalAnswers));
         const result: MockTestGradeResult = {
           ...attemptSet(attempt),
           ...graded,

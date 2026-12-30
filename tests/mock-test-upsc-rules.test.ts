@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  canEnableTimedMock,
   defaultMockTestRuleRegistry,
+  resolveGeneratedMock,
   scoreQuestionsWithRule,
 } from '../src/lib/mock-test-rules.js';
 import { practicePace } from '../src/lib/mock-practice.js';
@@ -69,6 +71,20 @@ for (const paper of papers) {
     // One wrong answer costs a third of the two marks.
     const wrong = scoreQuestionsWithRule(questions, { q1: 'b' }, rule);
     assert.equal(wrong.overallMarksScaled! * 3, -2 * markingScale);
+
+    // No section quotas are published, so no mock can be generated.
+    assert.equal(canEnableTimedMock(rule, {}), false);
+    const generated = resolveGeneratedMock(
+      defaultMockTestRuleRegistry,
+      {
+        examKey: paper.examKey,
+        stageId: 'prelims',
+        paperTypeId: 'official-pyq',
+        patternSelection: paper.ruleId,
+      },
+      questions,
+    );
+    assert.equal(generated.available, false);
 
     assert.equal(examMetadata(paper.examKey).groupId, 'upsc');
     const meta = paperMetadata(paper.examKey, paper.setSlug);
