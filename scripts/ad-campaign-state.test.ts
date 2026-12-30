@@ -104,6 +104,7 @@ function makeLockedRow(
     deliveryState: 'active',
     pausedAt: null,
     deletedAt: null,
+    imageRemoved: false,
     ...overrides,
   };
 }

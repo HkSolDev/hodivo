@@ -44,57 +44,98 @@ export function isWeightedRule(rule: RawExamRuleJson): boolean {
   );
 }
 
+const isNonBlank = (value: unknown): boolean =>
+  typeof value === 'string' && value.trim() !== '';
+
+const isListOf = (
+  value: unknown,
+  valid: (item: Record<string, unknown>) => boolean,
+): value is Record<string, unknown>[] =>
+  Array.isArray(value) &&
+  value.every((item) => isPlainObject(item) && valid(item));
+
+/** At any depth: no blank key or id, and only whole numbers from 0 up. */
+function isClean(value: unknown, key = ''): boolean {
+  if (typeof value === 'number') return isNonNegativeSafeInteger(value);
+  if (typeof value === 'string')
+    return !/^id$|Ids?$|Key$/.test(key) || isNonBlank(value);
+  if (Array.isArray(value)) return value.every((item) => isClean(item, key));
+  if (!isPlainObject(value)) return true;
+  return Object.entries(value).every(
+    ([name, item]) => isNonBlank(name) && isClean(item, name),
+  );
+}
+
 /** Checks that need no paper. Paper coverage is checked only when binding. */
 export function assertStorableRule(rule: RawExamRuleJson): void {
-  const invalid = [
-    [
-      'coveredCycles',
-      Array.isArray(rule.coveredCycles) && rule.coveredCycles.length > 0,
-    ],
-    [
-      'sections',
-      Array.isArray(rule.sections) &&
-        rule.sections.length > 0 &&
-        rule.sections.every(
-          (section) =>
-            isPlainObject(section) &&
-            typeof section.sectionId === 'string' &&
-            isNonNegativeSafeInteger(section.questionQuota),
-        ),
-    ],
-    ['markingScale', isPositiveSafeInteger(rule.markingScale)],
-    ['correctAwardScaled', isPositiveSafeInteger(rule.correctAwardScaled)],
-    [
-      'incorrectPenaltyScaled',
-      isNonNegativeSafeInteger(rule.incorrectPenaltyScaled),
-    ],
-    ['blankAwardScaled', Number.isSafeInteger(rule.blankAwardScaled)],
-    [
-      'NAT incorrect penalty',
-      rule.natIncorrectPenaltyScaled === undefined ||
-        isNonNegativeSafeInteger(rule.natIncorrectPenaltyScaled),
-    ],
-    [
-      'multiple-select penalty',
-      rule.multiSelectIncorrectPenaltyScaled === undefined ||
-        isNonNegativeSafeInteger(rule.multiSelectIncorrectPenaltyScaled),
-    ],
-    [
-      'overallDurationSeconds',
+  const { sections, timedGroups, questionWeights } = rule;
+  const optional = (value: unknown, valid: (value: unknown) => boolean) =>
+    value === undefined || valid(value);
+  const invalid = Object.entries({
+    'name or version': [
+      rule.id,
+      rule.examKey,
+      rule.stageId,
+      rule.paperTypeId,
+      rule.version,
+      rule.verificationStatus,
+    ].every(isNonBlank),
+    coveredCycles:
+      Array.isArray(rule.coveredCycles) &&
+      rule.coveredCycles.length > 0 &&
+      rule.coveredCycles.every(isPositiveSafeInteger),
+    // Number ranges follow the section blocks, so all-zero quotas fit no
+    // question. Other rules may leave every section open.
+    sections:
+      isListOf(
+        sections,
+        (section) =>
+          isNonBlank(section.sectionId) &&
+          isNonNegativeSafeInteger(section.questionQuota) &&
+          section.durationSeconds !== 0,
+      ) &&
+      sections.length > 0 &&
+      (rule.questionWeightRanges === undefined ||
+        sections.some((section) => Number(section.questionQuota) > 0)),
+    timedGroups: optional(timedGroups, (groups) =>
+      isListOf(
+        groups,
+        (group) =>
+          isNonBlank(group.groupId) &&
+          isPositiveSafeInteger(group.durationSeconds),
+      ),
+    ),
+    markingScale: isPositiveSafeInteger(rule.markingScale),
+    correctAwardScaled: isPositiveSafeInteger(rule.correctAwardScaled),
+    incorrectPenaltyScaled: isNonNegativeSafeInteger(
+      rule.incorrectPenaltyScaled,
+    ),
+    blankAwardScaled: isNonNegativeSafeInteger(rule.blankAwardScaled),
+    'NAT incorrect penalty': optional(
+      rule.natIncorrectPenaltyScaled,
+      isNonNegativeSafeInteger,
+    ),
+    'multiple-select penalty': optional(
+      rule.multiSelectIncorrectPenaltyScaled,
+      isNonNegativeSafeInteger,
+    ),
+    totalQuestions: optional(rule.totalQuestions, isPositiveSafeInteger),
+    overallDurationSeconds:
       isPositiveSafeInteger(rule.overallDurationSeconds) ||
-        (!isWeightedRule(rule) && rule.overallDurationSeconds == null),
-    ],
-    [
-      'questionWeights',
-      rule.questionWeights === undefined ||
-        (isPlainObject(rule.questionWeights) &&
-          Object.keys(rule.questionWeights).length > 0 &&
-          Object.values(rule.questionWeights).every(isPositiveSafeInteger)),
-    ],
-  ].find(([, valid]) => !valid);
+      (!isWeightedRule(rule) && rule.overallDurationSeconds == null),
+    questionWeights: optional(
+      questionWeights,
+      (weights) =>
+        isPlainObject(weights) &&
+        Object.keys(weights).length > 0 &&
+        Object.values(weights).every(isPositiveSafeInteger),
+    ),
+    // Last, so the named checks above report first.
+    'blank id or unusable number': isClean(rule),
+  }).find(([, valid]) => !valid);
   if (invalid) {
     throw new MockTestImportValidationError(
-      `Invalid exam rule: ${String(invalid[0])}.`,
+      `Invalid exam rule: ${invalid[0]}.`,
     );
   }
   try {

@@ -4,11 +4,16 @@ import {
 } from '../../lib/advertise/ad-placements.js';
 import type { AdSizeId } from '../../lib/advertise/ad-sizes.js';
 import { VIEW_COST_PAISE } from '../../lib/advertise/campaign-budget.js';
-import { prisma, prismaRead } from '../db.js';
+import { prismaRead } from '../db.js';
+import { campaignArtworkFile } from './ad-artwork.js';
 import {
   issueAdDelivery,
   recordAdDeliveryEvent,
 } from './ad-delivery-ledger.js';
+import {
+  deliveryDestination,
+  parseHttpsDestination,
+} from './ads/delivery-destination.js';
 
 export const STOP_WORDS: ReadonlySet<string> = new Set([
   'the',
@@ -56,14 +61,6 @@ type PlainRecord = Record<string, unknown>;
 function readPlainRecord(value: unknown): PlainRecord | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   return value as PlainRecord;
-}
-
-function parseHttpsDestination(value: unknown): URL | null {
-  if (typeof value !== 'string') return null;
-  const parsed = URL.parse(value);
-  if (!parsed || parsed.protocol !== 'https:') return null;
-  if (parsed.username || parsed.password) return null;
-  return parsed;
 }
 
 /** Tokenizes context or ad text into deduplicated lowercase alphanumeric terms. */
@@ -169,20 +166,27 @@ export async function placeDirectAd(
   const creative = readPlainRecord(selected.creative);
   if (!creative || typeof creative.headline !== 'string') return null;
 
+  const artworkFile =
+    creative.hasArtwork === true && creative.format === 'image'
+      ? campaignArtworkFile(creative)
+      : undefined;
   const delivery = await issueAdDelivery(
     selected.id,
     placement,
     new Date(Date.now() + 30 * 60_000),
+    {
+      destinationUrl: parseHttpsDestination(creative.destinationUrl)?.href,
+      artworkFile,
+    },
   );
   if (!delivery) return null;
 
   return {
     deliveryId: delivery.id,
     size,
-    imageUrl:
-      creative.hasArtwork === true && creative.format === 'image'
-        ? `/api/ad-delivery/media/${selected.id}/${size}`
-        : null,
+    imageUrl: artworkFile
+      ? `/api/ad-delivery/media/${selected.id}/${size}?v=${artworkFile}`
+      : null,
     headline: creative.headline,
     description:
       typeof creative.description === 'string' ? creative.description : '',
@@ -208,16 +212,5 @@ export async function recordDirectAdEvent(
     return { ...result, destination: undefined };
   }
 
-  const campaign = await prisma.adCampaign.findUnique({
-    where: { id: result.campaignId },
-    select: { creative: true },
-  });
-  const parsed = parseHttpsDestination(
-    readPlainRecord(campaign?.creative)?.destinationUrl,
-  );
-  if (!parsed) {
-    return { ...result, destination: undefined };
-  }
-
-  return { ...result, destination: parsed.href };
+  return { ...result, destination: await deliveryDestination(deliveryId) };
 }

@@ -665,6 +665,7 @@ test('CampaignDetailView renders status badge, destination link, size tabs, and 
         format: 'image',
         sizes: ['compact', 'wide'],
         hasArtwork: true,
+        artworkRevision: '33333333-3333-4333-8333-333333333333',
         businessName: 'Hodivo Prep',
         description: 'Daily mock tests',
         destinationUrl: 'https://hodivo.app/papers',
@@ -683,7 +684,7 @@ test('CampaignDetailView renders status badge, destination link, size tabs, and 
   assert.match(html, /role="tab"[^>]*>Wide banner<\/button>/);
   assert.match(
     html,
-    /src="\/api\/ad-campaigns\/11111111-1111-4111-8111-111111111111\/artwork\/compact"/,
+    /src="\/api\/ad-campaigns\/11111111-1111-4111-8111-111111111111\/artwork\/compact\?v=33333333-3333-4333-8333-333333333333"/,
   );
   assert.match(html, /Placement preview/);
 });

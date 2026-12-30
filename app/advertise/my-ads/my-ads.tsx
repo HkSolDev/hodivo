@@ -10,6 +10,8 @@ import {
   listAdCampaigns,
   type AdCampaignSummary,
 } from '@/lib/advertise/ad-campaign-client';
+import { useAdWallet } from '@/lib/advertise/use-ad-wallet';
+import { AdBalanceCard, recentHistory } from './ad-balance-card';
 import { CampaignSimulator } from './campaign-simulator';
 import { DraftRow } from './draft-row';
 import { CampaignList } from './campaign-list';
@@ -28,6 +30,7 @@ function AdList({
   const [campaigns, setCampaigns] = useState<AdCampaignSummary[]>([]);
   const [campaignsFailed, setCampaignsFailed] = useState(false);
   const [failed, setFailed] = useState(false);
+  const { wallet, failed: walletFailed, reload: reloadWallet } = useAdWallet();
 
   useEffect(() => {
     const request = new AbortController();
@@ -49,7 +52,8 @@ function AdList({
     return (
       <p role="alert">Could not load your ads. Try refreshing this page.</p>
     );
-  if (!ads) return <p role="status">Loading your ads…</p>;
+  if (!ads || (wallet === undefined && !walletFailed))
+    return <p role="status">Loading your ads…</p>;
 
   const drafts = ads.filter((ad) => ad.status === 'draft');
   const submitted = ads.filter((ad) => ad.status === 'in-review');
@@ -61,7 +65,25 @@ function AdList({
           Create an ad
         </Link>
       </header>
-      <CampaignList campaigns={campaigns} prefillEmail={prefillEmail} />
+      {walletFailed && (
+        <p role="alert">
+          Could not load your ad balance. Try refreshing this page.
+        </p>
+      )}
+      {wallet && (
+        <AdBalanceCard
+          balancePaise={wallet.balancePaise}
+          history={recentHistory(wallet.entries)}
+          prefillEmail={prefillEmail}
+          onAdded={() => void reloadWallet()}
+        />
+      )}
+      <CampaignList
+        campaigns={campaigns}
+        // An unknown state must not offer direct payment for a wallet ad.
+        usesWallet={wallet !== null}
+        prefillEmail={prefillEmail}
+      />
       {showSimulator && <CampaignSimulator />}
       {campaignsFailed && <p role="alert">Could not load your campaigns.</p>}
       {drafts.length > 0 && (

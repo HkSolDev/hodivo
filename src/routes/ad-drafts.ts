@@ -5,6 +5,7 @@ import {
   createOriginGuard,
   createSessionGuard,
 } from '../auth/require-session.js';
+import { Prisma } from '../../generated/prisma/index.js';
 import { prisma, prismaRead } from '../db.js';
 import { publishAdvertiserChanges } from '../lib/ad-replica.js';
 import { recordSyncOutbox } from '../lib/sync-outbox.js';
@@ -12,9 +13,10 @@ import { parseAdDraft } from '../lib/ad-draft.js';
 
 import {
   AD_DRAFT_LIFETIME_MS,
+  hasRecentUpload,
+  listAdArtwork,
   readAdDraftArtwork,
-  removeAdArtwork,
-  removeAdDraftRevision,
+  removeAdArtworkRevision,
   writeAdArtwork,
   adUuid,
   getAdDraftCutoff,
@@ -83,6 +85,20 @@ export function registerAdDraftRoutes(
     });
     let cleaned = false;
     for (const { draftId, updatedAt } of expired) {
+      const cleanupFailed = (err: unknown) =>
+        request.log.warn(
+          { event: 'ad_draft_cleanup_failed', draftId, err },
+          'Draft artwork cleanup left for the daily job',
+        );
+      // Listed before the claim: if this request stalls, the daily job may finish
+      // the draft and its owner may save it again, with new files.
+      const files = await listAdArtwork('draft', authUserId, draftId).catch(
+        (err: unknown) => {
+          cleanupFailed(err);
+          return [];
+        },
+      );
+      if (hasRecentUpload(files)) continue;
       let changed = false;
       try {
         changed = await prisma.$transaction(
@@ -113,12 +129,10 @@ export function registerAdDraftRoutes(
       if (!changed) continue;
       cleaned = true;
       try {
-        await removeAdArtwork('draft', authUserId, draftId);
+        for (const { file } of files)
+          await removeAdArtworkRevision('draft', authUserId, draftId, file);
       } catch (err) {
-        request.log.warn(
-          { event: 'ad_draft_cleanup_failed', draftId, err },
-          'Draft artwork cleanup will retry',
-        );
+        cleanupFailed(err);
       }
     }
 
@@ -126,6 +140,8 @@ export function registerAdDraftRoutes(
     const drafts = await prismaRead.adDraft.findMany({
       where: {
         authUserId,
+        // An applied edit is already live on its campaign, not in review.
+        creative: { path: ['appliedToCampaign'], equals: Prisma.DbNull },
         OR: [
           { submittedAt: { not: null } },
           { updatedAt: { gt: getAdDraftCutoff() }, artworkRemovedAt: null },
@@ -201,8 +217,8 @@ export function registerAdDraftRoutes(
       if (!draftsEnabled) return reply.code(503).send(unavailable);
       if (!adUuid.test(draftId)) return reply.code(404).send(unavailable);
 
-      // Keep the expired record so a stale editor cannot recreate the draft.
-      // The existing expiry cleanup retries file removal on the next list request.
+      // Keep the expired record so a stale editor cannot recreate the draft. The
+      // next list request removes its files, and the daily cleanup the record.
       const deleted = await prisma.$transaction(async (tx) => {
         const result = await tx.adDraft.updateMany({
           where: { authUserId, draftId, submittedAt: null },
@@ -413,7 +429,12 @@ export function registerAdDraftRoutes(
               const committedKey = readDetails(committed?.creative)?.artworkKey;
               if (committedKey !== artworkKey) {
                 try {
-                  await removeAdDraftRevision(authUserId, draftId, artworkKey);
+                  await removeAdArtworkRevision(
+                    'draft',
+                    authUserId,
+                    draftId,
+                    artworkKey,
+                  );
                 } catch (cleanupErr) {
                   request.log.warn(
                     {
@@ -439,7 +460,12 @@ export function registerAdDraftRoutes(
       if (outcome !== 'saved') {
         if (artworkKey) {
           try {
-            await removeAdDraftRevision(authUserId, draftId, artworkKey);
+            await removeAdArtworkRevision(
+              'draft',
+              authUserId,
+              draftId,
+              artworkKey,
+            );
           } catch (err) {
             request.log.warn(
               {

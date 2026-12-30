@@ -2,7 +2,8 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/index.js';
 import { prisma, prismaRead } from '../db.js';
 import { publishPendingOutbox } from './sync-outbox.js';
 
-export async function publishAdvertiserChanges(authUserId: string) {
+// Publishes one advertiser's changes, or without an ID a batch of any that wait.
+export async function publishAdvertiserChanges(authUserId?: string) {
   // The committed outbox remains available to the existing admin retry route.
   if (process.env.SYNC_REDIS_URL || process.env.JOBS_REDIS_URL)
     await publishPendingOutbox({

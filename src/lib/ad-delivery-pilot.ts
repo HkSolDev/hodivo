@@ -1,10 +1,11 @@
-import { prisma, prismaRead } from '../db.js';
+import { prismaRead } from '../db.js';
 import { parseAdDraft } from './ad-draft.js';
-import { readAdCampaignArtwork } from './ad-artwork.js';
+import { campaignArtworkFile, readAdCampaignArtwork } from './ad-artwork.js';
 import {
   issueAdDelivery,
   recordAdDeliveryEvent,
 } from './ad-delivery-ledger.js';
+import { deliveryDestination } from './ads/delivery-destination.js';
 
 export function isIsolatedAdDeliveryDatabase(env: NodeJS.ProcessEnv) {
   // The local HTTP origin does not prove the database is local.
@@ -54,7 +55,11 @@ export async function placePilotAd(campaignId: string, placement: string) {
   if (hasArtwork) {
     try {
       artwork = JSON.parse(
-        await readAdCampaignArtwork(campaign.authUserId, campaignId),
+        await readAdCampaignArtwork(
+          campaign.authUserId,
+          campaignId,
+          campaignArtworkFile(creative),
+        ),
       );
     } catch {
       return null;
@@ -76,6 +81,7 @@ export async function placePilotAd(campaignId: string, placement: string) {
     campaignId,
     placement,
     new Date(Date.now() + 30 * 60_000),
+    { destinationUrl: validated.destinationUrl },
   );
   if (!delivery) return null;
   return {
@@ -95,19 +101,8 @@ export async function recordPilotAd(
   if (event === 'view')
     return recordAdDeliveryEvent(deliveryId, event, campaignId);
 
-  const campaign = await prisma.adCampaign.findUnique({
-    where: { id: campaignId },
-    select: { creative: true },
-  });
-  const rawDestination = readCreative(campaign?.creative)?.destinationUrl;
-  if (typeof rawDestination !== 'string') return null;
-  const destination = URL.parse(rawDestination);
-  if (
-    destination?.protocol !== 'https:' ||
-    destination.username ||
-    destination.password
-  )
-    return null;
+  const destination = await deliveryDestination(deliveryId);
+  if (!destination) return null;
   const result = await recordAdDeliveryEvent(deliveryId, event, campaignId);
-  return result && { ...result, destination: destination.href };
+  return result && { ...result, destination };
 }

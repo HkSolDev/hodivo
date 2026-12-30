@@ -128,6 +128,7 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 | `upsc-ese-ee` | `upsc-ese-ee-prelims-paper-2-2026-v1` | Paper II (EE): 150 questions, 300 marks, 3 h |
 
 - Both deduct one third for a wrong answer. Both use stage `prelims` and paper type `official-pyq`, matching the extracted papers. No paper content is in the repo, so neither exam shows publicly until a paper is imported.
+- UPSC publishes no section quotas. Each `questionQuota` is the section count of the cited paper as Hodivo classified it (rules need a positive total), not an official pattern.
 - ESE Prelims is two papers. Only Paper II is set up, because only it has been extracted. Paper I needs its own paper type, rule and `setSlug`.
 - `upload.ts` imports count-only by default and sends the matching checked-in rule with the paper; use `--mode rule-bound --rule-version-id` for a timed set.
 

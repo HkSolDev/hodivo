@@ -259,6 +259,10 @@ test(
         remainingPaise: 100,
         checkoutStarted: true,
         status: 'funded',
+        deliveryState: 'active',
+        pausedAt: null,
+        rejectedReason: null,
+        artworkRemovedAt: null,
       };
       assert.deepEqual((await confirm(callback)).json(), {
         state: 'captured',

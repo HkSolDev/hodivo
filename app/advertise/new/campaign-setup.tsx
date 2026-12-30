@@ -16,6 +16,7 @@ import {
 } from '../../../lib/advertise/campaign-budget';
 import styles from './ad-editor.module.css';
 import { CampaignPayment } from '../campaign-payment';
+import { MoneyField } from '../money-field';
 import layout from './campaign-setup.module.css';
 
 const counts = new Intl.NumberFormat('en-IN');
@@ -37,7 +38,6 @@ export function CampaignSetup({
   const [saving, setSaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
-  const helpId = useId();
   const budget = campaign
     ? getCampaignDelivery(campaign.budgetPaise)
     : getCampaignBudget(amount);
@@ -76,31 +76,14 @@ export function CampaignSetup({
           </p>
         </>
       ) : (
-        <>
-          <label className={`${styles.fieldGroup} ${layout.amount}`}>
-            <span className={styles.label}>Budget amount (₹)</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={amount}
-              aria-describedby={helpId}
-              aria-invalid={!budget}
-              disabled={saving}
-              onChange={(event) => onAmountChange(event.target.value)}
-              onBlur={() => {
-                if (budget) {
-                  onAmountChange(
-                    formatCampaignMoney(budget.paise).replace(/[₹,]/g, ''),
-                  );
-                }
-              }}
-            />
-          </label>
-          <p id={helpId} className={styles.fieldHelp}>
-            Minimum {formatCampaignMoney(MIN_CAMPAIGN_BUDGET_PAISE)}. Enter up
-            to two decimal places.
-          </p>
-        </>
+        <MoneyField
+          label="Budget amount (₹)"
+          help={`Minimum ${formatCampaignMoney(MIN_CAMPAIGN_BUDGET_PAISE)}. Enter up to two decimal places.`}
+          value={amount}
+          invalid={!budget}
+          disabled={saving}
+          onChange={onAmountChange}
+        />
       )}
       <div aria-live="polite" aria-atomic="true">
         {budget ? (

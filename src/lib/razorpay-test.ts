@@ -94,6 +94,14 @@ export function parseRazorpayCallback(value: unknown) {
   };
 }
 
+// Undefined means no callback was sent (recover by order); null means malformed.
+export function parsePaymentConfirmation(body: unknown) {
+  const fields = record(body);
+  if (body === undefined || (fields && Object.keys(fields).length === 0))
+    return undefined;
+  return parseRazorpayCallback(body);
+}
+
 function readPayment(value: unknown, orderId: string, amount: number) {
   const payment = record(value);
   if (
