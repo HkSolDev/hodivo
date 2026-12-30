@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import paper2023 from '../content/mock-tests/papers/gate-ee-2023.json';
 import paper2024 from '../content/mock-tests/papers/gate-ee-2024.json';
+import paper2025 from '../content/mock-tests/papers/gate-ee-2025.json';
 import gateRule from '../content/mock-tests/rules/gate-ee-latest-v1.json';
 import { practiceMarks } from '../src/lib/mock-practice-marks';
 import type { StoredQuestionRecord } from '../src/lib/mock-tests';
@@ -187,7 +189,15 @@ test('old GATE numbering (EE 1-55, GA 56-65) gets no marks', () => {
   assert.equal(practiceMarks([old[1]!], {}, rows(gateRule), old), null);
 });
 
-test('every section of the GATE EE 2024 paper is recognised', () => {
-  const questions = paper2024.questions as unknown as StoredQuestionRecord[];
-  assert.ok(practiceMarks(questions, {}, rows(gateRule)));
+// Below 100 because each paper omits questions the official key dropped.
+test('GATE EE papers carry their practice marks', () => {
+  for (const [paper, total] of [
+    [paper2023, 98],
+    [paper2024, 97],
+    [paper2025, 98],
+  ] as const) {
+    const questions = paper.questions as unknown as StoredQuestionRecord[];
+    const marks = practiceMarks(questions, {}, rows(gateRule));
+    assert.equal(marks?.maxMarksScaled, total * gateRule.markingScale);
+  }
 });
