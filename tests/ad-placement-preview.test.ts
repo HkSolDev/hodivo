@@ -588,3 +588,29 @@ test('hodivoDirectSize maps placements and AdPlacementPreviewBox tags only direc
   );
   assert.doesNotMatch(googleSidebar, /data-ad-size=/);
 });
+
+test('a Hodivo-only sidebar goes live on desktop without a Google ad ID', async (t) => {
+  const { getDetailAdSnapshot } =
+    await import('../components/jobs/ad-placement-preview');
+  const previous = globalThis.window;
+  const env = process.env as Record<string, string | undefined>;
+  const previousEnv = env.NODE_ENV;
+  env.NODE_ENV = 'production';
+  t.after(() => {
+    globalThis.window = previous;
+    if (previousEnv === undefined) delete env.NODE_ENV;
+    else env.NODE_ENV = previousEnv;
+  });
+  const visit = (desktop: boolean) => {
+    globalThis.window = {
+      location: { hostname: 'hodivo.app', search: '' },
+      matchMedia: () => ({ matches: desktop }),
+    } as unknown as typeof globalThis.window;
+  };
+
+  visit(true);
+  assert.equal(getDetailAdSnapshot('sidebar', true, undefined, true), 'live');
+  assert.equal(getDetailAdSnapshot('sidebar', true), false);
+  visit(false);
+  assert.equal(getDetailAdSnapshot('sidebar', true, undefined, true), false);
+});

@@ -582,9 +582,7 @@ export function PrepareFile() {
             </button>
           )}
         </section>
-        {process.env.NODE_ENV !== 'production' ? (
-          <AdPlacementPreview placement="sidebar" hasQuickFacts />
-        ) : null}
+        <AdPlacementPreview placement="sidebar" hasQuickFacts hodivoOnly />
       </div>
     </div>
   );
