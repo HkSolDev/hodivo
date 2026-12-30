@@ -15,6 +15,7 @@ import { examMetadata } from './metadata.js';
 
 type HistoryRow = HistoryAttempt['set'] &
   Pick<HistoryAttempt, 'id' | 'status' | 'score'> & {
+    isRetry: boolean;
     updatedAt: Date;
     practiceSlug: string | null;
     sectionIds: string[];
@@ -53,6 +54,7 @@ export function historyRows(
 ) {
   return database.$queryRaw<HistoryRow[]>`
     SELECT a.id, a.status, a."updatedAt", s."examKey", s."setSlug", s.title, a."practiceSlug",
+      a."priorAttemptId" IS NOT NULL AS "isRetry",
       CASE WHEN a."practiceSlug" IS NOT NULL THEN ARRAY(
         SELECT q->>'sectionId' FROM jsonb_array_elements(a."questionSnapshots") q
       ) ELSE ARRAY[]::text[] END AS "sectionIds",

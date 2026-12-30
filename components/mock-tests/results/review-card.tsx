@@ -6,7 +6,7 @@ import type {
 } from '../../../src/lib/mock-tests';
 import { QuestionDiagram } from '../question-diagram';
 import { formatCountdown } from '../format-countdown';
-import { formatMarks } from './format-marks';
+import { formatMarks } from '../../../src/lib/mock-test-display';
 import { ReviewAnswers } from './review-answers';
 
 export function ReviewCard({

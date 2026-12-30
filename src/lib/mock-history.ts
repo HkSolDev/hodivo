@@ -20,8 +20,39 @@ export interface HistoryAttempt {
   status: string;
   updatedAt: string;
   examName: string;
+  /** Full paper, Section: names, Retry or Mistakes. */
+  typeLabel: string;
   set: { examKey: string; setSlug: string; title: string };
   score: HistoryScore | null;
+}
+
+/** Unfinished attempts first; each group keeps the newest-first order. */
+export function groupAttempts(attempts: readonly HistoryAttempt[]) {
+  const finished = (attempt: HistoryAttempt) => attempt.status === 'finalized';
+  return [
+    { heading: 'In progress', attempts: attempts.filter((a) => !finished(a)) },
+    { heading: 'Finished', attempts: attempts.filter(finished) },
+  ].filter((group) => group.attempts.length > 0);
+}
+
+/** null for count-only scores, which have no marks to take a share of. */
+export function scorePercent({
+  overallMarksScaled,
+  maxMarksScaled,
+}: HistoryScore): number | null {
+  return overallMarksScaled == null || !maxMarksScaled
+    ? null
+    : Math.round((overallMarksScaled / maxMarksScaled) * 100);
+}
+
+/** "1h 58m", "18m" or "45s", for reading rather than a running clock. */
+export function formatTimeTaken(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return [hours && `${hours}h`, minutes && `${minutes}m`]
+    .filter(Boolean)
+    .join(' ');
 }
 
 export interface ExamProgress {

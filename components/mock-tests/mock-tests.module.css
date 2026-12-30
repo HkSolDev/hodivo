@@ -836,6 +836,96 @@
   outline-offset: 2px;
 }
 
+.attemptList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.attemptCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.attemptCard:hover {
+  border-color: var(--control-line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.attemptCard:active {
+  background: var(--soft);
+}
+
+.attemptCard:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.attemptBody {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.attemptTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.attemptMeta,
+.attemptScore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.attemptScore {
+  font-variant-numeric: tabular-nums;
+}
+
+.attemptScore strong {
+  font-size: 1.25rem;
+}
+
+.attemptResume {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.attemptChevron {
+  color: var(--muted);
+  font-size: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attemptCard {
+    transition: none;
+  }
+}
+
 .inlineLinks a {
   display: inline-flex;
   align-items: center;

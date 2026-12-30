@@ -1,7 +1,7 @@
+import { formatMarks } from '../mock-test-display.js';
 import type { PrismaClient } from '../../../generated/prisma/index.js';
 import {
   buildGroupWindows,
-  formatScaledMarks,
   type ExamRuleVersion,
   type TimedGroupWindow,
 } from '../mock-test-rules.js';
@@ -55,11 +55,8 @@ export function formatRuleMarkingLabel(
   rule: ExamRuleVersion | null,
 ): string | null {
   if (!rule) return null;
-  const plus = formatScaledMarks(rule.correctAwardScaled, rule.markingScale);
-  const minus = formatScaledMarks(
-    rule.incorrectPenaltyScaled,
-    rule.markingScale,
-  );
+  const plus = formatMarks(rule.correctAwardScaled, rule.markingScale);
+  const minus = formatMarks(rule.incorrectPenaltyScaled, rule.markingScale);
   const marks = `+${plus}/−${minus}`;
   const isWeighted = Boolean(rule.questionWeights || rule.questionWeightRanges);
   if (!isWeighted) {
@@ -88,7 +85,7 @@ export function formatRuleMarkingLabel(
 
 export function formatRulePreviewNote(rule: ExamRuleVersion | null): string {
   if (!rule) {
-    return 'Untimed practice with official final keys.';
+    return 'Untimed practice.';
   }
   if (rule.questionWeights || rule.questionWeightRanges) {
     if (

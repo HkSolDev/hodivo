@@ -333,3 +333,36 @@ The screen placements above are our design proposal.
   Older-year SSC papers use the 2024 rule, unconfirmed.
 - Next: redesign the history page (resume card, score trend and weak areas per
   exam, then tappable attempt cards with marks, percentage and time).
+
+## Submit and resume (shipped)
+
+- Every submit opens a confirm popup, also when all is answered (PR #250). On
+  phones the old warning sat under the bottom menu, so a second tap submitted
+  unseen; a timed section change can also alter the counts. When time runs out
+  the test still submits by itself.
+- The set page offers Resume only for the open attempt that is not a retry,
+  filtered before the 50-row limit so an old one is not lost (PR #251). A retry
+  is not the paper the student started.
+- Known gaps: "Save and exit" does not pause a timed test and the button does
+  not say so; the mistakes page has no Resume.
+
+## History page
+
+Why: the old list was one line per attempt, with "Resume" or "Review" in the
+title and the score hard to find. Trends, weak areas and mistake links stay
+above the list.
+
+- Two groups: "In progress" first, then "Finished", each newest first.
+- One attempt is one card and one link: title (two lines at most); type and
+  date (with the time, India, when unfinished); then the score, or "Tap to
+  resume".
+- The score is the largest text on a finished card: marks and percent, or
+  "correct of total" for count-only results, then the time taken ("1h 58m").
+- No attempts: one "Start a mock test" button.
+- Not yet: a separate resume card and "Show more" (the list is capped at 50).
+
+Ideas only, no code copied: from the
+[Moodle app](https://github.com/moodlehq/moodleapp/tree/main/src/addons/mod/quiz)
+quiz attempt summary, state and grade visible on the row itself; from
+[NN/g](https://www.nngroup.com/articles/cards-component/), a whole card as one
+large tap target.

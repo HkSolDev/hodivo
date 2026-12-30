@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 
+// Saves only: a timed test's deadline is fixed by the server and keeps running.
 export function SaveAndExit({
   examKey,
   flush,

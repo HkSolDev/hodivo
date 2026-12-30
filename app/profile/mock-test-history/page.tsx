@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
-import {
-  AttemptScore,
-  ExamProgressView,
-} from '../../../components/mock-tests/history';
+import { AttemptGroups } from '../../../components/mock-tests/attempt-row';
+import { ExamProgressView } from '../../../components/mock-tests/history';
 import { fetchMockTestHistory } from '../../../components/mock-tests/mock-test-data';
 import styles from '../../../components/mock-tests/mock-tests.module.css';
 
@@ -60,33 +58,8 @@ async function MockTestAttempts({ cookie }: { cookie: string }) {
       )}
       {attempts === null ? (
         <p>Attempt history is temporarily unavailable.</p>
-      ) : attempts.length === 0 ? (
-        <p>You don’t have any saved mock test attempts yet.</p>
       ) : (
-        <>
-          <h2>Recent attempts</h2>
-          <ul className={styles.historyList}>
-            {attempts.map(({ id, status, set, updatedAt, score }) => (
-              <li key={id}>
-                <Link
-                  href={`/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}?attemptId=${encodeURIComponent(id)}`}
-                >
-                  {status === 'finalized' ? 'Review' : 'Resume'} {set.title}
-                </Link>
-                {' · '}
-                <time dateTime={updatedAt}>
-                  {new Intl.DateTimeFormat('en-IN', {
-                    dateStyle: 'medium',
-                    timeZone: 'Asia/Kolkata',
-                  }).format(new Date(updatedAt))}
-                </time>
-                {status === 'finalized' && score && (
-                  <AttemptScore score={score} />
-                )}
-              </li>
-            ))}
-          </ul>
-        </>
+        <AttemptGroups attempts={attempts} />
       )}
     </>
   );
