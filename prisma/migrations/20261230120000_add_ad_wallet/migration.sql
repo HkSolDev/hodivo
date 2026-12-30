@@ -1,3 +1,8 @@
+-- The foreign key briefly blocks writes to "AuthUser"; fail fast instead of queueing sign-ins behind it.
+-- Prisma does not wrap a migration in a transaction, and SET LOCAL needs one.
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+
 CREATE TYPE "AdWalletEntryKind" AS ENUM ('TOPUP', 'ALLOCATE', 'RELEASE', 'REFUND', 'ADJUSTMENT');
 
 CREATE TABLE "AdWallet" (
@@ -27,3 +32,5 @@ CREATE TABLE "AdWalletEntry" (
 
 CREATE UNIQUE INDEX "AdWalletEntry_idempotencyKey_key" ON "AdWalletEntry"("idempotencyKey");
 CREATE INDEX "AdWalletEntry_authUserId_createdAt_idx" ON "AdWalletEntry"("authUserId", "createdAt");
+
+COMMIT;

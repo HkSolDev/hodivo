@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
 import { authDatabase } from './helpers/auth-database.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -15,7 +16,7 @@ test(
         new URL(databaseUrl).hostname,
       ),
     );
-    const { database } = await authDatabase(t, databaseUrl);
+    const { database, client } = await authDatabase(t, databaseUrl);
     const { postWalletEntry } = await import('../src/lib/ads/wallet-ledger.js');
     const user = randomUUID();
     const other = randomUUID();
@@ -47,6 +48,39 @@ test(
       ).balancePaise;
     const entries = () =>
       database.adWalletEntry.findMany({ where: { authUserId: user } });
+
+    // Holds `first` open until PostgreSQL reports that `second` is blocked by it.
+    const contend = async (first: Input, second: Input) => {
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      let announce: (pid: number) => void = () => {};
+      const posted = new Promise<number>((resolve) => (announce = resolve));
+      const holder = database.$transaction(async (tx) => {
+        const [{ pid }] = await tx.$queryRaw<
+          [{ pid: number }]
+        >`SELECT pg_backend_pid() AS pid`;
+        const result = await postWalletEntry(tx, first);
+        announce(pid);
+        await held;
+        return result;
+      });
+      const pid = await Promise.race([posted, holder.then(() => 0)]);
+      const waiter = post(second);
+      const both = Promise.all([holder, waiter]);
+      let blocked = false;
+      for (let tries = 0; !blocked && tries < 100; tries++) {
+        await setTimeout(20);
+        const { rows } = await client.query(
+          'SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))',
+          [pid],
+        );
+        blocked = rows.length > 0;
+      }
+      release();
+      const results = await both;
+      assert.ok(blocked, 'The second post never waited for the first');
+      return results.map((result) => result.outcome);
+    };
 
     const topup = entry('TOPUP', 100n);
     assert.deepEqual(await post(topup), {
@@ -112,21 +146,13 @@ test(
       balancePaise: 100n,
     });
 
-    const spends = await Promise.all([
-      post(entry('ALLOCATE', -70n)),
-      post(entry('ALLOCATE', -70n)),
-    ]);
-    assert.deepEqual(spends.map((result) => result.outcome).sort(), [
-      'insufficient',
-      'posted',
-    ]);
+    assert.deepEqual(
+      await contend(entry('ALLOCATE', -70n), entry('ALLOCATE', -70n)),
+      ['posted', 'insufficient'],
+    );
     assert.equal(await balance(), 30n);
     const same = entry('TOPUP', 20n);
-    const duplicates = await Promise.all([post(same), post(same)]);
-    assert.deepEqual(duplicates.map((result) => result.outcome).sort(), [
-      'duplicate',
-      'posted',
-    ]);
+    assert.deepEqual(await contend(same, same), ['posted', 'duplicate']);
     assert.equal(
       await database.adWalletEntry.count({
         where: { idempotencyKey: same.idempotencyKey },
@@ -145,21 +171,79 @@ test(
       await database.adWallet.count({ where: { authUserId: other } }),
       0,
     );
-    const firstUse = await Promise.all([
-      post(forOther(entry('TOPUP', 5n))),
-      post(forOther(entry('TOPUP', 5n))),
-    ]);
     assert.deepEqual(
-      firstUse.map((result) => result.outcome),
+      await contend(forOther(entry('TOPUP', 5n)), forOther(entry('TOPUP', 5n))),
       ['posted', 'posted'],
     );
-    const shared = entry('ADJUSTMENT', 1n);
-    const crossUser = await Promise.all([post(shared), post(forOther(shared))]);
-    assert.deepEqual(crossUser.map((result) => result.outcome).sort(), [
-      'conflict',
+    const shared = forOther(entry('ADJUSTMENT', 1n));
+    assert.deepEqual(await contend(shared, { ...shared, authUserId: user }), [
       'posted',
+      'conflict',
     ]);
-    if (crossUser[0].outcome === 'posted') await post(entry('ADJUSTMENT', -1n));
+
+    const campaignId = randomUUID();
+    const release = { ...entry('RELEASE', 5n), campaignId };
+    assert.equal((await post(release)).outcome, 'posted');
+    for (const replayId of [campaignId, campaignId.toUpperCase()])
+      assert.deepEqual(await post({ ...release, campaignId: replayId }), {
+        outcome: 'duplicate',
+        balancePaise: 55n,
+      });
+    for (const changedId of [randomUUID(), undefined])
+      assert.deepEqual(await post({ ...release, campaignId: changedId }), {
+        outcome: 'conflict',
+      });
+    const allocate = {
+      ...entry('ALLOCATE', -5n),
+      campaignId: campaignId.toUpperCase(),
+    };
+    assert.equal((await post(allocate)).outcome, 'posted');
+    assert.equal(
+      (await post({ ...allocate, campaignId })).outcome,
+      'duplicate',
+    );
+
+    const large = BigInt(Number.MAX_SAFE_INTEGER) + 2n;
+    const largeTopup = entry('TOPUP', large);
+    assert.deepEqual(await post(largeTopup), {
+      outcome: 'posted',
+      balancePaise: large + 50n,
+    });
+    assert.deepEqual(await post(largeTopup), {
+      outcome: 'duplicate',
+      balancePaise: large + 50n,
+    });
+    const maxPaise = 2n ** 63n - 1n;
+    const beforeOverflow = (await entries()).length;
+    for (const amount of [maxPaise - large - 49n, maxPaise + 1n])
+      assert.deepEqual(await post(entry('TOPUP', amount)), {
+        outcome: 'invalid',
+      });
+    assert.equal((await entries()).length, beforeOverflow);
+    assert.deepEqual(await post(entry('TOPUP', maxPaise - large - 50n)), {
+      outcome: 'posted',
+      balancePaise: maxPaise,
+    });
+    assert.deepEqual(await post(entry('REFUND', 50n - maxPaise)), {
+      outcome: 'posted',
+      balancePaise: 50n,
+    });
+
+    for (const isolationLevel of ['RepeatableRead', 'Serializable'] as const) {
+      const strict = entry('TOPUP', 1n);
+      await assert.rejects(
+        database.$transaction((tx) => postWalletEntry(tx, strict), {
+          isolationLevel,
+        }),
+        /READ COMMITTED/,
+      );
+      assert.equal(
+        await database.adWalletEntry.count({
+          where: { idempotencyKey: strict.idempotencyKey },
+        }),
+        0,
+      );
+    }
 
     const rolledBack = entry('TOPUP', 25n);
     await assert.rejects(

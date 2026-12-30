@@ -277,12 +277,15 @@ Built, not yet deployed. This replaces B2's `AdCreditAccount` names and its `src
 
 - `AdWallet` and `AdWalletEntry` in `prisma/schema.prisma`, with migration `20261230120000_add_ad_wallet`. The database itself refuses a negative balance.
 - `postWalletEntry` in `src/lib/ads/wallet-ledger.ts`: the only code that may write either table. No route calls it yet.
-- `scripts/ad-wallet-ledger.test.ts`: signs, repeats, conflicts, overdraw, simultaneous posts and rollback, against a real local PostgreSQL.
+- `scripts/ad-wallet-ledger.test.ts`: signs, repeats, conflicts, overdraw, amounts up to the 64-bit limit, rollback, and pairs of posts where the second is proven to wait for the first, against a real local PostgreSQL.
 
 **Why this way**
 
 - **The caller owns the transaction**, so step 2 can fund a campaign and take the money in one commit.
 - **Two transaction locks, user then key.** A row lock cannot protect a wallet or key that does not exist yet. The key lock also stops two users racing with one key from raising a unique violation, which would abort the caller's transaction.
+- **READ COMMITTED only.** The locks are safe only at this level (PostgreSQL's and Prisma's default), where each statement sees what the previous lock holder committed. A stricter level keeps an older view of the balance, so `postWalletEntry` throws there instead of posting.
+- **Above the 64-bit limit is `invalid`.** Nothing is written, so an impossible amount cannot abort the caller's transaction.
+- **The migration gives up after 5 seconds** if it cannot lock `AuthUser`, so sign-ins do not queue behind it. Prisma then reports only "current transaction is aborted". Nothing is left behind; run `prisma migrate resolve --rolled-back 20261230120000_add_ad_wallet`, then deploy again.
 - **A refusal is a returned outcome, not an error**, so the caller can still commit or answer the user.
 - **`campaignId` has no foreign key**, so history survives a deleted campaign.
 
@@ -299,7 +302,7 @@ These are ideas from general knowledge of the designs; no code was copied and th
 - Replica projection and outbox event: a wallet balance cannot be shown to users until these exist.
 - Append-only is a code rule. The database does not block an update or delete of an entry.
 - Deleting an account deletes its wallet and history. Decide whether tax or dispute records must outlive the account before real money is taken.
-- A caller that also locks a campaign must always lock in the same order (campaign, then wallet), or two requests can deadlock.
+- The locks prevent double posting and overdraw, not every deadlock. A caller must lock in one order (campaign, then wallet) and post for only one user per transaction. PostgreSQL ends a deadlock by failing one request, which can be retried with the same key.
 - The migration must be applied by hand to Neon and the replica.
 
 ### Image cleanup (proposed)
