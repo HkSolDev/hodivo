@@ -22,6 +22,7 @@ import {
   verifiedPayments,
   type Gateway,
 } from './ads/payment-order.js';
+import { sendPaymentEmail } from './ads/payment-email.js';
 import { creditPayment, recordTopupPayments } from './ads/wallet-topup.js';
 
 export async function campaignCheckoutStatus(
@@ -106,6 +107,9 @@ async function recordCampaignPayments(
   order: AdCampaignPaymentOrder,
   payments: Awaited<ReturnType<Gateway['recoverPayments']>>,
 ) {
+  // Set by the one call that records the money, so it is emailed once.
+  let receipt: Parameters<typeof sendPaymentEmail>[0] | undefined;
+  let fundedAd = false;
   const result = await prisma.$transaction(async (tx) => {
     // Serialize Checkout, recovery, and webhook funding for this campaign.
     const campaign = await lockOwnedCampaign(tx, authUserId, id);
@@ -136,8 +140,14 @@ async function recordCampaignPayments(
         },
         data: { acceptedPaymentId: capture.id },
       });
+      const paid = {
+        authUserId,
+        paymentId: capture.id,
+        amountPaise: order.amountPaise,
+      };
       if (accepted.count === 1 && toWallet) {
-        await creditPayment(tx, authUserId, capture.id, order);
+        if (await creditPayment(tx, authUserId, capture.id, order))
+          receipt = paid;
       } else if (accepted.count === 1) {
         // Commit credit with the outbox so a replay can recover when either write fails.
         await tx.adCampaign.update({
@@ -145,6 +155,8 @@ async function recordCampaignPayments(
           data: { fundedPaise: order.amountPaise },
         });
         await recordSyncOutbox(tx, 'ADVERTISER', authUserId);
+        receipt = paid;
+        fundedAd = true;
       }
     }
     const statuses = current.map(({ status }) => status);
@@ -157,6 +169,22 @@ async function recordCampaignPayments(
     return { statuses, latestCampaign };
   });
   if (!result) return null;
+  if (receipt) {
+    const ad =
+      fundedAd && result.latestCampaign
+        ? campaignSummary(result.latestCampaign)
+        : null;
+    void sendPaymentEmail({
+      ...receipt,
+      ad: ad
+        ? {
+            id,
+            headline: ad.headline,
+            deliveryState: ad.deliveryState,
+          }
+        : undefined,
+    });
+  }
   const { statuses, latestCampaign } = result;
   if (statuses.includes('captured')) await publishAdvertiserChanges(authUserId);
   const state = paymentState(statuses);

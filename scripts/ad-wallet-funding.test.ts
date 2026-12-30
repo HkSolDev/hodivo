@@ -925,3 +925,60 @@ test(
     assert.equal(orders.size, created);
   },
 );
+
+test(
+  'each payment is emailed once, with a link to where the money went',
+  databaseTest,
+  async (t) => {
+    const { user, newCampaign, request, checkout, capture, pay } =
+      await walletFixture(t);
+    const old = process.env.BREVO_API_KEY;
+    process.env.BREVO_API_KEY = 'fixture-brevo-key';
+    t.after(() => {
+      if (old === undefined) delete process.env.BREVO_API_KEY;
+      else process.env.BREVO_API_KEY = old;
+    });
+    const sent: { to: { email: string }[]; textContent: string }[] = [];
+    const razorpay = globalThis.fetch;
+    t.mock.method(
+      globalThis,
+      'fetch',
+      async (input: string, init?: RequestInit) => {
+        if (new URL(input).hostname !== 'api.brevo.com')
+          return razorpay(input, init);
+        sent.push(JSON.parse(String(init?.body)) as (typeof sent)[number]);
+        return Response.json({ messageId: 'fixture' });
+      },
+    );
+    // Sending is not awaited by the payment request.
+    const settled = () => new Promise((done) => setTimeout(done, 200));
+
+    const campaign = await newCampaign({ creative: { headline: 'My ad' } });
+    const replay = await capture(await checkout(campaign.id), 1000);
+    await replay();
+    await settled();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to[0].email, `${user}@example.invalid`);
+    assert.match(sent[0].textContent, /₹10\..*"My ad".*running/s);
+    assert.ok(
+      sent[0].textContent.includes(
+        `https://hodivo.app/advertise/my-ads/${campaign.id}`,
+      ),
+    );
+
+    const requestId = randomUUID();
+    const topup = await request('POST', '/api/ad-wallet/topups', {
+      amountPaise: 2000,
+      requestId,
+    });
+    pay(topup.json<{ order: { id: string } }>().order.id, 2000, 'captured');
+    for (let attempt = 0; attempt < 2; attempt += 1)
+      await request('POST', `/api/ad-wallet/topups/${requestId}/confirm`, {});
+    await settled();
+    assert.equal(sent.length, 2);
+    assert.match(sent[1].textContent, /₹20\..*ad balance/s);
+    assert.ok(
+      sent[1].textContent.includes('https://hodivo.app/advertise/my-ads\n'),
+    );
+  },
+);

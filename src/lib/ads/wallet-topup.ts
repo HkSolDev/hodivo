@@ -13,6 +13,7 @@ import {
   type Gateway,
 } from './payment-order.js';
 import { isSpendableMode } from './campaign-funds.js';
+import { sendPaymentEmail } from './payment-email.js';
 import { postWalletEntry } from './wallet-ledger.js';
 import type { MoneyRequest } from './wallet-request.js';
 
@@ -104,20 +105,30 @@ export async function recordTopupPayments(
 ) {
   const { authUserId } = order;
   if (!authUserId) throw new Error('Top-up order has no owner');
+  const credited: string[] = [];
   const current = await prisma.$transaction(async (tx) => {
     const recorded = await recordPaymentAttempts(tx, order, payments);
     // Razorpay captures one payment per order. If it ever captures two, the
     // advertiser paid twice and must be credited twice.
     for (const payment of recorded)
-      if (payment.status === 'captured')
-        await creditPayment(tx, authUserId, payment.id, order);
+      if (
+        payment.status === 'captured' &&
+        (await creditPayment(tx, authUserId, payment.id, order))
+      )
+        credited.push(payment.id);
     return recorded;
   });
+  for (const paymentId of credited)
+    void sendPaymentEmail({
+      authUserId,
+      paymentId,
+      amountPaise: order.amountPaise,
+    });
   return paymentState(current.map(({ status }) => status));
 }
 
 // The key is the provider's payment ID, so one payment is credited once however
-// often and from wherever it is reported.
+// often and from wherever it is reported. True only for the call that credits it.
 export async function creditPayment(
   tx: Prisma.TransactionClient,
   authUserId: string,
@@ -134,6 +145,7 @@ export async function creditPayment(
   });
   if (outcome !== 'posted' && outcome !== 'duplicate')
     throw new Error(`Unexpected wallet outcome: ${outcome}`);
+  return outcome === 'posted';
 }
 
 // Read from primary: the wallet has no replica copy, and a stale balance misleads.
