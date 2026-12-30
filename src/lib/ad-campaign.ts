@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { rm } from 'node:fs/promises';
 import { AD_SIZES } from '../../lib/advertise/ad-sizes.js';
 import {
   MIN_CAMPAIGN_BUDGET_PAISE,
@@ -10,12 +11,14 @@ import { recordSyncOutbox } from './sync-outbox.js';
 import { lockOwnedCampaign } from './ad-campaign-reservation.js';
 import { decodeJpegDataUrl } from './ad-draft.js';
 import {
+  adArtworkDirectory,
   adUuid,
-  campaignArtworkFile,
   copyAdDraftArtworkToCampaign,
+  currentArtworkFile,
+  FIRST_CAMPAIGN_FILE,
   isArtworkFile,
   readAdCampaignArtwork,
-  removeAdArtwork,
+  removeAdArtworkRevision,
 } from './ad-artwork.js';
 import { findUsableDraft, lockUnchangedDraft } from './ads/usable-draft.js';
 
@@ -125,7 +128,7 @@ export function campaignSummary(row: CampaignSummaryRow) {
       deliveryState === 'rejected' ? (row.rejectedReason ?? null) : null,
     // Set while an image ad needs a new image before it can run again.
     artworkRemovedAt:
-      row.artworkRemovedAt && creativeHasArtwork(creative)
+      row.artworkRemovedAt && currentArtworkFile(creative)
         ? row.artworkRemovedAt.toISOString()
         : null,
   };
@@ -151,7 +154,7 @@ export function campaignDetail(row: CampaignSummaryRow) {
       ),
     ),
   );
-  const hasArtwork = creative?.hasArtwork === true;
+  const artworkRevision = currentArtworkFile(creative);
   const businessName =
     typeof creative?.businessName === 'string' ? creative.businessName : '';
   const description =
@@ -163,8 +166,8 @@ export function campaignDetail(row: CampaignSummaryRow) {
     ...campaignSummary(row),
     format,
     sizes,
-    hasArtwork,
-    artworkRevision: hasArtwork ? campaignArtworkFile(creative) : null,
+    hasArtwork: artworkRevision !== null,
+    artworkRevision,
     businessName,
     description,
     destinationUrl,
@@ -197,23 +200,12 @@ export async function getLocalCampaignDetail(
   return row ? campaignDetail(row) : null;
 }
 
-// Checks whether a campaign creative JSON payload marks uploaded artwork.
-function creativeHasArtwork(creative: unknown): boolean {
-  return (
-    creative !== null &&
-    typeof creative === 'object' &&
-    !Array.isArray(creative) &&
-    'hasArtwork' in creative &&
-    creative.hasArtwork === true
-  );
-}
-
 // The file to serve: the revision an image URL names, which outlives later edits,
 // or the current image for a URL without one. Reads stay in the campaign's folder.
 function requestedArtworkFile(creative: unknown, revision: unknown) {
   if (revision !== undefined)
     return isArtworkFile('campaign', revision) ? revision : null;
-  return creativeHasArtwork(creative) ? campaignArtworkFile(creative) : null;
+  return currentArtworkFile(creative);
 }
 
 // Reads, parses, and decodes a single JPEG size variant from campaign artwork
@@ -418,6 +410,21 @@ export async function listAdminAdCampaigns(limit: number, offset: number) {
   return { items, total, limit, offset };
 }
 
+// A campaign that was never saved holds only its first image, under a new ID that
+// nothing else uses, so its folder can go too.
+async function removeUnsavedArtwork(authUserId: string, id: string) {
+  await removeAdArtworkRevision(
+    'campaign',
+    authUserId,
+    id,
+    FIRST_CAMPAIGN_FILE,
+  );
+  await rm(adArtworkDirectory('campaign', authUserId, id), {
+    recursive: true,
+    force: true,
+  });
+}
+
 // After a DB transaction throws, deletes the copied campaign artwork only if the primary DB
 // confirms the campaign row was not saved; leaves it alone if saved or if the check fails.
 async function cleanupUncommittedCampaignArtwork(
@@ -442,7 +449,7 @@ async function cleanupUncommittedCampaignArtwork(
   }
   if (existing) return;
   try {
-    await removeAdArtwork('campaign', authUserId, id);
+    await removeUnsavedArtwork(authUserId, id);
   } catch (err) {
     console.warn(
       JSON.stringify({
@@ -546,14 +553,14 @@ export async function saveLocalCampaign(
 
   if (outcome.kind === 'stale') {
     if (hasArtwork) {
-      await removeAdArtwork('campaign', authUserId, id).catch(() => {});
+      await removeUnsavedArtwork(authUserId, id).catch(() => {});
     }
     return null;
   }
 
   if (outcome.kind === 'existing' || outcome.campaign.id !== id) {
     if (hasArtwork) {
-      await removeAdArtwork('campaign', authUserId, id).catch(() => {});
+      await removeUnsavedArtwork(authUserId, id).catch(() => {});
     }
     return updateBudget(outcome.campaign.id);
   }

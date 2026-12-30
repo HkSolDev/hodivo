@@ -1,11 +1,10 @@
-import { Prisma } from '../../../generated/prisma/index.js';
+import { Prisma, type PrismaClient } from '../../../generated/prisma/index.js';
 import { prisma, prismaRead } from '../../db.js';
 import {
-  campaignArtworkFile,
+  currentArtworkFile,
   getAdDraftCutoff,
   hasArtworkStorage,
-  listCampaignArtwork,
-  removeAdArtwork,
+  listAdArtwork,
   removeAdArtworkRevision,
 } from '../ad-artwork.js';
 import { publishAdvertiserChanges } from '../ad-replica.js';
@@ -14,13 +13,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const STOPPED_AD_DAYS = 10;
 // Covers open pages, replica lag and an edit whose file is copied but not saved.
 const REPLACED_FILE_DAYS = 1;
-// Files of a removed ad are looked for again this long, in case a deletion failed.
-const RETRY_DAYS = 30;
 const BATCH_SIZE = 100;
-const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 
 type Run = {
   now: Date;
+  replica: PrismaClient;
   remove: boolean;
   totals: { drafts: number; stoppedAds: number; files: number; failed: number };
 };
@@ -42,27 +39,28 @@ function log(event: string, details: object) {
 async function attempt(run: Run, details: object, step: () => Promise<void>) {
   try {
     await step();
+    return true;
   } catch (err) {
     run.totals.failed += 1;
     log('failed', {
       ...details,
       err: err instanceof Error ? err.message : String(err),
     });
+    return false;
   }
 }
 
 async function eachBatch<T>(
   run: Run,
-  find: (after: string) => Promise<T[]>,
-  idOf: (row: T) => string,
+  find: (after?: T) => Promise<T[]>,
   work: (rows: T[]) => Promise<void>,
 ) {
-  let after = FIRST_ID;
+  let after: T | undefined;
   while (true) {
     const rows = await find(after);
-    if (rows.length) await attempt(run, { after }, () => work(rows));
+    if (rows.length) await attempt(run, { batch: true }, () => work(rows));
     if (rows.length < BATCH_SIZE) return;
-    after = idOf(rows[rows.length - 1]);
+    after = rows[rows.length - 1];
   }
 }
 
@@ -100,21 +98,43 @@ async function lastEdits(db: Prisma.TransactionClient, campaigns: Campaign[]) {
   return new Map(rows.map((row) => [row.id, row.at]));
 }
 
-async function removeFiles(run: Run, campaign: Campaign, files: string[]) {
+// Deliveries that a page may still show. Any new one needs the campaign's lock.
+function openDeliveries(db: Prisma.TransactionClient, run: Run, ids: string[]) {
+  return db.adDelivery.findMany({
+    where: { campaignId: { in: ids }, expiresAt: { gt: run.now } },
+    distinct: ['campaignId', 'artworkFile'],
+    select: { campaignId: true, artworkFile: true },
+  });
+}
+
+// Ads are chosen and images served from the replica, so a copy that is behind can
+// still need a file. An ad it does not have is left out, and callers keep its files.
+async function replicaCampaigns(run: Run, rows: Campaign[]) {
+  const copies = await run.replica.adCampaign.findMany({
+    where: { id: { in: rows.map((row) => row.id) } },
+    select: { ...campaignFields, deliveryState: true, deletedAt: true },
+  });
+  return new Map(copies.map((copy) => [copy.id, copy]));
+}
+
+// Returns whether every file is gone.
+async function removeFiles(
+  run: Run,
+  kind: 'draft' | 'campaign',
+  { authUserId, id }: { authUserId: string; id: string },
+  files: string[],
+) {
+  let complete = true;
   for (const file of files) {
-    const details = { campaignId: campaign.id, file };
-    await attempt(run, details, async () => {
-      if (run.remove)
-        await removeAdArtworkRevision(
-          'campaign',
-          campaign.authUserId,
-          campaign.id,
-          file,
-        );
+    const details = { kind, id, file };
+    const removed = await attempt(run, details, async () => {
+      if (run.remove) await removeAdArtworkRevision(kind, authUserId, id, file);
       run.totals.files += 1;
       log(run.remove ? 'deleted' : 'would_delete', details);
     });
+    complete &&= removed;
   }
+  return complete;
 }
 
 async function cleanDrafts(run: Run) {
@@ -130,37 +150,67 @@ async function cleanDrafts(run: Run) {
   const select = { authUserId: true, draftId: true, submittedAt: true };
   await eachBatch(
     run,
-    (after) =>
+    // Draft IDs are unique per owner only, so the page border needs both columns.
+    (after?: {
+      authUserId: string;
+      draftId: string;
+      submittedAt: Date | null;
+    }) =>
       prisma.adDraft.findMany({
-        where: { draftId: { gt: after }, OR: [abandoned, applied] },
-        orderBy: { draftId: 'asc' },
+        where: {
+          AND: [
+            { OR: [abandoned, applied] },
+            after
+              ? {
+                  OR: [
+                    { authUserId: { gt: after.authUserId } },
+                    {
+                      authUserId: after.authUserId,
+                      draftId: { gt: after.draftId },
+                    },
+                  ],
+                }
+              : {},
+          ],
+        },
+        orderBy: [{ authUserId: 'asc' }, { draftId: 'asc' }],
         take: BATCH_SIZE,
         select,
       }),
-    (row) => row.draftId,
     async (rows) => {
-      const keysOf = (drafts: typeof rows) =>
+      const keysOf = (drafts: { authUserId: string; draftId: string }[]) =>
         drafts.map(({ authUserId, draftId }) => ({ authUserId, draftId }));
-      // Marking first makes every later save or use of an abandoned draft fail.
-      const drafts = run.remove
-        ? [
-            ...(await prisma.adDraft.updateManyAndReturn({
-              where: { ...abandoned, OR: keysOf(rows) },
-              data: { artworkRemovedAt: run.now, updatedAt: new Date(0) },
-              select,
-            })),
-            ...rows.filter((row) => row.submittedAt),
-          ]
-        : rows;
-      const done: typeof rows = [];
-      for (const draft of drafts) {
-        const { authUserId, draftId } = draft;
-        await attempt(run, { draftId }, async () => {
-          if (run.remove) await removeAdArtwork('draft', authUserId, draftId);
-          run.totals.drafts += 1;
-          log(run.remove ? 'deleted' : 'would_delete', { draftId });
-          done.push(draft);
+      // Listed before the claim, so these are never the files of a draft that its
+      // owner saves again after another cleaner removed this one.
+      const listed: ((typeof rows)[number] & { files: string[] })[] = [];
+      for (const row of rows)
+        await attempt(run, { draftId: row.draftId }, async () => {
+          const files = await listAdArtwork(
+            'draft',
+            row.authUserId,
+            row.draftId,
+          );
+          listed.push({ ...row, files: files.map(({ file }) => file) });
         });
+      // Marking first makes every later save or use of an abandoned draft fail.
+      const claimed = run.remove
+        ? await prisma.adDraft.updateManyAndReturn({
+            where: { ...abandoned, OR: keysOf(listed) },
+            data: { artworkRemovedAt: run.now, updatedAt: new Date(0) },
+            select,
+          })
+        : listed;
+      const keys = new Set(
+        claimed.map((row) => `${row.authUserId}/${row.draftId}`),
+      );
+      const done: typeof listed = [];
+      for (const draft of listed) {
+        const { authUserId, draftId, submittedAt, files } = draft;
+        if (!submittedAt && !keys.has(`${authUserId}/${draftId}`)) continue;
+        const target = { authUserId, id: draftId };
+        if (!(await removeFiles(run, 'draft', target, files))) continue;
+        run.totals.drafts += 1;
+        done.push(draft);
       }
       if (!run.remove || !done.length) return;
       await prisma.$transaction(async (tx) => {
@@ -188,31 +238,33 @@ async function cleanStoppedAds(run: Run) {
   const oldFile = daysBefore(run.now, REPLACED_FILE_DAYS);
   const before = { lte: cutoff };
   const stopped: Prisma.AdCampaignWhereInput = {
-    AND: [
-      {
-        OR: [
-          { deletedAt: before },
-          { deletedAt: null, deliveryState: 'paused', pausedAt: before },
-          { deletedAt: null, deliveryState: 'rejected', rejectedAt: before },
-        ],
-      },
-      {
-        OR: [
-          { artworkRemovedAt: null },
-          { artworkRemovedAt: { gt: daysBefore(run.now, RETRY_DAYS) } },
-        ],
-      },
+    artworkFilesGoneAt: null,
+    OR: [
+      { deletedAt: before },
+      { deletedAt: null, deliveryState: 'paused', pausedAt: before },
+      { deletedAt: null, deliveryState: 'rejected', rejectedAt: before },
     ],
   };
-  // An edit of a paused ad starts its 10 days again.
-  const withoutRecentEdit = async (
+  const select = { ...campaignFields, artworkRemovedAt: true } as const;
+  // Leaves out ads that an open page still shows. An edit of a paused ad starts
+  // its 10 days again.
+  const unused = async <T extends Campaign>(
     db: Prisma.TransactionClient,
-    rows: Campaign[],
+    rows: T[],
   ) => {
     const edits = await lastEdits(db, rows);
+    const open = new Set(
+      (
+        await openDeliveries(
+          db,
+          run,
+          rows.map((row) => row.id),
+        )
+      ).map((delivery) => delivery.campaignId),
+    );
     return rows.filter((row) => {
       const editedAt = edits.get(row.id);
-      return !editedAt || editedAt <= cutoff;
+      return !open.has(row.id) && (!editedAt || editedAt <= cutoff);
     });
   };
   // Marks the ads as removed before any file goes, so a resume that comes later is
@@ -220,11 +272,11 @@ async function cleanStoppedAds(run: Run) {
   const claim = (ids: string[]) =>
     prisma.$transaction(async (tx) => {
       const locked = await lockIdleCampaigns(tx, ids);
-      const rows = await withoutRecentEdit(
+      const rows = await unused(
         tx,
         await tx.adCampaign.findMany({
           where: { ...stopped, id: { in: locked } },
-          select: campaignFields,
+          select,
         }),
       );
       const marked = await tx.adCampaign.updateManyAndReturn({
@@ -237,39 +289,56 @@ async function cleanStoppedAds(run: Run) {
       });
       await recordOwners(tx, marked);
       run.totals.stoppedAds += marked.length;
-      return rows;
+      return rows.map((row) => ({
+        ...row,
+        artworkRemovedAt: row.artworkRemovedAt ?? run.now,
+      }));
     });
   await eachBatch(
     run,
-    (after) =>
+    (after?: Campaign & { artworkRemovedAt: Date | null }) =>
       prisma.adCampaign.findMany({
-        where: { ...stopped, id: { gt: after } },
+        where: { ...stopped, id: { gt: after?.id } },
         orderBy: { id: 'asc' },
         take: BATCH_SIZE,
-        select: campaignFields,
+        select,
       }),
-    (row) => row.id,
     async (rows) => {
+      const copies = await replicaCampaigns(run, rows);
+      const hidden = rows.filter(({ id }) => {
+        const copy = copies.get(id);
+        return copy && (copy.deletedAt || copy.deliveryState !== 'active');
+      });
       const campaigns = run.remove
-        ? await claim(rows.map((row) => row.id))
-        : await withoutRecentEdit(prisma, rows);
+        ? await claim(hidden.map((row) => row.id))
+        : await unused(prisma, hidden);
       if (run.remove) await publishAdvertiserChanges();
+      const emptied: { id: string; artworkRemovedAt: Date | null }[] = [];
       for (const campaign of campaigns) {
-        const { id, authUserId, creative } = campaign;
+        const { id, authUserId, creative, artworkRemovedAt } = campaign;
         await attempt(run, { campaignId: id }, async () => {
-          const files = await listCampaignArtwork(authUserId, id);
+          const files = await listAdArtwork('campaign', authUserId, id);
           // A new file that is not the ad's own belongs to an edit being saved now.
           const removable = files.filter(
             ({ file, modifiedAt }) =>
-              file === campaignArtworkFile(creative) || modifiedAt <= oldFile,
+              file === currentArtworkFile(creative) || modifiedAt <= oldFile,
           );
-          await removeFiles(
+          const complete = await removeFiles(
             run,
+            'campaign',
             campaign,
             removable.map(({ file }) => file),
           );
+          if (complete && removable.length === files.length)
+            emptied.push({ id, artworkRemovedAt });
         });
       }
+      if (!run.remove || !emptied.length) return;
+      // Matching the mark skips an ad that got a new image in the meantime.
+      await prisma.adCampaign.updateMany({
+        where: { OR: emptied },
+        data: { artworkFilesGoneAt: run.now },
+      });
     },
   );
 }
@@ -285,15 +354,7 @@ async function cleanReplacedFiles(run: Run) {
       select: campaignFields,
     });
     const edits = await lastEdits(db, campaigns);
-    const open = await db.adDelivery.findMany({
-      where: {
-        campaignId: { in: ids },
-        artworkFile: { not: null },
-        expiresAt: { gt: run.now },
-      },
-      distinct: ['campaignId', 'artworkFile'],
-      select: { campaignId: true, artworkFile: true },
-    });
+    const open = await openDeliveries(db, run, ids);
     return campaigns
       .filter(({ id }) => {
         const editedAt = edits.get(id);
@@ -302,7 +363,7 @@ async function cleanReplacedFiles(run: Run) {
       .map((campaign) => ({
         campaign,
         inUse: new Set<string | null>([
-          campaignArtworkFile(campaign.creative),
+          currentArtworkFile(campaign.creative),
           ...open
             .filter((row) => row.campaignId === campaign.id)
             .map((row) => row.artworkFile),
@@ -311,10 +372,10 @@ async function cleanReplacedFiles(run: Run) {
   };
   await eachBatch(
     run,
-    (after) =>
+    (after?: Campaign) =>
       prisma.adCampaign.findMany({
         where: {
-          id: { gt: after },
+          id: { gt: after?.id },
           deletedAt: null,
           AND: [
             {
@@ -337,26 +398,20 @@ async function cleanReplacedFiles(run: Run) {
         take: BATCH_SIZE,
         select: campaignFields,
       }),
-    (row) => row.id,
     async (rows) => {
-      // Ads are chosen from the replica, so a replica far behind still needs its file.
-      const replicaFiles = new Map(
-        (
-          await prismaRead.adCampaign.findMany({
-            where: { id: { in: rows.map((row) => row.id) } },
-            select: campaignFields,
-          })
-        ).map((row) => [row.id, campaignArtworkFile(row.creative)]),
-      );
+      const copies = await replicaCampaigns(run, rows);
       const oldFiles = new Map<string, string[]>();
-      for (const { id, authUserId } of rows)
+      for (const { id, authUserId } of rows) {
+        const copy = copies.get(id);
+        if (!copy) continue;
         await attempt(run, { campaignId: id }, async () => {
-          const files = (await listCampaignArtwork(authUserId, id))
+          const files = (await listAdArtwork('campaign', authUserId, id))
             .filter(({ modifiedAt }) => modifiedAt <= cutoff)
             .map(({ file }) => file)
-            .filter((file) => file !== replicaFiles.get(id));
+            .filter((file) => file !== currentArtworkFile(copy.creative));
           if (files.length) oldFiles.set(id, files);
         });
+      }
       if (!oldFiles.size) return;
       const ids = [...oldFiles.keys()];
       const checked = run.remove
@@ -364,10 +419,12 @@ async function cleanReplacedFiles(run: Run) {
             filesInUse(tx, await lockIdleCampaigns(tx, ids)),
           )
         : await filesInUse(prisma, ids);
-      // Safe after the lock: an edit never goes back to an earlier file.
+      // Safe after the lock: an edit never goes back to an earlier file, and only
+      // the current one gets new deliveries.
       for (const { campaign, inUse } of checked)
         await removeFiles(
           run,
+          'campaign',
           campaign,
           (oldFiles.get(campaign.id) ?? []).filter((file) => !inUse.has(file)),
         );
@@ -377,14 +434,17 @@ async function cleanReplacedFiles(run: Run) {
 
 // Daily job. HODIVO_AD_IMAGE_CLEANUP=delete removes files, =report only logs what
 // would go, and anything else does nothing.
-export async function cleanupAdImages({ now = new Date() } = {}) {
+export async function cleanupAdImages({
+  now = new Date(),
+  replica = prismaRead,
+} = {}) {
   const mode = process.env.HODIVO_AD_IMAGE_CLEANUP;
   const totals = { drafts: 0, stoppedAds: 0, files: 0, failed: 0 };
   if (mode !== 'delete' && mode !== 'report') return { mode: 'off', ...totals };
   // Without the storage settings every folder looks empty, and ads would be marked
   // as removed while their files stay.
   if (!hasArtworkStorage()) throw new Error('Ad image storage is not set up.');
-  const run: Run = { now, remove: mode === 'delete', totals };
+  const run: Run = { now, replica, remove: mode === 'delete', totals };
   for (const clean of [cleanDrafts, cleanStoppedAds, cleanReplacedFiles])
     await attempt(run, { step: clean.name }, () => clean(run));
   return { mode, ...totals };

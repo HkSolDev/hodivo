@@ -91,7 +91,10 @@ export async function applyDraftToCampaign(
             ...draft.campaignCreative,
             ...(artworkFile && { artworkFile }),
           },
-          ...(artworkFile && { artworkRemovedAt: null }),
+          ...(artworkFile && {
+            artworkRemovedAt: null,
+            artworkFilesGoneAt: null,
+          }),
         },
       };
     },

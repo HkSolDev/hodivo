@@ -1106,8 +1106,10 @@ model AdCampaign {
   rejectedReason       String?                   @db.VarChar(300)
   deletedAt            DateTime?
   unspentOnDeletePaise BigInt?
-  // When the daily cleanup removed the stored images; null again after an edit with a new image.
+  // The daily cleanup sets the first before it deletes the stored images, and the
+  // second once none is left. An edit with a new image clears both.
   artworkRemovedAt     DateTime?
+  artworkFilesGoneAt   DateTime?
   createdAt            DateTime                  @default(now())
   updatedAt            DateTime                  @updatedAt
   authUser             AuthUser                  @relation(fields: [authUserId], references: [id], onDelete: Cascade)

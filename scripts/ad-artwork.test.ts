@@ -49,14 +49,24 @@ test('configured artwork is written privately, read back, and scoped during clea
     }
     const prefix = url.searchParams.get('prefix');
     if (prefix !== null) {
-      const content = [...objects.keys()]
-        .filter((objectKey) => objectKey.startsWith(prefix))
+      // One key a page; the token has characters that XML and URLs must escape.
+      const keys = [...objects.keys()].filter((key) => key.startsWith(prefix));
+      const token = url.searchParams.get('continuation-token');
+      const page = token ? Number(token.split('&+/=')[1]) : 0;
+      const more = page + 1 < keys.length;
+      const next = more
+        ? `<NextContinuationToken>page&amp;+/=${page + 1}</NextContinuationToken>`
+        : '';
+      const content = keys
+        .slice(page, page + 1)
         .map(
           (objectKey) =>
             `<Contents><Key>${objectKey}</Key><LastModified>2026-12-01T10:00:00.000Z</LastModified></Contents>`,
         )
         .join('');
-      return new Response(`<ListBucketResult>${content}</ListBucketResult>`);
+      return new Response(
+        `<ListBucketResult>${content}<IsTruncated>${more}</IsTruncated>${next}</ListBucketResult>`,
+      );
     }
     const object = objects.get(key);
     return object === undefined
@@ -73,10 +83,14 @@ test('configured artwork is written privately, read back, and scoped during clea
     artwork.readAdDraftArtwork('different-owner', id, revision),
   );
   await artwork.writeAdArtwork('campaign', 'owner', id, 'artwork.json', image);
-  assert.deepEqual(await artwork.listCampaignArtwork('owner', id), [
-    { file: 'artwork.json', modifiedAt: new Date('2026-12-01T10:00:00.000Z') },
+  await artwork.writeAdArtwork('campaign', 'owner', id, revision, image);
+  const modifiedAt = new Date('2026-12-01T10:00:00.000Z');
+  assert.deepEqual(await artwork.listAdArtwork('campaign', 'owner', id), [
+    { file: 'artwork.json', modifiedAt },
+    { file: revision, modifiedAt },
   ]);
-  await artwork.removeAdArtwork('draft', 'owner', id);
+  await artwork.removeAdArtworkRevision('campaign', 'owner', id, revision);
+  await artwork.removeAdArtworkRevision('draft', 'owner', id, revision);
   assert.deepEqual([...objects.values()], [image]);
   assert.match([...objects.keys()][0], /^campaign\//);
   fail = true;

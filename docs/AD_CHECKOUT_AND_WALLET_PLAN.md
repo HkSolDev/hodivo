@@ -426,18 +426,18 @@ Known limit: a delivery issued before the `artworkFile` migration has no recorde
 
 ### Step 4: daily image cleanup (2026-12-30)
 
-Built, not yet deployed, and off by default. One migration, `20261230160000_add_ad_campaign_artwork_removed`, adds `AdCampaign.artworkRemovedAt`. Backend only.
+Built, not yet deployed, and off by default. One migration, `20261230160000_add_ad_campaign_artwork_removed`, adds `AdCampaign.artworkRemovedAt` (marked before the files go) and `artworkFilesGoneAt` (no file is left). Backend only.
 
 **Rules**
 
-| What                                              | Removed when                                                                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Unsubmitted draft: images and record, every owner | Untouched for 7 days, or deleted by its owner                                                                    |
-| Images of a draft applied as an edit              | 7 days after the edit; the record stays, because it remembers the edit                                           |
-| Every image of a paused, rejected or deleted ad   | 10 days after that. An edit of a paused ad starts the 10 days again                                              |
-| An image that an edit replaced                    | File at least 1 day old, last edit at least 1 day ago, not shown by an open delivery, not current on the replica |
+| What                                              | Removed when                                                                                                                      |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Unsubmitted draft: images and record, every owner | Untouched for 7 days, or deleted by its owner                                                                                     |
+| Images of a draft applied as an edit              | 7 days after the edit; the record stays, because it remembers the edit                                                            |
+| Every image of a paused, rejected or deleted ad   | 10 days after that, with no open delivery, and the replica also shows it stopped. An edit of a paused ad starts the 10 days again |
+| An image that an edit replaced                    | File at least 1 day old, last edit at least 1 day ago, not shown by an open delivery, not current on the replica                  |
 
-- An image ad whose images were removed answers 409 on resume and asks for a new image, before any money moves. An edit with a new image clears `artworkRemovedAt`. An edit to a text ad can also resume.
+- An image ad whose images were removed answers 409 on resume and asks for a new image, before any money moves. An edit with a new image clears both columns. An edit to a text ad can also resume.
 - Campaign summaries and details carry `artworkRemovedAt` while an image ad needs a new image, otherwise null.
 - The logic is `src/lib/ads/image-cleanup.ts`, the job `scripts/cleanup-ad-images.ts`, the test `scripts/ad-image-cleanup.test.ts`.
 
@@ -452,9 +452,12 @@ Built, not yet deployed, and off by default. One migration, `20261230160000_add_
 **Why this way**
 
 - **The ad is marked first, then its files go.** The mark is made under the campaign's row lock after its state is read again, so a resume either comes first and keeps the image, or is refused. No lock is held while files are deleted.
+- **A new delivery must show the ad's current image**, checked on the primary under the campaign's lock. A replica that is behind can therefore not bring a replaced or removed image back. Until the replica has an edit, that image ad is not shown.
+- **An ad the replica does not have, or a replica that cannot be read, keeps its files.**
+- **Draft files are listed before the draft is claimed, and only those are deleted.** The draft list request also cleans drafts; if one cleaner stalls, a draft that its owner saved again keeps its new files.
 - **A campaign someone else is changing is skipped** until the next run.
 - **A new file that is not the ad's own is kept**: an edit may be saving it at that moment.
-- **A failed deletion is logged and the run continues.** The next runs try again, for a stopped ad up to 30 days. The job then exits with 1.
+- **A failed deletion is logged and the run continues.** Every later run tries again until the files are gone. The job then exits with 1.
 - **Without storage settings the job stops with an error.** Otherwise every folder would look empty and ads would be marked while their files stay.
 - Work is done 100 records at a time. Each stopped or edited ad costs one storage listing.
 
@@ -476,8 +479,7 @@ Built, not yet deployed, and off by default. One migration, `20261230160000_add_
 **Risks and gaps**
 
 - **Older API code does not know the mark** and would resume an ad without its image. Turn cleanup off before rolling back.
-- **A folder that could not be cleaned for 30 days is left behind**; only the logs show it.
-- **An unused file from a crashed first edit** stays until its ad has been stopped for 10 days.
+- **An unused file from a crashed first edit** stays until its ad has been stopped for 10 days. If the ad was already cleaned, it stays until a later edit.
 - **Once an owner-deleted draft is cleaned, an editor still open on it can save it again** as a new draft.
 - **Images on a server's own disk** (from before R2) are not reached from the separate container.
 - Real R2 was not exercised; the tests use local files and a simulated R2 listing.

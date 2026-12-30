@@ -1,14 +1,15 @@
 import { decideAdDeliveryCharge } from '../../lib/advertise/ad-delivery-charge.js';
 import { VIEW_COST_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma } from '../db.js';
-import { adUuid } from './ad-artwork.js';
+import { adUuid, FIRST_CAMPAIGN_FILE } from './ad-artwork.js';
 import { publishAdvertiserChanges } from './ad-replica.js';
 import { recordSyncOutbox } from './sync-outbox.js';
 
 type DeliveryEvent = 'view' | 'click';
 
 // `shown` keeps the ad's link and image as this visitor sees them, because the ad
-// may be edited while it is on their screen.
+// may be edited while it is on their screen. The ad was read from the replica, so an
+// image that is no longer current here is refused: the cleanup may have removed it.
 export async function issueAdDelivery(
   campaignId: string,
   placement: string,
@@ -22,6 +23,7 @@ export async function issueAdDelivery(
   )
     return null;
 
+  const artworkFile = shown.artworkFile ?? null;
   return prisma.$transaction(async (tx) => {
     const [campaign] = await tx.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "AdCampaign"
@@ -29,6 +31,11 @@ export async function issueAdDelivery(
         AND "deliveryState" = 'active'
         AND "deletedAt" IS NULL
         AND "fundedPaise" - "spentPaise" >= ${BigInt(VIEW_COST_PAISE)}
+        AND (${artworkFile}::text IS NULL OR (
+          "artworkRemovedAt" IS NULL
+          AND "creative"->>'hasArtwork' = 'true'
+          AND COALESCE("creative"->>'artworkFile', ${FIRST_CAMPAIGN_FILE}) = ${artworkFile}::text
+        ))
       FOR UPDATE
     `;
     if (!campaign) return null;

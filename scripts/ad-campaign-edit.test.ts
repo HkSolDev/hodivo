@@ -377,10 +377,20 @@ test(
       ] as const) {
         // Visitors may load a replaced image only while an ad that showed it is open.
         assert.equal((await media(revision)).statusCode, 404);
-        const shown = await issueAdDelivery(campaign.id, 'sidebar', inAMinute, {
-          artworkFile: revision,
+        const shownThen = { artworkFile: revision };
+        // Only a delivery from before the edit can show it; a new one is refused.
+        assert.equal(
+          await issueAdDelivery(campaign.id, 'sidebar', inAMinute, shownThen),
+          null,
+        );
+        const shown = await prisma.adDelivery.create({
+          data: {
+            campaignId: campaign.id,
+            placement: 'sidebar',
+            expiresAt: inAMinute,
+            ...shownThen,
+          },
         });
-        assert.ok(shown);
         assert.deepEqual((await media(revision)).rawPayload, jpeg(byte));
         await prisma.adDelivery.update({
           where: { id: shown.id },

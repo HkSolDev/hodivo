@@ -6,8 +6,11 @@ import test from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import Fastify from 'fastify';
 import type { AppAuth } from '../src/auth/auth.js';
+import type { PrismaClient } from '../generated/prisma/index.js';
 import { prisma, prismaRead } from '../src/db.js';
 import { adArtworkDirectory, writeAdArtwork } from '../src/lib/ad-artwork.js';
+import { issueAdDelivery } from '../src/lib/ad-delivery-ledger.js';
+import { registerAdDraftRoutes } from '../src/routes/ad-drafts.js';
 import { resumeOwnedCampaign } from '../src/lib/ad-campaign-state.js';
 import { registerAdCampaignRoutes } from '../src/routes/ad-campaigns.js';
 
@@ -76,6 +79,7 @@ test(
       },
     } as unknown as AppAuth;
     registerAdCampaignRoutes(app, auth);
+    registerAdDraftRoutes(app, auth);
     const post = (id: string, action: string, payload?: object) =>
       app.inject({
         method: 'POST',
@@ -407,6 +411,171 @@ test(
           },
         }),
       );
+
+      // The replica answers as `change` makes it, like one that is behind.
+      const replica = (change: (row: object) => object | null) =>
+        ({
+          adCampaign: {
+            findMany: async (args: object) =>
+              (await prisma.adCampaign.findMany(args)).flatMap(
+                (row) => change(row) ?? [],
+              ),
+          },
+        }) as unknown as PrismaClient;
+      const first = (id: string) =>
+        path('campaign', owners[0], id, 'artwork.json');
+
+      // A stopped ad keeps its image while a page or the replica may still show it.
+      const shownStill = await campaign(owners[0], 'paused', ago(20));
+      const delivery = await prisma.adDelivery.create({
+        data: {
+          campaignId: shownStill,
+          placement: 'sidebar',
+          artworkFile: 'artwork.json',
+          expiresAt: new Date(now.getTime() + hour),
+        },
+      });
+      await run();
+      assert.ok(await exists(first(shownStill)));
+      await prisma.adDelivery.update({
+        where: { id: delivery.id },
+        data: { expiresAt: ago(1) },
+      });
+      for (const behind of [
+        replica((row) => ({ ...row, deliveryState: 'active' })),
+        replica(() => null),
+        {
+          adCampaign: {
+            findMany: () => Promise.reject(new Error('replica down')),
+          },
+        } as unknown as PrismaClient,
+      ]) {
+        await cleanupAdImages({ now, replica: behind });
+        assert.ok(await exists(first(shownStill)));
+        assert.equal(
+          (
+            await prisma.adCampaign.findUniqueOrThrow({
+              where: { id: shownStill },
+            })
+          ).artworkRemovedAt,
+          null,
+        );
+      }
+      await run();
+      assert.equal(await exists(first(shownStill)), false);
+
+      // The first image goes too once an edit made the ad a text ad, but not while
+      // the replica still shows it or has no answer.
+      const toText = await campaign(owners[0], 'paused', now);
+      await utimes(first(toText), ago(20), ago(20));
+      await prisma.adCampaign.update({
+        where: { id: toText },
+        data: { creative: { ...creative, format: 'text', hasArtwork: false } },
+      });
+      await applied(toText, ago(2));
+      for (const behind of [
+        replica((row) => ({ ...row, creative })),
+        replica(() => null),
+      ]) {
+        await cleanupAdImages({ now, replica: behind });
+        assert.ok(await exists(first(toText)));
+      }
+      await run();
+      assert.equal(await exists(first(toText)), false);
+
+      // A placement read from an old replica cannot show a replaced image.
+      const inAnHour = new Date(Date.now() + hour);
+      const issue = (artworkFile: string) =>
+        issueAdDelivery(active, 'sidebar', inAnHour, { artworkFile });
+      for (const gone of [stale, 'artwork.json'])
+        assert.equal(await issue(gone), null);
+      assert.ok(await issue(current));
+      await prisma.adCampaign.update({
+        where: { id: active },
+        data: { artworkRemovedAt: now },
+      });
+      assert.equal(await issue(current), null);
+      await prisma.adCampaign.update({
+        where: { id: active },
+        data: { artworkRemovedAt: null },
+      });
+
+      // A failed deletion is retried however long ago the ad was marked.
+      const longFailed = await campaign(owners[0], 'paused', ago(400));
+      await prisma.adCampaign.update({
+        where: { id: longFailed },
+        data: { artworkRemovedAt: ago(390) },
+      });
+      await run();
+      assert.equal(await exists(first(longFailed)), false);
+
+      // The draft list and the job both clean one draft. The list request stalls
+      // before it deletes, the job finishes, and the owner saves the draft again.
+      const shared = await draft(owners[0], ago(8));
+      const transaction = prisma.$transaction.bind(prisma);
+      let recreated = '';
+      let stalled = false;
+      Object.defineProperty(prisma, '$transaction', {
+        configurable: true,
+        value: async (...args: Parameters<typeof transaction>) => {
+          const result = await transaction(...args);
+          if (stalled) return result;
+          stalled = true;
+          await run();
+          assert.equal(
+            await prisma.adDraft.count({ where: { draftId: shared.id } }),
+            0,
+          );
+          recreated = randomUUID();
+          await prisma.adDraft.create({
+            data: {
+              authUserId: owners[0],
+              draftId: shared.id,
+              creative: { ...creative, artworkKey: recreated },
+            },
+          });
+          await writeAdArtwork('draft', owners[0], shared.id, recreated, image);
+          return result;
+        },
+      });
+      try {
+        await app.inject({ method: 'GET', url: '/api/ad-drafts' });
+      } finally {
+        Reflect.deleteProperty(prisma, '$transaction');
+      }
+      assert.ok(recreated);
+      assert.ok(await exists(path('draft', owners[0], shared.id, recreated)));
+
+      // Owners who share a draft ID across a batch border are all cleaned.
+      const crowd = Array.from({ length: 101 }, () => randomUUID());
+      const sharedId = randomUUID();
+      await prisma.authUser.createMany({
+        data: crowd.map((id) => ({
+          id,
+          name: 'Fixture',
+          email: `${id}@example.invalid`,
+        })),
+      });
+      try {
+        await prisma.adDraft.createMany({
+          data: crowd.map((authUserId) => ({
+            authUserId,
+            draftId: sharedId,
+            creative: { format: 'text' },
+            updatedAt: ago(8),
+          })),
+        });
+        await run();
+        assert.equal(
+          await prisma.adDraft.count({ where: { draftId: sharedId } }),
+          0,
+        );
+      } finally {
+        await prisma.syncOutbox.deleteMany({
+          where: { entityId: { in: crowd } },
+        });
+        await prisma.authUser.deleteMany({ where: { id: { in: crowd } } });
+      }
 
       // Production without storage settings must stop, not mark ads as removed.
       process.env.NODE_ENV = 'production';

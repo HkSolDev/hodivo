@@ -13,8 +13,8 @@ import { parseAdDraft } from '../lib/ad-draft.js';
 
 import {
   AD_DRAFT_LIFETIME_MS,
+  listAdArtwork,
   readAdDraftArtwork,
-  removeAdArtwork,
   removeAdArtworkRevision,
   writeAdArtwork,
   adUuid,
@@ -84,6 +84,19 @@ export function registerAdDraftRoutes(
     });
     let cleaned = false;
     for (const { draftId, updatedAt } of expired) {
+      const cleanupFailed = (err: unknown) =>
+        request.log.warn(
+          { event: 'ad_draft_cleanup_failed', draftId, err },
+          'Draft artwork cleanup left for the daily job',
+        );
+      // Listed before the claim: if this request stalls, the daily job may finish
+      // the draft and its owner may save it again, with new files.
+      const files = await listAdArtwork('draft', authUserId, draftId).catch(
+        (err: unknown) => {
+          cleanupFailed(err);
+          return [];
+        },
+      );
       let changed = false;
       try {
         changed = await prisma.$transaction(
@@ -114,12 +127,10 @@ export function registerAdDraftRoutes(
       if (!changed) continue;
       cleaned = true;
       try {
-        await removeAdArtwork('draft', authUserId, draftId);
+        for (const { file } of files)
+          await removeAdArtworkRevision('draft', authUserId, draftId, file);
       } catch (err) {
-        request.log.warn(
-          { event: 'ad_draft_cleanup_failed', draftId, err },
-          'Draft artwork cleanup will retry',
-        );
+        cleanupFailed(err);
       }
     }
 

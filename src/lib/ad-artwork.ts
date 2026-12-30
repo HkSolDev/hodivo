@@ -23,7 +23,7 @@ export const adUuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 // The file of a campaign's first image, and of every campaign that was never edited.
-const FIRST_CAMPAIGN_FILE = 'artwork.json';
+export const FIRST_CAMPAIGN_FILE = 'artwork.json';
 
 // Each edited image gets its own file, named in the campaign's creative.
 export function campaignArtworkFile(creative: unknown): string {
@@ -33,6 +33,16 @@ export function campaignArtworkFile(creative: unknown): string {
     typeof creative.artworkFile === 'string'
     ? creative.artworkFile
     : FIRST_CAMPAIGN_FILE;
+}
+
+// The image the ad shows now, or null for a text ad.
+export function currentArtworkFile(creative: unknown): string | null {
+  return creative !== null &&
+    typeof creative === 'object' &&
+    'hasArtwork' in creative &&
+    creative.hasArtwork === true
+    ? campaignArtworkFile(creative)
+    : null;
 }
 
 export function isArtworkFile(
@@ -221,118 +231,74 @@ export async function removeAdArtworkRevision(
   });
 }
 
-export async function removeAdArtwork(
-  kind: ArtworkKind,
-  owner: string,
-  id: string,
-) {
-  const config = privateR2Config();
-  if (config) {
-    const prefix = adArtworkPrefix(kind, owner, id);
-    if (kind === 'campaign') {
-      // Only campaigns that were never saved are removed here, so there is no
-      // edited image to find.
-      const removed = await requestR2Object(
-        config,
-        'DELETE',
-        prefix + FIRST_CAMPAIGN_FILE,
-      );
-      if (!removed.ok && removed.status !== 404)
-        throw new Error('Could not remove campaign artwork.');
-    } else {
-      await removeDraftObjects(config, prefix);
-    }
-  }
-  await rm(adArtworkDirectory(kind, owner, id), {
-    recursive: true,
-    force: true,
-  });
-}
-
 type ArtworkFile = { file: string; modifiedAt: Date };
 
-// The first page (up to 1000 files) of one artwork folder in R2.
 async function listR2Artwork(
   config: NonNullable<ReturnType<typeof privateR2Config>>,
   kind: ArtworkKind,
   prefix: string,
-  signal?: AbortSignal,
 ): Promise<ArtworkFile[]> {
-  const listed = await requestR2Object(
-    config,
-    'GET',
-    '',
-    undefined,
-    new URLSearchParams({ 'list-type': '2', prefix }),
-    signal,
-  );
-  if (!listed.ok) throw new Error(`Could not list ${kind} artwork.`);
-  const xml = await listed.text();
-  if (!xml.includes('<ListBucketResult'))
-    throw new Error('Invalid artwork listing.');
-  return [...xml.matchAll(/<Contents>(.*?)<\/Contents>/gs)].map(([, entry]) => {
-    const key = /<Key>([^<]+)<\/Key>/.exec(entry)?.[1] ?? '';
-    const file = key.slice(prefix.length);
-    if (!key.startsWith(prefix) || !isArtworkFile(kind, file))
-      throw new Error('Unexpected artwork key.');
-    // Without a date this is an invalid Date, which never compares as old.
-    const modified = /<LastModified>([^<]+)</.exec(entry)?.[1];
-    return { file, modifiedAt: new Date(modified ?? NaN) };
-  });
+  const files: ArtworkFile[] = [];
+  let token: string | undefined;
+  do {
+    const listed = await requestR2Object(
+      config,
+      'GET',
+      '',
+      undefined,
+      new URLSearchParams({
+        'list-type': '2',
+        prefix,
+        ...(token && { 'continuation-token': token }),
+      }),
+    );
+    if (!listed.ok) throw new Error(`Could not list ${kind} artwork.`);
+    const xml = await listed.text();
+    if (!xml.includes('<ListBucketResult'))
+      throw new Error('Invalid artwork listing.');
+    for (const [, entry] of xml.matchAll(/<Contents>(.*?)<\/Contents>/gs)) {
+      const key = /<Key>([^<]+)<\/Key>/.exec(entry)?.[1] ?? '';
+      const file = key.slice(prefix.length);
+      if (!key.startsWith(prefix) || !isArtworkFile(kind, file))
+        throw new Error('Unexpected artwork key.');
+      // Without a date this is an invalid Date, which never compares as old.
+      const modified = /<LastModified>([^<]+)</.exec(entry)?.[1];
+      files.push({ file, modifiedAt: new Date(modified ?? NaN) });
+    }
+    const next = /<NextContinuationToken>([^<]+)</
+      .exec(xml)?.[1]
+      .replaceAll('&amp;', '&');
+    if (xml.includes('<IsTruncated>true<') && (!next || next === token))
+      throw new Error('Incomplete artwork listing.');
+    token = next;
+  } while (token);
+  return files;
 }
 
-// Every stored file of one campaign, from R2 and from this host's disk.
-export async function listCampaignArtwork(
+// Every stored file of one draft or campaign, from R2 and from this host's disk.
+export async function listAdArtwork(
+  kind: ArtworkKind,
   owner: string,
   id: string,
 ): Promise<ArtworkFile[]> {
   const config = privateR2Config();
   const remote = config
-    ? await listR2Artwork(
-        config,
-        'campaign',
-        adArtworkPrefix('campaign', owner, id),
-      )
+    ? await listR2Artwork(config, kind, adArtworkPrefix(kind, owner, id))
     : [];
-  const directory = adArtworkDirectory('campaign', owner, id);
+  const directory = adArtworkDirectory(kind, owner, id);
   const names = await readdir(directory).catch((err: NodeJS.ErrnoException) => {
     if (err.code === 'ENOENT') return [];
     throw err;
   });
   const local = await Promise.all(
     names
-      .filter((file) => isArtworkFile('campaign', file))
+      .filter((file) => isArtworkFile(kind, file))
       .map(async (file) => ({
         file,
         modifiedAt: (await stat(join(directory, file))).mtime,
       })),
   );
   return [...remote, ...local];
-}
-
-async function removeDraftObjects(
-  config: NonNullable<ReturnType<typeof privateR2Config>>,
-  prefix: string,
-) {
-  // Leave time for the expiry transaction to finish after the R2 requests.
-  const signal = AbortSignal.timeout(7000);
-  // Deleting each page lets the next request start at the first remaining key.
-  while (true) {
-    const files = await listR2Artwork(config, 'draft', prefix, signal);
-    if (!files.length) return;
-    for (const { file } of files) {
-      const removed = await requestR2Object(
-        config,
-        'DELETE',
-        prefix + file,
-        undefined,
-        undefined,
-        signal,
-      );
-      if (!removed.ok && removed.status !== 404)
-        throw new Error('Could not remove draft artwork.');
-    }
-  }
 }
 
 export const AD_DRAFT_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
