@@ -201,7 +201,7 @@ function removePrefixCaseInsensitive(text: string, candidate: string): string {
   return stripTrailingSeparators(text.replace(pattern, ''));
 }
 
-function formatDurationMinutes(
+export function formatDurationMinutes(
   seconds: number | null | undefined,
 ): string | null {
   if (!seconds || seconds <= 0) return null;
@@ -337,9 +337,12 @@ export function formatMockTestCardTitle(
   // Fallback when there is no sitting date or Practice Set number.
   let remainder = removePrefixCaseInsensitive(cleanedTitle, examName);
   remainder = removePrefixCaseInsensitive(remainder, shortExam);
+  // With no stored date, a date in the title is the only one there is, and the
+  // fallback cycle year may be wrong, so the title is shown as written.
+  if (remainder.match(HUMAN_DATE_IN_TEXT_RE)) return remainder;
   remainder = remainder
-    .replace(HUMAN_DATE_IN_TEXT_RE, '')
-    .replace(new RegExp(`\\b${escapeRegExp(String(year))}\\b`, 'g'), '')
+    // A year after "/" belongs to a notice number such as CEN 06/2025.
+    .replace(new RegExp(`(?<!/)\\b${escapeRegExp(String(year))}\\b`, 'g'), '')
     .replace(/\s*·\s*(?:·\s*)+/g, ' · ');
   remainder = stripTrailingSeparators(normalizeWhitespace(remainder));
 
@@ -358,7 +361,8 @@ export function formatMockTestCardTitle(
     return `${year} · ${shiftLabel}`;
   }
 
-  return remainder.includes(String(year))
+  // Any year left in the title wins over the fallback cycle year.
+  return YEAR_RE.test(remainder)
     ? dedupeConsecutiveWords(remainder)
     : `${dedupeConsecutiveWords(remainder)} (${year})`;
 }
@@ -628,4 +632,24 @@ export function formatMarks(scaled: number, scale: number): string {
   return Number.isInteger(value)
     ? String(value)
     : value.toFixed(2).replace(/\.?0+$/, '');
+}
+
+/**
+ * Full papers first, newest first. A set under half the size of the exam's
+ * largest one is a short set: it must not be offered as a full paper.
+ */
+export function splitSourcePapers<
+  T extends {
+    questionCount: number;
+    examCycleYear: number;
+    sittingDate: string | null;
+  },
+>(papers: readonly T[]): { full: T[]; short: T[] } {
+  const largest = Math.max(0, ...papers.map((p) => p.questionCount));
+  const date = (p: T) => p.sittingDate ?? String(p.examCycleYear);
+  const newest = [...papers].sort((a, b) => date(b).localeCompare(date(a)));
+  return {
+    full: newest.filter((p) => p.questionCount * 2 >= largest),
+    short: newest.filter((p) => p.questionCount * 2 < largest),
+  };
 }

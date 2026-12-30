@@ -11,6 +11,7 @@ import {
   mockTestSetSeoTitle,
 } from '../../../../components/mock-tests/mock-test-data';
 import {
+  formatDurationMinutes,
   formatHumanDate,
   formatMockTestCardTitle,
   formatMockTestMetaDescription,
@@ -24,14 +25,6 @@ import styles from '../../../../components/mock-tests/mock-tests.module.css';
 import paperStyles from '../../../../components/papers/papers.module.css';
 import { jsonLdHtml } from '@/lib/json-ld';
 import { hasSession } from '@/lib/auth/server-session';
-
-function formatDurationMinutes(
-  seconds: number | null | undefined,
-): string | null {
-  if (!seconds || seconds <= 0) return null;
-  const mins = Math.round(seconds / 60);
-  return `${mins} min`;
-}
 
 export async function generateMetadata(props: {
   params: Promise<{ examKey: string; setSlug: string }>;

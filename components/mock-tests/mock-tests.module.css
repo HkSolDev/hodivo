@@ -584,6 +584,30 @@
   color: var(--ink);
 }
 
+.topics summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* Flex hides the native marker except in Safari; hide it and draw our own. */
+.topics summary::-webkit-details-marker {
+  display: none;
+}
+
+.topics summary::before {
+  content: '›';
+  transition: transform var(--transition-fast);
+}
+
+.topics[open] summary::before {
+  transform: rotate(90deg);
+}
+
 .topicGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
