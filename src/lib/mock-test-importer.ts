@@ -986,16 +986,16 @@ export async function importCuratedPaperPayload(
 
   const setId = await database.$transaction(
     async (tx) => {
-      if (targetRuleId) {
-        if (
-          payload.rule?.examKey !== undefined &&
-          payload.rule.examKey !== paper.exam.examKey
-        ) {
+      // Stored even for a count-only paper: practice is marked by this rule.
+      if (payload.rule) {
+        if (payload.rule.examKey !== paper.exam.examKey) {
           throw new MockTestImportValidationError(
             'The rule must belong to the same exam as the paper.',
           );
         }
-        if (payload.rule) await ensureExamRule(tx, payload.rule);
+        await ensureExamRule(tx, payload.rule);
+      }
+      if (targetRuleId) {
         const rule = await tx.examRuleVersion.findUnique({
           where: { id: targetRuleId },
           select: { examKey: true, config: true },
