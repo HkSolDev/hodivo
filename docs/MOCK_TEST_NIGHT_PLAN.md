@@ -42,8 +42,8 @@ on the previous one.
 | 5   | Design pass on all mock screens, after UI research                 | GPT-6.1 Terra             | Gemini | Done    |
 | 6   | Mark for review, five-minute warning                               | GPT-6.1 Terra             | Gemini | Done    |
 | 7   | Score and time in history, weak areas, trend                       | GPT-6.2 Sol               | Gemini | Done    |
-| 8   | Time per question (migration written, not applied)                 | GPT-6.2 Sol               | Gemini | Running |
-| 9   | Papers: coming exams, official PDFs and keys, one draft paper each | Paper tool, AGY, OpenCode | GPT    |         |
+| 8   | Time per question (migration written, not applied)                 | GPT-6.2 Sol               | Gemini | Done    |
+| 9   | Papers: coming exams, official PDFs and keys, one draft paper each | Paper tool, AGY, OpenCode | GPT    | Running |
 
 If a model is out of quota, take the next one in
 [model routing](agents/MODEL_ROUTING.md); the reviewer stays in another family.
@@ -93,3 +93,5 @@ Add one line per finished stage: pull request, what changed, what is unverified.
   last four review fixes in a browser, real devices.
 - Stage 7: history scores, weak areas, trend. No index added (needs a migration).
   Unverified: browser run, real data volume.
+- Stage 8: time per question, written by Gemini, reviewed by Claude. **Apply the
+  `questionSeconds` migration to Neon and the replica before merging.**

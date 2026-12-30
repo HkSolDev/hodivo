@@ -19,6 +19,7 @@ type Change = {
 export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
   const {
     attemptId,
+    activeIds,
     setAnswers,
     setMarkedIds,
     setNatDrafts,
@@ -28,6 +29,7 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
     pendingSaveRef,
     natDebounceTimersRef,
     pendingNatPersistsRef,
+    questionTimeRef,
   } = state;
 
   const changes = useRef(new Map<string, Change>()).current;
@@ -82,12 +84,21 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
         if (!current() && !change.left) return false;
         let status: number | undefined;
         try {
+          const questionSeconds = questionTimeRef.current.snapshot(
+            new Set(activeIds),
+          );
           const response = await fetch(
             `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/${action}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ attemptId, ...body }),
+              body: JSON.stringify({
+                attemptId,
+                ...body,
+                ...(Object.keys(questionSeconds).length > 0
+                  ? { questionSeconds }
+                  : {}),
+              }),
             },
           );
           // Save timestamps predate the write. Keep the clock from start or resume.

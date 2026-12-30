@@ -129,6 +129,12 @@ export function MockTestResultsView({
             item={item}
             question={questionById.get(item.id)}
             markingScale={result.markingScale}
+            timeSeconds={
+              result.questionSeconds &&
+              Object.hasOwn(result.questionSeconds, item.id)
+                ? result.questionSeconds[item.id]
+                : undefined
+            }
           />
         ))}
       </div>

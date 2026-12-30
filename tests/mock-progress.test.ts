@@ -65,6 +65,8 @@ test('finalizing saves section counts alongside the original review', async () =
         return { count: 1 };
       },
     },
+    // Saves and submit lock the attempt row first.
+    $queryRaw: async () => [{ id: 'locked' }],
     syncOutbox: { create: async () => ({}), findMany: async () => [] },
     $transaction: async (action: (tx: unknown) => Promise<unknown>) =>
       action(db),

@@ -15,6 +15,7 @@ import type { MockTestDisplayResult } from '../results/results-view';
 import type { useAttemptTimer } from './use-attempt-timer';
 import type { useQuestions } from './use-questions';
 import type { useAnswerSaving } from './use-answer-saving';
+import { clearStoredQuestionMs } from './question-time';
 
 export function useSubmitAttempt(
   set: ClientMockTestSet,
@@ -34,6 +35,7 @@ export function useSubmitAttempt(
 ) {
   const {
     attemptId,
+    activeIds,
     answers,
     natDrafts,
     confirmingSkip,
@@ -44,6 +46,7 @@ export function useSubmitAttempt(
     setResult,
     pendingSaveRef,
     pendingNatPersistsRef,
+    questionTimeRef,
     autoSubmittedRef,
     resultHeadingRef,
     isTimedMode,
@@ -104,12 +107,23 @@ export function useSubmitAttempt(
         await Promise.race([pending, limit]);
         clearTimeout(timeout);
       }
+      const questionSeconds = questionTimeRef.current.snapshot(
+        new Set(activeIds),
+      );
       const graded = await postAttempt<MockTestDisplayResult>(
         set,
         'submit',
-        { attemptId, answers: sanitizedAnswers },
+        {
+          attemptId,
+          answers: sanitizedAnswers,
+          ...(Object.keys(questionSeconds).length > 0
+            ? { questionSeconds }
+            : {}),
+        },
         'Could not grade this practice set.',
       );
+      questionTimeRef.current.setActive(null);
+      if (attemptId) clearStoredQuestionMs(attemptId);
       setResult(graded);
       setConfirmingSkip(false);
       requestAnimationFrame(() => {

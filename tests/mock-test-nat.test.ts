@@ -436,6 +436,8 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
     },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
+        // Saves and submit lock the attempt row first.
+        $queryRaw: async () => [{ id: 'locked' }],
         mockTestAttempt: fakePrisma.mockTestAttempt,
         syncOutbox: {
           create: async () => ({ id: 'outbox-nat-1' }),

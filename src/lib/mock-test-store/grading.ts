@@ -1,7 +1,11 @@
 import type { Prisma, PrismaClient } from '../../../generated/prisma/index.js';
 import { recordSyncOutbox } from '../sync-outbox.js';
 import { scoreQuestionsWithRule } from '../mock-test-rules.js';
-import { sectionAccuracy } from '../mock-practice.js';
+import {
+  cleanQuestionSeconds,
+  mergeQuestionSeconds,
+  sectionAccuracy,
+} from '../mock-practice.js';
 import {
   gradeQuestionList,
   MockTestValidationError,
@@ -14,6 +18,7 @@ import {
   findOwnedAttempt,
   publishAttempts,
   readMarkedQuestionIds,
+  readQuestionSeconds,
 } from './attempts.js';
 import { attemptTiming, filterOpenAnswers } from './rules.js';
 import type { DbMockTestStoredQuestion } from './snapshots.js';
@@ -76,6 +81,33 @@ async function requireEditableQuestion(
   return { attempt, snapshots, question };
 }
 
+async function lockOwnedAttempt(
+  tx: Prisma.TransactionClient,
+  attemptId: string,
+  ownerToken: string,
+): Promise<boolean> {
+  // Lock before reading JSON columns so concurrent answer, mark and submit writes keep all fields.
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM "MockTestAttempt"
+    WHERE id = ${attemptId} AND "ownerToken" = ${ownerToken}
+    FOR UPDATE
+  `;
+  return rows.length > 0;
+}
+
+function mergeStoredQuestionSeconds(
+  stored: Prisma.JsonValue | null | undefined,
+  snapshots: readonly DbMockTestStoredQuestion[],
+  incoming: unknown,
+): Record<string, number> | undefined {
+  const known = cleanQuestionSeconds(
+    incoming,
+    new Set(snapshots.map((q) => q.id)),
+  );
+  if (Object.keys(known).length === 0) return undefined;
+  return mergeQuestionSeconds(readQuestionSeconds(stored), known);
+}
+
 export function attemptGrading(database: PrismaClient, now: () => number) {
   return {
     async saveAnswer(input: {
@@ -84,16 +116,25 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
       examKey: string;
       questionId: string;
       optionId: MockTestAnswer;
+      questionSeconds?: unknown;
     }): Promise<{
       acceptedAnswers: Record<string, MockTestAnswer>;
       serverNowMs: number;
     } | null> {
       const atMs = now();
       const result = await database.$transaction(async (tx) => {
+        if (!(await lockOwnedAttempt(tx, input.attemptId, input.ownerToken))) {
+          return null;
+        }
         const editable = await requireEditableQuestion(tx, input, atMs);
         if (!editable) return null;
-        const { attempt, question } = editable;
+        const { attempt, snapshots, question } = editable;
         validateMockTestAnswer(question, input.optionId);
+        const questionSeconds = mergeStoredQuestionSeconds(
+          attempt.questionSeconds,
+          snapshots,
+          input.questionSeconds,
+        );
 
         const acceptedAnswers: Record<string, MockTestAnswer> = {
           ...(attempt.selections as Record<string, MockTestAnswer>),
@@ -101,7 +142,10 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
         };
         const updated = await tx.mockTestAttempt.updateMany({
           where: { id: attempt.id, status: 'in_progress' },
-          data: { selections: acceptedAnswers },
+          data: {
+            selections: acceptedAnswers,
+            ...(questionSeconds ? { questionSeconds } : {}),
+          },
         });
         if (!updated.count) return null;
         await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
@@ -116,22 +160,24 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
       examKey: string;
       questionId: string;
       marked: boolean;
+      questionSeconds?: unknown;
     }): Promise<{
       markedQuestionIds: string[];
       serverNowMs: number;
     } | null> {
       const atMs = now();
       const result = await database.$transaction(async (tx) => {
-        // Lock before reading the JSON array so concurrent marks build on the latest save.
-        const rows = await tx.$queryRaw<{ id: string }[]>`
-          SELECT id FROM "MockTestAttempt"
-          WHERE id = ${input.attemptId} AND "ownerToken" = ${input.ownerToken}
-          FOR UPDATE
-        `;
-        if (!rows.length) return null;
+        if (!(await lockOwnedAttempt(tx, input.attemptId, input.ownerToken))) {
+          return null;
+        }
         const editable = await requireEditableQuestion(tx, input, atMs);
         if (!editable) return null;
         const { attempt, snapshots } = editable;
+        const questionSeconds = mergeStoredQuestionSeconds(
+          attempt.questionSeconds,
+          snapshots,
+          input.questionSeconds,
+        );
         const markedSet = new Set(
           readMarkedQuestionIds(attempt.markedQuestionIds),
         );
@@ -142,7 +188,10 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
           .filter((id) => markedSet.has(id));
         const updated = await tx.mockTestAttempt.updateMany({
           where: { id: attempt.id, status: 'in_progress' },
-          data: { markedQuestionIds },
+          data: {
+            markedQuestionIds,
+            ...(questionSeconds ? { questionSeconds } : {}),
+          },
         });
         if (!updated.count) return null;
         await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
@@ -157,42 +206,62 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
       examKey: string;
       setSlug: string;
       answers: Record<string, MockTestAnswer>;
+      questionSeconds?: unknown;
     }): Promise<MockTestGradeResult | null> {
-      const attempt = await findOwnedAttempt(database, input);
-      if (!attempt) return null;
-
-      if (attempt.status === 'finalized' && attempt.result) {
-        return attempt.result as unknown as MockTestGradeResult;
-      }
-
-      const snapshots =
-        attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
-      const { rule, groupWindows, deadlineAtMs } = attemptTiming(attempt);
-      const storedSelections =
-        (attempt.selections as Record<string, MockTestAnswer>) ?? {};
       const atMs = now();
-      const allowIncomingOverall =
-        groupWindows.length > 0 ||
-        deadlineAtMs === null ||
-        atMs <= deadlineAtMs + 5000;
-      const openIncoming = allowIncomingOverall
-        ? filterOpenAnswers(snapshots, input.answers, groupWindows, atMs)
-        : {};
-      const finalAnswers: Record<string, MockTestAnswer> = {
-        ...storedSelections,
-        ...openIncoming,
-      };
+      const outcome = await database.$transaction(async (tx) => {
+        if (!(await lockOwnedAttempt(tx, input.attemptId, input.ownerToken))) {
+          return null;
+        }
+        const attempt = await findOwnedAttempt(tx, input);
+        if (!attempt) return null;
 
-      const graded = rule
-        ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
-        : gradeQuestionList(snapshots, finalAnswers);
-      const result: MockTestGradeResult = {
-        ...attemptSet(attempt),
-        ...graded,
-        sectionCounts: sectionAccuracy(graded.review),
-      };
+        const snapshots =
+          attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
+        const storedSeconds = readQuestionSeconds(attempt.questionSeconds);
 
-      const updated = await database.$transaction(async (tx) => {
+        if (attempt.status === 'finalized' && attempt.result) {
+          const existing = attempt.result as unknown as MockTestGradeResult;
+          return {
+            mutated: false,
+            result: storedSeconds
+              ? { ...existing, questionSeconds: storedSeconds }
+              : existing,
+          };
+        }
+
+        const { rule, groupWindows, deadlineAtMs } = attemptTiming(attempt);
+        const storedSelections =
+          (attempt.selections as Record<string, MockTestAnswer>) ?? {};
+        const allowIncomingOverall =
+          groupWindows.length > 0 ||
+          deadlineAtMs === null ||
+          atMs <= deadlineAtMs + 5000;
+        const openIncoming = allowIncomingOverall
+          ? filterOpenAnswers(snapshots, input.answers, groupWindows, atMs)
+          : {};
+        const finalAnswers: Record<string, MockTestAnswer> = {
+          ...storedSelections,
+          ...openIncoming,
+        };
+        const mergedSeconds = allowIncomingOverall
+          ? mergeStoredQuestionSeconds(
+              attempt.questionSeconds,
+              snapshots,
+              input.questionSeconds,
+            )
+          : undefined;
+        const finalQuestionSeconds = mergedSeconds ?? storedSeconds;
+
+        const graded = rule
+          ? scoreQuestionsWithRule(snapshots, finalAnswers, rule)
+          : gradeQuestionList(snapshots, finalAnswers);
+        const result: MockTestGradeResult = {
+          ...attemptSet(attempt),
+          ...graded,
+          sectionCounts: sectionAccuracy(graded.review),
+        };
+
         const mutation = await tx.mockTestAttempt.updateMany({
           where: {
             id: attempt.id,
@@ -201,27 +270,26 @@ export function attemptGrading(database: PrismaClient, now: () => number) {
           data: {
             status: 'finalized',
             selections: finalAnswers,
+            ...(mergedSeconds ? { questionSeconds: mergedSeconds } : {}),
             result: result as unknown as Prisma.InputJsonValue,
             finalizedAt: new Date(),
           },
         });
 
-        if (mutation.count)
+        if (mutation.count) {
           await recordSyncOutbox(tx, 'MOCK_TEST_ATTEMPT', attempt.id);
-        return mutation;
-      });
-      if (updated.count) await publishAttempts(database);
-
-      if (updated.count === 0) {
-        const refetched = await database.mockTestAttempt.findUnique({
-          where: { id: attempt.id },
-        });
-        if (refetched?.result) {
-          return refetched.result as unknown as MockTestGradeResult;
         }
-      }
+        return {
+          mutated: mutation.count > 0,
+          result: finalQuestionSeconds
+            ? { ...result, questionSeconds: finalQuestionSeconds }
+            : result,
+        };
+      });
 
-      return result;
+      if (!outcome) return null;
+      if (outcome.mutated) await publishAttempts(database);
+      return outcome.result;
     },
   };
 }

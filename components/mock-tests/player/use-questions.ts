@@ -9,6 +9,7 @@ import {
   parseNatAnswer,
 } from '../../../src/lib/mock-test-nat';
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
+import { useQuestionTime } from './question-time';
 
 export function useQuestions(
   set: ClientMockTestSet,
@@ -67,6 +68,7 @@ export function useQuestions(
     Math.max(0, activeQuestions.length - 1),
   );
   const currentQuestion = activeQuestions[safeIndex] ?? activeQuestions[0];
+  useQuestionTime(state, currentQuestion?.id ?? null);
   const answeredCount = activeQuestions.filter(isQuestionAnswered).length;
   const markedCount = activeQuestions.filter(isQuestionMarked).length;
   const invalidNatCount = activeQuestions.filter(isNatDraftInvalid).length;

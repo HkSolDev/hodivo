@@ -46,6 +46,7 @@ function normalizeRouteAnswer(value: unknown): MockTestAnswer | undefined {
 function parseSubmitBody(body: unknown): {
   attemptId: string;
   answers: Record<string, MockTestAnswer>;
+  questionSeconds?: unknown;
 } | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const record = body as Record<string, unknown>;
@@ -72,13 +73,18 @@ function parseSubmitBody(body: unknown): {
     if (normalized === undefined) return null;
     answers[key] = normalized;
   }
-  return { attemptId: record.attemptId, answers };
+  return {
+    attemptId: record.attemptId,
+    answers,
+    questionSeconds: record.questionSeconds,
+  };
 }
 
 function parseAnswerBody(body: unknown): {
   attemptId: string;
   questionId: string;
   optionId: MockTestAnswer;
+  questionSeconds?: unknown;
 } | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const record = body as Record<string, unknown>;
@@ -98,6 +104,7 @@ function parseAnswerBody(body: unknown): {
     attemptId: record.attemptId,
     questionId: record.questionId,
     optionId,
+    questionSeconds: record.questionSeconds,
   };
 }
 
@@ -105,6 +112,7 @@ function parseMarkBody(body: unknown): {
   attemptId: string;
   questionId: string;
   marked: boolean;
+  questionSeconds?: unknown;
 } | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const record = body as Record<string, unknown>;
@@ -123,6 +131,7 @@ function parseMarkBody(body: unknown): {
     attemptId: record.attemptId,
     questionId: record.questionId,
     marked: record.marked,
+    questionSeconds: record.questionSeconds,
   };
 }
 

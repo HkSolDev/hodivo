@@ -12,6 +12,7 @@ import {
 } from '../../../src/lib/mock-practice';
 import type { SectionChoice } from '../setup/setup-choices';
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
+import { clearStoredQuestionMs } from './question-time';
 
 export function useStartAttempt(
   set: ClientMockTestSet,
@@ -40,6 +41,7 @@ export function useStartAttempt(
     setServerDeadlineMs,
     setClockOffsetMs,
     setNowMs,
+    questionTimeRef,
     autoSubmittedRef,
     setIsRetryAttempt,
     setAttemptTitle,
@@ -62,6 +64,8 @@ export function useStartAttempt(
   ) => {
     autoSubmittedRef.current = false;
     clearAllNatTimers();
+    if (attemptId) clearStoredQuestionMs(attemptId);
+    questionTimeRef.current.reset();
     setAttemptId(nextAttemptId);
     if (options?.title) setAttemptTitle(options.title);
     setActiveIds(questionIds);

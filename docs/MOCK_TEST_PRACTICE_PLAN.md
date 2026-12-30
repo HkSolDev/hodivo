@@ -4,7 +4,9 @@ Status: the player split, palette, attempt columns and fixes 1, 2, 3, 4 and 6
 are live (2026-12-29). Practice setup (PR 4 server, PR 5 form and "Practise
 again") is built, not yet merged. Accuracy by section (step 6) is built, not yet
 merged. Retry my mistakes (step 7) is built, not yet merged. Score history, weak areas
-and score trend (steps 9 and 10) are built, not yet merged. Marking and cross-tab conflicts are pending.
+and score trend (steps 9 and 10) are built, not yet merged. Time per question
+(step 11, nullable `questionSeconds` migration pending) is built, not yet merged.
+Marking and cross-tab conflicts are pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
 
@@ -214,9 +216,9 @@ src/lib/mock-practice.ts   pure rules: validate, pick questions, work out time
 Every submitted attempt is already saved with right, wrong and skipped per
 question and section, marks on full timed papers, and its start and finish
 times. Students see this on the result screen only; history shows no score.
-Time per question is not saved.
 
-Built in this order, none needing a database change:
+Built in this order (items 1–4 need no database change; item 5 adds one optional
+column):
 
 1. **Score in history:** "18 of 25 correct", or marks on full papers, and time
    from start to finish. It is labelled elapsed time, because untimed sessions
@@ -228,6 +230,13 @@ Built in this order, none needing a database change:
    mistake sessions are left out, so repeats do not inflate accuracy.
 4. **Score trend:** full timed papers only, same rule version and maximum
    marks, from two attempts, latest 20 per rule. Practice sessions are not comparable.
+5. **Time per question:** one nullable `questionSeconds` JSON column on
+   `MockTestAttempt` (copied to the replica by `sync-worker.ts`). The player
+   counts only while a question is on screen and the tab is visible, sends
+   whole seconds along with existing answer, mark and submit requests (no extra
+   per-tick call), survives resume and reload, and stops at the deadline. The
+   server drops unknown ids and bad values without rejecting the save or
+   submit, and checks owner and finalized state. Shown on each review card; old attempts show nothing.
 
 **Cost and failures**
 
@@ -238,9 +247,8 @@ Built in this order, none needing a database change:
 - Only the signed-in student's own attempts. Older results without marks show
   counts. Old grades do not change if an answer key is corrected.
 
-**Later, needing new data:** time per question (a new column; old attempts
-cannot be filled in), percentile (cached totals and enough students to mean
-something), streaks and lifetime totals (a summary table once scanning is
+**Later, needing new data:** percentile (cached totals and enough students to
+mean something), streaks and lifetime totals (a summary table once scanning is
 measured slow).
 
 **What others show:** [UWorld](https://medical.uworld.com/usmle/features/) shows
@@ -271,20 +279,20 @@ in `components/mock-tests/mock-test-exam-view.tsx`.
 
 ## Delivery, one draft PR each
 
-| PR  | Change                                                   | Proof                                           |
-| --- | -------------------------------------------------------- | ----------------------------------------------- |
-| 1   | Split the player into folders (live)                     | Done                                            |
-| 2   | Palette (live)                                           | Done                                            |
-| 3   | Columns and bugs 1, 2, 3, 4, 6 (live)                    | Done                                            |
-| 4   | Server: selection, unseen order, pace, timed start       | Selection, pace, validation and deadline tests  |
-| 5   | Setup form with remembered choices, and "Practise again" | Phone and desktop browser run                   |
-| S   | Speed: loading screens and prefetch of the next page     | Load times before and after; browser run        |
-| 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                    |
-| 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases |
-| 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop               |
-| 9   | Score and time in history                                | Built, not merged; history tests                |
-| 10  | Weak areas per exam, then score trend                    | Built, not merged; browser run pending          |
-| 11  | Time per question (one new column)                       | Save and resume tests; both databases           |
+| PR  | Change                                                   | Proof                                                                |
+| --- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | Split the player into folders (live)                     | Done                                                                 |
+| 2   | Palette (live)                                           | Done                                                                 |
+| 3   | Columns and bugs 1, 2, 3, 4, 6 (live)                    | Done                                                                 |
+| 4   | Server: selection, unseen order, pace, timed start       | Selection, pace, validation and deadline tests                       |
+| 5   | Setup form with remembered choices, and "Practise again" | Phone and desktop browser run                                        |
+| S   | Speed: loading screens and prefetch of the next page     | Load times before and after; browser run                             |
+| 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                                         |
+| 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases                      |
+| 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop                                    |
+| 9   | Score and time in history                                | Built, not merged; history tests                                     |
+| 10  | Weak areas per exam, then score trend                    | Built, not merged; browser run pending                               |
+| 11  | Time per question (one new column)                       | Built, not merged; migration pending; save, resume and replica tests |
 
 Bug 5 (conflicting saves across two tabs) needs its own design and is not included. Later: weakest-topic link, then
 "review due" for missed questions.

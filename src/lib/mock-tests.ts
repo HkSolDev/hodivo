@@ -246,6 +246,7 @@ export interface MockQuestionReview {
 
 export interface MockTestGradeResult {
   readonly sectionCounts?: readonly import('./mock-practice.js').SectionAccuracy[];
+  readonly questionSeconds?: Readonly<Record<string, number>>;
   readonly examKey: string;
   readonly setSlug: string;
   readonly title: string;

@@ -823,6 +823,7 @@ export async function syncMockTestAttempt(
         questionSnapshots: data.questionSnapshots as Prisma.InputJsonValue,
         selections: data.selections as Prisma.InputJsonValue,
         markedQuestionIds: toJsonInput(data.markedQuestionIds),
+        questionSeconds: toJsonInput(data.questionSeconds),
         result: toJsonInput(data.result),
       };
       await tx.mockTestAttempt.upsert({

@@ -4,6 +4,7 @@ import { defaultMockTestRuleRegistry } from '../mock-test-rules.js';
 import {
   MISTAKES_SLUG,
   PRACTICE_SLUG,
+  cleanQuestionSeconds,
   practicePace,
 } from '../mock-practice.js';
 import {
@@ -24,6 +25,13 @@ export function readMarkedQuestionIds(
 ): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter((id): id is string => typeof id === 'string');
+}
+
+export function readQuestionSeconds(
+  value: Prisma.JsonValue | null | undefined,
+): Record<string, number> | null {
+  const seconds = cleanQuestionSeconds(value);
+  return Object.keys(seconds).length > 0 ? seconds : null;
 }
 
 export function publishAttempts(database: PrismaClient) {
@@ -149,6 +157,11 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
         attempt.questionSnapshots as unknown as DbMockTestStoredQuestion[];
       const { groupWindows, deadlineAtMs, overallDurationSeconds } =
         attemptTiming(attempt);
+      const questionSeconds = readQuestionSeconds(attempt.questionSeconds);
+      const rawResult =
+        attempt.status === 'finalized'
+          ? (attempt.result as MockTestGradeResult | null)
+          : null;
       return {
         attemptId: attempt.id,
         ...attemptSet(attempt),
@@ -163,11 +176,12 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
         questions: snapshots.map(toSanitizedQuestion),
         selections: attempt.selections as Record<string, MockTestAnswer>,
         markedQuestionIds: readMarkedQuestionIds(attempt.markedQuestionIds),
+        questionSeconds,
         status: attempt.status,
         result:
-          attempt.status === 'finalized'
-            ? (attempt.result as MockTestGradeResult | null)
-            : null,
+          rawResult && questionSeconds
+            ? { ...rawResult, questionSeconds }
+            : rawResult,
         groupWindows,
         deadlineAtMs,
         serverNowMs: now(),

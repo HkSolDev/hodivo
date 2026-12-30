@@ -3,6 +3,8 @@ import type { ExamRuleVersion } from './mock-test-rules.js';
 export const PRACTICE_SLUG = 'practice';
 export const MISTAKES_SLUG = 'mistakes';
 export const MAX_PRACTICE_MINUTES = 240;
+export const MAX_QUESTION_SECONDS = 86_400;
+export const MAX_QUESTION_SECONDS_KEYS = 500;
 
 const SECTION_ID = /^[a-z0-9-]{1,120}$/;
 
@@ -231,4 +233,47 @@ export function sectionAccuracy(
       b.total - a.total ||
       a.label.localeCompare(b.label),
   );
+}
+
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+// Timing is advisory: a bad entry is dropped so it never blocks an answer or submit.
+export function cleanQuestionSeconds(
+  input: unknown,
+  knownIds?: ReadonlySet<string>,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+  const entries = Object.entries(input as Record<string, unknown>);
+  if (entries.length > MAX_QUESTION_SECONDS_KEYS) return out;
+  for (const [id, value] of entries) {
+    if (
+      id.length === 0 ||
+      id.length > 120 ||
+      FORBIDDEN_KEYS.has(id) ||
+      (knownIds && !knownIds.has(id)) ||
+      typeof value !== 'number' ||
+      !Number.isSafeInteger(value) ||
+      value < 0 ||
+      value > MAX_QUESTION_SECONDS
+    ) {
+      continue;
+    }
+    out[id] = value;
+  }
+  return out;
+}
+
+export function mergeQuestionSeconds(
+  ...sources: readonly (Readonly<Record<string, number>> | null | undefined)[]
+): Record<string, number> {
+  const merged: Record<string, number> = {};
+  for (const source of sources) {
+    for (const [id, seconds] of Object.entries(cleanQuestionSeconds(source))) {
+      if (!Object.hasOwn(merged, id) || seconds > merged[id]) {
+        merged[id] = seconds;
+      }
+    }
+  }
+  return merged;
 }
