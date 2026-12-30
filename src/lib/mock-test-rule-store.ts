@@ -54,7 +54,10 @@ export function firstRulePerExam(
 /** Checks that need no paper. Paper coverage is checked only when binding. */
 export function assertStorableRule(rule: RawExamRuleJson): void {
   const invalid = [
-    ['coveredCycles', Array.isArray(rule.coveredCycles)],
+    [
+      'coveredCycles',
+      Array.isArray(rule.coveredCycles) && rule.coveredCycles.length > 0,
+    ],
     [
       'sections',
       Array.isArray(rule.sections) &&
@@ -92,6 +95,7 @@ export function assertStorableRule(rule: RawExamRuleJson): void {
       'questionWeights',
       rule.questionWeights === undefined ||
         (isPlainObject(rule.questionWeights) &&
+          Object.keys(rule.questionWeights).length > 0 &&
           Object.values(rule.questionWeights).every(isPositiveSafeInteger)),
     ],
   ].find(([, valid]) => !valid);

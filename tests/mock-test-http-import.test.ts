@@ -152,6 +152,10 @@ test('an invalid rule is rejected before it is stored', { skip }, () =>
     for (const broken of [
       { questionWeights: { x: 1 } },
       { questionWeightRanges: [] },
+      { questionWeightRanges: undefined, questionWeights: {} },
+      { questionWeightRanges: undefined, questionWeights: [] },
+      { coveredCycles: [] },
+      { sections: [] },
       { markingScale: 0 },
       { coveredCycles: undefined },
       { sections: [{ sectionId: 'general-aptitude' }] },
