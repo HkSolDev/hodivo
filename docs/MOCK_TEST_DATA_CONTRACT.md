@@ -131,11 +131,11 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 - ESE Prelims is two papers. Only Paper II is set up, because only it has been extracted. Paper I needs its own paper type, rule and `setSlug`.
 - `upload.ts` imports count-only by default. For a timed set, the first import must send the rule file as `rule` in the payload (with `mode: "rule-bound"`), because `upload.ts` sends only the rule ID.
 
-### RRB NTPC Graduate CBT-2 (added 2026-12-30, unverified)
+### RRB NTPC Graduate CBT-2 (added 2026-12-30)
 
-- `rrb-ntpc-graduate-cbt-2-2025-v1` is `pending` with no covered cycles: 120 questions (35 maths, 35 reasoning, 50 awareness), 90 minutes, +1 and −1/3, all from secondary reports. The official CEN 06/2025 and 06/2026 could not be read, and the CBT-1 rule was not re-confirmed.
-- A paper whose `sourcePaperId` contains `-cbt2-` is never marked with the CBT-1 rule, so it gets counts only until CBT-2 is verified. A set mixing both stages keeps the shared marking.
-- To verify: check the notice, then set `verificationStatus` and `coveredCycles` before the rule is first imported. Stored rule rows are not updated, so an already imported one needs a new rule ID.
+- `rrb-ntpc-graduate-cbt-2-2025-v1`: 120 questions (35 maths, 35 reasoning, 50 awareness), 90 minutes, +1 and −1/3. Source: [CEN 06/2025](https://www.rrbbnc.gov.in/notifications/Final%20CEN%2006_2025_21-10-2025_Publish.pdf), page 19, §13.2.1. CBT-1 (page 18, §13.1) was confirmed against the same notice.
+- A paper whose `sourcePaperId` contains `-cbt2-` is never marked with the CBT-1 rule. A set mixing both stages keeps the shared marking.
+- Deploying does not store the rule. Practice marks need its row, which a `rule-bound` import carrying the rule as `rule` creates (it also makes that set timed). `scripts/import-mock-tests.ts --http` sends only one rule per exam, so it does not send this one.
 - Still missing: pace is per exam, so CBT-2 practice uses the CBT-1 pace (54 s a question, not 45 s).
 
 ---

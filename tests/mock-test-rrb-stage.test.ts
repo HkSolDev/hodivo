@@ -34,11 +34,9 @@ const ruleFor = (questions: StoredQuestionRecord[], ...rules: unknown[]) =>
   practiceMarks(questions, {}, rows(...rules))?.ruleVersionId ?? null;
 
 test('each RRB stage is marked by its own rule, in either row order', () => {
-  // The checked-in CBT-2 rule is still pending, so grading would not load it.
-  const verified = { ...cbt2, verificationStatus: 'verified' };
   for (const order of [
-    [cbt1, verified],
-    [verified, cbt1],
+    [cbt1, cbt2],
+    [cbt2, cbt1],
   ]) {
     assert.equal(ruleFor([question('cbt2')], ...order), cbt2.id);
     assert.equal(ruleFor([question('cbt1')], ...order), cbt1.id);
@@ -51,11 +49,18 @@ test('a CBT-2 paper is never marked with the CBT-1 rule', () => {
   assert.equal(ruleFor([question('cbt1'), question('cbt2')], cbt1), cbt1.id);
 });
 
-test('the CBT-2 rule stays unverified until the official notice is read', () => {
-  assert.equal(cbt2.verificationStatus, 'pending');
-  assert.deepEqual(cbt2.coveredCycles, []);
-  assert.equal(
-    defaultMockTestRuleRegistry.latestVerified('rrb-ntpc-graduate')?.id,
-    cbt1.id,
+test('CBT-2 practice shows marks with an exact one-third deduction', () => {
+  assert.equal(cbt2.verificationStatus, 'verified');
+  const first = question('cbt2');
+  const second = { ...first, id: `${first.id}-2` };
+  const marks = practiceMarks(
+    [first, second],
+    { [first.id]: 'a', [second.id]: 'b' },
+    rows(cbt2),
   );
+  assert.ok(marks);
+  assert.equal(marks.marksBasis, 'practice');
+  // In thirds of a mark: +3 for the right answer, -1 for the wrong one.
+  assert.equal(marks.markingScale, 3);
+  assert.equal(marks.overallMarksScaled, 2);
 });
