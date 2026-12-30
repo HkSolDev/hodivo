@@ -13,16 +13,36 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* contain, not cover: an advertiser's text must never be cut off. */
+/* contain, not cover: an advertiser's text must never be cut off. A blurred
+   copy fills the space a differently shaped picture leaves. */
 .media {
+  position: relative;
+  overflow: hidden;
   background: var(--soft);
 }
 
-.image {
+.image,
+.backdrop {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.image {
+  position: relative;
   object-fit: contain;
+}
+
+/* Larger than the frame by more than the blur, so no pale edge shows. */
+.backdrop {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: calc(100% + 80px);
+  max-width: none;
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(20px);
 }
 
 .content {
