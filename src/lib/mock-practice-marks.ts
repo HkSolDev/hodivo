@@ -25,19 +25,34 @@ type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
   readonly sourceQuestionNumber?: number;
 };
 
-// A number-weighted rule names only the broad blocks (GATE: aptitude and the
-// discipline), while questions carry their subject. Unnamed subjects belong to
-// the largest block; the number check below still applies to them.
+// Questions carry a subject, but some rules name only the broad blocks. Listed
+// per exam, so an unknown or mislabeled section still gets no marks. In code
+// because stored rule rows are immutable.
+const BLOCK_SUBJECTS: Record<
+  string,
+  { block: string; subjects: readonly string[] }
+> = {
+  'gate-ee': {
+    block: 'electrical-engineering',
+    subjects: [
+      'analog-electronics',
+      'control-systems',
+      'digital-electronics',
+      'electric-circuits',
+      'electrical-and-electronic-measurements',
+      'electrical-machines',
+      'electromagnetic-theory',
+      'engineering-mathematics',
+      'power-electronics',
+      'power-systems',
+      'signals-and-systems',
+    ],
+  },
+};
+
 function ruleSectionId(rule: ExamRuleVersion, sectionId: string): string {
-  if (
-    !rule.questionWeightRanges ||
-    rule.sections.some((section) => section.sectionId === sectionId)
-  )
-    return sectionId;
-  const [largest] = [...rule.sections].sort(
-    (a, b) => b.questionQuota - a.questionQuota,
-  );
-  return largest?.sectionId ?? sectionId;
+  const group = BLOCK_SUBJECTS[rule.examKey];
+  return group?.subjects.includes(sectionId) ? group.block : sectionId;
 }
 
 function fitsRule(
@@ -45,7 +60,8 @@ function fitsRule(
   rule: ExamRuleVersion,
 ): boolean {
   // Weights can depend on the question number, so each section must keep its
-  // official number block; a renumbered copy would get wrong marks.
+  // official number block; a renumbered copy would get wrong marks. A shift
+  // that stays inside one block cannot be detected here.
   const blocks = new Map<string, [number, number]>();
   let next = 1;
   for (const section of rule.sections) {

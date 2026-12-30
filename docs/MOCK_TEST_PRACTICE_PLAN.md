@@ -325,10 +325,11 @@ The screen placements above are our design proposal.
 - A rule with per-number weights is used only if the whole source paper keeps
   the official numbering. The repo's GATE EE 2020, 2023, 2025 and 2026 copies
   do not (2024 does), so they show counts only until replaced.
-- In such a rule, a section id it does not name (a GATE subject such as
-  `power-systems`) counts in the largest block (Electrical Engineering); its
-  number must still fall there. Results and topic practice keep the subject id.
-  Done in code because stored rule rows are immutable.
+- GATE EE subject sections (such as `power-systems`) are listed in code as part
+  of the Electrical Engineering block, because stored rule rows are immutable.
+  An unlisted section gets counts only. Results and topic practice keep the
+  subject id.
+- Limit: renumbering that stays inside one block cannot be detected.
 - A retry keeps the rule of its original paper.
 - Attempts finished before this change keep counts only.
 - "Retry wrong answers" leaves skipped questions out, like the mistakes list.
