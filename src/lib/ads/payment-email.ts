@@ -1,4 +1,5 @@
 import { prisma } from '../../db.js';
+import { renderHodivoNotificationEmail } from '../notification-email-template.js';
 import { sendDeliveryWithFallback } from '../notification-provider.js';
 
 // Brevo from contact@, so a reply reaches us and the job alerts keep their quota.
@@ -17,7 +18,8 @@ type Receipt = {
   };
 };
 
-function receiptText({ amountPaise, paymentId, ad }: Receipt) {
+// The same layout as the job alerts.
+function receiptEmail({ amountPaise, paymentId, ad }: Receipt) {
   const amount = `₹${(Number(amountPaise) / 100).toLocaleString('en-IN')}`;
   // Only an admin can bring a rejected ad back, so it must not say "resume".
   const states: Record<string, string> = {
@@ -25,30 +27,38 @@ function receiptText({ amountPaise, paymentId, ad }: Receipt) {
     paused: 'which is paused. Resume it to start showing it.',
     rejected: 'which was not approved and is not running.',
   };
-  const [subject, message, link] = !ad
-    ? [
-        `${amount} added to your Hodivo ad balance`,
-        'It is in your ad balance. Give it to an ad to start showing it.',
-        `Use your balance: ${MY_ADS_URL}`,
-      ]
-    : [
-        ad.deliveryState === 'active'
-          ? 'Payment received, your Hodivo ad is running'
-          : 'Payment received for your Hodivo ad',
-        `It is for your ad "${ad.headline}", ${states[ad.deliveryState]}`,
-        `See your ad: ${MY_ADS_URL}/${ad.id}`,
-      ];
-  return {
-    subject,
-    text: [
-      'Hello,',
-      `We received your payment of ${amount}. ${message}`,
-      link,
-      `Payment reference: ${paymentId}`,
-      'For a question or a refund request, reply to this email.',
-      'Hodivo',
-    ].join('\n\n'),
-  };
+  const content = !ad
+    ? {
+        subject: `${amount} added to your Hodivo ad balance`,
+        headline: 'Money added to your ad balance',
+        message:
+          'It is in your ad balance. Give it to an ad to start showing it.',
+        buttonLabel: 'Use your balance',
+        buttonUrl: MY_ADS_URL,
+      }
+    : {
+        subject:
+          ad.deliveryState === 'active'
+            ? 'Payment received, your Hodivo ad is running'
+            : 'Payment received for your Hodivo ad',
+        headline:
+          ad.deliveryState === 'active'
+            ? 'Your ad is running'
+            : 'Payment received',
+        message: `It is for your ad "${ad.headline}", ${states[ad.deliveryState]}`,
+        buttonLabel: 'See your ad',
+        buttonUrl: `${MY_ADS_URL}/${ad.id}`,
+      };
+  const { subject, text, html } = renderHodivoNotificationEmail({
+    ...content,
+    previewText: `We received your payment of ${amount}.`,
+    label: 'Payment received',
+    summary: `We received your payment of ${amount}. ${content.message}`,
+    facts: [`Payment reference: ${paymentId}`],
+    footerReason:
+      'You got this because a payment was made from your Hodivo account. For a question or a refund request, reply to this email.',
+  });
+  return { subject, text, html };
 }
 
 // Best effort: the money is already recorded, so a failed email is only logged.
@@ -72,7 +82,7 @@ export async function sendPaymentEmail(receipt: Receipt) {
         deliveryId: `ad-payment:${receipt.paymentId}`,
         from: FROM,
         to: user.email,
-        ...receiptText(receipt),
+        ...receiptEmail(receipt),
       },
       env: process.env,
       order: ['brevo'],

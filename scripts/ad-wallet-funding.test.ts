@@ -938,7 +938,11 @@ test(
       if (old === undefined) delete process.env.BREVO_API_KEY;
       else process.env.BREVO_API_KEY = old;
     });
-    const sent: { to: { email: string }[]; textContent: string }[] = [];
+    const sent: {
+      to: { email: string }[];
+      textContent: string;
+      htmlContent: string;
+    }[] = [];
     const razorpay = globalThis.fetch;
     t.mock.method(
       globalThis,
@@ -965,6 +969,9 @@ test(
         `https://hodivo.app/advertise/my-ads/${campaign.id}`,
       ),
     );
+
+    // The same designed layout as the job alerts, with a button.
+    assert.match(sent[0].htmlContent, /class="hodivo-btn"/);
 
     const requestId = randomUUID();
     const topup = await request('POST', '/api/ad-wallet/topups', {

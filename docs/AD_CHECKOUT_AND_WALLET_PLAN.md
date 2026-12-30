@@ -514,7 +514,7 @@ Built, not yet deployed. Shown only while `GET /api/ad-wallet` answers; with the
 
 ### Payment receipt email (2026-12-30)
 
-Each captured payment sends one email from `contact@hodivo.app` through Brevo: an ad payment links to that ad, a wallet top-up (or a late payment that went to the balance) links to My ads. Code: `src/lib/ads/payment-email.ts`, using the sender the job alerts already use.
+Each captured payment sends one email from `contact@hodivo.app` through Brevo: an ad payment links to that ad, a wallet top-up (or a late payment that went to the balance) links to My ads. Code: `src/lib/ads/payment-email.ts`, using the sender and the designed layout the job alerts already use.
 
 - Sent by the one call that records the money, after its transaction commits, so confirm, recovery and the webhook together send it once.
 - The payment request does not wait for it, and a failed email never fails a payment.
