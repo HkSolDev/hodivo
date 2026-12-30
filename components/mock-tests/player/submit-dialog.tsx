@@ -1,6 +1,8 @@
 import React, { useEffect, useId, useRef } from 'react';
 import styles from '../../auth/sign-in-dialog.module.css';
 
+// A popup, not an inline warning: on phones that sat under the bottom menu,
+// so a second tap submitted without the student seeing it.
 export function SubmitDialog({
   answered,
   unanswered,

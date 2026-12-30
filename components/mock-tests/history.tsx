@@ -1,11 +1,12 @@
 import React from 'react';
-import type {
-  ExamProgress,
-  HistoryMarks,
-  HistoryScore,
+import {
+  scorePercent,
+  type ExamProgress,
+  type HistoryMarks,
+  type HistoryScore,
 } from '../../src/lib/mock-history';
+import { formatMarks } from '../../src/lib/mock-test-display';
 import { formatCountdown } from './format-countdown';
-import { formatMarks } from './results/format-marks';
 import { SectionAccuracyList } from './results/section-accuracy';
 import styles from './mock-tests.module.css';
 
@@ -26,17 +27,26 @@ export function AttemptScore({ score }: { score: HistoryScore }) {
     maxMarksScaled,
     markingScale,
   } = score;
+  const scored =
+    overallMarksScaled != null &&
+    maxMarksScaled != null &&
+    markingScale &&
+    markingScale > 0;
+  const percent = scored ? scorePercent(score) : null;
   return (
-    <div className="small muted">
-      {overallMarksScaled != null &&
-      maxMarksScaled != null &&
-      markingScale &&
-      markingScale > 0
-        ? marks({ overallMarksScaled, maxMarksScaled, markingScale })
-        : `${correct} of ${total} correct`}
-      {elapsedSeconds != null &&
-        ` · Elapsed time ${formatCountdown(elapsedSeconds * 1000)}`}
-    </div>
+    <span className={styles.attemptScore}>
+      <strong>
+        {scored
+          ? marks({ overallMarksScaled, maxMarksScaled, markingScale })
+          : `${correct} of ${total} correct`}
+      </strong>
+      {percent != null && <span>{percent}%</span>}
+      {elapsedSeconds != null && (
+        <span className="small muted">
+          Elapsed time {formatCountdown(elapsedSeconds * 1000)}
+        </span>
+      )}
+    </span>
   );
 }
 

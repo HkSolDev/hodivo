@@ -272,7 +272,7 @@ test('Mock Test ad appears between exam browsing sections and stays off attempts
     'components/mock-tests/player/use-resume-attempt.ts',
     'components/mock-tests/player/use-start-attempt.ts',
     'components/mock-tests/player/use-submit-attempt.ts',
-    'components/mock-tests/results/format-marks.ts',
+    'components/mock-tests/attempt-row.tsx',
     'components/mock-tests/results/results-view.tsx',
     'components/mock-tests/results/review-answers.tsx',
     'components/mock-tests/results/review-card.tsx',

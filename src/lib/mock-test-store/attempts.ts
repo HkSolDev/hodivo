@@ -72,6 +72,25 @@ export async function getAttemptForOwner(
   return attempt;
 }
 
+function sectionNames(sectionIds: readonly string[]) {
+  return [...new Set(sectionIds.map(formatMockTestLabel))].sort().join(', ');
+}
+
+/** The kind of attempt shown on its history card. A retry wins over the rest. */
+export function attemptTypeLabel({
+  practiceSlug,
+  isRetry,
+  sectionIds,
+}: {
+  practiceSlug: string | null;
+  isRetry: boolean;
+  sectionIds: readonly string[];
+}) {
+  if (isRetry) return 'Retry';
+  if (practiceSlug === MISTAKES_SLUG) return 'Mistakes';
+  return practiceSlug ? `Section: ${sectionNames(sectionIds)}` : 'Full paper';
+}
+
 export function practiceTitle(
   examKey: string,
   slug: string,
@@ -83,9 +102,7 @@ export function practiceTitle(
     slug === MISTAKES_SLUG
       ? 'Mistakes'
       : slug === PRACTICE_SLUG
-        ? [...new Set(questions.map((q) => formatMockTestLabel(q.sectionId)))]
-            .sort()
-            .join(', ')
+        ? sectionNames(questions.map((q) => q.sectionId))
         : formatMockTestLabel(
             slug.startsWith('section-')
               ? slug.slice('section-'.length)
@@ -132,6 +149,7 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
           score,
           practiceSlug,
           sectionIds,
+          isRetry,
           ...set
         }) => ({
           id,
@@ -139,6 +157,7 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
           updatedAt,
           score,
           examName: examMetadata(set.examKey).examName,
+          typeLabel: attemptTypeLabel({ practiceSlug, isRetry, sectionIds }),
           set: attemptSet({
             set,
             practiceSlug,

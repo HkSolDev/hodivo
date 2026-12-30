@@ -111,10 +111,10 @@ test('history keeps saved marks, falls back to counts, and labels elapsed time',
   };
   const render = (saved: HistoryScore) =>
     renderToStaticMarkup(createElement(AttemptScore, { score: saved }));
-  assert.match(render(score), /−⅓ \/ 25 marks · Elapsed time 2:05/);
+  assert.match(render(score), />−⅓ \/ 25 marks<.*Elapsed time 2:05/);
   assert.match(
     render({ ...score, overallMarksScaled: null }),
-    /18 of 25 correct · Elapsed time 2:05/,
+    />18 of 25 correct<.*Elapsed time 2:05/,
   );
 });
 
@@ -437,4 +437,7 @@ test('elapsed time stops at the session limit', { skip }, async (t) => {
     ),
     { own: 60, rule: 300, retry: 500, untimed: 500, unfinished: null },
   );
+  const types = (await store.listAttempts(examKey)).map((a) => a.typeLabel);
+  assert.equal(types.filter((type) => type === 'Retry').length, 1);
+  assert.equal(types.filter((type) => type === 'Full paper').length, 4);
 });

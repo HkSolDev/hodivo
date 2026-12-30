@@ -1,6 +1,6 @@
 import React from 'react';
 import styles from '../mock-tests.module.css';
-import { formatMarks } from './format-marks';
+import { formatMarks } from '../../../src/lib/mock-test-display';
 import type { MockTestDisplayResult } from './results-view';
 
 export function hasMarks(result: MockTestDisplayResult): boolean {
