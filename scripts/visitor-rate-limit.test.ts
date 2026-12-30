@@ -4,6 +4,7 @@ import { test, type TestContext } from 'node:test';
 import Fastify from 'fastify';
 import { buildApp } from '../src/app.js';
 import { createAuth } from '../src/auth/auth.js';
+import { registerAdDeliveryMediaRoutes } from '../src/routes/ad-delivery-media.js';
 import { registerDirectAdDeliveryRoutes } from '../src/routes/ad-delivery.js';
 
 const origin = 'https://aptus.example';
@@ -41,6 +42,21 @@ function adSender(path: string, payload: object) {
   };
 }
 
+function adMediaSender(t: TestContext): Send {
+  const app = Fastify();
+  t.after(() => app.close());
+  registerAdDeliveryMediaRoutes(app, { HODIVO_DIRECT_ADS_ENABLED: '1' }, 2);
+  // An unknown size is refused after the limiter, before any database read.
+  return async (headers = {}, remoteAddress = proxy) =>
+    (
+      await app.inject({
+        url: `/api/ad-delivery/media/${id}/unknown`,
+        remoteAddress,
+        headers,
+      })
+    ).statusCode;
+}
+
 function authSender(t: TestContext): Send {
   const app = buildApp(
     createAuth({
@@ -64,6 +80,7 @@ function authSender(t: TestContext): Send {
 
 const limits = [
   { name: 'auth callback', sender: authSender, max: 10, ok: 302 },
+  { name: 'ad media', sender: adMediaSender, max: 2, ok: 404 },
   {
     name: 'ad placements',
     sender: adSender('placements', { placement: 'home-job' }),

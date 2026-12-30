@@ -545,6 +545,10 @@ test('8. POST /api/admin/import-mock-tests writes rule, questions, and rule-boun
           verificationStatus: 'verified',
           sources: [],
           sections: [{ sectionId: 'quantitative-aptitude', questionQuota: 30 }],
+          markingScale: 1,
+          correctAwardScaled: 3,
+          incorrectPenaltyScaled: 1,
+          blankAwardScaled: 0,
         },
         paper: {
           exam: {
