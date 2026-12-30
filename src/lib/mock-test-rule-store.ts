@@ -91,8 +91,8 @@ export function assertStorableRule(rule: RawExamRuleJson): void {
       Array.isArray(rule.coveredCycles) &&
       rule.coveredCycles.length > 0 &&
       rule.coveredCycles.every(isPositiveSafeInteger),
-    // Number ranges follow the section blocks, so all-zero quotas fit no
-    // question. Other rules may leave every section open.
+    // Number ranges follow the section blocks, so every block needs a quota.
+    // Other rules may leave sections open if the paper size is declared.
     sections:
       isListOf(
         sections,
@@ -102,14 +102,19 @@ export function assertStorableRule(rule: RawExamRuleJson): void {
           section.durationSeconds !== 0,
       ) &&
       sections.length > 0 &&
-      (rule.questionWeightRanges === undefined ||
-        sections.some((section) => Number(section.questionQuota) > 0)),
+      (rule.questionWeightRanges === undefined
+        ? isPositiveSafeInteger(rule.totalQuestions) ||
+          sections.some((section) => Number(section.questionQuota) > 0)
+        : sections.every((section) => Number(section.questionQuota) > 0)),
     timedGroups: optional(timedGroups, (groups) =>
       isListOf(
         groups,
         (group) =>
           isNonBlank(group.groupId) &&
-          isPositiveSafeInteger(group.durationSeconds),
+          isPositiveSafeInteger(group.durationSeconds) &&
+          Array.isArray(group.sectionIds) &&
+          group.sectionIds.length > 0 &&
+          group.sectionIds.every(isNonBlank),
       ),
     ),
     markingScale: isPositiveSafeInteger(rule.markingScale),
