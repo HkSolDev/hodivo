@@ -2,29 +2,8 @@ import {
   curatedPaperImportPayload,
   loadVerifiedRulesFromDisk,
   type CuratedPaperFixture,
-  type CuratedPaperImportPayload,
-  type RawExamRuleJson,
 } from './mock-test-importer.js';
-
-/**
- * Over HTTP, an unweighted rule binds every officially keyed paper of its exam,
- * so older SSC CGL sittings keep their full-paper timer. A weighted rule must
- * also match the sitting, or the server rejects the paper.
- */
-function httpPayload(
-  rule: RawExamRuleJson | undefined,
-  paper: CuratedPaperFixture,
-): CuratedPaperImportPayload {
-  const bindsAnySitting =
-    rule !== undefined &&
-    rule.questionWeights === undefined &&
-    rule.questionWeightRanges === undefined &&
-    paper.questions.length > 0 &&
-    paper.questions.every((q) => q.answerSource === 'official_final');
-  return bindsAnySitting
-    ? { paper, mode: 'rule-bound', ruleVersionId: rule.id }
-    : curatedPaperImportPayload(rule, paper);
-}
+import { firstRulePerExam } from './mock-test-rule-store.js';
 
 /** Posts papers one at a time to the admin import API. */
 export async function importPapersOverHttp(
@@ -32,12 +11,7 @@ export async function importPapersOverHttp(
   token: string,
   papers: readonly CuratedPaperFixture[],
 ): Promise<unknown[]> {
-  const rulesByExamKey = new Map<string, RawExamRuleJson>();
-  for (const rule of loadVerifiedRulesFromDisk()) {
-    if (!rulesByExamKey.has(rule.examKey)) {
-      rulesByExamKey.set(rule.examKey, rule);
-    }
-  }
+  const rulesByExamKey = firstRulePerExam(loadVerifiedRulesFromDisk());
   const results: unknown[] = [];
   const sentRules = new Set<string>();
   for (const paper of papers) {
@@ -53,7 +27,10 @@ export async function importPapersOverHttp(
       },
       body: JSON.stringify({
         ...(includeRule ? { rule } : {}),
-        ...httpPayload(rule, paper),
+        // Older SSC CGL papers stay rule-bound, and so timed, over HTTP.
+        ...curatedPaperImportPayload(rule, paper, {
+          unweightedBindsAnySitting: true,
+        }),
       }),
     });
     const text = await response.text();
