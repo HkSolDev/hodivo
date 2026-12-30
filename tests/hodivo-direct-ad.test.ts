@@ -41,6 +41,9 @@ test('HodivoDirectAdCard renders tall, compact, and wide layouts with image crea
     );
     assert.match(html, /src="\/api\/ad-delivery\/media\/abc123\.webp"/);
     assert.match(html, /alt="Apex &lt;Academy&gt;"/);
+    // The blurred backdrop is decoration: hidden from screen readers.
+    assert.match(html, /<img[^>]*alt="" aria-hidden="true"/);
+    assert.equal(html.match(/<img\b/g)?.length, 2);
     assert.match(html, /Crack SSC &lt;2026&gt; &amp; RRB/);
     assert.match(html, /Learn more/);
     if (size === 'compact') {

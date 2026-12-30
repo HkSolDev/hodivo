@@ -124,6 +124,12 @@ export function HodivoDirectAdCard({
       {showImage && delivery.imageUrl && (
         <div className={styles.media}>
           <img
+            className={styles.backdrop}
+            src={delivery.imageUrl}
+            alt=""
+            aria-hidden="true"
+          />
+          <img
             className={styles.image}
             src={delivery.imageUrl}
             alt={delivery.businessName || delivery.headline}
