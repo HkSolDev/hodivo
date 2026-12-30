@@ -21,11 +21,7 @@ export function useSubmitAttempt(
   set: ClientMockTestSet,
   state: AttemptState,
   { allAttemptQuestions }: ReturnType<typeof useQuestions>,
-  {
-    persistAnswer,
-    clearAllNatTimers,
-    pendingMarkRef,
-  }: ReturnType<typeof useAnswerSaving>,
+  { sendQueuedNat, pendingMarkRef }: ReturnType<typeof useAnswerSaving>,
   { serverNow, finalDeadlineMs }: ReturnType<typeof useAttemptTimer>,
 ) {
   const {
@@ -40,7 +36,6 @@ export function useSubmitAttempt(
     result,
     setResult,
     pendingSaveRef,
-    pendingNatPersistsRef,
     questionTimeRef,
     autoSubmittedRef,
     resultHeadingRef,
@@ -67,14 +62,7 @@ export function useSubmitAttempt(
     setError(null);
     try {
       const sanitizedAnswers: Record<string, MockTestAnswer> = { ...answers };
-      const pendingNatEntries = Array.from(
-        pendingNatPersistsRef.current.entries(),
-      );
-      clearAllNatTimers();
-      for (const [qId, val] of pendingNatEntries) {
-        sanitizedAnswers[qId] = val;
-        persistAnswer(qId, val);
-      }
+      for (const [qId, val] of sendQueuedNat()) sanitizedAnswers[qId] = val;
       for (const question of allAttemptQuestions) {
         if (!isNatQuestion(question)) continue;
         const draft = natDrafts[question.id];

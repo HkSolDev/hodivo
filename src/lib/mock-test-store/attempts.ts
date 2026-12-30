@@ -138,6 +138,8 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
           updatedAt,
           score,
           examName: examMetadata(set.examKey).examName,
+          // Lets a section page find its open attempt under the practice slug.
+          sectionIds: [...new Set(sectionIds)],
           set: attemptSet({
             set,
             practiceSlug,

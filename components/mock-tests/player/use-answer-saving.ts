@@ -155,6 +155,28 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
     pendingNatPersistsRef.current.clear();
   };
 
+  // Typed answers wait briefly before saving. Submit and exit send them now.
+  const sendQueuedNat = () => {
+    const queued = [...pendingNatPersistsRef.current];
+    clearAllNatTimers();
+    for (const [questionId, value] of queued) persistAnswer(questionId, value);
+    return queued;
+  };
+
+  /** True once every change is stored; a stuck request counts as not stored. */
+  const flush = async () => {
+    sendQueuedNat();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      Promise.all([pendingSaveRef.current, pendingMarkRef.current]),
+      new Promise<void>((resolve) => {
+        timeout = setTimeout(resolve, 5000);
+      }),
+    ]);
+    clearTimeout(timeout);
+    return changes.size === 0;
+  };
+
   const scheduleNatPersist = (questionId: string, value: string | null) => {
     clearNatTimer(questionId);
     markChanged(`answer:${questionId}`);
@@ -205,6 +227,8 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
     persistAnswer,
     toggleMark,
     clearAllNatTimers,
+    sendQueuedNat,
+    flush,
     handleNatChange,
     selectOption,
     clearOption,

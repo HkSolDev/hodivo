@@ -19,6 +19,8 @@ import { AttemptHeader } from './player/attempt-header';
 import { QuestionCard } from './player/question-card';
 import { SubmitBar } from './player/submit-bar';
 import { MockTestResultsView } from './results/results-view';
+import { SaveAndExit } from './player/save-and-exit';
+import type { OpenAttempt } from '../../src/lib/mock-history';
 import { StartScreen } from './setup/start-screen';
 import { sectionsOf, type SectionChoice } from './setup/setup-choices';
 
@@ -32,10 +34,12 @@ export function MockTestPractice({
   set: summary,
   initialAttemptId,
   examSections,
+  openAttempt,
 }: {
   set: ClientMockTestSet | MockTestSetSummary;
   initialAttemptId?: string | null;
   examSections?: readonly SectionChoice[];
+  openAttempt?: OpenAttempt | null;
 }) {
   const set = 'questions' in summary ? summary : { ...summary, questions: [] };
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -95,6 +99,7 @@ export function MockTestPractice({
         starting={starting}
         error={retryError}
         onStart={(setup) => void handlePracticeAgain(setup)}
+        openAttempt={openAttempt}
       />
     );
   }
@@ -103,7 +108,21 @@ export function MockTestPractice({
   const current = Math.min(state.currentIndex + 1, activeQuestions.length);
 
   return (
-    <form onSubmit={handleSubmit} aria-label={title}>
+    <form
+      onSubmit={handleSubmit}
+      aria-label={title}
+      // layout.css hides the phone bottom bar while this is on the page.
+      data-mock-test-running
+    >
+      <SaveAndExit
+        examKey={set.examKey}
+        flush={saving.flush}
+        onUnsaved={() =>
+          state.setError(
+            'Some answers are not saved. Check your connection, or press Save and exit again to leave without them.',
+          )
+        }
+      />
       <AttemptHeader
         set={{ ...set, title }}
         state={state}

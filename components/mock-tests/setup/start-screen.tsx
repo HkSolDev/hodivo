@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import type {
   ClientMockTestSet,
   MockTestSetSummary,
@@ -7,6 +8,8 @@ import type {
   MistakeSetup,
   PracticeSetup,
 } from '../../../src/lib/mock-practice';
+import { resumeLabel, type OpenAttempt } from '../../../src/lib/mock-history';
+import styles from '../mock-tests.module.css';
 import { MistakesStartForm } from './mistakes-start-form';
 import { PracticeSetupForm } from './practice-setup-form';
 import type { SectionChoice } from './setup-choices';
@@ -18,6 +21,7 @@ export function StartScreen({
   starting,
   error,
   onStart,
+  openAttempt,
 }: {
   set: ClientMockTestSet | MockTestSetSummary;
   sections: readonly SectionChoice[];
@@ -25,11 +29,32 @@ export function StartScreen({
   starting: boolean;
   error: string | null;
   onStart: (setup?: PracticeSetup | MistakeSetup) => void;
+  openAttempt?: OpenAttempt | null;
 }) {
+  const examPath = `/mock-tests/${encodeURIComponent(set.examKey)}`;
+  const top = (
+    <>
+      <p className={styles.inlineLinks}>
+        <Link href={examPath}>← {set.examName}</Link>
+      </p>
+      <h1>{set.title}</h1>
+    </>
+  );
+  const resume = openAttempt ? (
+    <p className={styles.resumeRow}>
+      <Link
+        href={`${examPath}/${encodeURIComponent(set.setSlug)}?attemptId=${encodeURIComponent(openAttempt.id)}`}
+        className="button button-primary button-auto"
+      >
+        {resumeLabel(openAttempt.msLeft)}
+      </Link>
+    </p>
+  ) : null;
+  const startClass = `button button-${resume ? 'secondary' : 'primary'} button-auto`;
   if (set.kind === 'mistakes') {
     return (
       <section>
-        <h1>{set.title}</h1>
+        {top}
         <MistakesStartForm
           total={set.questionCount}
           starting={starting}
@@ -48,7 +73,8 @@ export function StartScreen({
       'topicLabels' in set ? set.topicLabels[0] : set.questions[0]?.topicLabel;
     return (
       <section>
-        <h1>{set.title}</h1>
+        {top}
+        {resume}
         <PracticeSetupForm
           sections={sections}
           initialSections={
@@ -61,28 +87,32 @@ export function StartScreen({
           starting={starting}
           error={error}
           onStart={onStart}
+          secondary={Boolean(resume)}
         />
       </section>
     );
   }
   return (
     <section>
-      <h1>{set.title}</h1>
+      {top}
       <p>
         {set.questionCount} {set.questionCount === 1 ? 'question' : 'questions'}
         {isTimedMode ? ' · Timed paper' : ' · Untimed practice'}
       </p>
+      {resume}
       <button
         type="button"
-        className="button button-primary button-auto"
+        className={startClass}
         disabled={starting}
         onClick={() => onStart()}
       >
         {starting
           ? 'Starting…'
-          : isTimedMode
-            ? 'Start timed paper'
-            : 'Start practice'}
+          : resume
+            ? 'Start again'
+            : isTimedMode
+              ? 'Start timed paper'
+              : 'Start practice'}
       </button>
       {error && <p role="alert">{error}</p>}
     </section>

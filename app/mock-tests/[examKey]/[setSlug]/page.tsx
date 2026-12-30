@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import {
   fetchMockTestExamPage,
+  fetchOpenAttempt,
   fetchMockTestSet,
   mockTestSetSeoTitle,
 } from '../../../../components/mock-tests/mock-test-data';
@@ -75,10 +76,11 @@ export default async function MockTestPracticePage(props: {
 }) {
   const { examKey, setSlug } = await props.params;
   await connection();
+  const requestHeaders = await headers();
   const [{ set, unavailable }, signedIn, { attemptId, from }, exam] =
     await Promise.all([
       fetchMockTestSet(examKey, setSlug),
-      headers().then(hasSession),
+      hasSession(requestHeaders),
       props.searchParams,
       setSlug.startsWith('section-')
         ? fetchMockTestExamPage(examKey, 60)
@@ -283,6 +285,14 @@ export default async function MockTestPracticePage(props: {
     );
   }
 
+  const openAttempt = initialAttemptId
+    ? null
+    : await fetchOpenAttempt(
+        examKey,
+        setSlug,
+        requestHeaders.get('cookie') ?? '',
+      );
+
   return (
     <div className={paperStyles.page}>
       <MockTestPractice
@@ -290,6 +300,7 @@ export default async function MockTestPracticePage(props: {
         key={initialAttemptId ?? `${examKey}/${setSlug}/${String(from ?? '')}`}
         set={set}
         initialAttemptId={initialAttemptId}
+        openAttempt={openAttempt}
         examSections={set.kind === 'section' ? exam?.data?.sections : undefined}
       />
     </div>

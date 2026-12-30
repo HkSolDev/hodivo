@@ -31,6 +31,7 @@ export function PracticeSetupForm({
   starting,
   error,
   onStart,
+  secondary = false,
 }: {
   sections: readonly SectionChoice[];
   initialSections: string[];
@@ -39,6 +40,8 @@ export function PracticeSetupForm({
   starting: boolean;
   error: string | null;
   onStart: (setup: PracticeSetup) => void;
+  /** Set when resuming is the main action. */
+  secondary?: boolean;
 }) {
   // undefined until hydrated: storage is unread and a tap would submit natively.
   const raw = useSyncExternalStore(
@@ -116,7 +119,7 @@ export function PracticeSetupForm({
       </p>
       <button
         type="submit"
-        className="button button-primary button-auto"
+        className={`button button-${secondary ? 'secondary' : 'primary'} button-auto`}
         disabled={raw === undefined || starting || !form.setup}
       >
         {starting ? 'Starting…' : 'Start practice'}

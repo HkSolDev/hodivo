@@ -6,6 +6,7 @@ import {
   formatStagePaperLabel,
 } from '../../src/lib/mock-test-display';
 import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
+import { MyAttemptsLink } from './my-attempts-link';
 import paperStyles from '../papers/papers.module.css';
 import styles from './mock-tests.module.css';
 
@@ -41,6 +42,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
             Retry my mistakes
           </Link>
         </p>
+        <MyAttemptsLink />
       </header>
 
       <section aria-labelledby="previous-year-sets-heading">

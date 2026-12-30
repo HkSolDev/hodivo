@@ -6,6 +6,7 @@ import type {
   MockTestGradeResult,
 } from '../../../src/lib/mock-tests';
 import type { SectionScoreSummary } from '../../../src/lib/mock-test-rules';
+import { MyAttemptsLink } from '../my-attempts-link';
 import { ScoreSummary } from './score-summary';
 import { sectionAccuracy } from '../../../src/lib/mock-practice';
 import { SectionAccuracyList } from './section-accuracy';
@@ -74,6 +75,7 @@ export function MockTestResultsView({
       </h1>
 
       <ScoreSummary result={result} />
+      <MyAttemptsLink />
       {retryError ? (
         <p className="notice notice-error" role="alert">
           {retryError}

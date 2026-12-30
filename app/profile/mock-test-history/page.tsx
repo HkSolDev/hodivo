@@ -5,10 +5,7 @@ import {
   AttemptScore,
   ExamProgressView,
 } from '../../../components/mock-tests/history';
-import type {
-  HistoryAttempt,
-  ExamProgress,
-} from '../../../src/lib/mock-history';
+import { fetchMockTestHistory } from '../../../components/mock-tests/mock-test-data';
 import styles from '../../../components/mock-tests/mock-tests.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -33,25 +30,9 @@ function SignInLink() {
 }
 
 async function MockTestAttempts({ cookie }: { cookie: string }) {
-  let attempts: HistoryAttempt[] | null = null;
-  let progress: ExamProgress[] = [];
-  try {
-    const backend = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
-    const response = await fetch(`${backend}/api/mock-tests/attempts`, {
-      headers: { cookie },
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    });
-    if (response.status === 401) return <SignInLink />;
-    if (response.ok) {
-      const data = await response.json();
-      if (Array.isArray(data.attempts)) attempts = data.attempts;
-      if (Array.isArray(data.progress)) progress = data.progress;
-    }
-  } catch {
-    // Show the same unavailable state for transport and backend failures.
-  }
+  const history = await fetchMockTestHistory(cookie);
+  if (history === 'signed-out') return <SignInLink />;
+  const { attempts, progress } = history;
 
   const exams = new Map(
     attempts?.map(({ set, examName }) => [set.examKey, examName]),
