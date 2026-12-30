@@ -56,6 +56,18 @@ test('a rule that could not mark a paper is refused', () => {
     byId({}),
     byId({ '': 1 }),
     byId({ q1: 0 }),
+    // Number ranges: one empty section block leaves its questions unmarkable.
+    { sections: [section, { ...section, sectionId: 'b', questionQuota: 0 }] },
+    // Neither a section quota nor a paper size.
+    {
+      ...byId({ q1: 1 }),
+      sections: [{ ...section, questionQuota: 0 }],
+      totalQuestions: undefined,
+    },
+    { timedGroups: [{ ...group, sectionIds: undefined }] },
+    { timedGroups: [{ ...group, sectionIds: [] }] },
+    { timedGroups: [{ ...group, sectionIds: 'a' }] },
+    { timedGroups: [{ ...group, sectionIds: [1] }] },
   ];
   for (const change of bad)
     assert.throws(
