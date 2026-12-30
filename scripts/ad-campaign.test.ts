@@ -41,11 +41,10 @@ function withEnv(
   }
 }
 
-function mockPrismaProp<K extends 'adCampaign' | 'adDraft' | '$transaction'>(
-  t: test.TestContext,
-  key: K,
-  value: unknown,
-) {
+function mockPrismaProp<
+  K extends
+    'adCampaign' | 'adCampaignPaymentOrder' | 'adDraft' | '$transaction',
+>(t: test.TestContext, key: K, value: unknown) {
   const prevDesc = Object.getOwnPropertyDescriptor(prisma, key);
   Object.defineProperty(prisma, key, {
     value,
@@ -666,6 +665,22 @@ test('getLocalCampaignDetail enforces UUID validation and owner isolation', asyn
   assert.equal(detail?.id, campaignId);
   assert.equal(detail?.headline, 'Owner campaign');
   assert.equal(detail?.destinationHostname, 'hodivo.app');
+  assert.equal(detail && 'usesWallet' in detail, false);
+
+  withEnv(t, {
+    HODIVO_AD_WALLET_ENABLED: '1',
+    HODIVO_LOCAL_AUTH: undefined,
+  });
+  for (const [mode, usesWallet] of [
+    ['LIVE', true],
+    ['TEST', false],
+  ] as const) {
+    mockPrismaProp(t, 'adCampaignPaymentOrder', {
+      findUnique: async () => ({ mode, acceptedPaymentId: 'pay_fixture' }),
+    });
+    const withWallet = await getLocalCampaignDetail(owner, campaignId);
+    assert.equal(withWallet?.usesWallet, usesWallet);
+  }
 });
 
 test('getLocalCampaignArtwork returns JPEG bytes for owner and null for non-owner, text campaign, or bad size', async (t) => {

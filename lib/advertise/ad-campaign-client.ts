@@ -1,5 +1,6 @@
 import type { AdSizeId } from './ad-sizes';
 import { readAdDraftResponse } from './ad-draft-client';
+import { readFundingResponse } from './ad-wallet-client';
 
 export type AdCampaignDeliveryState = 'active' | 'paused' | 'rejected';
 
@@ -30,6 +31,8 @@ export interface AdCampaignDetail extends AdCampaignSummary {
   description: string;
   destinationUrl: string;
   destinationHostname: string;
+  // Set only while the ad wallet is switched on.
+  usesWallet?: boolean;
 }
 
 export interface AdminAdCampaignItem extends AdCampaignDetail {
@@ -49,10 +52,15 @@ export function getCampaignDisplayStatus(
     AdCampaignSummary,
     'status' | 'deliveryState' | 'remainingPaise'
   >,
+  usesWallet = false,
 ): {
   key: 'awaiting-payment' | 'live' | 'paused' | 'rejected' | 'out-of-budget';
   label: string;
 } {
+  // Pausing a wallet ad empties it, which must not read as unpaid or used up.
+  if (usesWallet && campaign.deliveryState === 'paused') {
+    return { key: 'paused', label: 'Paused' };
+  }
   if (campaign.status !== 'funded') {
     return { key: 'awaiting-payment', label: 'Awaiting payment' };
   }
@@ -131,8 +139,8 @@ export async function pauseAdCampaign(id: string): Promise<AdCampaignSummary> {
   );
 }
 
-export async function resumeAdCampaign(id: string): Promise<AdCampaignSummary> {
-  return readAdDraftResponse<AdCampaignSummary>(
+export async function resumeAdCampaign(id: string) {
+  return readFundingResponse(
     await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/resume`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

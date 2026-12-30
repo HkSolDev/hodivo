@@ -355,7 +355,7 @@ Built, not yet deployed. Backend only, off unless `HODIVO_AD_WALLET_ENABLED=1` (
 2. Before that, on Neon, list ads holding more than their budget: `SELECT "id", "budgetPaise", "fundedPaise" FROM "AdCampaign" WHERE "fundedPaise" > "budgetPaise";`. The code cannot create one, but a hand-seeded ad can be: the local database had one (budget ₹1, funded ₹10). Correct each one by hand first: decide its true budget, at least the funded amount. The migration never edits a budget. If such a row exists it stops with a clear message before changing anything; correct the row, run `prisma migrate resolve --rolled-back 20261230130000_add_ad_wallet_funding` and deploy again. The live rows have not been checked. The check runs before the tables are locked, so deploy at a quiet time; a bad row created in between makes the third migration fail, and it needs the same correction.
 3. The second migration briefly locks `AdCampaign` and `AdCampaignPaymentOrder` and gives up after 5 seconds. If it does, nothing is left behind: run `prisma migrate resolve --rolled-back 20261230130000_add_ad_wallet_funding` and deploy again. It adds the checks as `NOT VALID`; the third migration reads the existing rows without blocking writes.
 4. Deploy with `HODIVO_AD_WALLET_ENABLED` unset. `docker-compose.prod.yml` already passes it to the API.
-5. Turn it on only when the screens exist. Top-ups also need the live Razorpay keys, the live webhook, and `HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED=1`.
+5. Turn it on only when the screens ([step 5a](#step-5a-wallet-screens-on-my-ads-2026-12-30)) are deployed. Top-ups also need the live Razorpay keys, the live webhook, and `HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED=1`.
 6. To roll back, unset the switch and keep this code. Older code cannot read a top-up order, so its webhook would fail and the payment would wait uncredited.
 
 A local database that already ran step 1 still has the old foreign key. Run `ALTER TABLE "AdWallet" DROP CONSTRAINT IF EXISTS "AdWallet_authUserId_fkey"` on primary and replica, or recreate them. One that ran the first version of the step 2 migration must be recreated.
@@ -485,6 +485,31 @@ Built, not yet deployed, and off by default. One migration, `20261230160000_add_
 - **Images on a server's own disk** (from before R2) are not reached from the separate container.
 - Real R2 was not exercised; the tests use local files and a simulated R2 listing.
 - Not built: the screen that shows the removed image and asks for a new one.
+
+### Step 5a: wallet screens on My ads (2026-12-30)
+
+Built, not yet deployed. Shown only while `GET /api/ad-wallet` answers; with the switch off (404) both screens stay as they were.
+
+**What was built**
+
+- My ads: an "Ad balance" card with the amount, "Add money" and the last five movements (`ad-balance-card.tsx`, `add-money.tsx`).
+- Ad page: a "Budget" card with budget, spent and left, to start the ad or change its budget from the balance (`[id]/ad-budget-control.tsx`). Pause, resume and delete say how much money moves. A low balance says how much is missing and offers "Add money".
+- `lib/advertise/ad-wallet-client.ts` and `use-ad-wallet.ts` hold the client calls. The money input and the payment alert are now shared with campaign setup and direct Checkout.
+- One backend addition: `GET /api/ad-campaigns/:id` returns `usesWallet` while the switch is on.
+
+**Why this way**
+
+- **`usesWallet` comes from the server**, using the same rule as pause and delete. The screen cannot tell a test-funded ad from a wallet ad, and would promise money back that the server refuses to return.
+- **A retry of the same amount keeps its `requestId`.** A new one is made for another amount, after success, or when Razorpay never created the order.
+- **Once Checkout has opened, an unclear answer counts as pending** and only "Check payment" is offered, so nobody pays twice.
+- **No direct Checkout on these screens while the wallet is on.** An ad with an earlier Checkout keeps "Check payment". If the balance fails to load, direct payment stays hidden too.
+- **A released ad reads "Paused"**, not "Awaiting payment", so it can be resumed.
+
+**Still missing**
+
+- Reloading or leaving the page forgets a pending payment. The webhook still credits it.
+- `/advertise/new` still pays by direct Checkout.
+- A real Razorpay payment was not tried; the browser check used a stand-in.
 
 ### B1. Approve the legal, tax, and operating model
 

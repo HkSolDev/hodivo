@@ -20,6 +20,11 @@ export function formatCampaignMoney(paise: number): string {
   return `${sign}${rupees.format(amount / 100n).replace(/00$/, fraction)}`;
 }
 
+// The same amount as plain text for an input, such as '1000.00'.
+export function campaignMoneyInput(paise: number): string {
+  return formatCampaignMoney(paise).replace(/[₹,]/g, '');
+}
+
 export function getCampaignBudget(input: string) {
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(input.trim());
   if (!match) return null;

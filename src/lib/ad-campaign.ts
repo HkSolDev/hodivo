@@ -20,6 +20,7 @@ import {
   readAdCampaignArtwork,
   removeAdArtworkRevision,
 } from './ad-artwork.js';
+import { campaignUsesWallet, isAdWalletEnabled } from './ads/campaign-funds.js';
 import { findUsableDraft, lockUnchangedDraft } from './ads/usable-draft.js';
 
 export function parseCampaignRequest(body: unknown) {
@@ -197,7 +198,15 @@ export async function getLocalCampaignDetail(
     where: { id: campaignId, authUserId, deletedAt: null },
     include: { paymentOrder: { select: { providerOrderId: true } } },
   });
-  return row ? campaignDetail(row) : null;
+  if (!row) return null;
+  return {
+    ...campaignDetail(row),
+    // The screen must not promise a refund to the balance that pause or delete
+    // would refuse, so it asks the same rule they use.
+    ...(isAdWalletEnabled() && {
+      usesWallet: await campaignUsesWallet(prisma, row.id, row),
+    }),
+  };
 }
 
 // The file to serve: the revision an image URL names, which outlives later edits,

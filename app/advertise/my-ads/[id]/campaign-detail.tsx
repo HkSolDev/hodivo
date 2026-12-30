@@ -18,6 +18,12 @@ import {
   getAdSizeById,
   type AdSizeId,
 } from '@/lib/advertise/ad-sizes';
+import {
+  changeAdBudget,
+  createMoneyRequests,
+  type FundingResult,
+} from '@/lib/advertise/ad-wallet-client';
+import { useAdWallet } from '@/lib/advertise/use-ad-wallet';
 import { formatCampaignMoney } from '@/lib/advertise/campaign-budget';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { CampaignPayment } from '../../campaign-payment';
@@ -26,6 +32,7 @@ import { CreateAdButton } from '../../create-ad-button';
 import { AdPreviewCard } from '../../new/ad-preview-card';
 import { PlacementPreviews } from '../../placement-previews';
 import { CampaignMetrics } from '../campaign-metrics';
+import { AdBudgetControl } from './ad-budget-control';
 import styles from '../../advertise.module.css';
 
 const VALID_SIZE_IDS = new Set<string>(AD_SIZES.map(({ id }) => id));
@@ -37,11 +44,15 @@ function isAdSizeId(value: string): value is AdSizeId {
 export function CampaignDetailView({
   campaign,
   prefillEmail,
+  balancePaise,
+  onBalanceChange,
   onUpdated,
   onDeleted,
 }: {
   campaign: AdCampaignDetail;
   prefillEmail?: string;
+  balancePaise?: number;
+  onBalanceChange?: () => void;
   onUpdated?: (updated: AdCampaignDetail) => void;
   onDeleted?: () => void;
 }) {
@@ -52,6 +63,9 @@ export function CampaignDetailView({
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [shortfallPaise, setShortfallPaise] = useState<number>();
+  const [budgetRequests] = useState(createMoneyRequests);
 
   const activeSize = savedSizes.includes(selectedSize)
     ? selectedSize
@@ -62,46 +76,86 @@ export function CampaignDetailView({
       ? adCampaignArtworkUrl(campaign, activeSize)
       : null;
 
-  const displayStatus = getCampaignDisplayStatus(campaign);
-  const canDelete = canOwnerDeleteCampaign(campaign);
-  const canTogglePause =
-    campaign.status === 'funded' && campaign.deliveryState !== 'rejected';
-  const showOwnerControls = canTogglePause || canDelete;
+  const { usesWallet = false, remainingPaise } = campaign;
   const isPaused = campaign.deliveryState === 'paused';
+  const isRejected = campaign.deliveryState === 'rejected';
+  const displayStatus = getCampaignDisplayStatus(campaign, usesWallet);
+  // A rejected ad keeps its money, so the balance controls do not apply to it.
+  const showBudget = usesWallet && !isRejected;
+  const canDelete = showBudget || canOwnerDeleteCampaign(campaign);
+  const canTogglePause =
+    !isRejected && (campaign.status === 'funded' || (usesWallet && isPaused));
+  const showOwnerControls = canTogglePause || canDelete;
+  const resumePaise = campaign.budgetPaise - campaign.fundedPaise;
+  const ownerNote = !showBudget
+    ? !canDelete && canTogglePause
+      ? 'Pause to stop delivery anytime.'
+      : ''
+    : isPaused
+      ? resumePaise > 0
+        ? `Resuming takes ${formatCampaignMoney(resumePaise)} from your ad balance.`
+        : remainingPaise > 0
+          ? ''
+          : 'This ad has used its budget. Raise the budget to show it again.'
+      : remainingPaise > 0
+        ? `Pausing returns the ${formatCampaignMoney(remainingPaise)} left to your ad balance.`
+        : '';
 
-  const handlePause = async () => {
-    if (isPending) return;
+  // Runs a change to the ad. False means it was refused or the balance is short.
+  async function update(
+    action: () => Promise<FundingResult>,
+    failure: string,
+    walletNotice: string,
+  ) {
+    if (isPending) return false;
     setIsPending(true);
     setError(undefined);
+    setNotice('');
     try {
-      const updated = await pauseAdCampaign(campaign.id);
-      if (onUpdated) {
-        onUpdated({ ...campaign, ...updated });
+      const result = await action();
+      setShortfallPaise(result.shortfallPaise);
+      if (result.shortfallPaise !== undefined) return false;
+      onUpdated?.({ ...campaign, ...result });
+      if (usesWallet) {
+        setNotice(walletNotice);
+        onBalanceChange?.();
       }
+      return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to pause campaign');
+      setError(err instanceof Error ? err.message : failure);
+      return false;
     } finally {
       setIsPending(false);
     }
-  };
+  }
 
-  const handleResume = async () => {
-    if (isPending) return;
-    setIsPending(true);
-    setError(undefined);
-    try {
-      const updated = await resumeAdCampaign(campaign.id);
-      if (onUpdated) {
-        onUpdated({ ...campaign, ...updated });
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to resume campaign',
-      );
-    } finally {
-      setIsPending(false);
-    }
-  };
+  const handlePause = () =>
+    update(
+      () => pauseAdCampaign(campaign.id),
+      'Failed to pause campaign',
+      'Ad paused. Its unused money is back in your ad balance.',
+    );
+
+  const handleResume = () =>
+    update(
+      () => resumeAdCampaign(campaign.id),
+      'Failed to resume campaign',
+      'Ad resumed.',
+    );
+
+  async function handleBudget(budgetPaise: number) {
+    const saved = await update(
+      () =>
+        changeAdBudget(campaign.id, {
+          budgetPaise,
+          requestId: budgetRequests.idFor(budgetPaise),
+        }),
+      'Failed to change the budget',
+      `Budget set to ${formatCampaignMoney(budgetPaise)}.`,
+    );
+    if (saved) budgetRequests.finish();
+    return saved;
+  }
 
   const handleDelete = async () => {
     if (isPending) return;
@@ -150,17 +204,52 @@ export function CampaignDetailView({
         </p>
       )}
 
-      {campaign.status === 'awaiting-payment' && (
-        <CampaignPayment campaign={campaign} prefillEmail={prefillEmail} />
+      {campaign.status === 'awaiting-payment' &&
+        (!usesWallet || (campaign.checkoutStarted && !isPaused)) && (
+          <CampaignPayment
+            campaign={campaign}
+            checkOnly={usesWallet}
+            prefillEmail={prefillEmail}
+          />
+        )}
+
+      {showBudget && (
+        <AdBudgetControl
+          budgetPaise={campaign.budgetPaise}
+          spentPaise={campaign.spentPaise}
+          leftPaise={remainingPaise}
+          shortfallPaise={shortfallPaise}
+          balancePaise={balancePaise}
+          paused={isPaused}
+          disabled={isPending}
+          prefillEmail={prefillEmail}
+          onChangeBudget={handleBudget}
+          onMoneyAdded={(amountPaise) => {
+            setShortfallPaise(undefined);
+            setNotice(
+              `${formatCampaignMoney(amountPaise)} added to your ad balance. Now try again.`,
+            );
+            onBalanceChange?.();
+          }}
+        />
+      )}
+      {usesWallet && (
+        <p role="status" className={styles.paymentStatus}>
+          {notice}
+        </p>
       )}
 
       <CampaignMetrics
         className={styles.campaignTotals}
         metrics={[
-          ['Budget', formatCampaignMoney(campaign.budgetPaise)],
-          ['Funded', formatCampaignMoney(campaign.fundedPaise)],
-          ['Spent', formatCampaignMoney(campaign.spentPaise)],
-          ['Remaining', formatCampaignMoney(campaign.remainingPaise)],
+          ...(showBudget
+            ? []
+            : ([
+                ['Budget', formatCampaignMoney(campaign.budgetPaise)],
+                ['Funded', formatCampaignMoney(campaign.fundedPaise)],
+                ['Spent', formatCampaignMoney(campaign.spentPaise)],
+                ['Remaining', formatCampaignMoney(remainingPaise)],
+              ] as const)),
           ['Qualified views', campaign.qualifiedViews ?? 0],
           ['Qualified clicks', campaign.qualifiedClicks ?? 0],
         ]}
@@ -206,10 +295,15 @@ export function CampaignDetailView({
                 Pause
               </button>
             ))}
-          {canDelete ? (
-            confirmDelete ? (
+          {canDelete &&
+            (confirmDelete ? (
               <div className={styles.deleteConfirmation}>
-                <p>Are you sure? This cannot be undone.</p>
+                <p>
+                  Are you sure? This cannot be undone.
+                  {showBudget &&
+                    remainingPaise > 0 &&
+                    ` The ${formatCampaignMoney(remainingPaise)} left returns to your ad balance.`}
+                </p>
                 <div className={styles.paymentActions}>
                   <button
                     type="button"
@@ -241,12 +335,8 @@ export function CampaignDetailView({
               >
                 Delete
               </button>
-            )
-          ) : canTogglePause ? (
-            <p className={styles.ownerControlsNote}>
-              Pause to stop delivery anytime.
-            </p>
-          ) : null}
+            ))}
+          {ownerNote && <p className={styles.ownerControlsNote}>{ownerNote}</p>}
         </div>
       )}
 
@@ -333,6 +423,7 @@ function CampaignDetailLoader({
 }) {
   const router = useRouter();
   const [campaign, setCampaign] = useState<AdCampaignDetail>();
+  const { wallet, reload: reloadWallet } = useAdWallet();
   const [error, setError] = useState<string>();
 
   useEffect(() => {
@@ -379,6 +470,8 @@ function CampaignDetailLoader({
     <CampaignDetailView
       campaign={campaign}
       prefillEmail={prefillEmail}
+      balancePaise={wallet?.balancePaise}
+      onBalanceChange={() => void reloadWallet()}
       onUpdated={handleUpdated}
       onDeleted={handleDeleted}
     />

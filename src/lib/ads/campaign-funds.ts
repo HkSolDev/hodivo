@@ -41,7 +41,7 @@ export async function hasWalletHistory(
 export async function campaignUsesWallet(
   tx: Prisma.TransactionClient,
   campaignId: string,
-  campaign: LockedCampaignRow,
+  campaign: Pick<LockedCampaignRow, 'authUserId' | 'fundedPaise'>,
 ) {
   if (!isAdWalletEnabled()) return false;
   if (campaign.fundedPaise === 0n || isLocalAdvertiserEnabled()) return true;
