@@ -323,8 +323,8 @@ The screen placements above are our design proposal.
 - Shown as "Marks for these questions", never as a predicted exam score.
   Section cut-offs are not applied to a hand-picked set.
 - A rule with per-number weights is used only if the whole source paper keeps
-  the official numbering. The repo's GATE EE 2020, 2023, 2025 and 2026 copies
-  do not (2024 does), so they show counts only until replaced.
+  the official numbering. The repo's GATE EE 2023, 2024 and 2025 copies do;
+  2020 and 2026 do not, so they show counts only until replaced.
 - GATE EE subject sections (such as `power-systems`) are listed in code as part
   of the Electrical Engineering block, because stored rule rows are immutable.
   An unlisted section gets counts only. Results and topic practice keep the

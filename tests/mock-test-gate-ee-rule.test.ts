@@ -16,7 +16,10 @@ import {
 } from '../src/lib/mock-test-rules.js';
 import {
   MockTestImportValidationError,
+  curatedPaperImportPayload,
   importCuratedPaperPayload,
+  loadCuratedPaperFixtures,
+  loadVerifiedRulesFromDisk,
   importMockTestPapers,
   type CuratedPaperFixture,
   type RawExamRuleJson,
@@ -478,4 +481,19 @@ test('gate-ee-latest-v1 does not auto-bind legacy gate-ee-2020 fixture (paperTyp
   assert.ok(epfo2023Set, 'upsc-epfo-2023-eo-ao fixture should import');
   assert.equal(epfo2023Set.create.ruleVersionId, 'upsc-epfo-rt-2023-v1');
   assert.equal(epfo2023Set.create.isCountOnly, false);
+});
+
+test('GATE EE 2023 and 2025 import count-only despite official answers', () => {
+  const rule = loadVerifiedRulesFromDisk().find((r) => r.examKey === 'gate-ee');
+  const papers = loadCuratedPaperFixtures().filter(
+    (f) =>
+      f.exam.examKey === 'gate-ee' &&
+      [2023, 2025].includes(f.sourcePaper.examCycleYear),
+  );
+  assert.equal(papers.length, 2);
+  for (const paper of papers)
+    assert.deepEqual(curatedPaperImportPayload(rule, paper), {
+      paper,
+      mode: 'count-only',
+    });
 });

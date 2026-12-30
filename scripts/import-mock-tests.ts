@@ -5,9 +5,8 @@ import {
   importMockTestPapers,
   importMockTestsV0,
   loadCuratedPaperFixtures,
-  loadVerifiedRulesFromDisk,
-  type RawExamRuleJson,
 } from '../src/lib/mock-test-importer.js';
+import { importPapersOverHttp } from '../src/lib/mock-test-http-import.js';
 import { notifyMockTestsRevalidated } from '../src/lib/notify-jobs-revalidation.js';
 
 function parseCliArgs(argv: readonly string[]): {
@@ -49,13 +48,6 @@ async function importViaHttp(
     throw new Error('INGEST_TOKEN is required when using --http.');
   }
 
-  const rules = loadVerifiedRulesFromDisk();
-  const rulesByExamKey = new Map<string, RawExamRuleJson>();
-  for (const rule of rules) {
-    if (!rulesByExamKey.has(rule.examKey)) {
-      rulesByExamKey.set(rule.examKey, rule);
-    }
-  }
   const allFixtures = loadCuratedPaperFixtures();
   let selected = allFixtures;
   if (paperIds.length > 0) {
@@ -69,39 +61,7 @@ async function importViaHttp(
     });
   }
 
-  const endpoint = `${baseUrl}/api/admin/import-mock-tests`;
-  const results = [];
-  const sentRules = new Set<string>();
-  for (const paper of selected) {
-    const matchingRule = rulesByExamKey.get(paper.exam.examKey);
-    const allOfficialFinal =
-      paper.questions.length > 0 &&
-      paper.questions.every((q) => q.answerSource === 'official_final');
-    const ruleBound = Boolean(matchingRule && allOfficialFinal);
-    const includeRule =
-      ruleBound && matchingRule && !sentRules.has(matchingRule.id);
-    if (includeRule && matchingRule) sentRules.add(matchingRule.id);
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${token}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        ...(includeRule ? { rule: matchingRule } : {}),
-        paper,
-        mode: ruleBound ? 'rule-bound' : 'count-only',
-        ruleVersionId: ruleBound && matchingRule ? matchingRule.id : null,
-      }),
-    });
-    const text = await response.text();
-    if (!response.ok) {
-      throw new Error(
-        `HTTP ${response.status} importing ${paper.sourcePaper.sourcePaperId}: ${text}`,
-      );
-    }
-    results.push(JSON.parse(text));
-  }
+  const results = await importPapersOverHttp(baseUrl, token, selected);
   console.log(JSON.stringify({ status: 'ok', mode: 'http', results }));
 }
 
