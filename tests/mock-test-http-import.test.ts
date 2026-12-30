@@ -40,40 +40,61 @@ const fixtures = (examKey: string, years: readonly number[]) =>
       f.exam.examKey === examKey && years.includes(f.sourcePaper.examCycleYear),
   );
 
-test('GATE EE practice shows marks after an HTTP import', { skip }, () =>
-  withImportApi(async (db, url) => {
-    const where = { examKey: 'gate-ee' };
-    await db.mockTestAttempt.deleteMany({ where: { set: where } });
-    await db.mockTestSet.deleteMany({ where });
-    await db.examRuleVersion.deleteMany({ where });
+test(
+  'GATE EE HTTP imports time official papers and score practice',
+  { skip },
+  () =>
+    withImportApi(async (db, url) => {
+      const where = { examKey: 'gate-ee' };
+      await db.mockTestAttempt.deleteMany({ where: { set: where } });
+      await db.mockTestSet.deleteMany({ where });
+      await db.examRuleVersion.deleteMany({ where });
 
-    await importPapersOverHttp(
-      url,
-      TOKEN,
-      fixtures('gate-ee', [2023, 2024, 2025]),
-    );
+      const papers = fixtures('gate-ee', [2023, 2024, 2025]);
+      await importPapersOverHttp(url, TOKEN, papers);
 
-    const store = createMockTestDbAttemptStore(db);
-    for (const [setSlug, total] of [
-      ['2023', 98],
-      ['2024', 97],
-      ['2025', 98],
-    ] as const) {
-      const mine = { ...where, setSlug, ownerToken: 'http-import-owner' };
-      const started = await store.startAttempt(mine);
+      const store = createMockTestDbAttemptStore(db);
+      for (const [setSlug, total] of [
+        ['2023', 98],
+        ['2024', 97],
+        ['2025', 98],
+      ] as const) {
+        const mine = { ...where, setSlug, ownerToken: 'http-import-owner' };
+        const started = await store.startAttempt(mine);
+        assert.ok(started);
+        assert.equal(started.overallDurationSeconds, 10800);
+        const result = await store.submitAttempt({
+          ...mine,
+          attemptId: started.attemptId,
+          answers: {},
+        });
+        assert.equal(result?.ruleVersionId, `gate-ee-${setSlug}-v1`);
+        assert.equal(result.marksBasis, undefined);
+        assert.equal(result.maxMarksScaled, total * 3);
+      }
+
+      const practice = {
+        ...where,
+        setSlug: 'practice',
+        ownerToken: 'http-import-owner',
+      };
+      const started = await store.startAttempt({
+        ...practice,
+        setup: { sections: ['general-aptitude'], count: 'all', time: 'none' },
+      });
       assert.ok(started);
       const result = await store.submitAttempt({
-        ...mine,
+        ...practice,
         attemptId: started.attemptId,
         answers: {},
       });
       assert.equal(result?.marksBasis, 'practice');
-      assert.equal(result.maxMarksScaled, total * 3);
-    }
-    await db.mockTestAttempt.deleteMany({
-      where: { ownerToken: 'http-import-owner' },
-    });
-  }),
+      // The 2024 key dropped Q7, a two-mark aptitude question.
+      assert.equal(result.maxMarksScaled, (15 + 13 + 15) * 3);
+      await db.mockTestAttempt.deleteMany({
+        where: { ownerToken: 'http-import-owner' },
+      });
+    }),
 );
 
 test('HTTP import keeps older SSC CGL papers rule-bound', { skip }, () =>
@@ -93,7 +114,7 @@ test('HTTP import keeps older SSC CGL papers rule-bound', { skip }, () =>
 
 const EXAM = 'rule-store-dbtest';
 const testRule = {
-  ...loadVerifiedRulesFromDisk().find((r) => r.examKey === 'gate-ee')!,
+  ...loadVerifiedRulesFromDisk().find((r) => r.id === 'gate-ee-latest-v1')!,
   id: `${EXAM}-rule`,
   examKey: EXAM,
 };

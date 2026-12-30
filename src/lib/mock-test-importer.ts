@@ -549,15 +549,28 @@ export async function importMockTestsV0(
   };
 }
 
-/** The checked-in rule for the paper's exam and stage. */
+function coversCycle(rule: RawExamRuleJson, year: number): boolean {
+  return Array.isArray(rule.coveredCycles) && rule.coveredCycles.includes(year);
+}
+
+/** Prefer the exact sitting. Older unweighted papers can still use the stage rule. */
 export function ruleForPaper(
   rules: readonly RawExamRuleJson[],
   paper: CuratedPaperFixture,
+  ruleVersionId?: string | null,
 ): RawExamRuleJson | undefined {
-  return rules.find(
+  const { stageId, paperTypeId, examCycleYear } = paper.sourcePaper;
+  const candidates = rules.filter(
     (rule) =>
       rule.examKey === paper.exam.examKey &&
-      rule.stageId === paper.sourcePaper.stageId,
+      rule.stageId === stageId &&
+      (!ruleVersionId || rule.id === ruleVersionId),
+  );
+  return (
+    candidates.find(
+      (rule) =>
+        rule.paperTypeId === paperTypeId && coversCycle(rule, examCycleYear),
+    ) ?? candidates.find((rule) => !isWeightedRule(rule))
   );
 }
 
@@ -580,8 +593,7 @@ export function curatedPaperImportPayload(
       (rule.stageId === paper.sourcePaper.stageId &&
         (!isWeightedRule(rule) ||
           rule.paperTypeId === paper.sourcePaper.paperTypeId) &&
-        Array.isArray(rule.coveredCycles) &&
-        rule.coveredCycles.includes(paper.sourcePaper.examCycleYear)));
+        coversCycle(rule, paper.sourcePaper.examCycleYear)));
   return ruleBound
     ? { paper, mode: 'rule-bound', ruleVersionId: rule.id }
     : { paper, mode: 'count-only' };

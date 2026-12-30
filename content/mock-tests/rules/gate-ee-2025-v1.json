@@ -1,0 +1,159 @@
+{
+  "id": "gate-ee-2025-v1",
+  "examKey": "gate-ee",
+  "stageId": "gate-ee",
+  "paperTypeId": "ee",
+  "version": "2025.1",
+  "coveredCycles": [2025],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://gate2025.iitr.ac.in/",
+  "sourceReference": "GATE 2025 Information Brochure (IIT Roorkee) & GATE 2020 Official Question Paper / Final Answer Key (IIT Delhi) \u2014 65-question, 100-mark, 180-minute EE pattern; applied to the 2025 sitting, subject quotas counted from that paper",
+  "sources": [
+    {
+      "url": "https://gate2025.iitr.ac.in/",
+      "reference": "GATE 2025 Information Brochure \u2014 Examination Pattern & Marking Scheme (IIT Roorkee)",
+      "supports": [
+        "180 minutes (3 hours) overall exam duration for 65 questions totaling 100 marks",
+        "General Aptitude (Q1\u2013Q10): 5 questions of 1 mark (Q1\u2013Q5) + 5 questions of 2 marks (Q6\u2013Q10) = 15 marks",
+        "Electrical Engineering (Q11\u2013Q65): 25 questions of 1 mark (Q11\u2013Q35) + 30 questions of 2 marks (Q36\u2013Q65) = 85 marks",
+        "Negative marking: 1/3 mark deducted for wrong 1-mark MCQ, 2/3 mark deducted for wrong 2-mark MCQ; zero negative marking for NAT and MSQ"
+      ]
+    },
+    {
+      "url": "https://gate.iitk.ac.in/",
+      "reference": "GATE Official Portal (IIT Kanpur) \u2014 Standard GATE 65-question, 100-mark section & weight structure",
+      "supports": [
+        "Consistent 1-mark (Q1\u2013Q5, Q11\u2013Q35) and 2-mark (Q6\u2013Q10, Q36\u2013Q65) question-number weight ranges across GATE EE sittings"
+      ]
+    }
+  ],
+  "totalQuestions": 64,
+  "overallDurationSeconds": 10800,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "general-aptitude",
+      "label": "General Aptitude",
+      "questionQuota": 10,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "engineering-mathematics",
+      "label": "Engineering Mathematics",
+      "questionQuota": 9,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "analog-electronics",
+      "label": "Analog Electronics",
+      "questionQuota": 4,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electric-circuits",
+      "label": "Electric Circuits",
+      "questionQuota": 6,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "signals-and-systems",
+      "label": "Signals And Systems",
+      "questionQuota": 6,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "control-systems",
+      "label": "Control Systems",
+      "questionQuota": 6,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "power-systems",
+      "label": "Power Systems",
+      "questionQuota": 5,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electromagnetic-theory",
+      "label": "Electromagnetic Theory",
+      "questionQuota": 4,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-machines",
+      "label": "Electrical Machines",
+      "questionQuota": 6,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "power-electronics",
+      "label": "Power Electronics",
+      "questionQuota": 6,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "digital-electronics",
+      "label": "Digital Electronics",
+      "questionQuota": 1,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-and-electronic-measurements",
+      "label": "Electrical And Electronic Measurements",
+      "questionQuota": 1,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 3,
+  "correctAwardScaled": 3,
+  "incorrectPenaltyScaled": 1,
+  "blankAwardScaled": 0,
+  "natIncorrectPenaltyScaled": 0,
+  "multiSelectIncorrectPenaltyScaled": 0,
+  "questionWeightRanges": [
+    {
+      "minQuestionNumber": 1,
+      "maxQuestionNumber": 5,
+      "weight": 1
+    },
+    {
+      "minQuestionNumber": 6,
+      "maxQuestionNumber": 10,
+      "weight": 2
+    },
+    {
+      "minQuestionNumber": 11,
+      "maxQuestionNumber": 35,
+      "weight": 1
+    },
+    {
+      "minQuestionNumber": 36,
+      "maxQuestionNumber": 65,
+      "weight": 2
+    }
+  ]
+}

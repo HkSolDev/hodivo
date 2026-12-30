@@ -1026,9 +1026,9 @@ export async function processCroppedPaper(
   };
 
   // Sent even when count-only: practice marks need the stored rule.
-  const rule = ruleForPaper(loadVerifiedRulesFromDisk(), paper);
+  const rule = ruleForPaper(loadVerifiedRulesFromDisk(), paper, ruleVersionId);
   const payloadCandidate: CuratedPaperImportPayload = {
-    ...(rule && (!ruleVersionId || rule.id === ruleVersionId) ? { rule } : {}),
+    ...(rule ? { rule } : {}),
     paper,
     mode,
     ...(ruleVersionId ? { ruleVersionId } : {}),

@@ -248,7 +248,7 @@ test('GATE EE subject practice: exact score', { skip }, async () => {
   });
   const id = 'gate-subject-dbtest';
   const rule = loadVerifiedRulesFromDisk().find(
-    (r) => r.examKey === 'gate-ee',
+    (r) => r.id === 'gate-ee-2024-v1',
   )!;
   const mcq = { correctOptionId: 'b' };
   const nat = { questionType: 'nat', options: [], natMin: 1, natMax: 1 };

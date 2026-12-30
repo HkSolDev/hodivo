@@ -20,6 +20,7 @@ import {
   importCuratedPaperPayload,
   loadCuratedPaperFixtures,
   loadVerifiedRulesFromDisk,
+  ruleForPaper,
   importMockTestPapers,
   type CuratedPaperFixture,
   type RawExamRuleJson,
@@ -377,7 +378,7 @@ test('formatRuleMarkingLabel and formatRulePreviewNote describe 1/2-mark scheme 
   assert.match(note, /0 negative marking for NAT\/MSQ/);
 });
 
-test('coveredCycles guard keeps 2023 partial fixture untimed while binding 2020', async () => {
+test('the official paper type binds 2020 but excludes the 2023 EE rule', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-ee-import-'));
   try {
     const makeFixture = (year: number): CuratedPaperFixture => ({
@@ -485,17 +486,39 @@ test('gate-ee-latest-v1 does not auto-bind legacy gate-ee-2020 fixture (paperTyp
   assert.equal(epfo2023Set.create.isCountOnly, false);
 });
 
-test('GATE EE 2023 and 2025 import count-only despite official answers', () => {
-  const rule = loadVerifiedRulesFromDisk().find((r) => r.examKey === 'gate-ee');
+test('GATE EE binds each official paper to its year and keeps derived answers untimed', () => {
+  const rules = loadVerifiedRulesFromDisk().reverse();
   const papers = loadCuratedPaperFixtures().filter(
-    (f) =>
-      f.exam.examKey === 'gate-ee' &&
-      [2023, 2025].includes(f.sourcePaper.examCycleYear),
+    (f) => f.exam.examKey === 'gate-ee' && f.sourcePaper.examCycleYear >= 2023,
   );
-  assert.equal(papers.length, 2);
-  for (const paper of papers)
-    assert.deepEqual(curatedPaperImportPayload(rule, paper), {
-      paper,
-      mode: 'count-only',
-    });
+  assert.equal(papers.length, 4);
+  for (const paper of papers) {
+    const year = paper.sourcePaper.examCycleYear;
+    const rule = ruleForPaper(rules, paper);
+    assert.ok(rule);
+    assert.equal(rule?.id, `gate-ee-${year}-v1`);
+    const payload = curatedPaperImportPayload(rule, paper);
+    if (year === 2026) {
+      assert.equal(payload.mode, 'count-only');
+      continue;
+    }
+    assert.equal(payload.mode, 'rule-bound');
+    assert.equal(payload.ruleVersionId, rule.id);
+  }
+});
+
+test('a requested rule ID distinguishes revisions of the same sitting', () => {
+  const paper = loadCuratedPaperFixtures().find(
+    (p) => p.sourcePaper.sourcePaperId === 'gate-ee-2024-v2',
+  );
+  assert.ok(paper);
+  const rule = ruleForPaper(loadVerifiedRulesFromDisk(), paper);
+  assert.ok(rule);
+  const revised = { ...rule, id: 'gate-ee-2024-v2' };
+  assert.equal(ruleForPaper([rule, revised], paper, revised.id), revised);
+  assert.equal(ruleForPaper([rule], paper, revised.id), undefined);
+  assert.equal(
+    ruleForPaper([{ ...rule, coveredCycles: [] }], paper),
+    undefined,
+  );
 });

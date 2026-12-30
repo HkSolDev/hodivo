@@ -3,6 +3,8 @@ import test from 'node:test';
 import paper2023 from '../content/mock-tests/papers/gate-ee-2023.json';
 import paper2024 from '../content/mock-tests/papers/gate-ee-2024.json';
 import paper2025 from '../content/mock-tests/papers/gate-ee-2025.json';
+import paper2026 from '../content/mock-tests/papers/gate-ee-2026.json';
+import gate2024 from '../content/mock-tests/rules/gate-ee-2024-v1.json';
 import gateRule from '../content/mock-tests/rules/gate-ee-latest-v1.json';
 import { practiceMarks } from '../src/lib/mock-practice-marks';
 import type { StoredQuestionRecord } from '../src/lib/mock-tests';
@@ -200,4 +202,14 @@ test('GATE EE papers carry their practice marks', () => {
     const marks = practiceMarks(questions, {}, rows(gateRule));
     assert.equal(marks?.maxMarksScaled, total * gateRule.markingScale);
   }
+});
+
+test('GATE EE subject quotas preserve the aptitude and EE number blocks', () => {
+  const rules = rows(gate2024);
+  const questions = paper2024.questions as unknown as StoredQuestionRecord[];
+  assert.equal(practiceMarks(questions, {}, rules)?.maxMarksScaled, 97 * 3);
+  const old = paper2026.questions as unknown as StoredQuestionRecord[];
+  assert.equal(practiceMarks([questions[0]!], {}, rules, old), null);
+  assert.equal(practiceMarks([question(66, 'power-systems')], {}, rules), null);
+  assert.equal(practiceMarks([question(11, 'history')], {}, rules), null);
 });

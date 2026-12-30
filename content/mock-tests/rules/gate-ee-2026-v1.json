@@ -1,0 +1,158 @@
+{
+  "id": "gate-ee-2026-v1",
+  "examKey": "gate-ee",
+  "stageId": "gate-ee",
+  "paperTypeId": "ee",
+  "version": "2026.1",
+  "coveredCycles": [2026],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://gate2026.iitg.ac.in/question-paper-pattern.html",
+  "sourceReference": "GATE 2026 EE, IIT Guwahati. The official key awards marks to all for Q58. This timed set excludes Q58 and scores 64 questions for 98 marks. Subject quotas reflect the included questions.",
+  "sources": [
+    {
+      "url": "https://gate2026.iitg.ac.in/question-paper-pattern.html",
+      "reference": "GATE 2026 Question Paper Pattern (IIT Guwahati)",
+      "supports": [
+        "180 minutes for 100 marks including 15 marks for General Aptitude and 85 for EE",
+        "Wrong MCQs lose one third of the question weight. Wrong MSQ and NAT answers have no penalty."
+      ]
+    },
+    {
+      "url": "https://gate2027.iitm.ac.in/static/doc/download/2026/Keys/EE_Keys.pdf",
+      "reference": "GATE 2026 Electrical Engineering final answer key",
+      "supports": [
+        "Q1–5 and Q11–35 carry one mark each. Q6–10 and Q36–65 carry two marks each.",
+        "Q58 is marked MTA (marks to all)."
+      ]
+    }
+  ],
+  "totalQuestions": 64,
+  "overallDurationSeconds": 10800,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "general-aptitude",
+      "label": "General Aptitude",
+      "questionQuota": 10,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "engineering-mathematics",
+      "label": "Engineering Mathematics",
+      "questionQuota": 11,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "analog-electronics",
+      "label": "Analog Electronics",
+      "questionQuota": 2,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electric-circuits",
+      "label": "Electric Circuits",
+      "questionQuota": 7,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "signals-and-systems",
+      "label": "Signals And Systems",
+      "questionQuota": 3,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "control-systems",
+      "label": "Control Systems",
+      "questionQuota": 4,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "power-systems",
+      "label": "Power Systems",
+      "questionQuota": 5,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electromagnetic-theory",
+      "label": "Electromagnetic Theory",
+      "questionQuota": 4,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-machines",
+      "label": "Electrical Machines",
+      "questionQuota": 7,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "power-electronics",
+      "label": "Power Electronics",
+      "questionQuota": 7,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "digital-electronics",
+      "label": "Digital Electronics",
+      "questionQuota": 2,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-and-electronic-measurements",
+      "label": "Electrical And Electronic Measurements",
+      "questionQuota": 2,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 3,
+  "correctAwardScaled": 3,
+  "incorrectPenaltyScaled": 1,
+  "blankAwardScaled": 0,
+  "natIncorrectPenaltyScaled": 0,
+  "multiSelectIncorrectPenaltyScaled": 0,
+  "questionWeightRanges": [
+    {
+      "minQuestionNumber": 1,
+      "maxQuestionNumber": 5,
+      "weight": 1
+    },
+    {
+      "minQuestionNumber": 6,
+      "maxQuestionNumber": 10,
+      "weight": 2
+    },
+    {
+      "minQuestionNumber": 11,
+      "maxQuestionNumber": 35,
+      "weight": 1
+    },
+    {
+      "minQuestionNumber": 36,
+      "maxQuestionNumber": 65,
+      "weight": 2
+    }
+  ]
+}
