@@ -18,9 +18,9 @@ Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for imp
 | **A3**    | Preload Razorpay, prefill email, and polish editor/checkout UI | **Done** | `37c5bac` |
 | **A4**    | Checkout recovery and confirmation states                      | **Done** | `4c2f507` |
 | **A5**    | Money handling tightening and Plan A release gate              | **Done** | `290ff62` |
-| **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet           | Parked   | —         |
+| **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet           | Started  | —         |
 
-> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. Plan B remains parked until Plan A ships and B1 written sign-offs are complete.
+> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. The owner's decisions of 2026-12-30 unblocked Plan B; see [Step 1](#step-1-wallet-ledger-2026-12-30) for what exists.
 
 ## Plan A · Ship first · Checkout, R2, and recovery fixes
 
@@ -254,7 +254,9 @@ These override the steps below where they differ.
 - **A funded campaign runs immediately.**
 - **Automatic refill is wanted** (recurring payment), after manual top-up works.
 
-### Proposed schema (awaiting owner approval)
+### Proposed schema (approved for step 1)
+
+Step 1 covers only the first two rows. The rest belongs to later steps.
 
 | Model                           | Change                                                                                                                                                       |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -266,6 +268,39 @@ These override the steps below where they differ.
 
 - Pause and release can happen in one locked transaction: `recordAdDeliveryEvent` already rejects charges for a campaign that is not active.
 - Write tests first for: double credit, concurrent allocation, negative balance, release twice, refund.
+
+### Step 1: wallet ledger (2026-12-30)
+
+Built, not yet deployed. This replaces B2's `AdCreditAccount` names and its `src/lib/ad-credit-ledger.ts` path.
+
+**What was built**
+
+- `AdWallet` and `AdWalletEntry` in `prisma/schema.prisma`, with migration `20261230120000_add_ad_wallet`. The database itself refuses a negative balance.
+- `postWalletEntry` in `src/lib/ads/wallet-ledger.ts`: the only code that may write either table. No route calls it yet.
+- `scripts/ad-wallet-ledger.test.ts`: signs, repeats, conflicts, overdraw, simultaneous posts and rollback, against a real local PostgreSQL.
+
+**Why this way**
+
+- **The caller owns the transaction**, so step 2 can fund a campaign and take the money in one commit.
+- **Two transaction locks, user then key.** A row lock cannot protect a wallet or key that does not exist yet. The key lock also stops two users racing with one key from raising a unique violation, which would abort the caller's transaction.
+- **A refusal is a returned outcome, not an error**, so the caller can still commit or answer the user.
+- **`campaignId` has no foreign key**, so history survives a deleted campaign.
+
+**What was borrowed**
+
+These are ideas from general knowledge of the designs; no code was copied and their docs were not re-read for this step.
+
+- Stripe: a repeated idempotency key returns safely, and the same key with different details is refused. Its customer balance transactions also store the balance after each entry.
+- Double-entry ledgers such as TigerBeetle and Modern Treasury: entries are never edited; a mistake is fixed with a new `ADJUSTMENT`. We kept one signed entry per movement, because there is only one kind of account today.
+
+**Still missing**
+
+- Routes, screens, top-up payment, and moving money to or from a campaign (later steps).
+- Replica projection and outbox event: a wallet balance cannot be shown to users until these exist.
+- Append-only is a code rule. The database does not block an update or delete of an entry.
+- Deleting an account deletes its wallet and history. Decide whether tax or dispute records must outlive the account before real money is taken.
+- A caller that also locks a campaign must always lock in the same order (campaign, then wallet), or two requests can deadlock.
+- The migration must be applied by hand to Neon and the replica.
 
 ### Image cleanup (proposed)
 
