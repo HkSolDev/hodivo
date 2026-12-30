@@ -4,11 +4,13 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/index.js';
 import {
   importCuratedPaperPayload,
+  loadVerifiedRulesFromDisk,
   MockTestImportValidationError,
+  ruleForPaper,
   type CuratedPaperImportPayload,
 } from '../src/lib/mock-test-importer.js';
 import { createMockTestDbAttemptStore } from '../src/lib/mock-test-db-attempts.js';
-import { practiceMarks } from '../src/lib/mock-practice-marks.js';
+import { coveringRule, practiceMarks } from '../src/lib/mock-practice-marks.js';
 import { defaultMockTestRuleRegistry } from '../src/lib/mock-test-rules.js';
 import type { StoredQuestionRecord } from '../src/lib/mock-tests.js';
 
@@ -70,6 +72,30 @@ test('marks need a verified rule for every stage in the set', () => {
     ruleFor([question('cbt1'), question('cbt2')], cbt1, harsher),
     null,
   );
+});
+
+test('an RRB question of unknown stage gets no rule', () => {
+  const unknown = { ...question('cbt2'), sourcePaperId: 'rrb-ntpc-shift1' };
+  const upper = {
+    ...question('cbt2'),
+    sourcePaperId: 'rrb-ntpc-graduate-2025-CBT2-shift1',
+  };
+  assert.equal(ruleFor([unknown], cbt1, cbt2), null);
+  assert.equal(ruleFor([question('cbt1'), unknown], cbt1, cbt2), null);
+  assert.equal(ruleFor([upper], cbt1), null);
+  assert.equal(ruleFor([upper], cbt1, cbt2), cbt2.id);
+  assert.equal(coveringRule({ config: cbt1 }, [unknown]), null);
+});
+
+test('each paper is sent the rule of its own stage', () => {
+  const rules = loadVerifiedRulesFromDisk();
+  for (const stageId of ['cbt-1', 'cbt-2']) {
+    const paper = {
+      exam: { examKey: 'rrb-ntpc-graduate' },
+      sourcePaper: { stageId },
+    };
+    assert.equal(ruleForPaper(rules, paper as never)?.stageId, stageId);
+  }
 });
 
 test('CBT-2 practice shows marks with an exact one-third deduction', () => {
@@ -184,6 +210,21 @@ test(
       where: { id: `${examKey}:cbt2` },
       data: { ruleVersionId: copy(cbt1).id },
     });
+    const page = await store.getExamPage(examKey);
+    assert.equal(
+      page!.sourcePapers.find((s) => s.setSlug === 'cbt2')!.isTimed,
+      false,
+    );
+    const preview = await store.getSetForClient(examKey, 'cbt2');
+    assert.equal(preview!.isTimed, false);
+    assert.equal(preview!.overallDurationSeconds, null);
+    assert.equal(preview!.ruleLabel, null);
+    await db.mockTestSet.deleteMany({
+      where: { examKey, setSlug: { not: 'cbt2' } },
+    });
+    const listed = await store.getCatalogue();
+    assert.equal(listed.find((e) => e.examKey === examKey)!.isTimed, false);
+
     const first = await store.startAttempt({ ...mine, setSlug: 'cbt2' });
     assert.equal(first!.ruleLabel, null);
     const result = await submit('cbt2', first!.attemptId);

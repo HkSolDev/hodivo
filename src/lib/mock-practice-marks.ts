@@ -23,13 +23,13 @@ const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
 
 // RRB stages share section ids, so only the paper id ("...-cbt2-...") tells
 // them apart.
-function stagesOf(questions: readonly { readonly sourcePaperId: string }[]) {
-  const found = questions.flatMap((q) => {
-    const number = /-cbt-?(\d)(?=-|$)/.exec(q.sourcePaperId)?.[1];
-    return number ? [`cbt-${number}`] : [];
-  });
-  return [...new Set(found)];
-}
+const stageOf = (question: { readonly sourcePaperId: string }) => {
+  const number = /-cbt-?(\d)(?=-|$)/i.exec(question.sourcePaperId)?.[1];
+  return number ? `cbt-${number}` : null;
+};
+
+// An RRB paper id that names no stage could be either one, so no rule applies.
+const needsStage = (rule: ExamRuleVersion) => rule.examKey.startsWith('rrb-');
 
 /** A rule may time and score a paper only if verified and of its stage. */
 export function ruleCoversPaper(
@@ -38,8 +38,20 @@ export function ruleCoversPaper(
 ): boolean {
   return (
     rule.verificationStatus === 'verified' &&
-    stagesOf(questions).every((stage) => rule.stageId === stage)
+    questions.every((question) => {
+      const stage = stageOf(question);
+      return stage ? rule.stageId === stage : !needsStage(rule);
+    })
   );
+}
+
+/** A set's stored rule, when it covers the set's questions. */
+export function coveringRule(
+  row: { config: unknown } | null | undefined,
+  questions: readonly { readonly sourcePaperId: string }[],
+): ExamRuleVersion | null {
+  const rule = parseExamRule(row);
+  return rule && ruleCoversPaper(rule, questions) ? rule : null;
 }
 
 const marking = (rule: ExamRuleVersion) =>
@@ -57,7 +69,9 @@ function rulesForStages(
   questions: readonly StoredQuestionRecord[],
 ): readonly ExamRuleVersion[] {
   const verified = rules.filter((r) => r.verificationStatus === 'verified');
-  const perStage = stagesOf(questions).map((stage) =>
+  const stages = questions.map(stageOf);
+  if (verified.some(needsStage) && stages.includes(null)) return [];
+  const perStage = [...new Set(stages.filter(Boolean))].map((stage) =>
     verified.filter((rule) => rule.stageId === stage),
   );
   const [first] = perStage;

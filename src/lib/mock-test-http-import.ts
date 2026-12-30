@@ -1,6 +1,7 @@
 import {
   curatedPaperImportPayload,
   loadVerifiedRulesFromDisk,
+  ruleForPaper,
   type CuratedPaperFixture,
   type CuratedPaperImportPayload,
   type RawExamRuleJson,
@@ -32,17 +33,12 @@ export async function importPapersOverHttp(
   token: string,
   papers: readonly CuratedPaperFixture[],
 ): Promise<unknown[]> {
-  const rulesByExamKey = new Map<string, RawExamRuleJson>();
-  for (const rule of loadVerifiedRulesFromDisk()) {
-    if (!rulesByExamKey.has(rule.examKey)) {
-      rulesByExamKey.set(rule.examKey, rule);
-    }
-  }
+  const rules = loadVerifiedRulesFromDisk();
   const results: unknown[] = [];
   const sentRules = new Set<string>();
   for (const paper of papers) {
     // Sent even with a count-only paper: practice marks need the stored rule.
-    const rule = rulesByExamKey.get(paper.exam.examKey);
+    const rule = ruleForPaper(rules, paper);
     const includeRule = rule !== undefined && !sentRules.has(rule.id);
     if (includeRule) sentRules.add(rule.id);
     const response = await fetch(`${baseUrl}/api/admin/import-mock-tests`, {

@@ -10,22 +10,24 @@ import {
 } from '../mock-tests.js';
 import { examMetadata, paperMetadata } from './metadata.js';
 import {
+  inSetOrder,
   questionMetadata,
   resolveQuestionPool,
   uniqueQuestionIds,
 } from './questions.js';
 import {
-  parseExamRule,
   formatRuleMarkingLabel,
   formatRulePreviewNote,
   readSetRule,
 } from './rules.js';
+import { coveringRule } from '../mock-practice-marks.js';
 import { practiceTitle } from './attempts.js';
 
 export function catalogueQueries(database: PrismaClient) {
   return {
     async getCatalogue(): Promise<MockTestExamCatalogueItem[]> {
       const sets = await database.mockTestSet.findMany({
+        include: { ruleVersion: { select: { config: true } } },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
       if (sets.length === 0) return [];
@@ -42,10 +44,10 @@ export function catalogueQueries(database: PrismaClient) {
         allUniqueIds.length > 0
           ? await database.mockQuestion.findMany({
               where: { id: { in: allUniqueIds } },
-              select: { id: true },
+              select: { id: true, sourcePaperId: true },
             })
           : [];
-      const existingIds = new Set(existingRows.map((row) => row.id));
+      const rowById = new Map(existingRows.map((row) => [row.id, row]));
 
       const items: MockTestExamCatalogueItem[] = [];
       for (const [examKey, examSets] of byExam.entries()) {
@@ -53,7 +55,7 @@ export function catalogueQueries(database: PrismaClient) {
         const availableIds = new Set<string>();
         for (const s of examSets) {
           for (const id of s.questionIds as string[]) {
-            if (existingIds.has(id)) {
+            if (rowById.has(id)) {
               availableIds.add(id);
             }
           }
@@ -79,7 +81,12 @@ export function catalogueQueries(database: PrismaClient) {
           setCount: examSets.length,
           verificationStatus: meta.verificationStatus,
           isTimed: examSets.some(
-            (s) => !s.isCountOnly && Boolean(s.ruleVersionId),
+            (s) =>
+              !s.isCountOnly &&
+              coveringRule(
+                s.ruleVersion,
+                inSetOrder(s.questionIds as string[], existingRows),
+              ) !== null,
           ),
         });
       }
@@ -101,22 +108,22 @@ export function catalogueQueries(database: PrismaClient) {
         id: { in: allIds },
       });
       if (orderedQuestions.length === 0) return null;
-      const availableIds = new Set(orderedQuestions.map((q) => q.id));
-
       const sourcePapers: MockTestSourcePaperSummary[] = sets
         .map((s) => {
-          const ids = (s.questionIds as string[]).filter((id) =>
-            availableIds.has(id),
+          const questions = inSetOrder(
+            s.questionIds as string[],
+            orderedQuestions,
           );
-
-          const rule = !s.isCountOnly ? parseExamRule(s.ruleVersion) : null;
+          const rule = !s.isCountOnly
+            ? coveringRule(s.ruleVersion, questions)
+            : null;
           return {
             id: s.id,
             setSlug: s.setSlug,
             title: s.title,
             seoTitle: s.seoTitle ?? null,
             ...paperMetadata(s.examKey, s.setSlug),
-            questionCount: ids.length,
+            questionCount: questions.length,
             isTimed: Boolean(rule),
             durationSeconds: rule?.overallDurationSeconds ?? null,
             ruleLabel: rule?.version ?? null,
@@ -155,7 +162,7 @@ export function catalogueQueries(database: PrismaClient) {
       const ruleRow = resolved.isTimedSet
         ? await readSetRule(database, baseSet.ruleVersionId)
         : null;
-      const rule = parseExamRule(ruleRow);
+      const rule = coveringRule(ruleRow, questions);
 
       let kind: MockTestSetSummary['kind'] = 'source-paper';
       let title = baseSet.title;
