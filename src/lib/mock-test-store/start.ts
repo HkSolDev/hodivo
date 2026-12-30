@@ -91,7 +91,7 @@ export function attemptStarts(
         : null;
 
       const targetQuestionIds = orderedQuestions.map((q) => q.id);
-      const ruleRow =
+      const setRule =
         !setup && resolved.isTimedSet
           ? await readSetRule(database, resolved.baseSet.ruleVersionId)
           : null;
@@ -99,7 +99,8 @@ export function attemptStarts(
       const { rule, groupWindows, deadlineAtMs, overallDurationSeconds } =
         attemptTiming({
           createdAt: new Date(startedAtMs),
-          ruleVersion: ruleRow,
+          ruleVersion: setRule,
+          questionSnapshots: orderedQuestions,
           priorAttemptId: null,
           durationSeconds,
         });

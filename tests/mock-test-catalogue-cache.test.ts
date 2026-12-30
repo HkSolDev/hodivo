@@ -194,7 +194,7 @@ test('the public setup contains only counts and labels for the selected pool', a
         id: { in: ['q1', 'q2', 'q3', 'q4'] },
         section: 'quantitative-aptitude',
       },
-      select: { id: true, section: true, topic: true },
+      select: { id: true, sourcePaperId: true, section: true, topic: true },
     },
   ]);
 });
@@ -252,7 +252,7 @@ test('the setup fetch revalidates public data after a minute without forwarding 
   );
 });
 
-test('getExamPage selects only id, section, and topic (omitting heavy prompt/options/explanation)', async () => {
+test('getExamPage selects only id, paper id, section, and topic (omitting heavy prompt/options/explanation)', async () => {
   const { db, calls } = createQueryRecordingPrisma();
   const store = createMockTestDbAttemptStore(db);
 
@@ -266,6 +266,7 @@ test('getExamPage selects only id, section, and topic (omitting heavy prompt/opt
   };
   assert.deepEqual(queryArgs.select, {
     id: true,
+    sourcePaperId: true,
     section: true,
     topic: true,
   });
@@ -325,7 +326,7 @@ test('getCatalogue avoids per-exam mockQuestion.count loops and selects only que
   assert.deepEqual(
     (calls.mockQuestionFindMany[0] as { select?: Record<string, boolean> })
       .select,
-    { id: true },
+    { id: true, sourcePaperId: true },
   );
 });
 

@@ -6,7 +6,7 @@ import { prisma, prismaRead } from '../src/db.js';
 import {
   adArtworkPrefix,
   readAdDraftArtwork,
-  removeAdDraftRevision,
+  removeAdArtworkRevision,
   writeAdArtwork,
 } from '../src/lib/ad-artwork.js';
 import { decodeJpegDataUrl, parseAdDraft } from '../src/lib/ad-draft.js';
@@ -113,7 +113,7 @@ test('rejects invalid destinations, sizes, and mismatched artwork', () => {
   }
 });
 
-test('removeAdDraftRevision deletes only the targeted revision and rejects invalid UUID', async (t) => {
+test('removeAdArtworkRevision deletes only the targeted revision and rejects invalid UUID', async (t) => {
   withEnv(t, { NODE_ENV: 'development', HODIVO_LOCAL_AUTH: '1' });
   const owner = 'user-rev-local';
   const draftId = '11111111-1111-4111-8111-111111111111';
@@ -121,23 +121,23 @@ test('removeAdDraftRevision deletes only the targeted revision and rejects inval
   const rev2 = '33333333-3333-4333-8333-333333333333';
 
   await assert.rejects(
-    () => removeAdDraftRevision(owner, draftId, 'not-a-uuid'),
+    () => removeAdArtworkRevision('draft', owner, draftId, 'not-a-uuid'),
     /Invalid artwork revision\./,
   );
 
   await writeAdArtwork('draft', owner, draftId, rev1, '{"tall":"one"}');
   await writeAdArtwork('draft', owner, draftId, rev2, '{"tall":"two"}');
 
-  await removeAdDraftRevision(owner, draftId, rev1);
+  await removeAdArtworkRevision('draft', owner, draftId, rev1);
   assert.equal(
     await readAdDraftArtwork(owner, draftId, rev2),
     '{"tall":"two"}',
   );
   await assert.rejects(() => readAdDraftArtwork(owner, draftId, rev1));
-  await removeAdDraftRevision(owner, draftId, rev2);
+  await removeAdArtworkRevision('draft', owner, draftId, rev2);
 });
 
-test('removeAdDraftRevision in R2 mode deletes only the targeted key and ignores 404', async (t) => {
+test('removeAdArtworkRevision in R2 mode deletes only the targeted key and ignores 404', async (t) => {
   withEnv(t, {
     NODE_ENV: 'production',
     AD_DRAFTS_ENABLED: '1',
@@ -166,13 +166,13 @@ test('removeAdDraftRevision in R2 mode deletes only the targeted key and ignores
     return new Response(null, { status: 500 });
   }) as typeof fetch);
 
-  await removeAdDraftRevision(owner, draftId, rev1);
+  await removeAdArtworkRevision('draft', owner, draftId, rev1);
   assert.deepEqual(deletedUrls, [prefix + rev1]);
   assert.equal(store.has(prefix + rev1), false);
   assert.equal(store.has(prefix + rev2), true);
 
   // Removing a missing revision (404) does not throw.
-  await removeAdDraftRevision(owner, draftId, rev1);
+  await removeAdArtworkRevision('draft', owner, draftId, rev1);
 });
 
 test('persistAdDraft throws when fetching upload.url returns non-ok', async (t) => {

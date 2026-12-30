@@ -296,12 +296,21 @@ export interface ExamRuleVersion {
   readonly blankAwardScaled: number;
 }
 
+/** Zero or partial section quotas cannot fill the declared paper. */
+export function quotasFillPaper(rule: {
+  readonly sections: readonly { readonly questionQuota: number }[];
+  readonly totalQuestions?: number;
+}): boolean {
+  const total = rule.sections.reduce((sum, s) => sum + s.questionQuota, 0);
+  return total > 0 && total >= (rule.totalQuestions ?? 0);
+}
+
 export function canEnableTimedMock(
   rule: ExamRuleVersion,
   availableBySection: Readonly<Record<string, number>>,
 ): boolean {
   if (rule.verificationStatus !== 'verified') return false;
-  if (rule.sections.length === 0) return false;
+  if (!quotasFillPaper(rule)) return false;
   return rule.sections.every(
     (section) =>
       (availableBySection[section.sectionId] ?? 0) >= section.questionQuota,

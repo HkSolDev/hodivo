@@ -146,10 +146,11 @@ export async function questionMetadata(
 ) {
   const rows = await database.mockQuestion.findMany({
     where,
-    select: { id: true, section: true, topic: true },
+    select: { id: true, sourcePaperId: true, section: true, topic: true },
   });
   return inSetOrder(where.id.in, rows).map((row) => ({
     id: row.id,
+    sourcePaperId: row.sourcePaperId,
     sectionId: row.section,
     topicId: row.topic,
   }));

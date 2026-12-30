@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 import type { Prisma, PrismaClient } from '../../generated/prisma/index.js';
 import {
@@ -20,7 +19,21 @@ import {
   type AnswerMatchMode,
   type MockQuestionType,
 } from './mock-tests.js';
+import {
+  ensureExamRule,
+  isNonNegativeSafeInteger,
+  isPlainObject,
+  isWeightedRule,
+  MockTestImportValidationError,
+  runRuleTransaction,
+  type RawExamRuleJson,
+} from './mock-test-rule-store.js';
 import { recordMockTestSetSyncOutbox } from './sync-outbox.js';
+
+export {
+  MockTestImportValidationError,
+  type RawExamRuleJson,
+} from './mock-test-rule-store.js';
 
 export interface MockTestImportSummary {
   ruleId: string;
@@ -94,19 +107,6 @@ export interface MultiPaperImportSummary {
   }[];
 }
 
-export interface RawExamRuleJson {
-  id: string;
-  examKey: string;
-  stageId: string;
-  paperTypeId: string;
-  version: string;
-  coveredCycles: number[];
-  verificationStatus: string;
-  sources?: unknown[];
-  sections?: unknown[];
-  [key: string]: unknown;
-}
-
 export interface CuratedPaperImportPayload {
   rule?: RawExamRuleJson;
   paper: CuratedPaperFixture;
@@ -128,13 +128,6 @@ const VALID_ANSWER_SOURCES = new Set([
   'official_provisional',
   'official_final',
 ]);
-
-export class MockTestImportValidationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'MockTestImportValidationError';
-  }
-}
 
 type PrismaTx = Prisma.TransactionClient;
 
@@ -189,10 +182,6 @@ export function loadVerifiedSscRuleFromDisk(): RawExamRuleJson {
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
-}
-
-function isNonNegativeSafeInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
 function isValidQuestionType(value: unknown): value is MockQuestionType {
@@ -357,65 +346,6 @@ function validateQuestionList(
   }
 }
 
-// totalQuestions only sets practice pace (read from the rule files), so rows
-// stored before it existed still match.
-function scoringConfig(config: Record<string, unknown>) {
-  return { ...config, totalQuestions: undefined };
-}
-
-async function ensureExamRule(
-  tx: PrismaTx,
-  rule: RawExamRuleJson,
-): Promise<void> {
-  const existingRule = await tx.examRuleVersion.findUnique({
-    where: { id: rule.id },
-    select: { id: true, config: true },
-  });
-  if (existingRule) {
-    const stored = existingRule.config;
-    if (
-      isPlainObject(stored) &&
-      (stored.questionWeights !== undefined ||
-        rule.questionWeights !== undefined ||
-        stored.questionWeightRanges !== undefined ||
-        rule.questionWeightRanges !== undefined ||
-        stored.multiSelectIncorrectPenaltyScaled !== undefined ||
-        rule.multiSelectIncorrectPenaltyScaled !== undefined ||
-        stored.natIncorrectPenaltyScaled !== undefined ||
-        rule.natIncorrectPenaltyScaled !== undefined) &&
-      !isDeepStrictEqual(scoringConfig(stored), scoringConfig(rule))
-    ) {
-      throw new MockTestImportValidationError(
-        'Scoring rule versions are immutable. Use a new rule ID.',
-      );
-    }
-    return;
-  }
-
-  const scope = {
-    examKey: rule.examKey,
-    tierSlug: rule.stageId,
-    paperSlug: rule.paperTypeId,
-  };
-  const latest = await tx.examRuleVersion.findFirst({
-    where: scope,
-    orderBy: { version: 'desc' },
-    select: { version: true },
-  });
-  await tx.examRuleVersion.create({
-    data: {
-      id: rule.id,
-      ...scope,
-      version: (latest?.version ?? 0) + 1,
-      coveredCycles: rule.coveredCycles,
-      verificationStatus: rule.verificationStatus,
-      officialSources: (rule.sources ?? []) as Prisma.InputJsonValue,
-      config: rule as unknown as Prisma.InputJsonValue,
-      isPublished: rule.verificationStatus === 'verified',
-    },
-  });
-}
-
 async function upsertMockQuestion(
   tx: PrismaTx,
   question: {
@@ -571,7 +501,8 @@ export async function importMockTestsV0(
   const questionIds = fixture.questions.map((question) => question.id);
   validateQuestionList(questionIds, fixture.questions, `${examKey}/${setSlug}`);
 
-  await database.$transaction(
+  await runRuleTransaction(
+    database,
     async (tx) => {
       await ensureExamRule(tx, rule);
       for (const question of fixture.questions) {
@@ -595,6 +526,44 @@ export async function importMockTestsV0(
   };
 }
 
+/** The checked-in rule for the paper's exam and stage. */
+export function ruleForPaper(
+  rules: readonly RawExamRuleJson[],
+  paper: CuratedPaperFixture,
+): RawExamRuleJson | undefined {
+  return rules.find(
+    (rule) =>
+      rule.examKey === paper.exam.examKey &&
+      rule.stageId === paper.sourcePaper.stageId,
+  );
+}
+
+/**
+ * Rule-bound only when the exam's rule covers this sitting and every answer is
+ * official; otherwise count-only. Shared by the database and HTTP importers.
+ */
+export function curatedPaperImportPayload(
+  rule: RawExamRuleJson | undefined,
+  paper: CuratedPaperFixture,
+  // The HTTP importer keeps older SSC CGL sittings timed under the newest
+  // unweighted rule. A weighted rule must always match the sitting.
+  { unweightedBindsAnySitting = false } = {},
+): CuratedPaperImportPayload {
+  const ruleBound =
+    rule !== undefined &&
+    paper.questions.length > 0 &&
+    paper.questions.every((q) => q.answerSource === 'official_final') &&
+    ((unweightedBindsAnySitting && !isWeightedRule(rule)) ||
+      (rule.stageId === paper.sourcePaper.stageId &&
+        (!isWeightedRule(rule) ||
+          rule.paperTypeId === paper.sourcePaper.paperTypeId) &&
+        Array.isArray(rule.coveredCycles) &&
+        rule.coveredCycles.includes(paper.sourcePaper.examCycleYear)));
+  return ruleBound
+    ? { paper, mode: 'rule-bound', ruleVersionId: rule.id }
+    : { paper, mode: 'count-only' };
+}
+
 /**
  * Idempotently imports curated paper fixtures (all or filtered by `paperIds`)
  * one paper transaction at a time into PostgreSQL.
@@ -606,12 +575,6 @@ export async function importMockTestPapers(
   const rules = loadVerifiedRulesFromDisk();
   const sscRule =
     rules.find((r) => r.examKey === 'ssc-cgl') ?? loadVerifiedSscRuleFromDisk();
-  const rulesByExamKey = new Map<string, RawExamRuleJson>();
-  for (const rule of rules) {
-    if (!rulesByExamKey.has(rule.examKey)) {
-      rulesByExamKey.set(rule.examKey, rule);
-    }
-  }
   const allFixtures = loadCuratedPaperFixtures(options?.papersDir);
 
   let selected = allFixtures;
@@ -637,7 +600,8 @@ export async function importMockTestPapers(
   }
 
   // Ensure shared rules exist before per-paper transactions.
-  await database.$transaction(
+  await runRuleTransaction(
+    database,
     async (tx) => {
       const toEnsure = rules.length > 0 ? rules : [sscRule];
       for (const rule of toEnsure) {
@@ -651,32 +615,9 @@ export async function importMockTestPapers(
   let importedQuestions = 0;
 
   for (const fixture of selected) {
-    const matchingRule = rulesByExamKey.get(fixture.exam.examKey);
-    const isWeightedRule =
-      matchingRule !== undefined &&
-      (matchingRule.questionWeights !== undefined ||
-        matchingRule.questionWeightRanges !== undefined);
-    const ruleMatchesSitting =
-      Boolean(matchingRule) &&
-      matchingRule?.stageId === fixture.sourcePaper.stageId &&
-      (!isWeightedRule ||
-        matchingRule?.paperTypeId === fixture.sourcePaper.paperTypeId);
-    const ruleCoversCycle =
-      ruleMatchesSitting &&
-      Array.isArray(matchingRule?.coveredCycles) &&
-      matchingRule.coveredCycles.includes(fixture.sourcePaper.examCycleYear);
-    const allOfficialFinal =
-      fixture.questions.length > 0 &&
-      fixture.questions.every((q) => q.answerSource === 'official_final');
     const result = await importCuratedPaperPayload(
       database,
-      matchingRule && ruleCoversCycle && allOfficialFinal
-        ? {
-            paper: fixture,
-            mode: 'rule-bound',
-            ruleVersionId: matchingRule.id,
-          }
-        : { paper: fixture, mode: 'count-only' },
+      curatedPaperImportPayload(ruleForPaper(rules, fixture), fixture),
     );
 
     importedQuestions += fixture.questions.length;
@@ -700,10 +641,6 @@ function validateSetSlug(slug: string) {
     throw new MockTestImportValidationError(
       `The setSlug "${slug}" is reserved.`,
     );
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
 export function validateCuratedPaperImportPayload(
@@ -980,18 +917,19 @@ export async function importCuratedPaperPayload(
     );
   }
 
-  const setId = await database.$transaction(
+  const setId = await runRuleTransaction(
+    database,
     async (tx) => {
-      if (targetRuleId) {
-        if (
-          payload.rule?.examKey !== undefined &&
-          payload.rule.examKey !== paper.exam.examKey
-        ) {
+      // Stored even for a count-only paper: practice is marked by this rule.
+      if (payload.rule) {
+        if (payload.rule.examKey !== paper.exam.examKey) {
           throw new MockTestImportValidationError(
             'The rule must belong to the same exam as the paper.',
           );
         }
-        if (payload.rule) await ensureExamRule(tx, payload.rule);
+        await ensureExamRule(tx, payload.rule);
+      }
+      if (targetRuleId) {
         const rule = await tx.examRuleVersion.findUnique({
           where: { id: targetRuleId },
           select: { examKey: true, config: true },
@@ -1002,6 +940,15 @@ export async function importCuratedPaperPayload(
           );
         }
         const config = rule.config;
+        if (
+          !isPlainObject(config) ||
+          config.verificationStatus !== 'verified' ||
+          config.stageId !== paper.sourcePaper.stageId
+        ) {
+          throw new MockTestImportValidationError(
+            'The rule must be verified and match the paper stage.',
+          );
+        }
         if (
           isPlainObject(config) &&
           config.multiSelectIncorrectPenaltyScaled !== undefined &&

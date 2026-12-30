@@ -1365,3 +1365,23 @@ test('rejects invalid NAT drafts before R2 upload', async (t) => {
   assert.equal(r2.putCalls.length, 0);
   assert.equal(r2.headCalls.length, 0);
 });
+
+test('the payload carries the checked-in rule of the paper stage', async (t) => {
+  const inputPath = path.join(createTempFixtureDir(t), 'cropped.json');
+  const raw = buildCroppedJson() as {
+    exam: { examKey: string };
+    sourcePaper: { stageId: string };
+    questions: { options: { text: string }[] }[];
+  };
+  raw.questions[0]!.options[0]!.text = 'A square wave';
+  raw.exam.examKey = 'rrb-ntpc-graduate';
+  raw.sourcePaper.stageId = 'cbt-2';
+  fs.writeFileSync(inputPath, JSON.stringify(raw));
+  const { payload } = await processCroppedPaper({
+    inputPath,
+    dryRun: true,
+    env: {},
+  });
+  assert.equal(payload.mode, 'count-only');
+  assert.equal(payload.rule?.id, 'rrb-ntpc-graduate-cbt-2-2025-v1');
+});
