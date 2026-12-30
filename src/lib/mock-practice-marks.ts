@@ -25,6 +25,21 @@ type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
   readonly sourceQuestionNumber?: number;
 };
 
+// A number-weighted rule names only the broad blocks (GATE: aptitude and the
+// discipline), while questions carry their subject. Unnamed subjects belong to
+// the largest block; the number check below still applies to them.
+function ruleSectionId(rule: ExamRuleVersion, sectionId: string): string {
+  if (
+    !rule.questionWeightRanges ||
+    rule.sections.some((section) => section.sectionId === sectionId)
+  )
+    return sectionId;
+  const [largest] = [...rule.sections].sort(
+    (a, b) => b.questionQuota - a.questionQuota,
+  );
+  return largest?.sectionId ?? sectionId;
+}
+
 function fitsRule(
   questions: readonly NumberedQuestion[],
   rule: ExamRuleVersion,
@@ -38,7 +53,7 @@ function fitsRule(
     next += section.questionQuota;
   }
   return questions.every((question) => {
-    const block = blocks.get(question.sectionId);
+    const block = blocks.get(ruleSectionId(rule, question.sectionId));
     if (!block) return false;
     if (rule.questionWeights) return question.id in rule.questionWeights;
     if (!rule.questionWeightRanges) return true;
@@ -68,7 +83,9 @@ export function practiceMarks(
     // miss a few questions, so half of every section counts as whole.
     const wholePaper = rule.sections.every(
       (section) =>
-        questions.filter((q) => q.sectionId === section.sectionId).length >=
+        questions.filter(
+          (q) => ruleSectionId(rule, q.sectionId) === section.sectionId,
+        ).length >=
         section.questionQuota / 2,
     );
     const sections = wholePaper

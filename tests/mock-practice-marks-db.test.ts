@@ -5,6 +5,7 @@ import { PrismaClient } from '../generated/prisma/index.js';
 import { createMockTestDbAttemptStore } from '../src/lib/mock-test-db-attempts';
 import {
   importCuratedPaperPayload,
+  loadCuratedPaperFixtures,
   loadVerifiedRulesFromDisk,
   type CuratedPaperQuestion,
 } from '../src/lib/mock-test-importer';
@@ -239,3 +240,80 @@ for (const file of loadVerifiedRulesFromDisk()) {
     },
   );
 }
+
+// The real GATE paper: subject sectionIds that the rule does not name.
+test('GATE EE 2024: subject practice gets marks', { skip }, async () => {
+  const db = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+  });
+  const fixture = loadCuratedPaperFixtures().find(
+    (p) => p.exam.examKey === 'gate-ee' && p.sourcePaper.setSlug === '2024',
+  )!;
+  const id = 'gate-subject-dbtest';
+  const rename = (value: string) => `${id}-${value}`;
+  const questions = fixture.questions.map((q) => ({
+    ...q,
+    id: rename(q.id),
+    sourcePaperId: id,
+  }));
+  const rule = loadVerifiedRulesFromDisk().find(
+    (r) => r.examKey === 'gate-ee',
+  )!;
+  const mine = { ownerToken: rename('owner'), examKey: id };
+  const store = createMockTestDbAttemptStore(db);
+  try {
+    await importCuratedPaperPayload(db, {
+      mode: 'count-only',
+      paper: {
+        exam: { ...fixture.exam, examKey: id, groupId: id },
+        sourcePaper: { ...fixture.sourcePaper, sourcePaperId: id, setSlug: id },
+        questionIds: questions.map((q) => q.id),
+        questions,
+      },
+    });
+    await db.examRuleVersion.create({
+      data: {
+        id: rename('rule'),
+        examKey: id,
+        tierSlug: rule.stageId,
+        paperSlug: rule.paperTypeId,
+        version: 1,
+        coveredCycles: [...rule.coveredCycles],
+        verificationStatus: 'verified',
+        officialSources: [],
+        config: { ...rule, id: rename('rule') },
+      },
+    });
+    const setup = {
+      sections: ['general-aptitude', 'power-systems'],
+      count: 'all' as const,
+      time: 'none' as const,
+    };
+    const started = await store.startAttempt({
+      ...mine,
+      setSlug: PRACTICE_SLUG,
+      setup,
+    });
+    assert.ok(started);
+    const result = await store.submitAttempt({
+      ...mine,
+      setSlug: PRACTICE_SLUG,
+      attemptId: started.attemptId,
+      answers: {},
+    });
+    assert.equal(result?.marksBasis, 'practice');
+    assert.ok(Number(result.maxMarksScaled) > 0);
+    assert.deepEqual(
+      result.sectionScores?.map((s) => s.sectionId).sort(),
+      setup.sections,
+    );
+  } finally {
+    await db.mockTestAttempt.deleteMany({
+      where: { ownerToken: mine.ownerToken },
+    });
+    await db.mockTestSet.deleteMany({ where: { setSlug: id } });
+    await db.mockQuestion.deleteMany({ where: { sourcePaperId: id } });
+    await db.examRuleVersion.deleteMany({ where: { id: rename('rule') } });
+    await db.$disconnect();
+  }
+});

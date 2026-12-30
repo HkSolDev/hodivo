@@ -395,3 +395,19 @@ fallback below (do not switch to Document AI or ad-hoc parsers unless approved).
   ```
 - **Reporting:** Always report local verification separately from live or
   production checks.
+
+### Mistakes not to repeat
+
+- [ ] Keep the paper's own question numbers. Marks depend on them.
+- [ ] Answers match the official or trusted key exactly. Never solve a question
+      to override the key.
+- [ ] No lost text: referenced statements, blanks, currency signs, braces and
+      maths grouping are all there.
+- [ ] A question with several correct answers is not single-choice.
+- [ ] Every question has a section and a topic, using names that already exist.
+- [ ] One clean figure each, not duplicated or repeated in the question text,
+      with full alt text and no third-party marks.
+- [ ] No scratch IDs or test titles at upload. Replacing a live paper needs new
+      question IDs, so "retry mistakes" does not mix old and new.
+- [ ] Before upload, a second model compares every question, and marks compute
+      on the built paper (not `null`).

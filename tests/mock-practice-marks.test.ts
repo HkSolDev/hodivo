@@ -143,3 +143,27 @@ test('only a mostly complete paper keeps qualifying sections apart', () => {
     6,
   );
 });
+
+test('subject sections share the block of the largest section', () => {
+  const ga = question(1, 'general-aptitude');
+  const maths = question(11, 'engineering-mathematics');
+  const power = question(36, 'power-systems');
+  const marks = practiceMarks(
+    [ga, maths, power],
+    { q1: 'a', q11: 'a', q36: 'a' },
+    rows(gateRule),
+  );
+  assert.equal(marks?.overallMarksScaled, 3 + 3 + 6);
+  assert.deepEqual(
+    marks?.sectionScores.map((s) => s.sectionId),
+    ['general-aptitude', 'engineering-mathematics', 'power-systems'],
+  );
+  // A subject numbered in the aptitude block means the paper was renumbered.
+  assert.equal(
+    practiceMarks([question(2, 'power-systems')], {}, rows(gateRule)),
+    null,
+  );
+  // Rules without number-based weights keep strict section names.
+  const flat = { ...gateRule, questionWeightRanges: undefined };
+  assert.equal(practiceMarks([maths], {}, rows(flat)), null);
+});
