@@ -31,6 +31,28 @@ Every brief and review asks for: reuse first, DRY, the fewest clear lines, one
 job per file, and folders where a thing is easy to find. A one-line fix needs no
 separate implementer.
 
+### Code rules for every teammate
+
+Whoever assigns work puts "follow the code rules in `AGENTS.md`" in the brief,
+and the reviewer checks each one.
+
+1. **DRY:** search first and reuse what exists. One rule or calculation lives in
+   one place. Do not invent what the platform, standard library or an installed
+   dependency already does.
+2. **Ponytail (simplest thing that works):** no code for needs we do not have,
+   no abstraction with one user, the smallest clear diff, delete what is dead.
+3. **Comments:** explain only the why that the code cannot show: a decision, a
+   limit, a workaround.
+4. **Docs:** in the same pull request, record in the area's doc what changed,
+   why it was done that way, and what is still missing.
+5. **Efficient as well as clean:** pick a suitable algorithm and data structure.
+   No database query or request inside a loop, filter and limit in the database,
+   and do not send or render what nobody sees. Measure before adding caches or
+   other machinery.
+6. **Learn from the best:** for a new feature or screen, see how strong products
+   and open-source projects do it. Take the ideas, not their code, and record
+   what was borrowed.
+
 ## Multi-agent coordination
 
 Before coordinated agent work, read `docs/AGENT_CONTRACT_PROTOCOL.md` and the
