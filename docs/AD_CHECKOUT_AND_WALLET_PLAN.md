@@ -247,12 +247,29 @@ Approve Plan A for shipment after focused tests, lint, typecheck, and the end-to
 
 These override the steps below where they differ.
 
-- **No refunds.** Credit can only be spent on Hodivo ads. Pausing or deleting an ad returns its unused budget to the balance, not to the bank. Say so before payment and in the terms.
-- **B1 no longer blocks the build.** The owner accepts this while Hodivo is small. Open risks: GST still applies, a bank or Razorpay dispute can still take money back, and the RBI closed-system position is unconfirmed.
+- **Refunds are manual.** Pausing or deleting an ad returns unused budget to the balance, never automatically to the bank. An advertiser can ask through the contact page.
+- **B1 no longer blocks the build.** Open risks: GST still applies, a dispute can take money back, and the RBI closed-system position is unconfirmed.
+- **One balance, a budget per ad.** Unused budget can be moved from one ad to another through the balance.
 - **The balance never goes below zero**, and one payment is never credited twice.
-- **A funded campaign runs immediately**, with no review.
-- **Low balance:** remind the advertiser to add money. Automatic refill comes later, as it needs a payment mandate.
-- **Still open:** a separate budget per ad (recommended) or one balance shared by all ads.
+- **A funded campaign runs immediately.**
+- **Automatic refill is wanted** (recurring payment), after manual top-up works.
+
+### Proposed schema (awaiting owner approval)
+
+| Model                           | Change                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AdWallet` (new)                | `authUserId` key, `balancePaise` with a database check `>= 0`                                                                                                |
+| `AdWalletEntry` (new)           | Append-only: kind (top-up, allocate, release, refund, adjustment), signed `amountPaise`, optional `campaignId`, unique `idempotencyKey`, `balanceAfterPaise` |
+| `AdCampaign`                    | `fundedPaise` means allocated budget; check `spentPaise <= fundedPaise`; add `artworkRemovedAt`                                                              |
+| `AdCampaignPaymentOrder`        | `campaignId` optional; add `authUserId` and purpose (campaign or top-up)                                                                                     |
+| `AdPaymentMandate` (new, later) | Provider customer and token, status, limit, refill threshold and amount                                                                                      |
+
+- Pause and release can happen in one locked transaction: `recordAdDeliveryEvent` already rejects charges for a campaign that is not active.
+- Write tests first for: double credit, concurrent allocation, negative balance, release twice, refund.
+
+### Image cleanup (proposed)
+
+A daily job: remove drafts untouched for 7 days (today this runs only when the owner lists drafts), and remove campaign images 10 days after a pause or delete. A resumed ad without its image must ask for a new one.
 
 ### B1. Approve the legal, tax, and operating model
 
