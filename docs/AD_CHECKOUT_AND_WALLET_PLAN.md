@@ -514,11 +514,12 @@ Built, not yet deployed. Shown only while `GET /api/ad-wallet` answers; with the
 
 ### Payment receipt email (2026-12-30)
 
-Each captured payment sends one email from `contact@hodivo.app` through Brevo: an ad payment links to that ad, a wallet top-up (or a late payment that went to the balance) links to My ads. Code: `src/lib/ads/payment-email.ts`, using the sender and the designed layout the job alerts already use.
+Each captured payment sends one email from `contact@hodivo.app`: an ad payment links to that ad, a wallet top-up (or a late payment that went to the balance) links to My ads. Code: `src/lib/ads/payment-email.ts`, using the sender and the designed layout the job alerts already use.
 
 - Sent by the one call that records the money, after its transaction commits, so confirm, recovery and the webhook together send it once.
 - The payment request does not wait for it, and a failed email never fails a payment.
-- Needs `BREVO_API_KEY` for `aptus-api`, in the server's `.env.ec2` and compose file. Without it the failure is logged (`ad_payment_email_failed`) and nothing is sent.
+- Sent through Resend first, then Brevo, then Mailtrap. The next one is tried only when a key is missing or a quota is used up, not after other errors, so one receipt is never sent twice. Resend's 100 a day is shared with the job alerts. Mailtrap has not verified `hodivo.app` yet, so it cannot send until that is done.
+- Needs `RESEND_API_KEY`, `BREVO_API_KEY` or `MAILTRAP_API_TOKEN` for `aptus-api`, in the server's `.env.ec2` and compose file. Without one the failure is logged (`ad_payment_email_failed`) and nothing is sent.
 - Still missing: no retry. A failed send, or a restart right after the payment, loses that email. Nothing is sent when an ad is funded from the balance, paused or finished.
 
 ### B1. Approve the legal, tax, and operating model

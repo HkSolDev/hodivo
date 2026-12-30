@@ -2,7 +2,7 @@ import { prisma } from '../../db.js';
 import { renderHodivoNotificationEmail } from '../notification-email-template.js';
 import { sendDeliveryWithFallback } from '../notification-provider.js';
 
-// Brevo from contact@, so a reply reaches us and the job alerts keep their quota.
+// From contact@, so a reply reaches us.
 const FROM = 'Hodivo <contact@hodivo.app>';
 const MY_ADS_URL = 'https://hodivo.app/advertise/my-ads';
 
@@ -85,7 +85,6 @@ export async function sendPaymentEmail(receipt: Receipt) {
         ...receiptEmail(receipt),
       },
       env: process.env,
-      order: ['brevo'],
     });
     if (!result.ok) failed(result.reason);
   } catch (error) {
