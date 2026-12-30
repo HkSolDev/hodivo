@@ -1,6 +1,6 @@
 import { prisma, prismaRead } from '../db.js';
 import { parseAdDraft } from './ad-draft.js';
-import { readAdCampaignArtwork } from './ad-artwork.js';
+import { campaignArtworkFile, readAdCampaignArtwork } from './ad-artwork.js';
 import {
   issueAdDelivery,
   recordAdDeliveryEvent,
@@ -54,7 +54,11 @@ export async function placePilotAd(campaignId: string, placement: string) {
   if (hasArtwork) {
     try {
       artwork = JSON.parse(
-        await readAdCampaignArtwork(campaign.authUserId, campaignId),
+        await readAdCampaignArtwork(
+          campaign.authUserId,
+          campaignId,
+          campaignArtworkFile(creative),
+        ),
       );
     } catch {
       return null;

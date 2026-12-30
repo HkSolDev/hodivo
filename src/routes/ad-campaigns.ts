@@ -30,6 +30,10 @@ import {
   razorpayLivePilot,
 } from '../lib/razorpay-test.js';
 import { isAdWalletEnabled } from '../lib/ads/campaign-funds.js';
+import {
+  applyDraftToCampaign,
+  parseCampaignEdit,
+} from '../lib/ads/campaign-edit.js';
 import { setOwnedCampaignBudget } from '../lib/ads/campaign-wallet-budget.js';
 import { paymentGateway } from '../lib/ads/payment-order.js';
 import { parseMoneyRequest } from '../lib/ads/wallet-request.js';
@@ -339,6 +343,39 @@ export function registerAdCampaignRoutes(
             .send({ error: 'This campaign cannot be resumed.' });
         },
       ),
+  );
+
+  app.post<{ Params: { id: string } }>(
+    '/api/ad-campaigns/:id/creative',
+    stateRouteOptions,
+    (request, reply) => {
+      if (!isLocalAdvertiserEnabled() && !livePilot?.checkoutEnabled)
+        return reply
+          .code(503)
+          .send({ error: 'Campaign setup is unavailable.' });
+      const draftId = parseCampaignEdit(request.body);
+      if (!draftId)
+        return reply.code(400).send({ error: 'Choose a valid draft.' });
+      return handleOwnerStateChange(
+        request.authUserId,
+        request.params.id,
+        request.log,
+        reply,
+        (ownerId, id) => applyDraftToCampaign(ownerId, id, draftId),
+        (result) => {
+          if (result.ok) return reply.code(200).send(result.campaign);
+          if (result.reason === 'not_found')
+            return reply.code(404).send({ error: 'Campaign unavailable.' });
+          if (result.reason === 'draft_unavailable')
+            return reply
+              .code(404)
+              .send({ error: 'This draft is unavailable.' });
+          return reply
+            .code(409)
+            .send({ error: 'A rejected campaign cannot be edited.' });
+        },
+      );
+    },
   );
 
   if (isAdWalletEnabled(env))

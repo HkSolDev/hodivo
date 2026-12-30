@@ -11,11 +11,13 @@ import { lockOwnedCampaign } from './ad-campaign-reservation.js';
 import { decodeJpegDataUrl } from './ad-draft.js';
 import {
   adUuid,
+  campaignArtworkFile,
   copyAdDraftArtworkToCampaign,
-  getAdDraftCutoff,
   readAdCampaignArtwork,
   removeAdArtwork,
+  removeAdArtworkRevision,
 } from './ad-artwork.js';
+import { findUsableDraft, usableDraftWhere } from './ads/usable-draft.js';
 
 export function parseCampaignRequest(body: unknown) {
   if (!body || typeof body !== 'object' || Object.keys(body).length !== 2)
@@ -206,12 +208,17 @@ function creativeHasArtwork(creative: unknown): boolean {
 async function readAndDecodeCampaignArtwork(
   authUserId: string,
   campaignId: string,
+  creative: unknown,
   size: string,
   allowFallback = false,
 ): Promise<Buffer | null> {
   let rawJson: string;
   try {
-    rawJson = await readAdCampaignArtwork(authUserId, campaignId);
+    rawJson = await readAdCampaignArtwork(
+      authUserId,
+      campaignId,
+      campaignArtworkFile(creative),
+    );
   } catch (err) {
     const code =
       err instanceof Error && 'code' in err
@@ -299,8 +306,13 @@ export async function getLocalCampaignArtwork(
     where: { id: campaignId, authUserId, deletedAt: null },
     select: { creative: true },
   });
-  if (!creativeHasArtwork(row?.creative)) return null;
-  return readAndDecodeCampaignArtwork(authUserId, campaignId, size);
+  if (!row || !creativeHasArtwork(row.creative)) return null;
+  return readAndDecodeCampaignArtwork(
+    authUserId,
+    campaignId,
+    row.creative,
+    size,
+  );
 }
 
 // Reads and validates a single JPEG size variant for operator moderation,
@@ -315,7 +327,12 @@ export async function getAdminCampaignArtwork(
     select: { authUserId: true, creative: true },
   });
   if (!row || !creativeHasArtwork(row.creative)) return null;
-  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size);
+  return readAndDecodeCampaignArtwork(
+    row.authUserId,
+    campaignId,
+    row.creative,
+    size,
+  );
 }
 
 /**
@@ -351,7 +368,13 @@ export async function getPublicCampaignArtwork(
       ? row.creative.sizes
       : null;
   if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
-  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size, true);
+  return readAndDecodeCampaignArtwork(
+    row.authUserId,
+    campaignId,
+    row.creative,
+    size,
+    true,
+  );
 }
 
 // Lists non-deleted campaigns for operator moderation from the read replica,
@@ -382,16 +405,17 @@ export async function listAdminAdCampaigns(limit: number, offset: number) {
 }
 
 // After a DB transaction throws, deletes the copied campaign artwork only if the primary DB
-// confirms the campaign row was not saved; leaves it alone if saved or if the check fails.
-async function cleanupUncommittedCampaignArtwork(
+// confirms no saved campaign uses that file; leaves it alone if one does or if the check fails.
+export async function cleanupUncommittedCampaignArtwork(
   authUserId: string,
   id: string,
+  file?: string,
 ) {
-  let existing: { id: string } | null;
+  let existing: { creative: unknown } | null;
   try {
     existing = await prisma.adCampaign.findUnique({
       where: { id },
-      select: { id: true },
+      select: { creative: true },
     });
   } catch (err) {
     console.warn(
@@ -403,9 +427,12 @@ async function cleanupUncommittedCampaignArtwork(
     );
     return;
   }
-  if (existing) return;
+  if (existing && (!file || campaignArtworkFile(existing.creative) === file))
+    return;
   try {
-    await removeAdArtwork('campaign', authUserId, id);
+    await (file
+      ? removeAdArtworkRevision('campaign', authUserId, id, file)
+      : removeAdArtwork('campaign', authUserId, id));
   } catch (err) {
     console.warn(
       JSON.stringify({
@@ -461,32 +488,14 @@ export async function saveLocalCampaign(
 
   // Fast-path check before copying artwork; the draft is re-checked inside the
   // transaction below to prevent stale snapshots if the draft changed during the copy.
-  const draft = await prisma.adDraft.findFirst({
-    where: {
-      authUserId,
-      draftId,
-      submittedAt: null,
-      artworkRemovedAt: null,
-      updatedAt: { gt: getAdDraftCutoff() },
-    },
-    select: { creative: true, updatedAt: true },
-  });
-  const creative = draft?.creative;
-  if (!creative || typeof creative !== 'object' || Array.isArray(creative))
-    return null;
+  const draft = await findUsableDraft(authUserId, draftId);
+  if (!draft) return null;
 
   const id = randomUUID();
-  const { artworkKey, ...details } = creative;
-  const hasArtwork = creative.format === 'image';
-  const capturedArtworkKey = typeof artworkKey === 'string' ? artworkKey : null;
-  if (hasArtwork) {
-    if (!capturedArtworkKey || !adUuid.test(capturedArtworkKey)) return null;
-    await copyAdDraftArtworkToCampaign(
-      authUserId,
-      draftId,
-      capturedArtworkKey,
-      id,
-    );
+  const { artworkKey } = draft;
+  const hasArtwork = artworkKey !== null;
+  if (artworkKey) {
+    await copyAdDraftArtworkToCampaign(authUserId, draftId, artworkKey, id);
   }
 
   // A concurrent request reuses the winning snapshot. Never delete after an ambiguous DB failure.
@@ -499,13 +508,7 @@ export async function saveLocalCampaign(
       }
 
       const latestDraft = await tx.adDraft.findFirst({
-        where: {
-          authUserId,
-          draftId,
-          submittedAt: null,
-          artworkRemovedAt: null,
-          updatedAt: { gt: getAdDraftCutoff() },
-        },
+        where: usableDraftWhere(authUserId, draftId),
         select: { creative: true, updatedAt: true },
       });
       const latestCreative = latestDraft?.creative;
@@ -517,7 +520,7 @@ export async function saveLocalCampaign(
         !Array.isArray(latestCreative) &&
         (hasArtwork
           ? latestCreative.format === 'image' &&
-            latestCreative.artworkKey === capturedArtworkKey
+            latestCreative.artworkKey === artworkKey
           : latestCreative.format !== 'image');
       if (!draftMatches) {
         return { kind: 'stale' as const };
@@ -530,7 +533,7 @@ export async function saveLocalCampaign(
           authUserId,
           draftId,
           budgetPaise,
-          creative: { ...details, hasArtwork },
+          creative: draft.campaignCreative,
         },
         update: {},
       });

@@ -360,6 +360,47 @@ A local database that already ran step 1 still has the old foreign key. Run `ALT
 - **Turning the switch off after use freezes balances.** Released ads can resume but will not be shown, because they hold no money.
 - Not built: screens, admin view of balances, refill, GST invoices, replica copy of the wallet, and a reconciliation of the ledger against Razorpay.
 
+### Step 3: edit a running ad (2026-12-30)
+
+Built, not yet deployed. Backend only, no migration, not behind the wallet switch.
+
+**What was built**
+
+`POST /api/ad-campaigns/:id/creative` `{draftId}` puts one of the owner's saved drafts on their existing ad and returns the usual campaign summary. The draft is made and checked by the existing draft API. It has the same session, origin and availability checks as `POST /api/ad-campaigns`.
+
+| Case                                                             | Answer                        |
+| ---------------------------------------------------------------- | ----------------------------- |
+| Applied, or the same request again                               | 200                           |
+| Body is not exactly one valid `draftId`                          | 400                           |
+| Unknown, deleted or another owner's ad                           | 404                           |
+| Draft missing, submitted, expired, changed meanwhile or no image | 404                           |
+| Ad rejected by an admin                                          | 409                           |
+| Campaign setup off, or the image could not be copied             | 503, the old ad keeps running |
+
+- `src/lib/ads/campaign-edit.ts` holds the logic. `src/lib/ads/usable-draft.ts` holds the draft rules, now shared with creating a campaign.
+- Only the creative changes: text, link, format, sizes and image. Budget, money, counts, payment records and the paused or active state stay as they are.
+- `scripts/ad-campaign-edit.test.ts` runs against local PostgreSQL.
+
+**Why this way**
+
+- **A new image is a new file.** It gets a random name in the campaign's folder, saved as `artworkFile` in the campaign's `creative`. Without that field the image is `artwork.json`. The replica may still point at the old file, so it is never overwritten or deleted.
+- **Copy first, then commit.** The ad row and the draft change in one transaction, under the same campaign lock as pause and budget. If that fails, the new file is removed only when the primary confirms the ad does not use it.
+- **The draft remembers the ad** (`appliedToCampaign` in its `creative`). A late retry of an older edit therefore succeeds without bringing the older ad back. My ads leaves these drafts out, because the edit is live, not in review.
+
+**What step 4 cleanup must do**
+
+- Read `artworkFile` on the primary. For an ad that still shows, keep that file (or `artwork.json` without the field) and delete the other files in its folder only after the replica has the edit and any copy in progress has finished. An age limit such as one day covers both.
+- For a paused or deleted ad, delete the whole folder. `removeAdArtwork('campaign', ...)` deletes only `artwork.json` from R2, so list the folder instead.
+- Delete the images of applied drafts too. Today's draft cleanup skips every submitted draft.
+
+**Risks and gaps**
+
+- **No review before an edit goes live**, as for new ads. Admins see the new version in their list, but nothing marks an ad as edited and old versions are not kept.
+- **A reader can briefly see a mix.** The replica lags a little, and browsers keep an ad image for 60 seconds under the same address, so new text can appear with the old image. A click always opens the newest link, even from the old ad.
+- **Rollback:** older code ignores `artworkFile` and would show the first image with the new text, or none if the ad began as text. Keep this code once an edit is live.
+- **Until step 4, every image edit leaves one file behind.** A crash during a copy can leave an unused one.
+- Not built: the edit screen.
+
 ### Image cleanup (proposed)
 
 A daily job: remove drafts untouched for 7 days (today this runs only when the owner lists drafts), and remove campaign images 10 days after a pause or delete. A resumed ad without its image must ask for a new one.

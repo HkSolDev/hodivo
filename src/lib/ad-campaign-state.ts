@@ -20,7 +20,8 @@ export type CampaignTransitionFailureReason =
   | 'conflict'
   | 'funded_delete_blocked'
   | 'invalid_reason'
-  | 'below_spent';
+  | 'below_spent'
+  | 'draft_unavailable';
 
 type TransitionFailure =
   | { ok: false; reason: CampaignTransitionFailureReason }

@@ -20,6 +20,25 @@ import { join } from 'node:path';
 export const adUuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
+// The file of a campaign's first image, and of every campaign that was never edited.
+const FIRST_CAMPAIGN_FILE = 'artwork.json';
+
+// Each edited image gets its own file, named in the campaign's creative.
+export function campaignArtworkFile(creative: unknown): string {
+  return creative !== null &&
+    typeof creative === 'object' &&
+    'artworkFile' in creative &&
+    typeof creative.artworkFile === 'string'
+    ? creative.artworkFile
+    : FIRST_CAMPAIGN_FILE;
+}
+
+function isArtworkFile(kind: ArtworkKind, file: string) {
+  return (
+    adUuid.test(file) || (kind === 'campaign' && file === FIRST_CAMPAIGN_FILE)
+  );
+}
+
 export function adArtworkDirectory(
   kind: 'draft' | 'campaign',
   authUserId: string,
@@ -84,9 +103,7 @@ export async function writeAdArtwork(
   revision: string,
   artwork: string,
 ) {
-  if (
-    !(kind === 'campaign' ? revision === 'artwork.json' : adUuid.test(revision))
-  )
+  if (!isArtworkFile(kind, revision))
     throw new Error('Invalid artwork revision.');
   const config = privateR2Config();
   if (config) {
@@ -107,8 +124,13 @@ export async function writeAdArtwork(
   });
 }
 
-export async function readAdCampaignArtwork(owner: string, id: string) {
-  const revision = 'artwork.json';
+export async function readAdCampaignArtwork(
+  owner: string,
+  id: string,
+  revision = FIRST_CAMPAIGN_FILE,
+) {
+  if (!isArtworkFile('campaign', revision))
+    throw new Error('Invalid artwork revision.');
   const config = privateR2Config();
   if (config) {
     const result = await requestR2Object(
@@ -126,7 +148,7 @@ export async function readAdCampaignArtwork(owner: string, id: string) {
   );
 }
 
-// Copies the selected draft image revision to the campaign's artwork.json inside R2
+// Copies the selected draft image revision to a campaign file inside R2
 // without downloading it through the API, falls back to local disk for legacy drafts
 // when R2 returns NoSuchKey, and uses an exclusive local file copy when R2 is not configured.
 export async function copyAdDraftArtworkToCampaign(
@@ -134,11 +156,12 @@ export async function copyAdDraftArtworkToCampaign(
   draftId: string,
   revision: string,
   campaignId: string,
+  file = FIRST_CAMPAIGN_FILE,
 ): Promise<void> {
-  if (!adUuid.test(revision)) throw new Error('Invalid artwork revision.');
+  if (!adUuid.test(revision) || !isArtworkFile('campaign', file))
+    throw new Error('Invalid artwork revision.');
   const sourceKey = adArtworkPrefix('draft', owner, draftId) + revision;
-  const destinationKey =
-    adArtworkPrefix('campaign', owner, campaignId) + 'artwork.json';
+  const destinationKey = adArtworkPrefix('campaign', owner, campaignId) + file;
   const config = privateR2Config();
   if (config) {
     try {
@@ -155,13 +178,7 @@ export async function copyAdDraftArtworkToCampaign(
           join(adArtworkDirectory('draft', owner, draftId), revision),
           'utf8',
         );
-        await writeAdArtwork(
-          'campaign',
-          owner,
-          campaignId,
-          'artwork.json',
-          artwork,
-        );
+        await writeAdArtwork('campaign', owner, campaignId, file, artwork);
         return;
       }
       throw err;
@@ -169,29 +186,31 @@ export async function copyAdDraftArtworkToCampaign(
   }
   const srcPath = join(adArtworkDirectory('draft', owner, draftId), revision);
   const destDir = adArtworkDirectory('campaign', owner, campaignId);
-  const destPath = join(destDir, 'artwork.json');
+  const destPath = join(destDir, file);
   await mkdir(destDir, { recursive: true, mode: 0o700 });
   await copyFile(srcPath, destPath, constants.COPYFILE_EXCL);
   await chmod(destPath, 0o600);
 }
 
-export async function removeAdDraftRevision(
+export async function removeAdArtworkRevision(
+  kind: ArtworkKind,
   owner: string,
   id: string,
   revision: string,
 ): Promise<void> {
-  if (!adUuid.test(revision)) throw new Error('Invalid artwork revision.');
+  if (!isArtworkFile(kind, revision))
+    throw new Error('Invalid artwork revision.');
   const config = privateR2Config();
   if (config) {
     const removed = await requestR2Object(
       config,
       'DELETE',
-      adArtworkPrefix('draft', owner, id) + revision,
+      adArtworkPrefix(kind, owner, id) + revision,
     );
     if (!removed.ok && removed.status !== 404)
-      throw new Error('Could not remove draft artwork.');
+      throw new Error(`Could not remove ${kind} artwork.`);
   }
-  await rm(join(adArtworkDirectory('draft', owner, id), revision), {
+  await rm(join(adArtworkDirectory(kind, owner, id), revision), {
     force: true,
   });
 }
@@ -205,10 +224,12 @@ export async function removeAdArtwork(
   if (config) {
     const prefix = adArtworkPrefix(kind, owner, id);
     if (kind === 'campaign') {
+      // Only campaigns that were never saved are removed here, so there is no
+      // edited image to find.
       const removed = await requestR2Object(
         config,
         'DELETE',
-        prefix + 'artwork.json',
+        prefix + FIRST_CAMPAIGN_FILE,
       );
       if (!removed.ok && removed.status !== 404)
         throw new Error('Could not remove campaign artwork.');

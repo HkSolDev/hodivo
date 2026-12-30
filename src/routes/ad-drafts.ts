@@ -5,6 +5,7 @@ import {
   createOriginGuard,
   createSessionGuard,
 } from '../auth/require-session.js';
+import { Prisma } from '../../generated/prisma/index.js';
 import { prisma, prismaRead } from '../db.js';
 import { publishAdvertiserChanges } from '../lib/ad-replica.js';
 import { recordSyncOutbox } from '../lib/sync-outbox.js';
@@ -14,7 +15,7 @@ import {
   AD_DRAFT_LIFETIME_MS,
   readAdDraftArtwork,
   removeAdArtwork,
-  removeAdDraftRevision,
+  removeAdArtworkRevision,
   writeAdArtwork,
   adUuid,
   getAdDraftCutoff,
@@ -126,6 +127,8 @@ export function registerAdDraftRoutes(
     const drafts = await prismaRead.adDraft.findMany({
       where: {
         authUserId,
+        // An applied edit is already live on its campaign, not in review.
+        creative: { path: ['appliedToCampaign'], equals: Prisma.DbNull },
         OR: [
           { submittedAt: { not: null } },
           { updatedAt: { gt: getAdDraftCutoff() }, artworkRemovedAt: null },
@@ -413,7 +416,12 @@ export function registerAdDraftRoutes(
               const committedKey = readDetails(committed?.creative)?.artworkKey;
               if (committedKey !== artworkKey) {
                 try {
-                  await removeAdDraftRevision(authUserId, draftId, artworkKey);
+                  await removeAdArtworkRevision(
+                    'draft',
+                    authUserId,
+                    draftId,
+                    artworkKey,
+                  );
                 } catch (cleanupErr) {
                   request.log.warn(
                     {
@@ -439,7 +447,12 @@ export function registerAdDraftRoutes(
       if (outcome !== 'saved') {
         if (artworkKey) {
           try {
-            await removeAdDraftRevision(authUserId, draftId, artworkKey);
+            await removeAdArtworkRevision(
+              'draft',
+              authUserId,
+              draftId,
+              artworkKey,
+            );
           } catch (err) {
             request.log.warn(
               {
