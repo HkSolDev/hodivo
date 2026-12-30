@@ -548,7 +548,7 @@ test('UI rendering displays question and option diagrams safely and provides acc
     sittingDate: '2020-02-08',
     shift: '09:30-12:30',
     verificationStatus: 'verified',
-    previewNote: 'Untimed practice with official final keys.',
+    previewNote: 'Untimed practice.',
     questionCount: 1,
     questions: [
       {

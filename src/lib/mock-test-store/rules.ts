@@ -88,7 +88,7 @@ export function formatRuleMarkingLabel(
 
 export function formatRulePreviewNote(rule: ExamRuleVersion | null): string {
   if (!rule) {
-    return 'Untimed practice with official final keys.';
+    return 'Untimed practice.';
   }
   if (rule.questionWeights || rule.questionWeightRanges) {
     if (
