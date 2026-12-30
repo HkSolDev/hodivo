@@ -46,10 +46,11 @@ function subscribeToPreviewEnvironment(onChange: () => void): () => void {
   };
 }
 
-function getDetailAdSnapshot(
+export function getDetailAdSnapshot(
   placement: AdPreviewPlacement,
   hasQuickFacts: boolean,
   slotId?: string,
+  hodivoOnly = false,
 ): 'preview' | 'live' | false {
   if (typeof window === 'undefined') return false;
   const { hostname, search } = window.location;
@@ -61,7 +62,8 @@ function getDetailAdSnapshot(
     return false;
   }
   if (isLocalAdPreviewEnabled({ hostname, search })) return 'preview';
-  return (slotId || placement === 'bottom') && isAdSenseServingEnabled(hostname)
+  return (slotId || hodivoOnly || placement === 'bottom') &&
+    isAdSenseServingEnabled(hostname)
     ? 'live'
     : false;
 }
@@ -140,14 +142,17 @@ export function AdPlacementPreview({
   placement,
   hasQuickFacts,
   slotId,
+  hodivoOnly,
 }: {
   placement: AdPreviewPlacement;
   hasQuickFacts: boolean;
   slotId?: string;
+  /** Goes live without a Google ad ID, showing Hodivo ads only. */
+  hodivoOnly?: boolean;
 }) {
   const mode = useSyncExternalStore(
     subscribeToPreviewEnvironment,
-    () => getDetailAdSnapshot(placement, hasQuickFacts, slotId),
+    () => getDetailAdSnapshot(placement, hasQuickFacts, slotId, hodivoOnly),
     getServerSnapshot,
   );
   if (!mode) return null;
