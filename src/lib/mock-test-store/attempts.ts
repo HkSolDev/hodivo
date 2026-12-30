@@ -1,11 +1,9 @@
 import type { Prisma, PrismaClient } from '../../../generated/prisma/index.js';
 import { publishPendingOutbox } from '../sync-outbox.js';
-import { defaultMockTestRuleRegistry } from '../mock-test-rules.js';
 import {
   MISTAKES_SLUG,
   PRACTICE_SLUG,
   cleanQuestionSeconds,
-  practicePace,
 } from '../mock-practice.js';
 import {
   formatMockTestLabel,
@@ -19,7 +17,7 @@ import {
   toSanitizedQuestion,
   type DbMockTestStoredQuestion,
 } from './snapshots.js';
-import { attemptTiming } from './rules.js';
+import { attemptTiming, latestPaceSeconds } from './rules.js';
 
 export function readMarkedQuestionIds(
   value: Prisma.JsonValue | null | undefined,
@@ -95,8 +93,8 @@ export function practiceTitle(
   examKey: string,
   slug: string,
   questions: readonly { sectionId: string }[],
+  examName = examMetadata(examKey).examName,
 ) {
-  const examName = examMetadata(examKey).examName;
   const count = questions.length;
   const label =
     slug === MISTAKES_SLUG
@@ -189,9 +187,7 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
         questionCount: snapshots.length,
         durationSeconds: overallDurationSeconds,
         paceAvailable:
-          practicePace(
-            defaultMockTestRuleRegistry.latestVerified(input.examKey),
-          ) !== null,
+          (await latestPaceSeconds(database, input.examKey)) !== null,
         questionIds: attempt.questionIds as string[],
         questions: snapshots.map(toSanitizedQuestion),
         selections: attempt.selections as Record<string, MockTestAnswer>,

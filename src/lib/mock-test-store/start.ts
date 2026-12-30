@@ -1,11 +1,9 @@
 import type { Prisma, PrismaClient } from '../../../generated/prisma/index.js';
 import { recordSyncOutbox } from '../sync-outbox.js';
-import { defaultMockTestRuleRegistry } from '../mock-test-rules.js';
 import {
   MISTAKES_SLUG,
   PRACTICE_SLUG,
   practiceDurationSeconds,
-  practicePace,
   PracticeValidationError,
   type MistakeSetup,
   type PracticeSetup,
@@ -21,7 +19,7 @@ import {
   toSanitizedQuestion,
   type DbMockTestStoredQuestion,
 } from './snapshots.js';
-import { attemptTiming, readSetRule } from './rules.js';
+import { attemptTiming, latestPaceSeconds, readSetRule } from './rules.js';
 
 export function attemptStarts(
   database: PrismaClient,
@@ -81,12 +79,12 @@ export function attemptStarts(
       if (!resolved) return null;
 
       const orderedQuestions = resolved.questions;
-      const paceRule = defaultMockTestRuleRegistry.latestVerified(examKey);
+      const paceSeconds = await latestPaceSeconds(readDatabase, examKey);
       const durationSeconds = setup
         ? practiceDurationSeconds(
             setup.time,
             orderedQuestions.length,
-            practicePace(paceRule),
+            paceSeconds,
           )
         : null;
 
@@ -127,7 +125,7 @@ export function attemptStarts(
         ...attemptSet({ ...created, set: resolved.baseSet }),
         questionCount: targetQuestionIds.length,
         durationSeconds: overallDurationSeconds,
-        paceAvailable: practicePace(paceRule) !== null,
+        paceAvailable: paceSeconds !== null,
         questionIds: targetQuestionIds,
         questions: orderedQuestions.map(toSanitizedQuestion),
         groupWindows,

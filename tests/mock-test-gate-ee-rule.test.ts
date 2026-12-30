@@ -25,6 +25,7 @@ import {
   formatRuleMarkingLabel,
   formatRulePreviewNote,
 } from '../src/lib/mock-test-db-attempts.js';
+import { noExamRows } from './no-exam-rows.js';
 
 function makeMcqQuestion(
   sourceQuestionNumber: number,
@@ -142,6 +143,7 @@ function createFakeImporterDb(): {
     mockQuestion: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => create,
     },
+    mockTestExam: noExamRows,
     mockTestSet: {
       upsert: async (call: {
         where: { id: string };

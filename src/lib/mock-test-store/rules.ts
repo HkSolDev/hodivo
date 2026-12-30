@@ -4,7 +4,10 @@ import {
   buildGroupWindows,
   type ExamRuleVersion,
   type TimedGroupWindow,
+  defaultMockTestRuleRegistry,
 } from '../mock-test-rules.js';
+import { practicePace } from '../mock-practice.js';
+import { newestFirst } from '../mock-practice-marks.js';
 import type { MockTestAnswer } from '../mock-tests.js';
 import type { DbMockTestStoredQuestion } from './snapshots.js';
 
@@ -27,6 +30,28 @@ export function parseExamRule(
   const cfg = row.config as ExamRuleVersion;
   if (!cfg.id || !Array.isArray(cfg.sections)) return null;
   return cfg;
+}
+
+/**
+ * Seconds per question from the newest verified rule in the database. The rule
+ * files answer when there is none, or it predates `totalQuestions`.
+ */
+export async function latestPaceSeconds(
+  database: PrismaClient,
+  examKey: string,
+): Promise<number | null> {
+  const rows = await database.examRuleVersion.findMany({
+    where: { examKey, verificationStatus: 'verified' },
+    select: { config: true },
+  });
+  const [newest] = rows
+    .map(parseExamRule)
+    .filter((rule): rule is ExamRuleVersion => rule !== null)
+    .sort(newestFirst);
+  return (
+    practicePace(newest ?? null) ??
+    practicePace(defaultMockTestRuleRegistry.latestVerified(examKey))
+  );
 }
 
 export function filterOpenAnswers(

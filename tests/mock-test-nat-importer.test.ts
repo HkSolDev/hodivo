@@ -8,6 +8,7 @@ import {
   type CuratedPaperImportPayload,
   type RawExamRuleJson,
 } from '../src/lib/mock-test-importer.js';
+import { noExamRows } from './no-exam-rows.js';
 
 interface UpsertCall {
   where: { id: string };
@@ -68,6 +69,7 @@ function createFakeDb(options?: FakeDbOptions): {
         return call.create;
       },
     },
+    mockTestExam: noExamRows,
     mockTestSet: {
       upsert: async (call: UpsertCall) => {
         setUpserts.push(call);

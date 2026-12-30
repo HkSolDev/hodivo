@@ -17,7 +17,7 @@ const latestCycle = (rule: ExamRuleVersion) =>
       : []),
   );
 
-const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
+export const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
   latestCycle(b) - latestCycle(a) ||
   String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
 
@@ -26,12 +26,15 @@ type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
 };
 
 // Questions carry a subject, but some rules name only the broad blocks. Listed
-// per exam, so an unknown or mislabeled section still gets no marks. In code
-// because stored rule rows are immutable.
-const BLOCK_SUBJECTS: Record<
-  string,
-  { block: string; subjects: readonly string[] }
-> = {
+// per exam, so an unknown or mislabeled section still gets no marks. Not in the
+// rule because stored rule rows are immutable: MockTestExam.blockSubjects wins,
+// and this is the fallback for an exam without it.
+export interface BlockSubjects {
+  block: string;
+  subjects: readonly string[];
+}
+
+const BLOCK_SUBJECTS: Record<string, BlockSubjects> = {
   'gate-ee': {
     block: 'electrical-engineering',
     subjects: [
@@ -50,14 +53,19 @@ const BLOCK_SUBJECTS: Record<
   },
 };
 
-function ruleSectionId(rule: ExamRuleVersion, sectionId: string): string {
-  const group = BLOCK_SUBJECTS[rule.examKey];
+function ruleSectionId(
+  rule: ExamRuleVersion,
+  sectionId: string,
+  blocks: BlockSubjects | null | undefined,
+): string {
+  const group = blocks ?? BLOCK_SUBJECTS[rule.examKey];
   return group?.subjects.includes(sectionId) ? group.block : sectionId;
 }
 
 function fitsRule(
   questions: readonly NumberedQuestion[],
   rule: ExamRuleVersion,
+  blockSubjects: BlockSubjects | null | undefined,
 ): boolean {
   // Weights can depend on the question number, so each section must keep its
   // official number block; a renumbered copy would get wrong marks. A shift
@@ -69,7 +77,9 @@ function fitsRule(
     next += section.questionQuota;
   }
   return questions.every((question) => {
-    const block = blocks.get(ruleSectionId(rule, question.sectionId));
+    const block = blocks.get(
+      ruleSectionId(rule, question.sectionId, blockSubjects),
+    );
     if (!block) return false;
     if (rule.questionWeights) return question.id in rule.questionWeights;
     if (!rule.questionWeightRanges) return true;
@@ -88,19 +98,26 @@ export function practiceMarks(
   answers: Readonly<Record<string, MockTestAnswer | undefined>>,
   rows: readonly { config: unknown }[],
   paperQuestions: readonly NumberedQuestion[] = questions,
+  blockSubjects?: BlockSubjects | null,
 ) {
   const candidates = rows
     .map(parseExamRule)
     .filter((item): item is ExamRuleVersion => item !== null)
     .sort(newestFirst);
   for (const rule of candidates) {
-    if (!fitsRule(questions, rule) || !fitsRule(paperQuestions, rule)) continue;
+    if (
+      !fitsRule(questions, rule, blockSubjects) ||
+      !fitsRule(paperQuestions, rule, blockSubjects)
+    )
+      continue;
     // A section cut-off only means something for a whole paper. Stored papers
     // miss a few questions, so half of every section counts as whole.
     const wholePaper = rule.sections.every(
       (section) =>
         questions.filter(
-          (q) => ruleSectionId(rule, q.sectionId) === section.sectionId,
+          (q) =>
+            ruleSectionId(rule, q.sectionId, blockSubjects) ===
+            section.sectionId,
         ).length >=
         section.questionQuota / 2,
     );

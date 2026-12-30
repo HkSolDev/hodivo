@@ -7,6 +7,7 @@ import {
   sectionAccuracy,
 } from '../mock-practice.js';
 import { practiceMarks } from '../mock-practice-marks.js';
+import { readBlockSubjects } from '../mock-exam-fields.js';
 import {
   gradeQuestionList,
   MockTestValidationError,
@@ -143,7 +144,17 @@ async function gradeWithExamRule(
     ...row,
     sectionId: section,
   }));
-  return practiceMarks(snapshots, answers, rows, paperQuestions);
+  const exam = await tx.mockTestExam.findUnique({
+    where: { examKey: attempt.set.examKey },
+    select: { blockSubjects: true },
+  });
+  return practiceMarks(
+    snapshots,
+    answers,
+    rows,
+    paperQuestions,
+    readBlockSubjects(exam?.blockSubjects),
+  );
 }
 
 export function attemptGrading(database: PrismaClient, now: () => number) {

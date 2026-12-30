@@ -6,6 +6,13 @@ import {
   extractOptionalDiagramFields,
   type MockDiagramFields,
 } from './mock-test-diagrams.js';
+import {
+  isText,
+  paperFieldErrors,
+  pickPaperFields,
+  type PaperFields,
+} from './mock-exam-fields.js';
+import { ensureExamRow } from './mock-test-store/exam-records.js';
 import { validateSeoTitle } from './mock-test-display.js';
 import { MISTAKES_SLUG, PRACTICE_SLUG } from './mock-practice.js';
 import {
@@ -64,6 +71,7 @@ export interface CuratedPaperFixture {
     groupLabel: string;
     examKey: string;
     examName: string;
+    examFullName?: string;
   };
   sourcePaper: {
     sourcePaperId: string;
@@ -490,6 +498,7 @@ async function upsertRuleBoundMockTestSet(
     seoTitle?: string | null;
     questionIds: string[];
     ruleVersionId: string | null;
+    paper?: PaperFields;
   },
 ): Promise<string> {
   validateSetSlug(input.setSlug);
@@ -506,6 +515,7 @@ async function upsertRuleBoundMockTestSet(
       questionIds: input.questionIds,
       ruleVersionId: input.ruleVersionId,
       isCountOnly,
+      ...(input.paper ? { paper: { ...input.paper } } : {}),
     },
     update: {
       examKey: input.examKey,
@@ -515,12 +525,25 @@ async function upsertRuleBoundMockTestSet(
       questionIds: input.questionIds,
       ruleVersionId: input.ruleVersionId,
       isCountOnly,
+      ...(input.paper ? { paper: { ...input.paper } } : {}),
     },
   });
   if (tx.syncOutbox) {
     await recordMockTestSetSyncOutbox(tx, setId);
   }
   return setId;
+}
+
+// The exam and paper details that rows keep, checked before any write.
+function validateExamAndPaper(paper: CuratedPaperFixture) {
+  const { exam, sourcePaper } = paper;
+  const errors = paperFieldErrors({ ...sourcePaper });
+  for (const key of ['groupId', 'groupLabel', 'examName'] as const)
+    if (!isText(exam[key])) errors.push(`exam.${key} is required`);
+  if (exam.examFullName !== undefined && !isText(exam.examFullName))
+    errors.push('exam.examFullName must be text');
+  if (errors.length)
+    throw new MockTestImportValidationError(`${errors.join('; ')}.`);
 }
 
 /**
@@ -629,6 +652,7 @@ export async function importMockTestPapers(
   }
 
   for (const fixture of selected) {
+    validateExamAndPaper(fixture);
     validateQuestionList(
       fixture.questionIds,
       fixture.questions,
@@ -923,6 +947,7 @@ export function validateCuratedPaperImportPayload(
             seoTitle: validatedSeoTitle,
           },
         };
+  validateExamAndPaper(paper);
   try {
     validateQuestionList(
       paper.questionIds,
@@ -945,8 +970,11 @@ export function validateCuratedPaperImportPayload(
 export async function importCuratedPaperPayload(
   database: PrismaClient,
   payload: CuratedPaperImportPayload,
+  // A replica never makes its own exam row; the worker copies the primary's.
+  { createExam = true }: { createExam?: boolean } = {},
 ): Promise<CuratedPaperImportResult> {
   const { paper } = payload;
+  validateExamAndPaper(paper);
   validateQuestionList(
     paper.questionIds,
     paper.questions,
@@ -1108,7 +1136,18 @@ export async function importCuratedPaperPayload(
       for (const question of paper.questions) {
         await upsertMockQuestion(tx, question);
       }
+      const { exam, sourcePaper } = paper;
+      if (createExam)
+        await ensureExamRow(tx, exam.examKey, {
+          groupId: exam.groupId,
+          groupLabel: exam.groupLabel,
+          examName: exam.examName,
+          examFullName: exam.examFullName ?? exam.examName,
+          stageLabel: sourcePaper.stageLabel,
+          paperTypeLabel: sourcePaper.paperTypeLabel,
+        });
       return upsertRuleBoundMockTestSet(tx, {
+        paper: pickPaperFields(sourcePaper as PaperFields),
         examKey: paper.exam.examKey,
         setSlug: paper.sourcePaper.setSlug,
         title: paper.sourcePaper.title,

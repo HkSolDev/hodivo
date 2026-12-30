@@ -12,6 +12,7 @@ import { sectionAccuracy } from '../src/lib/mock-practice';
 import { attemptGrading } from '../src/lib/mock-test-store/grading';
 import { registerMockTestRoutes } from '../src/routes/mock-tests';
 import { SectionAccuracyList } from '../components/mock-tests/results/section-accuracy';
+import { noExamRows } from './no-exam-rows.js';
 
 const maths = { sectionId: 'maths', label: 'Maths', correct: 3, total: 9 };
 const gk = { sectionId: 'gk', label: 'GK', correct: 2, total: 10 };
@@ -58,6 +59,7 @@ test('finalizing saves section counts alongside the original review', async () =
   };
   let saved;
   const db = {
+    mockTestExam: noExamRows,
     examRuleVersion: { findMany: async () => [] },
     mockTestAttempt: {
       findUnique: async () => attempt,

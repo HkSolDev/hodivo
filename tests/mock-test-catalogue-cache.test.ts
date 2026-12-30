@@ -14,6 +14,7 @@ import {
 } from '../src/lib/mock-test-db-attempts.js';
 import { parsePaperRevalidationQuery } from '../src/lib/notify-jobs-revalidation.js';
 import { registerImportMockTestsRoutes } from '../src/routes/import-mock-tests.js';
+import { noExamRows } from './no-exam-rows.js';
 
 function createQueryRecordingPrisma() {
   const calls: {
@@ -105,6 +106,8 @@ function createQueryRecordingPrisma() {
   ];
 
   const db = {
+    mockTestExam: noExamRows,
+    examRuleVersion: { findMany: async () => [] },
     mockTestSet: {
       async findMany(args?: { where?: { examKey?: string } }) {
         const examKey = args?.where?.examKey;

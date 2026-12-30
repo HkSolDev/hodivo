@@ -1,6 +1,5 @@
 import type { PrismaClient } from '../../../generated/prisma/index.js';
-import { defaultMockTestRuleRegistry } from '../mock-test-rules.js';
-import { PRACTICE_SLUG, practicePace } from '../mock-practice.js';
+import { PRACTICE_SLUG } from '../mock-practice.js';
 import {
   summarizeMockQuestions,
   type MockTestSetSummary,
@@ -8,7 +7,12 @@ import {
   type MockTestExamPageData,
   type MockTestSourcePaperSummary,
 } from '../mock-tests.js';
-import { examMetadata, paperMetadata } from './metadata.js';
+import {
+  isFileExam,
+  paperRecord,
+  readExam,
+  readExams,
+} from './exam-records.js';
 import {
   questionMetadata,
   resolveQuestionPool,
@@ -18,6 +22,7 @@ import {
   parseExamRule,
   formatRuleMarkingLabel,
   formatRulePreviewNote,
+  latestPaceSeconds,
   readSetRule,
 } from './rules.js';
 import { practiceTitle } from './attempts.js';
@@ -47,9 +52,10 @@ export function catalogueQueries(database: PrismaClient) {
           : [];
       const existingIds = new Set(existingRows.map((row) => row.id));
 
+      const exams = await readExams(database, [...byExam.keys()]);
       const items: MockTestExamCatalogueItem[] = [];
       for (const [examKey, examSets] of byExam.entries()) {
-        const meta = examMetadata(examKey);
+        const meta = exams(examKey);
         const availableIds = new Set<string>();
         for (const s of examSets) {
           for (const id of s.questionIds as string[]) {
@@ -60,11 +66,11 @@ export function catalogueQueries(database: PrismaClient) {
         }
         const questionCount = availableIds.size;
         if (questionCount === 0) continue;
+        const years = examSets.map((s) => paperRecord(s).examCycleYear);
+        // An exam only the database knows has no floor, just its papers' years.
         const latestCycleYear = Math.max(
-          meta.latestCycleYear,
-          ...examSets.map(
-            (s) => paperMetadata(s.examKey, s.setSlug).examCycleYear,
-          ),
+          ...(isFileExam(examKey) ? [meta.latestCycleYear] : []),
+          ...years,
         );
         items.push({
           groupId: meta.groupId,
@@ -94,7 +100,7 @@ export function catalogueQueries(database: PrismaClient) {
       });
       if (sets.length === 0) return null;
 
-      const meta = examMetadata(examKey);
+      const meta = await readExam(database, examKey);
 
       const allIds = uniqueQuestionIds(sets);
       const orderedQuestions = await questionMetadata(database, {
@@ -115,7 +121,7 @@ export function catalogueQueries(database: PrismaClient) {
             setSlug: s.setSlug,
             title: s.title,
             seoTitle: s.seoTitle ?? null,
-            ...paperMetadata(s.examKey, s.setSlug),
+            ...paperRecord(s),
             questionCount: ids.length,
             isTimed: Boolean(rule),
             durationSeconds: rule?.overallDurationSeconds ?? null,
@@ -149,7 +155,7 @@ export function catalogueQueries(database: PrismaClient) {
       if (!questions.length) return null;
       const { sections, topics } = summarizeMockQuestions(questions);
 
-      const meta = examMetadata(examKey);
+      const meta = await readExam(database, examKey);
       const { baseSet } = resolved;
 
       const ruleRow = resolved.isTimedSet
@@ -166,7 +172,7 @@ export function catalogueQueries(database: PrismaClient) {
             : setSlug.startsWith('section-')
               ? 'section'
               : 'topic';
-        title = practiceTitle(examKey, setSlug, questions);
+        title = practiceTitle(examKey, setSlug, questions, meta.examName);
       }
 
       const timedGroups = rule?.timedGroups?.map((g) => ({
@@ -184,12 +190,10 @@ export function catalogueQueries(database: PrismaClient) {
         kind,
         title,
         seoTitle: kind === 'source-paper' ? (baseSet.seoTitle ?? null) : null,
-        ...paperMetadata(baseSet.examKey, baseSet.setSlug),
+        ...paperRecord(baseSet),
         previewNote: formatRulePreviewNote(rule),
         questionCount: questions.length,
-        paceSeconds: practicePace(
-          defaultMockTestRuleRegistry.latestVerified(examKey),
-        ),
+        paceSeconds: await latestPaceSeconds(database, examKey),
         sections,
         topicLabels: [...new Set(topics.map((topic) => topic.label))].slice(
           0,
