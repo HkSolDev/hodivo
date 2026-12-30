@@ -5,6 +5,7 @@ import {
   stageOf,
 } from './mock-test-store/rules.js';
 import {
+  defaultMockTestRuleRegistry,
   scoreQuestionsWithRule,
   type ExamRuleVersion,
 } from './mock-test-rules.js';
@@ -92,9 +93,15 @@ function fitsRule(
   // Weights can depend on the question number, so each section must keep its
   // official number block; a renumbered copy would get wrong marks. A shift
   // that stays inside one block cannot be detected here.
+  // GATE EE subjects interleave. Dropped questions reduce quotas but never
+  // move the official aptitude (1–10) and engineering (11–65) boundaries.
+  const numbering =
+    rule.examKey === 'gate-ee' && rule.questionWeightRanges
+      ? (defaultMockTestRuleRegistry.getById('gate-ee-latest-v1') ?? rule)
+      : rule;
   const blocks = new Map<string, [number, number]>();
   let next = 1;
-  for (const section of rule.sections) {
+  for (const section of numbering.sections) {
     blocks.set(section.sectionId, [next, next + section.questionQuota - 1]);
     next += section.questionQuota;
   }

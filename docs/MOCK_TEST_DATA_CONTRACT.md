@@ -76,6 +76,8 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 - Store shared timing, section quotas, and scaled-integer marking in `ExamRuleVersion` (`src/lib/mock-test-rules.ts` / `content/mock-tests/rules/`).
 - One `ExamRuleVersion` may cover multiple sittings or cycles whose official scheme matches.
 - A historical paper references its historical rule. A generated mock uses the rule selected at start.
+- Importers match the exam, stage, paper type and covered cycle before binding a weighted rule. An explicit upload ID narrows that lookup. Older unweighted papers can still use the stage rule.
+- GATE EE 2023–25 bind their own three-hour rules on re-import. The checked-in 2026 copy has derived answers and reversed numbering, so it keeps counts only. Practice validates the original aptitude (1–10) and EE (11–65) blocks because subject quotas overlap in question order.
 - A curated weighted MCQ set can store a complete `questionWeights` map keyed by stable question ID in its rule version. The scorer multiplies the scaled correct, incorrect, and blank amounts by each question’s weight. Weighted rule versions are immutable and scoped to the matching exam, stage, paper type, and verified cycle.
 - Persist `ruleVersionId` and the exact ordered `questionIds` snapshot on `MockTestAttempt` at start.
 
