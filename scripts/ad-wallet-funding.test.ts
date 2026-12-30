@@ -930,7 +930,7 @@ test(
   'each payment is emailed once, with a link to where the money went',
   databaseTest,
   async (t) => {
-    const { user, newCampaign, request, checkout, capture, pay } =
+    const { user, newCampaign, request, checkout, capture, pay, remove } =
       await walletFixture(t);
     const old = process.env.BREVO_API_KEY;
     process.env.BREVO_API_KEY = 'fixture-brevo-key';
@@ -987,5 +987,16 @@ test(
     assert.ok(
       sent[1].textContent.includes('https://hodivo.app/advertise/my-ads\n'),
     );
+
+    // Paid after the ad was deleted and the wallet switched off.
+    const late = await newCampaign();
+    const lateOrder = await checkout(late.id);
+    await remove(late.id);
+    process.env.HODIVO_AD_WALLET_ENABLED = '';
+    await capture(lateOrder, 1000);
+    await settled();
+    assert.equal(sent.length, 3);
+    assert.match(sent[2].textContent, /unavailable right now/);
+    assert.doesNotMatch(sent[2].textContent, /Give it to an ad/);
   },
 );

@@ -1,6 +1,7 @@
 import { prisma } from '../../db.js';
 import { renderHodivoNotificationEmail } from '../notification-email-template.js';
 import { sendDeliveryWithFallback } from '../notification-provider.js';
+import { isAdWalletEnabled } from './campaign-funds.js';
 
 // From contact@, so a reply reaches us.
 const FROM = 'Hodivo <contact@hodivo.app>';
@@ -31,9 +32,11 @@ function receiptEmail({ amountPaise, paymentId, ad }: Receipt) {
     ? {
         subject: `${amount} added to your Hodivo ad balance`,
         headline: 'Money added to your ad balance',
-        message:
-          'It is in your ad balance. Give it to an ad to start showing it.',
-        buttonLabel: 'Use your balance',
+        // A late payment can arrive while the wallet is switched off.
+        message: isAdWalletEnabled()
+          ? 'It is in your ad balance. Give it to an ad to start showing it.'
+          : 'It is saved in your ad balance, which is unavailable right now. Reply to this email and we will help.',
+        buttonLabel: isAdWalletEnabled() ? 'Use your balance' : 'See your ads',
         buttonUrl: MY_ADS_URL,
       }
     : {
