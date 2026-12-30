@@ -26,7 +26,7 @@
     {
       "sectionId": "history-and-freedom-struggle",
       "label": "History and Freedom Struggle",
-      "questionQuota": 16,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -34,7 +34,7 @@
     {
       "sectionId": "geography",
       "label": "Geography",
-      "questionQuota": 14,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -42,7 +42,7 @@
     {
       "sectionId": "indian-polity",
       "label": "Indian Polity",
-      "questionQuota": 16,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -50,7 +50,7 @@
     {
       "sectionId": "indian-economy",
       "label": "Indian Economy",
-      "questionQuota": 19,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -58,7 +58,7 @@
     {
       "sectionId": "environment",
       "label": "Environment",
-      "questionQuota": 11,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -66,7 +66,7 @@
     {
       "sectionId": "science-and-computer",
       "label": "Science and Computer",
-      "questionQuota": 16,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -74,7 +74,7 @@
     {
       "sectionId": "current-events-and-general-knowledge",
       "label": "Current Events and General Knowledge",
-      "questionQuota": 8,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -85,6 +85,6 @@
   "incorrectPenaltyScaled": 2,
   "blankAwardScaled": 0,
   "unresolvedDetails": [
-    "UPSC publishes no section quotas; questionQuota is the section count of the 2025 paper as classified by Hodivo, not an official pattern. CSAT (Paper II) needs its own rule."
+    "UPSC publishes no section quotas, so every questionQuota is 0. CSAT (Paper II) needs its own rule."
   ]
 }

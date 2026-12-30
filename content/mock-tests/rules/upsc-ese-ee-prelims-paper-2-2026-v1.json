@@ -26,7 +26,7 @@
     {
       "sectionId": "analog-electronics",
       "label": "Analog Electronics",
-      "questionQuota": 17,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -34,7 +34,7 @@
     {
       "sectionId": "communication-systems",
       "label": "Communication Systems",
-      "questionQuota": 5,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -42,7 +42,7 @@
     {
       "sectionId": "computer-fundamentals",
       "label": "Computer Fundamentals",
-      "questionQuota": 13,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -50,7 +50,7 @@
     {
       "sectionId": "control-systems",
       "label": "Control Systems",
-      "questionQuota": 12,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -58,7 +58,7 @@
     {
       "sectionId": "digital-electronics",
       "label": "Digital Electronics",
-      "questionQuota": 4,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -66,7 +66,7 @@
     {
       "sectionId": "electric-circuits",
       "label": "Electric Circuits",
-      "questionQuota": 12,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -74,7 +74,7 @@
     {
       "sectionId": "electrical-and-electronic-measurements",
       "label": "Electrical and Electronic Measurements",
-      "questionQuota": 13,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -82,7 +82,7 @@
     {
       "sectionId": "electrical-machines",
       "label": "Electrical Machines",
-      "questionQuota": 12,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -90,7 +90,7 @@
     {
       "sectionId": "electrical-materials",
       "label": "Electrical Materials",
-      "questionQuota": 12,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -98,7 +98,7 @@
     {
       "sectionId": "engineering-mathematics",
       "label": "Engineering Mathematics",
-      "questionQuota": 13,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -106,7 +106,7 @@
     {
       "sectionId": "power-electronics",
       "label": "Power Electronics",
-      "questionQuota": 12,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -114,7 +114,7 @@
     {
       "sectionId": "power-systems",
       "label": "Power Systems",
-      "questionQuota": 13,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -122,7 +122,7 @@
     {
       "sectionId": "signals-and-systems",
       "label": "Signals and Systems",
-      "questionQuota": 12,
+      "questionQuota": 0,
       "qualifyingOnly": false,
       "durationSeconds": null,
       "allowRevisit": true
@@ -133,6 +133,6 @@
   "incorrectPenaltyScaled": 2,
   "blankAwardScaled": 0,
   "unresolvedDetails": [
-    "UPSC publishes no section quotas; questionQuota is the section count of the 2026 paper as classified by Hodivo, not an official pattern. Paper I (General Studies and Engineering Aptitude) is a separate paper and needs its own rule."
+    "UPSC publishes no section quotas, so every questionQuota is 0. Paper I (General Studies and Engineering Aptitude) is a separate paper and needs its own rule."
   ]
 }

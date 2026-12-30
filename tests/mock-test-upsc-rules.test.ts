@@ -72,11 +72,7 @@ for (const paper of papers) {
     const wrong = scoreQuestionsWithRule(questions, { q1: 'b' }, rule);
     assert.equal(wrong.overallMarksScaled! * 3, -2 * markingScale);
 
-    assert.equal(
-      rule.sections.reduce((sum, section) => sum + section.questionQuota, 0),
-      rule.totalQuestions,
-    );
-    // An empty or lopsided bank cannot fill the section quotas.
+    // No section quotas are published, so no mock can be generated.
     assert.equal(canEnableTimedMock(rule, {}), false);
     const generated = resolveGeneratedMock(
       defaultMockTestRuleRegistry,
