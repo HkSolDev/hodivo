@@ -1,9 +1,9 @@
 import {
   curatedPaperImportPayload,
   loadVerifiedRulesFromDisk,
+  ruleForPaper,
   type CuratedPaperFixture,
 } from './mock-test-importer.js';
-import { firstRulePerExam } from './mock-test-rule-store.js';
 
 /** Posts papers one at a time to the admin import API. */
 export async function importPapersOverHttp(
@@ -11,12 +11,12 @@ export async function importPapersOverHttp(
   token: string,
   papers: readonly CuratedPaperFixture[],
 ): Promise<unknown[]> {
-  const rulesByExamKey = firstRulePerExam(loadVerifiedRulesFromDisk());
+  const rules = loadVerifiedRulesFromDisk();
   const results: unknown[] = [];
   const sentRules = new Set<string>();
   for (const paper of papers) {
     // Sent even with a count-only paper: practice marks need the stored rule.
-    const rule = rulesByExamKey.get(paper.exam.examKey);
+    const rule = ruleForPaper(rules, paper);
     const includeRule = rule !== undefined && !sentRules.has(rule.id);
     if (includeRule) sentRules.add(rule.id);
     const response = await fetch(`${baseUrl}/api/admin/import-mock-tests`, {

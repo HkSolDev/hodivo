@@ -1,0 +1,138 @@
+{
+  "id": "upsc-ese-ee-prelims-paper-2-2026-v1",
+  "examKey": "upsc-ese-ee",
+  "stageId": "prelims",
+  "paperTypeId": "official-pyq",
+  "version": "2026.1",
+  "coveredCycles": [2026],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://www.upsc.gov.in/uploads/2026/07/paper-ii-electrical-engineering.pdf",
+  "sourceReference": "UPSC Engineering Services (Preliminary) Examination 2026, Paper II Electrical Engineering question paper",
+  "sources": [
+    {
+      "url": "https://www.upsc.gov.in/uploads/2026/07/paper-ii-electrical-engineering.pdf",
+      "reference": "UPSC Engineering Services (Preliminary) Examination 2026, Paper II Electrical Engineering question paper, cover page instructions",
+      "supports": [
+        "150 questions carrying equal marks, 300 maximum marks",
+        "3 hours duration",
+        "One-third of the question's marks deducted for a wrong answer; no penalty for a blank"
+      ]
+    }
+  ],
+  "totalQuestions": 150,
+  "overallDurationSeconds": 10800,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "analog-electronics",
+      "label": "Analog Electronics",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "communication-systems",
+      "label": "Communication Systems",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "computer-fundamentals",
+      "label": "Computer Fundamentals",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "control-systems",
+      "label": "Control Systems",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "digital-electronics",
+      "label": "Digital Electronics",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electric-circuits",
+      "label": "Electric Circuits",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-and-electronic-measurements",
+      "label": "Electrical and Electronic Measurements",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-machines",
+      "label": "Electrical Machines",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "electrical-materials",
+      "label": "Electrical Materials",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "engineering-mathematics",
+      "label": "Engineering Mathematics",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "power-electronics",
+      "label": "Power Electronics",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "power-systems",
+      "label": "Power Systems",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "signals-and-systems",
+      "label": "Signals and Systems",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 3,
+  "correctAwardScaled": 6,
+  "incorrectPenaltyScaled": 2,
+  "blankAwardScaled": 0,
+  "unresolvedDetails": [
+    "UPSC publishes no section quotas, so every questionQuota is 0. Paper I (General Studies and Engineering Aptitude) is a separate paper and needs its own rule."
+  ]
+}

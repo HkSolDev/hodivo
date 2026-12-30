@@ -91,9 +91,12 @@ test('pace uses verified source totals, rounds once and ignores section quotas',
     'gate-ee': 65,
     'upsc-epfo': 120,
     'rrb-ntpc-graduate': 100,
+    'rrb-ntpc-graduate-cbt-2-2025-v1': 120,
+    'upsc-cse': 100,
+    'upsc-ese-ee': 150,
   };
   for (const rule of loadVerifiedRulesFromDisk()) {
-    assert.equal(rule.totalQuestions, totals[rule.examKey]);
+    assert.equal(rule.totalQuestions, totals[rule.id] ?? totals[rule.examKey]);
   }
   const epfo = defaultMockTestRuleRegistry.latestVerified('upsc-epfo');
   assert.ok(epfo);

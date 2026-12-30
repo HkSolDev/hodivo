@@ -21,7 +21,6 @@ import {
 } from './mock-tests.js';
 import {
   ensureExamRule,
-  firstRulePerExam,
   isNonNegativeSafeInteger,
   isPlainObject,
   isWeightedRule,
@@ -527,6 +526,18 @@ export async function importMockTestsV0(
   };
 }
 
+/** The checked-in rule for the paper's exam and stage. */
+export function ruleForPaper(
+  rules: readonly RawExamRuleJson[],
+  paper: CuratedPaperFixture,
+): RawExamRuleJson | undefined {
+  return rules.find(
+    (rule) =>
+      rule.examKey === paper.exam.examKey &&
+      rule.stageId === paper.sourcePaper.stageId,
+  );
+}
+
 /**
  * Rule-bound only when the exam's rule covers this sitting and every answer is
  * official; otherwise count-only. Shared by the database and HTTP importers.
@@ -564,7 +575,6 @@ export async function importMockTestPapers(
   const rules = loadVerifiedRulesFromDisk();
   const sscRule =
     rules.find((r) => r.examKey === 'ssc-cgl') ?? loadVerifiedSscRuleFromDisk();
-  const rulesByExamKey = firstRulePerExam(rules);
   const allFixtures = loadCuratedPaperFixtures(options?.papersDir);
 
   let selected = allFixtures;
@@ -607,10 +617,7 @@ export async function importMockTestPapers(
   for (const fixture of selected) {
     const result = await importCuratedPaperPayload(
       database,
-      curatedPaperImportPayload(
-        rulesByExamKey.get(fixture.exam.examKey),
-        fixture,
-      ),
+      curatedPaperImportPayload(ruleForPaper(rules, fixture), fixture),
     );
 
     importedQuestions += fixture.questions.length;
@@ -933,6 +940,15 @@ export async function importCuratedPaperPayload(
           );
         }
         const config = rule.config;
+        if (
+          !isPlainObject(config) ||
+          config.verificationStatus !== 'verified' ||
+          config.stageId !== paper.sourcePaper.stageId
+        ) {
+          throw new MockTestImportValidationError(
+            'The rule must be verified and match the paper stage.',
+          );
+        }
         if (
           isPlainObject(config) &&
           config.multiSelectIncorrectPenaltyScaled !== undefined &&

@@ -44,13 +44,6 @@ export function isWeightedRule(rule: RawExamRuleJson): boolean {
   );
 }
 
-/** The importers use one rule per exam: the first in file order. */
-export function firstRulePerExam(
-  rules: readonly RawExamRuleJson[],
-): Map<string, RawExamRuleJson> {
-  return new Map([...rules].reverse().map((rule) => [rule.examKey, rule]));
-}
-
 const isNonBlank = (value: unknown): boolean =>
   typeof value === 'string' && value.trim() !== '';
 
