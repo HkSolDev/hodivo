@@ -39,7 +39,10 @@ export function registerImportMockTestsRoutes(
           : null;
   const runImport =
     deps?.importMockTestPaperFn ??
-    ((_targetName, db, payload) => importCuratedPaperPayload(db, payload));
+    ((targetName, db, payload) =>
+      importCuratedPaperPayload(db, payload, {
+        createExam: targetName === 'primary',
+      }));
 
   app.post(
     '/api/admin/import-mock-tests',

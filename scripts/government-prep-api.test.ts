@@ -3,6 +3,7 @@ import test from 'node:test';
 import type { Prisma, PrismaClient } from '../generated/prisma/index.js';
 import { buildApp } from '../src/app.js';
 import { activeApplicationWhere } from '../src/lib/application-deadline.js';
+import { noExamRows } from '../tests/no-exam-rows.js';
 
 const url = '/api/prep/government';
 const token = 'p'.repeat(32);
@@ -76,6 +77,7 @@ function fixture(published = true, branch: string | null = nav.branch) {
         return track;
       },
     },
+    mockTestExam: noExamRows,
     mockTestSet: {
       findMany({ where }: Prisma.MockTestSetFindManyArgs) {
         assert.equal(where?.examKey, 'bank');

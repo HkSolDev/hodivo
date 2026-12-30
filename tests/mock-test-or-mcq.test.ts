@@ -25,6 +25,7 @@ import {
   toSanitizedQuestion,
 } from '../src/lib/mock-test-db-attempts.js';
 import { MockTestResultsView } from '../components/mock-tests/mock-test-practice.js';
+import { noExamRows } from './no-exam-rows.js';
 
 function makeOrMcqQuestion(): StoredQuestionRecord {
   const base = getStoredQuestionsForSet('ssc-cgl', '2024-tier-2-paper-1')
@@ -386,6 +387,8 @@ test('Anti-leak: pre-submit payloads omit answerMatchMode, keys, and allowsMulti
   assert.equal('answerMatchMode' in sanitizedMsq, false);
 
   const fakeDb = {
+    mockTestExam: noExamRows,
+    examRuleVersion: { findMany: async () => [] },
     mockTestSet: {
       findUnique: async () => ({
         id: 'ssc-cgl:2024-tier-2-paper-1',

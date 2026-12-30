@@ -4,7 +4,9 @@ import {
   buildGroupWindows,
   type ExamRuleVersion,
   type TimedGroupWindow,
+  defaultMockTestRuleRegistry,
 } from '../mock-test-rules.js';
+import { practicePace } from '../mock-practice.js';
 import type { MockTestAnswer } from '../mock-tests.js';
 import type { DbMockTestStoredQuestion } from './snapshots.js';
 
@@ -27,6 +29,45 @@ export function parseExamRule(
   const cfg = row.config as ExamRuleVersion;
   if (!cfg.id || !Array.isArray(cfg.sections)) return null;
   return cfg;
+}
+
+const latestCycle = (rule: ExamRuleVersion) =>
+  Math.max(
+    0,
+    ...(Array.isArray(rule.coveredCycles)
+      ? (rule.coveredCycles as number[])
+      : []),
+  );
+
+export const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
+  latestCycle(b) - latestCycle(a) ||
+  String(b.version).localeCompare(String(a.version), 'en', { numeric: true }) ||
+  String(a.stageId ?? '').localeCompare(String(b.stageId ?? ''), 'en', {
+    numeric: true,
+  }) ||
+  a.id.localeCompare(b.id);
+
+/**
+ * Seconds per question from the newest verified rule in the database. The rule
+ * files answer when there is none, or it predates `totalQuestions`.
+ */
+export async function latestPaceSeconds(
+  database: PrismaClient,
+  examKey: string,
+): Promise<number | null> {
+  const rows = await database.examRuleVersion.findMany({
+    where: { examKey, verificationStatus: 'verified' },
+    select: { config: true },
+    orderBy: { id: 'asc' },
+  });
+  const [newest] = rows
+    .map(parseExamRule)
+    .filter((rule): rule is ExamRuleVersion => rule !== null)
+    .sort(newestFirst);
+  return (
+    practicePace(newest ?? null) ??
+    practicePace(defaultMockTestRuleRegistry.latestVerified(examKey))
+  );
 }
 
 // RRB stages share section ids, so only the paper id ("...-cbt2-...") tells

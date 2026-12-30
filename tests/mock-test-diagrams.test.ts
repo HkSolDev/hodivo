@@ -16,6 +16,7 @@ import { registerMockTestRoutes } from '../src/routes/mock-tests.js';
 import type { ClientMockTestSet } from '../src/lib/mock-tests.js';
 import { QuestionDiagram } from '../components/mock-tests/question-diagram.js';
 import { MockTestResultsView } from '../components/mock-tests/mock-test-practice.js';
+import { noExamRows } from './no-exam-rows.js';
 
 const CLEAN_SVG =
   '<svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="20" stroke="#111" fill="none"/></svg>';
@@ -356,6 +357,7 @@ test('DB store and Fastify routes preserve question & option diagrams, strip ans
   };
 
   const mockedPrisma = {
+    mockTestExam: noExamRows,
     mockTestSet: {
       findUnique: async () => setRow,
       findMany: async () => [setRow],
@@ -365,6 +367,7 @@ test('DB store and Fastify routes preserve question & option diagrams, strip ans
     },
     examRuleVersion: {
       findUnique: async () => null,
+      findMany: async () => [],
     },
     mockTestAttempt: {
       create: async ({ data }: { data: Record<string, unknown> }) => {

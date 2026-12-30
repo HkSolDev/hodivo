@@ -13,6 +13,7 @@ import { publishPendingOutbox } from '../src/lib/sync-outbox.js';
 import { registerGovernmentCourseRoutes } from '../src/routes/admin-government-courses.js';
 import { applySyncEvent, parseStreamEvent } from '../src/worker/sync-worker.js';
 import { sampleCourse } from './government-course-sample.js';
+import { noExamRows } from '../tests/no-exam-rows.js';
 
 const event = { entityType: 'GOVERNMENT_PREP', entityId: 'catalogue' };
 const token = 'T'.repeat(32);
@@ -80,6 +81,7 @@ function memoryDb() {
       },
     },
     // One stored mock set with one question, for practice links.
+    mockTestExam: noExamRows,
     mockTestSet: {
       findMany: ({ where }: { where: { examKey: string } }) =>
         where.examKey === 'gate-ee'

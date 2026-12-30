@@ -1038,6 +1038,8 @@ model MockTestSet {
   title         String
   seoTitle      String?
   questionIds   Json
+  /// Cycle year, stage, paper type, sitting date, shift and verification status.
+  paper         Json?
   ruleVersionId String?
   ruleVersion   ExamRuleVersion?  @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
   isCountOnly   Boolean           @default(true)
@@ -1047,6 +1049,22 @@ model MockTestSet {
 
   @@unique([examKey, setSlug])
   @@index([examKey])
+}
+
+/// One exam family. A missing row falls back to the values kept in code.
+model MockTestExam {
+  examKey            String   @id
+  groupId            String
+  groupLabel         String
+  examName           String
+  examFullName       String
+  stageLabel         String
+  paperTypeLabel     String
+  verificationStatus String
+  /// { block, subjects[] } for rules that name only a broad block.
+  blockSubjects      Json?
+  /// Also the version that admin edits are checked against.
+  updatedAt          DateTime @updatedAt
 }
 
 model MockTestAttempt {

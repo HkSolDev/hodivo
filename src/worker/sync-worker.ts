@@ -65,6 +65,7 @@ type MasterSnapshotClient = Pick<
   | 'examPaper'
   | 'recruitmentUpdate'
   | 'mockTestSet'
+  | 'mockTestExam'
   | 'examRuleVersion'
   | 'mockQuestion'
   | 'authUser'
@@ -700,13 +701,16 @@ export async function syncMockTestSet(
   master: PrismaClient = prisma,
   slave: PrismaClient = prismaRead,
 ): Promise<{ examKey: string | null; setSlug: string | null }> {
-  const { set, rule, questions } = await readMasterSnapshot(
+  const { set, exam, rule, questions } = await readMasterSnapshot(
     master,
     async (tx) => {
       const set = await tx.mockTestSet.findUnique({ where: { id: setId } });
       if (!set) {
-        return { set: null, rule: null, questions: [] };
+        return { set: null, exam: null, rule: null, questions: [] };
       }
+      const exam = await tx.mockTestExam.findUnique({
+        where: { examKey: set.examKey },
+      });
       const rule = set.ruleVersionId
         ? await tx.examRuleVersion.findUnique({
             where: { id: set.ruleVersionId },
@@ -721,7 +725,7 @@ export async function syncMockTestSet(
               where: { id: { in: questionIds } },
             })
           : [];
-      return { set, rule, questions };
+      return { set, exam, rule, questions };
     },
   );
 
@@ -762,9 +766,21 @@ export async function syncMockTestSet(
         update: qRow,
       });
     }
+    if (exam) {
+      const examRow = {
+        ...exam,
+        blockSubjects: toJsonInput(exam.blockSubjects),
+      };
+      await tx.mockTestExam.upsert({
+        where: { examKey: exam.examKey },
+        create: examRow,
+        update: examRow,
+      });
+    }
     const setRow = {
       ...set,
       questionIds: set.questionIds as Prisma.InputJsonValue,
+      paper: toJsonInput(set.paper),
     };
     await tx.mockTestSet.upsert({
       where: { id: set.id },

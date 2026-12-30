@@ -25,6 +25,7 @@ import {
 } from '../components/mock-tests/player/use-attempt-state';
 import { useQuestions } from '../components/mock-tests/player/use-questions';
 import { useStartAttempt } from '../components/mock-tests/player/use-start-attempt';
+import { noExamRows } from './no-exam-rows.js';
 
 // Run player effects under Node's mock clock without a browser or server.
 const hooks = registerHooks({
@@ -149,6 +150,7 @@ function createPrimaryAndReplica() {
   };
 
   const primary = {
+    mockTestExam: noExamRows,
     mockTestSet: {
       findUnique: async () => baseSet,
     },
@@ -253,6 +255,7 @@ function createPrimaryAndReplica() {
 
   const replicaTx = {
     $executeRaw: async () => 1,
+    mockTestExam: noExamRows,
     mockTestSet: {
       findUnique: async () => baseSet,
     },

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { mockTestSetSeoTitle } from '../components/mock-tests/mock-test-data.ts';
 import { createMockTestDbAttemptStore } from '../src/lib/mock-test-db-attempts.ts';
 import type { ClientMockTestSet } from '../src/lib/mock-tests.ts';
+import { noExamRows } from './no-exam-rows.js';
 
 function makeSet(
   overrides: Partial<ClientMockTestSet> = {},
@@ -66,6 +67,7 @@ test('mockTestSetSeoTitle avoids duplicating examName and question count in fall
 
 test('createMockTestDbAttemptStore resolves proper SSC GD Constable metadata instead of Ssc Gd', async () => {
   const fakeDb = {
+    mockTestExam: noExamRows,
     mockTestSet: {
       findMany: async () => [
         {

@@ -99,6 +99,7 @@ test('resume returns choices but hides the key and any result until finalization
   };
   const database = {
     mockTestAttempt: { findUnique: async () => attempt },
+    examRuleVersion: { findMany: async () => [] },
   } as unknown as Parameters<typeof registerMockTestRoutes>[2];
   const auth = {
     api: {

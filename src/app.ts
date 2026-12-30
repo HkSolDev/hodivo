@@ -39,6 +39,7 @@ import { registerAdminJobRoutes } from './routes/admin-jobs.js';
 import { registerEmailDigestRoute } from './email-digest/digest-route.js';
 import { registerImportStudyResourcesRoute } from './routes/import-study-resources.js';
 import { registerGovernmentCourseRoutes } from './routes/admin-government-courses.js';
+import { registerAdminMockExamRoutes } from './routes/admin-mock-exams.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerInterestsRoutes } from './routes/interests.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
@@ -180,6 +181,7 @@ export function buildApp(
   registerExamUpdatesRoutes(app, env, database, adminDeps);
   registerImportStudyResourcesRoute(app, env, adminDeps?.database);
   registerGovernmentCourseRoutes(app, env, adminDeps?.database);
+  registerAdminMockExamRoutes(app, env, adminDeps?.database);
   registerEmailDigestRoute(app, env, adminDeps?.database);
   registerProfileRoutes(app, appAuth);
   registerInterestsRoutes(app, appAuth);

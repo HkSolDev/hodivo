@@ -1059,6 +1059,7 @@ test('seen questions come from the replica and only the owner of the attempt', a
   });
   const readDatabase = {
     mockTestSet: db.mockTestSet,
+    examRuleVersion: db.examRuleVersion,
     mockQuestion: replica.mockQuestion,
     mockTestAttempt: {
       findMany: async (args: { where: unknown }) => {

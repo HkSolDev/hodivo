@@ -24,6 +24,7 @@ import {
   toStoredQuestion,
 } from '../src/lib/mock-test-db-attempts.js';
 import { registerMockTestRoutes } from '../src/routes/mock-tests.js';
+import { noExamRows } from './no-exam-rows.js';
 
 function makeNatQuestion(
   overrides: Partial<StoredQuestionRecord> = {},
@@ -392,6 +393,7 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
   };
 
   const fakePrisma = {
+    mockTestExam: noExamRows,
     mockTestSet: {
       findUnique: async () => ({
         id: 'set-nat-1',
@@ -439,6 +441,7 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
       fn({
         // Saves and submit lock the attempt row first.
         $queryRaw: async () => [{ id: 'locked' }],
+        mockTestExam: noExamRows,
         examRuleVersion: { findMany: async () => [] },
         mockTestAttempt: fakePrisma.mockTestAttempt,
         syncOutbox: {
