@@ -118,7 +118,28 @@ Keep provider name, source URLs, and verification evidence in the import manifes
 1. **`MockQuestion` missing metadata columns:** `prisma/schema.prisma` currently stores `id`, `sourcePaperId`, `examPaperId`, `sourceQuestionNumber`, `section`, `topic`, `language`, `prompt`, `diagramUrl`, `diagramSvg`, `diagramAlt`, `options` (JSON items supporting optional `diagramUrl`, `diagramSvg`, `diagramAlt`), `correctOptionId`, `correctOptionIds`, `explanation`, `answerSource`, and `revision`. It does **not** yet have columns for `officialQuestionId`, `questionType`, `passageRef`, `diagramRef`, or `translationGroupId` (though these exist in `StoredQuestionRecord` in `src/lib/mock-tests.ts`).
 2. **No `MockSourcePaper` table in Prisma:** `MockTestSet.paper` stores cycle year, stage, paper type, sitting date, shift and verification status. `questionPaperRef`, `answerKeyRef` and provider/manifest links are still only in the JSON fixtures.
 3. **No `official_provisional` / coaching-provider distinction in DB:** `AnswerSource` supports `official_final`, `official_provisional`, and `derived`, but `MockQuestion` has no separate `paperOrigin` or `provider` column; keep those in the import manifest until added.
-4. **Rule binding on import (`src/lib/mock-test-importer.ts`):** Only papers with `answerSource === 'official_final'` auto-bind an `ExamRuleVersion` unless configured otherwise; `official_provisional` / `derived` sets stay `isCountOnly: true` (`ruleVersionId: null`). A new exam or set needs no code change (see section 9).
+4. **Rule binding on import (`src/lib/mock-test-importer.ts`):** Only papers with `answerSource === 'official_final'` auto-bind an `ExamRuleVersion` unless configured otherwise; `official_provisional` / `derived` sets stay `isCountOnly: true` (`ruleVersionId: null`). A new exam or set needs no code change (see section 9). A supplied `rule` is stored even with a count-only paper, so practice can show marks. It must carry a complete scoring config, checked in `src/lib/mock-test-rule-store.ts` because stored rows cannot be replaced; concurrent first imports retry. The database importer also requires the rule to cover the exam cycle; `--http` does so only for weighted rules, so older SSC CGL sittings stay timed there. The two importers therefore still differ for those papers.
+
+### UPSC Prelims exams (added 2026-12-30)
+
+| `examKey`     | Rule                                  | Official scheme (question paper cover)       |
+| ------------- | ------------------------------------- | -------------------------------------------- |
+| `upsc-cse`    | `upsc-cse-prelims-gs1-2025-v1`        | GS Paper I: 100 questions, 200 marks, 2 h    |
+| `upsc-ese-ee` | `upsc-ese-ee-prelims-paper-2-2026-v1` | Paper II (EE): 150 questions, 300 marks, 3 h |
+
+- Both deduct one third for a wrong answer. Both use stage `prelims` and paper type `official-pyq`, matching the extracted papers. No paper content is in the repo, so neither exam shows publicly until a paper is imported.
+- UPSC publishes no section split, so every `questionQuota` is 0 and no mock is generated. `totalQuestions` carries the official paper size.
+- ESE Prelims is two papers. Only Paper II is set up, because only it has been extracted. Paper I needs its own paper type, rule and `setSlug`.
+- `upload.ts` imports count-only by default and sends the matching checked-in rule with the paper; use `--mode rule-bound --rule-version-id` for a timed set.
+
+### RRB NTPC Graduate CBT-2 (added 2026-12-30)
+
+- `rrb-ntpc-graduate-cbt-2-2025-v1`: 120 questions (35 maths, 35 reasoning, 50 awareness), 90 minutes, +1 and −1/3. Source: [CEN 06/2025](https://www.rrbbnc.gov.in/notifications/Final%20CEN%2006_2025_21-10-2025_Publish.pdf), page 19, §13.2.1. CBT-1 (page 18, §13.1) was confirmed against the same notice.
+- Stage is read from `-cbt1-` / `-cbt-2-` (any case) in `sourcePaperId`; an RRB paper without it gets no rule. The catalogue, set preview, start, saved attempts (timer, resume, submit) and grading use this one check. Every stage in a set needs its own verified rule, or the set gets counts only; a mixed set also needs both rules to mark alike.
+- A rule binds (at import) only if it is `verified` and its `stageId` matches the paper. An already bound set whose rule does not cover it starts untimed and is marked by the stage's rule.
+- Generated mocks stay unavailable unless section quotas fill the declared paper, so zero-quota rules never produce one.
+- Deploying does not store a rule. `upload.ts` and `--http` send the checked-in rule of the paper's exam and stage, and the API stores it even for a count-only paper, so a CBT-2 rule installs without binding or timing anything.
+- Still missing: pace is per exam, so CBT-2 practice uses the CBT-1 pace (54 s a question, not 45 s).
 
 ---
 

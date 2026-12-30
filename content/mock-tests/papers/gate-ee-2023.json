@@ -6,9 +6,9 @@
     "examName": "GATE Electrical (EE)"
   },
   "sourcePaper": {
-    "sourcePaperId": "gate-ee-2023",
+    "sourcePaperId": "gate-ee-2023-v2",
     "setSlug": "2023",
-    "title": "GATE Electrical Engineering 2023 (17 MCQs)",
+    "title": "GATE Electrical Engineering 2023",
     "examCycleYear": 2023,
     "stageId": "gate-ee",
     "stageLabel": "GATE EE",
@@ -19,333 +19,80 @@
     "verificationStatus": "pending"
   },
   "questionIds": [
-    "gate-ee-2023-q1",
-    "gate-ee-2023-q4",
-    "gate-ee-2023-q5",
-    "gate-ee-2023-q6",
-    "gate-ee-2023-q7",
-    "gate-ee-2023-q8",
-    "gate-ee-2023-q9",
-    "gate-ee-2023-q11",
-    "gate-ee-2023-q15",
-    "gate-ee-2023-q28",
-    "gate-ee-2023-q56",
-    "gate-ee-2023-q57",
-    "gate-ee-2023-q58",
-    "gate-ee-2023-q59",
-    "gate-ee-2023-q61",
-    "gate-ee-2023-q63",
-    "gate-ee-2023-q64"
+    "gate-ee-2023-v2-q1",
+    "gate-ee-2023-v2-q2",
+    "gate-ee-2023-v2-q3",
+    "gate-ee-2023-v2-q4",
+    "gate-ee-2023-v2-q5",
+    "gate-ee-2023-v2-q6",
+    "gate-ee-2023-v2-q7",
+    "gate-ee-2023-v2-q8",
+    "gate-ee-2023-v2-q9",
+    "gate-ee-2023-v2-q10",
+    "gate-ee-2023-v2-q11",
+    "gate-ee-2023-v2-q12",
+    "gate-ee-2023-v2-q13",
+    "gate-ee-2023-v2-q14",
+    "gate-ee-2023-v2-q15",
+    "gate-ee-2023-v2-q16",
+    "gate-ee-2023-v2-q17",
+    "gate-ee-2023-v2-q18",
+    "gate-ee-2023-v2-q19",
+    "gate-ee-2023-v2-q20",
+    "gate-ee-2023-v2-q21",
+    "gate-ee-2023-v2-q22",
+    "gate-ee-2023-v2-q23",
+    "gate-ee-2023-v2-q24",
+    "gate-ee-2023-v2-q25",
+    "gate-ee-2023-v2-q26",
+    "gate-ee-2023-v2-q27",
+    "gate-ee-2023-v2-q28",
+    "gate-ee-2023-v2-q29",
+    "gate-ee-2023-v2-q30",
+    "gate-ee-2023-v2-q31",
+    "gate-ee-2023-v2-q32",
+    "gate-ee-2023-v2-q33",
+    "gate-ee-2023-v2-q34",
+    "gate-ee-2023-v2-q35",
+    "gate-ee-2023-v2-q36",
+    "gate-ee-2023-v2-q37",
+    "gate-ee-2023-v2-q38",
+    "gate-ee-2023-v2-q39",
+    "gate-ee-2023-v2-q40",
+    "gate-ee-2023-v2-q41",
+    "gate-ee-2023-v2-q42",
+    "gate-ee-2023-v2-q44",
+    "gate-ee-2023-v2-q45",
+    "gate-ee-2023-v2-q46",
+    "gate-ee-2023-v2-q47",
+    "gate-ee-2023-v2-q48",
+    "gate-ee-2023-v2-q49",
+    "gate-ee-2023-v2-q50",
+    "gate-ee-2023-v2-q51",
+    "gate-ee-2023-v2-q52",
+    "gate-ee-2023-v2-q53",
+    "gate-ee-2023-v2-q54",
+    "gate-ee-2023-v2-q55",
+    "gate-ee-2023-v2-q56",
+    "gate-ee-2023-v2-q57",
+    "gate-ee-2023-v2-q58",
+    "gate-ee-2023-v2-q59",
+    "gate-ee-2023-v2-q60",
+    "gate-ee-2023-v2-q61",
+    "gate-ee-2023-v2-q62",
+    "gate-ee-2023-v2-q63",
+    "gate-ee-2023-v2-q64",
+    "gate-ee-2023-v2-q65"
   ],
   "questions": [
     {
-      "id": "gate-ee-2023-q1",
-      "sourcePaperId": "gate-ee-2023",
+      "id": "gate-ee-2023-v2-q1",
+      "sourcePaperId": "gate-ee-2023-v2",
       "sourceQuestionNumber": 1,
-      "sectionId": "engineering-mathematics",
-      "topicId": "probability-and-statistics",
-      "language": "en",
-      "prompt": "For a given vector w=[1  2  3]ᵀ, the vector normal to the plane defined by wᵀ x=1 is",
-      "options": [
-        {
-          "id": "a",
-          "text": "[-2  -2  2]ᵀ"
-        },
-        {
-          "id": "b",
-          "text": "[3  0  -1]ᵀ"
-        },
-        {
-          "id": "c",
-          "text": "[3  2  1]ᵀ"
-        },
-        {
-          "id": "d",
-          "text": "[1  2  3]ᵀ"
-        }
-      ],
-      "correctOptionId": "d",
-      "answerSource": "derived",
-      "explanation": "Given, Wᵀ=1\n\n[1  2  3][x\ny\nz]=1\n\nWe have, vector normal to the plane =∇ F\n\n\n& =i (∂ F)/(∂ x)+ĵ (∂ F)/(∂ y)+k̂ (∂ F)/(∂ z) \n\n& =î+2 ĵ+3 k̂\n\n\n∴ Normal vector =[1  2  3]ᵀ"
-    },
-    {
-      "id": "gate-ee-2023-q4",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 4,
-      "sectionId": "control-systems",
-      "topicId": "feedback-characteristics-of-control-systems",
-      "language": "en",
-      "prompt": "Consider a unity-gain negative feedback system consisting of the plant G(s) (given below) and a proportional-integral controller. Let the proportional gain and integral gain be 3 and 1, respectively. For a unit step reference input, the final values of the controller output and the plant output, respectively, are\r\n\n\r\n\n\r\n\r\nG(s)=1/(s-1)",
-      "options": [
-        {
-          "id": "a",
-          "text": "∞, ∞"
-        },
-        {
-          "id": "b",
-          "text": "1,0"
-        },
-        {
-          "id": "c",
-          "text": "1,-1"
-        },
-        {
-          "id": "d",
-          "text": "-1,1"
-        }
-      ],
-      "correctOptionId": "d",
-      "answerSource": "derived",
-      "explanation": "Given plant:\n\nSo,  OLTF =(3 s+1)/(s(s-1))\n\nClosed loop transfer function,\n\n\nY(s)/R(s) & =(3 s+1)/(s²+2 s+1) \n\nY(s) & =(3 s+1)/(s(s²+2 s+1))  [∵ R(s)=1/s]\n\n\nFinal value of plant,\n\nY(∞)=Lims_(s → 0) Y(s)=1\n\nFrom plant,\n\n\nX(~s) & =[R(s)-X(s)/(s-1)](3+1/~s) \n\nX(~s)[1+(3 ~s+1)/(~s(~s-1))] & =((3 ~s+1)/~s²)[∵ R(s)=1/~s] \n\nX(~s)[(s²+2 s+1)/(~s(~s-1))] & =((3 ~s+1)/~s²) \n\n⇒  X(~s) & =(3 ~s+1)(s-1)/(s(s²+2 ~s+1))\n\n\n∴ Final value of controller,\n\nx(∞)=LimsX_(s → 0) ~s(~s)=-1"
-    },
-    {
-      "id": "gate-ee-2023-q5",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 5,
-      "sectionId": "electrical-machines",
-      "topicId": "single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system",
-      "language": "en",
-      "prompt": "The following columns present various modes of induction machine operation and the ranges of slip\r\n\n\r\n\n\r\n\r\nA (Mode of operation)  B (Range of slip)\na. Running in generator mode  p) From 0.0 to 1.0\nb. Running in motor mode  q) From 1.0 to 2.0\nc. Plugging in motor mode  r) From - 1.0 to 0.0\r\n\n\r\nThe correct matching between the elements in column A with those of column B is",
-      "options": [
-        {
-          "id": "a",
-          "text": "a-r, b-p, and c-q"
-        },
-        {
-          "id": "b",
-          "text": "a-r, b-q, and c-p"
-        },
-        {
-          "id": "c",
-          "text": "a-p, b-r, and c-q"
-        },
-        {
-          "id": "d",
-          "text": "a-q, b-p, and c-r"
-        }
-      ],
-      "correctOptionId": "a",
-      "answerSource": "derived",
-      "explanation": "Torque speed characteristic of 3-φ IM :\r\n\r\n\n\r\nS > 1 ⇒ Plugging mode\r\n\n\r\n0 < S < 1 ⇒ Motoring mode\r\n\n\r\nS < 0 ⇒ Generating Mode"
-    },
-    {
-      "id": "gate-ee-2023-q6",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 6,
-      "sectionId": "electrical-machines",
-      "topicId": "single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system",
-      "language": "en",
-      "prompt": "A 10-pole, 50 ~Hz, 240 ~V, single phase induction motor runs at 540 RPM while driving rated load. The frequency of induced rotor currents due to backward field is",
-      "options": [
-        {
-          "id": "a",
-          "text": "100 ~Hz"
-        },
-        {
-          "id": "b",
-          "text": "95 ~Hz"
-        },
-        {
-          "id": "c",
-          "text": "10 ~Hz"
-        },
-        {
-          "id": "d",
-          "text": "5 ~Hz"
-        }
-      ],
-      "correctOptionId": "b",
-      "answerSource": "derived",
-      "explanation": "Synchronous speed,\n\n\nNₛ & =(120 f)/P \n\n& =(120 × 50)/10=600 rpm\n\n\nNow, forward slip,\n\n\nS & =(Nₛ-N)/Nₛ \n\n& =(600-540)/600=0.1\n\n\n∴ Backward slip =2-S=1.9\n\nThus, required frequency =1.9 × 50=95 ~Hz"
-    },
-    {
-      "id": "gate-ee-2023-q7",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 7,
-      "sectionId": "control-systems",
-      "topicId": "mathematical-models-of-physical-systems",
-      "language": "en",
-      "prompt": "A continuous-time system that is initially at rest is described by\n\n(d y(t))/(d t)+3 y(t)=2 x(t)\n\nwhere x(t) is the input voltage and y(t) is the output voltage. The impulse response of the system is",
-      "options": [
-        {
-          "id": "a",
-          "text": "3 e^(-2 t)"
-        },
-        {
-          "id": "b",
-          "text": "1/3 e^(-2 t) u(t)"
-        },
-        {
-          "id": "c",
-          "text": "2 e^(-3 t) u(t)"
-        },
-        {
-          "id": "d",
-          "text": "2 e^(-3 t)"
-        }
-      ],
-      "correctOptionId": "c",
-      "answerSource": "derived",
-      "explanation": "Given :\n\ndy(t)/dt+3 y(t)=x(t)\n\nTaking Laplace transform,\n\n\nY(~s)[s+3] & =2 X(~s) \n\nY(s)/X(~s) & =2/(s+3)\n\n\nWe have impulse response\n\n=L⁻¹ (Transfer function)\n\nSo, taking inverse Laplace transform,\n\ny(t)=2 e^(-3 t) u(t)"
-    },
-    {
-      "id": "gate-ee-2023-q8",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 8,
-      "sectionId": "signals-and-systems",
-      "topicId": "fourier-transform",
-      "language": "en",
-      "prompt": "The Fourier transform X(ω) of the signal x(t) is given by\n\n\nX(ω) & =1, for|ω| < W₀ \n\n& =0, for|ω| > W₀\n\n\nWhich one of the following statements is true?",
-      "options": [
-        {
-          "id": "a",
-          "text": "x(t) tends to be an impulse as W₀ → ∞"
-        },
-        {
-          "id": "b",
-          "text": "x(0) decreases as W₀ increases"
-        },
-        {
-          "id": "c",
-          "text": "At t=π/(2 ~W₀), x(t)=-1/π"
-        },
-        {
-          "id": "d",
-          "text": "At t=π/(2 ~W₀), x(t)=1/π"
-        }
-      ],
-      "correctOptionId": "a",
-      "answerSource": "derived",
-      "explanation": "Given, \n  X(ω)={1, for|ω|<W₀\n0, for|ω|>W₀.\n\nX(ω)=rect(ω/(2 W₀))\n\nWe know,\n\nArect(t/τ)=Aτ S((ω τ)/2)\n\nBy duality,\n\nA τ Sa((t τ)/2) rightarrow 2 π Arect(ω/τ)\n\nGiven, \n2 π A=1\n\n⇒  A=1/(2 π)\n\n∴  x(t)=τ/(2 π) Sa((t τ)/2), where τ=2 ~W₀\n\nThus, \n\n  \n\nx(t)&=W₀/π Sa(W₀ t)\n\n&=1/π(sin W₀ t)/t\n\n∴  At  t&=π/2W₀, x(t)=1/(π t)\n\n\nFrom rectangular function, At  W ⇒ ∞ ,X(w)=1\n\nTaking inverse fourier transform\nx(t)=δ (t) \n\nOption (A) will be correct."
-    },
-    {
-      "id": "gate-ee-2023-q9",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 9,
-      "sectionId": "signals-and-systems",
-      "topicId": "z-transform",
-      "language": "en",
-      "prompt": "The Z-transform of a discrete signal x[n] is\n\n  \nX(z)=4z/( z-1/5 ) ( z-2/3 ) (z-3) with ROC = R\n\n Which one of the following statements is\ntrue?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Discrete-time Fourier transform of x[n] converges if R is |z| > 3"
-        },
-        {
-          "id": "b",
-          "text": "Discrete-time Fourier transform of x[n] converges if R is 2/3 < |z| < 3"
-        },
-        {
-          "id": "c",
-          "text": "Discrete-time Fourier transform of x[n] converges if R is such that x[n] is a leftsided sequence"
-        },
-        {
-          "id": "d",
-          "text": "Discrete-time Fourier transform of x[n] converges if R is such that x[n] is a rightsided sequence"
-        }
-      ],
-      "correctOptionId": "b",
-      "answerSource": "derived",
-      "explanation": "Z = 1, unit circle include by ROC : 2/3 < |z| < 3.\n\nTherefore DIFT of x[n] conveys for this ROC."
-    },
-    {
-      "id": "gate-ee-2023-q11",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 11,
-      "sectionId": "power-systems",
-      "topicId": "generating-power-stations",
-      "language": "en",
-      "prompt": "The expressions of fuel cost of two thermal generating units as a function of the respective power generation P_(G 1) and P_(G 2) are given as\r\n\n\r\nF₁(P_(G 1))=0.1 aP_(G 1)²+40 P_(G 1)+120 Rs /hour \r\n\n\r\n0 MW ≤ P_(G 1) ≤ 350 MW\r\n\n\r\nF₂(P_(G 2))=0.2 P_(G 2)²+30 P_(G 2)+100 Rs /hour \r\n\n\r\n0 MW ≤ P_(G 2) ≤ 300 MW\r\n\n\r\nwhere a is a constant. For a given value of a, optimal dispatch requires the total load of 290 MW to be shared as P_(G 1)=175 MW and P_(G 2) =115 MW. With the load remaining unchanged, the value of a is increased by 10 % and optimal dispatch is carried out. The changes in P_(G 1) and the total cost of generation, F(=F₁+F₂) in Rs/hour will be as follows.",
-      "options": [
-        {
-          "id": "a",
-          "text": "P_(G 1) will decrease and F will increase"
-        },
-        {
-          "id": "b",
-          "text": "Both P_(G 1) and F will increase"
-        },
-        {
-          "id": "c",
-          "text": "P_(G1) will increase and F will decrease"
-        },
-        {
-          "id": "d",
-          "text": "Both P_(G 1) and F will decrease"
-        }
-      ],
-      "correctOptionId": "a",
-      "answerSource": "derived",
-      "explanation": "& IC₁=0.2 aP_a₁+40 \n\n& IC₂=0.4 P_a₂+30\n\n\nFor optimal dispatch,\n\nIC₁=IC₂\n\n0.2 aP_G₁+40=0.4 P_G₂+30\n\nGiven :\n\n\nP_G₁ & =175 MW and P_G₂=115 MW \n\n∴ 0.2 a × 175+40 & =0.4 × 115+30 \n\n⇒  a & =1.0286\n\n\nEconomic scheduling,\n\nP_G₁+P_G₂=290 MW\n\nNow, if a increases by 10 %, P_G₁ should be decreases and total cost of generation increases."
-    },
-    {
-      "id": "gate-ee-2023-q15",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 15,
-      "sectionId": "engineering-mathematics",
-      "topicId": "calculus",
-      "language": "en",
-      "prompt": "One million random numbers are generated from a statistically stationary process with a Gaussian distribution with mean zero and standard deviation σ₀.\n\nThe σ₀ is estimated by randomly drawing out 10,000 numbers of samples (xₙ). The estimates σ̂₁, σ̂₂ are computed in the following two ways.\n\nσ̂₁²=1/10000 ∑ₙ₌₁¹⁰⁰⁰⁰ xₙ²  σ̂₂²=1/9999 ∑ₙ₌₁¹⁰⁰⁰⁰ xₙ²\n\nWhich of the following statements is true?",
-      "options": [
-        {
-          "id": "a",
-          "text": "E(σ̂₂²)=σ₀²"
-        },
-        {
-          "id": "b",
-          "text": "E(σ̂₂)=σ₀"
-        },
-        {
-          "id": "c",
-          "text": "E(σ̂₁²)=σ₀²"
-        },
-        {
-          "id": "d",
-          "text": "E(σ̂₁)=E(σ̂₂)"
-        }
-      ],
-      "correctOptionId": "c",
-      "answerSource": "derived",
-      "explanation": "We know,\n\nE[(X-X̄)²]=Var\n\nGiven,  X̄=0\n\n∴  E[X]=Var.\n\nWe have,\n\nStandard deviation, σ²\n\n=1/(N-1) ∑ₙ₌₁ⁿ xₙ² ⇒ for sample\n\nand  σ²=1/N ∑ₙ₌₁ⁿ xₙ² ⇒ For population\n\nHere, we take samples from 10⁶ numbers.\n\n∴  E(σ₂²)=σ₀² will be correct."
-    },
-    {
-      "id": "gate-ee-2023-q28",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 28,
-      "sectionId": "control-systems",
-      "topicId": "frequency-response-analysis",
-      "language": "en",
-      "prompt": "Consider a lead compensator of the form\n\nK(s)=(1+s/a)/(1+s/(β a)),  β > 1, a > 0\n\nThe frequency at which this compensator produces maximum phase lead is 4 rad / s. At this frequency, the gain amplification provided by the controller, assuming asymptotic Bodemagnitude plot of K(~s), is 6 ~dB. The values of α, β, respectively, are",
-      "options": [
-        {
-          "id": "a",
-          "text": "1, 16"
-        },
-        {
-          "id": "b",
-          "text": "2, 4"
-        },
-        {
-          "id": "c",
-          "text": "3, 5"
-        },
-        {
-          "id": "d",
-          "text": "2.66, 2.25"
-        }
-      ],
-      "correctOptionId": "b",
-      "answerSource": "derived",
-      "explanation": "K(s)=(1+s/a)/(1+s/β)\n\nMax. phase lead occur at, ωₘ=√(a(a β))\n\n=√β\n\nGiven :  ωₘ=4 rad / sec\n\n \na √β=4  ...(1)\n\nNow,  K(s)=(1+s/a)/(1+s/(β a))\n\nPut, s=j ω\n\nK(j ωₙ)=(1+(j ωₘ)/a)/(1+(j ωₘ)/(β a))=(j wₘ)/a\n\nGiven : M=6\n\n\n20 log (4/a) & =6 \n\n⇒  a & =2\n\n\nFrom eqn. (1), we get\n\n\n2 √β & =4 \n\nβ & =4"
-    },
-    {
-      "id": "gate-ee-2023-q56",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 56,
       "sectionId": "general-aptitude",
       "topicId": "verbal-ability",
       "language": "en",
-      "prompt": "Rafi told Mary, \"I am thinking of watching a film this weekend.\"\n\nThe following reports the above statement in indirect speech:\n\nRafi told Mary that he of watching a film that weekend.",
+      "prompt": "Rafi told Mary, “I am thinking of watching a film this weekend.”\n\nThe following reports the above statement in indirect speech:\n\nRafi told Mary that he _______ of watching a film that weekend.",
       "options": [
         {
           "id": "a",
@@ -365,17 +112,17 @@
         }
       ],
       "correctOptionId": "d",
-      "answerSource": "derived",
-      "explanation": "Rafi told Mary that he was thinking of watching a film that weekend."
+      "answerSource": "official_final",
+      "explanation": ""
     },
     {
-      "id": "gate-ee-2023-q57",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 57,
+      "id": "gate-ee-2023-v2-q2",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 2,
       "sectionId": "general-aptitude",
       "topicId": "verbal-ability",
       "language": "en",
-      "prompt": "Permit: : : Enforce : Relax\n\n(By word meaning)",
+      "prompt": "Permit : _______ : : Enforce : Relax\n\n(By word meaning)",
       "options": [
         {
           "id": "a",
@@ -395,17 +142,17 @@
         }
       ],
       "correctOptionId": "b",
-      "answerSource": "derived",
-      "explanation": "Enforce \\stackrelAntonym\\longrightarrow Relax\n\nSimilarly,\n\nPemit \\stackrelAntonym\\longrightarrow Forbid"
+      "answerSource": "official_final",
+      "explanation": ""
     },
     {
-      "id": "gate-ee-2023-q58",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 58,
+      "id": "gate-ee-2023-v2-q3",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 3,
       "sectionId": "general-aptitude",
       "topicId": "numerical-ability",
       "language": "en",
-      "prompt": "Given a fair six-faced dice where the faces are labelled ' 1 ', ' 2 ', '3', ' 4 ', '5', and ' 6 ', what is the probability of getting a ' 1 ' on the first roll of the dice and a '4' on the second roll?",
+      "prompt": "Given a fair six-faced dice where the faces are labelled ‘1’, ‘2’, ‘3’, ‘4’, ‘5’, and ‘6’, what is the probability of getting a ‘1’ on the first roll of the dice and a ‘4’ on the second roll?",
       "options": [
         {
           "id": "a",
@@ -425,17 +172,17 @@
         }
       ],
       "correctOptionId": "a",
-      "answerSource": "derived",
-      "explanation": "Probability of getting ' t ' on the first roll,\n\nP(1)=1/6\n\nProbability of getting ' 4 ' on the second roll,\n\nP(4)=1/6\n\n∴ Required probability =1/6 × 1/6=1/36"
+      "answerSource": "official_final",
+      "explanation": ""
     },
     {
-      "id": "gate-ee-2023-q59",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 59,
+      "id": "gate-ee-2023-v2-q4",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 4,
       "sectionId": "general-aptitude",
-      "topicId": "numerical-ability",
+      "topicId": "verbal-ability",
       "language": "en",
-      "prompt": "A recent survey shows that 65 % of tobacco users were advised to stop consuming tobacco. The survey also shows that 3 out of 10 tobacco users attempted to stop using tobacco. \n \nBased only on the information in the above passage, which one of the following options can be logically inferred with certainty?",
+      "prompt": "A recent survey shows that 65% of tobacco users were advised to stop consuming tobacco. The survey also shows that 3 out of 10 tobacco users attempted to stop using tobacco.\n\nBased only on the information in the above passage, which one of the following options can be logically inferred with certainty?",
       "options": [
         {
           "id": "a",
@@ -447,25 +194,57 @@
         },
         {
           "id": "c",
-          "text": "Approximately 30 % of tobacco users successfully stopped consuming tobacco."
+          "text": "Approximately 30% of tobacco users successfully stopped consuming tobacco."
         },
         {
           "id": "d",
-          "text": "Approximately 65 % of tobacco users successfully stopped consuming tobacco."
+          "text": "Approximately 65% of tobacco users successfully stopped consuming tobacco."
         }
       ],
       "correctOptionId": "b",
-      "answerSource": "derived",
+      "answerSource": "official_final",
       "explanation": ""
     },
     {
-      "id": "gate-ee-2023-q61",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 61,
+      "id": "gate-ee-2023-v2-q5",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 5,
+      "sectionId": "general-aptitude",
+      "topicId": "spatial-ability",
+      "language": "en",
+      "prompt": "How many triangles are present in the given figure?",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/b4cf5f54dbf24fa216ff0b29e6f6e66dbf2dc1007b3f99e0d2e07d91adf0e6e1.webp",
+      "diagramAlt": "A blue parallelogram with horizontal top and bottom edges. A long diagonal joins the bottom-left corner to the top-right corner. Parallel to it, one segment joins the midpoint of the left side to the midpoint of the top, and another joins the midpoint of the bottom to the midpoint of the right side. Three steeply slanted parallel segments join: the top-left corner to the bottom-right corner, the left-side midpoint to the bottom midpoint, and the top midpoint to the right-side midpoint.",
+      "options": [
+        {
+          "id": "a",
+          "text": "12"
+        },
+        {
+          "id": "b",
+          "text": "16"
+        },
+        {
+          "id": "c",
+          "text": "20"
+        },
+        {
+          "id": "d",
+          "text": "24"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q6",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 6,
       "sectionId": "general-aptitude",
       "topicId": "verbal-ability",
       "language": "en",
-      "prompt": "Students of all the departments of a college who have successfully completed the registration process are eligible to vote in the upcoming college elections. However, by the time the due date for registration was over, it was found that suprisingly none of the students from the Department of Human Sciences had completed the registration process.\n\nBased only on the information provided above, which one of the following sets of statement(s) can be logically inferred with certainty?",
+      "prompt": "Students of all the departments of a college who have successfully completed the registration process are eligible to vote in the upcoming college elections. However, by the time the due date for registration was over, it was found that suprisingly none of the students from the Department of Human Sciences had completed the registration process.\n\nBased only on the information provided above, which one of the following sets of statement(s) can be logically inferred with certainty?\n\n(i) All those students who would not be eligible to vote in the college elections would certainly belong to the Department of Human Sciences.\n(ii) None of the students from departments other than Human Sciences failed to complete the registration process within the due time.\n(iii) All the eligible voters would certainly be students who are not from the Department of Human Sciences.",
       "options": [
         {
           "id": "a",
@@ -485,17 +264,49 @@
         }
       ],
       "correctOptionId": "d",
-      "answerSource": "derived",
+      "answerSource": "official_final",
       "explanation": ""
     },
     {
-      "id": "gate-ee-2023-q63",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 63,
+      "id": "gate-ee-2023-v2-q7",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 7,
+      "sectionId": "general-aptitude",
+      "topicId": "numerical-ability",
+      "language": "en",
+      "prompt": "Which one of the following options represents the given graph?",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/b91a9cd8b758fb4372cc82adb64dc2a2288b71752d4d7a12ae532f35572bf903.webp",
+      "diagramAlt": "Graph of f(x) against x with equally spaced tick marks on the x-axis and origin 0. The curve is odd: it passes through the origin, rises steeply to a positive peak just to the right of 0 and decays towards zero as x increases; for negative x it mirrors this below the axis, with a negative peak just left of 0 that returns towards zero.",
+      "options": [
+        {
+          "id": "a",
+          "text": "f(x) = x² · 2^(−|x|)"
+        },
+        {
+          "id": "b",
+          "text": "f(x) = x · 2^(−|x|)"
+        },
+        {
+          "id": "c",
+          "text": "f(x) = |x| · 2^(−x)"
+        },
+        {
+          "id": "d",
+          "text": "f(x) = x · 2^(−x)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q8",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 8,
       "sectionId": "general-aptitude",
       "topicId": "verbal-ability",
       "language": "en",
-      "prompt": "Which one of the options does NOT describe the passage below or follow from it?\n\nWe tend to think of cancer as a 'modern' illness because its metaphors are so modern. It is a disease of overproduction, of sudden growth, a growth that is unstoppable, tipped into the abyss of no control. Modern cell biology encourages us to imagine the cell as a molecular machine. Cancer is that machine unable to quench its intial command (to grow) and thus transform into an indestructible, self-propelled automaton.\n\n[Adapted from The Emperor of All Maladies by Siddhartha Mukherjee] (a) It is a reflection of why cancer seems so modern to most of us.",
+      "prompt": "Which one of the options does NOT describe the passage below or follow from it?\n\nWe tend to think of cancer as a ‘modern’ illness because its metaphors are so modern. It is a disease of overproduction, of sudden growth, a growth that is unstoppable, tipped into the abyss of no control. Modern cell biology encourages us to imagine the cell as a molecular machine. Cancer is that machine unable to quench its intial command (to grow) and thus transform into an indestructible, self-propelled automaton.\n\n[Adapted from The Emperor of All Maladies by Siddhartha Mukherjee]",
       "options": [
         {
           "id": "a",
@@ -515,17 +326,17 @@
         }
       ],
       "correctOptionId": "d",
-      "answerSource": "derived",
+      "answerSource": "official_final",
       "explanation": ""
     },
     {
-      "id": "gate-ee-2023-q64",
-      "sourcePaperId": "gate-ee-2023",
-      "sourceQuestionNumber": 64,
+      "id": "gate-ee-2023-v2-q9",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 9,
       "sectionId": "general-aptitude",
       "topicId": "numerical-ability",
       "language": "en",
-      "prompt": "The digit in the unit's place of the product 3⁹⁹⁹ × 7¹⁰⁰⁰ is ___",
+      "prompt": "The digit in the unit’s place of the product 3⁹⁹⁹ × 7¹⁰⁰⁰ is _______.",
       "options": [
         {
           "id": "a",
@@ -545,8 +356,1304 @@
         }
       ],
       "correctOptionId": "a",
-      "answerSource": "derived",
-      "explanation": "We know, 2, 3, 7 and 8 are repeat unit digit after 4th power.\r\n\n\r\nSo, 3⁹⁹⁹ × 7¹⁰⁰⁰=7 × 1=7"
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q10",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 10,
+      "sectionId": "general-aptitude",
+      "topicId": "spatial-ability",
+      "language": "en",
+      "prompt": "A square with sides of length 6 cm is given. The boundary of the shaded region is defined by two semi-circles whose diameters are the sides of the square, as shown.\n\nThe area of the shaded region is _______ cm².",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/e9eb1c5ac5f8dfc567b3e5769c04a43ac7f76bf5a15770dc576cb82f4d2162fa.webp",
+      "diagramAlt": "A square of side 6 cm with two semicircles of radius 3 cm drawn inside it, one on the left side and one on the bottom side as diameters. The two semicircles meet at the centre of the square and at the bottom-left corner. The parts of each semicircle outside their lens-shaped overlap are shaded; the overlap is unshaded. An arrow marks a radius of 3 cm.",
+      "options": [
+        {
+          "id": "a",
+          "text": "6π"
+        },
+        {
+          "id": "b",
+          "text": "18"
+        },
+        {
+          "id": "c",
+          "text": "20"
+        },
+        {
+          "id": "d",
+          "text": "9π"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q11",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 11,
+      "sectionId": "engineering-mathematics",
+      "topicId": "linear-algebra",
+      "language": "en",
+      "prompt": "For a given vector w = [1 2 3]ᵀ, the vector normal to the plane defined by wᵀx = 1 is",
+      "options": [
+        {
+          "id": "a",
+          "text": "[−2 −2 2]ᵀ"
+        },
+        {
+          "id": "b",
+          "text": "[3 0 −1]ᵀ"
+        },
+        {
+          "id": "c",
+          "text": "[3 2 1]ᵀ"
+        },
+        {
+          "id": "d",
+          "text": "[1 2 3]ᵀ"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q12",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 12,
+      "sectionId": "control-systems",
+      "topicId": "mathematical-models-of-physical-systems",
+      "language": "en",
+      "prompt": "For the block diagram shown in the figure, the transfer function Y(s)/R(s) is",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/598902a7fa80a9c5072b8ea8533ef44a50ddd7a05d1256c995620b63f4d47dd9.webp",
+      "diagramAlt": "Block diagram. Input R(s) feeds two blocks, gain 2 and gain 3. The output of gain 2 enters the first summing junction with a plus sign; that junction feeds the block 1/s, which enters the second summing junction with a plus sign. The output of gain 3 also enters the second junction with a plus sign. The second junction gives Y(s), which is fed back through a gain 1 block to the first junction with a plus sign.",
+      "options": [
+        {
+          "id": "a",
+          "text": "(2s + 3)/(s + 1)"
+        },
+        {
+          "id": "b",
+          "text": "(3s + 2)/(s - 1)"
+        },
+        {
+          "id": "c",
+          "text": "(s + 1)/(3s + 2)"
+        },
+        {
+          "id": "d",
+          "text": "(3s + 2)/(s + 1)"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q13",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 13,
+      "sectionId": "control-systems",
+      "topicId": "frequency-response-analysis",
+      "language": "en",
+      "prompt": "In the Nyquist plot of the open-loop transfer function\n\nG(s)H(s) = (3s + 5) / (s - 1)\n\ncorresponding to the feedback loop shown in the figure, the infinite semi-circular arc of the Nyquist contour in s-plane is mapped into a point at",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/3f99c536b372f14b142cd4b9b1b2d95e593df0520085b52a5e1eb712861d3628.webp",
+      "diagramAlt": "Feedback loop: a summing junction feeds block G(s); block H(s) in the return path takes its input from the right and feeds the summing junction with a negative sign.",
+      "options": [
+        {
+          "id": "a",
+          "text": "G(s)H(s) = ∞"
+        },
+        {
+          "id": "b",
+          "text": "G(s)H(s) = 0"
+        },
+        {
+          "id": "c",
+          "text": "G(s)H(s) = 3"
+        },
+        {
+          "id": "d",
+          "text": "G(s)H(s) = -5"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q14",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 14,
+      "sectionId": "control-systems",
+      "topicId": "feedback-characteristics-of-control-systems",
+      "language": "en",
+      "prompt": "Consider a unity-gain negative feedback system consisting of the plant G(s) (given below) and a proportional-integral controller. Let the proportional gain and integral gain be 3 and 1, respectively. For a unit step reference input, the final values of the controller output and the plant output, respectively, are\n\nG(s) = 1 / (s - 1)",
+      "options": [
+        {
+          "id": "a",
+          "text": "∞, ∞"
+        },
+        {
+          "id": "b",
+          "text": "1, 0"
+        },
+        {
+          "id": "c",
+          "text": "1, -1"
+        },
+        {
+          "id": "d",
+          "text": "-1, 1"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q15",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 15,
+      "sectionId": "electrical-machines",
+      "topicId": "three-phase-induction-machines",
+      "language": "en",
+      "prompt": "The following columns present various modes of induction machine operation and the ranges of slip\n\nA (Mode of operation)\na. Running in generator mode\nb. Running in motor mode\nc. Plugging in motor mode\n\nB (Range of Slip)\np) From 0.0 to 1.0\nq) From 1.0 to 2.0\nr) From -1.0 to 0.0\n\nThe correct matching between the elements in column A with those of column B is",
+      "options": [
+        {
+          "id": "a",
+          "text": "a-r, b-p, and c-q"
+        },
+        {
+          "id": "b",
+          "text": "a-r, b-q, and c-p"
+        },
+        {
+          "id": "c",
+          "text": "a-p, b-r, and c-q"
+        },
+        {
+          "id": "d",
+          "text": "a-q, b-p, and c-r"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q16",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 16,
+      "sectionId": "electrical-machines",
+      "topicId": "single-phase-induction-motors-special-purpose-machines-and-electromechanical-energy-conversion-system",
+      "language": "en",
+      "prompt": "A 10-pole, 50 Hz, 240 V, single phase induction motor runs at 540 RPM while driving rated load. The frequency of induced rotor currents due to backward field is",
+      "options": [
+        {
+          "id": "a",
+          "text": "100 Hz"
+        },
+        {
+          "id": "b",
+          "text": "95 Hz"
+        },
+        {
+          "id": "c",
+          "text": "10 Hz"
+        },
+        {
+          "id": "d",
+          "text": "5 Hz"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q17",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 17,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "A continuous-time system that is initially at rest is described by\n\ndy(t)/dt + 3y(t) = 2x(t),\n\nwhere x(t) is the input voltage and y(t) is the output voltage. The impulse response of the system is",
+      "options": [
+        {
+          "id": "a",
+          "text": "3e⁻²ᵗ"
+        },
+        {
+          "id": "b",
+          "text": "(1/3)e⁻²ᵗu(t)"
+        },
+        {
+          "id": "c",
+          "text": "2e⁻³ᵗu(t)"
+        },
+        {
+          "id": "d",
+          "text": "2e⁻³ᵗ"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q18",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 18,
+      "sectionId": "signals-and-systems",
+      "topicId": "fourier-transform",
+      "language": "en",
+      "prompt": "The Fourier transform X(ω) of the signal x(t) is given by\n\nX(ω) = 1, for |ω| < W₀\n     = 0, for |ω| > W₀\n\nWhich one of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "x(t) tends to be an impulse as W₀ → ∞."
+        },
+        {
+          "id": "b",
+          "text": "x(0) decreases as W₀ increases."
+        },
+        {
+          "id": "c",
+          "text": "At t = π / (2W₀), x(t) = - 1 / π"
+        },
+        {
+          "id": "d",
+          "text": "At t = π / (2W₀), x(t) = 1 / π"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q19",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 19,
+      "sectionId": "signals-and-systems",
+      "topicId": "z-transform",
+      "language": "en",
+      "prompt": "The Z-transform of a discrete signal x[n] is\n\nX(z) = 4z / ((z - 1/5)(z - 2/3)(z - 3))  with ROC = R .\n\nWhich one of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is |z| > 3"
+        },
+        {
+          "id": "b",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is 2/3 < |z| < 3"
+        },
+        {
+          "id": "c",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is such that x[n] is a left-sided sequence"
+        },
+        {
+          "id": "d",
+          "text": "Discrete-time Fourier transform of x[n] converges if R is such that x[n] is a right-sided sequence"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q20",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 20,
+      "sectionId": "power-systems",
+      "topicId": "switch-gear-and-protection",
+      "language": "en",
+      "prompt": "For the three-bus power system shown in the figure, the trip signals to the circuit breakers B₁ to B₉ are provided by overcurrent relays R₁ to R₉, respectively, some of which have directional properties also. The necessary condition for the system to be protected for short circuit fault at any part of the system between bus 1 and the R-L loads with isolation of minimum portion of the network using minimum number of directional relays is",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/d2fca682f34e7745ce162018a543bc820d9347491cd92f5a95b41de5d8250e26.webp",
+      "diagramAlt": "Three-bus power system. A generator connects through breaker B9 to bus 1. Line 1 runs from bus 1 (breaker B1) to bus 2 (breaker B3), and Line 2 from bus 1 (breaker B2) to bus 2 (breaker B4). Line 3 runs from bus 2 (breaker B5) to bus 3 (breaker B7). An R-L load is fed from bus 2 through breaker B6 and another from bus 3 through breaker B8.",
+      "options": [
+        {
+          "id": "a",
+          "text": "R₃ and R₄ are directional overcurrent relays blocking faults towards bus 2"
+        },
+        {
+          "id": "b",
+          "text": "R₃ and R₄ are directional overcurrent relays blocking faults towards bus 2 and R₇ is directional overcurrent relay blocking faults towards bus 3"
+        },
+        {
+          "id": "c",
+          "text": "R₃ and R₄ are directional overcurrent relays blocking faults towards Line 1 and Line 2, respectively, R₇ is directional overcurrent relay blocking faults towards Line 3 and R₅ is directional overcurrent relay blocking faults towards bus 2"
+        },
+        {
+          "id": "d",
+          "text": "R₃ and R₄ are directional overcurrent relays blocking faults towards Line 1 and Line 2, respectively."
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q21",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 21,
+      "sectionId": "power-systems",
+      "topicId": "economic-load-dispatch",
+      "language": "en",
+      "prompt": "The expressions of fuel cost of two thermal generating units as a function of the respective power generation P_G1 and P_G2 are given as\nF₁(P_G1) = 0.1aP_G1² + 40 P_G1 + 120 Rs/hour    0 MW ≤ P_G1 ≤ 350 MW\nF₂(P_G2) = 0.2P_G2² + 30 P_G2 + 100 Rs/hour    0 MW ≤ P_G2 ≤ 300 MW\nwhere a is a constant. For a given value of a, optimal dispatch requires the total load of 290 MW to be shared as P_G1 = 175 MW and P_G2 = 115 MW. With the load remaining unchanged, the value of a is increased by 10% and optimal dispatch is carried out. The changes in P_G1 and the total cost of generation, F (= F₁ + F₂) in Rs/hour will be as follows",
+      "options": [
+        {
+          "id": "a",
+          "text": "P_G1 will decrease and F will increase"
+        },
+        {
+          "id": "b",
+          "text": "Both P_G1 and F will increase"
+        },
+        {
+          "id": "c",
+          "text": "P_G1 will increase and F will decrease"
+        },
+        {
+          "id": "d",
+          "text": "Both P_G1 and F will decrease"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q22",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 22,
+      "sectionId": "electrical-machines",
+      "topicId": "synchronous-machines",
+      "language": "en",
+      "prompt": "The four stator conductors (A, A′, B and B′) of a rotating machine are carrying DC currents of the same value, the directions of which are shown in the figure (i). The rotor coils a-a′ and b-b′ are formed by connecting the back ends of conductors ‘a’ and ‘a′’ and ‘b’ and ‘b′’, respectively, as shown in figure (ii). The e.m.f. induced in coil a-a′ and coil b-b′ are denoted by E_a-a′ and E_b-b′, respectively. If the rotor is rotated at uniform angular speed ω rad/s in the clockwise direction then which of the following correctly describes the E_a-a′ and E_b-b′?",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/cfb4ab1be15dca9876d042b463d0b0852e3c0e1570b9575503e6161efb018d93.webp",
+      "diagramAlt": "Figure (i), cross-sectional view: stator conductors A (top, cross), B (bottom, cross), A' (right, dot) and B' (left, dot); rotor conductors a (top), b (right), a' (bottom) and b' (left); an arrow shows clockwise rotation at speed omega. Figure (ii), rotor winding connection diagram: coil with sides a and a' and coil with sides b and b', each ending in two open terminals.",
+      "options": [
+        {
+          "id": "a",
+          "text": "E_a-a′ and E_b-b′ have finite magnitudes and are in the same phase"
+        },
+        {
+          "id": "b",
+          "text": "E_a-a′ and E_b-b′ have finite magnitudes with E_b-b′ leading E_a-a′"
+        },
+        {
+          "id": "c",
+          "text": "E_a-a′ and E_b-b′ have finite magnitudes with E_a-a′ leading E_b-b′"
+        },
+        {
+          "id": "d",
+          "text": "E_a-a′ = E_b-b′ = 0"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q23",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 23,
+      "sectionId": "power-electronics",
+      "topicId": "dc-dc-converters",
+      "language": "en",
+      "prompt": "The chopper circuit shown in figure (i) feeds power to a 5 A DC constant current source. The switching frequency of the chopper is 100 kHz. All the components can be assumed to be ideal. The gate signals of switches S₁ and S₂ are shown in figure (ii). Average voltage across the 5 A current source is",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/2af04b2b8821b7b12faf97bfcf430a6ee6ea69819371277436f6f81df35bdb96.webp",
+      "diagramAlt": "Figure (i): a 20 V DC source feeds two series switches S1 (upper) and S2 (lower), each with an antiparallel diode, D1 and D2; a 5 A current source with its arrow downward is connected across S2 and D2. Figure (ii): gate signals against time in microseconds. S1 is high from 0 to 3, low from 3 to 10, and high again from 10. S2 is low from 0 to 5, high from 5 to 8, low from 8 to 10, and repeats in the next period.",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 V"
+        },
+        {
+          "id": "b",
+          "text": "6 V"
+        },
+        {
+          "id": "c",
+          "text": "12 V"
+        },
+        {
+          "id": "d",
+          "text": "20 V"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q24",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 24,
+      "sectionId": "engineering-mathematics",
+      "topicId": "linear-algebra",
+      "language": "en",
+      "prompt": "In the figure, the vectors u and v are related as: Au = v by a transformation matrix A. The correct choice of A is",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/94007d76a901a7c7eac93bef12fa36f35f5146b59ca88fff17c46cacd99e0c70.webp",
+      "diagramAlt": "Two vectors from the origin (0, 0): u ends at the point (4, 3) and v lies along the horizontal axis, ending at (5, 0).",
+      "options": [
+        {
+          "id": "a",
+          "text": "[ 4/5   3/5 ]\n[ -3/5  4/5 ]"
+        },
+        {
+          "id": "b",
+          "text": "[ 4/5  -3/5 ]\n[ 3/5   4/5 ]"
+        },
+        {
+          "id": "c",
+          "text": "[ 4/5  3/5 ]\n[ 3/5  4/5 ]"
+        },
+        {
+          "id": "d",
+          "text": "[ 4/5  -3/5 ]\n[ 3/5  -4/5 ]"
+        }
+      ],
+      "correctOptionId": "a",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q25",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 25,
+      "sectionId": "engineering-mathematics",
+      "topicId": "probability-and-statistics",
+      "language": "en",
+      "prompt": "One million random numbers are generated from a statistically stationary process with a Gaussian distribution with mean zero and standard deviation σ_o.\n\nThe σ_o is estimated by randomly drawing out 10,000 numbers of samples (x_n). The estimates σ̂₁, σ̂₂ are computed in the following two ways.\n\nσ̂₁² = (1 / 10000) ∑_{n=1}^{10000} x_n²           σ̂₂² = (1 / 9999) ∑_{n=1}^{10000} x_n²\n\nWhich of the following statements is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "E(σ̂₂²) = σ_o²"
+        },
+        {
+          "id": "b",
+          "text": "E(σ̂₂) = σ_o"
+        },
+        {
+          "id": "c",
+          "text": "E(σ̂₁²) = σ_o²"
+        },
+        {
+          "id": "d",
+          "text": "E(σ̂₁) = E(σ̂₂)"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q26",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 26,
+      "sectionId": "power-electronics",
+      "topicId": "power-semiconductor-devices-and-commutation-techniques",
+      "language": "en",
+      "prompt": "A semiconductor switch needs to block voltage V of only one polarity (V > 0) during OFF state as shown in figure (i) and carry current in both directions during ON state as shown in figure (ii). Which of the following switch combination(s) will realize the same?",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/e05e00d99819b38e50f0736b33226e97834251e81494c762b2412ef07f570349.webp",
+      "diagramAlt": "Figure (i): an open switch between terminals P and Q with voltage V, positive at the P side and negative at the Q side. Figure (ii): a closed switch between P and Q with current I shown in both directions.",
+      "options": [
+        {
+          "id": "a",
+          "text": "",
+          "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/88c703fb6639e09e0bf7cd0843462bd2692940a20768052a7c3cc21c7f75c0e7.webp",
+          "diagramAlt": "Option A: a BJT with an antiparallel diode, connected directly between P and Q."
+        },
+        {
+          "id": "b",
+          "text": "",
+          "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/969e39016fa309bc0b124503cfb5091f31658f6154ca223a97b5b1a592eef4ac.webp",
+          "diagramAlt": "Option B: a BJT with an antiparallel diode, in series with a second diode that conducts from Q towards P."
+        },
+        {
+          "id": "c",
+          "text": "",
+          "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/f2df185ffe6e9244bc00d9f2e58293d3e7d7e2624d185e500ccbc892a8fbb88a.webp",
+          "diagramAlt": "Option C: a BJT with an antiparallel diode, in series with a second diode that conducts from P towards Q."
+        },
+        {
+          "id": "d",
+          "text": "",
+          "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/08365e7e5debf45fcb7ff02769174e0e01b991c75330e05cd61798212383e3cc.webp",
+          "diagramAlt": "Option D: a BJT with an antiparallel diode in series with a diode conducting from P towards Q; one more diode, conducting from Q towards P, is connected across the whole series combination."
+        }
+      ],
+      "correctOptionIds": ["a", "d"],
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q27",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 27,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "prompt": "Which of the following statement(s) is/are true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "If an LTI system is causal, it is stable"
+        },
+        {
+          "id": "b",
+          "text": "A discrete time LTI system is causal if and only if its response to a step input u[n] is 0 for n < 0"
+        },
+        {
+          "id": "c",
+          "text": "If a discrete time LTI system has an impulse response h[n] of finite duration the system is stable"
+        },
+        {
+          "id": "d",
+          "text": "If the impulse response 0 < |h[n]| < 1 for all n, then the LTI system is stable."
+        }
+      ],
+      "correctOptionIds": ["b"],
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q28",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 28,
+      "sectionId": "power-systems",
+      "topicId": "load-flow-studies",
+      "language": "en",
+      "prompt": "The bus admittance (Y_bus) matrix of a 3-bus power system is given below.\n\n      1     2     3\n1 [ -j15   j10   j5 ]\n2 [  j10 -j13.5  j4 ]\n3 [  j5    j4   -j8 ]\n\nConsidering that there is no shunt inductor connected to any of the buses, which of the following can NOT be true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Line charging capacitor of finite value is present in all three lines"
+        },
+        {
+          "id": "b",
+          "text": "Line charging capacitor of finite value is present in line 2-3 only"
+        },
+        {
+          "id": "c",
+          "text": "Line charging capacitor of finite value is present in line 2-3 only and shunt capacitor of finite value is present in bus 1 only"
+        },
+        {
+          "id": "d",
+          "text": "Line charging capacitor of finite value is present in line 2-3 only and shunt capacitor of finite value is present in bus 3 only"
+        }
+      ],
+      "correctOptionIds": ["a", "c"],
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q29",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 29,
+      "sectionId": "electric-circuits",
+      "topicId": "transient-analysis",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The value of parameters of the circuit shown in the figure are\n\nR₁ = 2Ω, R₂ = 2Ω, R₃ = 3Ω, L = 10 mH, C = 100 μF\n\nFor time t < 0, the circuit is at steady state with the switch ‘K’ in closed condition. If the switch is opened at t = 0, the value of the voltage across the inductor (V_L) at t = 0⁺ in Volts is ____________ (Round off to 1 decimal place).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/a4709db3457c8bdf3c2109ba41e8853a90f33b80f1f87ff1cf1424c579f975b5.webp",
+      "diagramAlt": "Circuit: a switch K in series with resistor R3 is connected in parallel with a 10 A DC current source (arrow upward). The current feeds two parallel branches: R1 in series with inductor L (voltage VL, positive on the left), and R2 in series with capacitor C. Labelled values: R1 = 2 ohm, R2 = 2 ohm, R3 = 3 ohm, L = 10 mH, C = 100 microfarad.",
+      "options": [],
+      "natMin": 7.9,
+      "natMax": 8.1,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q30",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 30,
+      "sectionId": "electrical-machines",
+      "topicId": "dc-machines",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "A separately excited DC motor rated 400 V, 15 A, 1500 RPM drives a constant torque load at rated speed operating from 400 V DC supply drawing rated current. The armature resistance is 1.2 Ω. If the supply voltage drops by 10% with field current unaltered then the resultant speed of the motor in RPM is ____________ (Round off to the nearest integer).",
+      "options": [],
+      "natMin": 1340,
+      "natMax": 1345,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q31",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 31,
+      "sectionId": "signals-and-systems",
+      "topicId": "linear-time-invariant-systems",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "For the signals x(t) and y(t) shown in the figure, z(t) = x(t) * y(t) is maximum at t = T₁. Then T₁ in seconds is ___________ (Round off to the nearest integer).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/a2ec6621cb12d710ffba49ba1185ae7649e4b15eaeee5ef3e65cc1ebd07e14a6.webp",
+      "diagramAlt": "Two signal plots against t. y(t) is zero until t = 1, jumps to -2, rises linearly through zero at t = 3 to +2 at t = 5, then drops to zero. x(t) is a rectangular pulse of height 1 from t = -1 to t = 1 and zero elsewhere.",
+      "options": [],
+      "natMin": 4,
+      "natMax": 4,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q32",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 32,
+      "sectionId": "electric-circuits",
+      "topicId": "network-analysis",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "For the circuit shown in the figure, V₁ = 8 V, DC and I₁ = 8 A, DC. The voltage V_ab in Volts is _________ (Round off to 1 decimal place).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/d550225caef37ae8ffe335d75247be2784edbe2fc75d4136bb9b35fc65c2e991.webp",
+      "diagramAlt": "Circuit: current source I1 (arrow upward) on the left, between the bottom-left node and the top-left node. A 0.5 ohm resistor joins the top-left node to node a, and a 3 ohm resistor joins node a to node b (Vab positive at a). A voltage source V1 is connected diagonally from the top-left node to a lower middle node. A 3 ohm resistor joins node a to that middle node, which is wired to node b. A 2 ohm resistor joins the middle node to the left side below I1, and another 2 ohm resistor along the bottom joins that left side to the right side, which connects to node b. V1 = 8 V DC, I1 = 8 A DC.",
+      "options": [],
+      "natMin": 5.9,
+      "natMax": 6.1,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q33",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 33,
+      "sectionId": "power-systems",
+      "topicId": "transmission-lines",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "A 50 Hz, 275 kV line of length 400 km has the following parameters:\n\nResistance, R = 0.035 Ω/km;\nInductance, L = 1 mH /km;\nCapacitance, C = 0.01 μF/km;\n\nThe line is represented by the nominal-π model. With the magnitudes of the sending end and the receiving end voltages of the line (denoted by VS and VR, respectively) maintained at 275 kV, the phase angle difference (θ) between VS and VR required for maximum possible active power to be delivered to the receiving end, in degree is _____________ (Round off to 2 decimal places).",
+      "options": [],
+      "natMin": 83,
+      "natMax": 84,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q34",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 34,
+      "sectionId": "engineering-mathematics",
+      "topicId": "differential-equations",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "In the following differential equation, the numerically obtained value of y(t), at t =1, is _______________ (Round off to 2 decimal places).\n\ndy/dt = e^(-αt) / (2 + αt), α = 0.01 and y(0) = 0",
+      "options": [],
+      "natMin": 0.48,
+      "natMax": 0.52,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q35",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 35,
+      "sectionId": "engineering-mathematics",
+      "topicId": "probability-and-statistics",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "Three points in the x-y plane are (-1, 0.8), (0, 2.2) and (1, 2.8). The value of the slope of the best fit straight line in the least square sense is ____________ (Round off to 2 decimal places).",
+      "options": [],
+      "natMin": 0.9,
+      "natMax": 1.1,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q36",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 36,
+      "sectionId": "control-systems",
+      "topicId": "frequency-response-analysis",
+      "language": "en",
+      "prompt": "The magnitude and phase plots of an LTI system are shown in the figure. The transfer function of the system is",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/5d409932c8827ded743f83f5bb68ae8b748c725532f50b4dc2391edc2e00c302.webp",
+      "diagramAlt": "Two plots. Magnitude against log10 of omega in rad/s: a horizontal line at 8 dB above the 0 dB axis. Phase against omega in rad/s: a straight line starting at 0 degrees and falling, reaching -60 degrees at omega = 1.",
+      "options": [
+        {
+          "id": "a",
+          "text": "2.51e^(−0.032s)"
+        },
+        {
+          "id": "b",
+          "text": "e^(−2.514s) / (s + 1)"
+        },
+        {
+          "id": "c",
+          "text": "1.04e^(−2.514s)"
+        },
+        {
+          "id": "d",
+          "text": "2.51e^(−1.047s)"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q37",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 37,
+      "sectionId": "analog-electronics",
+      "topicId": "operational-amplifiers",
+      "language": "en",
+      "prompt": "Consider the OP AMP based circuit shown in the figure. Ignore the conduction drops of diodes D₁ and D₂. All the components are ideal and the breakdown voltage of the Zener is 5 V. Which of the following statements is true?",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/00693e64ecacd8e0ff1d478ce17568687857cfb8e5cd71357dcddf65c69c7410.webp",
+      "diagramAlt": "Inverting op-amp circuit with +15 V and -15 V supplies. Vin = 10 sin(1000t) V drives the inverting input through 1 kilo-ohm; the non-inverting input is grounded. Two parallel feedback branches join the inverting input to the output VO: a 1 kilo-ohm resistor in series with diode D1 (anode towards the input), and Zener diode DZ in series with diode D2, with D2 pointing from the output towards DZ.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The maximum and minimum values of the output voltage V_O are +15 V and -10 V, respectively."
+        },
+        {
+          "id": "b",
+          "text": "The maximum and minimum values of the output voltage V_O are +5 V and -15 V, respectively."
+        },
+        {
+          "id": "c",
+          "text": "The maximum and minimum values of the output voltage V_O are +10 V and -5 V, respectively."
+        },
+        {
+          "id": "d",
+          "text": "The maximum and minimum values of the output voltage V_O are +5 V and -10 V, respectively."
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q38",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 38,
+      "sectionId": "control-systems",
+      "topicId": "frequency-response-analysis",
+      "language": "en",
+      "prompt": "Consider a lead compensator of the form\n\nK(s) = (1 + s/a) / (1 + s/(βa)), β > 1, a > 0\n\nThe frequency at which this compensator produces maximum phase lead is 4 rad/s. At this frequency, the gain amplification provided by the controller, assuming asymptotic Bode-magnitude plot of K(s), is 6 dB. The values of a, β, respectively, are",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 16"
+        },
+        {
+          "id": "b",
+          "text": "2, 4"
+        },
+        {
+          "id": "c",
+          "text": "3, 5"
+        },
+        {
+          "id": "d",
+          "text": "2.66, 2.25"
+        }
+      ],
+      "correctOptionId": "b",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q39",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 39,
+      "sectionId": "electrical-and-electronic-measurements",
+      "topicId": "power-measurement",
+      "language": "en",
+      "prompt": "A 3-phase, star-connected, balanced load is supplied from a 3-phase, 400 V (rms), balanced voltage source with phase sequence R-Y-B, as shown in the figure. If the wattmeter reading is −400 W and the line current is I_R = 2 A (rms), then the power factor of the load per phase is",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/1658c97f2620fc93f5c5e8ec587e2345a558ef6d0606ec1c520ef68198cf6e50.webp",
+      "diagramAlt": "Wattmeter connection between a 3 phase 400 V balanced source and a 3 phase star connected balanced load, with lines R, Y and B. The current coil (terminals M and L) is in series with line R, carrying IR from source to load. The pressure coil has terminal C, marked plus, connected to line Y and terminal V, marked minus, connected to line B.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Unity"
+        },
+        {
+          "id": "b",
+          "text": "0.5 leading"
+        },
+        {
+          "id": "c",
+          "text": "0.866 leading"
+        },
+        {
+          "id": "d",
+          "text": "0.707 lagging"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q40",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 40,
+      "sectionId": "digital-electronics",
+      "topicId": "data-converters",
+      "language": "en",
+      "prompt": "An 8 bit ADC converts analog voltage in the range of 0 to +5 V to the corresponding digital code as per the conversion characteristics shown in figure.\nFor Vin = 1.9922 V, which of the following digital output, given in hex, is true ?",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/b8c3d128c9e5c0769c7cc4a5b8e76f7ddd39cf477f01f570ae63702f12eb7f25.webp",
+      "diagramAlt": "Staircase conversion characteristic of the ADC: digital output in hex (00H, 01H, 02H, 03H and onward) against analog input Vin in mV. The output steps from 00H to 01H at 9.8 mV; arrows mark inputs 0, 9.8, 19.6, 39.2 and 58.8 mV, with 19.6, 39.2 and 58.8 mV lying at the middle of the 01H, 02H and 03H steps.",
+      "options": [
+        {
+          "id": "a",
+          "text": "64H"
+        },
+        {
+          "id": "b",
+          "text": "65H"
+        },
+        {
+          "id": "c",
+          "text": "66H"
+        },
+        {
+          "id": "d",
+          "text": "67H"
+        }
+      ],
+      "correctOptionId": "c",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q41",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 41,
+      "sectionId": "power-systems",
+      "topicId": "load-flow-studies",
+      "language": "en",
+      "prompt": "The three-bus power system shown in the figure has one alternator connected to bus 2 which supplies 200 MW and 40 MVAr power. Bus 3 is infinite bus having a voltage of magnitude |V₃| = 1.0 p.u. and angle of -15°. A variable current source, |I|∠ϕ is connected at bus 1 and controlled such that the magnitude of the bus 1 voltage is maintained at 1.05 p.u. and the phase angle of the source current, ϕ = θ₁ ± π/2, where θ₁ is the phase angle of the bus 1 voltage. The three buses can be categorized for load flow analysis as",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/35b029cea2f61efad6a091ac4868a394f65600213c54d9705d3993bab6828af8.webp",
+      "diagramAlt": "Three-bus power system. Bus 2 has an alternator with P2 = 200 MW and Q2 = 40 MVAR and voltage magnitude |V2| with angle theta. Bus 3 is an infinite bus with voltage 1.0 at angle -15 degrees. A reactance j0.4 joins buses 2 and 3; reactances j0.3 join bus 2 to bus 1 and bus 1 to bus 3. Bus 1, with V1 = 1.05 at angle theta1, has a controlled current source to ground with current |I| at angle phi, where phi = theta1 plus or minus pi/2.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bus 1: Slack bus\nBus 2: P - |V| bus\nBus 3: P - Q bus"
+        },
+        {
+          "id": "b",
+          "text": "Bus 1: P - |V| bus\nBus 2: P - |V| bus\nBus 3: Slack bus"
+        },
+        {
+          "id": "c",
+          "text": "Bus 1: P - Q bus\nBus 2: P - Q bus\nBus 3: Slack bus"
+        },
+        {
+          "id": "d",
+          "text": "Bus 1: P - |V| bus\nBus 2: P - Q bus\nBus 3: Slack bus"
+        }
+      ],
+      "correctOptionId": "d",
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q42",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 42,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "prompt": "Consider the following equation in a 2-D real-space.\n\n|x₁|ᵖ + |x₂|ᵖ = 1 for p > 0\n\nWhich of the following statement(s) is/are true.",
+      "options": [
+        {
+          "id": "a",
+          "text": "When p = 2, the area enclosed by the curve is π."
+        },
+        {
+          "id": "b",
+          "text": "When p tends to ∞, the area enclosed by the curve tends to 4."
+        },
+        {
+          "id": "c",
+          "text": "When p tends to 0, the area enclosed by the curve is 1."
+        },
+        {
+          "id": "d",
+          "text": "When p = 1, the area enclosed by the curve is 2."
+        }
+      ],
+      "correctOptionIds": ["a", "b", "d"],
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q44",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 44,
+      "sectionId": "analog-electronics",
+      "topicId": "diode-characteristics",
+      "language": "en",
+      "prompt": "All the elements in the circuit shown in the following figure are ideal. Which of the following statements is/are true?",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/9b24c1598f377d58c83b20d560f6e7672046d00e038b6aa71f4edfd14c60a7a1.webp",
+      "diagramAlt": "Circuit with a common bottom rail. A 10 V source feeds a 4 A DC current source into a node. From that node, diode D2 points right to a second node, which has a 20 V source to the bottom rail. A 2 A DC current source goes from the second node right to a third node. Diode D1 points from the first node to the third node. Switch S connects the third node to the bottom rail. Diode D3 points from the third node to the positive terminal of a 40 V source.",
+      "options": [
+        {
+          "id": "a",
+          "text": "When switch S is ON, both D₁ and D₂ conducts and D₃ is reverse biased"
+        },
+        {
+          "id": "b",
+          "text": "When switch S is ON, D₁ conducts and both D₂ and D₃ are reverse biased"
+        },
+        {
+          "id": "c",
+          "text": "When switch S is OFF, D₁ is reverse biased and both D₂ and D₃ conduct"
+        },
+        {
+          "id": "d",
+          "text": "When switch S is OFF, D₁ conducts, D₂ is reverse biased and D₃ conducts"
+        }
+      ],
+      "correctOptionIds": ["b", "c"],
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q45",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 45,
+      "sectionId": "engineering-mathematics",
+      "topicId": "probability-and-statistics",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The expected number of trials for first occurrence of a \"head\" in a biased coin is known to be 4. The probability of first occurrence of a \"head\" in the second trial is _____________ (Round off to 3 decimal places).",
+      "options": [],
+      "natMin": 0.187,
+      "natMax": 0.188,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q46",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 46,
+      "sectionId": "control-systems",
+      "topicId": "state-variable-analysis",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "Consider the state-space description of an LTI system with matrices\n\nA = [0 1; −1 −2], B = [0; 1], C = [3 −2], D = 1\n\nFor the input, sin(ωt), ω > 0, the value of ω for which the steady-state output of the system will be zero, is ___________ (Round off to the nearest integer).",
+      "options": [],
+      "natMin": 2,
+      "natMax": 2,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q47",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 47,
+      "sectionId": "electrical-machines",
+      "topicId": "synchronous-machines",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "A three-phase synchronous motor with synchronous impedance of 0.1+j0.3 per unit per phase has a static stability limit of 2.5 per unit. The corresponding excitation voltage in per unit is ___________ (Round off to 2 decimal places).",
+      "options": [],
+      "natMin": 1.58,
+      "natMax": 1.59,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q48",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 48,
+      "sectionId": "electrical-machines",
+      "topicId": "three-phase-induction-machines",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "A three phase 415 V, 50 Hz, 6-pole, 960 RPM, 4 HP squirrel cage induction motor drives a constant torque load at rated speed operating from rated supply and delivering rated output. If the supply voltage and frequency are reduced by 20%, the resultant speed of the motor in RPM (neglecting the stator leakage impedance and rotational losses) is __________ (Round off to the nearest integer).",
+      "options": [],
+      "natMin": 760,
+      "natMax": 760,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q49",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 49,
+      "sectionId": "signals-and-systems",
+      "topicId": "introduction-of-c-t-and-d-t-signals",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The period of the discrete-time signal x[n] described by the equation below is N = ___________________ (Round off to the nearest integer).\n\nx[n] = 1 + 3sin((15π/8)n + 3π/4) - 5sin((π/3)n - π/4)",
+      "options": [],
+      "natMin": 48,
+      "natMax": 48,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q50",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 50,
+      "sectionId": "signals-and-systems",
+      "topicId": "fourier-series",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The discrete-time Fourier transform of a signal x[n] is X(Ω) = (1 + cosΩ)e^(-jΩ). Consider that x_p[n] is a periodic signal of period N = 5 such that\n\nx_p[n] = x[n], for n = 0, 1, 2\n= 0, for n = 3, 4\n\nNote that x_p[n] = ∑_{k=0}^{N-1} a_k e^{j(2π/N)kn}. The magnitude of the Fourier series coefficient a_3 is _______________ (Round off to 3 decimal places).",
+      "options": [],
+      "natMin": 0.037,
+      "natMax": 0.039,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q51",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 51,
+      "sectionId": "electric-circuits",
+      "topicId": "steady-state-ac-analysis",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "For the circuit shown, if i = sin1000t, the instantaneous value of the Thevenin’s equivalent voltage (in Volts) across the terminals a-b at time t = 5 ms is __________ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/75ebbe8e908fe7c923ae7e5e2e06ccaa81f0185c076bd769e42d5a6ec18d3a9d.webp",
+      "diagramAlt": "Circuit with terminals a and b. From the top wire at a, a branch of 10 ohm in series with -j10 ohm capacitance goes to b, carrying current ix downward. A dependent voltage source 4ix, plus on the a side and minus on the far side, is in the top wire. After it, a branch of 10 ohm in series with j10 ohm inductance and an independent current source i = sin 1000t (arrow upward) both connect to the bottom wire b.",
+      "options": [],
+      "natMin": -12.1,
+      "natMax": -11.9,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q52",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 52,
+      "sectionId": "electric-circuits",
+      "topicId": "two-port-networks",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The admittance parameters of the passive resistive two-port network shown in the figure are\ny₁₁ = 5 S, y₂₂ = 1 S, y₁₂ = y₂₁ = -2.5 S\nThe power delivered to the load resistor R_L in Watt is __________ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/7be0a06175eb3a17a4f362cfcd725b4da47ed0476902dfb24a76105ef0508662.webp",
+      "diagramAlt": "A 20 V source is connected to port 1 (terminals 1 and 1') of a resistive two-port network. A load RL = 6 ohm is connected across port 2 (terminals 2 and 2'), with 1' and 2' common. A 3 ohm resistor bridges terminal 1 to terminal 2.",
+      "options": [],
+      "natMin": 237,
+      "natMax": 239,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q53",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 53,
+      "sectionId": "electrical-machines",
+      "topicId": "transformers",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "When the winding c-d of the single-phase, 50 Hz, two winding transformer is supplied from an AC current source of frequency 50 Hz, the rated voltage of 200 V (rms), 50 Hz is obtained at the open-circuited terminals a-b. The cross sectional area of the core is 5000 mm² and the average core length traversed by the mutual flux is 500 mm. The maximum allowable flux density in the core is B_max = 1 Wb/m² and the relative permeability of the core material is 5000. The leakage impedance of the winding a-b and winding c-d at 50 Hz are (5 + j100π×0.16) Ω and (11.25 + j100π×0.36) Ω, respectively. Considering the magnetizing characteristics to be linear and neglecting core loss, the self-inductance of the winding a-b in millihenry is ___________ (Round off to 1 decimal place).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/3cf0b5ef2e7c9af4bd5b7f877ffbd235a204be1bd07c140aa9e75bea6dbfb96c.webp",
+      "diagramAlt": "Two-winding transformer on a rectangular core. The left winding with terminals a and b is open-circuited with Vab = 200 V, 50 Hz. The right winding with terminals c and d is connected to a 50 Hz AC current source.",
+      "options": [],
+      "natMin": 2150,
+      "natMax": 2250,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q54",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 54,
+      "sectionId": "electric-circuits",
+      "topicId": "transient-analysis",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The circuit shown in the figure is initially in the steady state with the switch K in open condition and K̅ in closed condition. The switch K is closed and K̅ is opened simultaneously at the instant t = t₁, where t₁ > 0. The minimum value of t₁ in milliseconds, such that there is no transient in the voltage across the 100 μF capacitor, is ____________ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/e9d3e46434a5261dfb9331f372ebe7f4cc77f93936d7905eb05282ed55ca6b80.webp",
+      "diagramAlt": "Circuit: a 10 ohm resistor and a current source i(t) = sin 1000t (arrow upward) are in parallel between the top wire and a bottom node. Switch K, shown open, connects the top wire to that bottom node. A 100 microfarad capacitor hangs from the top wire to a right-hand node. Switch K-bar, shown closed, joins the bottom node to the right-hand node. In parallel with K-bar is a 10 ohm resistor in series with a 5 V source whose positive terminal faces the resistor.",
+      "options": [],
+      "natMin": 1.56,
+      "natMax": 1.58,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q55",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 55,
+      "sectionId": "power-electronics",
+      "topicId": "power-semiconductor-devices-and-commutation-techniques",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The circuit shown in the figure has reached steady state with thyristor 'T' in OFF condition. Assume that the latching and holding currents of the thyristor are zero. The thyristor is turned ON at t = 0 sec. The duration in microseconds for which the thyristor would conduct, before it turns off, is _____ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/ff5b48e5f3838e8f1fcb42a1a80f07f1c278a3995a9367e680d65fbec6766393.webp",
+      "diagramAlt": "Circuit: a 100 V DC source, positive at the top, in series with thyristor T (anode at top) and a 4 ohm resistor. A series branch of capacitor C = 1 microfarad and inductor L = 4 microhenry is connected in parallel with the thyristor.",
+      "options": [],
+      "natMin": 7.1,
+      "natMax": 7.5,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q56",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 56,
+      "sectionId": "digital-electronics",
+      "topicId": "sequential-circuits",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "Neglecting the delays due to the logic gates in the circuit shown in figure, the decimal equivalent of the binary sequence [ABCD] of initial logic states, which will not change with clock, is ____________.",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/779efb28ac37e0807b8df53213be25f93152c7455068c6359eb22d3221772c2f.webp",
+      "diagramAlt": "Sequential logic circuit. Input A drives both inputs of a NOR gate whose output is B. B and C are the inputs of an X-OR gate with output D. D feeds the D input of the right D flip-flop. The Q output of the right flip-flop is node C and also feeds the input, labelled D, of the left D flip-flop. The inverted output Q-bar of the left flip-flop connects to A. Both flip-flops share the clock CLK.",
+      "options": [],
+      "natMin": 8,
+      "natMax": 8,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q57",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 57,
+      "sectionId": "digital-electronics",
+      "topicId": "microprocessors",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "In a given 8-bit general purpose micro-controller there are following flags.\nC-Carry, A-Auxiliary Carry, O-Overflow flag, P-Parity (0 for even, 1 for odd)\nR0 and R1 are the two general purpose registers of the micro-controller.\n\nAfter execution of the following instructions, the decimal equivalent of the binary sequence of the flag pattern [CAOP] will be __________.\n\nMOV R0, +0x60\nMOV R1, +0x46\nADD R0, R1",
+      "options": [],
+      "natMin": 2,
+      "natMax": 2,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q58",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 58,
+      "sectionId": "power-electronics",
+      "topicId": "phase-controlled-rectifiers",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The single phase rectifier consisting of three thyristors T₁, T₂, T₃ and a diode D₁ feed power to a 10 A constant current load. T₁ and T₃ are fired at α = 60° and T₂ is fired at α = 240°. The reference for α is the positive zero crossing of V_in. The average voltage V_O across the load in volts is _____ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/c20e69edec6641e476fdb984369a4a70c003ec9d1afb7a9bd2a47a60882cd8b9.webp",
+      "diagramAlt": "Single-phase rectifier: source Vin = 100 sin(100 pi t) V feeds a bridge with thyristor T1 (upper left), diode D1 (upper right), thyristor T2 (lower left) and thyristor T3 (lower right). One source terminal joins the T1-T2 midpoint and the other the D1-T3 midpoint. The bridge output supplies a 10 A constant current load with voltage VO, positive at the top.",
+      "options": [],
+      "natMin": 39,
+      "natMax": 40.5,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q59",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 59,
+      "sectionId": "analog-electronics",
+      "topicId": "bjt-biasing",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The Zener diode in circuit has a breakdown voltage of 5 V. The current gain β of the transistor in the active region in 99. Ignore base-emitter voltage drop V_BE. The current through the 20 Ω resistance in milliamperes is ________(Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/42bc8cf455766b7e7710d267228dddc8ff81fa6eb591f62c86a1080a8ba717fc.webp",
+      "diagramAlt": "Circuit: a 25 V source feeds the collector of a transistor with beta = 99 and, through 7 kilo-ohm, its base. The emitter connects through 10 ohm to the output node. A 5 V Zener diode is connected between the base (cathode) and the output node. A 20 ohm resistor goes from the output node back to the source negative terminal.",
+      "options": [],
+      "natMin": 245,
+      "natMax": 255,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q60",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 60,
+      "sectionId": "power-systems",
+      "topicId": "fault-analysis",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The two-bus power system shown in figure (i) has one alternator supplying a synchronous motor load through a Y-Δ transformer. The positive, negative and zero-sequence diagrams of the system are shown in figures (ii), (iii) and (iv), respectively. All reactances in the sequence diagrams are in p.u. For a bolted line-to-line fault (fault impedance = zero) between phases 'b' and 'c' at bus 1, neglecting all pre-fault currents, the magnitude of the fault current (from phase 'b' to 'c') in p.u. is _____________ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/b3cd53fc9e5dd72dafc494f4947f393ba07a3cd589f059b79e10035868be0a71.webp",
+      "diagramAlt": "Figure (i), single-line diagram: an alternator, star-connected and earthed through a reactance, at bus 2; transformer T1 (earthed star on the bus 2 side, delta on the bus 1 side); and a synchronous motor at bus 1, star-connected and earthed through jxn. Figure (ii), positive-sequence network: source Eg'' with j0.1 to bus 2, j0.1 between buses 2 and 1, and j0.3 to source Em'' at bus 1. Figure (iii), negative-sequence network: the same reactances j0.1, j0.1 and j0.3 without sources. Figure (iv), zero-sequence network: bus 2 has j0.05 and j0.15 in series to the reference and j0.1 to a point shorted to the reference; bus 1, separated from that branch, has j0.06 and j0.09 in series to the reference.",
+      "options": [],
+      "natMin": 7.1,
+      "natMax": 7.3,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q61",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 61,
+      "sectionId": "electromagnetic-theory",
+      "topicId": "magnetostatic-fields",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "An infinite surface of linear current density K = 5âₓ A/m exists on the x-y plane, as shown in the figure. The magnitude of the magnetic field intensity (H) at a point (1,1,1) due to the surface current in Ampere/meter is _______ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/e583d5986f66ae438a7b322b910b01fc7a036a58e802377aa2ad7459952c0e09.webp",
+      "diagramAlt": "Coordinate axes x, y and z with a shaded infinite sheet in the x-y plane. Parallel arrows on the sheet point in the positive x direction, labelled K = 5 ax.",
+      "options": [],
+      "natMin": 2.49,
+      "natMax": 2.51,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q62",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 62,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "The closed curve shown in the figure is described by\n\nr = 1 + cosθ, where r = √(x² + y²); x = rcosθ, y = rsinθ\n\nThe magnitude of the line integral of the vector field F = -yî + xĵ around the closed curve is ____________ (Round off to 2 decimal places).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/d071822805aeacc03d724fe9098f9b2a97cae33777ea55a843797b59344f3c8c.webp",
+      "diagramAlt": "Plot of the closed curve r = 1 + cos(theta) in the x-y plane, a cardioid with its cusp at the origin, extending to x = 2 on the right and about -0.25 on the left, and between y = about -1.3 and 1.3. The x-axis runs from -0.5 to 2 and the y-axis from -1.5 to 1.5.",
+      "options": [],
+      "natMin": 9,
+      "natMax": 10,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q63",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 63,
+      "sectionId": "signals-and-systems",
+      "topicId": "sampling",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "A signal x(t) = 2cos(180πt)cos(60πt) is sampled at 200 Hz and then passed through an ideal low pass filter having cut-off frequency of 100 Hz.\n\nThe maximum frequency present in the filtered signal in Hz is _____________\n(Round off to the nearest integer).",
+      "options": [],
+      "natMin": 80,
+      "natMax": 80,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q64",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 64,
+      "sectionId": "electric-circuits",
+      "topicId": "steady-state-ac-analysis",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "A balanced delta connected load consisting of the series connection of one resistor (R = 15 Ω) and a capacitor (C = 212.21 μF) in each phase is connected to three-phase, 50 Hz, 415 V supply terminals through a line having an inductance of L = 31.83 mH per phase, as shown in the figure. Considering the change in the supply terminal voltage with loading to be negligible, the magnitude of the voltage across the terminals VAB in Volts is _____________ (Round off to the nearest integer).",
+      "diagramUrl": "https://files.hodivo.app/mock-diagrams/gate-ee/gate-ee-2023-v2/69596446d2c9267cc5117c52f5794b0ff40acae90b90a0c6230cc43b6fddb653.webp",
+      "diagramAlt": "Three-phase, 50 Hz, 415 V (r.m.s.) supply terminals connect through an inductance L in each line to points A, B and C. A delta-connected load has a series R and C in each of its three arms between A, B and C. Labelled values: R = 15 ohm, L = 31.83 mH, C = 212.21 microfarad.",
+      "options": [],
+      "natMin": 414,
+      "natMax": 416,
+      "answerSource": "official_final",
+      "explanation": ""
+    },
+    {
+      "id": "gate-ee-2023-v2-q65",
+      "sourcePaperId": "gate-ee-2023-v2",
+      "sourceQuestionNumber": 65,
+      "sectionId": "engineering-mathematics",
+      "topicId": "calculus",
+      "language": "en",
+      "questionType": "nat",
+      "prompt": "A quadratic function of two variables is given as\n\nf(x₁, x₂) = x₁² + 2x₂² + 3x₁ + 3x₂ + x₁x₂ + 1\n\nThe magnitude of the maximum rate of change of the function at the point (1,1) is _________ (Round off to the nearest integer).",
+      "options": [],
+      "natMin": 10,
+      "natMax": 10,
+      "answerSource": "official_final",
+      "explanation": ""
     }
   ]
 }

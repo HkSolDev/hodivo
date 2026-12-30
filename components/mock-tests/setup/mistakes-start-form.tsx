@@ -13,11 +13,14 @@ export function MistakesStartForm({
   starting,
   error,
   onStart,
+  secondary = false,
 }: {
   total: number;
   starting: boolean;
   error: string | null;
   onStart: (setup: MistakeSetup) => void;
+  /** Set when resuming is the main action. */
+  secondary?: boolean;
 }) {
   // A tap before hydration would submit the form natively.
   const hydrated = useSyncExternalStore(
@@ -62,7 +65,7 @@ export function MistakesStartForm({
       </p>
       <button
         type="submit"
-        className="button button-primary button-auto"
+        className={`button button-${secondary ? 'secondary' : 'primary'} button-auto`}
         disabled={!hydrated || starting || !form.setup}
       >
         {starting ? 'Starting…' : 'Start'}

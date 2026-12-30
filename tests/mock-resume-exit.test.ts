@@ -101,6 +101,15 @@ test('practice setup also offers Resume first', () => {
   assert.match(html, /<button type="submit" class="button button-secondary/);
 });
 
+test('a timed paper states its length and marking before it starts', () => {
+  const html = startScreen({
+    set: { ...paper, overallDurationSeconds: 8100, markingLabel: '+3/−1' },
+  });
+  assert.match(html, /135 min · Marking \+3\/−1/);
+  assert.match(html, /clock starts when you press Start and does not pause/);
+  assert.doesNotMatch(startScreen({ isTimedMode: false }), /clock/);
+});
+
 test('the setup screen links back to its exam', () => {
   assert.match(
     startScreen({}),
@@ -161,6 +170,19 @@ test('the player can be left, and hides only the phone bottom bar', () => {
     }),
   );
   assert.match(html, /<button type="button"[^>]*>Save and exit<\/button>/);
+  assert.doesNotMatch(html, /clock/);
+  const timed = renderToStaticMarkup(
+    createElement(SaveAndExit, {
+      examKey: 'ssc-cgl',
+      timed: true,
+      flush: async () => true,
+      onUnsaved: () => {},
+    }),
+  );
+  assert.match(
+    timed,
+    /aria-describedby="([^"]+)".*id="\1"[^>]*>The clock keeps running/,
+  );
   const read = (path: string) =>
     fs.readFileSync(new URL(path, import.meta.url), 'utf8');
   assert.match(

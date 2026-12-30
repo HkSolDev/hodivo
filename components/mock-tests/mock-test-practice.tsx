@@ -116,6 +116,7 @@ export function MockTestPractice({
     >
       <SaveAndExit
         examKey={set.examKey}
+        timed={isTimedMode}
         flush={saving.flush}
         onUnsaved={() =>
           state.setError(

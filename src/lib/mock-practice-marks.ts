@@ -1,4 +1,9 @@
-import { parseExamRule } from './mock-test-store/rules.js';
+import {
+  needsStage,
+  newestFirst,
+  parseExamRule,
+  stageOf,
+} from './mock-test-store/rules.js';
 import {
   scoreQuestionsWithRule,
   type ExamRuleVersion,
@@ -9,17 +14,34 @@ import {
   type StoredQuestionRecord,
 } from './mock-tests.js';
 
-const latestCycle = (rule: ExamRuleVersion) =>
-  Math.max(
-    0,
-    ...(Array.isArray(rule.coveredCycles)
-      ? (rule.coveredCycles as number[])
-      : []),
-  );
+const marking = (rule: ExamRuleVersion) =>
+  [
+    rule.markingScale,
+    rule.correctAwardScaled,
+    rule.incorrectPenaltyScaled,
+    rule.blankAwardScaled,
+  ].join();
 
-export const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
-  latestCycle(b) - latestCycle(a) ||
-  String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
+// Every stage in the set needs its own verified rule. A mixed set is marked
+// only when those rules mark alike.
+function rulesForStages(
+  rules: readonly ExamRuleVersion[],
+  questions: readonly StoredQuestionRecord[],
+): readonly ExamRuleVersion[] {
+  const verified = rules.filter((r) => r.verificationStatus === 'verified');
+  const stages = questions.map(stageOf);
+  if (verified.some(needsStage) && stages.includes(null)) return [];
+  const perStage = [...new Set(stages.filter(Boolean))].map((stage) =>
+    verified.filter((rule) => rule.stageId === stage),
+  );
+  const [first] = perStage;
+  if (!first) return verified;
+  return perStage.every(
+    ([rule]) => rule && first[0] && marking(rule) === marking(first[0]),
+  )
+    ? first
+    : [];
+}
 
 type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
   readonly sourceQuestionNumber?: number;
@@ -104,7 +126,7 @@ export function practiceMarks(
     .map(parseExamRule)
     .filter((item): item is ExamRuleVersion => item !== null)
     .sort(newestFirst);
-  for (const rule of candidates) {
+  for (const rule of rulesForStages(candidates, questions)) {
     if (
       !fitsRule(questions, rule, blockSubjects) ||
       !fitsRule(paperQuestions, rule, blockSubjects)

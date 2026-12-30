@@ -202,6 +202,47 @@
   gap: var(--space-3);
 }
 
+/* Wins over the muted paragraph colour of .page sections. */
+.page .balanceAmount {
+  margin: var(--space-1) 0;
+  color: var(--ink);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.balanceHistory {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.balanceHistory li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.balanceHistory li + li {
+  border-top: 1px solid var(--line);
+}
+
+.balanceHistory time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.balanceHistory span:last-child {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .adList {
   list-style: none;
   padding: 0;
@@ -250,6 +291,11 @@
   margin: 0;
 }
 
+.page .budgetStats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin: 0;
+}
+
 .adRow small {
   display: block;
   color: var(--muted);
@@ -290,6 +336,17 @@ a.adRow:hover strong {
 
 .statusDanger {
   color: var(--danger);
+}
+
+.paymentStatus:empty {
+  display: none;
+}
+
+.shortfall {
+  margin: 0;
+  color: var(--warning);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 /* Subtle 6px dot used for warning and failed payment states. */

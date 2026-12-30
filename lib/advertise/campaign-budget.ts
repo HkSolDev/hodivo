@@ -1,4 +1,6 @@
 export const MIN_CAMPAIGN_BUDGET_PAISE = 100;
+// ₹1,00,000 per payment: limits a typing mistake or a disputed payment.
+export const MAX_TOPUP_PAISE = 10_000_000;
 export const VIEW_COST_PAISE = 1;
 export const CLICK_COST_PAISE = 50;
 
@@ -16,6 +18,11 @@ export function formatCampaignMoney(paise: number): string {
   const amount = BigInt(Math.abs(normalized));
   const fraction = (amount % 100n).toString().padStart(2, '0');
   return `${sign}${rupees.format(amount / 100n).replace(/00$/, fraction)}`;
+}
+
+// The same amount as plain text for an input, such as '1000.00'.
+export function campaignMoneyInput(paise: number): string {
+  return formatCampaignMoney(paise).replace(/[₹,]/g, '');
 }
 
 export function getCampaignBudget(input: string) {

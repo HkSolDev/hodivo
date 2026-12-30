@@ -10,7 +10,7 @@ COPY content/affiliates ./content/affiliates
 COPY lib/advertise ./lib/advertise
 COPY lib/typing/exam-contract.ts ./lib/typing/exam-contract.ts
 COPY scripts/match.ts scripts/match-age.ts scripts/validate-post.ts scripts/refresh-job-visitors.ts ./scripts/
-COPY scripts/store-extraction-candidate.ts scripts/publish-extraction-candidate.ts scripts/import-researched-jobs.mjs ./scripts/
+COPY scripts/store-extraction-candidate.ts scripts/publish-extraction-candidate.ts scripts/import-researched-jobs.mjs scripts/cleanup-ad-images.ts ./scripts/
 COPY services/ai/candidate-storage.schema.json ./services/ai/
 COPY frontend ./frontend
 COPY public ./public

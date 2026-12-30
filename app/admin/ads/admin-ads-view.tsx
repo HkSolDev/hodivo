@@ -83,7 +83,7 @@ export function AdminAdsView({
                 {item.hasArtwork && firstSize && (
                   <img
                     className={styles.adminThumb}
-                    src={adminAdCampaignArtworkUrl(item.id, firstSize)}
+                    src={adminAdCampaignArtworkUrl(item, firstSize)}
                     alt={item.businessName || item.headline}
                   />
                 )}

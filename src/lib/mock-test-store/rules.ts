@@ -7,7 +7,6 @@ import {
   defaultMockTestRuleRegistry,
 } from '../mock-test-rules.js';
 import { practicePace } from '../mock-practice.js';
-import { newestFirst } from '../mock-practice-marks.js';
 import type { MockTestAnswer } from '../mock-tests.js';
 import type { DbMockTestStoredQuestion } from './snapshots.js';
 
@@ -32,6 +31,18 @@ export function parseExamRule(
   return cfg;
 }
 
+const latestCycle = (rule: ExamRuleVersion) =>
+  Math.max(
+    0,
+    ...(Array.isArray(rule.coveredCycles)
+      ? (rule.coveredCycles as number[])
+      : []),
+  );
+
+export const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
+  latestCycle(b) - latestCycle(a) ||
+  String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
+
 /**
  * Seconds per question from the newest verified rule in the database. The rule
  * files answer when there is none, or it predates `totalQuestions`.
@@ -52,6 +63,40 @@ export async function latestPaceSeconds(
     practicePace(newest ?? null) ??
     practicePace(defaultMockTestRuleRegistry.latestVerified(examKey))
   );
+}
+
+// RRB stages share section ids, so only the paper id ("...-cbt2-...") tells
+// them apart.
+export const stageOf = (question: { readonly sourcePaperId: string }) => {
+  const number = /-cbt-?(\d)(?=-|$)/i.exec(question.sourcePaperId)?.[1];
+  return number ? `cbt-${number}` : null;
+};
+
+// An RRB paper id that names no stage could be either one, so no rule applies.
+export const needsStage = (rule: ExamRuleVersion) =>
+  rule.examKey.startsWith('rrb-');
+
+/** A rule may time and score a paper only if verified and of its stage. */
+export function ruleCoversPaper(
+  rule: ExamRuleVersion,
+  questions: readonly { readonly sourcePaperId: string }[],
+): boolean {
+  return (
+    rule.verificationStatus === 'verified' &&
+    questions.every((question) => {
+      const stage = stageOf(question);
+      return stage ? rule.stageId === stage : !needsStage(rule);
+    })
+  );
+}
+
+/** A set's stored rule, when it covers the set's questions. */
+export function coveringRule(
+  row: { config: unknown } | null | undefined,
+  questions: readonly { readonly sourcePaperId: string }[],
+): ExamRuleVersion | null {
+  const rule = parseExamRule(row);
+  return rule && ruleCoversPaper(rule, questions) ? rule : null;
 }
 
 export function filterOpenAnswers(
@@ -129,9 +174,15 @@ export function attemptTiming(attempt: {
   priorAttemptId: string | null;
   createdAt: Date;
   durationSeconds: number | null;
+  questionSnapshots: unknown;
 }) {
   const rule =
-    attempt.priorAttemptId === null ? parseExamRule(attempt.ruleVersion) : null;
+    attempt.priorAttemptId === null
+      ? coveringRule(
+          attempt.ruleVersion,
+          attempt.questionSnapshots as DbMockTestStoredQuestion[],
+        )
+      : null;
   const startedAtMs = attempt.createdAt.getTime();
   const groupWindows =
     attempt.durationSeconds == null ? buildGroupWindows(rule, startedAtMs) : [];

@@ -1,19 +1,22 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 
 // Saves only: a timed test's deadline is fixed by the server and keeps running.
 export function SaveAndExit({
   examKey,
   flush,
   onUnsaved,
+  timed = false,
 }: {
   examKey: string;
   flush: () => Promise<boolean>;
   onUnsaved: () => void;
+  timed?: boolean;
 }) {
   const [saving, setSaving] = useState(false);
   const warned = useRef(false);
+  const noteId = useId();
 
   const leave = async () => {
     setSaving(true);
@@ -28,15 +31,21 @@ export function SaveAndExit({
   };
 
   return (
-    <p>
+    <div>
       <button
         type="button"
         className="button button-secondary button-auto"
         disabled={saving}
+        aria-describedby={timed ? noteId : undefined}
         onClick={() => void leave()}
       >
         {saving ? 'Saving…' : 'Save and exit'}
       </button>
-    </p>
+      {timed ? (
+        <p id={noteId} className="small muted">
+          The clock keeps running after you leave.
+        </p>
+      ) : null}
+    </div>
   );
 }

@@ -1,0 +1,90 @@
+{
+  "id": "upsc-cse-prelims-gs1-2025-v1",
+  "examKey": "upsc-cse",
+  "stageId": "prelims",
+  "paperTypeId": "official-pyq",
+  "version": "2025.1",
+  "coveredCycles": [2025],
+  "verificationStatus": "verified",
+  "sourceUrl": "https://www.upsc.gov.in/uploads/2026/07/QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf",
+  "sourceReference": "UPSC Civil Services (Preliminary) Examination 2025, General Studies Paper I question paper",
+  "sources": [
+    {
+      "url": "https://www.upsc.gov.in/uploads/2026/07/QP-CSP-25-GENERAL-STUDIES-PAPER-I-26052025.pdf",
+      "reference": "UPSC Civil Services (Preliminary) Examination 2025, General Studies Paper I question paper, cover page instructions",
+      "supports": [
+        "100 questions carrying equal marks, 200 maximum marks",
+        "2 hours duration",
+        "One-third of the question's marks deducted for a wrong answer; no penalty for a blank"
+      ]
+    }
+  ],
+  "totalQuestions": 100,
+  "overallDurationSeconds": 7200,
+  "timedGroups": [],
+  "sections": [
+    {
+      "sectionId": "history-and-freedom-struggle",
+      "label": "History and Freedom Struggle",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "geography",
+      "label": "Geography",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "indian-polity",
+      "label": "Indian Polity",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "indian-economy",
+      "label": "Indian Economy",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "environment",
+      "label": "Environment",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "science-and-computer",
+      "label": "Science and Computer",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    },
+    {
+      "sectionId": "current-events-and-general-knowledge",
+      "label": "Current Events and General Knowledge",
+      "questionQuota": 0,
+      "qualifyingOnly": false,
+      "durationSeconds": null,
+      "allowRevisit": true
+    }
+  ],
+  "markingScale": 3,
+  "correctAwardScaled": 6,
+  "incorrectPenaltyScaled": 2,
+  "blankAwardScaled": 0,
+  "unresolvedDetails": [
+    "UPSC publishes no section quotas, so every questionQuota is 0. CSAT (Paper II) needs its own rule."
+  ]
+}

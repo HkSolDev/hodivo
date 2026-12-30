@@ -6,10 +6,12 @@ import { notFound } from 'next/navigation';
 import {
   fetchMistakeCount,
   fetchMockTestExamPage,
+  fetchOpenAttempt,
 } from '../../../../components/mock-tests/mock-test-data';
 import { MockTestPractice } from '../../../../components/mock-tests/mock-test-practice';
 import paperStyles from '../../../../components/papers/papers.module.css';
 import { hasSession } from '@/lib/auth/server-session';
+import { resumeLabel } from '../../../../src/lib/mock-history';
 import { MISTAKES_SLUG } from '../../../../src/lib/mock-practice';
 
 export const dynamic = 'force-dynamic';
@@ -59,17 +61,27 @@ export default async function MistakesPage(props: {
 
   if (!(await hasSession(requestHeaders))) return signIn();
   // A saved session is resumed even when no mistakes are left.
-  const count = resumeId
-    ? 0
-    : await fetchMistakeCount(examKey, requestHeaders.get('cookie') ?? '');
+  const cookie = requestHeaders.get('cookie') ?? '';
+  const [count, openAttempt] = resumeId
+    ? [0, null]
+    : await Promise.all([
+        fetchMistakeCount(examKey, cookie),
+        fetchOpenAttempt(examKey, MISTAKES_SLUG, cookie),
+      ]);
   if (count === 'signed-out') return signIn();
   if (count === 'unavailable')
-    return notice(
-      'Your mistakes are temporarily unavailable. Please try again shortly.',
-      examPath,
-      `Back to ${examName}`,
-    );
-  if (!resumeId && !count)
+    return openAttempt
+      ? notice(
+          'The mistake count is temporarily unavailable. You can still resume your saved session.',
+          `${examPath}/${MISTAKES_SLUG}?attemptId=${encodeURIComponent(openAttempt.id)}`,
+          resumeLabel(openAttempt.msLeft),
+        )
+      : notice(
+          'Your mistakes are temporarily unavailable. Please try again shortly.',
+          examPath,
+          `Back to ${examName}`,
+        );
+  if (!resumeId && !count && !openAttempt)
     return notice(
       'No mistakes left to retry. Finish a mock test and wrong answers will show up here. Just finished a test? Refresh in a moment.',
       examPath,
@@ -81,6 +93,7 @@ export default async function MistakesPage(props: {
       <MockTestPractice
         key={resumeId ?? examKey}
         initialAttemptId={resumeId}
+        openAttempt={openAttempt}
         set={{
           examKey,
           examName,

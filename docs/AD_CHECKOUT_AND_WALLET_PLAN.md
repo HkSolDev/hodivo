@@ -18,9 +18,9 @@ Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for imp
 | **A3**    | Preload Razorpay, prefill email, and polish editor/checkout UI | **Done** | `37c5bac` |
 | **A4**    | Checkout recovery and confirmation states                      | **Done** | `4c2f507` |
 | **A5**    | Money handling tightening and Plan A release gate              | **Done** | `290ff62` |
-| **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet           | Parked   | —         |
+| **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet           | Started  | —         |
 
-> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. Plan B remains parked until Plan A ships and B1 written sign-offs are complete.
+> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. The owner's decisions of 2026-12-30 unblocked Plan B; see [Step 1](#step-1-wallet-ledger-2026-12-30) and [Step 2](#step-2-add-money-fund-an-ad-release-it-2026-12-30) for what exists.
 
 ## Plan A · Ship first · Checkout, R2, and recovery fixes
 
@@ -243,6 +243,285 @@ Approve Plan A for shipment after focused tests, lint, typecheck, and the end-to
 
 ## Plan B · Ship second · Hodivo-only ad credits and pay only the difference
 
+### Owner decisions (2026-12-30)
+
+These override the steps below where they differ.
+
+- **Refunds are manual.** Pausing or deleting an ad returns unused budget to the balance, never automatically to the bank. An advertiser can ask through the contact page.
+- **B1 no longer blocks the build.** Open risks: GST still applies, a dispute can take money back, and the RBI closed-system position is unconfirmed.
+- **One balance, a budget per ad.** Unused budget can be moved from one ad to another through the balance.
+- **The balance never goes below zero**, and one payment is never credited twice.
+- **A funded campaign runs immediately.**
+- **Automatic refill is wanted** (recurring payment), after manual top-up works.
+
+### Proposed schema (approved for step 1)
+
+Step 1 covers the first two rows and step 2 the payment order. The rest belongs to later steps.
+
+| Model                           | Change                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AdWallet` (new)                | `authUserId` key, `balancePaise` with a database check `>= 0`                                                                                                |
+| `AdWalletEntry` (new)           | Append-only: kind (top-up, allocate, release, refund, adjustment), signed `amountPaise`, optional `campaignId`, unique `idempotencyKey`, `balanceAfterPaise` |
+| `AdCampaign`                    | `fundedPaise` means allocated budget; check `spentPaise <= fundedPaise`; add `artworkRemovedAt`                                                              |
+| `AdCampaignPaymentOrder`        | `campaignId` optional; add `authUserId` and purpose (campaign or top-up)                                                                                     |
+| `AdPaymentMandate` (new, later) | Provider customer and token, status, limit, refill threshold and amount                                                                                      |
+
+- Pause and release can happen in one locked transaction: `recordAdDeliveryEvent` already rejects charges for a campaign that is not active.
+- Write tests first for: double credit, concurrent allocation, negative balance, release twice, refund.
+
+### Live migrations
+
+Applied to Neon and the replica on 2026-12-30. Never edit these files; correct them with a new migration.
+
+- `20261230120000_add_ad_wallet`
+- `20261230130000_add_ad_wallet_funding`
+- `20261230130100_validate_ad_wallet_funding`
+- `20261230140000_add_ad_delivery_destination`
+- `20261230150000_add_ad_delivery_artwork`
+
+Still to apply: `20261230160000_add_ad_campaign_artwork_removed` ([step 4](#step-4-daily-image-cleanup-2026-12-30)).
+
+### Step 1: wallet ledger (2026-12-30)
+
+Built, not yet deployed. This replaces B2's `AdCreditAccount` names and its `src/lib/ad-credit-ledger.ts` path.
+
+**What was built**
+
+- `AdWallet` and `AdWalletEntry` in `prisma/schema.prisma`, with migration `20261230120000_add_ad_wallet`. The database itself refuses a negative balance.
+- `postWalletEntry` in `src/lib/ads/wallet-ledger.ts`: the only code that may write either table.
+- `scripts/ad-wallet-ledger.test.ts`: signs, repeats, conflicts, overdraw, amounts up to the 64-bit limit, rollback, and pairs of posts where the second is proven to wait for the first, against a real local PostgreSQL.
+
+**Why this way**
+
+- **The caller owns the transaction**, so step 2 can fund a campaign and take the money in one commit.
+- **Two transaction locks, user then key.** A row lock cannot protect a wallet or key that does not exist yet. The key lock also stops two users racing with one key from raising a unique violation, which would abort the caller's transaction.
+- **READ COMMITTED only.** The locks are safe only at this level (PostgreSQL's and Prisma's default), where each statement sees what the previous lock holder committed. A stricter level keeps an older view of the balance, so `postWalletEntry` throws there instead of posting.
+- **Above the 64-bit limit is `invalid`.** Nothing is written, so an impossible amount cannot abort the caller's transaction.
+- **`AdWallet.authUserId` has no foreign key** (changed in step 2, before release), so the money history survives a deleted account.
+- **A refusal is a returned outcome, not an error**, so the caller can still commit or answer the user.
+- **`campaignId` has no foreign key**, so history survives a deleted campaign.
+
+**What was borrowed**
+
+These are ideas from general knowledge of the designs; no code was copied and their docs were not re-read for this step.
+
+- Stripe: a repeated idempotency key returns safely, and the same key with different details is refused. Its customer balance transactions also store the balance after each entry.
+- Double-entry ledgers such as TigerBeetle and Modern Treasury: entries are never edited; a mistake is fixed with a new `ADJUSTMENT`. We kept one signed entry per movement, because there is only one kind of account today.
+
+**Still missing**
+
+- Replica projection and outbox event. Step 2 reads the balance from primary instead.
+- Append-only is a code rule. The database does not block an update or delete of an entry.
+- The locks prevent double posting and overdraw, not every deadlock. A caller must lock in one order (campaign, then wallet) and post for only one user per transaction. PostgreSQL ends a deadlock by failing one request, which can be retried with the same key.
+- The migration must be applied by hand to Neon and the replica (done, see [Live migrations](#live-migrations)).
+
+### Step 2: add money, fund an ad, release it (2026-12-30)
+
+Built, not yet deployed. Backend only, off unless `HODIVO_AD_WALLET_ENABLED=1` (exactly `1`). Off, the new routes answer 404 and pause, resume, delete and checkout work as before.
+
+**What was built**
+
+| Request                                                        | Result                                                                                               |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /api/ad-wallet`                                           | Own balance and the last 50 entries                                                                  |
+| `POST /api/ad-wallet/topups` `{amountPaise, requestId}`        | Creates or returns the Razorpay order, ₹1 to ₹1,00,000                                               |
+| `POST /api/ad-wallet/topups/:id/confirm`                       | Credits a captured payment, from the signed callback or by asking Razorpay                           |
+| `POST /api/ad-campaigns/:id/budget` `{budgetPaise, requestId}` | Sets the ad's total budget and moves the difference; 409 with `shortfallPaise` if the balance is low |
+| Existing pause, resume, delete                                 | Pause and delete return unused money; resume takes the rest of the budget again, or answers 409      |
+
+- `src/lib/ads/payment-order.ts`: order and payment code moved out of `ad-campaign-payment.ts`, now shared by campaign orders and top-ups.
+- `src/lib/ads/wallet-topup.ts`, `campaign-funds.ts`, `campaign-wallet-budget.ts`, `wallet-request.ts` and `src/routes/ad-wallet.ts`: the new behaviour.
+- Migration `20261230130000_add_ad_wallet_funding`: payment orders may have no campaign, applied budget requests are saved, and the database enforces spent <= funded <= budget. The old check refused to release an ad that had spent under ₹1. `20261230130100_validate_ad_wallet_funding` then checks the existing rows.
+- `scripts/ad-wallet-funding.test.ts`: races, replays, late payments, releases and ownership against local PostgreSQL.
+
+**Why this way**
+
+- **A payment is credited by its Razorpay payment ID**, so confirm, recovery and webhook can all report it and only one entry is posted.
+- **`requestId` is the order's ID and receipt.** A double click finds the same order. After a rejected order, or one stuck in `preparing`, the client starts again with a new `requestId`.
+- **Money for a campaign that no longer needs it goes to the balance.** If an ad was funded from the balance, paused, deleted or given a smaller budget while Checkout was open, the captured payment becomes a top-up. Except for a paused ad, this holds with the switch off too, so a rollback cannot trap a late payment in a deleted ad.
+- **Test money never becomes live balance.** Outside local development the wallet accepts live payments only. An ad funded by a test payment, or by hand with no payment behind it, keeps its old rules there: no budget change, no release on pause, no delete while funded. This needs no second balance per mode. It relies on a development process never being pointed at the live database.
+- **An ad the wallet has touched is never offered direct Checkout**, even after its money was released. Its budget comes from the balance on resume, so a direct payment would only be diverted there.
+- **Every applied budget request is saved** in `AdCampaignBudgetRequest`, in the same transaction, even when no money moved. The ledger alone was not enough: it has no entry for such a request, so a late retry brought the old budget back. The same `requestId` with another budget answers 409.
+- **A repeated top-up asks Razorpay before Checkout may open**, with the same check campaigns use (`openCheckout`). It answers `ready`, `pending` (payment in progress, or not yet verified: call confirm), `paid`, `preparing` or `rejected`.
+- **A paid top-up is credited by the webhook even with the switch off** or the account deleted. The switch stops new payments, not money already taken.
+- **Resume takes only what is missing** (`budgetPaise - fundedPaise`), so an ad paused before the switch, which still holds its money, does not pay twice.
+- **A paused ad may get a new budget.** Otherwise an advertiser with a low balance could not lower it and resume. The money moves at once; the ad stays paused.
+- **Rejected ads are unchanged:** no budget change, and no delete while they hold money.
+- **Lock order is campaign, then wallet**, in one READ COMMITTED transaction.
+
+**Deployment**
+
+1. Apply all three wallet migrations to Neon and to the replica before the new code runs. Prisma reads the new columns even with the switch off, and the replica needs the new check or sync fails.
+2. Before that, on Neon, list ads holding more than their budget: `SELECT "id", "budgetPaise", "fundedPaise" FROM "AdCampaign" WHERE "fundedPaise" > "budgetPaise";`. The code cannot create one, but a hand-seeded ad can be: the local database had one (budget ₹1, funded ₹10). Correct each one by hand first: decide its true budget, at least the funded amount. The migration never edits a budget. If such a row exists it stops with a clear message before changing anything; correct the row, run `prisma migrate resolve --rolled-back 20261230130000_add_ad_wallet_funding` and deploy again. The live rows have not been checked. The check runs before the tables are locked, so deploy at a quiet time; a bad row created in between makes the third migration fail, and it needs the same correction.
+3. The second migration briefly locks `AdCampaign` and `AdCampaignPaymentOrder` and gives up after 5 seconds. If it does, nothing is left behind: run `prisma migrate resolve --rolled-back 20261230130000_add_ad_wallet_funding` and deploy again. It adds the checks as `NOT VALID`; the third migration reads the existing rows without blocking writes.
+4. Deploy with `HODIVO_AD_WALLET_ENABLED` unset. `docker-compose.prod.yml` already passes it to the API.
+5. Turn it on only when the screens ([step 5a](#step-5a-wallet-screens-on-my-ads-2026-12-30)) are deployed. Top-ups also need the live Razorpay keys, the live webhook, and `HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED=1`.
+6. To roll back, unset the switch and keep this code. Older code cannot read a top-up order, so its webhook would fail and the payment would wait uncredited.
+
+A local database that already ran step 1 still has the old foreign key. Run `ALTER TABLE "AdWallet" DROP CONSTRAINT IF EXISTS "AdWallet_authUserId_fkey"` on primary and replica, or recreate them. One that ran the first version of the step 2 migration must be recreated.
+
+**Money risks and gaps**
+
+- **Balances carry no TEST or LIVE mode.** This is safe only because production has never held wallet rows and never credits test money. Do not switch a database used with test keys over to live keys without reconciling it first. Do not just empty `AdWalletEntry` and `AdWallet`: that erases the release history that stops an old Checkout reopening on a released ad. Use a fresh database, or settle each affected ad and its payment order before clearing.
+- **Refunds and disputes made at Razorpay do not reduce the balance.** Until this is built, whoever refunds must first post a `REFUND` entry by hand, or the advertiser keeps the credit as well. There is no admin tool for it.
+- **A payment partly refunded before it was credited is never credited** (existing rule for campaigns too).
+- **Deleting an account still deletes its campaigns**, their payment records and any unused money inside them. Release each ad first. No code deletes accounts today.
+- **An abandoned payment relies on the webhook.** No job looks for top-ups that were paid but never confirmed.
+- **An unpaid ad that is paused takes its full budget from the balance on resume**, because it looks the same as a released one. The screen must say so.
+- **Existing rule, unchanged:** where the test webhook is configured, a test payment can still fund an ad directly. Production does not pass that secret today.
+- **Turning the switch off after use freezes balances.** Released ads can resume but will not be shown, because they hold no money.
+- Not built: screens, admin view of balances, refill, GST invoices, replica copy of the wallet, and a reconciliation of the ledger against Razorpay.
+
+### Step 3: edit a running ad (2026-12-30)
+
+Built, not yet deployed. Not behind the wallet switch. Two migrations, `20261230140000_add_ad_delivery_destination` and `20261230150000_add_ad_delivery_artwork`.
+
+**What was built**
+
+`POST /api/ad-campaigns/:id/creative` `{draftId}` puts one of the owner's saved drafts on their existing ad and returns the usual campaign summary. The draft is made and checked by the existing draft API. It has the same session, origin and availability checks as `POST /api/ad-campaigns`.
+
+| Case                                                                                                     | Answer                        |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Applied, or the same request again                                                                       | 200                           |
+| Body is not exactly one valid `draftId`                                                                  | 400                           |
+| Unknown, deleted or another owner's ad                                                                   | 404                           |
+| Draft missing, submitted, expired, changed meanwhile, without its image, or already used to create an ad | 404                           |
+| Ad rejected by an admin                                                                                  | 409                           |
+| Campaign setup off, or the image could not be copied                                                     | 503, the old ad keeps running |
+
+- `src/lib/ads/campaign-edit.ts` holds the logic. `src/lib/ads/usable-draft.ts` holds the draft rules, now shared with creating a campaign.
+- Only the creative changes: text, link, format, sizes and image. Budget, money, counts, payment records and the paused or active state stay as they are.
+- `scripts/ad-campaign-edit.test.ts` runs against local PostgreSQL.
+
+**Why this way**
+
+- **A new image is a new file.** It gets a random name in the campaign's folder, saved as `artworkFile` in the campaign's `creative`. Without that field the image is `artwork.json`. The replica may still point at the old file, so it is never overwritten or deleted.
+- **Copy first, then commit.** The ad row and the draft change in one transaction, under the same campaign lock as pause and budget. If the edit is refused, the new file is removed. If the save fails without a clear answer, the file stays: the edit may have been saved, and the replica may already use it.
+- **The draft remembers the ad** (`appliedToCampaign` in its `creative`). A late retry of an older edit therefore succeeds without bringing the older ad back. My ads leaves these drafts out, because the edit is live, not in review.
+- **A click opens the link of the ad that was shown.** `AdDelivery.destinationUrl` is saved when the ad is placed. Without it, an advertiser could send a visitor to a domain they never saw. Older deliveries have no value and use the ad's current link.
+- **Image URLs name their file** (`?v=`, for visitors, owner and admin; `artworkRevision` in the ad details). A page opened before an edit keeps its own image, and no cache can show the old image for the new ad. The name must be `artwork.json` or a UUID and is read only inside that ad's folder. The balance, active and ownership checks still apply. A URL without `v` returns the current image.
+- **Visitors get a replaced image only if it was shown to someone.** `AdDelivery.artworkFile` records the image at placement. A file that is not the current one is served only while such a delivery is open (30 minutes); anything else is refused before storage is read. An image replaced before it was ever shown stays private. The public image route allows 300 requests a minute per visitor address.
+- **One draft feeds one ad.** An edit locks the campaign first, then the draft; creating an ad locks only the draft (`lockUnchangedDraft`). Whichever reaches the draft second is refused. Repeating a creation still returns the ad it made.
+
+Known limit: a delivery issued before the `artworkFile` migration has no recorded file. If its ad is edited within that delivery's 30 minutes, the replaced image returns 404. Accepted: no edit screen exists at release.
+
+**Deployment**
+
+1. Apply both migrations to Neon and the replica before the new code runs. Each adds one empty column, so the old code keeps working.
+2. Each briefly locks `AdDelivery` and gives up after 5 seconds. If one does, it leaves nothing behind: run `prisma migrate resolve --rolled-back <its name>` and deploy again.
+
+**What step 4 cleanup had to do** (built, see [step 4](#step-4-daily-image-cleanup-2026-12-30))
+
+- Read `artworkFile` on the primary. For an ad that still shows, keep that file (or `artwork.json` without the field) and delete the other files in its folder only after the replica has the edit and any copy in progress has finished. Pages already open also still ask for the old file. An age limit such as one day covers all three. This also removes files left by failed saves.
+- For a paused or deleted ad, delete the whole folder. `removeAdArtwork('campaign', ...)` deletes only `artwork.json` from R2, so list the folder instead.
+- Delete the images of applied drafts too. Today's draft cleanup skips every submitted draft.
+
+**Risks and gaps**
+
+- **No review before an edit goes live**, as for new ads. Admins see the new version in their list, but nothing marks an ad as edited and old versions are not kept.
+- **An image that loads more than 30 minutes after its ad was placed** fails if the ad was edited meanwhile, and the page shows the text ad instead.
+- **Rollback:** older code ignores `artworkFile` and would show the first image with the new text, or none if the ad began as text. Keep this code once an edit is live.
+- **Until the step 4 cleanup is switched on, every image edit leaves one file behind.** A crash or an unclear failure can leave an unused one.
+- Not built: the edit screen.
+
+### Step 4: daily image cleanup (2026-12-30)
+
+Built, not yet deployed, and off by default. One migration, `20261230160000_add_ad_campaign_artwork_removed`, adds `AdCampaign.artworkRemovedAt` (marked before the files go) and `artworkFilesGoneAt` (no file is left). Backend only.
+
+**Rules**
+
+| What                                              | Removed when                                                                                                                      |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Unsubmitted draft: images and record, every owner | Untouched for 7 days, or deleted by its owner                                                                                     |
+| Images of a draft applied as an edit              | 7 days after the edit; the record stays, because it remembers the edit                                                            |
+| Every image of a paused, rejected or deleted ad   | 10 days after that, with no open delivery, and the replica also shows it stopped. An edit of a paused ad starts the 10 days again |
+| An image that an edit replaced                    | File at least 1 day old, last edit at least 1 day ago, not shown by an open delivery, not current on the replica                  |
+
+- An image ad whose images were removed answers 409 on resume and asks for a new image, before any money moves. An edit with a new image clears both columns. An edit to a text ad can also resume.
+- Campaign summaries and details carry `artworkRemovedAt` while an image ad needs a new image, otherwise null.
+- The logic is `src/lib/ads/image-cleanup.ts`, the job `scripts/cleanup-ad-images.ts`, the test `scripts/ad-image-cleanup.test.ts`.
+
+**Switch:** `HODIVO_AD_IMAGE_CLEANUP`
+
+| Value         | Effect                                                             |
+| ------------- | ------------------------------------------------------------------ |
+| `delete`      | Deletes                                                            |
+| `report`      | Logs one `ad_image_cleanup_would_delete` line per item, no changes |
+| Anything else | Does nothing                                                       |
+
+**Why this way**
+
+- **The ad is marked first, then its files go.** The mark is made under the campaign's row lock after its state is read again, so a resume either comes first and keeps the image, or is refused. No lock is held while files are deleted.
+- **A new delivery must show the ad's current image**, checked on the primary under the campaign's lock. A replica that is behind can therefore not bring a replaced or removed image back. While the replica is behind, a slot that picks an ad with an edited image stays empty.
+- **An ad the replica does not have, or a replica that cannot be read, keeps its files.**
+- **Draft files are listed before the draft is claimed, and only those are deleted.** The draft list request also cleans drafts; if one cleaner stalls, a draft that its owner saved again keeps its new files.
+- **A draft with a file uploaded in the last hour is left for a later run**, because a save uploads before it writes the draft. The record goes only when its folder is empty, so a later run still finds any file.
+- **A campaign someone else is changing is skipped** until the next run.
+- **A new file that is not the ad's own is kept**: an edit may be saving it at that moment.
+- **A failed deletion is logged and the run continues.** Every later run tries again until the files are gone. The job then exits with 1.
+- **Without storage settings the job stops with an error.** Otherwise every folder would look empty and ads would be marked while their files stay.
+- Work is done 100 records at a time. Each stopped or edited ad costs one storage listing.
+
+**Deployment**
+
+1. Apply the migration to Neon **and** the replica before the new code runs. Prisma reads the new column at once, and the sync worker writes it. It locks `AdCampaign` briefly and gives up after 5 seconds. If it does, run `prisma migrate resolve --rolled-back 20261230160000_add_ad_campaign_artwork_removed` and deploy again.
+2. Copy the new `HODIVO_AD_IMAGE_CLEANUP` line of `docker-compose.prod.yml` to `/opt/hodivo` by hand; a release does not sync that file. Check there that the API also receives the `AD_ARTWORK_R2_*` and R2 endpoint settings: the file in this repo does not pass them.
+3. Run it once with `HODIVO_AD_IMAGE_CLEANUP=report` in `.env.ec2` and read the lines it logs.
+4. Only when no older API version is running, set `delete` and add the host cron entry, next to the job visitors one and with the same kind of lock (server clock, daily):
+
+   ```cron
+   15 3 * * * cd /opt/hodivo && flock -n /tmp/hodivo-ad-images.lock docker compose --env-file .env.ec2 -f docker-compose.prod.yml run --rm --no-deps -T aptus-api node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx scripts/cleanup-ad-images.ts
+   ```
+
+   It runs in its own short-lived container, so it cannot use up the API's memory.
+
+5. To stop it, clear the switch or remove the cron line. Deleted images cannot be restored.
+
+**Risks and gaps**
+
+- **Older API code does not know the mark** and would resume an ad without its image. Turn cleanup off before rolling back.
+- **An unused file from a crashed first edit** stays until its ad has been stopped for 10 days. If the ad was already cleaned, it stays until a later edit.
+- **Once an owner-deleted draft is cleaned, an editor still open on it can save it again** as a new draft.
+- **Images on a server's own disk** (from before R2) are not reached from the separate container.
+- Real R2 was not exercised; the tests use local files and a simulated R2 listing.
+- Not built: the screen that shows the removed image and asks for a new one.
+
+### Step 5a: wallet screens on My ads (2026-12-30)
+
+Built, not yet deployed. Shown only while `GET /api/ad-wallet` answers; with the switch off (404) both screens stay as they were.
+
+**What was built**
+
+- My ads: an "Ad balance" card with the amount, "Add money" and the last five movements (`ad-balance-card.tsx`, `add-money.tsx`).
+- Ad page: a "Budget" card with budget, spent and left, to start the ad or change its budget from the balance (`[id]/ad-budget-control.tsx`). Pause, resume and delete say how much money moves. A low balance says how much is missing and offers "Add money".
+- `lib/advertise/ad-wallet-client.ts` and `use-ad-wallet.ts` hold the client calls. The money input and the payment alert are now shared with campaign setup and direct Checkout.
+- One backend addition: `GET /api/ad-campaigns/:id` returns `usesWallet` while the switch is on.
+
+**Why this way**
+
+- **`usesWallet` comes from the server**, using the same rule as pause and delete. The screen cannot tell a test-funded ad from a wallet ad, and would promise money back that the server refuses to return.
+- **A retry of the same amount keeps its `requestId`.** A new one is made for another amount, after success, or when Razorpay never created the order.
+- **Once Checkout has opened, an unclear answer counts as pending** and only "Check payment" is offered. Only a capture, a failure, or closing Checkout with no payment listed unlocks "Pay".
+- **The unfinished payment is kept in `localStorage` per user** (`pending-topup.ts`) and checked before "Pay" is offered again, after a reload and in other tabs. After 15 minutes "Start a new payment" appears, so nobody is blocked for ever; if both arrive, both are credited.
+- **No direct Checkout on these screens while the wallet is on.** An ad with an earlier Checkout keeps "Check payment". If the balance fails to load, direct payment stays hidden too.
+- **A released ad reads "Paused"**, not "Awaiting payment", so it can be resumed.
+
+**Still missing**
+
+- Another device or browser does not know about an unfinished payment. The webhook still credits it.
+- `/advertise/new` still pays by direct Checkout.
+- A real Razorpay payment was not tried; the browser check used a stand-in.
+
+### Payment receipt email (2026-12-30)
+
+Each captured payment sends one email from `contact@hodivo.app`: an ad payment links to that ad, a wallet top-up (or a late payment that went to the balance) links to My ads. Code: `src/lib/ads/payment-email.ts`, using the sender and the designed layout the job alerts already use.
+
+- Sent by the one call that records the money, after its transaction commits, so confirm, recovery and the webhook together send it once.
+- The payment request does not wait for it, and a failed email never fails a payment.
+- Sent through Resend first, then Brevo, then Mailtrap. The next one is tried only when a key is missing or a quota is used up, not after other errors, so one receipt is never sent twice. Resend's 100 a day is shared with the job alerts. Mailtrap has not verified `hodivo.app` yet, so it cannot send until that is done.
+- Needs `RESEND_API_KEY`, `BREVO_API_KEY` or `MAILTRAP_API_TOKEN` for `aptus-api`, in the server's `.env.ec2` and compose file. Without one the failure is logged (`ad_payment_email_failed`) and nothing is sent.
+- Still missing: no retry. A failed send, or a restart right after the payment, loses that email. Nothing is sent when an ad is funded from the balance, paused or finished.
+
 ### B1. Approve the legal, tax, and operating model
 
 **Goal**  
@@ -361,4 +640,8 @@ Approve launch after B1 sign-offs, both database migrations, worker replay, Test
 
 ---
 
-Plan A steps **A1–A5** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`, `290ff62`). Plan B steps **B1–B5** remain parked until Plan A release checks and B1 written sign-offs are complete.
+Plan A steps **A1–A5** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`, `290ff62`). Plan B is built in the numbered steps above; **B1–B5** remain as background where the owner decisions do not override them.
+
+**Known limit of image cleanup (final review, 2026-12-30):** both cleaners skip files uploaded in the last hour. If a first save stalled for over an hour between upload and database insert, while a second save of the same draft was stored and then deleted, the stalled draft could be saved without its image. Accepted as very unlikely; the reviewer (GPT-6.2 Sol) did not accept it. Run `report` mode and read its output before switching to `delete`.
+
+**Known limits of the top-up screen (review by GPT-6.2 Sol, 2026-12-30, verdict: request changes, accepted by the lead):** (1) With Checkout left open in one tab for over 15 minutes, a second tab can start and pay another top-up; both are credited to the balance. (2) Reloading during an unpaid Checkout can keep Pay locked for up to 15 minutes, and **Check payment** may need a second press to show **Start a new payment**. A server-side list of unfinished top-ups would remove both.

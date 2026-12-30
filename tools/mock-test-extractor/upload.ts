@@ -6,6 +6,8 @@ import {
   type SanitizedMockDiagramFields,
 } from '../../src/lib/mock-test-diagrams.js';
 import {
+  loadVerifiedRulesFromDisk,
+  ruleForPaper,
   validateCuratedPaperImportPayload,
   type CuratedPaperFixture,
   type CuratedPaperImportPayload,
@@ -1023,7 +1025,10 @@ export async function processCroppedPaper(
     questions: cleanQuestions,
   };
 
+  // Sent even when count-only: practice marks need the stored rule.
+  const rule = ruleForPaper(loadVerifiedRulesFromDisk(), paper);
   const payloadCandidate: CuratedPaperImportPayload = {
+    ...(rule && (!ruleVersionId || rule.id === ruleVersionId) ? { rule } : {}),
     paper,
     mode,
     ...(ruleVersionId ? { ruleVersionId } : {}),

@@ -22,7 +22,12 @@ import {
   readMarkedQuestionIds,
   readQuestionSeconds,
 } from './attempts.js';
-import { attemptTiming, filterOpenAnswers, parseExamRule } from './rules.js';
+import {
+  attemptTiming,
+  coveringRule,
+  filterOpenAnswers,
+  parseExamRule,
+} from './rules.js';
 import type { DbMockTestStoredQuestion } from './snapshots.js';
 
 function assertQuestionOpen(
@@ -119,16 +124,17 @@ async function gradeWithExamRule(
   snapshots: readonly DbMockTestStoredQuestion[],
   answers: Record<string, MockTestAnswer>,
 ) {
-  // A retry keeps the rule of the paper it came from.
-  const rows = attempt.ruleVersion
-    ? [attempt.ruleVersion]
-    : await tx.examRuleVersion.findMany({
-        where: {
-          examKey: attempt.set.examKey,
-          verificationStatus: 'verified',
-        },
-        select: { config: true },
-      });
+  // A retry keeps the rule of the paper it came from, if that rule covers it.
+  const rows =
+    attempt.ruleVersion && coveringRule(attempt.ruleVersion, snapshots)
+      ? [attempt.ruleVersion]
+      : await tx.examRuleVersion.findMany({
+          where: {
+            examKey: attempt.set.examKey,
+            verificationStatus: 'verified',
+          },
+          select: { config: true },
+        });
   const byNumber = rows.some((row) =>
     Boolean(parseExamRule(row)?.questionWeightRanges),
   );

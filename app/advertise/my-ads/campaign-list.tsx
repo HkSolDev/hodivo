@@ -15,9 +15,11 @@ const counts = new Intl.NumberFormat('en-IN');
 
 export function CampaignList({
   campaigns,
+  usesWallet = false,
   prefillEmail,
 }: {
   campaigns: AdCampaignSummary[];
+  usesWallet?: boolean;
   prefillEmail?: string;
 }) {
   if (campaigns.length === 0) return null;
@@ -48,7 +50,7 @@ export function CampaignList({
         {campaigns.map((campaign) => {
           const { id, headline, budgetPaise } = campaign;
           const { views, clicks } = getCampaignDelivery(budgetPaise);
-          const displayStatus = getCampaignDisplayStatus(campaign);
+          const displayStatus = getCampaignDisplayStatus(campaign, usesWallet);
           return (
             <li className={`${styles.adRow} ${styles.campaignRow}`} key={id}>
               <span>
@@ -84,10 +86,24 @@ export function CampaignList({
               ) : (
                 <>
                   <small>Budget {formatCampaignMoney(budgetPaise)}</small>
-                  <CampaignPayment
-                    campaign={campaign}
-                    prefillEmail={prefillEmail}
-                  />
+                  {!usesWallet ? (
+                    <CampaignPayment
+                      campaign={campaign}
+                      prefillEmail={prefillEmail}
+                    />
+                  ) : (
+                    campaign.deliveryState !== 'rejected' && (
+                      <Link
+                        className="button button-secondary"
+                        href={`/advertise/my-ads/${encodeURIComponent(id)}`}
+                      >
+                        {campaign.deliveryState === 'paused'
+                          ? 'Resume ad'
+                          : 'Start ad'}
+                        <span className={styles.srOnly}>: {headline}</span>
+                      </Link>
+                    )
+                  )}
                 </>
               )}
             </li>

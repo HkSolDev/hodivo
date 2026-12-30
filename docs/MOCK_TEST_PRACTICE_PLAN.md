@@ -323,8 +323,8 @@ The screen placements above are our design proposal.
 - Shown as "Marks for these questions", never as a predicted exam score.
   Section cut-offs are not applied to a hand-picked set.
 - A rule with per-number weights is used only if the whole source paper keeps
-  the official numbering. The repo's GATE EE 2020, 2023, 2025 and 2026 copies
-  do not (2024 does), so they show counts only until replaced.
+  the official numbering. The repo's GATE EE 2023, 2024 and 2025 copies do;
+  2020 and 2026 do not, so they show counts only until replaced.
 - GATE EE subject sections (such as `power-systems`) are listed in code as part
   of the Electrical Engineering block, because stored rule rows are immutable.
   An unlisted section gets counts only. Results and topic practice keep the
@@ -348,8 +348,30 @@ The screen placements above are our design proposal.
 - The set page offers Resume only for the open attempt that is not a retry,
   filtered before the 50-row limit so an old one is not lost (PR #251). A retry
   is not the paper the student started.
-- Known gaps: "Save and exit" does not pause a timed test and the button does
-  not say so; the mistakes page has no Resume.
+- "Save and exit" does not pause a timed test; a note beside the button says
+  the clock keeps running.
+- A full paper's start screen shows its length and marking before Start.
+- The mistakes page offers Resume for its unfinished session, also when no
+  mistakes are left to start a new one.
+
+## Exam page order
+
+- Full papers come first, newest first by sitting date (or cycle year when
+  undated). A set under half the size of the exam's largest is listed after
+  them as a shorter practice set, so a 7-question set is not the first "timed
+  paper". The size rule needs no new data.
+- Topics sit in a closed native `details` under each section, so phones are not
+  one long list. Links stay in the HTML for search engines.
+- The RRB `2024-cbt2-13oct-shift1` set is CEN 05/2024 (cycle 2024), CBT-2, held
+  13 October 2025 (official RRB objection notice), shift 1 from its slug.
+- Without a stored sitting date, a card keeps the title's own date and notice
+  number ("CEN 06/2025") and adds no cycle year.
+- Still missing: sets added by import have no stored cycle or date on `main`,
+  so they show the exam's latest cycle. The `MockTestSet.paper` column (PR 267)
+  fixes this after its migration and a re-import.
+- If the mistake count fails, the mistakes page still offers Resume and hides
+  Start.
+- Still missing: GATE EE 2021 has no metadata entry, so it shows cycle 2026.
 
 ## History page
 

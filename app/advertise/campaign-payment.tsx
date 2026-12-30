@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import styles from './advertise.module.css';
+import { PaymentAlert } from './payment-alert';
 import {
   checkCampaignCheckout,
   checkCampaignPayment,
@@ -82,12 +83,16 @@ function paymentStatus(
 export function CampaignPayment({
   campaign,
   createCampaign,
+  checkOnly = false,
   disabled = false,
   onBusyChange,
   prefillEmail,
 }: {
   campaign?: AdCampaignSummary;
   createCampaign?: () => Promise<AdCampaignSummary>;
+  // For an ad paid from the balance: an earlier Checkout can still be checked,
+  // but no new payment is offered.
+  checkOnly?: boolean;
   disabled?: boolean;
   onBusyChange?: (busy: boolean) => void;
   prefillEmail?: string;
@@ -268,7 +273,7 @@ export function CampaignPayment({
         )
       )}
       <div className={styles.paymentActions}>
-        {preparation !== 'ready' && (
+        {!checkOnly && preparation !== 'ready' && (
           <button
             className={`button ${styles.continueButton}`}
             type="button"
@@ -316,32 +321,7 @@ export function CampaignPayment({
           </button>
         )}
       </div>
-      {error && (
-        <div role="alert" className={styles.paymentAlert}>
-          <svg
-            className={styles.alertIcon}
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="8"
-              cy="8"
-              r="6.25"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M8 4.75V8.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <circle cx="8" cy="11.25" r="0.85" fill="currentColor" />
-          </svg>
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <PaymentAlert>{error}</PaymentAlert>}
     </div>
   );
 }

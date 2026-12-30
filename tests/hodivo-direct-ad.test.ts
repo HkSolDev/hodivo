@@ -80,3 +80,16 @@ test('buildApp returns 204 no-store for POST /api/ad-delivery/placements when di
   assert.equal(response.statusCode, 204);
   assert.equal(response.headers['cache-control'], 'no-store');
 });
+
+test('the card names the destination and keeps the description when there is no picture', () => {
+  const delivery = {
+    ...textDelivery,
+    description: 'Shown without a picture.',
+    destinationHostname: 'shop.example',
+  };
+  const html = renderToStaticMarkup(
+    createElement(HodivoDirectAdCard, { delivery, size: 'compact' }),
+  );
+  assert.match(html, /shop\.example/);
+  assert.match(html, /Shown without a picture\./);
+});

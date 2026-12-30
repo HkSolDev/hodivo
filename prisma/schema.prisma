@@ -1124,15 +1124,31 @@ model AdCampaign {
   rejectedReason       String?                   @db.VarChar(300)
   deletedAt            DateTime?
   unspentOnDeletePaise BigInt?
+  // The daily cleanup sets the first before it deletes the stored images, and the
+  // second once none is left. An edit with a new image clears both.
+  artworkRemovedAt     DateTime?
+  artworkFilesGoneAt   DateTime?
   createdAt            DateTime                  @default(now())
   updatedAt            DateTime                  @updatedAt
   authUser             AuthUser                  @relation(fields: [authUserId], references: [id], onDelete: Cascade)
   paymentOrder         AdCampaignPaymentOrder?
   deliveries           AdDelivery[]
+  budgetRequests       AdCampaignBudgetRequest[]
 
   @@unique([authUserId, draftId])
   @@index([deliveryState, deletedAt])
   @@index([authUserId, deletedAt])
+}
+
+// Remembers every applied budget change, so a retry changes nothing.
+model AdCampaignBudgetRequest {
+  campaignId  String     @db.Uuid
+  requestId   String     @db.Uuid
+  budgetPaise BigInt
+  createdAt   DateTime   @default(now())
+  campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, requestId])
 }
 
 model AdDelivery {
@@ -1140,6 +1156,8 @@ model AdDelivery {
   campaignId  String     @db.Uuid
   placement   String
   expiresAt   DateTime
+  destinationUrl String?
+  artworkFile String?
   viewedAt    DateTime?
   clickedAt   DateTime?
   campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
@@ -1167,10 +1185,19 @@ enum AdCampaignPaymentMode {
   LIVE
 }
 
+enum AdCampaignPaymentPurpose {
+  CAMPAIGN
+  TOPUP
+}
+
 model AdCampaignPaymentOrder {
   mode AdCampaignPaymentMode @default(TEST)
   id              String                        @id @default(uuid()) @db.Uuid
-  campaignId      String                        @unique @db.Uuid
+  purpose         AdCampaignPaymentPurpose      @default(CAMPAIGN)
+  campaignId      String?                       @unique @db.Uuid
+  // Set only for a top-up (a campaign order's owner is the campaign's), with
+  // no foreign key: a late payment must still find its order.
+  authUserId      String?
   receipt         String                        @unique @db.VarChar(40)
   providerOrderId String?                       @unique
   amountPaise     BigInt
@@ -1181,7 +1208,7 @@ model AdCampaignPaymentOrder {
   acceptedPaymentId String?
   createdAt       DateTime                      @default(now())
   updatedAt       DateTime                      @updatedAt
-  campaign        AdCampaign                    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaign        AdCampaign?                   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   attempts        AdCampaignPaymentAttempt[]
 }
 
@@ -1196,6 +1223,39 @@ model AdCampaignPaymentAttempt {
   order             AdCampaignPaymentOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
+}
+
+enum AdWalletEntryKind {
+  TOPUP
+  ALLOCATE
+  RELEASE
+  REFUND
+  ADJUSTMENT
+}
+
+// Write only through src/lib/ads/wallet-ledger.ts, so the balance always equals the sum of its entries.
+model AdWallet {
+  // No foreign key: the money history must survive the account.
+  authUserId   String          @id
+  balancePaise BigInt          @default(0)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  entries      AdWalletEntry[]
+}
+
+model AdWalletEntry {
+  id                String            @id @default(uuid()) @db.Uuid
+  authUserId        String
+  kind              AdWalletEntryKind
+  amountPaise       BigInt
+  // No foreign key: the money history must survive the campaign.
+  campaignId        String?           @db.Uuid
+  idempotencyKey    String            @unique
+  balanceAfterPaise BigInt
+  createdAt         DateTime          @default(now())
+  wallet            AdWallet          @relation(fields: [authUserId], references: [authUserId], onDelete: Cascade)
+
+  @@index([authUserId, createdAt])
 }
 
 enum CorporateJobField {
