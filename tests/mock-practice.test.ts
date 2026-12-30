@@ -89,6 +89,8 @@ test('pace uses verified source totals, rounds once and ignores section quotas',
   const totals: Record<string, number> = {
     'ssc-cgl': 150,
     'gate-ee': 65,
+    'gate-ee-2021-v1': 64,
+    'gate-ee-2022-v1': 63,
     'gate-ee-2023-v1': 64,
     'gate-ee-2024-v1': 63,
     'gate-ee-2025-v1': 64,
