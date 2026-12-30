@@ -1,4 +1,4 @@
-import { PRACTICE_SLUG, type SectionAccuracy } from './mock-practice.js';
+import type { SectionAccuracy } from './mock-practice.js';
 
 export interface HistoryMarks {
   overallMarksScaled: number;
@@ -21,8 +21,6 @@ export interface HistoryAttempt {
   updatedAt: string;
   examName: string;
   set: { examKey: string; setSlug: string; title: string };
-  /** Sections of a practice attempt; empty for a full paper. */
-  sectionIds: string[];
   score: HistoryScore | null;
 }
 
@@ -38,28 +36,16 @@ export interface ExamProgress {
   }[];
 }
 
+/** Narrows the attempt list to the unfinished attempts of one set. */
+export interface OpenSetFilter {
+  examKey: string;
+  setSlug: string;
+}
+
 export interface OpenAttempt {
   id: string;
   /** null when untimed or unknown. */
   msLeft: number | null;
-}
-
-/** The list is newest first, so this is the attempt last worked on. */
-export function pickOpenAttempt(
-  attempts: readonly HistoryAttempt[],
-  examKey: string,
-  setSlug: string,
-): HistoryAttempt | undefined {
-  return attempts.find(
-    ({ status, set, sectionIds }) =>
-      status === 'in_progress' &&
-      set.examKey === examKey &&
-      (set.setSlug === setSlug ||
-        // Section practice is saved under the shared practice slug.
-        (set.setSlug === PRACTICE_SLUG &&
-          sectionIds.length === 1 &&
-          setSlug === `section-${sectionIds[0]}`)),
-  );
 }
 
 export function resumeLabel(msLeft: number | null): string {

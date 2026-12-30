@@ -185,7 +185,8 @@ export function registerMockTestRoutes(
     exams: await readStore.getCatalogue(),
   }));
 
-  app.get(
+  // With ?examKey&setSlug: only that set's open attempts, and no progress.
+  app.get<{ Querystring: { examKey?: unknown; setSlug?: unknown } }>(
     '/api/mock-tests/attempts',
     {
       preHandler: sessionGuard,
@@ -197,8 +198,20 @@ export function registerMockTestRoutes(
     async (request, reply) => {
       if (!request.authUserId)
         return reply.code(401).send({ error: 'Please sign in again.' });
+      const { examKey, setSlug } = request.query;
+      const isSlug = (value: unknown): value is string =>
+        typeof value === 'string' && SLUG_PATTERN.test(value);
+      const filtered = examKey !== undefined || setSlug !== undefined;
+      if (filtered && !(isSlug(examKey) && isSlug(setSlug)))
+        return reply.code(400).send({ error: 'Invalid examKey or setSlug.' });
       try {
         const ownerToken = `user:${request.authUserId}`;
+        if (isSlug(examKey) && isSlug(setSlug)) {
+          const open = { examKey, setSlug };
+          return reply.send({
+            attempts: await readStore.listAttempts(ownerToken, open),
+          });
+        }
         const [attempts, progress] = await Promise.all([
           readStore.listAttempts(ownerToken),
           readStore.getProgress(ownerToken),

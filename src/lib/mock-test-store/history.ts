@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '../../../generated/prisma/index.js';
 import {
   MISTAKES_SLUG,
+  PRACTICE_SLUG,
   sectionAccuracy,
   type SectionAccuracy,
 } from '../mock-practice.js';
@@ -8,6 +9,7 @@ import type {
   ExamProgress,
   HistoryAttempt,
   HistoryMarks,
+  OpenSetFilter,
 } from '../mock-history.js';
 import { examMetadata } from './metadata.js';
 
@@ -27,7 +29,28 @@ function int(json: string, pattern = '[0-9]{1,8}') {
 const POSITIVE = '[1-9][0-9]{0,7}';
 const SIGNED = '-?[0-9]{1,8}';
 
-export function historyRows(database: PrismaClient, ownerToken: string) {
+// Filtered in SQL, so an old open attempt is not lost behind the row limit.
+// Retries are left out: they are not the paper the student started.
+function openInSet({ examKey, setSlug }: OpenSetFilter) {
+  // Section practice is saved under the shared practice slug.
+  const sectionId = setSlug.startsWith('section-')
+    ? setSlug.slice('section-'.length)
+    : null;
+  return Prisma.sql`
+    AND a.status = 'in_progress' AND a."priorAttemptId" IS NULL
+    AND s."examKey" = ${examKey}
+    AND (COALESCE(a."practiceSlug", s."setSlug") = ${setSlug}
+      OR (a."practiceSlug" = ${PRACTICE_SLUG} AND NOT EXISTS (
+        SELECT 1 FROM jsonb_array_elements(a."questionSnapshots") q
+        WHERE q->>'sectionId' IS DISTINCT FROM ${sectionId}
+      )))`;
+}
+
+export function historyRows(
+  database: PrismaClient,
+  ownerToken: string,
+  open?: OpenSetFilter,
+) {
   return database.$queryRaw<HistoryRow[]>`
     SELECT a.id, a.status, a."updatedAt", s."examKey", s."setSlug", s.title, a."practiceSlug",
       CASE WHEN a."practiceSlug" IS NOT NULL THEN ARRAY(
@@ -55,7 +78,7 @@ export function historyRows(database: PrismaClient, ownerToken: string) {
       END AS score
     FROM "MockTestAttempt" a JOIN "MockTestSet" s ON s.id = a."setId"
       LEFT JOIN "ExamRuleVersion" r ON r.id = a."ruleVersionId"
-    WHERE a."ownerToken" = ${ownerToken}
+    WHERE a."ownerToken" = ${ownerToken} ${open ? openInSet(open) : Prisma.empty}
     ORDER BY a."updatedAt" DESC, a.id DESC
     LIMIT 50
   `;

@@ -9,10 +9,10 @@ import {
   type MockTestSeoTitleInput,
 } from '../../src/lib/mock-test-display';
 import {
-  pickOpenAttempt,
   type ExamProgress,
   type HistoryAttempt,
   type OpenAttempt,
+  type OpenSetFilter,
 } from '../../src/lib/mock-history';
 
 export const MOCK_TESTS_REVALIDATE_SECONDS = 21600;
@@ -127,7 +127,10 @@ async function fetchPrivate(path: string, cookie: string): Promise<Response> {
   });
 }
 
-export async function fetchMockTestHistory(cookie: string): Promise<
+export async function fetchMockTestHistory(
+  cookie: string,
+  open?: OpenSetFilter,
+): Promise<
   | {
       attempts: HistoryAttempt[] | null;
       progress: ExamProgress[];
@@ -135,7 +138,8 @@ export async function fetchMockTestHistory(cookie: string): Promise<
   | 'signed-out'
 > {
   try {
-    const res = await fetchPrivate('/api/mock-tests/attempts', cookie);
+    const query = open ? `?${new URLSearchParams({ ...open })}` : '';
+    const res = await fetchPrivate(`/api/mock-tests/attempts${query}`, cookie);
     if (res.status === 401) return 'signed-out';
     if (res.ok) {
       const data = (await res.json()) as {
@@ -159,9 +163,9 @@ export async function fetchOpenAttempt(
   setSlug: string,
   cookie: string,
 ): Promise<OpenAttempt | null> {
-  const history = await fetchMockTestHistory(cookie);
-  if (history === 'signed-out' || !history.attempts) return null;
-  const open = pickOpenAttempt(history.attempts, examKey, setSlug);
+  const history = await fetchMockTestHistory(cookie, { examKey, setSlug });
+  // Newest first, so this is the attempt last worked on.
+  const open = history === 'signed-out' ? null : history.attempts?.[0];
   if (!open) return null;
   try {
     const res = await fetchPrivate(

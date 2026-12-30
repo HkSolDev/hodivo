@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { registerHooks } from 'node:module';
 import test, { type TestContext } from 'node:test';
+import Fastify from 'fastify';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import {
-  pickOpenAttempt,
-  resumeLabel,
-  type HistoryAttempt,
-} from '../src/lib/mock-history';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/index.js';
+import { resumeLabel } from '../src/lib/mock-history';
+import { createMockTestDbAttemptStore } from '../src/lib/mock-test-db-attempts';
+import { registerMockTestRoutes } from '../src/routes/mock-tests';
 import { getMockTestSetForClient } from '../src/lib/mock-tests';
 import { fetchOpenAttempt } from '../components/mock-tests/mock-test-data';
 import { StartScreen } from '../components/mock-tests/setup/start-screen';
@@ -37,38 +38,6 @@ const { MyAttemptsLink } =
   await import('../components/mock-tests/my-attempts-link');
 hooks.deregister();
 
-const attempt = (
-  over: Partial<HistoryAttempt> & { setSlug?: string },
-): HistoryAttempt => ({
-  id: 'a1',
-  status: 'in_progress',
-  updatedAt: '2026-12-30T00:00:00Z',
-  examName: 'SSC CGL',
-  set: { examKey: 'ssc-cgl', setSlug: over.setSlug ?? 'p1', title: 'P1' },
-  sectionIds: [],
-  score: null,
-  ...over,
-});
-
-test('the latest open attempt of this set is picked, never a finished one', () => {
-  const list = [
-    attempt({ id: 'done', status: 'finalized' }),
-    attempt({ id: 'other', setSlug: 'p2' }),
-    attempt({ id: 'newest' }),
-    attempt({ id: 'older' }),
-  ];
-  assert.equal(pickOpenAttempt(list, 'ssc-cgl', 'p1')?.id, 'newest');
-  assert.equal(pickOpenAttempt(list, 'upsc', 'p1'), undefined);
-});
-
-test('section practice saved as "practice" matches only its own section', () => {
-  const one = attempt({ setSlug: 'practice', sectionIds: ['reasoning'] });
-  const mixed = attempt({ setSlug: 'practice', sectionIds: ['a', 'b'] });
-  assert.ok(pickOpenAttempt([one], 'ssc-cgl', 'section-reasoning'));
-  assert.equal(pickOpenAttempt([one], 'ssc-cgl', 'section-maths'), undefined);
-  assert.equal(pickOpenAttempt([mixed], 'ssc-cgl', 'section-a'), undefined);
-});
-
 test('the resume label says how long is left', () => {
   assert.equal(resumeLabel(null), 'Resume');
   assert.equal(resumeLabel(61_000), 'Resume (2 min left)');
@@ -77,11 +46,13 @@ test('the resume label says how long is left', () => {
 
 test('time left comes from the server clock, and failures still resume', async (t) => {
   let detail = Response.json({ deadlineAtMs: 90_000, serverNowMs: 30_000 });
-  t.mock.method(globalThis, 'fetch', async (url: string) =>
-    url.endsWith('/api/mock-tests/attempts')
-      ? Response.json({ attempts: [attempt({})] })
-      : detail,
-  );
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const { pathname, search } = new URL(url);
+    if (pathname !== '/api/mock-tests/attempts') return detail;
+    const attempts =
+      search === '?examKey=ssc-cgl&setSlug=p1' ? [{ id: 'a1' }] : [];
+    return Response.json({ attempts });
+  });
   assert.deepEqual(await fetchOpenAttempt('ssc-cgl', 'p1', 'c=1'), {
     id: 'a1',
     msLeft: 60_000,
@@ -200,4 +171,88 @@ test('the player can be left, and hides only the phone bottom bar', () => {
     read('../public/css/layout.css'),
     /@media \(max-width: 759px\) \{\s*body:has\(\[data-mock-test-running\]\) \.primary-navigation \{\s*display: none !important/,
   );
+});
+
+test(
+  'the open attempt is found behind 50 newer ones and is never a retry',
+  { skip: !process.env.DATABASE_URL && 'DATABASE_URL required.' },
+  async (t) => {
+    const db = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    });
+    const examKey = 'resume-' + crypto.randomUUID();
+    t.after(async () => {
+      await db.mockTestSet.deleteMany({ where: { examKey } });
+      await db.$disconnect();
+    });
+    await db.mockTestSet.create({
+      data: {
+        id: examKey,
+        examKey,
+        setSlug: 'paper',
+        title: 'Paper',
+        questionIds: [],
+      },
+    });
+    const base = {
+      ownerToken: examKey,
+      setId: examKey,
+      questionIds: [],
+      questionSnapshots: [],
+      status: 'in_progress',
+    };
+    const at = (ms: number) => ({ ...base, updatedAt: new Date(ms) });
+    const inSections = (...ids: string[]) => ({
+      practiceSlug: 'practice',
+      questionSnapshots: ids.map((sectionId) => ({ sectionId })),
+    });
+    await db.mockTestAttempt.createMany({
+      data: [
+        { ...at(1), id: examKey + '-full' },
+        { ...at(2), id: examKey + '-maths', ...inSections('maths', 'maths') },
+        { ...at(3), ...inSections('maths', 'gk') },
+        { ...at(4), priorAttemptId: examKey + '-full' },
+        { ...at(5), status: 'finalized' },
+        ...Array.from({ length: 50 }, (_, i) => ({
+          ...at(10 + i),
+          practiceSlug: 'topic-gk--x',
+        })),
+      ],
+    });
+    const store = createMockTestDbAttemptStore(db);
+    const open = async (setSlug: string, owner = examKey) =>
+      (await store.listAttempts(owner, { examKey, setSlug })).map((a) => a.id);
+
+    assert.deepEqual(await open('paper'), [examKey + '-full']);
+    assert.deepEqual(await open('section-maths'), [examKey + '-maths']);
+    assert.deepEqual(await open('section-gk'), []);
+    assert.deepEqual(await open('paper', 'someone-else'), []);
+  },
+);
+
+test('the list route passes a valid set filter and skips progress', async (t) => {
+  const calls: unknown[] = [];
+  const app = Fastify();
+  t.after(() => app.close());
+  const session = {
+    session: { expiresAt: new Date(Date.now() + 60_000) },
+    user: { id: 'u1' },
+  };
+  registerMockTestRoutes(
+    app,
+    { api: { getSession: async () => session } } as never,
+    undefined,
+    undefined,
+    {
+      listAttempts: async (...args: unknown[]) => (calls.push(args), []),
+      getProgress: async () => assert.fail('progress is not needed'),
+    } as never,
+  );
+  const get = (query: string) =>
+    app.inject(`/api/mock-tests/attempts?${query}`);
+  const ok = await get('examKey=ssc-cgl&setSlug=p1');
+  assert.deepEqual(ok.json(), { attempts: [] });
+  assert.deepEqual(calls, [['user:u1', { examKey: 'ssc-cgl', setSlug: 'p1' }]]);
+  for (const bad of ['examKey=ssc-cgl', 'examKey=ssc-cgl&setSlug=..%2Fx'])
+    assert.equal((await get(bad)).statusCode, 400);
 });

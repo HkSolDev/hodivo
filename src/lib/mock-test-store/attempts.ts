@@ -12,6 +12,7 @@ import {
   type MockTestAnswer,
   type MockTestGradeResult,
 } from '../mock-tests.js';
+import type { OpenSetFilter } from '../mock-history.js';
 import { examProgress, historyRows } from './history.js';
 import { examMetadata } from './metadata.js';
 import {
@@ -121,8 +122,8 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
     getProgress(ownerToken: string) {
       return examProgress(database, ownerToken);
     },
-    async listAttempts(ownerToken: string) {
-      const attempts = await historyRows(database, ownerToken);
+    async listAttempts(ownerToken: string, open?: OpenSetFilter) {
+      const attempts = await historyRows(database, ownerToken, open);
       return attempts.map(
         ({
           id,
@@ -138,8 +139,6 @@ export function attemptQueries(database: PrismaClient, now: () => number) {
           updatedAt,
           score,
           examName: examMetadata(set.examKey).examName,
-          // Lets a section page find its open attempt under the practice slug.
-          sectionIds: [...new Set(sectionIds)],
           set: attemptSet({
             set,
             practiceSlug,
