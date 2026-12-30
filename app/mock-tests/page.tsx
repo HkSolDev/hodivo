@@ -30,7 +30,9 @@ export const metadata: Metadata = {
 
 // Station Master has no exam of its own: it is recruited through NTPC Graduate,
 // so its card opens those papers under the name people search for.
-const stationMasterCard = (exam: { examKey: string; examName: string }) =>
+const stationMasterCard = <T extends { examKey: string; examName: string }>(
+  exam: T,
+): T[] =>
   exam.examKey === 'rrb-ntpc-graduate'
     ? [exam, { ...exam, examName: 'RRB Station Master' }]
     : [exam];
