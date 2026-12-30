@@ -429,7 +429,7 @@ export async function saveLocalCampaign(
   const where = { authUserId_draftId: { authUserId, draftId } };
   const current = await prisma.adCampaign.findUnique({ where });
   // Updates an existing campaign's budget while locked, unless any payment
-  // reservation already exists so reserved order amounts stay consistent.
+  // reservation or money already exists so the amounts stay consistent.
   async function updateBudget(id: string) {
     const result = await prisma.$transaction(async (transaction) => {
       const locked = await lockOwnedCampaign(transaction, authUserId, id);
@@ -438,7 +438,12 @@ export async function saveLocalCampaign(
         where: { id },
         include: { paymentOrder: { select: { providerOrderId: true } } },
       });
-      if (locked.razorpayOrderId || campaign.paymentOrder)
+      // Money already in the campaign means only the budget route may change it.
+      if (
+        locked.fundedPaise > 0n ||
+        locked.razorpayOrderId ||
+        campaign.paymentOrder
+      )
         return campaignSummary(campaign);
 
       const updated = await transaction.adCampaign.update({

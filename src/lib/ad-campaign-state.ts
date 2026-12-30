@@ -8,6 +8,7 @@ import {
   type LockedCampaignRow,
 } from './ad-campaign-reservation.js';
 import { publishAdvertiserChanges } from './ad-replica.js';
+import { isAdWalletEnabled, moveCampaignFunds } from './ads/campaign-funds.js';
 import { recordSyncOutbox } from './sync-outbox.js';
 
 export type AdCampaignDeliveryState = 'active' | 'paused' | 'rejected';
@@ -15,15 +16,22 @@ export type AdCampaignDeliveryState = 'active' | 'paused' | 'rejected';
 export const MAX_REJECTED_REASON_LENGTH = 300;
 
 export type CampaignTransitionFailureReason =
-  'not_found' | 'conflict' | 'funded_delete_blocked' | 'invalid_reason';
+  | 'not_found'
+  | 'conflict'
+  | 'funded_delete_blocked'
+  | 'invalid_reason'
+  | 'below_spent';
+
+type TransitionFailure =
+  | { ok: false; reason: CampaignTransitionFailureReason }
+  | { ok: false; reason: 'insufficient'; shortfallPaise: bigint };
 
 export type CampaignTransitionResult =
   | { ok: true; campaign: ReturnType<typeof campaignSummary> }
-  | { ok: false; reason: CampaignTransitionFailureReason };
+  | TransitionFailure;
 
 type TransitionPlan =
-  | { ok: true; data: Prisma.AdCampaignUpdateInput }
-  | { ok: false; reason: CampaignTransitionFailureReason };
+  { ok: true; data: Prisma.AdCampaignUpdateInput } | TransitionFailure;
 
 // Normalizes an optional admin rejection reason; non-strings or >300 chars
 // return undefined so callers can respond with 400 Bad Request.
@@ -86,7 +94,7 @@ async function runLockedTransition(
   return { ok: true, campaign: outcome.campaign };
 }
 
-function runOwnerTransition(
+export function runOwnerTransition(
   authUserId: string,
   campaignId: string,
   planTransition: (
@@ -101,18 +109,30 @@ function runOwnerTransition(
   );
 }
 
+// Returns a campaign's unused money to the wallet and the matching column change.
+async function releaseUnusedFunds(
+  tx: Prisma.TransactionClient,
+  campaignId: string,
+  locked: LockedCampaignRow,
+) {
+  await moveCampaignFunds(tx, campaignId, locked, locked.spentPaise);
+  return { fundedPaise: locked.spentPaise };
+}
+
 // Pauses an active campaign owned by authUserId; rejects paused/rejected rows.
 export function pauseOwnedCampaign(
   authUserId: string,
   campaignId: string,
 ): Promise<CampaignTransitionResult> {
-  return runOwnerTransition(authUserId, campaignId, (_tx, locked) => {
+  return runOwnerTransition(authUserId, campaignId, async (tx, locked) => {
     if (locked.deliveryState !== 'active') {
       return { ok: false, reason: 'conflict' };
     }
     return {
       ok: true,
       data: {
+        ...(isAdWalletEnabled() &&
+          (await releaseUnusedFunds(tx, campaignId, locked))),
         deliveryState: 'paused',
         pausedAt: new Date(),
       },
@@ -125,13 +145,28 @@ export function resumeOwnedCampaign(
   authUserId: string,
   campaignId: string,
 ): Promise<CampaignTransitionResult> {
-  return runOwnerTransition(authUserId, campaignId, (_tx, locked) => {
+  return runOwnerTransition(authUserId, campaignId, async (tx, locked) => {
     if (locked.deliveryState !== 'paused') {
       return { ok: false, reason: 'conflict' };
+    }
+    // A campaign paused before the wallet existed still holds its money and
+    // must not pay twice, so only the missing part of the budget is taken.
+    const refill =
+      isAdWalletEnabled() && locked.budgetPaise > locked.fundedPaise;
+    if (refill) {
+      const shortfallPaise = await moveCampaignFunds(
+        tx,
+        campaignId,
+        locked,
+        locked.budgetPaise,
+      );
+      if (shortfallPaise > 0n)
+        return { ok: false, reason: 'insufficient', shortfallPaise };
     }
     return {
       ok: true,
       data: {
+        ...(refill && { fundedPaise: locked.budgetPaise }),
         deliveryState: 'active',
         pausedAt: null,
       },
@@ -139,28 +174,32 @@ export function resumeOwnedCampaign(
   });
 }
 
-// Soft-deletes an unpaid or fully-spent campaign inside the row lock,
-// blocking deletion if any unspent balance or payment reservation exists.
+// Soft-deletes a campaign inside the row lock. With the wallet, unused money goes
+// back to it. Without the wallet, and for rejected campaigns, deletion is blocked
+// while any unspent balance or payment reservation exists.
 export function deleteOwnedCampaign(
   authUserId: string,
   campaignId: string,
 ): Promise<CampaignTransitionResult> {
   return runOwnerTransition(authUserId, campaignId, async (tx, locked) => {
-    if (
-      locked.fundedPaise > locked.spentPaise ||
-      locked.razorpayOrderId !== null
-    ) {
-      return { ok: false, reason: 'funded_delete_blocked' };
-    }
+    const release = isAdWalletEnabled() && locked.deliveryState !== 'rejected';
+    if (!release) {
+      if (
+        locked.fundedPaise > locked.spentPaise ||
+        locked.razorpayOrderId !== null
+      ) {
+        return { ok: false, reason: 'funded_delete_blocked' };
+      }
 
-    // Required even when razorpayOrderId is null: reserveCampaignOrder creates
-    // AdCampaignPaymentOrder rows without populating legacy AdCampaign.razorpayOrderId.
-    const paymentOrder = await tx.adCampaignPaymentOrder.findUnique({
-      where: { campaignId },
-      select: { id: true },
-    });
-    if (paymentOrder) {
-      return { ok: false, reason: 'funded_delete_blocked' };
+      // Required even when razorpayOrderId is null: reserveCampaignOrder creates
+      // AdCampaignPaymentOrder rows without populating legacy AdCampaign.razorpayOrderId.
+      const paymentOrder = await tx.adCampaignPaymentOrder.findUnique({
+        where: { campaignId },
+        select: { id: true },
+      });
+      if (paymentOrder) {
+        return { ok: false, reason: 'funded_delete_blocked' };
+      }
     }
 
     const now = new Date();
@@ -170,7 +209,11 @@ export function deleteOwnedCampaign(
         deletedAt: now,
         deliveryState: 'paused',
         pausedAt: locked.pausedAt ?? now,
-        unspentOnDeletePaise: locked.fundedPaise > 0n ? 0n : null,
+        unspentOnDeletePaise:
+          locked.fundedPaise > 0n
+            ? locked.fundedPaise - locked.spentPaise
+            : null,
+        ...(release && (await releaseUnusedFunds(tx, campaignId, locked))),
       },
     };
   });

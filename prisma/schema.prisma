@@ -36,7 +36,6 @@ model AuthUser {
   passkeys      AuthPasskey[]
   adDrafts      AdDraft[]
   adCampaigns   AdCampaign[]
-  adWallet      AdWallet?
   savedJobs     SavedJob[]
   prepProgress  PrepProgress[]
   appliedJobs   AppliedJob[]
@@ -1150,10 +1149,19 @@ enum AdCampaignPaymentMode {
   LIVE
 }
 
+enum AdCampaignPaymentPurpose {
+  CAMPAIGN
+  TOPUP
+}
+
 model AdCampaignPaymentOrder {
   mode AdCampaignPaymentMode @default(TEST)
   id              String                        @id @default(uuid()) @db.Uuid
-  campaignId      String                        @unique @db.Uuid
+  purpose         AdCampaignPaymentPurpose      @default(CAMPAIGN)
+  campaignId      String?                       @unique @db.Uuid
+  // Set only for a top-up (a campaign order's owner is the campaign's), with
+  // no foreign key: a late payment must still find its order.
+  authUserId      String?
   receipt         String                        @unique @db.VarChar(40)
   providerOrderId String?                       @unique
   amountPaise     BigInt
@@ -1164,7 +1172,7 @@ model AdCampaignPaymentOrder {
   acceptedPaymentId String?
   createdAt       DateTime                      @default(now())
   updatedAt       DateTime                      @updatedAt
-  campaign        AdCampaign                    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaign        AdCampaign?                   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   attempts        AdCampaignPaymentAttempt[]
 }
 
@@ -1191,11 +1199,11 @@ enum AdWalletEntryKind {
 
 // Write only through src/lib/ads/wallet-ledger.ts, so the balance always equals the sum of its entries.
 model AdWallet {
+  // No foreign key: the money history must survive the account.
   authUserId   String          @id
   balancePaise BigInt          @default(0)
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
-  authUser     AuthUser        @relation(fields: [authUserId], references: [id], onDelete: Cascade)
   entries      AdWalletEntry[]
 }
 

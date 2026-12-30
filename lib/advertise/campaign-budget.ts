@@ -1,4 +1,6 @@
 export const MIN_CAMPAIGN_BUDGET_PAISE = 100;
+// ₹1,00,000 per payment: limits a typing mistake or a disputed payment.
+export const MAX_TOPUP_PAISE = 10_000_000;
 export const VIEW_COST_PAISE = 1;
 export const CLICK_COST_PAISE = 50;
 

@@ -20,7 +20,7 @@ Use the isolated stack in [Local Development](docs/LOCAL_DEVELOPMENT.md) for imp
 | **A5**    | Money handling tightening and Plan A release gate              | **Done** | `290ff62` |
 | **B1–B5** | Hodivo-only ad credits and pay-the-difference wallet           | Started  | —         |
 
-> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. The owner's decisions of 2026-12-30 unblocked Plan B; see [Step 1](#step-1-wallet-ledger-2026-12-30) for what exists.
+> **Note:** Initial plan creation was committed in `5deaae4`, which added `docs/AD_CHECKOUT_AND_WALLET_PLAN.md` and removed a stray `</content>` tag in `AGENTS.md`. The owner's decisions of 2026-12-30 unblocked Plan B; see [Step 1](#step-1-wallet-ledger-2026-12-30) and [Step 2](#step-2-add-money-fund-an-ad-release-it-2026-12-30) for what exists.
 
 ## Plan A · Ship first · Checkout, R2, and recovery fixes
 
@@ -256,7 +256,7 @@ These override the steps below where they differ.
 
 ### Proposed schema (approved for step 1)
 
-Step 1 covers only the first two rows. The rest belongs to later steps.
+Step 1 covers the first two rows and step 2 the payment order. The rest belongs to later steps.
 
 | Model                           | Change                                                                                                                                                       |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -276,7 +276,7 @@ Built, not yet deployed. This replaces B2's `AdCreditAccount` names and its `src
 **What was built**
 
 - `AdWallet` and `AdWalletEntry` in `prisma/schema.prisma`, with migration `20261230120000_add_ad_wallet`. The database itself refuses a negative balance.
-- `postWalletEntry` in `src/lib/ads/wallet-ledger.ts`: the only code that may write either table. No route calls it yet.
+- `postWalletEntry` in `src/lib/ads/wallet-ledger.ts`: the only code that may write either table.
 - `scripts/ad-wallet-ledger.test.ts`: signs, repeats, conflicts, overdraw, amounts up to the 64-bit limit, rollback, and pairs of posts where the second is proven to wait for the first, against a real local PostgreSQL.
 
 **Why this way**
@@ -285,7 +285,7 @@ Built, not yet deployed. This replaces B2's `AdCreditAccount` names and its `src
 - **Two transaction locks, user then key.** A row lock cannot protect a wallet or key that does not exist yet. The key lock also stops two users racing with one key from raising a unique violation, which would abort the caller's transaction.
 - **READ COMMITTED only.** The locks are safe only at this level (PostgreSQL's and Prisma's default), where each statement sees what the previous lock holder committed. A stricter level keeps an older view of the balance, so `postWalletEntry` throws there instead of posting.
 - **Above the 64-bit limit is `invalid`.** Nothing is written, so an impossible amount cannot abort the caller's transaction.
-- **The migration gives up after 5 seconds** if it cannot lock `AuthUser`, so sign-ins do not queue behind it. Prisma then reports only "current transaction is aborted". Nothing is left behind; run `prisma migrate resolve --rolled-back 20261230120000_add_ad_wallet`, then deploy again.
+- **`AdWallet.authUserId` has no foreign key** (changed in step 2, before release), so the money history survives a deleted account.
 - **A refusal is a returned outcome, not an error**, so the caller can still commit or answer the user.
 - **`campaignId` has no foreign key**, so history survives a deleted campaign.
 
@@ -298,12 +298,61 @@ These are ideas from general knowledge of the designs; no code was copied and th
 
 **Still missing**
 
-- Routes, screens, top-up payment, and moving money to or from a campaign (later steps).
-- Replica projection and outbox event: a wallet balance cannot be shown to users until these exist.
+- Replica projection and outbox event. Step 2 reads the balance from primary instead.
 - Append-only is a code rule. The database does not block an update or delete of an entry.
-- Deleting an account deletes its wallet and history. Decide whether tax or dispute records must outlive the account before real money is taken.
 - The locks prevent double posting and overdraw, not every deadlock. A caller must lock in one order (campaign, then wallet) and post for only one user per transaction. PostgreSQL ends a deadlock by failing one request, which can be retried with the same key.
 - The migration must be applied by hand to Neon and the replica.
+
+### Step 2: add money, fund an ad, release it (2026-12-30)
+
+Built, not yet deployed. Backend only, off unless `HODIVO_AD_WALLET_ENABLED=1` (exactly `1`). Off, the new routes answer 404 and pause, resume, delete and checkout work as before.
+
+**What was built**
+
+| Request                                                        | Result                                                                                               |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /api/ad-wallet`                                           | Own balance and the last 50 entries                                                                  |
+| `POST /api/ad-wallet/topups` `{amountPaise, requestId}`        | Creates or returns the Razorpay order, ₹1 to ₹1,00,000                                               |
+| `POST /api/ad-wallet/topups/:id/confirm`                       | Credits a captured payment, from the signed callback or by asking Razorpay                           |
+| `POST /api/ad-campaigns/:id/budget` `{budgetPaise, requestId}` | Sets the ad's total budget and moves the difference; 409 with `shortfallPaise` if the balance is low |
+| Existing pause, resume, delete                                 | Pause and delete return unused money; resume takes the rest of the budget again, or answers 409      |
+
+- `src/lib/ads/payment-order.ts`: order and payment code moved out of `ad-campaign-payment.ts`, now shared by campaign orders and top-ups.
+- `src/lib/ads/wallet-topup.ts`, `campaign-funds.ts`, `campaign-wallet-budget.ts`, `wallet-request.ts` and `src/routes/ad-wallet.ts`: the new behaviour.
+- Migration `20261230130000_add_ad_wallet_funding`: payment orders may have no campaign, and an ad may hold any amount from what it spent upwards. The old check refused to release an ad that had spent under ₹1.
+- `scripts/ad-wallet-funding.test.ts`: races, replays, late payments, releases and ownership against local PostgreSQL.
+
+**Why this way**
+
+- **A payment is credited by its Razorpay payment ID**, so confirm, recovery and webhook can all report it and only one entry is posted.
+- **`requestId` is the order's ID and receipt.** A double click finds the same order. After a rejected order, or one stuck in `preparing`, the client starts again with a new `requestId`.
+- **Money for a campaign that no longer needs it goes to the balance.** If an ad was funded from the balance, paused or deleted while Checkout was open, the captured payment becomes a top-up. Before, it would have been credited nowhere.
+- **A paid top-up is credited by the webhook even with the switch off** or the account deleted. The switch stops new payments, not money already taken.
+- **Resume takes only what is missing** (`budgetPaise - fundedPaise`), so an ad paused before the switch, which still holds its money, does not pay twice.
+- **A paused ad may get a new budget.** Otherwise an advertiser with a low balance could not lower it and resume. The money moves at once; the ad stays paused.
+- **Rejected ads are unchanged:** no budget change, and no delete while they hold money.
+- **Lock order is campaign, then wallet**, in one READ COMMITTED transaction.
+
+**Deployment**
+
+1. Apply both wallet migrations to Neon and to the replica before the new code runs. Prisma reads the new columns even with the switch off, and the replica needs the looser check or sync fails.
+2. The second migration briefly locks `AdCampaign` and `AdCampaignPaymentOrder` and gives up after 5 seconds. If it does, nothing is left behind: run `prisma migrate resolve --rolled-back 20261230130000_add_ad_wallet_funding` and deploy again.
+3. Deploy with `HODIVO_AD_WALLET_ENABLED` unset. `docker-compose.prod.yml` already passes it to the API.
+4. Turn it on only when the screens exist. Top-ups also need the live Razorpay keys, the live webhook, and `HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED=1`.
+5. To roll back, unset the switch and keep this code. Older code cannot read a top-up order, so its webhook would fail and the payment would wait uncredited.
+
+A local database that already ran step 1 still has the old foreign key. Run `ALTER TABLE "AdWallet" DROP CONSTRAINT IF EXISTS "AdWallet_authUserId_fkey"` on primary and replica, or recreate them.
+
+**Money risks and gaps**
+
+- **Refunds and disputes made at Razorpay do not reduce the balance.** Until this is built, whoever refunds must first post a `REFUND` entry by hand, or the advertiser keeps the credit as well. There is no admin tool for it.
+- **A payment partly refunded before it was credited is never credited** (existing rule for campaigns too).
+- **Deleting an account still deletes its campaigns**, their payment records and any unused money inside them. Release each ad first. No code deletes accounts today.
+- **An abandoned payment relies on the webhook.** No job looks for top-ups that were paid but never confirmed.
+- **An unpaid ad that is paused takes its full budget from the balance on resume**, because it looks the same as a released one. The screen must say so.
+- **A budget request that moves no money leaves no entry**, so replaying it after a later change applies it again. Money only moves between the advertiser's own ad and balance.
+- **Turning the switch off after use freezes balances.** Released ads can resume but will not be shown, because they hold no money.
+- Not built: screens, admin view of balances, refill, GST invoices, replica copy of the wallet, and a reconciliation of the ledger against Razorpay.
 
 ### Image cleanup (proposed)
 
@@ -427,4 +476,4 @@ Approve launch after B1 sign-offs, both database migrations, worker replay, Test
 
 ---
 
-Plan A steps **A1–A5** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`, `290ff62`). Plan B steps **B1–B5** remain parked until Plan A release checks and B1 written sign-offs are complete.
+Plan A steps **A1–A5** are committed (`8038eeb`, `7ceaa32`, `37c5bac`, `4c2f507`, `290ff62`). Plan B is built in the numbered steps above; **B1–B5** remain as background where the owner decisions do not override them.

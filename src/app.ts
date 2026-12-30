@@ -43,6 +43,8 @@ import { registerProfileRoutes } from './routes/profile.js';
 import { registerInterestsRoutes } from './routes/interests.js';
 import { registerAppliedJobsRoutes } from './routes/applied-jobs.js';
 import { registerAdCampaignRoutes } from './routes/ad-campaigns.js';
+import { registerAdWalletRoutes } from './routes/ad-wallet.js';
+import { isAdWalletEnabled } from './lib/ads/campaign-funds.js';
 import { registerAdminAdCampaignRoutes } from './routes/admin-ad-campaigns.js';
 import {
   registerAdDeliveryRoutes,
@@ -184,7 +186,8 @@ export function buildApp(
   registerSavedJobsRoutes(app, appAuth);
   registerPrepProgressRoutes(app, appAuth);
   registerAdDraftRoutes(app, appAuth);
-  registerAdCampaignRoutes(app, appAuth);
+  registerAdCampaignRoutes(app, appAuth, env);
+  if (isAdWalletEnabled(env)) registerAdWalletRoutes(app, appAuth);
   registerAdminAdCampaignRoutes(app, appAuth, env);
   registerAdDeliveryMediaRoutes(app, env);
   if (env.HODIVO_DIRECT_ADS_ENABLED === '1') {
