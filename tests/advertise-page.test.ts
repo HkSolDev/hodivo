@@ -164,7 +164,11 @@ test('preview card renders image and text modes without navigation and offers Us
     }),
   );
 
-  assert.match(imageHtml, /Advertisement/);
+  assert.match(imageHtml, /Sponsored/);
+  // The preview must never be able to post a billable click.
+  assert.doesNotMatch(imageHtml, /<form|ad-delivery\/click/);
+  // It sits inside the editor form, so its button must not submit that either.
+  assert.match(imageHtml, /type="button" disabled=""[^>]*>Learn more/);
   assert.match(imageHtml, /Mock tests for SSC CGL/);
   assert.match(imageHtml, /Practice full-length papers/);
   assert.match(imageHtml, /ExamPrep Co/);
@@ -188,7 +192,7 @@ test('preview card renders image and text modes without navigation and offers Us
     }),
   );
 
-  assert.match(textHtml, /Advertisement/);
+  assert.match(textHtml, /Sponsored/);
   assert.match(textHtml, /Daily Current Affairs Digest/);
   assert.match(textHtml, /digest\.example/);
   assert.doesNotMatch(textHtml, /<img[\s>]/);

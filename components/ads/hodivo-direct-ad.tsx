@@ -101,11 +101,14 @@ export function HodivoDirectAdCard({
   size,
   onImageLoad,
   formRef,
+  preview = false,
 }: {
   delivery: HodivoDirectDelivery;
   size: AdSizeId;
   onImageLoad?: () => void;
   formRef?: Ref<HTMLFormElement>;
+  /** The advertiser's preview: same card, but it can never submit or count a click. */
+  preview?: boolean;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = Boolean(
@@ -116,6 +119,53 @@ export function HodivoDirectAdCard({
     .join(' ');
   // A compact card with no picture has room for the description, and needs it.
   const showDescription = size !== 'compact' || !showImage;
+  const layout = (
+    <div className={styles.layout}>
+      {showImage && delivery.imageUrl && (
+        <div className={styles.media}>
+          <img
+            className={styles.image}
+            src={delivery.imageUrl}
+            alt={delivery.businessName || delivery.headline}
+            onLoad={onImageLoad}
+            // Also unblock viewability on image error so text fallback can still render cleanly.
+            onError={() => (setFailedSrc(delivery.imageUrl), onImageLoad?.())}
+          />
+        </div>
+      )}
+      <div className={styles.content}>
+        <div className={styles.body}>
+          <p className={styles.headline}>{delivery.headline}</p>
+          {showDescription && delivery.description && (
+            <p className={styles.description}>{delivery.description}</p>
+          )}
+          <p className={styles.meta}>
+            {delivery.businessName && <span>{delivery.businessName}</span>}
+            {delivery.destinationHostname && (
+              <span>{delivery.destinationHostname}</span>
+            )}
+          </p>
+        </div>
+        {/* Only the button is clickable: a click costs the advertiser money. */}
+        <button
+          className={`button button-primary button-auto ${styles.cta}`}
+          type={preview ? 'button' : 'submit'}
+          disabled={preview}
+          aria-label={`Learn more: ${delivery.headline}`}
+        >
+          Learn more
+        </button>
+      </div>
+    </div>
+  );
+  // The preview sits inside the ad editor, so it must not be a form.
+  if (preview) {
+    return (
+      <div className={cls} data-ad-size={size}>
+        {layout}
+      </div>
+    );
+  }
   return (
     <form
       ref={formRef}
@@ -125,42 +175,7 @@ export function HodivoDirectAdCard({
       data-ad-size={size}
     >
       <input type="hidden" name="deliveryId" value={delivery.deliveryId} />
-      <div className={styles.layout}>
-        {showImage && delivery.imageUrl && (
-          <div className={styles.media}>
-            <img
-              className={styles.image}
-              src={delivery.imageUrl}
-              alt={delivery.businessName || delivery.headline}
-              onLoad={onImageLoad}
-              // Also unblock viewability on image error so text fallback can still render cleanly.
-              onError={() => (setFailedSrc(delivery.imageUrl), onImageLoad?.())}
-            />
-          </div>
-        )}
-        <div className={styles.content}>
-          <div className={styles.body}>
-            <p className={styles.headline}>{delivery.headline}</p>
-            {showDescription && delivery.description && (
-              <p className={styles.description}>{delivery.description}</p>
-            )}
-            <p className={styles.meta}>
-              {delivery.businessName && <span>{delivery.businessName}</span>}
-              {delivery.destinationHostname && (
-                <span>{delivery.destinationHostname}</span>
-              )}
-            </p>
-          </div>
-          {/* Only the button is clickable: a click costs the advertiser money. */}
-          <button
-            className={`button button-primary button-auto ${styles.cta}`}
-            type="submit"
-            aria-label={`Learn more: ${delivery.headline}`}
-          >
-            Learn more
-          </button>
-        </div>
-      </div>
+      {layout}
     </form>
   );
 }
