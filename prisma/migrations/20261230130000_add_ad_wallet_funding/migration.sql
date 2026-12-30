@@ -1,3 +1,12 @@
+-- The new check would block charging such an ad. Budgets belong to advertisers, so
+-- stop here, outside the transaction, before anything has changed.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM "AdCampaign" WHERE "fundedPaise" > "budgetPaise") THEN
+    RAISE EXCEPTION 'AdCampaign has rows with fundedPaise > budgetPaise. Correct them by hand, then deploy again. Nothing was changed.';
+  END IF;
+END $$;
+
 -- These locks block ad serving and checkout; fail fast instead of queueing them.
 -- lock_timeout does not limit a scan, so new checks are added NOT VALID here and
 -- the next migration validates them without blocking writes.
@@ -17,11 +26,6 @@ ALTER TABLE "AdCampaignPaymentOrder"
   ) NOT VALID;
 
 ALTER TABLE "AdCampaign" DROP CONSTRAINT "AdCampaign_reserve_check";
-
--- Only a campaign seeded by hand can hold more than its budget. Even a NOT VALID
--- check would then refuse to charge its views, so raise the budget to match.
-UPDATE "AdCampaign" SET "budgetPaise" = "fundedPaise"
-WHERE "fundedPaise" > "budgetPaise";
 
 -- A release leaves "fundedPaise" equal to "spentPaise", which can be under 100
 -- paise or below the budget of an older directly paid campaign.

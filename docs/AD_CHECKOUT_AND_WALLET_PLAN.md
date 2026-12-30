@@ -328,6 +328,7 @@ Built, not yet deployed. Backend only, off unless `HODIVO_AD_WALLET_ENABLED=1` (
 - **`requestId` is the order's ID and receipt.** A double click finds the same order. After a rejected order, or one stuck in `preparing`, the client starts again with a new `requestId`.
 - **Money for a campaign that no longer needs it goes to the balance.** If an ad was funded from the balance, paused, deleted or given a smaller budget while Checkout was open, the captured payment becomes a top-up. Except for a paused ad, this holds with the switch off too, so a rollback cannot trap a late payment in a deleted ad.
 - **Test money never becomes live balance.** Outside local development the wallet accepts live payments only. An ad funded by a test payment, or by hand with no payment behind it, keeps its old rules there: no budget change, no release on pause, no delete while funded. This needs no second balance per mode. It relies on a development process never being pointed at the live database.
+- **An ad the wallet has touched is never offered direct Checkout**, even after its money was released. Its budget comes from the balance on resume, so a direct payment would only be diverted there.
 - **Every applied budget request is saved** in `AdCampaignBudgetRequest`, in the same transaction, even when no money moved. The ledger alone was not enough: it has no entry for such a request, so a late retry brought the old budget back. The same `requestId` with another budget answers 409.
 - **A repeated top-up asks Razorpay before Checkout may open**, with the same check campaigns use (`openCheckout`). It answers `ready`, `pending` (payment in progress, or not yet verified: call confirm), `paid`, `preparing` or `rejected`.
 - **A paid top-up is credited by the webhook even with the switch off** or the account deleted. The switch stops new payments, not money already taken.
@@ -339,7 +340,7 @@ Built, not yet deployed. Backend only, off unless `HODIVO_AD_WALLET_ENABLED=1` (
 **Deployment**
 
 1. Apply all three wallet migrations to Neon and to the replica before the new code runs. Prisma reads the new columns even with the switch off, and the replica needs the new check or sync fails.
-2. Before that, on Neon, list ads holding more than their budget: `SELECT "id", "budgetPaise", "fundedPaise" FROM "AdCampaign" WHERE "fundedPaise" > "budgetPaise";`. The code cannot create one, but a hand-seeded ad can be: the local database had one (budget ₹1, funded ₹10). The migration raises such a budget to the funded amount, which moves no money. The live rows have not been checked.
+2. Before that, on Neon, list ads holding more than their budget: `SELECT "id", "budgetPaise", "fundedPaise" FROM "AdCampaign" WHERE "fundedPaise" > "budgetPaise";`. The code cannot create one, but a hand-seeded ad can be: the local database had one (budget ₹1, funded ₹10). Correct each one by hand first: decide its true budget, at least the funded amount. The migration never edits a budget. If such a row exists it stops with a clear message before changing anything; correct the row, run `prisma migrate resolve --rolled-back 20261230130000_add_ad_wallet_funding` and deploy again. The live rows have not been checked.
 3. The second migration briefly locks `AdCampaign` and `AdCampaignPaymentOrder` and gives up after 5 seconds. If it does, nothing is left behind: run `prisma migrate resolve --rolled-back 20261230130000_add_ad_wallet_funding` and deploy again. It adds the checks as `NOT VALID`; the third migration reads the existing rows without blocking writes.
 4. Deploy with `HODIVO_AD_WALLET_ENABLED` unset. `docker-compose.prod.yml` already passes it to the API.
 5. Turn it on only when the screens exist. Top-ups also need the live Razorpay keys, the live webhook, and `HODIVO_RAZORPAY_LIVE_PILOT_CHECKOUT_ENABLED=1`.
@@ -349,6 +350,7 @@ A local database that already ran step 1 still has the old foreign key. Run `ALT
 
 **Money risks and gaps**
 
+- **Balances carry no TEST or LIVE mode.** This is safe only because production has never held wallet rows and never credits test money. A database ever used with test keys must have `AdWalletEntry` and `AdWallet` emptied before it is used with live keys.
 - **Refunds and disputes made at Razorpay do not reduce the balance.** Until this is built, whoever refunds must first post a `REFUND` entry by hand, or the advertiser keeps the credit as well. There is no admin tool for it.
 - **A payment partly refunded before it was credited is never credited** (existing rule for campaigns too).
 - **Deleting an account still deletes its campaigns**, their payment records and any unused money inside them. Release each ad first. No code deletes accounts today.

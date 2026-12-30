@@ -17,6 +17,24 @@ export function isSpendableMode(mode: AdCampaignPaymentMode) {
   return mode === 'LIVE' || isLocalAdvertiserEnabled();
 }
 
+// True once the wallet has funded this campaign or taken money back from it.
+export async function hasWalletHistory(
+  db: Prisma.TransactionClient,
+  authUserId: string,
+  campaignId: string,
+) {
+  const request = await db.adCampaignBudgetRequest.findFirst({
+    where: { campaignId },
+    select: { campaignId: true },
+  });
+  if (request) return true;
+  const entry = await db.adWalletEntry.findFirst({
+    where: { authUserId, campaignId },
+    select: { id: true },
+  });
+  return entry !== null;
+}
+
 // Money in a campaign may move to the wallet only if it came from there or from
 // a spendable payment. A test-funded or hand-seeded campaign keeps the rules it
 // had before the wallet.
@@ -32,11 +50,7 @@ export async function campaignUsesWallet(
     select: { mode: true, acceptedPaymentId: true },
   });
   if (order?.acceptedPaymentId) return isSpendableMode(order.mode);
-  const entry = await tx.adWalletEntry.findFirst({
-    where: { authUserId: campaign.authUserId, campaignId },
-    select: { id: true },
-  });
-  return entry !== null;
+  return hasWalletHistory(tx, campaign.authUserId, campaignId);
 }
 
 // Moves money between the wallet and a campaign so the campaign would hold

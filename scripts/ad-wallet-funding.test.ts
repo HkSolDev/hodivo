@@ -5,6 +5,7 @@ import { buildApp } from '../src/app.js';
 import type { AppAuth } from '../src/auth/auth.js';
 import { prisma } from '../src/db.js';
 import { saveLocalCampaign } from '../src/lib/ad-campaign.js';
+import { reserveCampaignOrder } from '../src/lib/ad-campaign-reservation.js';
 import { recordTopupPayments } from '../src/lib/ads/wallet-topup.js';
 import {
   issueAdDelivery,
@@ -886,5 +887,41 @@ test(
       { spentPaise: -1n },
     ])
       await assert.rejects(newCampaign(money), /AdCampaign_reserve_check/);
+  },
+);
+
+test(
+  'an ad funded from the wallet is never offered a direct checkout',
+  databaseTest,
+  async (t) => {
+    const { request, orders, newCampaign, budget, checkout, capture, act } =
+      await walletFixture(t);
+    const source = await newCampaign({ budgetPaise: 5000n });
+    await capture(await checkout(source.id), 5000);
+    assert.equal((await act(source.id, 'pause')).statusCode, 200);
+
+    const withOrder = await newCampaign();
+    await checkout(withOrder.id);
+    const withoutOrder = await newCampaign();
+    const created = orders.size;
+    for (const { id } of [withOrder, withoutOrder]) {
+      assert.equal((await budget(id, 1000)).statusCode, 200);
+      assert.equal((await budget(id, 200)).statusCode, 200);
+      assert.equal((await act(id, 'pause')).statusCode, 200);
+      for (const switchedOn of ['1', '']) {
+        process.env.HODIVO_AD_WALLET_ENABLED = switchedOn;
+        const status = await act(id, 'checkout-status');
+        assert.equal(status.statusCode, 404);
+        const response = await request(
+          'POST',
+          `/api/ad-campaigns/${id}/checkout`,
+        );
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.json<{ order: unknown }>().order, null);
+      }
+      process.env.HODIVO_AD_WALLET_ENABLED = '1';
+      assert.equal(await reserveCampaignOrder(source.authUserId, id), null);
+    }
+    assert.equal(orders.size, created);
   },
 );

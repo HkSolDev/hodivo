@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../db.js';
+import { hasWalletHistory } from './ads/campaign-funds.js';
 import type {
   AdCampaignPaymentMode,
   Prisma,
@@ -62,7 +63,8 @@ export async function reserveCampaignOrder(
       !campaign ||
       campaign.deletedAt ||
       campaign.razorpayOrderId ||
-      campaign.fundedPaise > 0n
+      campaign.fundedPaise > 0n ||
+      (await hasWalletHistory(transaction, authUserId, campaignId))
     )
       return null;
 

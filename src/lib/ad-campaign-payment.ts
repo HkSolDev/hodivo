@@ -8,7 +8,11 @@ import {
 } from './ad-campaign-reservation.js';
 import type { parseRazorpayCallback } from './razorpay-test.js';
 import { recordSyncOutbox } from './sync-outbox.js';
-import { isAdWalletEnabled, isSpendableMode } from './ads/campaign-funds.js';
+import {
+  hasWalletHistory,
+  isAdWalletEnabled,
+  isSpendableMode,
+} from './ads/campaign-funds.js';
 import {
   openCheckout,
   paymentState,
@@ -33,7 +37,11 @@ export async function campaignCheckoutStatus(
       campaign: { authUserId, fundedPaise: 0n, deletedAt: null },
     },
   });
-  if (!order?.providerOrderId) return null;
+  if (
+    !order?.providerOrderId ||
+    (await hasWalletHistory(prisma, authUserId, id))
+  )
+    return null;
 
   const checkout = await openCheckout(order, gateway);
   return checkout
@@ -173,7 +181,11 @@ export async function campaignPayment(
     include: { paymentOrder: { select: { providerOrderId: true } } },
   });
   if (!campaign) return null;
-  if (campaign.fundedPaise > 0n)
+  // A released ad holds nothing, but its budget comes from the wallet on resume.
+  if (
+    campaign.fundedPaise > 0n ||
+    (await hasWalletHistory(prisma, authUserId, id))
+  )
     return {
       campaign: campaignSummary(campaign),
       order: null,
