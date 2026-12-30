@@ -259,6 +259,7 @@ test('pace and subject blocks come from the database, else file or code', async 
         id: 'r',
         examKey: EXAM,
         version: '1',
+        verificationStatus: 'verified',
         markingScale: 1,
         correctAwardScaled: 1,
         incorrectPenaltyScaled: 0,
@@ -270,6 +271,7 @@ test('pace and subject blocks come from the database, else file or code', async 
   const questions = [
     {
       id: 'q',
+      sourcePaperId: 'p',
       sectionId: 'reasoning',
       correctOptionId: 'a',
       options: [{ id: 'a', text: '1' }],

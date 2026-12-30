@@ -14,6 +14,7 @@ import { practiceMarks } from '../src/lib/mock-practice-marks.js';
 import {
   attemptTiming,
   coveringRule,
+  latestPaceSeconds,
 } from '../src/lib/mock-test-store/rules.js';
 import { defaultMockTestRuleRegistry } from '../src/lib/mock-test-rules.js';
 import type { StoredQuestionRecord } from '../src/lib/mock-tests.js';
@@ -115,6 +116,20 @@ test('each paper is sent the rule of its own stage', () => {
       sourcePaper: { stageId },
     };
     assert.equal(ruleForPaper(rules, paper as never)?.stageId, stageId);
+  }
+});
+
+test('pace picks the earlier stage deterministically when cycles tie', async () => {
+  for (const order of [
+    [cbt1, cbt2],
+    [cbt2, cbt1],
+  ]) {
+    const db = {
+      examRuleVersion: {
+        findMany: async () => order.map((config) => ({ config })),
+      },
+    } as never;
+    assert.equal(await latestPaceSeconds(db, 'rrb-ntpc-graduate'), 54);
   }
 });
 

@@ -41,7 +41,11 @@ const latestCycle = (rule: ExamRuleVersion) =>
 
 export const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
   latestCycle(b) - latestCycle(a) ||
-  String(b.version).localeCompare(String(a.version), 'en', { numeric: true });
+  String(b.version).localeCompare(String(a.version), 'en', { numeric: true }) ||
+  String(a.stageId ?? '').localeCompare(String(b.stageId ?? ''), 'en', {
+    numeric: true,
+  }) ||
+  a.id.localeCompare(b.id);
 
 /**
  * Seconds per question from the newest verified rule in the database. The rule
@@ -54,6 +58,7 @@ export async function latestPaceSeconds(
   const rows = await database.examRuleVersion.findMany({
     where: { examKey, verificationStatus: 'verified' },
     select: { config: true },
+    orderBy: { id: 'asc' },
   });
   const [newest] = rows
     .map(parseExamRule)

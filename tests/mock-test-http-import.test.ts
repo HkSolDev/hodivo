@@ -106,7 +106,19 @@ function rulePayload(n: number, rule: object) {
     mode: 'count-only',
     paper: {
       exam: { groupId: EXAM, groupLabel: EXAM, examKey: EXAM, examName: EXAM },
-      sourcePaper: { sourcePaperId: id, setSlug: id, title: id },
+      sourcePaper: {
+        sourcePaperId: id,
+        setSlug: id,
+        title: id,
+        examCycleYear: 2020,
+        stageId: testRule.stageId,
+        stageLabel: 'CBT 1',
+        paperTypeId: testRule.paperTypeId,
+        paperTypeLabel: 'Official paper',
+        sittingDate: null,
+        shift: null,
+        verificationStatus: 'verified' as const,
+      },
       questionIds: [`${id}-q1`],
       questions: [
         {
@@ -140,6 +152,7 @@ const post = (url: string, body: object) =>
 
 async function clearTestExam(db: PrismaClient) {
   await db.mockTestSet.deleteMany({ where: { examKey: EXAM } });
+  await db.mockTestExam.deleteMany({ where: { examKey: EXAM } });
   await db.mockQuestion.deleteMany({
     where: { sourcePaperId: { startsWith: EXAM } },
   });
