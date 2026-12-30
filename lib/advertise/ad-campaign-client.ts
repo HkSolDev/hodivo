@@ -1,5 +1,6 @@
 import type { AdSizeId } from './ad-sizes';
 import { readAdDraftResponse } from './ad-draft-client';
+import { readFundingResponse } from './ad-wallet-client';
 
 export type AdCampaignDeliveryState = 'active' | 'paused' | 'rejected';
 
@@ -18,16 +19,20 @@ export interface AdCampaignSummary {
   deliveryState?: AdCampaignDeliveryState;
   pausedAt?: string | null;
   rejectedReason?: string | null;
+  artworkRemovedAt?: string | null;
 }
 
 export interface AdCampaignDetail extends AdCampaignSummary {
   format: 'image' | 'text';
   sizes: string[];
   hasArtwork: boolean;
+  artworkRevision?: string | null;
   businessName: string;
   description: string;
   destinationUrl: string;
   destinationHostname: string;
+  // Set only while the ad wallet is switched on.
+  usesWallet?: boolean;
 }
 
 export interface AdminAdCampaignItem extends AdCampaignDetail {
@@ -47,10 +52,15 @@ export function getCampaignDisplayStatus(
     AdCampaignSummary,
     'status' | 'deliveryState' | 'remainingPaise'
   >,
+  usesWallet = false,
 ): {
   key: 'awaiting-payment' | 'live' | 'paused' | 'rejected' | 'out-of-budget';
   label: string;
 } {
+  // Pausing a wallet ad empties it, which must not read as unpaid or used up.
+  if (usesWallet && campaign.deliveryState === 'paused') {
+    return { key: 'paused', label: 'Paused' };
+  }
   if (campaign.status !== 'funded') {
     return { key: 'awaiting-payment', label: 'Awaiting payment' };
   }
@@ -102,8 +112,21 @@ export async function getAdCampaign(
   );
 }
 
-export function adCampaignArtworkUrl(id: string, size: AdSizeId): string {
-  return `/api/ad-campaigns/${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+type CampaignArtwork = Pick<AdCampaignDetail, 'id' | 'artworkRevision'>;
+
+// Naming the revision makes an edited image a new address, so no cache shows the old one.
+function artworkPath({ id, artworkRevision }: CampaignArtwork, size: AdSizeId) {
+  const path = `${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+  return artworkRevision
+    ? `${path}?v=${encodeURIComponent(artworkRevision)}`
+    : path;
+}
+
+export function adCampaignArtworkUrl(
+  campaign: CampaignArtwork,
+  size: AdSizeId,
+): string {
+  return `/api/ad-campaigns/${artworkPath(campaign, size)}`;
 }
 
 export async function pauseAdCampaign(id: string): Promise<AdCampaignSummary> {
@@ -116,8 +139,8 @@ export async function pauseAdCampaign(id: string): Promise<AdCampaignSummary> {
   );
 }
 
-export async function resumeAdCampaign(id: string): Promise<AdCampaignSummary> {
-  return readAdDraftResponse<AdCampaignSummary>(
+export async function resumeAdCampaign(id: string) {
+  return readFundingResponse(
     await fetch(`/api/ad-campaigns/${encodeURIComponent(id)}/resume`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -138,8 +161,11 @@ export async function deleteAdCampaign(
   );
 }
 
-export function adminAdCampaignArtworkUrl(id: string, size: AdSizeId): string {
-  return `/api/admin/ad-campaigns/${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+export function adminAdCampaignArtworkUrl(
+  campaign: CampaignArtwork,
+  size: AdSizeId,
+): string {
+  return `/api/admin/ad-campaigns/${artworkPath(campaign, size)}`;
 }
 
 export async function rejectAdminAdCampaign(

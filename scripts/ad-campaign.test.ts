@@ -41,11 +41,10 @@ function withEnv(
   }
 }
 
-function mockPrismaProp<K extends 'adCampaign' | 'adDraft' | '$transaction'>(
-  t: test.TestContext,
-  key: K,
-  value: unknown,
-) {
+function mockPrismaProp<
+  K extends
+    'adCampaign' | 'adCampaignPaymentOrder' | 'adDraft' | '$transaction',
+>(t: test.TestContext, key: K, value: unknown) {
   const prevDesc = Object.getOwnPropertyDescriptor(prisma, key);
   Object.defineProperty(prisma, key, {
     value,
@@ -382,7 +381,6 @@ test('saveLocalCampaign aborts and cleans up destination when draft changes befo
   const owner = `stale-${randomUUID()}`;
   const draftId = randomUUID();
   const revision = randomUUID();
-  const newRevision = randomUUID();
   const ownerHash = createHash('sha256').update(owner).digest('hex');
   const draftRoot = join(tmpdir(), 'hodivo-local-ad-artwork', ownerHash);
   const campaignRoot = join(
@@ -399,7 +397,6 @@ test('saveLocalCampaign aborts and cleans up destination when draft changes befo
   await writeAdArtwork('draft', owner, draftId, revision, payload);
 
   const initialUpdatedAt = new Date('2026-12-24T10:00:00Z');
-  const newerUpdatedAt = new Date('2026-12-24T10:00:05Z');
   let upsertCalled = false;
 
   mockPrismaProp(t, 'adCampaign', {
@@ -424,14 +421,14 @@ test('saveLocalCampaign aborts and cleans up destination when draft changes befo
           },
         },
         adDraft: {
-          findFirst: async () => ({
-            creative: {
-              format: 'image',
-              headline: 'Test',
-              artworkKey: newRevision,
-            },
-            updatedAt: newerUpdatedAt,
-          }),
+          updateMany: async ({
+            where,
+          }: {
+            where: { AND: { updatedAt: Date } };
+          }) => {
+            assert.deepEqual(where.AND.updatedAt, initialUpdatedAt);
+            return { count: 0 };
+          },
         },
       }),
   );
@@ -668,6 +665,22 @@ test('getLocalCampaignDetail enforces UUID validation and owner isolation', asyn
   assert.equal(detail?.id, campaignId);
   assert.equal(detail?.headline, 'Owner campaign');
   assert.equal(detail?.destinationHostname, 'hodivo.app');
+  assert.equal(detail && 'usesWallet' in detail, false);
+
+  withEnv(t, {
+    HODIVO_AD_WALLET_ENABLED: '1',
+    HODIVO_LOCAL_AUTH: undefined,
+  });
+  for (const [mode, usesWallet] of [
+    ['LIVE', true],
+    ['TEST', false],
+  ] as const) {
+    mockPrismaProp(t, 'adCampaignPaymentOrder', {
+      findUnique: async () => ({ mode, acceptedPaymentId: 'pay_fixture' }),
+    });
+    const withWallet = await getLocalCampaignDetail(owner, campaignId);
+    assert.equal(withWallet?.usesWallet, usesWallet);
+  }
 });
 
 test('getLocalCampaignArtwork returns JPEG bytes for owner and null for non-owner, text campaign, or bad size', async (t) => {

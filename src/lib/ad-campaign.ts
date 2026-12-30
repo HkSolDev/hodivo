@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { rm } from 'node:fs/promises';
 import { AD_SIZES } from '../../lib/advertise/ad-sizes.js';
 import {
   MIN_CAMPAIGN_BUDGET_PAISE,
@@ -10,12 +11,17 @@ import { recordSyncOutbox } from './sync-outbox.js';
 import { lockOwnedCampaign } from './ad-campaign-reservation.js';
 import { decodeJpegDataUrl } from './ad-draft.js';
 import {
+  adArtworkDirectory,
   adUuid,
   copyAdDraftArtworkToCampaign,
-  getAdDraftCutoff,
+  currentArtworkFile,
+  FIRST_CAMPAIGN_FILE,
+  isArtworkFile,
   readAdCampaignArtwork,
-  removeAdArtwork,
+  removeAdArtworkRevision,
 } from './ad-artwork.js';
+import { campaignUsesWallet, isAdWalletEnabled } from './ads/campaign-funds.js';
+import { findUsableDraft, lockUnchangedDraft } from './ads/usable-draft.js';
 
 export function parseCampaignRequest(body: unknown) {
   if (!body || typeof body !== 'object' || Object.keys(body).length !== 2)
@@ -46,6 +52,7 @@ type CampaignSummaryRow = {
   deliveryState?: string;
   pausedAt?: Date | null;
   rejectedReason?: string | null;
+  artworkRemovedAt?: Date | null;
   razorpayOrderId: string | null;
   paymentOrder: { providerOrderId: string | null } | null;
 };
@@ -120,11 +127,16 @@ export function campaignSummary(row: CampaignSummaryRow) {
     pausedAt: row.pausedAt ? row.pausedAt.toISOString() : null,
     rejectedReason:
       deliveryState === 'rejected' ? (row.rejectedReason ?? null) : null,
+    // Set while an image ad needs a new image before it can run again.
+    artworkRemovedAt:
+      row.artworkRemovedAt && currentArtworkFile(creative)
+        ? row.artworkRemovedAt.toISOString()
+        : null,
   };
 }
 
 // Extends campaignSummary with sanitized creative metadata so owners can
-// preview their saved campaign without exposing raw storage keys or unsafe URLs.
+// preview their saved campaign without exposing full storage paths or unsafe URLs.
 export function campaignDetail(row: CampaignSummaryRow) {
   const creative =
     row.creative &&
@@ -143,7 +155,7 @@ export function campaignDetail(row: CampaignSummaryRow) {
       ),
     ),
   );
-  const hasArtwork = creative?.hasArtwork === true;
+  const artworkRevision = currentArtworkFile(creative);
   const businessName =
     typeof creative?.businessName === 'string' ? creative.businessName : '';
   const description =
@@ -155,7 +167,8 @@ export function campaignDetail(row: CampaignSummaryRow) {
     ...campaignSummary(row),
     format,
     sizes,
-    hasArtwork,
+    hasArtwork: artworkRevision !== null,
+    artworkRevision,
     businessName,
     description,
     destinationUrl,
@@ -185,18 +198,23 @@ export async function getLocalCampaignDetail(
     where: { id: campaignId, authUserId, deletedAt: null },
     include: { paymentOrder: { select: { providerOrderId: true } } },
   });
-  return row ? campaignDetail(row) : null;
+  if (!row) return null;
+  return {
+    ...campaignDetail(row),
+    // The screen must not promise a refund to the balance that pause or delete
+    // would refuse, so it asks the same rule they use.
+    ...(isAdWalletEnabled() && {
+      usesWallet: await campaignUsesWallet(prisma, row.id, row),
+    }),
+  };
 }
 
-// Checks whether a campaign creative JSON payload marks uploaded artwork.
-function creativeHasArtwork(creative: unknown): boolean {
-  return (
-    creative !== null &&
-    typeof creative === 'object' &&
-    !Array.isArray(creative) &&
-    'hasArtwork' in creative &&
-    creative.hasArtwork === true
-  );
+// The file to serve: the revision an image URL names, which outlives later edits,
+// or the current image for a URL without one. Reads stay in the campaign's folder.
+function requestedArtworkFile(creative: unknown, revision: unknown) {
+  if (revision !== undefined)
+    return isArtworkFile('campaign', revision) ? revision : null;
+  return currentArtworkFile(creative);
 }
 
 // Reads, parses, and decodes a single JPEG size variant from campaign artwork
@@ -206,12 +224,13 @@ function creativeHasArtwork(creative: unknown): boolean {
 async function readAndDecodeCampaignArtwork(
   authUserId: string,
   campaignId: string,
+  file: string,
   size: string,
   allowFallback = false,
 ): Promise<Buffer | null> {
   let rawJson: string;
   try {
-    rawJson = await readAdCampaignArtwork(authUserId, campaignId);
+    rawJson = await readAdCampaignArtwork(authUserId, campaignId, file);
   } catch (err) {
     const code =
       err instanceof Error && 'code' in err
@@ -293,14 +312,16 @@ export async function getLocalCampaignArtwork(
   authUserId: string,
   campaignId: string,
   size: string,
+  revision?: unknown,
 ): Promise<Buffer | null> {
   if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
   const row = await prismaRead.adCampaign.findFirst({
     where: { id: campaignId, authUserId, deletedAt: null },
     select: { creative: true },
   });
-  if (!creativeHasArtwork(row?.creative)) return null;
-  return readAndDecodeCampaignArtwork(authUserId, campaignId, size);
+  const file = row && requestedArtworkFile(row.creative, revision);
+  if (!file) return null;
+  return readAndDecodeCampaignArtwork(authUserId, campaignId, file, size);
 }
 
 // Reads and validates a single JPEG size variant for operator moderation,
@@ -308,14 +329,16 @@ export async function getLocalCampaignArtwork(
 export async function getAdminCampaignArtwork(
   campaignId: string,
   size: string,
+  revision?: unknown,
 ): Promise<Buffer | null> {
   if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
   const row = await prismaRead.adCampaign.findFirst({
     where: { id: campaignId, deletedAt: null },
     select: { authUserId: true, creative: true },
   });
-  if (!row || !creativeHasArtwork(row.creative)) return null;
-  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size);
+  const file = row && requestedArtworkFile(row.creative, revision);
+  if (!file) return null;
+  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, file, size);
 }
 
 /**
@@ -325,6 +348,7 @@ export async function getAdminCampaignArtwork(
 export async function getPublicCampaignArtwork(
   campaignId: string,
   size: string,
+  revision?: unknown,
 ): Promise<Buffer | null> {
   if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
   const row = await prismaRead.adCampaign.findFirst({
@@ -336,22 +360,36 @@ export async function getPublicCampaignArtwork(
       spentPaise: true,
     },
   });
-  if (
-    !row ||
-    row.fundedPaise - row.spentPaise < BigInt(VIEW_COST_PAISE) ||
-    !creativeHasArtwork(row.creative)
-  ) {
+  if (!row || row.fundedPaise - row.spentPaise < BigInt(VIEW_COST_PAISE)) {
     return null;
   }
-  const sizes =
-    row.creative &&
-    typeof row.creative === 'object' &&
-    !Array.isArray(row.creative) &&
-    'sizes' in row.creative
-      ? row.creative.sizes
-      : null;
-  if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
-  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, size, true);
+  const file = requestedArtworkFile(row.creative, revision);
+  if (!file) return null;
+  if (file === requestedArtworkFile(row.creative, undefined)) {
+    const sizes =
+      row.creative &&
+      typeof row.creative === 'object' &&
+      !Array.isArray(row.creative) &&
+      'sizes' in row.creative
+        ? row.creative.sizes
+        : null;
+    if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
+  } else {
+    // A replaced image is public only while a delivery that showed it is open;
+    // it may never have been shown. Deliveries exist only on the primary.
+    const shown = await prisma.adDelivery.findFirst({
+      where: { campaignId, artworkFile: file, expiresAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    if (!shown) return null;
+  }
+  return readAndDecodeCampaignArtwork(
+    row.authUserId,
+    campaignId,
+    file,
+    size,
+    true,
+  );
 }
 
 // Lists non-deleted campaigns for operator moderation from the read replica,
@@ -381,6 +419,21 @@ export async function listAdminAdCampaigns(limit: number, offset: number) {
   return { items, total, limit, offset };
 }
 
+// A campaign that was never saved holds only its first image, under a new ID that
+// nothing else uses, so its folder can go too.
+async function removeUnsavedArtwork(authUserId: string, id: string) {
+  await removeAdArtworkRevision(
+    'campaign',
+    authUserId,
+    id,
+    FIRST_CAMPAIGN_FILE,
+  );
+  await rm(adArtworkDirectory('campaign', authUserId, id), {
+    recursive: true,
+    force: true,
+  });
+}
+
 // After a DB transaction throws, deletes the copied campaign artwork only if the primary DB
 // confirms the campaign row was not saved; leaves it alone if saved or if the check fails.
 async function cleanupUncommittedCampaignArtwork(
@@ -405,7 +458,7 @@ async function cleanupUncommittedCampaignArtwork(
   }
   if (existing) return;
   try {
-    await removeAdArtwork('campaign', authUserId, id);
+    await removeUnsavedArtwork(authUserId, id);
   } catch (err) {
     console.warn(
       JSON.stringify({
@@ -429,7 +482,7 @@ export async function saveLocalCampaign(
   const where = { authUserId_draftId: { authUserId, draftId } };
   const current = await prisma.adCampaign.findUnique({ where });
   // Updates an existing campaign's budget while locked, unless any payment
-  // reservation already exists so reserved order amounts stay consistent.
+  // reservation or money already exists so the amounts stay consistent.
   async function updateBudget(id: string) {
     const result = await prisma.$transaction(async (transaction) => {
       const locked = await lockOwnedCampaign(transaction, authUserId, id);
@@ -438,7 +491,12 @@ export async function saveLocalCampaign(
         where: { id },
         include: { paymentOrder: { select: { providerOrderId: true } } },
       });
-      if (locked.razorpayOrderId || campaign.paymentOrder)
+      // Money already in the campaign means only the budget route may change it.
+      if (
+        locked.fundedPaise > 0n ||
+        locked.razorpayOrderId ||
+        campaign.paymentOrder
+      )
         return campaignSummary(campaign);
 
       const updated = await transaction.adCampaign.update({
@@ -456,32 +514,14 @@ export async function saveLocalCampaign(
 
   // Fast-path check before copying artwork; the draft is re-checked inside the
   // transaction below to prevent stale snapshots if the draft changed during the copy.
-  const draft = await prisma.adDraft.findFirst({
-    where: {
-      authUserId,
-      draftId,
-      submittedAt: null,
-      artworkRemovedAt: null,
-      updatedAt: { gt: getAdDraftCutoff() },
-    },
-    select: { creative: true, updatedAt: true },
-  });
-  const creative = draft?.creative;
-  if (!creative || typeof creative !== 'object' || Array.isArray(creative))
-    return null;
+  const draft = await findUsableDraft(authUserId, draftId);
+  if (!draft) return null;
 
   const id = randomUUID();
-  const { artworkKey, ...details } = creative;
-  const hasArtwork = creative.format === 'image';
-  const capturedArtworkKey = typeof artworkKey === 'string' ? artworkKey : null;
-  if (hasArtwork) {
-    if (!capturedArtworkKey || !adUuid.test(capturedArtworkKey)) return null;
-    await copyAdDraftArtworkToCampaign(
-      authUserId,
-      draftId,
-      capturedArtworkKey,
-      id,
-    );
+  const { artworkKey } = draft;
+  const hasArtwork = artworkKey !== null;
+  if (artworkKey) {
+    await copyAdDraftArtworkToCampaign(authUserId, draftId, artworkKey, id);
   }
 
   // A concurrent request reuses the winning snapshot. Never delete after an ambiguous DB failure.
@@ -493,28 +533,9 @@ export async function saveLocalCampaign(
         return { kind: 'existing' as const, campaign: existing };
       }
 
-      const latestDraft = await tx.adDraft.findFirst({
-        where: {
-          authUserId,
-          draftId,
-          submittedAt: null,
-          artworkRemovedAt: null,
-          updatedAt: { gt: getAdDraftCutoff() },
-        },
-        select: { creative: true, updatedAt: true },
-      });
-      const latestCreative = latestDraft?.creative;
-      const draftMatches =
-        latestDraft !== null &&
-        latestDraft.updatedAt.getTime() === draft.updatedAt.getTime() &&
-        latestCreative !== null &&
-        typeof latestCreative === 'object' &&
-        !Array.isArray(latestCreative) &&
-        (hasArtwork
-          ? latestCreative.format === 'image' &&
-            latestCreative.artworkKey === capturedArtworkKey
-          : latestCreative.format !== 'image');
-      if (!draftMatches) {
+      if (
+        !(await lockUnchangedDraft(tx, authUserId, draftId, draft.updatedAt))
+      ) {
         return { kind: 'stale' as const };
       }
 
@@ -525,7 +546,7 @@ export async function saveLocalCampaign(
           authUserId,
           draftId,
           budgetPaise,
-          creative: { ...details, hasArtwork },
+          creative: draft.campaignCreative,
         },
         update: {},
       });
@@ -541,14 +562,14 @@ export async function saveLocalCampaign(
 
   if (outcome.kind === 'stale') {
     if (hasArtwork) {
-      await removeAdArtwork('campaign', authUserId, id).catch(() => {});
+      await removeUnsavedArtwork(authUserId, id).catch(() => {});
     }
     return null;
   }
 
   if (outcome.kind === 'existing' || outcome.campaign.id !== id) {
     if (hasArtwork) {
-      await removeAdArtwork('campaign', authUserId, id).catch(() => {});
+      await removeUnsavedArtwork(authUserId, id).catch(() => {});
     }
     return updateBudget(outcome.campaign.id);
   }

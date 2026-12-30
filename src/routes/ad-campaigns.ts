@@ -26,10 +26,17 @@ import {
   confirmCampaignPayment,
 } from '../lib/ad-campaign-payment.js';
 import {
-  parseRazorpayCallback,
+  parsePaymentConfirmation,
   razorpayLivePilot,
-  razorpayTestClient,
 } from '../lib/razorpay-test.js';
+import { isAdWalletEnabled } from '../lib/ads/campaign-funds.js';
+import {
+  applyDraftToCampaign,
+  parseCampaignEdit,
+} from '../lib/ads/campaign-edit.js';
+import { setOwnedCampaignBudget } from '../lib/ads/campaign-wallet-budget.js';
+import { paymentGateway } from '../lib/ads/payment-order.js';
+import { parseMoneyRequest } from '../lib/ads/wallet-request.js';
 
 function isEmptyPlainObject(value: unknown): boolean {
   return (
@@ -71,6 +78,7 @@ export function parseRetryAttempt(body: unknown): number | undefined | null {
 export function registerAdCampaignRoutes(
   app: FastifyInstance,
   auth: AppAuth | null,
+  env: NodeJS.ProcessEnv = process.env,
 ) {
   const livePilot = razorpayLivePilot();
   const checkSession = createSessionGuard(auth);
@@ -108,7 +116,10 @@ export function registerAdCampaignRoutes(
     },
   );
 
-  app.get<{ Params: { id: string; size: string } }>(
+  app.get<{
+    Params: { id: string; size: string };
+    Querystring: { v?: unknown };
+  }>(
     '/api/ad-campaigns/:id/artwork/:size',
     { preHandler },
     async (request, reply) => {
@@ -127,6 +138,7 @@ export function registerAdCampaignRoutes(
         request.authUserId,
         request.params.id,
         request.params.size,
+        request.query.v,
       );
       if (!buffer)
         return reply.code(404).send({ error: 'Artwork unavailable.' });
@@ -185,11 +197,7 @@ export function registerAdCampaignRoutes(
           return reply
             .code(401)
             .send({ error: 'Sign in to fund your campaign.' });
-        const gateway = isLocalAdvertiserEnabled()
-          ? razorpayTestClient()
-          : livePilot && (action === 'confirm' || livePilot.checkoutEnabled)
-            ? livePilot.gateway
-            : null;
+        const gateway = paymentGateway(livePilot, action === 'confirm');
         if (!gateway)
           return reply
             .code(503)
@@ -202,10 +210,7 @@ export function registerAdCampaignRoutes(
           return reply.code(400).send({ error: 'Invalid checkout retry.' });
         try {
           if (action === 'confirm') {
-            const callback =
-              request.body === undefined || isEmptyPlainObject(request.body)
-                ? undefined
-                : parseRazorpayCallback(request.body);
+            const callback = parsePaymentConfirmation(request.body);
             if (callback === null)
               return reply
                 .code(400)
@@ -287,6 +292,11 @@ export function registerAdCampaignRoutes(
     }
   }
 
+  const shortOfBalance = (shortfallPaise: bigint) => ({
+    error: 'Your balance is too low. Add money and try again.',
+    shortfallPaise: Number(shortfallPaise),
+  });
+
   const stateRouteOptions = {
     preHandler,
     onRequest: createOriginGuard(auth),
@@ -329,12 +339,90 @@ export function registerAdCampaignRoutes(
           if (result.reason === 'not_found') {
             return reply.code(404).send({ error: 'Campaign unavailable.' });
           }
+          if (result.reason === 'insufficient') {
+            return reply.code(409).send(shortOfBalance(result.shortfallPaise));
+          }
+          if (result.reason === 'image_removed') {
+            return reply.code(409).send({
+              error:
+                'The image of this ad was removed. Add a new image, then resume.',
+            });
+          }
           return reply
             .code(409)
             .send({ error: 'This campaign cannot be resumed.' });
         },
       ),
   );
+
+  app.post<{ Params: { id: string } }>(
+    '/api/ad-campaigns/:id/creative',
+    stateRouteOptions,
+    (request, reply) => {
+      if (!isLocalAdvertiserEnabled() && !livePilot?.checkoutEnabled)
+        return reply
+          .code(503)
+          .send({ error: 'Campaign setup is unavailable.' });
+      const draftId = parseCampaignEdit(request.body);
+      if (!draftId)
+        return reply.code(400).send({ error: 'Choose a valid draft.' });
+      return handleOwnerStateChange(
+        request.authUserId,
+        request.params.id,
+        request.log,
+        reply,
+        (ownerId, id) => applyDraftToCampaign(ownerId, id, draftId),
+        (result) => {
+          if (result.ok) return reply.code(200).send(result.campaign);
+          if (result.reason === 'not_found')
+            return reply.code(404).send({ error: 'Campaign unavailable.' });
+          if (result.reason === 'draft_unavailable')
+            return reply
+              .code(404)
+              .send({ error: 'This draft is unavailable.' });
+          return reply
+            .code(409)
+            .send({ error: 'A rejected campaign cannot be edited.' });
+        },
+      );
+    },
+  );
+
+  if (isAdWalletEnabled(env))
+    app.post<{ Params: { id: string } }>(
+      '/api/ad-campaigns/:id/budget',
+      stateRouteOptions,
+      (request, reply) => {
+        const input = parseMoneyRequest(request.body, 'budgetPaise');
+        if (!input)
+          return reply
+            .code(400)
+            .send({ error: 'Choose a budget of at least ₹1.00.' });
+        return handleOwnerStateChange(
+          request.authUserId,
+          request.params.id,
+          request.log,
+          reply,
+          (ownerId, id) =>
+            setOwnedCampaignBudget(ownerId, id, input.paise, input.requestId),
+          (result) => {
+            if (result.ok) return reply.code(200).send(result.campaign);
+            if (result.reason === 'not_found')
+              return reply.code(404).send({ error: 'Campaign unavailable.' });
+            if (result.reason === 'insufficient')
+              return reply
+                .code(409)
+                .send(shortOfBalance(result.shortfallPaise));
+            return reply.code(409).send({
+              error:
+                result.reason === 'below_spent'
+                  ? 'The budget cannot be lower than what this ad already spent.'
+                  : 'The budget of this campaign cannot be changed.',
+            });
+          },
+        );
+      },
+    );
 
   app.delete<{ Params: { id: string } }>(
     '/api/ad-campaigns/:id',

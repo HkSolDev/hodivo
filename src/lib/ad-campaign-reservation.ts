@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../db.js';
-import type {
-  AdCampaignPaymentMode,
+import { hasWalletHistory } from './ads/campaign-funds.js';
+import {
   Prisma,
+  type AdCampaignPaymentMode,
 } from '../../generated/prisma/index.js';
 
 export type LockedCampaignRow = {
@@ -14,7 +15,13 @@ export type LockedCampaignRow = {
   deliveryState: string;
   pausedAt: Date | null;
   deletedAt: Date | null;
+  // An image ad whose stored image the daily cleanup removed.
+  imageRemoved: boolean;
 };
+
+const lockedColumns = Prisma.sql`
+  "authUserId", "budgetPaise", "fundedPaise", "spentPaise", "razorpayOrderId", "deliveryState", "pausedAt", "deletedAt",
+  ("artworkRemovedAt" IS NOT NULL AND COALESCE("creative"->>'hasArtwork' = 'true', false)) AS "imageRemoved"`;
 
 export async function lockOwnedCampaign(
   transaction: Prisma.TransactionClient,
@@ -24,7 +31,7 @@ export async function lockOwnedCampaign(
   // Budget edits, checkout reservations, and delivery state transitions share
   // this single FOR UPDATE row lock so concurrent updates serialize safely.
   const [campaign] = await transaction.$queryRaw<LockedCampaignRow[]>`
-    SELECT "authUserId", "budgetPaise", "fundedPaise", "spentPaise", "razorpayOrderId", "deliveryState", "pausedAt", "deletedAt"
+    SELECT ${lockedColumns}
     FROM "AdCampaign"
     WHERE "id" = ${campaignId}::uuid AND "authUserId" = ${authUserId}
     FOR UPDATE
@@ -38,7 +45,7 @@ export async function lockCampaignById(
 ) {
   // Admin moderation transitions lock by campaign ID across owners.
   const [campaign] = await transaction.$queryRaw<LockedCampaignRow[]>`
-    SELECT "authUserId", "budgetPaise", "fundedPaise", "spentPaise", "razorpayOrderId", "deliveryState", "pausedAt", "deletedAt"
+    SELECT ${lockedColumns}
     FROM "AdCampaign"
     WHERE "id" = ${campaignId}::uuid
     FOR UPDATE
@@ -62,7 +69,8 @@ export async function reserveCampaignOrder(
       !campaign ||
       campaign.deletedAt ||
       campaign.razorpayOrderId ||
-      campaign.fundedPaise > 0n
+      campaign.fundedPaise > 0n ||
+      (await hasWalletHistory(transaction, authUserId, campaignId))
     )
       return null;
 
