@@ -391,6 +391,8 @@ Built, not yet deployed. Not behind the wallet switch. Two migrations, `20261230
 - **Visitors get a replaced image only if it was shown to someone.** `AdDelivery.artworkFile` records the image at placement. A file that is not the current one is served only while such a delivery is open (30 minutes); anything else is refused before storage is read. An image replaced before it was ever shown stays private. The public image route allows 300 requests a minute per visitor address.
 - **One draft feeds one ad.** An edit locks the campaign first, then the draft; creating an ad locks only the draft (`lockUnchangedDraft`). Whichever reaches the draft second is refused. Repeating a creation still returns the ad it made.
 
+Known limit: a delivery issued before the `artworkFile` migration has no recorded file. If its ad is edited within that delivery's 30 minutes, the replaced image returns 404. Accepted: no edit screen exists at release.
+
 **Deployment**
 
 1. Apply both migrations to Neon and the replica before the new code runs. Each adds one empty column, so the old code keeps working.
