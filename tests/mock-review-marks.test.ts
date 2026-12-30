@@ -35,7 +35,7 @@ const hooks = registerHooks({
     ) {
       return {
         shortCircuit: true,
-        url: `data:text/javascript,import React from '${import.meta.resolve('react')}';export default React;export const useEffect=(...a)=>React.useEffect(...a);export const useRef=(...a)=>React.useRef(...a);export const useState=(...a)=>React.useState(...a);`,
+        url: `data:text/javascript,import React from '${import.meta.resolve('react')}';export default React;export const useEffect=(...a)=>React.useEffect(...a);export const useRef=(...a)=>React.useRef(...a);export const useState=(...a)=>React.useState(...a);export const useId=()=>React.useId();`,
       };
     }
     return next(specifier, context);
@@ -613,9 +613,53 @@ test('QuestionCard, SubmitBar and CSS expose mark toggle, review counts and 48px
   assert.match(cardHtml, /type="button"[^>]*aria-pressed="true"/);
   assert.match(cardHtml, /Marked for review/);
   assert.match(cardHtml, /<svg[^>]*aria-hidden="true"/);
-  assert.match(submitHtml, /7[\s\S]*questions are[\s\S]*unanswered/);
-  assert.match(submitHtml, /1[\s\S]*question is[\s\S]*marked for review/);
-  assert.match(submitHtml, /Confirm &amp; submit/);
+  const [bar, dialog = ''] = submitHtml.split('<dialog');
+  // The first button keeps its name; confirming happens only in the dialog.
+  assert.match(bar!, /Review &amp; submit/);
+  assert.match(dialog, /Answered: <strong>0<\/strong>/);
+  assert.match(dialog, /Not answered: <strong>7<\/strong>/);
+  assert.match(dialog, /Marked for review: <strong>1<\/strong>/);
+  // showModal focuses the first control, so "Go back" must come first.
+  assert.match(
+    dialog,
+    /<button type="button"[^>]*>Go back<\/button><button type="submit"[^>]*>Submit<\/button>/,
+  );
+  assert.doesNotMatch(submitHtml, /Confirm &amp; submit/);
+});
+
+test('timer expiry closes an open confirm dialog and submits once', (t) => {
+  let submits = 0;
+  t.mock.method(globalThis, 'fetch', () => {
+    submits += 1;
+    return new Promise<Response>(() => {});
+  });
+  t.mock.method(React, 'useEffect', (effect: React.EffectCallback) => {
+    effect();
+  });
+  const confirming: unknown[] = [];
+  function Probe() {
+    const state = useAttemptState(fixtureSet, 'att-1');
+    const open: AttemptState = {
+      ...state,
+      isTimedMode: true,
+      confirmingSkip: true,
+      setConfirmingSkip: (value) => confirming.push(value),
+    };
+    useSubmitAttempt(
+      fixtureSet,
+      open,
+      useQuestions(fixtureSet, open, null),
+      useAnswerSaving(fixtureSet, open),
+      { finalDeadlineMs: 0, serverNow: 1 } as ReturnType<
+        typeof useAttemptTimer
+      >,
+    );
+    return null;
+  }
+  renderToStaticMarkup(createElement(Probe));
+  // Closed before the request settles, so a slow network cannot trap the user.
+  assert.deepEqual(confirming, [false]);
+  return setImmediate().then(() => assert.equal(submits, 1));
 });
 
 test('player hooks save marks with retry, restore on resume, clear on restart and confirm before submit', async (t) => {

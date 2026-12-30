@@ -239,7 +239,8 @@ test('player saves questionSeconds with answer, mark and submit without extra re
   let handleSubmit!: ReturnType<typeof useSubmitAttempt>;
   let startActions!: ReturnType<typeof useStartAttempt>;
   function Probe() {
-    state = useAttemptState(set, 'att-1');
+    // The student has already seen the confirm popup.
+    state = { ...useAttemptState(set, 'att-1'), confirmingSkip: true };
     saving = useAnswerSaving(set, state);
     handleSubmit = useSubmitAttempt(
       set,

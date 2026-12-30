@@ -23,7 +23,6 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
     setAnswers,
     setMarkedIds,
     setNatDrafts,
-    setConfirmingSkip,
     setSaveStatus,
     result,
     pendingSaveRef,
@@ -139,7 +138,6 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
           : [...prev, questionId]
         : prev.filter((id) => id !== questionId),
     );
-    setConfirmingSkip(false);
     enqueueChange(`mark:${questionId}`, 'mark', { questionId, marked });
   };
 
@@ -170,7 +168,6 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
 
   const handleNatChange = (questionId: string, raw: string) => {
     setNatDrafts((prev) => ({ ...prev, [questionId]: raw }));
-    setConfirmingSkip(false);
     const normalized = normalizeNatInput(raw);
     if (normalized === null) {
       setAnswers((prev) => ({ ...prev, [questionId]: null }));
@@ -190,7 +187,6 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
 
   const selectOption = (questionId: string, optionId: MockTestAnswer) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
-    setConfirmingSkip(false);
     persistAnswer(questionId, optionId);
   };
 
@@ -201,7 +197,6 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
       Object.hasOwn(prev, questionId) ? { ...prev, [questionId]: '' } : prev,
     );
     setAnswers((prev) => ({ ...prev, [questionId]: null }));
-    setConfirmingSkip(false);
     persistAnswer(questionId, null);
   };
 
