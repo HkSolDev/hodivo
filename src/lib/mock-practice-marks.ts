@@ -25,12 +25,43 @@ type NumberedQuestion = Pick<StoredQuestionRecord, 'id' | 'sectionId'> & {
   readonly sourceQuestionNumber?: number;
 };
 
+// Questions carry a subject, but some rules name only the broad blocks. Listed
+// per exam, so an unknown or mislabeled section still gets no marks. In code
+// because stored rule rows are immutable.
+const BLOCK_SUBJECTS: Record<
+  string,
+  { block: string; subjects: readonly string[] }
+> = {
+  'gate-ee': {
+    block: 'electrical-engineering',
+    subjects: [
+      'analog-electronics',
+      'control-systems',
+      'digital-electronics',
+      'electric-circuits',
+      'electrical-and-electronic-measurements',
+      'electrical-machines',
+      'electromagnetic-theory',
+      'engineering-mathematics',
+      'power-electronics',
+      'power-systems',
+      'signals-and-systems',
+    ],
+  },
+};
+
+function ruleSectionId(rule: ExamRuleVersion, sectionId: string): string {
+  const group = BLOCK_SUBJECTS[rule.examKey];
+  return group?.subjects.includes(sectionId) ? group.block : sectionId;
+}
+
 function fitsRule(
   questions: readonly NumberedQuestion[],
   rule: ExamRuleVersion,
 ): boolean {
   // Weights can depend on the question number, so each section must keep its
-  // official number block; a renumbered copy would get wrong marks.
+  // official number block; a renumbered copy would get wrong marks. A shift
+  // that stays inside one block cannot be detected here.
   const blocks = new Map<string, [number, number]>();
   let next = 1;
   for (const section of rule.sections) {
@@ -38,7 +69,7 @@ function fitsRule(
     next += section.questionQuota;
   }
   return questions.every((question) => {
-    const block = blocks.get(question.sectionId);
+    const block = blocks.get(ruleSectionId(rule, question.sectionId));
     if (!block) return false;
     if (rule.questionWeights) return question.id in rule.questionWeights;
     if (!rule.questionWeightRanges) return true;
@@ -68,7 +99,9 @@ export function practiceMarks(
     // miss a few questions, so half of every section counts as whole.
     const wholePaper = rule.sections.every(
       (section) =>
-        questions.filter((q) => q.sectionId === section.sectionId).length >=
+        questions.filter(
+          (q) => ruleSectionId(rule, q.sectionId) === section.sectionId,
+        ).length >=
         section.questionQuota / 2,
     );
     const sections = wholePaper

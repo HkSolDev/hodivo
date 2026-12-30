@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import paper2024 from '../content/mock-tests/papers/gate-ee-2024.json';
 import gateRule from '../content/mock-tests/rules/gate-ee-latest-v1.json';
 import { practiceMarks } from '../src/lib/mock-practice-marks';
 import type { StoredQuestionRecord } from '../src/lib/mock-tests';
@@ -142,4 +143,51 @@ test('only a mostly complete paper keeps qualifying sections apart', () => {
     practiceMarks([aptitude, twoMarks], {}, rows(bigger))?.maxMarksScaled,
     6,
   );
+});
+
+test('listed GATE EE subjects count in the Electrical Engineering block', () => {
+  const marks = practiceMarks(
+    [
+      question(1, 'general-aptitude'),
+      question(11, 'engineering-mathematics'),
+      question(36, 'power-systems'),
+    ],
+    { q1: 'a', q11: 'a', q36: 'a' },
+    rows(gateRule),
+  );
+  assert.equal(marks?.overallMarksScaled, 3 + 3 + 6);
+  assert.deepEqual(
+    marks?.sectionScores.map((s) => s.sectionId),
+    ['general-aptitude', 'engineering-mathematics', 'power-systems'],
+  );
+});
+
+test('an unlisted or mislabeled section gets no marks', () => {
+  for (const sectionId of ['history', 'power-system'])
+    assert.equal(
+      practiceMarks([question(11, sectionId)], {}, rows(gateRule)),
+      null,
+    );
+  const otherExam = { ...gateRule, examKey: 'other' };
+  assert.equal(
+    practiceMarks([question(11, 'power-systems')], {}, rows(otherExam)),
+    null,
+  );
+});
+
+test('old GATE numbering (EE 1-55, GA 56-65) gets no marks', () => {
+  const old = [
+    question(1, 'engineering-mathematics'),
+    question(55, 'power-systems'),
+    question(56, 'general-aptitude'),
+    question(65, 'general-aptitude'),
+  ];
+  assert.equal(practiceMarks(old, {}, rows(gateRule)), null);
+  // A subset that happens to fit is still refused by its source paper.
+  assert.equal(practiceMarks([old[1]!], {}, rows(gateRule), old), null);
+});
+
+test('every section of the GATE EE 2024 paper is recognised', () => {
+  const questions = paper2024.questions as unknown as StoredQuestionRecord[];
+  assert.ok(practiceMarks(questions, {}, rows(gateRule)));
 });

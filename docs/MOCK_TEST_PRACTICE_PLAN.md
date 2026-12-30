@@ -323,8 +323,13 @@ The screen placements above are our design proposal.
 - Shown as "Marks for these questions", never as a predicted exam score.
   Section cut-offs are not applied to a hand-picked set.
 - A rule with per-number weights is used only if the whole source paper keeps
-  the official numbering. The repo's GATE EE 2024 copy numbers aptitude 56–65,
-  so it shows counts only until it is replaced.
+  the official numbering. The repo's GATE EE 2020, 2023, 2025 and 2026 copies
+  do not (2024 does), so they show counts only until replaced.
+- GATE EE subject sections (such as `power-systems`) are listed in code as part
+  of the Electrical Engineering block, because stored rule rows are immutable.
+  An unlisted section gets counts only. Results and topic practice keep the
+  subject id.
+- Limit: renumbering that stays inside one block cannot be detected.
 - A retry keeps the rule of its original paper.
 - Attempts finished before this change keep counts only.
 - "Retry wrong answers" leaves skipped questions out, like the mistakes list.
