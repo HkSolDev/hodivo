@@ -161,15 +161,11 @@ export function attemptStarts(
 
       const priorResult = prior.result as unknown as MockTestGradeResult;
       const retryQuestionIds = priorResult.review
-        .filter(
-          (item) => item.status === 'incorrect' || item.status === 'skipped',
-        )
+        .filter((item) => item.status === 'incorrect')
         .map((item) => item.id);
 
       if (retryQuestionIds.length === 0) {
-        throw new MockTestValidationError(
-          'No missed or skipped questions to retry.',
-        );
+        throw new MockTestValidationError('No wrong answers to retry.');
       }
 
       const priorSnapshots =

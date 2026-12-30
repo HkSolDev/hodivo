@@ -58,6 +58,7 @@ test('finalizing saves section counts alongside the original review', async () =
   };
   let saved;
   const db = {
+    examRuleVersion: { findMany: async () => [] },
     mockTestAttempt: {
       findUnique: async () => attempt,
       updateMany: async ({ data }: { data: { result: unknown } }) => {

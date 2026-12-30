@@ -433,6 +433,7 @@ test('Anti-leak: pre-submit payloads omit answerMatchMode, keys, and allowsMulti
     },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
+        examRuleVersion: { findMany: async () => [] },
         mockTestAttempt: {
           create: async ({ data }: { data: object }) => ({
             id: 'attempt-1',

@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import gateRule from '../content/mock-tests/rules/gate-ee-latest-v1.json';
+import { practiceMarks } from '../src/lib/mock-practice-marks';
+import type { StoredQuestionRecord } from '../src/lib/mock-tests';
+
+const question = (
+  number: number,
+  sectionId: string,
+  extra: Partial<StoredQuestionRecord> = {},
+): StoredQuestionRecord => ({
+  id: `q${number}`,
+  sourcePaperId: 'p',
+  sourceQuestionNumber: number,
+  sectionId,
+  sectionLabel: sectionId,
+  topicId: 't',
+  topicLabel: 't',
+  language: 'en',
+  prompt: 'p',
+  options: [
+    { id: 'a', text: 'a' },
+    { id: 'b', text: 'b' },
+  ],
+  correctOptionId: 'a',
+  explanation: '',
+  answerSource: 'official_final',
+  ...extra,
+});
+const rows = (...configs: object[]) => configs.map((config) => ({ config }));
+const aptitude = question(1, 'general-aptitude');
+const twoMarks = question(36, 'electrical-engineering');
+const multi = question(30, 'electrical-engineering', {
+  correctOptionId: null,
+  correctOptionIds: ['a', 'b'],
+});
+
+test('each question type is marked by its own rule values', () => {
+  const marks = practiceMarks(
+    [aptitude, twoMarks, multi],
+    { q1: 'b', q36: 'a', q30: ['a'] },
+    rows(gateRule),
+  );
+  assert.ok(marks);
+  assert.equal(marks.marksBasis, 'practice');
+  // -1/3 for the 1-mark miss, +2 for the 2-mark hit, no penalty for multi-select.
+  assert.equal(marks.overallMarksScaled, -1 + 6);
+  assert.equal(marks.maxMarksScaled, 12);
+});
+
+test('the rule with the latest covered year wins', () => {
+  const older = {
+    ...gateRule,
+    id: 'old',
+    version: 'old',
+    coveredCycles: [2020],
+  };
+  const newer = {
+    ...gateRule,
+    id: 'new',
+    version: 'new',
+    coveredCycles: [2026],
+  };
+  assert.equal(
+    practiceMarks([aptitude], {}, rows(newer, older))?.ruleLabel,
+    'new',
+  );
+});
+
+test('qualifying sections still show marks in practice', () => {
+  const qualifying = {
+    ...gateRule,
+    sections: gateRule.sections.map((s) => ({ ...s, qualifyingOnly: true })),
+  };
+  const marks = practiceMarks([aptitude], { q1: 'a' }, rows(qualifying));
+  assert.equal(marks?.overallMarksScaled, 3);
+  assert.equal(marks?.sectionScores[0].qualifyingStatus, null);
+});
+
+test('no marks when a section or question number does not fit the rule', () => {
+  // Aptitude renumbered 56 would silently get the wrong 1 or 2 mark weight.
+  for (const misfit of [
+    question(56, 'general-aptitude'),
+    question(3, 'electrical-engineering'),
+    question(1, 'history'),
+  ]) {
+    assert.equal(practiceMarks([aptitude, misfit], {}, rows(gateRule)), null);
+  }
+  assert.equal(practiceMarks([aptitude], {}, []), null);
+  assert.equal(practiceMarks([aptitude], {}, [{ config: null }]), null);
+});
+
+test('a renumbered source paper gets no weighted marks, even for a subset', () => {
+  // These two sit inside the EE block, but their paper numbers EE from 1.
+  const subset = [question(30, 'electrical-engineering')];
+  const paper = [...subset, question(2, 'electrical-engineering')];
+  assert.equal(practiceMarks(subset, {}, rows(gateRule), paper), null);
+  assert.ok(practiceMarks(subset, {}, rows(gateRule), subset));
+});
+
+test('a broken rule row is skipped instead of blocking submit', () => {
+  const gap = { ...gateRule, id: 'gap', questionWeightRanges: [] };
+  const noCycles = { ...gateRule, id: 'bare', coveredCycles: undefined };
+  assert.equal(practiceMarks([aptitude], {}, rows(gap)), null);
+  assert.equal(
+    practiceMarks([aptitude], {}, rows(noCycles, gap, gateRule))?.ruleLabel,
+    gateRule.version,
+  );
+});
+
+test('a newer version of the same year wins', () => {
+  const one = { ...gateRule, id: 'one', version: '2025.1' };
+  const two = { ...gateRule, id: 'two', version: '2025.2' };
+  assert.equal(
+    practiceMarks([aptitude], {}, rows(one, two))?.ruleLabel,
+    '2025.2',
+  );
+});
+
+test('only a mostly complete paper keeps qualifying sections apart', () => {
+  const rule = {
+    ...gateRule,
+    questionWeightRanges: undefined,
+    sections: gateRule.sections.map((s, i) => ({
+      ...s,
+      questionQuota: 2,
+      qualifyingOnly: i === 0,
+    })),
+  };
+  const marks = practiceMarks(
+    [aptitude, twoMarks],
+    { q1: 'a', q36: 'a' },
+    rows(rule),
+  );
+  assert.equal(marks?.maxMarksScaled, 3);
+  const bigger = {
+    ...rule,
+    sections: rule.sections.map((s) => ({ ...s, questionQuota: 4 })),
+  };
+  // One question from each section is practice, so both count.
+  assert.equal(
+    practiceMarks([aptitude, twoMarks], {}, rows(bigger))?.maxMarksScaled,
+    6,
+  );
+});

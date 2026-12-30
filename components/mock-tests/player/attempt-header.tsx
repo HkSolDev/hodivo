@@ -42,7 +42,7 @@ export function AttemptHeader({
       <div className={styles.previewBanner}>
         <span>
           <strong>{set.title}</strong>
-          {isRetryAttempt ? ' · Retry missed & skipped' : ''}
+          {isRetryAttempt ? ' · Retry wrong answers' : ''}
           {isTimedMode
             ? ` · ${activeGroupMeta?.label ?? (markingLabel ? `Timed (${markingLabel})` : 'Timed practice')}`
             : ' · Untimed practice'}

@@ -407,6 +407,7 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
     mockQuestion: {
       findMany: async () => [natRow],
     },
+    examRuleVersion: { findMany: async () => [] },
     mockTestAttempt: {
       create: async (args: { data: Record<string, unknown> }) => {
         savedAttemptState = {
@@ -438,6 +439,7 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
       fn({
         // Saves and submit lock the attempt row first.
         $queryRaw: async () => [{ id: 'locked' }],
+        examRuleVersion: { findMany: async () => [] },
         mockTestAttempt: fakePrisma.mockTestAttempt,
         syncOutbox: {
           create: async () => ({ id: 'outbox-nat-1' }),

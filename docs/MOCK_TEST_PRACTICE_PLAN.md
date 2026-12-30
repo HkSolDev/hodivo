@@ -313,3 +313,23 @@ opened again by the author.
 
 Not verified: the current SSC (TCS iON) layout and other sites' phone layouts.
 The screen placements above are our design proposal.
+
+## Marks in practice
+
+- A paper with its own rule is scored by that rule. Everything else (section,
+  topic, retry and unbound papers) is scored at submit by the latest verified
+  rule in `ExamRuleVersion` for the exam whose sections and question numbers fit
+  every question (`src/lib/mock-practice-marks.ts`). No fit means counts only.
+- Shown as "Marks for these questions", never as a predicted exam score.
+  Section cut-offs are not applied to a hand-picked set.
+- A rule with per-number weights is used only if the whole source paper keeps
+  the official numbering. The repo's GATE EE 2024 copy numbers aptitude 56–65,
+  so it shows counts only until it is replaced.
+- A retry keeps the rule of its original paper.
+- Attempts finished before this change keep counts only.
+- "Retry wrong answers" leaves skipped questions out, like the mistakes list.
+- Rule sources: official notices checked on 2026-12-30 confirm SSC CGL Tier II
+  (+3/−1) and GATE EE. RRB NTPC could not be verified and UPSC EPFO only partly.
+  Older-year SSC papers use the 2024 rule, unconfirmed.
+- Next: redesign the history page (resume card, score trend and weak areas per
+  exam, then tappable attempt cards with marks, percentage and time).

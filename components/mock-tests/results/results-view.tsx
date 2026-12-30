@@ -19,6 +19,7 @@ export interface ScoredDisplayFields {
   readonly maxMarksScaled?: number | null;
   readonly markingBreakdown?: string | null;
   readonly sectionScores?: readonly SectionScoreSummary[];
+  readonly marksBasis?: 'practice';
 }
 
 export type MockTestDisplayResult = MockTestGradeResult & ScoredDisplayFields;
@@ -48,6 +49,7 @@ export function MockTestResultsView({
 }) {
   const questionById = new Map(set.questions.map((q) => [q.id, q]));
   const missedOrSkippedIds = [...result.retryQuestionIds];
+  const wrongCount = result.counts.incorrect;
   const orderedReview = missedFirst
     ? [
         ...result.review.filter((item) => item.status !== 'correct'),
@@ -108,7 +110,7 @@ export function MockTestResultsView({
             </button>
           </div>
         ) : null}
-        {missedOrSkippedIds.length > 0 && onRetryMissed ? (
+        {wrongCount > 0 && onRetryMissed ? (
           <button
             type="button"
             className="button button-secondary"
@@ -117,7 +119,7 @@ export function MockTestResultsView({
           >
             {starting
               ? 'Starting…'
-              : `Retry ${missedOrSkippedIds.length} missed & skipped`}
+              : `Retry ${wrongCount} wrong ${wrongCount === 1 ? 'answer' : 'answers'}`}
           </button>
         ) : null}
       </div>

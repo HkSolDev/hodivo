@@ -77,7 +77,22 @@ test('2. Starting an attempt and recreating the store preserves its question lis
   }
 });
 
-test('3. Q3=C and Q5=A produce 1 correct, 1 incorrect, and 5 skipped; retry contains 6 questions', async () => {
+async function oneWrongAnswer(
+  store: ReturnType<typeof createMockTestDbAttemptStore>,
+  attemptId: string,
+  ownerToken: string,
+): Promise<Record<string, string>> {
+  const attempt = await store.getAttemptForOwner(attemptId, ownerToken);
+  const [question] = attempt?.questionSnapshots as unknown as {
+    id: string;
+    options: { id: string }[];
+    correctOptionId: string;
+  }[];
+  const wrong = question.options.find((o) => o.id !== question.correctOptionId);
+  return { [question.id]: wrong!.id };
+}
+
+test('3. Q3=C and Q5=A produce 1 correct, 1 incorrect, and 5 skipped; retry contains the wrong answer only', async () => {
   const db = createTestPrisma();
   try {
     await importMockTestsV0(db);
@@ -111,8 +126,8 @@ test('3. Q3=C and Q5=A produce 1 correct, 1 incorrect, and 5 skipped; retry cont
       setSlug: '2024-tier-2-paper-1',
     });
     assert.ok(retry);
-    assert.equal(retry.questionIds.length, 6);
-    assert.ok(!retry.questionIds.includes('ssc-cgl-2024-t2-p1-q3'));
+    // Only the wrong answer comes back; skipped questions stay out.
+    assert.deepEqual(retry.questionIds, ['ssc-cgl-2024-t2-p1-q5']);
   } finally {
     await db.$disconnect();
   }
@@ -735,7 +750,7 @@ test('virtual practice keeps its own history, result and retry identity', async 
     const result = await store.submitAttempt({
       ...attempt,
       setSlug: 'wrong-route',
-      answers: {},
+      answers: await oneWrongAnswer(store, start.attemptId, ownerToken),
     });
     assert.equal(result?.setSlug, setSlug);
     assert.equal(result?.title, set.title);
@@ -935,10 +950,12 @@ test('practice start rejects client selection and preserves the owned sample acr
   );
   const second = await start({ ...setup, count: 3, time: 'none' });
   assert.equal(second.json().questionIds.includes(questionId), false);
-  const result = (await post('submit', { attemptId, answers: {} })).json();
+  const answers = await oneWrongAnswer(store, attemptId, input.ownerToken);
+  const result = (await post('submit', { attemptId, answers })).json();
   assert.equal(result.title, body.title);
+  assert.equal(result.marksBasis, 'practice');
+  assert.ok(result.overallMarksScaled < 0);
   assert.equal(result.setSlug, 'practice');
-  assert.equal(result.ruleVersionId, undefined);
   const retry = (await post('retry', { priorAttemptId: attemptId })).json();
   const resumed = await store.resumeAttempt({
     ...input,
