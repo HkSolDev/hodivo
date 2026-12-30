@@ -24,7 +24,6 @@ export function useQuestions(
     answers,
     markedIds,
     natDrafts,
-    setConfirmingSkip,
     questionHeadingRef,
     isTimedMode,
   } = state;
@@ -77,7 +76,6 @@ export function useQuestions(
   const jumpToQuestion = (nextIndex: number) => {
     if (nextIndex < 0 || nextIndex >= activeQuestions.length) return;
     setCurrentIndex(nextIndex);
-    setConfirmingSkip(false);
     requestAnimationFrame(() => {
       questionHeadingRef.current?.focus();
     });

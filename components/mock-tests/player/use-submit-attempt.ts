@@ -20,12 +20,7 @@ import { clearStoredQuestionMs } from './question-time';
 export function useSubmitAttempt(
   set: ClientMockTestSet,
   state: AttemptState,
-  {
-    allAttemptQuestions,
-    blankCount,
-    markedCount,
-    invalidNatCount,
-  }: ReturnType<typeof useQuestions>,
+  { allAttemptQuestions }: ReturnType<typeof useQuestions>,
   {
     persistAnswer,
     clearAllNatTimers,
@@ -66,6 +61,8 @@ export function useSubmitAttempt(
 
   const submitAttempt = async (failures = 0) => {
     clearTimeout(retryTimer.current);
+    // Also closes the dialog when the timer submits, so progress and errors show.
+    setConfirmingSkip(false);
     setSubmitting(true);
     setError(null);
     try {
@@ -125,7 +122,6 @@ export function useSubmitAttempt(
       questionTimeRef.current.setActive(null);
       if (attemptId) clearStoredQuestionMs(attemptId);
       setResult(graded);
-      setConfirmingSkip(false);
       requestAnimationFrame(() => {
         resultHeadingRef.current?.scrollIntoView({
           block: 'start',
@@ -156,10 +152,8 @@ export function useSubmitAttempt(
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (
-      (blankCount > 0 || invalidNatCount > 0 || markedCount > 0) &&
-      !confirmingSkip
-    ) {
+    // Always ask: a timed section change can alter the counts while open.
+    if (!confirmingSkip) {
       setConfirmingSkip(true);
       return;
     }
