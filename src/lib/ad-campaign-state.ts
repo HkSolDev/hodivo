@@ -8,7 +8,7 @@ import {
   type LockedCampaignRow,
 } from './ad-campaign-reservation.js';
 import { publishAdvertiserChanges } from './ad-replica.js';
-import { isAdWalletEnabled, moveCampaignFunds } from './ads/campaign-funds.js';
+import { campaignUsesWallet, moveCampaignFunds } from './ads/campaign-funds.js';
 import { recordSyncOutbox } from './sync-outbox.js';
 
 export type AdCampaignDeliveryState = 'active' | 'paused' | 'rejected';
@@ -131,7 +131,7 @@ export function pauseOwnedCampaign(
     return {
       ok: true,
       data: {
-        ...(isAdWalletEnabled() &&
+        ...((await campaignUsesWallet(tx, campaignId, locked)) &&
           (await releaseUnusedFunds(tx, campaignId, locked))),
         deliveryState: 'paused',
         pausedAt: new Date(),
@@ -152,7 +152,8 @@ export function resumeOwnedCampaign(
     // A campaign paused before the wallet existed still holds its money and
     // must not pay twice, so only the missing part of the budget is taken.
     const refill =
-      isAdWalletEnabled() && locked.budgetPaise > locked.fundedPaise;
+      locked.budgetPaise > locked.fundedPaise &&
+      (await campaignUsesWallet(tx, campaignId, locked));
     if (refill) {
       const shortfallPaise = await moveCampaignFunds(
         tx,
@@ -182,7 +183,9 @@ export function deleteOwnedCampaign(
   campaignId: string,
 ): Promise<CampaignTransitionResult> {
   return runOwnerTransition(authUserId, campaignId, async (tx, locked) => {
-    const release = isAdWalletEnabled() && locked.deliveryState !== 'rejected';
+    const release =
+      locked.deliveryState !== 'rejected' &&
+      (await campaignUsesWallet(tx, campaignId, locked));
     if (!release) {
       if (
         locked.fundedPaise > locked.spentPaise ||

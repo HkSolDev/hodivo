@@ -44,6 +44,24 @@ export function reservedAmount(order: AdCampaignPaymentOrder) {
   return amount;
 }
 
+// Returns the details to open Checkout only while Razorpay confirms the order is
+// unpaid and has no payment in progress; null means wait or check the payment.
+export async function openCheckout(
+  order: AdCampaignPaymentOrder,
+  gateway: Gateway,
+) {
+  if (!order.providerOrderId) return null;
+  try {
+    const { providerOrderId: id, receipt } = order;
+    const amount = reservedAmount(order);
+    return (await gateway.canOpenCheckout(id, receipt, amount))
+      ? { id, key: gateway.key, amount, currency: 'INR' as const }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 // Checks a signed Checkout callback, or asks Razorpay for the order's payments
 // when there is none. Returns null when the callback cannot be trusted.
 export async function verifiedPayments(

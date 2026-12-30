@@ -1,10 +1,42 @@
 import { randomUUID } from 'node:crypto';
-import type { Prisma } from '../../../generated/prisma/index.js';
+import type {
+  AdCampaignPaymentMode,
+  Prisma,
+} from '../../../generated/prisma/index.js';
 import type { LockedCampaignRow } from '../ad-campaign-reservation.js';
+import { isLocalAdvertiserEnabled } from '../ad-artwork.js';
 import { postWalletEntry } from './wallet-ledger.js';
 
 export function isAdWalletEnabled(env: NodeJS.ProcessEnv = process.env) {
   return env.HODIVO_AD_WALLET_ENABLED === '1';
+}
+
+// Test payments may only become balance on a developer's machine, where live
+// payments are impossible. Everywhere else the wallet holds live money only.
+export function isSpendableMode(mode: AdCampaignPaymentMode) {
+  return mode === 'LIVE' || isLocalAdvertiserEnabled();
+}
+
+// Money in a campaign may move to the wallet only if it came from there or from
+// a spendable payment. A test-funded or hand-seeded campaign keeps the rules it
+// had before the wallet.
+export async function campaignUsesWallet(
+  tx: Prisma.TransactionClient,
+  campaignId: string,
+  campaign: LockedCampaignRow,
+) {
+  if (!isAdWalletEnabled()) return false;
+  if (campaign.fundedPaise === 0n || isLocalAdvertiserEnabled()) return true;
+  const order = await tx.adCampaignPaymentOrder.findUnique({
+    where: { campaignId },
+    select: { mode: true, acceptedPaymentId: true },
+  });
+  if (order?.acceptedPaymentId) return isSpendableMode(order.mode);
+  const entry = await tx.adWalletEntry.findFirst({
+    where: { authUserId: campaign.authUserId, campaignId },
+    select: { id: true },
+  });
+  return entry !== null;
 }
 
 // Moves money between the wallet and a campaign so the campaign would hold
@@ -15,7 +47,6 @@ export async function moveCampaignFunds(
   campaignId: string,
   campaign: LockedCampaignRow,
   targetPaise: bigint,
-  idempotencyKey: string = randomUUID(),
 ): Promise<bigint> {
   const amountPaise = campaign.fundedPaise - targetPaise;
   if (amountPaise === 0n) return 0n;
@@ -23,7 +54,8 @@ export async function moveCampaignFunds(
     authUserId: campaign.authUserId,
     kind: amountPaise > 0n ? 'RELEASE' : 'ALLOCATE',
     amountPaise,
-    idempotencyKey,
+    // The campaign lock and its state already stop a repeat.
+    idempotencyKey: randomUUID(),
     campaignId,
   });
   if (result.outcome === 'insufficient')

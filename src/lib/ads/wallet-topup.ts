@@ -5,12 +5,14 @@ import type {
 import { prisma } from '../../db.js';
 import type { parseRazorpayCallback } from '../razorpay-test.js';
 import {
+  openCheckout,
   paymentState,
   recordPaymentAttempts,
   resolveProviderOrder,
   verifiedPayments,
   type Gateway,
 } from './payment-order.js';
+import { isSpendableMode } from './campaign-funds.js';
 import { postWalletEntry } from './wallet-ledger.js';
 import type { MoneyRequest } from './wallet-request.js';
 
@@ -52,32 +54,26 @@ export async function prepareTopup(
     { order: reserved, created: count === 1 },
     gateway,
   );
-  // A repeated request must not reopen Checkout for money that already arrived.
   const paid = await prisma.adCampaignPaymentAttempt.findFirst({
     where: {
       orderId: id,
-      providerStatus: { in: ['authorized', 'captured', 'refunded'] },
+      providerStatus: { in: ['captured', 'refunded'] },
     },
     select: { id: true },
   });
-  const ready = !paid && order?.providerOrderId;
+  const checkout = !paid && order ? await openCheckout(order, gateway) : null;
   return {
     id,
     preparation: paid
       ? ('paid' as const)
-      : ready
+      : checkout
         ? ('ready' as const)
         : order?.creationRejected
           ? ('rejected' as const)
-          : ('preparing' as const),
-    order: ready
-      ? {
-          id: ready,
-          key: gateway.key,
-          amount: Number(amountPaise),
-          currency: 'INR' as const,
-        }
-      : null,
+          : order?.providerOrderId
+            ? ('pending' as const)
+            : ('preparing' as const),
+    order: checkout,
   };
 }
 
@@ -114,7 +110,7 @@ export async function recordTopupPayments(
     // advertiser paid twice and must be credited twice.
     for (const payment of recorded)
       if (payment.status === 'captured')
-        await creditPayment(tx, authUserId, payment.id, order.amountPaise);
+        await creditPayment(tx, authUserId, payment.id, order);
     return recorded;
   });
   return paymentState(current.map(({ status }) => status));
@@ -126,8 +122,10 @@ export async function creditPayment(
   tx: Prisma.TransactionClient,
   authUserId: string,
   paymentId: string,
-  amountPaise: bigint,
+  { mode, amountPaise }: Pick<AdCampaignPaymentOrder, 'mode' | 'amountPaise'>,
 ) {
+  if (!isSpendableMode(mode))
+    throw new Error('A test payment cannot become live balance');
   const { outcome } = await postWalletEntry(tx, {
     authUserId,
     kind: 'TOPUP',

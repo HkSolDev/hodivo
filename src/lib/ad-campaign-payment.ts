@@ -1,5 +1,4 @@
 import type { AdCampaignPaymentOrder } from '../../generated/prisma/index.js';
-import { MIN_CAMPAIGN_BUDGET_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prisma } from '../db.js';
 import { publishAdvertiserChanges } from './ad-replica.js';
 import { campaignSummary } from './ad-campaign.js';
@@ -9,8 +8,9 @@ import {
 } from './ad-campaign-reservation.js';
 import type { parseRazorpayCallback } from './razorpay-test.js';
 import { recordSyncOutbox } from './sync-outbox.js';
-import { isAdWalletEnabled } from './ads/campaign-funds.js';
+import { isAdWalletEnabled, isSpendableMode } from './ads/campaign-funds.js';
 import {
+  openCheckout,
   paymentState,
   recordPaymentAttempts,
   reservedAmount,
@@ -35,27 +35,9 @@ export async function campaignCheckoutStatus(
   });
   if (!order?.providerOrderId) return null;
 
-  const amount = Number(order.amountPaise);
-  if (
-    !Number.isSafeInteger(amount) ||
-    amount < MIN_CAMPAIGN_BUDGET_PAISE ||
-    order.currency !== 'INR'
-  )
-    return { state: 'pending' as const, order: null };
-
-  const allowed = await gateway
-    .canOpenCheckout(order.providerOrderId, order.receipt, amount)
-    .catch(() => false);
-  return allowed
-    ? {
-        state: 'ready' as const,
-        order: {
-          id: order.providerOrderId,
-          key: gateway.key,
-          amount,
-          currency: 'INR' as const,
-        },
-      }
+  const checkout = await openCheckout(order, gateway);
+  return checkout
+    ? { state: 'ready' as const, order: checkout }
     : { state: 'pending' as const, order: null };
 }
 
@@ -124,10 +106,17 @@ async function recordCampaignPayments(
     const capture = current.find(({ status }) => status === 'captured');
     // The ad may have been funded from the wallet, paused or deleted while
     // Checkout was open. The payment then belongs to the wallet, not nowhere.
+    // Only the pause rule follows the switch: the rest must hold in a rollback,
+    // when the wallet can no longer be used but late payments still arrive.
+    const canFund =
+      campaign.deletedAt === null &&
+      campaign.fundedPaise === 0n &&
+      order.amountPaise <= campaign.budgetPaise;
     const toWallet =
-      isAdWalletEnabled() &&
-      (campaign.fundedPaise > 0n || campaign.deliveryState === 'paused');
-    if (capture && (toWallet || campaign.fundedPaise === 0n)) {
+      isSpendableMode(order.mode) &&
+      (!canFund ||
+        (isAdWalletEnabled() && campaign.deliveryState === 'paused'));
+    if (capture && (toWallet || canFund)) {
       const accepted = await tx.adCampaignPaymentOrder.updateMany({
         where: {
           id: order.id,
@@ -140,7 +129,7 @@ async function recordCampaignPayments(
         data: { acceptedPaymentId: capture.id },
       });
       if (accepted.count === 1 && toWallet) {
-        await creditPayment(tx, authUserId, capture.id, order.amountPaise);
+        await creditPayment(tx, authUserId, capture.id, order);
       } else if (accepted.count === 1) {
         // Commit credit with the outbox so a replay can recover when either write fails.
         await tx.adCampaign.update({

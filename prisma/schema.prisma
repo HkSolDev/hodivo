@@ -1111,10 +1111,22 @@ model AdCampaign {
   authUser             AuthUser                  @relation(fields: [authUserId], references: [id], onDelete: Cascade)
   paymentOrder         AdCampaignPaymentOrder?
   deliveries           AdDelivery[]
+  budgetRequests       AdCampaignBudgetRequest[]
 
   @@unique([authUserId, draftId])
   @@index([deliveryState, deletedAt])
   @@index([authUserId, deletedAt])
+}
+
+// Remembers every applied budget change, so a retry changes nothing.
+model AdCampaignBudgetRequest {
+  campaignId  String     @db.Uuid
+  requestId   String     @db.Uuid
+  budgetPaise BigInt
+  createdAt   DateTime   @default(now())
+  campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, requestId])
 }
 
 model AdDelivery {
