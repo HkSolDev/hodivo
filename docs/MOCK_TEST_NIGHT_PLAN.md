@@ -95,3 +95,14 @@ Add one line per finished stage: pull request, what changed, what is unverified.
   Unverified: browser run, real data volume.
 - Stage 8: time per question, written by Gemini, reviewed by Claude. **Apply the
   `questionSeconds` migration to Neon and the replica before merging.**
+- Stage 9: GATE EE 2024 (63 questions) and 2026 (64) extracted with Gemini,
+  keyed from the official final keys, proofread against the page images by
+  Claude. Marks-to-all questions are left out. Import dry run passed. Nothing
+  uploaded, published or committed; the files are outside git.
+- Watch for: diagram page set to 1, and negation bars read wrongly in logic
+  questions. Both happened and were fixed by proofreading.
+- The runbook's `gemini-2.5-flash` returned 404; `gemini-3.8-flash` worked.
+- Not done: other exams. The repo already holds some SSC CGL, RRB NTPC and
+  UPSC EPFO papers. No public official archive was found for RRB, SSC, IBPS or
+  SBI (unverified), and reuse terms need the developer's decision.
+
