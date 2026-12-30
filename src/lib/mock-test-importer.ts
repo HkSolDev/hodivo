@@ -596,6 +596,30 @@ export async function importMockTestsV0(
 }
 
 /**
+ * Rule-bound only when the exam's rule covers this sitting and every answer is
+ * official; otherwise count-only. Shared by the database and HTTP importers.
+ */
+export function curatedPaperImportPayload(
+  rule: RawExamRuleJson | undefined,
+  paper: CuratedPaperFixture,
+): CuratedPaperImportPayload {
+  const isWeightedRule =
+    rule?.questionWeights !== undefined ||
+    rule?.questionWeightRanges !== undefined;
+  const ruleBound =
+    rule !== undefined &&
+    rule.stageId === paper.sourcePaper.stageId &&
+    (!isWeightedRule || rule.paperTypeId === paper.sourcePaper.paperTypeId) &&
+    Array.isArray(rule.coveredCycles) &&
+    rule.coveredCycles.includes(paper.sourcePaper.examCycleYear) &&
+    paper.questions.length > 0 &&
+    paper.questions.every((q) => q.answerSource === 'official_final');
+  return ruleBound
+    ? { paper, mode: 'rule-bound', ruleVersionId: rule.id }
+    : { paper, mode: 'count-only' };
+}
+
+/**
  * Idempotently imports curated paper fixtures (all or filtered by `paperIds`)
  * one paper transaction at a time into PostgreSQL.
  */
@@ -651,32 +675,12 @@ export async function importMockTestPapers(
   let importedQuestions = 0;
 
   for (const fixture of selected) {
-    const matchingRule = rulesByExamKey.get(fixture.exam.examKey);
-    const isWeightedRule =
-      matchingRule !== undefined &&
-      (matchingRule.questionWeights !== undefined ||
-        matchingRule.questionWeightRanges !== undefined);
-    const ruleMatchesSitting =
-      Boolean(matchingRule) &&
-      matchingRule?.stageId === fixture.sourcePaper.stageId &&
-      (!isWeightedRule ||
-        matchingRule?.paperTypeId === fixture.sourcePaper.paperTypeId);
-    const ruleCoversCycle =
-      ruleMatchesSitting &&
-      Array.isArray(matchingRule?.coveredCycles) &&
-      matchingRule.coveredCycles.includes(fixture.sourcePaper.examCycleYear);
-    const allOfficialFinal =
-      fixture.questions.length > 0 &&
-      fixture.questions.every((q) => q.answerSource === 'official_final');
     const result = await importCuratedPaperPayload(
       database,
-      matchingRule && ruleCoversCycle && allOfficialFinal
-        ? {
-            paper: fixture,
-            mode: 'rule-bound',
-            ruleVersionId: matchingRule.id,
-          }
-        : { paper: fixture, mode: 'count-only' },
+      curatedPaperImportPayload(
+        rulesByExamKey.get(fixture.exam.examKey),
+        fixture,
+      ),
     );
 
     importedQuestions += fixture.questions.length;

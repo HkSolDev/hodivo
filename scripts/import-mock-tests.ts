@@ -2,6 +2,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/index.js';
 import { prisma } from '../src/db.js';
 import {
+  curatedPaperImportPayload,
   importMockTestPapers,
   importMockTestsV0,
   loadCuratedPaperFixtures,
@@ -74,13 +75,12 @@ async function importViaHttp(
   const sentRules = new Set<string>();
   for (const paper of selected) {
     const matchingRule = rulesByExamKey.get(paper.exam.examKey);
-    const allOfficialFinal =
-      paper.questions.length > 0 &&
-      paper.questions.every((q) => q.answerSource === 'official_final');
-    const ruleBound = Boolean(matchingRule && allOfficialFinal);
+    const payload = curatedPaperImportPayload(matchingRule, paper);
     const includeRule =
-      ruleBound && matchingRule && !sentRules.has(matchingRule.id);
-    if (includeRule && matchingRule) sentRules.add(matchingRule.id);
+      payload.mode === 'rule-bound' &&
+      matchingRule !== undefined &&
+      !sentRules.has(matchingRule.id);
+    if (includeRule) sentRules.add(matchingRule.id);
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -89,9 +89,7 @@ async function importViaHttp(
       },
       body: JSON.stringify({
         ...(includeRule ? { rule: matchingRule } : {}),
-        paper,
-        mode: ruleBound ? 'rule-bound' : 'count-only',
-        ruleVersionId: ruleBound && matchingRule ? matchingRule.id : null,
+        ...payload,
       }),
     });
     const text = await response.text();
