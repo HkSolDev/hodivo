@@ -243,6 +243,17 @@ Approve Plan A for shipment after focused tests, lint, typecheck, and the end-to
 
 ## Plan B · Ship second · Hodivo-only ad credits and pay only the difference
 
+### Owner decisions (2026-12-30)
+
+These override the steps below where they differ.
+
+- **No refunds.** Credit can only be spent on Hodivo ads. Pausing or deleting an ad returns its unused budget to the balance, not to the bank. Say so before payment and in the terms.
+- **B1 no longer blocks the build.** The owner accepts this while Hodivo is small. Open risks: GST still applies, a bank or Razorpay dispute can still take money back, and the RBI closed-system position is unconfirmed.
+- **The balance never goes below zero**, and one payment is never credited twice.
+- **A funded campaign runs immediately**, with no review.
+- **Low balance:** remind the advertiser to add money. Automatic refill comes later, as it needs a payment mandate.
+- **Still open:** a separate budget per ad (recommended) or one balance shared by all ads.
+
 ### B1. Approve the legal, tax, and operating model
 
 **Goal**  
