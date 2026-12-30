@@ -2,6 +2,7 @@ import React from 'react';
 import type { ClientMockQuestion } from '../../../src/lib/mock-tests';
 import styles from '../mock-tests.module.css';
 import { QuestionDiagram } from '../question-diagram';
+import { FlagIcon } from '../palette/flag-icon';
 import { isNatQuestion } from '../../../src/lib/mock-test-nat';
 import type { AttemptState } from './use-attempt-state';
 import type { useQuestions } from './use-questions';
@@ -22,9 +23,14 @@ export function QuestionCard({
 }) {
   const { currentIndex, questionHeadingRef, natDrafts, answers } = state;
 
-  const { activeQuestions, jumpToQuestion } = questions;
-  const { clearOption, handleNatChange, selectOption } = saving;
+  const { activeQuestions, isQuestionMarked, jumpToQuestion } = questions;
+  const { clearOption, handleNatChange, selectOption, toggleMark } = saving;
   const selected = answers[currentQuestion.id] ?? null;
+  const isMarked = isQuestionMarked(currentQuestion);
+  const hasAnswer = isNatQuestion(currentQuestion)
+    ? (natDrafts[currentQuestion.id]?.length ?? 0) > 0 ||
+      Boolean(selected?.length)
+    : Boolean(selected?.length);
   return (
     <article className={styles.questionCard}>
       <div className={styles.questionTop}>
@@ -39,20 +45,26 @@ export function QuestionCard({
           <span>· {currentQuestion.sectionLabel}</span>
           <span>· {currentQuestion.topicLabel}</span>
         </div>
-        {(
-          isNatQuestion(currentQuestion)
-            ? (natDrafts[currentQuestion.id]?.length ?? 0) > 0 ||
-              Boolean(selected?.length)
-            : Boolean(selected?.length)
-        ) ? (
+        <div className={styles.questionActions}>
           <button
             type="button"
-            className={styles.clearButton}
-            onClick={() => clearOption(currentQuestion.id)}
+            className={styles.markButton}
+            aria-pressed={isMarked}
+            onClick={() => toggleMark(currentQuestion.id, !isMarked)}
           >
-            Clear
+            <FlagIcon filled={isMarked} size={14} />
+            <span>{isMarked ? 'Marked for review' : 'Mark for review'}</span>
           </button>
-        ) : null}
+          {hasAnswer ? (
+            <button
+              type="button"
+              className={styles.clearButton}
+              onClick={() => clearOption(currentQuestion.id)}
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <p className={styles.prompt}>{currentQuestion.prompt}</p>

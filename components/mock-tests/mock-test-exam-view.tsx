@@ -16,7 +16,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
   return (
     <div className={paperStyles.page}>
       <nav
-        className={`small muted ${paperStyles.breadcrumb}`}
+        className={`small muted ${paperStyles.breadcrumb} ${styles.inlineLinks}`}
         aria-label="Breadcrumb"
       >
         <Link href="/mock-tests">Mock tests</Link>
@@ -26,7 +26,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
         <span aria-current="page">{data.exam.examName}</span>
       </nav>
 
-      <header className={paperStyles.header}>
+      <header className={`${paperStyles.header} ${styles.inlineLinks}`}>
         <h1>{data.exam.examName} practice sets</h1>
         <p className="muted">
           {data.exam.examFullName} · {data.totalQuestions}{' '}
@@ -35,6 +35,11 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
             ? `Full timed papers follow the exam clock (${timedMarkingLabel}). `
             : 'Take your time with full papers. '}
           For one section or topic, you choose the timer.
+        </p>
+        <p>
+          <Link href={`/mock-tests/${data.exam.examKey}/mistakes`}>
+            Retry my mistakes
+          </Link>
         </p>
       </header>
 
@@ -86,7 +91,7 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                 <div className={styles.setActions}>
                   <Link
                     href={setHref}
-                    className={`button button-primary ${styles.startButton}`}
+                    className={`button button-secondary ${styles.startButton}`}
                   >
                     <span>
                       {paper.isTimed ? 'View timed paper' : 'View practice set'}

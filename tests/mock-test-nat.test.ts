@@ -436,6 +436,8 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
     },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
+        // Saves and submit lock the attempt row first.
+        $queryRaw: async () => [{ id: 'locked' }],
         mockTestAttempt: fakePrisma.mockTestAttempt,
         syncOutbox: {
           create: async () => ({ id: 'outbox-nat-1' }),
@@ -468,8 +470,7 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
 
     const setRes = await app.inject('/api/mock-tests/gate-ee/2024');
     assert.equal(setRes.statusCode, 200);
-    assert.equal(setRes.json().questions[0].questionType, 'nat');
-    assert.deepEqual(setRes.json().questions[0].options, []);
+    assert.equal('questions' in setRes.json(), false);
     assert.doesNotMatch(
       setRes.body,
       /natMin|natMax|answerMatchMode|correctOptionId|correctOptionIds|allowsMultiple|Secret NAT explanation/,
@@ -480,6 +481,8 @@ test('Mock test routes normalize blank NAT strings, reject bad inputs, and never
       url: '/api/mock-tests/gate-ee/2024/start',
     });
     assert.equal(startRes.statusCode, 200);
+    assert.equal(startRes.json().questions[0].questionType, 'nat');
+    assert.deepEqual(startRes.json().questions[0].options, []);
     assert.doesNotMatch(
       startRes.body,
       /natMin|natMax|answerMatchMode|correctOptionId|correctOptionIds|allowsMultiple|Secret NAT explanation/,

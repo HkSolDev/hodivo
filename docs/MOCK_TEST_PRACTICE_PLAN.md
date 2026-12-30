@@ -2,8 +2,11 @@
 
 Status: the player split, palette, attempt columns and fixes 1, 2, 3, 4 and 6
 are live (2026-12-29). Practice setup (PR 4 server, PR 5 form and "Practise
-again") is built, not yet merged. The three additions are not built. Marking and
-cross-tab conflicts are pending.
+again") is built, not yet merged. Accuracy by section (step 6) is built, not yet
+merged. Retry my mistakes (step 7) is built, not yet merged. Score history, weak areas
+and score trend (steps 9 and 10) are built, not yet merged. Time per question
+(step 11, nullable `questionSeconds` migration pending) is built, not yet merged.
+Marking and cross-tab conflicts are pending.
 Parent: [mock-test roadmap](MOCK_TEST_ROADMAP.md). Rules:
 [data contract](MOCK_TEST_DATA_CONTRACT.md).
 
@@ -45,17 +48,55 @@ minutes. Section time limits of full papers are ignored.
 
 ### Retry my mistakes
 
-- On the exam page and on history, for signed-in students. The count is shown
-  only on history, so opening an exam page reads nothing extra.
-- If no mistakes are left when the student starts, say so and create no attempt.
-- A mistake is a question whose latest answered attempt was wrong. A skip does
-  not clear it. A correct answer does.
-- Uses finished attempts only, and only questions still in the bank. Old stored
-  grades are not recalculated if an answer key was corrected later.
-- Takes up to the chosen count, untimed by default.
-- Count and start require sign-in and read only that student's attempts for that
-  exam. Past attempts are read from the replica; the sign-in check and saving
-  the new attempt still use Neon, as today.
+For signed-in students, across all finished attempts of one exam. It is separate
+from "Retry missed & skipped", which repeats one attempt and includes skips.
+
+**Rules**
+
+- A mistake is a question whose latest answered attempt was wrong.
+- One correct answer clears it. No streaks or review dates in the first version.
+- A skip changes nothing: it neither adds nor clears a mistake.
+- Only finished attempts count, and only questions still in the bank. The session
+  shows the current version of each question; old grades are not recalculated.
+- Order: the longest-standing mistakes first, so a capped session does not leave
+  old ones behind. Count 10 by default, capped to the number of mistakes.
+  Untimed by default.
+
+**Screens**
+
+- One page per exam, `/mock-tests/<examKey>/mistakes`: the number of mistakes,
+  a count choice and Start. It is `noindex` and needs a registry entry.
+- History links to it once per exam; the exam page links to it too. Neither
+  shows a count, so opening them reads nothing extra.
+- No mistakes left: say so and create no attempt. Signed out: ask to sign in.
+- The session is saved with the slug `mistakes`, so its title, resume and
+  "Practise again" stay separate from section practice.
+
+**Data**
+
+- No new table or migration. Read the student's finalized attempts for the exam,
+  newest first, selecting in SQL only each reviewed question's id and status
+  (the stored result also holds long explanations). For each question,
+  the first status that is not "skipped" wins. Do not reuse the 50-row history
+  query. Add a summary table only if this is measured to be slow.
+- The pure rule lives in `mock-practice.ts`, tested without a database.
+- Past attempts are read from the replica, so an answer given seconds ago may be
+  missing. The sign-in check and the new attempt still use Neon.
+- Count and start require sign-in and read only that student's attempts. The
+  count route is `private, no-store`.
+
+The chosen count is reduced to the number of mistakes; `checkPracticeCount`
+rejects a larger number, so it is not used to cap.
+
+**Reuse:** the create-attempt and sync-outbox transaction,
+`useStartAttempt`, `PillGroup`.
+
+**Ideas borrowed (no code copied):** the latest-attempt filter in
+[StudentQuiz](https://github.com/studentquiz/moodle-mod_studentquiz) (GPL) and
+the separate mistakes set in
+[Duolingo](https://blog.duolingo.com/guide-to-duolingo-practice-hub/).
+[Anki](https://docs.ankiweb.net/deck-options.html) repeats lapses on a schedule,
+which is left for later.
 
 ### Accuracy by section
 
@@ -137,8 +178,8 @@ One additive migration on `MockTestAttempt`, all optional:
   value, picks the questions and rounds pace once to whole seconds. The browser
   never sends question ids. With no body it behaves as today.
 - An empty selection is an error. Today an empty id list means "the whole pool".
-- Custom and mistake sessions use one fixed slug, `practice`, per exam (slugs
-  may not contain dots). A topic setup is the exception: it keeps its topic slug
+- Custom sessions use one fixed slug, `practice`, per exam and mistake sessions
+  use `mistakes` (slugs may not contain dots). A topic setup is the exception: it keeps its topic slug
   so history, title and "Practise again" keep the topic. Resume loads the saved attempt by its id, so it works
   after the bank changes. The title is built from the saved snapshots.
 - The question pool and past answers are read from the replica, so "unseen
@@ -170,19 +211,88 @@ src/lib/mock-practice.ts   pure rules: validate, pick questions, work out time
   `QuestionDiagram`, and the native `<dialog>` pattern in `sign-in-dialog.tsx`.
 - New components stay under 150 lines. No new dependencies.
 
+## Progress tracking
+
+Every submitted attempt is already saved with right, wrong and skipped per
+question and section, marks on full timed papers, and its start and finish
+times. Students see this on the result screen only; history shows no score.
+
+Built in this order (items 1–4 need no database change; item 5 adds one optional
+column):
+
+1. **Score in history:** "18 of 25 correct", or marks on full papers, and time
+   from start to finish. It is labelled elapsed time, because untimed sessions
+   include breaks. A timed session never shows more than its limit.
+2. **Accuracy by section** after a session (described above).
+3. **Weak areas, per exam:** accuracy by section over the last 20 finished
+   attempts, weakest first, each with "Practise this". Under 10 questions, say
+   there is not enough yet. Skips count, as on the result screen. Retries and
+   mistake sessions are left out, so repeats do not inflate accuracy.
+4. **Score trend:** full timed papers only, same rule version and maximum
+   marks, from two attempts, latest 20 per rule. Practice sessions are not comparable.
+5. **Time per question:** one nullable `questionSeconds` JSON column on
+   `MockTestAttempt` (copied to the replica by `sync-worker.ts`). The player
+   counts only while a question is on screen and the tab is visible, sends
+   whole seconds along with existing answer, mark and submit requests (no extra
+   per-tick call), survives resume and reload, and stops at the deadline. The
+   server drops unknown ids and bad values without rejecting the save or
+   submit, and checks owner and finalized state. Shown on each review card; old attempts show nothing.
+
+**Cost and failures**
+
+- The stored result also holds long explanations. Select only counts, section
+  ids and marks in SQL; never load whole results for a list.
+- Read from the replica, only when history is opened. The attempt just submitted
+  may take a few seconds to appear.
+- Only the signed-in student's own attempts. Older results without marks show
+  counts. Old grades do not change if an answer key is corrected.
+
+**Later, needing new data:** percentile (cached totals and enough students to
+mean something), streaks and lifetime totals (a summary table once scanning is
+measured slow).
+
+**What others show:** [UWorld](https://medical.uworld.com/usmle/features/) shows
+subject breakdown, trend, percentile and time per question;
+[Anki](https://docs.ankiweb.net/stats.html) computes statistics from one log row
+per answer. Ideas only, no code copied.
+
+## Speed
+
+A student should never stare at a blank screen after a tap. Mock test pages show
+a loading screen at once, likely next pages and data are prefetched, and heavy
+reads are not repeated. Measure before and after; prefetch nothing private for
+signed-out visitors.
+
+## Cleanup around mistake retry
+
+A review on 2026-12-29 found the setup, palette and results code tidy, and the
+older store and routes not.
+
+Stage 3 keeps `src/lib/mock-test-db-attempts.ts` as the store entry point.
+The modules in `src/lib/mock-test-store/` share question lookup, exam details
+and attempt ownership checks. `src/routes/mock-tests.ts` handles method,
+sign-in and errors. The start, retry and submit flows share
+`components/mock-tests/player/attempt-request.ts`.
+
+The exam page already explains the timer choice for section and topic practice
+in `components/mock-tests/mock-test-exam-view.tsx`.
+
 ## Delivery, one draft PR each
 
-| PR  | Change                                                   | Proof                                           |
-| --- | -------------------------------------------------------- | ----------------------------------------------- |
-| 1   | Split the player into folders (live)                     | Done                                            |
-| 2   | Palette (live)                                           | Done                                            |
-| 3   | Columns and bugs 1, 2, 3, 4, 6 (live)                    | Done                                            |
-| 4   | Server: selection, unseen order, pace, timed start       | Selection, pace, validation and deadline tests  |
-| 5   | Setup form with remembered choices, and "Practise again" | Phone and desktop browser run                   |
-| 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                    |
-| 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases |
-| 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop               |
-| 9   | Score and time taken in history                          | History tests                                   |
+| PR  | Change                                                   | Proof                                                                |
+| --- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | Split the player into folders (live)                     | Done                                                                 |
+| 2   | Palette (live)                                           | Done                                                                 |
+| 3   | Columns and bugs 1, 2, 3, 4, 6 (live)                    | Done                                                                 |
+| 4   | Server: selection, unseen order, pace, timed start       | Selection, pace, validation and deadline tests                       |
+| 5   | Setup form with remembered choices, and "Practise again" | Phone and desktop browser run                                        |
+| S   | Speed: loading screens and prefetch of the next page     | Load times before and after; browser run                             |
+| 6   | Accuracy by section with "Practise this"                 | Result fixtures; browser run                                         |
+| 7   | Retry my mistakes                                        | Latest-answer tests; signed-out and empty cases                      |
+| 8   | Mark for review and five-minute warning                  | Keyboard check; phone and desktop                                    |
+| 9   | Score and time in history                                | Built, not merged; history tests                                     |
+| 10  | Weak areas per exam, then score trend                    | Built, not merged; browser run pending                               |
+| 11  | Time per question (one new column)                       | Built, not merged; migration pending; save, resume and replica tests |
 
 Bug 5 (conflicting saves across two tabs) needs its own design and is not included. Later: weakest-topic link, then
 "review due" for missed questions.

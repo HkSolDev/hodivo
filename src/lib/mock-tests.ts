@@ -8,7 +8,8 @@ export type VerificationStatus = 'pending' | 'verified';
 export type AnswerSource =
   'derived' | 'official_provisional' | 'official_final';
 export type MockQuestionStatus = 'correct' | 'incorrect' | 'skipped';
-export type PracticeSetKind = 'source-paper' | 'section' | 'topic' | 'practice';
+export type PracticeSetKind =
+  'source-paper' | 'section' | 'topic' | 'practice' | 'mistakes';
 
 export interface MockQuestionOption {
   readonly id: string;
@@ -214,6 +215,14 @@ export interface ClientMockTestSet {
   }[];
 }
 
+export interface MockTestSetSummary extends Omit<
+  ClientMockTestSet,
+  'questions'
+> {
+  readonly sections: readonly MockTestSectionSummary[];
+  readonly topicLabels: readonly string[];
+}
+
 export interface MockQuestionReview {
   readonly marksScaled?: number;
   readonly questionType?: MockQuestionType;
@@ -236,6 +245,8 @@ export interface MockQuestionReview {
 }
 
 export interface MockTestGradeResult {
+  readonly sectionCounts?: readonly import('./mock-practice.js').SectionAccuracy[];
+  readonly questionSeconds?: Readonly<Record<string, number>>;
   readonly examKey: string;
   readonly setSlug: string;
   readonly title: string;
@@ -472,24 +483,16 @@ export function getMockTestCatalogue(): MockTestExamCatalogueItem[] {
   });
 }
 
-export function getMockTestExamPage(
-  examKey: string,
-): MockTestExamPageData | null {
-  const fixtures = loadValidatedFixtures().filter(
-    (f) => f.exam.examKey === examKey,
-  );
-  if (fixtures.length === 0) return null;
-
-  const first = fixtures[0];
-  const allQuestions = fixtures.flatMap((f) => f.questions);
-
+export function summarizeMockQuestions(
+  questions: readonly { sectionId: string; topicId: string | null }[],
+) {
   const sectionCounts = new Map<string, number>();
   const topicCounts = new Map<
     string,
     { sectionId: string; topicId: string; count: number }
   >();
 
-  for (const q of allQuestions) {
+  for (const q of questions) {
     sectionCounts.set(q.sectionId, (sectionCounts.get(q.sectionId) ?? 0) + 1);
     if (q.topicId) {
       const key = `${q.sectionId}--${q.topicId}`;
@@ -505,19 +508,6 @@ export function getMockTestExamPage(
       }
     }
   }
-
-  const sourcePapers: MockTestSourcePaperSummary[] = fixtures.map((f) => ({
-    id: f.sourcePaper.id,
-    setSlug: sourcePaperSlug(f.sourcePaper),
-    title: f.sourcePaper.title,
-    examCycleYear: f.sourcePaper.examCycleYear,
-    stageLabel: f.sourcePaper.stageLabel,
-    paperTypeLabel: f.sourcePaper.paperTypeLabel,
-    sittingDate: f.sourcePaper.sittingDate,
-    shift: f.sourcePaper.shift,
-    verificationStatus: f.sourcePaper.verificationStatus,
-    questionCount: f.questions.length,
-  }));
 
   const sections: MockTestSectionSummary[] = Array.from(
     sectionCounts.entries(),
@@ -539,11 +529,37 @@ export function getMockTestExamPage(
     }),
   );
 
+  return { sections, topics };
+}
+
+export function getMockTestExamPage(
+  examKey: string,
+): MockTestExamPageData | null {
+  const fixtures = loadValidatedFixtures().filter(
+    (f) => f.exam.examKey === examKey,
+  );
+  if (fixtures.length === 0) return null;
+
+  const first = fixtures[0];
+  const allQuestions = fixtures.flatMap((f) => f.questions);
+
+  const sourcePapers: MockTestSourcePaperSummary[] = fixtures.map((f) => ({
+    id: f.sourcePaper.id,
+    setSlug: sourcePaperSlug(f.sourcePaper),
+    title: f.sourcePaper.title,
+    examCycleYear: f.sourcePaper.examCycleYear,
+    stageLabel: f.sourcePaper.stageLabel,
+    paperTypeLabel: f.sourcePaper.paperTypeLabel,
+    sittingDate: f.sourcePaper.sittingDate,
+    shift: f.sourcePaper.shift,
+    verificationStatus: f.sourcePaper.verificationStatus,
+    questionCount: f.questions.length,
+  }));
+
   return {
     exam: first.exam,
     sourcePapers,
-    sections,
-    topics,
+    ...summarizeMockQuestions(allQuestions),
     totalQuestions: allQuestions.length,
   };
 }

@@ -43,7 +43,9 @@ export default async function ProfilePage() {
       <ProfileForm />
       <EmailInterests />
       <ProfileJobsSection />
-      <Link href="/profile/mock-test-history">Mock test history</Link>
+      <Link href="/profile/mock-test-history" prefetch={false}>
+        Mock test history
+      </Link>
       <Link href="/saved">Saved jobs</Link>
       <MyAdsLink className="button button-secondary" />
     </ProfileAccess>

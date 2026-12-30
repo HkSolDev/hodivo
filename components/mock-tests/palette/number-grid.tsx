@@ -1,7 +1,14 @@
 import React, { useEffect, useRef } from 'react';
+import { FlagIcon } from './flag-icon';
 import styles from './palette.module.css';
 
-export type PaletteItem = { number: number; answered: boolean };
+export type PaletteFilter = 'all' | 'unanswered' | 'marked';
+
+export type PaletteItem = {
+  number: number;
+  answered: boolean;
+  marked?: boolean;
+};
 
 export function scrollCurrentQuestion(container: Element | null) {
   const button = container?.querySelector<HTMLElement>('[aria-current="step"]');
@@ -21,7 +28,7 @@ export function NumberGrid({
 }: {
   items: PaletteItem[];
   current: number;
-  filter: 'all' | 'unanswered';
+  filter: PaletteFilter;
   onSelect: (number: number) => void;
 }) {
   const grid = useRef<HTMLElement>(null);
@@ -31,24 +38,52 @@ export function NumberGrid({
     );
   }, [current, filter]);
   const visible =
-    filter === 'all' ? items : items.filter((item) => !item.answered);
-  if (!visible.length) return <p>No unanswered questions left.</p>;
+    filter === 'all'
+      ? items
+      : filter === 'unanswered'
+        ? items.filter((item) => !item.answered)
+        : items.filter((item) => item.marked);
+  if (!visible.length) {
+    return (
+      <p>
+        {filter === 'marked'
+          ? 'No questions marked for review.'
+          : 'No unanswered questions left.'}
+      </p>
+    );
+  }
   return (
     <nav ref={grid} className={styles.grid} aria-label="Question navigator">
-      {visible.map(({ number, answered }) => (
-        <button
-          key={number}
-          type="button"
-          className={styles.number}
-          data-answered={answered || undefined}
-          aria-current={number === current ? 'step' : undefined}
-          aria-label={`Question ${number}, ${answered ? 'answered' : 'unanswered'}${number === current ? ', current' : ''}`}
-          onClick={() => onSelect(number)}
-        >
-          {number}
-          {answered && <span aria-hidden="true"> ✓</span>}
-        </button>
-      ))}
+      {visible.map(({ number, answered, marked }) => {
+        const label = [
+          `Question ${number}`,
+          answered ? 'answered' : 'unanswered',
+          marked ? 'marked for review' : null,
+          number === current ? 'current' : null,
+        ]
+          .filter(Boolean)
+          .join(', ');
+        return (
+          <button
+            key={number}
+            type="button"
+            className={styles.number}
+            data-answered={answered || undefined}
+            data-marked={marked || undefined}
+            aria-current={number === current ? 'step' : undefined}
+            aria-label={label}
+            onClick={() => onSelect(number)}
+          >
+            <span>{number}</span>
+            {(answered || marked) && (
+              <span className={styles.indicators} aria-hidden="true">
+                {answered && <span className={styles.check}>✓</span>}
+                {marked && <FlagIcon className={styles.flag} />}
+              </span>
+            )}
+          </button>
+        );
+      })}
     </nav>
   );
 }

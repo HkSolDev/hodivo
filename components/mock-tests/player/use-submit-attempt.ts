@@ -1,3 +1,4 @@
+import { postAttempt, AttemptRequestError } from './attempt-request';
 import { useEffect, useRef } from 'react';
 import { retryDelay } from './retry-delay';
 import type { AttemptState } from './use-attempt-state';
@@ -14,6 +15,7 @@ import type { MockTestDisplayResult } from '../results/results-view';
 import type { useAttemptTimer } from './use-attempt-timer';
 import type { useQuestions } from './use-questions';
 import type { useAnswerSaving } from './use-answer-saving';
+import { clearStoredQuestionMs } from './question-time';
 
 export function useSubmitAttempt(
   set: ClientMockTestSet,
@@ -21,13 +23,19 @@ export function useSubmitAttempt(
   {
     allAttemptQuestions,
     blankCount,
+    markedCount,
     invalidNatCount,
   }: ReturnType<typeof useQuestions>,
-  { persistAnswer, clearAllNatTimers }: ReturnType<typeof useAnswerSaving>,
+  {
+    persistAnswer,
+    clearAllNatTimers,
+    pendingMarkRef,
+  }: ReturnType<typeof useAnswerSaving>,
   { serverNow, finalDeadlineMs }: ReturnType<typeof useAttemptTimer>,
 ) {
   const {
     attemptId,
+    activeIds,
     answers,
     natDrafts,
     confirmingSkip,
@@ -38,6 +46,7 @@ export function useSubmitAttempt(
     setResult,
     pendingSaveRef,
     pendingNatPersistsRef,
+    questionTimeRef,
     autoSubmittedRef,
     resultHeadingRef,
     isTimedMode,
@@ -57,7 +66,6 @@ export function useSubmitAttempt(
 
   const submitAttempt = async (failures = 0) => {
     clearTimeout(retryTimer.current);
-    let status: number | undefined;
     setSubmitting(true);
     setError(null);
     try {
@@ -81,28 +89,41 @@ export function useSubmitAttempt(
           sanitizedAnswers[question.id] = trimmed;
         }
       }
-      if (pendingSaveRef.current) {
-        await pendingSaveRef.current;
+      const pending = Promise.all([
+        pendingSaveRef.current,
+        pendingMarkRef.current,
+      ]);
+      if (finalDeadlineMs === null) await pending;
+      else {
+        // Reserve four seconds of the server's five-second grace for submission.
+        const waitMs = Math.max(
+          0,
+          finalDeadlineMs + 1000 - Date.now() - state.clockOffsetMs,
+        );
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        const limit = new Promise<void>((resolve) => {
+          timeout = setTimeout(resolve, waitMs);
+        });
+        await Promise.race([pending, limit]);
+        clearTimeout(timeout);
       }
-      const response = await fetch(
-        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/submit`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            attemptId,
-            answers: sanitizedAnswers,
-          }),
-        },
+      const questionSeconds = questionTimeRef.current.snapshot(
+        new Set(activeIds),
       );
-      if (!response.ok) {
-        status = response.status;
-        const body = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? 'Could not grade this practice set.');
-      }
-      const graded = (await response.json()) as MockTestDisplayResult;
+      const graded = await postAttempt<MockTestDisplayResult>(
+        set,
+        'submit',
+        {
+          attemptId,
+          answers: sanitizedAnswers,
+          ...(Object.keys(questionSeconds).length > 0
+            ? { questionSeconds }
+            : {}),
+        },
+        'Could not grade this practice set.',
+      );
+      questionTimeRef.current.setActive(null);
+      if (attemptId) clearStoredQuestionMs(attemptId);
       setResult(graded);
       setConfirmingSkip(false);
       requestAnimationFrame(() => {
@@ -113,7 +134,10 @@ export function useSubmitAttempt(
         resultHeadingRef.current?.focus();
       });
     } catch (err) {
-      const delay = retryDelay(failures, status);
+      const delay = retryDelay(
+        failures,
+        err instanceof AttemptRequestError ? err.status : undefined,
+      );
       if (active.current && autoSubmittedRef.current && delay !== null) {
         retryTimer.current = setTimeout(
           () => void submitAttempt(failures + 1),
@@ -132,7 +156,10 @@ export function useSubmitAttempt(
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if ((blankCount > 0 || invalidNatCount > 0) && !confirmingSkip) {
+    if (
+      (blankCount > 0 || invalidNatCount > 0 || markedCount > 0) &&
+      !confirmingSkip
+    ) {
       setConfirmingSkip(true);
       return;
     }

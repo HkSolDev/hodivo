@@ -253,6 +253,16 @@ export const SEO_ROUTE_REGISTRY: readonly SeoRoutePolicy[] = [
       'Sign-in preview of one mock test set. Kept out of search and the sitemap.',
   },
   {
+    id: 'mock-tests-mistakes',
+    pattern: '/mock-tests/[examKey]/mistakes',
+    family: 'private-practice',
+    indexable: false,
+    inSitemap: false,
+    indexNowEligible: false,
+    googleIndexingApiEligible: false,
+    notes: "A signed-in student's own wrong answers; excluded from indexing.",
+  },
+  {
     id: 'mock-tests-timed-demo',
     pattern: '/mock-tests/timed-demo',
     family: 'private-practice',
@@ -460,6 +470,7 @@ const PRIVATE_PREFIXES = [
   '/corporate/saved',
 ] as const;
 
+const MOCK_TEST_MISTAKES_RE = /^\/mock-tests\/[^/]+\/mistakes\/?$/;
 const MOCK_TEST_DEEP_SESSION_RE = /^\/mock-tests\/[^/]+\/[^/]+\/.+/;
 
 /**
@@ -474,7 +485,10 @@ export function isPublicIndexablePath(pathname: string): boolean {
       return false;
     }
   }
-  if (MOCK_TEST_DEEP_SESSION_RE.test(pathname)) {
+  if (
+    MOCK_TEST_DEEP_SESSION_RE.test(pathname) ||
+    MOCK_TEST_MISTAKES_RE.test(pathname)
+  ) {
     return false;
   }
   return true;

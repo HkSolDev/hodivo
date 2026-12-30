@@ -3,6 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import Fastify from 'fastify';
+import { registerMockTestRoutes } from '../src/routes/mock-tests.js';
+import {
+  fetchMockTestExamPage,
+  fetchMockTestSet,
+} from '../components/mock-tests/mock-test-data.js';
 import {
   createMockTestDbAttemptStore,
   resolveDbSetQuestions,
@@ -159,6 +164,94 @@ function createQueryRecordingPrisma() {
   };
 }
 
+test('the public setup contains only counts and labels for the selected pool', async (t) => {
+  const { db, calls } = createQueryRecordingPrisma();
+  const app = Fastify();
+  t.after(() => app.close());
+  registerMockTestRoutes(app, null, db, db);
+  const response = await app.inject(
+    '/api/mock-tests/ssc-cgl/section-quantitative-aptitude',
+  );
+  assert.equal(response.statusCode, 200);
+  assert.doesNotMatch(
+    response.body,
+    /"questions"|"prompt"|"options"|"correctOptionId"|"explanation"|"q1"/,
+  );
+  const summary = response.json();
+  assert.equal(summary.questionCount, 3);
+  assert.deepEqual(summary.sections, [
+    {
+      sectionId: 'quantitative-aptitude',
+      label: 'Quantitative Aptitude',
+      setSlug: 'section-quantitative-aptitude',
+      questionCount: 3,
+    },
+  ]);
+  assert.deepEqual(summary.topicLabels, ['Algebra', 'Percentages']);
+  assert.deepEqual(calls.mockQuestionFindMany, [
+    {
+      where: {
+        id: { in: ['q1', 'q2', 'q3', 'q4'] },
+        section: 'quantitative-aptitude',
+      },
+      select: { id: true, section: true, topic: true },
+    },
+  ]);
+});
+
+test('only public successes can be cached, including when auth is unavailable', async (t) => {
+  const { db } = createQueryRecordingPrisma();
+  const app = Fastify();
+  t.after(() => app.close());
+  registerMockTestRoutes(app, null, db, db);
+  for (const path of ['', '/ssc-cgl', '/ssc-cgl/2024-tier-2-paper-1']) {
+    const response = await app.inject('/api/mock-tests' + path);
+    assert.equal(response.statusCode, 200);
+    assert.match(
+      response.headers['cache-control'] ?? '',
+      /^public, max-age=60$/,
+    );
+  }
+  for (const [path, code] of [
+    ['/missing', 404],
+    ['/attempts', 503],
+    ['/ssc-cgl/test/attempt', 503],
+  ] as const) {
+    const response = await app.inject('/api/mock-tests' + path);
+    assert.equal(response.statusCode, code);
+    assert.match(response.headers['cache-control'] ?? '', /no-store/);
+  }
+});
+
+test('the setup fetch revalidates public data after a minute without forwarding cookies', async (t) => {
+  const calls: unknown[] = [];
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (_url: string, init: RequestInit) => {
+      calls.push(init);
+      return Response.json({ questionCount: 5, sections: [], topicLabels: [] });
+    },
+  );
+  const { set } = await fetchMockTestSet('ssc-cgl', 'practice');
+  assert.equal(set?.questionCount, 5);
+  await fetchMockTestExamPage('ssc-cgl');
+  assert.deepEqual(calls, [
+    { next: { revalidate: 60, tags: ['mock-sets:all', 'mock-sets:ssc-cgl'] } },
+    {
+      next: { revalidate: 21600, tags: ['mock-sets:all', 'mock-sets:ssc-cgl'] },
+    },
+  ]);
+  const route = fs.readFileSync(
+    path.join(process.cwd(), 'app/api/revalidate-jobs/route.ts'),
+    'utf8',
+  );
+  assert.match(
+    route,
+    /if \(scope === 'mock-tests'\)\s*\{[\s\S]*?revalidateTag\(\s*examKey \? mockTestSetsTag\(examKey\) : ALL_MOCK_TEST_SETS_TAG,\s*\{ expire: 0 \},?\s*\)/,
+  );
+});
+
 test('getExamPage selects only id, section, and topic (omitting heavy prompt/options/explanation)', async () => {
   const { db, calls } = createQueryRecordingPrisma();
   const store = createMockTestDbAttemptStore(db);
@@ -271,7 +364,7 @@ test('public catalogue routes declare ISR revalidation without await connection(
   assert.match(practicePage, /\bconnection\s*\(/);
 
   // fetchMockTestCatalogue & fetchMockTestExamPage use 6-hour revalidation;
-  // fetchMockTestSet & proxyMockTestBackendRequest stay no-store.
+  // Only the public setup is briefly cached. The attempt proxy stays no-store.
   const catalogueFetchBlock = mockTestData.slice(
     mockTestData.indexOf('fetchMockTestCatalogue'),
     mockTestData.indexOf('fetchMockTestSet'),
@@ -284,8 +377,14 @@ test('public catalogue routes declare ISR revalidation without await connection(
 
   const practiceFetchBlock = mockTestData.slice(
     mockTestData.indexOf('fetchMockTestSet'),
+    mockTestData.indexOf('proxyMockTestBackendRequest'),
   );
-  assert.match(practiceFetchBlock, /cache:\s*['"]no-store['"]/);
+  assert.match(practiceFetchBlock, /fetchMockTestSet = cache\(/);
+  assert.match(practiceFetchBlock, /revalidate:\s*60/);
+  const proxyBlock = mockTestData.slice(
+    mockTestData.indexOf('proxyMockTestBackendRequest'),
+  );
+  assert.match(proxyBlock, /cache:\s*['"]no-store['"]/);
 
   // Revalidation query parser also handles mock-tests scope cleanly.
   assert.ok(typeof parsePaperRevalidationQuery === 'function');

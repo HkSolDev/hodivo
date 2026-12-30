@@ -196,7 +196,8 @@ test('5. Unknown or unauthorized attempt is rejected, and initial client payload
       '2024-tier-2-paper-1',
     );
     assert.ok(clientSet);
-    for (const q of clientSet.questions) {
+    assert.equal('questions' in clientSet, false);
+    for (const q of started.questions) {
       assert.equal('correctOptionId' in q, false);
       assert.equal('explanation' in q, false);
     }
@@ -1022,9 +1023,22 @@ test('seen questions come from the replica and only the owner of the attempt', a
   await importMockTestsV0(db);
   const reads: unknown[] = [];
   const answered = 'ssc-cgl-2024-t2-p1-q1';
+  const queries: Prisma.MockQuestionFindManyArgs[] = [];
+  let dropSelected = false;
+  const replica = db.$extends({
+    query: {
+      mockQuestion: {
+        findMany({ args, query }) {
+          queries.push(args);
+          if (dropSelected && !args.select) return Promise.resolve([]);
+          return query(args);
+        },
+      },
+    },
+  });
   const readDatabase = {
     mockTestSet: db.mockTestSet,
-    mockQuestion: db.mockQuestion,
+    mockQuestion: replica.mockQuestion,
     mockTestAttempt: {
       findMany: async (args: { where: unknown }) => {
         reads.push(args.where);
@@ -1033,20 +1047,66 @@ test('seen questions come from the replica and only the owner of the attempt', a
     },
   } as unknown as PrismaClient;
   const ownerToken = 'user:' + crypto.randomUUID();
-  const started = await createMockTestDbAttemptStore(db, {
+  const store = createMockTestDbAttemptStore(db, {
     readDatabase,
-  }).startAttempt({
+  });
+  const input = {
     examKey: 'ssc-cgl',
     setSlug: 'practice',
     ownerToken,
     setup: {
       sections: ['quantitative-aptitude'],
       count: 2,
-      time: 'none',
+      time: 'none' as const,
     },
-  });
+  };
+  const started = await store.startAttempt(input);
   assert.equal(started?.questionIds.includes(answered), false);
+  assert.ok(started);
+  assert.deepEqual(queries[0]?.select, { id: true, section: true });
+  assert.deepEqual(queries[0]?.where?.section, {
+    in: ['quantitative-aptitude'],
+  });
+  assert.equal(queries.length, 2);
+  assert.deepEqual(queries[1]?.where?.id, { in: started.questionIds });
+  assert.deepEqual(
+    started.questions.map((q) => q.id),
+    started.questionIds,
+  );
+  const resumed = await createMockTestDbAttemptStore(db).resumeAttempt({
+    examKey: 'ssc-cgl',
+    ownerToken,
+    attemptId: started.attemptId,
+  });
+  assert.deepEqual(resumed?.questions, started.questions);
   assert.deepEqual(reads, [{ ownerToken, set: { examKey: 'ssc-cgl' } }]);
+  dropSelected = true;
+  await assert.rejects(store.startAttempt(input), /Questions changed/);
+  assert.equal(await db.mockTestAttempt.count({ where: { ownerToken } }), 1);
+});
+
+test('concurrent review marks persist together in PostgreSQL', async (t) => {
+  const db = createTestPrisma();
+  t.after(() => db.$disconnect());
+  await importMockTestsV0(db);
+  const store = createMockTestDbAttemptStore(db);
+  const input = {
+    ownerToken: 'concurrent-marks',
+    examKey: 'ssc-cgl',
+    setSlug: 'section-quantitative-aptitude',
+  };
+  const start = await store.startAttempt(input);
+  assert.ok(start && start.questionIds.length >= 2);
+  const attempt = { ...input, attemptId: start.attemptId };
+  await Promise.all(
+    start.questionIds.map((questionId) =>
+      store.saveMark({ ...attempt, questionId, marked: true }),
+    ),
+  );
+  assert.deepEqual(
+    (await store.resumeAttempt(attempt))?.markedQuestionIds,
+    start.questionIds,
+  );
 });
 
 test('the worker writes and clears optional practice fields in PostgreSQL', async (t) => {

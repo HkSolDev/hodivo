@@ -431,6 +431,16 @@ test('Anti-leak: pre-submit payloads omit answerMatchMode, keys, and allowsMulti
         },
       ],
     },
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        mockTestAttempt: {
+          create: async ({ data }: { data: object }) => ({
+            id: 'attempt-1',
+            ...data,
+          }),
+        },
+        syncOutbox: { create: async () => ({ id: 'outbox-1' }) },
+      }),
   };
 
   const store = createMockTestDbAttemptStore(fakeDb as never);
@@ -439,7 +449,14 @@ test('Anti-leak: pre-submit payloads omit answerMatchMode, keys, and allowsMulti
     '2024-tier-2-paper-1',
   );
   assert.ok(clientSet);
-  const [clientOr, clientMsq] = clientSet.questions;
+  assert.equal('questions' in clientSet, false);
+  const attempt = await store.startAttempt({
+    examKey: clientSet.examKey,
+    setSlug: clientSet.setSlug,
+    ownerToken: 'user:test-user',
+  });
+  assert.ok(attempt);
+  const [clientOr, clientMsq] = attempt.questions;
   assert.equal('answerMatchMode' in clientOr, false);
   assert.equal('allowsMultiple' in clientOr, false);
   assert.equal('correctOptionId' in clientOr, false);

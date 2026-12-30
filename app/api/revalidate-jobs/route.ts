@@ -7,6 +7,10 @@ import {
 } from '@/components/jobs/catalogue-grid';
 import type { JobFilters } from '@/frontend/public-job-filters';
 import { isSafeJobId } from '@/components/jobs/job-sharing';
+import {
+  ALL_MOCK_TEST_SETS_TAG,
+  mockTestSetsTag,
+} from '@/components/mock-tests/mock-test-data';
 import { paperHubCacheTag } from '@/components/papers/papers-data';
 import {
   parseCorporateRevalidationQuery,
@@ -73,6 +77,13 @@ export async function POST(request: Request) {
     const examKey = params.get('examKey');
     if (scope === 'papers' && examKey) {
       revalidateTag(paperHubCacheTag(examKey), { expire: 0 });
+    }
+    if (scope === 'mock-tests') {
+      // Each paper also changes the exam's practice, section and topic pools.
+      revalidateTag(
+        examKey ? mockTestSetsTag(examKey) : ALL_MOCK_TEST_SETS_TAG,
+        { expire: 0 },
+      );
     }
     for (const path of paths) {
       revalidatePath(path);

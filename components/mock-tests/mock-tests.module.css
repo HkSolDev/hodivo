@@ -35,11 +35,16 @@
   margin: 0;
   font-size: 1.125rem;
   line-height: 1.35;
+  overflow-wrap: anywhere;
   letter-spacing: -0.015em;
   color: var(--ink);
 }
 
 .setTitleLink {
+  display: inline-flex;
+  align-items: center;
+  min-width: 3rem;
+  min-height: 3rem;
   color: inherit;
   text-decoration: none;
 }
@@ -71,12 +76,11 @@
 .startButton {
   width: auto;
   min-width: 9.5rem;
-  color: var(--on-accent);
+  min-height: 3rem;
 }
 
 .startButton:hover,
 .startButton:focus-visible {
-  color: var(--on-accent);
   text-decoration: none;
 }
 
@@ -96,6 +100,18 @@
   box-shadow: var(--glass-shadow);
   font-size: 0.8125rem;
   color: var(--ink-secondary);
+}
+
+.timerWarning {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.timeWarningNotice {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  border-left-color: var(--warning);
 }
 
 .questionStack {
@@ -144,11 +160,52 @@
   font-size: 0.75rem;
 }
 
+.questionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.markButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.markButton:hover {
+  background: var(--soft);
+  border-color: var(--control-line);
+  color: var(--ink);
+}
+
+.markButton[aria-pressed='true'] {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
 .clearButton {
   background: transparent;
   border: 0;
-  padding: var(--space-1) var(--space-2);
-  min-height: 2rem;
+  padding: var(--space-2) var(--space-3);
+  min-width: 3rem;
+  min-height: 3rem;
   border-radius: var(--small-radius);
   color: var(--muted);
   font-size: 0.75rem;
@@ -264,7 +321,7 @@
   align-items: flex-start;
   gap: var(--space-3);
   width: 100%;
-  min-height: var(--target);
+  min-height: 3rem;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--small-radius);
@@ -661,4 +718,123 @@
   .summaryGrid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Overview uses the same surfaces and controls as the practice cards. */
+.previewNotice {
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--control-line);
+  border-radius: var(--small-radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.primaryAction {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.secondaryAction:hover {
+  background: var(--soft);
+}
+
+.primaryAction:hover {
+  color: var(--on-accent);
+}
+
+.actionRow a:focus-visible,
+.questionCard button:focus-visible,
+.submitBar button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.setActions a,
+.topicCard a,
+.optionButton,
+.pagerRow button,
+.reviewControls button,
+.submitBar button,
+.submitBar a {
+  min-height: 3rem;
+}
+
+.optionButton:active:not(:disabled),
+.markButton:active,
+.clearButton:active,
+.secondaryAction:active {
+  background: var(--soft-hover);
+}
+
+.primaryAction:active {
+  background: var(--accent-hover);
+}
+
+@media (max-width: 759px) {
+  .previewNotice {
+    padding: var(--space-4);
+  }
+
+  .actionRow a {
+    width: 100%;
+  }
+}
+
+.history {
+  max-width: 52rem;
+}
+
+.historyList {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.historyList li {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+}
+
+.historyList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.historyList a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.inlineLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 3rem;
+  min-height: 3rem;
 }

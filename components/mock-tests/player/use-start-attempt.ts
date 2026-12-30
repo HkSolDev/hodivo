@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { postAttempt } from './attempt-request';
 import type { AttemptState } from './use-attempt-state';
 import type {
   ClientMockTestSet,
@@ -5,10 +7,12 @@ import type {
 } from '../../../src/lib/mock-tests';
 import {
   fitPracticeSetup,
+  type MistakeSetup,
   type PracticeSetup,
 } from '../../../src/lib/mock-practice';
 import type { SectionChoice } from '../setup/setup-choices';
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
+import { clearStoredQuestionMs } from './question-time';
 
 export function useStartAttempt(
   set: ClientMockTestSet,
@@ -23,6 +27,7 @@ export function useStartAttempt(
     setAttemptQuestions,
     setCurrentIndex,
     setAnswers,
+    setMarkedIds,
     setNatDrafts,
     setConfirmingSkip,
     setError,
@@ -36,11 +41,15 @@ export function useStartAttempt(
     setServerDeadlineMs,
     setClockOffsetMs,
     setNowMs,
+    questionTimeRef,
     autoSubmittedRef,
     setIsRetryAttempt,
     setAttemptTitle,
     setPracticeSetup,
   } = state;
+
+  // A retry shrinks the session, so the chosen size is kept apart from it.
+  const mistakeCount = useRef<MistakeSetup['count']>(10);
 
   const startFreshAttempt = (
     questionIds: string[],
@@ -55,11 +64,14 @@ export function useStartAttempt(
   ) => {
     autoSubmittedRef.current = false;
     clearAllNatTimers();
+    if (attemptId) clearStoredQuestionMs(attemptId);
+    questionTimeRef.current.reset();
     setAttemptId(nextAttemptId);
     if (options?.title) setAttemptTitle(options.title);
     setActiveIds(questionIds);
     setCurrentIndex(0);
     setAnswers({});
+    setMarkedIds([]);
     setNatDrafts({});
     setConfirmingSkip(false);
     setResult(null);
@@ -91,25 +103,16 @@ export function useStartAttempt(
     setStarting(true);
     setRetryError(null);
     try {
-      const response = await fetch(
-        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/retry`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ priorAttemptId: priorId }),
-        },
-      );
-      if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? 'Could not start retry attempt.');
-      }
-      const data = (await response.json()) as {
+      const data = await postAttempt<{
         attemptId: string;
         questionIds: string[];
         title?: string;
-      };
+      }>(
+        set,
+        'retry',
+        { priorAttemptId: priorId },
+        'Could not start retry attempt.',
+      );
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: true,
         title: data.title,
@@ -125,29 +128,13 @@ export function useStartAttempt(
   };
 
   // No setup means a full paper: the server takes the start without a body.
-  const handlePracticeAgain = async (setup?: PracticeSetup) => {
+  const handlePracticeAgain = async (setup?: PracticeSetup | MistakeSetup) => {
     if (startingRef.current) return;
     startingRef.current = true;
     setStarting(true);
     setRetryError(null);
     try {
-      const response = await fetch(
-        `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/start`,
-        {
-          method: 'POST',
-          ...(setup && {
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(setup),
-          }),
-        },
-      );
-      if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? 'Could not start a new practice set.');
-      }
-      const data = (await response.json()) as {
+      const data = await postAttempt<{
         attemptId: string;
         questionIds: string[];
         questions: ClientMockQuestion[];
@@ -155,8 +142,9 @@ export function useStartAttempt(
         deadlineAtMs?: number | null;
         serverNowMs?: number;
         title?: string;
-      };
-      if (setup) setPracticeSetup(setup);
+      }>(set, 'start', setup, 'Could not start a new practice set.');
+      if (setup && 'sections' in setup) setPracticeSetup(setup);
+      if (setup && 'mistakes' in setup) mistakeCount.current = setup.count;
       setAttemptQuestions(data.questions);
       startFreshAttempt(data.questionIds, data.attemptId, {
         isRetry: false,
@@ -178,8 +166,14 @@ export function useStartAttempt(
   };
 
   // Results restart with the same choices; full papers have none.
-  const handleRestart = () =>
-    handlePracticeAgain(
+  const handleRestart = () => {
+    // The server caps the count to the mistakes still open.
+    if (set.kind === 'mistakes')
+      return handlePracticeAgain({
+        mistakes: true,
+        count: mistakeCount.current,
+      });
+    return handlePracticeAgain(
       set.kind !== 'source-paper' && state.practiceSetup
         ? fitPracticeSetup(
             state.practiceSetup,
@@ -188,6 +182,7 @@ export function useStartAttempt(
           )
         : undefined,
     );
+  };
 
   return { handleRetryMissed, handlePracticeAgain, handleRestart };
 }

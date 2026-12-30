@@ -19,11 +19,17 @@ export function SubmitBar({
   const { confirmingSkip, submitting, isTimedMode } = state;
 
   const { remainingMs, markingLabel } = timer;
-  const { blankCount, invalidNatCount, answeredCount, activeQuestions } =
-    questions;
+  const {
+    blankCount,
+    markedCount,
+    invalidNatCount,
+    answeredCount,
+    activeQuestions,
+  } = questions;
+  const needsConfirm = blankCount > 0 || invalidNatCount > 0 || markedCount > 0;
   return (
     <>
-      {confirmingSkip && (blankCount > 0 || invalidNatCount > 0) ? (
+      {confirmingSkip && needsConfirm ? (
         <p className="notice" role="status">
           {invalidNatCount > 0 ? (
             <>
@@ -41,9 +47,19 @@ export function SubmitBar({
             <>
               <strong>
                 {blankCount}{' '}
-                {blankCount === 1 ? 'question is' : 'questions are'} blank
+                {blankCount === 1 ? 'question is' : 'questions are'} unanswered
               </strong>{' '}
               and will be counted as skipped.{' '}
+            </>
+          ) : null}
+          {markedCount > 0 ? (
+            <>
+              <strong>
+                {markedCount}{' '}
+                {markedCount === 1 ? 'question is' : 'questions are'} marked for
+                review
+              </strong>
+              .{' '}
             </>
           ) : null}
           Click <strong>Confirm &amp; submit</strong> to finish, or use the
@@ -53,7 +69,8 @@ export function SubmitBar({
       <div className={`${styles.submitBar} ${styles.practiceSubmitBar}`}>
         {paletteButton}
         <span className="small muted">
-          {answeredCount} of {activeQuestions.length} answered ·{' '}
+          {answeredCount} of {activeQuestions.length} answered
+          {markedCount > 0 ? ` · ${markedCount} marked` : ''} ·{' '}
           {isTimedMode
             ? `${markingLabel ? `Timed (${markingLabel})` : 'Timed practice'}${remainingMs !== null ? ` · ${formatCountdown(remainingMs)}` : ''}`
             : 'Untimed practice'}
@@ -66,9 +83,9 @@ export function SubmitBar({
           <span>
             {submitting
               ? 'Checking answers…'
-              : confirmingSkip && (blankCount > 0 || invalidNatCount > 0)
+              : confirmingSkip && needsConfirm
                 ? 'Confirm & submit'
-                : 'Submit answers'}
+                : 'Review & submit'}
           </span>
           <span aria-hidden="true">→</span>
         </button>

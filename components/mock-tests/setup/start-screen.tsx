@@ -1,6 +1,13 @@
 import React from 'react';
-import type { ClientMockTestSet } from '../../../src/lib/mock-tests';
-import type { PracticeSetup } from '../../../src/lib/mock-practice';
+import type {
+  ClientMockTestSet,
+  MockTestSetSummary,
+} from '../../../src/lib/mock-tests';
+import type {
+  MistakeSetup,
+  PracticeSetup,
+} from '../../../src/lib/mock-practice';
+import { MistakesStartForm } from './mistakes-start-form';
 import { PracticeSetupForm } from './practice-setup-form';
 import type { SectionChoice } from './setup-choices';
 
@@ -12,28 +19,44 @@ export function StartScreen({
   error,
   onStart,
 }: {
-  set: ClientMockTestSet;
+  set: ClientMockTestSet | MockTestSetSummary;
   sections: readonly SectionChoice[];
   isTimedMode: boolean;
   starting: boolean;
   error: string | null;
-  onStart: (setup?: PracticeSetup) => void;
+  onStart: (setup?: PracticeSetup | MistakeSetup) => void;
 }) {
+  if (set.kind === 'mistakes') {
+    return (
+      <section>
+        <h1>{set.title}</h1>
+        <MistakesStartForm
+          total={set.questionCount}
+          starting={starting}
+          error={error}
+          onStart={onStart}
+        />
+      </section>
+    );
+  }
   if (set.kind !== 'source-paper') {
-    const own = set.questions[0]?.sectionId;
+    const sectionId =
+      'sections' in set
+        ? set.sections[0]?.sectionId
+        : set.questions[0]?.sectionId;
+    const topicLabel =
+      'topicLabels' in set ? set.topicLabels[0] : set.questions[0]?.topicLabel;
     return (
       <section>
         <h1>{set.title}</h1>
         <PracticeSetupForm
           sections={sections}
           initialSections={
-            set.kind === 'practice' || !own
+            set.kind === 'practice' || !sectionId
               ? sections.map((s) => s.sectionId)
-              : [own]
+              : [sectionId]
           }
-          fixedLabel={
-            set.kind === 'topic' ? set.questions[0]?.topicLabel : undefined
-          }
+          fixedLabel={set.kind === 'topic' ? topicLabel : undefined}
           paceSeconds={set.paceSeconds ?? null}
           starting={starting}
           error={error}
@@ -51,7 +74,7 @@ export function StartScreen({
       </p>
       <button
         type="button"
-        className="button button-primary"
+        className="button button-primary button-auto"
         disabled={starting}
         onClick={() => onStart()}
       >

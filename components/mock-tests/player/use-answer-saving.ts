@@ -19,18 +19,21 @@ type Change = {
 export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
   const {
     attemptId,
+    activeIds,
     setAnswers,
+    setMarkedIds,
     setNatDrafts,
     setConfirmingSkip,
     setSaveStatus,
     result,
-    setClockOffsetMs,
     pendingSaveRef,
     natDebounceTimersRef,
     pendingNatPersistsRef,
+    questionTimeRef,
   } = state;
 
   const changes = useRef(new Map<string, Change>()).current;
+  const pendingMarkRef = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
     const timers = natDebounceTimersRef.current;
@@ -65,33 +68,43 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
     );
   };
 
-  const persistAnswer = (questionId: string, optionId: MockTestAnswer) => {
+  const enqueueChange = (
+    key: string,
+    action: 'answer' | 'mark',
+    body: Record<string, unknown>,
+  ) => {
     if (!attemptId) return;
-    const change = markChanged(questionId);
-    const current = () => changes.get(questionId) === change;
+    // A slow review mark must not queue answers past a section deadline.
+    const queue = action === 'mark' ? pendingMarkRef : pendingSaveRef;
+    const change = markChanged(key);
+    const current = () => changes.get(key) === change;
     const enqueue = (failures: number) => {
       const savePromise = (async (): Promise<boolean> => {
-        await pendingSaveRef.current;
+        await queue.current;
         if (!current() && !change.left) return false;
         let status: number | undefined;
         try {
+          const questionSeconds = questionTimeRef.current.snapshot(
+            new Set(activeIds),
+          );
           const response = await fetch(
-            `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/answer`,
+            `/mock-tests/${encodeURIComponent(set.examKey)}/${encodeURIComponent(set.setSlug)}/${action}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ attemptId, questionId, optionId }),
+              body: JSON.stringify({
+                attemptId,
+                ...body,
+                ...(Object.keys(questionSeconds).length > 0
+                  ? { questionSeconds }
+                  : {}),
+              }),
             },
           );
-          const data = (await response.json().catch(() => ({}))) as {
-            serverNowMs?: number;
-          };
+          // Save timestamps predate the write. Keep the clock from start or resume.
           if (!current()) return false;
-          if (typeof data.serverNowMs === 'number') {
-            setClockOffsetMs(data.serverNowMs - Date.now());
-          }
           if (response.ok) {
-            changes.delete(questionId);
+            changes.delete(key);
             showStatus();
             return true;
           }
@@ -106,13 +119,28 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
           change.timer = setTimeout(() => enqueue(failures + 1), delay);
         return false;
       })();
-      pendingSaveRef.current = savePromise;
+      queue.current = savePromise;
       void savePromise.finally(() => {
-        if (pendingSaveRef.current === savePromise)
-          pendingSaveRef.current = null;
+        if (queue.current === savePromise) queue.current = null;
       });
     };
     enqueue(0);
+  };
+
+  const persistAnswer = (questionId: string, optionId: MockTestAnswer) => {
+    enqueueChange(`answer:${questionId}`, 'answer', { questionId, optionId });
+  };
+
+  const toggleMark = (questionId: string, marked: boolean) => {
+    setMarkedIds((prev) =>
+      marked
+        ? prev.includes(questionId)
+          ? prev
+          : [...prev, questionId]
+        : prev.filter((id) => id !== questionId),
+    );
+    setConfirmingSkip(false);
+    enqueueChange(`mark:${questionId}`, 'mark', { questionId, marked });
   };
 
   const clearNatTimer = (questionId: string) => {
@@ -131,7 +159,7 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
 
   const scheduleNatPersist = (questionId: string, value: string | null) => {
     clearNatTimer(questionId);
-    markChanged(questionId);
+    markChanged(`answer:${questionId}`);
     pendingNatPersistsRef.current.set(questionId, value);
     natDebounceTimersRef.current[questionId] = setTimeout(() => {
       delete natDebounceTimersRef.current[questionId];
@@ -154,7 +182,7 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
       scheduleNatPersist(questionId, normalized);
       return;
     }
-    markChanged(questionId, true);
+    markChanged(`answer:${questionId}`, true);
     // Partial or invalid draft: cancel any queued save and avoid HTTP 400.
     clearNatTimer(questionId);
     pendingNatPersistsRef.current.delete(questionId);
@@ -178,7 +206,9 @@ export function useAnswerSaving(set: ClientMockTestSet, state: AttemptState) {
   };
 
   return {
+    pendingMarkRef,
     persistAnswer,
+    toggleMark,
     clearAllNatTimers,
     handleNatChange,
     selectOption,

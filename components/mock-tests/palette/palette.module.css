@@ -9,34 +9,76 @@
   display: none;
 }
 .trigger {
-  min-height: 2.75rem;
+  min-height: 3rem;
   white-space: nowrap;
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
   gap: var(--space-2);
   align-items: start;
 }
 .number {
-  min-height: 2.75rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 3rem;
+  min-height: 3rem;
   padding: 0.25rem;
   border: 1px solid var(--line);
   border-radius: var(--small-radius);
   background: var(--surface);
   color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+.indicators {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+.check {
+  font-weight: 700;
+}
+.flag {
+  display: block;
+  flex: none;
 }
 .number[data-answered] {
   border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+.number[data-marked] {
+  border: 1.5px dashed var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+/* Combine an inner accent ring with the flag and check so answered+marked stays distinct. */
+.number[data-answered][data-marked] {
+  border: 1.5px solid var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.number[data-answered][data-marked] .check {
   color: var(--accent);
 }
 .number[aria-current='step'] {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  border-width: 3px;
+  border-color: var(--accent);
 }
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-block: var(--space-3);
 }
@@ -44,12 +86,16 @@
 .sidebar > button,
 .title button,
 .trigger {
-  padding: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--small-radius);
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
+}
+.title button {
+  min-width: 3rem;
 }
 .filters button[aria-pressed='true'] {
   border-color: var(--accent);
@@ -58,7 +104,7 @@
 .scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 3px;
+  padding: 4px;
   min-height: 0;
 }
 .dialog {
@@ -98,7 +144,7 @@
     border-radius: var(--radius) 0 0 var(--radius);
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (min-height: 480px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) 300px;
     align-items: start;
@@ -116,4 +162,21 @@
   .trigger {
     display: none;
   }
+}
+
+.number:focus-visible,
+.filters button:focus-visible,
+.sidebar > button:focus-visible,
+.title button:focus-visible,
+.trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.number:active,
+.filters button:active,
+.sidebar > button:active,
+.title button:active,
+.trigger:active {
+  background: var(--soft);
 }

@@ -1,9 +1,13 @@
 'use client';
 
 import React from 'react';
+import { useSearchParams } from 'next/navigation';
 import styles from './palette/palette.module.css';
 import { PaletteTrigger, QuestionPalette } from './palette/question-palette';
-import type { ClientMockTestSet } from '../../src/lib/mock-tests';
+import type {
+  ClientMockTestSet,
+  MockTestSetSummary,
+} from '../../src/lib/mock-tests';
 import { useAttemptState } from './player/use-attempt-state';
 import { useResumeAttempt } from './player/use-resume-attempt';
 import { useAttemptTimer } from './player/use-attempt-timer';
@@ -25,22 +29,31 @@ export {
 } from './results/results-view';
 
 export function MockTestPractice({
-  set,
+  set: summary,
   initialAttemptId,
   examSections,
 }: {
-  set: ClientMockTestSet;
+  set: ClientMockTestSet | MockTestSetSummary;
   initialAttemptId?: string | null;
   examSections?: readonly SectionChoice[];
 }) {
+  const set = 'questions' in summary ? summary : { ...summary, questions: [] };
   const dialog = React.useRef<HTMLDialogElement>(null);
-  const state = useAttemptState(set, initialAttemptId);
-  useResumeAttempt(set, state, initialAttemptId);
+  // Back restores the first render's props, so the address is checked too.
+  // Read once: starting an attempt rewrites the address while mounted.
+  const searchParams = useSearchParams();
+  const [resumeId] = React.useState(
+    () => searchParams?.get('attemptId') || initialAttemptId || null,
+  );
+  const state = useAttemptState(set, resumeId);
+  useResumeAttempt(set, state, resumeId);
   const timer = useAttemptTimer(set, state);
   const questions = useQuestions(set, state, timer.activeGroup);
   const saving = useAnswerSaving(set, state);
   const handleSubmit = useSubmitAttempt(set, state, questions, saving, timer);
-  const sections = examSections ?? sectionsOf(set.questions);
+  const ownSections =
+    'sections' in summary ? summary.sections : sectionsOf(summary.questions);
+  const sections = examSections ?? ownSections;
   const { handleRetryMissed, handlePracticeAgain, handleRestart } =
     useStartAttempt(set, state, saving.clearAllNatTimers, sections);
   const { result, attemptQuestions, isTimedMode, starting, retryError } = state;
@@ -61,6 +74,7 @@ export function MockTestPractice({
       <MockTestResultsView
         set={attemptQuestions ? { ...set, questions: attemptQuestions } : set}
         result={result}
+        attemptId={state.attemptId}
         resultHeadingRef={state.resultHeadingRef}
         missedFirst={state.missedFirst}
         retryError={retryError}
@@ -75,7 +89,7 @@ export function MockTestPractice({
   if (!state.attemptId) {
     return (
       <StartScreen
-        set={set}
+        set={summary}
         sections={sections}
         isTimedMode={isTimedMode}
         starting={starting}
@@ -129,6 +143,7 @@ export function MockTestPractice({
           items={activeQuestions.map((question, index) => ({
             number: index + 1,
             answered: questions.isQuestionAnswered(question),
+            marked: questions.isQuestionMarked(question),
           }))}
           onSelect={(number) => questions.jumpToQuestion(number - 1)}
         />

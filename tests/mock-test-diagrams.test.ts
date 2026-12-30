@@ -426,10 +426,17 @@ test('DB store and Fastify routes preserve question & option diagrams, strip ans
     >[0],
   );
 
-  // 1. getSetForClient
+  // The overview has labels. Only a started attempt carries diagrams.
   const clientSet = await store.getSetForClient('gate-ee', '2020');
   assert.ok(clientSet);
-  const clientQ = clientSet.questions[0]!;
+  assert.equal('questions' in clientSet, false);
+  const attempt = await store.startAttempt({
+    examKey: 'gate-ee',
+    setSlug: '2020',
+    ownerToken: 'diagram-owner',
+  });
+  assert.ok(attempt);
+  const clientQ = attempt.questions[0]!;
   assert.equal(
     clientQ.diagramUrl,
     'https://files.hodivo.app/mock-tests/gate-ee-2020-q12.png',

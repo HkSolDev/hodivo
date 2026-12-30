@@ -118,15 +118,21 @@ test('1. Single-paper import is idempotent and full 17-paper import yields SSC C
     assert.equal(rrbSet.isTimed, false);
     assert.equal(rrbSet.overallDurationSeconds, null);
     assert.equal(rrbSet.questionCount, 98);
-    assert.equal(rrbSet.questions[0].sourceQuestionNumber, 1);
-    assert.equal(rrbSet.questions[0].sectionId, 'mathematics');
-    assert.equal(rrbSet.questions[0].topicId, 'average');
+    const rrbAttempt = await store.startAttempt({
+      examKey: rrbSet.examKey,
+      setSlug: rrbSet.setSlug,
+      ownerToken: 'qb-owner-rrb',
+    });
+    assert.ok(rrbAttempt);
+    assert.equal(rrbAttempt.questions[0].sourceQuestionNumber, 1);
+    assert.equal(rrbAttempt.questions[0].sectionId, 'mathematics');
+    assert.equal(rrbAttempt.questions[0].topicId, 'average');
     assert.equal(
-      rrbSet.questions.some((q) => q.sourceQuestionNumber === 41),
+      rrbAttempt.questions.some((q) => q.sourceQuestionNumber === 41),
       false,
     );
     assert.equal(
-      rrbSet.questions.some((q) => q.sourceQuestionNumber === 84),
+      rrbAttempt.questions.some((q) => q.sourceQuestionNumber === 84),
       false,
     );
 
@@ -198,7 +204,13 @@ test('1. Single-paper import is idempotent and full 17-paper import yields SSC C
     assert.ok(epfo2025Set);
     assert.equal(epfo2025Set.isTimed, false);
     assert.equal(epfo2025Set.questionCount, 120);
-    const q2 = epfo2025Set.questions.find((q) => q.sourceQuestionNumber === 2);
+    const epfoAttempt = await store.startAttempt({
+      examKey: epfo2025Set.examKey,
+      setSlug: epfo2025Set.setSlug,
+      ownerToken: 'qb-owner-epfo-2025',
+    });
+    assert.ok(epfoAttempt);
+    const q2 = epfoAttempt.questions.find((q) => q.sourceQuestionNumber === 2);
     assert.ok(q2?.prompt.includes('Africa'));
 
     // UPSC EPFO section & topic parity across all 3 papers.

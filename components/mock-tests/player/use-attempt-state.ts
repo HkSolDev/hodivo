@@ -7,6 +7,7 @@ import type {
 import type { PracticeSetup } from '../../../src/lib/mock-practice';
 import type { TimedGroupWindow } from '../../../src/lib/mock-test-rules';
 import type { MockTestDisplayResult } from '../results/results-view';
+import { createQuestionTimeTracker } from './question-time';
 
 export function useAttemptState(
   set: ClientMockTestSet,
@@ -25,6 +26,7 @@ export function useAttemptState(
   const [resumeError, setResumeError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, MockTestAnswer>>({});
+  const [markedIds, setMarkedIds] = useState<string[]>([]);
   const [natDrafts, setNatDrafts] = useState<Record<string, string>>({});
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -48,6 +50,7 @@ export function useAttemptState(
     Record<string, ReturnType<typeof setTimeout>>
   >({});
   const pendingNatPersistsRef = useRef<Map<string, string | null>>(new Map());
+  const questionTimeRef = useRef(createQuestionTimeTracker());
   const autoSubmittedRef = useRef(false);
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -75,6 +78,8 @@ export function useAttemptState(
     setCurrentIndex,
     answers,
     setAnswers,
+    markedIds,
+    setMarkedIds,
     natDrafts,
     setNatDrafts,
     confirmingSkip,
@@ -105,6 +110,7 @@ export function useAttemptState(
     pendingSaveRef,
     natDebounceTimersRef,
     pendingNatPersistsRef,
+    questionTimeRef,
     autoSubmittedRef,
     questionHeadingRef,
     resultHeadingRef,

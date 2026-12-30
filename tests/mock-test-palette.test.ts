@@ -64,3 +64,20 @@ test('no palette button can submit the answers form', () => {
   assert.ok(buttons.length > items.length);
   for (const button of buttons) assert.match(button, /type="button"/);
 });
+
+test('drawer and sidebar use the same viewport boundary', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(
+    'components/mock-tests/palette/palette.module.css',
+    'utf8',
+  );
+  const component = await readFile(
+    'components/mock-tests/palette/question-palette.tsx',
+    'utf8',
+  );
+  const sidebarBoundary = css.match(
+    /@media (\(min-width: 1024px\) and \(min-height: 480px\))/,
+  )?.[1];
+  assert.ok(sidebarBoundary);
+  assert.ok(component.includes(`'${sidebarBoundary}'`));
+});

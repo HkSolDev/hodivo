@@ -3,14 +3,19 @@ import styles from '../mock-tests.module.css';
 import { formatMarks } from './format-marks';
 import type { MockTestDisplayResult } from './results-view';
 
-export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
-  const hasMarks =
+export function hasMarks(result: MockTestDisplayResult): boolean {
+  return (
     typeof result.overallMarksScaled === 'number' &&
     typeof result.maxMarksScaled === 'number' &&
-    typeof result.markingScale === 'number';
+    typeof result.markingScale === 'number'
+  );
+}
+
+export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
+  const marked = hasMarks(result);
   return (
     <>
-      {hasMarks ? (
+      {marked ? (
         <div
           className={styles.questionCard}
           style={{ marginBottom: 'var(--space-4)' }}
@@ -48,7 +53,7 @@ export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
         </div>
       </div>
 
-      {hasMarks && result.sectionScores && result.sectionScores.length > 0 ? (
+      {marked && result.sectionScores && result.sectionScores.length > 0 ? (
         <div
           className={styles.questionStack}
           style={{ marginBottom: 'var(--space-4)' }}
@@ -76,7 +81,7 @@ export function ScoreSummary({ result }: { result: MockTestDisplayResult }) {
         </div>
       ) : null}
 
-      {!hasMarks ? (
+      {!marked ? (
         <p className="notice">
           Only correct, incorrect, and skipped counts are shown for section and
           topic practice.

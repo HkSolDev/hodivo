@@ -94,7 +94,7 @@ export default async function MockTestsCataloguePage() {
             <div className={styles.setActions}>
               <Link
                 href={`/mock-tests/${exam.examKey}`}
-                className={`button button-primary ${styles.startButton}`}
+                className={`button button-secondary ${styles.startButton}`}
               >
                 <span>Open {exam.examName}</span>
                 <span aria-hidden="true">→</span>

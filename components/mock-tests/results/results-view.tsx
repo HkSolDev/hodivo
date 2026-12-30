@@ -7,6 +7,8 @@ import type {
 } from '../../../src/lib/mock-tests';
 import type { SectionScoreSummary } from '../../../src/lib/mock-test-rules';
 import { ScoreSummary } from './score-summary';
+import { sectionAccuracy } from '../../../src/lib/mock-practice';
+import { SectionAccuracyList } from './section-accuracy';
 import { ReviewCard } from './review-card';
 
 export interface ScoredDisplayFields {
@@ -24,6 +26,7 @@ export type MockTestDisplayResult = MockTestGradeResult & ScoredDisplayFields;
 export function MockTestResultsView({
   set,
   result,
+  attemptId = null,
   resultHeadingRef,
   missedFirst = true,
   retryError = null,
@@ -34,6 +37,7 @@ export function MockTestResultsView({
 }: {
   set: ClientMockTestSet;
   result: MockTestDisplayResult;
+  attemptId?: string | null;
   resultHeadingRef?: React.RefObject<HTMLHeadingElement | null>;
   missedFirst?: boolean;
   retryError?: string | null;
@@ -73,6 +77,11 @@ export function MockTestResultsView({
           {retryError}
         </p>
       ) : null}
+      <SectionAccuracyList
+        examKey={set.examKey}
+        rows={result.sectionCounts ?? sectionAccuracy(result.review)}
+        attemptId={attemptId}
+      />
 
       <div className={styles.reviewControls}>
         {showOrderToggle && onChangeMissedFirst ? (
@@ -120,6 +129,12 @@ export function MockTestResultsView({
             item={item}
             question={questionById.get(item.id)}
             markingScale={result.markingScale}
+            timeSeconds={
+              result.questionSeconds &&
+              Object.hasOwn(result.questionSeconds, item.id)
+                ? result.questionSeconds[item.id]
+                : undefined
+            }
           />
         ))}
       </div>

@@ -46,24 +46,26 @@ function player(
   const cleanups: (() => void)[] = [];
   const calls: number[] = [];
   const answers: string[] = [];
-  t.mock.method(
-    globalThis,
-    'fetch',
-    async (_url: string, init: RequestInit) => {
-      calls.push(Date.now());
-      if (init.body) answers.push(JSON.parse(String(init.body)).optionId);
-      return Response.json(
-        {
-          attemptId: 'id',
-          questionIds: ['q'],
-          questions: [{ id: 'q' }],
-          deadlineAtMs: null,
-          isRetry: false,
-        },
-        { status: (await statuses.shift()) ?? 200 },
-      );
-    },
-  );
+  const marks: boolean[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    calls.push(Date.now());
+    if (init.body) {
+      const body = JSON.parse(String(init.body));
+      if (url.endsWith('/mark')) marks.push(body.marked);
+      if (url.endsWith('/answer')) answers.push(body.optionId);
+    }
+    return Response.json(
+      {
+        attemptId: 'id',
+        questionIds: ['q'],
+        questions: [{ id: 'q' }],
+        deadlineAtMs: null,
+        isRetry: false,
+        serverNowMs: Date.now(),
+      },
+      { status: (await statuses.shift()) ?? 200 },
+    );
+  });
   t.mock.method(React, 'useEffect', (effect: React.EffectCallback) => {
     const cleanup = effect();
     if (cleanup) cleanups.push(cleanup);
@@ -76,7 +78,7 @@ function player(
   renderToStaticMarkup(createElement(Probe));
   const unmount = () => cleanups.splice(0).forEach((cleanup) => cleanup());
   t.after(unmount);
-  return { calls, answers, unmount };
+  return { calls, answers, marks, unmount };
 }
 
 test('start uses the question snapshot returned by the server', async (t) => {
@@ -163,6 +165,102 @@ test('untimed practice resumes without a retry banner', async (t) => {
   await setImmediate();
   assert.deepEqual(retry.mock.calls[0]?.arguments, [false]);
 });
+
+test('late mark and answer responses cannot rewind the attempt clock', async (t) => {
+  const slow = Promise.withResolvers<number>();
+  let offset = 1_000;
+  let saving!: ReturnType<typeof useAnswerSaving>;
+  player(t, [slow.promise, 200], (state) => {
+    state.clockOffsetMs = offset;
+    state.setClockOffsetMs = (next) => {
+      offset = typeof next === 'function' ? next(offset) : next;
+    };
+    saving = useAnswerSaving(set, state);
+  });
+  saving.toggleMark('q', true);
+  await setImmediate();
+  t.mock.timers.tick(60_000);
+  slow.resolve(200);
+  await setImmediate();
+  assert.equal(Date.now() + offset, 61_000);
+  saving.selectOption('q', 'a');
+  await setImmediate();
+  assert.equal(Date.now() + offset, 61_000);
+});
+
+test('a slow mark delays other marks but not answers before a section locks', async (t) => {
+  const slow = Promise.withResolvers<number>();
+  let saving!: ReturnType<typeof useAnswerSaving>;
+  const { answers, marks } = player(t, [slow.promise, 200, 200], (state) => {
+    saving = useAnswerSaving(set, state);
+  });
+  saving.toggleMark('q1', true);
+  await setImmediate();
+  saving.toggleMark('q2', true);
+  saving.selectOption('q2', 'b');
+  await setImmediate();
+  assert.deepEqual(answers, ['b']);
+  assert.deepEqual(marks, [true]);
+  slow.resolve(200);
+  await setImmediate();
+  assert.deepEqual(marks, [true, true]);
+});
+
+test('a failed mark cannot retry after the student removes it', async (t) => {
+  const slow = Promise.withResolvers<number>();
+  let saving!: ReturnType<typeof useAnswerSaving>;
+  const { marks } = player(t, [slow.promise, 200], (state) => {
+    saving = useAnswerSaving(set, state);
+  });
+  saving.toggleMark('q', true);
+  await setImmediate();
+  saving.toggleMark('q', false);
+  slow.resolve(503);
+  await setImmediate();
+  t.mock.timers.tick(60_000);
+  await setImmediate();
+  assert.deepEqual(marks, [true, false]);
+});
+
+for (const deadline of [0, 2_000, null]) {
+  const automatic = deadline === 0;
+  const mode = automatic ? 'automatic' : deadline ? 'confirmed' : 'untimed';
+  test(`${mode} submission waits for marks within the available time`, async (t) => {
+    const slow = Promise.withResolvers<boolean>();
+    const confirm = t.mock.fn();
+    let submit!: ReturnType<typeof useSubmitAttempt>;
+    const { calls } = player(t, [400], (state) => {
+      state.isTimedMode = deadline !== null;
+      state.serverDeadlineMs = deadline;
+      state.markedIds = state.activeIds;
+      state.confirmingSkip = !automatic;
+      state.setSubmitting = t.mock.fn();
+      state.setError = t.mock.fn();
+      state.setConfirmingSkip = confirm;
+      const saving = useAnswerSaving(set, state);
+      saving.pendingMarkRef.current = slow.promise;
+      submit = useSubmitAttempt(
+        set,
+        state,
+        useQuestions(set, state, null),
+        saving,
+        useAttemptTimer(set, state),
+      );
+    });
+    if (!automatic)
+      void submit({ preventDefault() {} } as React.FormEvent<HTMLFormElement>);
+    t.mock.timers.tick(deadline ?? 0);
+    await setImmediate();
+    assert.deepEqual(calls, []);
+    t.mock.timers.tick(1_500);
+    await setImmediate();
+    assert.equal(calls.length, deadline === null ? 0 : 1);
+    assert.ok(confirm.mock.calls.every(({ arguments: [value] }) => !value));
+    slow.resolve(true);
+    await setImmediate();
+    assert.equal(calls.length, 1);
+  });
+}
 
 test('automatic submission backs off after a failure and stops on permanent rejection', async (t) => {
   const { calls } = player(t, [503, 503, 503, 503, 400], (state) => {

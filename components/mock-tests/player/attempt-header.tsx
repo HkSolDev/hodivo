@@ -3,7 +3,10 @@ import { SaveStatus } from './save-status';
 import styles from '../mock-tests.module.css';
 import type { ClientMockTestSet } from '../../../src/lib/mock-tests';
 import { formatCountdown } from '../format-countdown';
-import type { useAttemptTimer } from './use-attempt-timer';
+import {
+  formatFiveMinuteWarning,
+  type useAttemptTimer,
+} from './use-attempt-timer';
 import type { AttemptState } from './use-attempt-state';
 import type { useQuestions } from './use-questions';
 
@@ -20,11 +23,22 @@ export function AttemptHeader({
 }) {
   const { isRetryAttempt, isTimedMode, groupWindows } = state;
 
-  const { activeGroupMeta, activeGroup, remainingMs, markingLabel, serverNow } =
-    timer;
+  const {
+    activeGroupMeta,
+    activeGroup,
+    remainingMs,
+    fiveMinuteWarning,
+    warningAnnouncement,
+    markingLabel,
+    serverNow,
+  } = timer;
   const { answeredCount, activeQuestions } = questions;
   return (
     <>
+      {/* Kept mounted so screen readers announce the 5-minute warning once on change. */}
+      <span className="sr-only" role="alert" aria-atomic="true">
+        {warningAnnouncement ?? ''}
+      </span>
       <div className={styles.previewBanner}>
         <span>
           <strong>{set.title}</strong>
@@ -35,7 +49,10 @@ export function AttemptHeader({
         </span>
         <SaveStatus status={state.saveStatus} />
         {isTimedMode && remainingMs !== null ? (
-          <span role="timer">
+          <span
+            role="timer"
+            className={fiveMinuteWarning ? styles.timerWarning : undefined}
+          >
             Remaining: {formatCountdown(remainingMs)} · {answeredCount} of{' '}
             {activeQuestions.length} answered
           </span>
@@ -45,6 +62,12 @@ export function AttemptHeader({
           </span>
         )}
       </div>
+      {fiveMinuteWarning ? (
+        <p className={`notice ${styles.timeWarningNotice}`}>
+          <strong>5-minute warning:</strong>{' '}
+          {formatFiveMinuteWarning(remainingMs, activeGroupMeta?.label)}
+        </p>
+      ) : null}
       {isTimedMode && groupWindows.length > 0 ? (
         <div
           className={styles.navigator}

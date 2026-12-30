@@ -5,6 +5,7 @@ import type {
   ClientMockQuestion,
 } from '../../../src/lib/mock-tests';
 import { QuestionDiagram } from '../question-diagram';
+import { formatCountdown } from '../format-countdown';
 import { formatMarks } from './format-marks';
 import { ReviewAnswers } from './review-answers';
 
@@ -12,10 +13,12 @@ export function ReviewCard({
   item,
   question,
   markingScale,
+  timeSeconds,
 }: {
   item: MockQuestionReview;
   question: ClientMockQuestion | undefined;
   markingScale?: number | null;
+  timeSeconds?: number | null;
 }) {
   const statusClass =
     item.status === 'correct'
@@ -39,6 +42,11 @@ export function ReviewCard({
           </span>
           <span>{item.sectionLabel}</span>
           <span>· {item.topicLabel}</span>
+          {typeof timeSeconds === 'number' &&
+          Number.isSafeInteger(timeSeconds) &&
+          timeSeconds >= 0 ? (
+            <span>· Time {formatCountdown(timeSeconds * 1000)}</span>
+          ) : null}
         </div>
         <span className={`${styles.statusBadge} ${statusClass}`}>
           {statusText}

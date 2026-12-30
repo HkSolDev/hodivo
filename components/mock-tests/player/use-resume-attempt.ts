@@ -10,6 +10,7 @@ import type { MockTestDisplayResult } from '../results/results-view';
 import { isNatQuestion } from '../../../src/lib/mock-test-nat';
 import { practiceSetupOf } from '../../../src/lib/mock-practice';
 import { parseStoredChoice, readStoredChoice } from '../setup/setup-choices';
+import { clearStoredQuestionMs, readStoredQuestionMs } from './question-time';
 
 export function useResumeAttempt(
   set: ClientMockTestSet,
@@ -23,6 +24,7 @@ export function useResumeAttempt(
     setResuming,
     setResumeError,
     setAnswers,
+    setMarkedIds,
     setNatDrafts,
     setResult,
     setGroupWindows,
@@ -32,6 +34,7 @@ export function useResumeAttempt(
     setIsRetryAttempt,
     setAttemptTitle,
     setPracticeSetup,
+    questionTimeRef,
   } = state;
 
   useEffect(() => {
@@ -50,6 +53,8 @@ export function useResumeAttempt(
           questionIds?: string[];
           questions?: ClientMockQuestion[];
           selections?: Record<string, MockTestAnswer>;
+          markedQuestionIds?: string[];
+          questionSeconds?: Record<string, number> | null;
           result?: MockTestDisplayResult | null;
           groupWindows?: TimedGroupWindow[];
           deadlineAtMs?: number | null;
@@ -60,8 +65,19 @@ export function useResumeAttempt(
       })
       .then((data) => {
         if (cancelled || !data) return;
+        const resumedId =
+          typeof data.attemptId === 'string'
+            ? data.attemptId
+            : initialAttemptId;
         if (typeof data.attemptId === 'string') {
           setAttemptId(data.attemptId);
+        }
+        questionTimeRef.current.reset();
+        if (data.result) {
+          clearStoredQuestionMs(resumedId);
+        } else {
+          questionTimeRef.current.hydrate(data.questionSeconds);
+          questionTimeRef.current.hydrateMs(readStoredQuestionMs(resumedId));
         }
         if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
           setActiveIds(data.questionIds);
@@ -95,6 +111,13 @@ export function useResumeAttempt(
           }
           setNatDrafts(nextNatDrafts);
         }
+        setMarkedIds(
+          Array.isArray(data.markedQuestionIds)
+            ? data.markedQuestionIds.filter(
+                (id): id is string => typeof id === 'string',
+              )
+            : [],
+        );
         if (Array.isArray(data.groupWindows)) {
           setGroupWindows(data.groupWindows);
         }

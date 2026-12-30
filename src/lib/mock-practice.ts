@@ -1,7 +1,12 @@
 import type { ExamRuleVersion } from './mock-test-rules.js';
 
 export const PRACTICE_SLUG = 'practice';
+export const MISTAKES_SLUG = 'mistakes';
 export const MAX_PRACTICE_MINUTES = 240;
+export const MAX_QUESTION_SECONDS = 86_400;
+export const MAX_QUESTION_SECONDS_KEYS = 500;
+
+const SECTION_ID = /^[a-z0-9-]{1,120}$/;
 
 export interface PracticeSetup {
   sections: string[];
@@ -9,10 +14,37 @@ export interface PracticeSetup {
   time: number | 'none' | 'pace';
 }
 
+export interface MistakeSetup {
+  mistakes: true;
+  count: PracticeSetup['count'];
+}
+
 export class PracticeValidationError extends Error {}
 
 function positiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function assertCount(count: unknown): asserts count is PracticeSetup['count'] {
+  if (count !== 'all' && !positiveInteger(count)) {
+    throw new PracticeValidationError(
+      'Choose a positive whole number of questions or all.',
+    );
+  }
+}
+
+export function parseStartSetup(input: unknown): PracticeSetup | MistakeSetup {
+  if (!input || typeof input !== 'object' || !('mistakes' in input))
+    return parsePracticeSetup(input);
+  if (
+    Object.keys(input).length !== 2 ||
+    input.mistakes !== true ||
+    !('count' in input)
+  )
+    throw new PracticeValidationError('Expected only mistakes and count.');
+  const { count } = input;
+  assertCount(count);
+  return { mistakes: true, count };
 }
 
 export function parsePracticeSetup(input: unknown): PracticeSetup {
@@ -34,18 +66,13 @@ export function parsePracticeSetup(input: unknown): PracticeSetup {
     !sections.length ||
     sections.length > 50 ||
     !sections.every(
-      (s: unknown): s is string =>
-        typeof s === 'string' && /^[a-z0-9-]{1,120}$/.test(s),
+      (s: unknown): s is string => typeof s === 'string' && SECTION_ID.test(s),
     ) ||
     new Set(sections).size !== sections.length
   ) {
     throw new PracticeValidationError('Choose one or more distinct sections.');
   }
-  if (count !== 'all' && !positiveInteger(count)) {
-    throw new PracticeValidationError(
-      'Choose a positive whole number of questions or all.',
-    );
-  }
+  assertCount(count);
   if (
     time !== 'none' &&
     time !== 'pace' &&
@@ -159,4 +186,94 @@ export function pickPracticeQuestions<
     .filter((q) => !seen.has(q.id))
     .concat(pool.filter((q) => seen.has(q.id)))
     .slice(0, count);
+}
+
+export interface SectionAccuracy {
+  sectionId: string | null;
+  label: string;
+  correct: number;
+  total: number;
+}
+
+/** Weakest first; a skip counts towards the total, as in the score cards. */
+export function sectionAccuracy(
+  review: readonly (
+    | SectionAccuracy
+    | {
+        sectionId?: string;
+        sectionLabel?: string;
+        status: string;
+      }
+  )[],
+): SectionAccuracy[] {
+  const rows = new Map<string, SectionAccuracy>();
+  for (const item of review) {
+    const { sectionId } = item;
+    // Old saved results may lack an id: still counted, but nothing to open.
+    const id = sectionId && SECTION_ID.test(sectionId) ? sectionId : null;
+    const label =
+      ('label' in item ? item.label : item.sectionLabel) ||
+      id ||
+      'Other questions';
+    const key = id ?? `label:${label}`;
+    const row = rows.get(key) ?? {
+      sectionId: id,
+      label,
+      correct: 0,
+      total: 0,
+    };
+    row.total += 'total' in item ? item.total : 1;
+    row.correct +=
+      'correct' in item ? item.correct : Number(item.status === 'correct');
+    rows.set(key, row);
+  }
+  return [...rows.values()].sort(
+    (a, b) =>
+      a.correct / a.total - b.correct / b.total ||
+      b.total - a.total ||
+      a.label.localeCompare(b.label),
+  );
+}
+
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+// Timing is advisory: a bad entry is dropped so it never blocks an answer or submit.
+export function cleanQuestionSeconds(
+  input: unknown,
+  knownIds?: ReadonlySet<string>,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+  const entries = Object.entries(input as Record<string, unknown>);
+  if (entries.length > MAX_QUESTION_SECONDS_KEYS) return out;
+  for (const [id, value] of entries) {
+    if (
+      id.length === 0 ||
+      id.length > 120 ||
+      FORBIDDEN_KEYS.has(id) ||
+      (knownIds && !knownIds.has(id)) ||
+      typeof value !== 'number' ||
+      !Number.isSafeInteger(value) ||
+      value < 0 ||
+      value > MAX_QUESTION_SECONDS
+    ) {
+      continue;
+    }
+    out[id] = value;
+  }
+  return out;
+}
+
+export function mergeQuestionSeconds(
+  ...sources: readonly (Readonly<Record<string, number>> | null | undefined)[]
+): Record<string, number> {
+  const merged: Record<string, number> = {};
+  for (const source of sources) {
+    for (const [id, seconds] of Object.entries(cleanQuestionSeconds(source))) {
+      if (!Object.hasOwn(merged, id) || seconds > merged[id]) {
+        merged[id] = seconds;
+      }
+    }
+  }
+  return merged;
 }
