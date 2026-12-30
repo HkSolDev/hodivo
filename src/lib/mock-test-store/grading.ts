@@ -131,14 +131,18 @@ async function gradeWithExamRule(
   const byNumber = rows.some((row) =>
     Boolean(parseExamRule(row)?.questionWeightRanges),
   );
-  const paperQuestions = byNumber
+  const paperRows = byNumber
     ? await tx.mockQuestion.findMany({
         where: {
           sourcePaperId: { in: snapshots.map((q) => q.sourcePaperId) },
         },
-        select: { id: true, sectionId: true, sourceQuestionNumber: true },
+        select: { id: true, section: true, sourceQuestionNumber: true },
       })
     : undefined;
+  const paperQuestions = paperRows?.map(({ section, ...row }) => ({
+    ...row,
+    sectionId: section,
+  }));
   return practiceMarks(snapshots, answers, rows, paperQuestions);
 }
 
