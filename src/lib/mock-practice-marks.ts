@@ -10,7 +10,12 @@ import {
 } from './mock-tests.js';
 
 const latestCycle = (rule: ExamRuleVersion) =>
-  Math.max(0, ...(Array.isArray(rule.coveredCycles) ? rule.coveredCycles : []));
+  Math.max(
+    0,
+    ...(Array.isArray(rule.coveredCycles)
+      ? (rule.coveredCycles as number[])
+      : []),
+  );
 
 const newestFirst = (a: ExamRuleVersion, b: ExamRuleVersion) =>
   latestCycle(b) - latestCycle(a) ||
