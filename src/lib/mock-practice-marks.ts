@@ -64,9 +64,12 @@ export function practiceMarks(
     .sort(newestFirst);
   for (const rule of candidates) {
     if (!fitsRule(questions, rule) || !fitsRule(paperQuestions, rule)) continue;
-    // A section cut-off only means something when the whole paper is there.
-    const wholePaper = rule.sections.every((section) =>
-      questions.some((q) => q.sectionId === section.sectionId),
+    // A section cut-off only means something for a whole paper. Stored papers
+    // miss a few questions, so half of every section counts as whole.
+    const wholePaper = rule.sections.every(
+      (section) =>
+        questions.filter((q) => q.sectionId === section.sectionId).length >=
+        section.questionQuota / 2,
     );
     const sections = wholePaper
       ? rule.sections

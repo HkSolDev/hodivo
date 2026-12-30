@@ -117,11 +117,13 @@ test('a newer version of the same year wins', () => {
   );
 });
 
-test('a paper covering every section keeps qualifying sections apart', () => {
+test('only a mostly complete paper keeps qualifying sections apart', () => {
   const rule = {
     ...gateRule,
+    questionWeightRanges: undefined,
     sections: gateRule.sections.map((s, i) => ({
       ...s,
+      questionQuota: 2,
       qualifyingOnly: i === 0,
     })),
   };
@@ -130,5 +132,14 @@ test('a paper covering every section keeps qualifying sections apart', () => {
     { q1: 'a', q36: 'a' },
     rows(rule),
   );
-  assert.equal(marks?.maxMarksScaled, 6);
+  assert.equal(marks?.maxMarksScaled, 3);
+  const bigger = {
+    ...rule,
+    sections: rule.sections.map((s) => ({ ...s, questionQuota: 4 })),
+  };
+  // One question from each section is practice, so both count.
+  assert.equal(
+    practiceMarks([aptitude, twoMarks], {}, rows(bigger))?.maxMarksScaled,
+    6,
+  );
 });
