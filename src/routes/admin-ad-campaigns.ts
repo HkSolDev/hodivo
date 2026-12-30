@@ -71,7 +71,10 @@ export function registerAdminAdCampaignRoutes(
     },
   );
 
-  app.get<{ Params: { id: string; size: string } }>(
+  app.get<{
+    Params: { id: string; size: string };
+    Querystring: { v?: unknown };
+  }>(
     '/api/admin/ad-campaigns/:id/artwork/:size',
     { preHandler: operatorGuard },
     async (request, reply) => {
@@ -84,6 +87,7 @@ export function registerAdminAdCampaignRoutes(
       const buffer = await getAdminCampaignArtwork(
         request.params.id,
         request.params.size,
+        request.query.v,
       );
       if (!buffer) {
         return reply.code(404).send({ error: 'Artwork unavailable.' });

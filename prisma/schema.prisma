@@ -1134,6 +1134,7 @@ model AdDelivery {
   campaignId  String     @db.Uuid
   placement   String
   expiresAt   DateTime
+  destinationUrl String?
   viewedAt    DateTime?
   clickedAt   DateTime?
   campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)

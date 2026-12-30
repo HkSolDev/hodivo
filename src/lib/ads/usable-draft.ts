@@ -1,9 +1,10 @@
+import type { Prisma } from '../../../generated/prisma/index.js';
 import { prisma } from '../../db.js';
 import { adUuid, getAdDraftCutoff } from '../ad-artwork.js';
 
 // A draft can become an ad while it is owned, unsubmitted, unexpired and still
-// has its image. Writers repeat this filter when they commit.
-export function usableDraftWhere(authUserId: string, draftId: string) {
+// has its image.
+function usableDraftWhere(authUserId: string, draftId: string) {
   return {
     authUserId,
     draftId,
@@ -11,6 +12,22 @@ export function usableDraftWhere(authUserId: string, draftId: string) {
     artworkRemovedAt: null,
     updatedAt: { gt: getAdDraftCutoff() },
   };
+}
+
+// Locks the draft until the transaction ends if it is still usable and unchanged
+// since it was read (every save changes updatedAt). Creating and editing a campaign
+// both take this lock, so one draft cannot feed two campaigns.
+export async function lockUnchangedDraft(
+  tx: Prisma.TransactionClient,
+  authUserId: string,
+  draftId: string,
+  updatedAt: Date,
+) {
+  const { count } = await tx.adDraft.updateMany({
+    where: { ...usableDraftWhere(authUserId, draftId), AND: { updatedAt } },
+    data: { updatedAt },
+  });
+  return count > 0;
 }
 
 // `artworkKey` is null for a text ad. An image ad without one is unusable.

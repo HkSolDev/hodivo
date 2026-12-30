@@ -24,6 +24,7 @@ export interface AdCampaignDetail extends AdCampaignSummary {
   format: 'image' | 'text';
   sizes: string[];
   hasArtwork: boolean;
+  artworkRevision?: string | null;
   businessName: string;
   description: string;
   destinationUrl: string;
@@ -102,8 +103,21 @@ export async function getAdCampaign(
   );
 }
 
-export function adCampaignArtworkUrl(id: string, size: AdSizeId): string {
-  return `/api/ad-campaigns/${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+type CampaignArtwork = Pick<AdCampaignDetail, 'id' | 'artworkRevision'>;
+
+// Naming the revision makes an edited image a new address, so no cache shows the old one.
+function artworkPath({ id, artworkRevision }: CampaignArtwork, size: AdSizeId) {
+  const path = `${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+  return artworkRevision
+    ? `${path}?v=${encodeURIComponent(artworkRevision)}`
+    : path;
+}
+
+export function adCampaignArtworkUrl(
+  campaign: CampaignArtwork,
+  size: AdSizeId,
+): string {
+  return `/api/ad-campaigns/${artworkPath(campaign, size)}`;
 }
 
 export async function pauseAdCampaign(id: string): Promise<AdCampaignSummary> {
@@ -138,8 +152,11 @@ export async function deleteAdCampaign(
   );
 }
 
-export function adminAdCampaignArtworkUrl(id: string, size: AdSizeId): string {
-  return `/api/admin/ad-campaigns/${encodeURIComponent(id)}/artwork/${encodeURIComponent(size)}`;
+export function adminAdCampaignArtworkUrl(
+  campaign: CampaignArtwork,
+  size: AdSizeId,
+): string {
+  return `/api/admin/ad-campaigns/${artworkPath(campaign, size)}`;
 }
 
 export async function rejectAdminAdCampaign(

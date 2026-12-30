@@ -59,7 +59,7 @@ export function CampaignDetailView({
   const activeSizeConfig = getAdSizeById(activeSize);
   const artworkUrl =
     campaign.format === 'image' && campaign.hasArtwork && savedSizes.length > 0
-      ? adCampaignArtworkUrl(campaign.id, activeSize)
+      ? adCampaignArtworkUrl(campaign, activeSize)
       : null;
 
   const displayStatus = getCampaignDisplayStatus(campaign);

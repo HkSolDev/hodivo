@@ -165,6 +165,7 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
     },
   });
 
+  let issuedData: { destinationUrl?: string } | undefined;
   mockProperty(t, prismaRead, 'adCampaign', {
     findMany: async () => [imageCampaign],
   });
@@ -176,26 +177,32 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
       fn: (tx: {
         $queryRaw: () => Promise<Array<{ id: string }>>;
         adDelivery: {
-          create: () => Promise<{ id: string; expiresAt: Date }>;
+          create: (args: {
+            data: { destinationUrl?: string };
+          }) => Promise<{ id: string; expiresAt: Date }>;
         };
       }) => Promise<unknown>,
     ) =>
       fn({
         $queryRaw: async () => [{ id: campaignId }],
         adDelivery: {
-          create: async () => ({
-            id: deliveryId,
-            expiresAt: new Date(Date.now() + 60_000),
-          }),
+          create: async ({ data }) => {
+            issuedData = data;
+            return {
+              id: deliveryId,
+              expiresAt: new Date(Date.now() + 60_000),
+            };
+          },
         },
       }),
   );
 
   const placed = await placeDirectAd('sidebar', 'railways alp', () => 0.99);
+  assert.equal(issuedData?.destinationUrl, 'https://example.test/landing');
   assert.deepEqual(placed, {
     deliveryId,
     size: 'tall',
-    imageUrl: `/api/ad-delivery/media/${campaignId}/tall`,
+    imageUrl: `/api/ad-delivery/media/${campaignId}/tall?v=artwork.json`,
     headline: 'Railways ALP Prep',
     description: 'Daily practice sets',
     businessName: 'TrackPrep',
@@ -248,10 +255,13 @@ test('recordDirectAdEvent omits destination when rejected and validates https de
   const campaignId = randomUUID();
   let findUniqueCalls = 0;
 
-  mockProperty(t, prisma, 'adCampaign', {
+  mockProperty(t, prisma, 'adDelivery', {
     findUnique: async () => {
       findUniqueCalls++;
-      return { creative: { destinationUrl: 'https://example.test/go' } };
+      return {
+        destinationUrl: null,
+        campaign: { creative: { destinationUrl: 'https://example.test/go' } },
+      };
     },
   });
 
@@ -372,9 +382,10 @@ test('recordDirectAdEvent omits destination when rejected and validates https de
   assert.equal(findUniqueCalls, 1);
 
   // Non-https or credentialed URL is blocked.
-  mockProperty(t, prisma, 'adCampaign', {
+  mockProperty(t, prisma, 'adDelivery', {
     findUnique: async () => ({
-      creative: { destinationUrl: 'https://user:secret@example.test/go' },
+      destinationUrl: 'https://user:secret@example.test/go',
+      campaign: { creative: {} },
     }),
   });
   const blocked = await recordDirectAdEvent(deliveryId, 'click');

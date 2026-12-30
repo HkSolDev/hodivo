@@ -1,15 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../../db.js';
-import { adUuid, copyAdDraftArtworkToCampaign } from '../ad-artwork.js';
 import {
-  campaignSummary,
-  cleanupUncommittedCampaignArtwork,
-} from '../ad-campaign.js';
+  adUuid,
+  copyAdDraftArtworkToCampaign,
+  removeAdArtworkRevision,
+} from '../ad-artwork.js';
+import { campaignSummary } from '../ad-campaign.js';
 import {
   runOwnerTransition,
   type CampaignTransitionResult,
 } from '../ad-campaign-state.js';
-import { findUsableDraft, usableDraftWhere } from './usable-draft.js';
+import { findUsableDraft, lockUnchangedDraft } from './usable-draft.js';
 
 export function parseCampaignEdit(body: unknown) {
   if (!body || typeof body !== 'object' || Object.keys(body).length !== 1)
@@ -55,55 +56,52 @@ export async function applyDraftToCampaign(
   if (!draft) return unavailable();
 
   const artworkFile = draft.artworkKey && randomUUID();
-  let result: CampaignTransitionResult | undefined;
-  try {
-    if (draft.artworkKey && artworkFile)
-      await copyAdDraftArtworkToCampaign(
-        authUserId,
-        draftId,
-        draft.artworkKey,
-        campaignId,
-        artworkFile,
-      );
-    result = await runOwnerTransition(
+  // If anything below throws, the commit may still have happened, so the new file
+  // stays. An unused one is left for the image cleanup job.
+  if (draft.artworkKey && artworkFile)
+    await copyAdDraftArtworkToCampaign(
+      authUserId,
+      draftId,
+      draft.artworkKey,
+      campaignId,
+      artworkFile,
+    );
+  const result = await runOwnerTransition(
+    authUserId,
+    campaignId,
+    async (tx, locked) => {
+      if (locked.deliveryState === 'rejected')
+        return { ok: false, reason: 'conflict' };
+      if (
+        !(await lockUnchangedDraft(tx, authUserId, draftId, draft.updatedAt)) ||
+        (await tx.adCampaign.count({ where: { authUserId, draftId } })) > 0
+      )
+        return { ok: false, reason: 'draft_unavailable' };
+      await tx.adDraft.update({
+        where: { authUserId_draftId: { authUserId, draftId } },
+        data: {
+          submittedAt: new Date(),
+          creative: { ...draft.draftCreative, appliedToCampaign: campaignId },
+        },
+      });
+      return {
+        ok: true,
+        data: {
+          creative: {
+            ...draft.campaignCreative,
+            ...(artworkFile && { artworkFile }),
+          },
+        },
+      };
+    },
+  );
+  if (result.ok) return result;
+  if (artworkFile)
+    await removeAdArtworkRevision(
+      'campaign',
       authUserId,
       campaignId,
-      async (tx, locked) => {
-        if (locked.deliveryState === 'rejected')
-          return { ok: false, reason: 'conflict' };
-        // Every draft save changes updatedAt, so this also refuses a draft that
-        // changed while its image was being copied.
-        const claimed = await tx.adDraft.updateMany({
-          where: {
-            ...usableDraftWhere(authUserId, draftId),
-            AND: { updatedAt: draft.updatedAt },
-          },
-          data: {
-            submittedAt: new Date(),
-            creative: { ...draft.draftCreative, appliedToCampaign: campaignId },
-          },
-        });
-        if (!claimed.count) return { ok: false, reason: 'draft_unavailable' };
-        return {
-          ok: true,
-          data: {
-            creative: {
-              ...draft.campaignCreative,
-              ...(artworkFile && { artworkFile }),
-            },
-          },
-        };
-      },
-    );
-  } finally {
-    if (artworkFile && !result?.ok)
-      await cleanupUncommittedCampaignArtwork(
-        authUserId,
-        campaignId,
-        artworkFile,
-      );
-  }
-  return !result.ok && result.reason === 'draft_unavailable'
-    ? unavailable()
-    : result;
+      artworkFile,
+    ).catch(() => {});
+  return result.reason === 'draft_unavailable' ? unavailable() : result;
 }

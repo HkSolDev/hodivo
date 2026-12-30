@@ -382,7 +382,6 @@ test('saveLocalCampaign aborts and cleans up destination when draft changes befo
   const owner = `stale-${randomUUID()}`;
   const draftId = randomUUID();
   const revision = randomUUID();
-  const newRevision = randomUUID();
   const ownerHash = createHash('sha256').update(owner).digest('hex');
   const draftRoot = join(tmpdir(), 'hodivo-local-ad-artwork', ownerHash);
   const campaignRoot = join(
@@ -399,7 +398,6 @@ test('saveLocalCampaign aborts and cleans up destination when draft changes befo
   await writeAdArtwork('draft', owner, draftId, revision, payload);
 
   const initialUpdatedAt = new Date('2026-12-24T10:00:00Z');
-  const newerUpdatedAt = new Date('2026-12-24T10:00:05Z');
   let upsertCalled = false;
 
   mockPrismaProp(t, 'adCampaign', {
@@ -424,14 +422,14 @@ test('saveLocalCampaign aborts and cleans up destination when draft changes befo
           },
         },
         adDraft: {
-          findFirst: async () => ({
-            creative: {
-              format: 'image',
-              headline: 'Test',
-              artworkKey: newRevision,
-            },
-            updatedAt: newerUpdatedAt,
-          }),
+          updateMany: async ({
+            where,
+          }: {
+            where: { AND: { updatedAt: Date } };
+          }) => {
+            assert.deepEqual(where.AND.updatedAt, initialUpdatedAt);
+            return { count: 0 };
+          },
         },
       }),
   );

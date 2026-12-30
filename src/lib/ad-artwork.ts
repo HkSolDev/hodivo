@@ -33,9 +33,13 @@ export function campaignArtworkFile(creative: unknown): string {
     : FIRST_CAMPAIGN_FILE;
 }
 
-function isArtworkFile(kind: ArtworkKind, file: string) {
+export function isArtworkFile(
+  kind: ArtworkKind,
+  file: unknown,
+): file is string {
   return (
-    adUuid.test(file) || (kind === 'campaign' && file === FIRST_CAMPAIGN_FILE)
+    typeof file === 'string' &&
+    (adUuid.test(file) || (kind === 'campaign' && file === FIRST_CAMPAIGN_FILE))
   );
 }
 

@@ -116,7 +116,10 @@ export function registerAdCampaignRoutes(
     },
   );
 
-  app.get<{ Params: { id: string; size: string } }>(
+  app.get<{
+    Params: { id: string; size: string };
+    Querystring: { v?: unknown };
+  }>(
     '/api/ad-campaigns/:id/artwork/:size',
     { preHandler },
     async (request, reply) => {
@@ -135,6 +138,7 @@ export function registerAdCampaignRoutes(
         request.authUserId,
         request.params.id,
         request.params.size,
+        request.query.v,
       );
       if (!buffer)
         return reply.code(404).send({ error: 'Artwork unavailable.' });

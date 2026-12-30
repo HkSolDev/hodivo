@@ -7,10 +7,12 @@ import { recordSyncOutbox } from './sync-outbox.js';
 
 type DeliveryEvent = 'view' | 'click';
 
+// `destinationUrl` is the link of the ad being shown, kept for its click.
 export async function issueAdDelivery(
   campaignId: string,
   placement: string,
   expiresAt: Date,
+  destinationUrl?: string,
 ) {
   if (
     !adUuid.test(campaignId) ||
@@ -31,7 +33,7 @@ export async function issueAdDelivery(
     if (!campaign) return null;
 
     return tx.adDelivery.create({
-      data: { campaignId, placement, expiresAt },
+      data: { campaignId, placement, expiresAt, destinationUrl },
       select: { id: true, expiresAt: true },
     });
   });

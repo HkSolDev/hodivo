@@ -13,11 +13,11 @@ import {
   adUuid,
   campaignArtworkFile,
   copyAdDraftArtworkToCampaign,
+  isArtworkFile,
   readAdCampaignArtwork,
   removeAdArtwork,
-  removeAdArtworkRevision,
 } from './ad-artwork.js';
-import { findUsableDraft, usableDraftWhere } from './ads/usable-draft.js';
+import { findUsableDraft, lockUnchangedDraft } from './ads/usable-draft.js';
 
 export function parseCampaignRequest(body: unknown) {
   if (!body || typeof body !== 'object' || Object.keys(body).length !== 2)
@@ -126,7 +126,7 @@ export function campaignSummary(row: CampaignSummaryRow) {
 }
 
 // Extends campaignSummary with sanitized creative metadata so owners can
-// preview their saved campaign without exposing raw storage keys or unsafe URLs.
+// preview their saved campaign without exposing full storage paths or unsafe URLs.
 export function campaignDetail(row: CampaignSummaryRow) {
   const creative =
     row.creative &&
@@ -158,6 +158,7 @@ export function campaignDetail(row: CampaignSummaryRow) {
     format,
     sizes,
     hasArtwork,
+    artworkRevision: hasArtwork ? campaignArtworkFile(creative) : null,
     businessName,
     description,
     destinationUrl,
@@ -201,6 +202,14 @@ function creativeHasArtwork(creative: unknown): boolean {
   );
 }
 
+// The file to serve: the revision an image URL names, which outlives later edits,
+// or the current image for a URL without one. Reads stay in the campaign's folder.
+function requestedArtworkFile(creative: unknown, revision: unknown) {
+  if (revision !== undefined)
+    return isArtworkFile('campaign', revision) ? revision : null;
+  return creativeHasArtwork(creative) ? campaignArtworkFile(creative) : null;
+}
+
 // Reads, parses, and decodes a single JPEG size variant from campaign artwork
 // storage. allowFallback is enabled only on public delivery so existing
 // single-variant live campaigns keep rendering instead of 404ing while owner
@@ -208,17 +217,13 @@ function creativeHasArtwork(creative: unknown): boolean {
 async function readAndDecodeCampaignArtwork(
   authUserId: string,
   campaignId: string,
-  creative: unknown,
+  file: string,
   size: string,
   allowFallback = false,
 ): Promise<Buffer | null> {
   let rawJson: string;
   try {
-    rawJson = await readAdCampaignArtwork(
-      authUserId,
-      campaignId,
-      campaignArtworkFile(creative),
-    );
+    rawJson = await readAdCampaignArtwork(authUserId, campaignId, file);
   } catch (err) {
     const code =
       err instanceof Error && 'code' in err
@@ -300,19 +305,16 @@ export async function getLocalCampaignArtwork(
   authUserId: string,
   campaignId: string,
   size: string,
+  revision?: unknown,
 ): Promise<Buffer | null> {
   if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
   const row = await prismaRead.adCampaign.findFirst({
     where: { id: campaignId, authUserId, deletedAt: null },
     select: { creative: true },
   });
-  if (!row || !creativeHasArtwork(row.creative)) return null;
-  return readAndDecodeCampaignArtwork(
-    authUserId,
-    campaignId,
-    row.creative,
-    size,
-  );
+  const file = row && requestedArtworkFile(row.creative, revision);
+  if (!file) return null;
+  return readAndDecodeCampaignArtwork(authUserId, campaignId, file, size);
 }
 
 // Reads and validates a single JPEG size variant for operator moderation,
@@ -320,19 +322,16 @@ export async function getLocalCampaignArtwork(
 export async function getAdminCampaignArtwork(
   campaignId: string,
   size: string,
+  revision?: unknown,
 ): Promise<Buffer | null> {
   if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
   const row = await prismaRead.adCampaign.findFirst({
     where: { id: campaignId, deletedAt: null },
     select: { authUserId: true, creative: true },
   });
-  if (!row || !creativeHasArtwork(row.creative)) return null;
-  return readAndDecodeCampaignArtwork(
-    row.authUserId,
-    campaignId,
-    row.creative,
-    size,
-  );
+  const file = row && requestedArtworkFile(row.creative, revision);
+  if (!file) return null;
+  return readAndDecodeCampaignArtwork(row.authUserId, campaignId, file, size);
 }
 
 /**
@@ -342,6 +341,7 @@ export async function getAdminCampaignArtwork(
 export async function getPublicCampaignArtwork(
   campaignId: string,
   size: string,
+  revision?: unknown,
 ): Promise<Buffer | null> {
   if (!adUuid.test(campaignId) || !validAdSizes.has(size)) return null;
   const row = await prismaRead.adCampaign.findFirst({
@@ -353,13 +353,11 @@ export async function getPublicCampaignArtwork(
       spentPaise: true,
     },
   });
-  if (
-    !row ||
-    row.fundedPaise - row.spentPaise < BigInt(VIEW_COST_PAISE) ||
-    !creativeHasArtwork(row.creative)
-  ) {
+  if (!row || row.fundedPaise - row.spentPaise < BigInt(VIEW_COST_PAISE)) {
     return null;
   }
+  const file = requestedArtworkFile(row.creative, revision);
+  if (!file) return null;
   const sizes =
     row.creative &&
     typeof row.creative === 'object' &&
@@ -367,11 +365,16 @@ export async function getPublicCampaignArtwork(
     'sizes' in row.creative
       ? row.creative.sizes
       : null;
-  if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
+  // An older image may have been made for sizes the current ad no longer has.
+  if (
+    revision === undefined &&
+    (!Array.isArray(sizes) || !sizes.includes(size))
+  )
+    return null;
   return readAndDecodeCampaignArtwork(
     row.authUserId,
     campaignId,
-    row.creative,
+    file,
     size,
     true,
   );
@@ -405,17 +408,16 @@ export async function listAdminAdCampaigns(limit: number, offset: number) {
 }
 
 // After a DB transaction throws, deletes the copied campaign artwork only if the primary DB
-// confirms no saved campaign uses that file; leaves it alone if one does or if the check fails.
-export async function cleanupUncommittedCampaignArtwork(
+// confirms the campaign row was not saved; leaves it alone if saved or if the check fails.
+async function cleanupUncommittedCampaignArtwork(
   authUserId: string,
   id: string,
-  file?: string,
 ) {
-  let existing: { creative: unknown } | null;
+  let existing: { id: string } | null;
   try {
     existing = await prisma.adCampaign.findUnique({
       where: { id },
-      select: { creative: true },
+      select: { id: true },
     });
   } catch (err) {
     console.warn(
@@ -427,12 +429,9 @@ export async function cleanupUncommittedCampaignArtwork(
     );
     return;
   }
-  if (existing && (!file || campaignArtworkFile(existing.creative) === file))
-    return;
+  if (existing) return;
   try {
-    await (file
-      ? removeAdArtworkRevision('campaign', authUserId, id, file)
-      : removeAdArtwork('campaign', authUserId, id));
+    await removeAdArtwork('campaign', authUserId, id);
   } catch (err) {
     console.warn(
       JSON.stringify({
@@ -507,22 +506,9 @@ export async function saveLocalCampaign(
         return { kind: 'existing' as const, campaign: existing };
       }
 
-      const latestDraft = await tx.adDraft.findFirst({
-        where: usableDraftWhere(authUserId, draftId),
-        select: { creative: true, updatedAt: true },
-      });
-      const latestCreative = latestDraft?.creative;
-      const draftMatches =
-        latestDraft !== null &&
-        latestDraft.updatedAt.getTime() === draft.updatedAt.getTime() &&
-        latestCreative !== null &&
-        typeof latestCreative === 'object' &&
-        !Array.isArray(latestCreative) &&
-        (hasArtwork
-          ? latestCreative.format === 'image' &&
-            latestCreative.artworkKey === artworkKey
-          : latestCreative.format !== 'image');
-      if (!draftMatches) {
+      if (
+        !(await lockUnchangedDraft(tx, authUserId, draftId, draft.updatedAt))
+      ) {
         return { kind: 'stale' as const };
       }
 

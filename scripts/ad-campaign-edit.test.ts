@@ -10,8 +10,12 @@ import { prisma, prismaRead } from '../src/db.js';
 import { adArtworkDirectory, writeAdArtwork } from '../src/lib/ad-artwork.js';
 import {
   getAdminCampaignArtwork,
+  getLocalCampaignArtwork,
   getPublicCampaignArtwork,
 } from '../src/lib/ad-campaign.js';
+import { issueAdDelivery } from '../src/lib/ad-delivery-ledger.js';
+import { recordDirectAdEvent } from '../src/lib/ad-delivery-service.js';
+import { registerAdDeliveryMediaRoutes } from '../src/routes/ad-delivery-media.js';
 import { registerAdCampaignRoutes } from '../src/routes/ad-campaigns.js';
 import { registerAdDraftRoutes } from '../src/routes/ad-drafts.js';
 
@@ -74,6 +78,7 @@ test(
     } as unknown as AppAuth;
     registerAdCampaignRoutes(app, auth);
     registerAdDraftRoutes(app, auth);
+    registerAdDeliveryMediaRoutes(app, { HODIVO_DIRECT_ADS_ENABLED: '1' });
     const post = (id: string, draftId: string, user = owner) =>
       app.inject({
         method: 'POST',
@@ -332,6 +337,111 @@ test(
         await getPublicCampaignArtwork(campaign.id, 'tall'),
       ])
         assert.deepEqual(bytes, jpeg(0xe3));
+
+      // A visitor who saw the old ad goes where that ad pointed.
+      const inAMinute = new Date(Date.now() + 60_000);
+      for (const [shown, expected] of [
+        ['https://example.test/shown', 'https://example.test/shown'],
+        [undefined, newCreative.destinationUrl],
+      ]) {
+        const issued = await issueAdDelivery(
+          campaign.id,
+          'sidebar',
+          inAMinute,
+          shown,
+        );
+        assert.ok(issued);
+        assert.equal(
+          (await recordDirectAdEvent(issued.id, 'click'))?.destination,
+          expected,
+        );
+      }
+
+      // An image URL keeps its own image after later edits, even to a text ad.
+      const twinRevision = (
+        await app.inject({
+          method: 'GET',
+          url: `/api/ad-campaigns/${campaign.id}`,
+          headers: { 'x-fixture-user': owner },
+        })
+      ).json().artworkRevision;
+      const backToText = await draft({ ...newCreative, format: 'text' });
+      assert.equal((await post(campaign.id, backToText)).statusCode, 200);
+      const media = async (revision: string) => {
+        const url = `/api/ad-delivery/media/${campaign.id}/tall?v=${revision}`;
+        return app.inject({ method: 'GET', url });
+      };
+      for (const [revision, byte] of [
+        ['artwork.json', 0xe0],
+        [twinRevision, 0xe3],
+      ] as const) {
+        assert.deepEqual((await media(revision)).rawPayload, jpeg(byte));
+        for (const read of [
+          getAdminCampaignArtwork(campaign.id, 'tall', revision),
+          getLocalCampaignArtwork(owner, campaign.id, 'tall', revision),
+        ])
+          assert.deepEqual(await read, jpeg(byte));
+      }
+      assert.equal(
+        await getLocalCampaignArtwork(other, campaign.id, 'tall', twinRevision),
+        null,
+      );
+      for (const bad of [
+        randomUUID(),
+        '',
+        '..%2Fartwork.json',
+        `${twinRevision}&v=${twinRevision}`,
+      ])
+        assert.equal((await media(bad)).statusCode, 404);
+
+      // A commit whose answer was lost may already be on the replica when a newer
+      // edit replaces it, so its image must stay.
+      const lost = await imageDraftOf(0xe4);
+      const beforeLost = (await readdir(folder)).length;
+      const transaction = prisma.$transaction.bind(prisma);
+      Object.defineProperty(prisma, '$transaction', {
+        configurable: true,
+        value: async (run: Parameters<typeof transaction>[0]) => {
+          await transaction(run);
+          await prisma.adCampaign.update({
+            where: { id: campaign.id },
+            data: { creative: { ...newCreative, format: 'text' } },
+          });
+          throw new Error('connection lost after commit');
+        },
+      });
+      try {
+        assert.equal((await post(campaign.id, lost)).statusCode, 503);
+      } finally {
+        Reflect.deleteProperty(prisma, '$transaction');
+      }
+      assert.equal((await readdir(folder)).length, beforeLost + 1);
+
+      // One draft feeds one ad, whether it is created or edited first.
+      const create = (draftId: string) =>
+        app.inject({
+          method: 'POST',
+          url: '/api/ad-campaigns',
+          headers: { origin, 'x-fixture-user': owner },
+          payload: { draftId, budgetPaise: 500 },
+        });
+      const textDraftOf = () => draft({ ...newCreative, format: 'text' });
+      const createdFirst = await textDraftOf();
+      const created = await create(createdFirst);
+      assert.equal(created.statusCode, 200);
+      assert.equal((await post(campaign.id, createdFirst)).statusCode, 404);
+      assert.equal((await create(createdFirst)).json().id, created.json().id);
+      const editedFirst = await textDraftOf();
+      assert.equal((await post(campaign.id, editedFirst)).statusCode, 200);
+      assert.equal((await create(editedFirst)).statusCode, 404);
+      for (let round = 0; round < 10; round++) {
+        const raced = await textDraftOf();
+        const answers = await Promise.all([
+          create(raced),
+          post(campaign.id, raced),
+        ]);
+        assert.deepEqual(answers.map((a) => a.statusCode).sort(), [200, 404]);
+      }
 
       // My ads lists submitted drafts as "in review"; an applied edit is live.
       const submitted = await draft(newCreative, { submittedAt: new Date() });
