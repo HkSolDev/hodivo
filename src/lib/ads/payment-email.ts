@@ -13,20 +13,18 @@ type Receipt = {
   ad?: {
     id: string;
     headline: string;
-    deliveryState: 'active' | 'paused' | 'rejected';
+    deliveryState: string;
   };
 };
 
 function receiptText({ amountPaise, paymentId, ad }: Receipt) {
   const amount = `₹${(Number(amountPaise) / 100).toLocaleString('en-IN')}`;
   // Only an admin can bring a rejected ad back, so it must not say "resume".
-  const state =
-    ad &&
-    {
-      active: 'which is now running.',
-      paused: 'which is paused. Resume it to start showing it.',
-      rejected: 'which was not approved and is not running.',
-    }[ad.deliveryState];
+  const states: Record<string, string> = {
+    active: 'which is now running.',
+    paused: 'which is paused. Resume it to start showing it.',
+    rejected: 'which was not approved and is not running.',
+  };
   const [subject, message, link] = !ad
     ? [
         `${amount} added to your Hodivo ad balance`,
@@ -37,7 +35,7 @@ function receiptText({ amountPaise, paymentId, ad }: Receipt) {
         ad.deliveryState === 'active'
           ? 'Payment received, your Hodivo ad is running'
           : 'Payment received for your Hodivo ad',
-        `It is for your ad "${ad.headline}", ${state}`,
+        `It is for your ad "${ad.headline}", ${states[ad.deliveryState]}`,
         `See your ad: ${MY_ADS_URL}/${ad.id}`,
       ];
   return {
