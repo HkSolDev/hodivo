@@ -39,12 +39,6 @@ interface AdEditorWorkspaceProps {
   prefillEmail?: string;
 }
 
-const INITIAL_SELECTED_SIZES: Record<AdSizeId, boolean> = {
-  tall: true,
-  compact: false,
-  wide: false,
-};
-
 const INITIAL_UPLOADS: Record<AdSizeId, AdUploadSummary | null> = {
   tall: null,
   compact: null,
@@ -84,18 +78,8 @@ export function AdEditorWorkspace({
     businessName: false,
   });
   const [submitAttempted, setSubmitAttempted] = useState(false);
-  const [selectedSizes, setSelectedSizes] = useState<Record<AdSizeId, boolean>>(
-    initialDraft
-      ? {
-          tall: initialDraft.sizes.includes('tall'),
-          compact: initialDraft.sizes.includes('compact'),
-          wide: initialDraft.sizes.includes('wide'),
-        }
-      : INITIAL_SELECTED_SIZES,
-  );
-  const [activePreviewSize, setActivePreviewSize] = useState<AdSizeId>(
-    initialDraft?.sizes[0] ?? 'tall',
-  );
+  const [activePreviewSize, setActivePreviewSize] =
+    useState<AdSizeId>('compact');
   const [uploads, setUploads] = useState<
     Record<AdSizeId, AdUploadSummary | null>
   >(() => {
@@ -278,9 +262,8 @@ export function AdEditorWorkspace({
 
   // Validates form fields in visual order and persists the draft when valid.
   async function saveDraft(continueToSetup: boolean) {
-    const sizes = AD_SIZES.filter(({ id }) => selectedSizes[id]).map(
-      ({ id }) => id,
-    );
+    // Every ad runs in every size; a size without its own picture reuses one.
+    const sizes = AD_SIZES.map(({ id }) => id);
     const hasUpload = Object.values(uploads).some(Boolean);
     const firstInvalidId = validateHeadline(headline)
       ? `${baseId}-headline`
@@ -292,9 +275,7 @@ export function AdEditorWorkspace({
             ? `${baseId}-description`
             : format === 'image' && !hasUpload
               ? `${baseId}-images-section`
-              : !sizes.length
-                ? `${baseId}-sizes-section`
-                : '';
+              : '';
 
     if (firstInvalidId) {
       setSubmitAttempted(true);
@@ -399,10 +380,6 @@ export function AdEditorWorkspace({
     format === 'image' &&
     !Object.values(uploads).some(Boolean)
       ? 'Add an image for your ad.'
-      : '';
-  const sizesError =
-    submitAttempted && !AD_SIZES.some(({ id }) => selectedSizes[id])
-      ? 'Select at least one card size.'
       : '';
 
   const destinationHostname = extractHostname(destinationUrl);
@@ -655,50 +632,6 @@ export function AdEditorWorkspace({
       </div>
 
       <div className={styles.previewControls}>
-        <section
-          id={`${baseId}-sizes-section`}
-          tabIndex={-1}
-          className={styles.sectionCard}
-          aria-labelledby={`${baseId}-sizes-heading`}
-        >
-          <h2 id={`${baseId}-sizes-heading`} className={styles.sectionTitle}>
-            Ad sizes
-          </h2>
-          <p className={styles.sectionIntro}>
-            Choose the card sizes you want to include.
-          </p>
-          {sizesError && (
-            <p role="alert" className={styles.fieldError}>
-              {sizesError}
-            </p>
-          )}
-          <div className={styles.sizeTiles}>
-            {AD_SIZES.map((size) => (
-              <label key={size.id} className={styles.sizeTile}>
-                <input
-                  type="checkbox"
-                  name={`size-${size.id}`}
-                  checked={selectedSizes[size.id]}
-                  onChange={(event) => {
-                    const checked = event.target.checked;
-                    setSelectedSizes((prev) => ({
-                      ...prev,
-                      [size.id]: checked,
-                    }));
-                  }}
-                />
-                <span className={styles.sizeTileBody}>
-                  <span className={styles.sizeTileTitle}>{size.label}</span>
-                  <span className={styles.sizeTileMeta}>{size.specLabel}</span>
-                  <span className={styles.sizeTileNote}>
-                    {size.placementNote}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </section>
-
         <aside
           className={`${styles.sectionCard} ${styles.previewColumn}`}
           aria-labelledby={`${baseId}-preview-heading`}
@@ -758,13 +691,6 @@ export function AdEditorWorkspace({
               businessName={businessName}
               destinationHostname={destinationHostname}
               artwork={resolvedArtwork}
-              isSelected={selectedSizes[activePreviewSize]}
-              onUseSize={() =>
-                setSelectedSizes((prev) => ({
-                  ...prev,
-                  [activePreviewSize]: true,
-                }))
-              }
             />
           </div>
 

@@ -180,27 +180,48 @@ export function HodivoDirectAdCard({
   );
 }
 
+let pageSeed = { path: '', value: 0 };
+let nextSlot = 0;
+
 // Fetches a direct-ad placement from the server kill-switch endpoint (no NEXT_PUBLIC_* flag).
 // Falls back to the house promo on 204/error so disabling HODIVO_DIRECT_ADS_ENABLED needs no rebuild.
 export function HodivoDirectAd({
   placement,
   size,
   contextText,
+  gridSlot,
   fallback,
 }: {
   placement: HodivoDirectPlacement;
   size: AdSizeId;
   contextText?: string;
+  /** Position in a multi-column feed. Other slots are numbered as they appear. */
+  gridSlot?: { row: number; column: number };
   fallback: ReactNode;
 }) {
   const [delivery, setDelivery] = useState<HodivoDirectDelivery>();
   const [loadedImage, setLoadedImage] = useState<string>();
   const form = useRef<HTMLFormElement>(null);
+  const mountSlot = useRef<number>(undefined);
+  const row = gridSlot?.row;
+  const column = gridSlot?.column;
 
   useEffect(() => {
+    const path = window.location.pathname;
+    if (pageSeed.path !== path) {
+      pageSeed = { path, value: Math.floor(Math.random() * 1_000_000_000) };
+      nextSlot = 0;
+    }
+    if (column === undefined) mountSlot.current ??= nextSlot++;
+    const rotation = {
+      seed: pageSeed.value,
+      row: row ?? 0,
+      column: column ?? mountSlot.current ?? 0,
+    };
     const ac = new AbortController();
     const body = {
       placement,
+      rotation,
       ...(contextText ? { contextText: contextText.slice(0, 200) } : {}),
     };
     void fetch('/api/ad-delivery/placements', {
@@ -216,7 +237,7 @@ export function HodivoDirectAd({
       })
       .catch(() => {});
     return () => ac.abort();
-  }, [placement, contextText]);
+  }, [placement, contextText, row, column]);
 
   useEffect(() => {
     if (

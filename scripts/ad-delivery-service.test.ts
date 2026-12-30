@@ -80,13 +80,10 @@ test('tokenizeContext handles non-strings, >200-char cap, punctuation, STOP_WORD
   assert.deepEqual(tokenizeContext(overflow), [`${'a'.repeat(198)}xy`]);
 });
 
-test('pickEligibleCampaign filters by size, balance, hasArtwork, and https URL', () => {
+test('pickEligibleCampaign filters by balance, hasArtwork, and https URL', () => {
   const lowBalance = makeCandidate({
     fundedPaise: BigInt(VIEW_COST_PAISE - 1),
     spentPaise: 0n,
-  });
-  const wrongSize = makeCandidate({
-    creativeOverrides: { sizes: ['tall'] },
   });
   const imageMissingArt = makeCandidate({
     creativeOverrides: { format: 'image', hasArtwork: false },
@@ -102,21 +99,17 @@ test('pickEligibleCampaign filters by size, balance, hasArtwork, and https URL',
   });
   const valid = makeCandidate();
 
-  const picked = pickEligibleCampaign(
-    [
-      lowBalance,
-      wrongSize,
-      imageMissingArt,
-      httpUrl,
-      userinfoUrl,
-      blankHeadline,
-      valid,
-    ],
-    'compact',
-  );
+  const picked = pickEligibleCampaign([
+    lowBalance,
+    imageMissingArt,
+    httpUrl,
+    userinfoUrl,
+    blankHeadline,
+    valid,
+  ]);
   assert.equal(picked?.id, valid.id);
 
-  assert.equal(pickEligibleCampaign([wrongSize, lowBalance], 'compact'), null);
+  assert.equal(pickEligibleCampaign([lowBalance]), null);
 });
 
 test('pickEligibleCampaign prefers keyword overlap and falls back across size-matching when overlap is 0', (t) => {
@@ -138,16 +131,15 @@ test('pickEligibleCampaign prefers keyword overlap and falls back across size-ma
   for (let i = 0; i < 10; i++) {
     const picked = pickEligibleCampaign(
       [ssc, upsc],
-      'compact',
       'UPSC civil services mains answer writing',
     );
     assert.equal(picked?.id, upsc.id);
   }
 
   t.mock.method(Math, 'random', () => 0);
-  assert.equal(pickEligibleCampaign([ssc, upsc], 'compact', 'railway'), ssc);
+  assert.equal(pickEligibleCampaign([ssc, upsc], 'railway'), ssc);
   t.mock.method(Math, 'random', () => 0.99);
-  assert.equal(pickEligibleCampaign([ssc, upsc], 'compact', 'railway'), upsc);
+  assert.equal(pickEligibleCampaign([ssc, upsc], 'railway'), upsc);
 });
 
 test('placeDirectAd returns media URL without base64 and returns null when ineligible or unissued', async (t) => {
@@ -197,7 +189,12 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
       }),
   );
 
-  const placed = await placeDirectAd('sidebar', 'railways alp', () => 0.99);
+  const placed = await placeDirectAd(
+    'sidebar',
+    'railways alp',
+    undefined,
+    () => 0.99,
+  );
   assert.equal(issuedData?.destinationUrl, 'https://example.test/landing');
   assert.equal(issuedData?.artworkFile, 'artwork.json');
   assert.deepEqual(placed, {
@@ -210,8 +207,14 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
     destinationHostname: 'example.test',
   });
 
-  // Returns null when no eligible campaign exists for requested placement size.
-  assert.equal(await placeDirectAd('home-job', undefined, () => 0.99), null);
+  // A campaign saved with only the tall size also serves in the other slots.
+  const elsewhere = await placeDirectAd(
+    'home-job',
+    undefined,
+    undefined,
+    () => 0.99,
+  );
+  assert.equal(elsewhere?.size, 'compact');
 
   // Returns null when issueAdDelivery cannot lock an active funded campaign.
   mockProperty(
@@ -227,7 +230,10 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
         $queryRaw: async () => [],
       }),
   );
-  assert.equal(await placeDirectAd('sidebar', undefined, () => 0.99), null);
+  assert.equal(
+    await placeDirectAd('sidebar', undefined, undefined, () => 0.99),
+    null,
+  );
 });
 
 test('placeDirectAd returns null for house promo rotation share without querying or billing', async (t) => {
@@ -246,7 +252,7 @@ test('placeDirectAd returns null for house promo rotation share without querying
     return null;
   });
 
-  const placed = await placeDirectAd('sidebar', 'ssc cgl', () => 0);
+  const placed = await placeDirectAd('sidebar', 'ssc cgl', undefined, () => 0);
   assert.equal(placed, null);
   assert.equal(findManyCalls, 0);
   assert.equal(txCalls, 0);
@@ -579,4 +585,34 @@ test('registerDirectAdDeliveryRoutes enforces origin/referer, 0% skip, rate limi
     payload: { deliveryId: missingId },
   });
   assert.equal(missingClick.statusCode, 404);
+});
+
+test('rotation gives neighbouring slots different ads and reshuffles by seed', () => {
+  const ads = (count: number) =>
+    Array.from({ length: count }, () => makeCandidate({}));
+  const at = (
+    rows: ReturnType<typeof ads>,
+    seed: number,
+    row: number,
+    column: number,
+  ) => pickEligibleCampaign(rows, undefined, { seed, row, column })?.id;
+  for (const count of [2, 3, 4, 100]) {
+    const rows = ads(count);
+    for (let row = 0; row < 8; row++)
+      for (let column = 0; column < 3; column++) {
+        const here = at(rows, 7, row, column);
+        assert.notEqual(here, at(rows, 7, row + 1, column), `below, ${count}`);
+        if (column < 2)
+          assert.notEqual(
+            here,
+            at(rows, 7, row, column + 1),
+            `beside, ${count}`,
+          );
+      }
+  }
+  const rows = ads(2);
+  const firsts = new Set(
+    Array.from({ length: 40 }, (_, seed) => at(rows, seed, 0, 0)),
+  );
+  assert.equal(firsts.size, 2);
 });

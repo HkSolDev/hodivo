@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto';
 import {
   hodivoDirectSize,
   type HodivoDirectPlacement,
 } from '../../lib/advertise/ad-placements.js';
-import type { AdSizeId } from '../../lib/advertise/ad-sizes.js';
+import {
+  adRotationIndex,
+  type AdRotation,
+} from '../../lib/advertise/ad-rotation.js';
 import { VIEW_COST_PAISE } from '../../lib/advertise/campaign-budget.js';
 import { prismaRead } from '../db.js';
 import { campaignArtworkFile } from './ad-artwork.js';
@@ -78,15 +82,12 @@ export function tokenizeContext(text: unknown): string[] {
   return [...tokens];
 }
 
-function isEligibleForSize(
+function isShowable(
   row: EligibleCampaignRow,
-  size: AdSizeId,
 ): row is EligibleCampaignRow & { creative: PlainRecord } {
   if (row.fundedPaise - row.spentPaise < BigInt(VIEW_COST_PAISE)) return false;
   const creative = readPlainRecord(row.creative);
   if (!creative) return false;
-  if (!Array.isArray(creative.sizes) || !creative.sizes.includes(size))
-    return false;
   if (creative.format === 'image' && creative.hasArtwork !== true) return false;
   if (
     typeof creative.headline !== 'string' ||
@@ -97,20 +98,35 @@ function isEligibleForSize(
   return true;
 }
 
-/** Filters eligible campaigns for a size and selects one, preferring keyword overlap. */
+// The same seed gives the same shuffled order to every slot of a page view.
+function takeTurn(
+  rows: EligibleCampaignRow[],
+  rotation?: AdRotation,
+): EligibleCampaignRow {
+  if (!rotation) return rows[Math.floor(Math.random() * rows.length)];
+  const shuffled = rows
+    .map((row) => ({
+      row,
+      key: createHash('sha256')
+        .update(`${rotation.seed}:${row.id}`)
+        .digest('hex'),
+    }))
+    .sort((a, b) => (a.key < b.key ? -1 : 1));
+  return shuffled[adRotationIndex(rotation, shuffled.length)].row;
+}
+
+/** Picks one showable campaign, preferring keyword overlap. */
 export function pickEligibleCampaign(
   candidates: EligibleCampaignRow[],
-  size: AdSizeId,
   contextText?: unknown,
+  rotation?: AdRotation,
 ): EligibleCampaignRow | null {
-  const eligible = candidates.filter((row) => isEligibleForSize(row, size));
+  const eligible = candidates.filter(isShowable);
   if (eligible.length === 0) return null;
   if (eligible.length === 1) return eligible[0];
 
   const contextTokens = tokenizeContext(contextText);
-  if (contextTokens.length === 0) {
-    return eligible[Math.floor(Math.random() * eligible.length)];
-  }
+  if (contextTokens.length === 0) return takeTurn(eligible, rotation);
 
   let maxScore = -1;
   let topCandidates: EligibleCampaignRow[] = [];
@@ -134,7 +150,7 @@ export function pickEligibleCampaign(
     }
   }
 
-  return topCandidates[Math.floor(Math.random() * topCandidates.length)];
+  return takeTurn(topCandidates, rotation);
 }
 
 // Reserve 25% of direct ad slot requests for Hodivo's own promo ("Advertise from ₹1")
@@ -146,6 +162,7 @@ export const HOUSE_PROMO_SHARE = 0.25;
 export async function placeDirectAd(
   placement: HodivoDirectPlacement,
   contextText?: unknown,
+  rotation?: AdRotation,
   random: () => number = Math.random,
 ) {
   if (random() < HOUSE_PROMO_SHARE) return null;
@@ -160,7 +177,7 @@ export async function placeDirectAd(
     },
   });
 
-  const selected = pickEligibleCampaign(candidates, size, contextText);
+  const selected = pickEligibleCampaign(candidates, contextText, rotation);
   if (!selected) return null;
 
   const creative = readPlainRecord(selected.creative);

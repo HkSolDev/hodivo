@@ -84,7 +84,7 @@ test('ad delivery media route rejects invalid campaignId or size with 404', asyn
   assert.equal(badSize.headers['cache-control'], 'no-store');
 });
 
-test('ad delivery media route returns 404 for inactive, unfunded, or unrequested sizes', async (t) => {
+test('ad delivery media route returns 404 for inactive, or unfunded ads', async (t) => {
   withEnv(t, {
     AD_ARTWORK_R2_BUCKET: undefined,
     AD_ARTWORK_R2_ACCESS_KEY_ID: undefined,
@@ -149,20 +149,6 @@ test('ad delivery media route returns 404 for inactive, unfunded, or unrequested
   });
   assert.equal(unfundedRes.statusCode, 404);
   assert.equal(unfundedRes.headers['cache-control'], 'no-store');
-
-  // Requested size not in creative.sizes
-  nextRow = {
-    authUserId: owner,
-    creative: { hasArtwork: true, sizes: ['compact'] },
-    fundedPaise: 100n,
-    spentPaise: 0n,
-  };
-  const wrongSizeRes = await app.inject({
-    method: 'GET',
-    url: `/api/ad-delivery/media/${campaignId}/wide`,
-  });
-  assert.equal(wrongSizeRes.statusCode, 404);
-  assert.equal(wrongSizeRes.headers['cache-control'], 'no-store');
 });
 
 test('ad delivery media route serves active funded artwork with 60s cache and no immutable', async (t) => {

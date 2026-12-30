@@ -36,22 +36,6 @@ export default function AdEditorLoading() {
         </div>
 
         <div className={styles.previewControls}>
-          <div className={styles.sectionCard}>
-            <span
-              className={`${styles.skeletonBar} ${styles.skeletonHeading}`}
-            />
-            <div className={styles.sizeTiles}>
-              <span
-                className={`${styles.skeletonBar} ${styles.skeletonTile}`}
-              />
-              <span
-                className={`${styles.skeletonBar} ${styles.skeletonTile}`}
-              />
-              <span
-                className={`${styles.skeletonBar} ${styles.skeletonTile}`}
-              />
-            </div>
-          </div>
           <div className={`${styles.sectionCard} ${styles.previewColumn}`}>
             <span
               className={`${styles.skeletonBar} ${styles.skeletonHeading}`}
