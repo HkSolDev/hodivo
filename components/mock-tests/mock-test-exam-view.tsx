@@ -1,17 +1,16 @@
 import React from 'react';
 import Link from 'next/link';
 import type { MockTestExamPageData } from '../../src/lib/mock-tests';
-import {
-  formatMockTestCardTitle,
-  formatStagePaperLabel,
-} from '../../src/lib/mock-test-display';
+import { splitSourcePapers } from '../../src/lib/mock-test-display';
 import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import { MyAttemptsLink } from './my-attempts-link';
+import { PaperCards } from './paper-cards';
 import paperStyles from '../papers/papers.module.css';
 import styles from './mock-tests.module.css';
 
 export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
-  const firstTimedPaper = data.sourcePapers.find((paper) => paper.isTimed);
+  const { full, short } = splitSourcePapers(data.sourcePapers);
+  const firstTimedPaper = [...full, ...short].find((paper) => paper.isTimed);
   const hasTimedPapers = Boolean(firstTimedPaper);
   const timedMarkingLabel = firstTimedPaper?.markingLabel ?? '+3/−1';
   return (
@@ -49,59 +48,13 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
         <h2 id="previous-year-sets-heading" className={styles.sectionHeading}>
           Previous-year practice sets
         </h2>
-        <div className={styles.setGrid}>
-          {data.sourcePapers.map((paper) => {
-            const setHref = `/mock-tests/${data.exam.examKey}/${paper.setSlug}`;
-            const badgeLabel = formatStagePaperLabel(
-              paper.stageLabel,
-              paper.paperTypeLabel,
-            );
-            const cardTitle = formatMockTestCardTitle({
-              ...paper,
-              examName: data.exam.examName,
-            });
-            return (
-              <article key={paper.id} className={styles.setCard}>
-                <div className={styles.setCardHeader}>
-                  {badgeLabel ? (
-                    <span className="badge">{badgeLabel}</span>
-                  ) : null}
-                  <span className={paperStyles.badge}>
-                    {paper.isTimed
-                      ? `Timed · ${Math.round((paper.durationSeconds ?? 8100) / 60)} min · ${paper.markingLabel ?? '+3/−1'}`
-                      : 'Untimed practice'}
-                  </span>
-                </div>
-
-                <h3 className={styles.setTitle}>
-                  <Link href={setHref} className={styles.setTitleLink}>
-                    {cardTitle}
-                  </Link>
-                </h3>
-
-                <div className={styles.setMeta}>
-                  <span>
-                    {paper.questionCount}{' '}
-                    {paper.questionCount === 1 ? 'question' : 'questions'}
-                  </span>
-                  <span>· Cycle {paper.examCycleYear}</span>
-                </div>
-
-                <div className={styles.setActions}>
-                  <Link
-                    href={setHref}
-                    className={`button button-secondary ${styles.startButton}`}
-                  >
-                    <span>
-                      {paper.isTimed ? 'View timed paper' : 'View practice set'}
-                    </span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <PaperCards papers={full} exam={data.exam} />
+        {short.length > 0 ? (
+          <>
+            <h2 className={styles.sectionHeading}>Shorter practice sets</h2>
+            <PaperCards papers={short} exam={data.exam} />
+          </>
+        ) : null}
       </section>
 
       <DisplayAdPlacement placement="mock-test-feed" slotId="3781520101" />
@@ -157,29 +110,35 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
                   </div>
 
                   {sectionTopics.length > 0 ? (
-                    <div className={styles.topicGrid}>
-                      {sectionTopics.map((topic) => (
-                        <div key={topic.setSlug} className={styles.topicCard}>
-                          <div>
-                            <div className={styles.topicTitle}>
-                              {topic.label}
+                    <details className={styles.topics}>
+                      <summary>
+                        {sectionTopics.length}{' '}
+                        {sectionTopics.length === 1 ? 'topic' : 'topics'}
+                      </summary>
+                      <div className={styles.topicGrid}>
+                        {sectionTopics.map((topic) => (
+                          <div key={topic.setSlug} className={styles.topicCard}>
+                            <div>
+                              <div className={styles.topicTitle}>
+                                {topic.label}
+                              </div>
+                              <div className="small muted">
+                                {topic.questionCount}{' '}
+                                {topic.questionCount === 1
+                                  ? 'question'
+                                  : 'questions'}
+                              </div>
                             </div>
-                            <div className="small muted">
-                              {topic.questionCount}{' '}
-                              {topic.questionCount === 1
-                                ? 'question'
-                                : 'questions'}
-                            </div>
+                            <Link
+                              href={`/mock-tests/${data.exam.examKey}/${topic.setSlug}`}
+                              className="control-pill"
+                            >
+                              Practice
+                            </Link>
                           </div>
-                          <Link
-                            href={`/mock-tests/${data.exam.examKey}/${topic.setSlug}`}
-                            className="control-pill"
-                          >
-                            Practice
-                          </Link>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    </details>
                   ) : null}
                 </section>
               );

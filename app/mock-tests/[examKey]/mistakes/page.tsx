@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import {
   fetchMistakeCount,
   fetchMockTestExamPage,
+  fetchOpenAttempt,
 } from '../../../../components/mock-tests/mock-test-data';
 import { MockTestPractice } from '../../../../components/mock-tests/mock-test-practice';
 import paperStyles from '../../../../components/papers/papers.module.css';
@@ -59,9 +60,13 @@ export default async function MistakesPage(props: {
 
   if (!(await hasSession(requestHeaders))) return signIn();
   // A saved session is resumed even when no mistakes are left.
-  const count = resumeId
-    ? 0
-    : await fetchMistakeCount(examKey, requestHeaders.get('cookie') ?? '');
+  const cookie = requestHeaders.get('cookie') ?? '';
+  const [count, openAttempt] = resumeId
+    ? [0, null]
+    : await Promise.all([
+        fetchMistakeCount(examKey, cookie),
+        fetchOpenAttempt(examKey, MISTAKES_SLUG, cookie),
+      ]);
   if (count === 'signed-out') return signIn();
   if (count === 'unavailable')
     return notice(
@@ -69,7 +74,7 @@ export default async function MistakesPage(props: {
       examPath,
       `Back to ${examName}`,
     );
-  if (!resumeId && !count)
+  if (!resumeId && !count && !openAttempt)
     return notice(
       'No mistakes left to retry. Finish a mock test and wrong answers will show up here. Just finished a test? Refresh in a moment.',
       examPath,
@@ -81,6 +86,7 @@ export default async function MistakesPage(props: {
       <MockTestPractice
         key={resumeId ?? examKey}
         initialAttemptId={resumeId}
+        openAttempt={openAttempt}
         set={{
           examKey,
           examName,

@@ -9,6 +9,7 @@ import type {
   PracticeSetup,
 } from '../../../src/lib/mock-practice';
 import { resumeLabel, type OpenAttempt } from '../../../src/lib/mock-history';
+import { formatDurationMinutes } from '../../../src/lib/mock-test-display';
 import styles from '../mock-tests.module.css';
 import { MistakesStartForm } from './mistakes-start-form';
 import { PracticeSetupForm } from './practice-setup-form';
@@ -55,12 +56,17 @@ export function StartScreen({
     return (
       <section>
         {top}
-        <MistakesStartForm
-          total={set.questionCount}
-          starting={starting}
-          error={error}
-          onStart={onStart}
-        />
+        {resume}
+        {/* Nothing new to start when only the saved session is left. */}
+        {set.questionCount > 0 ? (
+          <MistakesStartForm
+            total={set.questionCount}
+            starting={starting}
+            error={error}
+            onStart={onStart}
+            secondary={Boolean(resume)}
+          />
+        ) : null}
       </section>
     );
   }
@@ -99,6 +105,24 @@ export function StartScreen({
         {set.questionCount} {set.questionCount === 1 ? 'question' : 'questions'}
         {isTimedMode ? ' · Timed paper' : ' · Untimed practice'}
       </p>
+      {isTimedMode ? (
+        <>
+          <p>
+            <strong>
+              {[
+                formatDurationMinutes(set.overallDurationSeconds),
+                set.markingLabel && `Marking ${set.markingLabel}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </strong>
+          </p>
+          <p className="muted">
+            The clock starts when you press Start and does not pause if you
+            leave.
+          </p>
+        </>
+      ) : null}
       {resume}
       <button
         type="button"

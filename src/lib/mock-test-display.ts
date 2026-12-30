@@ -201,7 +201,7 @@ function removePrefixCaseInsensitive(text: string, candidate: string): string {
   return stripTrailingSeparators(text.replace(pattern, ''));
 }
 
-function formatDurationMinutes(
+export function formatDurationMinutes(
   seconds: number | null | undefined,
 ): string | null {
   if (!seconds || seconds <= 0) return null;
@@ -628,4 +628,24 @@ export function formatMarks(scaled: number, scale: number): string {
   return Number.isInteger(value)
     ? String(value)
     : value.toFixed(2).replace(/\.?0+$/, '');
+}
+
+/**
+ * Full papers first, newest first. A set under half the size of the exam's
+ * largest one is a short set: it must not be offered as a full paper.
+ */
+export function splitSourcePapers<
+  T extends {
+    questionCount: number;
+    examCycleYear: number;
+    sittingDate: string | null;
+  },
+>(papers: readonly T[]): { full: T[]; short: T[] } {
+  const largest = Math.max(0, ...papers.map((p) => p.questionCount));
+  const date = (p: T) => p.sittingDate ?? String(p.examCycleYear);
+  const newest = [...papers].sort((a, b) => date(b).localeCompare(date(a)));
+  return {
+    full: newest.filter((p) => p.questionCount * 2 >= largest),
+    short: newest.filter((p) => p.questionCount * 2 < largest),
+  };
 }

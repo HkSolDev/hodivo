@@ -348,8 +348,23 @@ The screen placements above are our design proposal.
 - The set page offers Resume only for the open attempt that is not a retry,
   filtered before the 50-row limit so an old one is not lost (PR #251). A retry
   is not the paper the student started.
-- Known gaps: "Save and exit" does not pause a timed test and the button does
-  not say so; the mistakes page has no Resume.
+- "Save and exit" does not pause a timed test; a note beside the button says
+  the clock keeps running.
+- A full paper's start screen shows its length and marking before Start.
+- The mistakes page offers Resume for its unfinished session, also when no
+  mistakes are left to start a new one.
+
+## Exam page order
+
+- Full papers come first, newest first by sitting date (or cycle year when
+  undated). A set under half the size of the exam's largest is listed after
+  them as a shorter practice set, so a 7-question set is not the first "timed
+  paper". The size rule needs no new data.
+- Topics sit in a closed native `details` under each section, so phones are not
+  one long list. Links stay in the HTML for search engines.
+- The RRB `2024-cbt2-13oct-shift1` set is CBT-2, 13 October 2025, shift 1: day,
+  month and shift from its slug, year from its title.
+- Still missing: GATE EE 2021 has no metadata entry, so it shows cycle 2026.
 
 ## History page
 

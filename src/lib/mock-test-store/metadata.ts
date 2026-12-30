@@ -234,6 +234,14 @@ const SET_SOURCE_METADATA: Readonly<
     shift: '09:00-10:30',
     verificationStatus: 'pending',
   },
+  'rrb-ntpc-graduate:2024-cbt2-13oct-shift1': {
+    examCycleYear: 2025,
+    stageLabel: 'CBT-2',
+    paperTypeLabel: 'CBT-2',
+    sittingDate: '2025-10-13',
+    shift: '1',
+    verificationStatus: 'pending',
+  },
   'rrb-ntpc-graduate:rrb-ntpc-grad-cen-06-2025-cbt2-2026-07-10-s1': {
     examCycleYear: 2025,
     stageLabel: 'CBT-2',
