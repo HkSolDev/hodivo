@@ -362,7 +362,7 @@ A local database that already ran step 1 still has the old foreign key. Run `ALT
 
 ### Step 3: edit a running ad (2026-12-30)
 
-Built, not yet deployed. Not behind the wallet switch. One migration, `20261230140000_add_ad_delivery_destination`.
+Built, not yet deployed. Not behind the wallet switch. Two migrations, `20261230140000_add_ad_delivery_destination` and `20261230150000_add_ad_delivery_artwork`.
 
 **What was built**
 
@@ -388,12 +388,13 @@ Built, not yet deployed. Not behind the wallet switch. One migration, `202612301
 - **The draft remembers the ad** (`appliedToCampaign` in its `creative`). A late retry of an older edit therefore succeeds without bringing the older ad back. My ads leaves these drafts out, because the edit is live, not in review.
 - **A click opens the link of the ad that was shown.** `AdDelivery.destinationUrl` is saved when the ad is placed. Without it, an advertiser could send a visitor to a domain they never saw. Older deliveries have no value and use the ad's current link.
 - **Image URLs name their file** (`?v=`, for visitors, owner and admin; `artworkRevision` in the ad details). A page opened before an edit keeps its own image, and no cache can show the old image for the new ad. The name must be `artwork.json` or a UUID and is read only inside that ad's folder. The balance, active and ownership checks still apply. A URL without `v` returns the current image.
-- **One draft feeds one ad.** Creating and editing lock the draft first (`lockUnchangedDraft`), so whichever is second is refused. Repeating a creation still returns the ad it made.
+- **Visitors get a replaced image only if it was shown to someone.** `AdDelivery.artworkFile` records the image at placement. A file that is not the current one is served only while such a delivery is open (30 minutes); anything else is refused before storage is read. An image replaced before it was ever shown stays private. The public image route allows 300 requests a minute per visitor address.
+- **One draft feeds one ad.** An edit locks the campaign first, then the draft; creating an ad locks only the draft (`lockUnchangedDraft`). Whichever reaches the draft second is refused. Repeating a creation still returns the ad it made.
 
 **Deployment**
 
-1. Apply `20261230140000_add_ad_delivery_destination` to Neon and the replica before the new code runs. It adds one empty column, so the old code keeps working.
-2. It briefly locks `AdDelivery` and gives up after 5 seconds. If it does, nothing is left behind: run `prisma migrate resolve --rolled-back 20261230140000_add_ad_delivery_destination` and deploy again.
+1. Apply both migrations to Neon and the replica before the new code runs. Each adds one empty column, so the old code keeps working.
+2. Each briefly locks `AdDelivery` and gives up after 5 seconds. If one does, it leaves nothing behind: run `prisma migrate resolve --rolled-back <its name>` and deploy again.
 
 **What step 4 cleanup must do**
 
@@ -404,7 +405,7 @@ Built, not yet deployed. Not behind the wallet switch. One migration, `202612301
 **Risks and gaps**
 
 - **No review before an edit goes live**, as for new ads. Admins see the new version in their list, but nothing marks an ad as edited and old versions are not kept.
-- **Old images stay reachable** by their full URL while the ad is active and funded, until step 4 deletes them. Rejecting or pausing the ad stops them all, apart from the 60-second browser cache.
+- **An image that loads more than 30 minutes after its ad was placed** fails if the ad was edited meanwhile, and the page shows the text ad instead.
 - **Rollback:** older code ignores `artworkFile` and would show the first image with the new text, or none if the ad began as text. Keep this code once an edit is live.
 - **Until step 4, every image edit leaves one file behind.** A crash or an unclear failure can leave an unused one.
 - Not built: the edit screen.

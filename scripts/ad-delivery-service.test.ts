@@ -165,7 +165,7 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
     },
   });
 
-  let issuedData: { destinationUrl?: string } | undefined;
+  let issuedData: { destinationUrl?: string; artworkFile?: string } | undefined;
   mockProperty(t, prismaRead, 'adCampaign', {
     findMany: async () => [imageCampaign],
   });
@@ -178,7 +178,7 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
         $queryRaw: () => Promise<Array<{ id: string }>>;
         adDelivery: {
           create: (args: {
-            data: { destinationUrl?: string };
+            data: { destinationUrl?: string; artworkFile?: string };
           }) => Promise<{ id: string; expiresAt: Date }>;
         };
       }) => Promise<unknown>,
@@ -199,6 +199,7 @@ test('placeDirectAd returns media URL without base64 and returns null when ineli
 
   const placed = await placeDirectAd('sidebar', 'railways alp', () => 0.99);
   assert.equal(issuedData?.destinationUrl, 'https://example.test/landing');
+  assert.equal(issuedData?.artworkFile, 'artwork.json');
   assert.deepEqual(placed, {
     deliveryId,
     size: 'tall',

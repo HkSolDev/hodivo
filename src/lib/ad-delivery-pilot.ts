@@ -81,7 +81,7 @@ export async function placePilotAd(campaignId: string, placement: string) {
     campaignId,
     placement,
     new Date(Date.now() + 30 * 60_000),
-    validated.destinationUrl,
+    { destinationUrl: validated.destinationUrl },
   );
   if (!delivery) return null;
   return {

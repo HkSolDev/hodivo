@@ -1,12 +1,17 @@
 import type { FastifyInstance } from 'fastify';
 import { adUuid } from '../lib/ad-artwork.js';
 import { getPublicCampaignArtwork, validAdSizes } from '../lib/ad-campaign.js';
+import { createRateLimiter } from '../lib/rate-limit.js';
+import { visitorIp } from '../lib/visitor-ip.js';
 
 /** Registers public campaign artwork media serving for active direct ads. */
 export function registerAdDeliveryMediaRoutes(
   app: FastifyInstance,
   env: NodeJS.ProcessEnv = process.env,
+  // Generous, because one page shows several ads and networks share addresses.
+  rateLimit = 300,
 ) {
+  const consumeRateLimit = createRateLimiter();
   app.get<{
     Params: { campaignId: string; size: string };
     Querystring: { v?: unknown };
@@ -16,6 +21,14 @@ export function registerAdDeliveryMediaRoutes(
         .code(404)
         .header('cache-control', 'no-store')
         .send({ error: 'Not found' });
+    }
+    const limit = consumeRateLimit(visitorIp(request), rateLimit);
+    if (!limit.allowed) {
+      return reply
+        .code(429)
+        .header('cache-control', 'no-store')
+        .header('retry-after', String(limit.retryAfter))
+        .send({ error: 'Too many requests.' });
     }
     const { campaignId, size } = request.params;
     if (!adUuid.test(campaignId) || !validAdSizes.has(size)) {

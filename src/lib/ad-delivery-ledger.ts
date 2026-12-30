@@ -7,12 +7,13 @@ import { recordSyncOutbox } from './sync-outbox.js';
 
 type DeliveryEvent = 'view' | 'click';
 
-// `destinationUrl` is the link of the ad being shown, kept for its click.
+// `shown` keeps the ad's link and image as this visitor sees them, because the ad
+// may be edited while it is on their screen.
 export async function issueAdDelivery(
   campaignId: string,
   placement: string,
   expiresAt: Date,
-  destinationUrl?: string,
+  shown: { destinationUrl?: string; artworkFile?: string } = {},
 ) {
   if (
     !adUuid.test(campaignId) ||
@@ -33,7 +34,7 @@ export async function issueAdDelivery(
     if (!campaign) return null;
 
     return tx.adDelivery.create({
-      data: { campaignId, placement, expiresAt, destinationUrl },
+      data: { campaignId, placement, expiresAt, ...shown },
       select: { id: true, expiresAt: true },
     });
   });

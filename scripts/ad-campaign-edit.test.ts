@@ -348,7 +348,7 @@ test(
           campaign.id,
           'sidebar',
           inAMinute,
-          shown,
+          { destinationUrl: shown },
         );
         assert.ok(issued);
         assert.equal(
@@ -375,7 +375,18 @@ test(
         ['artwork.json', 0xe0],
         [twinRevision, 0xe3],
       ] as const) {
+        // Visitors may load a replaced image only while an ad that showed it is open.
+        assert.equal((await media(revision)).statusCode, 404);
+        const shown = await issueAdDelivery(campaign.id, 'sidebar', inAMinute, {
+          artworkFile: revision,
+        });
+        assert.ok(shown);
         assert.deepEqual((await media(revision)).rawPayload, jpeg(byte));
+        await prisma.adDelivery.update({
+          where: { id: shown.id },
+          data: { expiresAt: new Date(0) },
+        });
+        assert.equal((await media(revision)).statusCode, 404);
         for (const read of [
           getAdminCampaignArtwork(campaign.id, 'tall', revision),
           getLocalCampaignArtwork(owner, campaign.id, 'tall', revision),

@@ -166,21 +166,27 @@ export async function placeDirectAd(
   const creative = readPlainRecord(selected.creative);
   if (!creative || typeof creative.headline !== 'string') return null;
 
+  const artworkFile =
+    creative.hasArtwork === true && creative.format === 'image'
+      ? campaignArtworkFile(creative)
+      : undefined;
   const delivery = await issueAdDelivery(
     selected.id,
     placement,
     new Date(Date.now() + 30 * 60_000),
-    parseHttpsDestination(creative.destinationUrl)?.href,
+    {
+      destinationUrl: parseHttpsDestination(creative.destinationUrl)?.href,
+      artworkFile,
+    },
   );
   if (!delivery) return null;
 
   return {
     deliveryId: delivery.id,
     size,
-    imageUrl:
-      creative.hasArtwork === true && creative.format === 'image'
-        ? `/api/ad-delivery/media/${selected.id}/${size}?v=${campaignArtworkFile(creative)}`
-        : null,
+    imageUrl: artworkFile
+      ? `/api/ad-delivery/media/${selected.id}/${size}?v=${artworkFile}`
+      : null,
     headline: creative.headline,
     description:
       typeof creative.description === 'string' ? creative.description : '',

@@ -358,19 +358,24 @@ export async function getPublicCampaignArtwork(
   }
   const file = requestedArtworkFile(row.creative, revision);
   if (!file) return null;
-  const sizes =
-    row.creative &&
-    typeof row.creative === 'object' &&
-    !Array.isArray(row.creative) &&
-    'sizes' in row.creative
-      ? row.creative.sizes
-      : null;
-  // An older image may have been made for sizes the current ad no longer has.
-  if (
-    revision === undefined &&
-    (!Array.isArray(sizes) || !sizes.includes(size))
-  )
-    return null;
+  if (file === requestedArtworkFile(row.creative, undefined)) {
+    const sizes =
+      row.creative &&
+      typeof row.creative === 'object' &&
+      !Array.isArray(row.creative) &&
+      'sizes' in row.creative
+        ? row.creative.sizes
+        : null;
+    if (!Array.isArray(sizes) || !sizes.includes(size)) return null;
+  } else {
+    // A replaced image is public only while a delivery that showed it is open;
+    // it may never have been shown. Deliveries exist only on the primary.
+    const shown = await prisma.adDelivery.findFirst({
+      where: { campaignId, artworkFile: file, expiresAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    if (!shown) return null;
+  }
   return readAndDecodeCampaignArtwork(
     row.authUserId,
     campaignId,

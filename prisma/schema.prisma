@@ -1135,6 +1135,7 @@ model AdDelivery {
   placement   String
   expiresAt   DateTime
   destinationUrl String?
+  artworkFile String?
   viewedAt    DateTime?
   clickedAt   DateTime?
   campaign    AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
