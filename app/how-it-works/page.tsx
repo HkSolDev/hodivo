@@ -78,6 +78,8 @@ export function generateMetadata(): Metadata {
     title: HOW_IT_WORKS_SEO_TITLE,
     description: HOW_IT_WORKS_SEO_DESCRIPTION,
     pathname: '/how-it-works',
+    // Hidden until it describes the product as it is.
+    robots: { index: false, follow: true },
     origin: process.env.SITE_URL,
   });
 }

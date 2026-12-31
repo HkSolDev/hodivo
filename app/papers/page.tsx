@@ -37,7 +37,10 @@ export default async function PapersIndexPage() {
       />
       <header className={styles.indexHeader}>
         <h1>Previous year papers</h1>
-        <p className="muted">Official PDFs and answer keys</p>
+        <p className="muted">
+          Wondering what the exam will really ask? See what it asked before,
+          with official PDFs and answer keys.
+        </p>
       </header>
 
       <CommunityPrompt placement="papers-hub" />

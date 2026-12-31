@@ -4,7 +4,7 @@ import { TypingPractice } from '@/components/typing/typing-practice';
 export const metadata = publicPageMetadata({
   title: 'Free Online Typing Practice & Speed Test',
   description:
-    'Free online typing speed and accuracy practice for anyone worldwide—measure WPM, errors, and accuracy in your browser with custom text or published exam passages. No signup required.',
+    'Typing test coming up? Practise free in your browser and watch your speed and accuracy, with your own text or exam passages. No signup.',
   pathname: '/typing',
 });
 

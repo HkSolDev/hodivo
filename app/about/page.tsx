@@ -103,8 +103,8 @@ export default function AboutPage() {
           <h2 className={styles.sectionTitle}>Get in touch</h2>
           <p className={styles.body}>
             Found an error in a listing, want to advertise, or need help with a
-            policy question? Visit our <Link href="/contact">Contact page</Link>{' '}
-            or read <Link href="/how-it-works">How Hodivo works</Link>.
+            policy question? Visit our <Link href="/contact">Contact page</Link>
+            .
           </p>
         </section>
       </div>

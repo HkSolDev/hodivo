@@ -94,7 +94,8 @@ export function TypingLeaderboard() {
         <div>
           <h1 className={styles.title}>Typing leaderboard</h1>
           <p className={styles.subtitle}>
-            Best speed and accuracy per passage across Practice and Exam mode.
+            Think your typing is fast? See the best speed and accuracy per
+            passage across Practice and Exam mode.
           </p>
         </div>
         <Link href={practiceHref} className={styles.primaryCta}>

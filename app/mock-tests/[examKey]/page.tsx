@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchMockTestExamPage } from '../../../components/mock-tests/mock-test-data';
 import { MockTestExamView } from '../../../components/mock-tests/mock-test-exam-view';
+import { publicPageMetadata } from '../../../components/jobs/job-sharing';
 import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 21600;
@@ -22,20 +23,12 @@ export async function generateMetadata(props: {
       robots: { index: false, follow: false },
     };
   }
-  const canonical = `https://hodivo.app/mock-tests/${data.exam.examKey}`;
-  const title = `${data.exam.examName} Free Mock Tests & PYQ Practice`;
-  const description = `Practice ${data.exam.examFullName} previous-year papers, sectional tests, and topic-wise question bank on Hodivo.`;
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    openGraph: {
-      title: `${title} | Hodivo`,
-      description,
-      url: canonical,
-      type: 'website',
-    },
-  };
+  // The shared helper adds the share picture and card as well.
+  return publicPageMetadata({
+    title: `${data.exam.examName} Free Mock Tests & PYQ Practice`,
+    description: `Practice ${data.exam.examFullName} previous-year papers, sectional tests, and topic-wise question bank on Hodivo.`,
+    pathname: `/mock-tests/${data.exam.examKey}`,
+  });
 }
 
 export default async function MockTestExamPage(props: {

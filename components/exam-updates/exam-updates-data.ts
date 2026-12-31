@@ -441,7 +441,7 @@ export function examUpdatesIndexMetadata(origin?: string): Metadata {
   return publicPageMetadata({
     title: 'Exam Results & Admit Cards',
     description:
-      'Follow verified Indian government recruitment results, admit cards and city details with official links and publication dates.',
+      'Waiting for your result or admit card? See Indian government recruitment updates with official links and dates.',
     pathname: '/exam-updates',
     origin: origin ?? process.env.SITE_URL,
   });

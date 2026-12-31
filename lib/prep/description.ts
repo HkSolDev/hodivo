@@ -24,4 +24,4 @@ export function courseDescription(
 }
 
 export const courseListDescription = (familyNames: string) =>
-  `Prepare for ${familyNames ? `${familyNames} exams` : 'government exams'}: see the syllabus topic by topic and track what you've finished.`;
+  `Syllabus feels endless? Prepare for ${familyNames ? `${familyNames} exams` : 'government exams'} free, topic by topic, and track what you've finished.`;
