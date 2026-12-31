@@ -125,7 +125,7 @@ test(
         waitUntil: 'networkidle',
       });
       assert.equal(tool?.status(), 200);
-      assert.match(tool?.headers()['cache-control'] ?? '', /s-maxage=31536000/);
+      assert.match(tool?.headers()['cache-control'] ?? '', /s-maxage=86400/);
       assert.equal(processingRequested(), false);
       const staticScript = requests.find(
         (request) =>
@@ -183,6 +183,10 @@ test(
       assert.ok((await measure()).bytes <= 50_000);
       const saving = page.waitForEvent('download');
       await jpgLink.click();
+      // Guests are offered sign-in first.
+      await page
+        .getByRole('link', { name: 'Download without signing in' })
+        .click();
       const download = await saving;
       assert.equal(download.suggestedFilename(), 'synthetic_prepared_50kb.jpg');
       assert.equal(await download.failure(), null);
@@ -272,6 +276,8 @@ test(
         [612, 840],
         [612, 841],
       ]);
+      // A minimum above the 1 KB limit would be rejected before compression.
+      await page.getByRole('button', { name: 'Clear' }).click();
       await limit.fill('1');
       await expect(
         page.getByRole('alert').filter({ hasText: 'Smallest result found' }),

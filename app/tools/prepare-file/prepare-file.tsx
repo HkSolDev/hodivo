@@ -16,6 +16,8 @@ import {
 } from '@/lib/prepare-file/file-types';
 import type { Format } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
+import { addFiles } from '@/lib/prepare-file/add-files';
+import { ImageOrder } from './image-order/image-order';
 import { useFilePreparation } from './use-file-preparation';
 import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
 import styles from './prepare-file.module.css';
@@ -30,6 +32,8 @@ const presets = [
 
 export function PrepareFile() {
   const picker = useRef<HTMLInputElement>(null);
+  // One file input serves both "add" and "start over".
+  const adding = useRef(false);
   const [files, setFiles] = useState<File[]>([]);
   const [format, setFormat] = useState<Format>('jpg');
   const [limit, setLimit] = useState('50');
@@ -65,8 +69,9 @@ export function PrepareFile() {
   const sourceSize = files.reduce((sum, file) => sum + file.size, 0);
   const filename = files.length > 1 ? `${files.length} images` : files[0]?.name;
 
-  function selectFiles(selected: File[]) {
-    if (!selected.length) return;
+  function selectFiles(picked: File[], add: boolean) {
+    if (!picked.length) return;
+    const selected = add ? addFiles(files, picked) : picked;
     const invalid = validateFiles(selected);
     setIntakeError(invalid ?? '');
     if (invalid) return;
@@ -143,7 +148,11 @@ export function PrepareFile() {
     setRequirements(null);
   }
 
-  const choose = () => picker.current?.click();
+  const openPicker = (add: boolean) => {
+    adding.current = add;
+    picker.current?.click();
+  };
+  const choose = () => openPicker(false);
   const status = busy
     ? 'Preparing…'
     : output
@@ -163,7 +172,7 @@ export function PrepareFile() {
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
-            selectFiles(Array.from(event.dataTransfer.files));
+            selectFiles(Array.from(event.dataTransfer.files), true);
           }}
         >
           <h2 id="prepare-source">Source document</h2>
@@ -175,7 +184,10 @@ export function PrepareFile() {
             multiple
             accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
             onChange={(event) => {
-              selectFiles(Array.from(event.currentTarget.files ?? []));
+              selectFiles(
+                Array.from(event.currentTarget.files ?? []),
+                adding.current,
+              );
               event.currentTarget.value = '';
             }}
           />
@@ -188,13 +200,24 @@ export function PrepareFile() {
                   {output && ` · ${output.sourceDetails}`}
                 </small>
               </div>
-              <button
-                type="button"
-                className="button button-secondary"
-                onClick={choose}
-              >
-                Change
-              </button>
+              <div className={styles.sourceActions}>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={choose}
+                >
+                  Change
+                </button>
+                {!pdfSource && (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => openPicker(true)}
+                  >
+                    Add photos
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className={styles.dropzone}>
@@ -225,6 +248,15 @@ export function PrepareFile() {
                 Up to 50 MB total.
               </small>
             </div>
+          )}
+          {files.length > 1 && (
+            <ImageOrder
+              files={files}
+              onChange={(next) => {
+                invalidate();
+                setFiles(next);
+              }}
+            />
           )}
           {intakeError && (
             <p className={styles.warning} role="alert">

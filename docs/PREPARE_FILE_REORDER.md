@@ -1,0 +1,97 @@
+# Prepare a file: reordering photos
+
+Status on 31 December 2026: buttons, mouse, press-and-hold and keyboard
+reordering, and adding photos to the list, are committed locally (not pushed). Not yet tried on a real iPhone or
+Android phone.
+
+## What the user can do
+
+| Device   | Drag                              | Scroll            | Without dragging |
+| -------- | --------------------------------- | ----------------- | ---------------- |
+| Phone    | Press and hold a photo, then move | Swipe normally    | Move buttons     |
+| Mouse    | Click and move a photo            | Wheel or trackpad | Move buttons     |
+| Keyboard | Focus, Space, arrow keys, Space   | As usual          | Move buttons     |
+
+## How hold-and-drag tells a swipe from a drag
+
+dnd-kit's touch sensor waits for a short hold (start with 250 ms). If the finger
+moves more than a few pixels (start with 8) before then, it is a swipe and the
+page scrolls. The mouse sensor starts after a small movement, so a click stays a
+click. These are starting values: tune them on real phones.
+
+On iPhone, a long press on an image can open the system menu or select text, so
+the draggable photo must turn both off.
+
+## Look
+
+- Grid of large thumbnails with a page number on each (proposed).
+- The held photo lifts slightly and the others slide to make room.
+- Controls at least 44 px, using the existing button styles and dark mode.
+- Little or no animation when the device asks for reduced motion.
+
+## Folder
+
+    app/tools/prepare-file/image-order/
+      image-order.tsx          the list and the drag setup
+      sortable-page.tsx        one photo
+      thumbnail.tsx            the preview image
+      image-order.module.css   styles for this feature only
+    lib/prepare-file/reorder.ts   pure move logic, with tests
+
+The component takes only `files` and `onChange`, so it can be reused. It moves
+to a shared folder when a second screen needs it.
+
+## Comments
+
+Explain why, where it is not obvious (hold delay, keys, `aria-disabled`).
+Do not describe what each line does.
+
+## Done when
+
+- Drag works with mouse, touch and keyboard; swiping still scrolls.
+- The PDF pages follow the new order.
+- Single-photo and PDF compression behave as before.
+- Tested on a real iPhone and an Android phone.
+- Download size measured before and after adding dnd-kit.
+
+## Interview answers to practise
+
+1. Why hold to drag? So the same finger can still scroll.
+2. Why keep buttons? Some people cannot drag.
+3. Why a library? Touch and keyboard support are hard to get right.
+4. Who owns the order? Our state; dnd-kit only reports the drag.
+
+## Ideas and order (31 December 2026)
+
+With several photos, the user chooses the output:
+
+- **One PDF:** all photos as pages; the limit applies to the whole PDF.
+- **Smaller photos:** one JPG each, keeping width and height or using a chosen
+  size; the limit applies to each photo.
+- **Separate PDFs:** one per photo (proposed).
+
+| Order | Work                                                | You learn                       |
+| ----- | --------------------------------------------------- | ------------------------------- |
+| 1     | Press-and-hold drag, keyboard drag                  | Touch events, accessibility     |
+| 2     | Add photos without replacing; drop adds to the end  | State updates, file drop        |
+| 3     | The output choice above, working well for 20 photos | Memory, batch work              |
+| 4     | Full-screen preview of each photo and PDF page      | Blob URLs, dialogs              |
+| 5     | Crop by hand, then auto-crop                        | Canvas, edge detection, scoring |
+| 6     | Join several photos into one image                  | Canvas layout                   |
+
+Sign-in: proposed to keep every file operation free without it (not decided).
+
+Asked for on 31 December 2026, not built:
+
+- A remove (×) button on each photo. Next.
+- Click a photo, or the PDF, to preview it at the chosen size (step 4).
+- Choose between one PDF and smaller JPGs for many photos (step 3).
+
+Later: drop a new photo at an exact position (desktop only).
+
+### Current limits with many photos (read from the code, not measured)
+
+- `prepare.ts` opens every photo at full size at the same time.
+- `pdf.ts` shares 20 million pixels between pages: the longest side is 1600 px
+  for up to 7 photos, 1000 px for 20 and 447 px for 100.
+- Total input is capped at 50 MB.
