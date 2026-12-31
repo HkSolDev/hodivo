@@ -4,6 +4,8 @@ import { shrinkMany } from './shrink-pool';
 
 export type BatchItem = {
   name: string;
+  // The name of the file the person chose.
+  source: string;
   blob: Blob;
   originalBytes: number;
   width: number;
@@ -30,6 +32,7 @@ export async function shrinkPhotos(
       maximumKB,
       result.blob.type === 'image/png' ? 'png' : 'jpg',
     ),
+    source: files[index].name,
     originalBytes: files[index].size,
     overLimit: result.blob.size > maximumKB * 1000,
   }));

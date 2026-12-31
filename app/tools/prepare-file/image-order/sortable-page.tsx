@@ -13,12 +13,14 @@ export function SortablePage({
   index,
   count,
   onMove,
+  onOpen,
   onRemove,
 }: {
   file: File;
   index: number;
   count: number;
   onMove: (step: -1 | 1) => void;
+  onOpen: () => void;
   onRemove: () => void;
 }) {
   const {
@@ -44,7 +46,17 @@ export function SortablePage({
         title={file.name}
         {...attributes}
         {...listeners}
-        aria-label={`Page ${index + 1}, ${file.name}, drag to reorder`}
+        // A tap or click that was not a drag looks at the photo.
+        onClick={onOpen}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || isDragging) {
+            listeners?.onKeyDown?.(event);
+            return;
+          }
+          event.preventDefault();
+          onOpen();
+        }}
+        aria-label={`Page ${index + 1}, ${file.name}, drag to reorder, Enter to preview`}
       >
         <Thumbnail file={file} />
         <b aria-hidden="true">{index + 1}</b>

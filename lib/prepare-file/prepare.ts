@@ -20,6 +20,8 @@ export async function prepareFile(
   requirements: Requirements | null,
   signal: AbortSignal,
   allowResize = false,
+  // Each photo becomes its own JPG.
+  separate = false,
 ): Promise<PreparedFile> {
   const minimumBytes =
     format === 'pdf' && requirements?.minimum
@@ -42,7 +44,7 @@ export async function prepareFile(
     };
   }
 
-  if (format === 'jpg' && files.length > 1) {
+  if (format === 'jpg' && separate) {
     const { shrinkPhotos } = await import('./batch');
     const result = await shrinkPhotos(files, maximumKB, allowResize, signal);
     return {

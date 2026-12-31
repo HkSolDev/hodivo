@@ -27,9 +27,11 @@ import styles from './image-order.module.css';
 export function ImageOrder({
   files,
   onChange,
+  onOpen,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
+  onOpen: (index: number) => void;
 }) {
   const sensors = useSensors(
     // A few pixels of movement first, so that a click stays a click.
@@ -40,6 +42,12 @@ export function ImageOrder({
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
+      // Enter opens the preview, so only Space picks a photo up.
+      keyboardCodes: {
+        start: ['Space'],
+        cancel: ['Escape'],
+        end: ['Space', 'Enter'],
+      },
     }),
   );
   const ids = files.map(idFor);
@@ -112,6 +120,7 @@ export function ImageOrder({
                 setMoved(`${file.name} is now page ${index + step + 1}.`);
                 onChange(next);
               }}
+              onOpen={() => onOpen(index)}
               onRemove={() => {
                 removedAt.current = index;
                 setMoved(`${file.name} removed.`);

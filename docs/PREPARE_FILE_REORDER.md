@@ -86,9 +86,9 @@ Asked for on 31 December 2026, not built:
 - A remove (×) button on each photo. Built.
 - Click a photo, or the PDF, to preview it at the chosen size (step 4).
 - Choose between one PDF and smaller JPGs for many photos (step 3). Built.
-- Preview (step 4): pick one or many, scroll through photos or PDF pages, move
-  a slider to change the limit and see the result live, crop (step 5), then
-  Done to apply.
+- Preview (step 4): tap a photo, or View full screen; scroll PDF pages or move
+  between smaller photos, zoom, drag the size slider and tap Done. Built.
+- Crop inside that preview (step 5). Not built.
 - Download names start with `hodivo_`. Built.
 
 Later: drop a new photo at an exact position (desktop only).

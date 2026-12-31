@@ -20,6 +20,7 @@ import { addFiles } from '@/lib/prepare-file/add-files';
 import { limitsFor } from '@/lib/prepare-file/limits';
 import { downloadName } from '@/lib/prepare-file/names';
 import { BatchResults } from './batch/batch-results';
+import { PreviewDialog } from './preview/preview-dialog';
 import { ImageOrder } from './image-order/image-order';
 import { useFilePreparation } from './use-file-preparation';
 import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
@@ -54,7 +55,10 @@ export function PrepareFile() {
     maximumKB,
     requirements,
     allowResize,
+    separate,
   );
+  // Which photo or page is open full screen.
+  const [previewAt, setPreviewAt] = useState<number | null>(null);
   const items = output?.items;
   const overCount = items?.filter((item) => item.overLimit).length ?? 0;
   const pdfOnly = pdfSource || files.length > 1;
@@ -259,6 +263,7 @@ export function PrepareFile() {
           {!pdfSource && files.length > 0 && (
             <ImageOrder
               files={files}
+              onOpen={setPreviewAt}
               onChange={(next) => {
                 invalidate();
                 setFiles(next);
@@ -627,7 +632,23 @@ export function PrepareFile() {
               </p>
             )}
           </div>
-          {items && <BatchResults items={items} />}
+          {items && (
+            <BatchResults
+              items={items}
+              maximumKB={maximumKB}
+              allowResize={allowResize}
+              onOpen={setPreviewAt}
+            />
+          )}
+          {output && (
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => setPreviewAt(0)}
+            >
+              View full screen
+            </button>
+          )}
           {canDownload ? (
             <PublicResourceLink
               className={`button button-primary ${styles.download}`}
@@ -664,6 +685,19 @@ export function PrepareFile() {
           )}
         </section>
         <AdPlacementPreview placement="sidebar" hasQuickFacts hodivoOnly />
+        {previewAt !== null && (
+          <PreviewDialog
+            files={files}
+            start={previewAt}
+            format={format}
+            separate={separate}
+            maximumKB={maximumKB}
+            requirements={requirements}
+            allowResize={allowResize}
+            onDone={(next) => changeLimit(String(next))}
+            onClose={() => setPreviewAt(null)}
+          />
+        )}
       </div>
     </div>
   );

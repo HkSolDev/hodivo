@@ -17,7 +17,40 @@
   background: var(--soft);
 }
 
-.list li > img {
+.list li {
+  border: 1px solid transparent;
+}
+
+.list li[data-over='true'] {
+  border-color: var(--warning);
+}
+
+.list li:has(> .open:hover) {
+  border-color: var(--muted);
+}
+
+.list li[data-over='true']:has(> .open:hover) {
+  border-color: var(--warning);
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open img {
+  flex: none;
   width: 48px;
   height: 48px;
   object-fit: cover;
@@ -35,6 +68,38 @@
   color: var(--muted);
 }
 
-.info small[data-over='true'] {
+/* One line, so a long file name cannot stretch the card. */
+.source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info .note {
+  color: var(--ink);
+}
+
+.list li[data-over='true'] .note {
   color: var(--warning);
+  font-weight: 600;
+}
+
+/* Says "there is more here" without another button. */
+.open::after {
+  content: '›';
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+
+/* Compact, so the photo's details keep their room on a phone. */
+.list li > a {
+  flex: none;
+  padding-inline: var(--space-3);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 480px) {
+  .open::after {
+    content: none;
+  }
 }
