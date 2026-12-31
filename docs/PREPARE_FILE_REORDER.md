@@ -83,7 +83,7 @@ Sign-in: proposed to keep every file operation free without it (not decided).
 
 Asked for on 31 December 2026, not built:
 
-- A remove (×) button on each photo. Next.
+- A remove (×) button on each photo. Built.
 - Click a photo, or the PDF, to preview it at the chosen size (step 4).
 - Choose between one PDF and smaller JPGs for many photos (step 3).
 

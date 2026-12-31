@@ -217,10 +217,14 @@ test(
       );
 
       await page.getByRole('button', { name: '20 KB Signature' }).click();
-      await expect(page.getByRole('status')).toHaveText(
-        /Fits limit|Below minimum|Exceeds limit/,
-        { timeout: 20_000 },
-      );
+      await expect(
+        page
+          // The photo grid has its own hidden status for drag messages.
+          .getByRole('region', { name: 'Verification & preview' })
+          .getByRole('status'),
+      ).toHaveText(/Fits limit|Below minimum|Exceeds limit/, {
+        timeout: 20_000,
+      });
       assert.ok(pathRequested('/mozjpeg_enc.wasm'));
       assert.equal(pathRequested('/pdf.min.js'), false);
 

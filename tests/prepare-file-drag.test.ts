@@ -26,7 +26,7 @@ async function center(page: Page, number: number) {
 }
 
 test(
-  'photos reorder by keyboard and by press-and-hold, and a swipe scrolls',
+  'photos reorder by keyboard and by press-and-hold, can be removed, and a swipe scrolls',
   { skip: !origin && 'Set APTUS_PREPARE_FILE_TEST_ORIGIN.' },
   async () => {
     const browser = await chromium.launch({
@@ -98,6 +98,21 @@ test(
       }
       await touch('touchEnd');
       await expect.poll(() => order(page)).toEqual(['a.png', 'b.png', 'c.png']);
+
+      // Remove: that photo leaves and focus stays in the same place.
+      // dnd-kit swallows clicks for a moment after a drag ends.
+      await page.waitForTimeout(300);
+      await page.getByRole('button', { name: 'Remove page 2, b.png' }).click();
+      await expect.poll(() => order(page)).toEqual(['a.png', 'c.png']);
+      await expect(
+        page.getByRole('button', { name: 'Remove page 2, c.png' }),
+      ).toBeFocused();
+
+      // With one photo left, its remove button still holds the focus.
+      await page.getByRole('button', { name: 'Remove page 2, c.png' }).click();
+      await expect(
+        page.getByRole('button', { name: 'Remove page 1, a.png' }),
+      ).toBeFocused();
     } finally {
       await browser.close();
     }

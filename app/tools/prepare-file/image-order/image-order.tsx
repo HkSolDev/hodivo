@@ -18,7 +18,7 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { moveItem } from '@/lib/prepare-file/reorder';
 import { idFor } from './file-id';
 import { SortablePage } from './sortable-page';
@@ -43,8 +43,19 @@ export function ImageOrder({
     }),
   );
   const ids = files.map(idFor);
-  // dnd-kit only announces drags, so button moves are announced here.
+  // dnd-kit only announces drags, so button actions are announced here.
   const [moved, setMoved] = useState('');
+  const list = useRef<HTMLOListElement>(null);
+  const removedAt = useRef<number | null>(null);
+
+  // The focused button is gone after a removal: focus the one that took its place.
+  useEffect(() => {
+    if (removedAt.current === null) return;
+    const buttons =
+      list.current?.querySelectorAll<HTMLElement>('[data-remove]');
+    buttons?.[Math.min(removedAt.current, buttons.length - 1)]?.focus();
+    removedAt.current = null;
+  }, [files]);
 
   // Without these, screen readers are told the random IDs.
   const nameOf = (id: string | number) => files[ids.indexOf(String(id))]?.name;
@@ -79,14 +90,16 @@ export function ImageOrder({
       onDragEnd={drop}
       accessibility={{ announcements }}
     >
-      <p className={styles.hint}>
-        Drag a photo to reorder. On a phone, press and hold first.
-      </p>
+      {files.length > 1 && (
+        <p className={styles.hint}>
+          Drag a photo to reorder. On a phone, press and hold first.
+        </p>
+      )}
       <p className={styles.announcer} aria-live="polite">
         {moved}
       </p>
       <SortableContext items={ids} strategy={rectSortingStrategy}>
-        <ol className={styles.grid} aria-label="Page order">
+        <ol ref={list} className={styles.grid} aria-label="Page order">
           {files.map((file, index) => (
             <SortablePage
               key={ids[index]}
@@ -98,6 +111,11 @@ export function ImageOrder({
                 if (next === files) return;
                 setMoved(`${file.name} is now page ${index + step + 1}.`);
                 onChange(next);
+              }}
+              onRemove={() => {
+                removedAt.current = index;
+                setMoved(`${file.name} removed.`);
+                onChange(files.filter((other) => other !== file));
               }}
             />
           ))}

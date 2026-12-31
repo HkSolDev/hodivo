@@ -17,18 +17,11 @@ import {
 import type { Format } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
 import { addFiles } from '@/lib/prepare-file/add-files';
+import { limitsFor } from '@/lib/prepare-file/limits';
 import { ImageOrder } from './image-order/image-order';
 import { useFilePreparation } from './use-file-preparation';
 import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
 import styles from './prepare-file.module.css';
-
-const presets = [
-  [20, 'Signature'],
-  [50, 'Photo'],
-  [100, 'ID card'],
-  [200, 'Certificate'],
-  [500, 'Multi-page'],
-] as const;
 
 export function PrepareFile() {
   const picker = useRef<HTMLInputElement>(null);
@@ -36,7 +29,8 @@ export function PrepareFile() {
   const adding = useRef(false);
   const [files, setFiles] = useState<File[]>([]);
   const [format, setFormat] = useState<Format>('jpg');
-  const [limit, setLimit] = useState('50');
+  // null until the user picks: the starting limit then follows the files.
+  const [chosenLimit, setLimit] = useState<string | null>(null);
   const [requirements, setRequirements] = useState<Requirements | null>(null);
   const [reqWidth, setReqWidth] = useState('');
   const [reqHeight, setReqHeight] = useState('');
@@ -45,6 +39,9 @@ export function PrepareFile() {
   const [activeTemplate, setActiveTemplate] = useState<string | null>(null);
   const [requirementsOpen, setRequirementsOpen] = useState(true);
   const [intakeError, setIntakeError] = useState('');
+  const pdfSource = files.length > 0 && isPdf(files[0]);
+  const { presets, suggested } = limitsFor(files.length, pdfSource);
+  const limit = chosenLimit ?? String(suggested);
   const maximumKB = Number(limit);
   const { output, error, busy, validLimit, invalidate } = useFilePreparation(
     files,
@@ -52,7 +49,6 @@ export function PrepareFile() {
     maximumKB,
     requirements,
   );
-  const pdfSource = files.length > 0 && isPdf(files[0]);
   const pdfOnly = pdfSource || files.length > 1;
   const activeGroup = EXAM_GROUPS.find((group) => group.id === selectedExam);
   const currentTemplate =
@@ -249,7 +245,7 @@ export function PrepareFile() {
               </small>
             </div>
           )}
-          {files.length > 1 && (
+          {!pdfSource && files.length > 0 && (
             <ImageOrder
               files={files}
               onChange={(next) => {
@@ -341,7 +337,7 @@ export function PrepareFile() {
                       className={`button ${maximumKB === kb ? 'button-primary' : 'button-secondary'}`}
                       onClick={() => changeLimit(String(kb))}
                     >
-                      {kb} KB {label}
+                      {kb} KB{label && ` ${label}`}
                     </button>
                   ))}
                 </div>

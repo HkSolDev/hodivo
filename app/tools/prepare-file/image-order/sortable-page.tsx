@@ -1,6 +1,7 @@
 'use client';
 
-// One photo in the grid: its picture, page number and move buttons.
+// One photo in the grid: its picture, page number, remove and move buttons.
+import { IconButton } from '@/components/ui/icon-button';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { idFor } from './file-id';
@@ -12,11 +13,13 @@ export function SortablePage({
   index,
   count,
   onMove,
+  onRemove,
 }: {
   file: File;
   index: number;
   count: number;
   onMove: (step: -1 | 1) => void;
+  onRemove: () => void;
 }) {
   const {
     attributes,
@@ -46,21 +49,29 @@ export function SortablePage({
         <Thumbnail file={file} />
         <b aria-hidden="true">{index + 1}</b>
       </div>
-      <div className={styles.moves}>
-        {([-1, 1] as const).map((step) => (
-          <button
-            key={step}
-            type="button"
-            className="button button-secondary"
-            aria-label={`Move page ${index + 1}, ${file.name}, ${step < 0 ? 'earlier' : 'later'}`}
-            // Not `disabled`: that would drop keyboard focus at either end.
-            aria-disabled={index + step < 0 || index + step >= count}
-            onClick={() => onMove(step)}
-          >
-            {step < 0 ? '←' : '→'}
-          </button>
-        ))}
-      </div>
+      {/* Outside the picture, so pressing it never starts a drag. */}
+      <IconButton
+        icon="close"
+        variant="overlay"
+        className={styles.remove}
+        label={`Remove page ${index + 1}, ${file.name}`}
+        data-remove
+        onClick={onRemove}
+      />
+      {count > 1 && (
+        <div className={styles.moves}>
+          {([-1, 1] as const).map((step) => (
+            <IconButton
+              key={step}
+              icon={step < 0 ? 'left' : 'right'}
+              label={`Move page ${index + 1}, ${file.name}, ${step < 0 ? 'earlier' : 'later'}`}
+              // Not `disabled`: that would drop keyboard focus at either end.
+              aria-disabled={index + step < 0 || index + step >= count}
+              onClick={() => onMove(step)}
+            />
+          ))}
+        </div>
+      )}
     </li>
   );
 }
