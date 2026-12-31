@@ -282,7 +282,7 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         await expect(mobile.locator('footer :focus')).toBeVisible();
         const footerLink = mobile
           .locator('footer')
-          .getByRole('link', { name: 'How Hodivo works' });
+          .getByRole('link', { name: 'Advertise on Hodivo' });
         await footerLink.scrollIntoViewIfNeeded();
         const bounds = await footerLink.boundingBox();
         const navigation = await mobile
@@ -778,8 +778,8 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         ).toHaveAttribute('aria-current', 'page');
         await noJs.locator('.primary-navigation a[href="/"]').click();
         await expect(noJs.locator('[data-job-card]')).toHaveCount(1);
-        const footerLink = noJs.getByRole('link', {
-          name: 'How Hodivo works',
+        const footerLink = noJs.locator('footer').getByRole('link', {
+          name: 'Advertise on Hodivo',
           exact: true,
         });
         await footerLink.scrollIntoViewIfNeeded();
