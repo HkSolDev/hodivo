@@ -3,6 +3,7 @@
 // Auto-crops new photos (on by default), with an off switch and Undo.
 import { useEffect, useState } from 'react';
 import { cropOf, isCropped } from '@/lib/prepare-file/crop';
+import { prefetchModel } from '@/lib/prepare-file/ml-model';
 import styles from './image-order.module.css';
 
 // Photos already looked at, so Undo and Reset are not cut again.
@@ -51,6 +52,9 @@ export function AutoCropPhotos({
     if (!targets.length) return;
     const controller = new AbortController();
     const { signal } = controller;
+
+    // In the background, for the photos that come after these.
+    prefetchModel();
 
     async function run() {
       await Promise.resolve();

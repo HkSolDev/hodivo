@@ -23,6 +23,9 @@ patchedDependencies:
   next@16.4.6:
     hash: ab06078d1f080c00461635188dd7cfd8f952cdd375a708b23d8ebaf9f79f574c
     path: patches/next@16.4.6.patch
+  scanic@2.0.0:
+    hash: ce04f11741c1091fc65bd1f4ae65a22a96bc579e0e2053cbe074ba0e1f4e6db7
+    path: patches/scanic@2.0.0.patch
 
 importers:
 
@@ -99,7 +102,7 @@ importers:
         version: 6.3.1
       scanic:
         specifier: 2.0.0
-        version: 2.0.0
+        version: 2.0.0(patch_hash=ce04f11741c1091fc65bd1f4ae65a22a96bc579e0e2053cbe074ba0e1f4e6db7)
       tsx:
         specifier: ^4.23.13
         version: 4.23.13
@@ -4168,7 +4171,7 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  scanic@2.0.0: {}
+  scanic@2.0.0(patch_hash=ce04f11741c1091fc65bd1f4ae65a22a96bc579e0e2053cbe074ba0e1f4e6db7): {}
 
   scheduler@0.25.0: {}
 

@@ -3,8 +3,7 @@ import { makeCanvas } from './canvas';
 import { boundsOf } from './crop-rect';
 import { loadPhoto } from './load-photo';
 
-export async function findDocument(file: File) {
-  // The default detector only: scanic's "ml" one downloads a model from a CDN.
+export async function findDocument(file: File, model?: ArrayBuffer) {
   const { scanDocument } = await import('scanic');
   const bitmap = await loadPhoto(file);
   try {
@@ -16,13 +15,25 @@ export async function findDocument(file: File) {
     );
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     // Pixels rather than the canvas, which also works inside a worker.
-    const { success, isValid, corners } = await scanDocument(
-      context.getImageData(0, 0, canvas.width, canvas.height),
-    );
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    // The model only ever comes as bytes: left to itself scanic uses a CDN.
+    const guess =
+      model &&
+      (await scanDocument(pixels, {
+        detector: 'ml',
+        ml: { modelBytes: model },
+      }).catch((error) => {
+        console.warn('The auto-crop model failed.', error);
+        return null;
+      }));
+    // When the model answers, its "no page here" is final: edge detection
+    // happily finds a "page" in any picture with blocks of colour.
+    // Sample pages scored 0.96 or more; a plain striped graphic scored 0.64.
+    const found = guess || (await scanDocument(pixels));
+    const trusted = guess ? (guess.score ?? 0) >= 0.9 : found.isValid !== false;
     const rect =
-      // isValid false means scanic itself calls it only a guess.
-      success && isValid !== false && corners
-        ? boundsOf(Object.values(corners), canvas.width, canvas.height)
+      found.success && trusted && found.corners
+        ? boundsOf(Object.values(found.corners), canvas.width, canvas.height)
         : null;
     canvas.width = 0;
     return rect;

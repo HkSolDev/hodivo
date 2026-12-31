@@ -2,7 +2,9 @@
 import { findDocument } from './auto-crop';
 import { cutPhoto } from './crop';
 
-export async function cropDocument(file: File) {
-  const rect = await findDocument(file);
+export type CropJob = { file: File; model?: ArrayBuffer };
+
+export async function cropDocument({ file, model }: CropJob) {
+  const rect = await findDocument(file, model);
   return rect ? { rect, blob: await cutPhoto(file, rect) } : null;
 }

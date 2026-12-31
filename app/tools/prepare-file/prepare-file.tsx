@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, useEffect } from 'react';
 import { PublicResourceLink } from '@/components/auth/public-resource-link';
 import {
   EXAM_GROUPS,
@@ -22,6 +22,7 @@ import { downloadName } from '@/lib/prepare-file/names';
 import { BatchResults } from './batch/batch-results';
 import { PreviewDialog } from './preview/preview-dialog';
 import { AutoCropPhotos } from './image-order/auto-crop-photos';
+import { prefetchWhenIdle } from '@/lib/prepare-file/ml-model';
 import { ImageOrder } from './image-order/image-order';
 import { useFilePreparation } from './use-file-preparation';
 import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
@@ -61,6 +62,8 @@ export function PrepareFile() {
   // Downloads wait while photos are still being auto-cropped.
   const [cropping, setCropping] = useState(false);
   const [missed, setMissed] = useState<File[]>([]);
+  // Fetched ahead, so it is ready for the first photos.
+  useEffect(prefetchWhenIdle, []);
   // Which photo or page is open full screen.
   const [previewAt, setPreviewAt] = useState<number | null>(null);
   const items = output?.items;

@@ -88,6 +88,10 @@
       "fast-uri@>=4.0.0 <4.2.3": "4.2.3",
       "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
       "css-what@>=2.0.0 <8.1.0": "8.1.0"
+    },
+    "patchedDependencies": {
+      "next@16.4.6": "patches/next@16.4.6.patch",
+      "scanic@2.0.0": "patches/scanic@2.0.0.patch"
     }
   }
 }

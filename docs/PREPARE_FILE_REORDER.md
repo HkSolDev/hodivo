@@ -121,3 +121,14 @@ Timed in Chrome on a 10-core Mac, 20 photos of 4000 × 3000, limit 200 KB:
 | 4 workers           | 2.4 s |
 
 Not measured: any real phone, or memory use.
+
+Auto-crop model: once the page has loaded and is idle, scanic's ML model (1.74 MB,
+MIT) is fetched in the background from our own site, unless the browser reports
+data saving or a slow connection. Photos use edge detection until it arrives.
+
+**Cache rule:** everything under the versioned tool folder (`vendorRoot`),
+including the model, is cached for 1 year and marked `immutable`. Never replace
+a file in place: use a new folder or file name. The model must match the scanic
+version, so update both together and re-apply `patches/scanic@2.0.0.patch`.
+When scanic reports "no page" the photo is left alone; edge detection runs only
+if the model cannot run, as it wrongly finds pages in colourful pictures.

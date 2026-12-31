@@ -95,8 +95,12 @@ test(
           new URL(request.url).pathname.endsWith(suffix),
         );
       const processingRequested = () =>
-        requests.some((request) => request.url.includes(vendorRoot)) ||
-        pathRequested(optionalChunk);
+        // The auto-crop model is fetched ahead on purpose, in the background.
+        requests.some(
+          (request) =>
+            request.url.includes(vendorRoot) &&
+            !request.url.includes('/scanic-ml/'),
+        ) || pathRequested(optionalChunk);
       const response = await page.goto(`${origin}/how-it-works`, {
         waitUntil: 'networkidle',
       });

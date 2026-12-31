@@ -33,6 +33,26 @@ test(
       page.on('worker', (worker) => {
         if (!worker.url().includes('pdf.worker')) workers++;
       });
+      const modelRequests: string[] = [];
+      const mlCode: string[] = [];
+      page.context().on('response', async (response) => {
+        const url = response.url();
+        if (url.endsWith('doccornernet_lean.bin')) modelRequests.push(url);
+        if (!url.endsWith('.js')) return;
+        const text = await response.text().catch(() => '');
+        // The inference engine itself, not merely a mention of the model.
+        if (text.includes('weights_len')) mlCode.push(url);
+      });
+      // A silent fall back to edge detection must fail this test.
+      const failures: string[] = [];
+      page.on('console', (message) => {
+        if (/auto-crop model failed|worker could not/i.test(message.text())) {
+          failures.push(message.text());
+        }
+      });
+      // It is fetched as the page opens, before any photo is chosen.
+      await page.reload({ waitUntil: 'load' });
+      await expect.poll(() => modelRequests.length).toBe(1);
       // A white page on a dark table, one straight and one a little tilted.
       const photos = (await page.evaluate(`[0, 60].map(function (tilt) {
         var c = document.createElement('canvas');
@@ -114,6 +134,11 @@ test(
         timeout: 30_000,
       });
 
+      // The model came from our own site and is used for the next photos.
+      assert.ok(modelRequests.length === 1, 'fetched once');
+      await expect.poll(() => mlCode.length).toBeGreaterThan(0);
+      assert.deepEqual(failures, []);
+
       // Nothing to find: it says so and crops nothing.
       await page.reload({ waitUntil: 'networkidle' });
       const blank = (await page.evaluate(`(function () {
@@ -145,6 +170,54 @@ test(
         dialog.getByText('Couldn’t find the edges. Drag the corners.'),
       ).toBeVisible({ timeout: 30_000 });
       assert.deepEqual(outside, []);
+    } finally {
+      await browser.close();
+    }
+  },
+);
+
+test(
+  'a data-saving connection never downloads the model',
+  { skip: !origin && 'Set APTUS_PREPARE_FILE_TEST_ORIGIN.' },
+  async () => {
+    const browser = await chromium.launch({
+      executablePath:
+        !existsSync(chromium.executablePath()) && existsSync(localChrome)
+          ? localChrome
+          : undefined,
+    });
+    try {
+      const page = await browser.newPage();
+      await page.goto(`${origin}/tools/prepare-file`, {
+        waitUntil: 'networkidle',
+      });
+      await page.addInitScript(
+        "Object.defineProperty(Navigator.prototype,'connection',{get:function(){return{saveData:true}}})",
+      );
+      await page.reload({ waitUntil: 'networkidle' });
+      const requests: string[] = [];
+      page.on('request', (request) => requests.push(request.url()));
+      const photo = (await page.evaluate(`(function () {
+        var c = document.createElement('canvas');
+        c.width = 600;
+        c.height = 800;
+        var x = c.getContext('2d');
+        x.fillStyle = '#333';
+        x.fillRect(0, 0, 600, 800);
+        x.fillStyle = '#fff';
+        x.fillRect(100, 100, 400, 600);
+        return c.toDataURL('image/jpeg').split(',')[1];
+      })()`)) as string;
+      await page.locator('input[type="file"]').setInputFiles({
+        name: 'a.jpg',
+        mimeType: 'image/jpeg',
+        buffer: Buffer.from(photo, 'base64'),
+      });
+      await expect(page.getByText('1 of 1 cropped')).toBeVisible({
+        timeout: 30_000,
+      });
+      await page.waitForTimeout(1500);
+      assert.ok(!requests.some((url) => url.endsWith('doccornernet_lean.bin')));
     } finally {
       await browser.close();
     }

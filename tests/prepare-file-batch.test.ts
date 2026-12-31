@@ -35,6 +35,9 @@ test(
       const page = await browser.newPage();
       let workers = 0;
       page.on('worker', () => workers++);
+      // This checks shrinking. The auto-crop model can take these striped
+      // pictures for pages, so it is kept out; edge detection leaves them be.
+      await page.route('**/*.bin', (route) => route.abort());
       await page.goto(`${origin}/tools/prepare-file`, {
         waitUntil: 'networkidle',
       });

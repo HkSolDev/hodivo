@@ -9,6 +9,7 @@ import {
   type Handle,
   type Rect,
 } from '@/lib/prepare-file/crop-rect';
+import { loadedModel } from '@/lib/prepare-file/ml-model';
 import { useObjectUrl } from '../use-object-url';
 import styles from './crop-editor.module.css';
 
@@ -100,7 +101,7 @@ export function CropEditor({
     const before = rect;
     try {
       const { findDocument } = await import('@/lib/prepare-file/auto-crop');
-      const found = await findDocument(original);
+      const found = await findDocument(original, loadedModel());
       if (!open.current) return;
       // A box moved by hand meanwhile wins over the guess.
       if (found) setRect((now) => (now === before ? found : now));
