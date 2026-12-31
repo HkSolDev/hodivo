@@ -43,6 +43,12 @@ test('SEO_ROUTE_REGISTRY covers public educational routes and excludes private r
   const setPolicy = byPattern.get('/mock-tests/[examKey]/[setSlug]');
   assert.equal(setPolicy?.indexable, false);
   assert.equal(setPolicy?.inSitemap, false);
+  assert.equal(setPolicy?.indexNowEligible, false);
+
+  // Listed for search engines since it was added to the sitemap.
+  const board = byPattern.get('/typing/leaderboard');
+  assert.equal(board?.indexable, true);
+  assert.equal(board?.inSitemap, true);
 
   for (const privatePattern of [
     '/profile',
@@ -195,9 +201,8 @@ test('normalizeIndexNowUrls enforces canonical host allowlist and filters privat
   assert.deepEqual(accepted, [
     'https://hodivo.app/mock-tests',
     'https://hodivo.app/mock-tests/ssc-cgl',
-    'https://hodivo.app/mock-tests/ssc-cgl/2024-tier-2-paper-1',
   ]);
-  assert.equal(rejected.length, 5);
+  assert.equal(rejected.length, 6);
 });
 
 test('submitIndexNowUrls sends valid payload and retries on 429', async () => {
@@ -367,4 +372,16 @@ test('generateSitemap reads sourcePapers, sections, and topics from /api/mock-te
     urls.filter((url) => url.includes('/mock-tests/ssc-cgl/')),
     [],
   );
+});
+
+test('sign-in mock test set pages are never submitted to IndexNow', () => {
+  const { accepted } = normalizeIndexNowUrls([
+    '/mock-tests',
+    '/mock-tests/ssc-cgl',
+    '/mock-tests/ssc-cgl/2022-tier-2-paper-1-2023-03-02',
+  ]);
+  assert.deepEqual(accepted, [
+    'https://hodivo.app/mock-tests',
+    'https://hodivo.app/mock-tests/ssc-cgl',
+  ]);
 });

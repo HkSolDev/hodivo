@@ -77,7 +77,7 @@ INDEXNOW_ENABLED=true INDEXNOW_KEY="<your-key>" pnpm exec tsx scripts/submit-ind
 
 The admin HTTP request writes the changed public data and its outbox event to Neon. The worker consumes the Redis event, applies the data to the local read database, and requests Next.js cache and sitemap revalidation. After a successful revalidation response, the notifier submits the configured, eligible URLs for that change to IndexNow when enabled in production. Normal page visits do not trigger submission.
 
-The sitemap lists discoverable URLs. The publish hook submits targeted URLs, such as a mock-test set and its parent pages. It does not resubmit every URL discovered in the sitemap, such as every related mock-test section or topic. The backfill command submits eligible sitemap URLs explicitly.
+The sitemap lists discoverable URLs. The publish hook submits targeted URLs, such as a mock-test exam hub. Set pages need sign-in, so they are never submitted. It does not resubmit every URL discovered in the sitemap, such as every related mock-test section or topic. The backfill command submits eligible sitemap URLs explicitly.
 
 The public `/advertise` guide is discoverable through the site footer,
 `/llms.txt`, and the sitemap. It is eligible for IndexNow through the sitemap
