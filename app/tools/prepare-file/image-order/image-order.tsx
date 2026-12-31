@@ -28,10 +28,12 @@ export function ImageOrder({
   files,
   onChange,
   onOpen,
+  missed,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
   onOpen: (index: number) => void;
+  missed: File[];
 }) {
   const sensors = useSensors(
     // A few pixels of movement first, so that a click stays a click.
@@ -121,6 +123,7 @@ export function ImageOrder({
                 onChange(next);
               }}
               onOpen={() => onOpen(index)}
+              notCropped={missed.includes(file)}
               onRemove={() => {
                 removedAt.current = index;
                 setMoved(`${file.name} removed.`);

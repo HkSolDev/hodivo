@@ -15,6 +15,7 @@ export function SortablePage({
   onMove,
   onOpen,
   onRemove,
+  notCropped,
 }: {
   file: File;
   index: number;
@@ -22,6 +23,7 @@ export function SortablePage({
   onMove: (step: -1 | 1) => void;
   onOpen: () => void;
   onRemove: () => void;
+  notCropped: boolean;
 }) {
   const {
     attributes,
@@ -56,10 +58,11 @@ export function SortablePage({
           event.preventDefault();
           onOpen();
         }}
-        aria-label={`Page ${index + 1}, ${file.name}, drag to reorder, Enter to preview`}
+        aria-label={`Page ${index + 1}, ${file.name}, ${notCropped ? 'not cropped, ' : ''}drag to reorder, Enter to preview`}
       >
         <Thumbnail file={file} />
         <b aria-hidden="true">{index + 1}</b>
+        {notCropped && <em>Not cropped</em>}
       </div>
       {/* Outside the picture, so pressing it never starts a drag. */}
       <IconButton

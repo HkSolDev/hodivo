@@ -103,13 +103,32 @@
   gap: var(--space-2);
 }
 
-.autoCrop p {
+/* One highlighted line: what happened, and a way back. */
+.result {
+  display: flex;
   width: 100%;
-  margin: 0;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-radius: var(--small-radius);
+  background: var(--soft);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.autoCrop p:empty {
-  display: none;
+.result p {
+  flex: 1;
+  margin: var(--space-2) 0;
+}
+
+.result button {
+  min-height: var(--target);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
 }
 
 .autoCrop label {
@@ -119,4 +138,17 @@
   align-items: center;
   gap: var(--space-2);
   font-weight: 600;
+}
+
+.picture em {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 3px 4px;
+  background: rgb(0 0 0 / 75%);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-style: normal;
+  text-align: center;
 }

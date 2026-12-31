@@ -12,10 +12,13 @@ export function AutoCropPhotos({
   files,
   onChange,
   onBusy,
+  onMissed,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
   onBusy: (busy: boolean) => void;
+  // Photos whose edges could not be found, so the grid can mark them.
+  onMissed: (files: File[]) => void;
 }) {
   const [on, setOn] = useState(true);
   // Set when "Auto-crop all" is pressed for this list of photos.
@@ -28,6 +31,10 @@ export function AutoCropPhotos({
     message: string;
   }>();
   const busy = working === files;
+  // The list Undo gave back.
+  const [undone, setUndone] = useState<File[]>();
+  // The button only shows when new photos are not being cut for the person.
+  const offer = (!on || undone === files) && !files.every(isCropped);
 
   useEffect(() => {
     onBusy(busy);
@@ -50,7 +57,7 @@ export function AutoCropPhotos({
       if (signal.aborted) return;
       setWorking(files);
       let after = files;
-      let message = 'Auto-crop could not start. Crop each photo by hand.';
+      let message = 'Auto-crop failed. Crop by hand.';
       try {
         const { cropDocuments } =
           await import('@/lib/prepare-file/auto-crop-pool');
@@ -58,14 +65,12 @@ export function AutoCropPhotos({
         signal.throwIfAborted();
         const cropped = results.filter((file, i) => file !== targets[i]).length;
         for (const file of [...targets, ...results]) seen.add(file);
+        onMissed(results.filter((file, i) => file === targets[i]));
         if (cropped) {
           after = files.map((file) => results[targets.indexOf(file)] ?? file);
         }
-        message = `Cropped ${cropped} of ${targets.length} photos. `;
-        message +=
-          cropped === targets.length
-            ? 'Check each one.'
-            : 'The rest have no clear edges, so they are unchanged.';
+        message = `${cropped} of ${targets.length} cropped`;
+        if (cropped < targets.length) message += ' · tap “Not cropped” to fix';
       } catch (error) {
         if (signal.aborted) return;
         console.error(error);
@@ -95,24 +100,32 @@ export function AutoCropPhotos({
         />
         Auto-crop new photos
       </label>
-      <button
-        type="button"
-        className="button button-secondary button-auto"
-        disabled={busy || files.every(isCropped)}
-        onClick={() => setAsked(files)}
-      >
-        {busy ? 'Finding edges…' : 'Auto-crop all'}
-      </button>
-      {current && current.after !== current.before && (
+      {offer && !busy && (
         <button
           type="button"
           className="button button-secondary button-auto"
-          onClick={() => onChange(current.before)}
+          onClick={() => setAsked(files)}
         >
-          Undo auto-crop
+          Auto-crop all
         </button>
       )}
-      <p role="status">{current?.message}</p>
+      {(busy || current) && (
+        <div className={styles.result}>
+          <p role="status">{busy ? 'Finding edges…' : current?.message}</p>
+          {current && current.after !== current.before && (
+            <button
+              type="button"
+              aria-label="Undo auto-crop"
+              onClick={() => {
+                setUndone(current.before);
+                onChange(current.before);
+              }}
+            >
+              Undo
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -72,7 +72,7 @@ test(
         });
 
       // On by default: new photos are cut without pressing anything, in workers.
-      await expect(page.getByText('Cropped 2 of 2 photos')).toBeVisible({
+      await expect(page.getByText('2 of 2 cropped')).toBeVisible({
         timeout: 30_000,
       });
       for (const n of [1, 2]) {
@@ -81,13 +81,17 @@ test(
         });
       }
       assert.ok(workers >= 2, 'edges are found off the page');
+      // Nothing left for the button to do, so it is not there.
+      await expect(
+        page.getByRole('button', { name: 'Auto-crop all' }),
+      ).toBeHidden();
       await page.getByRole('button', { name: 'Undo auto-crop' }).click();
       await expect(card(1).getByText('1200 × 1600 px')).toBeVisible({
         timeout: 30_000,
       });
 
       // Undone photos are not cut again, until asked.
-      await expect(page.getByText('Cropped 2 of 2 photos')).toBeHidden();
+      await expect(page.getByText('2 of 2 cropped')).toBeHidden();
       await page.getByRole('button', { name: 'Auto-crop all' }).click();
       await expect(card(2).getByText(/Cropped/)).toBeVisible({
         timeout: 30_000,
@@ -126,9 +130,13 @@ test(
         mimeType: 'image/jpeg',
         buffer: Buffer.from(blank, 'base64'),
       });
-      await expect(page.getByText('Cropped 0 of 1 photos')).toBeVisible({
+      await expect(page.getByText('0 of 1 cropped')).toBeVisible({
         timeout: 30_000,
       });
+      // The photo itself says which one was left alone.
+      await expect(
+        page.getByRole('button', { name: /blank\.jpg.*not cropped/ }),
+      ).toContainText('Not cropped');
       await page.getByLabel('Auto-crop new photos').uncheck();
       await page.getByRole('button', { name: 'View full screen' }).click();
       await dialog.getByRole('button', { name: 'Crop', exact: true }).click();

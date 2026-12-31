@@ -60,6 +60,7 @@ export function PrepareFile() {
   );
   // Downloads wait while photos are still being auto-cropped.
   const [cropping, setCropping] = useState(false);
+  const [missed, setMissed] = useState<File[]>([]);
   // Which photo or page is open full screen.
   const [previewAt, setPreviewAt] = useState<number | null>(null);
   const items = output?.items;
@@ -267,6 +268,7 @@ export function PrepareFile() {
           {!pdfSource && files.length > 0 && (
             <ImageOrder
               files={files}
+              missed={missed}
               onOpen={setPreviewAt}
               onChange={(next) => {
                 invalidate();
@@ -278,6 +280,7 @@ export function PrepareFile() {
             <AutoCropPhotos
               files={files}
               onBusy={setCropping}
+              onMissed={setMissed}
               onChange={(next) => {
                 invalidate();
                 setFiles(next);
