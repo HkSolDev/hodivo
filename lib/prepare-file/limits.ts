@@ -7,8 +7,22 @@ const all: [number, string][] = [
   [500, ''],
 ];
 
-export function limitsFor(fileCount: number, pdfSource: boolean) {
+export function limitsFor(
+  fileCount: number,
+  pdfSource: boolean,
+  separate = false,
+) {
   if (pdfSource) return { presets: all, suggested: 50 };
+  // Each photo gets its own limit.
+  if (fileCount > 1 && separate) {
+    const presets: [number, string][] = [
+      [50, ''],
+      [100, ''],
+      [200, ''],
+      [500, ''],
+    ];
+    return { presets, suggested: 200 };
+  }
   // Several photos share one PDF, so single-document names and tiny sizes mislead.
   if (fileCount > 1) {
     const presets: [number, string][] = [

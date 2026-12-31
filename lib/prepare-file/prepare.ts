@@ -1,4 +1,5 @@
 import { isPdf, isHeic } from './file-types';
+import type { BatchItem } from './batch';
 import type { Requirements } from './requirements';
 
 export type Format = 'jpg' | 'pdf';
@@ -8,6 +9,8 @@ export type PreparedFile = {
   sourceDetails: string;
   outputDetails: string;
   minimumBytes?: number;
+  // Set only when several photos are shrunk separately.
+  items?: BatchItem[];
 };
 
 export async function prepareFile(
@@ -16,6 +19,7 @@ export async function prepareFile(
   maximumKB: number,
   requirements: Requirements | null,
   signal: AbortSignal,
+  allowResize = false,
 ): Promise<PreparedFile> {
   const minimumBytes =
     format === 'pdf' && requirements?.minimum
@@ -35,6 +39,17 @@ export async function prepareFile(
       sourceDetails: pages,
       outputDetails: pages,
       minimumBytes,
+    };
+  }
+
+  if (format === 'jpg' && files.length > 1) {
+    const { shrinkPhotos } = await import('./batch');
+    const result = await shrinkPhotos(files, maximumKB, allowResize, signal);
+    return {
+      ...result,
+      preview: result.items[0].blob,
+      sourceDetails: `${files.length} images`,
+      outputDetails: `${files.length} photos in a ZIP`,
     };
   }
 

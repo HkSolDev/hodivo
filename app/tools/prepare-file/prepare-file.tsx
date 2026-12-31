@@ -18,6 +18,8 @@ import type { Format } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
 import { addFiles } from '@/lib/prepare-file/add-files';
 import { limitsFor } from '@/lib/prepare-file/limits';
+import { downloadName } from '@/lib/prepare-file/names';
+import { BatchResults } from './batch/batch-results';
 import { ImageOrder } from './image-order/image-order';
 import { useFilePreparation } from './use-file-preparation';
 import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
@@ -40,7 +42,10 @@ export function PrepareFile() {
   const [requirementsOpen, setRequirementsOpen] = useState(true);
   const [intakeError, setIntakeError] = useState('');
   const pdfSource = files.length > 0 && isPdf(files[0]);
-  const { presets, suggested } = limitsFor(files.length, pdfSource);
+  // Several photos kept as separate JPGs, not one PDF.
+  const separate = files.length > 1 && format === 'jpg';
+  const [allowResize, setAllowResize] = useState(false);
+  const { presets, suggested } = limitsFor(files.length, pdfSource, separate);
   const limit = chosenLimit ?? String(suggested);
   const maximumKB = Number(limit);
   const { output, error, busy, validLimit, invalidate } = useFilePreparation(
@@ -48,19 +53,24 @@ export function PrepareFile() {
     format,
     maximumKB,
     requirements,
+    allowResize,
   );
+  const items = output?.items;
+  const overCount = items?.filter((item) => item.overLimit).length ?? 0;
   const pdfOnly = pdfSource || files.length > 1;
   const activeGroup = EXAM_GROUPS.find((group) => group.id === selectedExam);
   const currentTemplate =
     activeGroup?.templates.find((tpl) => tpl.id === activeTemplate) ?? null;
-  const aboveLimit = Boolean(output && output.blob.size > maximumKB * 1000);
+  const aboveLimit = items
+    ? overCount > 0
+    : Boolean(output && output.blob.size > maximumKB * 1000);
   const belowMinimum = Boolean(
     output?.minimumBytes && output.blob.size < output.minimumBytes,
   );
   const canDownload =
     output &&
     !belowMinimum &&
-    (!aboveLimit || (format === 'jpg' && !requirements));
+    (!aboveLimit || (format === 'jpg' && (separate || !requirements)));
   const suggestedKB = output && Math.ceil(output.blob.size / 1000);
   const sourceSize = files.reduce((sum, file) => sum + file.size, 0);
   const filename = files.length > 1 ? `${files.length} images` : files[0]?.name;
@@ -73,7 +83,8 @@ export function PrepareFile() {
     if (invalid) return;
     invalidate();
     setFiles(selected);
-    if (selected.length > 1 || isPdf(selected[0])) {
+    // Start with one PDF; adding more keeps whatever the user chose.
+    if (isPdf(selected[0]) || (selected.length > 1 && files.length <= 1)) {
       setFormat('pdf');
       if (currentTemplate?.format === 'jpg') {
         setActiveTemplate(null);
@@ -354,23 +365,29 @@ export function PrepareFile() {
                   key={option}
                   type="button"
                   aria-pressed={format === option}
-                  disabled={option === 'jpg' && pdfOnly}
+                  disabled={option === 'jpg' && pdfSource}
                   className={`button ${format === option ? 'button-primary' : 'button-secondary'}`}
                   onClick={() => {
                     if (option === format) return;
                     invalidate();
+                    // Exam rules describe one file, so they end here.
+                    if (files.length > 1) clearRequirements();
                     setActiveTemplate(null);
                     setFormat(option);
                   }}
                 >
-                  Export as {option.toUpperCase()}
+                  {files.length > 1 && !pdfSource
+                    ? option === 'jpg'
+                      ? 'Smaller photos'
+                      : 'One PDF'
+                    : `Export as ${option.toUpperCase()}`}
                 </button>
               ))}
             </div>
 
             <div>
               <label htmlFor="prepare-limit" className={styles.label}>
-                Maximum file size
+                Maximum file size{separate && ' for each photo'}
               </label>
               <div className={styles.field}>
                 <input
@@ -391,7 +408,27 @@ export function PrepareFile() {
               )}
             </div>
 
+            {separate && (
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={!allowResize}
+                  onChange={(event) => {
+                    invalidate();
+                    setAllowResize(!event.target.checked);
+                  }}
+                />
+                Keep original width and height
+              </label>
+            )}
+            {files.length > 30 && (
+              <p className={styles.note}>
+                Large sets can be slow or run out of memory on a phone.
+              </p>
+            )}
+
             <details
+              hidden={separate}
               className={`${styles.requirements}${selectedExam === 'custom' ? ` ${styles.requirementsCustom}` : ''}`}
               open={requirementsOpen}
               onToggle={(event) =>
@@ -542,7 +579,15 @@ export function PrepareFile() {
               {error}
             </p>
           )}
-          {output && (aboveLimit || belowMinimum) && (
+          {items && overCount > 0 && (
+            <p className={styles.warning} role="alert">
+              {overCount} of {items.length} photos can’t reach {maximumKB} KB.{' '}
+              {allowResize
+                ? 'Try a higher limit.'
+                : 'Raise the limit, or untick “Keep original width and height”.'}
+            </p>
+          )}
+          {!items && output && (aboveLimit || belowMinimum) && (
             <div className={styles.warning}>
               <p role="alert">
                 {belowMinimum
@@ -582,14 +627,22 @@ export function PrepareFile() {
               </p>
             )}
           </div>
+          {items && <BatchResults items={items} />}
           {canDownload ? (
             <PublicResourceLink
               className={`button button-primary ${styles.download}`}
               href={output.url}
-              download={`${files[0].name.replace(/\.[^/.]+$/, '')}_prepared_${maximumKB}kb.${format}`}
+              download={
+                items
+                  ? downloadName('photos', maximumKB, 'zip')
+                  : downloadName(files[0].name, maximumKB, format)
+              }
               preparedFile
             >
-              Download {format.toUpperCase()} ({formatBytes(output.blob.size)})
+              {items
+                ? 'Download all (ZIP)'
+                : `Download ${format.toUpperCase()}`}{' '}
+              ({formatBytes(output.blob.size)})
             </PublicResourceLink>
           ) : (
             <button

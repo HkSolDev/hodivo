@@ -1,17 +1,10 @@
 'use client';
 
 // Shows a chosen photo from the device; nothing is uploaded.
-import { useEffect, useState } from 'react';
+import { useObjectUrl } from '../use-object-url';
 
-export function Thumbnail({ file }: { file: File }) {
-  const [url, setUrl] = useState<string>();
-
-  useEffect(() => {
-    const next = URL.createObjectURL(file);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
-  }, [file]);
-
+export function Thumbnail({ file }: { file: Blob }) {
+  const url = useObjectUrl(file);
   // The browser's own image dragging would take over from ours.
   return url ? <img src={url} alt="" draggable={false} /> : null;
 }

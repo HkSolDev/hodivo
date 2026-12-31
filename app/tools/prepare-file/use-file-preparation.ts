@@ -11,6 +11,7 @@ export function useFilePreparation(
   format: Format,
   maximumKB: number,
   requirements: Requirements | null,
+  allowResize: boolean,
 ) {
   const active = useRef<AbortController | null>(null);
   const [output, setOutput] = useState<Output>();
@@ -43,6 +44,7 @@ export function useFilePreparation(
           maximumKB,
           requirements,
           signal,
+          allowResize,
         );
         signal.throwIfAborted();
         const url = URL.createObjectURL(result.blob);
@@ -77,7 +79,7 @@ export function useFilePreparation(
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [files, format, maximumKB, requirements, validLimit]);
+  }, [files, format, maximumKB, requirements, allowResize, validLimit]);
 
   return { output, error, busy, validLimit, invalidate };
 }

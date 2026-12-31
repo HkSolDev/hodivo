@@ -85,7 +85,11 @@ Asked for on 31 December 2026, not built:
 
 - A remove (×) button on each photo. Built.
 - Click a photo, or the PDF, to preview it at the chosen size (step 4).
-- Choose between one PDF and smaller JPGs for many photos (step 3).
+- Choose between one PDF and smaller JPGs for many photos (step 3). Built.
+- Preview (step 4): pick one or many, scroll through photos or PDF pages, move
+  a slider to change the limit and see the result live, crop (step 5), then
+  Done to apply.
+- Download names start with `hodivo_`. Built.
 
 Later: drop a new photo at an exact position (desktop only).
 
@@ -95,3 +99,20 @@ Later: drop a new photo at an exact position (desktop only).
 - `pdf.ts` shares 20 million pixels between pages: the longest side is 1600 px
   for up to 7 photos, 1000 px for 20 and 447 px for 100.
 - Total input is capped at 50 MB.
+
+## Shrinking several photos (31 December 2026)
+
+Workers: half the processor cores, at most 2 on touch devices, 4 otherwise, 1
+with 2 GB of memory or less. Without `OffscreenCanvas`, or at 30 KB or less, the
+page does it one photo at a time.
+
+Timed in Chrome on a 10-core Mac, 20 photos of 4000 × 3000, limit 200 KB:
+
+| Method              | Time  |
+| ------------------- | ----- |
+| Page, one at a time | 6.4 s |
+| 1 worker            | 5.9 s |
+| 2 workers           | 3.4 s |
+| 4 workers           | 2.4 s |
+
+Not measured: any real phone, or memory use.

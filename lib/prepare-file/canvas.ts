@@ -1,5 +1,9 @@
 export function makeCanvas(width: number, height: number) {
-  const canvas = document.createElement('canvas');
+  // Workers have no document; an OffscreenCanvas draws the same way there.
+  const canvas =
+    typeof document === 'undefined'
+      ? (new OffscreenCanvas(width, height) as unknown as HTMLCanvasElement)
+      : document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
@@ -25,6 +29,10 @@ export function paintImage(bitmap: ImageBitmap, width: number, height: number) {
 }
 
 export function jpegBlob(canvas: HTMLCanvasElement, quality: number) {
+  if (!canvas.toBlob) {
+    const offscreen = canvas as unknown as OffscreenCanvas;
+    return offscreen.convertToBlob({ type: 'image/jpeg', quality });
+  }
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (blob) => {

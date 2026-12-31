@@ -1,0 +1,40 @@
+.list {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 24rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--small-radius);
+  background: var(--soft);
+}
+
+.list li > img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--space-1);
+}
+
+.info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.info small {
+  color: var(--muted);
+}
+
+.info small[data-over='true'] {
+  color: var(--warning);
+}
