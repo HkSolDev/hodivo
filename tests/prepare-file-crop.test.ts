@@ -44,7 +44,7 @@ test(
       );
       const dialog = page.getByRole('dialog', { name: 'Preview' });
       await page.getByRole('button', { name: 'Smaller photos' }).click();
-      const second = page.getByRole('button', { name: /^Preview hodivo_p2/ });
+      const second = page.getByRole('button', { name: /^Preview HODIVO_p2/ });
       const openCrop = async () => {
         await second.click({ timeout: 30_000 });
         await dialog.getByRole('button', { name: 'Crop', exact: true }).click();
@@ -76,7 +76,7 @@ test(
       // The other photo is untouched.
       await expect(
         page
-          .getByRole('button', { name: /^Preview hodivo_p1/ })
+          .getByRole('button', { name: /^Preview HODIVO_p1/ })
           .getByText('1200 × 1600 px'),
       ).toBeVisible();
 

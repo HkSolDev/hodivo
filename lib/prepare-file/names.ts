@@ -1,7 +1,7 @@
-// Download file names: "hodivo_" first, so people remember where the file came from.
+// Download file names: "HODIVO_" first, so people remember where the file came from.
 export function downloadName(original: string, limitKB: number, type: string) {
   const base = original.replace(/\.[^/.]*$/, '') || 'file';
-  return `hodivo_${base}_${limitKB}kb.${type}`;
+  return `HODIVO_${base}_${limitKB}kb.${type}`;
 }
 
 export function uniqueNames(names: string[]) {

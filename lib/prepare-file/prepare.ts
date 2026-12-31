@@ -1,3 +1,4 @@
+import type { JoinLayout } from './join-layout';
 import { isPdf, isHeic } from './file-types';
 import type { BatchItem } from './batch';
 import type { Requirements } from './requirements';
@@ -12,6 +13,8 @@ export type PreparedFile = {
   minimumBytes?: number;
   // Set only when several photos are shrunk separately.
   items?: BatchItem[];
+  layout?: JoinLayout;
+  cardLike?: boolean;
 };
 
 export async function prepareFile(
@@ -23,6 +26,8 @@ export async function prepareFile(
   allowResize = false,
   // Each photo becomes its own JPG.
   separate = false,
+  // All photos on one picture; 'auto' picks the layout from their shapes.
+  join: JoinLayout | 'auto' | null = null,
 ): Promise<PreparedFile> {
   const minimumBytes =
     format === 'pdf' && requirements?.minimum
@@ -42,6 +47,17 @@ export async function prepareFile(
       sourceDetails: pages,
       outputDetails: pages,
       minimumBytes,
+    };
+  }
+
+  if (format === 'jpg' && join) {
+    const { joinPhotos } = await import('./join');
+    const wanted = join === 'auto' ? undefined : join;
+    const result = await joinPhotos(files, maximumKB, wanted, signal);
+    return {
+      ...result,
+      sourceDetails: `${files.length} images`,
+      outputDetails: `${result.width} × ${result.height} px · one page`,
     };
   }
 

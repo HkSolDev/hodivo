@@ -17,9 +17,12 @@ import {
 import type { Format } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
 import { addFiles } from '@/lib/prepare-file/add-files';
+import type { JoinLayout } from '@/lib/prepare-file/join-layout';
 import { limitsFor } from '@/lib/prepare-file/limits';
 import { downloadName } from '@/lib/prepare-file/names';
 import { BatchResults } from './batch/batch-results';
+import { HelpTip } from '@/components/ui/help-tip';
+import { JoinOptions } from './join/join-options';
 import { PreviewDialog } from './preview/preview-dialog';
 import { AutoCropPhotos } from './image-order/auto-crop-photos';
 import { prefetchWhenIdle } from '@/lib/prepare-file/ml-model';
@@ -46,7 +49,10 @@ export function PrepareFile() {
   const [intakeError, setIntakeError] = useState('');
   const pdfSource = files.length > 0 && isPdf(files[0]);
   // Several photos kept as separate JPGs, not one PDF.
-  const separate = files.length > 1 && format === 'jpg';
+  // Set while the photos are being joined into one picture.
+  const [join, setJoin] = useState<JoinLayout | 'auto' | null>(null);
+  const joining = files.length > 1 && format === 'jpg' ? join : null;
+  const separate = files.length > 1 && format === 'jpg' && !joining;
   const [allowResize, setAllowResize] = useState(false);
   const { presets, suggested } = limitsFor(files.length, pdfSource, separate);
   const limit = chosenLimit ?? String(suggested);
@@ -58,6 +64,7 @@ export function PrepareFile() {
     requirements,
     allowResize,
     separate,
+    joining,
   );
   // Downloads wait while photos are still being auto-cropped.
   const [cropping, setCropping] = useState(false);
@@ -83,6 +90,7 @@ export function PrepareFile() {
     !cropping &&
     !belowMinimum &&
     (!aboveLimit || (format === 'jpg' && (separate || !requirements)));
+  const layout = joining === 'auto' ? output?.layout : (joining ?? undefined);
   const suggestedKB = output && Math.ceil(output.blob.size / 1000);
   const sourceSize = files.reduce((sum, file) => sum + file.size, 0);
   const filename = files.length > 1 ? `${files.length} images` : files[0]?.name;
@@ -134,6 +142,7 @@ export function PrepareFile() {
     const next = Object.values(nextValues).some(Boolean) ? nextValues : null;
     invalidate();
     setFormat(tpl.format);
+    setJoin(null);
     setLimit(String(tpl.maxKB));
     setReqWidth(nextValues.width);
     setReqHeight(nextValues.height);
@@ -380,6 +389,26 @@ export function PrepareFile() {
               </div>
             )}
 
+            {files.length > 1 && !pdfSource && (
+              <HelpTip
+                about="what you get"
+                title={<span className={styles.label}>What do you want?</span>}
+              >
+                <p>
+                  <b>Smaller photos:</b> each photo stays separate, only the
+                  file gets smaller.
+                </p>
+                <p>
+                  <b>One PDF:</b> all photos in one file, one photo on each
+                  page.
+                </p>
+                <p>
+                  <b>Join photos:</b> all photos on one picture, like the front
+                  and back of a card.
+                </p>
+              </HelpTip>
+            )}
+
             <div
               className={styles.formats}
               role="group"
@@ -389,11 +418,12 @@ export function PrepareFile() {
                 <button
                   key={option}
                   type="button"
-                  aria-pressed={format === option}
+                  aria-pressed={format === option && !joining}
                   disabled={option === 'jpg' && pdfSource}
-                  className={`button ${format === option ? 'button-primary' : 'button-secondary'}`}
+                  className={`button ${format === option && !joining ? 'button-primary' : 'button-secondary'}`}
                   onClick={() => {
-                    if (option === format) return;
+                    if (option === format && !joining) return;
+                    setJoin(null);
                     invalidate();
                     // Exam rules describe one file, so they end here.
                     if (files.length > 1) clearRequirements();
@@ -408,12 +438,56 @@ export function PrepareFile() {
                     : `Export as ${option.toUpperCase()}`}
                 </button>
               ))}
+              {files.length > 1 && !pdfSource && (
+                <button
+                  type="button"
+                  aria-pressed={Boolean(joining)}
+                  className={`button ${joining ? 'button-primary' : 'button-secondary'}`}
+                  onClick={() => {
+                    if (joining) return;
+                    invalidate();
+                    clearRequirements();
+                    setActiveTemplate(null);
+                    setFormat('jpg');
+                    setJoin('auto');
+                  }}
+                >
+                  Join photos
+                </button>
+              )}
             </div>
 
+            {joining && (
+              <JoinOptions
+                count={files.length}
+                picked={layout}
+                cardLike={output?.cardLike}
+                onPick={(next) => {
+                  if (next === layout) return;
+                  invalidate();
+                  setJoin(next);
+                }}
+                onSwap={() => {
+                  invalidate();
+                  setFiles([...files].reverse());
+                }}
+              />
+            )}
+
             <div>
-              <label htmlFor="prepare-limit" className={styles.label}>
-                Maximum file size{separate && ' for each photo'}
-              </label>
+              <HelpTip
+                about="file size"
+                title={
+                  <label htmlFor="prepare-limit" className={styles.label}>
+                    Maximum file size{separate && ' for each photo'}
+                  </label>
+                }
+              >
+                <p>
+                  The website you upload to usually says this, for example “less
+                  than 200 KB”. 1 MB is 1000 KB.
+                </p>
+              </HelpTip>
               <div className={styles.field}>
                 <input
                   type="number"
@@ -453,7 +527,7 @@ export function PrepareFile() {
             )}
 
             <details
-              hidden={separate}
+              hidden={separate || Boolean(joining)}
               className={`${styles.requirements}${selectedExam === 'custom' ? ` ${styles.requirementsCustom}` : ''}`}
               open={requirementsOpen}
               onToggle={(event) =>
@@ -676,7 +750,11 @@ export function PrepareFile() {
               download={
                 items
                   ? downloadName('photos', maximumKB, 'zip')
-                  : downloadName(files[0].name, maximumKB, format)
+                  : downloadName(
+                      joining ? 'joined' : files[0].name,
+                      maximumKB,
+                      format,
+                    )
               }
               preparedFile
             >
@@ -711,6 +789,7 @@ export function PrepareFile() {
             start={previewAt}
             format={format}
             separate={separate}
+            join={joining}
             maximumKB={maximumKB}
             requirements={requirements}
             allowResize={allowResize}

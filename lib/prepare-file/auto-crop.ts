@@ -10,9 +10,12 @@ export async function findDocument(file: File, model?: ArrayBuffer) {
     // A smaller copy is enough to find edges and saves memory on phones.
     const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
     const { canvas, context } = makeCanvas(
-      Math.round(bitmap.width * scale),
-      Math.round(bitmap.height * scale),
+      Math.max(1, Math.round(bitmap.width * scale)),
+      Math.max(1, Math.round(bitmap.height * scale)),
     );
+    // See-through areas would otherwise be read as black.
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     // Pixels rather than the canvas, which also works inside a worker.
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
@@ -28,9 +31,11 @@ export async function findDocument(file: File, model?: ArrayBuffer) {
       }));
     // When the model answers, its "no page here" is final: edge detection
     // happily finds a "page" in any picture with blocks of colour.
-    // Sample pages scored 0.96 or more; a plain striped graphic scored 0.64.
+    // 0.95 was the best balance on drawn samples (see the preview doc's table).
     const found = guess || (await scanDocument(pixels));
-    const trusted = guess ? (guess.score ?? 0) >= 0.9 : found.isValid !== false;
+    const trusted = guess
+      ? (guess.score ?? 0) >= 0.95
+      : found.isValid !== false;
     const rect =
       found.success && trusted && found.corners
         ? boundsOf(Object.values(found.corners), canvas.width, canvas.height)

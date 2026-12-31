@@ -94,7 +94,7 @@ Asked for on 31 December 2026, not built:
   new photos are cut automatically (on by default, in
   parallel workers) with an off switch and Undo. It fits a rectangle around the found
   corners. Straightening a tilted page: not built. Tested only on drawn samples.
-- Download names start with `hodivo_`. Built.
+- Download names start with `HODIVO_`. Built.
 
 Later: drop a new photo at an exact position (desktop only).
 
@@ -132,3 +132,20 @@ a file in place: use a new folder or file name. The model must match the scanic
 version, so update both together and re-apply `patches/scanic@2.0.0.patch`.
 When scanic reports "no page" the photo is left alone; edge detection runs only
 if the model cannot run, as it wrongly finds pages in colourful pictures.
+
+**Cut-off 0.95**, chosen on 31 December 2026 from drawn samples (108 pages, 60
+non-documents). People check the result in the preview and can Undo.
+
+| Cut-off  | Pages cut well | Pages cut badly | Pages left alone | Non-documents cut |
+| -------- | -------------- | --------------- | ---------------- | ----------------- |
+| 0.5      | 100            | 8               | 0                | 7                 |
+| 0.9      | 99             | 8               | 1                | 2                 |
+| **0.95** | 98             | 8               | 2                | 1                 |
+| 0.98     | 96             | 7               | 5                | 0                 |
+
+## Joining photos (step 6)
+
+**Join photos** (2 or more) makes one JPG: top and bottom, side by side, or ID
+card size (2 or 3 photos on an A4 page; about true size when printed to fill
+A4, not guaranteed). Each choice has a "?" help tip (`components/ui/help-tip`). The layout starts from the photos' shapes, and card-shaped photos only get
+a hint. Not built: straightening tilted photos, PDF output for a joined page.

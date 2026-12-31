@@ -192,7 +192,7 @@ test(
         .getByRole('link', { name: 'Download without signing in' })
         .click();
       const download = await saving;
-      assert.equal(download.suggestedFilename(), 'hodivo_synthetic_50kb.jpg');
+      assert.equal(download.suggestedFilename(), 'HODIVO_synthetic_50kb.jpg');
       assert.equal(await download.failure(), null);
       const previousUrl = await jpgLink.getAttribute('href');
       await expect(page.getByLabel('Width (px)')).toBeVisible();

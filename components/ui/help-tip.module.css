@@ -1,0 +1,75 @@
+/* The row, not the "?", holds the box, so it never runs off the screen. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mark {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: help;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* A small circle with a bigger area to tap around it. */
+.mark::before {
+  grid-area: 1 / 1;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+  content: '';
+  place-self: center;
+}
+
+.mark span {
+  grid-area: 1 / 1;
+}
+
+.tip {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: none;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.tip p {
+  margin: 0;
+}
+
+.tip p + p {
+  margin-top: var(--space-2);
+}
+
+.mark:hover + .tip,
+.mark:focus-visible + .tip,
+.tip:hover,
+.row[data-open='true'] .tip {
+  display: block;
+}
+
+.row[data-dismissed='true'] .mark + .tip {
+  display: none;
+}

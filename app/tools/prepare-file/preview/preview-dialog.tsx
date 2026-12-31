@@ -4,6 +4,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { IconButton } from '@/components/ui/icon-button';
 import { formatBytes } from '@/lib/prepare-file/file-types';
+import type { JoinLayout } from '@/lib/prepare-file/join-layout';
 import type { Format } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
 import { useFilePreparation } from '../use-file-preparation';
@@ -18,6 +19,7 @@ export function PreviewDialog({
   start,
   format,
   separate,
+  join,
   maximumKB,
   requirements,
   allowResize,
@@ -29,6 +31,7 @@ export function PreviewDialog({
   start: number;
   format: Format;
   separate: boolean;
+  join: JoinLayout | 'auto' | null;
   maximumKB: number;
   requirements: Requirements | null;
   allowResize: boolean;
@@ -54,6 +57,7 @@ export function PreviewDialog({
     requirements,
     allowResize,
     separate,
+    join,
   );
   const preview = usePreviewPages(output);
   // Never describe a picture that is older than the choice on screen.
@@ -90,8 +94,11 @@ export function PreviewDialog({
 
   // A PDF made from photos has one page each; a chosen PDF cannot be cropped.
   // By name too: some phones hand over photos without a type.
+  // A joined page is not one photo, so it has nothing to crop.
   const canCrop =
-    files[0].type !== 'application/pdf' && !/\.pdf$/i.test(files[0].name);
+    !join &&
+    files[0].type !== 'application/pdf' &&
+    !/\.pdf$/i.test(files[0].name);
 
   return (
     <dialog

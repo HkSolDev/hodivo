@@ -2,6 +2,7 @@
 
 // Auto-crops new photos (on by default), with an off switch and Undo.
 import { useEffect, useState } from 'react';
+import { HelpTip } from '@/components/ui/help-tip';
 import { cropOf, isCropped } from '@/lib/prepare-file/crop';
 import { prefetchModel } from '@/lib/prepare-file/ml-model';
 import styles from './image-order.module.css';
@@ -96,14 +97,24 @@ export function AutoCropPhotos({
 
   return (
     <div className={styles.autoCrop}>
-      <label>
-        <input
-          type="checkbox"
-          checked={on}
-          onChange={(event) => setOn(event.target.checked)}
-        />
-        Auto-crop new photos
-      </label>
+      <HelpTip
+        about="auto-crop"
+        title={
+          <label>
+            <input
+              type="checkbox"
+              checked={on}
+              onChange={(event) => setOn(event.target.checked)}
+            />
+            Auto-crop new photos
+          </label>
+        }
+      >
+        <p>
+          Cuts away the table or floor around a paper or card. If it gets one
+          wrong, press Undo or crop it by hand.
+        </p>
+      </HelpTip>
       {offer && !busy && (
         <button
           type="button"

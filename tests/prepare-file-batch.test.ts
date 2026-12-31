@@ -80,12 +80,12 @@ test(
         .getByRole('link', { name: 'Download without signing in' })
         .click();
       const download = await saving;
-      assert.equal(download.suggestedFilename(), 'hodivo_photos_200kb.zip');
+      assert.equal(download.suggestedFilename(), 'HODIVO_photos_200kb.zip');
       const files = unzipSync(readFileSync((await download.path())!));
       assert.deepEqual(Object.keys(files), [
-        'hodivo_photo_200kb.jpg',
-        'hodivo_photo_200kb (2).jpg',
-        'hodivo_photo_200kb.png',
+        'HODIVO_photo_200kb.jpg',
+        'HODIVO_photo_200kb (2).jpg',
+        'HODIVO_photo_200kb.png',
       ]);
       const [first, second, flat] = Object.values(files);
       assert.deepEqual([first, second].map(jpegSize), [

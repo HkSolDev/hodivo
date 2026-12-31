@@ -82,7 +82,7 @@ test(
       await expect(dialog).toBeHidden();
       assert.equal(await limit.inputValue(), '150');
       // The whole result card opens its preview, and says what it holds.
-      const card = page.getByRole('button', { name: /^Preview hodivo_p2/ });
+      const card = page.getByRole('button', { name: /^Preview HODIVO_p2/ });
       await expect(card.getByText('p2.jpg')).toBeVisible({ timeout: 30_000 });
       await expect(card.getByText(/% smaller$/)).toBeVisible();
       await card.getByText('1200 × 1600 px').click({ timeout: 30_000 });

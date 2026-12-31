@@ -88,7 +88,7 @@ test(
       await page.getByRole('button', { name: 'Smaller photos' }).click();
       const card = (n: number) =>
         page.getByRole('button', {
-          name: new RegExp(`^Preview hodivo_p${n}_`),
+          name: new RegExp(`^Preview HODIVO_p${n}_`),
         });
 
       // On by default: new photos are cut without pressing anything, in workers.
