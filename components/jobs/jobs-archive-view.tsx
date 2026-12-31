@@ -132,7 +132,7 @@ export function jobsArchiveMetadata(
   return publicPageMetadata({
     title: `Open Government Jobs Directory${pageSuffix}`,
     description:
-      'Browse all currently open Indian government job notifications on Hodivo, with qualification rules, vacancies, and official deadlines.',
+      'Which government jobs can you still apply for? See every open government job, with eligibility, vacancies and last dates.',
     pathname: archivePath('open', page),
     origin,
   });

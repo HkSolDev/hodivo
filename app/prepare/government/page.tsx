@@ -36,11 +36,12 @@ export default async function GovernmentCoursesPage() {
         <h1>Government exam preparation</h1>
         {courses.length > 0 && (
           <p className="corp-subtitle">
-            Choose from {plural(courses.length, 'course')} for {familyNames}{' '}
-            exams, for anyone preparing who wants to see what to study. Open a
-            course to see its syllabus by subject and topic, and tick off topics
-            as you finish them. Some courses also have videos, practice or
-            previous year papers.
+            A thick syllabus and no idea where to begin? Choose from{' '}
+            {plural(courses.length, 'course')} for {familyNames} exams, for
+            anyone preparing who wants to see what to study. Open a course to
+            see its syllabus by subject and topic, and tick off topics as you
+            finish them. Some courses also have videos, practice or previous
+            year papers.
           </p>
         )}
       </header>

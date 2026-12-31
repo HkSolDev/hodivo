@@ -232,28 +232,18 @@ export function HeaderModeBreadcrumb() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const isTypingRoute =
-    pathname === '/typing' || pathname.startsWith('/typing/');
-  const isPapersRoute =
-    pathname === '/papers' ||
-    pathname.startsWith('/papers/') ||
-    pathname === '/mock-tests' ||
-    pathname.startsWith('/mock-tests/');
+  // Typing pages have no switcher: the "Typing Practice" menu covers them.
+  const isPapersRoute = /^\/(papers|mock-tests)(\/|$)/.test(pathname);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  if (!isTypingRoute && !isPapersRoute) return null;
+  if (!isPapersRoute) return null;
 
-  const modes = isTypingRoute ? TYPING_MODES : PAPER_MODES;
-  const isActive = isTypingRoute ? isTypingModeActive : isPaperModeActive;
-  const menuLabel = isTypingRoute
-    ? 'Switch typing mode'
-    : 'Switch papers section';
   const currentLabel =
-    modes.find((mode) => isActive(pathname, mode.href))?.label ??
-    modes[0].label;
+    PAPER_MODES.find((mode) => isPaperModeActive(pathname, mode.href))?.label ??
+    PAPER_MODES[0].label;
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -300,9 +290,12 @@ export function HeaderModeBreadcrumb() {
         </button>
 
         {open && (
-          <div className="mode-switcher-menu" aria-label={menuLabel}>
-            {modes.map((mode) => {
-              const selected = isActive(pathname, mode.href);
+          <div
+            className="mode-switcher-menu"
+            aria-label="Switch papers section"
+          >
+            {PAPER_MODES.map((mode) => {
+              const selected = isPaperModeActive(pathname, mode.href);
               return (
                 <Link
                   key={mode.href}

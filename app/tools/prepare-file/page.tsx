@@ -21,7 +21,10 @@ export default function PrepareFilePage() {
       <header className={styles.intro}>
         <div>
           <h1>{RESIZE_TITLE}</h1>
-          <p>Fit your photo, signature, or PDF to your form’s upload limit.</p>
+          <p>
+            Form says “file too large”? Add one photo or many, then shrink, crop
+            or join them, or make one PDF that fits the limit.
+          </p>
         </div>
         <p className={styles.privacy}>
           Files stay on your device. Hodivo never uploads or stores them on its

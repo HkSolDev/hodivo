@@ -1,0 +1,66 @@
+.button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button:active:not([aria-disabled='true']) {
+  transform: scale(0.92);
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.plain {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.plain:hover:not([aria-disabled='true']) {
+  background: var(--surface);
+}
+
+.overlay {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.overlay svg {
+  width: 14px;
+  height: 14px;
+}
+
+.overlay:hover {
+  background: rgb(0 0 0 / 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

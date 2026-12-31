@@ -21,8 +21,9 @@ export default function MockTestsLoading() {
       <header className={paperStyles.indexHeader}>
         <div className={paperStyles.loadingTitle}>Mock tests</div>
         <p className="muted">
-          Choose your exam to practice timed previous-year papers or untimed
-          sections and topics
+          Better to feel the nerves at home than in the exam hall. Choose your
+          exam to practice timed previous-year papers or untimed sections and
+          topics
         </p>
       </header>
       <div className={styles.setGrid} aria-hidden="true">

@@ -6,27 +6,20 @@ import { DisplayAdPlacement } from '../../components/jobs/ad-placement-preview';
 import { fetchMockTestCatalogue } from '../../components/mock-tests/mock-test-data';
 import { MyAttemptsLink } from '../../components/mock-tests/my-attempts-link';
 import { formatStagePaperLabel } from '../../src/lib/mock-test-display';
+import { publicPageMetadata } from '../../components/jobs/job-sharing';
 import paperStyles from '../../components/papers/papers.module.css';
 import styles from '../../components/mock-tests/mock-tests.module.css';
 import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 21600;
 
-export const metadata: Metadata = {
+// The shared helper also adds the share picture, which this page was missing.
+export const metadata: Metadata = publicPageMetadata({
   title: 'Free Mock Tests & Previous Year Question Practice',
   description:
-    'Practice timed previous-year exam papers, sectional mock tests, and topic-wise question banks for SSC CGL, UPSC EPFO, GATE, and Indian government exams on Hodivo.',
-  alternates: {
-    canonical: 'https://hodivo.app/mock-tests',
-  },
-  openGraph: {
-    title: 'Free Mock Tests & Previous Year Question Practice | Hodivo',
-    description:
-      'Practice timed previous-year exam papers, sectional mock tests, and topic-wise question banks for Indian government exams.',
-    url: 'https://hodivo.app/mock-tests',
-    type: 'website',
-  },
-};
+    'Exam hall nerves? Sit timed previous year papers and mock tests at home first, for SSC, UPSC, GATE and other Indian government exams.',
+  pathname: '/mock-tests',
+});
 
 // Station Master has no exam of its own: it is recruited through NTPC Graduate,
 // so its card opens those papers under the name people search for.
@@ -73,8 +66,9 @@ export default async function MockTestsCataloguePage() {
       <header className={paperStyles.indexHeader}>
         <h1>Mock tests</h1>
         <p className="muted">
-          Choose your exam to practice timed previous-year papers or untimed
-          sections and topics
+          Better to feel the nerves at home than in the exam hall. Choose your
+          exam to practice timed previous-year papers or untimed sections and
+          topics
         </p>
         <MyAttemptsLink />
       </header>

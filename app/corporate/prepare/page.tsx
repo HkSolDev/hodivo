@@ -23,9 +23,9 @@ export async function generateMetadata({
 }: Props): Promise<Metadata> {
   const q = readQuery(await searchParams);
   return publicPageMetadata({
-    title: 'Prepare for a role',
+    title: 'Job Interview Preparation by Role',
     description:
-      'Pick a corporate role to see stages, videos, reading links and practice checkpoints, and track your progress.',
+      'Interview coming up? Pick your role, follow free stages with videos and reading, and track your progress.',
     pathname: '/corporate/prepare',
     origin: process.env.SITE_URL,
     robots: q ? { index: false, follow: true } : undefined,
@@ -55,7 +55,8 @@ export default async function CorporatePreparePage({ searchParams }: Props) {
         <h1>Prepare for a role</h1>
         {data.roles.length > 0 && (
           <p className="corp-subtitle">
-            There {data.roles.length === 1 ? 'is' : 'are'} step-by-step{' '}
+            Interview next week and not sure where to start? There{' '}
+            {data.roles.length === 1 ? 'is' : 'are'} step-by-step{' '}
             {data.roles.length === 1 ? 'path' : 'paths'} for{' '}
             {plural(data.roles.length, 'role')} here, for students and job
             seekers who want to know what to learn first. Open a role to go

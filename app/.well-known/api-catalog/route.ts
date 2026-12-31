@@ -19,8 +19,8 @@ export async function GET() {
         ],
         'service-doc': [
           {
-            href: `${SITE_URL}/how-it-works`,
-            type: 'text/html',
+            href: `${SITE_URL}/llms.txt`,
+            type: 'text/plain',
           },
         ],
         status: [

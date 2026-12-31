@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { JoinLayout } from '@/lib/prepare-file/join-layout';
 import type { Format, PreparedFile } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
 
@@ -11,6 +12,9 @@ export function useFilePreparation(
   format: Format,
   maximumKB: number,
   requirements: Requirements | null,
+  allowResize: boolean,
+  separate: boolean,
+  join: JoinLayout | 'auto' | null,
 ) {
   const active = useRef<AbortController | null>(null);
   const [output, setOutput] = useState<Output>();
@@ -43,6 +47,9 @@ export function useFilePreparation(
           maximumKB,
           requirements,
           signal,
+          allowResize,
+          separate,
+          join,
         );
         signal.throwIfAborted();
         const url = URL.createObjectURL(result.blob);
@@ -77,7 +84,16 @@ export function useFilePreparation(
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [files, format, maximumKB, requirements, validLimit]);
+  }, [
+    files,
+    format,
+    maximumKB,
+    requirements,
+    allowResize,
+    separate,
+    join,
+    validLimit,
+  ]);
 
   return { output, error, busy, validLimit, invalidate };
 }

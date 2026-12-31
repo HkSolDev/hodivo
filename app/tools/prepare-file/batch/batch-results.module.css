@@ -1,0 +1,105 @@
+.list {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 24rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--small-radius);
+  background: var(--soft);
+}
+
+.list li {
+  border: 1px solid transparent;
+}
+
+.list li[data-over='true'] {
+  border-color: var(--warning);
+}
+
+.list li:has(> .open:hover) {
+  border-color: var(--muted);
+}
+
+.list li[data-over='true']:has(> .open:hover) {
+  border-color: var(--warning);
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--space-1);
+}
+
+.info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.info small {
+  color: var(--muted);
+}
+
+/* One line, so a long file name cannot stretch the card. */
+.source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info .note {
+  color: var(--ink);
+}
+
+.list li[data-over='true'] .note {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+/* Says "there is more here" without another button. */
+.open::after {
+  content: '›';
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+
+/* Compact, so the photo's details keep their room on a phone. */
+.list li > a {
+  flex: none;
+  padding-inline: var(--space-3);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 480px) {
+  .open::after {
+    content: none;
+  }
+}

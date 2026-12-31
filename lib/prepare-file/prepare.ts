@@ -1,5 +1,8 @@
+import type { JoinLayout } from './join-layout';
 import { isPdf, isHeic } from './file-types';
+import type { BatchItem } from './batch';
 import type { Requirements } from './requirements';
+import { loadPhoto } from './load-photo';
 
 export type Format = 'jpg' | 'pdf';
 export type PreparedFile = {
@@ -8,6 +11,10 @@ export type PreparedFile = {
   sourceDetails: string;
   outputDetails: string;
   minimumBytes?: number;
+  // Set only when several photos are shrunk separately.
+  items?: BatchItem[];
+  layout?: JoinLayout;
+  cardLike?: boolean;
 };
 
 export async function prepareFile(
@@ -16,6 +23,11 @@ export async function prepareFile(
   maximumKB: number,
   requirements: Requirements | null,
   signal: AbortSignal,
+  allowResize = false,
+  // Each photo becomes its own JPG.
+  separate = false,
+  // All photos on one picture; 'auto' picks the layout from their shapes.
+  join: JoinLayout | 'auto' | null = null,
 ): Promise<PreparedFile> {
   const minimumBytes =
     format === 'pdf' && requirements?.minimum
@@ -38,6 +50,28 @@ export async function prepareFile(
     };
   }
 
+  if (format === 'jpg' && join) {
+    const { joinPhotos } = await import('./join');
+    const wanted = join === 'auto' ? undefined : join;
+    const result = await joinPhotos(files, maximumKB, wanted, signal);
+    return {
+      ...result,
+      sourceDetails: `${files.length} images`,
+      outputDetails: `${result.width} × ${result.height} px · one page`,
+    };
+  }
+
+  if (format === 'jpg' && separate) {
+    const { shrinkPhotos } = await import('./batch');
+    const result = await shrinkPhotos(files, maximumKB, allowResize, signal);
+    return {
+      ...result,
+      preview: result.items[0].blob,
+      sourceDetails: `${files.length} images`,
+      outputDetails: `${files.length} photos in a ZIP`,
+    };
+  }
+
   const checks =
     format === 'jpg' && requirements
       ? (await import('./requirements')).readRequirements(
@@ -51,9 +85,7 @@ export async function prepareFile(
     for (const file of files) {
       signal.throwIfAborted();
       try {
-        bitmaps.push(
-          await createImageBitmap(file, { imageOrientation: 'from-image' }),
-        );
+        bitmaps.push(await loadPhoto(file));
       } catch (error) {
         if (!isHeic(file)) throw error;
         throw new RangeError(

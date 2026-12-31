@@ -39,6 +39,9 @@
     "@better-auth/passkey": "1.7.16",
     "@better-auth/prisma-adapter": "1.7.16",
     "@better-auth/utils": "0.5.1",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "@prisma/client-runtime-utils": "7.10.0",
@@ -47,6 +50,7 @@
     "better-auth": "1.7.16",
     "dotenv": "^17.4.2",
     "fastify": "5.12.6",
+    "fflate": "^0.8.4",
     "next": "16.4.6",
     "openai": "^7.10.0",
     "pdf-parse": "^2.4.5",
@@ -55,6 +59,7 @@
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "redis": "^6.3.1",
+    "scanic": "2.0.0",
     "tsx": "^4.23.13"
   },
   "devDependencies": {
@@ -83,6 +88,10 @@
       "fast-uri@>=4.0.0 <4.2.3": "4.2.3",
       "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
       "css-what@>=2.0.0 <8.1.0": "8.1.0"
+    },
+    "patchedDependencies": {
+      "next@16.4.6": "patches/next@16.4.6.patch",
+      "scanic@2.0.0": "patches/scanic@2.0.0.patch"
     }
   }
 }

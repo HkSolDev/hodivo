@@ -1179,7 +1179,7 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       await expect(page).toHaveURL(`${nextServer.url}/papers`);
     });
 
-    it('T1-61 (F26): Footer SEO/DOM invariants preserved (no h2/h3 in footer, How Hodivo works, Typing practice, .site-footer, no noindex links)', async (t) => {
+    it('T1-61 (F26): Footer SEO/DOM invariants preserved (no h2/h3 in footer, no How it works, Typing practice, .site-footer, no noindex links)', async (t) => {
       const page = await browser.newPage();
       t.after(() => page.close());
 
@@ -1187,11 +1187,10 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
         await page.goto(`${nextServer.url}${route}`);
         await expect(page.locator('footer.site-footer')).toHaveCount(1);
         await expect(page.locator('footer h2, footer h3')).toHaveCount(0);
+        // Hidden until it describes the product as it is.
         await expect(
-          page
-            .locator('footer')
-            .getByRole('link', { name: 'How Hodivo works', exact: true }),
-        ).toBeVisible();
+          page.locator('footer a[href="/how-it-works"]'),
+        ).toHaveCount(0);
         await expect(
           page
             .locator('footer')
@@ -1214,7 +1213,7 @@ describe('Tier 1 — Frontend SSR, pdf.js Range Viewer, Job Card & SEO (F21–F2
       const navBox = await page.locator('.primary-navigation').boundingBox();
       assert.ok(navBox, 'Expected .primary-navigation bounding box');
 
-      for (const href of ['/papers', '/how-it-works']) {
+      for (const href of ['/papers', '/about']) {
         const footerLink = page.locator(`footer a[href="${href}"]`).first();
         await footerLink.scrollIntoViewIfNeeded();
         const linkBox = await footerLink.boundingBox();

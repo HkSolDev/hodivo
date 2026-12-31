@@ -21,6 +21,8 @@ export async function GET(
       'Cache-Control': 'no-store',
       'Content-Signal': CONTENT_SIGNAL_DIRECTIVE,
       'x-markdown-tokens': String(estimateMarkdownTokens(markdown)),
+      // Hidden page: its text version is kept out of search too.
+      ...(pathname === '/how-it-works' && { 'X-Robots-Tag': 'noindex' }),
     },
   });
 }

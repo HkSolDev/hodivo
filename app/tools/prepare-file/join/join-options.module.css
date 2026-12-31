@@ -1,0 +1,75 @@
+.choices {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.choices button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1);
+  border: 2px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choices button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+}
+
+.choices button[data-suggested='true'] {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+/* Small drawings of where the two photos end up. */
+.stack,
+.row,
+.card {
+  display: flex;
+  width: 36px;
+  height: 46px;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.stack,
+.card {
+  flex-direction: column;
+}
+
+.stack i,
+.row i {
+  flex: 1;
+  background: var(--control-line);
+}
+
+.card {
+  align-items: center;
+  justify-content: center;
+}
+
+.card i {
+  width: 18px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--control-line);
+}
+
+.hint {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

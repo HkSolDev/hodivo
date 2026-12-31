@@ -160,6 +160,10 @@ export function ExamUpdatesList({
           <span className="desktop-label">Exam updates</span>
           <span className="mobile-label">Updates</span>
         </h1>
+        <p className="muted">
+          Waiting for your result or admit card? Check here, then confirm on the
+          official site.
+        </p>
       </header>
 
       <nav className={styles.tabs} aria-label="Exam update sections">

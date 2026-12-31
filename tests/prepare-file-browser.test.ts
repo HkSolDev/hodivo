@@ -95,8 +95,12 @@ test(
           new URL(request.url).pathname.endsWith(suffix),
         );
       const processingRequested = () =>
-        requests.some((request) => request.url.includes(vendorRoot)) ||
-        pathRequested(optionalChunk);
+        // The auto-crop model is fetched ahead on purpose, in the background.
+        requests.some(
+          (request) =>
+            request.url.includes(vendorRoot) &&
+            !request.url.includes('/scanic-ml/'),
+        ) || pathRequested(optionalChunk);
       const response = await page.goto(`${origin}/how-it-works`, {
         waitUntil: 'networkidle',
       });
@@ -125,7 +129,7 @@ test(
         waitUntil: 'networkidle',
       });
       assert.equal(tool?.status(), 200);
-      assert.match(tool?.headers()['cache-control'] ?? '', /s-maxage=31536000/);
+      assert.match(tool?.headers()['cache-control'] ?? '', /s-maxage=86400/);
       assert.equal(processingRequested(), false);
       const staticScript = requests.find(
         (request) =>
@@ -183,8 +187,12 @@ test(
       assert.ok((await measure()).bytes <= 50_000);
       const saving = page.waitForEvent('download');
       await jpgLink.click();
+      // Guests are offered sign-in first.
+      await page
+        .getByRole('link', { name: 'Download without signing in' })
+        .click();
       const download = await saving;
-      assert.equal(download.suggestedFilename(), 'synthetic_prepared_50kb.jpg');
+      assert.equal(download.suggestedFilename(), 'HODIVO_synthetic_50kb.jpg');
       assert.equal(await download.failure(), null);
       const previousUrl = await jpgLink.getAttribute('href');
       await expect(page.getByLabel('Width (px)')).toBeVisible();
@@ -213,10 +221,14 @@ test(
       );
 
       await page.getByRole('button', { name: '20 KB Signature' }).click();
-      await expect(page.getByRole('status')).toHaveText(
-        /Fits limit|Below minimum|Exceeds limit/,
-        { timeout: 20_000 },
-      );
+      await expect(
+        page
+          // The photo grid has its own hidden status for drag messages.
+          .getByRole('region', { name: 'Verification & preview' })
+          .getByRole('status'),
+      ).toHaveText(/Fits limit|Below minimum|Exceeds limit/, {
+        timeout: 20_000,
+      });
       assert.ok(pathRequested('/mozjpeg_enc.wasm'));
       assert.equal(pathRequested('/pdf.min.js'), false);
 
@@ -272,6 +284,8 @@ test(
         [612, 840],
         [612, 841],
       ]);
+      // A minimum above the 1 KB limit would be rejected before compression.
+      await page.getByRole('button', { name: 'Clear' }).click();
       await limit.fill('1');
       await expect(
         page.getByRole('alert').filter({ hasText: 'Smallest result found' }),

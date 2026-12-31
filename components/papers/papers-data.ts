@@ -324,7 +324,7 @@ export function papersIndexMetadata(origin?: string): Metadata {
   return publicPageMetadata({
     title: 'Previous Year Question Papers & Official Answer Keys',
     description:
-      'Browse official government exam previous year question papers and verified answer keys directly on mobile or desktop.',
+      'Wondering what the exam really asks? Open previous year government exam papers and answer keys, by exam and year.',
     pathname: '/papers',
     origin: origin ?? process.env.SITE_URL,
   });

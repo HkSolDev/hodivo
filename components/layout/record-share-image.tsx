@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { isJobDepartmentLogoPath } from '../../frontend/job-department-logo';
+import { shareBrand } from './share-brand';
 
 export async function recordShareImage(
   title: string,
@@ -19,6 +20,7 @@ export async function recordShareImage(
     }
   }
 
+  const brand = await shareBrand(64);
   return new ImageResponse(
     <div
       style={{
@@ -50,14 +52,12 @@ export async function recordShareImage(
             style={{ objectFit: 'contain' }}
           />
         ) : null}
-        {department?.slice(0, 120) || 'Hodivo'}
+        {department?.slice(0, 120)}
       </div>
       <div style={{ fontSize: 64, marginTop: 28, fontWeight: 700 }}>
         {title.slice(0, 180)}
       </div>
-      {department ? (
-        <div style={{ marginTop: 32, fontSize: 30 }}>Hodivo</div>
-      ) : null}
+      <div style={{ display: 'flex', marginTop: 40 }}>{brand}</div>
     </div>,
     { width: 1200, height: 630 },
   );

@@ -124,3 +124,15 @@ Before committing or merging any PR that touches routes, metadata, sitemaps, fil
 - [ ] Unknown `/jobs/<invalid>` routes return real `404` (`notFound()`).
 - [ ] Footer links avoid `noindex` routes (`/profile`, `/saved`), preserve `"How Hodivo works"` & `"Typing practice"`, keep `.site-footer` hook, and do not introduce `<h2>`/`<h3>` headings.
 - [ ] Private routes (`/profile`, `/saved`, `/results`, `/sign-in`, `/auth/`, `/admin/`, `/api/`) remain disallowed in `app/robots.ts`.
+
+## Share previews and hidden pages (31 December 2026)
+
+- Every main page's share description opens with the reader's moment ("Form says
+  'file too large'?"), then says what the page does. Keep new ones in that style,
+  and only claim what the page really offers.
+- All share pictures carry the logo (`components/layout/share-brand.tsx`).
+- `/how-it-works` no longer matches the product, so it is hidden: kept in the
+  code, `noindex`, and out of the sitemap, footer, `llms.txt` and API catalog.
+  To bring it back, update the text first, then `lib/seo-registry.ts`.
+- `public/llms.txt` has a table that sends a person's request to the right page.
+  Update it when a feature is added or removed.

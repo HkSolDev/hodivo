@@ -1,0 +1,98 @@
+.dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #101012;
+  color: #f5f5f7;
+}
+
+.dialog:not([open]) {
+  display: none;
+}
+
+.bar,
+.controls {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bar p {
+  display: grid;
+  flex: 1;
+  margin: 0;
+  text-align: center;
+}
+
+.bar small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow: auto;
+  padding: var(--space-3);
+}
+
+.stage img {
+  flex: none;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  object-fit: contain;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+/* Zoomed: the picture's own size, scrolled around. */
+.stage img.zoomed {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.controls {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+}
+
+.controls label {
+  display: grid;
+  width: min(100%, 32rem);
+  gap: var(--space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.controls input {
+  width: 100%;
+  min-height: var(--target);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pageCrop {
+  flex: none;
+  align-self: center;
+}

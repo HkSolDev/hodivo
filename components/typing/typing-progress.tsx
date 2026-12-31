@@ -82,8 +82,8 @@ export function TypingProgress() {
         <div>
           <h1 className={styles.title}>Typing progress</h1>
           <p className={styles.subtitle}>
-            Your past passages, exam validity, and speed history across Practice
-            and Exam mode.
+            Faster than last week? Check your past passages, exam validity, and
+            speed history across Practice and Exam mode.
           </p>
         </div>
         <Link href="/typing" className={styles.primaryCta}>

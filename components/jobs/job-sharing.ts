@@ -10,10 +10,11 @@ export { isSafeJobId };
 export const DEFAULT_PRODUCTION_ORIGIN = 'https://hodivo.app';
 
 export const HOME_SEO_TITLE =
-  'Hodivo — Indian Government Jobs, Eligibility & Official Notifications';
+  'Hodivo — Government & Corporate Jobs, Exam Preparation';
 
+// Opens with the person's moment, not a list of features.
 export const HOME_SEO_DESCRIPTION =
-  'Discover live Indian government job notifications across central, state, PSU, banking, defence and research roles. Compare education and age eligibility, check vacancies and application deadlines, and verify official recruitment links.';
+  'Last date tonight? Find government jobs and corporate jobs worldwide, prepare free, try mock tests and typing, and get your photo or PDF ready.';
 
 export const HOW_IT_WORKS_SEO_TITLE = 'How It Works';
 
@@ -903,7 +904,7 @@ export function publicPageMetadata(options: {
     height: 630,
     alt: options.detailShareImage
       ? cleanTitle
-      : 'Hodivo — Indian government jobs discovery',
+      : 'Hodivo — government and corporate jobs, and exam preparation',
   };
 
   return {

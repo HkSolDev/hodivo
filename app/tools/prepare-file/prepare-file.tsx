@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, useEffect } from 'react';
 import { PublicResourceLink } from '@/components/auth/public-resource-link';
 import {
   EXAM_GROUPS,
@@ -16,23 +16,29 @@ import {
 } from '@/lib/prepare-file/file-types';
 import type { Format } from '@/lib/prepare-file/prepare';
 import type { Requirements } from '@/lib/prepare-file/requirements';
+import { addFiles } from '@/lib/prepare-file/add-files';
+import type { JoinLayout } from '@/lib/prepare-file/join-layout';
+import { limitsFor } from '@/lib/prepare-file/limits';
+import { downloadName } from '@/lib/prepare-file/names';
+import { BatchResults } from './batch/batch-results';
+import { HelpTip } from '@/components/ui/help-tip';
+import { JoinOptions } from './join/join-options';
+import { PreviewDialog } from './preview/preview-dialog';
+import { AutoCropPhotos } from './image-order/auto-crop-photos';
+import { prefetchWhenIdle } from '@/lib/prepare-file/ml-model';
+import { ImageOrder } from './image-order/image-order';
 import { useFilePreparation } from './use-file-preparation';
 import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
 import styles from './prepare-file.module.css';
 
-const presets = [
-  [20, 'Signature'],
-  [50, 'Photo'],
-  [100, 'ID card'],
-  [200, 'Certificate'],
-  [500, 'Multi-page'],
-] as const;
-
 export function PrepareFile() {
   const picker = useRef<HTMLInputElement>(null);
+  // One file input serves both "add" and "start over".
+  const adding = useRef(false);
   const [files, setFiles] = useState<File[]>([]);
   const [format, setFormat] = useState<Format>('jpg');
-  const [limit, setLimit] = useState('50');
+  // null until the user picks: the starting limit then follows the files.
+  const [chosenLimit, setLimit] = useState<string | null>(null);
   const [requirements, setRequirements] = useState<Requirements | null>(null);
   const [reqWidth, setReqWidth] = useState('');
   const [reqHeight, setReqHeight] = useState('');
@@ -41,38 +47,64 @@ export function PrepareFile() {
   const [activeTemplate, setActiveTemplate] = useState<string | null>(null);
   const [requirementsOpen, setRequirementsOpen] = useState(true);
   const [intakeError, setIntakeError] = useState('');
+  const pdfSource = files.length > 0 && isPdf(files[0]);
+  // Several photos kept as separate JPGs, not one PDF.
+  // Set while the photos are being joined into one picture.
+  const [join, setJoin] = useState<JoinLayout | 'auto' | null>(null);
+  const joining = files.length > 1 && format === 'jpg' ? join : null;
+  const separate = files.length > 1 && format === 'jpg' && !joining;
+  const [allowResize, setAllowResize] = useState(false);
+  const { presets, suggested } = limitsFor(files.length, pdfSource, separate);
+  const limit = chosenLimit ?? String(suggested);
   const maximumKB = Number(limit);
   const { output, error, busy, validLimit, invalidate } = useFilePreparation(
     files,
     format,
     maximumKB,
     requirements,
+    allowResize,
+    separate,
+    joining,
   );
-  const pdfSource = files.length > 0 && isPdf(files[0]);
+  // Downloads wait while photos are still being auto-cropped.
+  const [cropping, setCropping] = useState(false);
+  const [missed, setMissed] = useState<File[]>([]);
+  // Fetched ahead, so it is ready for the first photos.
+  useEffect(prefetchWhenIdle, []);
+  // Which photo or page is open full screen.
+  const [previewAt, setPreviewAt] = useState<number | null>(null);
+  const items = output?.items;
+  const overCount = items?.filter((item) => item.overLimit).length ?? 0;
   const pdfOnly = pdfSource || files.length > 1;
   const activeGroup = EXAM_GROUPS.find((group) => group.id === selectedExam);
   const currentTemplate =
     activeGroup?.templates.find((tpl) => tpl.id === activeTemplate) ?? null;
-  const aboveLimit = Boolean(output && output.blob.size > maximumKB * 1000);
+  const aboveLimit = items
+    ? overCount > 0
+    : Boolean(output && output.blob.size > maximumKB * 1000);
   const belowMinimum = Boolean(
     output?.minimumBytes && output.blob.size < output.minimumBytes,
   );
   const canDownload =
     output &&
+    !cropping &&
     !belowMinimum &&
-    (!aboveLimit || (format === 'jpg' && !requirements));
+    (!aboveLimit || (format === 'jpg' && (separate || !requirements)));
+  const layout = joining === 'auto' ? output?.layout : (joining ?? undefined);
   const suggestedKB = output && Math.ceil(output.blob.size / 1000);
   const sourceSize = files.reduce((sum, file) => sum + file.size, 0);
   const filename = files.length > 1 ? `${files.length} images` : files[0]?.name;
 
-  function selectFiles(selected: File[]) {
-    if (!selected.length) return;
+  function selectFiles(picked: File[], add: boolean) {
+    if (!picked.length) return;
+    const selected = add ? addFiles(files, picked) : picked;
     const invalid = validateFiles(selected);
     setIntakeError(invalid ?? '');
     if (invalid) return;
     invalidate();
     setFiles(selected);
-    if (selected.length > 1 || isPdf(selected[0])) {
+    // Start with one PDF; adding more keeps whatever the user chose.
+    if (isPdf(selected[0]) || (selected.length > 1 && files.length <= 1)) {
       setFormat('pdf');
       if (currentTemplate?.format === 'jpg') {
         setActiveTemplate(null);
@@ -110,6 +142,7 @@ export function PrepareFile() {
     const next = Object.values(nextValues).some(Boolean) ? nextValues : null;
     invalidate();
     setFormat(tpl.format);
+    setJoin(null);
     setLimit(String(tpl.maxKB));
     setReqWidth(nextValues.width);
     setReqHeight(nextValues.height);
@@ -143,7 +176,11 @@ export function PrepareFile() {
     setRequirements(null);
   }
 
-  const choose = () => picker.current?.click();
+  const openPicker = (add: boolean) => {
+    adding.current = add;
+    picker.current?.click();
+  };
+  const choose = () => openPicker(false);
   const status = busy
     ? 'Preparing…'
     : output
@@ -163,7 +200,7 @@ export function PrepareFile() {
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
-            selectFiles(Array.from(event.dataTransfer.files));
+            selectFiles(Array.from(event.dataTransfer.files), true);
           }}
         >
           <h2 id="prepare-source">Source document</h2>
@@ -175,7 +212,10 @@ export function PrepareFile() {
             multiple
             accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
             onChange={(event) => {
-              selectFiles(Array.from(event.currentTarget.files ?? []));
+              selectFiles(
+                Array.from(event.currentTarget.files ?? []),
+                adding.current,
+              );
               event.currentTarget.value = '';
             }}
           />
@@ -188,13 +228,24 @@ export function PrepareFile() {
                   {output && ` · ${output.sourceDetails}`}
                 </small>
               </div>
-              <button
-                type="button"
-                className="button button-secondary"
-                onClick={choose}
-              >
-                Change
-              </button>
+              <div className={styles.sourceActions}>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={choose}
+                >
+                  Change
+                </button>
+                {!pdfSource && (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => openPicker(true)}
+                  >
+                    Add photos
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className={styles.dropzone}>
@@ -225,6 +276,28 @@ export function PrepareFile() {
                 Up to 50 MB total.
               </small>
             </div>
+          )}
+          {!pdfSource && files.length > 0 && (
+            <ImageOrder
+              files={files}
+              missed={missed}
+              onOpen={setPreviewAt}
+              onChange={(next) => {
+                invalidate();
+                setFiles(next);
+              }}
+            />
+          )}
+          {!pdfSource && files.length > 0 && (
+            <AutoCropPhotos
+              files={files}
+              onBusy={setCropping}
+              onMissed={setMissed}
+              onChange={(next) => {
+                invalidate();
+                setFiles(next);
+              }}
+            />
           )}
           {intakeError && (
             <p className={styles.warning} role="alert">
@@ -309,11 +382,31 @@ export function PrepareFile() {
                       className={`button ${maximumKB === kb ? 'button-primary' : 'button-secondary'}`}
                       onClick={() => changeLimit(String(kb))}
                     >
-                      {kb} KB {label}
+                      {kb} KB{label && ` ${label}`}
                     </button>
                   ))}
                 </div>
               </div>
+            )}
+
+            {files.length > 1 && !pdfSource && (
+              <HelpTip
+                about="what you get"
+                title={<span className={styles.label}>What do you want?</span>}
+              >
+                <p>
+                  <b>Smaller photos:</b> each photo stays separate, only the
+                  file gets smaller.
+                </p>
+                <p>
+                  <b>One PDF:</b> all photos in one file, one photo on each
+                  page.
+                </p>
+                <p>
+                  <b>Join photos:</b> all photos on one picture, like the front
+                  and back of a card.
+                </p>
+              </HelpTip>
             )}
 
             <div
@@ -325,25 +418,76 @@ export function PrepareFile() {
                 <button
                   key={option}
                   type="button"
-                  aria-pressed={format === option}
-                  disabled={option === 'jpg' && pdfOnly}
-                  className={`button ${format === option ? 'button-primary' : 'button-secondary'}`}
+                  aria-pressed={format === option && !joining}
+                  disabled={option === 'jpg' && pdfSource}
+                  className={`button ${format === option && !joining ? 'button-primary' : 'button-secondary'}`}
                   onClick={() => {
-                    if (option === format) return;
+                    if (option === format && !joining) return;
+                    setJoin(null);
                     invalidate();
+                    // Exam rules describe one file, so they end here.
+                    if (files.length > 1) clearRequirements();
                     setActiveTemplate(null);
                     setFormat(option);
                   }}
                 >
-                  Export as {option.toUpperCase()}
+                  {files.length > 1 && !pdfSource
+                    ? option === 'jpg'
+                      ? 'Smaller photos'
+                      : 'One PDF'
+                    : `Export as ${option.toUpperCase()}`}
                 </button>
               ))}
+              {files.length > 1 && !pdfSource && (
+                <button
+                  type="button"
+                  aria-pressed={Boolean(joining)}
+                  className={`button ${joining ? 'button-primary' : 'button-secondary'}`}
+                  onClick={() => {
+                    if (joining) return;
+                    invalidate();
+                    clearRequirements();
+                    setActiveTemplate(null);
+                    setFormat('jpg');
+                    setJoin('auto');
+                  }}
+                >
+                  Join photos
+                </button>
+              )}
             </div>
 
+            {joining && (
+              <JoinOptions
+                count={files.length}
+                picked={layout}
+                cardLike={output?.cardLike}
+                onPick={(next) => {
+                  if (next === layout) return;
+                  invalidate();
+                  setJoin(next);
+                }}
+                onSwap={() => {
+                  invalidate();
+                  setFiles([...files].reverse());
+                }}
+              />
+            )}
+
             <div>
-              <label htmlFor="prepare-limit" className={styles.label}>
-                Maximum file size
-              </label>
+              <HelpTip
+                about="file size"
+                title={
+                  <label htmlFor="prepare-limit" className={styles.label}>
+                    Maximum file size{separate && ' for each photo'}
+                  </label>
+                }
+              >
+                <p>
+                  The website you upload to usually says this, for example “less
+                  than 200 KB”. 1 MB is 1000 KB.
+                </p>
+              </HelpTip>
               <div className={styles.field}>
                 <input
                   type="number"
@@ -363,7 +507,27 @@ export function PrepareFile() {
               )}
             </div>
 
+            {separate && (
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={!allowResize}
+                  onChange={(event) => {
+                    invalidate();
+                    setAllowResize(!event.target.checked);
+                  }}
+                />
+                Keep original width and height
+              </label>
+            )}
+            {files.length > 30 && (
+              <p className={styles.note}>
+                Large sets can be slow or run out of memory on a phone.
+              </p>
+            )}
+
             <details
+              hidden={separate || Boolean(joining)}
               className={`${styles.requirements}${selectedExam === 'custom' ? ` ${styles.requirementsCustom}` : ''}`}
               open={requirementsOpen}
               onToggle={(event) =>
@@ -514,7 +678,15 @@ export function PrepareFile() {
               {error}
             </p>
           )}
-          {output && (aboveLimit || belowMinimum) && (
+          {items && overCount > 0 && (
+            <p className={styles.warning} role="alert">
+              {overCount} of {items.length} photos can’t reach {maximumKB} KB.{' '}
+              {allowResize
+                ? 'Try a higher limit.'
+                : 'Raise the limit, or untick “Keep original width and height”.'}
+            </p>
+          )}
+          {!items && output && (aboveLimit || belowMinimum) && (
             <div className={styles.warning}>
               <p role="alert">
                 {belowMinimum
@@ -554,14 +726,42 @@ export function PrepareFile() {
               </p>
             )}
           </div>
+          {items && (
+            <BatchResults
+              items={items}
+              maximumKB={maximumKB}
+              allowResize={allowResize}
+              onOpen={setPreviewAt}
+            />
+          )}
+          {output && (
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => setPreviewAt(0)}
+            >
+              View full screen
+            </button>
+          )}
           {canDownload ? (
             <PublicResourceLink
               className={`button button-primary ${styles.download}`}
               href={output.url}
-              download={`${files[0].name.replace(/\.[^/.]+$/, '')}_prepared_${maximumKB}kb.${format}`}
+              download={
+                items
+                  ? downloadName('photos', maximumKB, 'zip')
+                  : downloadName(
+                      joining ? 'joined' : files[0].name,
+                      maximumKB,
+                      format,
+                    )
+              }
               preparedFile
             >
-              Download {format.toUpperCase()} ({formatBytes(output.blob.size)})
+              {items
+                ? 'Download all (ZIP)'
+                : `Download ${format.toUpperCase()}`}{' '}
+              ({formatBytes(output.blob.size)})
             </PublicResourceLink>
           ) : (
             <button
@@ -583,6 +783,24 @@ export function PrepareFile() {
           )}
         </section>
         <AdPlacementPreview placement="sidebar" hasQuickFacts hodivoOnly />
+        {previewAt !== null && (
+          <PreviewDialog
+            files={files}
+            start={previewAt}
+            format={format}
+            separate={separate}
+            join={joining}
+            maximumKB={maximumKB}
+            requirements={requirements}
+            allowResize={allowResize}
+            onDone={(next) => changeLimit(String(next))}
+            onCrop={(at, cropped) => {
+              invalidate();
+              setFiles(files.map((file, i) => (i === at ? cropped : file)));
+            }}
+            onClose={() => setPreviewAt(null)}
+          />
+        )}
       </div>
     </div>
   );

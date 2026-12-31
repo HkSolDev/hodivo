@@ -49,7 +49,6 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     id: 'guide',
     title: 'Guide',
     items: [
-      { href: '/how-it-works', label: 'How Hodivo works' },
       { href: '/advertise', label: 'Advertise on Hodivo' },
       { href: '/', label: 'Latest job alerts' },
       { href: '/jobs/diploma', label: 'Diploma jobs' },
@@ -136,7 +135,7 @@ export function Footer() {
               Hodivo
               <span className="brand-dot" aria-hidden="true" />
             </Link>
-            <span>Indian government jobs &amp; preparation tools.</span>
+            <span>Government &amp; corporate jobs, preparation and tools.</span>
           </div>
           <div className={styles.brandMeta}>
             <FooterLinkItem item={{ href: '/about', label: 'About' }} />

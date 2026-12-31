@@ -30,7 +30,7 @@ export async function generateMetadata({
   return publicPageMetadata({
     title: page > 1 ? `Corporate jobs — Page ${page}` : 'Corporate jobs',
     description:
-      'Fresh jobs from company career pages. See who can apply, then apply on the employer’s page.',
+      'Looking for your next role? Find fresh jobs from company career pages, see who can apply, then apply on the employer’s page.',
     pathname: pageHref(new URLSearchParams(), page),
     origin: process.env.SITE_URL,
     // Every mix of filters is a new address; only the plain pages are indexed.
@@ -75,7 +75,8 @@ export default async function CorporateJobsPage({ searchParams }: Props) {
       <header className="corp-page-header">
         <h1>Corporate jobs</h1>
         <p className="corp-subtitle">
-          Find roles, check eligibility, and prepare.
+          Looking for your next role? Find one, check you can apply, and
+          prepare.
         </p>
       </header>
       <CorporateJobFilters filters={filters} query={query} />

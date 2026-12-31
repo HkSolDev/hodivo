@@ -19,7 +19,10 @@ export default function PapersLoading() {
     >
       <header className={styles.indexHeader}>
         <div className={styles.loadingTitle}>Previous year papers</div>
-        <p className="muted">Official PDFs and answer keys</p>
+        <p className="muted">
+          Wondering what the exam will really ask? See what it asked before,
+          with official PDFs and answer keys.
+        </p>
       </header>
       <div
         className={`${skeletonStyles.bar} ${styles.paperBannerPlaceholder}`}

@@ -209,12 +209,12 @@ test('Next.js frontend: server-rendered SEO, private caching, in-memory workspac
       // Check title, description, and canonical
       assert.ok(
         html.includes(
-          '<title>Hodivo — Indian Government Jobs, Eligibility &amp; Official Notifications</title>',
+          '<title>Hodivo — Government &amp; Corporate Jobs, Exam Preparation</title>',
         ),
       );
       assert.ok(
         html.includes(
-          'Discover live Indian government job notifications across central, state, PSU, banking, defence and research roles.',
+          'Last date tonight? Find government jobs and corporate jobs worldwide',
         ),
       );
       assert.ok(html.includes('rel="canonical" href="https://hodivo.app/"'));
@@ -272,9 +272,8 @@ test('Next.js frontend: server-rendered SEO, private caching, in-memory workspac
       assert.equal(sitemapRes.status, 200);
       const sitemapXml = await sitemapRes.text();
       assert.ok(sitemapXml.includes('<loc>https://hodivo.app/</loc>'));
-      assert.ok(
-        sitemapXml.includes('<loc>https://hodivo.app/how-it-works</loc>'),
-      );
+      // Hidden until it describes the product as it is.
+      assert.ok(!sitemapXml.includes('/how-it-works</loc>'));
       assert.ok(
         sitemapXml.includes('<loc>https://hodivo.app/jobs/job-fixture-1</loc>'),
       );
