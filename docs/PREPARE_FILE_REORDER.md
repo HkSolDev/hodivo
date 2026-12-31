@@ -88,7 +88,12 @@ Asked for on 31 December 2026, not built:
 - Choose between one PDF and smaller JPGs for many photos (step 3). Built.
 - Preview (step 4): tap a photo, or View full screen; scroll PDF pages or move
   between smaller photos, zoom, drag the size slider and tap Done. Built.
-- Crop inside that preview (step 5). Not built.
+- Crop inside that preview (step 5): rectangle by hand, one photo at a time, with
+  Reset. Built.
+- Auto-crop (scanic, default detector, on the device): one photo moves the box,
+  new photos are cut automatically (on by default, in
+  parallel workers) with an off switch and Undo. It fits a rectangle around the found
+  corners. Straightening a tilted page: not built. Tested only on drawn samples.
 - Download names start with `hodivo_`. Built.
 
 Later: drop a new photo at an exact position (desktop only).

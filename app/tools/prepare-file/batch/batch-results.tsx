@@ -51,7 +51,10 @@ function Row({
           <small>
             {item.width} × {item.height} px
           </small>
-          <small className={styles.note}>{message}</small>
+          <small className={styles.note}>
+            {item.cropped && 'Cropped · '}
+            {message}
+          </small>
         </span>
       </button>
       {url && (

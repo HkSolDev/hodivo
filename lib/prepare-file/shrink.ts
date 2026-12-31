@@ -1,5 +1,6 @@
 // Shrinks one photo. Runs on the page or inside a worker.
 import { fitImage } from './image';
+import { loadPhoto } from './load-photo';
 
 export type ShrinkJob = {
   file: File;
@@ -11,9 +12,7 @@ export async function shrink(
   { file, maximumKB, allowResize }: ShrinkJob,
   signal: AbortSignal,
 ) {
-  const bitmap = await createImageBitmap(file, {
-    imageOrientation: 'from-image',
-  });
+  const bitmap = await loadPhoto(file);
   try {
     const { width, height } = bitmap;
     const result = await fitImage(

@@ -21,6 +21,7 @@ import { limitsFor } from '@/lib/prepare-file/limits';
 import { downloadName } from '@/lib/prepare-file/names';
 import { BatchResults } from './batch/batch-results';
 import { PreviewDialog } from './preview/preview-dialog';
+import { AutoCropPhotos } from './image-order/auto-crop-photos';
 import { ImageOrder } from './image-order/image-order';
 import { useFilePreparation } from './use-file-preparation';
 import { AdPlacementPreview } from '@/components/jobs/ad-placement-preview';
@@ -57,6 +58,8 @@ export function PrepareFile() {
     allowResize,
     separate,
   );
+  // Downloads wait while photos are still being auto-cropped.
+  const [cropping, setCropping] = useState(false);
   // Which photo or page is open full screen.
   const [previewAt, setPreviewAt] = useState<number | null>(null);
   const items = output?.items;
@@ -73,6 +76,7 @@ export function PrepareFile() {
   );
   const canDownload =
     output &&
+    !cropping &&
     !belowMinimum &&
     (!aboveLimit || (format === 'jpg' && (separate || !requirements)));
   const suggestedKB = output && Math.ceil(output.blob.size / 1000);
@@ -264,6 +268,16 @@ export function PrepareFile() {
             <ImageOrder
               files={files}
               onOpen={setPreviewAt}
+              onChange={(next) => {
+                invalidate();
+                setFiles(next);
+              }}
+            />
+          )}
+          {!pdfSource && files.length > 0 && (
+            <AutoCropPhotos
+              files={files}
+              onBusy={setCropping}
               onChange={(next) => {
                 invalidate();
                 setFiles(next);
@@ -695,6 +709,10 @@ export function PrepareFile() {
             requirements={requirements}
             allowResize={allowResize}
             onDone={(next) => changeLimit(String(next))}
+            onCrop={(at, cropped) => {
+              invalidate();
+              setFiles(files.map((file, i) => (i === at ? cropped : file)));
+            }}
             onClose={() => setPreviewAt(null)}
           />
         )}

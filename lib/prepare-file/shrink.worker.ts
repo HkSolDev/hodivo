@@ -1,12 +1,5 @@
-// The worker side: one photo in, one result out. Stopping is done by terminating.
+// Shrinks one photo off the page. Stopping is done by terminating.
 import { shrink, type ShrinkJob } from './shrink';
+import { serve } from './worker-serve';
 
-self.onmessage = async ({ data }: MessageEvent<ShrinkJob>) => {
-  try {
-    self.postMessage({
-      result: await shrink(data, new AbortController().signal),
-    });
-  } catch (error) {
-    self.postMessage({ error: String(error) });
-  }
-};
+serve((job: ShrinkJob) => shrink(job, new AbortController().signal));

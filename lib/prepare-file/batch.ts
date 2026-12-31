@@ -1,4 +1,5 @@
 // Shrinks several photos into separate JPGs, plus a zip holding all of them.
+import { isCropped } from './crop';
 import { downloadName, uniqueNames } from './names';
 import { shrinkMany } from './shrink-pool';
 
@@ -6,6 +7,7 @@ export type BatchItem = {
   name: string;
   // The name of the file the person chose.
   source: string;
+  cropped: boolean;
   blob: Blob;
   originalBytes: number;
   width: number;
@@ -33,6 +35,7 @@ export async function shrinkPhotos(
       result.blob.type === 'image/png' ? 'png' : 'jpg',
     ),
     source: files[index].name,
+    cropped: isCropped(files[index]),
     originalBytes: files[index].size,
     overLimit: result.blob.size > maximumKB * 1000,
   }));

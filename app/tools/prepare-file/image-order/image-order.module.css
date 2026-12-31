@@ -96,3 +96,27 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.autoCrop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.autoCrop p {
+  width: 100%;
+  margin: 0;
+}
+
+.autoCrop p:empty {
+  display: none;
+}
+
+.autoCrop label {
+  display: flex;
+  width: 100%;
+  min-height: var(--target);
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}

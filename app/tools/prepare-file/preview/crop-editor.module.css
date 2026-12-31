@@ -1,0 +1,112 @@
+.bar,
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.bar {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.bar p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.controls {
+  gap: var(--space-3);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+}
+
+/* Room around the photo, so corner handles at its edge can be reached. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 22px;
+}
+
+.area {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+.area img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 210px);
+}
+
+/* The large shadow dims everything cut away, but not beyond the photo. */
+.shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shade div {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 60%);
+}
+
+.box {
+  position: absolute;
+  border: 2px solid #fff;
+  cursor: move;
+}
+
+.box button {
+  position: absolute;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.box button::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+}
+
+.box button:focus-visible::after {
+  background: #0a84ff;
+}
+
+.nw {
+  top: -22px;
+  left: -22px;
+  cursor: nwse-resize;
+}
+
+.ne {
+  top: -22px;
+  right: -22px;
+  cursor: nesw-resize;
+}
+
+.sw {
+  bottom: -22px;
+  left: -22px;
+  cursor: nesw-resize;
+}
+
+.se {
+  right: -22px;
+  bottom: -22px;
+  cursor: nwse-resize;
+}

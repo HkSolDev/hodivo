@@ -1,6 +1,7 @@
 import { isPdf, isHeic } from './file-types';
 import type { BatchItem } from './batch';
 import type { Requirements } from './requirements';
+import { loadPhoto } from './load-photo';
 
 export type Format = 'jpg' | 'pdf';
 export type PreparedFile = {
@@ -68,9 +69,7 @@ export async function prepareFile(
     for (const file of files) {
       signal.throwIfAborted();
       try {
-        bitmaps.push(
-          await createImageBitmap(file, { imageOrientation: 'from-image' }),
-        );
+        bitmaps.push(await loadPhoto(file));
       } catch (error) {
         if (!isHeic(file)) throw error;
         throw new RangeError(
