@@ -36,7 +36,8 @@ const PRIVATE_PATH_PREFIXES = [
   '/mock-tests/timed-demo',
 ] as const;
 
-const MOCK_TEST_SESSION_RE = /^\/mock-tests\/[^/]+\/[^/]+\/.+/;
+// Set pages and everything under an exam's sets need sign-in.
+const MOCK_TEST_SIGNED_IN_RE = /^\/mock-tests\/[^/]+\/[^/]+/;
 
 export interface IndexNowSubmitResult {
   readonly status: 'accepted' | 'skipped' | 'failed';
@@ -60,7 +61,7 @@ export function isIndexNowEligiblePath(pathname: string): boolean {
       return false;
     }
   }
-  if (MOCK_TEST_SESSION_RE.test(pathname)) {
+  if (MOCK_TEST_SIGNED_IN_RE.test(pathname)) {
     return false;
   }
   return true;
