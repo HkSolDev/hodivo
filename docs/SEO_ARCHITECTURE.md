@@ -79,7 +79,7 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
      - **Explore jobs:** `/jobs`, `/jobs/closed`, `/jobs/graduate`, `/jobs/12th-pass`, `/jobs/10th-pass`
      - **Exam tools:** `/typing`, `/typing/exam`, `/typing/leaderboard`, `/typing/progress`, `/tools/prepare-file` (`prefetch={false}`)
      - **Guide:** `/how-it-works` (`"How Hodivo works"`), `/`, `/jobs/diploma`, `/jobs/postgraduate`
-     - **Connect:** YouTube (`https://www.youtube.com/@Hodivo`), X (`https://x.com/HodivoApp`), Instagram (`https://www.instagram.com/hodivo.app/`) with `target="_blank" rel="me noopener noreferrer"` and inline monochrome SVG icons (`SocialIcon`).
+     - **Connect:** YouTube (`https://www.youtube.com/@Hodivo`), X (`https://x.com/HodivoApp`), Instagram (`https://www.instagram.com/hodivoapp/`) with `target="_blank" rel="me noopener noreferrer"` and inline monochrome SVG icons (`SocialIcon`).
   3. Bottom wordmark bar (`Hodivo` + brand dot + tagline).
 - **Do-Not-Break SEO & DOM Rules in Footer:**
   - **No `<h2>`/`<h3>` inside Footer:** Column titles use `<p id={...}>` + `aria-labelledby` inside `<nav aria-label="Footer navigation">` so global footer columns never pollute the document heading outline (`<h1> → <h2> → <h3>`) of job detail or hub pages.

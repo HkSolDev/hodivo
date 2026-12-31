@@ -34,7 +34,7 @@ export const COMMUNITY_PLATFORMS: readonly CommunityPlatform[] = [
   {
     platform: 'instagram',
     label: 'Instagram',
-    href: 'https://www.instagram.com/hodivo.app/',
+    href: 'https://www.instagram.com/hodivoapp/',
     text: 'Catch quick job & exam updates',
     actionLabel: 'Follow on Instagram',
   },
