@@ -123,7 +123,7 @@ test('My attempts is shown only when signed in', () => {
   account.name = '';
   assert.match(
     renderToStaticMarkup(createElement(MyAttemptsLink)),
-    /href="\/profile\/mock-test-history"[^>]*>My attempts</,
+    /href="\/profile\/mock-test-history".*>My attempts</,
   );
 });
 

@@ -11,8 +11,14 @@ export function MyAttemptsLink() {
   if (accountName === null) return null;
   return (
     <p className={styles.inlineLinks}>
-      <Link href="/profile/mock-test-history" prefetch={false}>
-        My attempts
+      <Link
+        href="/profile/mock-test-history"
+        prefetch={false}
+        className="button button-secondary button-auto"
+      >
+        <span aria-hidden="true">🕘</span>
+        <span>My attempts</span>
+        <span aria-hidden="true">→</span>
       </Link>
     </p>
   );
