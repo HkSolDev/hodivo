@@ -102,8 +102,9 @@ export function ExamUpdatesPreview({
         <Link
           href={examUpdatesTabHref(tab, '')}
           aria-label={`All ${tab.label.toLowerCase()}`}
+          className="control-pill control-pill-tint"
         >
-          All {tab.label.toLowerCase()}
+          All {tab.label.toLowerCase()} <span aria-hidden="true">→</span>
         </Link>
       </header>
       {items?.length ? (

@@ -23,6 +23,7 @@ import {
   ExamUpdatesPreview,
 } from '@/components/exam-updates/exam-updates-list';
 import styles from './home-overview.module.css';
+import { HomeJumpNav } from './home-jump-nav';
 import {
   homeTrendingStudyResources,
   withExamUpdateStudyResources,
@@ -153,26 +154,22 @@ export async function HomeCatalogPage({
 
       {updates ? (
         <>
-          <nav className={styles.jumpNav} aria-label="Jump to section">
-            <span className={styles.jumpLabel}>Jump to:</span>
-            <a href="#jobs">Jobs</a>
-            <span aria-hidden="true">·</span>
-            <a href="#results">Results</a>
-            <span aria-hidden="true">·</span>
-            <a href="#admit-cards">Admit Cards</a>
-          </nav>
-          <div className={styles.columns}>
-            {catalogue}
-            {EXAM_UPDATE_TABS.map((tab, index) => (
-              <ExamUpdatesPreview
-                key={tab.value}
-                tab={tab}
-                items={updates[index]?.items}
-                nextCursor={updates[index]?.nextCursor}
-                trendingResources={trendingResources}
-                excludeResourceIds={examUpdateColumnExcludes[index]}
-              />
-            ))}
+          {/* The buttons stay pinned only while their sections are in view. */}
+          <div>
+            <HomeJumpNav />
+            <div className={styles.columns}>
+              {catalogue}
+              {EXAM_UPDATE_TABS.map((tab, index) => (
+                <ExamUpdatesPreview
+                  key={tab.value}
+                  tab={tab}
+                  items={updates[index]?.items}
+                  nextCursor={updates[index]?.nextCursor}
+                  trendingResources={trendingResources}
+                  excludeResourceIds={examUpdateColumnExcludes[index]}
+                />
+              ))}
+            </div>
           </div>
           <HomeBottomAd />
         </>
