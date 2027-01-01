@@ -1,5 +1,8 @@
 # Mock test plan: clean text, then Hindi
 
+Hindi went live on 2027-01-01. How it was done and why:
+[MOCK_HINDI_HOW_IT_WAS_DONE.md](MOCK_HINDI_HOW_IT_WAS_DONE.md).
+
 Started 1 January 2027. This is the plan we follow. To change it, agree the
 change first, then edit this file in the same commit.
 
