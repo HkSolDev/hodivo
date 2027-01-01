@@ -873,6 +873,8 @@ model MockQuestion {
   natMax               Float?
   explanation          String
   answerSource         String
+  /// Other languages by code; see src/lib/mock-translations.ts.
+  translations         Json?
   revision             Int        @default(1)
   createdAt            DateTime   @default(now())
   updatedAt            DateTime   @updatedAt

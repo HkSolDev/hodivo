@@ -14,7 +14,7 @@ export function MyAttemptsLink() {
       <Link
         href="/profile/mock-test-history"
         prefetch={false}
-        className="button button-secondary button-auto"
+        className="control-pill control-pill-tint"
       >
         <span aria-hidden="true">🕘</span>
         <span>My attempts</span>

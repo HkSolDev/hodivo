@@ -4,9 +4,17 @@ import type { MockTestExamPageData } from '../../src/lib/mock-tests';
 import { splitSourcePapers } from '../../src/lib/mock-test-display';
 import { DisplayAdPlacement } from '../jobs/ad-placement-preview';
 import { MyAttemptsLink } from './my-attempts-link';
+import { ActionButton } from '../ui/action-button';
+import { JumpNav } from '../ui/jump-nav';
 import { PaperCards } from './paper-cards';
 import paperStyles from '../papers/papers.module.css';
 import styles from './mock-tests.module.css';
+
+// Said at the top, because phone users rarely scroll far enough to find topics.
+const PRACTICE_SECTIONS = [
+  { id: 'full-papers', label: 'Full papers' },
+  { id: 'topic-practice', label: 'Section & topic wise' },
+] as const;
 
 export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
   const { full, short } = splitSourcePapers(data.sourcePapers);
@@ -36,15 +44,26 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
             : 'Take your time with full papers. '}
           For one section or topic, you choose the timer.
         </p>
-        <p>
-          <Link href={`/mock-tests/${data.exam.examKey}/mistakes`}>
-            Retry my mistakes
-          </Link>
-        </p>
-        <MyAttemptsLink />
+        <div className={styles.headerActions}>
+          <ActionButton
+            variant="tint"
+            href={`/mock-tests/${data.exam.examKey}/mistakes`}
+          >
+            <span aria-hidden="true">↻</span>
+            <span>Retry my mistakes</span>
+            <span aria-hidden="true">→</span>
+          </ActionButton>
+          <MyAttemptsLink />
+        </div>
       </header>
 
-      <section aria-labelledby="previous-year-sets-heading">
+      <JumpNav sections={PRACTICE_SECTIONS} className={styles.practiceNav!} />
+
+      <section
+        id="full-papers"
+        className={styles.jumpTarget}
+        aria-labelledby="previous-year-sets-heading"
+      >
         <h2 id="previous-year-sets-heading" className={styles.sectionHeading}>
           Previous-year practice sets
         </h2>
@@ -60,7 +79,8 @@ export function MockTestExamView({ data }: { data: MockTestExamPageData }) {
       <DisplayAdPlacement placement="mock-test-feed" slotId="3781520101" />
 
       <section
-        className={paperStyles.section}
+        id="topic-practice"
+        className={`${paperStyles.section} ${styles.jumpTarget}`}
         aria-labelledby="section-topic-practice-heading"
       >
         <h2

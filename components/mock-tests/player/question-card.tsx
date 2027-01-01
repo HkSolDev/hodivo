@@ -15,8 +15,12 @@ export function QuestionCard({
   questions,
   saving,
   state,
+  language,
+  englishToggle,
 }: {
   currentQuestion: ClientMockQuestion;
+  language: string;
+  englishToggle: { peeking: boolean; toggle: () => void } | null;
   questions: ReturnType<typeof useQuestions>;
   saving: ReturnType<typeof useAnswerSaving>;
   state: AttemptState;
@@ -70,7 +74,20 @@ export function QuestionCard({
         </div>
       </div>
 
-      <p className={styles.prompt}>{currentQuestion.prompt}</p>
+      {englishToggle ? (
+        <button
+          type="button"
+          className={`control-pill control-pill-tint ${styles.englishToggle}`}
+          aria-pressed={englishToggle.peeking}
+          lang={englishToggle.peeking ? 'hi' : undefined}
+          onClick={englishToggle.toggle}
+        >
+          {englishToggle.peeking ? 'हिंदी में देखें' : 'See in English'}
+        </button>
+      ) : null}
+      <p className={styles.prompt} lang={language}>
+        {currentQuestion.prompt}
+      </p>
       <QuestionDiagram
         diagramUrl={currentQuestion.diagramUrl}
         diagramSvg={currentQuestion.diagramSvg}
@@ -92,6 +109,7 @@ export function QuestionCard({
         />
       ) : (
         <OptionInputs
+          language={language}
           currentQuestion={currentQuestion}
           currentIndex={currentIndex}
           selected={selected}

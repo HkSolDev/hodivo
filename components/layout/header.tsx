@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import logo from './hodivo-logo.png';
 import { AuthBar } from '@/components/auth/auth-bar';
-import { HeaderModeBreadcrumb, PrimaryNavigation } from './primary-navigation';
+import { PrimaryNavigation } from './primary-navigation';
 import { ThemeToggle } from './theme-toggle';
 import { BrandLink } from './brand-link';
 
@@ -21,7 +21,6 @@ export function Header() {
             Hodivo
             <span className="brand-dot" aria-hidden="true" />
           </BrandLink>
-          <HeaderModeBreadcrumb />
         </div>
         <div className="header-actions">
           <PrimaryNavigation />

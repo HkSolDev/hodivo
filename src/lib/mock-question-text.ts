@@ -16,8 +16,13 @@ const statementHeading = /^Statement *\(?[IVX\d]+\)? +[A-Z]/;
 const unfinished =
   /\b(?:and|or|of|in|on|at|the|from|to|by|for|with|under|between|during|as|that|while|does|are|is|into)$/i;
 
+// PDF extraction leaves LaTeX escapes: "12\\,cm³", "9\\%", "\\{1/6\\}".
+export function stripTexEscapes(text: string): string {
+  return text.replace(/\\,/g, ' ').replace(/\\([%{}])/g, '$1');
+}
+
 export function cleanMockQuestionText(text: string): string {
-  const prose = text.replace(
+  const prose = stripTexEscapes(text).replace(
     /(\r?\n)?^[ \t]*SubQuestion No *: *\d+ *(?:\r?\n|$)/gm,
     (label, before: string = '', at: number, all: string) => {
       // Add the blank line only when neither side of the label already has one.

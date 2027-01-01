@@ -759,6 +759,7 @@ export async function syncMockTestSet(
       const qRow = {
         ...q,
         options: q.options as Prisma.InputJsonValue,
+        translations: toJsonInput(q.translations),
       };
       await tx.mockQuestion.upsert({
         where: { id: q.id },

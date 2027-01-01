@@ -1,37 +1,37 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import styles from './home-overview.module.css';
 
-const SECTIONS = [
-  { id: 'jobs', label: 'Jobs' },
-  { id: 'results', label: 'Results' },
-  { id: 'admit-cards', label: 'Admit Cards' },
-] as const;
-
-export function HomeJumpNav() {
-  const [current, setCurrent] = useState<string>(SECTIONS[0].id);
+// Buttons that jump to parts of one page and show which part is in view.
+export function JumpNav({
+  sections,
+  className,
+}: {
+  sections: readonly { id: string; label: string }[];
+  className: string;
+}) {
+  const [current, setCurrent] = useState(sections[0]?.id);
 
   useEffect(() => {
     // The section in view is the last one that has reached the upper third.
     const update = () => {
-      const reached = SECTIONS.filter(({ id }) => {
+      const reached = sections.filter(({ id }) => {
         const section = document.getElementById(id);
         return (
           section &&
           section.getBoundingClientRect().top <= window.innerHeight / 3
         );
       });
-      setCurrent(reached.at(-1)?.id ?? SECTIONS[0].id);
+      setCurrent(reached.at(-1)?.id ?? sections[0]?.id);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
-  }, []);
+  }, [sections]);
 
   return (
-    <nav className={styles.jumpNav} aria-label="Jump to section">
-      {SECTIONS.map(({ id, label }) => (
+    <nav className={className} aria-label="Jump to section">
+      {sections.map(({ id, label }) => (
         <a
           key={id}
           className="control-pill control-pill-tint"

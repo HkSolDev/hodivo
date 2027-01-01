@@ -60,6 +60,7 @@ import {
   type AnswerMatchMode,
   type MockQuestionType,
 } from './mock-test-nat.js';
+import type { QuestionTranslations } from './mock-translations.js';
 
 export {
   NAT_DECIMAL_PATTERN,
@@ -178,6 +179,7 @@ export interface ClientMockQuestion {
   readonly topicId: string | null;
   readonly topicLabel: string;
   readonly prompt: string;
+  readonly translations?: QuestionTranslations;
   readonly diagramUrl?: string | null;
   readonly diagramSvg?: string | null;
   readonly diagramAlt?: string | null;

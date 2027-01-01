@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import React, { type ReactNode } from 'react';
 
 // The site's own button look, so every main action matches.
 type Props = {
-  variant?: 'primary' | 'secondary';
+  /** 'tint' is the soft blue, slightly raised pill. */
+  variant?: 'primary' | 'secondary' | 'tint';
   children: ReactNode;
 } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never });
 
@@ -12,7 +13,10 @@ export function ActionButton({
   children,
   ...props
 }: Props) {
-  const className = `button button-${variant} button-auto`;
+  const className =
+    variant === 'tint'
+      ? 'control-pill control-pill-tint'
+      : `button button-${variant} button-auto`;
   return props.href !== undefined ? (
     <Link className={className} href={props.href}>
       {children}

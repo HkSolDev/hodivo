@@ -32,12 +32,25 @@ Mock tests come first. Corporate pages come later.
 | Text              | Clean up broken text, and improve question and answer text in English too                                        |
 | Who does the work | Teammate AI agents. The checker is a different model from the author. Reviewers of the result: Hemant and family |
 
+**Language switch (agreed 1 January 2027):** one language at a time. "My
+language" in the top bar is remembered on the device, and "See in English" on a
+question changes that question only.
+
+## Built so far (locally, 1 January 2027)
+
+- Column `MockQuestion.translations`; the translation is hidden when its
+  English changes.
+- `POST /api/admin/mock-translations` (ingest token) with
+  `{ "language": "hi", "questions": [{ id, sourceHash, prompt, options }] }`.
+  Load a paper: `node --import tsx scripts/import-mock-translations.ts <folder>`.
+- Practice screen: English / हिंदी switch and "See in English". It shows when
+  any question in the attempt has Hindi. Attempts started earlier stay English.
+- Not built: Hindi on results and mistakes review, the report button.
+
 ## Proposed, not confirmed
 
-- **Column, not table:** one `translations` JSON column on `MockQuestion`.
-  Move to a table if there are many languages or a human review queue.
-- **Two switches:** "My language" in the top bar (remembered on the device), and
-  "See in English" on a question (that question only).
+- **Table later:** move translations out of the column if there are many
+  languages or a human review queue.
 - **When to show the button:** only when every question in the test that needs
   Hindi has an approved translation.
 - **Review and mistakes pages:** same switch, after the practice screen.

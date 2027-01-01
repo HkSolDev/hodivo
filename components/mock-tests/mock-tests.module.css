@@ -725,13 +725,6 @@
   color: var(--ink);
 }
 
-.navigator {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
 .attemptHeading {
   margin: 0;
   font-size: 0.9rem;
@@ -1084,8 +1077,7 @@
 
   .practiceSubmitBar > span,
   .previewBanner > [role='status']:not(:empty) + .answered,
-  .longLabel,
-  .navigator > :not([data-current]) {
+  .longLabel {
     display: none;
   }
 }
@@ -1121,4 +1113,194 @@
     border-radius: var(--small-radius);
     background: var(--surface);
   }
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.headerActions > p {
+  margin: 0;
+}
+
+/* Phones: both buttons on one row, without their icons, so they fit. */
+@media (max-width: 759px) {
+  .headerActions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: stretch;
+  }
+
+  .headerActions > p {
+    display: grid;
+  }
+
+  .headerActions a {
+    width: 100%;
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+    text-align: center;
+  }
+
+  .headerActions a > [aria-hidden]:first-child {
+    display: none;
+  }
+}
+
+.languageSwitch {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.englishToggle {
+  align-self: flex-start;
+  margin-bottom: var(--space-2);
+}
+
+.prompt[lang='hi'],
+.optionContent[lang='hi'] {
+  line-height: 1.7;
+}
+
+/* Phones: its own slim row, so the timer stays on screen. */
+@media (max-width: 759px) {
+  .previewBanner {
+    flex-wrap: wrap;
+  }
+
+  .languageSwitch {
+    order: 1;
+    width: 100%;
+  }
+
+  .languageSwitch button {
+    flex: 1;
+    /* 44px, the smallest comfortable touch target. */
+    min-height: 2.75rem;
+  }
+}
+
+/* Options fill the card, whatever the length of their text. */
+.attemptCard > fieldset {
+  align-self: stretch;
+}
+
+.sectionLine {
+  order: 2;
+  width: 100%;
+}
+
+/* Paper start screen: written for phones, widened for larger screens. */
+.startCard {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.startCard > * {
+  margin: 0;
+}
+
+.startTitle {
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.startFacts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.startFacts li {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-3) var(--space-1);
+  border-radius: var(--small-radius);
+  background: var(--accent-surface);
+  text-align: center;
+}
+
+.startFacts strong {
+  font-size: 1.125rem;
+}
+
+.startFacts span {
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+.startActions {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.startActions > p {
+  display: grid;
+  margin: 0;
+}
+
+.startActions :is(a, button) {
+  width: 100%;
+  min-height: 3rem;
+}
+
+@media (min-width: 600px) {
+  .startCard {
+    padding: var(--space-5);
+  }
+
+  .startActions {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+/* Stays under the site header, so the other kind of practice is one tap away. */
+.practiceNav {
+  position: sticky;
+  top: var(--site-header-height, 68px);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) 0;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+}
+
+.practiceNav a,
+.headerActions a {
+  min-height: var(--target);
+}
+
+.jumpTarget {
+  scroll-margin-top: calc(var(--site-header-height, 68px) + 4.5rem);
+}
+
+.skeletonOption {
+  width: 100%;
+  height: 3rem;
+  border-radius: var(--small-radius);
 }

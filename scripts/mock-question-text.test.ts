@@ -248,3 +248,11 @@ test('does not join a heading or a lone word to the line above', () => {
   ])
     assert.equal(cleanMockQuestionText(text), text);
 });
+
+test('leftover LaTeX escapes are shown as plain symbols', () => {
+  assert.equal(cleanMockQuestionText('12\\,cm³'), '12 cm³');
+  assert.equal(cleanMockQuestionText('382/9\\%'), '382/9%');
+  assert.equal(cleanMockQuestionText('\\{1/6\\}'), '{1/6}');
+  // A real LaTeX command is the subject of a question, so it stays.
+  assert.equal(cleanMockQuestionText('\\begin{document}'), '\\begin{document}');
+});

@@ -42,6 +42,9 @@ explanation is empty, leave it empty.
 If the English is broken, cannot be solved as written, or needs a figure you do
 not have, skip it and say why. Never guess the missing part.
 
+A question marked `"hasFigure": true` is shown to the student with its figure,
+so translate its text. Skip it only if the figure itself must be in English.
+
 ## Names and places
 
 Use the usual Hindi form of well-known people, places and institutions.

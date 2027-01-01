@@ -31,6 +31,7 @@ import { AdPreviewCard } from './ad-preview-card';
 import { CampaignSetup } from './campaign-setup';
 import { CreativeUploadField } from './creative-upload-field';
 import styles from './ad-editor.module.css';
+import AdEditorLoading from './loading';
 
 interface AdEditorWorkspaceProps {
   draftId?: string;
@@ -782,7 +783,7 @@ function SavedDraftEditor({
         <a href="/advertise/my-ads">Back to My ads</a>
       </p>
     );
-  if (!draft) return <p role="status">Loading draft…</p>;
+  if (!draft) return <AdEditorLoading />;
   return (
     <AdEditorWorkspace
       draftId={draftId}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ActionButton } from '../ui/action-button';
 import styles from './advertise-placement-link.module.css';
 
 export type AdvertisePlacement = 'inline' | 'sidebar' | 'bottom';
@@ -56,9 +57,7 @@ export function AdvertisePlacementPromo({
           {wideCopy.detail}
         </p>
       )}
-      <a className="button" href="/advertise">
-        Advertise from ₹1
-      </a>
+      <ActionButton href="/advertise">Advertise from ₹1</ActionButton>
     </div>
   );
 }

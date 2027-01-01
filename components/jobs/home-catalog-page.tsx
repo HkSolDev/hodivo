@@ -23,7 +23,7 @@ import {
   ExamUpdatesPreview,
 } from '@/components/exam-updates/exam-updates-list';
 import styles from './home-overview.module.css';
-import { HomeJumpNav } from './home-jump-nav';
+import { JumpNav } from '../ui/jump-nav';
 import {
   homeTrendingStudyResources,
   withExamUpdateStudyResources,
@@ -35,6 +35,12 @@ function searchOutcome(result: JobsApiResponse | null): SearchOutcome {
   if (result.freshnessUnconfirmed) return 'stale';
   return 'results';
 }
+
+const HOME_SECTIONS = [
+  { id: 'jobs', label: 'Jobs' },
+  { id: 'results', label: 'Results' },
+  { id: 'admit-cards', label: 'Admit Cards' },
+] as const;
 
 export async function HomeCatalogPage({
   searchParams,
@@ -156,7 +162,7 @@ export async function HomeCatalogPage({
         <>
           {/* The buttons stay pinned only while their sections are in view. */}
           <div>
-            <HomeJumpNav />
+            <JumpNav sections={HOME_SECTIONS} className={styles.jumpNav!} />
             <div className={styles.columns}>
               {catalogue}
               {EXAM_UPDATE_TABS.map((tab, index) => (
