@@ -11,6 +11,12 @@ import {
 } from '../lib/mock-test-importer.js';
 import { notifyMockTestsRevalidated } from '../lib/notify-jobs-revalidation.js';
 import { publishPendingOutbox } from '../lib/sync-outbox.js';
+import {
+  importTranslations,
+  TranslationValidationError,
+  validateTranslationPayload,
+  type TranslationImportPayload,
+} from '../lib/mock-translation-import.js';
 
 export interface ImportMockTestsRouteDeps {
   database?: PrismaClient;
@@ -88,6 +94,29 @@ export function registerImportMockTestsRoutes(
           .code(500)
           .send({ error: 'Failed to import mock test paper.' });
       }
+    },
+  );
+
+  // Saves another language for questions already imported.
+  app.post(
+    '/api/admin/mock-translations',
+    { onRequest: tokenGuard },
+    async (request, reply) => {
+      let payload: TranslationImportPayload;
+      try {
+        payload = validateTranslationPayload(request.body);
+      } catch (error) {
+        if (error instanceof TranslationValidationError) {
+          return reply.code(400).send({ error: error.message });
+        }
+        throw error;
+      }
+      const result = await importTranslations(primaryDb, payload);
+      // Listed separately so a replica that fell behind is not silent.
+      const replica = slaveDb
+        ? await importTranslations(slaveDb, payload)
+        : undefined;
+      return reply.code(200).send({ status: 'ok', ...result, replica });
     },
   );
 }

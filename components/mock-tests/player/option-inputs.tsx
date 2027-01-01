@@ -12,7 +12,9 @@ export function OptionInputs({
   currentIndex,
   selected,
   selectOption,
+  language,
 }: {
+  language: string;
   currentQuestion: ClientMockQuestion;
   currentIndex: number;
   selected: MockTestAnswer;
@@ -65,7 +67,7 @@ export function OptionInputs({
             <span className={styles.optionKey} aria-hidden="true">
               {option.id.toUpperCase()}
             </span>
-            <span className={styles.optionContent}>
+            <span className={styles.optionContent} lang={language}>
               {hasText ? <span>{option.text}</span> : null}
               {optionDiagramSrc ? (
                 <QuestionDiagram

@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './setup.module.css';
+import { PillRow } from '../../ui/pill-row';
 
 export function PillGroup<T extends string>({
   legend,
@@ -25,20 +26,12 @@ export function PillGroup<T extends string>({
   return (
     <fieldset className={styles.group}>
       <legend>{legend}</legend>
-      <div className={styles.pills}>
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            className="control-pill"
-            aria-pressed={option.value === value}
-            disabled={option.disabled}
-            onClick={() => onSelect(option.value)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <PillRow
+        className={styles.pills}
+        options={options}
+        value={value}
+        onSelect={onSelect}
+      />
       {value === 'custom' && (
         <label className={styles.typed}>
           {input.label}

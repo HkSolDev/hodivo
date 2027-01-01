@@ -34,7 +34,10 @@ export function ReviewCard({
         : 'Skipped';
 
   return (
-    <article className={styles.questionCard}>
+    <article
+      className={`${styles.questionCard} ${styles.reviewCard}`}
+      data-status={item.status}
+    >
       <div className={styles.questionTop}>
         <div className={styles.questionMeta}>
           <span className={styles.questionNumber}>
@@ -49,6 +52,11 @@ export function ReviewCard({
           ) : null}
         </div>
         <span className={`${styles.statusBadge} ${statusClass}`}>
+          {item.status === 'skipped' ? null : (
+            <span aria-hidden="true">
+              {item.status === 'correct' ? '✓ ' : '✗ '}
+            </span>
+          )}
           {statusText}
           {typeof item.marksScaled === 'number' &&
           typeof markingScale === 'number'

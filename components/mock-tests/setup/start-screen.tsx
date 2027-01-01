@@ -38,7 +38,10 @@ export function StartScreen({
       <p className={styles.inlineLinks}>
         <Link href={examPath}>← {set.examName}</Link>
       </p>
-      <h1>{set.title}</h1>
+      {/* The count has its own tile, so the title does not repeat it. */}
+      <h1 className={styles.startTitle}>
+        {set.title.replace(/\s*\(\d+ questions?\)$/, '')}
+      </h1>
     </>
   );
   const resume = openAttempt ? (
@@ -98,46 +101,56 @@ export function StartScreen({
       </section>
     );
   }
+  const facts = [
+    {
+      label: set.questionCount === 1 ? 'question' : 'questions',
+      value: String(set.questionCount),
+    },
+    ...(isTimedMode
+      ? [
+          {
+            label: 'time',
+            value: formatDurationMinutes(set.overallDurationSeconds),
+          },
+          { label: 'marking', value: set.markingLabel },
+        ]
+      : []),
+  ].filter((fact) => fact.value);
   return (
-    <section>
+    <section className={styles.startCard}>
       {top}
-      <p>
-        {set.questionCount} {set.questionCount === 1 ? 'question' : 'questions'}
-        {isTimedMode ? ' · Timed paper' : ' · Untimed practice'}
-      </p>
+      <span className="badge">
+        {isTimedMode ? 'Timed paper' : 'Untimed practice'}
+      </span>
+      <ul className={styles.startFacts}>
+        {facts.map((fact) => (
+          <li key={fact.label}>
+            <strong>{fact.value}</strong> <span>{fact.label}</span>
+          </li>
+        ))}
+      </ul>
       {isTimedMode ? (
-        <>
-          <p>
-            <strong>
-              {[
-                formatDurationMinutes(set.overallDurationSeconds),
-                set.markingLabel && `Marking ${set.markingLabel}`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </strong>
-          </p>
-          <p className="muted">
-            The clock starts when you press Start and does not pause if you
-            leave.
-          </p>
-        </>
+        <p className="muted">
+          The clock starts when you press Start and does not pause if you leave.
+        </p>
       ) : null}
-      {resume}
-      <button
-        type="button"
-        className={startClass}
-        disabled={starting}
-        onClick={() => onStart()}
-      >
-        {starting
-          ? 'Starting…'
-          : resume
-            ? 'Start again'
-            : isTimedMode
-              ? 'Start timed paper'
-              : 'Start practice'}
-      </button>
+      <div className={styles.startActions}>
+        {resume}
+        <button
+          type="button"
+          className={startClass}
+          disabled={starting}
+          onClick={() => onStart()}
+        >
+          {starting
+            ? 'Starting…'
+            : resume
+              ? 'Start again'
+              : isTimedMode
+                ? 'Start timed paper'
+                : 'Start practice'}
+        </button>
+      </div>
       {error && <p role="alert">{error}</p>}
     </section>
   );

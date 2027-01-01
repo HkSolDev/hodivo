@@ -100,11 +100,62 @@
   box-shadow: var(--glass-shadow);
   font-size: 0.8125rem;
   color: var(--ink-secondary);
+  /* The timer stays in view while a long passage scrolls. */
+  position: sticky;
+  top: calc(3.5rem + var(--space-2));
+  z-index: 5;
+}
+
+.saveExit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.saveExit p {
+  flex: 1;
+  min-width: 10rem;
+  margin: 0;
+}
+
+.answered {
+  white-space: nowrap;
+}
+
+.bannerTitle {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.timer {
+  margin-left: auto;
+}
+
+/* Calm, then amber in the last 5 minutes, then red in the last minute. */
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent-surface);
+  color: var(--accent);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .timerWarning {
+  background: var(--warning-bg);
   color: var(--warning);
-  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px currentcolor;
+}
+
+.timerUrgent {
+  background: var(--not-answered);
+  color: #fff;
 }
 
 .timeWarningNotice {
@@ -175,10 +226,11 @@
   min-width: 3rem;
   min-height: 3rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--marked-line);
   border-radius: var(--small-radius);
   background: var(--surface);
-  color: var(--ink-secondary);
+  color: var(--ink);
+  font-weight: 600;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -194,10 +246,11 @@
   color: var(--ink);
 }
 
-.markButton[aria-pressed='true'] {
-  border-color: var(--warning);
-  background: var(--warning-bg);
-  color: var(--warning);
+.markButton[aria-pressed='true'],
+.markButton[aria-pressed='true']:hover {
+  border-color: var(--marked);
+  background: var(--marked);
+  color: #fff;
 }
 
 .clearButton {
@@ -218,12 +271,25 @@
   background: var(--soft);
 }
 
+.prompt,
+.optionButton,
+.reviewDetails {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.prompt,
+.optionButton > :last-child,
+.reviewRow > :not(.reviewLabel) {
+  max-width: 70ch;
+  min-width: 0;
+  white-space: pre-line;
+}
+
 .prompt {
   margin: 0;
-  font-size: 0.975rem;
-  line-height: 1.55;
   color: var(--ink);
-  white-space: pre-line;
 }
 
 .diagramFrame {
@@ -327,9 +393,6 @@
   border-radius: var(--small-radius);
   background: var(--surface);
   color: var(--ink);
-  text-align: left;
-  font-size: 0.9rem;
-  line-height: 1.4;
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -487,16 +550,48 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
+  gap: 0.3rem;
+}
+
+/* Results: a stripe and a tinted row repeat what the badge says in words. */
+.reviewCard[data-status] {
+  border-left-width: 6px;
+}
+
+.reviewCard[data-status='correct'] {
+  border-left-color: var(--answered);
+}
+
+.reviewCard[data-status='incorrect'] {
+  border-left-color: var(--not-answered);
+}
+
+.reviewCard[data-status='skipped'] {
+  border-left-color: var(--control-line);
+}
+
+.reviewCard [data-row] {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--small-radius);
+}
+
+.reviewCard [data-row='key'] {
+  background: color-mix(in srgb, var(--answered) 14%, transparent);
+}
+
+.reviewCard[data-status='incorrect'] [data-row='yours'] {
+  background: color-mix(in srgb, var(--not-answered) 14%, transparent);
 }
 
 .statusCorrect {
-  background: var(--accent-surface);
-  color: var(--accent);
+  background: var(--answered);
+  color: #fff;
 }
 
 .statusIncorrect {
-  background: var(--danger-bg);
-  color: var(--danger);
+  background: var(--not-answered);
+  color: #fff;
 }
 
 .statusSkipped {
@@ -509,7 +604,6 @@
   gap: var(--space-2);
   padding-top: var(--space-2);
   border-top: 1px solid var(--line-subtle);
-  font-size: 0.875rem;
 }
 
 .reviewRow {
@@ -631,13 +725,6 @@
   color: var(--ink);
 }
 
-.navigator {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
 .attemptHeading {
   margin: 0;
   font-size: 0.9rem;
@@ -691,23 +778,11 @@
     z-index: 10;
   }
 
-  /* Two short rows, so the pinned bar does not cover the question controls. */
-  .practiceSubmitBar > span {
-    order: -1;
-    flex-basis: 100%;
-  }
-
   .practiceSubmitBar > .submitAction {
     flex: 1;
     width: auto;
     min-width: 0;
-    padding-inline: var(--space-2);
     white-space: nowrap;
-  }
-
-  .practiceSubmitBar > button[type='button'] {
-    padding-inline: var(--space-2);
-    font-size: 0.875rem;
   }
 
   .submitAction,
@@ -955,4 +1030,277 @@
   align-items: center;
   min-width: 3rem;
   min-height: 3rem;
+}
+
+/* Phones: one short pinned row (progress and timer), tighter question card,
+   and no second copy of the status above the buttons. */
+@media (max-width: 759px) {
+  .previewBanner {
+    top: calc(var(--site-header-height) + var(--space-2));
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .bannerTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .attemptCard {
+    padding: var(--space-4);
+  }
+
+  .attemptCard .questionTop {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .attemptCard .questionActions {
+    flex: none;
+    flex-direction: column;
+  }
+
+  .prompt,
+  .optionButton,
+  .reviewDetails {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .optionButton {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .practiceSubmitBar > span,
+  .previewBanner > [role='status']:not(:empty) + .answered,
+  .longLabel {
+    display: none;
+  }
+}
+
+/* Narrow phones have room for the Questions button and the timer only; the
+   answered count is in the question list and the submit dialog. */
+@media (max-width: 429px) {
+  .previewBanner > .answered {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .timer {
+    padding-inline: 0.375rem;
+    font-size: 0.9375rem;
+  }
+
+  .previewBanner > button {
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* The save message floats under the pinned bar, so it never pushes the timer
+   out on a small phone or makes the bar jump. */
+@media (max-width: 429px) {
+  .previewBanner > [role='status']:not(:empty) {
+    position: absolute;
+    top: 100%;
+    right: var(--space-3);
+    padding: 0 var(--space-2);
+    border-radius: var(--small-radius);
+    background: var(--surface);
+  }
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.headerActions > p {
+  margin: 0;
+}
+
+/* Phones: both buttons on one row, without their icons, so they fit. */
+@media (max-width: 759px) {
+  .headerActions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: stretch;
+  }
+
+  .headerActions > p {
+    display: grid;
+  }
+
+  .headerActions a {
+    width: 100%;
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+    text-align: center;
+  }
+
+  .headerActions a > [aria-hidden]:first-child {
+    display: none;
+  }
+}
+
+.languageSwitch {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.englishToggle {
+  align-self: flex-start;
+  margin-bottom: var(--space-2);
+}
+
+.prompt[lang='hi'],
+.optionContent[lang='hi'] {
+  line-height: 1.7;
+}
+
+/* Phones: its own slim row, so the timer stays on screen. */
+@media (max-width: 759px) {
+  .previewBanner {
+    flex-wrap: wrap;
+  }
+
+  .languageSwitch {
+    order: 1;
+    width: 100%;
+  }
+
+  .languageSwitch button {
+    flex: 1;
+    /* 44px, the smallest comfortable touch target. */
+    min-height: 2.75rem;
+  }
+}
+
+/* Options fill the card, whatever the length of their text. */
+.attemptCard > fieldset {
+  align-self: stretch;
+}
+
+.sectionLine {
+  order: 2;
+  width: 100%;
+}
+
+/* Paper start screen: written for phones, widened for larger screens. */
+.startCard {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.startCard > * {
+  margin: 0;
+}
+
+.startTitle {
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.startFacts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.startFacts li {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-3) var(--space-1);
+  border-radius: var(--small-radius);
+  background: var(--accent-surface);
+  text-align: center;
+}
+
+.startFacts strong {
+  font-size: 1.125rem;
+}
+
+.startFacts span {
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+.startActions {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.startActions > p {
+  display: grid;
+  margin: 0;
+}
+
+.startActions :is(a, button) {
+  width: 100%;
+  min-height: 3rem;
+}
+
+@media (min-width: 600px) {
+  .startCard {
+    padding: var(--space-5);
+  }
+
+  .startActions {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+/* Stays under the site header, so the other kind of practice is one tap away. */
+.practiceNav {
+  position: sticky;
+  top: var(--site-header-height, 68px);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) 0;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+}
+
+.practiceNav a,
+.headerActions a {
+  min-height: var(--target);
+}
+
+.jumpTarget {
+  scroll-margin-top: calc(var(--site-header-height, 68px) + 4.5rem);
+}
+
+.skeletonOption {
+  width: 100%;
+  height: 3rem;
+  border-radius: var(--small-radius);
 }

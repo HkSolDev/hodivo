@@ -1,5 +1,10 @@
 import { pickSafeOptionalDiagramFields } from '../mock-test-diagrams.js';
 import {
+  freshTranslations,
+  type QuestionTranslations,
+} from '../mock-translations.js';
+import { stripTexEscapes } from '../mock-question-text.js';
+import {
   formatMockTestLabel,
   isMultiSelectQuestion,
   isNatQuestion,
@@ -26,6 +31,7 @@ export interface DbMockTestStoredQuestion {
   topicId: string;
   language: string;
   prompt: string;
+  translations?: QuestionTranslations;
   diagramUrl?: string | null;
   diagramSvg?: string | null;
   diagramAlt?: string | null;
@@ -42,7 +48,8 @@ export interface DbMockTestStoredQuestion {
 function sanitizeOption(opt: DbMockTestOption): DbMockTestOption {
   return {
     id: opt.id,
-    text: opt.text,
+    // Papers imported before the importer did this still hold the escapes.
+    text: stripTexEscapes(opt.text),
     ...pickSafeOptionalDiagramFields(opt),
   };
 }
@@ -67,6 +74,7 @@ export function toStoredQuestion(row: {
   natMax?: number | null;
   explanation: string;
   answerSource: string;
+  translations?: unknown;
 }): DbMockTestStoredQuestion {
   const questionType = resolveQuestionType(row);
   if (questionType === 'nat') {
@@ -79,9 +87,10 @@ export function toStoredQuestion(row: {
       sectionId: row.section,
       topicId: row.topic,
       language: row.language,
-      prompt: row.prompt,
+      prompt: stripTexEscapes(row.prompt),
       ...pickSafeOptionalDiagramFields(row),
       options: [],
+      translations: freshTranslations(row),
       correctOptionId: '',
       ...(typeof row.natMin === 'number' && Number.isFinite(row.natMin)
         ? { natMin: row.natMin }
@@ -103,9 +112,10 @@ export function toStoredQuestion(row: {
     sectionId: row.section,
     topicId: row.topic,
     language: row.language,
-    prompt: row.prompt,
+    prompt: stripTexEscapes(row.prompt),
     ...pickSafeOptionalDiagramFields(row),
     options: (row.options as DbMockTestOption[]).map(sanitizeOption),
+    translations: freshTranslations(row),
     correctOptionId: row.correctOptionId,
     correctOptionIds: row.correctOptionIds,
     ...(row.answerMatchMode === 'any' || row.answerMatchMode === 'exact'
@@ -128,6 +138,7 @@ export interface SanitizedMockQuestion {
   topicLabel: string;
   language: string;
   prompt: string;
+  translations?: QuestionTranslations;
   diagramUrl?: string | null;
   diagramSvg?: string | null;
   diagramAlt?: string | null;
@@ -152,6 +163,7 @@ export function toSanitizedQuestion(
       prompt: q.prompt,
       ...pickSafeOptionalDiagramFields(q),
       options: [],
+      ...(q.translations ? { translations: q.translations } : {}),
       answerSource: q.answerSource,
     };
   }
@@ -167,6 +179,7 @@ export function toSanitizedQuestion(
     prompt: q.prompt,
     ...pickSafeOptionalDiagramFields(q),
     options: q.options.map(sanitizeOption),
+    ...(q.translations ? { translations: q.translations } : {}),
     ...(isMultiSelectQuestion(q) ? { allowsMultiple: true } : {}),
     answerSource: q.answerSource,
   };

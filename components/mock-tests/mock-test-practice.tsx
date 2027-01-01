@@ -4,6 +4,7 @@ import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import styles from './palette/palette.module.css';
 import { PaletteTrigger, QuestionPalette } from './palette/question-palette';
+import { useVisited } from './palette/use-visited';
 import type {
   ClientMockTestSet,
   MockTestSetSummary,
@@ -17,12 +18,16 @@ import { useSubmitAttempt } from './player/use-submit-attempt';
 import { useStartAttempt } from './player/use-start-attempt';
 import { AttemptHeader } from './player/attempt-header';
 import { QuestionCard } from './player/question-card';
+import { useQuestionLanguage } from './player/use-question-language';
+import { PillRow } from '../ui/pill-row';
+import mockStyles from './mock-tests.module.css';
 import { SubmitBar } from './player/submit-bar';
 import { MockTestResultsView } from './results/results-view';
 import { SaveAndExit } from './player/save-and-exit';
 import type { OpenAttempt } from '../../src/lib/mock-history';
 import { StartScreen } from './setup/start-screen';
 import { sectionsOf, type SectionChoice } from './setup/setup-choices';
+import { AttemptSkeleton } from './attempt-skeleton';
 
 export {
   MockTestResultsView,
@@ -63,8 +68,14 @@ export function MockTestPractice({
   const { result, attemptQuestions, isTimedMode, starting, retryError } = state;
   const { currentQuestion, activeQuestions } = questions;
   const title = state.attemptTitle ?? set.title;
+  const visited = useVisited(state.attemptId, currentQuestion?.id ?? null);
+  const text = useQuestionLanguage(currentQuestion);
+  // The switch shows only when this attempt has a second language to offer.
+  const hasHindi = activeQuestions.some((q) => q.translations?.hi);
 
-  if (state.resuming) return <p role="status">Loading your attempt…</p>;
+  if (state.resuming) {
+    return <AttemptSkeleton label="Loading your attempt…" />;
+  }
   if (state.resumeError) {
     return (
       <p role="alert">
@@ -129,6 +140,27 @@ export function MockTestPractice({
         state={state}
         questions={questions}
         timer={timer}
+        paletteButton={
+          <PaletteTrigger
+            dialog={dialog}
+            current={current}
+            total={activeQuestions.length}
+          />
+        }
+        languageSwitch={
+          hasHindi ? (
+            <PillRow
+              label="My language"
+              className={mockStyles.languageSwitch!}
+              value={text.language}
+              options={[
+                { value: 'en', label: 'English' },
+                { value: 'hi', label: 'हिंदी' },
+              ]}
+              onSelect={text.chooseLanguage}
+            />
+          ) : null
+        }
       />
       <div className={styles.layout}>
         <div className={styles.questionColumn}>
@@ -139,23 +171,18 @@ export function MockTestPractice({
           ) : null}
 
           <QuestionCard
-            currentQuestion={currentQuestion}
+            currentQuestion={text.shown ?? currentQuestion}
+            language={text.shownLanguage}
+            englishToggle={
+              text.translated
+                ? { peeking: text.peeking, toggle: text.toggleEnglish }
+                : null
+            }
             questions={questions}
             saving={saving}
             state={state}
           />
-          <SubmitBar
-            state={state}
-            questions={questions}
-            timer={timer}
-            paletteButton={
-              <PaletteTrigger
-                dialog={dialog}
-                current={current}
-                total={activeQuestions.length}
-              />
-            }
-          />
+          <SubmitBar state={state} questions={questions} timer={timer} />
         </div>
         <QuestionPalette
           dialog={dialog}
@@ -164,6 +191,7 @@ export function MockTestPractice({
             number: index + 1,
             answered: questions.isQuestionAnswered(question),
             marked: questions.isQuestionMarked(question),
+            visited: visited.has(question.id),
           }))}
           onSelect={(number) => questions.jumpToQuestion(number - 1)}
         />

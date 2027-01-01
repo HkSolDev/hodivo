@@ -22,6 +22,8 @@ COPY src/lib/corporate-jobs/types.ts ./src/lib/corporate-jobs/types.ts
 COPY src/lib/notify-jobs-revalidation.ts ./src/lib/notify-jobs-revalidation.ts
 COPY src/lib/affiliate-recommendations.ts ./src/lib/affiliate-recommendations.ts
 COPY src/lib/mock-tests.ts ./src/lib/mock-tests.ts
+COPY src/lib/mock-translations.ts ./src/lib/mock-translations.ts
+COPY src/lib/mock-question-text.ts ./src/lib/mock-question-text.ts
 COPY src/lib/mock-history.ts ./src/lib/mock-history.ts
 COPY src/lib/mock-practice.ts ./src/lib/mock-practice.ts
 COPY src/lib/mock-test-display.ts ./src/lib/mock-test-display.ts

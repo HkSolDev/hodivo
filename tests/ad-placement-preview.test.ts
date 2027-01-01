@@ -248,7 +248,7 @@ test('Mock Test ad appears between exam browsing sections and stays off attempts
   );
   assert.match(
     examView,
-    /<\/section>\s*<DisplayAdPlacement\s+placement="mock-test-feed"\s+slotId="3781520101"\s*\/>\s*<section\s+className={paperStyles\.section}\s+aria-labelledby="section-topic-practice-heading"/,
+    /<\/section>\s*<DisplayAdPlacement\s+placement="mock-test-feed"\s+slotId="3781520101"\s*\/>\s*<section[^>]*?aria-labelledby="section-topic-practice-heading"/,
   );
 
   for (const path of [

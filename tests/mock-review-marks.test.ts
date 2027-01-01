@@ -521,7 +521,7 @@ test('palette shows flag icon, answered-and-marked cues, accessible names and ma
     allHtml,
     /aria-label="Question 2, unanswered, marked for review"/,
   );
-  assert.match(allHtml, /aria-label="Question 3, unanswered"/);
+  assert.match(allHtml, /aria-label="Question 3, unanswered, not visited"/);
   assert.match(allHtml, /data-answered="true"[^>]*data-marked="true"/);
   assert.match(allHtml, /✓/);
   assert.match(allHtml, /<svg[^>]*aria-hidden="true"/);
@@ -606,7 +606,6 @@ test('QuestionCard, SubmitBar and CSS expose mark toggle, review counts and 48px
         state: markedState,
         questions,
         timer,
-        paletteButton: null,
       }),
     );
     return null;
@@ -614,7 +613,7 @@ test('QuestionCard, SubmitBar and CSS expose mark toggle, review counts and 48px
   renderToStaticMarkup(createElement(Probe));
 
   assert.match(cardHtml, /type="button"[^>]*aria-pressed="true"/);
-  assert.match(cardHtml, /Marked for review/);
+  assert.match(cardHtml, /Marked<span[^>]*> for review<\/span>/);
   assert.match(cardHtml, /<svg[^>]*aria-hidden="true"/);
   const [bar, dialog = ''] = submitHtml.split('<dialog');
   // The first button keeps its name; confirming happens only in the dialog.

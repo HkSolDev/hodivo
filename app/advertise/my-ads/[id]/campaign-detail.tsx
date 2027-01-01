@@ -34,6 +34,7 @@ import { PlacementPreviews } from '../../placement-previews';
 import { CampaignMetrics } from '../campaign-metrics';
 import { AdBudgetControl } from './ad-budget-control';
 import styles from '../../advertise.module.css';
+import { JobListSkeleton } from '../../../../components/jobs/job-list-skeleton';
 
 const VALID_SIZE_IDS = new Set<string>(AD_SIZES.map(({ id }) => id));
 
@@ -475,7 +476,7 @@ function CampaignDetailLoader({
       </>
     );
   }
-  if (!campaign) return <p role="status">Loading campaign…</p>;
+  if (!campaign) return <JobListSkeleton label="Loading campaign…" />;
 
   return (
     <CampaignDetailView

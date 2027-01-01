@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useId, useRef, useState } from 'react';
+import styles from '../mock-tests.module.css';
 
 // Saves only: a timed test's deadline is fixed by the server and keeps running.
 export function SaveAndExit({
@@ -31,7 +32,7 @@ export function SaveAndExit({
   };
 
   return (
-    <div>
+    <div className={styles.saveExit}>
       <button
         type="button"
         className="button button-secondary button-auto"

@@ -105,7 +105,8 @@ test('a timed paper states its length and marking before it starts', () => {
   const html = startScreen({
     set: { ...paper, overallDurationSeconds: 8100, markingLabel: '+3/−1' },
   });
-  assert.match(html, /135 min · Marking \+3\/−1/);
+  assert.match(html, /<strong>135 min<\/strong> <span>time</);
+  assert.match(html, /<strong>\+3\/−1<\/strong> <span>marking</);
   assert.match(html, /clock starts when you press Start and does not pause/);
   assert.doesNotMatch(startScreen({ isTimedMode: false }), /clock/);
 });
@@ -123,7 +124,7 @@ test('My attempts is shown only when signed in', () => {
   account.name = '';
   assert.match(
     renderToStaticMarkup(createElement(MyAttemptsLink)),
-    /href="\/profile\/mock-test-history"[^>]*>My attempts</,
+    /href="\/profile\/mock-test-history".*>My attempts</,
   );
 });
 

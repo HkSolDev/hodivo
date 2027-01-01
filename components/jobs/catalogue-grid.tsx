@@ -180,8 +180,9 @@ export function CatalogueGrid({
           <Link
             href={filters.sort === 'newest' ? '/jobs' : `/jobs?${query}`}
             aria-label="All jobs"
+            className="control-pill control-pill-tint"
           >
-            All jobs
+            All jobs <span aria-hidden="true">→</span>
           </Link>
         </header>
         {result?.freshnessUnconfirmed && (

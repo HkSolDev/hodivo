@@ -1,5 +1,7 @@
 import React from 'react';
 import styles from '../mock-tests.module.css';
+import { PillRow } from '../../ui/pill-row';
+import type { MockQuestionReview } from '../../../src/lib/mock-tests';
 import Link from 'next/link';
 import type {
   ClientMockTestSet,
@@ -24,6 +26,15 @@ export interface ScoredDisplayFields {
 }
 
 export type MockTestDisplayResult = MockTestGradeResult & ScoredDisplayFields;
+
+type ReviewFilter = 'all' | MockQuestionReview['status'];
+
+const REVIEW_FILTERS: readonly { value: ReviewFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'correct', label: 'Correct' },
+  { value: 'incorrect', label: 'Incorrect' },
+  { value: 'skipped', label: 'Skipped' },
+];
 
 export function MockTestResultsView({
   set,
@@ -57,8 +68,22 @@ export function MockTestResultsView({
         ...result.review.filter((item) => item.status === 'correct'),
       ]
     : result.review;
+  const [filter, setFilter] = React.useState<ReviewFilter>('all');
+  const shownReview =
+    filter === 'all'
+      ? orderedReview
+      : orderedReview.filter((item) => item.status === filter);
+  const filters = REVIEW_FILTERS.map(({ value, label }) => {
+    const count =
+      value === 'all'
+        ? result.review.length
+        : result.review.filter((item) => item.status === value).length;
+    return { value, label: `${label} (${count})`, disabled: count === 0 };
+  });
   const showOrderToggle =
-    result.counts.correct > 0 && missedOrSkippedIds.length > 0;
+    filter === 'all' &&
+    result.counts.correct > 0 &&
+    missedOrSkippedIds.length > 0;
 
   const againLabel =
     set.kind === 'source-paper' ? 'Practice full set again' : 'Practise again';
@@ -88,34 +113,31 @@ export function MockTestResultsView({
       />
 
       <div className={styles.reviewControls}>
-        {showOrderToggle && onChangeMissedFirst ? (
-          <div
+        {result.review.length > 0 ? (
+          <PillRow
+            label="Show questions"
             className={styles.reviewOrderToggle}
-            role="group"
-            aria-label="Review order"
-          >
-            <button
-              type="button"
-              className="control-pill"
-              aria-pressed={missedFirst}
-              onClick={() => onChangeMissedFirst(true)}
-            >
-              Missed &amp; skipped first
-            </button>
-            <button
-              type="button"
-              className="control-pill"
-              aria-pressed={!missedFirst}
-              onClick={() => onChangeMissedFirst(false)}
-            >
-              Original order
-            </button>
-          </div>
+            options={filters}
+            value={filter}
+            onSelect={setFilter}
+          />
+        ) : null}
+        {showOrderToggle && onChangeMissedFirst ? (
+          <PillRow
+            label="Review order"
+            className={styles.reviewOrderToggle}
+            options={[
+              { value: 'missed', label: 'Missed & skipped first' },
+              { value: 'original', label: 'Original order' },
+            ]}
+            value={missedFirst ? 'missed' : 'original'}
+            onSelect={(value) => onChangeMissedFirst(value === 'missed')}
+          />
         ) : null}
         {wrongCount > 0 && onRetryMissed ? (
           <button
             type="button"
-            className="button button-secondary"
+            className="button button-primary"
             disabled={starting}
             onClick={onRetryMissed}
           >
@@ -127,7 +149,7 @@ export function MockTestResultsView({
       </div>
 
       <div className={styles.questionStack}>
-        {orderedReview.map((item) => (
+        {shownReview.map((item) => (
           <ReviewCard
             key={item.id}
             item={item}

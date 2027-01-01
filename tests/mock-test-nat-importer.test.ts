@@ -427,6 +427,50 @@ test('importCuratedPaperPayload upserts NAT sentinel fields and clears bounds wh
   }
 });
 
+test('import rejects non-text explanations before cleaning', () => {
+  assert.throws(
+    () =>
+      validateCuratedPaperImportPayload(makeRawPayload({ explanation: 42 })),
+    MockTestImportValidationError,
+  );
+});
+
+test('import cleans prose for both new and existing questions', async () => {
+  const { db, questionUpserts } = createFakeDb();
+  const payload = validateCuratedPaperImportPayload(
+    makeRawPayload({
+      questionType: undefined,
+      natMin: undefined,
+      natMax: undefined,
+      prompt:
+        'Which OSI layer is responsible for managing the communication between computers in the network ?',
+      options: [
+        { id: 'a', text: 'Both I and II are possible effects .' },
+        { id: 'b', text: '121 : 225' },
+      ],
+      correctOptionId: 'a',
+      explanation:
+        'The second statement is sufficient to answer the question while the first\nstatement is not.',
+    }),
+  );
+  await importCuratedPaperPayload(db, payload);
+  const { create, update } = questionUpserts[0];
+  for (const side of [create, update]) {
+    assert.equal(
+      side.prompt,
+      'Which OSI layer is responsible for managing the communication between computers in the network?',
+    );
+    assert.deepEqual(side.options, [
+      { id: 'a', text: 'Both I and II are possible effects.' },
+      { id: 'b', text: '121 : 225' },
+    ]);
+    assert.equal(
+      side.explanation,
+      'The second statement is sufficient to answer the question while the first statement is not.',
+    );
+  }
+});
+
 test('importCuratedPaperPayload derives canonical questionType for MSQ and OR-MCQ', async () => {
   const { db, questionUpserts } = createFakeDb();
 
@@ -555,5 +599,17 @@ test('importCuratedPaperPayload validates NAT rules directly even without valida
   await assert.rejects(
     () => importCuratedPaperPayload(db, badTypePayload),
     /invalid questionType/i,
+  );
+});
+
+test('importCuratedPaperPayload rejects a prompt that is only a PDF label', async () => {
+  const { db } = createFakeDb();
+  const payload = makeRawPayload({
+    prompt: 'SubQuestion No : 30',
+  }) as unknown as CuratedPaperImportPayload;
+
+  await assert.rejects(
+    () => importCuratedPaperPayload(db, payload),
+    /no text left after cleaning/i,
   );
 });

@@ -23,6 +23,7 @@ import {
   ExamUpdatesPreview,
 } from '@/components/exam-updates/exam-updates-list';
 import styles from './home-overview.module.css';
+import { JumpNav } from '../ui/jump-nav';
 import {
   homeTrendingStudyResources,
   withExamUpdateStudyResources,
@@ -34,6 +35,12 @@ function searchOutcome(result: JobsApiResponse | null): SearchOutcome {
   if (result.freshnessUnconfirmed) return 'stale';
   return 'results';
 }
+
+const HOME_SECTIONS = [
+  { id: 'jobs', label: 'Jobs' },
+  { id: 'results', label: 'Results' },
+  { id: 'admit-cards', label: 'Admit Cards' },
+] as const;
 
 export async function HomeCatalogPage({
   searchParams,
@@ -153,26 +160,22 @@ export async function HomeCatalogPage({
 
       {updates ? (
         <>
-          <nav className={styles.jumpNav} aria-label="Jump to section">
-            <span className={styles.jumpLabel}>Jump to:</span>
-            <a href="#jobs">Jobs</a>
-            <span aria-hidden="true">·</span>
-            <a href="#results">Results</a>
-            <span aria-hidden="true">·</span>
-            <a href="#admit-cards">Admit Cards</a>
-          </nav>
-          <div className={styles.columns}>
-            {catalogue}
-            {EXAM_UPDATE_TABS.map((tab, index) => (
-              <ExamUpdatesPreview
-                key={tab.value}
-                tab={tab}
-                items={updates[index]?.items}
-                nextCursor={updates[index]?.nextCursor}
-                trendingResources={trendingResources}
-                excludeResourceIds={examUpdateColumnExcludes[index]}
-              />
-            ))}
+          {/* The buttons stay pinned only while their sections are in view. */}
+          <div>
+            <JumpNav sections={HOME_SECTIONS} className={styles.jumpNav!} />
+            <div className={styles.columns}>
+              {catalogue}
+              {EXAM_UPDATE_TABS.map((tab, index) => (
+                <ExamUpdatesPreview
+                  key={tab.value}
+                  tab={tab}
+                  items={updates[index]?.items}
+                  nextCursor={updates[index]?.nextCursor}
+                  trendingResources={trendingResources}
+                  excludeResourceIds={examUpdateColumnExcludes[index]}
+                />
+              ))}
+            </div>
           </div>
           <HomeBottomAd />
         </>

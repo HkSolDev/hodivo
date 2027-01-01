@@ -8,6 +8,7 @@ export type PaletteItem = {
   number: number;
   answered: boolean;
   marked?: boolean;
+  visited?: boolean;
 };
 
 export function scrollCurrentQuestion(container: Element | null) {
@@ -54,11 +55,13 @@ export function NumberGrid({
   }
   return (
     <nav ref={grid} className={styles.grid} aria-label="Question navigator">
-      {visible.map(({ number, answered, marked }) => {
+      {visible.map(({ number, answered, marked, visited }) => {
+        const seen = visited || answered || marked || number === current;
         const label = [
           `Question ${number}`,
           answered ? 'answered' : 'unanswered',
           marked ? 'marked for review' : null,
+          seen ? null : 'not visited',
           number === current ? 'current' : null,
         ]
           .filter(Boolean)
@@ -70,6 +73,7 @@ export function NumberGrid({
             className={styles.number}
             data-answered={answered || undefined}
             data-marked={marked || undefined}
+            data-visited={seen || undefined}
             aria-current={number === current ? 'step' : undefined}
             aria-label={label}
             onClick={() => onSelect(number)}

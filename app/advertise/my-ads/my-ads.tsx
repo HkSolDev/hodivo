@@ -18,6 +18,7 @@ import { CampaignList } from './campaign-list';
 import { useWorkspace } from '@/components/providers/workspace-provider';
 import { CreateAdButton } from '../create-ad-button';
 import styles from '../advertise.module.css';
+import { JobListSkeleton } from '../../../components/jobs/job-list-skeleton';
 
 function AdList({
   showSimulator,
@@ -53,7 +54,7 @@ function AdList({
       <p role="alert">Could not load your ads. Try refreshing this page.</p>
     );
   if (!ads || (wallet === undefined && !walletFailed))
-    return <p role="status">Loading your ads…</p>;
+    return <JobListSkeleton label="Loading your ads…" />;
 
   const drafts = ads.filter((ad) => ad.status === 'draft');
   const submitted = ads.filter((ad) => ad.status === 'in-review');

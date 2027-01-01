@@ -106,6 +106,60 @@ a.button-primary:hover {
   background: var(--soft);
   border-color: var(--ink);
 }
+/* A raised bottom edge so a button reads as a button: it lifts under the
+   mouse and sinks when pressed. */
+.button-primary:not(:disabled),
+.button-secondary:not(:disabled),
+.control-pill:not(:disabled) {
+  --edge: var(--line);
+  box-shadow: 0 2px 0 var(--edge);
+}
+.button,
+.control-pill {
+  transition-property:
+    background-color, border-color, color, box-shadow, translate;
+}
+.button-primary:not(:disabled),
+.control-pill[aria-pressed='true']:not(:disabled) {
+  --edge: color-mix(in srgb, var(--accent) 60%, #000);
+}
+/* Only a real pointer hovers; on touch the lift would stick after a tap. */
+@media (hover: hover) {
+  .button-primary:hover:not(:disabled),
+  .button-secondary:hover:not(:disabled),
+  .control-pill:hover:not(:disabled) {
+    translate: 0 -2px;
+    box-shadow: 0 4px 0 var(--edge);
+  }
+}
+.button-primary:active:not(:disabled),
+.button-secondary:active:not(:disabled),
+.control-pill:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--edge);
+}
+@media (max-width: 759px) {
+  .button-primary {
+    justify-content: center;
+  }
+}
+/* A quiet pill for moving around: soft blue, raised very slightly. */
+.control-pill.control-pill-tint {
+  border-color: transparent;
+  background: var(--accent-surface);
+  color: var(--accent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--accent) 22%, transparent),
+    0 2px 6px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.control-pill.control-pill-tint:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.control-pill.control-pill-tint[aria-current='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 .text-button {
   background: transparent;
   border: 0;

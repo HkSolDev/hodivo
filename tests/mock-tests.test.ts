@@ -201,7 +201,7 @@ test('Stage 2: MockTestPractice requires an explicit start before showing questi
     React.createElement(MockTestPractice, { set: fullSet }),
   );
   assert.match(html, /Start practice/);
-  assert.match(html, /7 questions/);
+  assert.match(html, /<strong>7<\/strong> <span>questions</);
   assert.doesNotMatch(html, /Question 1 of 7|If a:b = 2:3/);
 });
 

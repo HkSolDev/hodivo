@@ -10,12 +10,10 @@ export function SubmitBar({
   state,
   questions,
   timer,
-  paletteButton,
 }: {
   state: AttemptState;
   questions: ReturnType<typeof useQuestions>;
   timer: ReturnType<typeof useAttemptTimer>;
-  paletteButton: React.ReactNode;
 }) {
   const { confirmingSkip, submitting, isTimedMode } = state;
 
@@ -30,7 +28,6 @@ export function SubmitBar({
   return (
     <>
       <div className={`${styles.submitBar} ${styles.practiceSubmitBar}`}>
-        {paletteButton}
         <span className="small muted">
           {answeredCount} of {activeQuestions.length} answered
           {markedCount > 0 ? ` · ${markedCount} marked` : ''} ·{' '}

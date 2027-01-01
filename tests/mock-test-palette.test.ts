@@ -21,9 +21,25 @@ const render = (filter: 'all' | 'unanswered', current = 1) =>
 test('labels and visual indicators describe answered and current states', () => {
   const html = render('all');
   assert.match(html, /aria-label="Question 1, answered, current"/);
-  assert.match(html, /aria-label="Question 2, unanswered"/);
+  assert.match(html, /aria-label="Question 2, unanswered, not visited"/);
   assert.match(html, /aria-current="step"/);
   assert.match(html, /✓/);
+});
+
+test('only untouched questions are marked as not visited', () => {
+  const html = renderToStaticMarkup(
+    createElement(NumberGrid, {
+      items: [
+        { number: 1, answered: false, visited: true },
+        { number: 2, answered: false },
+      ],
+      current: 1,
+      filter: 'all',
+      onSelect: () => {},
+    }),
+  );
+  assert.match(html, /data-visited="true"[^>]*aria-label="Question 1,/);
+  assert.match(html, /aria-label="Question 2, unanswered, not visited"/);
 });
 
 test('unanswered filter keeps original question numbers', () => {
