@@ -20,6 +20,7 @@ export function PaletteTrigger({
     <button
       className={styles.trigger}
       type="button"
+      aria-haspopup="dialog"
       onClick={() => {
         dialog.current?.showModal();
         scrollCurrentQuestion(
@@ -27,7 +28,8 @@ export function PaletteTrigger({
         );
       }}
     >
-      Questions {current}/{total}
+      <span aria-hidden="true">▦</span> Question {current}/{total}{' '}
+      <span aria-hidden="true">▾</span>
     </button>
   );
 }
@@ -82,6 +84,15 @@ export function QuestionPalette({
           Marked ({marked})
         </button>
       </div>
+      <ul className={styles.legend} aria-label="What the colours mean">
+        <li>Not visited</li>
+        <li data-visited>Not answered</li>
+        <li data-answered>Answered</li>
+        <li data-marked>Marked for review</li>
+        <li data-answered data-marked>
+          Answered and marked
+        </li>
+      </ul>
       <div className={styles.scroll} data-palette-scroll>
         <NumberGrid
           items={items}

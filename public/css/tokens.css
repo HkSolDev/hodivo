@@ -1,4 +1,9 @@
 :root {
+  /* Question states, as on the SSC exam screen. Same in light and dark. */
+  --not-answered: #c62828;
+  --answered: #2e7d32;
+  --marked: #6a3fb5;
+  --marked-line: #6a3fb5;
   color-scheme: light;
   --page: #f5f5f7;
   --surface: #ffffff;
@@ -134,6 +139,7 @@
   --warning: #f6cd82;
   --warning-bg: #382914;
   --danger: #ffb5aa;
+  --marked-line: #a889e6;
   --danger-bg: #421d1d;
   --focus: #7aa7ff;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);

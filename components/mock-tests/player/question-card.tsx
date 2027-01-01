@@ -32,7 +32,7 @@ export function QuestionCard({
       Boolean(selected?.length)
     : Boolean(selected?.length);
   return (
-    <article className={styles.questionCard}>
+    <article className={`${styles.questionCard} ${styles.attemptCard}`}>
       <div className={styles.questionTop}>
         <div className={styles.questionMeta}>
           <h1
@@ -53,7 +53,10 @@ export function QuestionCard({
             onClick={() => toggleMark(currentQuestion.id, !isMarked)}
           >
             <FlagIcon filled={isMarked} size={14} />
-            <span>{isMarked ? 'Marked for review' : 'Mark for review'}</span>
+            <span>
+              {isMarked ? 'Marked' : 'Mark'}
+              <span className={styles.longLabel}> for review</span>
+            </span>
           </button>
           {hasAnswer ? (
             <button

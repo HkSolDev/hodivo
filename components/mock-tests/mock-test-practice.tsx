@@ -4,6 +4,7 @@ import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import styles from './palette/palette.module.css';
 import { PaletteTrigger, QuestionPalette } from './palette/question-palette';
+import { useVisited } from './palette/use-visited';
 import type {
   ClientMockTestSet,
   MockTestSetSummary,
@@ -63,6 +64,7 @@ export function MockTestPractice({
   const { result, attemptQuestions, isTimedMode, starting, retryError } = state;
   const { currentQuestion, activeQuestions } = questions;
   const title = state.attemptTitle ?? set.title;
+  const visited = useVisited(state.attemptId, currentQuestion?.id ?? null);
 
   if (state.resuming) return <p role="status">Loading your attempt…</p>;
   if (state.resumeError) {
@@ -129,6 +131,13 @@ export function MockTestPractice({
         state={state}
         questions={questions}
         timer={timer}
+        paletteButton={
+          <PaletteTrigger
+            dialog={dialog}
+            current={current}
+            total={activeQuestions.length}
+          />
+        }
       />
       <div className={styles.layout}>
         <div className={styles.questionColumn}>
@@ -144,18 +153,7 @@ export function MockTestPractice({
             saving={saving}
             state={state}
           />
-          <SubmitBar
-            state={state}
-            questions={questions}
-            timer={timer}
-            paletteButton={
-              <PaletteTrigger
-                dialog={dialog}
-                current={current}
-                total={activeQuestions.length}
-              />
-            }
-          />
+          <SubmitBar state={state} questions={questions} timer={timer} />
         </div>
         <QuestionPalette
           dialog={dialog}
@@ -164,6 +162,7 @@ export function MockTestPractice({
             number: index + 1,
             answered: questions.isQuestionAnswered(question),
             marked: questions.isQuestionMarked(question),
+            visited: visited.has(question.id),
           }))}
           onSelect={(number) => questions.jumpToQuestion(number - 1)}
         />

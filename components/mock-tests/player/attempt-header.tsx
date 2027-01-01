@@ -15,11 +15,13 @@ export function AttemptHeader({
   state,
   questions,
   timer,
+  paletteButton,
 }: {
   set: ClientMockTestSet;
   state: AttemptState;
   questions: ReturnType<typeof useQuestions>;
   timer: ReturnType<typeof useAttemptTimer>;
+  paletteButton: React.ReactNode;
 }) {
   const { isRetryAttempt, isTimedMode, groupWindows } = state;
 
@@ -40,7 +42,8 @@ export function AttemptHeader({
         {warningAnnouncement ?? ''}
       </span>
       <div className={styles.previewBanner}>
-        <span>
+        {paletteButton}
+        <span className={styles.bannerTitle}>
           <strong>{set.title}</strong>
           {isRetryAttempt ? ' · Retry wrong answers' : ''}
           {isTimedMode
@@ -48,19 +51,30 @@ export function AttemptHeader({
             : ' · Untimed practice'}
         </span>
         <SaveStatus status={state.saveStatus} />
+        <span className={styles.answered}>
+          {answeredCount}
+          <span className={styles.longLabel}>
+            {' '}
+            of {activeQuestions.length}
+          </span>{' '}
+          answered
+        </span>
         {isTimedMode && remainingMs !== null ? (
           <span
             role="timer"
-            className={fiveMinuteWarning ? styles.timerWarning : undefined}
+            className={`${styles.timer} ${
+              remainingMs <= 60_000
+                ? styles.timerUrgent
+                : fiveMinuteWarning
+                  ? styles.timerWarning
+                  : ''
+            }`}
           >
-            Remaining: {formatCountdown(remainingMs)} · {answeredCount} of{' '}
-            {activeQuestions.length} answered
+            <span aria-hidden="true">⏱</span>
+            <span className="sr-only">Remaining: </span>
+            {formatCountdown(remainingMs)}
           </span>
-        ) : (
-          <span>
-            {answeredCount} of {activeQuestions.length} answered
-          </span>
-        )}
+        ) : null}
       </div>
       {fiveMinuteWarning ? (
         <p className={`notice ${styles.timeWarningNotice}`}>
@@ -86,7 +100,11 @@ export function AttemptHeader({
                 ? 'Locked'
                 : 'Upcoming';
             return (
-              <span key={win.groupId} className="badge">
+              <span
+                key={win.groupId}
+                className="badge"
+                data-current={isCurrent || undefined}
+              >
                 {groupMeta?.label ?? `Group ${win.order}`}: {statusText}
               </span>
             );

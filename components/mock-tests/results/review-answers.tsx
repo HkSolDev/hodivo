@@ -18,11 +18,11 @@ export function ReviewAnswers({
     <div className={styles.reviewDetails}>
       {isNatQuestion(item) ? (
         <>
-          <div className={styles.reviewRow}>
+          <div className={styles.reviewRow} data-row="yours">
             <span className={styles.reviewLabel}>Your answer:</span>
             <span>{item.submittedText ?? 'Skipped'}</span>
           </div>
-          <div className={styles.reviewRow}>
+          <div className={styles.reviewRow} data-row="key">
             <span className={styles.reviewLabel}>
               {item.natRange && item.natRange.min === item.natRange.max
                 ? 'Accepted value:'
@@ -39,7 +39,7 @@ export function ReviewAnswers({
         </>
       ) : (
         <>
-          <div className={styles.reviewRow}>
+          <div className={styles.reviewRow} data-row="yours">
             <span className={styles.reviewLabel}>Your answer:</span>
             <span>
               {question ? (
@@ -63,7 +63,7 @@ export function ReviewAnswers({
               )}
             </span>
           </div>
-          <div className={styles.reviewRow}>
+          <div className={styles.reviewRow} data-row="key">
             <span className={styles.reviewLabel}>
               {item.acceptedOptionIds?.length
                 ? item.answerMatchMode === 'any'

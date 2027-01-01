@@ -702,3 +702,11 @@
     min-width: 34px;
   }
 }
+
+/* Phones: no Mock Tests / Papers pill. The page title says where you are, and
+   Prepare in the bottom bar switches between the two. */
+@media (max-width: 759px) {
+  .app-header .header-mode-switcher {
+    display: none;
+  }
+}

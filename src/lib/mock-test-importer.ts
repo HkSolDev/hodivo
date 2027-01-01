@@ -12,6 +12,7 @@ import {
   type PaperFields,
 } from './mock-exam-fields.js';
 import { ensureExamRow } from './mock-test-store/exam-records.js';
+import { cleanMockQuestionText } from './mock-question-text.js';
 import { validateSeoTitle } from './mock-test-display.js';
 import { MISTAKES_SLUG, PRACTICE_SLUG } from './mock-practice.js';
 import {
@@ -376,7 +377,6 @@ async function upsertMockQuestion(
   } & MockDiagramFields,
 ): Promise<void> {
   const topic = question.topicId ?? 'unknown';
-  const explanation = question.explanation ?? '';
   const questionDiagrams = extractOptionalDiagramFields(question);
   const questionType = resolveQuestionType(question);
   const isNat = questionType === 'nat';
@@ -384,16 +384,26 @@ async function upsertMockQuestion(
     ? []
     : question.options.map((opt) => ({
         id: opt.id,
-        text: opt.text,
+        text: cleanMockQuestionText(opt.text),
         ...extractOptionalDiagramFields(opt),
       }));
+  const prompt = cleanMockQuestionText(question.prompt);
+  // Checked after cleaning: a text that was only a PDF label is now empty.
+  const blankOption = options.some(
+    (opt) => !opt.text.trim() && !opt.diagramUrl && !opt.diagramSvg,
+  );
+  if (!prompt.trim() || blankOption) {
+    throw new MockTestImportValidationError(
+      `Question ${question.id} has no text left after cleaning.`,
+    );
+  }
   const sharedFields = {
     sourcePaperId: question.sourcePaperId,
     sourceQuestionNumber: question.sourceQuestionNumber,
     section: question.sectionId,
     topic,
     language: question.language,
-    prompt: question.prompt,
+    prompt,
     diagramUrl: questionDiagrams.diagramUrl ?? null,
     diagramSvg: questionDiagrams.diagramSvg ?? null,
     diagramAlt: questionDiagrams.diagramAlt ?? null,
@@ -404,7 +414,7 @@ async function upsertMockQuestion(
     questionType,
     natMin: isNat ? (question.natMin ?? null) : null,
     natMax: isNat ? (question.natMax ?? null) : null,
-    explanation,
+    explanation: cleanMockQuestionText(question.explanation ?? ''),
     answerSource: question.answerSource,
   };
   await tx.mockQuestion.upsert({
@@ -779,6 +789,7 @@ export function validateCuratedPaperImportPayload(
       !q.language.trim() ||
       typeof q.prompt !== 'string' ||
       !q.prompt.trim() ||
+      (q.explanation != null && typeof q.explanation !== 'string') ||
       !Array.isArray(q.options) ||
       (q.answerMatchMode !== undefined &&
         q.answerMatchMode !== 'exact' &&
