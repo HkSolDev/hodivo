@@ -1,0 +1,9 @@
+/* A single digit is too small to tap: WCAG 2.2 asks for 24 by 24 pixels. */
+.number > a,
+.number > strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}

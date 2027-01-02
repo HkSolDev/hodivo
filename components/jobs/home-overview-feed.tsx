@@ -1,12 +1,7 @@
 'use client';
 
-import {
-  Fragment,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
+import { useFeedPages, type LoadPage } from '../use-feed-loader';
 import { HodivoDirectAd } from '../ads/hodivo-direct-ad';
 import { isAdSenseServingEnabled } from '../ads/adsense';
 import { ExamUpdateCard } from '../exam-updates/exam-update-card';
@@ -31,23 +26,19 @@ import styles from './home-overview.module.css';
 
 type FeedItem<Item> = Item & { studyResource?: AffiliateRecommendationItem };
 
-type FeedProps<Item, Cursor> = {
+type FeedProps<Item, Cursor extends number | string> = {
   items: FeedItem<Item>[];
   nextCursor: Cursor | null;
-  loadPage: (cursor: Cursor) => Promise<{
-    items: FeedItem<Item>[];
-    nextCursor: Cursor | null;
-  } | null>;
+  loadPage: LoadPage<FeedItem<Item>, Cursor>;
   labelledBy: string;
   trendingResources?: AffiliateRecommendationItem[];
   excludeResourceIds?: readonly string[];
 };
 
-const subscribeToHydration = () => () => {};
-const clientSnapshot = () => true;
-const serverSnapshot = () => false;
-
-function OverviewFeed<Item extends { id: string }, Cursor>({
+function OverviewFeed<
+  Item extends { id: string },
+  Cursor extends number | string,
+>({
   items,
   nextCursor,
   loadPage,
@@ -62,20 +53,15 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
   renderItem: (item: Item) => ReactNode;
   pageType: 'job' | 'result' | 'admit-card';
 }) {
-  const hydrated = useSyncExternalStore(
-    subscribeToHydration,
-    clientSnapshot,
-    serverSnapshot,
-  );
-  const [next, setNext] = useState(nextCursor);
-  const [added, setAdded] = useState<FeedItem<Item>[]>([]);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
-  const inFlight = useRef(false);
+  const { hydrated, next, status, loadMore, batches } = useFeedPages({
+    initialIds: items.map(({ id }) => id),
+    initialCursor: nextCursor,
+    loadPage,
+  });
   const lastScrollTop = useRef(0);
-  const seen = useRef(new Set(items.map(({ id }) => id)));
   const Tag = asList ? 'ul' : 'div';
   const End = asList ? 'li' : 'div';
-  const allItems = [...items, ...added];
+  const allItems = [...items, ...batches.flatMap((batch) => batch.items)];
   const localAdPreview = useLocalAdPreview();
   const showLiveAds =
     hydrated && isAdSenseServingEnabled(window.location.hostname);
@@ -107,31 +93,6 @@ function OverviewFeed<Item extends { id: string }, Cursor>({
     }
     return mapped;
   })();
-
-  async function loadMore() {
-    if (next === null || inFlight.current) return;
-    inFlight.current = true;
-    setStatus('loading');
-    try {
-      const page = await loadPage(next);
-      if (!page) {
-        setStatus('error');
-        return;
-      }
-      const unique = page.items.filter(({ id }) => {
-        if (seen.current.has(id)) return false;
-        seen.current.add(id);
-        return true;
-      });
-      setAdded((current) => [...current, ...unique]);
-      setNext(page.nextCursor === next ? null : page.nextCursor);
-      setStatus('idle');
-    } catch {
-      setStatus('error');
-    } finally {
-      inFlight.current = false;
-    }
-  }
 
   return (
     <Tag

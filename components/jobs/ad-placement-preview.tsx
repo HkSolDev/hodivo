@@ -178,6 +178,7 @@ export function DisplayAdPlacement({
     | 'home-bottom'
     | 'open-jobs-feed'
     | 'closed-jobs-feed'
+    | 'corporate-jobs-feed'
     | 'exam-updates-feed'
     | 'result-detail'
     | 'admit-card-detail'
@@ -214,7 +215,9 @@ export function DisplayAdPlacement({
     placement === 'paper-catalogue-promo' ||
     placement === 'paper-hub-promo' ||
     placement === 'mock-test-promo';
-  const isDirect = houseAd || !slotId;
+  // Corporate has no assigned Google unit yet. Only preview those positions locally.
+  if (placement === 'corporate-jobs-feed' && !houseAd && !preview) return null;
+  const isDirect = houseAd || (!slotId && placement !== 'corporate-jobs-feed');
   const { network, label } = adNetworkMeta(isDirect);
   const Placement = listFeed ? 'li' : 'aside';
   return (
@@ -250,7 +253,7 @@ export function DisplayAdPlacement({
         ) : (
           <FeedPlacementPromo wide={wide} />
         )
-      ) : preview ? (
+      ) : preview || !slotId ? (
         <GoogleAdSlotPreview />
       ) : (
         <AdSenseDisplayAd slotId={slotId} />

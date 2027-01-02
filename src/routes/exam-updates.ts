@@ -366,6 +366,22 @@ export function registerExamUpdatesRoutes(
       if (cursor && !/^[a-z0-9]{1,128}$/i.test(cursor)) {
         return reply.code(400).send({ error: 'Invalid exam update cursor.' });
       }
+      const pageRaw = url.searchParams.get('page');
+      let page: number | undefined;
+      if (pageRaw !== null) {
+        if (!/^[1-9]\d*$/.test(pageRaw)) {
+          return reply.code(400).send({ error: 'Invalid exam update page.' });
+        }
+        page = Number(pageRaw);
+        if (!Number.isSafeInteger(page) || page > 10000) {
+          return reply.code(400).send({ error: 'Invalid exam update page.' });
+        }
+        if (cursor) {
+          return reply
+            .code(400)
+            .send({ error: 'Cannot combine cursor and page.' });
+        }
+      }
       const limitRaw = url.searchParams.get('limit');
       const limit = limitRaw === null ? undefined : Number(limitRaw);
       try {
@@ -375,6 +391,7 @@ export function registerExamUpdatesRoutes(
             kinds,
             limit,
             cursor,
+            page,
             includeArchived: url.searchParams.get('includeArchived') === 'true',
           },
           readDatabase,

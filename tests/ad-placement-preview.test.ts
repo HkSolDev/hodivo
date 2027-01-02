@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { isHodivoDirectPlacement } from '../lib/advertise/ad-placements';
 import { AdSenseDisplayAd } from '../components/ads/adsense-display-ad';
 import {
   isAdSenseServingEnabled,
@@ -28,6 +29,10 @@ const sampleJob: JobDetailData = {
   applicationLastDate: '2026-12-30',
   educationRequired: 'Graduate in any discipline.',
 };
+
+test('corporate jobs has a dedicated direct placement', () => {
+  assert.ok(isHodivoDirectPlacement('corporate-jobs-feed'));
+});
 
 test('live homepage ads are limited to the production Hodivo hostname', () => {
   assert.equal(isAdSenseServingEnabled('hodivo.app', 'production'), true);
@@ -178,10 +183,9 @@ test('exam detail separates Google from the house promo with notice and recommen
 });
 
 test('Results and Admit Cards use separate units in the existing feed positions', () => {
-  const feed = readFileSync(
-    'components/exam-updates/exam-updates-list.tsx',
-    'utf8',
-  );
+  const feed = ['exam-updates-list', 'exam-update-card']
+    .map((name) => readFileSync(`components/exam-updates/${name}.tsx`, 'utf8'))
+    .join('');
   assert.match(
     feed,
     /<DisplayAdPlacement\s+placement="exam-updates-feed"\s+slotId={adSlotId}/,
@@ -192,7 +196,6 @@ test('Results and Admit Cards use separate units in the existing feed positions'
   );
   assert.match(feed, /adPlan\.adIndices\.has\(index\)/);
   assert.match(feed, /houseAd={adPlan\.houseAdIndices\.has\(index\)}/);
-  assert.match(feed, /<ExamUpdatesAdPreview variant="bottom" \/>/);
 });
 
 test('Prepare File and Paper Hub use their own responsive units in existing positions', () => {
@@ -548,19 +551,23 @@ test('planHomeFeedAdPreview coordinates social, affiliate, and ads across column
   assert.deepEqual([...admitCards.affiliateIndices], [8]);
 });
 
-test('planExamUpdatesAdPreview guards short lists and alternates up to three slots', () => {
+test('planExamUpdatesAdPreview guards short lists and alternates every slot without a cap', () => {
   const short = planExamUpdatesAdPreview(5);
   assert.equal(short.adIndices.size, 0);
-  assert.equal(short.showPreFooter, false);
 
   const medium = planExamUpdatesAdPreview(8);
   assert.deepEqual([...medium.adIndices], [3]);
-  assert.equal(medium.showPreFooter, true);
 
   const full = planExamUpdatesAdPreview(30);
-  assert.deepEqual([...full.adIndices], [3, 8, 12]);
-  assert.deepEqual([...full.houseAdIndices], [8]);
-  assert.equal(full.showPreFooter, true);
+  assert.deepEqual([...full.adIndices], [3, 8, 12, 17, 21, 26]);
+  assert.deepEqual([...full.houseAdIndices], [8, 17, 26]);
+
+  const long = planExamUpdatesAdPreview(60);
+  assert.deepEqual(
+    [...long.adIndices],
+    [3, 8, 12, 17, 21, 26, 30, 35, 39, 44, 48, 53, 57],
+  );
+  assert.deepEqual([...long.houseAdIndices], [8, 17, 26, 35, 44, 53]);
 });
 
 test('hodivoDirectSize maps placements and AdPlacementPreviewBox tags only direct slots', async () => {

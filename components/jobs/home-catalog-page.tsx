@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { JobsBackToTop } from '@/components/jobs/jobs-back-to-top';
 import {
@@ -12,6 +13,7 @@ import {
   homeStudyResourceSlots,
   readHomeView,
 } from '@/frontend/home-view';
+import { HubDirectory } from './hub-directory';
 import { HomeReviewControls } from '@/components/jobs/home-layout-controls';
 import { HomeReviewState } from '@/components/jobs/home-review-state';
 import { HomeRecommendations } from '@/components/jobs/home-recommendations';
@@ -205,6 +207,12 @@ export async function HomeCatalogPage({
             />
           )}
         </JobSearchRegion>
+      )}
+      {basePath === '/jobs' && (
+        // Counting hubs must not hold back the job list.
+        <Suspense>
+          <HubDirectory />
+        </Suspense>
       )}
       <JobsBackToTop headingId="page-title" />
       {view.reviewProfile === 'guest' && (

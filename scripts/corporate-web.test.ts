@@ -25,9 +25,9 @@ test('wording never invents a missing fact', () => {
   assert.equal(payText(none as CorporateCard), null);
 });
 
-test('paging keeps a chosen "All countries"', () => {
+test('"All countries" leaves nothing in the address', () => {
   const query = listQuery({ country: '' });
-  assert.equal(pageHref(query, 2), '/corporate/jobs?country=&page=2');
+  assert.equal(pageHref(query, 2), '/corporate/jobs?page=2');
 });
 
 test('a quick work mode button replaces the ticked work modes', () => {

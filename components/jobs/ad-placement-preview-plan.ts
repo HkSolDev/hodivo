@@ -3,7 +3,6 @@ export type HomeFeedColumnType = 'job' | 'result' | 'admit-card';
 
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
 export const HOME_FEED_AD_EVERY = 4;
-const MAX_EXAM_UPDATES_ADS = 3;
 
 export function isLocalAdPreviewEnabled({
   nodeEnv = process.env.NODE_ENV,
@@ -81,23 +80,15 @@ export function planHomeFeedAdPreview(
 export function planExamUpdatesAdPreview(itemCount: number): {
   adIndices: Set<number>;
   houseAdIndices: Set<number>;
-  showPreFooter: boolean;
 } {
   const adIndices = new Set<number>();
   const houseAdIndices = new Set<number>();
   if (itemCount < 6) {
-    return { adIndices, houseAdIndices, showPreFooter: false };
+    return { adIndices, houseAdIndices };
   }
-  let lastAdIdx = -1;
-  for (
-    let idx = 3;
-    idx < itemCount && adIndices.size < MAX_EXAM_UPDATES_ADS;
-    idx += adIndices.size % 2 ? 5 : 4
-  ) {
+  for (let idx = 3; idx < itemCount; idx += adIndices.size % 2 ? 5 : 4) {
     if (adIndices.size % 2 === 1) houseAdIndices.add(idx);
     adIndices.add(idx);
-    lastAdIdx = idx;
   }
-  const showPreFooter = lastAdIdx === -1 || itemCount - 1 - lastAdIdx >= 4;
-  return { adIndices, houseAdIndices, showPreFooter };
+  return { adIndices, houseAdIndices };
 }

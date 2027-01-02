@@ -47,6 +47,34 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
     }
     const params = new URL(request.url ?? '/', 'http://localhost').searchParams;
     const path = request.url?.split('?')[0];
+    if (path === '/api/corporate/filters') {
+      response.end(JSON.stringify({ fields: [], places: [], roles: [] }));
+      return;
+    }
+    if (path === '/api/corporate/jobs') {
+      const page = Number(params.get('page') ?? '1');
+      const data = Array.from({ length: 6 }, (_, index) => {
+        // Page 3 overlaps completely. Page 4 still has new jobs.
+        const offset = 5 * (page - 1 - Number(page >= 3));
+        const id = `${params.get('country')}-${offset + index}`;
+        return {
+          id,
+          slug: id,
+          title: `Engineer ${id}`,
+          company: { name: 'Example' },
+          places: [],
+          salaryCurrency: null,
+          publishedAt: '2026-12-07T00:00:00Z',
+        };
+      });
+      response.end(
+        JSON.stringify({
+          data,
+          pagination: { page, totalItems: 21, totalPages: 5 },
+        }),
+      );
+      return;
+    }
     if (path === '/api/papers') {
       response.setHeader('Content-Type', 'application/json');
       response.end(JSON.stringify({ hubs: [] }));
@@ -188,6 +216,47 @@ test('Next.js keyboard skip, detail navigation and Back preserve the public list
         : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),
   });
   t.after(() => browser.close());
+  await t.test(
+    'corporate jobs append three filtered pages then wait for a click',
+    async () => {
+      const page = await browser.newPage({
+        viewport: { width: 390, height: 640 },
+      });
+      try {
+        await page.goto(`${origin}/corporate/jobs?country=IN`);
+        const cards = page.locator('.corp-job-card');
+        const next = page.getByRole('link', { name: 'Next', exact: true });
+        await expect(next).toHaveAttribute(
+          'href',
+          '/corporate/jobs?country=IN&page=2',
+        );
+        await next.scrollIntoViewIfNeeded();
+        await expect(cards).toHaveCount(11);
+        await next.scrollIntoViewIfNeeded();
+        await expect(cards).toHaveCount(16);
+        await expect(cards.last()).toContainText('Engineer IN-15');
+        await next.scrollIntoViewIfNeeded();
+        await page.getByRole('button', { name: 'Load more' }).click();
+        await expect(cards).toHaveCount(21);
+        await expect(
+          page.getByRole('button', { name: 'No more jobs' }),
+        ).toBeDisabled();
+        await cards.last().getByRole('button', { name: /Hide/ }).click();
+        await page.getByRole('button', { name: 'Undo' }).click();
+        await expect(cards).toHaveCount(21);
+
+        await page.addInitScript(() =>
+          Reflect.deleteProperty(window, 'IntersectionObserver'),
+        );
+        await page.goto(`${origin}/corporate/jobs?country=US&page=4`);
+        await page.getByRole('button', { name: 'Load more' }).click();
+        await expect(cards).toHaveCount(11);
+        await expect(cards.first()).toContainText('Engineer US-10');
+      } finally {
+        await page.close();
+      }
+    },
+  );
   await t.test(
     'open archive appends once, retries, and retains crawl and footer access',
     async (archiveTest) => {

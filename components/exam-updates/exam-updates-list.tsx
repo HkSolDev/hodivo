@@ -1,39 +1,30 @@
-import { Fragment } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { SearchSubmitButton } from '../jobs/search-submit-button';
-import {
-  fetchExamUpdates,
-  type ExamUpdateListFilter,
-  type ExamUpdateSummary,
-} from './exam-updates-data';
-import styles from './exam-updates.module.css';
-import { ExamUpdateCard } from './exam-update-card';
+import { HOME_PREVIEW_LIMIT } from '@/frontend/home-view';
+import { feedPosition } from '../feed-pagination';
 import { ExamUpdateOverviewFeed } from '../jobs/home-overview-feed';
 import { withExamUpdateStudyResources } from '../jobs/home-study-resources';
-import {
-  HOME_PREVIEW_LIMIT,
-  homeCommunityPromptIndex,
-  homeStudyResourceSlots,
-} from '@/frontend/home-view';
-import { CommunityPrompt } from '../community/community-prompt';
+import { SearchSubmitButton } from '../jobs/search-submit-button';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
-import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
+import { ExamUpdateFeedRow } from './exam-update-card';
 import {
-  DisplayAdPlacement,
-  ExamUpdatesAdPreview,
-} from '../jobs/ad-placement-preview';
-import { planExamUpdatesAdPreview } from '../jobs/ad-placement-preview-plan';
+  EXAM_UPDATE_TABS,
+  examUpdatesTabHref,
+  fetchExamUpdates,
+  MAX_EXAM_UPDATES_PAGE,
+  planExamUpdatesFeed,
+  type ExamUpdateListFilter,
+  type ExamUpdatesTab,
+  type ExamUpdateSummary,
+} from './exam-updates-data';
+import {
+  ExamUpdatesLoadMore,
+  type FeedExamUpdateItem,
+} from './exam-updates-load-more';
+import { ExamUpdatesPaginationNav } from './exam-updates-pagination-nav';
+import styles from './exam-updates.module.css';
 
-export interface ExamUpdatesTab {
-  value: 'results' | 'admit-cards';
-  label: string;
-  kind: ExamUpdateListFilter;
-}
-
-export const EXAM_UPDATE_TABS: readonly ExamUpdatesTab[] = [
-  { value: 'results', label: 'Results', kind: 'RESULTS' },
-  { value: 'admit-cards', label: 'Admit Cards', kind: 'ADMIT_CARDS' },
-];
+export { EXAM_UPDATE_TABS, examUpdatesTabHref, type ExamUpdatesTab };
 
 export function readExamUpdatesTab(
   raw: string | string[] | undefined,
@@ -51,11 +42,49 @@ export function readExamUpdatesQuery(
   return typeof value === 'string' ? value.trim().slice(0, 100) : '';
 }
 
-export function examUpdatesTabHref(tab: ExamUpdatesTab, q: string): string {
-  const params = new URLSearchParams();
-  params.set('tab', tab.value);
-  if (q) params.set('q', q);
-  return `/exam-updates?${params.toString()}`;
+export function parseExamUpdatesPage(
+  raw: string | string[] | undefined,
+): number | null {
+  if (Array.isArray(raw)) return null;
+  const pageText = raw ?? '1';
+  if (!/^[1-9]\d*$/.test(pageText)) return null;
+  const page = Number(pageText);
+  return Number.isSafeInteger(page) && page <= MAX_EXAM_UPDATES_PAGE
+    ? page
+    : null;
+}
+
+async function loadMoreExamUpdates(
+  kind: ExamUpdateListFilter,
+  q: string,
+  cursor: string,
+): Promise<{
+  items: FeedExamUpdateItem[];
+  nextCursor: string | null;
+} | null> {
+  'use server';
+
+  if (
+    (kind !== 'RESULTS' && kind !== 'ADMIT_CARDS') ||
+    typeof q !== 'string' ||
+    q.length > 100 ||
+    typeof cursor !== 'string' ||
+    !/^[a-z0-9]{1,128}$/i.test(cursor)
+  ) {
+    return null;
+  }
+  const result = await fetchExamUpdates({
+    kind,
+    q,
+    cursor,
+    includeArchived: true,
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!result) return null;
+  return {
+    items: withExamUpdateStudyResources(result.items),
+    nextCursor: result.nextCursor,
+  };
 }
 
 async function loadExamOverviewPage(
@@ -131,29 +160,46 @@ export function ExamUpdatesPreview({
 export function ExamUpdatesList({
   activeTab,
   q,
+  page = 1,
+  totalPages = MAX_EXAM_UPDATES_PAGE,
+  nextCursor = null,
   items,
   unavailable,
   trendingResources,
 }: {
   activeTab: ExamUpdatesTab;
   q: string;
+  page?: number;
+  totalPages?: number;
+  nextCursor?: string | null;
   items: ExamUpdateSummary[];
   unavailable: boolean;
   trendingResources?: AffiliateRecommendationItem[];
 }) {
   const enrichedItems = withExamUpdateStudyResources(items);
+  const pageLimit = Math.min(totalPages, MAX_EXAM_UPDATES_PAGE);
+  const initial = feedPosition(page, nextCursor, pageLimit);
   const pageType = activeTab.value === 'admit-cards' ? 'admit-card' : 'result';
-  const communityIndex = homeCommunityPromptIndex(
-    enrichedItems.length,
-    pageType === 'result' ? 1 : 2,
-  );
-  const studyResources = homeStudyResourceSlots(
-    enrichedItems,
-    trendingResources,
-  );
   const adSlotId =
     activeTab.value === 'admit-cards' ? '4467595010' : '2033003366';
-  const adPlan = planExamUpdatesAdPreview(enrichedItems.length);
+  const { communityIndex, studyResources, adPlan } = planExamUpdatesFeed(
+    enrichedItems,
+    trendingResources,
+    pageType,
+  );
+  const listItems = enrichedItems.map((update, index) => (
+    <ExamUpdateFeedRow
+      key={update.id}
+      update={update}
+      pageType={pageType}
+      adSlotId={adSlotId}
+      showCommunityPrompt={communityIndex !== null && index === communityIndex}
+      recommendation={studyResources.get(index)}
+      showAd={adPlan.adIndices.has(index)}
+      houseAd={adPlan.houseAdIndices.has(index)}
+    />
+  ));
+
   return (
     <div className={`${styles.page} ${styles.index}`}>
       <header className={styles.header}>
@@ -209,48 +255,36 @@ export function ExamUpdatesList({
               : 'Verified updates will appear here after publication.'}
           </p>
         </div>
+      ) : initial.nextCursor !== null ? (
+        <ExamUpdatesLoadMore
+          key={`${activeTab.value}:${page}:${q}`}
+          tabValue={activeTab.value}
+          q={q}
+          page={page}
+          totalPages={pageLimit}
+          initialNextCursor={initial.nextCursor}
+          initialItems={enrichedItems.map(({ id, studyResource }) => ({
+            id,
+            studyResource,
+          }))}
+          loadPage={loadMoreExamUpdates.bind(null, activeTab.kind, q)}
+          listClassName={styles.list}
+          pageType={pageType}
+          adSlotId={adSlotId}
+          trendingResources={trendingResources}
+        >
+          {listItems}
+        </ExamUpdatesLoadMore>
       ) : (
-        <ul className={styles.list}>
-          {enrichedItems.map((update, index) => {
-            const recommendation = studyResources.get(index);
-            return (
-              <Fragment key={update.id}>
-                <ExamUpdateCard
-                  update={update}
-                  showKindBadge={update.kind === 'CITY_DETAILS'}
-                />
-                {communityIndex !== null && index === communityIndex && (
-                  <li data-community-card>
-                    <CommunityPrompt
-                      placement={`exam-updates-${pageType}-feed`}
-                      variant="feed"
-                    />
-                  </li>
-                )}
-                {recommendation && (
-                  <li data-study-resource>
-                    <AffiliateRecommendationCard
-                      recommendation={recommendation}
-                      pagePath="/exam-updates"
-                      pageType={pageType}
-                      feed
-                    />
-                  </li>
-                )}
-                {adPlan.adIndices.has(index) && (
-                  <DisplayAdPlacement
-                    placement="exam-updates-feed"
-                    slotId={adSlotId}
-                    houseAd={adPlan.houseAdIndices.has(index)}
-                  />
-                )}
-              </Fragment>
-            );
-          })}
-        </ul>
-      )}
-      {process.env.NODE_ENV !== 'production' && adPlan.showPreFooter && (
-        <ExamUpdatesAdPreview variant="bottom" />
+        <>
+          <ul className={styles.list}>{listItems}</ul>
+          <ExamUpdatesPaginationNav
+            tabValue={activeTab.value}
+            q={q}
+            previousPage={page > 1 ? page - 1 : null}
+            nextPage={null}
+          />
+        </>
       )}
     </div>
   );

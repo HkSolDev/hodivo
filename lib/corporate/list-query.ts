@@ -23,9 +23,6 @@ export function listQuery(params: PageParams): URLSearchParams {
   const mode = [params.mode ?? []].flat()[0];
   if (mode) query.set('workMode', mode);
   else if (mode === '') query.delete('workMode');
-  // An empty country means "All countries" was chosen: keep it, or the next page
-  // would guess a country again.
-  if (params.country === '') query.set('country', '');
   return query;
 }
 

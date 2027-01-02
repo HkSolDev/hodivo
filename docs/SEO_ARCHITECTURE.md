@@ -76,8 +76,8 @@ This document records **what** Hodivo (`https://hodivo.app`) implements for sear
 - **Structure (Apple 3-Tier Pattern):**
   1. Top footnote strip (verify source notice disclaimer).
   2. Data-driven 4-column directory (`FOOTER_COLUMNS` in `footer.tsx` → 2×2 grid on `< 760px` mobile):
-     - **Explore jobs:** `/jobs`, `/jobs/closed`, `/jobs/graduate`, `/jobs/12th-pass`, `/jobs/10th-pass`
-     - **Exam tools:** `/typing`, `/typing/exam`, `/typing/leaderboard`, `/typing/progress`, `/tools/prepare-file` (`prefetch={false}`)
+     - **Explore jobs:** `/jobs`, `/jobs/closed`, `/jobs/graduate`, `/jobs/12th-pass`, `/jobs/10th-pass`, `/corporate/jobs`
+     - **Exam tools:** `/prepare/government`, `/corporate/prepare`, `/papers`, `/typing`, `/typing/exam`, `/typing/leaderboard`, `/typing/progress`, `/tools/prepare-file` (`prefetch={false}`)
      - **Guide:** `/how-it-works` (`"How Hodivo works"`), `/`, `/jobs/diploma`, `/jobs/postgraduate`
      - **Connect:** YouTube (`https://www.youtube.com/@Hodivo`), X (`https://x.com/HodivoApp`), Instagram (`https://www.instagram.com/hodivoapp/`) with `target="_blank" rel="me noopener noreferrer"` and inline monochrome SVG icons (`SocialIcon`).
   3. Bottom wordmark bar (`Hodivo` + brand dot + tagline).
@@ -124,6 +124,25 @@ Before committing or merging any PR that touches routes, metadata, sitemaps, fil
 - [ ] Unknown `/jobs/<invalid>` routes return real `404` (`notFound()`).
 - [ ] Footer links avoid `noindex` routes (`/profile`, `/saved`), preserve `"How Hodivo works"` & `"Typing practice"`, keep `.site-footer` hook, and do not introduce `<h2>`/`<h3>` headings.
 - [ ] Private routes (`/profile`, `/saved`, `/results`, `/sign-in`, `/auth/`, `/admin/`, `/api/`) remain disallowed in `app/robots.ts`.
+
+## Internal links for crawling (2 January 2027)
+
+- `/jobs` lists every hub that has jobs (`components/jobs/hub-directory.tsx`),
+  streamed after the job list. It and the sitemap count with
+  `components/jobs/populated-hubs.ts`: one API request per hub, cached for an
+  hour. A failed count keeps the page's link but fails the sitemap. Missing still:
+  a bulk count endpoint.
+- Job lists (government and corporate) have numbered page links: first, last,
+  neighbours and every tenth page (`components/jobs/page-numbers.tsx`).
+- `/corporate/jobs` shows all countries until the visitor picks one. Guessing the
+  country showed crawlers, which mostly visit from the US, only US jobs.
+- Keep page links in server HTML. `components/use-feed-loader.tsx` adds three
+  pages on scroll for corporate jobs and exam updates, one for the jobs archive,
+  then offers Load more. Without an observer the button appears immediately.
+  The home catalogue scrolls until the visitor jumps to the footer.
+- Corporate jobs uses the exam feed's alternating ad positions across all loaded
+  cards. Google positions are local previews until a dedicated ID is available.
+  Direct placements use `corporate-jobs-feed`.
 
 ## Share previews and hidden pages (31 December 2026)
 
