@@ -88,7 +88,3 @@ real text to paper pages is a later step.
   show neither and are the ones to improve later.
 - **Owner rules for all tasks:** reuse first, the fewest changes, tests updated
   with the code, files in the folder where a reader would look for them.
-- **One slot per campaign per page** (all Hodivo ad slots): feeds now repeat ad
-  slots, and each extra slot would bill another view. Later slots show the
-  "Advertise" promo. A slot that reloads on the same page also shows the promo. The list resets
-  when a slot on another page loads.
