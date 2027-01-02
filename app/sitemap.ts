@@ -12,8 +12,8 @@ import {
   jobShareUrl,
   trustedPublicOrigin,
 } from '../components/jobs/job-sharing';
-import { JOB_HUBS, hubListFilters, hubPath } from '../components/jobs/job-hubs';
-import { jobSearchParams } from '@/frontend/public-job-filters';
+import { hubPath } from '../components/jobs/job-hubs';
+import { populatedHubs } from '../components/jobs/populated-hubs';
 import {
   isValidPaperSlugSegment,
   type PaperHubResponse,
@@ -428,26 +428,12 @@ export async function generateSitemap(
   }
 
   // Ask the API for each hub's count instead of guessing it from the job list.
-  const hubSlugs: string[] = [];
-  for (let start = 0; start < JOB_HUBS.length; start += SITEMAP_PAGE_BATCH) {
-    const batch = JOB_HUBS.slice(start, start + SITEMAP_PAGE_BATCH);
-    const totals = await Promise.all(
-      batch.map(async (hub) => {
-        const params = jobSearchParams(hubListFilters(hub));
-        const { pagination } = await fetchCatalogue(
-          // istDate only rolls the cached count over at midnight in India.
-          `/api/jobs?${params}&pageSize=1&istDate=${sitemapIndiaDateKey(options.now)}`,
-        );
-        const total = (pagination as { totalItems?: unknown } | undefined)
-          ?.totalItems;
-        if (!Number.isInteger(total)) throw new Error('Invalid job count.');
-        return total as number;
-      }),
-    );
-    hubSlugs.push(
-      ...batch.filter((_, i) => totals[i]! > 0).map((hub) => hub.slug),
-    );
-  }
+  // It throws on a failed count, like every other section here.
+  const jobHubs = await populatedHubs(backendUrl, {
+    fetchImpl,
+    now: options.now,
+  });
+  const hubSlugs = jobHubs.map((hub) => hub.slug);
 
   const [examUpdatePaths, corporatePaths, prepPaths] = await Promise.all([
     collectExamUpdatePaths(backendUrl, fetchImpl, modifiedByPath),

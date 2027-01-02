@@ -68,11 +68,20 @@ export interface ListPublicExamUpdatesOptions {
   kinds?: RecruitmentUpdateKind[];
   limit?: number;
   cursor?: string;
+  page?: number;
   includeArchived?: boolean;
+}
+
+export interface ExamUpdatesPagination {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
 }
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
+const MAX_PAGE = 10000;
 const MAX_RELATED_JOBS = 50;
 
 function currentPublicUpdates(): Prisma.RecruitmentUpdateWhereInput {
@@ -95,6 +104,11 @@ function escapeLike(value: string): string {
 function boundedLimit(raw: number | undefined): number {
   if (raw === undefined || !Number.isFinite(raw)) return DEFAULT_LIMIT;
   return Math.max(1, Math.min(MAX_LIMIT, Math.trunc(raw)));
+}
+
+function boundedPage(raw: number | undefined): number | undefined {
+  if (raw === undefined || !Number.isFinite(raw)) return undefined;
+  return Math.max(1, Math.min(MAX_PAGE, Math.trunc(raw)));
 }
 
 function publishedWhere(
@@ -133,33 +147,71 @@ function publishedWhere(
   return where;
 }
 
+function mapExamUpdateItems(
+  items: Array<PublicExamUpdateSummary & { details: unknown }>,
+): Array<PublicExamUpdateSummary & { nextStage?: string }> {
+  return items.map(({ details, ...item }) => {
+    const nextStage =
+      item.kind === 'RESULT' &&
+      details &&
+      typeof details === 'object' &&
+      !Array.isArray(details) &&
+      typeof (details as { nextStage?: unknown }).nextStage === 'string'
+        ? (details as { nextStage: string }).nextStage.trim().slice(0, 120)
+        : '';
+    return nextStage ? { ...item, nextStage } : item;
+  });
+}
+
 export async function listPublicExamUpdates(
   options: ListPublicExamUpdatesOptions = {},
   database: typeof prismaRead = prismaRead,
 ): Promise<{
   items: Array<PublicExamUpdateSummary & { nextStage?: string }>;
   nextCursor: string | null;
+  pagination?: ExamUpdatesPagination;
 }> {
   const limit = boundedLimit(options.limit);
+  const page = boundedPage(options.page);
+  const where = publishedWhere(options);
+  const orderBy = [
+    { publishedAt: { sort: 'desc' as const, nulls: 'last' as const } },
+    { id: 'asc' as const },
+  ];
+  const select = { ...publicExamUpdateSummaryFields, details: true };
+
+  if (page !== undefined) {
+    const [items, totalItems] = await Promise.all([
+      database.recruitmentUpdate.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * limit,
+        take: limit + 1,
+        select,
+      }),
+      database.recruitmentUpdate.count({ where }),
+    ]);
+    return {
+      items: mapExamUpdateItems(items.slice(0, limit)),
+      nextCursor: items.length > limit ? items[limit - 1].id : null,
+      pagination: {
+        page,
+        pageSize: limit,
+        totalItems,
+        totalPages: Math.ceil(totalItems / limit),
+      },
+    };
+  }
+
   const items = await database.recruitmentUpdate.findMany({
-    where: publishedWhere(options),
-    orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
+    where,
+    orderBy,
     ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
     take: limit + 1,
-    select: { ...publicExamUpdateSummaryFields, details: true },
+    select,
   });
   return {
-    items: items.slice(0, limit).map(({ details, ...item }) => {
-      const nextStage =
-        item.kind === 'RESULT' &&
-        details &&
-        typeof details === 'object' &&
-        !Array.isArray(details) &&
-        typeof details.nextStage === 'string'
-          ? details.nextStage.trim().slice(0, 120)
-          : '';
-      return nextStage ? { ...item, nextStage } : item;
-    }),
+    items: mapExamUpdateItems(items.slice(0, limit)),
     nextCursor: items.length > limit ? items[limit - 1].id : null,
   };
 }

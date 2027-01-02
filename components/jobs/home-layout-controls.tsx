@@ -108,7 +108,7 @@ export function HomePaginationLink({
   filters: JobFilters;
   page: number;
   view: HomeView;
-  rel: 'prev' | 'next';
+  rel?: 'prev' | 'next';
   basePath?: '/' | '/jobs';
   children: ReactNode;
 }) {

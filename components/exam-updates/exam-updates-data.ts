@@ -1,15 +1,72 @@
 import type { Metadata } from 'next';
 import {
+  homeCommunityPromptIndex,
+  homeStudyResourceSlots,
+} from '../../frontend/home-view';
+import { planExamUpdatesAdPreview } from '../jobs/ad-placement-preview-plan';
+import {
   DEFAULT_PRODUCTION_ORIGIN,
   publicPageMetadata,
   trustedPublicOrigin,
 } from '../jobs/job-sharing';
+import type { AffiliateRecommendationItem } from '../papers/papers-data';
 
 export type ExamUpdateKind = 'RESULT' | 'ADMIT_CARD' | 'CITY_DETAILS';
 export type ExamUpdateScope =
   'RECRUITMENT_WIDE' | 'POST_SCOPED' | 'LIMITED_OR_UNRESOLVED';
 export type ExamUpdateStatus = 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED';
 export type ExamUpdateListFilter = 'RESULTS' | 'ADMIT_CARDS';
+export type ExamUpdatesTabValue = 'results' | 'admit-cards';
+
+export interface ExamUpdatesTab {
+  value: ExamUpdatesTabValue;
+  label: string;
+  kind: ExamUpdateListFilter;
+}
+
+export const EXAM_UPDATE_TABS: readonly ExamUpdatesTab[] = [
+  { value: 'results', label: 'Results', kind: 'RESULTS' },
+  { value: 'admit-cards', label: 'Admit Cards', kind: 'ADMIT_CARDS' },
+];
+
+export const MAX_EXAM_UPDATES_PAGE = 10000;
+
+export function examUpdatesTabHref(
+  tab: Pick<ExamUpdatesTab, 'value'>,
+  q: string,
+  page = 1,
+): string {
+  const params = new URLSearchParams();
+  params.set('tab', tab.value);
+  if (q) params.set('q', q);
+  if (page > 1) params.set('page', String(page));
+  return `/exam-updates?${params.toString()}`;
+}
+
+export function planExamUpdatesFeed(
+  items: ReadonlyArray<{
+    id: string;
+    studyResource?: AffiliateRecommendationItem | null;
+  }>,
+  trendingResources: readonly AffiliateRecommendationItem[] | undefined,
+  pageType: 'result' | 'admit-card',
+) {
+  return {
+    communityIndex: homeCommunityPromptIndex(
+      items.length,
+      pageType === 'result' ? 1 : 2,
+    ),
+    studyResources: homeStudyResourceSlots(items, trendingResources),
+    adPlan: planExamUpdatesAdPreview(items.length),
+  };
+}
+
+export interface ExamUpdatesPagination {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
 export type Availability =
   | 'AVAILABLE'
   | 'EXPECTED'
@@ -348,19 +405,47 @@ function backendBaseUrl(): string {
   return process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8081';
 }
 
+function parsePagination(value: unknown): ExamUpdatesPagination | undefined {
+  if (!isRecord(value)) return undefined;
+  const { page, pageSize, totalItems, totalPages } = value;
+  if (
+    typeof page === 'number' &&
+    Number.isInteger(page) &&
+    page >= 1 &&
+    typeof pageSize === 'number' &&
+    Number.isInteger(pageSize) &&
+    pageSize >= 1 &&
+    typeof totalItems === 'number' &&
+    Number.isInteger(totalItems) &&
+    totalItems >= 0 &&
+    typeof totalPages === 'number' &&
+    Number.isInteger(totalPages) &&
+    totalPages >= 0
+  ) {
+    return { page, pageSize, totalItems, totalPages };
+  }
+  return undefined;
+}
+
 export async function fetchExamUpdates(
   options: {
     kind?: ExamUpdateListFilter;
     q?: string;
     limit?: number;
     cursor?: string;
+    page?: number;
     includeArchived?: boolean;
     signal?: AbortSignal;
   } = {},
   fetchImpl: typeof fetch = fetch,
   baseUrl = backendBaseUrl(),
 ): Promise<
-  { items: ExamUpdateSummary[]; nextCursor: string | null } | undefined
+  | {
+      items: ExamUpdateSummary[];
+      nextCursor: string | null;
+      pagination?: ExamUpdatesPagination;
+    }
+  | undefined
 > {
   const params = new URLSearchParams();
   if (options.kind) params.set('kind', options.kind);
@@ -368,6 +453,7 @@ export async function fetchExamUpdates(
   if (query) params.set('q', query);
   if (options.limit) params.set('limit', String(options.limit));
   if (options.cursor) params.set('cursor', options.cursor);
+  if (options.page) params.set('page', String(options.page));
   if (options.includeArchived) params.set('includeArchived', 'true');
   const suffix = params.toString();
   try {
@@ -385,13 +471,106 @@ export async function fetchExamUpdates(
       (typeof body.nextCursor !== 'string' || !body.nextCursor.trim())
     )
       return undefined;
+    const pagination = parsePagination(body.pagination);
     return {
       items: body.items.filter(isSummary),
       nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
+      ...(pagination ? { pagination } : {}),
     };
   } catch {
     return undefined;
   }
+}
+
+export type ExamUpdatesPageResult =
+  | {
+      status: 'ok';
+      items: ExamUpdateSummary[];
+      nextCursor: string | null;
+      pagination?: ExamUpdatesPagination;
+    }
+  | { status: 'not_found' }
+  | { status: 'unavailable' };
+
+export async function resolveExamUpdatesPage(
+  options: {
+    kind: ExamUpdateListFilter;
+    q?: string;
+    page: number;
+    includeArchived?: boolean;
+    signal?: AbortSignal;
+  },
+  fetchImpl: typeof fetch = fetch,
+  baseUrl = backendBaseUrl(),
+): Promise<ExamUpdatesPageResult> {
+  const first = await fetchExamUpdates(
+    {
+      kind: options.kind,
+      q: options.q,
+      page: options.page,
+      includeArchived: options.includeArchived ?? true,
+      signal: options.signal,
+    },
+    fetchImpl,
+    baseUrl,
+  );
+  if (!first) return { status: 'unavailable' };
+
+  if (first.pagination) {
+    if (
+      options.page > 1 &&
+      (first.pagination.page !== options.page ||
+        options.page > first.pagination.totalPages ||
+        first.items.length === 0)
+    ) {
+      return { status: 'not_found' };
+    }
+    return {
+      status: 'ok',
+      items: first.items,
+      nextCursor: first.nextCursor,
+      pagination: first.pagination,
+    };
+  }
+
+  // Older backend ignored `page`, so `first` is page 1 with `nextCursor`.
+  if (options.page === 1) {
+    return {
+      status: 'ok',
+      items: first.items,
+      nextCursor: first.nextCursor,
+    };
+  }
+
+  let current = first;
+  for (let currentPage = 2; currentPage <= options.page; currentPage += 1) {
+    if (!current.nextCursor || current.items.length === 0) {
+      return { status: 'not_found' };
+    }
+    const next = await fetchExamUpdates(
+      {
+        kind: options.kind,
+        q: options.q,
+        cursor: current.nextCursor,
+        includeArchived: options.includeArchived ?? true,
+        signal: options.signal,
+      },
+      fetchImpl,
+      baseUrl,
+    );
+    if (!next) return { status: 'unavailable' };
+    if (next.items.length === 0) return { status: 'not_found' };
+    if (next.nextCursor === current.nextCursor) {
+      return { status: 'unavailable' };
+    }
+    current = next;
+  }
+
+  return {
+    status: 'ok',
+    items: current.items,
+    nextCursor: current.nextCursor,
+  };
 }
 
 export async function fetchExamUpdateDetail(
@@ -437,13 +616,86 @@ export async function fetchExamUpdatesForJob(
   }
 }
 
-export function examUpdatesIndexMetadata(origin?: string): Metadata {
+export function examUpdatesIndexMetadata(
+  origin?: string,
+  options: {
+    tab?: ExamUpdatesTabValue;
+    page?: number | null;
+    q?: string;
+    unavailable?: boolean;
+    empty?: boolean;
+  } = {},
+): Metadata {
+  const tab = options.tab === 'admit-cards' ? 'admit-cards' : 'results';
+  const page = options.page === undefined ? 1 : options.page;
+  const q = options.q?.trim() ?? '';
+  const basePathname =
+    tab === 'admit-cards' ? '/exam-updates?tab=admit-cards' : '/exam-updates';
+
+  if (page === null || q || options.unavailable || options.empty) {
+    return publicPageMetadata({
+      title:
+        tab === 'admit-cards'
+          ? 'Admit Cards & Exam City Slips'
+          : 'Exam Results & Admit Cards',
+      description:
+        'Waiting for your result or admit card? See Indian government recruitment updates with official links and dates.',
+      pathname: basePathname,
+      origin: origin ?? process.env.SITE_URL,
+      robots: { index: false, follow: true },
+    });
+  }
+
+  if (page > 1) {
+    const label =
+      tab === 'admit-cards' ? 'Admit Cards & Exam City Slips' : 'Exam Results';
+    const subject =
+      tab === 'admit-cards' ? 'admit cards and city slips' : 'results';
+    return publicPageMetadata({
+      title: `${label} — Page ${page}`,
+      description: `Browse page ${page} of verified Indian government ${subject} with official links and dates on Hodivo.`,
+      pathname: `/exam-updates?tab=${tab}&page=${page}`,
+      origin: origin ?? process.env.SITE_URL,
+    });
+  }
+
   return publicPageMetadata({
-    title: 'Exam Results & Admit Cards',
+    title:
+      tab === 'admit-cards'
+        ? 'Admit Cards & Exam City Slips'
+        : 'Exam Results & Admit Cards',
     description:
-      'Waiting for your result or admit card? See Indian government recruitment updates with official links and dates.',
-    pathname: '/exam-updates',
+      tab === 'admit-cards'
+        ? 'Waiting for your admit card or exam city slip? See Indian government recruitment updates with official links and dates.'
+        : 'Waiting for your result or admit card? See Indian government recruitment updates with official links and dates.',
+    pathname: basePathname,
     origin: origin ?? process.env.SITE_URL,
+  });
+}
+
+export function examUpdatesListingMetadata(
+  origin: string | undefined,
+  options: {
+    tab: ExamUpdatesTabValue;
+    page: number | null;
+    q: string;
+    listing?: ExamUpdatesPageResult;
+  },
+): Metadata {
+  if (options.page === null || options.listing?.status === 'not_found') {
+    return examUpdatesIndexMetadata(origin, {
+      tab: options.tab,
+      page: null,
+      q: options.q,
+    });
+  }
+  return examUpdatesIndexMetadata(origin, {
+    tab: options.tab,
+    page: options.page,
+    q: options.q,
+    unavailable: options.listing?.status === 'unavailable',
+    empty:
+      options.listing?.status === 'ok' && options.listing.items.length === 0,
   });
 }
 

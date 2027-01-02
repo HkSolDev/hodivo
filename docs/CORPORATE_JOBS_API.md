@@ -43,6 +43,5 @@ mark. The list holds the newest 200. Each listed job has `savedAt`, `appliedAt` 
 
 ## Left to the website
 
-- Guess the country from Cloudflare's country header and pass it as `country`.
 - Remember filters, the last visit (for "New", compare `publishedAt`) and hidden
   jobs in the browser.

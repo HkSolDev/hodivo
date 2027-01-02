@@ -45,7 +45,7 @@ export default async function CorporateRolePage({ params }: Props) {
   const totalJobs =
     roleList?.roles.find((entry) => entry.slug === role.slug)?.jobs ??
     role.jobs.length;
-  const jobsHref = `/corporate/jobs?country=&role=${encodeURIComponent(role.slug)}`;
+  const jobsHref = `/corporate/jobs?role=${encodeURIComponent(role.slug)}`;
 
   return (
     <article className="corp-page corp-role-page">

@@ -21,12 +21,8 @@ async function read<T>(path: string): Promise<T | null> {
   return (await response.json()) as T;
 }
 
-export const readJobList = (query: URLSearchParams) => {
-  // The API wants no parameter rather than an empty one.
-  const sent = new URLSearchParams(query);
-  if (!sent.get('country')) sent.delete('country');
-  return read<CorporateList>(`jobs?${sent}`);
-};
+export const readJobList = (query: URLSearchParams) =>
+  read<CorporateList>(`jobs?${query}`);
 export const readFilters = () => read<CorporateFilters>('filters');
 export const readJob = (slug: string) =>
   read<CorporateJobPage>(`jobs/${encodeURIComponent(slug)}`);

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { Suspense } from 'react';
 import { publicPageMetadata } from '@/components/jobs/job-sharing';
 import { CorporateJobFilters } from '@/components/corporate/list/job-filters';
@@ -39,22 +38,12 @@ export async function generateMetadata({
 }
 
 export default async function CorporateJobsPage({ searchParams }: Props) {
-  const params = await searchParams;
-  const query = listQuery(params);
+  const query = listQuery(await searchParams);
   const filters = await readFilters();
   if (!filters) throw new Error('Corporate filters unavailable');
 
-  // A guess from Cloudflare, only until the person has chosen for themselves,
-  // and only for a country that has jobs.
-  const guess = (await headers()).get('cf-ipcountry');
-  if (
-    params.country === undefined &&
-    !query.has('city') &&
-    filters.places.some((place) => place.countryCode === guess)
-  ) {
-    query.set('country', guess!);
-  }
-
+  // All countries until the person picks one. Guessing the visitor's country
+  // showed Google, which crawls mostly from the US, only US jobs.
   // A city left over from another country would silently match nothing.
   const city = query.get('city');
   const country = query.get('country');

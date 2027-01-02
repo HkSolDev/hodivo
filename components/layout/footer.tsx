@@ -31,12 +31,15 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { href: '/jobs/graduate', label: 'Graduate jobs' },
       { href: '/jobs/12th-pass', label: '12th pass jobs' },
       { href: '/jobs/10th-pass', label: '10th pass jobs' },
+      { href: '/corporate/jobs', label: 'Corporate jobs' },
     ],
   },
   {
     id: 'prep',
     title: 'Exam tools',
     items: [
+      { href: '/prepare/government', label: 'Government exam preparation' },
+      { href: '/corporate/prepare', label: 'Corporate job preparation' },
       { href: '/papers', label: 'Previous year papers' },
       { href: '/typing', label: 'Typing practice' },
       { href: '/typing/exam', label: 'Typing exam simulation' },

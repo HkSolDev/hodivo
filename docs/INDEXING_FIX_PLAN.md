@@ -80,3 +80,11 @@ real text to paper pages is a later step.
 2. **Thin paper pages:** leave pages with only a PDF out of the sitemap until
    they have our own text? Recommended: yes.
 3. **Duplicates:** approve each merge from task C's list.
+
+## Update, 2 January 2027
+
+- **Task D is dropped.** Paper pages keep their place in the sitemap. Of 108 on
+  the live site, 62 show the linked job and 71 list other papers of the exam; 23
+  show neither and are the ones to improve later.
+- **Owner rules for all tasks:** reuse first, the fewest changes, tests updated
+  with the code, files in the folder where a reader would look for them.

@@ -165,6 +165,10 @@ apply on the company's page. First version: two weeks from the go-ahead.
 - The description is shown as points, one line each from the automation.
 - A removed job answers 404, not 410, because Next pages cannot send 410.
 - Government links are not shown in the corporate navigation.
+- The list shows all countries until the visitor picks one (owner, 2 January
+  2027). The Cloudflare country guess was removed: Google crawls mostly from the
+  US, so it saw mainly US jobs. The choice lives in the address only.
+- Pages have numbered links, so crawlers and people reach deep pages quickly.
 
 - The look follows the owner's list and detail designs, with the system font
   (no web fonts) and the site's colour tokens.

@@ -9,6 +9,7 @@ import {
 import { fetchPublicJobs } from './catalogue-grid';
 import { HomeLayoutList } from './home-layout-controls';
 import { JobCard } from './job-card';
+import { PageNumbers } from './page-numbers';
 import {
   DisplayAdPlacement,
   ExamUpdatesAdPreview,
@@ -160,8 +161,11 @@ async function loadOpenArchivePage(page: number) {
     return null;
   }
   return {
-    jobs: result.data,
-    hasMore: page < Math.min(result.pagination.totalPages, MAX_ARCHIVE_PAGE),
+    items: result.data,
+    nextCursor:
+      page < Math.min(result.pagination.totalPages, MAX_ARCHIVE_PAGE)
+        ? page + 1
+        : null,
   };
 }
 
@@ -440,6 +444,18 @@ export async function JobsArchiveView({
                   Page {result.pagination.page} of{' '}
                   {result.pagination.totalPages}
                 </span>
+                <PageNumbers
+                  current={result.pagination.page}
+                  total={Math.min(
+                    result.pagination.totalPages,
+                    MAX_ARCHIVE_PAGE,
+                  )}
+                  renderLink={(target) => (
+                    <Link href={pageHref(target)} prefetch={false}>
+                      {target}
+                    </Link>
+                  )}
+                />
                 {result.pagination.page < result.pagination.totalPages && (
                   <Link
                     className="button button-secondary"

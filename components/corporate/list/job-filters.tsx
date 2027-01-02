@@ -211,9 +211,8 @@ export function CorporateJobFilters({
             ))}
           </div>
           <div className="corp-popover-footer">
-            {/* "country=" keeps the guessed country from coming back. */}
             <Link
-              href="/corporate/jobs?country="
+              href="/corporate/jobs"
               className="corp-button corp-button-quiet"
             >
               Clear all

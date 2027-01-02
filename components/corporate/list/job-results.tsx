@@ -1,11 +1,12 @@
 // The slow part of the list page, on the server, shown behind a skeleton.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PageNumbers } from '@/components/jobs/page-numbers';
 import { readJobList } from '@/lib/corporate/api';
 import { countryName } from '@/lib/corporate/format';
 import { pageHref } from '@/lib/corporate/list-query';
 import { plural } from '@/lib/corporate/prepare';
-import { CorporateJobCard } from './job-card';
+import { JobFeed } from './job-feed';
 
 export async function JobResults({ query }: { query: URLSearchParams }) {
   const list = await readJobList(query);
@@ -21,13 +22,38 @@ export async function JobResults({ query }: { query: URLSearchParams }) {
             ? 'Try clearing a filter or searching another role title.'
             : 'Reset the filters to see open roles.'}
         </p>
-        <Link href="/corporate/jobs?country=" className="corp-button">
+        <Link href="/corporate/jobs" className="corp-button">
           Reset filters
         </Link>
       </div>
     );
   }
   const { totalItems, totalPages } = list.pagination;
+  const filters = query.toString();
+  async function loadPage(target: number) {
+    'use server';
+
+    if (!Number.isSafeInteger(target) || target <= page || target > totalPages)
+      return null;
+    const next = new URLSearchParams(filters);
+    next.set('page', String(target));
+    const result = await readJobList(next);
+    if (
+      !result ||
+      result.pagination?.page !== target ||
+      !Number.isSafeInteger(result.pagination.totalPages) ||
+      !Array.isArray(result.data) ||
+      !result.data.every((job) => typeof job?.id === 'string')
+    )
+      return null;
+    return {
+      items: result.data,
+      nextCursor:
+        target < Math.min(totalPages, result.pagination.totalPages)
+          ? target + 1
+          : null,
+    };
+  }
   const country = query.get('country');
   const placeLabel =
     country && /^[A-Z]{2}$/i.test(country)
@@ -41,11 +67,12 @@ export async function JobResults({ query }: { query: URLSearchParams }) {
           {placeLabel}
         </h2>
       </div>
-      <div className="corp-list">
-        {list.data.map((job) => (
-          <CorporateJobCard key={job.id} job={job} />
-        ))}
-      </div>
+      <JobFeed
+        key={filters}
+        initialJobs={list.data}
+        initialCursor={page < totalPages ? page + 1 : null}
+        loadPage={loadPage}
+      />
       {(page > 1 || page < totalPages) && (
         <nav className="corp-pages" aria-label="Pages">
           {page > 1 && (
@@ -56,6 +83,15 @@ export async function JobResults({ query }: { query: URLSearchParams }) {
               Previous
             </Link>
           )}
+          <PageNumbers
+            current={page}
+            total={totalPages}
+            renderLink={(target) => (
+              <Link href={pageHref(query, target)} prefetch={false}>
+                {target}
+              </Link>
+            )}
+          />
           {page < totalPages && (
             <Link
               href={pageHref(query, page + 1)}

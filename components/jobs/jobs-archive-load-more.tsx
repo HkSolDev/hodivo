@@ -1,14 +1,7 @@
 'use client';
 
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { useFeedLoader, type LoadPage } from '../use-feed-loader';
 import { homeStudyResourceSlots, type HomeView } from '@/frontend/home-view';
 import type { AffiliateRecommendationItem } from '../papers/papers-data';
 import { AffiliateRecommendationCard } from '../recommendations/affiliate-recommendation-card';
@@ -16,10 +9,6 @@ import { ExamUpdatesAdPreview } from './ad-placement-preview';
 import { HomeLayoutList } from './home-layout-controls';
 import { JobCard, type PublicJobItem } from './job-card';
 import styles from './catalogue-grid.module.css';
-
-const subscribeToHydration = () => () => {};
-const clientSnapshot = () => true;
-const serverSnapshot = () => false;
 
 type FeedJobItem = PublicJobItem & {
   studyResource?: AffiliateRecommendationItem;
@@ -38,9 +27,7 @@ export function JobsArchiveLoadMore({
 }: {
   page: number;
   initialIds: string[];
-  loadPage: (
-    page: number,
-  ) => Promise<{ jobs: FeedJobItem[]; hasMore: boolean } | null>;
+  loadPage: LoadPage<FeedJobItem, number>;
   children: ReactNode;
   view: HomeView;
   className: string;
@@ -48,61 +35,22 @@ export function JobsArchiveLoadMore({
   pagePath?: '/' | '/jobs';
   trendingResources?: AffiliateRecommendationItem[];
 }) {
-  const hydrated = useSyncExternalStore(
-    subscribeToHydration,
-    clientSnapshot,
-    serverSnapshot,
-  );
-  const trigger = useRef<HTMLDivElement>(null);
-  const nextPage = useRef<number | null>(page + 1);
-  const seen = useRef(new Set(initialIds));
-  const inFlight = useRef(false);
-  const attempted = useRef(false);
-  const [jobs, setJobs] = useState<{ job: FeedJobItem; batchStart?: number }[]>(
-    [],
-  );
   const [paused, setPaused] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'done'>(
-    'idle',
+  const { batches, controls } = useFeedLoader({
+    initialIds,
+    initialCursor: page + 1,
+    page,
+    loadPage,
+    autoLimit: continuous ? Infinity : 1,
+    paused,
+    className: continuous ? styles.continuousStatus : styles.archiveLoadMore,
+  });
+  const jobs = batches.flatMap(({ items, cursor }) =>
+    items.map((job, index) => ({
+      job,
+      batchStart: continuous && index === 0 ? cursor : undefined,
+    })),
   );
-  const [announcement, setAnnouncement] = useState('');
-
-  const loadMore = useCallback(async () => {
-    const target = nextPage.current;
-    if (inFlight.current || target === null) return;
-    attempted.current = true;
-    inFlight.current = true;
-    setStatus('loading');
-    setAnnouncement('Loading more jobs…');
-    try {
-      const result = await loadPage(target);
-      if (!result) throw new Error('Job page unavailable');
-      const added = result.jobs.filter(({ id }) => {
-        if (seen.current.has(id)) return false;
-        seen.current.add(id);
-        return true;
-      });
-      nextPage.current = result.hasMore ? target + 1 : null;
-      setJobs((current) => [
-        ...current,
-        ...added.map((job, index) => ({
-          job,
-          batchStart: continuous && index === 0 ? target : undefined,
-        })),
-      ]);
-      setStatus(result.hasMore ? 'idle' : 'done');
-      setAnnouncement(
-        added.length === 1
-          ? '1 more job loaded.'
-          : `${added.length} more jobs loaded.`,
-      );
-    } catch {
-      setStatus('error');
-      setAnnouncement('More jobs could not be loaded. Please try again.');
-    } finally {
-      inFlight.current = false;
-    }
-  }, [continuous, loadPage]);
 
   useEffect(() => {
     if (!continuous) return;
@@ -113,23 +61,6 @@ export function JobsArchiveLoadMore({
     window.addEventListener('hashchange', pauseAtFooter);
     return () => window.removeEventListener('hashchange', pauseAtFooter);
   }, [continuous]);
-
-  useEffect(() => {
-    if (
-      !trigger.current ||
-      (continuous ? paused || status !== 'idle' : attempted.current) ||
-      typeof IntersectionObserver === 'undefined'
-    )
-      return;
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      if (continuous && window.location.hash === '#site-footer') return;
-      observer.disconnect();
-      if (continuous || !attempted.current) void loadMore();
-    });
-    observer.observe(trigger.current);
-    return () => observer.disconnect();
-  }, [continuous, hydrated, loadMore, paused, status, jobs.length]);
 
   useEffect(() => {
     if (!continuous || !jobs.length) return;
@@ -150,7 +81,7 @@ export function JobsArchiveLoadMore({
     }
     window.addEventListener('scroll', updatePage, { passive: true });
     return () => window.removeEventListener('scroll', updatePage);
-  }, [continuous, jobs, page]);
+  }, [continuous, jobs.length, page]);
 
   const appendedResources = homeStudyResourceSlots(
     [
@@ -193,34 +124,7 @@ export function JobsArchiveLoadMore({
           );
         })}
       </HomeLayoutList>
-      {hydrated && (
-        <div
-          ref={trigger}
-          className={
-            continuous ? styles.continuousStatus : styles.archiveLoadMore
-          }
-        >
-          {(!continuous ||
-            status === 'error' ||
-            (paused && status === 'idle')) && (
-            <button
-              type="button"
-              className="button button-secondary"
-              aria-disabled={status === 'loading' || status === 'done'}
-              onClick={loadMore}
-            >
-              {status === 'error'
-                ? 'Retry loading more jobs'
-                : status === 'done'
-                  ? 'No more jobs'
-                  : 'Load more'}
-            </button>
-          )}
-          <div role="status" className="small muted">
-            {continuous && status === 'done' ? 'End of results' : announcement}
-          </div>
-        </div>
-      )}
+      {controls}
     </>
   );
 }

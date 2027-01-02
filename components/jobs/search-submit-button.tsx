@@ -1,3 +1,4 @@
+import React from 'react';
 import styles from './job-search-controls.module.css';
 
 export function SearchSubmitButton({ pending = false }: { pending?: boolean }) {

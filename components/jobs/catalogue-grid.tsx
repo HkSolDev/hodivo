@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { JobCard, type PublicJobItem } from './job-card';
+import { PageNumbers } from './page-numbers';
 import {
   jobSearchParams,
   readJobFilters,
@@ -121,21 +122,10 @@ async function loadHomeCataloguePage(query: string, page: number) {
   )
     return null;
   return {
-    jobs: withJobStudyResources(result.data),
-    hasMore: page < Math.min(10000, result.pagination.totalPages),
+    items: withJobStudyResources(result.data),
+    nextCursor:
+      page < Math.min(10000, result.pagination.totalPages) ? page + 1 : null,
   };
-}
-
-async function loadJobOverviewPage(query: string, page: number) {
-  'use server';
-
-  const result = await loadHomeCataloguePage(query, page);
-  return (
-    result && {
-      items: withJobStudyResources(result.jobs),
-      nextCursor: result.hasMore ? page + 1 : null,
-    }
-  );
 }
 
 export function CatalogueGrid({
@@ -195,7 +185,7 @@ export function CatalogueGrid({
             key={JSON.stringify([query, items.map(({ id }) => id), nextCursor])}
             items={withJobStudyResources(items)}
             nextCursor={nextCursor}
-            loadPage={loadJobOverviewPage.bind(null, query)}
+            loadPage={loadHomeCataloguePage.bind(null, query)}
             labelledBy="jobs-title"
             trendingResources={trendingResources}
           />
@@ -373,6 +363,20 @@ export function CatalogueGrid({
                     ← Previous page
                   </HomePaginationLink>
                 )}
+                <PageNumbers
+                  current={result.pagination.page}
+                  total={Math.min(result.pagination.totalPages, 10000)}
+                  renderLink={(target) => (
+                    <HomePaginationLink
+                      filters={filters}
+                      page={target}
+                      view={view}
+                      basePath={basePath}
+                    >
+                      {target}
+                    </HomePaginationLink>
+                  )}
+                />
                 {result.pagination.page < result.pagination.totalPages && (
                   <HomePaginationLink
                     filters={filters}
