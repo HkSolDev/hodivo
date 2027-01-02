@@ -22,6 +22,8 @@ import {
 } from '../components/exam-updates/exam-updates-list';
 import { ExamUpdatesPaginationNav } from '../components/exam-updates/exam-updates-pagination-nav';
 import type { AffiliateRecommendationItem } from '../components/papers/papers-data';
+import nextConfig from '../next.config.js';
+import { examUpdateRedirects } from '../src/lib/exam-update-redirects.js';
 import { listPublicExamUpdates } from '../src/lib/exam-updates-public.js';
 import { registerExamUpdatesRoutes } from '../src/routes/exam-updates.js';
 
@@ -64,6 +66,26 @@ function sampleOffer(id: string): AffiliateRecommendationItem {
   };
 }
 
+test('only the twelve approved exam notice aliases redirect directly and permanently', async () => {
+  const redirects = ((await nextConfig.redirects?.()) ?? []).filter(
+    ({ source }) => source.startsWith('/exam-updates/'),
+  );
+  assert.equal(redirects.length, 12);
+  for (const [alias, keep] of Object.entries(examUpdateRedirects)) {
+    const source = `/exam-updates/${alias}`;
+    const rule = redirects.find((redirect) => redirect.source === source);
+    assert.equal(rule?.permanent, true);
+    assert.equal(rule?.destination, `/exam-updates/${keep}`);
+    assert.ok(!Object.hasOwn(examUpdateRedirects, keep));
+  }
+  assert.equal(
+    examUpdateRedirects[
+      'hssc-haryana-police-constable-pst-admit-card-2026-advt-01-2026'
+    ],
+    'hssc-police-constable-01-2026-pst-admit-card',
+  );
+});
+
 test('listPublicExamUpdates paginates with skip/take and totalPages when page is given', async () => {
   let capturedFindArgs: Record<string, unknown> | undefined;
   let capturedCountWhere: Record<string, unknown> | undefined;
@@ -87,8 +109,10 @@ test('listPublicExamUpdates paginates with skip/take and totalPages when page is
 
   assert.equal(capturedFindArgs?.skip, 20);
   assert.equal(capturedFindArgs?.take, 21);
+  assert.deepEqual(capturedFindArgs?.where, capturedCountWhere);
   assert.deepEqual(capturedCountWhere, {
     status: 'PUBLISHED',
+    slug: { notIn: Object.keys(examUpdateRedirects) },
     kind: { in: ['RESULT'] },
   });
   assert.deepEqual(result.pagination, {

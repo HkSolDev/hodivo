@@ -144,6 +144,15 @@ Before committing or merging any PR that touches routes, metadata, sitemaps, fil
   cards. Google positions are local previews until a dedicated ID is available.
   Direct placements use `corporate-jobs-feed`.
 
+## Duplicate exam notices (2 January 2027)
+
+For the [12 approved pairs](INDEXING_DUPLICATES.md), Next.js sends a 308 to the
+Keep URL before rendering. The API uses the [same map](../src/lib/exam-update-redirects.ts)
+to exclude duplicate slugs before counting and paging feeds, including the
+archive used for the sitemap, and before limiting related notices, corrections
+and job links. Both records stay published for historical references.
+After rollout, check the redirects and refreshed sitemap on the live site.
+
 ## Share previews and hidden pages (31 December 2026)
 
 - Every main page's share description opens with the reader's moment ("Form says

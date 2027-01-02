@@ -3,6 +3,7 @@ import type {
   RecruitmentUpdateKind,
 } from '../../generated/prisma/index.js';
 import { prismaRead } from '../db.js';
+import { examUpdateRedirects } from './exam-update-redirects.js';
 
 export const EXAM_UPDATE_KIND_FILTERS: Record<string, RecruitmentUpdateKind[]> =
   {
@@ -83,11 +84,15 @@ const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 const MAX_PAGE = 10000;
 const MAX_RELATED_JOBS = 50;
+const listedUpdates = {
+  status: 'PUBLISHED',
+  slug: { notIn: Object.keys(examUpdateRedirects) },
+} as const;
 
 function currentPublicUpdates(): Prisma.RecruitmentUpdateWhereInput {
   const cutoff = new Date(Date.now() - 30 * 86_400_000);
   return {
-    status: 'PUBLISHED',
+    ...listedUpdates,
     AND: {
       OR: [
         { officialPublishedAt: { gt: cutoff } },
@@ -115,7 +120,7 @@ function publishedWhere(
   options: ListPublicExamUpdatesOptions,
 ): Prisma.RecruitmentUpdateWhereInput {
   const where: Prisma.RecruitmentUpdateWhereInput = options.includeArchived
-    ? { status: 'PUBLISHED' }
+    ? { ...listedUpdates }
     : currentPublicUpdates();
   if (options.kinds && options.kinds.length > 0) {
     where.kind = { in: options.kinds };
@@ -285,7 +290,7 @@ async function listRelatedUpdates(
 
   const baseWhere = {
     recruitmentId: update.recruitmentId,
-    status: 'PUBLISHED' as const,
+    ...listedUpdates,
     id: { not: update.id },
     ...scopeFilter,
   };
@@ -351,7 +356,7 @@ export async function listPublicExamUpdatesForJob(
   const items = await database.recruitmentUpdate.findMany({
     where: {
       recruitmentId: post.recruitmentId,
-      status: 'PUBLISHED',
+      ...listedUpdates,
       OR: [
         { scope: 'RECRUITMENT_WIDE' },
         { posts: { some: { postId: post.id } } },

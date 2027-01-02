@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { vendorRoot } from './lib/prepare-file/vendor';
+import { examUpdateRedirects } from './src/lib/exam-update-redirects';
 
 const staticToolCacheControl =
   'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800, stale-if-error=604800';
@@ -147,6 +148,13 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
+  },
+  async redirects() {
+    return Object.entries(examUpdateRedirects).map(([alias, keep]) => ({
+      source: `/exam-updates/${alias}`,
+      destination: `/exam-updates/${keep}`,
+      permanent: true,
+    }));
   },
   async rewrites() {
     const backendUrl =

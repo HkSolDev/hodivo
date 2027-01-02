@@ -1,3 +1,4 @@
+import { examUpdateRedirects } from './exam-update-redirects.js';
 import { submitIndexNowUrls } from './indexnow.js';
 
 const SAFE_PAPER_SEGMENT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -236,7 +237,9 @@ export async function notifyExamUpdatesRevalidated(
   if (ok) {
     const paths = ['/exam-updates'];
     const slug = options?.slug?.trim();
-    if (slug) paths.push(`/exam-updates/${slug}`);
+    // A merged duplicate only redirects, so search engines are not asked to fetch it.
+    if (slug && !Object.hasOwn(examUpdateRedirects, slug))
+      paths.push(`/exam-updates/${slug}`);
     await submitIndexNowUrls(paths, { env });
   }
   return ok;
