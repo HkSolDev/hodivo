@@ -239,6 +239,31 @@ if (!online) {
     });
   }
 
+  test('the site-wide chat cap is shared and refunds restore capacity', async () => {
+    const client = mock.method(
+      redis,
+      'createClient',
+      (options: Parameters<typeof createClient>[0]) =>
+        createClient({ ...options, keyPrefix: prefix }),
+    );
+    const capped = createMockAiLimits(url, { MOCK_AI_CHAT_DAILY_CAP: '2' });
+    client.mock.restore();
+    try {
+      const first = await capped.takeChat(randomUUID());
+      assert.ok(first);
+      assert.ok(await capped.takeChat(randomUUID()));
+      assert.equal(await capped.takeChat(randomUUID()), null);
+      if (!cleanup.isOpen) await cleanup.connect();
+      const keys = await cleanup.keys(`${prefix}hodivo:mockai:chats:*`);
+      assert.equal(keys.length, 1);
+      assert.equal(await cleanup.ttl(keys[0]), -1);
+      await first.refund();
+      assert.ok(await capped.takeChat(randomUUID()));
+    } finally {
+      await capped.close();
+    }
+  });
+
   test('a failed model call leaves all 20 messages available', async () => {
     const q = review();
     const user = randomUUID();

@@ -31,7 +31,7 @@ type Reply =
   | { status: 'limit' | 'unavailable' | 'diagram' | 'failed' };
 
 const NOTICES = {
-  limit: 'You have used today’s 20 messages. More tomorrow.',
+  limit: 'No more messages today. Please come back tomorrow.',
   unavailable: 'Chat is not available right now.',
   diagram: 'Chat for diagram questions is coming later.',
   failed: 'No reply this time. Your message was not counted.',

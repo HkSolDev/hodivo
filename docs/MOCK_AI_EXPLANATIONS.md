@@ -121,6 +121,11 @@ Prompt version 3 teaches CS50-style and asks for one everyday analogy (left empt
 confuse), the mistake behind each wrong option, and 2 to 6 short steps. Cards
 saved by earlier versions stay as they are.
 
+## Cost ceiling
+
+Across all students: 300 new explanations and 1000 chat replies a day
+(`MOCK_AI_DAILY_CAP`, `MOCK_AI_CHAT_DAILY_CAP`).
+
 ## Server settings
 
 `GEMINI_API_KEY` for the API service (use a paid key), and optionally

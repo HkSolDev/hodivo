@@ -7,10 +7,14 @@ const HISTORY_LENGTH = 10;
 const KEEP_SECONDS = 90 * 24 * 60 * 60;
 const DAY_KEY_SECONDS = 2 * 24 * 60 * 60;
 
-// Check the day's counter and add one, as a single step.
+// Check the student's and the site's day counters and add one to each, as a
+// single step. The site counter never expires: public Redis evicts only keys
+// with an expiry, and losing it would lift the ceiling on the bill.
 const TAKE = `
 local used = tonumber(redis.call('GET', KEYS[1]) or '0')
 if used >= tonumber(ARGV[1]) then return -1 end
+if tonumber(redis.call('GET', KEYS[2]) or '0') >= tonumber(ARGV[3]) then return -1 end
+redis.call('INCR', KEYS[2])
 redis.call('INCR', KEYS[1]); redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
 return tonumber(ARGV[1]) - used - 1
 `;
@@ -38,6 +42,7 @@ export function createMockAiLimits(
   const historyKey = (userId: string, thread: string) =>
     `hodivo:mockai:h:${userId}:${thread}`;
   const writeCap = Number(env.MOCK_AI_DAILY_CAP) || 300;
+  const chatCap = Number(env.MOCK_AI_CHAT_DAILY_CAP) || 1000;
 
   return {
     /**
@@ -47,15 +52,21 @@ export function createMockAiLimits(
     async takeChat(userId: string) {
       const client = await ready();
       const key = chatKey(userId);
+      const siteKey = `hodivo:mockai:chats:${indiaDay()}`;
       const left = Number(
         await client.eval(TAKE, {
-          keys: [key],
-          arguments: [String(CHAT_PER_DAY), String(DAY_KEY_SECONDS)],
+          keys: [key, siteKey],
+          arguments: [
+            String(CHAT_PER_DAY),
+            String(DAY_KEY_SECONDS),
+            String(chatCap),
+          ],
         }),
       );
       if (left < 0) return null;
       const refund = async () => {
         await client.decr(key);
+        await client.decr(siteKey);
       };
       return { left, refund };
     },
@@ -68,7 +79,7 @@ export function createMockAiLimits(
       const client = await ready();
       const key = `hodivo:mockai:writes:${indiaDay()}`;
       const count = await client.incr(key);
-      if (count === 1) await client.expire(key, DAY_KEY_SECONDS);
+      // No expiry, for the same reason as the site's chat counter.
       return count <= writeCap;
     },
     async recentTurns(userId: string, thread: string) {
