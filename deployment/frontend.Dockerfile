@@ -11,6 +11,7 @@ COPY app ./app
 COPY components ./components
 # The whole folder, so a new one cannot be forgotten and break the live build.
 COPY lib ./lib
+COPY src/lib/exam-update-redirects.ts ./src/lib/exam-update-redirects.ts
 COPY src/lib/indexnow.ts ./src/lib/indexnow.ts
 COPY src/lib/rate-limit.ts ./src/lib/rate-limit.ts
 COPY src/lib/visitor-ip.ts ./src/lib/visitor-ip.ts

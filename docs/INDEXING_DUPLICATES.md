@@ -1,5 +1,9 @@
 # Duplicate Exam Update Notices
 
+The 12 **High** pairs below are approved for permanent redirects to **Keep**.
+The [slug map](../src/lib/exam-update-redirects.ts) also excludes the duplicate
+from public lists. **Medium** pairs remain separate pending review.
+
 Pairs of public `/exam-updates/*` URLs in `notices-input.txt` that cover the same exam, cycle, stage, and notice/event (excluding later stages, separate result-vs-scorecard or city-slip-vs-admit-card releases, and revised/corrected notices).
 
 | URL 1                                                                                          | URL 2                                                                                       | Why                                                                                                                                                                                                                                                                                                      | Keep                                                                                                                                                                                                                                            | Confidence |

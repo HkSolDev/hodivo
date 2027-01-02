@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
+import { examUpdateRedirects } from '../src/lib/exam-update-redirects.js';
 import { buildApp } from '../src/app.js';
 import { SYNC_STREAM_KEY } from '../src/lib/sync-queue.js';
 import { applySyncEvent, parseStreamEvent } from '../src/worker/sync-worker.js';
@@ -201,7 +202,7 @@ test('public exam-update detail exposes published same-recruitment relatedUpdate
   const fakeReadDb = {
     recruitmentUpdate: {
       findFirst: async (args: { where?: Record<string, unknown> }) =>
-        args.where?.slug ? detailRow : null,
+        args.where?.slug === detailRow.slug ? detailRow : null,
       findMany: async (args: { where?: Record<string, unknown> }) => {
         capturedWhere = args.where;
         return [followUpRow];
@@ -226,6 +227,7 @@ test('public exam-update detail exposes published same-recruitment relatedUpdate
   assert.deepEqual(capturedWhere, {
     recruitmentId: 'rec-kvs-2025',
     status: 'PUBLISHED',
+    slug: { notIn: Object.keys(examUpdateRedirects) },
     id: { not: 'upd-res-1' },
     scope: 'RECRUITMENT_WIDE',
   });
@@ -268,7 +270,7 @@ test('public exam-update detail scopes post-specific relatedUpdates to shared po
   const fakeReadDb = {
     recruitmentUpdate: {
       findFirst: async (args: { where?: Record<string, unknown> }) =>
-        args.where?.slug ? detailRow : null,
+        args.where?.slug === detailRow.slug ? detailRow : null,
       findMany: async (args: { where?: Record<string, unknown> }) => {
         capturedWhere = args.where;
         return [];
@@ -303,6 +305,7 @@ test('public exam-update detail scopes post-specific relatedUpdates to shared po
   assert.deepEqual(capturedWhere, {
     recruitmentId: 'rec-dsssb-2025',
     status: 'PUBLISHED',
+    slug: { notIn: Object.keys(examUpdateRedirects) },
     id: { not: 'upd-post-1' },
     OR: [
       { scope: 'RECRUITMENT_WIDE' },
