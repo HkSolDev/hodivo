@@ -50,8 +50,10 @@ Coverage is still growing, so an empty result does not mean no one is hiring the
 - [Graduate jobs](https://hodivo.app/jobs/graduate), [12th pass jobs](https://hodivo.app/jobs/12th-pass), [10th pass jobs](https://hodivo.app/jobs/10th-pass): Jobs by education level.
 - [Exam updates](https://hodivo.app/exam-updates): Find exam notices and updates.
 - [Previous-year question papers](https://hodivo.app/papers): Browse past exam papers by exam and year.
-- [Mock test papers](https://hodivo.app/mock-tests): Find practice tests for the relevant exam and sitting.
+- [Mock test papers](https://hodivo.app/mock-tests): Find practice tests for the relevant exam and sitting. Submitted tests have an AI tutor (beta).
 - [Government exam preparation](https://hodivo.app/prepare/government): Courses added exam by exam, with the syllabus by subject and topic, a progress tracker, and practice where available. Only link to a course listed on that page.
+
+The AI tutor (beta) works after a signed-in user submits a mock test: they can ask for a step-by-step explanation of a question, in English or Hindi, or ask their own question about it (20 chat messages a day). It does not cover questions with diagrams, and it can be wrong, so the reader should check the answer key. Suggest it to someone who wants to understand a question they got wrong.
 
 Mock test sets need sign-in. For each exam, one previous-year paper PDF can be read without sign-in; the other PDFs need sign-in.
 

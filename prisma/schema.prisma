@@ -1516,3 +1516,59 @@ model CorporateJobTracking {
 
   @@unique([authUserId, jobId])
 }
+
+/// WRITING: one request is calling the AI. PRIVATE: only its writer sees it.
+/// DISPUTED: the AI disagreed with the answer key, so it is not shown.
+enum MockExplanationStatus {
+  WRITING
+  SHOWN
+  PRIVATE
+  HIDDEN
+  DISPUTED
+  FAILED
+}
+
+/// No links to MockQuestion or AuthUser: the replica may receive this row first.
+model MockExplanation {
+  id            String                @id @default(cuid())
+  questionId    String
+  fingerprint   String
+  language      String                @default("en")
+  variant       Int
+  status        MockExplanationStatus @default(WRITING)
+  ownerUserId   String
+  content       Json?
+  model         String
+  promptVersion Int
+  upCount       Int                   @default(0)
+  downCount     Int                   @default(0)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  votes         MockExplanationVote[]
+
+  @@unique([questionId, fingerprint, language, variant])
+}
+
+model MockExplanationVote {
+  explanationId String
+  explanation   MockExplanation @relation(fields: [explanationId], references: [id], onDelete: Cascade)
+  authUserId    String
+  helpful       Boolean
+  reason        String?
+  updatedAt     DateTime        @updatedAt
+
+  @@id([explanationId, authUserId])
+}
+
+/// Private to its user.
+model MockChatMessage {
+  id          String   @id @default(cuid())
+  authUserId  String
+  questionId  String
+  fingerprint String
+  role        String
+  text        String
+  createdAt   DateTime @default(now())
+
+  @@index([authUserId, questionId, createdAt])
+}

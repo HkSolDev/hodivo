@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MyAdsLink } from '@/components/auth/my-ads-link';
+import { AiCredit } from '@/components/profile/ai-credit';
 import { EmailInterests } from '@/components/profile/email-interests';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { ProfileReview } from '@/components/profile/profile-review';
@@ -42,12 +42,8 @@ export default async function ProfilePage() {
     <ProfileAccess>
       <ProfileForm />
       <EmailInterests />
+      <AiCredit />
       <ProfileJobsSection />
-      <Link href="/profile/mock-test-history" prefetch={false}>
-        Mock test history
-      </Link>
-      <Link href="/saved">Saved jobs</Link>
-      <MyAdsLink className="button button-secondary" />
     </ProfileAccess>
   );
 }

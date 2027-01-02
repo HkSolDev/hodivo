@@ -1,23 +1,29 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { MyAdsLink } from './my-ads-link';
+import { useAiUsage } from '../profile/use-ai-usage';
 
 export function AccountMenu({
   name,
+  image,
   loading,
   onSignOut,
   errorId,
   isOperator = false,
 }: {
   name: string;
+  image?: string | null;
   loading: boolean;
   onSignOut: () => void;
   errorId?: string;
   isOperator?: boolean;
 }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
+  // Asked only when the menu opens, not on every page.
+  const [opened, setOpened] = useState(false);
+  const usage = useAiUsage(opened);
   const initials = name
     .trim()
     .split(/\s+/)
@@ -26,7 +32,9 @@ export function AccountMenu({
     .map((part) => Array.from(part)[0])
     .join('')
     .toLocaleUpperCase();
-  const avatar = initials || (
+  // Remembers which picture failed, so a new one is still tried.
+  const [broken, setBroken] = useState<string | null>(null);
+  const letters = initials || (
     <svg
       viewBox="0 0 24 24"
       fill="none"
@@ -37,6 +45,19 @@ export function AccountMenu({
       <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
     </svg>
   );
+  const avatar =
+    image && image !== broken ? (
+      // Already small, from Google; no referrer so it learns no page address.
+      <img
+        className="account-photo"
+        src={image}
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setBroken(image)}
+      />
+    ) : (
+      letters
+    );
 
   useEffect(() => {
     const outside = (event: PointerEvent) => {
@@ -55,6 +76,7 @@ export function AccountMenu({
     <details
       className="account-menu"
       ref={disclosure}
+      onToggle={(event) => setOpened(event.currentTarget.open)}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           disclosure.current?.removeAttribute('open');
@@ -99,6 +121,14 @@ export function AccountMenu({
         >
           Saved jobs
         </Link>
+        {usage && (
+          <Link
+            href="/profile#ai-tutor"
+            onClick={() => disclosure.current?.removeAttribute('open')}
+          >
+            AI chat: {usage.left} of {usage.perDay} left
+          </Link>
+        )}
         <MyAdsLink
           onClick={() => disclosure.current?.removeAttribute('open')}
         />

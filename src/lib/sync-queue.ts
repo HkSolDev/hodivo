@@ -11,6 +11,8 @@ const ENQUEUE_DEADLINE_MS = 2_000;
 // - SOURCE: the source and all of its posts (covers replaced or deleted posts)
 // - CORPORATE_COMPANY: the company and all of its jobs
 // - CORPORATE_ROLE: the role, its learning stages, videos and reading
+// - MOCK_EXPLANATION: one explanation and its votes
+// - MOCK_CHAT: one chat message
 // - EXAM_PAPER: the exam paper row (upsert or delete)
 // - RECRUITMENT_UPDATE: the update, its recruitment parent, and its post links
 // - TYPING_EXAM_VERSION: the version, its exam and its passages
@@ -29,7 +31,9 @@ export type SyncEntityType =
   | 'GOVERNMENT_PREP'
   | 'TYPING_EXAM_VERSION'
   | 'TYPING_PASSAGE'
-  | 'TYPING_ATTEMPT';
+  | 'TYPING_ATTEMPT'
+  | 'MOCK_EXPLANATION'
+  | 'MOCK_CHAT';
 
 export interface SyncEvent {
   entityType: SyncEntityType;

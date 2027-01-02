@@ -155,6 +155,11 @@ export function MockTestResultsView({
             item={item}
             question={questionById.get(item.id)}
             markingScale={result.markingScale}
+            help={
+              attemptId
+                ? { examKey: set.examKey, setSlug: set.setSlug, attemptId }
+                : undefined
+            }
             timeSeconds={
               result.questionSeconds &&
               Object.hasOwn(result.questionSeconds, item.id)

@@ -50,6 +50,7 @@ async function authRequest(
 interface SessionView {
   id: string;
   name: string;
+  image: string | null;
   needsRefresh: boolean;
 }
 
@@ -64,6 +65,7 @@ function readSession(status: number, data: unknown): SessionView | null {
   return {
     id: data.user.id,
     name: typeof data.user.name === 'string' ? data.user.name : '',
+    image: typeof data.user.image === 'string' ? data.user.image : null,
     needsRefresh: data.needsRefresh === true,
   };
 }
@@ -86,6 +88,7 @@ export function AuthBar({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isOperator, setIsOperator] = useState(false);
+  const [image, setImage] = useState<string | null>(null);
 
   const checkSession = useCallback(async () => {
     const request = ++sessionRequestRef.current;
@@ -100,6 +103,7 @@ export function AuthBar({
       if (session) {
         setAccountId(session.id);
         setUserName(session.name);
+        setImage(session.image);
         try {
           const opRes = await fetch(
             '/api/admin/review-drafts/operator-status',
@@ -198,6 +202,7 @@ export function AuthBar({
       {userName !== null && presentation === 'header' ? (
         <AccountMenu
           name={userName}
+          image={image}
           loading={loading}
           onSignOut={handleSignOut}
           errorId={error ? errorId : undefined}

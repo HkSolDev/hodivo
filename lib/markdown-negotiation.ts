@@ -147,7 +147,7 @@ const STATIC_PAGES: Record<string, string> = {
     '- **Live Job Eligibility Directory (`/`)**: Browse and filter verified Indian government job notifications by education, category, and age limit.',
     '- **Exam Updates (`/exam-updates`)**: Official exam notices, results, and admit cards.',
     '- **Previous-Year Question Papers (`/papers`)**: Past exam papers organized by exam and year.',
-    '- **Mock Test Papers (`/mock-tests`)**: Practice tests organized by exam and sitting.',
+    '- **Mock Test Papers (`/mock-tests`)**: Practice tests organized by exam and sitting. After submitting one, a signed-in user can get AI explanations (beta) and ask questions, in English or Hindi; answers can be wrong.',
     '- **Free Global Typing Practice (`/typing`)**: Open to anyone worldwide—timed typing speed (WPM) and accuracy practice in your browser using custom text or published passages.',
     '- **Timed Exam Typing Simulation (`/typing/exam`)**: Practice with reviewed duration and editing rules for available exams.',
     `- [Free Photo Resizer & PDF Compressor](${RESIZE_PATH}): Available worldwide—make photos smaller, crop them, join several onto one picture, convert images to PDF, and compress PDFs privately in your browser (with custom KB/pixel controls plus Indian exam presets).`,

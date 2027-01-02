@@ -1,0 +1,363 @@
+/* Phone first; the wider layout is at the bottom. */
+.help,
+.panel,
+.chat,
+.messages {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.openers {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Floats above the page; nothing under it moves. */
+.promo {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: min(22rem, calc(100% - 2rem));
+  padding: var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.promo p {
+  margin: var(--space-2) 0;
+}
+
+/* Clear of the bottom tab bar on phones (same width as in navigation.css). */
+@media (max-width: 759px) {
+  .promo {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* A wide formula scrolls inside the card instead of widening the page. */
+.help,
+.help > div {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--small-radius);
+  background: var(--accent-surface);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.panelTop {
+  position: sticky;
+  top: var(--site-header-height, 68px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--small-radius) var(--small-radius) 0 0;
+  background: var(--accent-surface);
+}
+
+.panel p,
+.steps,
+.options {
+  margin: 0;
+}
+
+.steps,
+.options {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.25rem;
+}
+
+.options {
+  padding-left: 0;
+  list-style: none;
+}
+
+.options li {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+}
+
+.tag {
+  margin-left: var(--space-2);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.idea,
+.remember {
+  font-size: 1.0625rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--accent-surface);
+}
+
+.close path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* One swipeable row, so the replies keep the room on a phone. */
+.suggestions {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+}
+
+.suggestions > button {
+  flex: none;
+}
+
+/* Still scrolls by touch and wheel; the bar only took room. */
+.formula,
+.messages,
+.suggestions {
+  scrollbar-width: none;
+}
+
+.formula::-webkit-scrollbar,
+.messages::-webkit-scrollbar,
+.suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: var(--space-3) 0 var(--space-2);
+}
+
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: bounce 1.2s infinite ease-in-out;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.skeleton i {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--control-line);
+  animation: pulse 1.4s infinite ease-in-out;
+}
+
+.skeleton i:nth-child(2) {
+  width: 85%;
+}
+
+.skeleton i:nth-child(3) {
+  width: 60%;
+}
+
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The small dots keep moving: they are how we say "still writing". */
+  .skeleton i {
+    animation: none;
+  }
+}
+
+/* Lines and arrows only line up when every letter is the same width. */
+.diagram {
+  margin: var(--space-2) 0;
+  padding: var(--space-2);
+  overflow-x: auto;
+  border: 1px solid var(--control-line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink, inherit);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* A long formula scrolls in its own line; the page never does. */
+.formula {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
+.chat {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  background: var(--surface);
+}
+
+.chat > .messages {
+  /* A wide drawing scrolls inside its reply instead of stretching it. */
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  align-content: start;
+  min-height: 0;
+}
+
+.suggestions[hidden] {
+  display: none;
+}
+
+.chatTop,
+.chatForm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.messages {
+  align-content: start;
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--accent-surface);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.message[data-role='user'] {
+  justify-self: end;
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+@media (min-width: 640px) {
+  .openers {
+    display: flex;
+  }
+
+  .chat {
+    position: static;
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+  }
+
+  .messages {
+    max-height: 24rem;
+  }
+
+  /* A mouse cannot swipe, so the suggestions wrap instead. */
+  .suggestions {
+    flex-wrap: wrap;
+  }
+}

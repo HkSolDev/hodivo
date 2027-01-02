@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <p className={styles.subtitle}>
           Browse jobs, exam updates, and papers without signing in.
         </p>
-        <p className={styles.updated}>Last updated 27 December 2026</p>
+        <p className={styles.updated}>Last updated 2 January 2027</p>
       </header>
 
       <div className={styles.sections}>
@@ -75,6 +75,27 @@ export default function PrivacyPage() {
           <p className={styles.body}>
             The corporate jobs page uses Cloudflare&apos;s country estimate to
             pick a starting country.
+          </p>
+        </section>
+
+        <section className={styles.card} id="ai-tutor">
+          <h2 className={styles.sectionTitle}>What does the AI tutor store?</h2>
+          <p className={styles.body}>
+            After a mock test you can ask for an explanation or ask a question.
+            Hodivo sends the question, your answer and what you type to
+            Google&apos;s Gemini service to write the reply. It does not send
+            your name or email address. Google may use what is sent to improve
+            its services, depending on its terms.
+          </p>
+          <p className={styles.body}>
+            Your chat messages are saved with your account and Hodivo may read
+            them to improve the tutor, so do not type personal details.
+            Explanations are shared with other students, without your name. Your
+            thumbs up or down is saved with your account.
+          </p>
+          <p className={styles.body}>
+            If your Google account has a profile photo, your browser loads it
+            from Google to show it on your account button.
           </p>
         </section>
 

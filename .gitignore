@@ -24,3 +24,4 @@ tools/mock-test-extractor/work/
 outputs/*.sqlite*
 deployment/old-server/agy-tool-serve.sh
 /outputs/corporate/
+.env.hodivo-dev-ai

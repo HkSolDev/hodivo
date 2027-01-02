@@ -24,17 +24,22 @@ export function questionInLanguage(
   };
 }
 
+export function savedQuestionLanguage(): QuestionLanguage {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'hi' ? 'hi' : 'en';
+  } catch {
+    // Storage can be blocked; English is the default.
+    return 'en';
+  }
+}
+
 /** "My language" is remembered on the device; "See in English" is one question. */
 export function useQuestionLanguage(question: ClientMockQuestion | undefined) {
   const [language, setLanguage] = useState<QuestionLanguage>('en');
   const [englishFor, setEnglishFor] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      if (localStorage.getItem(STORAGE_KEY) === 'hi') setLanguage('hi');
-    } catch {
-      // Storage can be blocked; English is the default.
-    }
+    setLanguage(savedQuestionLanguage());
   }, []);
 
   const translated = language === 'hi' && Boolean(question?.translations?.hi);

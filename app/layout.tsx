@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { ADSENSE_PUBLISHER_ID } from '@/components/ads/adsense';
 import { AdSenseScript } from '../components/ads/adsense-script';
 import { AnalyticsNotice } from '@/components/analytics/analytics-notice';
+import { AiPromo } from '@/components/mock-tests/ai/ai-promo';
 import { ThemeInitScript } from '@/components/layout/theme-toggle';
 import { WorkspaceProvider } from '@/components/providers/workspace-provider';
 import { Header } from '@/components/layout/header';
@@ -87,6 +88,7 @@ export default function RootLayout({
             content
           )}
         </WorkspaceProvider>
+        <AiPromo />
         <AnalyticsNotice />
       </body>
     </html>

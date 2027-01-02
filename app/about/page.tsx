@@ -61,7 +61,8 @@ export default function AboutPage() {
               resources for revision.
             </li>
             <li>
-              <Link href="/mock-tests">Mock tests</Link> for timed practice.
+              <Link href="/mock-tests">Mock tests</Link> for timed practice,
+              with an AI tutor (beta) that explains questions after you submit.
             </li>
             <li>
               <Link href="/typing">Typing practice</Link>,{' '}

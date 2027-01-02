@@ -26,7 +26,7 @@ export async function generateMetadata(props: {
   // The shared helper adds the share picture and card as well.
   return publicPageMetadata({
     title: `${data.exam.examName} Free Mock Tests & PYQ Practice`,
-    description: `Practice ${data.exam.examFullName} previous-year papers, sectional tests, and topic-wise question bank on Hodivo.`,
+    description: `Practice ${data.exam.examFullName} previous-year papers, sectional tests, and topic-wise question bank on Hodivo, with AI explanations after you submit.`,
     pathname: `/mock-tests/${data.exam.examKey}`,
   });
 }

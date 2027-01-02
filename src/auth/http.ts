@@ -67,11 +67,19 @@ export function publicSession(value: unknown) {
   ) {
     throw new Error('Unexpected session response.');
   }
+  // Only Google's own picture host is passed on for the account button.
+  const image =
+    'image' in user &&
+    typeof user.image === 'string' &&
+    /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//.test(user.image)
+      ? user.image
+      : null;
   // Never put the bearer session token or provider credentials in JSON.
   return {
     user: {
       id: user.id,
       name: 'name' in user && typeof user.name === 'string' ? user.name : '',
+      ...(image ? { image } : {}),
     },
     expiresAt: session.expiresAt,
     needsRefresh: 'needsRefresh' in value && value.needsRefresh === true,
