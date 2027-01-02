@@ -28,6 +28,11 @@ import {
   type SyncEvent,
 } from '../lib/sync-queue.js';
 import { readStudyBooks, writeStudyBooks } from './sync-study-books.js';
+import {
+  backfillMockAi,
+  syncMockChatMessage,
+  syncMockExplanation,
+} from './sync-mock-ai.js';
 
 export const SYNC_GROUP_NAME = 'hodivo-sync-workers';
 export const DEFAULT_SYNC_RECLAIM_IDLE_MS = 30_000;
@@ -47,6 +52,8 @@ const VALID_ENTITY_TYPES = new Set<SyncEntityType>([
   'TYPING_EXAM_VERSION',
   'TYPING_PASSAGE',
   'TYPING_ATTEMPT',
+  'MOCK_EXPLANATION',
+  'MOCK_CHAT',
 ]);
 
 const MAX_BACKOFF_MS = 30_000;
@@ -1088,6 +1095,12 @@ export async function applySyncEvent(
       });
       return;
     }
+    case 'MOCK_EXPLANATION':
+      await syncMockExplanation(event.entityId, master, slave);
+      return;
+    case 'MOCK_CHAT':
+      await syncMockChatMessage(event.entityId, master, slave);
+      return;
     case 'MOCK_TEST_ATTEMPT':
       await syncMockTestAttempt(event.entityId, master, slave);
       return;
@@ -1389,6 +1402,7 @@ export async function runBackfill(
   for (const id of mockTestAttemptIds) {
     await syncMockTestAttempt(id, master, slave);
   }
+  await backfillMockAi(master, slave);
 
   await notifyJobsRevalidated(env);
   await notifyPapersRevalidated(env);

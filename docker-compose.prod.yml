@@ -109,6 +109,11 @@ services:
       # Correcting published jobs; empty keeps the route off.
       JOB_EDIT_TOKEN: ${JOB_EDIT_TOKEN:-}
       DIGEST_TOKEN: ${DIGEST_TOKEN:-}
+      # AI tutor. With no key, saved explanations still show but nothing new is written.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MOCK_AI_MODEL: ${MOCK_AI_MODEL:-}
+      MOCK_AI_DAILY_CAP: ${MOCK_AI_DAILY_CAP:-}
+      MOCK_AI_CHAT_DAILY_CAP: ${MOCK_AI_CHAT_DAILY_CAP:-}
       INDEXNOW_KEY: ${INDEXNOW_KEY:-}
       INDEXNOW_ENABLED: ${INDEXNOW_ENABLED:-}
       AUTH_ENABLED: ${AUTH_ENABLED:-true}

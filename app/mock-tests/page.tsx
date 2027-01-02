@@ -17,7 +17,7 @@ export const revalidate = 21600;
 export const metadata: Metadata = publicPageMetadata({
   title: 'Free Mock Tests & Previous Year Question Practice',
   description:
-    'Exam hall nerves? Sit timed previous year papers and mock tests at home first, for SSC, UPSC, GATE and other Indian government exams.',
+    'Exam hall nerves? Sit timed previous year papers at home first, for SSC, UPSC, GATE and more, then let the AI tutor explain what you got wrong.',
   pathname: '/mock-tests',
 });
 

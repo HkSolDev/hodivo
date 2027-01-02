@@ -8,17 +8,21 @@ import { QuestionDiagram } from '../question-diagram';
 import { formatCountdown } from '../format-countdown';
 import { formatMarks } from '../../../src/lib/mock-test-display';
 import { ReviewAnswers } from './review-answers';
+import { QuestionHelp } from '../ai/question-help';
 
 export function ReviewCard({
   item,
   question,
   markingScale,
   timeSeconds,
+  help,
 }: {
   item: MockQuestionReview;
   question: ClientMockQuestion | undefined;
   markingScale?: number | null;
   timeSeconds?: number | null;
+  /** Given only for a saved, submitted attempt. */
+  help?: { examKey: string; setSlug: string; attemptId: string };
 }) {
   const statusClass =
     item.status === 'correct'
@@ -78,6 +82,16 @@ export function ReviewCard({
       ) : null}
 
       <ReviewAnswers item={item} question={question} />
+      {help && question ? (
+        <QuestionHelp
+          {...help}
+          question={question}
+          picked={
+            item.selectedOptionIds ??
+            (item.selectedOptionId ? [item.selectedOptionId] : [])
+          }
+        />
+      ) : null}
     </article>
   );
 }

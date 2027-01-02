@@ -51,7 +51,7 @@ case "${1:-}" in
   api)
     pnpm build:web
     if [ -f .env.hodivo-dev-auth ]; then
-      exec node --env-file=.env.hodivo-dev-auth --env-file-if-exists=.env.hodivo-dev-razorpay --watch --import tsx src/server.ts
+      exec node --env-file=.env.hodivo-dev-auth --env-file-if-exists=.env.hodivo-dev-ai --env-file-if-exists=.env.hodivo-dev-razorpay --watch --import tsx src/server.ts
     fi
     if [ ! -s .hodivo-dev-auth-secret ]; then
       echo 'Run pnpm dev:local setup to generate the local auth secret.' >&2
@@ -59,7 +59,7 @@ case "${1:-}" in
     fi
     BETTER_AUTH_SECRET="$(cat .hodivo-dev-auth-secret)"
     export AUTH_ENABLED=true HODIVO_LOCAL_AUTH=1 BETTER_AUTH_SECRET
-    exec node --env-file-if-exists=.env.hodivo-dev-razorpay --watch --import tsx src/server.ts
+    exec node --env-file-if-exists=.env.hodivo-dev-ai --env-file-if-exists=.env.hodivo-dev-razorpay --watch --import tsx src/server.ts
     ;;
   web)
     if [ ! -f .env.hodivo-dev-auth ]; then

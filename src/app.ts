@@ -1,5 +1,5 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
-import { prismaRead } from './db.js';
+import { prisma, prismaRead } from './db.js';
 import { registerTypingPracticeRoutes } from './routes/typing-practice.js';
 import { registerTypingAttemptsRoutes } from './routes/typing-attempts.js';
 import { registerTypingLeaderboardRoutes } from './routes/typing-leaderboard.js';
@@ -11,6 +11,9 @@ import { registerPublicRoutes } from './routes/public.js';
 import { registerPublicPapersRoutes } from './routes/papers.js';
 import { registerGovernmentPrepRoutes } from './routes/government-prep.js';
 import { registerMockTestRoutes } from './routes/mock-tests.js';
+import { registerMockAiRoutes } from './routes/mock-ai.js';
+import { geminiGenerate } from './lib/mock-ai/gemini.js';
+import { createMockAiLimits } from './lib/mock-ai/limits.js';
 import { handleMatch } from './routes/match.js';
 import { handleExplain } from './routes/explain.js';
 import { handleIngest } from './routes/ingest.js';
@@ -229,6 +232,22 @@ export function buildApp(
   registerTypingAttemptsRoutes(app, appAuth);
   registerTypingLeaderboardRoutes(app, appAuth);
   registerMockTestRoutes(app, appAuth, undefined, database ?? prismaRead);
+  const mockAiLimits = env.JOBS_REDIS_URL
+    ? createMockAiLimits(env.JOBS_REDIS_URL, env)
+    : null;
+  if (mockAiLimits) {
+    app.addHook('onClose', (_app, done) => {
+      mockAiLimits.close();
+      done();
+    });
+  }
+  registerMockAiRoutes(app, {
+    auth: appAuth,
+    primary: database ?? prisma,
+    replica: database ?? prismaRead,
+    generate: geminiGenerate(env),
+    limits: mockAiLimits,
+  });
   const options = { schema: { body: { type: 'object' } } };
   const protectedOptions = {
     ...options,
