@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type {
   ExplainResult,
   ExplanationView as Explanation,
-} from '../../../src/lib/mock-ai/explanations';
+} from '../../../src/lib/mock-ai/types';
 import { ExplanationView, type AiOption } from './explanation-view';
 import { PanelSkeleton, TypingDots } from './loading';
 import { useAiRequest, type AiTarget } from './use-ai-request';

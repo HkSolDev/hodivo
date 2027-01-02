@@ -1,23 +1,13 @@
 import { isNatQuestion } from '../mock-tests.js';
 import { isNatAnswerInRange, parseNatAnswer } from '../mock-test-nat.js';
+import type { ExplanationContent, Language } from './types.js';
 import type { DbMockTestStoredQuestion } from '../mock-test-store/snapshots.js';
 
 // Pure: the prompt, the shape of the reply, and the check against the key.
 
 export const PROMPT_VERSION = 3;
 
-/** The student's "My language" choice. Each is saved and rated on its own. */
-export type Language = 'en' | 'hi';
-
-export type ExplanationContent = {
-  idea: string;
-  /** Absent on cards written before prompt 2, or when a picture would confuse. */
-  analogy?: string;
-  steps: string[];
-  options: { id: string; correct: boolean; why: string }[];
-  finalAnswer: string;
-  remember: string;
-};
+export type { ExplanationContent, Language };
 
 export function questionText(q: DbMockTestStoredQuestion): string {
   return [

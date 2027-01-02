@@ -13,6 +13,7 @@ import {
   type Language,
   type ExplanationContent,
 } from './explanation.js';
+import type { ExplainResult, ExplanationView } from './types.js';
 import { aiModel, type Generate } from './gemini.js';
 import type { MockAiLimits } from './limits.js';
 import { hasDiagram, type ReviewedQuestion } from './question.js';
@@ -42,17 +43,7 @@ const lockQuestion = (
 ) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`mockai:${key.questionId}:${key.fingerprint}`}, 0))`;
 
-export type ExplanationView = {
-  id: string;
-  content: ExplanationContent;
-  upCount: number;
-  downCount: number;
-  myVote: boolean | null;
-};
-
-export type ExplainResult =
-  | { status: 'ready'; explanation: ExplanationView; canAsk: boolean }
-  | { status: 'writing' | 'checking' | 'unavailable' | 'diagram' | 'failed' };
+export type { ExplainResult, ExplanationView };
 
 const score = (row: { upCount: number; downCount: number }) =>
   row.upCount - row.downCount;

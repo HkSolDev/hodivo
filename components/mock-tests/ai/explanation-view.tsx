@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ExplanationContent } from '../../../src/lib/mock-ai/explanation';
+import type { ExplanationContent } from '../../../src/lib/mock-ai/types';
 import { MathText } from './math-text';
 import styles from './ai.module.css';
 

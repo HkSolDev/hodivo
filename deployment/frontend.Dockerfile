@@ -32,6 +32,7 @@ COPY src/lib/mock-test-nat.ts ./src/lib/mock-test-nat.ts
 COPY src/lib/mock-test-diagrams.ts ./src/lib/mock-test-diagrams.ts
 COPY src/lib/mock-test-rules.ts ./src/lib/mock-test-rules.ts
 COPY src/lib/mock-test-timed-demo.ts ./src/lib/mock-test-timed-demo.ts
+COPY src/lib/mock-ai/types.ts ./src/lib/mock-ai/types.ts
 COPY content/affiliates ./content/affiliates
 COPY content/exam-papers/ssc-gd-2025-02-07-shift-1.json ./content/exam-papers/
 COPY content/mock-tests/rules ./content/mock-tests/rules
