@@ -7,19 +7,19 @@ import { PROMO_DELAY_MS, promoAllowed } from './promo-rules';
 import styles from './ai.module.css';
 
 const CLOSED_KEY = 'hodivo:ai-tutor-promo';
-const ARRIVED_KEY = 'hodivo:ai-tutor-arrived';
+// In memory only: a visitor who has done nothing gets nothing stored. A full
+// reload starts the minute again.
+const arrived = Date.now();
 
 /** How long until the visitor has been here long enough. Null once closed. */
 function wait() {
   try {
     if (localStorage.getItem(CLOSED_KEY)) return null;
-    const arrived = Number(sessionStorage.getItem(ARRIVED_KEY)) || Date.now();
-    sessionStorage.setItem(ARRIVED_KEY, String(arrived));
-    return Math.max(0, arrived + PROMO_DELAY_MS - Date.now());
   } catch {
     // Without storage it could not stay closed, so leave people alone.
     return null;
   }
+  return Math.max(0, arrived + PROMO_DELAY_MS - Date.now());
 }
 
 /** A temporary popover telling visitors that the AI tutor exists. */
