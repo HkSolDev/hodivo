@@ -186,23 +186,6 @@ export function HodivoDirectAdCard({
   );
 }
 
-// A campaign fills one slot per page: every extra slot would be another billable
-// view. Keyed by what the visitor sees, so the response needs no campaign id.
-const shownAds = new Set<string>();
-
-// Never released while on the page: a slot that reloads would bill it again.
-/** False when the ad has already had its slot on this page. */
-export function claimAd(delivery: HodivoDirectDelivery) {
-  const key = JSON.stringify([
-    delivery.headline,
-    delivery.businessName,
-    delivery.destinationHostname,
-  ]);
-  if (shownAds.has(key)) return false;
-  shownAds.add(key);
-  return true;
-}
-
 let pageSeed = { path: '', value: 0 };
 let nextSlot = 0;
 
@@ -234,7 +217,6 @@ export function HodivoDirectAd({
     if (pageSeed.path !== path) {
       pageSeed = { path, value: Math.floor(Math.random() * 1_000_000_000) };
       nextSlot = 0;
-      shownAds.clear();
     }
     if (column === undefined) mountSlot.current ??= nextSlot++;
     const rotation = {
@@ -257,8 +239,7 @@ export function HodivoDirectAd({
       .then(async (r) => {
         if (r.status !== 200) return;
         const json: unknown = await r.json();
-        if (ac.signal.aborted || !isDelivery(json)) return;
-        if (claimAd(json)) setDelivery(json);
+        if (!ac.signal.aborted && isDelivery(json)) setDelivery(json);
       })
       .catch(() => {});
     return () => ac.abort();
